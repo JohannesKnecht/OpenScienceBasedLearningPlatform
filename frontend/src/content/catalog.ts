@@ -161,7 +161,6 @@ export function createCurriculumCatalog(curriculum: CurriculumDocument) {
   }
 
   function buildLessonGraph() {
-    const lessonOrder = new Map(allLessons.map((lesson, index) => [lesson.id, index]))
     const lessonIdsBySkill = new Map<string, string[]>()
 
     allLessons.forEach((lesson) => {
@@ -185,12 +184,8 @@ export function createCurriculumCatalog(curriculum: CurriculumDocument) {
         })
       })
 
-      prerequisiteLessonIdsByLesson.set(
-        lesson.id,
-        [...prerequisiteLessons].sort(
-          (left, right) => (lessonOrder.get(left) ?? 0) - (lessonOrder.get(right) ?? 0),
-        ),
-      )
+      // Preserve the teaching order of parallel prerequisites across subjects.
+      prerequisiteLessonIdsByLesson.set(lesson.id, [...prerequisiteLessons])
     })
 
     const levelCache = new Map<string, number>()
@@ -277,6 +272,22 @@ export function createCurriculumCatalog(curriculum: CurriculumDocument) {
     })
   }
 
+  // Follow each target to its roots before bringing in prerequisites of a
+  // later target. A graph's horizontal layers are for display, not a syllabus.
+  function getLessonStudyOrder(targets: string[]): string[] {
+    const seen = new Set<string>()
+    const order: string[] = []
+    function visit(id: string) {
+      const node = getLessonGraphNode(id)
+      if (!node || seen.has(id)) return
+      seen.add(id)
+      node.prerequisiteLessonIds.forEach(visit)
+      order.push(id)
+    }
+    targets.forEach(visit)
+    return order
+  }
+
   function getLessonGraphPathLessonIds(targetLessonIds: string[]): string[] {
     const pathLessonIds = new Set<string>()
 
@@ -333,6 +344,7 @@ export function createCurriculumCatalog(curriculum: CurriculumDocument) {
     getLessonGraphPredecessors,
     getLessonGraphAncestorIds,
     getLessonGraphPathLessonIds,
+    getLessonStudyOrder,
   }
 }
 

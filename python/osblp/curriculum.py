@@ -151,6 +151,13 @@ def compile_workspace(manifest, read, *, learner=False):
             "id": field["id"], "title": field["title"], "description": field["description"],
             "tagline": "Study plan", "courseIds": group, "tags": ["first-semester"],
         }
+        if "grades" in field:
+            grades = field["grades"]
+            if (field["id"] != "field-school" or not isinstance(grades, dict)
+                    or set(grades) != set(group)
+                    or any(type(n) is not int or not 0 <= n <= 12 for n in grades.values())):
+                raise ValueError(f"{field['id']}: assign each school course a grade from 0 to 12")
+            plan["grades"] = dict(grades)
         if "semesters" in field:
             terms = field["semesters"]
             last = 12 if field["id"] == "field-med" else 10
@@ -165,6 +172,10 @@ def compile_workspace(manifest, read, *, learner=False):
     seen = set()
     authored = [row for c in courses for m in c["modules"] for row in banks[m["file"]]]
     validate_course(authored)
+    # A later lesson in geometry can use division while a later arithmetic
+    # lesson uses a grid. Check the lesson DAG, independent of course order.
+    order = prerequisite_closure({row["id"]: row["prerequisites"] for row in authored})
+    position = {key: i for i, key in enumerate(order)}
     for row in authored:
         example = row["example"]
         if "trace" not in example:
@@ -211,6 +222,7 @@ def compile_workspace(manifest, read, *, learner=False):
         course_id, course_title, description, modules = (
             course["id"], course["title"], course["description"], course["modules"],
         )
+        local_ids = {row["id"] for module in modules for row in banks[module["file"]]}
         result["courses"].append({
             **({"challenges": tasks[course_id], "entry": challenges[course_id]["entry"]}
                if course_id in tasks else {}),
@@ -232,8 +244,8 @@ def compile_workspace(manifest, read, *, learner=False):
                     raise ValueError(f"Duplicate lesson: {key}")
                 i = len(seen)
                 parents = row["prerequisites"]
-                if not set(parents) <= seen:
-                    raise ValueError(f"{key}: teach prerequisites first, missing {set(parents) - seen}")
+                if late := order[key].intersection(local_ids) - seen:
+                    raise ValueError(f"{key}: teach prerequisites first, missing {late}")
                 seen.add(key)
                 check_id, review_id, review_ass = f"{key}-check", f"{key}-review", f"{key}-review-check"
                 result["skills"].append({
@@ -271,6 +283,8 @@ def compile_workspace(manifest, read, *, learner=False):
                                           "assessmentId": review_ass, "initialIntervalDays": 2})
                 diagnostics.append(item(key, "diagnostic", row["diagnostic"], i+2))
 
+    for collection in ("skills", "lessons"):
+        result[collection].sort(key=lambda row: position[row["id"]])
     if manifest.get("applications"):
         applications = read(manifest["applications"])
         by_skill = {a["skillIds"][0]: a for a in result["assessments"] if a["type"] == "review"}

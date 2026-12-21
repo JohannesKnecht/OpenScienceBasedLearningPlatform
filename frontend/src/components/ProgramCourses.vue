@@ -8,7 +8,7 @@ const props = defineProps<{ fieldId?: string }>()
 const { catalog } = useLearningWorkspace()
 const query = ref('')
 const stage = ref('')
-const batchSize = 24
+const batchSize = 32
 const limit = ref(batchSize)
 const field = computed(() => (props.fieldId ? catalog.getTrack(props.fieldId) : undefined))
 const isMedicine = computed(() => props.fieldId === 'field-med')
@@ -18,7 +18,9 @@ const courses = computed(() => {
   const shared = (field.value ? catalog.getTrackCourses(field.value.id) : catalog.allCourses).map(
     (course) => ({
       id: course.id,
-      semester: isSchool.value ? -1 : (field.value?.semesters?.[course.id] ?? 1),
+      semester: isSchool.value
+        ? (field.value?.grades?.[course.id] ?? -1)
+        : (field.value?.semesters?.[course.id] ?? 1),
       titles: [course.title, ...catalog.getOrderedCourseLessons(course.id).map((l) => l.title)],
     }),
   )
@@ -86,7 +88,7 @@ watch(query, () => {
         <RouterLink
           v-if="fieldId === 'field-math'"
           :to="{ name: 'courses', query: { field: 'field-school' } }"
-          >Explore K–12 mathematics →</RouterLink
+          >Explore school courses →</RouterLink
         >
         <template v-if="isMedicine"> Conceptual study only.</template>
       </p>

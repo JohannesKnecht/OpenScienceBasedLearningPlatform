@@ -89,11 +89,11 @@ Every field also has [teaching passages](content/terminology.json) tied to a spe
 
 ## Browse everything in a course
 
-Open a course title to explore all its lessons, flashcards, exercises and worked solutions. Each lesson places the cards just below its learning objective. Try recalling each answer before you open it. For example, [preview the cards on dictionaries](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/computer-science?lesson=dictionaries). You can also [browse the Calculus I challenges](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/calculus?view=challenges) and expand any solution. No prerequisite or daily limit applies while browsing. Only a study session schedules new cards. In the [module graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?field=field-me), select a topic to see what it builds on and where it leads.
+Open a course title to explore all its lessons, flashcards, exercises and worked solutions. Use the four tabs to browse lessons, exercises, flashcards and challenges. Search in the first three tabs and choose **Expand all** to read matching lessons together. A time with a tilde is a rough estimate for a first attempt. Try recalling each answer before you open it. For example, [preview the cards on dictionaries](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/computer-science?lesson=dictionaries). You can also [browse the Calculus I challenges](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/calculus?view=challenges) and expand any solution. No prerequisite or daily limit applies while browsing. Only a study session schedules new cards. In the [module graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?field=field-me), select a topic to see what it builds on and where it leads.
 
 ## What can I study?
 
-Search the full catalog in **Courses** or choose one of 13 university programs and K–12 mathematics. Each university plan starts at Semester 1. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
+Search the full catalog in **Courses** or choose one of 13 university programs or School · K–12. Each university plan starts at Semester 1. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
 
 | Study program | Examples of courses |
 | --- | --- |
@@ -111,9 +111,23 @@ Search the full catalog in **Courses** or choose one of 13 university programs a
 | [Economics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-economics) | Principles of Economics, Measurement and Statistics, School Mathematics, Calculus I, Introduction to Computer Science, Linear Algebra I |
 | [Psychology](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-psychology) | Introduction to Psychology, Measurement and Statistics, School Mathematics, Introduction to Biology, Human Anatomy I, Discrete Mathematics |
 
-### Start with school mathematics
+### What do I need to know to start?
 
-[School Mathematics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/school-math) has three sections of ten lessons each. Start by counting objects and sharing a whole. Move on to ratios, equations and coordinates. In upper secondary mathematics, connect geometry, growth and probability to the slope of a curve. The course is an optional refresher. You can go straight to university courses if you already know the material.
+The starting point I design for is reading short English sentences, adding, subtracting and knowing the small times tables. [School · K–12](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-school) also offers earlier counting practice. School grades and university semesters are suggestions.
+
+Try adding [Introduction to Biology](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/biology). A toy duck moves, a tree stays put. Which is alive? The path starts with signs of life. It brings in a ruler before comparing the sizes of living things, then builds up to cells and membranes. Geometry and ratios arrive when a later lesson uses them.
+
+| Choose a school course | Follow the idea |
+| --- | --- |
+| [Mathematics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/school-math) | From counting and sharing to signed arithmetic, equations, functions and slopes |
+| [Geometry](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/school-geometry) | From left and right to a map drawn to scale |
+| [Measurement and Data](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/school-measurement) | From a ruler and a tally to fair comparisons and units |
+| [Biology](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/school-life) | From living things to organ systems, inheritance and selection |
+| [Chemistry](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/school-matter) | From materials and mixtures to atoms and balanced equations |
+| [Physics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/school-physics) | From a moving train to forces, energy, waves and electric circuits |
+| [People, Choices and Evidence](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/school-society) | From a trade to a budget, an observation and a testable claim |
+
+The build checks [each independent starting point and selected paths](content/starting-points.json) in every field. Removing the lesson on grids from the path to coordinates, for example, breaks the build. These checks cover known dependencies. They cannot establish that a young reader will understand every sentence or that the courses cover an entire degree.
 
 ### Two ways to study intelligent systems
 

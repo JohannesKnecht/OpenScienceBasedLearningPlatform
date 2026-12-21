@@ -47,6 +47,7 @@ export interface Track {
   tagline: string
   description: string
   courseIds: string[]
+  grades?: Record<string, number>
   semesters?: Record<string, number>
   tags: string[]
 }

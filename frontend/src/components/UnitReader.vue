@@ -3,6 +3,8 @@ import { computed, ref } from 'vue'
 import type { CourseUnit, DegreeModule } from '../content/model'
 import { degreeCards } from '../lib/flashcardEngine'
 import { useLearningWorkspace } from '../lib/workspace'
+import CourseFilter from './CourseFilter.vue'
+import LessonTopic from './LessonTopic.vue'
 import StudyText from './StudyText.vue'
 import WorkedExample from './WorkedExample.vue'
 import CourseExercise from './CourseExercise.vue'
@@ -17,7 +19,7 @@ const units = computed(() =>
   (props.course.units ?? [])
     .map((unit, index) => ({
       ...unit,
-      number: index + 1,
+      index,
       solved: progress.progressState.solvedUnits?.includes(props.course.id + ':' + unit.id),
       cards: cards.value.filter((card) =>
         card.id.startsWith('unit:' + props.course.id + ':' + unit.id + ':'),
@@ -26,38 +28,100 @@ const units = computed(() =>
     }))
     .filter((row) => !props.activeUnit || row.id === props.activeUnit.id),
 )
+const search = ref('')
+const expanded = ref(new Set<string>())
+const query = computed(() => search.value.trim().toLowerCase())
+const caseCards = computed(() => cards.value.filter((card) => card.id.startsWith('module:')))
+function cardMatches(items: typeof cards.value) {
+  return items.some((c) => (c.front + ' ' + c.back).toLowerCase().includes(query.value))
+}
+const visible = computed(() =>
+  units.value.filter((row) => {
+    if (!query.value || row.title.toLowerCase().includes(query.value)) return true
+    if (props.view === 'flashcards') return cardMatches(row.cards)
+    const text =
+      props.view === 'exercises'
+        ? [row.task, row.review?.task, row.solution, row.review?.solution]
+        : [
+            row.lesson,
+            row.tutorial?.primer,
+            row.tutorial?.insight,
+            row.tutorial?.prompt,
+            row.tutorial?.steps.flat().join(' '),
+          ]
+    return text.some((t) => t?.toLowerCase().includes(query.value))
+  }),
+)
+const caseId = 'case:' + props.course.id
+const includeCase = computed(
+  () =>
+    props.view === 'flashcards' &&
+    caseCards.value.length > 0 &&
+    (!query.value ||
+      cardMatches(caseCards.value) ||
+      (props.course.caseTitle ?? 'Case study').toLowerCase().includes(query.value)),
+)
+const ids = computed(() => [
+  ...visible.value.map((row) => row.id),
+  ...(includeCase.value ? [caseId] : []),
+])
+const allOpen = computed(() => ids.value.every((id) => expanded.value.has(id)))
+function toggle(id: string) {
+  if (expanded.value.has(id)) expanded.value.delete(id)
+  else expanded.value.add(id)
+}
+// These are planning estimates, based on reading, recall, reasoning steps and a first attempt.
+function minutes(unit: CourseUnit) {
+  const guide = unit.tutorial
+  const words = [unit.lesson, guide?.primer, guide?.insight, guide?.prompt, unit.task]
+    .filter(Boolean)
+    .join(' ')
+    .split(/\s+/).length
+  return Math.ceil(words / 120 + unit.cards.length / 2 + (guide?.steps.length ?? 0) + 2)
+}
 </script>
-
 <template>
   <section class="units" aria-label="Course material">
-    <MaterialFlashcards v-if="view === 'flashcards'" class="panel" :cards="cards" heading="h2" />
-    <template v-else>
-      <p v-if="!activeUnit" class="guide muted">
-        Explore freely. Practice here leaves your study plan and review dates unchanged.
-      </p>
-      <details
-        v-for="row in units"
-        :key="row.id"
-        :open="!!activeUnit || row.number === 1"
-        class="panel chapter"
+    <template v-if="!activeUnit">
+      <CourseFilter
+        v-model="search"
+        :mode="view"
+        :matches="ids.length"
+        :all-open="allOpen"
+        @toggle="expanded = new Set(allOpen ? [] : ids)"
+      />
+      <h2 v-if="ids.length">{{ course.title }}</h2>
+    </template>
+    <template v-for="row in visible" :key="row.id">
+      <component
+        :is="activeUnit ? 'section' : LessonTopic"
+        class="chapter"
+        :class="{ 'panel session': activeUnit }"
+        v-bind="
+          activeUnit
+            ? {}
+            : {
+                lessonId: course.id + ':' + row.id,
+                title: row.title,
+                field: course.fieldId,
+                index: row.index,
+                solved: row.solved,
+                expanded: expanded.has(row.id),
+                badge:
+                  view === 'lessons'
+                    ? '~' + minutes(row.unit) + ' min'
+                    : view === 'flashcards'
+                      ? row.cards.length
+                      : row.review
+                        ? 2
+                        : 1,
+              }
+        "
+        @toggle="toggle(row.id)"
       >
-        <summary>
-          <span class="index">{{ row.number }}</span>
-          <span>{{ row.title }}</span>
-          <span v-if="row.solved" class="solved" aria-label="Solved">✓</span>
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <path d="m5 8 5 5 5-5" />
-          </svg>
-        </summary>
-        <div class="material">
+        <h2 v-if="activeUnit">{{ row.title }}</h2>
+        <MaterialFlashcards v-if="view === 'flashcards'" :cards="row.cards" />
+        <div v-else class="material">
           <section v-if="view === 'lessons' && !attempting" class="explanation">
             <h3 class="eyebrow">The idea</h3>
             <p v-if="row.tutorial?.primer"><StudyText :text="row.tutorial.primer" /></p>
@@ -96,61 +160,41 @@ const units = computed(() =>
           />
           <MaterialFlashcards v-if="view === 'lessons' && !activeUnit" :cards="row.cards" />
         </div>
-      </details>
+      </component>
     </template>
+    <LessonTopic
+      v-if="includeCase"
+      :lesson-id="caseId"
+      :title="course.caseTitle ?? 'Case study'"
+      :index="units.length"
+      :field="course.fieldId"
+      :badge="caseCards.length"
+      :expanded="expanded.has(caseId)"
+      @toggle="toggle(caseId)"
+    >
+      <MaterialFlashcards :cards="caseCards" />
+    </LessonTopic>
   </section>
 </template>
-
 <style scoped>
 .units {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
-.panel {
+.units h2 {
+  font-size: 20px;
+  line-height: 1.35;
+  margin-block: 6px;
+  overflow-wrap: anywhere;
+}
+.session {
   padding: var(--inset);
-  min-width: 0;
 }
-.guide {
-  font-size: 14px;
-}
-.chapter {
-  padding-block: 0;
-}
-summary {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  cursor: pointer;
-  color: var(--color-heading);
-  font-size: 17px;
-  font-weight: 750;
-  line-height: 1.42;
-  padding-block: 16px;
-}
-summary::-webkit-details-marker {
-  display: none;
-}
-summary svg {
-  margin-left: auto;
-  flex: none;
-}
-details[open] > summary svg {
-  transform: rotate(180deg);
-}
-.index {
-  display: grid;
-  place-items: center;
-  min-width: 32px;
-  height: 32px;
-  font-size: 14px;
-  border-radius: 10px;
-  background: #dff3ea;
-  color: #155535;
-}
-.solved {
-  color: var(--color-accent);
+.session h2 {
+  margin-bottom: 18px;
 }
 .material,
 .explanation {
@@ -159,7 +203,6 @@ details[open] > summary svg {
 }
 .material {
   gap: 22px;
-  padding-bottom: var(--inset);
 }
 .explanation {
   gap: 12px;

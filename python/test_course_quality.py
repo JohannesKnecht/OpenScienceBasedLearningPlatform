@@ -120,6 +120,18 @@ class CourseQuality(unittest.TestCase):
         for course in ("machine-learning", "artificial-intelligence"):
             self.assertGreater(plans["field-cs"]["semesters"][course], 1)
 
+    def test_school_courses_have_grade_locations_without_college_semesters(self):
+        manifest = self.read("workspace.json")
+        school = next(f for f in manifest["fields"] if f["id"] == "field-school")
+        plan = next(f for f in compile_workspace(manifest, self.read)["tracks"] if f["id"] == "field-school")
+        self.assertEqual(plan["grades"], school["grades"])
+        self.assertEqual(plan["grades"]["school-life"], 2)
+        for bad in (None, {}, {**plan["grades"], "school-life": True},
+                    {**plan["grades"], "school-life": 13}, {**plan["grades"], "missing": 0}):
+            school["grades"] = bad
+            with self.subTest(mapping=bad), self.assertRaisesRegex(ValueError, "grade"):
+                compile_workspace(manifest, self.read)
+
     def test_recommended_semesters_reject_omissions_invalid_terms_and_late_prerequisites(self):
         manifest = self.read("workspace.json")
         cs = next(f for f in manifest["fields"] if f["id"] == "field-cs")

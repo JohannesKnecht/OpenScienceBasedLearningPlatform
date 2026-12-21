@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import CourseChallenges from '../components/CourseChallenges.vue'
+import CourseTabs from '../components/CourseTabs.vue'
 import UnitReader from '../components/UnitReader.vue'
 import { courseStatus, termName } from '../lib/programCourse'
 import MaterialFlashcards from '../components/MaterialFlashcards.vue'
@@ -33,11 +34,12 @@ const tabs = computed(() => [
     count: unit.value?.units?.reduce((n, u) => n + (u.review ? 2 : 1), 0),
   },
   { id: 'flashcards', label: 'Flashcards', count: cards.value.length },
-  { id: 'case', label: 'Case study' },
+  { id: 'challenges', label: 'Challenges', count: 1 + (unit.value?.challenges?.length ?? 0) },
 ])
 const view = computed(() => {
-  if (!unit.value?.units) return 'case'
-  if (inSession.value) return status.value?.next ? 'lessons' : 'case'
+  if (!unit.value?.units) return 'challenges'
+  if (inSession.value) return status.value?.next ? 'lessons' : 'challenges'
+  if (route.query.view === 'challenges') return 'challenges'
   return tabs.value.find((t) => t.id === route.query.view)?.id ?? 'lessons'
 })
 
@@ -160,25 +162,20 @@ async function finish() {
       </button>
     </header>
 
-    <nav v-if="unit.units && !inSession" class="views" aria-label="Course contents">
-      <RouterLink
-        v-for="tab in tabs"
-        :key="tab.id"
-        :to="{ name: 'module', params: { id: unit.id }, query: { view: tab.id } }"
-        :aria-current="view === tab.id ? 'page' : undefined"
-      >
-        {{ tab.label }} <span v-if="tab.count">{{ tab.count }}</span>
-      </RouterLink>
-    </nav>
+    <p v-if="!inSession && unit.units" class="hint muted">
+      Browse freely. Opening lessons, answers and cards here leaves your study plan and review dates
+      unchanged.
+    </p>
+    <CourseTabs v-if="unit.units && !inSession" class="views" :tabs="tabs" :current="view" />
     <CourseChallenges
-      v-if="unit.challenges && !inSession"
+      v-if="unit.challenges && !inSession && view === 'challenges'"
       :course-title="unit.title"
       :challenges="unit.challenges"
       :units="unit.units"
     />
     <div class="study-grid">
       <UnitReader
-        v-if="view !== 'case'"
+        v-if="view !== 'challenges'"
         :key="view"
         :course="unit"
         :view="view"
@@ -205,7 +202,8 @@ async function finish() {
         </RouterLink>
       </details>
 
-      <div v-if="view === 'case'" class="reading">
+      <div v-if="view === 'challenges'" class="reading">
+        <p v-if="!inSession && unit.units" class="eyebrow">Case study</p>
         <section class="panel lesson" aria-labelledby="lesson-title">
           <h2 id="lesson-title">
             <span class="step" aria-hidden="true">1</span>
@@ -289,7 +287,7 @@ async function finish() {
       </div>
 
       <MaterialFlashcards
-        v-if="view === 'case' && (!inSession || revealed)"
+        v-if="view === 'challenges' && (!inSession || revealed)"
         class="panel recall"
         heading="h2"
         :cards="caseCards"
@@ -302,7 +300,7 @@ async function finish() {
           }}
         </p>
       </MaterialFlashcards>
-      <aside v-if="unit.units && view !== 'case' && !inSession" class="panel recall next">
+      <aside v-if="unit.units && view !== 'challenges' && !inSession" class="panel recall next">
         <h2>Study plan</h2>
         <p>
           {{
@@ -335,38 +333,8 @@ async function finish() {
 </template>
 
 <style scoped>
-.views {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 5px;
-  background: #e9eee7;
-  border-radius: 17px;
-  gap: 4px;
-}
-.views a {
-  text-decoration: none;
-  text-align: center;
+.hint {
   font-size: 14px;
-  font-weight: 710;
-  color: var(--color-text);
-  border-radius: 12px;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-}
-.views a:hover {
-  background: #ffffff85;
-}
-.views [aria-current='page'] {
-  color: #15523d;
-  background: white;
-  box-shadow: 0 1px 5px #16392f16;
-}
-.views span {
-  font-size: 12px;
-  opacity: 0.76;
 }
 .goal,
 .next p {
@@ -654,9 +622,6 @@ textarea[readonly] {
   .art {
     grid-row: 1;
     max-height: 50px;
-  }
-  .views {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .goal,
   .page-title,

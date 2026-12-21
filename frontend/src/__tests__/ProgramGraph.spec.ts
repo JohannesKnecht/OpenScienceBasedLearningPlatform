@@ -59,7 +59,10 @@ it('groups courses in plan order and includes courses that no later course requi
 it('preserves school grade navigation and labels medicine from semester one', async () => {
   const { view, progress } = openPlan('field-school')
   expect(view.get('h3').text()).toBe('Kindergarten')
-  expect(view.find('[data-node="school-math"]').exists()).toBe(false)
+  expect(view.find('[data-node="school-math"]').exists()).toBe(true)
+  await view.get('[data-node="school-life"]').trigger('click')
+  expect(view.get('aside a').attributes('href')).toBe('/courses/school-life?field=field-school')
+  await view.get('[data-node="school-life"]').trigger('click')
   await view.get('[data-node="school-grade-1"]').trigger('click')
   expect(view.get('aside a').attributes('href')).toBe('/courses/module/school-grade-1')
   await view.get('aside button').trigger('click')

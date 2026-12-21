@@ -1538,6 +1538,24 @@
         ]
       },
       {
+        "title": "Does a missing point leave a missing height?",
+        "task": "A drawing shows two straight pieces of the graph of $P$. The first runs from a hollow dot at $(0,0)$ to a hollow dot at $(3,12)$. The second runs from a filled dot at $(3,9)$ to a filled dot at $(6,18)$. Both pieces include all points between their ends. Find the rule on each piece and state the domain. A student says twelve cannot be in the range because the dot at $(3,12)$ is hollow. Test that claim and find the full range.",
+        "targets": {
+          "school-pieces": [
+            "school-function",
+            "school-domain",
+            "school-line",
+            "school-inequality"
+          ]
+        },
+        "checks": [
+          "On the first line the height rises twelve as the input rises three. The slope is four. The line passes through the origin when extended, so $P(x)=4x$ for $0<x<3$. Neither end is included.",
+          "The second slope is $(18-9)/(6-3)=3$. Since $3\\cdot3=9$, the line needs no extra constant. Use $P(x)=3x$ for $3\\le x\\le 6$. Together the pieces cover $0<x\\le 6$. Only the second piece includes input three.",
+          "The missing point at input three does not remove twelve from the range. On the second piece $P(4)=3\\cdot4=12$, so $(4,12)$ belongs to the graph.",
+          "The first piece reaches every height strictly between zero and twelve. The second reaches every height from nine through eighteen, including both ends. They overlap, so the full range is $0<y\\le 18$."
+        ]
+      },
+      {
         "title": "A support for a curved reflector",
         "task": "A workshop makes a reflector. In a vertical slice, let $x$ be the signed horizontal distance from the centre and $y$ the height above the lowest point, both in centimetres. The profile follows $y=ax^2$ from $x=-4$ to $x=4$. Each rim is $2$ cm above the lowest point. A straight support under the reflector may touch it but must never rise above the profile. Treat every piece as having zero thickness.",
         "targets": {
@@ -1556,15 +1574,15 @@
             "solution": "The profile rises from the centre, so $a$ is positive. At the right rim $2=16a$, which gives $a=\\frac18$. Squaring removes the sign, so $y(-4)=y(4)=2$. The centre lies at height zero as required."
           },
           {
-            "prompt": "Use $y=\\frac{x^2}{8}$. A proposed bar follows $y=1+\\frac x4$ across the full width. Find both intersections, including their heights. Does contact at both points guarantee the bar fits underneath?",
-            "solution": "Equating heights and multiplying by $8$ gives $$x^2-2x-8=(x-4)(x+2)=0.$$ The intersections are $(-2,\\frac12)$ and $(4,2)$. At $x=0$ the bar has height $1$ while the reflector has height $0$. The bar cuts through the required space. Two contacts alone cannot certify clearance."
+            "prompt": "Use $y=\\frac{x^2}{8}$. A proposed bar follows $y=1+\\frac x4$ across the full width. Find the two points where the bar and curve meet. Give both coordinates. Does contact at both points guarantee the bar fits underneath?",
+            "solution": "Equating heights and multiplying by $8$ gives $$x^2-2x-8=(x-4)(x+2)=0.$$ The two points are $(-2,\\frac12)$ and $(4,2)$. At $x=0$ the bar has height $1$ while the reflector has height $0$. The bar cuts through the required space. Touching twice does not show the bar stays below the curve."
           },
           {
             "prompt": "For $y=\\frac{x^2}{8}$ a technician uses the straight line through the points at $x=2$ and $x=4$ to estimate the local slope at $2$. Find that estimate. Derive the tangent slope at $2$ by moving the second point closer. How large is the error?",
             "solution": "The estimated slope is $(2-\\frac12)/(4-2)=\\frac34$. Move the second point to $2+h$ with $h\\ne0$. The new slope is $$\\frac{(2+h)^2-4}{8h}=\\frac{4+h}{8}.$$ As $h$ approaches zero the slope tends to $\\frac12$. The estimate was too large by $\\frac14$. Substituting zero before cancelling would have divided by zero."
           },
           {
-            "prompt": "For the profile $y=\\frac{x^2}{8}$, consider supports $y=mx+b$ with $-1\\le m\\le1$. For any fixed $m$ in this range, find the largest allowed $b$. Prove that the support fits everywhere by rewriting the gap using $(x-4m)^2$. Check the horizontal case and both extreme slopes.",
+            "prompt": "For the profile $y=\\frac{x^2}{8}$, consider supports $y=mx+b$ with $-1\\le m\\le1$. For any fixed $m$ between those bounds, find the largest allowed $b$. Prove that the support fits everywhere by rewriting the gap using $(x-4m)^2$. Check the horizontal case and both extreme slopes.",
             "solution": "The gap in centimetres between the reflector and support is $$\\frac{x^2}{8}-mx-b=\\frac{(x-4m)^2}{8}-2m^2-b.$$ The square is nonnegative and vanishes at $x=4m$, inside the allowed width. The smallest gap is therefore $-2m^2-b$. It stays nonnegative exactly when $b\\le-2m^2$. The highest support has $\\boxed{b=-2m^2}$ and touches at $x=4m$. At $m=0$ it touches the centre at height zero. At $m=1$ or $m=-1$ it has $b=-2$ and touches the corresponding rim at height $2$."
           }
         ]
@@ -1902,6 +1920,472 @@
           {
             "prompt": "The team wants to know whether a matching photograph helps or a changed photograph hurts. Add one condition that can separate these possibilities. Give two different hypothetical results for this condition that would support opposite explanations of the observed 75% versus 55% contrast.",
             "solution": "Within each original group randomly assign a third set of visitors to receive no photograph at test. Keep instructions, delay and scoring fixed. With equally sized original groups, a 55% no-photo rate would put matching 20 points above baseline and changed at baseline. A 75% no-photo rate would put matching at baseline and changed 20 points below. An intermediate rate would allow contributions from both. These comparisons concern reports and still allow a guessing strategy."
+          }
+        ]
+      }
+    ]
+  },
+  "school-measurement": {
+    "entry": "Read short sentences. Add, subtract and use the small times tables. Learn to make sense of measurements and decide which claims the evidence supports.",
+    "glossary": "intro/school-measurement-concepts.json",
+    "challenges": [
+      {
+        "title": "Where the paint stopped",
+        "task": "A drawing shows a straight blue stripe from the 4 cm mark to the 12 cm mark of a ruler. A red stripe starts at 1 cm and ends at 10 cm. A sign says the blue stripe is longer because it reaches a higher number. Decide whether to keep the sign. Where must the blue stripe start to match the red one if it still ends at 12 cm?",
+        "targets": {
+          "measure-k-ruler": [
+            "measure-k-compare"
+          ]
+        },
+        "checks": [
+          "Blue covers 12 − 4 = 8 equal gaps. Red covers 10 − 1 = 9. The red stripe is longer by 1 cm. Change the sign.",
+          "To match 9 cm, start blue at 12 − 9 = 3 cm. Check by counting 9 gaps forward from 3. That lands at 12."
+        ]
+      },
+      {
+        "title": "Two clear jugs",
+        "task": "A picture shows two jugs of water, one narrow and one wide. The mark at the bottom of each is zero. In the first jug, six equal gaps lead to 12 L. In the other, four equal gaps lead to 12 L. The first is filled to its fourth gap and the other to its third. Both thermometers read 15 °C. Which contains more water? Describe the difference and what the temperatures tell you.",
+        "targets": {
+          "measure-k-volume": [
+            "measure-k-scale"
+          ],
+          "measure-k-temperature": [
+            "measure-units"
+          ]
+        },
+        "checks": [
+          "Six jumps of 2 L give 12 L. The first jug holds 4 × 2 = 8 L of water.",
+          "Four jumps of 3 L give 12 L. The second jug holds 3 × 3 = 9 L, or 1 L more.",
+          "Both readings show the same temperature. That tells us how warm the water is. It does not tell us how much is present."
+        ]
+      },
+      {
+        "title": "A shallow pool for a model boat",
+        "task": "A drawing gives the inside lengths of a flat rectangular pool as 0.5 m and 40 cm. Its sides stand straight up. The water should reach a line 30 mm above the bottom. A small machine sends 250 mL of water into the empty pool every second. Find the bottom area in square centimetres and how many litres reach the line. A clock can run the machine for 20 000 ms. Will that be enough?",
+        "targets": {
+          "measure-cubes": [
+            "measure-standard",
+            "measure-prefix",
+            "measure-k-volume",
+            "shape-volume"
+          ]
+        },
+        "checks": [
+          "Use centimetres throughout. The long side is 50 cm, so the area is $50\\times40=2000$ square centimetres. The water must reach a depth of 3 cm.",
+          "The volume up to the line is $2000\\times3=6000$ cubic centimetres. That is 6000 mL, or 6 L.",
+          "A thousand milliseconds make one second. In 20 seconds the machine sends $20\\times250=5000$ millilitres. It will be 1 L short. Four more seconds give the missing litre."
+        ]
+      },
+      {
+        "title": "Which toy rolled farther?",
+        "task": "Two toys rolled down a board onto the same floor. The release point is where a hand let go without pushing. The same hand released both toys at the same point each time. A table lists how far they went beyond the board in cm.\n\nToy A · 6, 8, 7\nToy B · 9, 8, 9\n\nLater a check showed the tool always displayed 2 cm too much, even at zero.",
+        "targets": {
+          "measure-k-repeat": [
+            "measure-k-fair",
+            "measure-k-table"
+          ],
+          "measure-k-bars": [
+            "measure-k-tally"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Which numbers should replace the three readings for each toy? Does correcting the tool also remove all the variation?",
+            "solution": "Subtract 2 cm from every reading. A gives 4, 6, 5 cm. B gives 7, 6, 7 cm. The values for the same toy still vary. A constant error shifted every reading by the same amount."
+          },
+          {
+            "prompt": "Count runs reaching at least 6 cm after the correction. A bar chart uses one square per such run. Describe both bars.",
+            "solution": "Exactly 6 cm counts. Only A’s second run qualifies, so its bar is one square tall. All three of B’s runs qualify. Its bar is three squares tall, two squares taller."
+          },
+          {
+            "prompt": "Someone says B must go farther every time because it is heavier. Which parts of this claim are supported?",
+            "solution": "B reached the goal more often in these runs. On the second run both travelled exactly 6 cm. The table gives no masses or proof of a cause. The word “every” already fails."
+          },
+          {
+            "prompt": "Imagine the tool had added 3 cm to every true distance instead. Would comparing the two readings on one run still work? Would using the same displayed goal of 6 cm still work?",
+            "solution": "Adding the same 3 cm to both distances keeps their order and the gap between them. The goal needs to move too. A true 6 cm would show 9 cm. A reading of 6 cm would mean only 3 cm."
+          }
+        ]
+      }
+    ]
+  },
+  "school-geometry": {
+    "entry": "Read short sentences, add and subtract whole numbers and use small times tables. Learn sharing in School Mathematics before using scale. This course uses flat drawings and simple stacks of cubes.",
+    "glossary": "intro/school-geometry-concepts.json",
+    "challenges": [
+      {
+        "title": "One cut across a floor",
+        "task": "A square floor has three rows of three equal square tiles. Each tile covers one square unit. Four straight rods trace its outside. Choose one corner, then connect it to the opposite corner with another straight rod. A friend says the extra rod makes two squares and doubles the floor area. Test both claims. If possible, find a different straight cut that makes two rectangles.",
+        "targets": {
+          "shape-triangle": [
+            "shape-polygon"
+          ],
+          "shape-area": [
+            "shape-length"
+          ]
+        },
+        "checks": [
+          "Each new piece has the new rod and two old sides around it. That makes two triangles, each with a right angle where the old sides meet.",
+          "The original nine square units are still there. A thin dividing mark changes where we count the parts. It adds no floor.",
+          "Cut straight along the join between the first and second rows. The new rectangles have areas three and six square units, which add back to nine."
+        ]
+      },
+      {
+        "title": "Two paths with one destination",
+        "task": "On a page of equal grid steps, a toy starts at $(2,1)$, facing the top. It goes up three, makes a right quarter turn, goes right four, then makes another right quarter turn and goes down two. Give the total turn in degrees. Find the end, the total distance and a shorter route using only right and up steps. Explain why no route along grid lines could be shorter than yours.",
+        "targets": {
+          "shape-path": [
+            "shape-arrow",
+            "shape-grid"
+          ],
+          "shape-angle": [
+            "shape-turn"
+          ]
+        },
+        "checks": [
+          "The toy reaches $(2,4)$, then $(6,4)$ and finally $(6,2)$. The two right turns add to $90^\\circ+90^\\circ=180^\\circ$, leaving it facing the bottom.",
+          "The toy takes $3+4+2=9$ steps. The net move is four right and one up, so moving four right and then one up takes five steps to the same point.",
+          "Any route needs at least four steps across and at least one step up. A step along a grid line cannot do both. The five-step route reaches this lower limit."
+        ]
+      },
+      {
+        "title": "A model for a tiny stage",
+        "task": "A plan uses one grid step for two real blocks along either edge of a stage. The plan is a rectangle. Its lower left corner is $(1,1)$ and its upper right corner is $(4,3)$. The sides follow grid lines. The stage is built of identical cubes, each one block wide, one block deep and one block tall. There are two full layers with no gaps.",
+        "targets": {
+          "shape-scale": [
+            "shape-path",
+            "school-division"
+          ],
+          "shape-volume": [
+            "shape-area"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Find the two side lengths in grid steps. Why does counting both end marks give the wrong answer?",
+            "solution": "Across, the change from 1 to 4 is three steps. Up, the change from 1 to 3 is two. Count the gaps. Four marks across enclose just three gaps."
+          },
+          {
+            "prompt": "Find the number of cubes touching the ground and the number in the whole stage.",
+            "solution": "The plan stands for six blocks across and four back. Each full layer has $6\\times4=24$ cubes. The bottom 24 touch the ground. Two layers use $24+24=48$ cubes."
+          },
+          {
+            "prompt": "A helper counts six squares on the plan and doubles that count to get twelve floor cubes. Where does this reasoning fail?",
+            "solution": "Each drawn square covers two blocks across and two blocks back, so it stands for four cubes on the floor. All six drawn squares therefore stand for $6\\times4=24$ cubes."
+          },
+          {
+            "prompt": "The same plan now stands for three real blocks per grid step. Keep the two layers. How many cubes now? Explain how to adapt your method for any whole number of blocks per step.",
+            "solution": "The new floor has nine blocks across and six back. Two layers need $9\\times6\\times2=108$ cubes. For any chosen count per step, multiply both drawn side lengths by that count. Multiply the two real lengths for one layer and double for the second."
+          }
+        ]
+      }
+    ]
+  },
+  "school-life": {
+    "entry": "You can read, add, subtract and use a times table. Start with everyday things you can see. Work with pictures, stories and simple models of life.",
+    "glossary": "intro/school-life-concepts.json",
+    "challenges": [
+      {
+        "title": "Two windows onto one pond",
+        "task": "The same tiny pond animal is drawn twice. Each real length of one small square fills two squares in the first drawing and six squares in the second. Its body fills eight squares from end to end in the first drawing. A dark patch on the second drawing spans six squares. Compare the lengths. Does a dark patch prove the animal has a second cell?",
+        "targets": {
+          "life-boundaries": [
+            "life-size"
+          ]
+        },
+        "checks": [
+          "Four real squares fit the body. Four groups of two make eight. In the second drawing those same four groups now take six squares each, giving twenty-four.",
+          "The patch spans just one real square, so four such lengths fit the body. Compare the drawings only after accounting for the different enlargements.",
+          "A patch might be inside a cell. To count separate cells, look for the boundaries that enclose each one. The colour alone cannot tell us."
+        ]
+      },
+      {
+        "title": "A summer with fewer leaves",
+        "task": "Two groups of young trees come from different parents. One group grows in shade, the other in bright light. The shaded trees have fewer leaves. Little green insects eat leaves. Birds eat these insects and also seeds. Does the leaf count prove an inherited difference? Sketch two ways food can reach a bird. Explain why the bird count need not fall by the same amount as the leaf count.",
+        "targets": {
+          "life-web": [
+            "life-plants",
+            "life-habitat"
+          ],
+          "life-traits": [
+            "life-growth"
+          ]
+        },
+        "checks": [
+          "Both parents and light differ. We cannot tell which caused the difference. Comparing both groups under the same light would remove one possible cause.",
+          "Leaves feed insects that feed birds. Seeds can feed the birds directly. Both routes start with plant material.",
+          "Fewer leaves might mean less food for the insects. A bird might switch to seeds. We also lack a rule tying a certain number of leaves to each bird."
+        ]
+      },
+      {
+        "title": "Who sees the spotted moths?",
+        "task": "A moth is a small animal with wings. Birds eat these moths. Some moths have spots from an inherited instruction in their cells. Others have plain wings. On spotted tree trunks a bird turns its head toward plain moths more often. Each kind starts with four adults. Each spotted adult leaves three young that grow up. Each plain adult leaves one. For this story every young moth has the same pattern as its one counted parent. Trace the bird’s response. Could spots become more common here? What if the only spots were dust on the wings? How would you check whether the same pattern wins on plain tree trunks?",
+        "targets": {
+          "life-selection": [
+            "life-variation",
+            "life-inheritance"
+          ],
+          "life-nerves": [
+            "life-tissues"
+          ]
+        },
+        "checks": [
+          "Sensory cells in the eyes detect light from the wings. Messages travel to the brain. Messages from the brain can reach muscles that turn the head. Turning is evidence of a response. It does not show exactly what the bird noticed.",
+          "Four groups of three give twelve spotted young. Four groups of one give four plain young. The equally common patterns have become unequal. The spotted kind is now more common among the young that grow up.",
+          "DNA can carry the instructions that help produce spots. Dust alone would not pass on in DNA. More young from dusty adults would then tell us little about the markings on the next generation.",
+          "A different background might make spots easier to see. Compare how often birds turn toward each pattern there. To test selection also count how many young of each pattern grow up."
+        ]
+      },
+      {
+        "title": "A busy bird and a quiet bird",
+        "task": "A bird has tiny living cells in each wing. They use oxygen. Imagine oxygen as dots on a map. The breathing organs can pass at most eight dots to the blood each turn. The heart and blood vessels can deliver at most six of those dots to the wing. A quiet wing needs four dots per turn. A busy wing needs seven. A turn is one equally long stretch of time. Count only dots sent to this wing.",
+        "targets": {
+          "life-systems": [
+            "life-blood",
+            "life-breathing",
+            "life-tissues"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Draw the path from air to one wing cell. Which parts move the blood?",
+            "solution": "Oxygen passes from air through a thin surface in a breathing organ into the blood. The heart pushes the blood along vessels. Oxygen leaves small vessels near the wing and crosses the cell membrane."
+          },
+          {
+            "prompt": "How many dots could reach the wing over three turns? Is that enough to keep it busy throughout?",
+            "solution": "Only six can finish both parts of the trip each turn. Three groups of six make eighteen. Three groups of seven make twenty-one, so three dots are missing."
+          },
+          {
+            "prompt": "Someone raises the breathing limit from eight to ten. Can the busy wing get enough now? Explain what happens for a quiet wing.",
+            "solution": "The blood still carries at most six. A busy wing still needs one more per turn. A quiet wing needs only four, so both routes can already supply it."
+          },
+          {
+            "prompt": "Return to the original limits. Which single limit would you raise by one to supply the busy wing? Give a rule that works for any two limits.",
+            "solution": "Raise the blood delivery limit to seven. Eight can still enter the blood, and seven can now finish the trip. Both limits must reach the need. The smaller limit decides how much can get through."
+          }
+        ]
+      }
+    ]
+  },
+  "school-society": {
+    "entry": "Start with reading, adding, taking away and the small times tables. Learn how to explain a choice and check an idea about people. All stories use invented records.",
+    "glossary": "intro/school-society-concepts.json",
+    "challenges": [
+      {
+        "title": "Can a free game cost you a turn?",
+        "task": "At a fair each game takes one turn. You have two turns and five coins. A drum game costs four coins, a hoop game costs two and a guessing game is free. Play each game at most once. You want to play hoop most, then drum, then guessing. Which pairs fit both limits? If you must play exactly one game instead, what is the opportunity cost of picking drum?",
+        "targets": {
+          "social-alternative": [
+            "social-resources",
+            "social-budget"
+          ]
+        },
+        "checks": [
+          "Drum and hoop together cost six coins. They fit two turns but exceed the money limit by one coin. Drum with guessing costs four coins and hoop with guessing costs two. Each pair uses both turns.",
+          "If only one game is allowed, hoop and guessing are both possible instead of drum. The best missed game is hoop. Its value to you is the opportunity cost. A free game still takes a turn."
+        ]
+      },
+      {
+        "title": "What does a full bench tell us?",
+        "task": "A child says, “Everyone in our class likes reading outside.” Six children sit outdoors. Four of them are reading. The class has twenty children. Suggest a count of reading that two people could check, a question about liking it and a better way to find out what the whole class thinks.",
+        "targets": {
+          "social-sample": [
+            "social-claim",
+            "social-behaviour"
+          ]
+        },
+        "checks": [
+          "One possible rule is to count each child looking at an open book on their lap at the bell. Two watchers can compare their counts. That rule can miss a child reading a sign.",
+          "Ask each child, “Do you like reading outside?” Include a way to say they are unsure. Looking at a book tells us little about liking it.",
+          "Ask all twenty children, including those indoors. Record unanswered questions too. The six outdoors may already prefer to be there."
+        ]
+      },
+      {
+        "title": "A sign at the toy table",
+        "task": "A class shop sells toy boats. Every visitor has six coins and time for one toy. A boat is four coins, a ball is five and a kite is seven. Lee likes the kite most, then the ball, then the boat. Before lunch a small sign says BOATS. After lunch a large sign says BOATS. Each time ten different children visit. Two buy a boat before lunch and six after. A helper says, “The large sign made four more children buy boats.”",
+        "targets": {
+          "social-alternative": [
+            "social-money"
+          ],
+          "social-evidence": [
+            "social-compare",
+            "social-sample"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Which toys can Lee buy? If Lee takes a boat, what is the best missed use of the turn?",
+            "solution": "The boat leaves two coins and the ball leaves one. The kite is out of reach, even though Lee likes it most. Taking the boat gives up the chance to get the ball."
+          },
+          {
+            "prompt": "Write a counting rule for the helper. Apply it to compare the two sets of ten.",
+            "solution": "Count a child once if the child hands over four coins and receives a boat. Two before and six after means four more buyers after lunch. The sets are the same size."
+          },
+          {
+            "prompt": "Give another story that fits the counts even if the sign makes no difference. How far can the helper's claim go?",
+            "solution": "The later visitors might already want boats more. Lunch time also changed. The records show a difference between the two sets of visitors. They cannot say how many would have bought a boat under the other sign."
+          },
+          {
+            "prompt": "Plan a fairer check for next week. What extra information would you need before speaking for the whole school?",
+            "solution": "Use two otherwise matching tables at the same time with the same prices and toys. Shuffle equal numbers of tickets sending children to the two signs. Count buyers by the same rule and repeat. If only toy fans took part, learn from other children too. Offer children across the school a chance to take part."
+          }
+        ]
+      }
+    ]
+  },
+  "school-matter": {
+    "entry": "Start with reading, adding, subtracting and the small times tables. Learn to compare materials and reason with pictures of tiny parts. All changes here are stories or drawings.",
+    "glossary": "intro/school-matter-concepts.json",
+    "challenges": [
+      {
+        "title": "Sorting a box of beads",
+        "task": "A box holds solid red beads and solid white beads made of two different pure substances. Each red bead has mass 3 g. Each white bead has mass 2 g. Six beads together have mass 15 g. How many of each colour are there? The beads pour out like water. Does that show each bead is liquid? Would sorting by colour make new substances?",
+        "targets": {
+          "matter-mixture": [
+            "matter-state",
+            "matter-substance"
+          ],
+          "matter-mass": [
+            "matter-material"
+          ]
+        },
+        "checks": [
+          "Six white beads would have mass 12 g. Each swap of a white bead for a red one adds 1 g. To gain 3 g takes three swaps. Three beads of each colour give 9 g plus 6 g.",
+          "Each bead keeps its own shape. The whole pile changes shape because separate solid beads can move past one another.",
+          "Sorting separates the two substances in the mixture. Each bead keeps its material as well as its shape."
+        ]
+      },
+      {
+        "title": "The missing ice",
+        "task": "An artist draws a closed clear box containing only pure water as ice and liquid. Each dot stands for one water molecule. At first 7 dots are in the ice and 5 in the liquid. The next picture shows 3 dots in ice and 7 in liquid. All remaining water is gas. No atoms have changed partners. Complete the drawing and decide how many substances are present.",
+        "targets": {
+          "matter-change": [
+            "matter-phase",
+            "matter-formula",
+            "matter-mixture"
+          ]
+        },
+        "checks": [
+          "There were 12 water molecules. The second picture shows 10 in ice and liquid, leaving two in the gas. Draw two more dots spread out in the space above the liquid.",
+          "All the molecules still have the same atoms joined in the same way. The three states here belong to one substance.",
+          "A second sort of molecule mixed through the water would change the purity story. Extra space between dots alone would not."
+        ]
+      },
+      {
+        "title": "A drawing that cannot be right",
+        "task": "In a story, X and Y stand for two invented elements. A closed box starts with three X₂ molecules and two Y₂ molecules. Each time one X₂ meets one Y₂, their atoms change partners to make two XY molecules. Each XY has one X joined to one Y. This happens as many times as it can. Nothing else changes.",
+        "targets": {
+          "matter-balance": [
+            "matter-formula",
+            "matter-change"
+          ],
+          "matter-mixture": [
+            "matter-substance"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Count the atoms of each element before anything changes. Does a single XY molecule have the same number of atoms as a single X₂?",
+            "solution": "Each X₂ supplies two X atoms, giving 6 X. Each Y₂ supplies two Y atoms, giving 4 Y. Both XY and X₂ contain two atoms. Their kinds are different."
+          },
+          {
+            "prompt": "Draw the final groups in words. How many substances remain?",
+            "solution": "Two Y₂ groups can join two X₂ groups in two changes. These make four XY groups. One X₂ has no partner. The leftover X₂ and new XY make a mixture of two substances."
+          },
+          {
+            "prompt": "A different drawing shows five XY molecules and nothing else. It has ten atoms. Show exactly what is wrong.",
+            "solution": "It has five X and five Y. One X went missing and an extra Y appeared. The matching total hides an impossible change of element."
+          },
+          {
+            "prompt": "The same story starts again with three X₂ but now an unknown number of Y₂. Exactly two XY form and at least one X₂ is left. How many Y₂ were present? Explain why there is only one possible count.",
+            "solution": "One change makes two XY and uses one Y₂. With no Y₂ the change could not start. If there had been a second Y₂, a remaining X₂ would have allowed a second change. There was exactly one Y₂."
+          }
+        ]
+      }
+    ]
+  },
+  "school-physics": {
+    "entry": "Read short sentences, add, subtract and use small times tables. Learn to measure and share quantities as the course introduces them. Use imagined scenes and simple models.",
+    "glossary": "intro/school-physics-concepts.json",
+    "challenges": [
+      {
+        "title": "The missing second at the gate",
+        "task": "A toy cart goes 8 metres along a straight track in 4 seconds. It turns round, waits 1 second and travels 4 metres back in 1 second. Count the turn itself as taking no time. A friend says the cart ended 12 metres from the start and averaged 3 metres per second for the whole trip. Check both claims. Can one picture at the gate tell you whether the cart ever stopped?",
+        "targets": {
+          "motion-change": [
+            "motion-speed",
+            "motion-position"
+          ]
+        },
+        "checks": [
+          "The trip covers 8 plus 4, or 12 metres. The last 4 undo part of the outward trip, so the cart ends only 4 metres from the start.",
+          "The clock runs for 4 plus 1 plus 1, or 6 seconds. Sharing 12 metres across them gives an average speed of 2 metres per second. Six groups of 2 make 12.",
+          "One picture gives a position at one time. The cart could be passing through or waiting there. Pictures taken at several known times can show more of the trip."
+        ]
+      },
+      {
+        "title": "Two messages from the same bell",
+        "task": "A bell rings beside a lamp that flashes at the same moment. In this story light arrives with no noticeable delay. Sound travels one street each second. A watcher sees the flash and hears the bell 3 seconds later. Another watcher in an empty space with no air or other material between them and the bell can still see the flash. What does each watcher learn? Would doubling the loudness halve the wait?",
+        "targets": {
+          "motion-light": [
+            "motion-sound",
+            "motion-waves"
+          ]
+        },
+        "checks": [
+          "The first watcher is 3 streets away on a direct path. Sound covers one street during each of the 3 seconds.",
+          "Light can cross the empty space. Sound needs matter along the way, so the second watcher receives no sound by that path.",
+          "The stated travel rule is one street each second. A louder signal changes what the watcher hears, but the sound still takes 3 seconds on that path."
+        ]
+      },
+      {
+        "title": "The two boxes in a science display",
+        "task": "A drawing shows two tiny dots. Each starts neutral. One electron moves from the red dot to the blue dot, then no more charge crosses the gap. A separate drawing shows two complete loops, each with a battery and a single resistor. The wires have no resistance. Loop A has 6 volts across 2 ohms. Loop B has 9 volts across 3 ohms. Both currents are steady. A visitor says that the dots can no longer pull and that equal currents would mean equal energy in 2 seconds. Test both claims. Which resistor receives more energy in those 2 seconds, and by how much?",
+        "targets": {
+          "motion-resistance": [
+            "motion-voltage",
+            "motion-charge",
+            "motion-current"
+          ]
+        },
+        "checks": [
+          "Red lost a negative charge and is now positive. Blue gained that charge and is negative. The dots still pull across the gap. They do not need a continuing flow of charge to do so.",
+          "In A, three groups of 2 volts make 6 volts. In B, three groups of 3 volts make 9 volts. Each current is 3 amperes. In 2 seconds, 6 coulombs pass through each resistor.",
+          "Each coulomb delivers 6 joules in A and 9 in B. Six groups give 36 joules for A and 54 for B. Resistor B receives 18 joules more. Equal currents give equal charge in the same time, but the energy per coulomb here differs."
+        ]
+      },
+      {
+        "title": "The fairground box",
+        "task": "A box hangs from a rope. Its mass is 2 kilograms. Each kilogram weighs 10 newtons here. A motor pulls on the rope. A separate little lamp and the motor share one loop with a battery and a switch. There are no other paths. Marks on the wall show the height of the box in metres. During a steady climb the box passes the mark at 1 metre when the clock reads 2 seconds and reaches 7 metres at 5 seconds.",
+        "targets": {
+          "motion-weight": [
+            "motion-mass",
+            "motion-force"
+          ],
+          "motion-heat": [
+            "motion-energy"
+          ],
+          "motion-magnet": [
+            "motion-current",
+            "motion-circuit"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "The box goes straight up at a steady speed. Only the rope and gravity act on it. How hard must the rope pull? Explain why moving up does not settle the answer by itself.",
+            "solution": "Two groups of 10 give a downward weight of 20 newtons. Steady straight travel needs balanced forces, so the rope pulls up with 20 newtons. A box going up could also be speeding up or slowing down."
+          },
+          {
+            "prompt": "Use the two marks and clock readings to find the average speed during the climb. Check it by rebuilding the final height.",
+            "solution": "From 1 metre to 7 metres is 6 metres. From 2 seconds to 5 seconds is 3 seconds. Sharing 6 into 3 equal groups gives 2 metres per second. Starting at 1 metre and adding 2 three times gives 7."
+          },
+          {
+            "prompt": "The lamp goes dark. A friend says the switch must be open. Give a different cause that would stop current in this loop. How could a nearby compass give evidence of current before the fault?",
+            "solution": "A break in the wire anywhere in this single loop also stops the flow. A compass needle changing its direction when current starts can reveal the magnetic effect of the wire. That alone cannot locate a break."
+          },
+          {
+            "prompt": "A second lift stores 8 joules in a raised box from 13 joules supplied by its battery. All the remaining energy warms the motor. How much energy goes there? If the motor then warms a cooler room, how much of that energy could reach the room at most?",
+            "solution": "Of the 13 joules, 8 are stored by raising the box. That leaves 5 joules in the motor. At most those 5 joules can pass to the room from this warming. Counting the 5 in both places at once would count the same energy twice."
           }
         ]
       }

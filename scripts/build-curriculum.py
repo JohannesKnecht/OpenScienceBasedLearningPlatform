@@ -9,8 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "frontend/src/content/curriculum.json"
 sys.path.insert(0, str(ROOT / "python"))
 from osblp.curriculum import compile_file, encode_curriculum  # noqa: E402
-
-
+from osblp.entry_paths import check_starting_points  # noqa: E402
 from osblp.path_terms import audit_paths  # noqa: E402
 
 
@@ -23,6 +22,10 @@ def main():
     if set(manifest["bachelor"]) != set(manifest["programs"]):
         parser.error("Provide lessons for every field")
     catalog = compile_file(path, learner=True)
+    try:
+        check_starting_points(catalog, path.parent)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
     # Everything added after the compact catalog must have an explanation,
     # worked reasoning and a check. Retire each legacy entry as it is expanded.
     compact = json.loads((path.parent / "compact-lessons.json").read_text())

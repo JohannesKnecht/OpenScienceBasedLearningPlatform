@@ -25,7 +25,7 @@ describe('open course contents', () => {
   it('covers every public lesson, assessment and course card without touching progress', () => {
     const { workspace, learning, persistence } = create()
     const before = JSON.stringify(workspace.progress.progressState)
-    expect(curriculum.courses).toHaveLength(21)
+    expect(curriculum.courses).toHaveLength(27)
     expect(curriculum.degreeModules!.length).toBeGreaterThanOrEqual(357)
     for (const id of [
       'civil-engineering',
@@ -36,12 +36,12 @@ describe('open course contents', () => {
     ]) {
       const topics = courseContents(workspace, id)
       expect(topics).toHaveLength(6)
-      expect(topics[0]!.lesson.prerequisiteSkillIds).toEqual([])
+      expect(topics[0]!.lesson.prerequisiteSkillIds.length).toBeGreaterThan(0)
       expect(topics.every((row) => row.cards.length >= 3 && row.questions.length === 6)).toBe(true)
       expect(workspace.catalog.getCourse(id)!.challenges).toHaveLength(3)
     }
     const school = courseContents(workspace, 'school-math')
-    expect(school).toHaveLength(30)
+    expect(school).toHaveLength(40)
     expect(school[0]!.lesson.prerequisiteSkillIds).toEqual([])
     expect(school.every((row) => row.cards.length >= 3 && row.questions.length === 6)).toBe(true)
     for (const id of ['machine-learning', 'artificial-intelligence']) {
@@ -60,7 +60,28 @@ describe('open course contents', () => {
       expect(new Set(ids).size).toBe(ids.length)
       return contents
     })
-    expect(rows.map(({ lesson }) => lesson)).toEqual(curriculum.lessons)
+    const sorted = (a: { id: string }, b: { id: string }) => a.id.localeCompare(b.id)
+    expect(rows.map(({ lesson }) => lesson).sort(sorted)).toEqual(
+      [...curriculum.lessons].sort(sorted),
+    )
+    const seen = new Set<string>()
+    for (const lesson of curriculum.lessons) {
+      expect(lesson.prerequisiteSkillIds.every((id) => seen.has(id))).toBe(true)
+      lesson.skillIds.forEach((id) => seen.add(id))
+    }
+    for (const id of [
+      'school-life',
+      'school-physics',
+      'school-geometry',
+      'school-society',
+      'school-measurement',
+      'school-matter',
+    ]) {
+      const topics = courseContents(workspace, id)
+      expect(topics.length).toBeGreaterThanOrEqual(14)
+      expect(topics.every((row) => row.cards.length >= 2 && row.questions.length === 6)).toBe(true)
+      expect(workspace.catalog.getCourse(id)!.challenges!.length).toBeGreaterThanOrEqual(3)
+    }
     expect(
       rows.every(({ lesson, questions }) =>
         questions.every(({ item }) => lesson.skillIds.includes(item.skillId)),

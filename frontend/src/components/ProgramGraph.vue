@@ -28,7 +28,7 @@ const levels = computed(() => {
     if (!terms.has(item.semester)) terms.set(item.semester, [])
     terms.get(item.semester)!.push(item)
   }
-  if (props.fieldId !== 'field-school') {
+  if (props.fieldId !== 'field-school' || track?.grades) {
     // Older plans can omit a course that a later module explicitly requires.
     const ids = new Set([...(track?.courseIds ?? []), ...modules.value.flatMap((m) => m.requires)])
     for (const id of ids) {
@@ -45,7 +45,7 @@ const levels = computed(() => {
       add({
         id,
         title: course.title,
-        semester: track?.semesters?.[id] ?? 1,
+        semester: track?.grades?.[id] ?? track?.semesters?.[id] ?? 1,
         requires: [...requires],
         lessonIds,
       })

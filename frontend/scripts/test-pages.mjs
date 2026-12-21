@@ -96,9 +96,8 @@ async function checkBrowser(engine, width) {
         await page.setViewportSize({ width: 320, height: 844 })
         await page.goto(site + '#/courses/module/cs-algorithms')
         await page.locator('.chapter').nth(18).waitFor()
-        await page
-          .locator('.chapter')
-          .evaluateAll((rows) => rows.forEach((row) => (row.open = true)))
+        await press(page.getByRole('button', { name: 'Expand all' }))
+        await page.locator('.chapter .explanation').nth(18).waitFor()
         await page.evaluate(() => document.fonts.ready)
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
       }
@@ -188,6 +187,12 @@ async function checkBrowser(engine, width) {
           assert.equal(await page.locator('h1.page-title').innerText(), course.title)
           const units = page.locator('.chapter')
           assert.equal(await units.count(), course.units.length)
+          const filter = page.getByRole('searchbox', { name: 'Search lessons' })
+          await filter.fill(course.units[0].title)
+          await press(units.first().locator('.topic-title'))
+          await units.first().locator('.explanation').waitFor()
+          await filter.clear()
+          assert.equal(await units.count(), course.units.length)
           if (course.units[0].tutorial) {
             const worked = units.first().locator('.walkthrough')
             assert.equal(
@@ -199,25 +204,22 @@ async function checkBrowser(engine, width) {
             await press(worked.getByRole('button', { name: 'Show all steps' }))
             await worked.getByRole('heading', { name: 'Check the result' }).waitFor()
           }
-          await press(units.last().locator('summary').first())
+          await press(units.last().locator('.topic-title'))
           await units.last().locator('.explanation').waitFor()
           const tabs = page.getByRole('navigation', { name: 'Course contents' })
           await press(tabs.getByRole('link', { name: /^Exercises/ }))
-          await press(
-            page
-              .locator('.chapter[open]')
-              .getByRole('button', { name: 'Show worked solution' })
-              .first(),
-          )
+          await press(units.first().locator('.topic-title'))
+          await press(units.first().getByRole('button', { name: 'Show worked solution' }).first())
           await page.locator('.reasoning').waitFor()
           await press(tabs.getByRole('link', { name: /^Flashcards/ }))
+          await press(page.getByRole('button', { name: 'Expand all' }))
           assert.equal(
             await page.locator('.units .card').count(),
             course.cards.length + course.units.reduce((n, u) => n + u.cards.length, 0),
           )
           await press(page.locator('.units .card summary').last())
           await page.locator('.units .card .answer').last().waitFor()
-          await press(tabs.getByRole('link', { name: 'Case study' }))
+          await press(tabs.getByRole('link', { name: /^Challenges/ }))
           await press(page.getByRole('button', { name: 'Show worked solution' }))
           await page.locator('.comparison').waitFor()
           assert(

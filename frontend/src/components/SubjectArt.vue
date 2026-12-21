@@ -118,7 +118,7 @@ defineProps<{ subject: string }>()
       <path d="M7 58C39 58 39 10 63 10s24 48 55 48" stroke="#d85546" stroke-width="5" />
       <path d="M6 83h112" stroke-width="3.5" />
     </g>
-    <g v-else-if="subject === 'economics'">
+    <g v-else-if="subject === 'economics' || subject === 'school-society'">
       <path d="M12 52 42 23l19 15L88 11l-9-5h32v31l-9-10-40 38-20-16-18 17Z" fill="#60cea2" />
       <g v-for="y in [74, 62, 50]" :key="y" :transform="'translate(87 ' + y + ')'">
         <path d="M-26 0v8a26 8 0 0 0 52 0V0Z" fill="#efa445" />
@@ -138,7 +138,7 @@ defineProps<{ subject: string }>()
       />
       <path d="M42 17q4-4 9-1m21 0q5-3 9 1" stroke="#fff4e6" stroke-width="4" />
     </g>
-    <g v-else-if="subject === 'school-math'">
+    <g v-else-if="subject === 'school-math' || subject === 'school-geometry'">
       <path d="M12 9v76h88ZM28 43v26h30Z" fill="#ffcc58" fill-rule="evenodd" />
       <path d="M12 27h6m-6 10h4m-4 10h6m-6 10h4m-4 10h6M29 85v-6m10 6v-4m10 4v-6m10 6v-4m10 4v-6" />
       <g transform="translate(57 66) rotate(44)">
@@ -157,7 +157,7 @@ defineProps<{ subject: string }>()
       <circle cx="55" cy="30" r="6" fill="white" />
       <path d="M55 38v30" stroke-dasharray="4 5" />
     </g>
-    <g v-else-if="subject === 'physics-1'">
+    <g v-else-if="subject === 'physics-1' || subject === 'school-physics'">
       <circle cx="61" cy="48" r="30" fill="#75c5fa" />
       <path d="M33 40q15 10 22-4t16-16M50 76q-6-12 12-14t15-14" stroke="#2764a1" stroke-width="5" />
       <ellipse cx="61" cy="48" rx="59" ry="15" transform="rotate(-29 61 48)" />
@@ -177,7 +177,7 @@ defineProps<{ subject: string }>()
       <circle cx="109" cy="44" r="6" fill="white" />
       <circle cx="43" cy="87" r="6" fill="#ffcb53" />
     </g>
-    <g v-else-if="subject === 'chemistry'">
+    <g v-else-if="subject === 'chemistry' || subject === 'school-matter'">
       <path d="M20 67 62 34l42 33" stroke-width="12" />
       <path d="M20 67 62 34l42 33" stroke="#88accc" stroke-width="7" />
       <circle cx="62" cy="34" r="24" fill="#ff7277" />
@@ -186,7 +186,7 @@ defineProps<{ subject: string }>()
       <path d="M47 31q2-10 13-12" stroke="white" stroke-width="4" />
       <path d="M21 75q6-1 7-7m77 7q6-1 7-7" stroke="#97c9f3" stroke-width="4" />
     </g>
-    <g v-else-if="subject === 'biology'">
+    <g v-else-if="subject === 'biology' || subject === 'school-life'">
       <path d="M29 70C10 17 74 28 103 7c5 54-22 92-74 63Z" fill="#b9ed75" />
       <path d="M29 70Q73 42 103 7c5 54-22 92-74 63Z" fill="#49c58e" />
       <path d="M12 85Q21 76 29 70" stroke-width="5" />
@@ -233,7 +233,7 @@ defineProps<{ subject: string }>()
       <circle cx="89" cy="76" r="10" fill="#77c3fa" />
       <circle cx="110" cy="40" r="10" fill="#ffcf54" />
     </g>
-    <g v-else-if="subject === 'measurement'">
+    <g v-else-if="subject === 'measurement' || subject === 'school-measurement'">
       <path d="M10 58a52 52 0 0 1 104 0v19q0 9-9 9H19q-9 0-9-9Z" fill="#70bdf3" />
       <path d="M18 58a44 44 0 0 1 88 0v13H18Z" fill="#fffcf4" />
       <path d="M25 57h7m-4-14 4 2m4-14 5 5m7-13 2 4m12-7v8m14-5-2 4m23 16-4 2m6 12h-7" />

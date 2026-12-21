@@ -51,12 +51,26 @@ describe('guided session planner', () => {
     }
     expect(next()).toBe('program')
     complete('program')
-    expect(next()).toBe('bio-cell')
-    complete('bio-cell')
+    expect(next()).toBe('life-living')
+    complete('life-living')
     expect(next()).toBe('input-output')
     w.progress.toggleSelection(['program', 'input-output'])
-    expect(next()).toBe('bio-tissue')
+    expect(next()).toBe('life-parts')
     expect(w.progress.isSkillMastered('program')).toBe(true)
+  })
+
+  it('starts biology with signs of life and brings in measurement only when needed', () => {
+    const w = workspace()
+    const targets = w.catalog.getOrderedCourseLessons('biology').map((l) => l.id)
+    w.progress.toggleSelection(targets)
+    const path = w.progress.targetPathLessonIds.value
+    expect(path.slice(0, 3)).toEqual(['life-living', 'life-parts', 'measure-k-observe'])
+    expect(path.indexOf('measure-k-ruler')).toBeLessThan(path.indexOf('life-size'))
+    expect(path.indexOf('life-size')).toBeLessThan(path.indexOf('bio-cell'))
+    expect(path.indexOf('school-counting')).toBeGreaterThan(path.indexOf('bio-cell'))
+    expect(new Set(path).size).toBe(path.length)
+    expect(w.progress.getLessonState('bio-cell')).toBe('locked')
+    expect(studyPlan(w, {}, 0).nextLesson?.id).toBe('life-living')
   })
 
   it('pins a lesson across new cards, reloads and course switches until local midnight', () => {
@@ -87,7 +101,7 @@ describe('guided session planner', () => {
     w.progress.setLearningGoal(['bio-cell'])
     w.progress.startDailyLesson('lesson:bio-cell', now)
     expect(selectStudyStep(w, schedule, now + 5000)).toEqual({ kind: 'done' })
-    expect(studyPlan(w, schedule, now + 60000).nextLesson?.id).toBe('bio-cell')
+    expect(studyPlan(w, schedule, now + 60000).nextLesson?.id).toBe('life-living')
   })
   it('keeps new cards attached to the next lesson and clears every overdue item first', () => {
     const w = workspace()

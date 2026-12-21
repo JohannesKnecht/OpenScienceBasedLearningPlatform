@@ -327,10 +327,9 @@ describe('unified graph', () => {
     try {
       const view = await open('/graph')
       const lanes = view.findAll('.column').map((column) => column.attributes('data-lane'))
-      // Mechanical engineering and K–12 share foundation courses with other fields.
+      // Mechanical engineering shares its introductory courses with other fields.
       const fields = allTracks.filter(
-        (track) =>
-          track.tags.includes('first-semester') && !['field-me', 'field-school'].includes(track.id),
+        (track) => track.tags.includes('first-semester') && track.id !== 'field-me',
       )
       expect(lanes.map((lane) => 'field-' + lane).sort()).toEqual(fields.map((f) => f.id).sort())
       for (const field of fields) {

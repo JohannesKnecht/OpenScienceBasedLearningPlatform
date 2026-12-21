@@ -6,7 +6,8 @@
     "objective": "Simplify products, quotients and nested powers with a common nonzero base and integer exponents.",
     "prerequisites": [
       "school-variable",
-      "school-fractions"
+      "school-sign-products",
+      "school-fraction-products"
     ],
     "estimatedMinutes": 10,
     "source": {
@@ -100,6 +101,233 @@
         "$\\frac{1}{6}$"
       ],
       "explanation": "A negative exponent places the power under 1. Three factors of 2 give 8."
+    }
+  },
+  {
+    "id": "school-binomial",
+    "title": "Two pairs of terms",
+    "shortTitle": "Two pairs of terms",
+    "objective": "Use distribution twice to multiply two sums, then explain the middle term when a sum is squared.",
+    "prerequisites": [
+      "school-distribute",
+      "school-powers"
+    ],
+    "estimatedMinutes": 7,
+    "source": {
+      "label": "Wikipedia · Binomial (polynomial)",
+      "url": "https://en.wikipedia.org/wiki/Binomial_(polynomial)"
+    },
+    "definitions": [
+      {
+        "term": "Binomial",
+        "meaning": "A binomial is an expression with two terms joined by addition or subtraction, such as $x+3$. A term is one part of that sum or difference.",
+        "question": "How many terms are in $a+b$?",
+        "answer": "Two."
+      },
+      {
+        "term": "Square of a sum",
+        "meaning": "The square of a sum multiplies the whole sum by itself. Each term multiplies both terms in the other copy.",
+        "question": "Which term joins $a^2$ and $b^2$ in the expansion of $(a+b)^2$?",
+        "answer": "$2ab$."
+      }
+    ],
+    "introduction": "A board game gives you $x+2$ points in each of $x+2$ rounds. Would counting $x^2+4$ points pay you in full?",
+    "explanation": [
+      "Two sets of brackets side by side mean multiplication. In $(x+2)(x+3)$, think of the second bracket as a single amount. Distribute the first bracket to get $x(x+3)+2(x+3)$. Both parts still multiply the full second amount.",
+      "Now open those brackets too. You get $x^2+3x+2x+6$. Every term on the left has met every term on the right once. Combine the two counts of $x$ to get $x^2+5x+6$.",
+      "To square $a+b$, write two copies. Multiplication gives $a^2+ab+ba+b^2$. The letters side by side mean multiplication, so $ab$ and $ba$ have the same value. Together they give $2ab$. For the game, you get $x^2+4x+4$, including the missing $4x$ points.",
+      "Keep a subtraction sign with its term. For $(x-2)^2$ the two middle products each give $-2x$. The last is $(-2)\\times(-2)=4$, so the result is $x^2-4x+4$."
+    ],
+    "example": {
+      "prompt": "Expand $(x+4)(x-3)$. A friend gets $x^2-12$. How can you check whether any term is missing?",
+      "steps": [
+        "The four must multiply both terms, including negative three. Keep the second bracket intact in both places.",
+        "The terms $-3x$ and $4x$ leave one copy of $x$. The remaining products are $x^2$ and $-12$.",
+        "The brackets give six times negative one. The expansion $x^2+x-12$ gives $4+2-12=-6$ too. Omitting the middle term gives negative eight, so that shortcut fails."
+      ],
+      "trace": [
+        {
+          "instruction": "Multiply each term in the first bracket by the full second bracket.",
+          "label": "First step",
+          "result": "$x(x-3)+4(x-3)$",
+          "alternative": "$x(x-3)+4x$"
+        },
+        {
+          "instruction": "Collect the products containing one copy of the variable.",
+          "label": "Middle term",
+          "result": "$x$",
+          "alternative": "$-7x$"
+        },
+        {
+          "instruction": "Try the value two in the original brackets.",
+          "label": "Check",
+          "result": "$-6$",
+          "alternative": "$-8$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which expansion matches $(x+3)^2$?",
+        "choices": [
+          "$x^2+6x+9$",
+          "$x^2+9$",
+          "$x^2+3x+9$"
+        ],
+        "explanation": "Each copy of three multiplies the other copy of $x$. The two products add to $6x$."
+      },
+      {
+        "prompt": "What is the middle term after expanding $(a-5)^2$?",
+        "choices": [
+          "$-10a$",
+          "$10a$",
+          "$-5a$"
+        ],
+        "explanation": "Multiply $a$ by negative five in both orders. The two products have the same negative sign."
+      },
+      {
+        "prompt": "Which expression equals $(t+2)(t+5)$?",
+        "choices": [
+          "$t^2+7t+10$",
+          "$t^2+10t+7$",
+          "$t^2+10$"
+        ],
+        "explanation": "The middle products add to seven copies of $t$. The last product is two times five."
+      }
+    ],
+    "review": {
+      "prompt": "What remains after expanding $(a+h)^2$ and subtracting $a^2$?",
+      "choices": [
+        "$2ah+h^2$",
+        "$h^2$",
+        "$2a+h$"
+      ],
+      "explanation": "Both mixed products remain after removing $a^2$. Their sum is $2ah$, and $h^2$ is still present."
+    },
+    "diagnostic": {
+      "prompt": "Someone writes $(x-4)(x+2)=x^2-8$. Which term must be added to the right side?",
+      "choices": [
+        "$-2x$",
+        "$2x$",
+        "$-6x$"
+      ],
+      "explanation": "Two copies of $x$ and negative four copies combine to negative two copies."
+    }
+  },
+  {
+    "id": "school-difference-squares",
+    "title": "A useful cancellation",
+    "shortTitle": "A useful cancellation",
+    "objective": "Turn a difference of squares into a product and keep track of excluded inputs when simplifying a fraction.",
+    "prerequisites": [
+      "school-binomial"
+    ],
+    "estimatedMinutes": 7,
+    "source": {
+      "label": "Wikipedia · Difference of two squares",
+      "url": "https://en.wikipedia.org/wiki/Difference_of_two_squares"
+    },
+    "definitions": [
+      {
+        "term": "Difference of squares",
+        "meaning": "Subtracting one square from another gives a difference of squares. It has the form $a^2-b^2$.",
+        "question": "Which product equals $a^2-b^2$ for all values of $a$ and $b$?",
+        "answer": "$(a-b)(a+b)$."
+      },
+      {
+        "term": "Factoring",
+        "meaning": "Factoring rewrites an expression as a product of factors. Expanding that product checks the result.",
+        "question": "Which operation turns a sum or difference into an equal product?",
+        "answer": "Factoring."
+      },
+      {
+        "term": "Cancelling a factor",
+        "meaning": "Cancelling divides the whole numerator and the whole denominator by the same nonzero factor.",
+        "question": "What value must a shared factor never have when you cancel it?",
+        "answer": "Zero."
+      }
+    ],
+    "introduction": "Can you multiply nineteen by twenty-one using just twenty times twenty and one subtraction?",
+    "explanation": [
+      "Start with two equal numbers and change them by the same amount in opposite directions. One becomes $a-b$ and the other $a+b$. Multiply the brackets to get $a^2+ab-ba-b^2$. The middle terms add to zero. This leaves $a^2-b^2$.",
+      "Take twenty as the starting number and change it by one each way. The product $19\\times21$ becomes $20^2-1^2=399$. The two changes almost balance. The square of the change tells you exactly how much the product falls below four hundred.",
+      "Read the rule backwards to factor $x^2-9$. Since nine is three squared, the product is $(x-3)(x+3)$. This is different from $(x-3)^2$, where both middle terms have the same sign.",
+      "A fraction may have a whole bracket as a factor. For $\\frac{(x-3)(x+3)}{x-3}$, divide top and bottom by $x-3$ only if that factor is nonzero. The result is $x+3$ for all the allowed values. At three, the original fraction is still undefined because it divides by zero."
+    ],
+    "example": {
+      "prompt": "Simplify $\\frac{t^2-16}{t-4}$ wherever the fraction makes sense. What happens at four?",
+      "steps": [
+        "Sixteen is four squared. Opposite signs give middle terms that add to zero, leaving the required difference.",
+        "Four minus four is zero. At negative four the denominator is negative eight, which is allowed.",
+        "The other bracket is $t+4$. At five the original gives nine divided by one and the new rule gives nine too. This check does not put four back into the original fraction."
+      ],
+      "trace": [
+        {
+          "instruction": "Write the numerator as a product.",
+          "label": "Numerator",
+          "result": "$(t-4)(t+4)$",
+          "alternative": "$(t-4)^2$"
+        },
+        {
+          "instruction": "Name the value that makes the original denominator zero.",
+          "label": "Value left out",
+          "result": "4",
+          "alternative": "$-4$"
+        },
+        {
+          "instruction": "Divide both parts by the common nonzero factor.",
+          "label": "Result on allowed inputs",
+          "result": "$t+4$",
+          "alternative": "$t-4$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which product equals $a^2-25$?",
+        "choices": [
+          "$(a-5)(a+5)$",
+          "$(a-5)^2$",
+          "$(a-25)(a+25)$"
+        ],
+        "explanation": "Use five for the second number because its square is twenty-five. The middle products must have opposite signs."
+      },
+      {
+        "prompt": "How far below $30^2$ is the product $28\\times32$?",
+        "choices": [
+          "4",
+          "2",
+          "8"
+        ],
+        "explanation": "Each number differs from thirty by two. The product falls short by two squared."
+      },
+      {
+        "prompt": "For $x$ different from negative two, what is $\\frac{x^2-4}{x+2}$?",
+        "choices": [
+          "$x-2$",
+          "$x+2$",
+          "$x-4$"
+        ],
+        "explanation": "Factor the top as $(x-2)(x+2)$. The excluded value keeps the shared factor nonzero."
+      }
+    ],
+    "review": {
+      "prompt": "A learner cancels $x-6$ from $\\frac{x^2-36}{x-6}$ and says the original equals twelve at six. What went wrong?",
+      "choices": [
+        "The original divides by zero there",
+        "Six squared is twelve",
+        "The numerator has no such factor"
+      ],
+      "explanation": "The simplified rule gives twelve when fed six. The original fraction cannot accept that input."
+    },
+    "diagnostic": {
+      "prompt": "Which part of $(p-q)(p+q)$ makes the middle terms disappear?",
+      "choices": [
+        "$pq-qp$",
+        "$pq+qp$",
+        "$p^2-q^2$"
+      ],
+      "explanation": "The products $pq$ and $qp$ are equal. Their difference is zero."
     }
   },
   {
@@ -211,7 +439,9 @@
     "objective": "Calculate a side in a right triangle and check whether it could be the longest side.",
     "prerequisites": [
       "school-roots",
-      "school-perimeter"
+      "school-perimeter",
+      "shape-triangle",
+      "school-binomial"
     ],
     "estimatedMinutes": 10,
     "source": {
@@ -534,6 +764,348 @@
     }
   },
   {
+    "id": "school-function",
+    "title": "One answer for each input",
+    "shortTitle": "Function notation",
+    "objective": "Read a function rule, substitute a whole expression and check whether a list of points describes a function.",
+    "prerequisites": [
+      "school-line",
+      "school-powers"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "Wikipedia · Function (mathematics)",
+      "url": "https://en.wikipedia.org/wiki/Function_(mathematics)"
+    },
+    "definitions": [
+      {
+        "term": "Function",
+        "meaning": "A function assigns exactly one result, called the output, to each allowed starting value, called the input.",
+        "question": "How many outputs can a function give one allowed input?",
+        "answer": "Exactly one."
+      },
+      {
+        "term": "Function notation",
+        "meaning": "In $f(x)$ the letter $f$ names the function and the parentheses hold the input $x$. Read it as “f of x”.",
+        "question": "In $g(7)$, which part names the function?",
+        "answer": "The letter $g$."
+      },
+      {
+        "term": "Function value",
+        "meaning": "The function value at a particular input is the output for that input.",
+        "question": "What does $f(3)=8$ tell you about the output for input $3$?",
+        "answer": "The output is $8$."
+      }
+    ],
+    "introduction": "A game doubles your score and adds one point. If you start with five points, could two people following this rule correctly get different scores?",
+    "explanation": [
+      "Give the rule a short name. Write $f(x)=2x+1$. The left side names the result for input $x$. The right side tells you how to find it. Here $f(5)$ means use five in the rule. Only the $2$ in $2x$ multiplies the input. We get $f(5)=2\\cdot5+1=11$.",
+      "You can use a whole expression as input. For $f(a+1)$ replace every $x$ with $(a+1)$. Now $2(a+1)+1=2a+3$. Compare that with $f(a)+1=2a+2$. Adding one before doubling changes the result more than adding it afterwards.",
+      "The graph of a function is the collection of points $(x,f(x))$. The input gives the horizontal position and the output gives the height. Two different heights at one horizontal position would give the same input two outputs. Different inputs can share a height."
+    ],
+    "example": {
+      "prompt": "A rule is $g(x)=x^2-x$. Find the graph points at inputs $-2$ and $3$. Decide whether the results conflict with the function rule.",
+      "steps": [
+        "The square is $(-2)^2=4$. Subtracting $-2$ adds two, so $g(-2)=4+2=6$. The point is $(-2,6)$.",
+        "Substitute three to get $3^2-3=9-3=6$. This gives the point $(3,6)$.",
+        "The inputs differ. Both can lead to six because neither input receives two results."
+      ],
+      "trace": [
+        {
+          "instruction": "Put the first input in both places, keeping its sign inside parentheses.",
+          "label": "What is $g(-2)$?",
+          "result": "$6$",
+          "alternative": "$2$"
+        },
+        {
+          "instruction": "Use the same rule for the second input.",
+          "label": "What is $g(3)$?",
+          "result": "$6$",
+          "alternative": "$12$"
+        },
+        {
+          "instruction": "Compare the first coordinates before comparing the heights.",
+          "label": "Do these points fit a function?",
+          "result": "Yes",
+          "alternative": "No"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A graph includes $(4,9)$. Which second point would rule out a function of $x$?",
+        "choices": [
+          "$(4,2)$",
+          "$(2,9)$",
+          "$(9,4)$"
+        ],
+        "explanation": "A second height at four would assign both nine and two to the same input. A second input giving nine is allowed."
+      },
+      {
+        "prompt": "Use $d(t)=3t-2$. What is the value of $d(-4)$?",
+        "choices": [
+          "$-14$",
+          "$-10$",
+          "$10$"
+        ],
+        "explanation": "Three copies of negative four give negative twelve. Subtracting two moves to negative fourteen."
+      },
+      {
+        "prompt": "A rule is $p(x)=x^2+2x$. Which expression represents $p(a+1)$?",
+        "choices": [
+          "$(a+1)^2+2(a+1)$",
+          "$a^2+2a+1$",
+          "$(a+1)^2+2a$"
+        ],
+        "explanation": "The whole input goes into both places. The first square includes the added one and the second term doubles it too."
+      }
+    ],
+    "review": {
+      "prompt": "For $h(x)=4x+3$, a student reports $h(2)=11$. What point belongs on the graph?",
+      "choices": [
+        "$(2,11)$",
+        "$(11,2)$",
+        "$(4,3)$"
+      ],
+      "explanation": "Two is the input and goes first. The height is $4\\cdot2+3=11$."
+    },
+    "diagnostic": {
+      "prompt": "The points $(-1,5)$, $(0,5)$ and $(1,5)$ are the entire graph. Why can this be a function?",
+      "choices": [
+        "Each input has exactly one height",
+        "All the heights must be different",
+        "The height must equal the input"
+      ],
+      "explanation": "Three different inputs can produce the same result. There is only one point above each allowed input."
+    }
+  },
+  {
+    "id": "school-domain",
+    "title": "Which numbers can go in or come out?",
+    "shortTitle": "Domain and range",
+    "objective": "Use stated restrictions and the rule itself to identify allowed inputs and attainable outputs.",
+    "prerequisites": [
+      "school-function",
+      "school-inequality",
+      "school-roots"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "Wikipedia · Domain of a function",
+      "url": "https://en.wikipedia.org/wiki/Domain_of_a_function"
+    },
+    "definitions": [
+      {
+        "term": "Domain",
+        "meaning": "The domain is the collection of all inputs allowed for a function.",
+        "question": "Which values belong to the domain of a function?",
+        "answer": "All its allowed inputs."
+      },
+      {
+        "term": "Range",
+        "meaning": "The range is the collection of output values actually reached as the input runs through the domain.",
+        "question": "How can you show that a number belongs to the range?",
+        "answer": "Find an allowed input that gives that output."
+      }
+    ],
+    "introduction": "A shelf holds up to four boxes. Each box contains three balls. The rule $b(n)=3n$ accepts $n=5$ on paper. Could the shelf actually hold fifteen balls in these boxes?",
+    "explanation": [
+      "The story limits the input. The shelf allows zero through four whole boxes. List the domain as $\\{0,1,2,3,4\\}$. The braces enclose the members of a collection. The range is $\\{0,3,6,9,12\\}$. It skips some numbers between zero and twelve.",
+      "A calculation can impose a limit too. Work with real numbers, the numbers on the number line. In $q(x)=1/(x-2)$ the input two would require dividing by zero. No number multiplied by zero gives one, so two must be excluded. To exclude an output instead, ask whether any allowed input could give it.",
+      "On a graph, look along the horizontal axis for positions with a point. These inputs form the domain. Look along the vertical axis for heights you can reach. These outputs form the range. List a height just once even if many points reach it."
+    ],
+    "example": {
+      "prompt": "The rule is $s(x)=\\sqrt{x-1}$. Try every input on the number line for which the calculation works. What are the domain and range?",
+      "steps": [
+        "A square is never negative. We need $x-1\\ge 0$. Adding one gives $x\\ge 1$, and $s(1)=0$ works.",
+        "The symbol gives the principal square root, which is zero or positive. At input five the output is two, even though negative two also squares to four.",
+        "Use $x=y^2+1$. It is at least one, so it is allowed. Then $s(x)=\\sqrt{y^2}=y$ for $y\\ge 0$. Every nonnegative height occurs."
+      ],
+      "trace": [
+        {
+          "instruction": "Check what can go under the square root.",
+          "label": "Which inputs work?",
+          "result": "$x\\ge 1$",
+          "alternative": "$x\\ge 0$"
+        },
+        {
+          "instruction": "Recall which square root the symbol selects.",
+          "label": "Can $-2$ be an output?",
+          "result": "No",
+          "alternative": "Yes"
+        },
+        {
+          "instruction": "Try to produce any proposed height $y\\ge 0$.",
+          "label": "What input gives that height?",
+          "result": "$y^2+1$",
+          "alternative": "$y^2-1$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A function has only the points $(1,4)$, $(2,4)$ and $(3,8)$. What is its range?",
+        "choices": [
+          "$\\{4,8\\}$",
+          "$\\{1,2,3\\}$",
+          "$\\{1,2,3,4,8\\}$"
+        ],
+        "explanation": "Read the second coordinates. Four appears twice but is just one possible output."
+      },
+      {
+        "prompt": "The rule $k(x)=5/(x+3)$ has no extra restrictions. Which input is excluded?",
+        "choices": [
+          "$-3$",
+          "$3$",
+          "$0$"
+        ],
+        "explanation": "Putting negative three in the denominator gives $-3+3=0$. The other two inputs give nonzero denominators."
+      },
+      {
+        "prompt": "For $w(x)=x^2$ the domain is only $\\{-2,0,1\\}$. Which number is missing from the range?",
+        "choices": [
+          "$9$",
+          "$4$",
+          "$1$"
+        ],
+        "explanation": "The three outputs are four, zero and one. Getting nine would require three or negative three, neither of which is allowed."
+      }
+    ],
+    "review": {
+      "prompt": "A rule gives $c(n)=4n+2$ points for $n$ completed tasks. Only zero, one or two tasks can be completed. Which score is impossible?",
+      "choices": [
+        "$8$",
+        "$6$",
+        "$10$"
+      ],
+      "explanation": "The scores are two, six and ten. Eight lies between possible scores but no allowed task count gives it."
+    },
+    "diagnostic": {
+      "prompt": "For $u(x)=\\sqrt{5-x}$, what is the largest allowed input on the number line?",
+      "choices": [
+        "$5$",
+        "$0$",
+        "There is no largest input"
+      ],
+      "explanation": "At five the expression under the root is zero. Anything larger makes it negative."
+    }
+  },
+  {
+    "id": "school-pieces",
+    "title": "Which rule owns the boundary?",
+    "shortTitle": "Piecewise functions",
+    "objective": "Match inequality signs to filled and hollow dots, then find the value at a change of rule.",
+    "prerequisites": [
+      "school-domain"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "Wikipedia · Piecewise",
+      "url": "https://en.wikipedia.org/wiki/Piecewise"
+    },
+    "definitions": [
+      {
+        "term": "Piecewise function",
+        "meaning": "A piecewise function uses different rules on different parts of its domain.",
+        "question": "What tells you which rule to use in a piecewise function?",
+        "answer": "The part of the domain containing the input."
+      },
+      {
+        "term": "Open endpoint",
+        "meaning": "An open endpoint is a boundary point left out of that piece, drawn as a hollow dot.",
+        "question": "What does a hollow dot mean on a graph piece?",
+        "answer": "That piece leaves out the marked point."
+      },
+      {
+        "term": "Closed endpoint",
+        "meaning": "A closed endpoint is a boundary point included in that piece, drawn as a filled dot.",
+        "question": "How is an included endpoint marked on a graph?",
+        "answer": "With a filled dot."
+      }
+    ],
+    "introduction": "A shop weighs parcels on a scale. The scale gives a number in kilograms. For a reading below two the shop charges three coins to send a parcel. For a reading of two or more it charges five. Which price goes on a parcel when the scale reads exactly two?",
+    "explanation": [
+      "Suppose the shop accepts readings up to four kilograms. Write $w$ for the reading in kilograms. Use $p(w)=3$ when $0<w<2$ and $p(w)=5$ when $2\\le w\\le 4$. Read the conditions first. At two only the second condition holds.",
+      "Draw the scale reading across and price up. The first piece runs flat at height three from zero to two, with hollow dots at both ends. The second runs flat at height five from two to four, with filled dots at both ends. At input two the filled dot at $(2,5)$ gives the price.",
+      "Check each boundary from both sides. A hollow dot may have a filled dot at a different height for that same input. If no piece includes the input, it is outside the domain. Two filled dots at different heights for one input would break the function rule."
+    ],
+    "example": {
+      "prompt": "A graph follows $g(x)=x+1$ for $-1\\le x<2$ and $g(x)=6-x$ for $2\\le x\\le 5$. Mark both pieces at two. What value does the graph give there?",
+      "steps": [
+        "The first formula would give $2+1=3$. Its condition says strictly less than two. The hollow dot marks where that piece stops.",
+        "The sign $\\le$ allows equality. The second piece includes two and gives $6-2=4$.",
+        "Heights to the left get closer to three. At two the only included height is four. Nearby heights need not give the value at the boundary."
+      ],
+      "trace": [
+        {
+          "instruction": "Extend the first line to its boundary only to locate the dot.",
+          "label": "How should $(2,3)$ be drawn?",
+          "result": "Hollow",
+          "alternative": "Filled"
+        },
+        {
+          "instruction": "Test two against the second condition and use the matching formula.",
+          "label": "Which point is filled?",
+          "result": "$(2,4)$",
+          "alternative": "$(2,3)$"
+        },
+        {
+          "instruction": "Follow the first piece from input one towards two, then read the value at two.",
+          "label": "Which height is actually reached at input two?",
+          "result": "$4$",
+          "alternative": "$3$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A graph has a hollow dot at $(3,7)$ and a filled dot at $(3,2)$. No other points have input three. What is $f(3)$?",
+        "choices": [
+          "$2$",
+          "$7$",
+          "Undefined"
+        ],
+        "explanation": "The filled point belongs to the graph. The hollow point shows where another piece stops without including that point."
+      },
+      {
+        "prompt": "A rule gives $a(x)=2x$ when $x\\le 1$ and $a(x)=x+4$ when $x>1$. What is $a(1)$?",
+        "choices": [
+          "$2$",
+          "$5$",
+          "Both two and five"
+        ],
+        "explanation": "One satisfies the first condition because equality is allowed there. Double one to get two."
+      },
+      {
+        "prompt": "One piece covers $x<0$. The only other piece covers $x>0$. What happens at zero?",
+        "choices": [
+          "Zero is outside the domain",
+          "The output must be zero",
+          "Both pieces give a value there"
+        ],
+        "explanation": "Both tests are strict. Zero passes neither one, so the rule gives no value for it."
+      }
+    ],
+    "review": {
+      "prompt": "Use $h(x)=4$ when $x<3$ and $h(x)=x-1$ when $x\\ge 3$. Which dot is hollow at the join?",
+      "choices": [
+        "$(3,4)$",
+        "$(3,2)$",
+        "$(4,3)$"
+      ],
+      "explanation": "The first piece misses input three and ends at height four. The second piece includes three and reaches height two there."
+    },
+    "diagnostic": {
+      "prompt": "A proposed graph has filled points at $(1,2)$ and $(1,5)$. Can both stay in a function of $x$?",
+      "choices": [
+        "No, one input has two outputs",
+        "Yes, the heights differ",
+        "Yes, both dots are filled"
+      ],
+      "explanation": "An input must give exactly one result. These points give two different results at one."
+    }
+  },
+  {
     "id": "school-quadratic",
     "title": "Solve by factoring or completing a square",
     "shortTitle": "Quadratics",
@@ -541,7 +1113,8 @@
     "prerequisites": [
       "school-equation",
       "school-roots",
-      "school-perimeter"
+      "school-perimeter",
+      "school-difference-squares"
     ],
     "estimatedMinutes": 12,
     "source": {
@@ -651,8 +1224,8 @@
     "shortTitle": "Repeated change",
     "objective": "Calculate the amount after a whole number of equal time intervals and distinguish a constant factor from a constant addition.",
     "prerequisites": [
-      "school-powers",
-      "school-percent"
+      "school-percent",
+      "school-function"
     ],
     "estimatedMinutes": 10,
     "source": {
@@ -754,8 +1327,7 @@
     "shortTitle": "Logarithms",
     "objective": "Turn a positive target into a power of the given base and use its exponent to find the number of growth intervals.",
     "prerequisites": [
-      "school-exponential",
-      "school-equation"
+      "school-exponential"
     ],
     "estimatedMinutes": 10,
     "source": {
@@ -967,9 +1539,10 @@
     "shortTitle": "Tangent slope",
     "objective": "Derive the slope at a point on y = x² by simplifying the slope between two points before bringing them together.",
     "prerequisites": [
-      "school-line",
-      "school-powers",
-      "school-decimals"
+      "school-inequality",
+      "school-difference-squares",
+      "school-decimal-products",
+      "school-function"
     ],
     "estimatedMinutes": 12,
     "source": {

@@ -25,7 +25,19 @@ class SchoolChallenges(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         sheet = json.loads(BANK.read_text(encoding="utf-8"))["school-math"]
-        cls.trim, cls.ink, cls.brace, cls.beacon, cls.reflector = sheet["challenges"]
+        cls.trim, cls.ink, cls.brace, cls.beacon, cls.pieces, cls.reflector = sheet["challenges"]
+
+    def test_piecewise_endpoint_changes_which_input_gives_twelve(self):
+        points = [(int(x), int(y)) for x, y in re.findall(r"\((\d+),(\d+)\)", self.pieces["task"])]
+        (a, b), (c, d), (e, f), (g, h) = points[:4]
+        self.assertEqual(c, e)
+        self.assertNotEqual(d, f)
+        slope = Fraction(h - f, g - e)
+        x = e + Fraction(d - f, slope)
+        self.assertLess(e, x)
+        self.assertLess(x, g)
+        self.assertIn(f"({x},{d})", self.pieces["checks"][2])
+        self.assertIn(f"0<y\\le {h}", self.pieces["checks"][-1])
 
     def test_packs_by_removing_one_strip_at_a_time(self):
         width, height, size = map(int, numbers(self.trim["task"]))

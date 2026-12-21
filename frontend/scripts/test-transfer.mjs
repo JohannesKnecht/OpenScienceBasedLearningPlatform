@@ -180,11 +180,47 @@ async function checkReader() {
   const map = page.getByRole('region', { name: 'Course map' })
   await map.getByRole('button', { name: 'Linear Networks and Circuit Dynamics' }).tap()
   await map.getByRole('link', { name: 'Open course' }).tap()
-  await page.getByRole('link', { name: 'Case study', exact: true }).tap()
+  const search = page.getByRole('searchbox', { name: 'Search lessons' })
+  await search.fill('no-matching-node-test')
+  await page.getByText('No matches. Try a different term.').waitFor()
+  await search.clear()
+  await page.getByRole('button', { name: 'Expand all' }).tap()
+  await page.locator('.chapter .explanation').last().waitFor()
+  await checkWidth(page)
+  await page.getByRole('button', { name: 'Collapse all' }).tap()
+  assert.equal(await page.locator('.chapter .explanation').count(), 0)
+  await page.getByRole('link', { name: /^Challenges/ }).tap()
   const reveal = page.getByRole('button', { name: 'Show worked solution' })
   await reveal.tap()
   await page.getByRole('heading', { name: 'Worked solution' }).waitFor()
   assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
+  await page.close()
+}
+async function checkSchoolStart() {
+  const page = await device(320)
+  await page.goto(url + '#/courses?field=field-school')
+  const school = page.locator('[data-program=school-life]')
+  await school.locator('.browse').tap()
+  await page.waitForURL('**/#/courses/school-life?field=field-school')
+  await page.goBack()
+  await page.getByRole('link', { name: 'Biology', exact: true }).tap()
+  await page.locator('[data-program=biology] .toggle').tap()
+  await openTab(page, 'Learn')
+  await page.getByRole('heading', { name: 'What might be alive?' }).waitFor()
+  await page.getByRole('link', { name: 'Start Learning Session' }).tap()
+  for (const prompt of [
+    'What do we call a single living thing?',
+    'What do we call a living thing building more of itself and getting bigger?',
+    'What is evidence for an idea?',
+    'What can a seed do after a long time without visible movement?',
+  ]) {
+    await page.getByText(prompt, { exact: true }).waitFor()
+    await checkWidth(page)
+    await page.getByRole('button', { name: 'Reveal answer' }).tap()
+    await page.getByRole('button', { name: /^Easy/ }).tap()
+  }
+  await page.getByText(/A toy duck moves across a pond/).waitFor()
+  await checkWidth(page)
   await page.close()
 }
 async function checkFullPath() {
@@ -372,6 +408,7 @@ const cards = (page) => page.evaluate(() => localStorage.getItem('osblp.flashcar
 try {
   await checkMathLayout()
   await checkReader()
+  await checkSchoolStart()
   await checkFullPath()
   await checkModule()
   await checkNarrowScreen()
@@ -398,8 +435,8 @@ try {
   assert.equal(await path.getByRole('button', { name: /^Resistor conventions,/ }).count(), 0)
   await checkWidth(phone)
   await openTab(phone, 'Learn')
-  // Engineering Mathematics starts with a shared calculus prerequisite.
-  await phone.getByRole('heading', { name: 'The slope between two points' }).waitFor()
+  // Engineering Mathematics starts with the number skills its first equation needs.
+  await phone.getByRole('heading', { name: 'Counting and comparing' }).waitFor()
   await checkPlan(phone, 0)
   await openTab(phone, 'Courses')
   await phone

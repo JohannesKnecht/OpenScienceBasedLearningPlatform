@@ -83,6 +83,22 @@ Open the report's `errors`, `changedNodes` and `candidates`. The English pipelin
 3. The versioned [open queue](../content/open-terms.json) records outstanding discovery work at rollout. Each entry holds a count and a fingerprint for a node. These are **unreviewed candidates**, never approvals. New or changed fingerprints block publication. For a touched node resolve its whole queue and remove its entry. Never regenerate the baseline. Use `--require-reviewed` to fail on every remaining candidate, including the historical ones.
 4. Check the CI artifact `terminology-report` for context. A clean deployment means the registered path contracts hold and the open queue did not grow. Independent review is still needed for the curriculum's scope, depth, facts, mathematical notation and applications.
 
+### Check what a new learner needs
+
+Assume only short English reading, addition, subtraction and small multiplication tables. Use an ordinary school course for a missing skill. Include a short explanation, a worked example, practice, a separate retrieval prompt and an application. A catalog label such as “Semester 1” supplies no prerequisite. Check the first card before the first worked example.
+
+Run `python -m osblp.entry_paths content/workspace.json` after changing any dependency. The public build checks that every root has a reviewed reason in [starting-points.json](../content/starting-points.json). A course should normally connect to existing roots. Add representative assertions to `requires` at the precise node where a student needs the skill. The check follows strict ancestors. A missing concept in one course cannot be excused by its presence on another branch. Include a test that removes the link and observes the failure.
+
+Before editing, save the full passing NLP report from the command above. After editing, run the following with the same model and dependency lock.
+
+```sh
+python -m osblp.term_revision content/workspace.json --before /tmp/term-report.json --review /tmp/changes.json
+python -m osblp.term_revision content/workspace.json --before /tmp/term-report.json --review /tmp/changes.json --decisions /tmp/reasons.json --apply
+python -m osblp.path_terms content/workspace.json --all-courses --open-queue content/open-terms.json --report /tmp/rechecked.json
+```
+
+The first command exits with an error while new mentions need review. Fix actual gaps in the source. Record individual false positives in a JSON object mapping occurrence IDs to review reasons. Each ID binds the node, field, full passage, term and position. Only unchanged open occurrences may stay open. The apply step rejects new debt, stale review IDs and unresolved declared terms. Keep both reports outside the source tree.
+
 ## 3. Investigate language and exercise flags
 
 Read cards apart from their lessons. Can a learner tell precisely which fact to retrieve, and whether their answer earned credit? Move conditions to the front, split independent facts and reserve examples for the lesson. The strict public check flags missing or repeated cues, fronts over 24 words, backs over 18 words, extra sentences and common example markers. It checks for a single question except on translation prompts. A short prompt can still give away its answer or depend on an unseen diagram. Inspect these manually.

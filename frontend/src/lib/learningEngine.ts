@@ -114,7 +114,7 @@ export function createLearningProgress(
     allSkills,
     getAssessment,
     getLesson,
-    getLessonGraphPathLessonIds,
+    getLessonStudyOrder,
     getReviewForSkill,
     getReviewAssessmentForSkill,
     getSkill,
@@ -327,7 +327,7 @@ export function createLearningProgress(
     return [...groups].map(([courseId, targets]) => ({
       courseId,
       targets,
-      ids: getLessonGraphPathLessonIds(targets),
+      ids: getLessonStudyOrder(targets),
     }))
   })
   function rotateAfter(lessonId: string) {
@@ -341,7 +341,7 @@ export function createLearningProgress(
       ]
   }
 
-  const targetPathLessonIds = computed(() => getLessonGraphPathLessonIds(targetLessonIds.value))
+  const targetPathLessonIds = computed(() => getLessonStudyOrder(targetLessonIds.value))
   const targetPathLessons = computed(() =>
     targetPathLessonIds.value
       .map((lessonId) => getLesson(lessonId))
