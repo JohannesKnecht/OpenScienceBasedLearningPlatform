@@ -4,6 +4,16 @@ A reusable learning platform that connects **knowledge graphs, mastery learning,
 
 [Open OSBLP](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/) · [Integrate OSBLP](docs/platform-core.md)
 
+## Back up or move progress
+
+Open **Local · Backup**. Download the JSON file and open it on another device, or create a private transfer link. A short link also gets a QR code. Scan it with the receiving device. Check the date, XP and card count before replacing local progress. Download the receiving device’s old state first if you need to keep it. Close other learning tabs before restoring.
+
+Backups include goals, assessment progress, recent practice history and card schedules. An unfinished screen is temporary. Transfers are manual snapshots with no automatic merging. The link carries compressed, unencrypted data in the URL fragment. The fragment stays out of HTTP requests. Anyone with the link can read it, including tools that sync browser history or clipboard data. Prefer the file for large histories.
+
+## Dependency checks
+
+Use Node 24 and run `npm ci && npm audit && npm run check` in frontend. From the repository root run `uv sync --locked --project python` and `uv audit --locked --project python`. The optional NLP research environment is separate. Dependabot checks for updates weekly. The test-only js-beautify overrides keep its glob and editorconfig dependencies patched.
+
 ## Build a course from a topic
 
 Use the [course authoring guide](docs/topic-to-course.md) to turn a topic into a research brief, prerequisite graph, original lessons, retrieval tasks and a graded project. The Python tools support Wikipedia discovery, terminology checks and blind answer review. Learners need only a browser. Progress stays on their device.

@@ -1,3 +1,4 @@
+import BackupControl from './BackupControl.vue'
 import SensorLab from './SensorLab.vue'
 import { publicCatalog } from '../content'
 import { flashcards } from '../lib/flashcards'
@@ -15,6 +16,7 @@ export const publicOptions: LearningWorkspaceOptions = {
     projectUrl: 'https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform',
   },
   progress: {
+    control: BackupControl,
     label: 'Local progress',
     description: 'No account. Progress is saved in this browser.',
   },

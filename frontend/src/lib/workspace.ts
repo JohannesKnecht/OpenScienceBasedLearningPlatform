@@ -13,7 +13,7 @@ export interface LearningWorkspaceOptions {
     persistence: FlashcardPersistence
   }
   branding?: { shortName?: string; projectUrl?: string }
-  progress?: { label?: string; description?: string; allowReset?: boolean }
+  progress?: { control?: Component; label?: string; description?: string; allowReset?: boolean }
   warmupIntro?: Component
   courseAliases?: Record<string, string>
   workshops?: Record<string, Component>
@@ -39,6 +39,7 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
     projectName: options.curriculum.metadata.projectName,
     shortName: options.branding?.shortName ?? options.curriculum.metadata.projectName,
     projectUrl: options.branding?.projectUrl,
+    progressControl: options.progress?.control,
     progressLabel: options.progress?.label,
     progressDescription: options.progress?.description,
     allowReset: options.progress?.allowReset === true,

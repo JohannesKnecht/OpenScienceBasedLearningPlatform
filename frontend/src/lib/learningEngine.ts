@@ -41,7 +41,7 @@ export interface LearningProgress {
   assessmentProgress: Record<string, AssessmentProgress>
 }
 
-const STORAGE_KEY = 'osblp.learning.progress.v1'
+export const STORAGE_KEY = 'osblp.learning.progress.v1'
 const LEGACY_KEY = 'osblp-software-demo-progress-v1'
 const LEGACY_PLACEMENT = 'demo-diagnostic'
 

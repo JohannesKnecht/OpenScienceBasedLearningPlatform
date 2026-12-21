@@ -4,8 +4,15 @@ import { RouterLink, RouterView, useRoute } from 'vue-router'
 
 import { useLearningWorkspace } from './lib/workspace'
 
-const { projectName, shortName, projectUrl, progressLabel, progressDescription, session } =
-  useLearningWorkspace()
+const {
+  projectName,
+  progressControl,
+  shortName,
+  projectUrl,
+  progressLabel,
+  progressDescription,
+  session,
+} = useLearningWorkspace()
 const route = useRoute()
 const showSession = computed(
   () =>
@@ -70,7 +77,8 @@ const destinations = [
           ><span class="brand-mark" aria-hidden="true">o.</span>{{ shortName }}</RouterLink
         >
         <span class="desktop-topbar">{{ projectName }}</span>
-        <span v-if="progressLabel" class="local-pill"
+        <component :is="progressControl" v-if="progressControl" />
+        <span v-else-if="progressLabel" class="local-pill"
           ><i aria-hidden="true"></i> {{ progressLabel }}</span
         >
       </header>
