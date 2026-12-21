@@ -20,7 +20,10 @@ export function studyPlan(
   now: number,
 ) {
   const hasGoal = progress.targetLessonIds.value.length > 0
-  const lessons = hasGoal ? progress.targetPathLessons.value : catalog.allLessons
+  const paths = progress.selectedPaths.value
+  const lessons = hasGoal
+    ? [...new Set(paths.flatMap((path) => path.ids))].flatMap((id) => catalog.getLesson(id) ?? [])
+    : catalog.allLessons
   const skills = new Set(lessons.flatMap((lesson) => lesson.skillIds))
   // Every scheduled recall is global, even after a goal change.
   const reviews = progress.reviewsDueAt(now).filter((id) => catalog.getReviewAssessmentForSkill(id))
@@ -53,17 +56,40 @@ export function studyPlan(
       isSkillMastered: progress.isSkillMastered,
       include: (c) => !hasGoal || sharesFocus(c.id),
     }).due.filter((c) => !cards[c.id])
-    // Only authored previews may introduce a concept before lesson mastery.
-    const preview = deck.cards.find(
-      (c) =>
-        c.preview &&
-        !cards[c.id] &&
-        c.prerequisites.every(
-          (id) => nextLesson?.skillIds.includes(id) || progress.isSkillMastered(id),
-        ) &&
-        (!hasGoal || sharesFocus(c.id)),
-    )
-    newCard = available.find((c) => c.kind !== 'translation') ?? preview ?? available[0]
+    // Pick from the least recently introduced course. Each course can
+    // preview its next ready lesson, even if another course has a backlog.
+    function pickFrom(scope: Set<string>, next: Lesson | undefined) {
+      const relevant = (c: Flashcard) =>
+        paths.length < 2 || c.prerequisites.some((id) => scope.has(id))
+      const queue = available.filter(relevant)
+      const preview = deck!.cards.find(
+        (c) =>
+          c.preview &&
+          !cards[c.id] &&
+          relevant(c) &&
+          c.prerequisites.every(
+            (id) => next?.skillIds.includes(id) || progress.isSkillMastered(id),
+          ) &&
+          (!hasGoal || sharesFocus(c.id)),
+      )
+      return queue.find((c) => c.kind !== 'translation') ?? preview ?? queue[0]
+    }
+    if (paths.length > 1) {
+      const choices = paths.map(({ ids }) => {
+        const path = ids.flatMap((id) => catalog.getLesson(id) ?? [])
+        const scope = new Set(path.flatMap((lesson) => lesson.skillIds))
+        const next = path.find((l) => ['ready', 'learning'].includes(progress.getLessonState(l.id)))
+        let last = 0
+        for (const c of deck.cards) {
+          const day = cards[c.id]?.introduced
+          if (!day || !c.prerequisites.some((id) => scope.has(id))) continue
+          const [year = 0, month = 0, date = 0] = day.split('-').map(Number)
+          last = Math.max(last, year * 10000 + month * 100 + date)
+        }
+        return { last, card: pickFrom(scope, next) }
+      })
+      newCard = choices.sort((a, b) => a.last - b.last).find((x) => x.card)?.card ?? available[0]
+    } else newCard = pickFrom(skills, nextLesson)
   }
   return { nextLesson, reviews, introduced, due, newCard }
 }

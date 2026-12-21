@@ -175,7 +175,7 @@ describe('guided learning', () => {
     expect(el.querySelector('#selected-lesson')?.textContent).toBe(
       workspace.catalog.getLesson('unit-tests')!.title,
     )
-    await click('Set as goal')
+    await click('Add lesson')
     expect(router.currentRoute.value.path).toBe('/learn')
     expect(workspace.progress.targetLessonIds.value).toEqual(['unit-tests'])
     expect(el.textContent).toContain('Start Learning Session')
@@ -226,7 +226,7 @@ it('uses the selected course and its prerequisites while keeping the daily card 
   await router.push('/courses')
   await settle()
   expect(workspace.session.state.active).toBe(false)
-  await click('Clear goal')
+  await click('Clear selection')
   expect(lessonSnapshot()?.targetLessonIds).toEqual([])
   expect(el.querySelector('.courses .active')).toBeNull()
 })

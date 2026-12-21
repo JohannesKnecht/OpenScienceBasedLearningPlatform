@@ -21,7 +21,7 @@ const router = useRouter()
 const panel = ref<HTMLElement>()
 const inspecting = ref(false)
 const map = ref<HTMLElement>()
-const { getLessonState, isLessonUnlocked, isTargetLesson, setLearningGoal } = useLearningProgress()
+const { getLessonState, isLessonUnlocked, isTargetLesson, toggleSelection } = useLearningProgress()
 const courseId = ref('')
 const lessonId = ref('')
 const query = ref('')
@@ -426,23 +426,20 @@ function changeCourse(id: string): void {
             <RouterLink
               class="ui-button primary"
               to="/learn"
-              @click="setLearningGoal([selected.id])"
-              >Set as goal</RouterLink
+              @click="toggleSelection([selected.id])"
             >
-            <RouterLink
-              v-if="isTargetLesson(selected.id)"
-              class="ui-button"
-              to="/learn"
-              @click="setLearningGoal([])"
-              >Clear goal</RouterLink
-            >
+              {{ isTargetLesson(selected.id) ? 'Remove lesson' : 'Add lesson' }}
+            </RouterLink>
             <RouterLink
               v-if="courseId && courseLessons.length"
               class="course-goal"
               to="/learn"
-              @click="setLearningGoal(courseLessons.map((lesson) => lesson.id))"
-              >Set course as goal</RouterLink
+              @click="toggleSelection(courseLessons.map((lesson) => lesson.id))"
             >
+              {{
+                courseLessons.every((l) => isTargetLesson(l.id)) ? 'Remove course' : 'Add course'
+              }}
+            </RouterLink>
           </div>
           <div>
             <p v-if="selectedCourseName" class="selected-course muted">{{ selectedCourseName }}</p>

@@ -4,7 +4,7 @@ import { useLearningWorkspace } from '../lib/workspace'
 import { useRoute } from 'vue-router'
 import SubjectArt from './SubjectArt.vue'
 
-const { catalog, progress } = useLearningWorkspace()
+const { catalog } = useLearningWorkspace()
 const route = useRoute()
 const illustrations: Record<string, string> = {
   'field-physics': 'physics-1',
@@ -17,25 +17,15 @@ const selected = computed(() => fields.find((track) => track.id === route.query.
 const courses = computed(() =>
   selected.value ? catalog.getTrackCourses(selected.value.id) : catalog.allCourses,
 )
-const ids = computed(() =>
-  courses.value.flatMap((c) => catalog.getOrderedCourseLessons(c.id).map((l) => l.id)),
-)
-const active = computed(
-  () =>
-    ids.value.length === progress.targetLessonIds.value.length &&
-    ids.value.every(progress.isTargetLesson),
-)
 </script>
 
 <template>
   <section v-if="fields.length" aria-labelledby="study-fields">
     <div class="section-title">
-      <h2 id="study-fields">First semester</h2>
+      <h2 id="study-fields">Fields of study</h2>
       <RouterLink v-if="selected" to="/courses">All fields</RouterLink>
     </div>
-    <p class="muted">
-      Choose a field for a suggested course plan. Shared lessons count across fields.
-    </p>
+    <p class="muted">Choose a field, then add courses. You can mix subjects in the same session.</p>
     <div class="fields">
       <RouterLink
         v-for="field in fields"
@@ -49,26 +39,11 @@ const active = computed(
         <span>{{ field.title }}</span>
       </RouterLink>
     </div>
-    <div v-if="selected" class="plan" aria-live="polite">
-      <div>
-        <p>{{ selected.description }}</p>
-        <small
-          >{{ courses.length }} courses ·
-          {{ catalog.getLessonGraphPathLessonIds(ids).length }} lessons including
-          prerequisites</small
-        >
-      </div>
-      <RouterLink v-if="active" class="ui-button primary" to="/learn">Open study plan →</RouterLink>
-      <button v-else type="button" class="ui-button primary" @click="progress.setLearningGoal(ids)">
-        Set semester goal
-      </button>
-    </div>
   </section>
   <slot :courses="courses" :field="selected" />
 </template>
 <style scoped>
-.section-title,
-.plan {
+.section-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -119,22 +94,6 @@ h2 {
   flex: none;
   width: 45px;
 }
-.plan {
-  background: #eaf4ea;
-  border: 1px solid #d5e7d9;
-  border-radius: 18px;
-  padding: 16px;
-  margin-top: 14px;
-  color: #153c34;
-}
-.plan div {
-  flex: 1 1 270px;
-}
-.plan p {
-  font-weight: 620;
-  line-height: 1.4;
-  margin-bottom: 4px;
-}
 @media (max-width: 1020px) {
   .fields {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -154,9 +113,6 @@ h2 {
   }
   .fields svg {
     width: 32px;
-  }
-  .plan .ui-button {
-    width: 100%;
   }
 }
 @media (max-width: 370px) {

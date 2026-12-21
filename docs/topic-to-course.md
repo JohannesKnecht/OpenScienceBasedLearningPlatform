@@ -49,6 +49,6 @@ Build out problem sheets, practical assignments and a project with an explicit s
 
 ## 6. Audit the draft
 
-Follow the [course quality guide](course-quality.md) for the challenge schema, cross-course paths, terminology, blind packets and independent review. On a phone, choose the semester goal in **Courses**, check that **Graph** includes the prerequisites and start the first study session from **Learn**. Also try setting an individual course goal. Keep a dated record of what has been tested and what remains uncertain.
+Follow the [course quality guide](course-quality.md) for the challenge schema, cross-course paths, terminology, blind packets and independent review. On a phone, add courses from two different fields in **Courses**, check that **Graph** includes the prerequisites and start the first study session from **Learn**. Remove one course and check that the other keeps its place. Keep a dated record of what has been tested and what remains uncertain.
 
 The [electrical foundations pilot](../examples/course-authoring/electrical-foundations/) shows a blueprint, two lessons, a lab and an item-level review. It illustrates the review format for an older workspace. For current public requirements, see the [challenge bank](../content/challenges.json) and [engineering problem sheets](../examples/engineering/README.md).

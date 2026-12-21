@@ -34,18 +34,15 @@ const courses = computed(() =>
         path,
         prerequisites: path.length - ids.length,
         done,
-        active:
-          ids.length === progress.targetLessonIds.value.length &&
-          ids.every(progress.isTargetLesson),
+        active: ids.length > 0 && ids.every(progress.isTargetLesson),
       }
     },
   ),
 )
 
 async function toggleGoal(event: MouseEvent, ids: string[]) {
-  if (!ids.length) return progress.clearTargetLessons()
   const card = (event.currentTarget as HTMLButtonElement).closest('article')
-  progress.setLearningGoal(ids)
+  progress.toggleSelection(ids)
   await nextTick()
   // Keep the new start button above the mobile navigation after the card expands.
   card?.querySelector('.start')?.scrollIntoView?.({ block: 'nearest' })
@@ -106,10 +103,10 @@ async function toggleGoal(event: MouseEvent, ids: string[]) {
         <button
           class="ui-button"
           :aria-pressed="course.active"
-          :aria-label="(course.active ? 'Current goal, ' : 'Set goal, ') + course.title"
-          @click="toggleGoal($event, course.active ? [] : course.ids)"
+          :aria-label="(course.active ? 'Remove course, ' : 'Add course, ') + course.title"
+          @click="toggleGoal($event, course.ids)"
         >
-          {{ course.active ? '✓ Current goal' : 'Set goal' }}
+          {{ course.active ? '✓ Added' : 'Add course' }}
         </button>
         <RouterLink
           :to="{ name: 'graph', query: { course: course.id } }"

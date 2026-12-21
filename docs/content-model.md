@@ -29,7 +29,7 @@ The optional `fields` array groups existing courses into suggested plans. Each e
 }
 ```
 
-The compiler places the full catalog in `tracks[0]` and each `fields[i]` in `tracks[i + 1]` with the tag `first-semester`. Courses retain their original `trackId`. The [semester picker](../frontend/src/components/SemesterPicker.vue) uses each plan’s `courseIds` to show the selected courses. Setting a semester goal includes their prerequisite lessons across the catalog. Shared skills keep the same progress.
+The compiler places the full catalog in `tracks[0]` and each `fields[i]` in `tracks[i + 1]` with the tag `first-semester`. Courses retain their original `trackId`. The [field picker](../frontend/src/components/FieldPicker.vue) uses each plan’s `courseIds` to show the selected courses. Adding courses combines their prerequisite paths across the catalog. Shared skills keep the same progress.
 
 ## Compiled document
 

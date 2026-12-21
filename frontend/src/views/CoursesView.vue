@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import CourseList from '../components/CourseList.vue'
-import SemesterPicker from '../components/SemesterPicker.vue'
-import { useLearningProgress } from '../lib/workspace'
+import FieldPicker from '../components/FieldPicker.vue'
+import { useLearningWorkspace } from '../lib/workspace'
 
-const { targetLessonIds, clearTargetLessons } = useLearningProgress()
+const { catalog, progress } = useLearningWorkspace()
+const { targetLessonIds, clearTargetLessons, selectedPaths, toggleSelection } = progress
 </script>
 
 <template>
@@ -12,21 +13,56 @@ const { targetLessonIds, clearTargetLessons } = useLearningProgress()
       <div class="catalog-heading">
         <h1 class="page-title">Courses</h1>
         <button v-if="targetLessonIds.length" class="ui-button" @click="clearTargetLessons">
-          Clear goal
+          Clear selection
+        </button>
+      </div>
+      <div v-if="selectedPaths.length" class="active-courses" aria-label="In your study plan">
+        <button
+          type="button"
+          v-for="group in selectedPaths"
+          :key="group.courseId"
+          :aria-label="'Remove from plan, ' + catalog.getCourse(group.courseId)?.title"
+          @click="toggleSelection(group.targets)"
+        >
+          {{ catalog.getCourse(group.courseId)?.title }} <span aria-hidden="true">×</span>
         </button>
       </div>
     </header>
-    <SemesterPicker v-slot="{ courses, field }">
+    <FieldPicker v-slot="{ courses, field }">
       <div v-if="field || courses.length > 1">
-        <h2>{{ field ? field.title + ' · Semester 1' : 'All courses' }}</h2>
-        <p class="muted">Setting a goal includes the lessons you need first.</p>
+        <h2>{{ field ? field.title : 'All courses' }}</h2>
+        <p class="muted">Prerequisites are included automatically. Shared lessons count once.</p>
       </div>
       <CourseList :course-ids="courses.map((c) => c.id)" />
-    </SemesterPicker>
+    </FieldPicker>
   </div>
 </template>
 
 <style scoped>
+.active-courses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.active-courses button {
+  cursor: pointer;
+  background: #e4f5ea;
+  border: 1px solid #cce4d5;
+  color: #165442;
+  border-radius: 1rem;
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 40px;
+  padding: 5px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.active-courses span {
+  font-size: 18px;
+}
+
 .catalog {
   max-width: 56rem;
   margin: auto;

@@ -84,7 +84,7 @@ async function checkNarrowScreen() {
   const page = await device(320)
   await page.goto(url)
   await openTab(page, 'Courses')
-  const semester = page.getByRole('region', { name: 'First semester' })
+  const semester = page.getByRole('region', { name: 'Fields of study' })
   const biology = page.getByRole('article', { name: 'Introduction to Biology' })
   await biology.waitFor()
   await semester.getByRole('link', { name: 'Electrical Engineering', exact: true }).tap()
@@ -92,8 +92,14 @@ async function checkNarrowScreen() {
   const course = page.getByRole('article', { name: 'Electrical Engineering I', exact: true })
   await course.waitFor()
   await biology.waitFor({ state: 'detached' })
-  await semester.getByRole('button', { name: 'Set semester goal' }).tap()
-  const plan = semester.getByRole('link', { name: /Open study plan/ })
+  await course.getByRole('button', { name: 'Add course, Electrical Engineering I' }).tap()
+  const plan = course.getByRole('button', { name: 'Remove course, Electrical Engineering I' })
+  await plan.waitFor()
+  await semester.getByRole('link', { name: 'Biology', exact: true }).tap()
+  await biology.getByRole('button', { name: 'Add course, Introduction to Biology' }).tap()
+  await page.reload()
+  await biology.getByRole('button', { name: 'Remove course, Introduction to Biology' }).waitFor()
+  await semester.getByRole('link', { name: 'Electrical Engineering', exact: true }).tap()
   await plan.waitFor()
   await page.reload()
   await plan.waitFor()
@@ -172,7 +178,7 @@ try {
   await phone.goto(url)
   await checkPlan(phone, 0)
   await openTab(phone, 'Courses')
-  await phone.getByRole('button', { name: 'Set goal, Engineering Mathematics' }).click()
+  await phone.getByRole('button', { name: 'Add course, Engineering Mathematics' }).click()
   await phone.getByRole('link', { name: 'Start learning', exact: true }).waitFor()
   await openTab(phone, 'Graph')
   await phone.getByRole('heading', { name: 'Knowledge graph' }).waitFor()
@@ -196,9 +202,9 @@ try {
   await checkPlan(phone, 0)
   await openTab(phone, 'Courses')
   await phone
-    .getByRole('button', { name: 'Current goal, Engineering Mathematics', pressed: true })
+    .getByRole('button', { name: 'Remove course, Engineering Mathematics', pressed: true })
     .waitFor()
-  await phone.getByRole('button', { name: 'Clear goal' }).click()
+  await phone.getByRole('button', { name: 'Clear selection' }).click()
   await openTab(phone, 'Learn')
   await phone.getByText('Start Learning Session').click()
   await phone.getByText('Reveal answer').click()
@@ -248,7 +254,7 @@ try {
   }
   assert.deepEqual(errors, [])
   console.log(
-    'Navigation, semester and course goals, final problems, mobile graph, seven-day activity, mobile backup, file and link restores and daily card limits passed.',
+    'Navigation, multiple courses across fields, final problems, mobile graph, seven-day activity, mobile backup, file and link restores and daily card limits passed.',
   )
 } finally {
   await browser.close()

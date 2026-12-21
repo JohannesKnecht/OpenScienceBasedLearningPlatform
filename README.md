@@ -6,7 +6,7 @@
 
 **Can you use an idea a few days later, when the example is gone and the problem looks different?**
 
-Choose a goal in the [course catalog](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses). The [knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph) shows which ideas you need first. The platform gives you practice with each one and brings it back later in a different form.
+Choose one or more courses in the [course catalog](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses). The [knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph) shows which ideas you need first. The platform gives you practice with each one and brings it back later in a different form.
 
 No account required. Progress stays in your browser. Use **Local · Backup** to move it to another device.
 
@@ -44,6 +44,12 @@ A card asks **“What is a computer?”** Its entire answer is **“A machine th
 
 The first skill review comes two days after mastery. Flashcards follow their own schedule using the [Free Spaced Repetition Scheduler (FSRS)](https://github.com/open-spaced-repetition/ts-fsrs). The app previews the next interval for each rating.
 
+## Studying more than one subject
+
+Choose **Add course** in as many fields as you like. For example, combine computer science and biology. After a successful lesson, the next course with a ready skill gets a turn. This is a form of **interleaving**. The first lesson in each course can be completely different, yet the session keeps both moving. If courses share a prerequisite, you learn it once.
+
+All due flashcards still come first. The daily limit of one new card applies across the whole plan. The scheduler favours the course that has waited longest for a new card. Removing a course preserves your answers and scheduled reviews.
+
 ## Why the learning path crosses courses
 
 Imagine you want to design a sensor input. The output voltage looks right on paper, but connecting a meter changes it. Why?
@@ -60,7 +66,7 @@ flowchart TD
     F[Math · Exponential relaxation] --> G
 ```
 
-These arrows are actual prerequisite links in [Electrical Engineering I](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?course=electrical-engineering&lesson=ee-rc). Choose **Connections** to inspect what a skill depends on and where you will use it next. Setting a goal includes its prerequisites, even when they belong to another subject.
+These arrows are actual prerequisite links in [Electrical Engineering I](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?course=electrical-engineering&lesson=ee-rc). Choose **Connections** to inspect what a skill depends on and where you will use it next. Adding a lesson includes its prerequisites, even when they belong to another subject.
 
 **Map** shows the whole catalog. Drag the miniature map below it to travel between courses. **Path** isolates all the skills leading to your selection. Use the arrow keys to explore, then press Enter to inspect a lesson. On a phone, expand the map and pinch to zoom. Copy the address to share a lesson, or use Back to retrace your steps.
 
@@ -77,7 +83,7 @@ Every build checks whole terms and aliases. An optional local [spaCy](https://sp
 
 ## What could a first semester look like?
 
-Choose a field in **Courses** to see a suggested plan. Set the plan as a goal, or pick an individual course or skill. A student who finishes Calculus I in a physics plan keeps that progress when switching to engineering.
+Choose a field in **Courses** to see a suggested plan. Add individual courses from any combination of fields. A student who finishes Calculus I in a physics plan keeps that progress when switching to engineering.
 
 | Field | Courses in the plan |
 | --- | --- |

@@ -3,7 +3,7 @@ import { flashcards } from '../flashcards'
 import { rateFlashcard, type FlashcardSchedule } from '../flashcardEngine'
 import { curriculum } from '../../content'
 import { createLearningWorkspace } from '../workspace'
-import { selectStudyStep } from '../studySession'
+import { selectStudyStep, studyPlan } from '../studySession'
 
 describe('guided session planner', () => {
   function workspace() {
@@ -33,6 +33,51 @@ describe('guided session planner', () => {
       },
     })
   }
+  it('rotates between selected subjects after a pass and preserves the other selections', () => {
+    const w = workspace()
+    w.progress.toggleSelection(['program', 'input-output'])
+    w.progress.toggleSelection(['bio-cell', 'bio-tissue'])
+    const next = () => studyPlan(w, {}, 0).nextLesson?.id
+    const complete = (id: string) => {
+      const bank = w.catalog.getAssessment(w.catalog.getLesson(id)!.assessmentId)!
+      w.progress.completeAssessment(bank.id, {
+        passed: true,
+        correctCount: 2,
+        totalCount: 2,
+        itemResults: bank.items
+          .slice(0, 2)
+          .map((item) => ({ itemId: item.id, skillId: item.skillId, correct: true })),
+      })
+    }
+    expect(next()).toBe('program')
+    complete('program')
+    expect(next()).toBe('bio-cell')
+    complete('bio-cell')
+    expect(next()).toBe('input-output')
+    w.progress.toggleSelection(['program', 'input-output'])
+    expect(next()).toBe('bio-tissue')
+    expect(w.progress.isSkillMastered('program')).toBe(true)
+  })
+
+  it('rotates daily introductions across subjects and always presents due reviews first', () => {
+    const w = workspace()
+    w.deck!.cards = flashcards
+    w.progress.toggleSelection(['program', 'bio-cell'])
+    const now = new Date(2026, 1, 1, 12).getTime()
+    const first = studyPlan(w, {}, now).newCard!
+    expect(first.prerequisites).toEqual(['program'])
+    const schedule = rateFlashcard({}, first.id, 'good', now, flashcards)
+    expect(studyPlan(w, schedule, now + 60000).newCard).toBeUndefined()
+    const tomorrow = now + 86400000
+    expect(studyPlan(w, schedule, tomorrow).newCard?.prerequisites).toEqual(['bio-cell'])
+    schedule[first.id]!.dueAt = tomorrow
+    expect(selectStudyStep(w, schedule, tomorrow)).toMatchObject({
+      kind: 'card',
+      card: { id: first.id },
+      newCard: false,
+    })
+  })
+
   it('scopes cards to the chosen goal and keeps them behind prerequisites', () => {
     const w = workspace()
     w.progress.setLearningGoal(['expressions'])

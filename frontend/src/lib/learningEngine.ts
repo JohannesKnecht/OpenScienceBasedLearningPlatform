@@ -282,6 +282,34 @@ export function createLearningProgress(
       .map((lessonId) => getLesson(lessonId))
       .filter((lesson): lesson is NonNullable<typeof lesson> => lesson !== undefined),
   )
+  // Keep the queue order in the existing backup field. A course always
+  // contributes a single turn, regardless of how many lessons it contains.
+  const selectedPaths = computed(() => {
+    const groups = new Map<string, string[]>()
+    for (const id of targetLessonIds.value) {
+      const courseId = catalog.getLessonModule(id)?.courseId
+      if (!courseId) continue
+      const group = groups.get(courseId) ?? []
+      group.push(id)
+      groups.set(courseId, group)
+    }
+    return [...groups].map(([courseId, targets]) => ({
+      courseId,
+      targets,
+      ids: getLessonGraphPathLessonIds(targets),
+    }))
+  })
+  function rotateAfter(lessonId: string) {
+    const groups = selectedPaths.value
+    if (groups.length < 2) return
+    const served = groups.find((group) => group.ids.includes(lessonId))
+    if (served)
+      progressState.targetLessonIds = [
+        ...groups.filter((group) => group !== served).flatMap((group) => group.targets),
+        ...served.targets,
+      ]
+  }
+
   const targetPathLessonIds = computed(() => getLessonGraphPathLessonIds(targetLessonIds.value))
   const targetPathLessons = computed(() =>
     targetPathLessonIds.value
@@ -429,6 +457,15 @@ export function createLearningProgress(
     persist()
   }
 
+  function toggleSelection(ids: string[]) {
+    const removing = ids.every(isTargetLesson)
+    setLearningGoal(
+      removing
+        ? targetLessonIds.value.filter((id) => !ids.includes(id))
+        : [...targetLessonIds.value, ...ids],
+    )
+  }
+
   function removeTargetLesson(lessonId: string): void {
     progressState.targetLessonIds = progressState.targetLessonIds.filter(
       (targetLessonId) => targetLessonId !== lessonId,
@@ -553,6 +590,7 @@ export function createLearningProgress(
           addXp(xpConfig.events.lessonComplete)
         }
 
+        if (assessment.lessonId) rotateAfter(assessment.lessonId)
         assessment.skillIds.forEach((skillId) => {
           markSkillMastered(skillId)
         })
@@ -640,6 +678,8 @@ export function createLearningProgress(
     nextRecommendedAction,
     setTargetLesson,
     setLearningGoal,
+    toggleSelection,
+    selectedPaths,
     removeTargetLesson,
     clearTargetLessons,
     isTargetLesson,
