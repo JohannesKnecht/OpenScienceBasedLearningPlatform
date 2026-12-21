@@ -1,6 +1,6 @@
 # OpenScienceBasedLearningPlatform
 
-A reusable learning platform that connects **knowledge graphs, mastery learning, active recall and spaced repetition**. The first courses cover Python programming and basic software development. The same approach can support any subject where new ideas build on earlier ones.
+A reusable learning platform that connects **knowledge graphs, mastery learning, active recall and spaced repetition**. Courses cover programming, computer science, mathematics, physics and electrical engineering. The same approach can support any subject where new ideas build on earlier ones.
 
 [Open OSBLP](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/) · [Integrate OSBLP](docs/platform-core.md)
 
@@ -60,10 +60,7 @@ Start by reading and tracing code and finish by writing a real
 [study-time log program](examples/task-log/) in four progressively tested checkpoints.
 This is an introductory course, not a survey of objects, libraries or deployment.
 
-**Software Development Basics** adds reproducing a bug, checking functions,
-testing boundaries, keeping regression tests, and making focused local Git
-commits. Both paths use one global graph. Select a course to highlight its
-nodes and the skills it depends on; related courses stay visible.
+**Introduction to Computer Science** covers binary representation, logic, loop proofs, running time, binary search, queues and graph traversal. Apply them in the [campus transit lab](examples/transit/README.md). The software practice module covers debugging, testing and Git. The courses share a prerequisite graph.
 
 Select **Start Learning Session** and follow the next activity. Full lessons teach and show
 a worked example before unaided practice. Two different correct answers in a row finish the
