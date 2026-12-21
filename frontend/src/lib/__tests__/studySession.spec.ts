@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { flashcards } from '../flashcards'
+import { rateFlashcard, type FlashcardSchedule } from '../flashcardEngine'
 import { curriculum } from '../../content'
 import { createLearningWorkspace } from '../workspace'
 import { selectStudyStep } from '../studySession'
@@ -54,6 +56,34 @@ describe('guided session planner', () => {
       kind: 'lesson',
       lesson: { id: 'value-types' },
     })
+  })
+
+  it('clears every due card across goals before one new card per local day', () => {
+    const w = workspace()
+    w.deck!.cards = flashcards
+    const now = new Date(2026, 1, 6, 23, 59).getTime()
+    let schedule: FlashcardSchedule = {}
+    const due = flashcards.slice(0, 8)
+    for (const [i, c] of due.entries()) schedule[c.id] = { streak: 1, dueAt: now - 10 + i }
+    w.progress.setLearningGoal(['cs-bits'])
+    for (const c of due) {
+      expect(selectStudyStep(w, schedule, now)).toMatchObject({
+        kind: 'card',
+        card: { id: c.id },
+        newCard: false,
+      })
+      schedule = rateFlashcard(schedule, c.id, 'easy', now, flashcards)
+    }
+    const next = selectStudyStep(w, schedule, now)
+    expect(next).toMatchObject({ kind: 'card', newCard: true, card: { kind: 'definition' } })
+    if (next.kind !== 'card') throw Error('Missing daily card')
+    schedule = rateFlashcard(schedule, next.card.id, 'good', now, flashcards)
+    w.progress.setLearningGoal(['assignment'])
+    w.session.stop()
+    expect(selectStudyStep(w, JSON.parse(JSON.stringify(schedule)), now + 5000)).toMatchObject({
+      kind: 'lesson',
+    })
+    expect(selectStudyStep(w, schedule, now + 60000)).toMatchObject({ kind: 'card', newCard: true })
   })
 
   it('limits a session to five completed steps without losing mastery state on exit', () => {

@@ -35,3 +35,13 @@ Run `npm run content:generate` and `npm run check` in `frontend/`. Run
 `python -m unittest discover -s examples` for the capstone. Commit authored
 banks, the matching generated curriculum, and code together. Only public
 original material belongs here; private lessons and learner data remain separate.
+
+## Daily recall
+
+The public app builds a preview card for each definition with a lesson source.
+Use one precise term per entry. Keep the lesson ID and term stable across edits
+to retain the browser schedule. For each important assertion add a theorem
+card to `content/flashcards.json` with a stable ID, one focused question,
+a concise answer, a checked source and the required skill IDs. State assumptions
+in the question. Ask what holds, when it holds or where it breaks. Avoid giving
+away the answer in the prompt. Check the first card before publishing a course.

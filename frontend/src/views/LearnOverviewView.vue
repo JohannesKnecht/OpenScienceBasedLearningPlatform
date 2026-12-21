@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import CourseList from '../components/CourseList.vue'
 import AcademyShell from '../components/AcademyShell.vue'
 import AssessmentRunner from '../components/AssessmentRunner.vue'
 import FlashcardPrompt from '../components/FlashcardPrompt.vue'
 import InlineReview from '../components/InlineReview.vue'
-import { goodFlashcardInterval, rateFlashcard, type CardRating } from '../lib/flashcardEngine'
+import { ratingLabels, localDay, rateFlashcard, type CardRating } from '../lib/flashcardEngine'
 import { selectStudyStep, type StudyStep } from '../lib/studySession'
 import { useLearningWorkspace } from '../lib/workspace'
 
@@ -15,6 +15,30 @@ const { catalog, deck, progress, warmupIntro, progressDescription, allowReset, s
 const route = useRoute()
 const router = useRouter()
 const schedule = shallowRef(deck?.persistence.load() ?? {})
+const clock = ref(Date.now())
+let timer: number | undefined
+let unsubscribe: (() => void) | undefined
+onMounted(() => {
+  if (!deck) return
+  timer = window.setInterval(() => {
+    clock.value = Date.now()
+  }, 15000)
+  unsubscribe = deck.persistence.subscribe?.(() => {
+    if (!saveFailed.value) schedule.value = deck.persistence.load()
+  })
+})
+onUnmounted(() => {
+  window.clearInterval(timer)
+  unsubscribe?.()
+})
+const today = computed(() => {
+  const now = clock.value
+  const entries = Object.values(schedule.value)
+  return {
+    due: entries.filter((e) => e && e.dueAt <= now).length,
+    introduced: entries.some((e) => e?.introduced === localDay(now)),
+  }
+})
 const step = shallowRef<StudyStep>()
 const currentHeading = ref<HTMLElement>()
 const warmupChecked = ref(false)
@@ -53,6 +77,7 @@ async function advance() {
   if (advancing) return
   advancing = true
   try {
+    if (!session.state.active && deck && !saveFailed.value) schedule.value = deck.persistence.load()
     session.start()
     warmupChecked.value = false
     const next: StudyStep =
@@ -62,8 +87,7 @@ async function advance() {
     step.value = next
     if (next.kind === 'done') session.select('Session complete')
     if (next.kind === 'review') session.select('Review')
-    if (next.kind === 'card')
-      session.select(next.card.kind === 'translation' ? 'Translation' : 'Flashcard')
+    if (next.kind === 'card') session.select(next.newCard ? 'Daily card' : 'Card review')
     if (next.kind === 'lesson') session.select(next.warmup ? 'Warm-up' : 'Lesson', next.lesson.id)
     if (next.kind === 'lesson' && !next.warmup) {
       await router.replace({ name: 'lesson', params: { lessonSlug: next.lesson.id } })
@@ -79,9 +103,19 @@ async function advance() {
 function grade(rating: CardRating) {
   const active = step.value
   if (advancing || !deck || active?.kind !== 'card') return
+  clock.value = Date.now()
+  const saved = deck.persistence.load()
+  if (!saveFailed.value) schedule.value = saved
+  if (
+    active.newCard &&
+    Object.values(schedule.value).some((e) => e?.introduced === localDay(Date.now()))
+  ) {
+    void advance()
+    return
+  }
   schedule.value = rateFlashcard(schedule.value, active.card.id, rating, Date.now(), deck.cards)
   saveFailed.value = !deck.persistence.save(schedule.value)
-  session.complete(active.newCard)
+
   void advance()
 }
 
@@ -100,7 +134,7 @@ watch(
 
 function finishReview() {
   if (advancing || step.value?.kind !== 'review') return
-  session.complete()
+
   void advance()
 }
 
@@ -120,7 +154,12 @@ function reset() {
       <div>
         <p class="eyebrow">Learning goal</p>
         <h2>{{ scope }}</h2>
-        <p class="muted">OSBLP picks the next exercise. Come back any time to continue.</p>
+        <p class="muted">
+          <template v-if="deck?.cards.length"
+            >Flashcards first · {{ today.due }} due ·
+            {{ today.introduced ? 'Daily card done' : '1 new per day' }}</template
+          ><template v-else>Continue your learning path.</template>
+        </p>
       </div>
       <RouterLink class="ui-button primary" :to="{ name: 'learn', query: { session: 'active' } }">
         Start Learning Session
@@ -131,14 +170,14 @@ function reset() {
         v-if="step.kind === 'review'"
         :key="step.skillId"
         :skill-id="step.skillId"
-        :due-count="1"
+        :due-count="progress.reviewsDueAt(Date.now()).length"
         @next="finishReview"
       />
       <FlashcardPrompt
         v-else-if="step.kind === 'card'"
         :key="step.card.id"
         :card="step.card"
-        :good-days="goodFlashcardInterval(schedule, step.card.id)"
+        :intervals="ratingLabels(schedule, step.card.id, Date.now())"
         @rated="grade"
       />
       <section

@@ -60,7 +60,7 @@ card reviews entirely in Anki.
   account changes. Never reuse a browser storage key across tenants or learners.
 - **Snapshot operations are not server receipts.** If adapters enqueue changes,
   the host owns conflict resolution, receipts, versioning and retries. Do not
-  copy or reinterpret existing FSRS history as OSBLP's simple browser schedule.
+  copy or reinterpret existing FSRS history as OSBLP's local FSRS snapshot.
 - **Anki uses the Python authoring/export package**, not the JavaScript UI. Use
   a stable deck UUID for a new JSON bank; keep existing Markdown note IDs and
   review history unchanged. Legacy reviewed source snapshots remain supported

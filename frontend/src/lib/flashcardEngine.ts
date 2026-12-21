@@ -1,6 +1,7 @@
+import { fsrs, createEmptyCard, Rating, type Card } from 'ts-fsrs'
 export type CardKind = 'translation' | 'definition' | 'theorem'
 export type CardFilter = 'all' | CardKind
-export type CardRating = 'again' | 'good'
+export type CardRating = 'again' | 'hard' | 'good' | 'easy'
 
 export type Flashcard = {
   id: string
@@ -8,17 +9,47 @@ export type Flashcard = {
   front: string
   back: string
   prerequisites: string[]
+  preview?: boolean
   source: { label: string; url: string }
 }
 
-type CardSchedule = { streak: number; dueAt: number }
+type Memory = Omit<Card, 'due' | 'last_review'> & { last_review: number }
+type CardSchedule = { streak: number; dueAt: number; introduced?: string; memory?: Memory }
+const scheduler = fsrs({ enable_fuzz: false })
+const grades = {
+  again: Rating.Again,
+  hard: Rating.Hard,
+  good: Rating.Good,
+  easy: Rating.Easy,
+} as const
+export function localDay(now: number) {
+  const d = new Date(now)
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-')
+}
+function validMemory(m: Memory | undefined): m is Memory {
+  return (
+    !!m &&
+    Number.isFinite(m.stability) &&
+    m.stability > 0 &&
+    m.difficulty >= 1 &&
+    m.difficulty <= 10 &&
+    Number.isFinite(m.difficulty) &&
+    [m.state, m.scheduled_days, m.learning_steps, m.reps, m.lapses, m.last_review].every(
+      (x) => Number.isSafeInteger(x) && x >= 0,
+    ) &&
+    m.state <= 3 &&
+    m.learning_steps <= 2 &&
+    m.last_review <= 8.64e15
+  )
+}
+
 export type FlashcardSchedule = Partial<Record<string, CardSchedule>>
 
 export const flashcardKinds: readonly CardKind[] = ['translation', 'definition', 'theorem']
 export const flashcardStorageKey = 'osblp.flashcards.schedule.v1'
 export const retryDelayMs = 60_000
 const dayMs = 86_400_000
-const intervalsDays = [1, 3, 7, 14, 30]
+
 type FlashcardQueueOptions = {
   cards: readonly Flashcard[]
   include?: (card: Flashcard) => boolean
@@ -48,18 +79,23 @@ export function readFlashcardSchedule(
     const knownIds = new Set(cards.map((card) => card.id))
     for (const [id, value] of Object.entries(raw)) {
       if (!knownIds.has(id) || !value || typeof value !== 'object') continue
-      const { streak, dueAt } = value as Partial<CardSchedule>
+      const { streak, dueAt, memory, introduced } = value as Partial<CardSchedule>
       if (
         typeof streak === 'number' &&
         Number.isInteger(streak) &&
         streak >= 0 &&
-        streak <= intervalsDays.length &&
+        streak <= 5 &&
         typeof dueAt === 'number' &&
         Number.isFinite(dueAt) &&
         dueAt >= 0 &&
         dueAt <= 8.64e15
       )
-        clean[id] = { streak, dueAt }
+        clean[id] = {
+          streak,
+          dueAt,
+          ...(validMemory(memory) ? { memory } : {}),
+          ...(typeof introduced === 'string' ? { introduced } : {}),
+        }
     }
     return clean
   } catch {
@@ -89,10 +125,36 @@ export function rateFlashcard(
   cards: readonly Flashcard[],
 ): FlashcardSchedule {
   if (!cards.some((card) => card.id === id)) return state
-  const streak =
-    rating === 'again' ? 0 : Math.min((state[id]?.streak ?? 0) + 1, intervalsDays.length)
-  const delay = streak === 0 ? retryDelayMs : intervalsDays[streak - 1]! * dayMs
-  return { ...state, [id]: { streak, dueAt: now + delay } }
+  const previous = state[id]
+  const streak = rating === 'again' ? 0 : Math.min((previous?.streak ?? 0) + 1, 5)
+  const { due, last_review, ...fields } = predict(previous, rating, now)
+  return {
+    ...state,
+    [id]: {
+      streak,
+      dueAt: due.getTime(),
+      memory: { ...fields, last_review: last_review!.getTime() },
+      introduced: previous ? previous.introduced : localDay(now),
+    },
+  }
+}
+
+function predict(previous: CardSchedule | undefined, rating: CardRating, now: number) {
+  const m = previous?.memory
+  const card: Card = m
+    ? { ...m, due: new Date(previous!.dueAt), last_review: new Date(m.last_review) }
+    : createEmptyCard(now)
+  return scheduler.next(card, now, grades[rating]).card
+}
+
+export function ratingLabels(state: FlashcardSchedule, id: string, now: number) {
+  const result = {} as Record<CardRating, string>
+  for (const rating of Object.keys(grades) as CardRating[]) {
+    const delay = predict(state[id], rating, now).due.getTime() - now
+    result[rating] =
+      delay >= dayMs ? Math.round(delay / dayMs) + ' d' : Math.round(delay / 60000) + ' min'
+  }
+  return result
 }
 
 export function chooseFlashcards(
@@ -131,8 +193,12 @@ export function chooseFlashcards(
   return { due: [...reviewed, ...unseen], nextDueAt, size: relevant.length, locked }
 }
 
-export function goodFlashcardInterval(state: FlashcardSchedule, id: string): number {
-  return intervalsDays[Math.min(state[id]?.streak ?? 0, intervalsDays.length - 1)]!
+export function goodFlashcardInterval(
+  state: FlashcardSchedule,
+  id: string,
+  now = Date.now(),
+): number {
+  return (predict(state[id], 'good', now).due.getTime() - now) / dayMs
 }
 
 /** Local snapshot or adapter-owned cache, not a server acknowledgement. */

@@ -13,6 +13,9 @@ const showSession = computed(
     route.name !== 'graph' &&
     !(route.name === 'learn' && route.query.session !== 'active'),
 )
+const recalling = computed(() =>
+  ['Daily card', 'Card review', 'Review'].includes(session.state.label),
+)
 const stepNumber = computed(() => Math.min(session.state.completed + 1, session.limit))
 const destinations = [
   {
@@ -75,12 +78,14 @@ const destinations = [
         <section v-if="showSession" class="session-progress" aria-label="Learning session progress">
           <div class="session-progress-meta">
             <strong>{{ session.state.label }}</strong>
-            <span v-if="session.state.label !== 'Session complete'"
+            <span v-if="recalling">Daily recall</span>
+            <span v-else-if="session.state.label !== 'Session complete'"
               >Step {{ stepNumber }} of {{ session.limit }}</span
             >
             <span v-else>{{ session.state.completed }} completed</span>
           </div>
           <progress
+            v-if="!recalling"
             :value="session.state.completed"
             :max="session.limit"
             aria-label="Session steps completed"

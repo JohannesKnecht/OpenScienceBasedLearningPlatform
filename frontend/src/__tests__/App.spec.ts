@@ -87,13 +87,18 @@ function correct(item: AssessmentItem) {
 }
 
 describe('guided learning', () => {
-  it('starts on demand, walks through a lesson and practice, then serves a translation automatically', async () => {
+  it('starts with one definition, then teaches and practices without introducing a second card', async () => {
     const { el, router, workspace, click, answer, cardSnapshot } = await open('/')
     expect(el.textContent).toContain('Start Learning Session')
     expect(el.querySelector('.assessment-runner')).toBeNull()
     expect(el.querySelector('nav[aria-label="Study modes"]')).toBeNull()
     expect(el.textContent).not.toContain('Choose a study mode')
     await click('Start Learning Session')
+    expect(el.textContent).toContain('Daily card')
+    expect(el.textContent).toContain('Definition')
+    await click('Reveal answer')
+    await click('Good')
+    expect(Object.values(cardSnapshot())[0]?.memory?.reps).toBe(1)
     expect(el.textContent).toContain('Step 1 of 5')
     expect(el.textContent).toContain('Python reads the old value first')
     await answer('5')
@@ -108,13 +113,7 @@ describe('guided learning', () => {
     await answer(correct(bank.items[1]!))
     await click('Continue learning')
     expect(el.textContent).toContain('Step 2 of 5')
-    expect(el.textContent).toContain('Translate “assignment”')
-    expect(el.textContent).not.toContain('Zuweisung')
-    await click('Reveal answer')
-    expect(el.textContent).toContain('Zuweisung')
-    await click('Good')
-    expect(cardSnapshot()['en-de-assignment']?.streak).toBe(1)
-    expect(el.textContent).toContain('Step 3 of 5')
+    expect(Object.keys(cardSnapshot())).toHaveLength(1)
     expect(router.currentRoute.value.path).toBe('/learn/value-types')
   })
 
@@ -133,13 +132,14 @@ describe('guided learning', () => {
       '2020-01-01T00:00:00.000Z'
     expect(el.querySelector('.inline-review')).toBeNull()
     await click('Start Learning Session')
+    await click('Reveal answer')
+    await click('Easy')
     expect(el.querySelector('.inline-review')).not.toBeNull()
     const question = workspace.catalog.getReviewAssessmentForSkill('assignment')!.items[0]!
     await answer(correct(question))
     await click('Continue')
     expect(el.querySelector('.inline-review')).toBeNull()
-    expect(el.textContent).toContain('Translate “assignment”')
-    expect(router.currentRoute.value.path).toBe('/learn')
+    expect(router.currentRoute.value.path).toBe('/learn/value-types')
   })
 
   it('selects content as a goal from the shared graph and does not jump into a lesson', async () => {

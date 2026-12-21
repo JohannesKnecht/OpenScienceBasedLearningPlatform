@@ -33,11 +33,11 @@ In this illustrative graph, each arrow points from a prerequisite to a skill tha
 ### How a study session works
 
 1. **Pick a topic, then start.** The Graph view lets a learner choose a goal, not an exercise format.
-2. **Follow one sequence.** The platform schedules overdue skill reviews and eligible flashcards, then picks a lesson whose prerequisites are ready. Each session has up to five steps; the bar shows the current step.
+2. **Follow one sequence.** Clear all due cards across courses, oldest first. Then introduce one eligible card from the current goal per local calendar day. The first rating uses the daily slot across sessions and goals in this browser. Skill reviews follow. Daily recall does not consume any of the five regular learning steps.
 3. **Learn and recall.** Lessons introduce a Knowledge Point, show a worked example, and check independent application. For vocabulary, definitions and theorems, recall a short answer before revealing and rating it.
 4. **Return after a delay.** Skill reviews and cards are scheduled separately under the hood. A card rating never counts as lesson mastery.
 
-The [scheduler](frontend/src/lib/studySession.ts) starts with simple, inspectable rules. A mastery label records assessment evidence and can change with later evidence.
+The [card scheduler](frontend/src/lib/flashcardEngine.ts) uses [FSRS](https://github.com/open-spaced-repetition/ts-fsrs). Choose Again for a miss, Hard for difficult but successful recall, Good for normal recall or Easy for effortless recall. Each button previews the interval. Existing due dates remain valid until the next rating initializes FSRS memory. A mastery label records assessment evidence and can change with later evidence.
 
 ### What the research supports
 
@@ -64,8 +64,7 @@ This is an introductory course, not a survey of objects, libraries or deployment
 
 Select **Start Learning Session** and follow the next activity. Full lessons teach and show
 a worked example before unaided practice. Two different correct answers in a row finish the
-Knowledge Point. When the relevant skill is mastered, its cards appear automatically in the same
-flow. No account or editor is needed for the app exercises. To write and run the capstone, use
+Knowledge Point. Definitions can preview the next lesson. Rule cards follow mastery. No account or editor is needed for the app exercises. To write and run the capstone, use
 Python 3 from a terminal; the project brief gives test cases and a reference solution.
 
 Progress is saved in this browser. Public lessons are original and link to

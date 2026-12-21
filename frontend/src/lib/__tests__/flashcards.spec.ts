@@ -37,7 +37,7 @@ const day = 86_400_000
 describe('standalone flashcard scheduling', () => {
   it('filters cards by kind without creating a separate copy of their progress', () => {
     const queue = chooseFlashcards({}, 'theorem', 0)
-    expect(queue.size).toBe(3)
+    expect(queue.size).toBeGreaterThan(20)
     const first = queue.due[0]!
     const updated = rateFlashcard({}, first.id, 'good', 0)
     expect(chooseFlashcards(updated, 'theorem', 1).due).not.toContain(first)
@@ -48,22 +48,34 @@ describe('standalone flashcard scheduling', () => {
   it('prioritizes reviews and increases the interval on consecutive Good ratings', () => {
     const first = flashcards[0]!
     const once = rateFlashcard({}, first.id, 'good', 0)
-    expect(once[first.id]?.dueAt).toBe(day)
-    expect(goodFlashcardInterval(once, first.id)).toBe(3)
+    expect(once[first.id]?.dueAt).toBe(600000)
+    expect(goodFlashcardInterval(once, first.id, day)).toBeGreaterThan(1)
     expect(chooseFlashcards(once, 'all', day).due[0]).toBe(first)
     const twice = rateFlashcard(once, first.id, 'good', day)
-    expect(twice[first.id]?.dueAt).toBe(4 * day)
+    expect(twice[first.id]?.dueAt).toBe(day + day * goodFlashcardInterval(once, first.id, day))
   })
 
-  it('retries Again in one minute, then starts the Good interval over', () => {
+  it('retries Again in one minute, retaining FSRS memory', () => {
     const first = flashcards[0]!
     const once = rateFlashcard({}, first.id, 'good', 0)
     const missed = rateFlashcard(once, first.id, 'again', day)
     const dueAt = day + retryDelayMs
-    expect(missed[first.id]).toEqual({ streak: 0, dueAt })
+    expect(missed[first.id]).toMatchObject({ streak: 0, dueAt, memory: { reps: 2 } })
     expect(chooseFlashcards(missed, 'all', dueAt - 1).due).not.toContain(first)
     expect(chooseFlashcards(missed, 'all', dueAt).due[0]).toBe(first)
-    expect(goodFlashcardInterval(missed, first.id)).toBe(1)
+    expect(goodFlashcardInterval(missed, first.id, dueAt)).toBeGreaterThan(0)
+  })
+
+  it('keeps old due dates, then initializes FSRS on review without using a new card', () => {
+    const id = flashcards[0]!.id
+    const old = readFlashcardSchedule({
+      getItem: () => JSON.stringify({ [id]: { streak: 3, dueAt: 123 } }),
+    })
+    expect(old[id]?.dueAt).toBe(123)
+    const updated = rateFlashcard(old, id, 'hard', 123)
+    expect(updated[id]?.memory?.reps).toBe(1)
+    expect(updated[id]?.introduced).toBeUndefined()
+    expect(rateFlashcard(old, id, 'easy', 123)[id]!.dueAt).toBeGreaterThan(updated[id]!.dueAt)
   })
 
   it('honors card and lesson prerequisites in a downstream deck', () => {

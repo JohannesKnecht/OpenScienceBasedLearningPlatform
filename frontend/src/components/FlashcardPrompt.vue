@@ -2,13 +2,14 @@
 import { nextTick, ref } from 'vue'
 import type { CardKind, CardRating, Flashcard } from '../lib/flashcardEngine'
 
-defineProps<{ card: Flashcard; goodDays: number }>()
+defineProps<{ card: Flashcard; intervals: Record<CardRating, string> }>()
 const emit = defineEmits<{ rated: [rating: CardRating] }>()
 const labels: Record<CardKind, string> = {
   translation: 'Translation',
   definition: 'Definition',
-  theorem: 'Theorem',
+  theorem: 'Rule or theorem',
 }
+const ratings = ['again', 'hard', 'good', 'easy'] as const
 const revealed = ref(false)
 const answer = ref<HTMLElement>()
 const rated = ref(false)
@@ -43,12 +44,17 @@ async function reveal() {
         }}</a>
       </div>
       <div class="rating-buttons">
-        <button type="button" class="ui-button" @click="rate('again')" :disabled="rated">
-          <strong>Again</strong><span>Missed it · about 1 min</span>
-        </button>
-        <button type="button" class="ui-button primary" @click="rate('good')" :disabled="rated">
-          <strong>Good</strong
-          ><span>Recalled it · {{ goodDays }} {{ goodDays === 1 ? 'day' : 'days' }}</span>
+        <button
+          v-for="rating in ratings"
+          :key="rating"
+          type="button"
+          class="ui-button"
+          :class="{ primary: rating === 'good' }"
+          @click="rate(rating)"
+          :disabled="rated"
+        >
+          <strong>{{ rating[0]!.toUpperCase() + rating.slice(1) }}</strong>
+          <span>{{ intervals[rating] }}</span>
         </button>
       </div>
     </template>
@@ -57,6 +63,9 @@ async function reveal() {
 
 <style scoped>
 .flashcard {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   max-width: 46rem;
   margin-inline: auto;
 }
