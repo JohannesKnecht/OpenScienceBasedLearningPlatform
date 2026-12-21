@@ -112,14 +112,14 @@
         "meaning": "A change to the existing list rather than creation of a new list."
       }
     ],
-    "introduction": "Imagine a practice queue: arriving players go at the end, but a corrected name should replace a position without making the queue longer.",
+    "introduction": "Imagine a team roster: arriving players go at the end, but a corrected name should replace a position without making the roster longer.",
     "explanation": [
-      "Call queue.append(\"Kai\") to add the new item at the end. append changes the list. Do not assign its return value back to queue; it does not return the updated list.",
-      "Use queue[index] = value to replace an item at an existing index. In Python the first index is 0; replacing index 0 changes the first item without changing the length.",
+      "Call players.append(\"Kai\") to add the new item at the end. append changes the list. Do not assign its return value back to players; it does not return the updated list.",
+      "Use players[index] = value to replace an item at an existing index. In Python the first index is 0; replacing index 0 changes the first item without changing the length.",
       "Trace an update by writing the list just before it and asking whether this line adds a position or replaces one."
     ],
     "example": {
-      "prompt": "Trace queue = [\"Mia\", \"Bo\"]; queue.append(\"Kai\"); queue[1] = \"Bea\". Semicolons separate the instructions here.",
+      "prompt": "Trace players = [\"Mia\", \"Bo\"]; players.append(\"Kai\"); players[1] = \"Bea\". Semicolons separate the instructions here.",
       "steps": [
         "Initially the two items are Mia, then Bo.",
         "append adds Kai at the end, leaving Mia and Bo in their old positions.",
@@ -128,7 +128,7 @@
     },
     "practice": [
       {
-        "prompt": "queue = [\"Lea\", \"Nils\"]. After queue.append(\"Sol\"), what is queue?",
+        "prompt": "players = [\"Lea\", \"Nils\"]. After players.append(\"Sol\"), what is players?",
         "choices": [
           "[\"Lea\", \"Nils\", \"Sol\"]",
           "[\"Sol\", \"Lea\", \"Nils\"]",
@@ -223,22 +223,22 @@
         "explanation": "a and b name the same list. Appending through b adds 2 to the shared list."
       },
       {
-        "prompt": "After a = [1], b = a[:], and b[0] = 9, what is a?",
+        "prompt": "Which assignment lets you replace b[0] without changing the first item of a = [1]?",
         "choices": [
-          "[1]",
-          "[9]",
-          "[1, 9]"
+          "b = a[:]",
+          "b = a",
+          "b = a[0]"
         ],
-        "explanation": "The slice made a new outer list. The replacement affects b only."
+        "explanation": "The full slice creates another list. Direct assignment shares a list and indexing gives a number."
       },
       {
-        "prompt": "After a = [7], b = a, then b = [0], what is a?",
+        "prompt": "Start with a = [7] and b = a. Which statement changes only the binding of b and leaves a as [7]?",
         "choices": [
-          "[7]",
-          "[0]",
-          "[7, 0]"
+          "b = [0]",
+          "b[0] = 0",
+          "b.append(0)"
         ],
-        "explanation": "The last assignment points b at a different list. It does not modify the original list a still names."
+        "explanation": "Assigning a fresh list to b leaves the original intact. Both other operations mutate the shared object."
       }
     ],
     "review": {
@@ -519,7 +519,7 @@
         "1",
         "6"
       ],
-      "explanation": "5 meets the boundary exactly. The counting instruction increments by 1."
+      "explanation": "5 equals the cutoff. The counting instruction increments by 1."
     },
     "shortTitle": "Count matches",
     "project": {
@@ -646,7 +646,7 @@
     "explanation": [
       "Put the conversion in a try block. Write except ValueError: to handle text that cannot be converted to an integer.",
       "If a line raises that exception, Python stops the rest of the try block and runs the matching handler. If no exception is raised, Python skips the handler.",
-      "Keep unrelated code outside try when practical, so a bug elsewhere is not mistaken for bad input. A name assigned by the failed conversion does not receive a new value."
+      "Keep unrelated code outside try when practical, so an unrelated error is not mistaken for bad input. A name assigned by the failed conversion does not receive a new value."
     ],
     "example": {
       "prompt": "Trace this program for raw = \"four\": try:\n    number = int(raw)\n    print(number)\nexcept ValueError:\n    print(\"Use digits\").",

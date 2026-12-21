@@ -1,11 +1,11 @@
-# Programming Basics: from tracing code to building a program
+# Introduction to Computer Science · Python programming modules
 
 **Audience:** a first-time Python learner who can read ordinary arithmetic.
 **Goal:** write a small, tested Python program that reads data and produces a
 useful result even when some inputs are invalid. This is a practical introduction,
 not a complete computer science or Python-language curriculum.
 
-[Open the Programming Basics graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?course=programming-basics)
+[Open the computer science graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?course=computer-science)
 · [Open the implementation workshop](../examples/task-log/)
 
 ## A graph, not a required playlist

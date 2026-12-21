@@ -5,6 +5,8 @@ Optional constraints are audience, language, available time, and intended use.
 Do not start by choosing an existing course, syllabus, chapter sequence, or
 fixed list of lessons. **The research determines the course scope and learning
 outcomes.** Keep authoring and publication separate.
+See the [source guide](source-guide.md) for school standards, university references and reuse conditions.
+
 
 ## Reusable authoring loop
 

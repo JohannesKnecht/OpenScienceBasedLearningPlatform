@@ -18,6 +18,10 @@ export const publicOptions: LearningWorkspaceOptions = {
     label: 'Local progress',
     description: 'No account. Progress is saved in this browser.',
   },
+  courseAliases: {
+    'programming-basics': 'computer-science',
+    'software-basics': 'computer-science',
+  },
   workshops: { 'electrical-engineering': SensorLab },
   warmupIntro: ProgrammingIntro,
 }

@@ -1,6 +1,6 @@
 # Introduction to Computer Science · Campus transit lab
 
-A first-year programming and reasoning assignment. Use Python 3, lists, dictionaries, functions and loops. Work through [Programming Basics](../../docs/programming-basics.md) as needed. Submit your implementation, tests, a short proof and a cost analysis. The lab combines two separate queries. It does not compute earliest arrival across timed connections.
+A first-year programming and reasoning assignment. Use Python 3, lists, dictionaries, functions and loops. Work through [the Python modules](../../docs/programming-basics.md) as needed. Submit your implementation, tests, a short proof and a cost analysis. The lab combines two separate queries. It does not compute earliest arrival across timed connections.
 
 ## 1. Encode stops and validate requests · 4 points
 

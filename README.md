@@ -54,13 +54,7 @@ The [Python tools](python/) check for missing links, circular dependencies and s
 
 ## What you can learn
 
-**Programming Basics** is a practical introduction to Python 3 for a first-time
-programmer. See the [course goals and completion criteria](docs/programming-basics.md).
-Start by reading and tracing code and finish by writing a real
-[study-time log program](examples/task-log/) in four progressively tested checkpoints.
-This is an introductory course, not a survey of objects, libraries or deployment.
-
-**Introduction to Computer Science** covers binary representation, logic, loop proofs, running time, binary search, queues and graph traversal. Apply them in the [campus transit lab](examples/transit/README.md). The software practice module covers debugging, testing and Git. The courses share a prerequisite graph.
+**[Introduction to Computer Science](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?course=computer-science)** starts with [Python programming](docs/programming-basics.md) and a [study-time log](examples/task-log/). The next modules cover representation, logic, proofs, running time, search, queues, graph traversal, debugging, testing and Git. Apply these skills in the [campus transit lab](examples/transit/README.md).
 
 Select **Start Learning Session** and follow the next activity. Full lessons teach and show
 a worked example before unaided practice. Two different correct answers in a row finish the

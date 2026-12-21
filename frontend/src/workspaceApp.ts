@@ -25,6 +25,12 @@ export function createLearningApp(
     })
   }
   router.beforeEach((to) => {
+    const course = to.query.course
+    if (to.name === 'graph' && typeof course === 'string') {
+      const target = options.courseAliases?.[course]
+      if (typeof target === 'string' && target !== course && workspace.catalog.getCourse(target))
+        return { name: 'graph', query: { ...to.query, course: target }, replace: true }
+    }
     if (
       to.meta.workshop ||
       to.name === 'graph' ||

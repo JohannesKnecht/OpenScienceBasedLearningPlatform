@@ -87,6 +87,16 @@ function correct(item: AssessmentItem) {
 }
 
 describe('guided learning', () => {
+  it.each(['programming-basics', 'software-basics'])(
+    'keeps the old %s course link',
+    async (old) => {
+      const { router, workspace } = await open('/graph?course=' + old)
+      expect(router.currentRoute.value.query.course).toBe('computer-science')
+      expect(
+        workspace.catalog.getOrderedCourseLessons('computer-science').map((l) => l.id),
+      ).toEqual(expect.arrayContaining(['assignment', 'cs-bfs', 'unit-tests']))
+    },
+  )
   it('starts with one definition, then teaches and practices without introducing a second card', async () => {
     const { el, router, workspace, click, answer, cardSnapshot } = await open('/')
     expect(el.textContent).toContain('Start Learning Session')

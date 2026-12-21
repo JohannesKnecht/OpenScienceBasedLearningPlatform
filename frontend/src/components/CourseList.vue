@@ -10,6 +10,7 @@ const courses = computed(() =>
     const done = path.filter((id) => progress.getLessonState(id) === 'mastered').length
     return {
       ...course,
+      modules: catalog.getCourseModules(course.id),
       ids,
       path,
       done,
@@ -47,6 +48,14 @@ const courses = computed(() =>
         </div>
         <h3>{{ course.title }}</h3>
         <p>{{ course.description }}</p>
+        <details v-if="course.modules.length > 1">
+          <summary>{{ course.modules.length }} modules</summary>
+          <ol>
+            <li v-for="unit in course.modules" :key="unit.id">
+              {{ unit.title }} · {{ unit.lessonIds.length }}
+            </li>
+          </ol>
+        </details>
         <div class="progress">
           <progress :value="course.done" :max="course.path.length" :aria-label="course.title" />{{
             course.done
@@ -73,6 +82,18 @@ const courses = computed(() =>
   </section>
 </template>
 <style scoped>
+summary {
+  cursor: pointer;
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+details {
+  font-size: 14px;
+}
+ol {
+  padding-left: 1.3rem;
+  margin: 8px 0;
+}
 .library {
   width: 100%;
   max-width: 46rem;
