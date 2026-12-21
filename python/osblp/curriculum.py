@@ -109,7 +109,7 @@ def _challenges(bank, courses, banks, questions):
     return result
 
 
-def compile_workspace(manifest, read):
+def compile_workspace(manifest, read, *, learner=False):
     """Compile a workspace manifest using a host-provided JSON reader."""
     if manifest.get("schemaVersion") != 1:
         raise ValueError("Unsupported workspace manifest schema")
@@ -281,11 +281,28 @@ def compile_workspace(manifest, read):
         placement_id, "diagnostic", placement["title"],
         "Answer only what you already know. Leave unfamiliar questions blank.", diagnostics, 1,
     ))
+    if learner:
+        bundle = learner_bundle(result, cards)
+        return {**bundle["curriculum"], "flashcards": bundle["cards"]}
     return result
 
 
+def learner_bundle(curriculum, cards):
+    """Keep authoring references out of browser data without changing the audit inputs."""
+    def omit(row, *keys):
+        return {key: value for key, value in row.items() if key not in keys}
 
-def compile_file(manifest_path):
+    document = dict(curriculum)
+    document["lessons"] = [
+        {**lesson, "metadata": omit(lesson["metadata"], "source", "project")}
+        for lesson in curriculum["lessons"]
+    ]
+    if "degreeModules" in curriculum:
+        document["degreeModules"] = [omit(unit, "source") for unit in curriculum["degreeModules"]]
+    return {"curriculum": document, "cards": [omit(card, "source") for card in cards]}
+
+
+def compile_file(manifest_path, *, learner=False):
     path = Path(manifest_path).resolve()
     root = path.parent
 
@@ -295,7 +312,7 @@ def compile_file(manifest_path):
             raise ValueError("Bank paths must stay inside the manifest directory")
         return json.loads(child.read_text(encoding="utf-8"))
 
-    return compile_workspace(read(path.name), read)
+    return compile_workspace(read(path.name), read, learner=learner)
 
 
 def encode_curriculum(curriculum):
@@ -306,9 +323,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--learner", action="store_true", help="Include cards and omit authoring links")
     parser.add_argument("--check", action="store_true", help="Check output without writing files")
     args = parser.parse_args()
-    expected = encode_curriculum(compile_file(args.manifest))
+    expected = encode_curriculum(compile_file(args.manifest, learner=args.learner))
     if args.check:
         if not args.out.is_file() or args.out.read_bytes() != expected:
             parser.exit(1, f"Curriculum is stale: {args.out}\n")

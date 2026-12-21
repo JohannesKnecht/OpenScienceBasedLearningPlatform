@@ -85,7 +85,7 @@ Every build checks whole terms and aliases. An optional local [spaCy](https://sp
 
 ## Browse everything in a course
 
-Open a course title to explore all its lessons, flashcards, exercises and worked solutions. For example, [browse the Calculus I challenges](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/calculus?view=challenges) and expand any solution. No prerequisite or daily limit applies while browsing. Only a study session schedules new cards. In the [module graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?field=field-me), select a topic to see what it builds on and where it leads.
+Open a course title to explore all its lessons, flashcards, exercises and worked solutions. Each lesson places the cards just below its learning objective. Try recalling each answer before you open it. For example, [preview the cards on dictionaries](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/computer-science?lesson=dictionaries). For example, [browse the Calculus I challenges](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/calculus?view=challenges) and expand any solution. No prerequisite or daily limit applies while browsing. Only a study session schedules new cards. In the [module graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?field=field-me), select a topic to see what it builds on and where it leads.
 
 ## What can I study?
 

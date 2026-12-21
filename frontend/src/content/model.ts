@@ -152,7 +152,7 @@ export interface DegreeModule {
   title: string
   semester: number
   requires: string[]
-  source: string
+  source?: string
   lesson: string
   cards: [question: string, answer: string][]
   task: string

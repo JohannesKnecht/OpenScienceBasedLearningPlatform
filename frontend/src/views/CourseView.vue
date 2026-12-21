@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import MaterialFlashcards from '../components/MaterialFlashcards.vue'
 import MaterialQuestions from '../components/MaterialQuestions.vue'
 import MaterialReader from '../components/MaterialReader.vue'
 import StudyText from '../components/StudyText.vue'
@@ -191,21 +192,9 @@ const field = computed(() => catalog.allTracks.find((track) => track.id === rout
             </svg>
           </button>
           <div v-if="opened.has(lesson.id)" :key="mode" class="body">
-            <MaterialReader v-if="mode === 'lessons'" :lesson="lesson" />
-            <MaterialQuestions v-if="mode === 'exercises'" :questions="questions" />
-            <div v-if="mode === 'flashcards'" class="cards">
-              <details v-for="card in cards" :key="card.id" class="reveal">
-                <summary><StudyText :text="card.front" /></summary>
-                <p><StudyText :text="card.back" /></p>
-                <a
-                  v-if="card.source.url.startsWith('https://')"
-                  :href="card.source.url"
-                  rel="noopener noreferrer"
-                  target="_blank"
-                  >{{ card.source.label }} ↗</a
-                >
-              </details>
-            </div>
+            <MaterialReader v-if="mode === 'lessons'" :lesson="lesson" :cards="cards" />
+            <MaterialQuestions v-else-if="mode === 'exercises'" :questions="questions" />
+            <MaterialFlashcards v-else-if="mode === 'flashcards'" :cards="cards" />
           </div>
         </article>
       </section>
@@ -227,7 +216,6 @@ const field = computed(() => catalog.allTracks.find((track) => track.id === rout
 .reader,
 .group,
 .challenges,
-.cards,
 .challenges article {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -249,8 +237,7 @@ header,
 }
 .top,
 .jump,
-.hint,
-.reveal a {
+.hint {
   font-size: 14px;
 }
 .top a,
@@ -382,10 +369,6 @@ h2 {
 }
 .reveal[open] {
   padding-bottom: 14px;
-}
-.reveal a {
-  display: inline-block;
-  margin-top: 8px;
 }
 .reveal ol {
   padding-left: 22px;

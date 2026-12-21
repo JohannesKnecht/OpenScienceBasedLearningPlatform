@@ -5,7 +5,7 @@ Use Python 3.12 and run these commands from the repository root. For a standalon
 ## Compile and audit a workspace
 
 ```sh
-python -m osblp.curriculum content/workspace.json --out frontend/src/content/curriculum.json --check
+python -m osblp.curriculum content/workspace.json --learner --out frontend/src/content/curriculum.json --check
 python -m osblp.course_quality content/workspace.json --strict --markdown
 python -m osblp.course_quality content/workspace.json --impact ee-divider
 python -m unittest discover -s python

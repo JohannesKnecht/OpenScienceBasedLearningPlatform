@@ -1,6 +1,6 @@
 # How course data reaches the browser
 
-Edit the [workspace manifest](../content/workspace.json) and its source banks. The [Python compiler](../python/osblp/curriculum.py) builds [curriculum.json](../frontend/src/content/curriculum.json). The browser reads that document and loads the authored flashcards separately.
+Edit the [workspace manifest](../content/workspace.json) and its source banks. The [Python compiler](../python/osblp/curriculum.py) builds [curriculum.json](../frontend/src/content/curriculum.json). The `--learner` build includes authored flashcards in that document. It omits source and project links from lessons, cards and university modules. Keep verification details in the authoring banks for the quality checks.
 
 ## Source files
 

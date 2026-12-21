@@ -78,7 +78,6 @@ describe('open course contents', () => {
         kind: 'theorem',
         front: 'Q?',
         back: 'A.',
-        source: flashcards[0]!.source,
       }
     }
     const { workspace } = create([

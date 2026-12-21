@@ -12,7 +12,7 @@ export type Flashcard = {
   prerequisites: string[]
   preview?: boolean
   moduleId?: string
-  source: { label: string; url: string }
+  source?: { label: string; url: string }
 }
 
 type Memory = Omit<Card, 'due' | 'last_review'> & { last_review: number }
@@ -238,7 +238,6 @@ export function degreeCards(modules: readonly DegreeModule[]): Flashcard[] {
       front,
       back,
       prerequisites: [],
-      source: { label: 'Wikipedia · ' + unit.title, url: unit.source },
     })),
   )
 }
@@ -246,9 +245,7 @@ export function degreeCards(modules: readonly DegreeModule[]): Flashcard[] {
 export function definitionCards(lessons: readonly Lesson[]): Flashcard[] {
   const flashcards: Flashcard[] = []
   for (const lesson of lessons) {
-    const source = lesson.metadata.source
-    if (!source) continue
-    const common = { source, prerequisites: lesson.skillIds, preview: true }
+    const common = { prerequisites: lesson.skillIds, preview: true }
     for (const { term, meaning, question, answer } of lesson.definitions) {
       flashcards.push({
         ...common,

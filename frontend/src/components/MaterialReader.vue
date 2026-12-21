@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Lesson } from '../content/model'
+import type { Flashcard } from '../lib/flashcardEngine'
+import MaterialFlashcards from './MaterialFlashcards.vue'
 import StudyText from './StudyText.vue'
 
-const props = defineProps<{ lesson: Lesson }>()
+const props = defineProps<{ lesson: Lesson; cards: readonly Flashcard[] }>()
 const examples = computed(() =>
   props.lesson.workedExamples.map((example) => ({
     id: example.id,
@@ -13,11 +15,6 @@ const examples = computed(() =>
       (_, i) => ({ explanation: example.steps[i], trace: example.trace?.[i] }),
     ),
   })),
-)
-const resources = computed(() =>
-  [props.lesson.metadata.project, props.lesson.metadata.source].filter(
-    (link): link is NonNullable<typeof link> => !!link?.url.startsWith('https://'),
-  ),
 )
 </script>
 
@@ -45,6 +42,8 @@ const resources = computed(() =>
     <p v-if="lesson.summary && lesson.summary !== lesson.objective">
       <StudyText :text="lesson.summary" />
     </p>
+
+    <MaterialFlashcards :cards="cards" />
 
     <section v-if="lesson.definitions.length">
       <h3>Key terms</h3>
@@ -93,30 +92,6 @@ const resources = computed(() =>
         </li>
       </ol>
     </section>
-
-    <footer v-if="resources.length">
-      <h3>Further reading</h3>
-      <a
-        v-for="link in resources"
-        :key="link.url"
-        :href="link.url"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <StudyText :text="link.label" />
-        <svg
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="M5 15 15 5M6 5h9v9" />
-        </svg>
-      </a>
-    </footer>
   </div>
 </template>
 
@@ -189,8 +164,7 @@ p + p {
   gap: 10px;
   padding-block: 16px;
 }
-.steps li + li,
-footer {
+.steps li + li {
   border-top: 1px solid var(--color-border);
 }
 .steps li:last-child {
@@ -220,20 +194,5 @@ footer {
 }
 .outcomes dt {
   font-size: 12px;
-}
-footer {
-  padding-top: 16px;
-}
-footer a {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  font-weight: 660;
-  font-size: 14px;
-}
-footer svg {
-  width: 16px;
-  flex: none;
 }
 </style>

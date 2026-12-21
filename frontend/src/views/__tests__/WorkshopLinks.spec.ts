@@ -4,7 +4,7 @@ import { createMemoryHistory } from 'vue-router'
 import { publicOptions } from '../../public/options'
 import { createLearningApp } from '../../workspaceApp'
 
-it('links a graph-gated lesson to its hands-on project checkpoint', async () => {
+it('keeps practice in the app and omits authoring links once a lesson unlocks', async () => {
   const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
   const { app, router, workspace } = createLearningApp(
     { ...publicOptions, learning: { load: () => null, save: () => undefined } },
@@ -21,10 +21,9 @@ it('links a graph-gated lesson to its hands-on project checkpoint', async () => 
     app.mount(root)
     await flushPromises()
     expect(root.textContent).toContain('Learn these first')
-    const projectLink =
-      'https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/task-log/README.md#2-parse-one-line'
-    const link = () => [...root.querySelectorAll('a')].find((item) => item.href === projectLink)
-    expect(link()).toBeUndefined()
+    const externalLinks = () => root.querySelectorAll('.study-flow a[href^="http"]')
+    expect(externalLinks()).toHaveLength(0)
+    expect(root.textContent).not.toContain('Start practice')
     const { catalog, progress } = workspace
     const parents = catalog.getLessonGraphPathLessonIds([target]).filter((id) => id !== target)
     for (const id of parents) {
@@ -42,7 +41,10 @@ it('links a graph-gated lesson to its hands-on project checkpoint', async () => 
       })
     }
     await flushPromises()
-    expect(link()?.textContent).toContain('Project: reject an invalid line without crashing')
+    expect(externalLinks()).toHaveLength(0)
+    expect(root.querySelector('.study-flow a[href="/practice/exceptions"]')?.textContent).toContain(
+      'Start practice',
+    )
   } finally {
     app.unmount()
     root.remove()

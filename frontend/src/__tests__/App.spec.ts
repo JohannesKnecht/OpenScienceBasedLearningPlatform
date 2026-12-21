@@ -194,6 +194,50 @@ describe('guided learning', () => {
   })
 })
 
+it('previews the complete lesson deck from the graph without using a daily card', async () => {
+  const { el, click, cardSnapshot, lessonSnapshot } = await open(
+    '/graph?course=computer-science&lesson=dictionaries',
+  )
+  await click('Browse lesson')
+  const cards = () => [
+    ...el.querySelectorAll<HTMLDetailsElement>('#topic-dictionaries .cards details'),
+  ]
+  const previews = cards()
+  expect(previews.length).toBeGreaterThan(1)
+  expect(previews.every((card) => !card.open)).toBe(true)
+  const fronts = previews.map((card) => card.querySelector('summary')!.textContent)
+  expect(fronts[0]).toBe('What is a dictionary in Python?')
+  const definition = previews[0]!
+  definition.querySelector('summary')!.click()
+  expect(definition.querySelector('p')!.textContent).toContain('each unique key')
+  expect(cards().filter((card) => card.open)).toHaveLength(1)
+  expect(el.querySelector('.cards a')).toBeNull()
+  await click('Flashcards')
+  expect(cards().map((card) => card.querySelector('summary')!.textContent)).toEqual(fronts)
+  expect(cards().every((card) => !card.open)).toBe(true)
+  expect(cardSnapshot()).toEqual({})
+  expect(lessonSnapshot()).toBeNull()
+})
+
+it('shows module cards immediately in preview and after a prediction in a session', async () => {
+  const path = '/courses/module/ee-two-port'
+  const { el, router, click, cardSnapshot, lessonSnapshot } = await open(path)
+  expect(el.querySelectorAll('.cards details')).toHaveLength(4)
+  el.querySelector<HTMLElement>('.cards summary')!.click()
+  expect(el.querySelector('.cards details[open]')).not.toBeNull()
+  await router.push(path + '?session=active')
+  await settle()
+  expect(el.querySelector('.cards')).toBeNull()
+  const input = el.querySelector<HTMLTextAreaElement>('#prediction')!
+  input.value = 'Use the voltage and current at the same port.'
+  input.dispatchEvent(new Event('input'))
+  await settle()
+  await click('Show worked solution')
+  expect(el.querySelectorAll('.cards details')).toHaveLength(4)
+  expect(cardSnapshot()).toEqual({})
+  expect(lessonSnapshot()).toBeNull()
+})
+
 it('sets an engineering goal and navigates to the lab and back', async () => {
   const { el, workspace, click, router } = await open('/learn')
   await click('Courses')

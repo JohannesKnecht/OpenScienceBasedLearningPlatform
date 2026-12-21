@@ -103,14 +103,12 @@ describe('standalone flashcard scheduling', () => {
   })
 
   it('honors card and lesson prerequisites in a downstream deck', () => {
-    const source = flashcards[0]!.source
     const first = {
       id: 'a',
       kind: 'definition' as const,
       front: 'A?',
       back: 'A',
       prerequisites: [],
-      source,
     }
     const second = {
       id: 'b',
@@ -118,7 +116,6 @@ describe('standalone flashcard scheduling', () => {
       front: 'B?',
       back: 'B',
       prerequisites: ['a', 'external-lesson'],
-      source,
     }
     const deck = [first, second]
     expect(chooseFlashcards({}, 'all', 0, { cards: deck }).due.map((x) => x.id)).toEqual(['a'])

@@ -1,4 +1,5 @@
 """Curriculum contracts for the public Python and software-development graph."""
+import json
 from pathlib import Path
 import unittest
 
@@ -14,6 +15,19 @@ class PublicCourseGraph(unittest.TestCase):
         cls.workspace = compile_file(ROOT / "content" / "workspace.json")
         cls.graph = {s["id"]: s["prerequisiteSkillIds"] for s in cls.workspace["skills"]}
         cls.ancestors = prerequisite_closure(cls.graph)
+
+    def test_browser_document_has_all_teaching_items_without_authoring_references(self):
+        manifest = ROOT / "content" / "workspace.json"
+        document = compile_file(manifest, learner=True)
+        for key in ("lessons", "degreeModules", "assessments"):
+            self.assertEqual([row["id"] for row in document[key]],
+                             [row["id"] for row in self.workspace[key]])
+        bank = json.loads((manifest.parent / json.loads(manifest.read_text())["flashcards"]).read_text())
+        self.assertEqual(document["flashcards"], [
+            {key: value for key, value in card.items() if key != "source"} for card in bank["cards"]
+        ])
+        self.assertNotRegex(json.dumps(document), r'"(?:source|project)":|https?://')
+        self.assertIn("source", self.workspace["lessons"][0]["metadata"])
 
     def test_examples_need_prior_skills_not_just_topical_neighbors(self):
         self.assertIn("value-types", self.ancestors["input-conversion"])

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import MaterialFlashcards from '../components/MaterialFlashcards.vue'
 import StudyText from '../components/StudyText.vue'
 import SubjectArt from '../components/SubjectArt.vue'
+import { degreeCards } from '../lib/flashcardEngine'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const { catalog, progress, session } = useLearningWorkspace()
@@ -10,6 +12,7 @@ const route = useRoute()
 const router = useRouter()
 const modules = catalog.curriculum.degreeModules ?? []
 const unit = computed(() => modules.find((item) => item.id === route.params.id))
+const cards = computed(() => (unit.value ? degreeCards([unit.value]) : []))
 const field = computed(() => unit.value && catalog.getTrack(unit.value.fieldId))
 const inSession = computed(() => route.query.session === 'active')
 const showPrerequisites = globalThis.matchMedia?.('(min-width: 1050px)').matches ?? false
@@ -143,20 +146,6 @@ async function finish() {
               <textarea rows="3" placeholder="Optional notes for this visit" />
             </label>
           </details>
-          <a
-            v-if="unit.source.startsWith('https://')"
-            class="reference"
-            :href="unit.source"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {{
-              unit.source.startsWith('https://en.wikipedia.org/')
-                ? 'Background on Wikipedia'
-                : 'Source and background'
-            }}
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M6 5h9v9" /></svg>
-          </a>
         </section>
 
         <section class="panel challenge" aria-labelledby="challenge-title">
@@ -226,21 +215,12 @@ async function finish() {
         </section>
       </div>
 
-      <section class="panel recall" aria-labelledby="recall-title">
-        <h2 id="recall-title">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="3" y="9" width="18" height="12" rx="3" />
-            <path d="M5 6h14M8 3h8" />
-          </svg>
-          Recall cards
-        </h2>
-        <p class="muted">
-          Try each question before opening it. Previews leave your review schedule unchanged.
-        </p>
-        <details v-for="[front, back] in unit.cards" :key="front" class="card">
-          <summary><StudyText :text="front" /></summary>
-          <p><StudyText :text="back" /></p>
-        </details>
+      <MaterialFlashcards
+        v-if="!inSession || revealed"
+        class="panel recall"
+        heading="h2"
+        :cards="cards"
+      >
         <p class="schedule" aria-live="polite">
           {{
             selected
@@ -248,7 +228,7 @@ async function finish() {
               : 'Add this module to your study plan for spaced reviews in Learn.'
           }}
         </p>
-      </section>
+      </MaterialFlashcards>
     </div>
   </article>
   <section v-else class="module-page">
@@ -277,8 +257,7 @@ h2 {
   gap: 10px;
 }
 .back,
-.resource,
-.reference {
+.resource {
   font-size: 14px;
   font-weight: 680;
   text-decoration: none;
@@ -288,14 +267,11 @@ h2 {
   min-height: 36px;
 }
 .back:hover,
-.resource:hover,
-.reference:hover {
+.resource:hover {
   text-decoration: underline;
 }
 .back svg,
-.reference svg,
-.plan svg,
-.recall svg {
+.plan svg {
   width: 18px;
   flex: none;
   fill: none;
@@ -393,13 +369,6 @@ h3 {
   font-size: 16px;
   line-height: 1.75;
 }
-.reference {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 10px;
-  font-size: 13px;
-}
 .personal {
   margin-top: 16px;
   border-top: 1px solid var(--color-border);
@@ -440,8 +409,7 @@ details[open] summary::after {
   min-height: 44px;
   padding: 8px 0;
 }
-.resource + .resource,
-.card {
+.resource + .resource {
   border-top: 1px solid var(--color-border);
 }
 .muted,
@@ -449,26 +417,12 @@ details[open] summary::after {
   font-size: 14px;
   line-height: 1.55;
 }
-.recall svg {
-  color: var(--color-accent);
-  width: 22px;
-}
-.recall .muted {
-  margin-bottom: 14px;
-}
-.card p,
 .schedule {
   border-radius: 12px;
   padding: 12px;
   background: #ecf7ee;
   color: var(--color-accent-strong);
-}
-.card p {
-  margin-bottom: 12px;
-  font-size: 14px;
-}
-.schedule {
-  margin-top: 12px;
+  margin-top: 4px;
   font-weight: 600;
   font-size: 13px;
 }

@@ -40,12 +40,6 @@ async function reveal() {
       <div class="card-back">
         <h3 ref="answer" tabindex="-1">Answer</h3>
         <p><StudyText :text="card.back" /></p>
-        <details>
-          <summary>Source</summary>
-          <a :href="card.source.url" rel="noopener noreferrer" target="_blank">{{
-            card.source.label
-          }}</a>
-        </details>
       </div>
       <div class="rating-buttons">
         <button
@@ -91,19 +85,6 @@ async function reveal() {
 }
 .card-back > :first-child {
   margin-top: 0;
-}
-.card-back p {
-  margin-bottom: 0.65rem;
-}
-.card-back summary {
-  cursor: pointer;
-  font-size: 0.79rem;
-  font-weight: 600;
-  color: #426350;
-}
-.card-back a {
-  color: #284f3b;
-  overflow-wrap: anywhere;
 }
 .reveal-button {
   width: 100%;
@@ -153,15 +134,6 @@ async function reveal() {
 }
 .card-back p {
   font-size: 17px;
-}
-.card-back summary {
-  cursor: pointer;
-  font-size: 0.79rem;
-  font-weight: 600;
-  color: #426350;
-}
-.card-back a {
-  font-size: 13px;
 }
 .rating-buttons button:first-child {
   color: #923d32;

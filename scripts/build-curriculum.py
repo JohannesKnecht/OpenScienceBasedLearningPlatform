@@ -14,7 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    data = encode_curriculum(compile_file(ROOT / "content/workspace.json"))
+    data = encode_curriculum(compile_file(ROOT / "content/workspace.json", learner=True))
     if args.check:
         if not OUT.is_file() or OUT.read_bytes() != data:
             parser.exit(1, "Curriculum is stale. Run npm run content:generate in frontend/.\n")

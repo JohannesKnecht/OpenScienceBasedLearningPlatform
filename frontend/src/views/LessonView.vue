@@ -112,20 +112,6 @@ watchEffect(() => {
       <RouterLink class="ui-button primary study-action" :to="`/practice/${lesson.id}`"
         >Start practice →</RouterLink
       >
-      <a
-        v-if="lesson.metadata.project"
-        class="ui-button study-action"
-        :href="lesson.metadata.project.url"
-        target="_blank"
-        rel="noopener noreferrer"
-        >{{ lesson.metadata.project.label }} ↗</a
-      >
-      <details v-if="lesson.metadata.source" class="study-details">
-        <summary>Source &amp; background</summary>
-        <a :href="lesson.metadata.source.url" target="_blank" rel="noopener noreferrer"
-          >{{ lesson.metadata.source.label }} ↗</a
-        >
-      </details>
     </template>
 
     <RouterLink :to="{ name: 'graph', query: { lesson: lesson.id } }"
@@ -194,8 +180,5 @@ watchEffect(() => {
   display: grid;
   gap: 7px;
   padding-left: 1.4rem;
-}
-.study-details summary {
-  cursor: pointer;
 }
 </style>
