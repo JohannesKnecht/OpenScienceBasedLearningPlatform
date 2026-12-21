@@ -3,7 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import MaterialFlashcards from '../components/MaterialFlashcards.vue'
 import StudyText from '../components/StudyText.vue'
-import SubjectArt from '../components/SubjectArt.vue'
+import SubjectArt, { fieldArt } from '../components/SubjectArt.vue'
 import { degreeCards } from '../lib/flashcardEngine'
 import { useLearningWorkspace } from '../lib/workspace'
 
@@ -22,13 +22,6 @@ const selected = computed(
 const studied = computed(
   () => !!unit.value && progress.progressState.completedModules?.includes(unit.value.id),
 )
-const artwork: Record<string, string> = {
-  'field-physics': 'physics-1',
-  'field-math': 'calculus',
-  'field-ee': 'electrical-engineering',
-  'field-med': 'medicine',
-  'field-me': 'mechanical-engineering',
-}
 const prerequisites = computed(() =>
   (unit.value?.requires ?? []).map((id) => {
     const course = catalog.getCourse(id)
@@ -107,10 +100,7 @@ async function finish() {
         <span v-if="studied" class="studied"><span aria-hidden="true">✓</span> Studied</span>
       </div>
       <h1 class="page-title">{{ unit.title }}</h1>
-      <SubjectArt
-        class="art"
-        :subject="artwork[unit.fieldId] ?? field?.courseIds[0] ?? unit.fieldId"
-      />
+      <SubjectArt class="art" :subject="field ? fieldArt(field) : unit.fieldId" />
       <button
         v-if="!inSession"
         class="ui-button plan"
@@ -290,17 +280,21 @@ h2 {
   background: #d6f5df;
 }
 .banner[data-field='field-physics'],
+.banner[data-field='field-civil'],
 .banner[data-field='field-chem'] {
   background: #dfedff;
 }
 .banner[data-field='field-cs'],
+.banner[data-field='field-materials'],
 .banner[data-field='field-math'] {
   background: #eae5ff;
 }
-.banner[data-field='field-ee'] {
+.banner[data-field='field-ee'],
+.banner[data-field='field-economics'] {
   background: #ffedc8;
 }
-.banner[data-field='field-med'] {
+.banner[data-field='field-med'],
+.banner[data-field='field-psychology'] {
   background: #ffe4e7;
 }
 .meta {

@@ -39,6 +39,11 @@ export function createLearningRouter(history: RouterHistory) {
         component: () => import('../views/GraphView.vue'),
       },
       {
+        path: '/method',
+        name: 'method',
+        component: () => import('../views/MethodView.vue'),
+      },
+      {
         path: '/diagnostic',
         redirect: '/learn',
       },

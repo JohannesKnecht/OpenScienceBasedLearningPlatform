@@ -270,9 +270,13 @@ progress::-moz-progress-bar {
   position: relative;
   padding-right: 39%;
 }
+.subject[data-course='materials-science'],
 .subject[data-course='linear-algebra'],
 .subject[data-course='computer-science'] {
   background: #e8e4ff;
+}
+.subject[data-course='data-science'] {
+  background: #d3f4e3;
 }
 .subject[data-course='machine-learning'] {
   background: #cff3f1;
@@ -280,6 +284,7 @@ progress::-moz-progress-bar {
 .subject[data-course='artificial-intelligence'] {
   background: #ffe4cf;
 }
+.subject[data-course='economics'],
 .subject[data-course='school-math'] {
   background: #fff1be;
 }
@@ -287,11 +292,13 @@ progress::-moz-progress-bar {
 .subject[data-course='engineering-math'] {
   background: #ffebcc;
 }
+.subject[data-course='civil-engineering'],
 .subject[data-course='measurement'],
 .subject[data-course='calculus'],
 .subject[data-course='physics-1'] {
   background: #dceeff;
 }
+.subject[data-course='psychology'],
 .subject[data-course='anatomy'],
 .subject[data-course='medicine'],
 .subject[data-course='physics-2'] {

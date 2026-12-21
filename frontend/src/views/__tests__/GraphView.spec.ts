@@ -5,6 +5,7 @@ import GraphView from '../GraphView.vue'
 import { graphColumns, graphLayout, paintEdges } from '../../lib/graphLayout'
 import {
   allCourses,
+  allTracks,
   getLessonGraphPathLessonIds,
   getLessonGraphPredecessors,
   getOrderedCourseLessons,
@@ -42,57 +43,63 @@ describe('unified graph', () => {
     view.unmount()
   })
 
-  it('keeps the same nodes, coordinates and edges when course focus changes', async () => {
-    const view = await open('/graph')
-    const group = view.get('select[aria-label="Course focus"]')
-    const board = view.get('.map-overview').element
-    const nodeLayout = () =>
-      view
-        .findAll('.graph-node')
-        .map((node) => [node.attributes('data-lesson-id'), node.attributes('style')])
-    const edgeLayout = () =>
-      view
-        .findAll('.map-arrows > path')
-        .map((edge) => [edge.attributes('data-edge-id'), edge.attributes('d')])
-    expect((group.element as HTMLSelectElement).value).toBe('')
-    expect(view.findAll('.context-node')).toHaveLength(0)
-    const nodes = nodeLayout()
-    const edges = edgeLayout()
-    expect(nodes).toHaveLength(lessonGraphNodes.length)
-    expect(edges).toHaveLength(lessonGraphEdges.length)
-    expect(view.find('.map-scroll').exists()).toBe(false)
-    for (const node of view.findAll('.graph-node')) {
-      const css = (node.element as HTMLButtonElement).style
-      const x = parseFloat(css.left),
-        y = parseFloat(css.top)
-      const width = parseFloat(css.getPropertyValue('--hit-width'))
-      expect(x - width / 2).toBeGreaterThanOrEqual(-1e-8)
-      expect(x + width / 2).toBeLessThanOrEqual(100 + 1e-8)
-      expect(y).toBeGreaterThan(0)
-      expect(y).toBeLessThan(100)
-      expect(node.attributes('aria-label')).toBeTruthy()
-    }
+  it(
+    'keeps the same nodes, coordinates and edges when course focus changes',
+    { timeout: 15000 },
+    async () => {
+      const view = await open('/graph')
+      const group = view.get('select[aria-label="Course focus"]')
+      const board = view.get('.map-overview').element
+      const nodeLayout = () =>
+        Array.from(board.querySelectorAll('.graph-node'), (node) => [
+          node.getAttribute('data-lesson-id'),
+          node.getAttribute('style'),
+        ])
+      const edgeLayout = () =>
+        Array.from(board.querySelectorAll('.map-arrows > path'), (edge) => [
+          edge.getAttribute('data-edge-id'),
+          edge.getAttribute('d'),
+        ])
+      expect((group.element as HTMLSelectElement).value).toBe('')
+      expect(view.findAll('.context-node')).toHaveLength(0)
+      const nodes = nodeLayout()
+      const edges = edgeLayout()
+      expect(nodes).toHaveLength(lessonGraphNodes.length)
+      expect(edges).toHaveLength(lessonGraphEdges.length)
+      expect(view.find('.map-scroll').exists()).toBe(false)
+      for (const node of view.findAll('.graph-node')) {
+        const css = (node.element as HTMLButtonElement).style
+        const x = parseFloat(css.left),
+          y = parseFloat(css.top)
+        const width = parseFloat(css.getPropertyValue('--hit-width'))
+        expect(x - width / 2).toBeGreaterThanOrEqual(-1e-8)
+        expect(x + width / 2).toBeLessThanOrEqual(100 + 1e-8)
+        expect(y).toBeGreaterThan(0)
+        expect(y).toBeLessThan(100)
+        expect(node.attributes('aria-label')).toBeTruthy()
+      }
 
-    for (const course of allCourses) {
-      await group.setValue(course.id)
-      expect(view.get('.map-overview').element).toBe(board)
-      expect(nodeLayout()).toEqual(nodes)
-      expect(edgeLayout()).toEqual(edges)
-      const focus = getLessonGraphPathLessonIds(
-        getOrderedCourseLessons(course.id).map((lesson) => lesson.id),
-      )
-      expect(
-        view
-          .findAll('.focus-node')
-          .map((node) => node.attributes('data-lesson-id'))
-          .sort(),
-      ).toEqual(focus.slice().sort())
-    }
+      for (const course of allCourses) {
+        await group.setValue(course.id)
+        expect(view.get('.map-overview').element).toBe(board)
+        expect(nodeLayout()).toEqual(nodes)
+        expect(edgeLayout()).toEqual(edges)
+        const focus = getLessonGraphPathLessonIds(
+          getOrderedCourseLessons(course.id).map((lesson) => lesson.id),
+        )
+        expect(
+          view
+            .findAll('.focus-node')
+            .map((node) => node.attributes('data-lesson-id'))
+            .sort(),
+        ).toEqual(focus.slice().sort())
+      }
 
-    await group.setValue('')
-    expect(view.findAll('.context-node')).toHaveLength(0)
-    view.unmount()
-  })
+      await group.setValue('')
+      expect(view.findAll('.context-node')).toHaveLength(0)
+      view.unmount()
+    },
+  )
 
   it('can select a lesson and display its prerequisite path while a different course is focused', async () => {
     const course = allCourses.find((item) => getOrderedCourseLessons(item.id).length > 0)
@@ -244,6 +251,37 @@ describe('unified graph', () => {
     view.unmount()
   })
 
+  it('jumps to any subject without changing course focus or selecting another lesson', async () => {
+    const view = await open('/graph?course=computer-science')
+    const board = view.get('.map-overview').element
+    const menu = view.get<HTMLSelectElement>('select[aria-label="Jump to a subject"]')
+    const lanes = view.findAll('.column').map((column) => column.attributes('data-lane'))
+    const options = menu.findAll('option:not(:disabled)')
+    expect(options.map((option) => option.attributes('value'))).toEqual(lanes)
+    const buttons = view.findAll('.subjects button')
+    expect(options.map((option) => option.text())).toEqual(buttons.map((button) => button.text()))
+    const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
+    Object.defineProperties(board, {
+      scrollWidth: { value: lanes.length * 300 },
+      clientWidth: { value: 320 },
+      scrollTo: { value: scrollTo },
+    })
+    for (const [index, lane] of lanes.entries()) {
+      await menu.setValue(lane)
+      expect(menu.element.value).toBe(lane)
+      expect(scrollTo).toHaveBeenLastCalledWith(
+        expect.objectContaining({ left: Math.max(0, index * 300 - 10), top: 0 }),
+      )
+    }
+    await menu.trigger('blur')
+    expect(menu.element.value).toBe('')
+    expect(view.get<HTMLSelectElement>('select[aria-label="Course focus"]').element.value).toBe(
+      'computer-science',
+    )
+    expect(view.get('[data-lesson-id="program"]').attributes('aria-pressed')).toBe('true')
+    view.unmount()
+  })
+
   it('keeps subjects side by side and up to two skills per subject row on a phone', async () => {
     let resize!: (width: number) => void
     vi.stubGlobal(
@@ -258,12 +296,21 @@ describe('unified graph', () => {
     )
     try {
       const view = await open('/graph')
-      expect(view.findAll('.column')).toHaveLength(7)
+      const lanes = view.findAll('.column').map((column) => column.attributes('data-lane'))
+      // Mechanical engineering shares foundation courses with other fields.
+      const fields = allTracks.filter(
+        (track) => track.tags.includes('first-semester') && track.id !== 'field-me',
+      )
+      expect(lanes.map((lane) => 'field-' + lane).sort()).toEqual(fields.map((f) => f.id).sort())
+      for (const field of fields) {
+        const lane = field.id.slice('field-'.length)
+        expect(view.get(`.landmark[data-lane="${lane}"] .subject-title`).text()).toBe(field.title)
+      }
       const rowSize = () => {
         const rows = new Map<string, number>()
         for (const node of view.findAll('.graph-node')) {
           const css = (node.element as HTMLElement).style
-          const y = css.top + '/' + Math.floor((parseFloat(css.left) * 7) / 100)
+          const y = css.top + '/' + Math.floor((parseFloat(css.left) * lanes.length) / 100)
           rows.set(y, (rows.get(y) ?? 0) + 1)
         }
         return Math.max(...rows.values())

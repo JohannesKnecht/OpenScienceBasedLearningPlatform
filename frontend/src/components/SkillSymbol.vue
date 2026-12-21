@@ -173,6 +173,50 @@ const paths = new Map(
     'ee-design':
       'M3 18a10 10 0 1 1 18 0M12 15l5-6M10 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 12l1 1m5-7v1',
 
+    // Civil engineering
+    'ce1-site': 'M3 3h18v18H3zM7 16h7V8H7ZM17 14V6m-2 2 2-2 2 2',
+    'ce1-grade': 'M2 19h20V6ZM6 16v3m5-6v6m5-9v9',
+    'ce1-section': 'M2 6h5l2 12h6l2-12h5M3 10l-1 1m5 1-4 4m15-4 4-4m-5 10 5-5',
+    'ce1-quantity':
+      'M2 5h12v10H2ZM14 9h5l3 4v2h-8M4 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+    'ce1-rain': 'M6 13a4 4 0 0 1 1-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 0 7ZM7 16l-2 4m7-4-2 4m7-4-2 4',
+    'ce1-balance': 'M3 8v12h14V8M3 13q3-3 7 0t7 0h5m-2-2 2 2-2 2M10 2v7M7 6l3 3 3-3',
+
+    // Materials science
+    'mat1-structure': 'M3 8l9-5 9 5v9l-9 5-9-5ZM3 8l9 5 9-5M12 13v9M12 3v4M3 17l3-2m15 2-3-2',
+    'mat1-density':
+      'M3 3h18v18H3zM6 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0M13 15a2 2 0 1 0 4 0 2 2 0 1 0-4 0M16 7h.5M7 17h1',
+    'mat1-fractions': 'M12 3a9 9 0 1 0 9 9h-9ZM15 2v7h7a9 9 0 0 0-7-7ZM5 17l5-5m-2 8 8-8',
+    'mat1-stress': 'M3 11h18v5H3zM12 2v6m-3-3 3 3 3-3M5 19v3m7-3v3m7-3v3',
+    'mat1-strain': 'M3 8V3m0 2h18m0-2v5M3 11h4l2 3h6l2-3h4v10h-4l-2-3H9l-2 3H3Z',
+    'mat1-selection': 'M3 7l4-4 4 4H8v10h3l-4 4-4-4h3V7ZM13 13l3 3 6-7',
+
+    // Data science
+    'ds1-unit': 'M3 3h18M3 7h18v7H3ZM3 18h18M3 21h18M9 7v7m6-7v7',
+    'ds1-frame':
+      'M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0M7 17q5-7 10 0',
+    'ds1-missing': 'M3 6h6M3 12h4M3 18h6M13 8a4 4 0 1 1 6 3q-2 1-2 4m0 4v.5',
+    'ds1-bias': 'M2 4h20l-7 8v7l-6 2v-9ZM8 7h.5m3.5 0h.5m6.5 9h.5M21 12h.5',
+    'ds1-strata': 'M3 3h18v18H3ZM3 8h18M3 14h18M8 3v18m4-18v5m4 0v6',
+    'ds1-compare': 'M3 19V9h6v10M15 19V4h6v15M2 20h20M4 5h7m-2-2 2 2-2 2',
+
+    // Economics
+    'ec1-tradeoffs': 'M12 21v-6L4 7m8 8 8-8M4 13V7h6m4 0h6v6',
+    'ec1-margin': 'M3 20h18M5 17v-6h5v6M14 17V7h5v10M4 5h6M7 2v6',
+    'ec1-demand': 'M3 3v18h18M6 5l14 12m-6 0h6v-6',
+    'ec1-supply': 'M3 3v18h18M6 17 20 5m-6 0h6v6',
+    'ec1-equilibrium':
+      'M3 3v18h18M6 5l5 4m4 4 5 4M6 17l5-4m4-4 5-4M10 11a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+    'ec1-surplus': 'M3 3v18h18M3 4l16 8-16 8M3 12h16M8 7v10m5-8v6',
+
+    // Psychology
+    'psy1-claims': 'M3 3h18v14H9l-5 4v-4H3ZM9 8q0-2 3-2t3 2q0 1-3 3m0 3v.2',
+    'psy1-measures': 'M3 15a9 9 0 0 1 18 0v4H3ZM12 15l4-5M6 14h1m5-5v1m5 4h1',
+    'psy1-control': 'M2 7h20M2 17h20M8 4v6m8 4v6M12 3v1m0 6v4m0 6v1',
+    'psy1-perception': 'M2 12q10-15 20 0-10 15-20 0ZM8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M12 12h.2',
+    'psy1-learning': 'M4 18h16l-2-4V9a6 6 0 0 0-12 0v5ZM10 21h4M2 6l-1 4m21-4 1 4',
+    'psy1-memory': 'M7 21v-4a8 8 0 1 1 12-7l3 5h-4v3h-5v3M7 11a4 4 0 1 1 3 3M7 8v3h3',
+
     // Measurement and statistics
     'measure-scale': 'M2 16 16 2l6 6L8 22ZM6 12l3 3m0-6 2 2m1-5 3 3',
     'measure-center': 'M3 11h18M4 8v6m4-8v5m4-8v8m5-5v5m3-3v6M12 14l5 7H7Z',

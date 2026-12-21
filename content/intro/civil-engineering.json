@@ -1,0 +1,696 @@
+[
+  {
+    "id": "ce1-site",
+    "title": "Reading a site plan",
+    "shortTitle": "Site plans",
+    "objective": "Recover ground distances and areas from the scale of a drawing.",
+    "prerequisites": [],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "FAO · Topographical plans and maps, §9",
+      "url": "https://www.fao.org/fishery/docs/CDrom/FAO_Training/FAO_Training/General/x6707e/x6707e09.htm"
+    },
+    "definitions": [
+      {
+        "term": "Site plan",
+        "meaning": "A site plan shows the positions of features on a plot of land as seen from above.",
+        "question": "What viewing direction does a site plan use?",
+        "answer": "From above."
+      },
+      {
+        "term": "Plan scale",
+        "meaning": "A plan scale of $1:n$ means one unit on paper represents $n$ of the same units on the ground.",
+        "question": "What ground distance represents one centimetre on a plan with scale $1:n$?",
+        "answer": "$n$ centimetres on the ground."
+      },
+      {
+        "term": "Scale bar",
+        "meaning": "A scale bar is a drawn line marked with the real distances it represents.",
+        "question": "What does a scale bar label each interval with?",
+        "answer": "The ground distance represented by that interval."
+      }
+    ],
+    "introduction": "A school has room on paper for a garden and a footpath. How can you check whether the path fits on the ground? Start by reading the drawing as a map.",
+    "explanation": [
+      "On a plan at $1:200$, a straight line of $3\\,\\mathrm{cm}$ stands for $3\\times200=600\\,\\mathrm{cm}$. There are $100\\,\\mathrm{cm}$ in a metre, so the ground distance is $6\\,\\mathrm m$. A plan shows horizontal distance even where the land tilts.",
+      "For a rectangle, convert both sides before multiplying. A $3\\,\\mathrm{cm}$ by $2\\,\\mathrm{cm}$ drawing at that scale represents $6\\,\\mathrm m$ by $4\\,\\mathrm m$, covering $24\\,\\mathrm{m^2}$. Scaling just one side would miss the change in the other.",
+      "Check the scale bar on the copy you actually measure. If a printer doubles all lengths, the bar doubles too. A printed scale number stays the same even though the copy has changed size."
+    ],
+    "example": {
+      "prompt": "On a copied plan, a bar marked $12\\,\\mathrm m$ measures $3\\,\\mathrm{cm}$. A rectangular garden measures $5\\,\\mathrm{cm}$ by $2\\,\\mathrm{cm}$. What area does it cover?",
+      "steps": [
+        "The same ground distance is spread over three centimetres. Each centimetre represents $12/3=4\\,\\mathrm m$.",
+        "The long side represents $5(4)=20\\,\\mathrm m$ and the short one $2(4)=8\\,\\mathrm m$.",
+        "The garden covers $20\\times8=160$ square metres. Each square centimetre on paper represents $4\\times4=16$ square metres on the ground."
+      ],
+      "trace": [
+        {
+          "instruction": "Divide the bar’s ground distance by its paper length",
+          "label": "Distance per centimetre",
+          "result": "$4\\,\\mathrm m$",
+          "alternative": "$9\\,\\mathrm m$"
+        },
+        {
+          "instruction": "Convert the long and short sides separately",
+          "label": "Ground dimensions",
+          "result": "$20\\,\\mathrm m$ by $8\\,\\mathrm m$",
+          "alternative": "$20\\,\\mathrm m$ by $2\\,\\mathrm m$"
+        },
+        {
+          "instruction": "Multiply the two ground lengths",
+          "label": "Garden area",
+          "result": "$160\\,\\mathrm{m^2}$",
+          "alternative": "$40\\,\\mathrm{m^2}$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "On a $1:500$ site plan, how far apart are two posts drawn $7\\,\\mathrm{cm}$ apart?",
+        "choices": [
+          "$35\\,\\mathrm m$",
+          "$3.5\\,\\mathrm m$",
+          "$350\\,\\mathrm m$"
+        ],
+        "explanation": "The paper length represents $3500\\,\\mathrm{cm}$. Dividing by $100$ gives $35\\,\\mathrm m$."
+      },
+      {
+        "prompt": "A straight wall is $18\\,\\mathrm m$ long on level ground. What length should represent it at $1:300$?",
+        "choices": [
+          "$6\\,\\mathrm{cm}$",
+          "$60\\,\\mathrm{cm}$",
+          "$0.06\\,\\mathrm{cm}$"
+        ],
+        "explanation": "Change $18\\,\\mathrm m$ to $1800\\,\\mathrm{cm}$. Divide the ground length by $300$ to get the drawing length."
+      },
+      {
+        "prompt": "A copy is half the original size in both directions. What still works for measuring straight distances on the copy?",
+        "choices": [
+          "The copied scale bar",
+          "The original scale number",
+          "The original centimetre readings"
+        ],
+        "explanation": "Both the drawing and its bar shrink by the same factor. Their ratio stays fixed."
+      }
+    ],
+    "review": {
+      "prompt": "A square courtyard has sides of $4\\,\\mathrm{cm}$ at $1:250$. Which area is correct?",
+      "choices": [
+        "$100\\,\\mathrm{m^2}$",
+        "$40\\,\\mathrm{m^2}$",
+        "$10\\,\\mathrm{m^2}$"
+      ],
+      "explanation": "One side represents $4(250)=1000\\,\\mathrm{cm}$, or $10\\,\\mathrm m$. The square covers $10$ times $10$ square metres."
+    },
+    "diagnostic": {
+      "prompt": "A $15\\,\\mathrm m$ scale bar spans $5\\,\\mathrm{cm}$. A path spans $8\\,\\mathrm{cm}$ on the same sheet. What is its horizontal length?",
+      "choices": [
+        "$24\\,\\mathrm m$",
+        "$40\\,\\mathrm m$",
+        "$12\\,\\mathrm m$"
+      ],
+      "explanation": "Each centimetre stands for $15/5=3\\,\\mathrm m$. The path spans eight such lengths, giving $24\\,\\mathrm m$."
+    }
+  },
+  {
+    "id": "ce1-grade",
+    "title": "Slopes and design levels",
+    "shortTitle": "Signed grades",
+    "objective": "Calculate a signed grade and recover an end elevation from a horizontal distance.",
+    "prerequisites": [
+      "ce1-site"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "FAO · Measuring vertical angles and slopes, §4",
+      "url": "https://www.fao.org/fishery/docs/CDrom/FAO_Training/FAO_Training/General/x6707e/x6707e04.htm"
+    },
+    "definitions": [
+      {
+        "term": "Elevation",
+        "meaning": "Elevation is the vertical height of a point relative to a chosen reference level.",
+        "question": "Which direction is measured when finding elevation above a reference level?",
+        "answer": "Vertically."
+      },
+      {
+        "term": "Horizontal run",
+        "meaning": "The horizontal run is the distance between two points projected onto a horizontal surface.",
+        "question": "Which distance on a site plan gives the run of a straight slope?",
+        "answer": "The horizontal distance between its ends."
+      },
+      {
+        "term": "Grade",
+        "meaning": "Grade is the change in elevation divided by the horizontal run in a stated direction.",
+        "question": "How is a slope’s signed grade expressed as a ratio?",
+        "answer": "Divide end elevation minus start elevation by horizontal run."
+      }
+    ],
+    "introduction": "A path falls towards a gate. Someone calls its grade positive. Before checking the numbers, ask which way they walked.",
+    "explanation": [
+      "Choose the direction first. Write $z_1$ for start elevation, $z_2$ for end elevation and $L$ for a positive horizontal run, all in metres. The grade is $g=(z_2-z_1)/L$. A rise gives a positive result and a fall gives a negative one.",
+      "Multiply a ratio by $100$ to express it as a percentage. A fall of $0.6\\,\\mathrm m$ over $30\\,\\mathrm m$ gives $g=-0.02$, written $-2\\%$. A tape laid on the slope measures a longer distance than the run shown on the plan.",
+      "If the grade is set in advance, use $z_2=z_1+gL$. Change percentages back into ratios before multiplying. All heights must refer to the same reference level."
+    ],
+    "example": {
+      "prompt": "A path on a $1:400$ drawing runs $6\\,\\mathrm{cm}$ from a gate at elevation $52.30\\,\\mathrm m$ to a bench. Its grade towards the bench is $-1.5\\%$. Find the bench elevation.",
+      "steps": [
+        "The run is $6(400)=2400\\,\\mathrm{cm}$, or $24\\,\\mathrm m$.",
+        "The ratio is $-1.5/100=-0.015$. Multiplying by $24\\,\\mathrm m$ gives a fall of $0.36\\,\\mathrm m$.",
+        "The path descends, so $z_2=52.30-0.36=51.94\\,\\mathrm m$."
+      ],
+      "trace": [
+        {
+          "instruction": "Use the drawing scale to recover the run",
+          "label": "Horizontal run",
+          "result": "$24\\,\\mathrm m$",
+          "alternative": "$2.4\\,\\mathrm m$"
+        },
+        {
+          "instruction": "Convert the signed percentage to a ratio and multiply by the run",
+          "label": "Elevation change",
+          "result": "$-0.36\\,\\mathrm m$",
+          "alternative": "$+0.36\\,\\mathrm m$"
+        },
+        {
+          "instruction": "Apply the change to the starting elevation",
+          "label": "Bench elevation",
+          "result": "$51.94\\,\\mathrm m$",
+          "alternative": "$52.66\\,\\mathrm m$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A ramp climbs $0.40\\,\\mathrm m$ over a horizontal run of $8\\,\\mathrm m$. What grade does a person walking up it experience?",
+        "choices": [
+          "$+5\\%$",
+          "$-5\\%$",
+          "$+0.05\\%$"
+        ],
+        "explanation": "The ratio $0.40/8=0.05$ is positive. Multiplying by one hundred gives $5\\%$."
+      },
+      {
+        "prompt": "A straight pipe falls from west to east at $3\\%$. Which signed grade describes the same pipe from east to west?",
+        "choices": [
+          "$+3\\%$",
+          "$-3\\%$",
+          "$0\\%$"
+        ],
+        "explanation": "Reversing the direction reverses the elevation change. The horizontal distance stays positive."
+      },
+      {
+        "prompt": "How much horizontal run is needed to lose $1.2\\,\\mathrm m$ at a constant grade of $-2\\%$?",
+        "choices": [
+          "$60\\,\\mathrm m$",
+          "$2.4\\,\\mathrm m$",
+          "$0.024\\,\\mathrm m$"
+        ],
+        "explanation": "The fall is $0.02$ times the run. Divide $1.2$ by $0.02$ to find $60\\,\\mathrm m$."
+      }
+    ],
+    "review": {
+      "prompt": "Two marks have identical elevations and a positive horizontal separation. What grade connects them?",
+      "choices": [
+        "$0\\%$",
+        "$100\\%$",
+        "Undefined"
+      ],
+      "explanation": "The numerator of the grade ratio is zero and the denominator is positive."
+    },
+    "diagnostic": {
+      "prompt": "A lane climbs from elevation $13.4\\,\\mathrm m$ to $14.0\\,\\mathrm m$ over $3\\,\\mathrm{cm}$ on a $1:500$ plan. What is its forward grade?",
+      "choices": [
+        "$+4\\%$",
+        "$+20\\%$",
+        "$-4\\%$"
+      ],
+      "explanation": "The run is $15\\,\\mathrm m$. The rise of $0.6\\,\\mathrm m$ divided by $15\\,\\mathrm m$ gives $0.04$."
+    }
+  },
+  {
+    "id": "ce1-section",
+    "title": "Cross-sections of a trench",
+    "shortTitle": "Trench sections",
+    "objective": "Recover trench depth from levels and calculate the cut area of a trapezoidal section.",
+    "prerequisites": [
+      "ce1-grade"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "OpenStax · Prealgebra 2e, §9.4",
+      "url": "https://openstax.org/books/prealgebra-2e/pages/9-4-use-properties-of-rectangles-triangles-and-trapezoids"
+    },
+    "definitions": [
+      {
+        "term": "Cross-section",
+        "meaning": "A cross-section shows the shape revealed by a slice across a feature at right angles to its length.",
+        "question": "Which way does a transverse cross-section cut a straight trench?",
+        "answer": "At right angles to its length."
+      },
+      {
+        "term": "Cut depth",
+        "meaning": "Cut depth is the vertical distance from the original ground surface down to the proposed bottom.",
+        "question": "Which two elevations determine the cut depth at a point?",
+        "answer": "The ground elevation and the proposed bottom elevation."
+      },
+      {
+        "term": "Side slope",
+        "meaning": "A trench side slope written $m:1$ here means $m$ horizontal units for one vertical unit.",
+        "question": "What does the first number measure in a side slope labelled horizontal to vertical?",
+        "answer": "Horizontal distance."
+      }
+    ],
+    "introduction": "A trench is narrow at the bottom and wider at the top. Multiplying the top width by the depth would include soil outside the cut. What shape captures only the part to remove?",
+    "explanation": [
+      "Look across a trench with level ground, a flat bottom and straight sides. Subtract the bottom elevation from the ground elevation to get depth $d$. A negative result means the proposed bottom sits above ground, outside this cut model.",
+      "Let the bottom width be $b$. With the same side slope $m:1$ on each side, each edge extends out by $md$. The top width is $t=b+2md$. The side ratio describes the shape across the trench. The grade describes change along its length.",
+      "Split the section into a central rectangle and two equal triangles. Each triangle has area $md^2/2$. Adding all three areas gives $A=bd+md^2=d(b+t)/2$. Vertical walls give $m=0$ and leave just the rectangle. These are geometric exercises. Actual excavations require a separate safety assessment."
+    ],
+    "example": {
+      "prompt": "A trench bottom begins at elevation $17.2\\,\\mathrm m$ and falls at $1\\%$ over $20\\,\\mathrm m$ of horizontal run. At the end, ground elevation is $18.0\\,\\mathrm m$. The bottom is $0.8\\,\\mathrm m$ wide. Both sides run $1.5$ horizontally per unit rise. Find the end area.",
+      "steps": [
+        "The bottom drops $0.01(20)=0.2\\,\\mathrm m$ to elevation $17.0\\,\\mathrm m$. The depth is $18.0-17.0=1.0\\,\\mathrm m$.",
+        "Each side adds $1.5(1)=1.5\\,\\mathrm m$, giving $0.8+1.5+1.5=3.8\\,\\mathrm m$.",
+        "The mean width is $(0.8+3.8)/2=2.3\\,\\mathrm m$. Multiplying by the one-metre depth gives $2.3\\,\\mathrm{m^2}$."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the bottom level at the end and subtract it from the ground level",
+          "label": "End depth",
+          "result": "$1.0\\,\\mathrm m$",
+          "alternative": "$0.8\\,\\mathrm m$"
+        },
+        {
+          "instruction": "Allow for the widening on each side",
+          "label": "Top width",
+          "result": "$3.8\\,\\mathrm m$",
+          "alternative": "$2.3\\,\\mathrm m$"
+        },
+        {
+          "instruction": "Multiply mean width by depth",
+          "label": "Area removed in section",
+          "result": "$2.3\\,\\mathrm{m^2}$",
+          "alternative": "$3.8\\,\\mathrm{m^2}$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A trench has depth $0.5\\,\\mathrm m$, bottom width $1\\,\\mathrm m$ and two sides at $2:1$ horizontal to vertical. How wide is the top?",
+        "choices": [
+          "$3\\,\\mathrm m$",
+          "$2\\,\\mathrm m$",
+          "$5\\,\\mathrm m$"
+        ],
+        "explanation": "Each side adds $2(0.5)=1\\,\\mathrm m$. Add both to the bottom width."
+      },
+      {
+        "prompt": "A section with vertical walls has bottom width $0.9\\,\\mathrm m$ and depth $2\\,\\mathrm m$. What is the cut area?",
+        "choices": [
+          "$1.8\\,\\mathrm{m^2}$",
+          "$2.9\\,\\mathrm{m^2}$",
+          "$3.6\\,\\mathrm{m^2}$"
+        ],
+        "explanation": "Both widths are $0.9\\,\\mathrm m$. The rectangular area is $0.9(2)=1.8\\,\\mathrm{m^2}$."
+      },
+      {
+        "prompt": "A proposed bed has elevation $8.3\\,\\mathrm m$ where the ground is at $8.0\\,\\mathrm m$. What does the negative cut depth tell you?",
+        "choices": [
+          "The design bed is above ground",
+          "A deeper cut is needed",
+          "The two levels are equal"
+        ],
+        "explanation": "Subtracting gives $-0.3\\,\\mathrm m$. This location needs a different model because the bed lies above the ground."
+      }
+    ],
+    "review": {
+      "prompt": "A trapezoidal section has parallel widths $1$ and $4\\,\\mathrm m$ separated by $1.2\\,\\mathrm m$. Find its area.",
+      "choices": [
+        "$3\\,\\mathrm{m^2}$",
+        "$4.8\\,\\mathrm{m^2}$",
+        "$6\\,\\mathrm{m^2}$"
+      ],
+      "explanation": "The mean width is $2.5\\,\\mathrm m$. Multiply by $1.2\\,\\mathrm m$ to get $3\\,\\mathrm{m^2}$."
+    },
+    "diagnostic": {
+      "prompt": "A trench is $2\\,\\mathrm m$ deep with a $2\\,\\mathrm m$ bottom and a $6\\,\\mathrm m$ top. What horizontal distance does each equal side cover per metre of rise?",
+      "choices": [
+        "$1\\,\\mathrm m$",
+        "$2\\,\\mathrm m$",
+        "$4\\,\\mathrm m$"
+      ],
+      "explanation": "The extra four metres split equally between the two sides. Each extends two metres horizontally over two metres of rise."
+    }
+  },
+  {
+    "id": "ce1-quantity",
+    "title": "Earthwork volumes and haulage",
+    "shortTitle": "Haulage",
+    "objective": "Estimate vehicle trips from in-place volume, expansion on digging and vehicle capacity.",
+    "prerequisites": [
+      "ce1-section"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "FAO · Earth volumes and compaction, §6",
+      "url": "https://www.fao.org/fishery/docs/CDrom/FAO_Training/FAO_Training/General/x6708e/x6708e06.htm"
+    },
+    "definitions": [
+      {
+        "term": "In-place volume",
+        "meaning": "In-place volume is the space soil occupies in the ground before excavation.",
+        "question": "What stage of earthwork gives the in-place soil volume?",
+        "answer": "Before excavation."
+      },
+      {
+        "term": "Loose volume",
+        "meaning": "Loose volume is the space excavated material occupies after digging and before compaction.",
+        "question": "Which volume determines how much space dug soil needs in a truck?",
+        "answer": "Its loose volume."
+      },
+      {
+        "term": "Swell factor",
+        "meaning": "The swell factor is loose volume divided by in-place volume for the same material.",
+        "question": "What ratio converts in-place soil volume into loose volume?",
+        "answer": "Loose volume divided by in-place volume."
+      }
+    ],
+    "introduction": "A trench removes twelve cubic metres of soil. The vehicle holds twelve cubic metres. Could the last bucketful still be left beside the trench?",
+    "explanation": [
+      "For a straight trench of uniform cross-section $A$ along length $L$, the in-place volume is $AL$. A section of $2\\,\\mathrm{m^2}$ along $6\\,\\mathrm m$ gives $12\\,\\mathrm{m^3}$. If the section changes along the route, one end area alone may give a poor estimate.",
+      "Digging can open gaps between soil particles. A measured expansion of $15\\%$ means a swell factor of $1+0.15=1.15$. The same soil now takes up $12(1.15)=13.8\\,\\mathrm{m^3}$. Expansion changes volume while the mass of material stays the same if nothing is added or lost.",
+      "Divide loose volume by the truck’s usable volume per trip. A partly filled last load needs a whole trip. Here $13.8/12=1.15$, so two trips are needed. Assume the material fits the weight limit and all excavated soil leaves the site."
+    ],
+    "example": {
+      "prompt": "A level trench is $12\\,\\mathrm m$ long with a constant section $1\\,\\mathrm m$ deep, $1\\,\\mathrm m$ wide at the bottom and $2\\,\\mathrm m$ at the top. Soil expands by $20\\%$. A truck takes $7\\,\\mathrm{m^3}$ per trip. How many trips are needed?",
+      "steps": [
+        "The section area is $(1+2)(1)/2=1.5\\,\\mathrm{m^2}$. Along twelve metres that gives $1.5(12)=18\\,\\mathrm{m^3}$.",
+        "Twenty percent adds $3.6\\,\\mathrm{m^3}$ to the original amount. The loose volume is $18(1.20)=21.6\\,\\mathrm{m^3}$.",
+        "Three loads remove $21\\,\\mathrm{m^3}$. The last $0.6\\,\\mathrm{m^3}$ needs a fourth trip."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the section area and multiply by length",
+          "label": "In-place volume",
+          "result": "$18\\,\\mathrm{m^3}$",
+          "alternative": "$24\\,\\mathrm{m^3}$"
+        },
+        {
+          "instruction": "Include the expansion after digging",
+          "label": "Loose volume",
+          "result": "$21.6\\,\\mathrm{m^3}$",
+          "alternative": "$3.6\\,\\mathrm{m^3}$"
+        },
+        {
+          "instruction": "Check what three full loads would leave",
+          "label": "Trips required",
+          "result": "$4$",
+          "alternative": "$3$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which condition lets you calculate the exact in-place volume of a straight trench from a single cross-section?",
+        "choices": [
+          "The section stays constant for a known length",
+          "Only the widest section is known",
+          "Only the depth at one end is known"
+        ],
+        "explanation": "Constant area times length gives the exact volume. A changing section needs information along the route."
+      },
+      {
+        "prompt": "A stockpile occupies $35\\,\\mathrm{m^3}$ after digging. The measured swell factor is $1.25$. What volume did it occupy in place?",
+        "choices": [
+          "$28\\,\\mathrm{m^3}$",
+          "$43.75\\,\\mathrm{m^3}$",
+          "$33.75\\,\\mathrm{m^3}$"
+        ],
+        "explanation": "Undo the expansion by dividing $35$ by $1.25$. Multiplying $28$ by $1.25$ returns the stockpile volume."
+      },
+      {
+        "prompt": "With exactly $24\\,\\mathrm{m^3}$ of loose soil and $8\\,\\mathrm{m^3}$ per trip, how many trips are necessary?",
+        "choices": [
+          "$3$",
+          "$4$",
+          "$2$"
+        ],
+        "explanation": "Three full loads take everything. Round up only when there is a remainder."
+      }
+    ],
+    "review": {
+      "prompt": "A sample expands by $8\\%$ when dug. Which swell factor represents it?",
+      "choices": [
+        "$1.08$",
+        "$0.08$",
+        "$1.8$"
+      ],
+      "explanation": "One represents the original volume. Add $8/100=0.08$ for the increase."
+    },
+    "diagnostic": {
+      "prompt": "A $10\\,\\mathrm m$ cut has a uniform area of $1.6\\,\\mathrm{m^2}$. With a swell factor of $1.2$, can two $9\\,\\mathrm{m^3}$ trips remove all the loose soil?",
+      "choices": [
+        "No, $1.2\\,\\mathrm{m^3}$ remains",
+        "Yes, $2\\,\\mathrm{m^3}$ of space remains",
+        "No, $3.2\\,\\mathrm{m^3}$ remains"
+      ],
+      "explanation": "In place there are $16\\,\\mathrm{m^3}$. The loose volume is $19.2\\,\\mathrm{m^3}$ and the two trips carry only $18\\,\\mathrm{m^3}$."
+    }
+  },
+  {
+    "id": "ce1-rain",
+    "title": "From rainfall depth to runoff volume",
+    "shortTitle": "Rainfall volume",
+    "objective": "Convert a storm depth and a horizontal area into an estimated volume reaching an outlet.",
+    "prerequisites": [
+      "ce1-site"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "FAO · Rainfall-runoff analysis, §3",
+      "url": "https://www.fao.org/4/u3160e/u3160e05.htm"
+    },
+    "definitions": [
+      {
+        "term": "Catchment",
+        "meaning": "A catchment is the area that drains towards a particular outlet.",
+        "question": "What identifies which land belongs to a given catchment?",
+        "answer": "Where its water drains."
+      },
+      {
+        "term": "Rainfall depth",
+        "meaning": "Rainfall depth is the thickness of water that rain would leave on a level surface without losses.",
+        "question": "What does a rain gauge reading in millimetres measure?",
+        "answer": "Rainfall depth."
+      },
+      {
+        "term": "Runoff fraction",
+        "meaning": "The runoff fraction is the share of the rain volume that reaches the chosen outlet during the event.",
+        "question": "What is the denominator of an event runoff fraction?",
+        "answer": "The rain volume falling on the catchment."
+      }
+    ],
+    "introduction": "A flat yard and a garden receive the same rain. Why might the yard deliver more water to a drain even if both plots have the same area?",
+    "explanation": [
+      "Imagine spreading the rain over the horizontal area $A$. Convert depth from millimetres to metres by dividing by $1000$. On $100\\,\\mathrm{m^2}$, a depth of $20\\,\\mathrm{mm}$ gives $100(0.020)=2\\,\\mathrm{m^3}$. One cubic metre holds $1000$ litres, so one millimetre on one square metre gives one litre.",
+      "Some water soaks in or remains on the surface. If a fraction $C$ reaches the outlet, the delivered volume is $V=CAh$ for depth $h$ in metres. The yard may have a higher $C$ because less water soaks in.",
+      "Use a fraction between zero and one for this event with no outside inflow. Estimate each surface separately and add its delivered volume. This calculation gives no information about how rapidly that amount arrives."
+    ],
+    "example": {
+      "prompt": "A $1:500$ site plan shows a yard $4\\,\\mathrm{cm}$ by $3\\,\\mathrm{cm}$. A storm brings $25\\,\\mathrm{mm}$ of rain. Three fifths reaches a drain. Estimate the volume at the drain.",
+      "steps": [
+        "Each centimetre represents five metres. The sides measure $20\\,\\mathrm m$ and $15\\,\\mathrm m$, so the area is $300\\,\\mathrm{m^2}$.",
+        "The depth is $25/1000=0.025\\,\\mathrm m$. Multiplying by $300\\,\\mathrm{m^2}$ gives $7.5\\,\\mathrm{m^3}$.",
+        "Three fifths of $7.5$ is $4.5$. The remaining $3\\,\\mathrm{m^3}$ does not reach this outlet during the event."
+      ],
+      "trace": [
+        {
+          "instruction": "Convert each side of the drawn rectangle to metres",
+          "label": "Ground area",
+          "result": "$300\\,\\mathrm{m^2}$",
+          "alternative": "$60\\,\\mathrm{m^2}$"
+        },
+        {
+          "instruction": "Spread the rain depth over that area",
+          "label": "Total rain volume",
+          "result": "$7.5\\,\\mathrm{m^3}$",
+          "alternative": "$75\\,\\mathrm{m^3}$"
+        },
+        {
+          "instruction": "Take the fraction reaching the drain",
+          "label": "Delivered volume",
+          "result": "$4.5\\,\\mathrm{m^3}$",
+          "alternative": "$3\\,\\mathrm{m^3}$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "How many litres fall on a $12\\,\\mathrm{m^2}$ horizontal canopy in $6\\,\\mathrm{mm}$ of vertical rain?",
+        "choices": [
+          "$72$ litres",
+          "$2$ litres",
+          "$720$ litres"
+        ],
+        "explanation": "Each millimetre contributes one litre per square metre. There are $6(12)=72$ litres in all."
+      },
+      {
+        "prompt": "A gauge records $10\\,\\mathrm{mm}$ on a $500\\,\\mathrm{m^2}$ plot. The outlet delivers $4\\,\\mathrm{m^3}$. What is the runoff fraction?",
+        "choices": [
+          "$0.8$",
+          "$1.25$",
+          "$0.4$"
+        ],
+        "explanation": "The rain volume is $500(0.010)=5\\,\\mathrm{m^3}$. Divide the delivered four by five to get $0.8$."
+      },
+      {
+        "prompt": "Two equal plots each receive $2\\,\\mathrm{m^3}$ of rain. Their runoff fractions are $0.25$ and $0.75$. How much reaches their shared drain?",
+        "choices": [
+          "$2\\,\\mathrm{m^3}$",
+          "$4\\,\\mathrm{m^3}$",
+          "$1\\,\\mathrm{m^3}$"
+        ],
+        "explanation": "One contributes $0.5\\,\\mathrm{m^3}$ and the other $1.5\\,\\mathrm{m^3}$. Add the two contributions."
+      }
+    ],
+    "review": {
+      "prompt": "A $1:200$ plan shows a roof $3$ by $5$ centimetres. What horizontal area collects rain?",
+      "choices": [
+        "$60\\,\\mathrm{m^2}$",
+        "$30\\,\\mathrm{m^2}$",
+        "$15\\,\\mathrm{m^2}$"
+      ],
+      "explanation": "One centimetre represents two metres, so the sides measure six and ten metres."
+    },
+    "diagnostic": {
+      "prompt": "A $200\\,\\mathrm{m^2}$ horizontal roof delivers $3\\,\\mathrm{m^3}$ to its outlet after $20\\,\\mathrm{mm}$ of rain. How much rainwater failed to reach the outlet?",
+      "choices": [
+        "$1\\,\\mathrm{m^3}$",
+        "$4\\,\\mathrm{m^3}$",
+        "$0.5\\,\\mathrm{m^3}$"
+      ],
+      "explanation": "Rain volume is $200(0.020)=4\\,\\mathrm{m^3}$. The missing share is $4-3=1\\,\\mathrm{m^3}$."
+    }
+  },
+  {
+    "id": "ce1-balance",
+    "title": "Water storage and overflow",
+    "shortTitle": "Storage balance",
+    "objective": "Track a finite water store through successive inflows and withdrawals without losing water in the calculation.",
+    "prerequisites": [
+      "ce1-rain"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "USACE · Reservoir modeling concepts and equations",
+      "url": "https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/reservoir-modeling/reservoir-modeling-concepts-and-equations"
+    },
+    "definitions": [
+      {
+        "term": "Storage",
+        "meaning": "Storage is the volume of water present in a tank at a particular time.",
+        "question": "What does the current storage of a rain tank measure?",
+        "answer": "The volume of water in it now."
+      },
+      {
+        "term": "Capacity",
+        "meaning": "Tank capacity is the greatest volume of water a tank can hold.",
+        "question": "What does the capacity of a tank limit?",
+        "answer": "The volume of water it can hold."
+      },
+      {
+        "term": "Overflow",
+        "meaning": "Overflow is water that escapes when incoming water would take storage above capacity.",
+        "question": "What is the name for excess water that escapes once a tank fills?",
+        "answer": "Overflow."
+      },
+      {
+        "term": "Water balance",
+        "meaning": "A water balance accounts for changes in stored water using all inflows and outflows.",
+        "question": "What must the change in stored water equal over an interval?",
+        "answer": "Total inflow minus total outflow."
+      }
+    ],
+    "introduction": "A gardener needs water before a storm arrives. Even if the day brings more than enough rain, the tank might be empty when the gardener opens the tap.",
+    "explanation": [
+      "Work in time order. For a storm with no other inflow or withdrawal, add incoming runoff to the starting storage. A tank holding $2\\,\\mathrm{m^3}$ receives $4\\,\\mathrm{m^3}$. If capacity is $5\\,\\mathrm{m^3}$, one cubic metre overflows and five remain.",
+      "For a separate withdrawal, supply the smaller of the requested volume and the water available. If three cubic metres are requested and only two remain, supply two and record one cubic metre of unmet demand.",
+      "Check the calculation. Starting storage plus all inflows equals ending storage plus actual withdrawals and overflow, assuming no leaks or evaporation. A request that could not be met removes no water."
+    ],
+    "example": {
+      "prompt": "A $4\\,\\mathrm{m^3}$ tank starts with $1.5\\,\\mathrm{m^3}$. A $200\\,\\mathrm{m^2}$ roof sends $75\\%$ of a $20\\,\\mathrm{mm}$ storm to it. Later the gardener requests $3\\,\\mathrm{m^3}$. Find overflow and final storage.",
+      "steps": [
+        "The roof receives $200(0.020)=4\\,\\mathrm{m^3}$ and delivers $0.75(4)=3\\,\\mathrm{m^3}$.",
+        "The sum is $1.5+3=4.5\\,\\mathrm{m^3}$. Only four fit, so half a cubic metre escapes.",
+        "The full tank can supply three cubic metres, leaving one. In cubic metres the balance is $1.5+3=1+3+0.5$."
+      ],
+      "trace": [
+        {
+          "instruction": "Multiply rain volume by the roof’s runoff fraction",
+          "label": "Inflow",
+          "result": "$3\\,\\mathrm{m^3}$",
+          "alternative": "$4\\,\\mathrm{m^3}$"
+        },
+        {
+          "instruction": "Compare starting water plus inflow with the tank limit",
+          "label": "Overflow",
+          "result": "$0.5\\,\\mathrm{m^3}$",
+          "alternative": "$0\\,\\mathrm{m^3}$"
+        },
+        {
+          "instruction": "Supply the request from the water still in the tank",
+          "label": "Final storage",
+          "result": "$1\\,\\mathrm{m^3}$",
+          "alternative": "$1.5\\,\\mathrm{m^3}$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A tank holds $6$ litres when a tap requests $9$ litres. How much demand is unmet?",
+        "choices": [
+          "$3$ litres",
+          "$6$ litres",
+          "$9$ litres"
+        ],
+        "explanation": "The tap can take only the six available litres. The shortage is $9-6=3$ litres."
+      },
+      {
+        "prompt": "An empty tank receives $8\\,\\mathrm{m^3}$ and exactly $1.5\\,\\mathrm{m^3}$ spills. There are no other flows. What is its capacity?",
+        "choices": [
+          "$6.5\\,\\mathrm{m^3}$",
+          "$8\\,\\mathrm{m^3}$",
+          "$9.5\\,\\mathrm{m^3}$"
+        ],
+        "explanation": "Overflow means the tank filled. The volume kept is $8-1.5=6.5\\,\\mathrm{m^3}$."
+      },
+      {
+        "prompt": "A tank holding $5$ litres receives exactly enough to reach its $12$ litre limit. How much overflows?",
+        "choices": [
+          "$0$ litres",
+          "$5$ litres",
+          "$7$ litres"
+        ],
+        "explanation": "The tank ends full with no excess. Seven litres came in and all seven fit."
+      }
+    ],
+    "review": {
+      "prompt": "A store starts with $2\\,\\mathrm{m^3}$, takes in $9\\,\\mathrm{m^3}$ and ends at $4\\,\\mathrm{m^3}$. If none spills or leaks, what was withdrawn?",
+      "choices": [
+        "$7\\,\\mathrm{m^3}$",
+        "$5\\,\\mathrm{m^3}$",
+        "$11\\,\\mathrm{m^3}$"
+      ],
+      "explanation": "Eleven cubic metres were available in total and four remain. The difference of seven was withdrawn."
+    },
+    "diagnostic": {
+      "prompt": "A full $8$ litre tank supplies $5$ litres before $6$ litres of rainwater arrive. What volume spills?",
+      "choices": [
+        "$1$ litre",
+        "$6$ litres",
+        "$3$ litres"
+      ],
+      "explanation": "After the withdrawal three litres remain. The rain would bring that to nine, one litre above capacity."
+    }
+  }
+]

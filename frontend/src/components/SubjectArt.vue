@@ -1,3 +1,25 @@
+<script lang="ts">
+import type { Track } from '../content/model'
+
+// Keep a field's illustration consistent across its picker, modules and map.
+const fieldSubjects = new Map([
+  ['field-physics', 'physics-1'],
+  ['field-math', 'calculus'],
+  ['field-ee', 'electrical-engineering'],
+  ['field-med', 'medicine'],
+  ['field-me', 'mechanical-engineering'],
+  ['field-civil', 'civil-engineering'],
+  ['field-materials', 'materials-science'],
+  ['field-data', 'data-science'],
+  ['field-economics', 'economics'],
+  ['field-psychology', 'psychology'],
+])
+
+export function fieldArt(field: Track) {
+  return fieldSubjects.get(field.id) ?? field.courseIds[0] ?? field.id
+}
+</script>
+
 <script setup lang="ts">
 defineProps<{ subject: string }>()
 </script>
@@ -70,6 +92,51 @@ defineProps<{ subject: string }>()
         fill="#ffcc5e"
       />
       <circle cx="64" cy="68" r="3" fill="white" />
+    </g>
+    <g v-else-if="subject === 'civil-engineering'">
+      <path d="M7 56Q24 38 29 14Q62 83 95 14Q100 38 117 56" stroke-width="3.5" />
+      <path d="M45 40v18m17-10v10m17-18v18M19 41v17m86-17v17" />
+      <path d="M24 9h10v67H24ZM90 9h10v67H90Z" fill="#ff795d" />
+      <rect x="4" y="56" width="116" height="10" rx="3" fill="#ffd367" />
+      <path d="M18 72h22v10H18ZM84 72h22v10H84Z" fill="#b3c5d6" />
+      <path d="M3 83q10-9 20 0t20 0t20 0t20 0t20 0t18 0" stroke="#288ec2" stroke-width="5" />
+    </g>
+    <g v-else-if="subject === 'materials-science'">
+      <path d="M8 62 22 33l20-8 9 44-23 13Z" fill="#ffc65e" />
+      <path d="M8 62l22-9 12-28M30 53l-2 29" />
+      <path d="M32 29 58 5l27 24-7 47-22 14-20-15Z" fill="#89e0d0" />
+      <path d="M32 29l26 11 27-11-7 47-22 14-20-15Z" fill="#4ab7c8" />
+      <path d="M58 40l-2 50M58 5v35" />
+      <path d="M42 43l2 20" stroke="white" stroke-width="4" />
+      <path d="M70 63l25-26 20 3-1 24-26 22-23-4Z" fill="#b69aff" />
+      <path d="M70 63l21 3 24-26M91 66l-3 20M95 37l-4 29" />
+    </g>
+    <g v-else-if="subject === 'data-science'">
+      <path d="M16 83V67h18v16m58 0V67h18v16" fill="#6ec7ef" />
+      <path d="M35 83V48h18v35m20 0V48h18v35" fill="#59d3b1" />
+      <path d="M54 83V28h18v55" fill="#ffce55" />
+      <path d="M7 58C39 58 39 10 63 10s24 48 55 48" stroke="#d85546" stroke-width="5" />
+      <path d="M6 83h112" stroke-width="3.5" />
+    </g>
+    <g v-else-if="subject === 'economics'">
+      <path d="M12 52 42 23l19 15L88 11l-9-5h32v31l-9-10-40 38-20-16-18 17Z" fill="#60cea2" />
+      <g v-for="y in [74, 62, 50]" :key="y" :transform="'translate(87 ' + y + ')'">
+        <path d="M-26 0v8a26 8 0 0 0 52 0V0Z" fill="#efa445" />
+        <ellipse rx="26" ry="8" fill="#ffda67" />
+      </g>
+      <circle cx="42" cy="67" r="23" fill="#ffce55" />
+      <circle cx="42" cy="67" r="16" stroke="#ae641d" />
+      <path d="M40 58h4v18m-6 0h12" stroke-width="4" />
+    </g>
+    <g v-else-if="subject === 'psychology'">
+      <path
+        d="M62 18C58 3 36 4 33 19Q15 19 17 37C5 42 6 62 20 66Q20 83 39 80C48 92 62 85 62 74C64 88 81 90 87 78Q105 80 105 65C119 59 117 42 106 36Q108 20 91 19C88 4 67 3 62 18Z"
+        fill="#ff9aa7"
+      />
+      <path
+        d="M62 18v56M33 19q0 12 13 13M17 37q12-5 18 7M20 66q7-11 20-6M39 80q-4-10 5-12M62 53q-13 0-13-12M91 19q0 12-13 13M106 36q-12-5-18 7M105 65q-8-12-20-5M87 78q4-10-5-12M62 53q13 0 13-12"
+      />
+      <path d="M42 17q4-4 9-1m21 0q5-3 9 1" stroke="#fff4e6" stroke-width="4" />
     </g>
     <g v-else-if="subject === 'school-math'">
       <path d="M12 9v76h88ZM28 43v26h30Z" fill="#ffcc58" fill-rule="evenodd" />

@@ -27,9 +27,14 @@ const subjects: Lane[] = [
   },
   { id: 'physics', title: 'Physics', courses: ['physics-1', 'physics-2', 'measurement'] },
   { id: 'ee', title: 'Electrical Engineering', courses: ['electrical-engineering'] },
+  { id: 'civil', title: 'Civil Engineering', courses: ['civil-engineering'] },
+  { id: 'materials', title: 'Materials Science', courses: ['materials-science'] },
   { id: 'chem', title: 'Chemistry', courses: ['chemistry'] },
   { id: 'bio', title: 'Biology', courses: ['biology'] },
   { id: 'med', title: 'Medicine', courses: ['anatomy', 'medicine'] },
+  { id: 'psychology', title: 'Psychology', courses: ['psychology'] },
+  { id: 'data', title: 'Statistics and Data Science', courses: ['data-science'] },
+  { id: 'economics', title: 'Economics', courses: ['economics'] },
 ]
 function lanesFor(groups: Section[]) {
   const active = new Set(groups.map((g) => g.course))

@@ -18,6 +18,7 @@ const showSession = computed(
   () =>
     session.state.active &&
     route.name !== 'graph' &&
+    route.name !== 'method' &&
     !(route.name === 'learn' && route.query.session !== 'active'),
 )
 const recalling = computed(() =>
@@ -44,6 +45,12 @@ const destinations = [
     icon: 'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10 7l-4 8m8-8 4 8M8 18h8',
     names: ['graph'],
   },
+  {
+    to: '/method',
+    title: 'How it works',
+    icon: 'M9 17v-1c0-2-4-3-4-7a7 7 0 0 1 14 0c0 4-4 5-4 7v1H9ZM9 21h6m-3-4v-6L9.5 8.5M12 11l2.5-2.5',
+    names: ['method'],
+  },
 ]
 if (useRouter().hasRoute('backup')) {
   destinations.push({
@@ -55,6 +62,7 @@ if (useRouter().hasRoute('backup')) {
 }
 const topbarTitle = computed(() => {
   if (activePage.value === 'graph') return 'Knowledge graph'
+  if (activePage.value === 'method') return 'How it works'
   if (activePage.value === 'backup') return 'Your progress'
   if (['courses', 'course', 'module'].includes(activePage.value)) return 'Course library'
   return 'Learning workspace'

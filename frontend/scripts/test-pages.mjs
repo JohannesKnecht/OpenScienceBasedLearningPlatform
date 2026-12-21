@@ -85,9 +85,23 @@ async function checkBrowser(engine, width) {
     await browse(page, 'computer-science', true)
     await page.goBack()
     await page.waitForURL(site + '#/courses?field=field-cs')
-    for (const name of ['Graph', 'Backup', 'Learn', 'Courses']) {
+    for (const name of ['Graph', 'How it works', 'Backup', 'Learn', 'Courses']) {
       await press(page.locator('.workspace-nav').getByRole('link', { name, exact: true }))
-      await page.waitForURL(site + '#/' + name.toLowerCase())
+      await page.waitForURL(site + '#/' + (name === 'How it works' ? 'method' : name.toLowerCase()))
+    }
+    const fields = curriculum.tracks.filter((track) => track.tags.includes('first-semester'))
+    assert.equal(fields.length, 13)
+    for (const field of fields) {
+      await press(page.locator('a[data-field="' + field.id + '"]'))
+      await page.waitForURL(site + '#/courses?field=' + field.id)
+      await browse(
+        page,
+        await page.locator('a.subject[data-course]').first().getAttribute('data-course'),
+      )
+      await press(page.getByRole('link', { name: '← Courses', exact: true }))
+      await page.waitForURL(site + '#/courses?field=' + field.id)
+      await press(page.getByRole('link', { name: 'All fields', exact: true }))
+      await page.waitForURL(site + '#/courses')
     }
     assert.deepEqual(lateAssets, [])
     assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)

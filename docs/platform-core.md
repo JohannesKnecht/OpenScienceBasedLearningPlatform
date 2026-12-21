@@ -2,13 +2,13 @@
 
 The [public website](../frontend/src/public/options.ts) and external apps use the same workspace API. OSBLP provides the study session, graph, review scheduling and content compiler. Your application supplies course data, branding and storage. It can add authentication and database synchronization.
 
-## Install version 0.2.1
+## Install version 0.3.0
 
-The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.2.1** with the Python compiler **0.3.1**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
+The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.3.0** with the Python compiler **0.3.1**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.2.1/osblp_core-0.3.1-py3-none-any.whl"
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.2.1/osblp-workspace-0.2.1.tgz"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.3.0/osblp_core-0.3.1-py3-none-any.whl"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.3.0/osblp-workspace-0.3.0.tgz"
 ```
 
 ## Mount an independent course
@@ -60,9 +60,9 @@ The workspace uses hash routes. The host can omit `flashcards` and still use les
 1. Resolve `@osblp/workspace/content/workspace.json` in your build and stage its containing directory in a temporary location. The package includes the referenced lesson banks, cards, applications, challenges, glossaries and university modules.
 2. Add your own modules to the staged manifest. Reuse an existing skill by listing its ID in `prerequisites`. Put new skills after their dependencies and keep IDs unique. Merge authored cards, applications and challenges into their respective banks before compiling.
 3. Compile the combined manifest. Use the compiled cards and lessons to build the deck as above. Keep lesson IDs, definition terms and authored card IDs stable to preserve schedules.
-4. For the public warm-up and electrical lab, import `ProgrammingIntro` and `SensorLab` from `@osblp/workspace/subjects`. Set `warmupIntro: ProgrammingIntro` and `workshops: { 'electrical-engineering': SensorLab }` in the workspace options.
+4. For the public warm-up and interactive labs, import `ProgrammingIntro`, `SensorLab` and `ThresholdLab` from `@osblp/workspace/subjects`. Set `warmupIntro: ProgrammingIntro` and `workshops: { 'electrical-engineering': SensorLab, 'machine-learning': ThresholdLab }` in the workspace options.
 
-The [content model](content-model.md) distinguishes source records from generated fields. Version 0.2.1 reads authored definition questions and optional short answers. Older external definitions with just `term` and `meaning` still work. A multipart challenge provides `parts` in source. The browser receives those parts alongside an empty `checks` array. The graph supplies a fallback symbol for new lesson IDs.
+The [content model](content-model.md) distinguishes source records from generated fields. Version 0.3.0 reads authored definition questions and optional short answers. Older external definitions with just `term` and `meaning` still work. A multipart challenge provides `parts` in source. The browser receives those parts alongside an empty `checks` array. The graph supplies a fallback symbol for new lesson IDs.
 
 ## Connect private storage
 

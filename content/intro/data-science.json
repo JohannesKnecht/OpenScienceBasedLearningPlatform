@@ -1,0 +1,698 @@
+[
+  {
+    "id": "ds1-unit",
+    "title": "What does one row represent?",
+    "shortTitle": "One row",
+    "objective": "Choose what one row should describe and identify the fields needed to distinguish rows.",
+    "prerequisites": [],
+    "estimatedMinutes": 7,
+    "source": {
+      "label": "tidyr · Tidy data, variables and observations",
+      "url": "https://tidyr.tidyverse.org/articles/tidy-data.html"
+    },
+    "definitions": [
+      {
+        "term": "Observational unit",
+        "meaning": "An observational unit is the person, object or event described by one observation.",
+        "question": "What does the observational unit tell you about a row of data?",
+        "answer": "Which person, object or event the row describes."
+      },
+      {
+        "term": "Variable",
+        "meaning": "A variable is a characteristic recorded for each unit, such as a date or a count.",
+        "question": "What does one variable describe in a table of observations?",
+        "answer": "One characteristic of the units."
+      },
+      {
+        "term": "Key",
+        "meaning": "A key is a field or combination of fields that uniquely identifies a row in a table.",
+        "question": "What must a key distinguish in a table?",
+        "answer": "Every row from every other row."
+      }
+    ],
+    "introduction": "A museum’s door counter clicks 50 times. Two visitors went outside for lunch and came back. Did 50 different people visit?",
+    "explanation": [
+      "A table arranges records in rows and characteristics in columns. If each row records an entry, two rows may describe the same person. Counting those rows answers a question about entries. For a count of people, give each person a stable code and count different codes.",
+      "Choose the question first. A table with one row per person can record the number of entries for that person. A table with one row per entry can record its time. A code identifying a person can repeat in the second table.",
+      "Check whether the chosen key is unique by design. An empty table or a small trial run may contain no repeated codes even when the rules allow repeats later."
+    ],
+    "example": {
+      "prompt": "A garden records one height per tree per day. On Monday it measures trees P and Q. On Tuesday it measures P again. What must identify a row, and how many rows should the table contain?",
+      "steps": [
+        "The height may change between days. Keep each day’s measurement as a separate observation.",
+        "There are two Monday readings and one Tuesday reading. They describe two trees but occupy three rows.",
+        "P occurs twice and Monday occurs twice. Each tree and date pair occurs once because the garden takes one reading per tree per day."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose the unit for recording each height",
+          "label": "One row describes",
+          "result": "One tree on one day",
+          "alternative": "One tree over its entire life"
+        },
+        {
+          "instruction": "Count the measurements before grouping by tree",
+          "label": "Number of rows",
+          "result": "3",
+          "alternative": "2"
+        },
+        {
+          "instruction": "Choose fields that distinguish every allowed observation",
+          "label": "Key",
+          "result": "Tree code and date",
+          "alternative": "Tree code alone"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A shop logs purchases by buyer code. The codes are J, J, R, S and R. Each buyer has one unique code. How many different buyers made a purchase?",
+        "choices": [
+          "3",
+          "5",
+          "2"
+        ],
+        "explanation": "The distinct codes are J, R and S. Repeated purchases add rows without adding buyers."
+      },
+      {
+        "prompt": "A school records one result per student per exam. Each student can take several exams and each exam has many students. Which key works?",
+        "choices": [
+          "Student code and exam code",
+          "Student code alone",
+          "Exam code alone"
+        ],
+        "explanation": "Either code by itself can repeat. The school permits only one result for each combination."
+      },
+      {
+        "prompt": "A recorder stores one row per concert with columns for date, venue and audience size. What is the observational unit?",
+        "choices": [
+          "One concert",
+          "One audience member",
+          "One venue"
+        ],
+        "explanation": "Every row describes a whole concert. The audience size and venue are characteristics of that concert."
+      }
+    ],
+    "review": {
+      "prompt": "A table stores one reading per station per hour. A station reports every hour for a full 24-hour day. How many rows describe that station?",
+      "choices": [
+        "24",
+        "1",
+        "48"
+      ],
+      "explanation": "Each hour contributes one station observation. A station code can therefore occur 24 times."
+    },
+    "diagnostic": {
+      "prompt": "An archive needs the number of books each person borrowed this year. Its final table must have one row per borrower. Which field can be the key?",
+      "choices": [
+        "Unique borrower number",
+        "Date of the latest loan",
+        "Number of loans"
+      ],
+      "explanation": "Two people can share a date or a loan count. Their assigned borrower numbers still distinguish them."
+    }
+  },
+  {
+    "id": "ds1-frame",
+    "title": "Who can enter the sample?",
+    "shortTitle": "Sampling frames",
+    "objective": "Compare a target population with the list used for sampling and identify who can never be selected.",
+    "prerequisites": [
+      "ds1-unit"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Statistics Canada · Probability sampling",
+      "url": "https://www150.statcan.gc.ca/n1/edu/power-pouvoir/ch13/prob/5214899-eng.htm"
+    },
+    "definitions": [
+      {
+        "term": "Target population",
+        "meaning": "The target population consists of all units a question is intended to describe, within a stated place and time.",
+        "question": "Which units belong to a survey’s target population?",
+        "answer": "All units the survey aims to describe."
+      },
+      {
+        "term": "Sampling frame",
+        "meaning": "A sampling frame is the list or other source from which units can be selected.",
+        "question": "What supplies the units available for selection in a survey?",
+        "answer": "The sampling frame."
+      },
+      {
+        "term": "Simple random sample",
+        "meaning": "A simple random sample of fixed size gives every possible subset of that size the same chance of selection.",
+        "question": "Which groups have equal chances of selection in a simple random sample of fixed size?",
+        "answer": "All subsets of the frame of that size."
+      },
+      {
+        "term": "Undercoverage",
+        "meaning": "Undercoverage occurs when some target units are absent from the sampling frame.",
+        "question": "What chance of selection does a person missing entirely from a survey’s only frame have?",
+        "answer": "Zero."
+      }
+    ],
+    "introduction": "A school wants every student’s opinion about next year’s lunch menu. Its only list contains names of students who bought lunch last week. Who could never receive an invitation?",
+    "explanation": [
+      "Specify the target population and the time it refers to. Match each target unit to a unique entry in the frame. Missing entries exclude people, and extra entries can let the same person be drawn more than once.",
+      "A sample is the subset selected for study. Imagine writing each eligible code once on identical slips, mixing thoroughly and drawing a fixed number without replacement. This gives a simple random sample from that list. Randomness cannot put omitted people back into the list.",
+      "An invitation and a completed response are separate events. Check the list against the intended population before asking how many invitations received answers."
+    ],
+    "example": {
+      "prompt": "A dorm has 90 residents, each with a unique room access code. Its bicycle register lists 35 different residents. Staff draw 10 names at random from that register to ask about all residents’ travel.",
+      "steps": [
+        "The question concerns every current resident. Owning a registered bicycle is no part of the target definition.",
+        "Only the 35 people on the register can be drawn. The remaining $90-35=55$ are excluded before the draw.",
+        "One entry per resident covers the target. Duplicating the register still excludes the same 55 people."
+      ],
+      "trace": [
+        {
+          "instruction": "Identify whose travel the staff want to describe",
+          "label": "Population size",
+          "result": "90",
+          "alternative": "35"
+        },
+        {
+          "instruction": "Find the residents with no chance of an invitation",
+          "label": "Number omitted",
+          "result": "55",
+          "alternative": "80"
+        },
+        {
+          "instruction": "Choose a frame that gives every resident a chance",
+          "label": "Source for selection",
+          "result": "The current resident list",
+          "alternative": "A second copy of the bicycle register"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A market wants feedback from all 80 stallholders. A contact list has one entry for each of 68 current stallholders. How many have zero chance if names come only from the list?",
+        "choices": [
+          "12",
+          "68",
+          "80"
+        ],
+        "explanation": "Subtract the 68 listed people from the target of 80. The missing 12 cannot be selected."
+      },
+      {
+        "prompt": "A town wants one vote per household. Which frame fits the goal if each home contains one household?",
+        "choices": [
+          "One record per occupied home",
+          "One record per registered car",
+          "One record per adult"
+        ],
+        "explanation": "A household can have zero or several cars and multiple adults. One record per occupied home gives each household one place."
+      },
+      {
+        "prompt": "A club draws one of four slips labeled A, A, B and C at random. How likely is A to receive the invitation?",
+        "choices": [
+          "$1/2$",
+          "$1/3$",
+          "$1/4$"
+        ],
+        "explanation": "A appears on two of four equally likely slips. Repeated entries give A twice the chance of B."
+      }
+    ],
+    "review": {
+      "prompt": "A library randomly samples from current members to study all residents. Which problem persists even if every member answers?",
+      "choices": [
+        "Residents without memberships are excluded",
+        "The invitation list contains no actual readers",
+        "All members have two entries"
+      ],
+      "explanation": "Every member might respond, but residents outside the membership list still have no chance of selection."
+    },
+    "diagnostic": {
+      "prompt": "A draw chooses two distinct names from A, B and C. What probability must the pair A and C receive in a simple random sample?",
+      "choices": [
+        "$1/3$",
+        "$1/2$",
+        "$2/3$"
+      ],
+      "explanation": "The possible pairs are AB, AC and BC. Each must receive one third of the total chance."
+    }
+  },
+  {
+    "id": "ds1-missing",
+    "title": "What is missing?",
+    "shortTitle": "Missing values",
+    "objective": "Distinguish unknown outcomes from recorded zeros and calculate the limits they place on a proportion.",
+    "prerequisites": [
+      "ds1-unit"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "Statistics Canada · Non-sampling error, partial nonresponse",
+      "url": "https://www150.statcan.gc.ca/n1/edu/power-pouvoir/ch6/nse-endae/5214806-eng.htm"
+    },
+    "definitions": [
+      {
+        "term": "Missing value",
+        "meaning": "A missing value marks an expected observation whose value is unknown.",
+        "question": "What does a missing value say about a measurement that should have been recorded?",
+        "answer": "Its value is unknown."
+      },
+      {
+        "term": "Observed proportion",
+        "meaning": "The observed proportion is the fraction with a specified outcome among cases whose outcomes are known.",
+        "question": "Which cases form the denominator for a proportion calculated among known outcomes?",
+        "answer": "All cases with recorded outcomes."
+      },
+      {
+        "term": "Bounds",
+        "meaning": "Bounds are lower and upper limits on a quantity under the stated assumptions.",
+        "question": "How should unknown yes-or-no responses be assigned to find the smallest possible yes count?",
+        "answer": "Assign all unknown responses to no."
+      },
+      {
+        "term": "Percentage point",
+        "meaning": "A percentage point is one unit of difference between two percentages written on a scale from 0 to 100.",
+        "question": "How is a change in percentage points calculated?",
+        "answer": "Subtract the earlier percentage from the later percentage."
+      }
+    ],
+    "introduction": "A ranger visits five ponds. Two contain frogs, two are empty and the fifth pond is hidden by fog. What would be lost by writing zero for the last pond?",
+    "explanation": [
+      "An observed zero records a completed check with no sightings. A missing value leaves the outcome open. Mark it explicitly. Here two of four completed checks found frogs, giving an observed proportion of one half.",
+      "For all five ponds, the number with frogs could be two or three. Their share is at least $2/5$ and at most $3/5$. These limits assume only that each pond has a yes-or-no outcome.",
+      "In general, let $N$ be the total number of units, $Y$ the confirmed yes count and $M$ the unknown count. For $N>0$ the full share lies between $Y/N$ and $(Y+M)/N$. If no outcomes are known, the observed proportion is undefined.",
+      "To measure the width of the range in percentage points, subtract the smaller percentage from the larger. A range from 40% to 60% spans 20 percentage points."
+    ],
+    "example": {
+      "prompt": "Twelve boxes should each contain a safety leaflet. Inspectors confirm a leaflet in seven boxes and its absence in three. The rest are sealed. How different could the share for all boxes be from the share among inspected boxes?",
+      "steps": [
+        "Ten boxes have a known result. Only $12-10=2$ remain unknown.",
+        "The completed checks include seven yes and three no results, giving $7/(7+3)=0.7$.",
+        "If neither sealed box has a leaflet, there are seven successes. If both do, there are nine. The full denominator remains 12."
+      ],
+      "trace": [
+        {
+          "instruction": "Separate incomplete checks from confirmed absences",
+          "label": "Unknown outcomes",
+          "result": "2",
+          "alternative": "5"
+        },
+        {
+          "instruction": "Count the leaflets among the boxes actually inspected",
+          "label": "Observed proportion",
+          "result": "$7/10$",
+          "alternative": "$7/12$"
+        },
+        {
+          "instruction": "Consider both extremes for the sealed boxes",
+          "label": "Bounds for all 12",
+          "result": "$7/12$ to $9/12$",
+          "alternative": "$7/10$ to $9/10$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A form asks for daily sales. One shop explicitly reports 0 and another leaves the required field blank. Which shop has a known sales count?",
+        "choices": [
+          "Only the first",
+          "Both shops",
+          "Only the second"
+        ],
+        "explanation": "Zero records no sales. A blank leaves the sales count unknown."
+      },
+      {
+        "prompt": "Eight samples test positive, four negative and eight remain untested. What fraction of the tested samples is positive?",
+        "choices": [
+          "$2/3$",
+          "$2/5$",
+          "$4/5$"
+        ],
+        "explanation": "Twelve samples have results. The proportion is $8/12=2/3$ among those tested."
+      },
+      {
+        "prompt": "Of 50 tickets, 21 have confirmed refunds and 6 have unknown status. All others have no refund. Can a majority have refunds?",
+        "choices": [
+          "Yes, up to 27 tickets",
+          "No, at most 21 tickets",
+          "Yes, up to 29 tickets"
+        ],
+        "explanation": "If all six unknowns have refunds the total reaches 27, above half of 50. A majority is possible."
+      }
+    ],
+    "review": {
+      "prompt": "Five devices have unknown states and the remaining 15 are confirmed to work. What is the smallest possible working share among all devices?",
+      "choices": [
+        "75%",
+        "100%",
+        "25%"
+      ],
+      "explanation": "Count all unknowns as broken for the lower limit. Fifteen working devices out of 20 give 75%."
+    },
+    "diagnostic": {
+      "prompt": "A study has 30 cases with known yes-or-no outcomes and 10 unknowns. How wide is the range of possible yes shares over all cases?",
+      "choices": [
+        "25 percentage points",
+        "10 percentage points",
+        "33.3 percentage points"
+      ],
+      "explanation": "Assigning all unknowns first to no and then to yes changes the numerator by 10 over a total of 40. The difference is $10/40=0.25$, or 25 percentage points."
+    }
+  },
+  {
+    "id": "ds1-bias",
+    "title": "Detect selection bias",
+    "shortTitle": "Selection bias",
+    "objective": "Explain how a response process can distort a result and distinguish a plausible direction from a proven one.",
+    "prerequisites": [
+      "ds1-frame",
+      "ds1-missing"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "Statistics Canada · Non-probability sampling",
+      "url": "https://www150.statcan.gc.ca/n1/edu/power-pouvoir/ch13/nonprob/5214898-eng.htm"
+    },
+    "definitions": [
+      {
+        "term": "Selection bias",
+        "meaning": "Selection bias is systematic distortion caused by how units enter or remain in an analysis.",
+        "question": "What part of a study creates selection bias?",
+        "answer": "The process determining which units enter or stay in the analysis."
+      },
+      {
+        "term": "Nonresponse",
+        "meaning": "Nonresponse occurs when a selected unit supplies no usable response to a survey or question.",
+        "question": "What is it called when an invited person supplies no survey response?",
+        "answer": "Nonresponse."
+      },
+      {
+        "term": "Response rate",
+        "meaning": "For a survey of known eligible invitees, the response rate here is the fraction that gives a usable reply.",
+        "question": "What divides the usable reply count in a response rate with all invitees known to be eligible?",
+        "answer": "The number of eligible invitees."
+      }
+    ],
+    "introduction": "A theater invites every ticket buyer to rate the show. People delighted by the ending may be eager to reply. What could the theater learn from a room full of glowing reviews?",
+    "explanation": [
+      "First check who appears on the invitation list. Next compare those invited with those who answer. Even a complete list can produce a distorted result when the outcome itself affects the chance of replying.",
+      "A high response rate narrows the possible range for a yes-or-no share, but it does not reveal the direction of error. If satisfied buyers are more likely to answer, satisfaction tends to be overstated. If dissatisfied buyers respond more often, the opposite can happen.",
+      "Follow up with a random group of people who did not respond. Compare their answers with the first replies and report any uncertainty that remains. More replies through the same voluntary channel can repeat the original selection pattern."
+    ],
+    "example": {
+      "prompt": "All 100 members of a studio are invited to a poll. Of 50 regular users, 40 reply. Of 50 occasional users, 10 reply. For this check assume every regular user supports longer hours and every occasional user opposes them. How does the poll distort support?",
+      "steps": [
+        "The rates are $40/50$ and $10/50$. Each group has 50 invited members.",
+        "All 40 regular respondents support the proposal. There are $40+10=50$ responses, so support among them is $40/50$.",
+        "Half of all members support longer hours. The poll reports 80%, exceeding 50% by 30 percentage points because supporters reply more often."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare response rates for the two groups",
+          "label": "Regular and occasional",
+          "result": "80% and 20%",
+          "alternative": "40% and 10%"
+        },
+        {
+          "instruction": "Compute support among the replies",
+          "label": "Reported support",
+          "result": "80%",
+          "alternative": "40%"
+        },
+        {
+          "instruction": "Compare the poll with all members",
+          "label": "Direction and size of error",
+          "result": "30 percentage points too high",
+          "alternative": "30 percentage points too low"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Every resident receives a noise survey. Those kept awake are more likely to respond than those who slept well. How will the reported share kept awake tend to differ from the true share?",
+        "choices": [
+          "It will be higher",
+          "It will be lower",
+          "It will be identical"
+        ],
+        "explanation": "People kept awake contribute a disproportionate share of replies, pushing the reported fraction upward."
+      },
+      {
+        "prompt": "A poll invites 250 eligible workers. It receives 175 usable replies. What is the response rate?",
+        "choices": [
+          "70%",
+          "30%",
+          "75%"
+        ],
+        "explanation": "The rate is $175/250=0.70$. The remaining 30% did not supply usable replies."
+      },
+      {
+        "prompt": "An organizer obtains 90 yes replies among 100 responses from 200 invitees. Which conclusion about support among all invitees is justified?",
+        "choices": [
+          "A majority remains uncertain",
+          "A majority is guaranteed",
+          "A majority is impossible"
+        ],
+        "explanation": "The full yes count could be anywhere from 90 to 190. Those endpoints fall on opposite sides of the majority threshold."
+      }
+    ],
+    "review": {
+      "prompt": "A survey is sent to every club member. Which follow-up most directly checks for nonresponse bias?",
+      "choices": [
+        "Contact a random subset of members who did not answer",
+        "Ask the first respondents twice",
+        "Increase the number of questions for existing respondents"
+      ],
+      "explanation": "The missing group may have different views. Following up with some of its members supplies evidence about that difference."
+    },
+    "diagnostic": {
+      "prompt": "A commuter poll reaches only users of an express lane. Every invited driver answers. Why might the reported speed exceed the average for all drivers?",
+      "choices": [
+        "Other lanes were outside the frame",
+        "Some invited drivers did not answer",
+        "The percent responding was too small"
+      ],
+      "explanation": "The response rate is 100%. The omitted lanes could be slower, leaving the full driver population undercovered."
+    }
+  },
+  {
+    "id": "ds1-strata",
+    "title": "Weight groups fairly",
+    "shortTitle": "Group weights",
+    "objective": "Estimate a population proportion from within-group results and check when population weights can repair a distorted mix.",
+    "prerequisites": [
+      "ds1-bias"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "Statistics Canada · Survey weighting",
+      "url": "https://www150.statcan.gc.ca/n1/edu/power-pouvoir/ch6/5214809-eng.htm"
+    },
+    "definitions": [
+      {
+        "term": "Stratum",
+        "meaning": "A stratum is one of several nonoverlapping groups that together contain all members of the population.",
+        "question": "How many strata should each member of a partitioned population belong to?",
+        "answer": "Exactly one."
+      },
+      {
+        "term": "Population weight",
+        "meaning": "A group’s population weight is its share of all units in the target population.",
+        "question": "How do population counts determine a group’s weight?",
+        "answer": "Divide its population count by the total population count."
+      },
+      {
+        "term": "Weighted proportion",
+        "meaning": "A weighted proportion combines group proportions by multiplying each by its chosen weight and adding the products. The weights sum to one.",
+        "question": "What must the group weights sum to when used as shares of one population?",
+        "answer": "One."
+      }
+    ],
+    "introduction": "A bicycle survey invites the same number of students from two campuses. One campus enrolls four times as many students as the other. Should each campus have half the influence on a university-wide estimate?",
+    "explanation": [
+      "A group of 800 in a population of 1,000 contributes 80% of the people. If its estimated bicycle use is 25%, it contributes $0.8(0.25)=0.20$ of the full population as bicycle users. Add the corresponding contributions from all groups.",
+      "For two groups with proportions $p_1,p_2$ and first group weight $w$, the result is $wp_1+(1-w)p_2$. With weights between zero and one, the result must lie between the two proportions. A simple average gives both groups half the influence.",
+      "These weights adjust the mix of groups. Check whether replies represent each group internally. If bicycle users in both groups answer more often, the weighted estimate can remain too high. A group with no replies needs additional evidence or explicit bounds."
+    ],
+    "example": {
+      "prompt": "A library has 300 local and 700 remote members. Among 50 replies per group, 40 local and 10 remote members favor extended opening hours. Estimate overall support assuming replies represent each group.",
+      "steps": [
+        "Each group supplied 50 replies. Its own denominator gives $40/50=0.8$ and $10/50=0.2$.",
+        "Local members make up $300/1000=0.3$ and remote members make up $700/1000=0.7$. The reply counts happen to be equal.",
+        "The weighted total is $0.3(0.8)+0.7(0.2)=0.38$. Equivalently, expect 240 local and 140 remote supporters among 1,000 members."
+      ],
+      "trace": [
+        {
+          "instruction": "Compute support separately for each group",
+          "label": "Local and remote shares",
+          "result": "0.8 and 0.2",
+          "alternative": "0.4 and 0.1"
+        },
+        {
+          "instruction": "Find the shares of the full membership",
+          "label": "Local and remote weights",
+          "result": "0.3 and 0.7",
+          "alternative": "0.5 and 0.5"
+        },
+        {
+          "instruction": "Combine the group results using membership weights",
+          "label": "Estimated support",
+          "result": "38%",
+          "alternative": "50%"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A school has 75% day students and 25% boarders. Group participation rates are 40% and 80% respectively. What is the school rate?",
+        "choices": [
+          "50%",
+          "60%",
+          "70%"
+        ],
+        "explanation": "Day students contribute $0.75(0.4)=0.30$ and boarders contribute $0.25(0.8)=0.20$. Together these give 50%."
+      },
+      {
+        "prompt": "Two groups report rates of 15% and 35%. Which proposed result is impossible with nonnegative group weights summing to one?",
+        "choices": [
+          "40%",
+          "25%",
+          "18%"
+        ],
+        "explanation": "A weighted average lies between the smallest and largest group values. A result above 35% falls outside that range."
+      },
+      {
+        "prompt": "A survey corrects the age mix using known population counts. Within every age group, only frequent visitors reply. What limitation remains?",
+        "choices": [
+          "Frequent visitors may misrepresent each age group",
+          "The weights must all be equal",
+          "Age groups necessarily overlap"
+        ],
+        "explanation": "Matching age shares removes one imbalance. It gives no evidence that infrequent visitors share the respondents’ views."
+      }
+    ],
+    "review": {
+      "prompt": "One group makes up 60% of a population and has a known yes share of 50%. No one in the other group answers. What are the bounds for the whole population?",
+      "choices": [
+        "30% to 70%",
+        "50% to 100%",
+        "0% to 40%"
+      ],
+      "explanation": "The known group contributes $0.6(0.5)=0.3$. The unknown group can contribute anywhere from zero to 0.4."
+    },
+    "diagnostic": {
+      "prompt": "Two regions have completion rates of 90% and 50%. Their combined rate is 60%. What share of the population belongs to the first region?",
+      "choices": [
+        "25%",
+        "50%",
+        "75%"
+      ],
+      "explanation": "Write $w$ for the first region’s weight. Solving $0.9w+0.5(1-w)=0.6$ gives $0.4w=0.1$, so $w=0.25$."
+    }
+  },
+  {
+    "id": "ds1-compare",
+    "title": "Reproduce a comparison",
+    "shortTitle": "Comparisons",
+    "objective": "Reconstruct a difference using common group weights and document how to check the result from the source records.",
+    "prerequisites": [
+      "ds1-strata"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "UK Government Analysis Function · Reproducible analytical pipelines",
+      "url": "https://analysisfunction.civilservice.gov.uk/support/reproducible-analytical-pipelines/"
+    },
+    "definitions": [
+      {
+        "term": "Standardized comparison",
+        "meaning": "A standardized comparison evaluates groups or periods using the same fixed distribution of a relevant characteristic.",
+        "question": "What must stay fixed across periods in a comparison standardized by group mix?",
+        "answer": "The group weights."
+      },
+      {
+        "term": "Reproducibility",
+        "meaning": "Reproducibility means obtaining the same reported result by following the same procedure with the same input data.",
+        "question": "What must another analyst have to reproduce a calculation from records?",
+        "answer": "The same input data and the procedure used."
+      }
+    ],
+    "introduction": "Two workshops repair both simple and difficult faults. One workshop succeeds more often in each category, yet its overall success rate is lower. Can the figures all be correct?",
+    "explanation": [
+      "A raw overall rate uses the mix of cases that actually arrived. A shop handling mainly difficult cases may have a lower overall rate even when it performs better in both categories. To compare on equal terms, choose one target mix and apply it to both shops.",
+      "Take the second rate minus the first in the stated order. A rise from 40% to 50% is a gain of 10 percentage points. Relative to the starting rate, that gain is $10/40=25\\%$. State which measure you report.",
+      "Keep a dated copy of the inputs, the unit and key, eligibility rules, treatment of missing values and exact counts by group. Record the chosen weights and round only the final result. Recompute from the saved inputs and check that all group counts sum to the eligible total. Matching the calculation alone does not establish a cause."
+    ],
+    "example": {
+      "prompt": "Shop A repairs 72 of 80 simple faults and 8 of 20 difficult faults. Shop B repairs 19 of 20 simple faults and 40 of 80 difficult faults. Compare B with A on actual workload and on a half-simple, half-difficult mix.",
+      "steps": [
+        "A repairs $72+8=80$ out of 100. B repairs $19+40=59$ out of 100. Most of B’s work is difficult.",
+        "B repairs $19/20=95\\%$ of simple faults and $40/80=50\\%$ of difficult faults. A’s corresponding rates are 90% and 40%.",
+        "A gives $(90+40)/2=65\\%$ and B gives $(95+50)/2=72.5\\%$. The standardized difference is $72.5-65=7.5$ points. Save the original counts and target mix to reproduce both comparisons."
+      ],
+      "trace": [
+        {
+          "instruction": "Combine each shop’s actual counts",
+          "label": "Raw rates for A and B",
+          "result": "80% and 59%",
+          "alternative": "65% and 72.5%"
+        },
+        {
+          "instruction": "Calculate within-category results",
+          "label": "Simple and difficult rates for B",
+          "result": "95% and 50%",
+          "alternative": "19% and 40%"
+        },
+        {
+          "instruction": "Apply the same half-and-half mix to both shops",
+          "label": "Standardized difference, B minus A",
+          "result": "$+7.5$ percentage points",
+          "alternative": "$-21$ percentage points"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A rate changes from 20% to 30%. How large is the increase in percentage points?",
+        "choices": [
+          "10",
+          "50",
+          "1.5"
+        ],
+        "explanation": "Subtract the displayed percentages to obtain $30-20=10$ points. Dividing by the initial 20 gives a separate relative increase of 50%."
+      },
+      {
+        "prompt": "A report compares two years at a fixed mix of 60% urban and 40% rural. The urban rate rises by 5 points and the rural rate falls by 10 points. What is the standardized change?",
+        "choices": [
+          "A fall of 1 point",
+          "A rise of 1 point",
+          "A fall of 5 points"
+        ],
+        "explanation": "Common weights let us combine the changes directly. The result is $0.6(5)+0.4(-10)=-1$ point."
+      },
+      {
+        "prompt": "An analyst reruns a report from a live register that has changed since publication. Which missing item most directly prevents exact reproduction?",
+        "choices": [
+          "The original snapshot of the register",
+          "A current count of records by group",
+          "The original order of the rows in a sum"
+        ],
+        "explanation": "The calculation depends on which rows and values were present at publication. A saved version restores that input."
+      }
+    ],
+    "review": {
+      "prompt": "Two stores are compared using the same product weights. Store B sells a higher fraction in every product group. What must be true of B’s weighted fraction?",
+      "choices": [
+        "It is higher",
+        "It is lower",
+        "It is equal"
+      ],
+      "explanation": "Every within-group difference is positive. Multiplying by the same nonnegative weights summing to one and adding preserves a positive difference."
+    },
+    "diagnostic": {
+      "prompt": "A class has 30 beginners and 10 advanced learners. Beginners pass at 60% and advanced learners at 100%. What rates result from the actual mix and an equal mix, respectively?",
+      "choices": [
+        "70% and 80%",
+        "80% and 70%",
+        "75% and 80%"
+      ],
+      "explanation": "The actual mix gives $(30(0.6)+10)/40=0.70$. Equal weights give $(0.6+1)/2=0.80$."
+    }
+  }
+]

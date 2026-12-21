@@ -1,0 +1,836 @@
+[
+  {
+    "id": "data-events",
+    "title": "Conditional Probability and Base Rates",
+    "semester": 2,
+    "requires": [
+      "discrete"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Conditional_probability",
+    "lesson": "Choose one parcel uniformly from a day’s deliveries. An event is a set of possible outcomes. Its probability is the share of equally likely parcels in the set. Write $A$ for a torn wrapper and $B$ for a late arrival. Restricting attention to late parcels gives $P(A\\mid B)=P(A\\cap B)/P(B)$ when $P(B)>0$. Among 100 parcels, 20 are late, 10 torn and 6 both. Then $P(A\\mid B)=6/20=0.30$ but $P(B\\mid A)=6/10=0.60$. The events are dependent because learning that a parcel is late changes its chance of damage from 0.10 to 0.30. In general, independence means $P(A\\cap B)=P(A)P(B)$.",
+    "cards": [
+      [
+        "How is an event’s probability determined from equally likely outcomes?",
+        "Divide the number of favorable outcomes by the total number of outcomes."
+      ],
+      [
+        "Which probability must be positive for the ratio defining $P(A\\mid B)$?",
+        "$P(B)$."
+      ],
+      [
+        "What event does $A\\cap B$ represent?",
+        "Both $A$ and $B$ occur."
+      ],
+      [
+        "What equation defines independence of two events $A$ and $B$?",
+        "$P(A\\cap B)=P(A)P(B)$."
+      ]
+    ],
+    "task": "A factory draws 20% of its parts from line L. That line rejects 6% of its output. The other line rejects 1%. A random rejected part is inspected. How likely is it to come from L? Check whether rejection and line are independent.",
+    "solution": "Out of 10,000 parts in those proportions, expect $2000(0.06)=120$ rejects from L and $8000(0.01)=80$ from the other line. L contributes $120/(120+80)=0.60$ of rejects. This differs from its overall share of 0.20, ruling out independence."
+  },
+  {
+    "id": "data-moments",
+    "title": "Random Variables and Moments",
+    "semester": 2,
+    "requires": [
+      "measurement",
+      "calculus"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Expected_value",
+    "lesson": "A random variable $X$ assigns a number to each outcome. Its distribution specifies how probability is spread across those numbers. For finitely many possible values $x$, the expected value is $\\mu=E[X]=\\sum_x xP(X=x)$, where the sum runs over the possible values. The variance $E[(X-\\mu)^2]=E[X^2]-\\mu^2$ measures spread in squared units. A refund of 4 credits issued with probability 0.25 and zero otherwise has mean 1 and variance $16(0.25)-1^2=3$. A continuous variable with density $f$ assigns probability by area. Compute its mean by integrating $xf(x)$ over the possible values, provided the absolute first moment is finite.",
+    "cards": [
+      [
+        "What does a random variable assign to each possible outcome?",
+        "A number."
+      ],
+      [
+        "What weights the value $x$ in a finite discrete expectation?",
+        "Its probability $P(X=x)$."
+      ],
+      [
+        "How can you express variance using the first two moments of $X$?",
+        "$E[X^2]-(E[X])^2$."
+      ],
+      [
+        "What area gives $P(a<X<b)$ for a continuous variable with density $f$?",
+        "$\\int_a^b f(x)\\,dx$."
+      ]
+    ],
+    "task": "A random waiting time in minutes has constant density $1/4$ between 0 and 4 and zero elsewhere. Compute its mean and variance. Would a fixed two-minute wait have the same spread?",
+    "solution": "The density integrates to $4/4=1$. The mean is $\\int_0^4 x/4\\,dx=2$. The second moment is $\\int_0^4 x^2/4\\,dx=16/3$. Subtracting $2^2$ gives $4/3$ minutes squared. A fixed two-minute wait has the same mean but every deviation is zero, so its variance is zero."
+  },
+  {
+    "id": "data-joins",
+    "title": "Relational Data and Units of Observation",
+    "semester": 2,
+    "requires": [
+      "data-science",
+      "computer-science"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Join_(SQL)",
+    "lesson": "Before joining tables, state what one row represents. A key is a column or combination of columns that uniquely identifies a row. A join on matching identifiers creates one output row per matching pair. A shipment with two inspection rows and three payment rows appears $2\\times3=6$ times if those tables are joined directly by shipment. Each payment then contributes twice to a naive sum. To preserve one row per shipment, summarize inspections and payments separately by shipment identifier. A left join keeps every shipment from the left table and marks missing right-side values as null. Check both row count and key uniqueness afterward.",
+    "cards": [
+      [
+        "What property must a table key have across rows?",
+        "It uniquely identifies each row."
+      ],
+      [
+        "How many rows does an equality join produce for a key appearing $m$ and $n$ times in the two tables?",
+        "$mn$ rows."
+      ],
+      [
+        "Which table keeps all of its rows in a left join?",
+        "The left table."
+      ],
+      [
+        "What operation yields one payment total per order before joining to an order table?",
+        "Group payments by order key and sum within each group."
+      ]
+    ],
+    "task": "An archive lists instruments A and B. A has three inspections and charges of 8 and 12 credits. B has one inspection and no charges. Explain what fails after an inner join of inspections and charges. Recover one row per instrument, treating absent charges as zero by policy.",
+    "solution": "An inner join retains matching pairs only. A produces six rows with charges totaling $3(8+12)=60$. B disappears. Group the two detail tables separately to obtain inspection counts of 3 and 1 and a charge total of 20 for A. Left join both summaries to the archive. Replace B’s missing charge total with zero under the stated policy. The two distinct keys now account for 20 credits."
+  },
+  {
+    "id": "data-sampling",
+    "title": "Stratified Survey Sampling",
+    "semester": 3,
+    "requires": [
+      "data-events",
+      "data-moments"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Stratified_sampling",
+    "lesson": "A survey divides the population into disjoint groups called strata and samples randomly within each. Let $N_h$ count people in stratum $h$ out of $N$ overall. The population mean is a weighted sum of stratum means, with weights $W_h=N_h/N$. Replacing each mean by its sample estimate gives $\\hat\\mu=\\sum_h W_h\\bar x_h$. Random sampling with complete response makes each group estimate unbiased, meaning its expectation equals the target. For a campus with 80% commuters and 20% residents, estimated mean trips of 4 and 1 give $0.8(4)+0.2(1)=3.4$. Equal sample sizes would give a pooled mean of 2.5 by overrepresenting residents.",
+    "cards": [
+      [
+        "What is a stratum in stratified sampling?",
+        "One of the nonoverlapping groups that together cover the population."
+      ],
+      [
+        "Which share weights a stratum mean when estimating a population mean?",
+        "The stratum’s share of the population."
+      ],
+      [
+        "What makes an estimator unbiased for a parameter?",
+        "Its expected value equals that parameter."
+      ],
+      [
+        "What weight does the unweighted sample mean give each stratum with equal numbers sampled per stratum?",
+        "An equal share."
+      ]
+    ],
+    "task": "An island has 600 coastal households and 400 inland households. Random surveys find solar panels on 24 of 40 coastal homes and 6 of 60 inland homes. Estimate the number of equipped households. What assumption fails if only households with panels reliably reply?",
+    "solution": "The estimated proportions are $24/40=0.60$ and $6/60=0.10$. The population estimate is $600(0.60)+400(0.10)=400$ households, or 40%. Pooling the replies gives only 30%. Selective response can also make the replies unrepresentative within strata. Correct population weights alone cannot repair that bias."
+  },
+  {
+    "id": "data-covariance",
+    "title": "Covariance and Linear Combinations",
+    "semester": 3,
+    "requires": [
+      "data-moments",
+      "linear-algebra"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Covariance",
+    "lesson": "Two quantities can be individually noisy yet move together. Their covariance is $\\operatorname{Cov}(X,Y)=E[(X-E[X])(Y-E[Y])]$. A positive value means same-direction deviations dominate on average. For the vector $(X,Y)$, put the two variances on the diagonal of a matrix $\\Sigma$ and the covariance in both other entries. With coefficients $v=(a,b)$ written as a column, expanding the squared deviation gives $\\operatorname{Var}(aX+bY)=v^\\top\\Sigma v=a^2\\operatorname{Var}(X)+b^2\\operatorname{Var}(Y)+2ab\\operatorname{Cov}(X,Y)$. The superscript $\\top$ turns a column into a row. If both variances are 9 and covariance is 7, the difference has variance $9+9-14=4$. A shared disturbance can largely cancel.",
+    "cards": [
+      [
+        "What product is averaged to obtain population covariance?",
+        "The product of the two deviations from their respective means."
+      ],
+      [
+        "What appears on the diagonal of a covariance matrix?",
+        "The individual variances."
+      ],
+      [
+        "What is the covariance contribution to $\\operatorname{Var}(X-Y)$?",
+        "$-2\\operatorname{Cov}(X,Y)$."
+      ],
+      [
+        "What is the covariance of independent variables with finite variances?",
+        "Zero."
+      ]
+    ],
+    "task": "Let $X$ take the values $-1,0,1$ equally often and set $Y=X^2$. Show that their covariance vanishes. Does independence follow? Find $\\operatorname{Var}(X+Y)$.",
+    "solution": "Here $E[X]=0$, $E[Y]=2/3$ and $E[XY]=E[X^3]=0$. Subtracting the product of means gives covariance zero. Yet $X=0$ forces $Y=0$, whose unconditional probability is only $1/3$. The variance of $X$ is $2/3$. Since $Y^2=Y$, its variance is $2/3-4/9=2/9$. The sum therefore has variance $8/9$."
+  },
+  {
+    "id": "data-likelihood",
+    "title": "Likelihood and Estimation",
+    "semester": 3,
+    "requires": [
+      "data-events",
+      "calculus"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Maximum_likelihood_estimation",
+    "lesson": "Suppose each of $n$ independent trials succeeds with the same unknown probability $p$. After observing $k$ successes, regard the probability of the observed sequence as a function of $p$. This likelihood is $L(p)=p^k(1-p)^{n-k}$ because trial probabilities multiply. Counting all sequences with that total contributes a constant factor independent of $p$. The natural logarithm preserves the maximizing value. Using $d\\log x/dx=1/x$, the log likelihood has derivative $k/p-(n-k)/(1-p)$. For $0<k<n$ its sign changes from positive to negative at $p=k/n$. Thus 9 successful attempts in 12 give the maximum likelihood estimate $0.75$. Check endpoints separately when all outcomes agree.",
+    "cards": [
+      [
+        "What varies when evaluating a likelihood for fixed observations?",
+        "The candidate parameter value."
+      ],
+      [
+        "How do independent trial probabilities combine for one specified sequence?",
+        "They multiply."
+      ],
+      [
+        "What property of the natural logarithm preserves a positive likelihood’s maximizer?",
+        "The natural logarithm is strictly increasing."
+      ],
+      [
+        "What maximizes the likelihood on $[0,1]$ for $k$ successes in $n>0$ independent trials with common probability $p$?",
+        "$\\hat p=k/n$."
+      ]
+    ],
+    "task": "Four independent transmissions all succeed. Find the maximum likelihood estimate on $[0,1]$ and compare the likelihoods at $p=1$ and $p=1/2$. Can the data establish that failure is impossible?",
+    "solution": "The likelihood $p^4$ increases throughout the interval, so the endpoint $p=1$ maximizes it. The likelihoods are 1 and $1/16$, giving a ratio of 16. Even a system that fails half the time can produce this record. Four successes leave imperfect reliability possible."
+  },
+  {
+    "id": "data-intervals",
+    "title": "Sampling Distributions and Confidence Intervals",
+    "semester": 4,
+    "requires": [
+      "data-covariance"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Confidence_interval",
+    "lesson": "A sampling distribution describes how a statistic varies over repeated samples. For $n$ independent observations with common mean $\\mu$ and variance $\\sigma^2$, the mean has variance $n\\sigma^2/n^2=\\sigma^2/n$ because the covariances vanish. Its standard error is $\\sigma/\\sqrt n$. For normally distributed observations the sample mean is normal, with 95% of its probability approximately within 1.96 standard errors of $\\mu$. With known $\\sigma$, invert this distance to obtain the interval $\\bar x\\pm1.96\\sigma/\\sqrt n$. For $\\bar x=12$, $\\sigma=3$ and $n=36$, the interval is $[11.02,12.98]$. For independent, identically distributed observations with finite positive variance, the central limit theorem justifies a normal approximation as sample size grows. Severe skew can slow that approximation.",
+    "cards": [
+      [
+        "What varies across repetitions in a sampling distribution?",
+        "The value of the statistic."
+      ],
+      [
+        "What is the standard error of a mean of $n$ independent observations with common standard deviation $\\sigma$?",
+        "$\\sigma/\\sqrt n$."
+      ],
+      [
+        "What does 95% confidence mean across repeated samples under the interval procedure’s assumptions?",
+        "About 95% of the intervals cover the fixed parameter."
+      ],
+      [
+        "How must independent sample size change to halve a normal interval’s width with known variance?",
+        "Multiply it by four."
+      ]
+    ],
+    "task": "A normally distributed filling mass has known standard deviation 5 g. At a 1.96 critical value, find the smallest independent sample giving a confidence interval of total width at most 2 g. Would weighing one package that many times suffice?",
+    "solution": "The half-width must be at most 1 g, so $1.96(5)/\\sqrt n\\le1$. Squaring gives $n\\ge96.04$, requiring 97 packages. Reweighing one package samples measurement variation around a single mass. It supplies no independent draws from the distribution of package masses."
+  },
+  {
+    "id": "data-tests",
+    "title": "Exact Tests and Statistical Evidence",
+    "semester": 4,
+    "requires": [
+      "data-likelihood"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Binomial_test",
+    "lesson": "An exact binomial test starts from a specified success probability $p_0$ under a null hypothesis. For $n$ independent trials and a prespecified alternative of higher success, the p-value is the null probability of at least the observed count. The probability of exactly $j$ successes is $\\binom{n}{j}p_0^j(1-p_0)^{n-j}$, where $\\binom{n}{j}$ counts placements of $j$ successes. Under $p_0=1/2$, five or more successes in six trials have probability $(6+1)/64=0.109375$. A rule rejecting at $p\\text{-value}\\le0.05$ therefore retains the null on these data. The significance level bounds the chance of rejecting a true null under the assumptions. A small p-value alone gives no probability that the null itself holds.",
+    "cards": [
+      [
+        "What distribution supplies tail probabilities for an exact binomial test?",
+        "The binomial distribution under the null hypothesis."
+      ],
+      [
+        "Which success counts enter a one-sided p-value for a higher-success alternative?",
+        "Counts at least as large as the observed count."
+      ],
+      [
+        "What does $\\binom{n}{j}$ count in a binomial probability?",
+        "Placements of $j$ successes among $n$ trials."
+      ],
+      [
+        "What is a type I error in hypothesis testing?",
+        "Rejecting a true null hypothesis."
+      ]
+    ],
+    "task": "For eight independent trials with null success probability one half, find the smallest count giving rejection at level 0.05 for a prespecified increase. What is the actual probability of rejection under the null?",
+    "solution": "All $2^8=256$ outcome sequences have equal null probability. Counts 7 and 8 give $(8+1)/256=9/256\\approx0.0352$. Including 6 adds 28 sequences and raises the tail to $37/256\\approx0.145$. The cutoff is therefore 7. The actual type I error probability is about 3.52%, below 5% because the attainable tail probabilities come in jumps."
+  },
+  {
+    "id": "data-regression",
+    "title": "Least Squares and Residual Geometry",
+    "semester": 4,
+    "requires": [
+      "data-covariance",
+      "machine-learning"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Simple_linear_regression",
+    "lesson": "Fit a line $\\hat y_i=b+wx_i$ by minimizing the sum of squared residuals. Write $r_i=y_i-\\hat y_i$ for the observed value minus its fitted value. At a minimum, varying $b$ and $w$ separately gives $\\sum_i r_i=0$ and $\\sum_i x_ir_i=0$. The residual vector is perpendicular to both the constant vector and the input vector. The first equation gives $b=\\bar y-w\\bar x$. Substitution gives $w=\\sum_i(x_i-\\bar x)(y_i-\\bar y)/\\sum_i(x_i-\\bar x)^2$ when the input varies. For $(0,1),(1,3),(2,2)$ the means are 1 and 2. The centered product sum is 1 and the input square sum is 2. The line is $\\hat y=1.5+0.5x$.",
+    "cards": [
+      [
+        "What is the sum of ordinary least-squares residuals with a fitted intercept?",
+        "Zero."
+      ],
+      [
+        "Which point formed from the sample means lies on a fitted least-squares line with intercept?",
+        "$(\\bar x,\\bar y)$."
+      ],
+      [
+        "What makes the least-squares slope denominator zero with one input and a fitted intercept?",
+        "All observed inputs are equal."
+      ],
+      [
+        "What is the dot product of the residual vector with an included predictor at the ordinary least-squares solution?",
+        "Zero."
+      ]
+    ],
+    "task": "A colleague proposes $\\hat y=2+x$ for observations $(0,3),(1,1),(2,5)$. Verify or refute optimality using both residual equations. Then justify why satisfying the equations suffices for minimum squared loss.",
+    "solution": "The fitted values are 2, 3 and 4, so residuals are $1,-2,1$. They sum to zero and their dot product with the input is $0-2+2=0$. Any change in fitted values has form $d_i=u+vx_i$. Thus $\\sum_i r_i d_i=0$. Expanding $\\sum_i(r_i-d_i)^2$ leaves the old squared loss plus $\\sum_i d_i^2\\ge0$. No alternate line improves the fit."
+  },
+  {
+    "id": "data-blocking",
+    "title": "Randomized Experiments and Blocking",
+    "semester": 5,
+    "requires": [
+      "data-intervals",
+      "data-tests"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Randomized_block_design",
+    "lesson": "An experiment assigns a treatment by chance. To compare two fertilizers, pair similar plots before assignment and flip an independent fair coin within each pair to choose which receives the new fertilizer. Each pair is a block. Compute the treated yield minus the control yield within each pair, then average the differences. Differences of 2, 5 and $-1$ kg give a mean gain of 2 kg. Under the sharp null that treatment changes no plot’s yield, reversing assignments only flips the signs. The $2^3=8$ sign patterns are equally likely. Comparing the observed mean with that distribution tests a sharp causal claim, assuming plots do not affect one another.",
+    "cards": [
+      [
+        "What is the correct timing for forming experimental blocks relative to random assignment?",
+        "Before assignment."
+      ],
+      [
+        "What is independently randomized in a matched-pair experiment with one treated unit per pair?",
+        "Which member of each pair receives treatment."
+      ],
+      [
+        "What does the sharp null of no treatment effect assert?",
+        "Treatment changes no individual unit’s outcome."
+      ],
+      [
+        "How many equally likely assignments arise from $b$ independent fair within-pair coin flips?",
+        "$2^b$."
+      ]
+    ],
+    "task": "Four independently randomized pairs give treated-minus-control changes of 1, 2, 4 and 5 seconds. Find the mean and the exact one-sided randomization p-value for an increase under the sharp null. Could a fifth strictly positive pair change the 5% decision?",
+    "solution": "The mean is $12/4=3$ seconds. The observed sum is the largest possible because every difference is positive. Only one of 16 sign patterns reaches it, giving $1/16=0.0625$. With five pairs all positive the analogous probability is $1/32=0.03125$. At a fixed planned size of five this crosses 5%. Deciding to extend the study after seeing four results changes the testing procedure."
+  },
+  {
+    "id": "data-bootstrap",
+    "title": "Bootstrap Inference",
+    "semester": 5,
+    "requires": [
+      "data-intervals",
+      "computer-science"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Bootstrapping_(statistics)",
+    "lesson": "The nonparametric bootstrap approximates repeated sampling by drawing from the observed sample. For independent, identically distributed units, draw the original number of units with replacement, compute the statistic and repeat many times. The sample standard deviation of these replicate statistics estimates its standard error. For two observations 2 and 8, the ordered resamples have means 2, 5, 5 and 8 with equal probabilities. Their exact bootstrap mean is 5 and variance is $(9+0+0+9)/4=4.5$. The percentile interval uses lower and upper quantiles of the replicate distribution. Its coverage can be poor for small samples or a strongly biased statistic.",
+    "cards": [
+      [
+        "How many draws form each ordinary bootstrap replicate of $n$ independent units?",
+        "$n$ draws."
+      ],
+      [
+        "How can a unit appear twice in a single ordinary bootstrap sample?",
+        "Sampling uses replacement."
+      ],
+      [
+        "Which summary of many bootstrap estimates approximates the statistic’s standard error?",
+        "Their sample standard deviation."
+      ],
+      [
+        "What gives the endpoints of a central 95% bootstrap percentile interval?",
+        "The 2.5th and 97.5th percentiles of the replicate estimates."
+      ]
+    ],
+    "task": "A laboratory observes 40 independent devices, each measured every minute for an hour. It wants uncertainty for the mean of the device-specific hourly maxima. Specify a bootstrap algorithm, the quantity stored per replicate and a reason to avoid resampling individual minutes.",
+    "solution": "Compute the maximum for each device. In each replicate draw 40 device identifiers with replacement and store the mean of their 40 maxima, including repeats. Repeat this operation many times and take the sample standard deviation of the stored means. Keeping each trace intact preserves dependence between minutes and the definition of a device maximum. Pooling minutes would construct artificial devices."
+  },
+  {
+    "id": "data-logit",
+    "title": "Logistic Regression and Odds Ratios",
+    "semester": 5,
+    "requires": [
+      "data-likelihood",
+      "data-regression"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Logistic_regression",
+    "lesson": "For a binary response with success probability $0<p<1$, the odds are $p/(1-p)$. Logistic regression models their natural logarithm as $\\log(p/(1-p))=b+wx$. Exponentiation gives odds $e^{b+wx}$ and hence $p=e^{b+wx}/(1+e^{b+wx})$. This keeps predicted probabilities between zero and one. For independent observations, fit the coefficients by maximizing the product of the predicted probability for each success and its complement for each failure. A one-unit increase in $x$ multiplies the odds by $e^w$. If $p=0.2$ and $e^w=3$, odds rise from $1/4$ to $3/4$, giving $p=3/7$. The change in probability depends on where it starts.",
+    "cards": [
+      [
+        "How do you convert a probability $p$ strictly between zero and one to odds?",
+        "$p/(1-p)$."
+      ],
+      [
+        "What quantity is linear in the inputs of ordinary logistic regression?",
+        "The natural logarithm of the odds."
+      ],
+      [
+        "What odds multiplier applies to a one-unit increase in a predictor with coefficient $w$ in an additive logistic model?",
+        "$e^w$ with other inputs held fixed."
+      ],
+      [
+        "How do you recover probability from positive odds $o$?",
+        "$o/(1+o)$."
+      ]
+    ],
+    "task": "Two stations have baseline success probabilities 0.1 and 0.5. A logistic model gives the same odds multiplier of 2 after an upgrade at either station. Compare the predicted probability gains. Is a constant gain justified?",
+    "solution": "The first station’s odds rise from $1/9$ to $2/9$, giving probability $2/11$ and gain $2/11-0.1\\approx0.0818$. The second station’s odds rise from 1 to 2, giving probability $2/3$ and gain $1/6\\approx0.1667$. The same multiplier produces different probability gains because converting odds to probability is nonlinear."
+  },
+  {
+    "id": "data-bayes",
+    "title": "Bayesian Updating and Prediction",
+    "semester": 6,
+    "requires": [
+      "data-likelihood",
+      "data-moments"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Conjugate_prior",
+    "lesson": "A prior distribution records uncertainty about a parameter before the current data. Bayes’ rule multiplies its density by the likelihood and divides by the integral of that product to give a posterior density. For a common success probability $p$, the beta prior with positive shapes $a,b$ has density proportional to $p^{a-1}(1-p)^{b-1}$ on $(0,1)$ and mean $a/(a+b)$. Observing $k$ successes in $n$ conditionally independent trials adds $k$ and $n-k$ to the exponents. The posterior is $\\operatorname{Beta}(a+k,b+n-k)$. Starting with $\\operatorname{Beta}(2,3)$, four successes in five give $\\operatorname{Beta}(6,4)$. Its mean 0.6 gives the probability of success on another trial using the same unknown $p$.",
+    "cards": [
+      [
+        "What two functions are multiplied before normalizing a posterior density?",
+        "The prior density and the likelihood."
+      ],
+      [
+        "What makes a prior conjugate for a likelihood?",
+        "The posterior belongs to the same distribution family as the prior."
+      ],
+      [
+        "Which beta shape increases by the number of failures after binomial sampling?",
+        "The second shape."
+      ],
+      [
+        "What is the next-trial success probability under a $\\operatorname{Beta}(a,b)$ posterior for a shared success probability?",
+        "$a/(a+b)$."
+      ]
+    ],
+    "task": "With a uniform $\\operatorname{Beta}(1,1)$ prior, a radio succeeds on three of four transmissions. Compute the probability that the next two transmissions both succeed. Why is squaring the first predictive probability inaccurate?",
+    "solution": "The current posterior is $\\operatorname{Beta}(4,2)$. The chance of the first new success is $4/6$. Given that success, the posterior becomes $\\operatorname{Beta}(5,2)$, so the second chance rises to $5/7$. Multiplication gives $10/21$. Squaring $4/6$ would ignore the information the first result supplies about the shared probability."
+  },
+  {
+    "id": "data-time",
+    "title": "Time Series and Forecast Evaluation",
+    "semester": 6,
+    "requires": [
+      "data-regression"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Autoregressive_model",
+    "lesson": "A first-order autoregression uses the latest observation to predict the next. Write $Y_{t+1}=\\mu+\\phi(Y_t-\\mu)+\\varepsilon_{t+1}$ with independent, mean-zero disturbances of common variance, independent of the past. The parameter $\\mu$ is a fixed level. Substituting repeatedly and averaging over future disturbances gives the forecast $\\mu+\\phi^h(Y_t-\\mu)$ at horizon $h$. If $|\\phi|<1$, the initial deviation decays. For $\\mu=20$, $\\phi=-0.5$ and $Y_t=28$, the first two forecasts are 16 and 22. For an honest forecast check, move the forecast origin forward and use only values available by each origin when fitting.",
+    "cards": [
+      [
+        "How many past observations directly enter a first-order autoregressive equation?",
+        "One."
+      ],
+      [
+        "What condition on the first-order autoregressive coefficient makes the initial forecast deviation decay towards zero?",
+        "When $\\lvert\\phi\\rvert<1$."
+      ],
+      [
+        "What happens to successive forecast deviations when the autoregressive coefficient is negative and nonzero?",
+        "Nonzero deviations alternate in sign."
+      ],
+      [
+        "Which observations may be used for fitting at a given rolling forecast origin?",
+        "Only observations available by that origin."
+      ]
+    ],
+    "task": "A process follows $Y_{t+1}=10+0.6(Y_t-10)+\\varepsilon_{t+1}$ with independent future disturbances of mean zero and variance 4. Today’s reading is 15. Find the two-step forecast and its error variance. Explain why using only one disturbance understates uncertainty.",
+    "solution": "The forecast is $10+0.6^2(15-10)=11.8$. Substitution gives forecast error $0.6\\varepsilon_{t+1}+\\varepsilon_{t+2}$. Its variance is $0.6^2(4)+4=5.44$ because the disturbances are independent. Using only 4 drops the portion of the first disturbance that persists into the second period."
+  },
+  {
+    "id": "data-project",
+    "title": "Undergraduate Research Project in Experimental Design",
+    "semester": 6,
+    "requires": [
+      "data-blocking",
+      "data-bootstrap",
+      "data-joins"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Cluster_randomised_controlled_trial",
+    "lesson": "A campus trials a quiet-hour policy in paired libraries. Every library receives one assignment, so the library is the randomization unit even if thousands of visits are recorded. Define the estimand, the quantity the study aims to learn, before joining visit logs to assignments. For an equal-library comparison, compute one outcome per library and a difference per pair. If three pairs give quiet-hour improvements of 6, 3 and 0 percentage points, the equally weighted estimate is 3 points. Preserve both libraries when resampling independent pairs. Archive the grouping code, the assignment record and a check that each pair supplies exactly one difference.",
+    "cards": [
+      [
+        "Which unit receives the randomized assignment in a cluster-randomized trial?",
+        "A whole cluster."
+      ],
+      [
+        "What does a study’s estimand specify?",
+        "The quantity the study aims to estimate."
+      ],
+      [
+        "How should libraries of different sizes be weighted in an equal-library comparison?",
+        "Give each library equal weight."
+      ],
+      [
+        "Which units should a bootstrap preserve intact in a study of independent matched pairs?",
+        "Whole matched pairs."
+      ]
+    ],
+    "task": "Propose a reproducible analysis of a recycling trial randomized within pairs of residence halls. Three pilot pairs report treated and control rates of $(0.60,0.50)$, $(0.30,0.36)$ and $(0.40,0.35)$. Estimate the mean difference per pair. Specify data checks and an uncertainty analysis for a larger study, including one limitation of this pilot.",
+    "solution": "Predefine the observation window and the recycling denominator. Ensure one valid rate per hall and exactly one treated and one control hall per pair before matching. The differences are $0.10,-0.06,0.05$, averaging $0.03$, a gain of three percentage points. For many independent sampled pairs, resample entire pairs with replacement and recompute the mean. Save the random seed and replicate estimates. With just three pairs the pilot supplies very little information about variation across pairs. Thousands of bin records cannot increase the number of randomized pairs."
+  },
+  {
+    "id": "data-pooling",
+    "title": "Hierarchical Models and Partial Pooling",
+    "semester": 7,
+    "requires": [
+      "data-bayes",
+      "data-intervals"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Bayesian_hierarchical_modeling",
+    "lesson": "A hierarchical model lets groups differ while sharing information. Suppose each group’s true mean $\\theta$ has a normal distribution with mean $\\mu$ and variance $\\tau^2$. Conditional on $\\theta$, the observed group mean $y$ is normal with mean $\\theta$ and known variance $v$. With fixed positive variances, the negative log posterior apart from a constant is $(y-\\theta)^2/(2v)+(\\theta-\\mu)^2/(2\\tau^2)$. Completing the square gives posterior mean $By+(1-B)\\mu$ with $B=\\tau^2/(\\tau^2+v)$. For $\\mu=50$, $y=62$, $\\tau^2=4$ and $v=8$, $B=1/3$ gives 54. This partial pooling pulls uncertain estimates more strongly toward the shared center.",
+    "cards": [
+      [
+        "What does $\\tau^2$ describe in a normal hierarchical model for group means?",
+        "Variation of true group means around their shared center."
+      ],
+      [
+        "What is the precision of a normal observation with variance $v>0$?",
+        "$1/v$."
+      ],
+      [
+        "How does increasing sampling variance change the weight on a group’s own estimate at fixed between-group variance?",
+        "It reduces that weight."
+      ],
+      [
+        "What does a partially pooled mean approach as sampling variance vanishes with positive between-group variance?",
+        "To the observed group mean."
+      ]
+    ],
+    "task": "Two labs estimate a signal at 16 and 20 with sampling variances 1 and 36. A normal hierarchy has shared mean 10 and between-lab variance 4. Rank the posterior means and explain any reversal. Derive the posterior variance for the first lab.",
+    "solution": "The weights on the lab estimates are $4/5$ and $4/40$. The posterior means are $10+(4/5)(6)=14.8$ and $10+(4/40)(10)=11$. The higher raw estimate receives much less weight because it is less precise. Collecting the squared terms in the negative log posterior gives precision $1/v+1/\\tau^2$. Its reciprocal for the first lab is $1/(1+1/4)=0.8$."
+  },
+  {
+    "id": "data-pca",
+    "title": "Principal Components and Reconstruction",
+    "semester": 7,
+    "requires": [
+      "data-covariance"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Principal_component_analysis",
+    "lesson": "Center each feature by subtracting its mean. A unit vector $u$ assigns a score $u^\\top x$ to a centered observation $x$. Its variance is $u^\\top\\Sigma u$ for covariance matrix $\\Sigma$. Principal component analysis chooses the direction giving the greatest variance. A covariance matrix has perpendicular unit eigenvectors satisfying $\\Sigma u=\\lambda u$. Expanding any unit direction in this basis makes its variance a weighted average of eigenvalues, with squared coefficients as weights. The largest eigenvalue therefore wins. For variances 5 and 2 and zero covariance, the first axis captures $5/7$ of total variance. A one-direction reconstruction is $(u^\\top x)u$. Add the feature means back to recover original coordinates.",
+    "cards": [
+      [
+        "What is the purpose of constraining a principal direction to unit length?",
+        "To prevent arbitrary scaling from inflating the score variance."
+      ],
+      [
+        "Which eigenvalue gives the variance of the first principal component?",
+        "The largest eigenvalue of the covariance matrix."
+      ],
+      [
+        "What does the sum of covariance eigenvalues measure?",
+        "Total variance across the features."
+      ],
+      [
+        "How does reversing the sign of a principal direction affect its one-component reconstruction?",
+        "The reconstruction stays unchanged."
+      ]
+    ],
+    "task": "A centered pair has covariance matrix $\\begin{pmatrix}3&1\\\\1&3\\end{pmatrix}$. Verify the leading direction using $(1,1)$ and $(1,-1)$. Reconstruct $(4,2)$ from one component and calculate its squared reconstruction error.",
+    "solution": "Matrix multiplication gives $4(1,1)$ and $2(1,-1)$ respectively. The leading unit direction is $(1,1)/\\sqrt2$ and it captures $4/(4+2)=2/3$ of total variance. The score is $6/\\sqrt2$. Multiplying this by the unit direction gives $(3,3)$. The discarded vector is $(1,-1)$ with squared length 2."
+  },
+  {
+    "id": "data-multiplicity",
+    "title": "Multiple Testing and Error Control",
+    "semester": 7,
+    "requires": [
+      "data-tests"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method",
+    "lesson": "Testing many claims increases the chance of at least one false rejection. For a family of $m$ tests, Holm’s procedure orders the p-values from smallest to largest. Starting at rank $i=1$, reject while $p_{(i)}\\le\\alpha/(m-i+1)$ and stop at the first failure. With $\\alpha=0.05$ and p-values 0.010, 0.030 and 0.040, the first passes $0.05/3$ and the second fails $0.05/2$, so only the first is rejected. For $r$ true nulls, the first rejected true null must have passed a threshold at most $\\alpha/r$. The chance that any of their valid p-values is this small is at most $r(\\alpha/r)=\\alpha$ by the union bound, even with dependence.",
+    "cards": [
+      [
+        "What event does the family-wise error rate measure?",
+        "At least one false rejection in the family."
+      ],
+      [
+        "Which p-value does Holm’s procedure examine first?",
+        "The smallest p-value."
+      ],
+      [
+        "What is Holm’s first critical value for $m$ tests at family level $\\alpha$?",
+        "$\\alpha/m$."
+      ],
+      [
+        "What happens when an ordered p-value first exceeds its Holm threshold?",
+        "Stop and retain that hypothesis and all remaining hypotheses."
+      ]
+    ],
+    "task": "Four planned outcomes have p-values A 0.031, B 0.008, C 0.049 and D 0.015. Apply Holm’s rule at 0.05 and compare with testing all four at 0.0125. Explain why C cannot be considered alone at 0.05.",
+    "solution": "In order, B passes $0.05/4=0.0125$ and D passes $0.05/3\\approx0.0167$. A fails $0.05/2=0.025$, so testing stops before C. Holm rejects B and D. The fixed threshold rejects B alone. C can reach the last threshold only if every preceding test passes."
+  },
+  {
+    "id": "data-survival",
+    "title": "Survival Analysis and Censoring",
+    "semester": 8,
+    "requires": [
+      "data-events",
+      "data-joins"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Kaplan%E2%80%93Meier_estimator",
+    "lesson": "A right-censored record tells us that an event had not occurred by the last observation. Join each unit’s entry, event and last-contact records into one time and one event indicator. For units followed from time zero, the survival function $S(t)=P(T>t)$ describes remaining event-free past $t$. At an event time $t_j$, let $n_j$ be the number still at risk just before it and $d_j$ the number of events there. The Kaplan–Meier estimate multiplies the factors $1-d_j/n_j$ through time $t$. If one of five fails, one leaves observation and one of the remaining three fails, survival becomes $(4/5)(2/3)=8/15$. Censoring reduces later risk sets. Reliable interpretation requires independent censoring within the analyzed group.",
+    "cards": [
+      [
+        "What information does a right-censored observation provide about the event time?",
+        "The event time exceeds the last observed event-free time."
+      ],
+      [
+        "Which units belong in the risk set immediately before a failure time?",
+        "Units still observed and event-free just before that time."
+      ],
+      [
+        "Which factor updates Kaplan–Meier survival at $d$ failures among $n$ at risk?",
+        "$1-d/n$."
+      ],
+      [
+        "What immediate change does a censoring time alone make to the Kaplan–Meier survival estimate?",
+        "None."
+      ]
+    ],
+    "task": "Six machines start together. One fails on day 1, two leave observation on day 2, two fail on day 4 and the last operates through day 5. Estimate survival past day 4. How might removal of machines with warning lights undermine the estimate?",
+    "solution": "The day 1 factor is $5/6$. The two censorings leave three machines at risk on day 4, so the second factor is $1-2/3=1/3$. Estimated survival is $5/18$. If warning lights signal impending failure, removed machines may face higher risk than those remaining. The surviving observed group can then make reliability look too favorable."
+  },
+  {
+    "id": "data-adjustment",
+    "title": "Causal Adjustment and Standardization",
+    "semester": 8,
+    "requires": [
+      "data-blocking",
+      "data-sampling",
+      "data-logit"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Causal_inference",
+    "lesson": "A pretreatment factor can influence both treatment choice and outcome. To compare treatments in a common population, estimate each treatment’s outcome probability within every relevant group and average those probabilities with the same target group weights. Predictions from a fitted logistic model can supply the group probabilities. This standardization identifies a causal effect if recorded treatments correspond to the interventions considered, groups account for all confounding, both treatments are possible in every target group and units do not interfere. If one treatment has success rates 0.9 and 0.5 in groups weighted 0.25 and 0.75, its standardized success rate is $0.25(0.9)+0.75(0.5)=0.60$. A comparison treatment must use those same weights.",
+    "cards": [
+      [
+        "What is the role of common population weights in causal standardization?",
+        "They compare treatments under the same distribution of baseline groups."
+      ],
+      [
+        "What does treatment positivity require within each relevant covariate group?",
+        "Every treatment being compared has positive probability."
+      ],
+      [
+        "What does conditional exchangeability require of treatment assignment given the adjustment variables?",
+        "Assignment is independent of the potential outcomes within those groups."
+      ],
+      [
+        "Which output from a fitted logistic regression is averaged for a standardized risk?",
+        "Predicted outcome probabilities."
+      ]
+    ],
+    "task": "A tutoring program succeeds for 90% of prepared and 60% of less-prepared learners. Without tutoring the rates are 80% and 50%. Prepared learners make up 20% of tutored and 80% of untutored groups. Compare the observed difference with a difference standardized to equal preparation shares. State one threat to causal interpretation.",
+    "solution": "Observed rates are $0.2(0.9)+0.8(0.6)=0.66$ and $0.8(0.8)+0.2(0.5)=0.74$, a difference of $-0.08$. Equal group weights give 0.75 and 0.65, a difference of $+0.10$. Different preparation mixes reverse the comparison. If motivation influences participation and success within each preparation group, the adjusted contrast can still be confounded."
+  },
+  {
+    "id": "data-simulation",
+    "title": "Monte Carlo Study Design",
+    "semester": 8,
+    "requires": [
+      "data-pooling",
+      "data-bootstrap"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Monte_Carlo_method",
+    "lesson": "A simulation study evaluates a method under a specified process whose truth is known. Generate independent data sets, refit the entire procedure on each, and save one result per repetition. To check a pooled estimator’s interval coverage, generate the true group means as well as their noisy measurements. Record 1 when the interval contains the simulated truth and 0 otherwise. For $B$ independent repetitions with observed success fraction $\\hat q$, the estimated Monte Carlo standard error is $\\sqrt{\\hat q(1-\\hat q)/B}$. If 920 of 1,000 intervals cover, this is about 0.0086. More repetitions reduce simulation noise. They cannot establish how well the chosen process represents the world.",
+    "cards": [
+      [
+        "What is the purpose of retaining the true parameter for each data set in a coverage simulation?",
+        "To determine whether the estimated interval covers that truth."
+      ],
+      [
+        "What single indicator is recorded per replicate when estimating interval coverage?",
+        "One for coverage and zero otherwise."
+      ],
+      [
+        "What probability maximizes the variance of a binary coverage indicator?",
+        "$1/2$."
+      ],
+      [
+        "How does Monte Carlo standard error change when independent repetitions increase ninefold?",
+        "It falls to one third."
+      ]
+    ],
+    "task": "Design a simulation comparing intervals for pooled and unpooled group means. Guarantee a theoretical Monte Carlo standard error at most 0.005 for each coverage fraction regardless of its true value. Explain how to estimate the uncertainty of their coverage difference.",
+    "solution": "Draw group means from a specified distribution, generate noisy observations and refit both methods on the same data. For one prespecified group, record the two coverage indicators. Each variance is at most $1/4$, so $\\sqrt{0.25/B}\\le0.005$ requires $B\\ge10000$ independent data sets. For each data set subtract the two indicators. Divide the sample standard deviation of these paired differences by $\\sqrt B$ to account for the shared draws."
+  },
+  {
+    "id": "data-transport",
+    "title": "Model Validation under Distribution Shift",
+    "semester": 9,
+    "requires": [
+      "data-time",
+      "data-pca",
+      "data-logit"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Dataset_shift",
+    "lesson": "A classifier may move from one season to another with different input frequencies. Under covariate shift the conditional outcome distribution given input $X$ stays fixed while $P(X)$ changes. For a fixed rule with loss $\\ell$, estimate target risk by weighting source observations in input group $x$ by $w(x)=P_{\\rm target}(x)/P_{\\rm source}(x)$. Source risks 0.1 and 0.3 in equally common groups average to 0.2. If the second group grows to 80%, target risk becomes $0.2(0.1)+0.8(0.3)=0.26$. Fit any feature projection and logistic model using only data available at the training cutoff. A projection that merges distinct groups can hide changes in their mix. Check the conditional assumption in the representation used for weighting.",
+    "cards": [
+      [
+        "What stays fixed under pure covariate shift?",
+        "The conditional outcome distribution given the inputs."
+      ],
+      [
+        "What is the importance weight for a discrete input group under covariate shift?",
+        "Target group probability divided by source group probability."
+      ],
+      [
+        "Which support condition is needed to estimate target risk by reweighting source groups?",
+        "Every group with positive target mass must occur in the source population."
+      ],
+      [
+        "How can a projection undermine a covariate shift correction?",
+        "It can merge groups with different risks whose relative frequencies change."
+      ]
+    ],
+    "task": "A frozen classifier has error rates 0.05 and 0.25 on day and night shifts. The source mix is 80% day and 20% night. A new site expects equal shares. Compute the importance weights and estimated target error. Later, the night error rises to 0.45. Quantify the resulting bias if the day rate stays fixed.",
+    "solution": "The weights are $0.5/0.8=0.625$ and $0.5/0.2=2.5$. The weighted risk is $0.8(0.625)(0.05)+0.2(2.5)(0.25)=0.15$. With the changed night error, true target risk is $(0.05+0.45)/2=0.25$. The estimate is 0.10 too low because the conditional error changed."
+  },
+  {
+    "id": "data-privacy",
+    "title": "Differential Privacy for Statistical Releases",
+    "semester": 9,
+    "requires": [
+      "data-joins",
+      "data-moments"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Differential_privacy",
+    "lesson": "Define neighboring databases by adding or removing all records of one person. A randomized release $M$ satisfies pure $\\varepsilon$-differential privacy if for every neighboring pair $D,D'$ and output event $A$, $P(M(D)\\in A)\\le e^\\varepsilon P(M(D')\\in A)$. The sensitivity $\\Delta$ of a scalar query is its largest absolute change across neighbors. For $\\varepsilon>0$, adding independent Laplace noise with density proportional to $e^{-|z|/b}$ and scale $b=\\Delta/\\varepsilon$ gives this guarantee. The triangle inequality bounds the ratio of output densities by $e^{\\Delta/b}$. Counting distinct visitors gives $\\Delta=1$. At $\\varepsilon=0.5$, the scale is 2 visitors. Repeated private releases on the same people have a basic total budget bounded by the sum of their individual budgets.",
+    "cards": [
+      [
+        "What separates neighboring databases under person-level add-or-remove adjacency?",
+        "All records contributed by one person."
+      ],
+      [
+        "What does the global sensitivity of a scalar query measure?",
+        "Its largest absolute change over neighboring databases."
+      ],
+      [
+        "Which Laplace scale gives privacy budget $\\varepsilon>0$ for scalar sensitivity $\\Delta$?",
+        "$\\Delta/\\varepsilon$."
+      ],
+      [
+        "What bounds the total pure privacy budget under basic sequential composition?",
+        "The sum of the individual privacy budgets."
+      ]
+    ],
+    "task": "A library releases total visits, after limiting each person to three visits, and a distinct visitor count. Budgets are 0.6 and 0.4 respectively. Calculate both Laplace scales and a combined privacy bound. Explain why deduplicating only by visit identifier cannot enforce the first bound.",
+    "solution": "The capped visit total changes by at most 3 per person, so its scale is $3/0.6=5$. The distinct visitor count changes by at most one, giving $1/0.4=2.5$. Basic composition gives a budget of $0.6+0.4=1$. One person may have many different visit identifiers. Group by person and enforce the cap before computing the total."
+  },
+  {
+    "id": "data-proposal",
+    "title": "Research Seminar and Thesis Proposal",
+    "semester": 9,
+    "requires": [
+      "data-project",
+      "data-multiplicity",
+      "data-simulation"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Preregistration_(science)",
+    "lesson": "A thesis proposal should state a target quantity, design, data exclusions, uncertainty method and decision rule before results guide the choices. Preregistration time-stamps this plan. A power calculation asks how often a fixed procedure rejects under a specified alternative. For a matched study, simulate entire independent pairs at candidate sample sizes and apply the planned tests and multiplicity rule in every repetition. If 1,640 of 2,000 simulated trials detect the designated effect, estimated power is 0.82 with Monte Carlo standard error $\\sqrt{0.82(0.18)/2000}\\approx0.0086$. Simulating a null setting also checks the false rejection rate. Record deviations from the plan so readers can distinguish planned tests from exploratory findings.",
+    "cards": [
+      [
+        "What does statistical power measure under a specified alternative?",
+        "The probability of rejecting the null hypothesis."
+      ],
+      [
+        "What is the latest point for registering a confirmatory analysis plan?",
+        "Before examining results that could influence analysis choices."
+      ],
+      [
+        "How can a planned multiplicity correction affect a power simulation?",
+        "It changes which simulated results count as rejections."
+      ],
+      [
+        "What does a simulation with all null hypotheses true check for a family of tests?",
+        "The chance of at least one false rejection."
+      ]
+    ],
+    "task": "Draft a confirmatory plan for paired workshops comparing two maintenance schedules on failure-free time at 30 and 60 days. Each pair is independently randomized. Require family error at most 0.05. A pilot simulation detects the planned 60-day gain in 780 of 1,000 runs. Comment on a target power of 0.80.",
+    "solution": "Fix eligibility, follow-up, assignment within pairs, both time horizons and treatment-minus-control contrasts before opening outcomes. For each horizon compute a paired difference in days free of failure, capped at that horizon, under complete observation. Use one-sided within-pair randomization tests for the sharp nulls and apply Holm’s rule at 0.05. Estimate power for the 60-day rejection after correction. The estimate 0.78 has simulation error $\\sqrt{0.78(0.22)/1000}\\approx0.013$. It falls below 0.80, though the gap is small relative to uncertainty. Increase simulation precision and evaluate larger designs before fixing enrollment."
+  },
+  {
+    "id": "data-iv",
+    "title": "Instrumental Variables and Local Effects",
+    "semester": 10,
+    "requires": [
+      "data-adjustment"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Instrumental_variables_estimation",
+    "lesson": "A randomized invitation $Z$ may change participation $D$ without forcing everyone to participate. An instrumental variable analysis compares mean outcomes by invitation and divides that difference by the change in participation. Assume random assignment, well-defined treatments, no interference, a nonzero participation change, no effect of invitation except through participation, and no one discouraged from participating by invitation. Then participation rises by the fraction of compliers, people who participate only when invited. Under these assumptions only compliers contribute to the mean outcome change. Dividing by their fraction yields their average causal effect. A participation rise from 0.3 to 0.5 and a mean score gain of 1.4 imply $1.4/(0.5-0.3)=7$ points for compliers.",
+    "cards": [
+      [
+        "What is the first-stage difference for a binary invitation instrument?",
+        "The invited participation rate minus the uninvited participation rate."
+      ],
+      [
+        "What does the exclusion restriction require of an invitation instrument?",
+        "The invitation affects the outcome only through participation."
+      ],
+      [
+        "Which participant is a complier when invitation encourages participation?",
+        "A person who participates if invited and otherwise abstains."
+      ],
+      [
+        "What prevents using an instrumental variable ratio when the first-stage difference is zero?",
+        "The ratio would divide by zero."
+      ]
+    ],
+    "task": "A randomly assigned travel voucher raises attendance from 40% to 65% and average earnings from 120 to 126 credits. Calculate the implied effect for compliers under valid instrument assumptions. Suppose the voucher independently saves every recipient 2 credits counted in earnings. Recalculate under this known additive direct effect.",
+    "solution": "The first stage is $0.65-0.40=0.25$. The original ratio gives $(126-120)/0.25=24$ credits for compliers. A direct saving violates exclusion. If it adds exactly 2 credits to every assigned outcome and the other assumptions hold, subtract that contribution first. The corrected ratio is $(6-2)/0.25=16$ credits. An unknown direct effect would leave this decomposition unresolved."
+  },
+  {
+    "id": "data-conformal",
+    "title": "Distribution-Free Prediction Intervals",
+    "semester": 10,
+    "requires": [
+      "data-transport"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Conformal_prediction",
+    "lesson": "Split conformal prediction converts a fitted numerical predictor into an interval using a separate calibration sample. For each of $n$ calibration cases compute the absolute error $s_i=|y_i-\\hat y_i|$. Choose $k=\\lceil(n+1)(1-\\alpha)\\rceil$, rounding upward, and take the $k$th smallest error $q$. If $k>n$, use $q=\\infty$. Report $[\\hat y-q,\\hat y+q]$ for a new case. Conditional on the fixed fit, exchangeability means that permuting the calibration and new cases preserves their joint distribution. With distinct scores the new score’s rank is then uniform, giving marginal coverage at least $1-\\alpha$. Ties can make coverage conservative. With 19 calibration cases and a 90% target, use rank 18. Distribution shift can invalidate the rank argument.",
+    "cards": [
+      [
+        "Which data should be separate from fitting in ordinary split conformal prediction?",
+        "The calibration cases."
+      ],
+      [
+        "What score gives a symmetric split conformal interval around a point prediction?",
+        "The absolute prediction error."
+      ],
+      [
+        "How is a new score’s rank distributed among $n+1$ exchangeable distinct scores?",
+        "Uniformly over ranks 1 through $n+1$."
+      ],
+      [
+        "What radius does ordinary split conformal use when the required rank exceeds the calibration sample size?",
+        "An infinite radius."
+      ]
+    ],
+    "task": "Nine calibration errors in order are 1, 1, 2, 2, 3, 4, 5, 6 and 9. Construct an 80% interval about a prediction of 24. Could one promise 80% coverage separately for every neighborhood? What happens at a 95% target?",
+    "solution": "For 80% coverage the rank is $\\lceil10(0.8)\\rceil=8$, so the radius is 6 and the interval is $[18,30]$. The guarantee averages over exchangeable cases. Some neighborhoods can have lower coverage than others. At 95% the required rank is $\\lceil9.5\\rceil=10$, beyond the nine scores. The ordinary rule gives the whole real line, showing the limit of such a small calibration sample."
+  },
+  {
+    "id": "data-thesis",
+    "title": "Master’s Thesis in Statistics and Data Science",
+    "semester": 10,
+    "requires": [
+      "data-proposal",
+      "data-privacy",
+      "data-survival"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Survival_function",
+    "lesson": "A thesis comparing maintenance policies can target mean working time through a fixed horizon $\\tau$. For failure time $T\\ge0$, the restricted mean is $E[\\min(T,\\tau)]=\\int_0^\\tau S(t)\\,dt$. Each unit contributes one unit of area for every unit of time it remains operational before the cutoff. Averaging those contributions gives the survival area. With independent censoring and adequate follow-up, integrate the fitted survival steps. Survival 1 through day 2 and 0.75 from day 2 to day 6 gives $2+4(0.75)=5$ days. Register the horizon in advance, compare policies in units of time, and distinguish uncertainty from sampling, incomplete observation and any noise added for public release.",
+    "cards": [
+      [
+        "What quantity does the area under a survival curve up to horizon $\\tau$ estimate?",
+        "Mean event-free time restricted to $\\tau$."
+      ],
+      [
+        "How much time does a unit surviving beyond $\\tau$ contribute to its restricted lifetime?",
+        "$\\tau$."
+      ],
+      [
+        "How is the area of a constant survival step calculated?",
+        "Multiply the survival level by the step duration."
+      ],
+      [
+        "What is the purpose of prespecifying a common restriction horizon when comparing survival curves?",
+        "To keep the target comparison independent of the observed curve differences."
+      ]
+    ],
+    "task": "Defend a six-day analysis of a randomized maintenance pilot. Each arm starts with four independent machines. In A one fails on day 2, one is censored on day 3 and the others run through day 6. In B two fail on day 4 and the others run through day 6. Estimate the restricted mean difference, challenge the censoring assumption and specify a private release of A’s failure count at budget 0.5 under add-or-remove machine adjacency. Give a verification plan for a larger study.",
+    "solution": "A has estimated survival 1 until day 2 and $3/4$ thereafter. The censoring alone leaves the height unchanged. Its area is $2+4(3/4)=5$ days. B gives $4+2(1/2)=5$ days. The estimated difference is zero although the curves differ. If A’s censored machine was about to fail at day 3, replacing its unknown lifetime by 3 gives an alternative complete-data mean $(2+3+6+6)/4=4.25$ days. Under one counted first failure per machine, release only the count plus Laplace noise of scale $1/0.5=2$ for the stated budget. This guarantee covers that release alone. For a larger study, preregister the horizon, resample independent machines within arms, recompute both areas and check interval coverage by simulation under several censoring patterns."
+  }
+]

@@ -1570,5 +1570,341 @@
         ]
       }
     ]
+  },
+  "civil-engineering": {
+    "entry": "Start with school arithmetic, percentages, simple inequalities, areas of rectangles and triangles, and metric units. The problems use simplified geometry and water balances. They leave out ground stability, construction safety and regulatory approval.",
+    "glossary": "intro/ce1-concepts.json",
+    "challenges": [
+      {
+        "title": "Did copying the drawing change the grade?",
+        "task": "A plan marked $1:400$ has been enlarged uniformly. On the copy a scale bar marked $16\\,\\mathrm m$ measures $5\\,\\mathrm{cm}$. A straight path measures $10\\,\\mathrm{cm}$ from a gate at elevation $21.4\\,\\mathrm m$ to a courtyard at $20.6\\,\\mathrm m$.\n\nAn exercise requires the magnitude of the grade to be at most $2.2\\%$. A reviewer uses the printed ratio and approves the path. Reconstruct the calculation, test it against the bar and find the minimum horizontal run needed if the elevations stay fixed. Round the required run up to the nearest centimetre.",
+        "targets": {
+          "ce1-grade": [
+            "ce1-site"
+          ]
+        },
+        "checks": [
+          "Using the old ratio, the reviewer gets $10(400)/100=40\\,\\mathrm m$ of run. The change is $20.6-21.4=-0.8\\,\\mathrm m$. Dividing by $40$ gives $-2\\%$, which appears to meet the limit.",
+          "The path is twice as long as the bar on the same copy. Its run is actually $2(16)=32\\,\\mathrm m$. Its grade is $-0.8/32=-0.025$, or $-2.5\\%$. The magnitude exceeds $2.2\\%$.",
+          "Require $0.8/L\\le0.022$, so $L\\ge0.8/0.022=36.3636\\ldots\\,\\mathrm m$. At centimetre precision choose $36.37\\,\\mathrm m$. A run of $36.36\\,\\mathrm m$ permits a fall of only $0.79992\\,\\mathrm m$."
+        ]
+      },
+      {
+        "title": "Can the same starting volume handle either storm order?",
+        "task": "A $200\\,\\mathrm{m^2}$ roof delivers $75\\%$ of each storm to a $3.5\\,\\mathrm{m^3}$ tank. One storm brings $20\\,\\mathrm{mm}$ and the other $4\\,\\mathrm{mm}$. Between storms a gardener requests $2\\,\\mathrm{m^3}$ and takes as much as available. Ignore all other flows.\n\nStart with $1\\,\\mathrm{m^3}$. For each storm order find the overflow, unmet demand and final storage. Could any one starting volume prevent both overflow and a shortage in either order?",
+        "targets": {
+          "ce1-balance": [
+            "ce1-site",
+            "ce1-rain"
+          ]
+        },
+        "checks": [
+          "The larger storm delivers $0.75(200)(0.020)=3\\,\\mathrm{m^3}$. The smaller delivers $0.75(200)(0.004)=0.6\\,\\mathrm{m^3}$.",
+          "Large storm first, the tank would hold $1+3=4\\,\\mathrm{m^3}$. It spills $0.5\\,\\mathrm{m^3}$ and supplies the full request. The final volume is $3.5-2+0.6=2.1\\,\\mathrm{m^3}$.",
+          "Small storm first, only $1.6\\,\\mathrm{m^3}$ is available. The gardener empties the tank and lacks $0.4\\,\\mathrm{m^3}$. The other storm leaves $3\\,\\mathrm{m^3}$ in the tank. Nothing spills.",
+          "Suppose the starting volume is $x$ cubic metres. The larger storm first requires $x+3\\le3.5$ to avoid spilling. The smaller first requires $x+0.6\\ge2$ to meet demand. No value satisfies both $x\\le0.5$ and $x\\ge1.4$."
+        ]
+      },
+      {
+        "title": "Can a holding trench fit the storm and the haulage budget?",
+        "task": "A paved court measures $6\\,\\mathrm{cm}$ by $4\\,\\mathrm{cm}$ on a $1:500$ plan. A pipe carries $75\\%$ of the rain falling on the court to a separate holding trench. Ignore rain on the trench itself, leakage and any discharge during the storm.\n\nThe trench is $20\\,\\mathrm m$ long with a level rim and a level bottom $0.8\\,\\mathrm m$ wide. Each straight side runs one metre horizontally per metre of rise. Its cross-section is constant. In this geometric model, all space below the rim can hold water. Excavation increases soil volume by $25\\%$ for transport.",
+        "targets": {
+          "ce1-quantity": [
+            "ce1-section",
+            "ce1-grade",
+            "ce1-site"
+          ],
+          "ce1-balance": [
+            "ce1-rain",
+            "ce1-site"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "A storm drops $20\\,\\mathrm{mm}$ of rain. Predict which is larger, the volume falling on the court or the volume reaching the trench. Convert the plan and calculate both volumes.",
+            "solution": "Only three quarters of the court’s rain arrives, so the incoming volume must be smaller. Each centimetre on the plan represents $5\\,\\mathrm m$. The court is $30\\,\\mathrm m$ by $20\\,\\mathrm m$, covering $600\\,\\mathrm{m^2}$. The rain depth is $0.020\\,\\mathrm m$. The court receives $600(0.020)=12\\,\\mathrm{m^3}$, of which $0.75(12)=9\\,\\mathrm{m^3}$ reaches the trench."
+          },
+          {
+            "prompt": "The pipe starts at elevation $81.20\\,\\mathrm m$ and runs horizontally for $25\\,\\mathrm m$ in plan. The trench rim is at $80.70\\,\\mathrm m$. The pipe must descend and end at least $0.10\\,\\mathrm m$ above the rim. Derive the permitted signed grades. Would $-2\\%$ work?",
+            "solution": "The lowest outlet is $80.70+0.10=80.80\\,\\mathrm m$. The fall can be at most $81.20-80.80=0.40\\,\\mathrm m$. Divide by the run, keeping the negative sign for descent. The range is $-1.6\\%\\le g<0$. A grade of $-2\\%$ drops $0.50\\,\\mathrm m$, leaving the outlet level with the rim. It fails the clearance test."
+          },
+          {
+            "prompt": "A trial trench is $0.40\\,\\mathrm m$ deep. A field note claims that every inflow of $9\\,\\mathrm{m^3}$ fits. Test this with an empty trench and with $1.2\\,\\mathrm{m^3}$ already present. How much overflows in each case?",
+            "solution": "Each side adds $0.40\\,\\mathrm m$, giving top width $1.60\\,\\mathrm m$. The section area is $(0.8+1.6)(0.4)/2=0.48\\,\\mathrm{m^2}$. Capacity is $20(0.48)=9.6\\,\\mathrm{m^3}$. Starting empty gives no overflow. Starting with $1.2\\,\\mathrm{m^3}$ gives $1.2+9-9.6=0.6\\,\\mathrm{m^3}$ of overflow. The claim needs a restriction on starting storage."
+          },
+          {
+            "prompt": "An empty trench must hold all runoff for every storm depth up to $24\\,\\mathrm{mm}$. The depth of the trench must be a positive multiple of $0.05\\,\\mathrm m$. All loose material must fit in at most three trips carrying $5\\,\\mathrm{m^3}$ each. Find every possible trench depth and prove that none are missing.",
+            "solution": "The largest storm delivers $0.75(30)(20)(0.024)=10.8\\,\\mathrm{m^3}$. Smaller storms deliver less. For depth $d$ in metres the mean width is $0.8+d$. Both the capacity and the in-place volume in cubic metres equal $V=20d(0.8+d)$. Haulage requires $1.25V\\le15$, so $10.8\\le V\\le12$. Depths $0.40,0.45,0.50$ give $9.6,11.25,13$ cubic metres respectively. Both positive factors in $d(0.8+d)$ increase with depth. Only $0.45\\,\\mathrm m$ works. Its loose volume is $14.0625\\,\\mathrm{m^3}$, which fits in three trips."
+          }
+        ]
+      }
+    ]
+  },
+  "materials-science": {
+    "entry": "Start with fractions, percentages, areas and volumes of rectangular shapes, and simple equations. Learn to compare idealized samples and straight parts pulled along their length. These calculations are for learning and leave out joints, repeated loading and real safety certification.",
+    "glossary": "intro/mat1-concepts.json",
+    "challenges": [
+      {
+        "title": "Where did the missing volume go?",
+        "task": "A dry filter block occupies $100\\,\\mathrm{cm^3}$ and weighs $210\\,\\mathrm g$. The solid ingredients have densities $2$ and $5\\,\\mathrm{g/cm^3}$. They retain their separate volumes on mixing. An analysis finds that the heavier ingredient supplies $5/7$ of the total mass. Gas in the pores has negligible mass.\n\nReconstruct the sizes of the two solid regions and the pores. Could a solid block without pores have the same bulk density if the ingredient ratio were unknown? Would two filters with equal porosity necessarily pass water equally well?",
+        "targets": {
+          "mat1-fractions": [
+            "mat1-structure",
+            "mat1-density"
+          ]
+        },
+        "checks": [
+          "The denser ingredient contributes $210(5/7)=150\\,\\mathrm g$. The other contributes $60\\,\\mathrm g$. Each therefore occupies $30\\,\\mathrm{cm^3}$, from $150/5$ and $60/2$ respectively.",
+          "The two solids occupy $60\\,\\mathrm{cm^3}$ altogether. The remaining $40\\,\\mathrm{cm^3}$ gives $40\\%$ porosity. The solid mixture alone has density $210/60=3.5\\,\\mathrm{g/cm^3}$.",
+          "The bulk value is $2.1\\,\\mathrm{g/cm^3}$. In a pore-free mixture with volume fraction $f$ of the denser ingredient, solve $2(1-f)+5f=2.1$. The solution $f=1/30$ is possible. Only the independent composition measurement rules it out here.",
+          "Equal pore volumes can form isolated bubbles or channels connected from one face to the other. Compare water flow under the same pressure difference, thickness and exposed area. An image of one cut alone need not reveal the channels through the block."
+        ]
+      },
+      {
+        "title": "Did the second strip suffer more damage?",
+        "task": "Two strips were pulled separately by $600\\,\\mathrm N$. Strip P had original area $6\\,\\mathrm{mm^2}$ and marks $50\\,\\mathrm{mm}$ apart. While loaded the marks were $50.30\\,\\mathrm{mm}$ apart, and after unloading they settled at $50.05\\,\\mathrm{mm}$ apart. Strip Q had area $12\\,\\mathrm{mm^2}$ and corresponding distances $200$, $200.80$ and $200.20\\,\\mathrm{mm}$.\n\nA technician says Q changed more permanently because its marks ended farther apart. Compare permanent strains. Estimate each unloading modulus assuming a straight unloading line. Can you infer which material would retain more strain under the same stress?",
+        "targets": {
+          "mat1-strain": [
+            "mat1-stress",
+            "mat1-structure"
+          ]
+        },
+        "checks": [
+          "The permanent extensions are $0.05$ and $0.20\\,\\mathrm{mm}$. Divide each by its own initial length. Both permanent strains equal $0.001$, or $0.1\\%$. Q started four times longer.",
+          "The applied engineering stresses were $600/6=100\\,\\mathrm{MPa}$ for P and $600/12=50\\,\\mathrm{MPa}$ for Q. Q experienced only half the stress.",
+          "The extensions recovered on unloading were $0.25$ and $0.60\\,\\mathrm{mm}$. Divide by the initial lengths to obtain recovered strains $0.005$ and $0.003$. The stress drops divided by these strains give unloading slopes of $20{,}000$ and about $16{,}667\\,\\mathrm{MPa}$.",
+          "Equal residual strains at different stresses do not determine the response at matched stress. Test fresh strips to the same peak stress with comparable histories and check their residual strains. An unloading slope describes recovery and cannot predict plastic deformation by itself."
+        ]
+      },
+      {
+        "title": "Which stock tie should the workshop buy?",
+        "task": "A straight tie of length $600\\,\\mathrm{mm}$ carries $1200\\,\\mathrm N$. Its extension must stay at or below $0.90\\,\\mathrm{mm}$. Use uniform axial tension and linear elastic behavior up to the stated limits.\n\nTie A is a pore-free mixture. A quarter of its volume has density $3.6\\,\\mathrm{g/cm^3}$ and the rest has density $2.0\\,\\mathrm{g/cm^3}$. Its measured modulus is $60{,}000\\,\\mathrm{MPa}$ and allowable stress is $120\\,\\mathrm{MPa}$.\n\nTie B has density $4.5\\,\\mathrm{g/cm^3}$, modulus $100{,}000\\,\\mathrm{MPa}$ and allowable stress $200\\,\\mathrm{MPa}$. Either material comes in areas of $8$, $12$ or $16\\,\\mathrm{mm^2}$. Minimize mass for a single tie.",
+        "targets": {
+          "mat1-selection": [
+            "mat1-fractions",
+            "mat1-stress",
+            "mat1-strain"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Build a model for tie mass and the two limits on area. Explain how to combine the limits. Derive A’s density from its ingredients.",
+            "solution": "For area $a$ in square millimeters and length $L$ in millimeters, volume is $aL/1000$ in cubic centimeters. Multiply by density to get grams. Equal total volumes of A would contain a quarter of the denser ingredient, so its density is $0.25(3.6)+0.75(2)=2.4$ in $\\mathrm{g/cm^3}$. Stress $F/a$ cannot exceed the allowable value $S$, so $a\\ge F/S$. Extension $FL/(aE)$ cannot exceed $d$, so $a\\ge FL/(Ed)$. Both must hold. Take the larger lower bound."
+          },
+          {
+            "prompt": "If area could vary continuously, find the minimum mass for each material. Which limit controls each choice?",
+            "solution": "Maximum strain is $0.90/600=0.0015$. At this strain the two stresses are $90$ and $150\\,\\mathrm{MPa}$, below their respective allowables. Extension governs both. Minimum areas are $1200/90=40/3$ and $1200/150=8$ in square millimeters. The corresponding volumes are $8$ and $4.8\\,\\mathrm{cm^3}$, giving $19.2$ and $21.6\\,\\mathrm g$. A wins with custom sizing."
+          },
+          {
+            "prompt": "Choose from the actual stock. A buyer proposes A at $12\\,\\mathrm{mm^2}$ because it passes the stress check. Test that proposal and explain any reversal of ranking.",
+            "solution": "At $12\\,\\mathrm{mm^2}$ A carries $100\\,\\mathrm{MPa}$ but extends $600(100)/60{,}000=1\\,\\mathrm{mm}$. It fails. The smallest stock A meeting both limits has area $16\\,\\mathrm{mm^2}$ and mass $2.4(9.6)=23.04\\,\\mathrm g$. B at $8\\,\\mathrm{mm^2}$ meets the extension limit exactly and weighs $21.6\\,\\mathrm g$. B wins because A must round its size upward."
+          },
+          {
+            "prompt": "Keep the same catalog and extension limit. For which forces strictly above $1200\\,\\mathrm N$ does the lightest feasible stock A beat the lightest feasible stock B? Prove that your interval is complete.",
+            "solution": "Under the extension limit A can carry $90\\,\\mathrm N$ per square millimeter and B can carry $150$. Above $1200\\,\\mathrm N$ A needs its largest size, which reaches $16(90)=1440\\,\\mathrm N$. B’s smallest size fails for every such increased load. Its middle size can carry $1800\\,\\mathrm N$ and weighs $4.5(7.2)=32.4\\,\\mathrm g$. Thus A at $23.04\\,\\mathrm g$ wins throughout $1200<F\\le1440$ in newtons. Above that interval no stock A is feasible."
+          }
+        ]
+      }
+    ]
+  },
+  "data-science": {
+    "entry": "Start with whole numbers, fractions, percentages and simple equations. Learn to turn records into a defensible comparison using small tables. The focus is descriptive analysis. No programming or prior statistics is required.",
+    "glossary": "intro/ds1-concepts.json",
+    "challenges": [
+      {
+        "title": "Should the park report visits or visitors?",
+        "task": "A park records visits on a single Sunday. Its rows show a person code followed by whether the visitor arrived by bicycle. The five rows are (K, yes), (L, no), (K, yes), (M, unknown) and (N, no). The records cover every visit and each code belongs to one person. The park reports that half its visitors came by bicycle at least once. Reconstruct the calculation that could have led to that claim. What range can the records actually support for the share of distinct people?",
+        "targets": {
+          "ds1-missing": [
+            "ds1-unit"
+          ]
+        },
+        "checks": [
+          "A count over visits with known answers gives two bicycle arrivals in four visits, or 50%. Both belong to K. The park’s claim counts people, so two visits from K must contribute at most one person.",
+          "Group by code before counting people. Among the four distinct visitors, K arrived by bicycle, L and N did not and M remains unknown. The share is either $1/4$ or $2/4$, so half is possible but unproven.",
+          "Ask M about the arrival or keep the range in the public statement. Treating the unknown as a definite no would report only the lower limit."
+        ]
+      },
+      {
+        "title": "Can a larger survey repair the register?",
+        "task": "Of 1,000 growers in a valley, 600 have small farms and 400 have large farms. A voluntary register contains just 100 of the small farms and all 400 large farms. Every registered grower replies. Cover crops are used by 80 registered small farms and 160 registered large farms. Estimate the valley share by group weighting, state the condition that makes this defensible and construct a counterexample. How could a new survey address the risk?",
+        "targets": {
+          "ds1-strata": [
+            "ds1-frame",
+            "ds1-bias"
+          ]
+        },
+        "checks": [
+          "Within the register the two shares are $80/100=0.8$ and $160/400=0.4$. Using the valley mix gives $0.6(0.8)+0.4(0.4)=0.64$. This assumes the registered small farms represent all small farms for the question asked.",
+          "Suppose none of the 500 unregistered small farms uses cover crops. The register is unchanged, but only $(80+160)/1000=24\\%$ of growers use them. Even a census of register members cannot resolve the difference.",
+          "Construct a sampling frame covering all growers, check for duplicates and randomly sample growers within each size group. Follow up on nonresponse in both groups. The group weights then correct unequal sampling shares."
+        ]
+      },
+      {
+        "title": "Does the new bus timetable help?",
+        "task": "A city compares two bus timetables, A and B. Each period has a complete list of 100 scheduled departures. A departure counts as on time when the bus leaves no more than two minutes late, with cancellations counted as failures. The lists include two route types, central and outer. Times are recorded for all departures except where noted.\n\nFor A, 54 of 60 central departures and 20 of 40 outer departures were on time. For B, 19 of 20 central departures and 44 of 80 outer departures were confirmed on time. Eight of B’s outer departures have unknown outcomes. All other outcomes are known. Compare the timetables at a fixed mix of 50% central and 50% outer.",
+        "targets": {
+          "ds1-compare": [
+            "ds1-strata",
+            "ds1-bias",
+            "ds1-missing",
+            "ds1-frame",
+            "ds1-unit"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Design a table and checks that let a second analyst reconstruct the comparison. A tracking system writes one row every minute for each bus that runs. Which list should define the denominator?",
+            "solution": "Start from the list of scheduled departures, including cancellations. Use period, route and scheduled departure identifier as a key and require one row per departure. Combine the tracking records to get one actual departure time per running bus trip. Keep unknown outcomes distinct from cancellations. Verify 100 distinct departures per period and the stated counts within each route type. Archive both input versions and the two-minute rule."
+          },
+          {
+            "prompt": "Derive the raw on-time percentage for A and both possible extremes for B. Would completing the missing information ever reverse the raw ranking?",
+            "solution": "A has $54+20=74$ successes in 100 departures. B has $19+44=63$ confirmed successes and at most $63+8=71$. Even if all eight unknowns are successes, B stays below A in the raw comparison."
+          },
+          {
+            "prompt": "At the fixed equal mix, calculate the result for A and bounds for B. Explain the disagreement with the raw ranking without making a causal claim.",
+            "solution": "A gives $0.5(54/60)+0.5(20/40)=0.70$. For B the central rate is $19/20=0.95$. Its outer rate lies between $44/80=0.55$ and $52/80=0.65$. Equal weighting puts B between 0.75 and 0.80. B does better within both route types, yet its raw total reflects many more outer departures, where both timetables perform worse. Other conditions may have differed between periods."
+          },
+          {
+            "prompt": "A planner insists on a gain of at least six percentage points with a future central share $w$ between zero and one. For each fixed $w$, determine when such a gain is guaranteed by the data and when it is possible. Assume the completed group rates carry over.",
+            "solution": "The central gain is $0.95-0.90=0.05$. The outer gain lies between $0.55-0.50=0.05$ and $0.65-0.50=0.15$. The minimum weighted gain is 0.05 for every mix. No mix guarantees six points. The maximum is $0.05w+0.15(1-w)=0.15-0.10w$. It reaches at least 0.06 exactly when $w\\le0.90$. At that boundary every unknown must be a success."
+          }
+        ]
+      }
+    ]
+  },
+  "economics": {
+    "entry": "Use whole numbers, signed differences and simple inequalities. No previous economics is assumed. The trading problems concern identical units, no outside effects and money values that count equally for buyers and sellers.",
+    "glossary": "intro/ec1-concepts.json",
+    "challenges": [
+      {
+        "title": "Should a photographer accept a late booking?",
+        "task": "A photographer already spent $35$ coins on a nonrefundable permit. A new job pays $96$ and needs $19$ of travel. It fills the only remaining afternoon. Instead, the photographer can edit two short jobs in sequence for net earnings of $39$ and $34$, or teach one long class for $70$ net. Compare future earnings. What is the largest travel bill that makes the new job at least as good as the best alternative?",
+        "targets": {
+          "ec1-margin": [
+            "ec1-tradeoffs"
+          ]
+        },
+        "checks": [
+          "The permit is sunk. Editing the two jobs together nets $39+34=73$ coins. The class earns $70$ and cannot be combined with editing. The best forgone use of the afternoon is worth $73$.",
+          "The booking leaves $96-19=77$ coins, so switching from editing adds $77-73=4$. Accepting is better at the quoted travel bill.",
+          "With travel cost $t$, the booking must leave at least $73$ coins. Solving $96-t\\ge73$ gives $t\\le23$. At $23$ both plans leave exactly $73$."
+        ]
+      },
+      {
+        "title": "Can the missing orders be recovered?",
+        "task": "At a seed exchange, each buyer wants at most one packet. Values are whole numbers of coins. Buyers purchase at their exact value. At prices $5$, $6$ and $7$, a survey records $9$, $6$ and $4$ requests, respectively, from the same people. How many buyers value a packet at exactly $5$ or exactly $6$? Can you recover the count at exactly $7$? Sellers offer $4$, $6$ and $8$ packets at the respective prices. Compare actual trades if all possible pairs trade.",
+        "targets": {
+          "ec1-equilibrium": [
+            "ec1-demand",
+            "ec1-supply"
+          ]
+        },
+        "checks": [
+          "The count drops from $9$ to $6$ when the price goes from five to six. Exactly $3$ buyers have value $5$. The next drop identifies $6-4=2$ buyers with value $6$.",
+          "The four buyers remaining at $7$ could all value a packet at $7$, or all at $8$. Both possibilities fit every survey count. Any count from zero to four at exactly seven is possible by mixing those values.",
+          "Take the smaller count at each price. Sales are $4$, $6$ and $4$ packets. The first price leaves five unfilled requests. The last leaves four excess offers. Of these prices only $6$ clears the market."
+        ]
+      },
+      {
+        "title": "A booking fee for the harbor",
+        "task": "Five visitors each want one boat trip. Their values in coins are $19,16,12,8,4$. Five skippers can each provide one identical trip. Their minimum receipts are $2,6,9,14,18$. Both sides accept equality. Every feasible match trades, and the same price applies to every match.\n\nStart with no fee. Later, the harbor considers charging each visitor a fee on top of the amount the skipper receives. Treat the fee as the real cost of processing a booking.",
+        "targets": {
+          "ec1-surplus": [
+            "ec1-equilibrium",
+            "ec1-demand",
+            "ec1-supply",
+            "ec1-margin"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Represent purchases and offers by counts at price $p$. Find every fee-free clearing price, including the endpoints. Prove you have ruled out all other prices.",
+            "solution": "Count values at least $p$ and minimum receipts at most $p$. At every price in $9\\le p\\le12$, three buyers and three sellers qualify. Below $9$ at least three buyers compete for at most two trips. Above $12$ at most two buyers remain for at least three offers. Neither region can clear."
+          },
+          {
+            "prompt": "At a fee-free price of $10$, calculate both sides’ gains. Show that allocating trips differently or changing the number of trips cannot increase total surplus.",
+            "solution": "Buyers gain $9+6+2=17$ and skippers gain $8+4+1=13$. The total is $30$. For any fixed count, the highest values and lowest costs give the best possible gain. Pairing in that order gives successive gains $17,10,3,-6,-14$. The first three add to $30$. Fewer omit a positive gain and more add losses."
+          },
+          {
+            "prompt": "The harbor instead fixes the fee-free price at $8$. An organizer says the number of sales is enough to calculate total surplus. Give two allocations that test the claim. Bound the total surplus over every possible allocation.",
+            "solution": "Four visitors qualify for two trips. The skippers’ costs total $2+6=8$. Giving places to visitors with values $19$ and $16$ yields $19+16-8=27$. Giving them to those with values $12$ and $8$ yields $12+8-8=12$. Both allocations sell two trips. These are the largest and smallest sums of two eligible values, so all totals lie between $12$ and $27$."
+          },
+          {
+            "prompt": "Remove the price restriction. Skippers now receive $p$ and visitors pay $p+f$, with $f\\ge0$. Find every fee and receipt pair that clears exactly three trips. At the largest such fee, what is the net gain from the third trip after processing?",
+            "solution": "Three offers require $9\\le p<14$. Three requests require $8<p+f\\le12$. Since $f\\ge0$ and $p\\ge9$, the lower buyer bound holds automatically. The upper buyer bound forces $p\\le12$. Thus all solutions satisfy $$0\\le f\\le3,\\qquad 9\\le p\\le12-f.$$ At $f=3$ only $p=9$ works. The third trip creates $12-9-3=0$ after processing. Both sides still agree to trade under the equality rule."
+          }
+        ]
+      }
+    ]
+  },
+  "psychology": {
+    "entry": "Begin with everyday observations, whole-number arithmetic, fractions and percentages. No prior psychology is assumed. The course introduces behavioural experiments, perception, learning and memory. It does not cover clinical assessment.",
+    "glossary": "intro/psy1-concepts.json",
+    "challenges": [
+      {
+        "title": "Does silence mean confusion?",
+        "task": "A tutor predicts that a new map confuses visitors. Two observers count every request for directions and agree exactly. During a morning hour, 9 of 30 visitors using the new map ask for directions. In an evening hour, 6 of 12 visitors using the old map ask. The tutor concludes that the new map causes more confusion.\n\nCompare counts with proportions. Give one alternative explanation for silence. Design a stronger test and specify a result that would count against the tutor’s prediction.",
+        "targets": {
+          "psy1-control": [
+            "psy1-claims",
+            "psy1-measures"
+          ]
+        },
+        "checks": [
+          "The new map produces three more requests in the record. Yet $9/30=30\\%$ of its visitors ask, compared with $6/12=50\\%$ for the old map. The larger crowd reverses the impression given by the raw counts.",
+          "Agreement supports the reliability of the count. Silence could mean that a visitor was reluctant to ask or could see no staff member. A request count alone leaves the interpretation as confusion uncertain.",
+          "Allocate maps by chance within each hour. Give visitors the same destination, starting point and access to help. Before collecting data, define a route error as entering the wrong corridor at the first junction. Use observers unaware of map assignment.",
+          "A testable prediction is that a larger share of new-map users will enter the wrong corridor. An equal or lower observed share would fail that prediction in the study. Replication would help determine whether the difference is stable."
+        ]
+      },
+      {
+        "title": "Is the chime a useful warning?",
+        "task": "A simulator plays a chime and sometimes shows a bright flash that already causes a reflex blink. Before training, the chime alone elicits no blink. In group A, every chime immediately precedes a flash. In group B, chimes and flashes occur independently. Both randomly assigned groups experience the same numbers of chimes and flashes.\n\nOn the first chime-only test, 15 of 20 people in A blink before the expected flash time. In B, 5 of 20 do. After repeated chime-only trials, A falls to 4 of 20. The next day, without more training, A starts at 9 of 20. Identify the learned response, explain the comparison group and assess the claim that training was permanently erased.",
+        "targets": {
+          "psy1-learning": [
+            "psy1-control",
+            "psy1-measures"
+          ]
+        },
+        "checks": [
+          "The flash already evokes a blink. The chime becomes the predictive stimulus in A. The blink before the expected flash on a chime-only trial is the candidate conditioned response.",
+          "Matching exposure while varying timing tests whether predictive pairing matters. The first-test rate difference is $15/20-5/20=10/20$, or 50 percentage points. Simply experiencing many flashes cannot easily explain that group difference.",
+          "Repeated tests without flashes reduce A’s response rate from $75\\%$ to $20\\%$, consistent with extinction. The return to $45\\%$ after a break fits spontaneous recovery. Permanent erasure would have difficulty explaining that return."
+        ]
+      },
+      {
+        "title": "What do visitors remember hearing?",
+        "task": "A museum studies an ambiguous recording that could sound like a train or waves. Each visitor hears it once through the same headphones. A random process assigns 40 visitors to see a railway photo first and 40 to see a beach photo first. Immediately afterwards, 28 railway viewers and 12 beach viewers describe a train.\n\nA day later, half of each group is randomly shown the same photo and half the other photo. Without hearing the recording again, visitors must say what they reported yesterday. Of the original railway viewers, 16 of 20 with a matching photo and 10 of 20 with a changed photo reproduce their own report. The corresponding counts for original beach viewers are 14 of 20 and 12 of 20.",
+        "targets": {
+          "psy1-perception": [
+            "psy1-control",
+            "psy1-claims"
+          ],
+          "psy1-memory": [
+            "psy1-learning",
+            "psy1-measures"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Write a rule for scoring the next-day response. What kind of memory task is this? Explain why a visitor could receive full credit even if a sound engineer says the original recording came from waves.",
+            "solution": "Record the first report before the memory test. Score one when the next-day label matches that visitor’s recorded label and zero otherwise. Decide how to treat ambiguous answers in advance. This is cued recall because a picture is supplied but the original verbal answer must be produced. A visitor who said “train” on both days succeeds at remembering the report regardless of the physical sound source."
+          },
+          {
+            "prompt": "Estimate the immediate effect of the first photo on reporting a train, in percentage points. For the next-day test, calculate the advantage of matching photos within each original photo group and across the two groups together.",
+            "solution": "On day one the railway-minus-beach contrast is $28/40-12/40=0.40$, or 40 percentage points. On day two the matching advantage is $(16-10)/20=0.30$ for original railway viewers and $(14-12)/20=0.10$ for original beach viewers. The combined matching rate is $30/40=75\\%$ and the changed rate is $22/40=55\\%$. The advantage is 20 percentage points. The equal group sizes give both comparisons equal weight."
+          },
+          {
+            "prompt": "A curator claims the first photograph must have changed the sound visitors experienced and every wrong answer the next day proves a lost memory. Give a concrete alternative for each claim that could produce the observed pattern.",
+            "solution": "A visitor who hears an unclear sound could choose the label suggested by the photograph when guessing. That would shift reports without changing the sound experience. On the second day a new photograph could suggest a competing answer or make the earlier label harder to access. The earlier label could still be available with another cue. Neither observed pattern uniquely identifies the proposed mental process."
+          },
+          {
+            "prompt": "The team wants to know whether a matching photograph helps or a changed photograph hurts. Add one condition that can separate these possibilities. Give two different hypothetical results for this condition that would support opposite explanations of the observed 75% versus 55% contrast.",
+            "solution": "Within each original group randomly assign a third set of visitors to receive no photograph at test. Keep instructions, delay and scoring fixed. With equally sized original groups, a 55% no-photo rate would put matching 20 points above baseline and changed at baseline. A 75% no-photo rate would put matching at baseline and changed 20 points below. An intermediate rate would allow contributions from both. These comparisons concern reports and still allow a guessing strategy."
+          }
+        ]
+      }
+    ]
   }
 }

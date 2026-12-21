@@ -32,9 +32,34 @@ async function openTab(page, name) {
     .getByRole('navigation', { name: 'Primary navigation' })
     .getByRole('link', { name, exact: true })
   await tab.click()
-  await page.waitForURL(`**/#/${name.toLowerCase()}`)
+  const route = name === 'How it works' ? 'method' : name.toLowerCase()
+  await page.waitForURL(`**/#/${route}`)
   assert.equal(await tab.getAttribute('aria-current'), 'page')
   await checkWidth(page)
+}
+async function checkMethodTab(page) {
+  const before = await page.evaluate(() => JSON.stringify(localStorage))
+  await openTab(page, 'How it works')
+  await page
+    .getByRole('heading', { level: 1, name: 'How this learning app works', exact: true })
+    .waitFor()
+  await page.getByRole('button', { name: 'The same', exact: true }).tap()
+  await page.getByText('4% less').waitFor()
+  await page
+    .getByRole('navigation', { name: 'In this guide' })
+    .getByRole('button', { name: /Flashcards/ })
+    .tap()
+  await page.getByRole('button', { name: 'Reveal answer', exact: true }).tap()
+  for (const rating of ['Again', 'Hard', 'Good', 'Easy']) {
+    await page.getByRole('button', { name: new RegExp(`^${rating}\\b`) }).waitFor()
+  }
+  await checkWidth(page)
+  await page.getByRole('button', { name: /^Good\b/ }).tap()
+  await page.getByText(/Next review in/).waitFor()
+  await page.getByRole('button', { name: 'Reset demo' }).tap()
+  await page.getByRole('button', { name: 'Reveal answer', exact: true }).waitFor()
+  await checkWidth(page)
+  assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
 }
 async function checkBackupTab(page) {
   const nav = page.getByRole('navigation', { name: 'Primary navigation' })
@@ -43,7 +68,7 @@ async function checkBackupTab(page) {
       .getByRole('link')
       .allTextContents()
       .then((items) => items.map((s) => s.trim())),
-    ['Learn', 'Courses', 'Graph', 'Backup'],
+    ['Learn', 'Courses', 'Graph', 'How it works', 'Backup'],
   )
   assert.equal(await page.getByRole('button', { name: /local.*backup/i }).count(), 0)
   await openTab(page, 'Backup')
@@ -188,6 +213,7 @@ async function checkModule() {
 async function checkNarrowScreen() {
   const page = await device(320)
   await page.goto(url)
+  await checkMethodTab(page)
   await openTab(page, 'Courses')
   const semester = page.getByRole('region', { name: 'Fields of study' })
   const biology = page.getByRole('article', { name: 'Introduction to Biology' })
@@ -375,7 +401,7 @@ try {
   await invalid.close()
   assert.deepEqual(errors, [])
   console.log(
-    'Navigation, university module self-check, multiple courses across fields, final problems, mobile graph, seven-day activity, mobile backup, file and link restores and daily card limits passed.',
+    'Navigation, How it works card demo, university module self-check, multiple courses across fields, final problems, mobile graph, seven-day activity, mobile backup, file and link restores and daily card limits passed.',
   )
 } finally {
   await browser.close()

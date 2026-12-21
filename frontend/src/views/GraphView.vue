@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import ProgramGraph from '../components/ProgramGraph.vue'
+import SubjectArt, { fieldArt } from '../components/SubjectArt.vue'
 import LessonGraphCanvas from '../components/LessonGraphCanvas.vue'
 import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
 
@@ -221,7 +222,7 @@ function changeCourse(id: string): void {
   ></dialog>
   <Teleport :to="overlay ?? 'body'" :disabled="!expanded">
     <div class="graph-page" :class="{ expanded }">
-      <header class="graph-heading">
+      <header class="graph-heading" :class="{ 'field-map': field }">
         <div>
           <h1 class="page-title" aria-label="Knowledge graph"><span>Knowledge </span>graph</h1>
           <p class="muted" aria-live="polite">
@@ -229,7 +230,9 @@ function changeCourse(id: string): void {
           </p>
         </div>
         <label class="graph-scope">
+          <SubjectArt v-if="field" :subject="fieldArt(field)" width="24" height="20" />
           <svg
+            v-else
             width="20"
             height="20"
             viewBox="0 0 24 24"
@@ -1000,12 +1003,15 @@ function changeCourse(id: string): void {
     font-size: 19px;
   }
   .graph-heading .page-title span,
-  .graph-scope svg:first-child {
+  .graph-heading:not(.field-map) .graph-scope svg:first-child {
     display: none;
   }
   .graph-scope select {
     padding: 6px 27px 6px 10px;
     font-size: 13px;
+  }
+  .field-map .graph-scope select {
+    padding-left: 44px;
   }
   .graph-scope svg:last-child {
     right: 7px;
@@ -1018,6 +1024,13 @@ function changeCourse(id: string): void {
   .map-legend i {
     width: 7px;
     height: 7px;
+  }
+}
+@container (max-width: 370px) {
+  /* Keep the heading accessible while making room for the full field name. */
+  .field-map .page-title {
+    position: absolute;
+    clip-path: inset(50%);
   }
 }
 @media (max-width: 760px), (max-height: 540px) {

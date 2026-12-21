@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import JourneyArt from '../components/JourneyArt.vue'
-import LearningGuide from '../components/LearningGuide.vue'
 import RecallEvidence from '../components/RecallEvidence.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -230,7 +229,6 @@ function reset() {
     </div>
     <ActivityChart v-if="!step" :now="clock" />
     <RecallEvidence v-if="!step" />
-    <LearningGuide v-if="!step && deck?.cards.length" />
     <p v-if="saveFailed" class="muted" role="status">Card progress could not be saved.</p>
 
     <details v-if="!step && allowReset" class="learn-details">

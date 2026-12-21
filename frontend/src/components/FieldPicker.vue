@@ -2,17 +2,10 @@
 import { computed } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { useRoute } from 'vue-router'
-import SubjectArt from './SubjectArt.vue'
+import SubjectArt, { fieldArt } from './SubjectArt.vue'
 
 const { catalog } = useLearningWorkspace()
 const route = useRoute()
-const illustrations: Record<string, string> = {
-  'field-physics': 'physics-1',
-  'field-math': 'calculus',
-  'field-ee': 'electrical-engineering',
-  'field-med': 'medicine',
-  'field-me': 'mechanical-engineering',
-}
 const fields = catalog.allTracks.filter((track) => track.tags.includes('first-semester'))
 const selected = computed(() => fields.find((track) => track.id === route.query.field))
 const courses = computed(() =>
@@ -36,7 +29,7 @@ const courses = computed(() =>
         :aria-current="selected === field ? 'true' : undefined"
         :data-field="field.id"
       >
-        <SubjectArt :subject="illustrations[field.id] ?? field.courseIds[0]!" />
+        <SubjectArt :subject="fieldArt(field)" />
         <span>{{ field.title }}</span>
       </RouterLink>
     </div>
@@ -44,6 +37,9 @@ const courses = computed(() =>
   <slot :courses="courses" :field="selected" />
 </template>
 <style scoped>
+section {
+  container-type: inline-size;
+}
 .section-title {
   display: flex;
   align-items: center;
@@ -63,11 +59,16 @@ h2 {
   font-size: 14px;
 }
 .fields {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
+  --columns: 4;
+  --gap: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
 }
 .fields a {
+  flex: 0 0 calc((100% + var(--gap)) / var(--columns) - var(--gap));
+  min-width: 0;
   display: flex;
   gap: 10px;
   align-items: center;
@@ -81,6 +82,7 @@ h2 {
   text-decoration: none;
   color: var(--color-heading);
   overflow-wrap: anywhere;
+  text-wrap: balance;
   min-height: 72px;
 }
 .fields a:hover {
@@ -95,15 +97,27 @@ h2 {
   flex: none;
   width: 45px;
 }
-@media (max-width: 1020px) {
+@container (min-width: 860px) {
   .fields {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    --columns: 5;
+  }
+  .fields a {
+    gap: 8px;
+    padding: 10px;
+  }
+  .fields svg {
+    width: 36px;
   }
 }
-@media (max-width: 570px) {
+@container (max-width: 760px) {
   .fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    --columns: 3;
+  }
+}
+@container (max-width: 560px) {
+  .fields {
+    --columns: 2;
+    --gap: 8px;
   }
   .fields a {
     padding: 8px;
@@ -116,7 +130,7 @@ h2 {
     width: 32px;
   }
 }
-@media (max-width: 370px) {
+@container (max-width: 330px) {
   .fields a {
     font-size: 12px;
     padding: 5px;

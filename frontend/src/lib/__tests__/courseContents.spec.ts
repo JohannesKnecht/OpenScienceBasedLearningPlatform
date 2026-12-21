@@ -25,7 +25,21 @@ describe('open course contents', () => {
   it('covers every public lesson, assessment and course card without touching progress', () => {
     const { workspace, learning, persistence } = create()
     const before = JSON.stringify(workspace.progress.progressState)
-    expect(curriculum.courses).toHaveLength(16)
+    expect(curriculum.courses).toHaveLength(21)
+    expect(curriculum.degreeModules).toHaveLength(357)
+    for (const id of [
+      'civil-engineering',
+      'materials-science',
+      'data-science',
+      'economics',
+      'psychology',
+    ]) {
+      const topics = courseContents(workspace, id)
+      expect(topics).toHaveLength(6)
+      expect(topics[0]!.lesson.prerequisiteSkillIds).toEqual([])
+      expect(topics.every((row) => row.cards.length >= 3 && row.questions.length === 6)).toBe(true)
+      expect(workspace.catalog.getCourse(id)!.challenges).toHaveLength(3)
+    }
     const school = courseContents(workspace, 'school-math')
     expect(school).toHaveLength(30)
     expect(school[0]!.lesson.prerequisiteSkillIds).toEqual([])

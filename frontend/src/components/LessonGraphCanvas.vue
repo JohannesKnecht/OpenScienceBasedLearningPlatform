@@ -265,6 +265,16 @@ function jumpToLane(lane: number) {
   })
 }
 
+function chooseLane(event: Event) {
+  const menu = event.target as HTMLSelectElement
+  if (menu.selectedIndex > 0) jumpToLane(menu.selectedIndex - 1)
+}
+function resetPicker(event: Event) {
+  // Wait for blur so native arrow keys can move through the whole list.
+  const menu = event.target as HTMLSelectElement
+  menu.selectedIndex = 0
+}
+
 function revealSelection(force = false) {
   const el = viewport.value
   const node = el?.querySelector<HTMLElement>('.graph-node[aria-pressed="true"]')
@@ -359,6 +369,26 @@ onUnmounted(() => {
           <i></i>{{ lane.title }}
         </button>
       </div>
+      <label v-if="graph.lanes.length > 1" class="subject-picker" title="Jump to a subject">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-linejoin="round"
+          stroke-width="1.8"
+          aria-hidden="true"
+        >
+          <path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17" />
+        </svg>
+        <select aria-label="Jump to a subject" @change="chooseLane" @blur="resetPicker">
+          <option value="" disabled selected>Jump to a subject</option>
+          <option v-for="lane in graph.lanes" :key="lane.id" :value="lane.id">
+            {{ lane.title }}
+          </option>
+        </select>
+      </label>
       <div class="zoom-controls" role="group" aria-label="Graph zoom">
         <button
           type="button"
@@ -569,6 +599,12 @@ onUnmounted(() => {
 [data-lane='ee'] {
   --tint: #90600e;
 }
+[data-lane='civil'] {
+  --tint: #135585;
+}
+[data-lane='materials'] {
+  --tint: #654192;
+}
 [data-lane='chem'] {
   --tint: #b3322d;
 }
@@ -577,6 +613,15 @@ onUnmounted(() => {
 }
 [data-lane='med'] {
   --tint: #a92d59;
+}
+[data-lane='psychology'] {
+  --tint: #8e2f52;
+}
+[data-lane='data'] {
+  --tint: #0e6558;
+}
+[data-lane='economics'] {
+  --tint: #795216;
 }
 .columns {
   position: absolute;
@@ -608,14 +653,14 @@ onUnmounted(() => {
 .subjects {
   display: flex;
   flex: 1 1 0;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   min-width: 0;
-  overflow-x: auto;
-  gap: 0;
-  scrollbar-width: thin;
 }
 .zoom-row .subjects button {
   display: flex;
+  min-height: 34px;
   font-size: 12px;
   gap: 6px;
   align-items: center;
@@ -634,9 +679,45 @@ onUnmounted(() => {
   border-radius: 50%;
   background: var(--tint);
 }
+.subject-picker {
+  display: none;
+}
 @container (max-width: 1020px) {
   .subjects {
     display: none;
+  }
+  .subject-picker {
+    display: grid;
+    place-items: center;
+    position: relative;
+    color: var(--color-accent-strong);
+  }
+  .subject-picker svg {
+    position: absolute;
+    left: 10px;
+    pointer-events: none;
+  }
+  .subject-picker select {
+    cursor: pointer;
+    min-height: 40px;
+    background: transparent;
+    color: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    border: 0;
+    border-radius: 10px;
+    padding-left: 36px;
+  }
+}
+@container (max-width: 670px) {
+  .subject-picker select {
+    width: 40px;
+    padding: 0;
+    opacity: 0;
+  }
+  .subject-picker:focus-within {
+    outline: 2px solid var(--color-accent);
+    border-radius: 10px;
   }
 }
 
@@ -870,6 +951,26 @@ onUnmounted(() => {
 }
 .graph-node[data-subject='school-math'] {
   --ink: #744605;
+  --paper: #fff1be;
+}
+.graph-node[data-subject='civil-engineering'] {
+  --ink: #135585;
+  --paper: #dceeff;
+}
+.graph-node[data-subject='materials-science'] {
+  --ink: #654192;
+  --paper: #e8e4ff;
+}
+.graph-node[data-subject='psychology'] {
+  --ink: #8e2f52;
+  --paper: #ffe0e8;
+}
+.graph-node[data-subject='data-science'] {
+  --ink: #0e6558;
+  --paper: #d3f4e3;
+}
+.graph-node[data-subject='economics'] {
+  --ink: #795216;
   --paper: #fff1be;
 }
 .graph-node[data-subject='calculus'] {

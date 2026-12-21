@@ -1,0 +1,697 @@
+[
+  {
+    "id": "mat1-structure",
+    "title": "Read a material’s structure",
+    "shortTitle": "Structure",
+    "objective": "Distinguish a processing choice, an internal feature and a measured response in a fair comparison.",
+    "prerequisites": [],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "University of Cambridge · Microstructural examination",
+      "url": "https://www.doitpoms.ac.uk/tlplib/microstructural_exam/printall.php"
+    },
+    "definitions": [
+      {
+        "term": "Processing",
+        "meaning": "Processing means the operations used to make or change a material.",
+        "question": "What do materials scientists call the operations used to make or change a material?",
+        "answer": "Processing."
+      },
+      {
+        "term": "Microstructure",
+        "meaning": "Microstructure is the arrangement of small internal features visible under magnification.",
+        "question": "What does a material’s microstructure describe?",
+        "answer": "The arrangement of its small internal features."
+      },
+      {
+        "term": "Pore",
+        "meaning": "A pore is a space within a material that the solid does not fill.",
+        "question": "What is a pore in a solid?",
+        "answer": "A space unfilled by the solid."
+      },
+      {
+        "term": "Material property",
+        "meaning": "A material property describes how a material behaves or what can be measured about it under specified conditions.",
+        "question": "What must accompany a material property value to make comparisons meaningful?",
+        "answer": "The conditions under which it applies."
+      }
+    ],
+    "introduction": "A sponge and a dense tile can be made from the same substance. Why might one let water through while the other holds it back?",
+    "explanation": [
+      "Picture a cut through a solid. Under magnification, some regions are solid and others are pores. Water can travel across a block through an open path. A collection of sealed bubbles might occupy as much space but provide no such path.",
+      "Separate three observations. How was the block made? What does its interior look like? How does it behave in a test? For example, changing a mixing time can alter bubbles in a foam. Water passage is a separate observation to measure.",
+      "For a fair comparison, change one planned input at a time. When comparing two filter materials, keep the test area, thickness, pressure difference and duration equal. A single cut can miss a connection above or below the cut."
+    ],
+    "example": {
+      "prompt": "A workshop compares two clay filters. One was pressed longer. Its image shows fewer visible holes. Less water crossed it in one minute, but it was also twice as thick. What does the comparison establish?",
+      "steps": [
+        "The operator changed pressing time during manufacture. Water passage was measured afterward.",
+        "The cut reveals fewer holes in the area shown. A path could leave the observed plane, so the image alone cannot count all through paths.",
+        "The thicker filter gives water a longer path. Test equally thick filters before assigning the change in flow to pressing time."
+      ],
+      "trace": [
+        {
+          "instruction": "Identify the step done during manufacture",
+          "label": "Processing change",
+          "result": "Longer pressing",
+          "alternative": "Lower water flow"
+        },
+        {
+          "instruction": "Choose what the image directly records",
+          "label": "Internal feature",
+          "result": "Fewer visible holes",
+          "alternative": "Fewer paths through the whole filter"
+        },
+        {
+          "instruction": "Identify an extra difference that can affect the water test",
+          "label": "Uncontrolled factor",
+          "result": "Filter thickness",
+          "alternative": "The one-minute duration"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which record describes a foam’s microstructure?",
+        "choices": [
+          "Bubbles connected by narrow openings",
+          "A mixing time of two minutes",
+          "Water crossing in ten seconds"
+        ],
+        "explanation": "The openings describe an internal arrangement. Time spent mixing is a manufacturing choice, and crossing time is a test result."
+      },
+      {
+        "prompt": "A tile contains many sealed pores. Why might water still fail to cross it?",
+        "choices": [
+          "The pores form no continuous path",
+          "Any pore must pass water through the tile",
+          "The pores must all be large"
+        ],
+        "explanation": "Sealed cavities can store gas without connecting one surface to the other."
+      },
+      {
+        "prompt": "Two sheets made at different cooling rates are compared for water passage. Which pair best isolates cooling rate?",
+        "choices": [
+          "Same thickness and test pressure",
+          "Different thickness and same pressure",
+          "Same thickness and different pressure"
+        ],
+        "explanation": "Either thickness or pressure could independently affect flow. Keep them fixed when testing cooling rate."
+      }
+    ],
+    "review": {
+      "prompt": "A microscope shows one closed ring on a flat cut. Which claim is justified?",
+      "choices": [
+        "A boundary is visible in that plane",
+        "The entire cavity is sealed",
+        "The cavity runs through the part"
+      ],
+      "explanation": "A connected tube cut across its axis also looks like a closed ring. Other views are needed."
+    },
+    "diagnostic": {
+      "prompt": "One batch was pressed longer and dried hotter. Its samples absorb less water. Why is pressing alone still unproven as the cause?",
+      "choices": [
+        "Two processing choices changed together",
+        "The test involved water",
+        "A lower absorption always means longer pressing"
+      ],
+      "explanation": "Higher drying temperature is a competing explanation. Compare pressing times under the same drying conditions."
+    }
+  },
+  {
+    "id": "mat1-density",
+    "title": "Measure density and pores",
+    "shortTitle": "Density",
+    "objective": "Infer how much of a sample is solid from its mass, outer dimensions and solid density.",
+    "prerequisites": [
+      "mat1-structure"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "University of Cambridge · Ceramic processing and properties",
+      "url": "https://www.doitpoms.ac.uk/tlplib/ceramics/printall.php"
+    },
+    "definitions": [
+      {
+        "term": "Bulk density",
+        "meaning": "Bulk density is mass divided by the entire outer volume of a sample, including pores.",
+        "question": "Which volume belongs in a calculation of bulk density?",
+        "answer": "The total outer volume, including pores."
+      },
+      {
+        "term": "Solid density",
+        "meaning": "Solid density divides the mass of the solid by the volume occupied by solid alone.",
+        "question": "Which volume is excluded when calculating solid density?",
+        "answer": "Pore volume."
+      },
+      {
+        "term": "Porosity",
+        "meaning": "Porosity is the fraction of total volume occupied by pores.",
+        "question": "What is the denominator of porosity?",
+        "answer": "Total sample volume."
+      }
+    ],
+    "introduction": "Two dry blocks have the same outer dimensions and are made of the same solid. One weighs half as much. Where could the missing material have been?",
+    "explanation": [
+      "A cubic centimeter is the space inside a cube one centimeter on each side. For a rectangular block, multiply length, width and height in centimeters to get volume $V$ in $\\mathrm{cm^3}$. Divide mass $m$ in grams by this volume to find bulk density $\\rho_b=m/V$.",
+      "If gas in the pores weighs very little, all the mass comes from the solid. With known solid density $\\rho_s$, the solid occupies $V_s=m/\\rho_s$. Subtract that from the outer volume to get pore volume.",
+      "Divide the pore volume by the outer volume. Porosity is $p=(V-V_s)/V$, also $1-\\rho_b/\\rho_s$. A result below zero signals a problem with the inputs or assumptions. A liquid filling the pores can make this dry-sample model fail."
+    ],
+    "example": {
+      "prompt": "A dry block measures $4$ by $5$ by $2\\,\\mathrm{cm}$. It weighs $60\\,\\mathrm g$ and its solid density is $2\\,\\mathrm{g/cm^3}$. Gas mass is negligible. Find its porosity.",
+      "steps": [
+        "A base of $4(5)=20$ square centimeters extends through $2\\,\\mathrm{cm}$ of height, giving $40\\,\\mathrm{cm^3}$.",
+        "Each solid cubic centimeter weighs two grams. Sixty grams fill $60/2=30$ solid cubic centimeters.",
+        "The pores occupy $40-30=10\\,\\mathrm{cm^3}$. Their share is $10/40=0.25$, or $25\\%$. The larger share belongs to solid."
+      ],
+      "trace": [
+        {
+          "instruction": "Multiply the outer dimensions",
+          "label": "Total volume",
+          "result": "$40\\,\\mathrm{cm^3}$",
+          "alternative": "$11\\,\\mathrm{cm^3}$"
+        },
+        {
+          "instruction": "Divide the mass by the density of solid alone",
+          "label": "Solid volume",
+          "result": "$30\\,\\mathrm{cm^3}$",
+          "alternative": "$120\\,\\mathrm{cm^3}$"
+        },
+        {
+          "instruction": "Find the empty share of the total",
+          "label": "Porosity",
+          "result": "$25\\%$",
+          "alternative": "$75\\%$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A pellet weighs $36\\,\\mathrm g$ and occupies $12\\,\\mathrm{cm^3}$ including pores. What is its bulk density?",
+        "choices": [
+          "$3\\,\\mathrm{g/cm^3}$",
+          "$432\\,\\mathrm{g/cm^3}$",
+          "$0.33\\,\\mathrm{g/cm^3}$"
+        ],
+        "explanation": "Divide grams by cubic centimeters to get $36/12=3$."
+      },
+      {
+        "prompt": "A dry foam has porosity $0.30$ and solid density $4\\,\\mathrm{g/cm^3}$. Gas mass is negligible. What is its bulk density?",
+        "choices": [
+          "$2.8\\,\\mathrm{g/cm^3}$",
+          "$1.2\\,\\mathrm{g/cm^3}$",
+          "$4.3\\,\\mathrm{g/cm^3}$"
+        ],
+        "explanation": "Only $70\\%$ of each outer cubic centimeter is solid. Multiply $0.70$ by $4$."
+      },
+      {
+        "prompt": "An estimate gives porosity $-0.1$. What should the technician conclude?",
+        "choices": [
+          "Check the measurements and assumptions",
+          "The sample contains negative pore volume",
+          "The solid has no mass"
+        ],
+        "explanation": "Volumes cannot be negative. Check units, trapped liquid and the assumed solid density."
+      }
+    ],
+    "review": {
+      "prompt": "A gas-filled cavity takes up $3\\,\\mathrm{cm^3}$ inside a $15\\,\\mathrm{cm^3}$ sample. There are no other pores. What share of the total volume is solid?",
+      "choices": [
+        "$80\\%$",
+        "$20\\%$",
+        "$75\\%$"
+      ],
+      "explanation": "The remaining volume is $12$ of $15$ cubic centimeters. The cavity takes up the other fifth."
+    },
+    "diagnostic": {
+      "prompt": "Two dry blocks have equal bulk densities but different solid densities. Neglect gas mass. Which has greater porosity?",
+      "choices": [
+        "The one with higher solid density",
+        "The one with lower solid density",
+        "Both have equal porosity"
+      ],
+      "explanation": "For the same mass, denser solid fills less space. Equal outer volumes then leave more space for pores."
+    }
+  },
+  {
+    "id": "mat1-fractions",
+    "title": "Separate mass from volume",
+    "shortTitle": "Mixtures",
+    "objective": "Convert between mass and volume shares of two ingredients using their densities.",
+    "prerequisites": [
+      "mat1-density"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "University of Cambridge · Fiber composites and volume fractions",
+      "url": "https://www.doitpoms.ac.uk/tlplib/fibre_composites/printall.php"
+    },
+    "definitions": [
+      {
+        "term": "Mass fraction",
+        "meaning": "An ingredient’s mass fraction is its mass divided by the combined mass.",
+        "question": "What quantity is shared among ingredients when reporting mass fractions?",
+        "answer": "The mixture’s total mass."
+      },
+      {
+        "term": "Volume fraction",
+        "meaning": "An ingredient’s volume fraction is its volume divided by the entire sample volume.",
+        "question": "How is an ingredient’s volume fraction calculated?",
+        "answer": "Divide its volume by the sample volume."
+      }
+    ],
+    "introduction": "A recipe calls for equal amounts of two powders. Would equal masses fill equal volumes if one solid were twice as dense?",
+    "explanation": [
+      "Use the same basis for every fraction. A sample with $2\\,\\mathrm g$ of red solid and $6\\,\\mathrm g$ of white solid has red mass fraction $2/(2+6)=1/4$. Denser ingredients can supply a large share of the mass in a small space.",
+      "In our model each solid retains its own volume on mixing. Divide each ingredient’s mass by its own density, then add those volumes. For a pore-free mixture, divide each volume by this sum to find its volume fraction. In a porous sample, include the pores when finding total volume.",
+      "For a pore-free mixture with fraction $f$ of the volume occupied by A, the rest is B. In one cubic centimeter, A contributes $f\\rho_A$ grams and B contributes $(1-f)\\rho_B$ grams when densities use grams per cubic centimeter. Adding gives $\\rho=f\\rho_A+(1-f)\\rho_B$."
+    ],
+    "example": {
+      "prompt": "A pore-free blend contains $12\\,\\mathrm g$ each of two solids at $2$ and $6\\,\\mathrm{g/cm^3}$. Volumes add. Find the denser solid’s volume fraction and the mixture density.",
+      "steps": [
+        "At six grams per cubic centimeter the denser ingredient occupies $12/6=2$ cubic centimeters. The other occupies $12/2=6$.",
+        "The two ingredients fill $8\\,\\mathrm{cm^3}$ together. The denser solid takes $2/8=1/4$ despite supplying half the mass.",
+        "The entire $24\\,\\mathrm g$ occupies $8\\,\\mathrm{cm^3}$. Averaging the densities directly would require equal volumes."
+      ],
+      "trace": [
+        {
+          "instruction": "Convert the denser ingredient first",
+          "label": "Denser ingredient volume",
+          "result": "$2\\,\\mathrm{cm^3}$",
+          "alternative": "$6\\,\\mathrm{cm^3}$"
+        },
+        {
+          "instruction": "Compare the smaller volume with the total",
+          "label": "Denser ingredient share",
+          "result": "$1/4$",
+          "alternative": "$1/2$"
+        },
+        {
+          "instruction": "Use total mass and total volume",
+          "label": "Blend density",
+          "result": "$3\\,\\mathrm{g/cm^3}$",
+          "alternative": "$4\\,\\mathrm{g/cm^3}$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A paste contains $9\\,\\mathrm g$ of filler and $21\\,\\mathrm g$ of binder. What is the filler mass fraction?",
+        "choices": [
+          "$0.30$",
+          "$0.70$",
+          "$0.43$"
+        ],
+        "explanation": "The total mass is $30\\,\\mathrm g$. Divide $9$ by the full $30$."
+      },
+      {
+        "prompt": "Two solids fill equal volumes. One is three times as dense. What fraction of the mass does it supply?",
+        "choices": [
+          "$3/4$",
+          "$1/3$",
+          "$1/2$"
+        ],
+        "explanation": "Equal volumes give a mass ratio of three to one. The denser material supplies three of four equal mass units."
+      },
+      {
+        "prompt": "A solid occupies $18\\,\\mathrm{cm^3}$ in a block with $6\\,\\mathrm{cm^3}$ of another solid and $6\\,\\mathrm{cm^3}$ of pores. What is its fraction of the outer volume?",
+        "choices": [
+          "$0.60$",
+          "$0.75$",
+          "$0.80$"
+        ],
+        "explanation": "Count all three volumes. The first solid fills $18/30$ of the block."
+      }
+    ],
+    "review": {
+      "prompt": "Solids with densities $3$ and $7\\,\\mathrm{g/cm^3}$ retain their volumes when mixed. Which density is impossible for a pore-free mixture containing both?",
+      "choices": [
+        "$8\\,\\mathrm{g/cm^3}$",
+        "$4\\,\\mathrm{g/cm^3}$",
+        "$6\\,\\mathrm{g/cm^3}$"
+      ],
+      "explanation": "The mixture density lies between its ingredients’ densities because both volume weights are positive and sum to one."
+    },
+    "diagnostic": {
+      "prompt": "A pore-free body contains $20\\%$ by volume of a solid at $5\\,\\mathrm{g/cm^3}$ and the rest at $1\\,\\mathrm{g/cm^3}$. What mass occupies $10\\,\\mathrm{cm^3}$?",
+      "choices": [
+        "$18\\,\\mathrm g$",
+        "$30\\,\\mathrm g$",
+        "$42\\,\\mathrm g$"
+      ],
+      "explanation": "The denser solid fills two cubic centimeters and contributes ten grams. The remaining eight cubic centimeters add eight grams."
+    }
+  },
+  {
+    "id": "mat1-stress",
+    "title": "Spread a load over an area",
+    "shortTitle": "Stress",
+    "objective": "Calculate average tensile stress and distinguish the applied force from a material limit.",
+    "prerequisites": [
+      "mat1-structure"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "University of Cambridge · Mechanical testing of metals",
+      "url": "https://www.doitpoms.ac.uk/tlplib/mechanical_testing_metals/printall.php"
+    },
+    "definitions": [
+      {
+        "term": "Tension",
+        "meaning": "Tension is a pull that tends to stretch a part.",
+        "question": "What does tension tend to do to a part?",
+        "answer": "Stretch it."
+      },
+      {
+        "term": "Cross section",
+        "meaning": "A normal cross section is the shape exposed by a cut perpendicular to a part’s length.",
+        "question": "How is a normal cross section oriented relative to a straight bar’s length?",
+        "answer": "Perpendicular to its length."
+      },
+      {
+        "term": "Engineering stress",
+        "meaning": "Engineering stress in a tensile test is the applied force divided by the original cross-sectional area.",
+        "question": "Which force enters the engineering stress of a bar in simple tension?",
+        "answer": "The axial pulling force at one end."
+      }
+    ],
+    "introduction": "A thin thread and a thick cord hold identical loads. Does the same pull put the same demand on each square millimeter?",
+    "explanation": [
+      "Consider a straight, uniform strip pulled along its length. Equal opposite pulls keep it in balance. Imagine cutting across the strip. Each half must carry the pull applied at its own end. Counting both end forces would double the internal force.",
+      "Measure force $F$ in newtons and initial cross-sectional area $A$ in square millimeters. The average engineering stress is $\\sigma=F/A$. One newton per square millimeter equals one megapascal, written $\\mathrm{MPa}$. For a rectangular strip, multiply width by thickness to get area.",
+      "If a comparison allows at most $S$ megapascals, require $F/A\\le S$. For positive $S$, the area must be at least $F/S$. This average cannot describe the local effects of a sharp pore or notch. Internal features can concentrate stress."
+    ],
+    "example": {
+      "prompt": "A straight strip is $6\\,\\mathrm{mm}$ wide and $2\\,\\mathrm{mm}$ thick. Opposite end pulls of $900\\,\\mathrm N$ hold it in balance. Does its average stress meet an $80\\,\\mathrm{MPa}$ limit?",
+      "steps": [
+        "The cut face is rectangular. Multiplying its side lengths gives $6(2)=12$ square millimeters.",
+        "A cut carries $900\\,\\mathrm N$. Divide by $12$ to get $75$ newtons per square millimeter.",
+        "The limit is higher than the calculated average by $80-75=5\\,\\mathrm{MPa}$. This checks only the stated requirement."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the area across the strip",
+          "label": "Original area",
+          "result": "$12\\,\\mathrm{mm^2}$",
+          "alternative": "$8\\,\\mathrm{mm^2}$"
+        },
+        {
+          "instruction": "Use one end pull",
+          "label": "Average stress",
+          "result": "$75\\,\\mathrm{MPa}$",
+          "alternative": "$150\\,\\mathrm{MPa}$"
+        },
+        {
+          "instruction": "Compare with the specified maximum",
+          "label": "Check",
+          "result": "Passes by $5\\,\\mathrm{MPa}$",
+          "alternative": "Exceeds by $5\\,\\mathrm{MPa}$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A strip carries $360\\,\\mathrm N$ over an original area of $9\\,\\mathrm{mm^2}$. What is its engineering stress?",
+        "choices": [
+          "$40\\,\\mathrm{MPa}$",
+          "$80\\,\\mathrm{MPa}$",
+          "$3240\\,\\mathrm{MPa}$"
+        ],
+        "explanation": "One end force divided by original area gives $360/9=40$."
+      },
+      {
+        "prompt": "With a $50\\,\\mathrm{MPa}$ limit, what minimum area can carry $700\\,\\mathrm N$ in uniform tension?",
+        "choices": [
+          "$14\\,\\mathrm{mm^2}$",
+          "$7\\,\\mathrm{mm^2}$",
+          "$35\\,\\mathrm{mm^2}$"
+        ],
+        "explanation": "Each square millimeter can carry fifty newtons. Fourteen reach the limit exactly."
+      },
+      {
+        "prompt": "A bar narrows during a tensile test. Which area should the technician use to report engineering stress?",
+        "choices": [
+          "Area before loading",
+          "Smallest current area",
+          "Outer surface area"
+        ],
+        "explanation": "Engineering stress keeps the original area as its reference even as the bar changes shape."
+      }
+    ],
+    "review": {
+      "prompt": "A cord is replaced by one with three times the area. The pull doubles. How does average stress change?",
+      "choices": [
+        "It becomes $2/3$ of the original",
+        "It becomes $3/2$ of the original",
+        "It grows sixfold"
+      ],
+      "explanation": "The numerator doubles and the denominator triples."
+    },
+    "diagnostic": {
+      "prompt": "A $10\\,\\mathrm{mm}$ wide ribbon carries $480\\,\\mathrm N$ at $24\\,\\mathrm{MPa}$. What is its original thickness?",
+      "choices": [
+        "$2\\,\\mathrm{mm}$",
+        "$20\\,\\mathrm{mm}$",
+        "$0.5\\,\\mathrm{mm}$"
+      ],
+      "explanation": "The area is $480/24=20$ square millimeters. Dividing by width gives thickness."
+    }
+  },
+  {
+    "id": "mat1-strain",
+    "title": "Track stretch and recovery",
+    "shortTitle": "Strain",
+    "objective": "Normalize extension by starting length and separate reversible stretch from permanent change.",
+    "prerequisites": [
+      "mat1-stress"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "University of Cambridge · Mechanical properties of materials",
+      "url": "https://www.doitpoms.ac.uk/tlplib/mechanical_properties/printall.php"
+    },
+    "definitions": [
+      {
+        "term": "Engineering strain",
+        "meaning": "Engineering strain is the change in distance between two marks divided by their original separation.",
+        "question": "What length forms the denominator of engineering strain?",
+        "answer": "The original distance between the marks."
+      },
+      {
+        "term": "Elastic deformation",
+        "meaning": "Elastic deformation reverses when the force is removed.",
+        "question": "What happens to elastic deformation on unloading?",
+        "answer": "It reverses."
+      },
+      {
+        "term": "Plastic deformation",
+        "meaning": "Plastic deformation is the permanent shape change left after all recovery.",
+        "question": "What kind of deformation remains permanently after a tensile test?",
+        "answer": "Plastic deformation."
+      },
+      {
+        "term": "Young’s modulus",
+        "meaning": "Young’s modulus is the slope of stress versus strain in the initial linear elastic range.",
+        "question": "Which part of a tensile stress–strain curve gives Young’s modulus?",
+        "answer": "The initial linear elastic slope."
+      }
+    ],
+    "introduction": "Two rubber strips each stretch by one millimeter. One started twice as long. Which changed more relative to its starting length?",
+    "explanation": [
+      "Call the distance between marks before pulling $L$. Extension $\\Delta L$ is their new separation minus $L$. Engineering strain is $\\varepsilon=\\Delta L/L$. Use matching units so they cancel. An extension of $1\\,\\mathrm{mm}$ over $100\\,\\mathrm{mm}$ is strain $0.01$, or $1\\%$.",
+      "Measure again after removing the pull and allowing recovery. The extension that disappears was recoverable. Any permanent extension divided by $L$ gives the permanent strain. A single loaded reading cannot separate these contributions.",
+      "In a straight elastic region beginning at zero, stress is proportional to strain. With modulus $E$, $\\sigma=E\\varepsilon$. Thus $\\Delta L=\\sigma L/E$. Use matching units for stress and modulus. A steeper slope means less stretch at a given stress. Avoid extending the straight line beyond its measured range."
+    ],
+    "example": {
+      "prompt": "Two marks start $80\\,\\mathrm{mm}$ apart. In the initial linear elastic range, $100\\,\\mathrm{MPa}$ separates them to $80.16\\,\\mathrm{mm}$. Estimate the modulus and predict the extension at half the stress.",
+      "steps": [
+        "Only the change counts. Subtract $80$ from $80.16$ to obtain $0.16\\,\\mathrm{mm}$.",
+        "The ratio $0.16/80=0.002$ equals $0.2\\%$. Use the decimal ratio in equations.",
+        "Divide $100\\,\\mathrm{MPa}$ by $0.002$ to obtain $50{,}000\\,\\mathrm{MPa}$. Halving stress halves strain in this range, so extension falls to $0.08\\,\\mathrm{mm}$."
+      ],
+      "trace": [
+        {
+          "instruction": "Subtract the starting length",
+          "label": "Extension",
+          "result": "$0.16\\,\\mathrm{mm}$",
+          "alternative": "$80.16\\,\\mathrm{mm}$"
+        },
+        {
+          "instruction": "Divide extension by original length",
+          "label": "Strain",
+          "result": "$0.002$",
+          "alternative": "$0.2$"
+        },
+        {
+          "instruction": "Find the straight-line slope",
+          "label": "Modulus",
+          "result": "$50{,}000\\,\\mathrm{MPa}$",
+          "alternative": "$500\\,\\mathrm{MPa}$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A strip goes from $40$ to $41\\,\\mathrm{mm}$ between marks. What is its engineering strain as a percentage?",
+        "choices": [
+          "$2.5\\%$",
+          "$1\\%$",
+          "$102.5\\%$"
+        ],
+        "explanation": "The change is one millimeter. Divide by forty and multiply by a hundred."
+      },
+      {
+        "prompt": "A specimen extends $3\\,\\mathrm{mm}$ under load and retains $0.6\\,\\mathrm{mm}$ after recovery. How much extension disappears?",
+        "choices": [
+          "$2.4\\,\\mathrm{mm}$",
+          "$0.6\\,\\mathrm{mm}$",
+          "$3.6\\,\\mathrm{mm}$"
+        ],
+        "explanation": "Subtract the residual extension from the loaded extension."
+      },
+      {
+        "prompt": "At the same positive stress in the linear elastic range, which of two strips has less strain?",
+        "choices": [
+          "The strip with larger modulus",
+          "The strip with smaller modulus",
+          "Always the longer strip"
+        ],
+        "explanation": "Strain is stress divided by modulus. A larger denominator gives a smaller ratio."
+      }
+    ],
+    "review": {
+      "prompt": "A straight elastic region has modulus $30{,}000\\,\\mathrm{MPa}$. Which stress corresponds to strain $0.003$?",
+      "choices": [
+        "$90\\,\\mathrm{MPa}$",
+        "$9\\,\\mathrm{MPa}$",
+        "$900\\,\\mathrm{MPa}$"
+      ],
+      "explanation": "Multiply the modulus by the decimal strain."
+    },
+    "diagnostic": {
+      "prompt": "A learner records only the initial and loaded lengths. Which observation is still needed to find the permanent extension?",
+      "choices": [
+        "Length after complete unloading and recovery",
+        "Width before loading",
+        "Maximum end force"
+      ],
+      "explanation": "The loaded change includes both recoverable and potentially permanent contributions."
+    }
+  },
+  {
+    "id": "mat1-selection",
+    "title": "Choose a lightweight tie",
+    "shortTitle": "Selection",
+    "objective": "Choose the lightest available tension member satisfying both stress and extension requirements.",
+    "prerequisites": [
+      "mat1-fractions",
+      "mat1-strain"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "University of Cambridge · Material selection and performance indices",
+      "url": "https://www.doitpoms.ac.uk/tlplib/optimisation-biomaterials/printall.php"
+    },
+    "definitions": [
+      {
+        "term": "Tie",
+        "meaning": "A tie is a member that carries tension along its length.",
+        "question": "What kind of load does a straight tie carry?",
+        "answer": "Axial tension."
+      },
+      {
+        "term": "Allowable stress",
+        "meaning": "Allowable stress is a specified maximum stress for a particular design check.",
+        "question": "What does an allowable stress specify?",
+        "answer": "The largest stress permitted by the stated check."
+      },
+      {
+        "term": "Feasible design",
+        "meaning": "A feasible design meets every stated constraint.",
+        "question": "How many stated constraints must a feasible design satisfy?",
+        "answer": "All of them."
+      }
+    ],
+    "introduction": "The lightest material per cubic centimeter might need a thick section to limit stretch. Which complete tie would actually weigh least?",
+    "explanation": [
+      "Start with the force $F$, original length $L$ and permitted extension $d$. For allowable stress $S$, the area must reach $F/S$. Separately, substitute stress $F/A$ into $\\Delta L=\\sigma L/E$. Keeping extension within $d$ requires $A\\ge FL/(Ed)$.",
+      "An area must reach both thresholds, so take the larger one. For a fixed material, a larger uniform tie of the same length has greater mass. Choose the smallest available area meeting both checks. If no size fits, remove that option.",
+      "Compute mass using each finished part’s bulk density and volume. Multiply area in square millimeters by length in millimeters, then divide by $1000$ to get cubic centimeters. This works because $10$ millimeters make one centimeter in each of three directions. Compare masses only after checking both limits."
+    ],
+    "example": {
+      "prompt": "A tie of length $300\\,\\mathrm{mm}$ carries $600\\,\\mathrm N$. Allow $100\\,\\mathrm{MPa}$ stress and $0.30\\,\\mathrm{mm}$ extension. Modulus is $75{,}000\\,\\mathrm{MPa}$ and density is $2.5\\,\\mathrm{g/cm^3}$. Available areas are $6$, $8$ and $10\\,\\mathrm{mm^2}$. Find the lightest feasible size and mass.",
+      "steps": [
+        "Each square millimeter carries up to $100\\,\\mathrm N$ by the stress check. Six square millimeters suffice for that check.",
+        "The strain limit is $0.30/300=0.001$. Multiplying by $75{,}000\\,\\mathrm{MPa}$ gives $75\\,\\mathrm{MPa}$. Extension sets the tighter limit.",
+        "The tie needs $600/75=8$ square millimeters. This stock size has volume $8(300)/1000=2.4$ cubic centimeters. Its mass is $2.5(2.4)=6\\,\\mathrm g$."
+      ],
+      "trace": [
+        {
+          "instruction": "Divide the load by allowable stress",
+          "label": "Stress-based minimum",
+          "result": "$6\\,\\mathrm{mm^2}$",
+          "alternative": "$10\\,\\mathrm{mm^2}$"
+        },
+        {
+          "instruction": "Convert maximum extension to strain and then stress",
+          "label": "Stress at maximum stretch",
+          "result": "$75\\,\\mathrm{MPa}$",
+          "alternative": "$100\\,\\mathrm{MPa}$"
+        },
+        {
+          "instruction": "Select the smallest size meeting both checks",
+          "label": "Area",
+          "result": "$8\\,\\mathrm{mm^2}$",
+          "alternative": "$6\\,\\mathrm{mm^2}$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Stress requires $9\\,\\mathrm{mm^2}$ and extension requires $7\\,\\mathrm{mm^2}$. What minimum area satisfies both?",
+        "choices": [
+          "$9\\,\\mathrm{mm^2}$",
+          "$7\\,\\mathrm{mm^2}$",
+          "$16\\,\\mathrm{mm^2}$"
+        ],
+        "explanation": "Both limits apply to the same section. Meeting the larger minimum also meets the smaller one."
+      },
+      {
+        "prompt": "A calculation requires $10.2\\,\\mathrm{mm^2}$. The available areas are $8$, $10$ and $14\\,\\mathrm{mm^2}$. Which is the lightest feasible choice for the same material and length?",
+        "choices": [
+          "$14\\,\\mathrm{mm^2}$",
+          "$10\\,\\mathrm{mm^2}$",
+          "$8\\,\\mathrm{mm^2}$"
+        ],
+        "explanation": "Rounding down would violate a requirement. Fourteen is the only adequate size."
+      },
+      {
+        "prompt": "Two feasible ties have volumes of $4$ and $7\\,\\mathrm{cm^3}$ and densities of $3$ and $2\\,\\mathrm{g/cm^3}$ respectively. Which is lighter?",
+        "choices": [
+          "The first tie",
+          "The second tie",
+          "They weigh the same"
+        ],
+        "explanation": "The masses are twelve and fourteen grams. Lower density alone cannot settle the decision."
+      }
+    ],
+    "review": {
+      "prompt": "Assume linear elasticity. The maximum strain is $0.002$ and the modulus is $40{,}000\\,\\mathrm{MPa}$. Allowable stress is $95\\,\\mathrm{MPa}$. Which check is tighter?",
+      "choices": [
+        "Strain limit",
+        "Allowable stress",
+        "They are equally restrictive"
+      ],
+      "explanation": "The strain limit corresponds to $80\\,\\mathrm{MPa}$, below the allowable stress."
+    },
+    "diagnostic": {
+      "prompt": "A tie meets its stress limit exactly but stretches too far. With force, length and material fixed, which change would reduce both stress and extension?",
+      "choices": [
+        "Increase area",
+        "Decrease area",
+        "Change only the reported units"
+      ],
+      "explanation": "A larger area lowers $F/A$. In linear elasticity, lower stress also lowers strain and extension."
+    }
+  }
+]
