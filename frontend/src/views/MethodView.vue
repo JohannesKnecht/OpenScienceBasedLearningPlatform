@@ -282,7 +282,7 @@ function jump(id: string) {
             between modules and lessons when both are available.
           </p>
           <p>
-            New cards favour the eligible course or module that has waited longest. Due cards keep
+            Each day’s new cards belong to the same lesson. Due cards from every subject keep
             their priority. The rotation keeps several subjects moving. To practise choosing between
             similar methods, try a mixed course challenge without looking at the lesson title.
           </p>

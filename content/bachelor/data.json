@@ -1,0 +1,1994 @@
+{
+  "data-events": {
+    "title": "Probability, Contingency Tables and Screening Decisions",
+    "outcome": "Reconstruct event probabilities and evaluate an alert under changing base rates.",
+    "units": [
+      {
+        "id": "sample",
+        "title": "Sampling units and probability weights",
+        "source": "https://en.wikipedia.org/wiki/Sample_space",
+        "lesson": "A sample space lists possible outcomes of a random procedure. An event collects outcomes of interest. Equally weighted rows represent the desired population only if the sampling procedure gives those rows equal chances. A ferry makes two trips carrying $20$ and $80$ passengers. Choosing a trip uniformly gives probability $1/2$ of the first trip. Choosing a passenger uniformly gives $20/100$. The event description stayed the same while the random unit changed.",
+        "cards": [
+          [
+            "What does the sample space of a random procedure contain?",
+            "All possible elementary outcomes."
+          ],
+          [
+            "Which sampling assumption justifies calculating event probability by dividing favorable row count by total row count?",
+            "Each row has equal selection probability."
+          ]
+        ],
+        "task": "A uniform random choice of one of three studios is followed by a uniform choice of one member there. The studios have $5,10,15$ members with no overlap. Enter the probability of selecting one specified member of the smallest studio as a reduced fraction.",
+        "answers": [
+          "1/15"
+        ],
+        "solution": "The studio has chance $1/3$ and the member has conditional chance $1/5$. Multiplying gives $1/15$. A uniform draw across members would give $1/30$."
+      },
+      {
+        "id": "tables",
+        "title": "Recovering missing cells",
+        "source": "https://en.wikipedia.org/wiki/Contingency_table",
+        "lesson": "A contingency table counts combinations of categories. Margins sum whole rows or columns and a cell counts one intersection. In $80$ orders, $30$ include paper, $25$ include ink and $12$ include both. Remove the overlap once when counting either item. This gives $43$ orders with at least one, leaving $37$ with neither. Check the four disjoint cells $18,13,12,37$ against the total before computing percentages.",
+        "cards": [
+          [
+            "What does an interior count in a two-way contingency table represent?",
+            "The number of observations satisfying both category labels."
+          ],
+          [
+            "How is a row margin of a count table obtained?",
+            "Sum all interior counts in that row."
+          ]
+        ],
+        "task": "Of $240$ registrations, $120$ request lunch, $95$ request transport and $60$ request neither. Enter the count requesting both.",
+        "answers": [
+          "35"
+        ],
+        "solution": "At least one request appears on $240-60=180$ registrations. The overlap is $120+95-180=35$."
+      },
+      {
+        "id": "replacement",
+        "title": "Updating chances after a draw",
+        "source": "https://en.wikipedia.org/wiki/Sampling_(statistics)",
+        "lesson": "Sampling without replacement removes each selected item from the available population. Among ten folders, four carry a label. Drawing two different folders uniformly gives chance $(4/10)(3/9)$ that both have labels. If the first draw returns to a thoroughly mixed pool, the second factor stays $4/10$. For at least one label it is often easier to subtract the probability of two unlabelled draws from one. Always update both numerator and denominator for the event being tracked.",
+        "cards": [
+          [
+            "What happens to the population size after a single draw without replacement?",
+            "It decreases by one."
+          ],
+          [
+            "How can the probability of at least one marked draw be derived from an absence probability?",
+            "Subtract the probability of no marked draws from one."
+          ]
+        ],
+        "task": "A box contains two chipped and four intact tiles. Draw two uniformly without replacement. Enter the probability of at least one chipped tile as a decimal.",
+        "answers": [
+          "0.6",
+          "3/5"
+        ],
+        "solution": "Both are intact with probability $(4/6)(3/5)=0.4$. The complementary probability is $0.6$."
+      },
+      {
+        "id": "mixtures",
+        "title": "Pooling rates across sources",
+        "source": "https://en.wikipedia.org/wiki/Law_of_total_probability",
+        "lesson": "A partition splits a population into mutually exclusive groups covering all cases. With positive group shares, multiply each conditional event rate by its group share and add. Each product is the share of the whole population in one event cell. If small routes carry $30$ percent of trips with delay rate $0.2$ and the rest have delay rate $0.05$, pooled delay probability is $0.3(0.2)+0.7(0.05)=0.095$. An unweighted average would give small routes excessive influence.",
+        "cards": [
+          [
+            "Which two conditions make a collection of groups a partition for pooling event rates?",
+            "The groups are mutually exclusive and cover the population."
+          ],
+          [
+            "What does multiplying a group’s population share by its within-group event rate give?",
+            "The joint probability of the group and the event."
+          ]
+        ],
+        "task": "A network has two services with interruption probabilities $0.01$ and $0.06$. The pooled interruption probability is $0.03$. Enter the share of traffic on the second service as a decimal.",
+        "answers": [
+          "0.4",
+          "2/5"
+        ],
+        "solution": "Writing its share as $w$, the mixture is $0.01(1-w)+0.06w=0.03$. Hence $0.05w=0.02$ and $w=0.4$."
+      },
+      {
+        "id": "alerts",
+        "title": "True alerts and false alarms",
+        "source": "https://en.wikipedia.org/wiki/Sensitivity_and_specificity",
+        "lesson": "Sensitivity is the share of actual faults flagged. Specificity is the share of fault-free items cleared. Inspect $1000$ items with $20$ faults. At sensitivity $0.9$, expect $18$ true alerts. At specificity $0.95$, expect $49$ false alarms among the remaining $980$. Only $18/67$ of expected alerts correspond to faults. Moving a detector to a fleet with fewer faults can lower this precision even if its two conditional rates remain unchanged.",
+        "cards": [
+          [
+            "Which items form the denominator for fault detector sensitivity?",
+            "All items with an actual fault."
+          ],
+          [
+            "What proportion does detector specificity measure?",
+            "The share of truly fault-free items cleared."
+          ]
+        ],
+        "task": "A batch contains $50$ faulty and $950$ sound units. Sensitivity is $0.8$ and specificity is $0.96$. Enter the expected count of alerts including false alarms.",
+        "answers": [
+          "78"
+        ],
+        "solution": "The detector flags an expected $50(0.8)=40$ faults and $950(0.04)=38$ sound units. Together that gives $78$ alerts."
+      },
+      {
+        "id": "decision",
+        "title": "Choosing actions by expected loss",
+        "source": "https://en.wikipedia.org/wiki/Expected_value",
+        "lesson": "A probability supports a decision only after consequences are specified. Suppose checking an item costs $3$ credits regardless of condition and removes any fault. Sending it unchecked costs $30$ credits if faulty and zero otherwise. At inferred fault probability $p$, the unchecked expected loss is $30p$. Checking wins above $p=0.1$, with a tie at the threshold. This comparison assumes costs share a common scale and the check resolves the problem perfectly.",
+        "cards": [
+          [
+            "How is the expected loss of a chosen action computed over finite states?",
+            "Weight each state’s loss by its probability and sum."
+          ],
+          [
+            "What identifies a decision threshold between two actions under expected loss?",
+            "Equality of their expected losses at the switch."
+          ]
+        ],
+        "task": "Repairing now costs $8$ credits and prevents all damage. Waiting costs $50$ credits on failure and $2$ credits otherwise. Enter the failure probability at which the two actions tie as a decimal.",
+        "answers": [
+          "0.125",
+          "1/8"
+        ],
+        "solution": "Waiting costs $50p+2(1-p)=2+48p$ on average. Equating to $8$ gives $p=6/48=0.125$."
+      }
+    ]
+  },
+  "data-moments": {
+    "title": "Random Variables, Distributions and Exploratory Analysis",
+    "outcome": "Select a distribution and quantify typical values, tails and transformed measurements.",
+    "units": [
+      {
+        "id": "empirical",
+        "title": "Quantiles and skewed observations",
+        "source": "https://en.wikipedia.org/wiki/Empirical_distribution_function",
+        "lesson": "The empirical distribution function $F_n(x)$ gives the sample fraction at or below $x$. Define the empirical quantile at probability $0<q\\le1$ as the smallest observation where $F_n$ reaches $q$. For sorted durations $2,2,3,7,40$, the $0.8$ quantile is $7$. Moving $40$ to $400$ leaves this quantile unchanged while lifting the mean by $72$. Interpolation conventions in software can produce different quantiles on small samples.",
+        "cards": [
+          [
+            "What does an empirical distribution function report at a threshold?",
+            "The fraction of observations at or below that threshold."
+          ],
+          [
+            "Which sorted rank gives the smallest observation reaching empirical probability $q>0$ in a sample of size $n$?",
+            "$\\lceil nq\\rceil$ counting from one."
+          ]
+        ],
+        "task": "Durations in minutes are $12,3,8,2,9,7,22,4$. Enter the smallest observed duration whose cumulative sample fraction reaches $0.75$, in minutes.",
+        "answers": [
+          "9"
+        ],
+        "solution": "Sorting gives $2,3,4,7,8,9,12,22$. Rank $\\lceil8(0.75)\\rceil=6$ gives $9$ minutes."
+      },
+      {
+        "id": "histograms",
+        "title": "Histograms with unequal bins",
+        "source": "https://en.wikipedia.org/wiki/Histogram",
+        "lesson": "A density histogram assigns each interval a height equal to its sample fraction divided by its width. Rectangle area then represents probability and total area is one. In a sample of $100$ waits, $30$ lie in $[0,2)$ minutes and $70$ in $[2,12)$. Heights are $0.15$ and $0.07$ per minute. The wider bin contains more observations but has lower concentration per minute. Raw bar heights would reverse the visual comparison.",
+        "cards": [
+          [
+            "What does a bar’s area represent in a density histogram?",
+            "The sample fraction inside its interval."
+          ],
+          [
+            "How do you calculate a density histogram height from a bin count?",
+            "Divide by the total count and the bin width."
+          ]
+        ],
+        "task": "A histogram of $250$ journeys has height $0.04$ per minute throughout the bin from $5$ up to $12$ minutes. Enter that bin’s count.",
+        "answers": [
+          "70"
+        ],
+        "solution": "The area is $7(0.04)=0.28$. Multiplying by $250$ journeys gives $70$."
+      },
+      {
+        "id": "scaling",
+        "title": "Changing measurement units",
+        "source": "https://en.wikipedia.org/wiki/Variance",
+        "lesson": "For a reading $X$ and constants $a,b$, the transformed reading $Y=aX+b$ has mean $aE[X]+b$. Centering removes the shift, so variance becomes $a^2\\operatorname{Var}(X)$ and standard deviation is multiplied by $|a|$. If a gauge reads $5$ units too high with standard deviation $2$, subtracting five corrects the center while leaving standard deviation at $2$. Squared units matter when converting a reported variance back to the original scale.",
+        "cards": [
+          [
+            "How does adding a constant calibration offset affect a random reading’s variance?",
+            "The variance stays unchanged."
+          ],
+          [
+            "What multiplies standard deviation under the transformation $Y=aX+b$?",
+            "$|a|$."
+          ]
+        ],
+        "task": "A sensor returns $X$ with variance $16$. A calibrated temperature in degrees is $Y=20-0.25X$. Enter the variance of $Y$ in squared degrees.",
+        "answers": [
+          "1"
+        ],
+        "solution": "The shift disappears on centering. The variance becomes $(-0.25)^2(16)=1$."
+      },
+      {
+        "id": "counts",
+        "title": "Counts over an exposure interval",
+        "source": "https://en.wikipedia.org/wiki/Poisson_distribution",
+        "lesson": "A Poisson count with mean $\\mu>0$ has probability $e^{-\\mu}\\mu^k/k!$ at a nonnegative integer $k$ and variance $\\mu$. It models events occurring independently at a constant rate over an exposure. For $2$ calls per hour over three hours, $\\mu=6$. The ratio of probabilities at $4$ and $3$ calls is $6/4$, obtained by cancelling the common exponential and factorial terms. Bursts of related calls can produce greater variability than this model allows.",
+        "cards": [
+          [
+            "What relation between mean and variance characterizes the spread of a Poisson count?",
+            "They are equal."
+          ],
+          [
+            "Which ratio relates consecutive Poisson probabilities $P(X=k+1)/P(X=k)$ when the mean is $\\mu>0$?",
+            "$\\mu/(k+1)$."
+          ]
+        ],
+        "task": "A counter records a Poisson mean of $12$ events per hour at a constant rate. Over $15$ minutes enter the ratio of the probability of five events to that of four as a decimal.",
+        "answers": [
+          "0.6",
+          "3/5"
+        ],
+        "solution": "A quarter hour gives mean $3$. The probability ratio is $3/5=0.6$."
+      },
+      {
+        "id": "waiting",
+        "title": "Continuous waiting times",
+        "source": "https://en.wikipedia.org/wiki/Exponential_distribution",
+        "lesson": "An exponential wait $T$ of rate $\\lambda>0$ has survival probability $P(T>t)=e^{-\\lambda t}$ for $t\\ge0$. The mean wait is $1/\\lambda$, from integrating that tail over positive time. Dividing $P(T>s+t)$ by $P(T>s)$ gives $e^{-\\lambda t}$. Already waiting $s$ adds no information about the remaining time. If half of arrivals require more than five minutes, a quarter require more than ten. Scheduled arrivals rarely have this memoryless behavior.",
+        "cards": [
+          [
+            "How does an exponential waiting time’s mean depend on its positive rate?",
+            "It is the reciprocal of the rate."
+          ],
+          [
+            "What does memorylessness of a continuous waiting time mean after surviving to time $s$?",
+            "The remaining wait has the same distribution as the original wait."
+          ]
+        ],
+        "task": "An exponential wait has probability $0.8$ of exceeding two minutes. Given that five minutes have already elapsed without arrival, enter the probability of waiting over four additional minutes as a decimal.",
+        "answers": [
+          "0.64"
+        ],
+        "solution": "The existing wait drops out by memorylessness. Survival for two more two-minute intervals is $(0.8)^2=0.64$."
+      },
+      {
+        "id": "normal",
+        "title": "Normal probabilities and reference scores",
+        "source": "https://en.wikipedia.org/wiki/Standard_score",
+        "lesson": "A standard score $z=(x-\\mu)/\\sigma$ records distance from the mean in standard deviations when $\\sigma>0$. Under a normal law, the standardized variable has the standard normal distribution. Let $\\Phi(z)$ denote its cumulative probability through $z$. If a process has mean $80$ and standard deviation $5$, a reading of $90$ has score $2$. Given $\\Phi(2)=0.9772$, the upper tail is about $0.0228$. Standardization alone does not make a skewed distribution normal.",
+        "cards": [
+          [
+            "What units express a standard score?",
+            "Standard deviations from the mean."
+          ],
+          [
+            "How does the standard normal cumulative function $\\Phi$ yield an upper-tail probability above $z$?",
+            "Subtract $\\Phi(z)$ from one."
+          ]
+        ],
+        "task": "Normal lengths have mean $40$ cm and standard deviation $3$ cm. Use $\\Phi(1)=0.8413$ and $\\Phi(-1)=0.1587$. Enter the probability of a length between $37$ and $43$ cm to four decimal places.",
+        "answers": [
+          "0.6826"
+        ],
+        "solution": "The standardized endpoints are $-1$ and $1$. Subtract their cumulative probabilities to obtain $0.8413-0.1587=0.6826$."
+      }
+    ]
+  },
+  "data-joins": {
+    "title": "Relational Data Management and Reproducible Analysis",
+    "outcome": "Transform event records into an auditable analysis table and check its totals.",
+    "units": [
+      {
+        "id": "schema",
+        "title": "Checking table constraints",
+        "source": "https://en.wikipedia.org/wiki/Referential_integrity",
+        "lesson": "A primary key uniquely identifies each row and cannot contain missing values. A foreign key links rows to a candidate key in a related table. For each completed sale, require a nonmissing product code found in the product catalog. If the catalog contains only P and Q, a sale tagged R is an orphan. Two sales tagged P may be entirely legitimate. Check identifiers as text when leading zeros distinguish codes.",
+        "cards": [
+          [
+            "What must be true of each primary key value within a table?",
+            "It must be unique and nonmissing."
+          ],
+          [
+            "What does a nonmissing foreign key require under referential integrity?",
+            "A matching key in the referenced table."
+          ]
+        ],
+        "task": "An event table requires a valid device code in every row. The registry contains D1, D2 and D4. Event codes are D2, D3, D2, missing, D4 and D3. Enter the number of violating rows.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Both D3 rows lack a registry match, and the missing code violates the required-value rule. Repeated D2 codes represent separate valid events."
+      },
+      {
+        "id": "reshape",
+        "title": "Reshaping repeated measurements",
+        "source": "https://en.wikipedia.org/wiki/Tidy_data",
+        "lesson": "A wide file can store a station’s readings as separate month columns. Reshaping to long form moves the month label into a variable and the reading into a shared value column. With four stations and three months, preserving every scheduled observation gives twelve rows, including missing readings. Station and month together identify a scheduled observation. If multiple sensors operate each month, include a sensor identifier before pivoting back or the operation becomes ambiguous.",
+        "cards": [
+          [
+            "Which column stores repeated month labels when wide monthly measurements become long records?",
+            "A month column."
+          ],
+          [
+            "Which condition permits an unambiguous pivot to one value per station and month without aggregation?",
+            "At most one reading occupies each station–month combination."
+          ]
+        ],
+        "task": "Seventeen stations each schedule two sensors on five days. Reshape to one row per station, sensor and day, retaining nine missing readings. Enter the row count.",
+        "answers": [
+          "170"
+        ],
+        "solution": "There are $17(2)(5)=170$ scheduled combinations. Missing measurements occupy rows with empty values."
+      },
+      {
+        "id": "nulls",
+        "title": "Counting rows and observed values in SQL",
+        "source": "https://en.wikipedia.org/wiki/Null_(SQL)",
+        "lesson": "SQL uses null for an absent value. In a group, COUNT(*) counts all rows while COUNT(amount) counts rows with a recorded amount. AVG(amount) averages recorded amounts. A group with values $0,6$ and null has three rows, two known amounts and average $3$. Replacing null with zero would give $2$ and assume the missing amount was truly zero. Test missingness with IS NULL, since equality against null gives an unknown truth value.",
+        "cards": [
+          [
+            "Which SQL aggregate counts rows even when some columns are null?",
+            "COUNT(*)."
+          ],
+          [
+            "What denominator does SQL AVG use for a numeric column containing nulls?",
+            "The count of non-null values in that column."
+          ]
+        ],
+        "task": "A sales group has COUNT(*) equal to $12$, COUNT(amount) equal to $9$ and SUM(amount) equal to $90$ credits. Enter SQL AVG(amount) in credits.",
+        "answers": [
+          "10"
+        ],
+        "solution": "The nine recorded amounts contribute to the mean. Their total divided by nine is $10$ credits."
+      },
+      {
+        "id": "groups",
+        "title": "Filtering records and groups in SQL",
+        "source": "https://en.wikipedia.org/wiki/Group_by_(SQL)",
+        "lesson": "WHERE removes rows before grouping. GROUP BY forms one group per distinct key combination. HAVING then filters summaries. To count stores with at least two completed orders, remove incomplete rows first, group by store, then require COUNT(*) at least two. A store with four attempts but only one completion disappears. Filtering on total attempts before checking completion would answer a different question. Check that the input has one row per order.",
+        "cards": [
+          [
+            "Which SQL clause filters input rows before grouping?",
+            "WHERE."
+          ],
+          [
+            "Which SQL clause filters group-level results after aggregation?",
+            "HAVING."
+          ]
+        ],
+        "task": "Stores A, B and C recorded respectively $7,4,6$ orders including $3,0,5$ cancelled orders. Filter out cancellations and group by store. Enter the number of groups with COUNT(*) at least $4$.",
+        "answers": [
+          "2"
+        ],
+        "solution": "There remain $4,4,1$ orders. A and B meet the inclusive threshold."
+      },
+      {
+        "id": "windows",
+        "title": "Windows, order and running totals",
+        "source": "https://en.wikipedia.org/wiki/Window_function_(SQL)",
+        "lesson": "A window calculation uses related rows while keeping one result per input row. For a cumulative expense ledger, partition by account, order by time and transaction identifier, and sum rows from the start through the current row. The identifier resolves timestamp ties. An account with successive changes $10,-3,8$ has running totals $10,7,15$. Interleaved records from other accounts contribute to their own partitions. A grouped sum alone would retain only the account total.",
+        "cards": [
+          [
+            "How does an ordinary SQL window calculation affect the number of input rows?",
+            "It preserves one output per input row."
+          ],
+          [
+            "What does a window partition specify?",
+            "The group of rows available to the window calculation."
+          ]
+        ],
+        "task": "An account begins at zero. Its changes occur at times $1,2,2$ with identifiers $8,5,3$ and amounts $12,-8,6$ credits respectively. Sort by increasing time then increasing identifier. Enter the running total through identifier $3$ in credits.",
+        "answers": [
+          "18"
+        ],
+        "solution": "The order is $8,3,5$. Through identifier $3$ the included changes are $12$ and $6$, so the balance is $18$."
+      },
+      {
+        "id": "audits",
+        "title": "Reconciling a data transformation",
+        "source": "https://en.wikipedia.org/wiki/Data_validation",
+        "lesson": "A reconciliation compares quantities that should survive a transformation. If every row has one mutually exclusive disposition, input count equals retained plus quarantined plus discarded counts. Counts alone miss value changes. A log with two charges of $5$ and $7$ can lose one and duplicate the other while preserving row count. Compare keys and monetary totals independently. Store the input version, transformation rules and exception counts so a later run can reproduce the audit.",
+        "cards": [
+          [
+            "Which record-count identity checks an exhaustive disjoint split of input rows?",
+            "Input count equals the sum of all output category counts."
+          ],
+          [
+            "What kind of error can preserve row count while changing a monetary total?",
+            "Replacing a lost row with a duplicate of a different amount."
+          ]
+        ],
+        "task": "Raw charges total $2450$ credits. A documented transformation removes $110$ duplicate credits and quarantines $90$ more, with no overlap. The published total is $2265$. Enter published total minus expected total in credits.",
+        "answers": [
+          "15"
+        ],
+        "solution": "The expected retained amount is $2450-110-90=2250$. The excess is $2265-2250=15$ credits."
+      }
+    ]
+  },
+  "data-sampling": {
+    "title": "Survey Sampling, Weighting and Nonresponse",
+    "outcome": "Calculate population estimates and quantify design effects or selection bias.",
+    "units": [
+      {
+        "id": "inclusion",
+        "title": "From selection chances to totals",
+        "source": "https://en.wikipedia.org/wiki/Horvitz–Thompson_estimator",
+        "lesson": "A sampling frame lists units available for selection. Let $\\pi_i>0$ be unit $i$’s probability of appearing in the sample. The Horvitz–Thompson estimate of a finite population total adds $y_i/\\pi_i$ over sampled units. Since each unit enters with chance $\\pi_i$, its expected contribution is $y_i$. A sampled shop recording $30$ visits with inclusion chance $0.2$ contributes $150$ estimated visits. A missing shop with zero inclusion chance cannot be represented this way.",
+        "cards": [
+          [
+            "What is a survey sampling frame?",
+            "The operational list or structure from which sampling units can be selected."
+          ],
+          [
+            "What survey weight does the Horvitz–Thompson total use for inclusion probability $\\pi_i>0$?",
+            "$1/\\pi_i$."
+          ]
+        ],
+        "task": "Two sampled depots report $40$ and $30$ shipments. Their inclusion probabilities are $0.5$ and $0.25$. Enter the Horvitz–Thompson estimate of total shipments.",
+        "answers": [
+          "200"
+        ],
+        "solution": "Their expanded contributions are $40/0.5=80$ and $30/0.25=120$, totaling $200$ shipments."
+      },
+      {
+        "id": "finite",
+        "title": "Uncertainty when sampling without replacement",
+        "source": "https://en.wikipedia.org/wiki/Simple_random_sample",
+        "lesson": "A simple random sample of size $n$ from $N$ units gives every subset of that size equal probability. Without replacement, sampling a large share reduces uncertainty. With population variance $S^2$ defined using divisor $N-1$, the sample mean variance is $(1-n/N)S^2/n$. Sampling $50$ of $100$ units with $S^2=16$ gives variance $0.16$. The factor $1-n/N$ becomes zero for a census, though measurement and processing errors can remain.",
+        "cards": [
+          [
+            "What equal-probability property defines simple random sampling of fixed size without replacement?",
+            "Every subset of that size is equally likely."
+          ],
+          [
+            "Which finite population factor multiplies $S^2/n$ for mean variance when $S^2$ uses divisor $N-1$?",
+            "$1-n/N$."
+          ]
+        ],
+        "task": "Choose $80$ items by simple random sampling without replacement from $200$. The population variance with divisor $199$ is $120$ squared units. Enter the sample mean variance in squared units as a decimal.",
+        "answers": [
+          "0.9"
+        ],
+        "solution": "The correction is $1-80/200=0.6$. Multiply by $120/80$ to get $0.9$."
+      },
+      {
+        "id": "allocation",
+        "title": "Allocating interviews for precision",
+        "source": "https://en.wikipedia.org/wiki/Stratified_sampling",
+        "lesson": "With independent sampling across strata, stratum $h$ contributes approximately $W_h^2S_h^2/n_h$ to mean variance when sampling fractions are small. Here $W_h$ is its population share and $S_h$ its standard deviation. At equal interview cost and fixed total sample size, Neyman allocation sets $n_h$ proportional to $W_h S_h$. Dividing equally ignores heterogeneity. Two equal populations with standard deviations $3$ and $9$ receive one quarter and three quarters of interviews when feasible.",
+        "cards": [
+          [
+            "What determines relative stratum sample sizes under equal-cost Neyman allocation?",
+            "Population share times within-stratum standard deviation."
+          ],
+          [
+            "Which survey precision criterion does equal-cost Neyman allocation minimize at fixed sample size?",
+            "The stratified mean estimator’s variance."
+          ]
+        ],
+        "task": "Two large strata comprise $0.75$ and $0.25$ of a population and have standard deviations $2$ and $10$. Allocate $160$ interviews at equal cost. Enter the interview count for the second stratum under Neyman allocation.",
+        "answers": [
+          "100"
+        ],
+        "solution": "The allocation scores are $1.5$ and $2.5$. The second stratum receives $160(2.5/4)=100$ interviews."
+      },
+      {
+        "id": "clusters",
+        "title": "Correlation inside sampled clusters",
+        "source": "https://en.wikipedia.org/wiki/Design_effect",
+        "lesson": "Cluster sampling selects groups such as classrooms, then observes members within them. Members can resemble one another. Relative to independent observations with equal variance, a mean over independent equal-sized clusters of size $m$ and common within-cluster correlation $\\rho$ has variance multiplier $1+(m-1)\\rho$. Each observation shares covariance with $m-1$ others. With $m=6$ and $\\rho=0.2$, the design effect is $2$. A sample of $120$ has precision comparable to $60$ independent observations.",
+        "cards": [
+          [
+            "What is a sampling design effect for a specified estimator?",
+            "Its design variance divided by the variance under the reference design."
+          ],
+          [
+            "How do you convert a nominal sample size to an equivalent independent size using a positive design effect?",
+            "Divide the nominal size by the design effect."
+          ]
+        ],
+        "task": "A survey includes $300$ pupils in $30$ independent classes of $10$ pupils. Take the common within-class correlation as $1/9$. Enter the effective independent sample size.",
+        "answers": [
+          "150"
+        ],
+        "solution": "For the actual class size $10$, the multiplier is $1+9(1/9)=2$. Dividing $300$ by two gives $150$."
+      },
+      {
+        "id": "response",
+        "title": "Adjusting for unequal response",
+        "source": "https://en.wikipedia.org/wiki/Nonresponse_bias",
+        "lesson": "Response weighting multiplies each respondent’s sampling weight by the reciprocal of an estimated response probability. If $60$ of $100$ sampled rural households respond, the within-group response factor is $100/60$. This estimates the full group when response is unrelated to the outcome within the adjustment groups and each group can respond. If households with unusually long journeys systematically skip a travel survey even within groups, weighting by location alone leaves bias.",
+        "cards": [
+          [
+            "What response adjustment multiplies a design weight under inverse response probability weighting?",
+            "The reciprocal of the estimated response probability."
+          ],
+          [
+            "Which within-group assumption supports simple response weighting for a population mean?",
+            "Respondents and nonrespondents have the same expected outcome within each adjustment group."
+          ]
+        ],
+        "task": "In a response group, $45$ of $60$ invitees reply. Each has initial survey weight $12$. Enter the adjusted weight for a respondent.",
+        "answers": [
+          "16"
+        ],
+        "solution": "Estimated response probability is $45/60=0.75$. The adjusted weight is $12/0.75=16$. The total adjusted weight $45(16)$ restores $60(12)$."
+      },
+      {
+        "id": "bounds",
+        "title": "Bounding estimates under missing responses",
+        "source": "https://en.wikipedia.org/wiki/Partial_identification",
+        "lesson": "For a binary outcome measured on only part of a known population, bound the unknown share by assigning every missing outcome first zero and then one. With $80$ replies among $100$ people and $30$ affirmative answers, the population proportion lies between $0.30$ and $0.50$. No assumptions about the missing answers were needed. The respondent fraction $30/80$ selects one position in this interval. More precision requires information about nonrespondents or stronger assumptions.",
+        "cards": [
+          [
+            "Which missing binary values give the smallest possible population success share?",
+            "Set all missing outcomes to zero."
+          ],
+          [
+            "What determines the width of worst-case population proportion bounds for missing binary outcomes?",
+            "The missing fraction of the population."
+          ]
+        ],
+        "task": "All $250$ residents were invited. There are $116$ recorded yes answers, $84$ no answers and the rest missing. Enter the largest possible population yes proportion as a decimal.",
+        "answers": [
+          "0.664"
+        ],
+        "solution": "There are $50$ unknown outcomes. Assigning all yes gives $(116+50)/250=0.664$."
+      }
+    ]
+  },
+  "data-covariance": {
+    "title": "Multivariate Statistics and Unsupervised Learning",
+    "outcome": "Analyze joint variation, choose a distance and evaluate a clustering or projection.",
+    "units": [
+      {
+        "id": "sample",
+        "title": "Estimating joint variability",
+        "source": "https://en.wikipedia.org/wiki/Sample_mean_and_covariance",
+        "lesson": "For $n>1$ paired observations, center each coordinate by its own sample mean. The sample covariance is $\\sum_i(x_i-\\bar x)(y_i-\\bar y)/(n-1)$. Estimating both means introduces a shared centering constraint on each column. The divisor $n-1$ gives unbiased covariance for independent identically distributed pairs with finite second moments. For $(1,4),(2,3),(3,2)$ the centered products sum to $-2$, giving covariance $-1$. Permuting one column would destroy the original pairing.",
+        "cards": [
+          [
+            "Which products contribute to sample covariance for paired measurements?",
+            "Products of matching deviations from their respective column means."
+          ],
+          [
+            "What divisor gives unbiased sample covariance from $n>1$ independent identically distributed pairs with finite second moments?",
+            "$n-1$."
+          ]
+        ],
+        "task": "Three paired observations are $(0,1),(2,3),(4,8)$. Enter their sample covariance using divisor $n-1$.",
+        "answers": [
+          "7"
+        ],
+        "solution": "The means are $2$ and $4$. Centered products are $6,0,8$. Their sum divided by two is $7$."
+      },
+      {
+        "id": "correlation",
+        "title": "Removing units from association",
+        "source": "https://en.wikipedia.org/wiki/Pearson_correlation_coefficient",
+        "lesson": "Pearson correlation divides covariance by the product of the two positive standard deviations. This makes the result dimensionless and confines it to $[-1,1]$ by Cauchy–Schwarz. With covariance $-6$ and standard deviations $3$ and $4$, correlation is $-0.5$. Multiplying one variable by a positive conversion factor scales the numerator and denominator equally. Reversing the sign of one coordinate reverses correlation. A constant column has zero spread, making the ratio undefined.",
+        "cards": [
+          [
+            "How is Pearson correlation obtained from covariance when both standard deviations are positive?",
+            "Divide by the product of the standard deviations."
+          ],
+          [
+            "What happens to Pearson correlation if exactly one variable is negated?",
+            "Its sign reverses."
+          ]
+        ],
+        "task": "Measurements have standard deviations $5$ and $8$ in their respective units and correlation $0.35$. Enter the covariance in product units.",
+        "answers": [
+          "14"
+        ],
+        "solution": "Rearrange the standardized ratio. Covariance is $0.35(5)(8)=14$."
+      },
+      {
+        "id": "admissible",
+        "title": "Checking a covariance matrix",
+        "source": "https://en.wikipedia.org/wiki/Covariance_matrix",
+        "lesson": "For any vector $v$, the squared spread of the corresponding linear combination cannot be negative. Thus a covariance matrix $\\Sigma$ must be positive semidefinite, meaning $v^\\top\\Sigma v\\ge0$ for every $v$. For a symmetric two-variable matrix with variances $a,b\\ge0$ and covariance $c$, this requires and suffices that $c^2\\le ab$. Variances $4,9$ and covariance $7$ imply $49>36$. Such a table cannot describe a common population.",
+        "cards": [
+          [
+            "What does positive semidefiniteness mean for a real symmetric covariance matrix $\\Sigma$?",
+            "$v^\\top\\Sigma v\\ge0$ for every real vector $v$."
+          ],
+          [
+            "Which inequality constrains covariance $c$ with nonnegative variances $a$ and $b$?",
+            "$c^2\\le ab$."
+          ]
+        ],
+        "task": "A reported covariance matrix has diagonal entries $16,25$. Enter the most negative off-diagonal entry consistent with a valid covariance matrix.",
+        "answers": [
+          "-20"
+        ],
+        "solution": "The magnitude cannot exceed $\\sqrt{16(25)}=20$. Correlation $-1$ attains the lower boundary $-20$."
+      },
+      {
+        "id": "distance",
+        "title": "Measuring distance on different scales",
+        "source": "https://en.wikipedia.org/wiki/Mahalanobis_distance",
+        "lesson": "A unit of movement can be ordinary along one axis and unusual along another. For positive definite covariance $\\Sigma$ and displacement $d$, the squared Mahalanobis distance is $d^\\top\\Sigma^{-1}d$. If coordinates are uncorrelated with variances $4,25$, displacement $(2,5)$ has squared distance $2^2/4+5^2/25=2$. With correlation, inverse covariance also adjusts for alignment of variation. Exact duplicate columns make the ordinary inverse unavailable.",
+        "cards": [
+          [
+            "Which matrix weights displacements in the squared Mahalanobis distance?",
+            "The inverse covariance matrix."
+          ],
+          [
+            "How does squared Mahalanobis distance simplify for uncorrelated features with positive variances?",
+            "Sum the squared displacements divided by their respective variances."
+          ]
+        ],
+        "task": "Two uncorrelated features have standard deviations $2$ and $3$. Enter the squared Mahalanobis distance between $(5,4)$ and $(1,13)$.",
+        "answers": [
+          "13"
+        ],
+        "solution": "Displacements are $4$ and $-9$. Standardized squares give $(4/2)^2+(-9/3)^2=4+9=13$."
+      },
+      {
+        "id": "clusters",
+        "title": "Fitting clusters by alternating updates",
+        "source": "https://en.wikipedia.org/wiki/K-means_clustering",
+        "lesson": "The $k$-means objective adds squared Euclidean distances from each observation to its assigned center. With centers fixed, assign each observation to a nearest center. With assignments fixed, move each nonempty center to its group mean, the minimizer of squared error. For points $0,2,7,11$ and starting centers $0,10$, the first assignments yield centers $1,9$. Each update avoids increasing the objective, but different starts can settle at different local solutions.",
+        "cards": [
+          [
+            "Which loss does ordinary $k$-means minimize over centers and assignments?",
+            "Total squared Euclidean distance to assigned centers."
+          ],
+          [
+            "What is the optimal center of a fixed nonempty cluster under squared Euclidean loss?",
+            "Its arithmetic mean vector."
+          ]
+        ],
+        "task": "Start with centers $1$ and $9$ for one-dimensional observations $0,2,4,7,8,12$. Assign to the nearest starting center and update once. Enter the new larger center.",
+        "answers": [
+          "9"
+        ],
+        "solution": "The boundary is $5$. The upper group is $7,8,12$ and its mean is $27/3=9$. The lower center moves to $2$."
+      },
+      {
+        "id": "silhouette",
+        "title": "Checking cluster separation",
+        "source": "https://en.wikipedia.org/wiki/Silhouette_(clustering)",
+        "lesson": "For a point in a nonsingleton cluster, let $a$ be its average distance to the other members. Let $b$ be the smallest mean distance to members of any other cluster. With $\\max(a,b)>0$, its silhouette is $(b-a)/\\max(a,b)$. For $a=2,b=5$ this is $0.6$. A negative value suggests another cluster fits the point better on average. A high score depends on the distance metric and need not correspond to meaningful groups.",
+        "cards": [
+          [
+            "Which external distance defines $b$ in a point’s silhouette score?",
+            "The smallest average distance to members of another cluster."
+          ],
+          [
+            "What does a negative silhouette imply for a nonsingleton cluster member?",
+            "Another cluster is closer on average than its own other members."
+          ]
+        ],
+        "task": "A point’s average distance to teammates is $8$. The average distances to two other clusters are $6$ and $10$. Enter its silhouette as a decimal.",
+        "answers": [
+          "-0.25",
+          "-1/4"
+        ],
+        "solution": "The nearer cluster by mean distance gives $b=6$. The denominator is $\\max(8,6)=8$, so the score is $(6-8)/8=-0.25$."
+      }
+    ]
+  },
+  "data-likelihood": {
+    "title": "Likelihood, Estimation and Model Choice",
+    "outcome": "Estimate parameters from counts and continuous data and compare the fit of competing models.",
+    "units": [
+      {
+        "id": "moments",
+        "title": "Matching model and sample moments",
+        "source": "https://en.wikipedia.org/wiki/Method_of_moments_(statistics)",
+        "lesson": "The method of moments equates population moments predicted by a model to their sample counterparts. If $X$ is uniform from zero to an unknown endpoint $\\theta>0$, then $E[X]=\\theta/2$. Solving $\\bar x=\\theta/2$ gives $\\hat\\theta=2\\bar x$. Observations $1,1,7$ yield estimate $6$, below the largest observation. Moment matching can conflict with the support of a fitted model, so always compare it against the observed range.",
+        "cards": [
+          [
+            "What equations define a method-of-moments estimate?",
+            "Set model moments equal to their corresponding sample moments."
+          ],
+          [
+            "Which sample value gives a lower bound for a feasible upper endpoint of a uniform distribution starting at zero?",
+            "The sample maximum."
+          ]
+        ],
+        "task": "A positive duration model has mean $2/\\lambda$ for rate $\\lambda>0$. Observed durations are $1,4,7$ hours. Enter the first-moment estimate of $\\lambda$ per hour as a decimal.",
+        "answers": [
+          "0.5",
+          "1/2"
+        ],
+        "solution": "The sample mean is $12/3=4$ hours. Solving $2/\\lambda=4$ gives $0.5$ per hour."
+      },
+      {
+        "id": "support",
+        "title": "Continuous likelihoods with moving support",
+        "source": "https://en.wikipedia.org/wiki/Likelihood_function",
+        "lesson": "For independent continuous readings, multiply their model densities at the data. A density can exceed one, and its product is a likelihood for comparing parameter values on the same data. For observations uniformly distributed from zero to $\\theta$, using a closed support gives likelihood $\\theta^{-n}$ for $\\theta\\ge\\max x_i$ and zero below that maximum. For positive data it decreases throughout the feasible range, so the maximum likelihood endpoint is the largest observation.",
+        "cards": [
+          [
+            "What factors form a likelihood for independent continuous observations?",
+            "The individual densities evaluated at the observed values."
+          ],
+          [
+            "How does an impossible observation under a proposed bounded-support model affect its likelihood?",
+            "It makes the joint likelihood zero."
+          ]
+        ],
+        "task": "Three positive readings $2,3,5$ are independent uniform draws on $[0,\\theta]$. Enter the ratio of the likelihood at $\\theta=5$ to that at $\\theta=10$.",
+        "answers": [
+          "8"
+        ],
+        "solution": "Both endpoints include the data. The ratio is $5^{-3}/10^{-3}=(10/5)^3=8$."
+      },
+      {
+        "id": "exposure",
+        "title": "Estimating rates across unequal exposure",
+        "source": "https://en.wikipedia.org/wiki/Poisson_regression",
+        "lesson": "Independent event counts $y_i$ with Poisson means $\\lambda t_i$ share a rate $\\lambda$ per unit of known exposure $t_i>0$. Up to constants, log likelihood is $(\\sum_i y_i)\\log\\lambda-\\lambda\\sum_i t_i$. Differentiation for a positive total count gives $\\hat\\lambda=\\sum_i y_i/\\sum_i t_i$. Counts $2$ and $12$ over $1$ and $3$ hours give $3.5$ per hour. Equal weighting of the two separate hourly rates would give $3$, undervaluing the longer observation.",
+        "cards": [
+          [
+            "Which parameter represents event rate in a Poisson model of mean $\\lambda t$ with known exposure $t$?",
+            "$\\lambda$."
+          ],
+          [
+            "How is a constant Poisson rate estimated from independent counts over unequal positive exposures?",
+            "Divide total observed events by total exposure."
+          ]
+        ],
+        "task": "Three independent counters report $4,9,2$ events over $20,50,5$ minutes at a common Poisson rate. Enter the estimated rate in events per hour.",
+        "answers": [
+          "12"
+        ],
+        "solution": "The total is $15$ events over $75$ minutes, or $1.25$ hours. The rate is $15/1.25=12$ per hour."
+      },
+      {
+        "id": "normal",
+        "title": "Estimating a normal variance",
+        "source": "https://en.wikipedia.org/wiki/Normal_distribution",
+        "lesson": "For independent normal observations, log likelihood apart from a constant is $-(n/2)\\log v-\\sum_i(x_i-\\mu)^2/(2v)$ with variance $v>0$. For fixed variance the best mean minimizes squared deviation, giving $\\bar x$. If sample variation is positive, differentiating with respect to $v$ gives the maximum likelihood variance $\\sum_i(x_i-\\bar x)^2/n$. Its expectation is $(n-1)v/n$ because one fitted mean consumes a degree of freedom. Dividing by $n-1$ instead removes this bias.",
+        "cards": [
+          [
+            "Which location maximizes the normal likelihood with a fixed positive variance for independent observations?",
+            "The sample mean."
+          ],
+          [
+            "Which divisor gives the normal maximum likelihood variance after fitting the mean to a sample with positive variation?",
+            "The sample size $n$."
+          ]
+        ],
+        "task": "Independent normal readings are $2,4,6,8$ with unknown mean and variance. Enter the maximum likelihood estimate of variance.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The mean is $5$ and the squared deviations total $9+1+1+9=20$. Dividing by four gives $5$."
+      },
+      {
+        "id": "risk",
+        "title": "Evaluating estimator risk",
+        "source": "https://en.wikipedia.org/wiki/Mean_squared_error",
+        "lesson": "A rule may trade a systematic offset against sampling variation. At parameter $\\theta$, bias is $E[\\hat\\theta]-\\theta$, and expected squared estimation error equals variance plus squared bias. This follows by adding and subtracting the estimator mean, as the centered cross term has expectation zero. A rule with variance $9$ and bias $2$ has risk $13$. Another with variance $12$ and zero bias wins here. The ranking may change at a different parameter value.",
+        "cards": [
+          [
+            "How is estimation bias defined at a fixed target $\\theta$?",
+            "The estimator’s expectation minus $\\theta$."
+          ],
+          [
+            "What components add to expected squared estimation error for a finite-variance estimator?",
+            "Variance and squared bias."
+          ]
+        ],
+        "task": "A rate estimator has mean $7$ and standard deviation $3$ when the true rate is $9$. Enter its expected squared error in squared rate units.",
+        "answers": [
+          "13"
+        ],
+        "solution": "Bias is $7-9=-2$, contributing $4$ to loss. Variance contributes $3^2=9$, for total $13$."
+      },
+      {
+        "id": "aic",
+        "title": "Comparing fit with a complexity penalty",
+        "source": "https://en.wikipedia.org/wiki/Akaike_information_criterion",
+        "lesson": "Akaike’s information criterion is $\\mathrm{AIC}=2k-2\\ell$, where $k$ counts estimated parameters and $\\ell$ is maximized log likelihood. Compare regular models for the same observations and response scale with comparable likelihood constants. A model with $k=2,\\ell=-50$ scores $104$. Adding three parameters and reaching $\\ell=-48$ scores $106$. The smaller criterion favors the first model. AIC targets predictive performance under assumptions and gives no guarantee that the chosen model is true.",
+        "cards": [
+          [
+            "Which fitted quantities enter Akaike’s information criterion?",
+            "Estimated parameter count and maximized log likelihood."
+          ],
+          [
+            "Which direction of AIC favors a model within a comparable candidate set?",
+            "Lower AIC."
+          ]
+        ],
+        "task": "Model A has $3$ fitted parameters and maximized log likelihood $-80$. Model B has $5$ parameters and log likelihood $-76$ for the same data. Enter AIC of B minus AIC of A.",
+        "answers": [
+          "-4"
+        ],
+        "solution": "The scores are $2(3)+160=166$ and $2(5)+152=162$. Their signed difference is $162-166=-4$."
+      }
+    ]
+  },
+  "data-intervals": {
+    "title": "Sampling Distributions and Interval Estimation",
+    "outcome": "Choose an interval for a mean, contrast or future observation and interpret its coverage.",
+    "units": [
+      {
+        "id": "repetition",
+        "title": "Exact sampling distributions",
+        "source": "https://en.wikipedia.org/wiki/Sampling_distribution",
+        "lesson": "A statistic is a function of sample observations. Its sampling distribution assigns probabilities to the statistic’s possible outputs under a specified design or model. Draw twice independently and uniformly from $\\{0,6\\}$. The four ordered samples have means $0,3,3,6$, so the middle value occurs with probability $1/2$. Assigning equal probability to distinct means would ignore how many samples yield each value. The average of the four means recovers the population mean.",
+        "cards": [
+          [
+            "What is random in the sampling distribution of a statistic before data collection?",
+            "The statistic computed from a random sample."
+          ],
+          [
+            "How do equally likely samples determine the probability of a particular statistic value?",
+            "Divide the number producing that value by the total number of samples."
+          ]
+        ],
+        "task": "Draw independently twice from $\\{1,2,3\\}$ with equal chances. Enter the probability the sample mean equals $2$ as a reduced fraction.",
+        "answers": [
+          "1/3"
+        ],
+        "solution": "Of nine ordered pairs, $(1,3),(2,2),(3,1)$ sum to four. Their means equal two, giving $3/9$."
+      },
+      {
+        "id": "student",
+        "title": "Estimating a mean with unknown spread",
+        "source": "https://en.wikipedia.org/wiki/Student's_t-distribution",
+        "lesson": "For independent normal observations with unknown positive standard deviation, replace the population spread by sample standard deviation $s$ computed with divisor $n-1$. The statistic $(\\bar X-\\mu)/(s/\\sqrt n)$ has a Student distribution with $n-1$ degrees of freedom. Its heavier tails account for estimating spread. For $n=9,\\bar x=25,s=6$ and a two-sided critical value $2.306$, the half-width is $2.306(6/3)=4.612$. Small strongly skewed samples can invalidate exact coverage.",
+        "cards": [
+          [
+            "How many degrees of freedom arise in the one-sample Student interval for an independent normal sample of size $n$?",
+            "$n-1$."
+          ],
+          [
+            "What estimated standard error enters the one-sample Student interval?",
+            "$s/\\sqrt n$."
+          ]
+        ],
+        "task": "An independent normal sample has size $16$, mean $11$ metres and sample standard deviation $4$ metres. Use critical value $2.131$. Enter the upper endpoint in metres to three decimal places.",
+        "answers": [
+          "13.131"
+        ],
+        "solution": "The estimated standard error is $4/\\sqrt{16}=1$ metre. Add $2.131$ to $11$."
+      },
+      {
+        "id": "contrast",
+        "title": "Differences between independent samples",
+        "source": "https://en.wikipedia.org/wiki/Welch's_t-test",
+        "lesson": "For independent sample means, variances add even when subtracting one mean from another. A Welch interval for $\\mu_1-\\mu_2$ uses standard error $\\sqrt{s_1^2/n_1+s_2^2/n_2}$ and a Student critical value with estimated degrees of freedom. The groups need no common variance. If standard error contributions before squaring are $3$ and $4$, their combined value is $5$. Repeated observations of the same units violate independence between samples and call for a paired analysis.",
+        "cards": [
+          [
+            "Which variance assumption does Welch’s two-sample method relax?",
+            "Equality of population variances."
+          ],
+          [
+            "How is the standard error of a difference of independent sample means estimated from group variances?",
+            "$\\sqrt{s_1^2/n_1+s_2^2/n_2}$."
+          ]
+        ],
+        "task": "Independent groups have sample sizes $25$ and $16$, sample standard deviations $15$ and $16$ seconds and mean difference $14$ seconds. Use Welch critical value $2.1$. Enter the lower endpoint in seconds as a decimal.",
+        "answers": [
+          "3.5"
+        ],
+        "solution": "The standard error is $\\sqrt{225/25+256/16}=5$. The lower endpoint is $14-2.1(5)=3.5$ seconds."
+      },
+      {
+        "id": "proportions",
+        "title": "Intervals near zero successes",
+        "source": "https://en.wikipedia.org/wiki/Wilson_score_interval",
+        "lesson": "A symmetric normal interval based on $\\hat p\\pm z\\sqrt{\\hat p(1-\\hat p)/n}$ collapses when a sample has zero successes. Wilson’s interval instead inverts $|\\hat p-p|\\le z\\sqrt{p(1-p)/n}$ over possible population probabilities. For $\\hat p=0$ the lower endpoint is zero. Squaring for $p>0$ and dividing by $p$ gives $p\\le z^2/(n+z^2)$. With $n=16,z=2$, the upper endpoint is $0.2$. This score method uses a normal approximation.",
+        "cards": [
+          [
+            "What happens to the ordinary plug-in standard error for a sample proportion at zero successes?",
+            "It becomes zero."
+          ],
+          [
+            "Which probability enters the variance when inverting a binomial score inequality?",
+            "The candidate population probability $p$."
+          ]
+        ],
+        "task": "A random sample of $36$ independent binary observations gives no successes. Use $z=2$ for a Wilson score interval. Enter the upper endpoint as a decimal.",
+        "answers": [
+          "0.1",
+          "1/10"
+        ],
+        "solution": "The endpoint solves $p=4(1-p)/36$ for positive $p$. Hence $p=4/40=0.1$."
+      },
+      {
+        "id": "prediction",
+        "title": "Predicting one new observation",
+        "source": "https://en.wikipedia.org/wiki/Prediction_interval",
+        "lesson": "A future reading has its own variation as well as uncertainty about the process mean. For independent observations from one normal population with known variance $\\sigma^2$, the prediction error $X_{\\rm new}-\\bar X$ has mean zero and variance $\\sigma^2(1+1/n)$. If $\\sigma=4$ and $n=16$, this gives variance $17$, versus $1$ for estimating the mean. As training size grows, the future reading’s variance remains. A narrow mean interval can still miss many individual outcomes.",
+        "cards": [
+          [
+            "Which variance survives in a prediction error for a new independent observation as the sample mean becomes precise?",
+            "The population variance of individual observations."
+          ],
+          [
+            "How does prediction error variance for a new independent reading compare with sample mean variance in a common population?",
+            "It adds one population variance."
+          ]
+        ],
+        "task": "Nine independent normal measurements estimate a population mean. The population standard deviation is $6$ grams. Enter the variance of a new independent reading minus the sample mean in squared grams.",
+        "answers": [
+          "40"
+        ],
+        "solution": "The new reading has variance $36$ and the mean has variance $36/9=4$. Independence gives $36+4=40$."
+      },
+      {
+        "id": "coverage",
+        "title": "Checking interval calibration",
+        "source": "https://en.wikipedia.org/wiki/Coverage_probability",
+        "lesson": "Coverage at a fixed parameter value is the long-run chance that the reported interval contains that value under the assumed sampling procedure. Evaluate it exactly by adding probabilities of outcomes whose intervals cover. Suppose three possible samples have probabilities $0.2,0.5,0.3$ and yield intervals $[0,2],[1,4],[3,5]$. At a truth of $2$, the first two cover and the third misses, so coverage is $0.7$. A reported confidence label alone cannot repair a poorly calibrated procedure.",
+        "cards": [
+          [
+            "What is held fixed across repetitions when defining frequentist coverage at a specified parameter value?",
+            "The true parameter value."
+          ],
+          [
+            "How is exact coverage found in a finite sample space?",
+            "Sum probabilities of samples whose intervals contain the truth."
+          ]
+        ],
+        "task": "At a true value of $5$, four possible intervals $[2,5],[6,9],[4,7],[1,4]$ occur with probabilities $0.1,0.2,0.6,0.1$. Enter the coverage probability as a decimal.",
+        "answers": [
+          "0.7"
+        ],
+        "solution": "The first interval includes its right endpoint, and the third contains five. Their probabilities sum to $0.1+0.6=0.7$."
+      }
+    ]
+  },
+  "data-tests": {
+    "title": "Hypothesis Tests and Statistical Evidence",
+    "outcome": "Construct a rejection region, evaluate power and test mean or categorical differences.",
+    "units": [
+      {
+        "id": "errors",
+        "title": "Deciding under two possible models",
+        "source": "https://en.wikipedia.org/wiki/Type_I_and_type_II_errors",
+        "lesson": "Rejecting a true null hypothesis is a type I error. Failing to reject under a specific alternative is a type II error there. Power is the rejection probability under that alternative. A procedure rejecting on $0.03$ of repetitions under the null and $0.78$ under a target shift has type II probability $0.22$ at that shift. Different shifts generally give different power. Lowering a rejection cutoff for a p-value shrinks the rejection region and can reduce power.",
+        "cards": [
+          [
+            "What constitutes a type I error in a hypothesis test?",
+            "Rejecting a true null hypothesis."
+          ],
+          [
+            "How does type II error probability relate to power at a specified alternative?",
+            "It equals one minus power."
+          ]
+        ],
+        "task": "In $500$ independent simulated samples from a specified alternative, a test rejects $415$ times. Enter the estimated type II error probability as a decimal.",
+        "answers": [
+          "0.17"
+        ],
+        "solution": "There are $500-415=85$ failures to reject. The estimated probability is $85/500=0.17$."
+      },
+      {
+        "id": "ratio",
+        "title": "Comparing restricted and unrestricted fits",
+        "source": "https://en.wikipedia.org/wiki/Likelihood-ratio_test",
+        "lesson": "A likelihood-ratio statistic compares the best fit under a null restriction with the best fit in a larger model. Let $\\ell_0$ and $\\ell_1$ be their maximized log likelihoods. Then $D=2(\\ell_1-\\ell_0)\\ge0$. Values $-40$ and $-37$ give $D=6$. Large values favor relaxing the restriction. Under regularity conditions, large samples and an interior true null, the reference distribution is approximately chi-squared with degrees of freedom equal to the difference in parameter counts. Boundary cases need special care.",
+        "cards": [
+          [
+            "Which log likelihoods enter a nested likelihood-ratio test?",
+            "The maximized restricted and unrestricted log likelihoods."
+          ],
+          [
+            "What determines asymptotic chi-squared degrees of freedom in a regular nested likelihood-ratio test?",
+            "The difference in free parameter counts."
+          ]
+        ],
+        "task": "Nested models have optimized log likelihoods $-122.5$ under the restriction and $-118$ without it. Enter the likelihood-ratio statistic $D$.",
+        "answers": [
+          "9"
+        ],
+        "solution": "The gain is $-118-(-122.5)=4.5$. Twice that gain is $9$."
+      },
+      {
+        "id": "tails",
+        "title": "Directional and two-sided alternatives",
+        "source": "https://en.wikipedia.org/wiki/One-_and_two-tailed_tests",
+        "lesson": "Choose a direction before seeing the data. Under a continuous null distribution symmetric about zero, evidence measured by $|Z|$ gives the two-sided p-value $2P_0(Z\\ge |z_{\\rm obs}|)$. For observed $z=2$ with null upper tail $0.0228$, the two-sided value is $0.0456$. Choosing whichever one-sided tail looks smaller after observing the sign would understate the actual rejection probability. Asymmetric and discrete tests require their own definition of extremeness.",
+        "cards": [
+          [
+            "Which event defines a two-sided p-value based on the magnitude of statistic $Z$?",
+            "$|Z|\\ge|z_{\\rm obs}|$ under the null."
+          ],
+          [
+            "How do you compute that two-sided p-value from the upper tail at the absolute observation under a continuous symmetric null?",
+            "Double that upper-tail probability."
+          ]
+        ],
+        "task": "A two-sided test uses a null statistic continuous and symmetric about zero. The observation is $-1.6$ and the lower-tail probability there is $0.0548$. Enter the two-sided p-value as a decimal.",
+        "answers": [
+          "0.1096"
+        ],
+        "solution": "The positive tail beyond $1.6$ also has probability $0.0548$. Their sum is $0.1096$."
+      },
+      {
+        "id": "independence",
+        "title": "Association in count tables",
+        "source": "https://en.wikipedia.org/wiki/Pearson's_chi-squared_test",
+        "lesson": "Under independence in a two-way count table, expected cell count is row total times column total divided by grand total. Pearson’s statistic adds $(O-E)^2/E$ over cells, with observed count $O$ and expected count $E>0$. Observing $14$ where $10$ are expected contributes $1.6$. With independent observations and sufficiently large expected counts, the null approximation is chi-squared with $(r-1)(c-1)$ degrees of freedom for $r$ rows and $c$ columns. Sparse tables may require an exact method.",
+        "cards": [
+          [
+            "How is an expected count fitted under independence in a contingency table?",
+            "Multiply row and column totals and divide by the grand total."
+          ],
+          [
+            "What contribution does observed count $O$ make to Pearson’s statistic at expected count $E>0$?",
+            "$(O-E)^2/E$."
+          ]
+        ],
+        "task": "A cell contains $30$ observations. Its row total is $80$, its column total is $50$ and the table contains $200$ observations. Enter this cell’s contribution to Pearson’s independence statistic.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Expected count is $80(50)/200=20$. The contribution is $(30-20)^2/20=5$."
+      },
+      {
+        "id": "anova",
+        "title": "Comparing several group means",
+        "source": "https://en.wikipedia.org/wiki/One-way_analysis_of_variance",
+        "lesson": "One-way analysis of variance splits total squared deviations into a between-group sum and a within-group sum. For $k$ groups and $N$ observations, divide those sums by $k-1$ and $N-k$ respectively. Their ratio, between over within, is the $F$ statistic. With $k=3,N=18$ and sums $24,45$, the ratio is $12/3=4$. Independent normal errors with common positive variance justify the exact null law for equal means. A rejection alone leaves the differing pairs unidentified.",
+        "cards": [
+          [
+            "Which mean squares form the one-way ANOVA $F$ statistic?",
+            "Between-group mean square divided by within-group mean square."
+          ],
+          [
+            "How many within-group degrees of freedom remain with $N$ observations in $k$ nonempty groups?",
+            "$N-k$."
+          ]
+        ],
+        "task": "Four groups contain $24$ observations altogether. Between-group and within-group sums of squares are $54$ and $60$. Enter the one-way ANOVA $F$ statistic.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Between-group mean square is $54/3=18$. Within-group mean square is $60/20=3$. Their ratio is $6$."
+      },
+      {
+        "id": "equivalence",
+        "title": "Testing practical equivalence",
+        "source": "https://en.wikipedia.org/wiki/Equivalence_test",
+        "lesson": "Failure to reject a difference of zero can arise from imprecision. For equivalence, set acceptable margins $(-d,d)$ before observing results. Two one-sided tests each at level $0.05$ can establish equivalence when the matching two-sided $90$ percent confidence interval lies strictly inside both margins. With $d=3$ seconds, an interval $[1,2]$ seconds supports equivalence while excluding zero. An interval $[-4,4]$ covers zero but leaves important differences plausible.",
+        "cards": [
+          [
+            "What must be specified before evaluating practical equivalence?",
+            "The acceptable difference margins."
+          ],
+          [
+            "Which matching two-sided confidence level corresponds to two one-sided equivalence tests each at level $0.05$?",
+            "$90$ percent."
+          ]
+        ],
+        "task": "An equivalence interval estimate has center $1.2$ seconds and half-width $1.6$ seconds. Enter the smallest positive whole-number symmetric margin $d$ in seconds for strict containment in $(-d,d)$.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The interval runs from $-0.4$ to $2.8$. The largest absolute endpoint is $2.8$, so the smallest permitted integer above it is $3$."
+      }
+    ]
+  },
+  "data-regression": {
+    "title": "Regression, Diagnostics and Statistical Learning",
+    "outcome": "Fit and assess linear predictors while checking collinearity, leverage and out-of-sample error.",
+    "units": [
+      {
+        "id": "design",
+        "title": "Building a design matrix",
+        "source": "https://en.wikipedia.org/wiki/Design_matrix",
+        "lesson": "A design matrix $X$ has one row per observation and a column for each coefficient. An intercept uses a column of ones. For $\\hat y=b+wx+dg$, let $g=1$ denote a weekday and $g=0$ a weekend. At fixed $x$, the weekday prediction exceeds the weekend prediction by $d$ when $d>0$. With an intercept, including both weekday and weekend indicators makes one column the sum of two others, preventing unique coefficient estimates.",
+        "cards": [
+          [
+            "Which column represents an intercept in a regression design matrix?",
+            "A column of ones."
+          ],
+          [
+            "How many indicator columns ordinarily encode $k$ mutually exclusive categories with an intercept and one reference group?",
+            "$k-1$."
+          ]
+        ],
+        "task": "A sales model uses $\\hat y=50+2x-7g$ where $x$ counts visitors and $g=1$ on holidays, zero otherwise. Enter predicted sales on a holiday with $16$ visitors.",
+        "answers": [
+          "75"
+        ],
+        "solution": "The row is $(1,16,1)$, yielding $50+32-7=75$. The holiday coefficient shifts the prediction at fixed attendance."
+      },
+      {
+        "id": "interaction",
+        "title": "Allowing slopes to vary",
+        "source": "https://en.wikipedia.org/wiki/Interaction_(statistics)",
+        "lesson": "Adding a product term allows the effect of one predictor to depend on another. In $\\hat y=b+wx+dg+cxg$ for a binary group indicator $g$, the slope is $w$ in group zero and $w+c$ in group one. The fitted group difference at $x$ is $d+cx$. With $d=6,c=-2$, the two lines meet at $x=3$. The main group coefficient describes the difference only at the reference input $x=0$.",
+        "cards": [
+          [
+            "What does the product coefficient measure in a linear model with a numeric predictor and a binary group indicator?",
+            "The slope difference between the two groups."
+          ],
+          [
+            "Which input value makes the main group coefficient the fitted group difference in a model containing $xg$?",
+            "$x=0$."
+          ]
+        ],
+        "task": "A model predicts $\\hat y=8+4x-9g+3xg$ with $g$ either zero or one. Enter the predicted group-one value minus the group-zero value at $x=5$.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The common terms cancel. The fitted difference is $-9+3(5)=6$."
+      },
+      {
+        "id": "normal",
+        "title": "Least squares with several predictors",
+        "source": "https://en.wikipedia.org/wiki/Ordinary_least_squares",
+        "lesson": "For regression coefficients $\\beta$, squared loss is $\\|y-X\\beta\\|^2$. Its gradient vanishes when $X^\\top X\\beta=X^\\top y$. If $X$ has independent columns, the solution is unique. For orthogonal columns, $X^\\top X$ is diagonal. Suppose its diagonal is $(5,20)$ and $X^\\top y=(25,30)^\\top$. Each coefficient then solves its own equation, giving $5$ and $1.5$. Nearly dependent columns can make estimates unstable even with unique fitted coefficients.",
+        "cards": [
+          [
+            "Which normal equations characterize a least-squares coefficient vector for design $X$?",
+            "$X^\\top X\\beta=X^\\top y$."
+          ],
+          [
+            "What property of the design matrix ensures unique unconstrained least-squares coefficients?",
+            "Full column rank."
+          ]
+        ],
+        "task": "A fit satisfies $4b+2w=12$ and $2b+5w=14$. Enter the fitted slope $w$.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Subtract half the first equation from the second. The remaining equation is $4w=8$, so $w=2$."
+      },
+      {
+        "id": "leverage",
+        "title": "Influential observations",
+        "source": "https://en.wikipedia.org/wiki/Leverage_(statistics)",
+        "lesson": "In ordinary least squares with full column rank, fitted values equal $Hy$ for $H=X(X^\\top X)^{-1}X^\\top$. Leverage $h_i=H_{ii}$ measures how much observation $i$ influences its own fitted value. The prediction residual after deleting that point is $r_i/(1-h_i)$ when $h_i<1$, with $r_i$ the full-fit residual. Thus a residual of $1$ at leverage $0.9$ becomes $10$ after deletion. An unusual input can conceal its own poor predictability.",
+        "cards": [
+          [
+            "Which matrix entries give observation leverages in ordinary least squares?",
+            "The diagonal entries of the hat matrix."
+          ],
+          [
+            "How is a leave-one-out residual recovered from ordinary least-squares residual $r_i$ and leverage $h_i<1$?",
+            "$r_i/(1-h_i)$."
+          ]
+        ],
+        "task": "An ordinary least-squares fit predicts $15$ for a case with observed value $13$ and leverage $0.75$. Enter the leave-one-out residual, observed minus predicted.",
+        "answers": [
+          "-8"
+        ],
+        "solution": "The full residual is $13-15=-2$. Divide by $1-0.75=0.25$ to get $-8$."
+      },
+      {
+        "id": "shrinkage",
+        "title": "Regularization under collinearity",
+        "source": "https://en.wikipedia.org/wiki/Ridge_regression",
+        "lesson": "Ridge regression minimizes $\\|y-X\\beta\\|^2+\\lambda\\|\\beta\\|^2$ for centered columns and response, with $\\lambda>0$. Differentiation adds $\\lambda I$ to $X^\\top X$ in the normal equations. This gives a unique solution even for duplicate predictors. For one column with squared length $6$ and response inner product $12$, ordinary slope $2$ becomes $12/(6+2)=1.5$ at $\\lambda=2$. Standardize features first when a common penalty should apply to comparable changes.",
+        "cards": [
+          [
+            "How does ridge regularization modify the normal matrix for penalized coefficients?",
+            "Add $\\lambda I$ to $X^\\top X$."
+          ],
+          [
+            "What happens to fitted ridge coefficients of two identical equally penalized columns with positive penalty?",
+            "Their coefficients are equal."
+          ]
+        ],
+        "task": "A centered one-predictor ridge fit uses squared-error sum plus $\\lambda w^2$. Given $\\sum x_i^2=10$ and $\\sum x_i y_i=45$, enter the positive penalty making the fitted slope $3$.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The penalized slope is $45/(10+\\lambda)$. Setting this to $3$ yields $10+\\lambda=15$ and $\\lambda=5$."
+      },
+      {
+        "id": "validation",
+        "title": "Comparing models by grouped cross-validation",
+        "source": "https://en.wikipedia.org/wiki/Cross-validation_(statistics)",
+        "lesson": "In grouped cross-validation, keep all records of one independent unit in the same fold. Fit preprocessing and the model using only the other folds and store predictions on the held-out units. For a per-record loss, aggregate all held-out losses before dividing by the total record count. Folds of sizes $10,30$ with mean losses $4,2$ give $(40+60)/40=2.5$. Giving equal weight to folds answers a different question. Reserve independent evaluation after tuning choices.",
+        "cards": [
+          [
+            "Which records must stay together when validating predictions for entirely new devices?",
+            "All records from each device."
+          ],
+          [
+            "How should preprocessing parameters be learned during a cross-validation fold?",
+            "Fit them using only the training portion of that fold."
+          ]
+        ],
+        "task": "Three held-out folds contain $5,10,15$ records and have mean absolute errors $4,3,2$ metres. Enter pooled mean absolute error per record in metres to two decimal places.",
+        "answers": [
+          "2.67"
+        ],
+        "solution": "The total absolute error is $5(4)+10(3)+15(2)=80$. Dividing by $30$ records gives $2.666\\ldots$ metres."
+      }
+    ]
+  },
+  "data-blocking": {
+    "title": "Experimental Design and Causal Comparisons",
+    "outcome": "Specify a randomized comparison and evaluate treatment contrasts, interactions and threats to identification.",
+    "units": [
+      {
+        "id": "potential",
+        "title": "Defining a causal contrast",
+        "source": "https://en.wikipedia.org/wiki/Rubin_causal_model",
+        "lesson": "Describe unit $i$ by two potential outcomes, $Y_i(1)$ under treatment and $Y_i(0)$ under control, assuming well-defined conditions and no interference. Their difference is the unit effect. Only one outcome is observed for a particular assignment. A teaching example can specify both outcomes to check reasoning. For three plots with treated yields $(7,5,8)$ and corresponding untreated yields $(4,6,6)$, effects are $3,-1,2$ and the average effect is $4/3$ units.",
+        "cards": [
+          [
+            "What defines an individual causal effect on an additive scale?",
+            "The unit’s treatment potential outcome minus its control potential outcome."
+          ],
+          [
+            "How many potential outcomes are observed per unit under a single binary assignment with complete follow-up?",
+            "One."
+          ]
+        ],
+        "task": "A hypothetical population has treatment potential scores $(10,9,8,7)$ and corresponding control scores $(8,10,4,6)$. Enter the population average treatment effect in points as a decimal.",
+        "answers": [
+          "1.5"
+        ],
+        "solution": "The individual differences are $2,-1,4,1$. Their sum is six, giving $6/4=1.5$ points."
+      },
+      {
+        "id": "assignment",
+        "title": "Counting possible treatment groups",
+        "source": "https://en.wikipedia.org/wiki/Completely_randomized_design",
+        "lesson": "Complete randomization selects exactly $m$ of $N$ units for treatment with every subset equally likely. The treatment share $m/N$ is each unit’s inclusion probability, though assignments are dependent. Treating two of five sites gives $\\binom52=10$ possible groups. Given that one specified site was treated, another specified site has chance $1/4$. Randomization makes the difference of arm means unbiased for the finite-population average effect under complete observation and no interference.",
+        "cards": [
+          [
+            "What remains fixed in complete randomization with a specified treatment group size?",
+            "The number of units assigned to treatment."
+          ],
+          [
+            "How many assignments treat exactly $m$ of $N$ labeled units without restrictions?",
+            "$\\binom Nm$."
+          ]
+        ],
+        "task": "Exactly four of ten teams are randomized to treatment. Given that two specified teams received treatment, enter the probability a third specified team received it as a decimal.",
+        "answers": [
+          "0.25",
+          "1/4"
+        ],
+        "solution": "There are two remaining treatment positions among eight equally eligible teams. The chance is $2/8=0.25$."
+      },
+      {
+        "id": "factorial",
+        "title": "Separating main effects and interactions",
+        "source": "https://en.wikipedia.org/wiki/Factorial_experiment",
+        "lesson": "A two-by-two factorial experiment uses all combinations of two binary factors. With equally weighted levels, the main effect of A averages its differences at both B levels. The interaction on the difference scale subtracts the A effect at low B from that at high B. Suppose A raises output from $10$ to $14$ at low B and from $12$ to $20$ at high B. The main effect is $6$, and the interaction is $8-4=4$.",
+        "cards": [
+          [
+            "What combinations appear in a full two-factor experiment with two levels per factor?",
+            "All four level combinations."
+          ],
+          [
+            "How is the additive interaction between two binary factors computed?",
+            "Subtract one factor’s effect at the other’s low level from its effect at the high level."
+          ]
+        ],
+        "task": "With B off, turning on A changes mean output from $8$ to $13$. With B on it changes output from $15$ to $16$. Enter the additive interaction, A effect with B on minus A effect with B off.",
+        "answers": [
+          "-4"
+        ],
+        "solution": "The A effects are $5$ and $1$. Their difference in the requested order is $1-5=-4$."
+      },
+      {
+        "id": "clusters",
+        "title": "Choosing the randomization unit",
+        "source": "https://en.wikipedia.org/wiki/Cluster_randomised_controlled_trial",
+        "lesson": "If a policy changes an entire workshop, randomize workshops together. Each worker supplies an observation but assignment varies at workshop level. An equal-workshop analysis averages workshop means, whereas an equal-worker analysis weights those means by workshop size. For workshops of $10$ and $30$ workers with productivity means $6$ and $10$, the first average is $8$ and the second is $9$. Treating all workers as independent assignments can understate uncertainty because workers share conditions.",
+        "cards": [
+          [
+            "Which units carry independent treatment assignments when workshops receive independent policy assignments?",
+            "Workshops."
+          ],
+          [
+            "How do workshop means combine for an equal-worker average?",
+            "Weight them by their worker counts and divide by the total worker count."
+          ]
+        ],
+        "task": "Three sites with $20,30,50$ visits have success proportions $0.5,0.8,0.9$. Enter the equal-visit success proportion as a decimal.",
+        "answers": [
+          "0.79"
+        ],
+        "solution": "The successful visits total $10+24+45=79$ among $100$. Equally weighting the three site rates would change the target."
+      },
+      {
+        "id": "compliance",
+        "title": "Analyzing assignment despite noncompliance",
+        "source": "https://en.wikipedia.org/wiki/Intention-to-treat_analysis",
+        "lesson": "An intention-to-treat comparison retains participants in their randomized groups regardless of uptake. This targets the effect of assignment under the observed implementation. Among $40$ people offered access, $30$ use it and score an average $8$, while ten decline and average $4$. The assigned group mean is $7$. Comparing users alone to all controls discards the original randomization because uptake may reflect motivation. Missing outcomes still need a separate analysis.",
+        "cards": [
+          [
+            "What determines group membership in intention-to-treat analysis?",
+            "Original randomized assignment."
+          ],
+          [
+            "Which causal contrast does intention-to-treat analysis target under complete follow-up and valid randomization?",
+            "The effect of assignment to the intervention."
+          ]
+        ],
+        "task": "Fifty people receive a randomized invitation. Thirty attend with mean score $12$, and twenty decline with mean $7$. The control arm averages $8$. Enter the invitation-minus-control intention-to-treat difference in points.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The invited mean is $(30(12)+20(7))/50=10$. Subtracting $8$ gives $2$ points."
+      },
+      {
+        "id": "precision",
+        "title": "Planning precision for a randomized contrast",
+        "source": "https://en.wikipedia.org/wiki/Sample_size_determination",
+        "lesson": "For equal independent groups of size $m$ with common outcome variance $\\sigma^2$, the mean difference has variance $2\\sigma^2/m$. A planned normal interval with critical value $z$ has half-width $z\\sigma\\sqrt{2/m}$. To target half-width $d$, choose $m\\ge2(z\\sigma/d)^2$. With $z=2,\\sigma=6,d=3$, this gives $32$ per group. Pilot estimates of spread can be inaccurate, so repeat the calculation under a larger plausible value before allocating resources.",
+        "cards": [
+          [
+            "What is the variance of a difference of two independent group means with common variance $\\sigma^2$ and size $m$ each?",
+            "$2\\sigma^2/m$."
+          ],
+          [
+            "How does halving a target interval half-width change required group size under fixed variance and critical value?",
+            "It quadruples the unrounded requirement."
+          ]
+        ],
+        "task": "Plan equal independent groups with population standard deviation $5$ units. Use critical value $2$ and target interval half-width at most $3$ units for a mean difference. Enter the smallest required size per group.",
+        "answers": [
+          "23"
+        ],
+        "solution": "The requirement is $m\\ge2(10/3)^2=200/9$. Round upward to $23$ per group."
+      }
+    ]
+  },
+  "data-bootstrap": {
+    "title": "Resampling, Simulation and Computational Inference",
+    "outcome": "Choose a resampling scheme and audit the uncertainty it estimates.",
+    "units": [
+      {
+        "id": "empirical",
+        "title": "Tracking repeated and omitted observations",
+        "source": "https://en.wikipedia.org/wiki/Bootstrapping_(statistics)",
+        "lesson": "An empirical distribution places mass $1/n$ on each of $n$ sample records, including repeated values. Drawing $n$ times independently from these masses reproduces a nonparametric bootstrap sample. A specified record is absent with probability $(1-1/n)^n$. For $n=3$, this is $8/27$. The expected number of distinct sampled records is $n[1-(1-1/n)^n]$ by adding indicators. Many original records can be absent even though each replicate has the same size as the data.",
+        "cards": [
+          [
+            "What mass does each sample record receive in the ordinary empirical distribution of $n$ observations?",
+            "$1/n$."
+          ],
+          [
+            "Which probability describes omitting a specified record from an ordinary size-$n$ bootstrap resample?",
+            "$(1-1/n)^n$."
+          ]
+        ],
+        "task": "Four distinct records are resampled four times independently with replacement. Enter the probability that a particular record appears at least once as a reduced fraction.",
+        "answers": [
+          "175/256"
+        ],
+        "solution": "The record is absent with probability $(3/4)^4=81/256$. Subtract from one to obtain $175/256$."
+      },
+      {
+        "id": "bias",
+        "title": "Estimating bootstrap bias",
+        "source": "https://en.wikipedia.org/wiki/Bootstrapping_(statistics)",
+        "lesson": "Let $T$ be a statistic from observed data and $\\bar T^*$ the mean across bootstrap replicates. The bootstrap bias estimate is $\\bar T^*-T$, treating the empirical distribution as a substitute population. A simple corrected value subtracts this estimated bias from $T$. For $T=8$ and $\\bar T^*=7.6$, estimated bias is $-0.4$, leading to $8.4$. Correction can increase variance or leave the parameter range. Examine its behavior before adopting it.",
+        "cards": [
+          [
+            "How does the bootstrap estimate bias from a statistic and its replicate mean?",
+            "Subtract the observed statistic from the replicate mean."
+          ],
+          [
+            "What is the basic bootstrap bias-corrected point estimate in terms of $T$ and $\\bar T^*$?",
+            "$2T-\\bar T^*$."
+          ]
+        ],
+        "task": "A sample statistic equals $14$. A bootstrap run produces mean replicate value $15.5$. Enter the simple bias-corrected estimate as a decimal.",
+        "answers": [
+          "12.5"
+        ],
+        "solution": "Estimated bias is $1.5$. Subtracting it from $14$ gives $12.5$."
+      },
+      {
+        "id": "intervals",
+        "title": "Reflecting bootstrap errors",
+        "source": "https://en.wikipedia.org/wiki/Bootstrapping_(statistics)",
+        "lesson": "A basic bootstrap interval approximates the distribution of $T-\\theta$ by the conditional distribution of $T^*-T$. If the central replicate quantiles are $q_L,q_U$, inversion gives $[2T-q_U,2T-q_L]$. For $T=10$ and replicate quantiles $7,14$, the interval is $[6,13]$. Reflection reverses the endpoints. This approach assumes bootstrap errors resemble the actual estimation errors. A statistic pinned to a boundary can violate that assumption.",
+        "cards": [
+          [
+            "Which bootstrap values approximate the sampling errors in the basic bootstrap interval?",
+            "Each replicate statistic minus the observed statistic."
+          ],
+          [
+            "What is the lower endpoint of the basic bootstrap interval for statistic $T$ and upper replicate quantile $q_U$?",
+            "$2T-q_U$."
+          ]
+        ],
+        "task": "A statistic is $25$ and central replicate quantiles are $19$ and $29$. Enter the upper endpoint of the basic bootstrap interval.",
+        "answers": [
+          "31"
+        ],
+        "solution": "Reflect the lower quantile about $25$. The upper endpoint is $2(25)-19=31$."
+      },
+      {
+        "id": "permutation",
+        "title": "Testing label exchangeability",
+        "source": "https://en.wikipedia.org/wiki/Permutation_test",
+        "lesson": "A permutation test compares the observed statistic with statistics from rearrangements justified by the null and design. With two groups of size two under exchangeable labels, four observations admit six choices for the first group. For values $1,2,4,9$, assigning $4,9$ to the first group gives the largest first-minus-second difference. Its exact upper-tail probability is $1/6$. Permuting individual rows across matched pairs would ignore restrictions in the original assignment process.",
+        "cards": [
+          [
+            "What property of group labels supports an unrestricted permutation test under the null?",
+            "Exchangeability under the permitted label rearrangements."
+          ],
+          [
+            "How are ties handled in an exact nonrandomized upper-tail permutation p-value?",
+            "Include permutations whose statistic equals the observed value."
+          ]
+        ],
+        "task": "Choose three of six distinct observations uniformly for group A and put the rest in B. A contains the three largest values. Enter the exact upper-tail probability for its mean minus B’s mean as a decimal.",
+        "answers": [
+          "0.05",
+          "1/20"
+        ],
+        "solution": "Exactly one allocation maximizes the difference. There are $\\binom63=20$ equally likely allocations, so the probability is $1/20$."
+      },
+      {
+        "id": "jackknife",
+        "title": "Leave-one-out influence",
+        "source": "https://en.wikipedia.org/wiki/Jackknife_resampling",
+        "lesson": "The jackknife recomputes a statistic after deleting each independent observation in turn. For a smooth statistic, a variance estimate is $(n-1)\\sum_i(T_{-i}-\\bar T_{-})^2/n$, where $\\bar T_{-}$ averages deletion estimates. For deletion values $4,5,6$, the mean is $5$ and the estimate is $(2/3)(2)=4/3$. Large deletion shifts identify influential observations. Nonsmooth statistics such as a sample maximum can behave poorly under this scheme.",
+        "cards": [
+          [
+            "How many ordinary delete-one jackknife replicates arise from $n$ independent records?",
+            "$n$."
+          ],
+          [
+            "Which center appears in the delete-one jackknife variance sum?",
+            "The mean of the deletion estimates."
+          ]
+        ],
+        "task": "Four leave-one-out estimates are $8,10,10,12$. Enter the jackknife variance estimate using the standard delete-one formula.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Their mean is $10$. Squared deviations sum to $4+0+0+4=8$. Multiplying by $3/4$ gives $6$."
+      },
+      {
+        "id": "monte",
+        "title": "Quantifying simulation noise",
+        "source": "https://en.wikipedia.org/wiki/Monte_Carlo_method",
+        "lesson": "Even with the data fixed, a simulated estimate varies across independent random draws. For $B$ independent replicates of a quantity with finite variance, the Monte Carlo standard error of their mean is estimated by $s/\\sqrt B$, with $s$ the replicate sample standard deviation. If $s=3$ and $B=900$, the mean has Monte Carlo error scale $0.1$. More replicates reduce numerical uncertainty. They leave the size and representativeness of the original sample unchanged.",
+        "cards": [
+          [
+            "How is Monte Carlo standard error estimated for the mean of $B$ independent finite-variance replicates?",
+            "Divide the replicate sample standard deviation by $\\sqrt B$."
+          ],
+          [
+            "Which uncertainty is reduced by increasing the simulation count with the original data fixed?",
+            "Random error from the simulation itself."
+          ]
+        ],
+        "task": "A simulation’s replicate standard deviation is estimated at $4.5$ units. Holding this estimate fixed, enter the minimum independent replicate count for Monte Carlo standard error of the mean at most $0.15$ units.",
+        "answers": [
+          "900"
+        ],
+        "solution": "The inequality $4.5/\\sqrt B\\le0.15$ gives $\\sqrt B\\ge30$. Squaring yields $B\\ge900$."
+      }
+    ]
+  },
+  "data-logit": {
+    "title": "Generalized Linear Models and Classification",
+    "outcome": "Fit and assess probability and count models using losses, calibration and decision costs.",
+    "units": [
+      {
+        "id": "links",
+        "title": "Linking predictors to response means",
+        "source": "https://en.wikipedia.org/wiki/Generalized_linear_model",
+        "lesson": "A generalized linear model combines a response distribution, a linear predictor $\\eta=X\\beta$ and a link $g$ satisfying $g(E[Y\\mid X])=\\eta$. The identity link leaves a mean unrestricted. A log link gives positive mean $e^\\eta$ and converts additive predictor shifts into multiplicative changes. If a count model has $\\eta=\\log 4+x\\log 2$, the mean rises from $4$ to $8$ as $x$ moves from zero to one. The logarithm acts on the conditional mean.",
+        "cards": [
+          [
+            "What does the link function of a generalized linear model transform?",
+            "The conditional response mean."
+          ],
+          [
+            "How does an additive predictor increase $d$ affect a mean under a log link?",
+            "It multiplies the mean by $e^d$."
+          ]
+        ],
+        "task": "A model has $\\log E[Y\\mid x]=\\log 3+x\\log 2$. Enter the expected count at $x=3$.",
+        "answers": [
+          "24"
+        ],
+        "solution": "Exponentiating gives $3(2^x)$. At $x=3$ this equals $3(8)=24$."
+      },
+      {
+        "id": "offset",
+        "title": "Modeling rates with exposure offsets",
+        "source": "https://en.wikipedia.org/wiki/Poisson_regression",
+        "lesson": "A Poisson log-linear model can compare event rates over unequal exposure. Writing $\\log E[Y_i]=\\log t_i+b+wx_i$ fixes the coefficient of log exposure at one. This known contribution is an offset. With a rate of $0.4$ events per hour over five hours the expected count is $2$. Doubling exposure doubles the expectation without changing the rate. Zero exposure requires separate handling because its logarithm is undefined.",
+        "cards": [
+          [
+            "What distinguishes an offset from an ordinary fitted predictor?",
+            "Its coefficient is fixed at one."
+          ],
+          [
+            "Which offset represents positive exposure $t$ in a Poisson model with a log link?",
+            "$\\log t$."
+          ]
+        ],
+        "task": "Two sensors share a baseline rate of three events per hour. A feature multiplies this rate by $1.5$ for the second sensor. Enter its expected count over four hours.",
+        "answers": [
+          "18"
+        ],
+        "solution": "The second rate is $3(1.5)=4.5$ per hour. The four-hour expectation is $4(4.5)=18$ events."
+      },
+      {
+        "id": "loss",
+        "title": "Binary log loss and separation",
+        "source": "https://en.wikipedia.org/wiki/Cross-entropy",
+        "lesson": "For a binary outcome $y$ and predicted success probability $p$, the negative log likelihood is $-y\\log p-(1-y)\\log(1-p)$ for $0<p<1$. A recorded success costs $-\\log p$, so confident errors incur large losses. If all observations with $x>0$ succeed and all with $x<0$ fail, with no zeros, an intercept-free logistic slope can grow without bound while improving the fit. This separation prevents a finite maximum likelihood estimate. A positive quadratic penalty on the slope controls it.",
+        "cards": [
+          [
+            "What binary log loss does an observed failure incur at predicted success probability $p$?",
+            "$-\\log(1-p)$."
+          ],
+          [
+            "What fitting problem can complete separation create in unpenalized logistic regression?",
+            "No finite maximum likelihood estimate exists."
+          ]
+        ],
+        "task": "Two independent outcomes are success then failure, with predicted success probabilities $0.75$ and $0.2$. Enter the joint probability whose negative natural logarithm gives total log loss.",
+        "answers": [
+          "0.6",
+          "0.60"
+        ],
+        "solution": "The realized outcomes receive probabilities $0.75$ and $1-0.2=0.8$. Their product is $0.6$."
+      },
+      {
+        "id": "calibration",
+        "title": "Calibration and proper scoring",
+        "source": "https://en.wikipedia.org/wiki/Brier_score",
+        "lesson": "A calibrated forecast of $p$ corresponds to an event frequency of $p$ among cases receiving that probability. The binary Brier score averages $(p-y)^2$ across predictions. For a true probability $q$, expected score equals $(p-q)^2+q(1-q)$, uniquely minimized at $p=q$. At $q=0.8$, always forecasting $0.6$ adds $0.04$ to the best expected score. Matching overall event frequency alone can hide overprediction and underprediction in different groups.",
+        "cards": [
+          [
+            "Which event frequency defines calibration for cases assigned forecast probability $p$?",
+            "$p$."
+          ],
+          [
+            "How is the binary Brier score computed for observed outcomes?",
+            "Average the squared differences between predicted probabilities and binary outcomes."
+          ]
+        ],
+        "task": "Four cases all receive probability $0.7$ and outcomes are $1,1,1,0$. Enter their mean binary Brier score as a decimal.",
+        "answers": [
+          "0.19"
+        ],
+        "solution": "The three successes contribute $3(0.3)^2$ and the failure contributes $0.7^2$. Dividing $0.76$ by four gives $0.19$."
+      },
+      {
+        "id": "ranking",
+        "title": "Evaluating a ranking independent of a cutoff",
+        "source": "https://en.wikipedia.org/wiki/Receiver_operating_characteristic",
+        "lesson": "The receiver operating characteristic curve plots the true positive rate against the false positive rate as a score threshold varies. Its area, AUC, equals the probability a random positive outranks a random negative, giving half credit to ties. Positive scores $0.9,0.5$ and negative scores $0.5,0.2$ give three wins and one tie, hence $3.5/4=0.875$. Any strictly increasing rescaling preserves that ordering but can change the numerical probabilities and calibration.",
+        "cards": [
+          [
+            "Which two rates appear on a receiver operating characteristic curve?",
+            "True positive rate against false positive rate."
+          ],
+          [
+            "How much credit does a tied positive-negative score pair receive in ordinary empirical AUC?",
+            "One half."
+          ]
+        ],
+        "task": "Positive scores are $8,4,3$ and negative scores are $6,2$. Enter the empirical AUC as a reduced fraction.",
+        "answers": [
+          "2/3"
+        ],
+        "solution": "The positives win $2,1,1$ comparisons respectively. That gives $4$ wins across $6$ pairs, or $2/3$."
+      },
+      {
+        "id": "trees",
+        "title": "Splitting a classification tree",
+        "source": "https://en.wikipedia.org/wiki/Decision_tree_learning",
+        "lesson": "A classification tree sends observations to different leaves through feature splits. For a binary leaf with success fraction $p$, Gini impurity is $2p(1-p)$. A split’s gain subtracts the size-weighted child impurity from the parent impurity. Splitting a balanced node into equally sized groups with fractions $0.2$ and $0.8$ gives gain $0.5-0.32=0.18$. Choosing splits on training data favors chance patterns in small leaves. Validation helps select a depth limit.",
+        "cards": [
+          [
+            "Which binary class proportion maximizes Gini impurity?",
+            "$p=0.5$."
+          ],
+          [
+            "How are child impurities weighted in the Gini gain of a classification split?",
+            "By each child’s share of the parent’s observations."
+          ]
+        ],
+        "task": "A node has four successes and four failures. A split sends two successes alone to the left child and all remaining observations right. Enter the size-weighted Gini impurity after splitting as a reduced fraction.",
+        "answers": [
+          "1/3"
+        ],
+        "solution": "The left child is pure. The right success fraction is $2/6$, giving impurity $4/9$. Weighting by $6/8$ yields $1/3$."
+      }
+    ]
+  },
+  "data-bayes": {
+    "title": "Bayesian Inference, Decisions and Prediction",
+    "outcome": "Update competing models and derive predictions that account for parameter uncertainty.",
+    "units": [
+      {
+        "id": "weights",
+        "title": "Updating a finite prior",
+        "source": "https://en.wikipedia.org/wiki/Bayesian_inference",
+        "lesson": "A finite prior assigns probabilities to possible parameter values. Multiply each prior weight by the probability of the observed evidence under that parameter. Divide by the total weight, provided it is positive. Two machines are equally likely sources, with probabilities $0.2$ and $0.6$ of a blue mark. After a blue mark their weights $0.1,0.3$ normalize to $0.25,0.75$. An alternative given zero prior weight cannot acquire positive weight by this update.",
+        "cards": [
+          [
+            "What normalizes the unscaled posterior weights in a finite Bayesian update?",
+            "The sum of prior probabilities times their respective evidence likelihoods."
+          ],
+          [
+            "What happens to a zero prior weight under an ordinary Bayesian update with positive evidence probability?",
+            "It remains zero."
+          ]
+        ],
+        "task": "Two possible event rates are $0.2$ and $0.8$, with prior weights $0.6$ and $0.4$. Observe one success. Enter the posterior weight of the larger rate as a reduced fraction.",
+        "answers": [
+          "8/11"
+        ],
+        "solution": "The weights become $0.6(0.2)=0.12$ and $0.4(0.8)=0.32$. Normalize the second by $0.44$ to obtain $8/11$."
+      },
+      {
+        "id": "odds",
+        "title": "Comparing models by marginal evidence",
+        "source": "https://en.wikipedia.org/wiki/Bayes_factor",
+        "lesson": "Posterior odds for model A against B equal prior odds times the Bayes factor $P(D\\mid A)/P(D\\mid B)$ for data $D$ with positive probabilities. Each model probability averages likelihood over that model’s parameter prior. This differs from choosing its best-fitting parameter. With starting odds $1:4$ and Bayes factor $6$, the updated odds are $6:4$, yielding probability $0.6$ for A when the two models exhaust possibilities.",
+        "cards": [
+          [
+            "Which ratio defines the Bayes factor for model A against B?",
+            "The marginal evidence probability under A divided by that under B."
+          ],
+          [
+            "How do prior odds and a Bayes factor combine?",
+            "Multiply them to obtain posterior odds in the same direction."
+          ]
+        ],
+        "task": "Exactly two models have prior probabilities $0.25$ for A and $0.75$ for B. After observing the data, A has posterior probability $0.8$. Enter the implied Bayes factor for A against B.",
+        "answers": [
+          "12"
+        ],
+        "solution": "Prior odds are $1/3$ and posterior odds are $4$. Their ratio is $4/(1/3)=12$."
+      },
+      {
+        "id": "normal",
+        "title": "Combining independent normal information",
+        "source": "https://en.wikipedia.org/wiki/Conjugate_prior",
+        "lesson": "For a normal mean $\\theta$ with prior mean $m$ and variance $v>0$, observe $y$ normally distributed around $\\theta$ with known variance $s^2>0$. Multiplying densities adds quadratic terms. Completing the square gives posterior precision $1/v+1/s^2$, where precision is reciprocal variance. The posterior mean is $(m/v+y/s^2)/(1/v+1/s^2)$. With $m=6,v=4,y=10,s^2=1$ the mean becomes $9.2$. The more precise observation receives greater weight.",
+        "cards": [
+          [
+            "What is precision for a positive-variance normal distribution?",
+            "The reciprocal of its variance."
+          ],
+          [
+            "How do normal prior precision and independent normal measurement precision determine posterior precision for a common mean?",
+            "They add."
+          ]
+        ],
+        "task": "A normal prior has mean $20$ and variance $9$. One independent normal measurement centered on the parameter gives $7$ with known variance $4$. Enter the posterior mean.",
+        "answers": [
+          "11"
+        ],
+        "solution": "The prior and measurement weights are $4/13$ and $9/13$. Their weighted mean is $(80+63)/13=11$."
+      },
+      {
+        "id": "poisson",
+        "title": "Gamma updating with unequal observation time",
+        "source": "https://en.wikipedia.org/wiki/Gamma_distribution",
+        "lesson": "A gamma prior for a positive rate $\\lambda$ has density proportional to $\\lambda^{a-1}e^{-b\\lambda}$ with shape $a>0$, rate $b>0$ and mean $a/b$. Observing $k$ Poisson events over fixed exposure $t$ contributes a factor proportional to $\\lambda^k e^{-t\\lambda}$. The posterior therefore has shape $a+k$ and rate $b+t$. Starting at shape $3$ and rate $2$, nine events in four hours give posterior mean $12/6=2$ events per hour.",
+        "cards": [
+          [
+            "Which gamma parameter increases by the Poisson event count under shape-rate conjugacy?",
+            "The shape."
+          ],
+          [
+            "How does the gamma prior rate parameter change after observing a Poisson count over exposure $t$?",
+            "It increases by $t$."
+          ]
+        ],
+        "task": "A Poisson event rate per hour has gamma prior shape $4$ and rate $3$. Observe $10$ events in $5$ hours. Enter the posterior expected number of events in the next four hours as a number.",
+        "answers": [
+          "7"
+        ],
+        "solution": "The posterior mean rate is $(4+10)/(3+5)=14/8$. Multiply by four hours to obtain seven expected events."
+      },
+      {
+        "id": "loss",
+        "title": "Point estimates under competing losses",
+        "source": "https://en.wikipedia.org/wiki/Bayes_estimator",
+        "lesson": "A Bayes action minimizes expected loss under the posterior. Squared error selects the posterior mean because the expected loss equals posterior variance plus squared distance to that mean. Absolute error selects a posterior median since moving toward the heavier side reduces expected absolute loss. For possible values $0,10$ with probabilities $0.8,0.2$, squared loss selects $2$ and absolute loss selects zero. A posterior summary should reflect how errors matter for the decision.",
+        "cards": [
+          [
+            "Which posterior summary minimizes expected squared error when the second moment is finite?",
+            "The posterior mean."
+          ],
+          [
+            "Which posterior summary minimizes expected absolute error when the first absolute moment is finite?",
+            "A posterior median."
+          ]
+        ],
+        "task": "Demand can be $2,5,20$ units with posterior probabilities $0.3,0.5,0.2$. Enter the squared-loss action minus the absolute-loss action in units as a decimal.",
+        "answers": [
+          "2.1"
+        ],
+        "solution": "The mean is $0.6+2.5+4=7.1$, while cumulative probability passes one half at $5$. The difference is $2.1$ units."
+      },
+      {
+        "id": "predictive",
+        "title": "Mixtures and predictive uncertainty",
+        "source": "https://en.wikipedia.org/wiki/Posterior_predictive_distribution",
+        "lesson": "The posterior predictive law averages conditional future distributions over the posterior. If $Y$ given $\\theta$ has mean $\\theta$ and constant variance $v$, predictive variance is $v+\\operatorname{Var}(\\theta\\mid D)$ after observing data $D$. This follows by splitting deviations into future noise and uncertainty about the mean. With measurement variance $4$ and posterior variance $1$, the prediction variance is $5$. Substituting only a point estimate into the future model would leave out the second contribution.",
+        "cards": [
+          [
+            "What distributions are averaged to obtain a posterior predictive distribution?",
+            "Future outcome distributions conditional on parameter values, weighted by the posterior."
+          ],
+          [
+            "What extra variance appears beyond fixed future noise variance when the conditional mean is uncertain?",
+            "The posterior variance of the conditional mean."
+          ]
+        ],
+        "task": "A future count conditional on rate $\\lambda$ follows a Poisson law with mean and variance $\\lambda$. Its rate posterior has mean $6$ and variance $2.5$. Enter the predictive count variance as a decimal.",
+        "answers": [
+          "8.5"
+        ],
+        "solution": "Average conditional variance is $E[\\lambda\\mid D]=6$. Variance of the conditional mean adds $2.5$, giving $8.5$."
+      }
+    ]
+  },
+  "data-time": {
+    "title": "Time Series Modelling and Forecast Evaluation",
+    "outcome": "Identify temporal structure and compare forecasts at realistic prediction horizons.",
+    "units": [
+      {
+        "id": "differences",
+        "title": "Trend and seasonal differencing",
+        "source": "https://en.wikipedia.org/wiki/Stationary_process",
+        "lesson": "Weak stationarity requires finite variance, a constant mean and covariance depending only on time separation. A deterministic trend in the mean breaks stationarity. First differences $\\Delta Y_t=Y_t-Y_{t-1}$ turn a linear trend into a constant. For repeating quarterly effects, subtracting $Y_{t-4}$ removes the shared seasonal component. If annual growth is fixed at six units, a quarterly series with that growth and an unchanged seasonal pattern has seasonal differences of six. Differencing can also introduce dependence into noise.",
+        "cards": [
+          [
+            "What must determine the covariance of two observations in a weakly stationary process?",
+            "Their time separation alone."
+          ],
+          [
+            "Which subtraction removes a stable additive seasonal pattern of period $m$?",
+            "$Y_t-Y_{t-m}$."
+          ]
+        ],
+        "task": "A monthly series follows $Y_t=100+3t+s_t$, where $s_t=s_{t-12}$. Enter the lag-twelve difference $Y_{24}-Y_{12}$.",
+        "answers": [
+          "36"
+        ],
+        "solution": "The seasonal terms cancel along with the intercept. The trend contributes $3(24-12)=36$."
+      },
+      {
+        "id": "acf",
+        "title": "Autocorrelation and moving averages",
+        "source": "https://en.wikipedia.org/wiki/Moving-average_model",
+        "lesson": "Lag-$k$ autocorrelation of a weakly stationary process is its lag-$k$ covariance divided by its positive variance. Let $Y_t=\\varepsilon_t+\\theta\\varepsilon_{t-1}$ with independent zero-mean shocks of variance $\\sigma^2>0$. Adjacent values share one shock, giving covariance $\\theta\\sigma^2$ and marginal variance $(1+\\theta^2)\\sigma^2$. For $\\theta=1$, lag-one correlation is $1/2$. Lags beyond one share no shocks, so their correlations vanish. This moving-average model uses past shocks, unlike a rolling average of observations.",
+        "cards": [
+          [
+            "What normalizes an autocovariance into an autocorrelation for a stationary scalar series?",
+            "The marginal variance."
+          ],
+          [
+            "Which lags beyond zero can have nonzero autocorrelation in a first-order moving-average model with independent shocks?",
+            "Only lag one in absolute value."
+          ]
+        ],
+        "task": "Let $Y_t=\\varepsilon_t-0.5\\varepsilon_{t-1}$ for independent mean-zero shocks of common positive variance. Enter the lag-one autocorrelation as a decimal.",
+        "answers": [
+          "-0.4",
+          "-2/5"
+        ],
+        "solution": "Cancel the common shock variance from the covariance and variance. The ratio is $-0.5/(1+0.25)=-0.4$."
+      },
+      {
+        "id": "smoothing",
+        "title": "Tracking a changing level",
+        "source": "https://en.wikipedia.org/wiki/Exponential_smoothing",
+        "lesson": "Simple exponential smoothing updates a level $L_t=\\alpha Y_t+(1-\\alpha)L_{t-1}$ for $0<\\alpha\\le1$. The next forecast equals this new level. Equivalently, adjust the old level by $\\alpha$ times the latest forecast error. Starting at $20$, a reading of $28$ and $\\alpha=0.25$ move the forecast to $22$. Earlier observations receive geometrically decreasing weights. A large $\\alpha$ reacts quickly but transmits more short-term noise. This basic version forecasts a flat future path.",
+        "cards": [
+          [
+            "How does simple exponential smoothing turn the latest forecast error into a level adjustment?",
+            "Multiply the error by the smoothing coefficient."
+          ],
+          [
+            "What forecast path does simple exponential smoothing produce beyond the last observation?",
+            "A constant path at the last updated level."
+          ]
+        ],
+        "task": "Begin with level $30$ and use $\\alpha=0.4$. The next readings are $20$ and $36$ in that order. Enter the forecast immediately after both updates.",
+        "answers": [
+          "30"
+        ],
+        "solution": "The first update is $30+0.4(20-30)=26$. The second is $26+0.4(36-26)=30$."
+      },
+      {
+        "id": "random-walk",
+        "title": "Forecast uncertainty across horizons",
+        "source": "https://en.wikipedia.org/wiki/Random_walk",
+        "lesson": "For a random walk $Y_t=Y_{t-1}+d+\\varepsilon_t$, take known drift $d$ and independent zero-mean shocks of variance $\\sigma^2$. The $h$-step forecast from today’s value is $Y_t+hd$. Forecast error adds $h$ future shocks, so variance is $h\\sigma^2$. At drift $2$, current level $40$ and shock standard deviation $3$, the four-step forecast is $48$ with standard error $6$. Uncertainty keeps growing even when the drift is known.",
+        "cards": [
+          [
+            "How far does a known drift $d$ shift an $h$-step random walk forecast from today’s level?",
+            "$hd$."
+          ],
+          [
+            "What is the $h$-step random walk forecast variance for independent shocks with variance $\\sigma^2$ and known drift?",
+            "$h\\sigma^2$."
+          ]
+        ],
+        "task": "A random walk starts at $100$ with known drift $-1$ per step and independent shocks of standard deviation $2$. Enter its nine-step forecast plus two forecast standard errors.",
+        "answers": [
+          "103"
+        ],
+        "solution": "The point forecast is $100-9=91$. Standard error is $2\\sqrt9=6$, giving $91+12=103$."
+      },
+      {
+        "id": "backtest",
+        "title": "Designing a rolling forecast evaluation",
+        "source": "https://en.wikipedia.org/wiki/Time_series_cross-validation",
+        "lesson": "To evaluate horizon $h$, select forecast origins $t$ with outcomes available at $t+h$. Fit only from observations available through $t$. An expanding window keeps earlier records while a sliding window drops old ones. For $24$ observations indexed from one, a first origin of $12$ and horizon $3$ permit origins $12$ through $21$ inclusive. That gives ten forecast errors. Overlapping forecast windows can make these errors dependent, even when later shocks are independent.",
+        "cards": [
+          [
+            "Which outcome index evaluates a horizon-$h$ forecast issued at origin $t$?",
+            "$t+h$."
+          ],
+          [
+            "How does a fixed-length sliding training window change as the forecast origin advances one step?",
+            "It adds the newest observation and drops the oldest one."
+          ]
+        ],
+        "task": "A series covers times $1$ through $48$. Issue forecasts at every integer origin starting at $20$ for horizon $6$. Enter the count with observed target values.",
+        "answers": [
+          "23"
+        ],
+        "solution": "The last valid origin is $48-6=42$. Inclusive counting gives $42-20+1=23$ forecast errors."
+      },
+      {
+        "id": "scaled",
+        "title": "Comparing forecasts across scales",
+        "source": "https://en.wikipedia.org/wiki/Mean_absolute_scaled_error",
+        "lesson": "Mean absolute scaled error divides test mean absolute error by a baseline error computed from training data. For a nonseasonal series, use the mean absolute consecutive difference from training, provided it is positive. Training values $5,7,6,9$ give scale $(2+1+3)/3=2$. Test errors $-1,2$ give score $1.5/2=0.75$. A score below one indicates lower error than the training benchmark. A separate test comparison is needed to claim superiority on those same dates.",
+        "cards": [
+          [
+            "What training quantity scales ordinary nonseasonal mean absolute scaled error?",
+            "The mean absolute consecutive difference."
+          ],
+          [
+            "What makes the ordinary nonseasonal scaled error undefined for a constant training series?",
+            "Its scaling denominator is zero."
+          ]
+        ],
+        "task": "Training observations are $10,14,12,18$. Three test forecasts have errors $-2,1,3$. Enter nonseasonal mean absolute scaled error as a decimal.",
+        "answers": [
+          "0.5",
+          "1/2"
+        ],
+        "solution": "The training scale is $(4+2+6)/3=4$. Mean absolute test error is $(2+1+3)/3=2$, giving $2/4=0.5$."
+      }
+    ]
+  },
+  "data-project": {
+    "title": "Undergraduate Research Project in Experimental Data Science",
+    "outcome": "Audit a randomized field trial from assignment and record linkage to sensitivity and reporting.",
+    "units": [
+      {
+        "id": "target",
+        "title": "Choosing a site-level target",
+        "source": "https://en.wikipedia.org/wiki/Estimand",
+        "lesson": "A refill program is assigned to whole buildings. Define the outcome as the fraction of eligible visits that include a refill during a fixed week. An equal-building target averages building fractions while an equal-visit target pools counts. With $9$ refills in $10$ visits and $30$ in $100$, the two summaries are $0.6$ and $39/110$. Choose based on whether the question concerns a typical building or a typical visit. Prespecify how to handle a building with no eligible visits.",
+        "cards": [
+          [
+            "Which denominator defines a building’s refill fraction during a fixed observation window?",
+            "The number of eligible visits in that building during the window."
+          ],
+          [
+            "How does an equal-building target weight sites of different sizes?",
+            "Each eligible building receives the same weight."
+          ]
+        ],
+        "task": "Three buildings show $10$ refills in $20$ eligible visits, $24$ in $30$ and $20$ in $50$. Enter the equal-building fraction minus the pooled visit fraction in percentage points to two decimal places.",
+        "answers": [
+          "2.67"
+        ],
+        "solution": "The average of $0.5,0.8,0.4$ is $1.7/3$. The pooled fraction is $54/100$. Subtraction and multiplication by $100$ give $2.67$ percentage points after rounding."
+      },
+      {
+        "id": "audit",
+        "title": "Tracing eligible visits into outcomes",
+        "source": "https://en.wikipedia.org/wiki/Data_quality",
+        "lesson": "Start with an assignment register containing one row per building. Keep a visit identifier to recognize duplicate logs and use a fixed eligibility window. Then classify each eligible visit by whether at least one valid refill occurred. Three events on a single visit contribute one success. With $100$ eligible visits, $35$ valid events and $5$ events beyond the first on their respective visits, there are $30$ successful visits. Reconcile this total with the site summaries before comparing arms.",
+        "cards": [
+          [
+            "What does the indicator of at least one refill count when several valid refills occur on one visit?",
+            "One successful visit."
+          ],
+          [
+            "Which record anchors the analysis so assigned buildings with no logged visits remain visible?",
+            "The building assignment register."
+          ]
+        ],
+        "task": "A site records $80$ eligible visits. Of $39$ refill events, three are outside the window. Among the valid events, four visits have exactly two events and the others have one each. Enter the eligible visit success percentage as a number.",
+        "answers": [
+          "40"
+        ],
+        "solution": "There are $36$ valid events. Four are repeats within successful visits, leaving $32$ distinct successes. The rate is $100(32/80)=40$ percent."
+      },
+      {
+        "id": "contrast",
+        "title": "Subtracting baseline imbalances",
+        "source": "https://en.wikipedia.org/wiki/Difference_in_differences",
+        "lesson": "Consider a prespecified change score, post-period fraction minus baseline fraction. A treated site rises from $0.4$ to $0.6$, while its paired control rises from $0.3$ to $0.45$. The difference in changes is $0.20-0.15=0.05$, or five percentage points. Baseline subtraction can improve precision when the periods are strongly correlated. In an observational study this contrast requires additional assumptions for causal interpretation, including parallel untreated trends. A second time point alone cannot establish that condition.",
+        "cards": [
+          [
+            "How is a treated-minus-control difference in changes formed?",
+            "Subtract the control change from the treated change."
+          ],
+          [
+            "Which trend assumption supports a causal difference-in-differences interpretation in a nonrandomized study?",
+            "Parallel trends in untreated potential outcomes."
+          ]
+        ],
+        "task": "A treated building changes from $52$ to $65$ percent. A control building changes from $48$ to $54$ percent. Enter the treated-minus-control difference in changes in percentage points.",
+        "answers": [
+          "7"
+        ],
+        "solution": "The treated increase is $13$ points and the control increase is $6$. Subtracting gives $7$ percentage points."
+      },
+      {
+        "id": "missing",
+        "title": "Stress-testing incomplete logs",
+        "source": "https://en.wikipedia.org/wiki/Sensitivity_analysis",
+        "lesson": "Separate observed failures from eligible visits whose outcome is missing. To bound a treated-minus-control rate difference, make the treated missing outcomes failures and control missing outcomes successes for the lower bound. Reverse these assignments for the upper bound. With $100$ eligible visits per arm, $60$ treated successes and $50$ control successes, each arm missing five outcomes, possible differences span $5$ to $15$ percentage points. This challenges an apparent gain without assuming missing outcomes resemble recorded ones.",
+        "cards": [
+          [
+            "Which missing-outcome assignment minimizes a treated-minus-control success difference?",
+            "Failures in treatment and successes in control."
+          ],
+          [
+            "What denominator stays fixed when bounding success rates among all eligible visits with missing outcomes?",
+            "The full eligible visit count in each arm."
+          ]
+        ],
+        "task": "Treatment has $50$ eligible visits, $30$ known successes and $6$ missing outcomes. Control has $80$ eligible visits, $40$ known successes and $12$ missing outcomes. Enter the lower bound on treatment minus control in percentage points.",
+        "answers": [
+          "-5"
+        ],
+        "solution": "The smallest treatment rate is $30/50=0.60$. The largest control rate is $52/80=0.65$. Difference is $-0.05$, or $-5$ points."
+      },
+      {
+        "id": "influence",
+        "title": "Checking whether one block drives a conclusion",
+        "source": "https://en.wikipedia.org/wiki/Influential_observation",
+        "lesson": "A paired analysis gives one contrast per independent block. To assess dependence on any one block, recompute the mean after deleting each whole block. For contrasts $8,2,-1$ percentage points, the overall mean is $3$. Omitting $8$ gives $0.5$ and omitting $-1$ gives $5$. Report the range along with the original analysis. A large change prompts inspection of that block’s records and context. It gives no automatic license to drop a valid result.",
+        "cards": [
+          [
+            "Which observations are removed together in a leave-one-block-out sensitivity check?",
+            "All observations in the omitted block."
+          ],
+          [
+            "How do you compute an equal-block mean after removing contrast $d$ from $k>1$ blocks with sum $S$?",
+            "$(S-d)/(k-1)$."
+          ]
+        ],
+        "task": "A pilot reports block contrasts $11,3,-4,-2$ percentage points. Enter the smallest leave-one-block-out mean in percentage points.",
+        "answers": [
+          "-1"
+        ],
+        "solution": "Removing the largest contrast gives the smallest remaining sum. The remaining contrasts sum to $-3$, giving mean $-1$."
+      },
+      {
+        "id": "release",
+        "title": "Separating statistical and practical success",
+        "source": "https://en.wikipedia.org/wiki/Confidence_interval",
+        "lesson": "A decision rule can require evidence of a benefit exceeding a meaningful threshold. Suppose the registered minimum worthwhile gain is $4$ percentage points and the rule requires a lower confidence bound strictly above it. A result of $7$ with interval $[2,12]$ supports a positive gain at the corresponding confidence level, yet fails the adoption criterion. Archive the eligibility query, exclusions, original assignments and uncertainty method so another analyst can reproduce this distinction.",
+        "cards": [
+          [
+            "Which endpoint tests whether an entire confidence interval exceeds a minimum benefit?",
+            "The lower endpoint."
+          ],
+          [
+            "What happens under a strict benefit rule when the lower confidence bound equals the adoption threshold?",
+            "The threshold is not exceeded."
+          ]
+        ],
+        "task": "A project requires a lower bound strictly greater than $3$ percentage points. Use a symmetric interval with fixed half-width $2.4$ points. Enter the smallest whole-number point estimate meeting the rule in percentage points.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The condition is $\\hat d-2.4>3$, or $\\hat d>5.4$. Six is the smallest eligible integer."
+      }
+    ]
+  }
+}

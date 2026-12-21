@@ -1670,5 +1670,452 @@
         "solution": "The products are $2,4,0\\,\\mathrm{V}^2$. Their mean is $6/3=2\\,\\mathrm{V}^2$. This motivates testing a model with a delayed term on fresh data."
       }
     ]
+  },
+  "ee-probability": {
+    "title": "Probability and Random Signals",
+    "outcome": "Model uncertain events, correlated noise and the power spectrum of a random signal.",
+    "units": [
+      {
+        "id": "bayes",
+        "title": "Conditioning a detector reading",
+        "source": "https://en.wikipedia.org/wiki/Bayes%27_theorem",
+        "lesson": "A detector may report a pulse when none arrived. Let $S$ denote signal present and $A$ an alert. The probability of a genuine signal given an alert is $P(S|A)=P(A|S)P(S)/P(A)$. Suppose one in ten slots contains a signal, detected with probability $0.9$, and empty slots trigger with probability $0.1$. Genuine and false alerts then each occupy $0.09$ of all slots. Only half the alerts indicate signals.",
+        "cards": [
+          [
+            "What joint probability appears in the numerator of $P(S|A)$ when the denominator is $P(A)$?",
+            "$P(S\\cap A)$."
+          ],
+          [
+            "How is total alert probability obtained from genuine and false alert events?",
+            "Add the two mutually exclusive event probabilities."
+          ]
+        ],
+        "task": "A pulse occurs in $20\\%$ of slots. A detector reports $80\\%$ of true pulses and alerts in $5\\%$ of empty slots. Enter the probability a reported pulse is genuine as a decimal.",
+        "answers": [
+          "0.8",
+          "4/5"
+        ],
+        "solution": "Genuine reports occupy $0.2(0.8)=0.16$ of slots and false reports $0.8(0.05)=0.04$. The ratio is $0.16/(0.16+0.04)=0.8$."
+      },
+      {
+        "id": "moments",
+        "title": "Random voltage and load power",
+        "source": "https://en.wikipedia.org/wiki/Expected_value",
+        "lesson": "A random voltage $X$ has mean $\\mu=E[X]$ and variance $\\sigma^2=E[(X-\\mu)^2]$. Expanding the square gives $E[X^2]=\\mu^2+\\sigma^2$. A resistor of resistance $R$ therefore receives mean power $(\\mu^2+\\sigma^2)/R$. Equally probable voltages $+2\\,\\mathrm{V}$ and $-2\\,\\mathrm{V}$ give zero mean but $4\\,\\mathrm{W}$ in $1\\,\\Omega$. Squaring the average voltage would miss the fluctuation contribution.",
+        "cards": [
+          [
+            "What relation links voltage mean square to its mean and variance?",
+            "$E[X^2]=\\mu^2+\\sigma^2$."
+          ],
+          [
+            "Which voltage statistic divided by resistance gives expected resistive power?",
+            "Mean square voltage."
+          ]
+        ],
+        "task": "A random source across $10\\,\\Omega$ has voltage mean $3\\,\\mathrm{V}$ and standard deviation $4\\,\\mathrm{V}$. Enter expected load power in watts.",
+        "answers": [
+          "2.5",
+          "5/2"
+        ],
+        "solution": "The mean square is $3^2+4^2=25\\,\\mathrm{V}^2$. Divide by $10\\,\\Omega$ to get $2.5\\,\\mathrm{W}$."
+      },
+      {
+        "id": "covariance",
+        "title": "Combining correlated channel errors",
+        "source": "https://en.wikipedia.org/wiki/Covariance",
+        "lesson": "Covariance $C=E[(X-E[X])(Y-E[Y])]$ measures signed cofluctuation. A differential reading has variance $\\sigma_X^2+\\sigma_Y^2-2C$. Positive covariance helps common-mode subtraction. If both channels have variance $9\\,\\mathrm{mV}^2$ and covariance $7\\,\\mathrm{mV}^2$, the difference has variance $4\\,\\mathrm{mV}^2$. Assuming independence would instead predict $18\\,\\mathrm{mV}^2$. Zero covariance alone does not generally imply independence because nonlinear dependence can remain.",
+        "cards": [
+          [
+            "What covariance term enters the variance of a difference $X-Y$?",
+            "$-2\\operatorname{Cov}(X,Y)$."
+          ],
+          [
+            "Which covariance sign reduces differential noise variance compared with uncorrelated channels of equal individual variance?",
+            "Positive."
+          ]
+        ],
+        "task": "Two channel errors have standard deviations $3$ and $5\\,\\mathrm{mV}$ and covariance $9\\,\\mathrm{mV}^2$. Enter the standard deviation of their difference in millivolts.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The variance is $9+25-18=16\\,\\mathrm{mV}^2$. Its square root is $4\\,\\mathrm{mV}$."
+      },
+      {
+        "id": "stationary",
+        "title": "Lag and autocorrelation",
+        "source": "https://en.wikipedia.org/wiki/Autocorrelation",
+        "lesson": "A real wide-sense stationary sequence has constant mean, finite second moment and autocorrelation $R[k]=E[x[n]x[n-k]]$ depending only on lag. At zero lag $R[0]$ gives mean square. For $x[n]=w[n]+w[n-1]$ built from independent zero-mean unit-variance samples, $R[0]=2$. Consecutive outputs share one noise sample, giving $R[1]=1$. Lags beyond one share no samples and yield zero correlation in this model.",
+        "cards": [
+          [
+            "What is the zero-lag autocorrelation of a real wide-sense stationary process?",
+            "Its mean square value."
+          ],
+          [
+            "Which index can affect the autocorrelation of a wide-sense stationary sequence?",
+            "The lag between samples."
+          ]
+        ],
+        "task": "Let $x[n]=2w[n]-w[n-1]$ where independent $w$ samples have zero mean and variance $3$. Enter $E[x[n]x[n-1]]$ as a signed number.",
+        "answers": [
+          "-6"
+        ],
+        "solution": "Only $w[n-1]$ occurs in both factors. Its coefficients multiply to $-2$. Multiplying by its second moment gives $-6$."
+      },
+      {
+        "id": "spectrum",
+        "title": "Power spectral density after filtering",
+        "source": "https://en.wikipedia.org/wiki/Spectral_density",
+        "lesson": "For a stationary input with power spectral density $S_x(f)$, a stable linear time-invariant filter produces $S_y(f)=|H(f)|^2S_x(f)$. Each spectral voltage amplitude is multiplied by $H$, so its power receives the squared magnitude. Integrate the output density over the stated frequency convention to obtain mean square. Flat one-sided density $2\\,\\mu\\mathrm{V}^2/\\,\\mathrm{Hz}$ over $10\\,\\mathrm{Hz}$ at voltage gain three gives $180\\,\\mu\\mathrm{V}^2$. A two-sided density needs both frequency halves.",
+        "cards": [
+          [
+            "How does an LTI filter scale input power spectral density at frequency $f$?",
+            "By $|H(f)|^2$."
+          ],
+          [
+            "What does the positive-frequency integral of a one-sided voltage power spectral density give?",
+            "Mean square voltage."
+          ]
+        ],
+        "task": "An ideal filter passes only $50$ to $150\\,\\mathrm{Hz}$ with voltage gain two. Input one-sided voltage density is $1\\,\\mu\\mathrm{V}^2/\\,\\mathrm{Hz}$ throughout that band. Enter output RMS voltage in microvolts.",
+        "answers": [
+          "20"
+        ],
+        "solution": "Bandwidth is $100\\,\\mathrm{Hz}$. Squared gain is four, giving $400\\,\\mu\\mathrm{V}^2$ output mean square. Its square root is $20\\,\\mu\\mathrm{V}$."
+      }
+    ]
+  },
+  "ee-architecture": {
+    "title": "Computer Organization and Processor Architecture",
+    "outcome": "Trace instruction execution and predict how memory and pipeline choices affect performance.",
+    "units": [
+      {
+        "id": "registers",
+        "title": "State updates in a processor",
+        "source": "https://en.wikipedia.org/wiki/Central_processing_unit",
+        "lesson": "An instruction specifies an operation and operands, often held in fast storage called registers. A register addition reads two old values and writes their sum to a destination. With $r_1=3$ and $r_2=5$, updating $r_1\\leftarrow r_1+r_2$ yields eight. A subsequent subtraction reading $r_1$ needs the new value. The program counter normally advances by instruction length in bytes unless the instruction redirects execution.",
+        "cards": [
+          [
+            "Which processor register tracks instruction addresses for sequencing?",
+            "The program counter."
+          ],
+          [
+            "What determines a sequential program counter increment in byte-addressed memory?",
+            "The instruction length in bytes."
+          ]
+        ],
+        "task": "A byte-addressed machine starts at address $120$. It completes three sequential four-byte instructions with no branches. Enter the address of the next instruction in decimal.",
+        "answers": [
+          "132"
+        ],
+        "solution": "Three instructions occupy $3(4)=12$ bytes, moving the program counter from $120$ to $132$."
+      },
+      {
+        "id": "datapath",
+        "title": "Addressing array elements",
+        "source": "https://en.wikipedia.org/wiki/Addressing_mode",
+        "lesson": "In byte-addressed memory, consecutive array elements of width $w$ bytes start at addresses $B+iw$ for zero-based index $i$ and base $B$. A load reads memory into a register. A store transfers a register value into memory. For eight-byte values starting at address $200$, index three begins at $224$. The byte offset is $24$, even though only three elements precede it. Alignment rules may constrain valid bases.",
+        "cards": [
+          [
+            "What byte offset selects zero-based array index $i$ for element width $w$ bytes?",
+            "$iw$."
+          ],
+          [
+            "Which memory operation copies a register value into memory?",
+            "A store."
+          ]
+        ],
+        "task": "An array of four-byte measurements starts at byte address $1024$. A load targets address $1084$. Enter the zero-based element index in decimal.",
+        "answers": [
+          "15"
+        ],
+        "solution": "The offset is $1084-1024=60$ bytes. Dividing by four bytes per element gives index $15$."
+      },
+      {
+        "id": "performance",
+        "title": "Cycles and execution time",
+        "source": "https://en.wikipedia.org/wiki/Cycles_per_instruction",
+        "lesson": "A program executing $N$ instructions at mean cycles per instruction $C$ takes $NC/f$ seconds at clock frequency $f$. Average cycle counts must weight each instruction class by its frequency in the executed stream. If $80\\%$ of instructions take one cycle and $20\\%$ take four, the average is $1.6$ cycles. A faster clock can still yield a slower program if more instructions or stalls are needed.",
+        "cards": [
+          [
+            "How is processor execution time computed from instruction count $N$, mean cycle count $C$ per instruction and frequency $f$?",
+            "$NC/f$."
+          ],
+          [
+            "Which frequencies weight instruction classes in the mean cycles per instruction?",
+            "Their relative frequencies in the executed instruction stream."
+          ]
+        ],
+        "task": "A $100\\,\\mathrm{MHz}$ core executes one million instructions. Three quarters take one cycle and the rest take five. Enter total execution time in milliseconds.",
+        "answers": [
+          "20"
+        ],
+        "solution": "Mean cycles per instruction are $0.75+0.25(5)=2$. Two million cycles at $10^8$ cycles per second take $20\\,\\mathrm{ms}$."
+      },
+      {
+        "id": "pipeline",
+        "title": "Pipeline throughput and data hazards",
+        "source": "https://en.wikipedia.org/wiki/Instruction_pipelining",
+        "lesson": "A pipeline overlaps instruction stages. With $k$ one-cycle stages, the first result needs $k$ cycles. If one instruction enters every cycle, $N$ instructions finish in $k+N-1$ cycles before stalls. A consumer that needs an unfinished producer's value creates a data hazard. Forwarding can route a computed value before register writeback. If the value is still unavailable, insert a stall. Five stages and eight instructions need twelve ideal cycles.",
+        "cards": [
+          [
+            "How many cycles complete $N$ instructions in an initially empty ideal $k$-stage single-issue pipeline?",
+            "$k+N-1$."
+          ],
+          [
+            "What does instruction forwarding bypass in a pipeline?",
+            "The wait for an available result to be written back to a register."
+          ]
+        ],
+        "task": "A four-stage pipeline starts empty and executes $20$ instructions. Three dependencies each cause two stall cycles with no overlap. Enter total cycle count.",
+        "answers": [
+          "29"
+        ],
+        "solution": "The ideal completion time is $4+20-1=23$ cycles. Six stall cycles raise this to $29$."
+      },
+      {
+        "id": "cache",
+        "title": "Locality and average access time",
+        "source": "https://en.wikipedia.org/wiki/CPU_cache",
+        "lesson": "A cache keeps recently used memory blocks close to the processor. Reusing the same address exploits temporal locality. Reading nearby elements exploits spatial locality because one transfer fetches a whole block. For a serial lookup with hit time $t$ and additional miss penalty $P$, mean access time is $t+mP$ at miss probability $m$. A $2\\,\\mathrm{ns}$ lookup with $5\\%$ misses costing $60\\,\\mathrm{ns}$ extra averages $5\\,\\mathrm{ns}$.",
+        "cards": [
+          [
+            "What access pattern exploits spatial locality in a cache?",
+            "Reading nearby addresses within recently fetched blocks."
+          ],
+          [
+            "How does an additional miss penalty $P$ enter mean serial cache access time at miss rate $m$?",
+            "It contributes $mP$."
+          ]
+        ],
+        "task": "A cache lookup takes $3\\,\\mathrm{ns}$. On a miss, fetching the block costs another $50\\,\\mathrm{ns}$. For mean time $7\\,\\mathrm{ns}$, enter the required miss percentage without the percent sign.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The additional average delay is $4\\,\\mathrm{ns}$. Solve $50m=4$, yielding $m=0.08$ or $8\\%$."
+      }
+    ]
+  },
+  "ee-embedded": {
+    "title": "Embedded Systems and Real-Time Design",
+    "outcome": "Schedule sensor acquisition, buffering and communication against timing constraints.",
+    "units": [
+      {
+        "id": "timer",
+        "title": "Clock division and periodic events",
+        "source": "https://en.wikipedia.org/wiki/Counter_(digital)",
+        "lesson": "A timer counts clock ticks after a divider called a prescaler. With source frequency $f$ and division factor $P$, each tick lasts $P/f$. A counter visiting every value from zero through $M$ before resetting takes $M+1$ ticks per event. For $8\\,\\mathrm{MHz}$, division by eight and $M=999$, the period is $1000\\,\\mu\\mathrm{s}$. Forgetting that zero occupies a tick introduces a systematic sample-rate error.",
+        "cards": [
+          [
+            "How many timer ticks occur when a counter visits zero through $M$ inclusively once?",
+            "$M+1$."
+          ],
+          [
+            "What tick period follows from clock frequency $f$ and prescaler division factor $P$?",
+            "$P/f$."
+          ]
+        ],
+        "task": "A $16\\,\\mathrm{MHz}$ timer clock is divided by $16$. A counter visits zero through $M$ inclusively before repeating. Enter the integer $M$ needed for a $2\\,\\mathrm{kHz}$ event rate.",
+        "answers": [
+          "499"
+        ],
+        "solution": "The timer runs at $1\\,\\mathrm{MHz}$. Each event needs $1000000/2000=500$ ticks, so the final visited value is $499$."
+      },
+      {
+        "id": "interrupt",
+        "title": "Interrupt latency and deadlines",
+        "source": "https://en.wikipedia.org/wiki/Interrupt_latency",
+        "lesson": "An interrupt asks the processor to service an event. Latency is the interval from request to the start of service. Completion also includes the handler's execution time and any preemption. A $40\\,\\mu\\mathrm{s}$ deadline, $12\\,\\mu\\mathrm{s}$ worst-case latency and $20\\,\\mu\\mathrm{s}$ service leave $8\\,\\mu\\mathrm{s}$ for interference. A short average response can hide rare failures when another task temporarily blocks interrupts.",
+        "cards": [
+          [
+            "Which interval defines interrupt latency?",
+            "Time from an interrupt request to the start of its service."
+          ],
+          [
+            "What execution statistic matters for guaranteeing a hard deadline?",
+            "Worst-case response time."
+          ]
+        ],
+        "task": "An acquisition must finish within $75\\,\\mu\\mathrm{s}$. Worst-case request latency is $18\\,\\mu\\mathrm{s}$, and service itself needs $22\\,\\mu\\mathrm{s}$. A preempting task can interrupt twice for the same duration. Enter its maximum allowed duration per interruption in microseconds.",
+        "answers": [
+          "17.5",
+          "35/2"
+        ],
+        "solution": "The two interruptions share $75-18-22=35\\,\\mu\\mathrm{s}$. Each can occupy at most $17.5\\,\\mu\\mathrm{s}$."
+      },
+      {
+        "id": "buffer",
+        "title": "Circular buffers and data loss",
+        "source": "https://en.wikipedia.org/wiki/Circular_buffer",
+        "lesson": "A circular buffer reuses array locations by wrapping each index after its last slot. In one common convention equal read and write indices indicate empty. To distinguish full without a separate counter, reserve one slot and declare full when the next write index equals the read index. An eight-slot array then holds seven samples. If the reader pauses, compare remaining capacity with the largest burst expected during that pause.",
+        "cards": [
+          [
+            "How many usable entries does an $N$-slot circular buffer have when one slot distinguishes full from empty?",
+            "$N-1$."
+          ],
+          [
+            "What write-index condition means full in the one-reserved-slot convention?",
+            "Advancing the write index once would reach the read index."
+          ]
+        ],
+        "task": "A $64$-slot ring reserves one slot and already contains $15$ samples. Its reader pauses for $5\\,\\mathrm{ms}$. Exactly $10$ new samples arrive each millisecond. Enter how many new samples cannot fit.",
+        "answers": [
+          "2"
+        ],
+        "solution": "There are $63-15=48$ available entries and $50$ arrivals. Two arrivals exceed capacity."
+      },
+      {
+        "id": "serial",
+        "title": "Framing and throughput",
+        "source": "https://en.wikipedia.org/wiki/Universal_asynchronous_receiver-transmitter",
+        "lesson": "An asynchronous serial frame can consist of one start bit, eight data bits and one stop bit. At one bit per symbol this consumes ten symbol intervals per payload byte. A link at $9600$ symbols per second then carries at most $960$ payload bytes per second with back-to-back frames. Headers and pauses reduce the application rate further. Compare this limit with bytes per sample multiplied by sample rate.",
+        "cards": [
+          [
+            "How many transmitted bits carry an eight-bit byte with one start bit, one stop bit and no parity?",
+            "Ten bits."
+          ],
+          [
+            "What factor converts a continuous serial bit rate to payload bytes per second for fixed-length one-byte frames?",
+            "Divide by transmitted bits per frame."
+          ]
+        ],
+        "task": "A serial channel sends $115200$ bits per second. Each sample takes four payload bytes, each framed by one start and one stop bit with no parity. Assume eight-bit bytes and no pauses. Enter maximum whole samples per second.",
+        "answers": [
+          "2880"
+        ],
+        "solution": "One sample consumes $4(1+8+1)=40$ transmitted bits. Dividing $115200$ by $40$ gives $2880$ samples per second."
+      },
+      {
+        "id": "utilization",
+        "title": "Processor demand from periodic tasks",
+        "source": "https://en.wikipedia.org/wiki/Earliest_deadline_first_scheduling",
+        "lesson": "A periodic task requiring worst-case execution $C$ every period $T$ uses fraction $C/T$ of one processor. For independent preemptible tasks with deadlines equal to periods and negligible overhead, earliest-deadline-first scheduling is feasible exactly when total utilization is at most one. Demands $1/4$ and $2/5$ leave $0.35$ capacity. Blocking, context switching or deadlines shorter than periods require a more detailed test.",
+        "cards": [
+          [
+            "What fraction of one processor does a periodic task of execution time $C$ and period $T$ require?",
+            "$C/T$."
+          ],
+          [
+            "Which ready task does earliest-deadline-first scheduling select?",
+            "The one with the earliest absolute deadline."
+          ]
+        ],
+        "task": "Under ideal preemptive earliest-deadline-first scheduling, tasks require $1\\,\\mathrm{ms}$ every $4\\,\\mathrm{ms}$ and $3\\,\\mathrm{ms}$ every $10\\,\\mathrm{ms}$. All deadlines equal periods. Enter the maximum execution time in milliseconds of a third independent task every $20\\,\\mathrm{ms}$.",
+        "answers": [
+          "9"
+        ],
+        "solution": "Existing utilization is $0.25+0.30=0.55$. The remaining $0.45$ of $20\\,\\mathrm{ms}$ permits $9\\,\\mathrm{ms}$ per release."
+      }
+    ]
+  },
+  "ee-radio": {
+    "title": "Radio-Frequency Circuits and Propagation",
+    "outcome": "Assess antenna gain, receiver selectivity and power transfer in a radio link.",
+    "units": [
+      {
+        "id": "antenna",
+        "title": "Radiation pattern and directivity",
+        "source": "https://en.wikipedia.org/wiki/Directivity",
+        "lesson": "Radiation intensity $U$ is power per unit solid angle in a given direction. An isotropic radiator spreads total radiated power $P_r$ over $4\\pi$ steradians, giving mean intensity $P_r/(4\\pi)$. Peak directivity is $4\\pi U_{\\max}/P_r$. Radiation efficiency $\\eta$ reduces power gain to $G=\\eta D$. A directional antenna with $D=8$ and $\\eta=0.75$ gives peak gain six. Directivity describes redistribution of radiated power.",
+        "cards": [
+          [
+            "Which average intensity normalizes peak radiation intensity to obtain antenna directivity?",
+            "Total radiated power divided by $4\\pi$ steradians."
+          ],
+          [
+            "How are linear antenna gain and directivity related through radiation efficiency $\\eta$?",
+            "$G=\\eta D$."
+          ]
+        ],
+        "task": "An antenna has peak intensity $6\\,\\mathrm{W}$ per steradian and radiates $4\\pi\\,\\mathrm{W}$ in total. Its radiation efficiency is $0.5$. Enter its peak linear gain.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Mean intensity is $4\\pi/(4\\pi)=1$ watt per steradian, giving directivity six. Multiplying by efficiency gives gain three."
+      },
+      {
+        "id": "aperture",
+        "title": "Effective receiving area",
+        "source": "https://en.wikipedia.org/wiki/Antenna_aperture",
+        "lesson": "For a matched receiving antenna aligned to a plane wave's polarization, available power is incident power density $S$ times effective aperture $A_e$. A reciprocal antenna of linear gain $G$ at wavelength $\\lambda$ has $A_e=G\\lambda^2/(4\\pi)$. At fixed gain doubling wavelength quadruples effective aperture. A $0.02\\,\\mathrm{m}^2$ aperture illuminated by $5\\,\\mathrm{mW}/m^2$ makes $0.1\\,\\mathrm{mW}$ available. Polarization mismatch reduces collection below this value.",
+        "cards": [
+          [
+            "What area converts incident plane-wave power density to available antenna power under polarization alignment?",
+            "The effective aperture."
+          ],
+          [
+            "How does effective receiving area scale with wavelength at fixed gain?",
+            "It scales with wavelength squared."
+          ]
+        ],
+        "task": "A reciprocal receiving antenna has gain $4\\pi$ and wavelength $0.25\\,\\mathrm{m}$. With polarization matched, power density is $8\\,\\mathrm{mW}/m^2$. Enter available power in microwatts.",
+        "answers": [
+          "500"
+        ],
+        "solution": "Effective area is $0.25^2=0.0625\\,\\mathrm{m}^2$. Multiplying by $8\\,\\mathrm{mW}/m^2$ gives $0.5\\,\\mathrm{mW}=500\\,\\mu\\mathrm{W}$."
+      },
+      {
+        "id": "matching",
+        "title": "Scattering measurements",
+        "source": "https://en.wikipedia.org/wiki/Scattering_parameters",
+        "lesson": "At radio frequencies, describe a two-port using incident and outgoing wave amplitudes normalized to square-root power. With the output matched, $S_{11}$ is the input reflection amplitude ratio and $S_{21}$ is the forward transmission amplitude ratio. A passive two-port with $|S_{11}|=0.2$ and $|S_{21}|=0.9$ returns $4\\%$ and transmits $81\\%$ of incident power. The remaining $15\\%$ is lost from the two measured ports.",
+        "cards": [
+          [
+            "Which output termination defines the input reflection coefficient $S_{11}$ of a two-port?",
+            "A matched termination."
+          ],
+          [
+            "What fraction of incident power reaches a matched second port for power-normalized scattering parameter $S_{21}$?",
+            "$|S_{21}|^2$."
+          ]
+        ],
+        "task": "A passive two-port with matched output has $|S_{11}|=0.3$ and $|S_{21}|=0.8$. Enter the percent of incident power neither reflected nor delivered, without a percent sign.",
+        "answers": [
+          "27"
+        ],
+        "solution": "The reflected and transmitted fractions are $0.09$ and $0.64$. The remaining $1-0.09-0.64=0.27$ gives $27\\%$."
+      },
+      {
+        "id": "resonator",
+        "title": "Loaded bandwidth and coupling",
+        "source": "https://en.wikipedia.org/wiki/Q_factor",
+        "lesson": "For an isolated narrow resonance, loaded quality factor $Q_L$ is approximately centre frequency divided by full half-power bandwidth. Internal dissipation and coupling remove stored energy through separate channels, so inverse quality factors add, $1/Q_L=1/Q_i+1/Q_e$. Equal internal and external factors of $200$ therefore give $Q_L=100$. A $10\\,\\mathrm{MHz}$ resonance then spans about $100\\,\\mathrm{kHz}$. Stronger coupling can broaden a resonance without changing internal material loss.",
+        "cards": [
+          [
+            "What bandwidth defines loaded quality factor for a narrow isolated resonance?",
+            "Full width between the half-power frequencies."
+          ],
+          [
+            "How are independent internal and external resonator losses combined in quality factors?",
+            "Add their inverse quality factors."
+          ]
+        ],
+        "task": "A resonator at $12\\,\\mathrm{MHz}$ has internal quality factor $300$ and external quality factor $150$. Enter its approximate loaded half-power bandwidth in kilohertz.",
+        "answers": [
+          "120"
+        ],
+        "solution": "Inverse factors add to $1/100$, giving $Q_L=100$. The width is $12\\,\\mathrm{MHz}/100=120\\,\\mathrm{kHz}$."
+      },
+      {
+        "id": "mixing",
+        "title": "Intermediate frequency and image response",
+        "source": "https://en.wikipedia.org/wiki/Superheterodyne_receiver",
+        "lesson": "A real mixer multiplies a signal by a local oscillator and produces sum and difference frequencies. A receiver can select the absolute difference as its intermediate frequency. With a $110\\,\\mathrm{MHz}$ oscillator, inputs at $100$ and $120\\,\\mathrm{MHz}$ both produce $10\\,\\mathrm{MHz}$. The undesired input is the image. A preselector ahead of the mixer can attenuate it while the two frequencies are still distinct. Filtering only the difference output cannot separate them.",
+        "cards": [
+          [
+            "What difference frequency does a real mixer produce from input $f$ and oscillator $f_o$?",
+            "$|f-f_o|$."
+          ],
+          [
+            "Which side of the real mixer requires the image-rejection preselector?",
+            "Before the mixer."
+          ]
+        ],
+        "task": "A receiver tunes a $90\\,\\mathrm{MHz}$ signal using a $98\\,\\mathrm{MHz}$ oscillator and selects the difference. Enter the other positive input frequency producing that difference, in megahertz.",
+        "answers": [
+          "106"
+        ],
+        "solution": "The intermediate frequency is $8\\,\\mathrm{MHz}$. The opposite side of the oscillator is $98+8=106\\,\\mathrm{MHz}$."
+      }
+    ]
   }
 }

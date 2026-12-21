@@ -196,8 +196,9 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
                 if key in exam_bank:
                     item["challenges"] = list(exam_tasks(item, exam_bank.pop(key)))
             result.append(item)
-        if field in bachelor and set(courses) != {k for k, term in semesters.items() if term <= 6}:
-            raise ValueError(f"{field}: courses must cover every module in terms 2 to 6")
+        core = {k for k, term in semesters.items() if term <= 6}
+        if field in bachelor and not core <= courses.keys() <= semesters.keys():
+            raise ValueError(f"{field}: cover every module in terms 2 to 6 and use known IDs")
         for row in rows:
             for parent in row["requires"]:
                 if parent not in course_ids and (

@@ -91,6 +91,66 @@
     "solution": "Among striped tickets the chance of a star is 4/10. Across all tickets it is 12/30. Both equal 2/5, so the two events are independent. As a check, 8 of the 20 unstriped tickets also have stars."
   },
   {
+    "id": "math-proof",
+    "title": "An unavoidable missing subset",
+    "semester": 2,
+    "requires": [
+      "discrete"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Cantor's_theorem",
+    "lesson": "For a set $S$, the power set $\\mathcal P(S)$ contains every subset of $S$. Could a list indexed by $S$ name them all? Give each element $x$ a proposed subset $f(x)$. Construct $D=\\{x\\in S:x\\notin f(x)\\}$. For every index $a$, membership of $a$ in $D$ is the opposite of membership in $f(a)$. Thus $D$ differs from every listed subset. Even an infinite index set cannot list its entire power set in this way. The argument uses no counting formula.",
+    "cards": [
+      [
+        "What objects are elements of $\\mathcal P(S)$?",
+        "All subsets of $S$."
+      ],
+      [
+        "Which elements enter the diagonal set for a candidate map $f:S\\to\\mathcal P(S)$?",
+        "The elements $x$ with $x\\notin f(x)$."
+      ],
+      [
+        "How does the diagonal set differ from the listed subset at index $a$?",
+        "Their membership decisions for $a$ are opposite."
+      ],
+      [
+        "What does Cantor’s theorem rule out for a set and its power set?",
+        "A surjection from the set onto its power set."
+      ]
+    ],
+    "task": "Take $S=\\{1,2,3\\}$ and $f(1)=\\{1,3\\}$, $f(2)=\\{1\\}$, $f(3)=\\{1,2\\}$. Construct the diagonal set, identify a distinguishing element against each listed set and count all missing subsets.",
+    "solution": "The first set contains its index. The second and third omit theirs. Hence $D=\\{2,3\\}$. Against $f(1)$ use element $1$, against $f(2)$ use $2$ and against $f(3)$ use $3$. The list has three distinct subsets among $2^3=8$, so five subsets are missing."
+  },
+  {
+    "id": "math-calculus-ii",
+    "title": "A horn with finite volume",
+    "semester": 2,
+    "requires": [
+      "calculus"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Gabriel's_horn",
+    "lesson": "Rotate $y=1/x$ for $1\\le x\\le R$ about the horizontal axis. A perpendicular slice is a disk of area $\\pi/x^2$, so the volume is $\\pi(1-1/R)$. The lateral surface instead uses circumference times arc length. Since the arc element is $\\sqrt{1+x^{-4}}\\,dx$, the lateral area exceeds $2\\pi\\int_1^R dx/x=2\\pi\\log R$ when $R>1$. Letting $R$ tend to infinity gives volume $\\pi$ but unbounded surface area. The extra radius factor in the volume integral changes convergence.",
+    "cards": [
+      [
+        "Which cross-sectional area enters a solid of revolution formed from disks of radius $r(x)$?",
+        "$\\pi r(x)^2$."
+      ],
+      [
+        "What geometric factor multiplies arc length in an area of revolution about the horizontal axis?",
+        "The circumference $2\\pi r(x)$."
+      ],
+      [
+        "How does the arc element of a differentiable graph compare with a positive horizontal increment?",
+        "It is at least as large."
+      ],
+      [
+        "Which limit defines the volume of an unbounded horn beginning at $x=1$?",
+        "The limit of truncated volumes as the right endpoint tends to infinity."
+      ]
+    ],
+    "task": "Rotate $y=x^{-3/4}$ for $x\\ge1$ about the horizontal axis. Compute the limiting volume. Give a lower bound for lateral area through $x=R$ and decide whether the total area is finite.",
+    "solution": "The volume is $\\pi\\int_1^\\infty x^{-3/2}\\,dx=2\\pi$. Arc length dominates horizontal displacement. The truncated surface area is therefore at least $2\\pi\\int_1^R x^{-3/4}\\,dx=8\\pi(R^{1/4}-1)$. This lower bound diverges, so the surface has infinite area."
+  },
+  {
     "id": "math-gradient",
     "title": "Multivariable Calculus",
     "semester": 3,
@@ -183,6 +243,67 @@
     "solution": "The two contributions to the flag probability are 0.70 × 0.10 = 0.07 and 0.30 × 0.30 = 0.09. The second source therefore accounts for 0.09/0.16 = 9/16 of flagged records. In a proportional set of 100 records, nine of sixteen flags come from it."
   },
   {
+    "id": "math-combinatorics",
+    "title": "A perfect matching in a timetable",
+    "semester": 3,
+    "requires": [
+      "discrete",
+      "math-projection"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Hall's_marriage_theorem",
+    "lesson": "Represent requests and available slots as opposite sides of a bipartite graph. An edge indicates an acceptable assignment. A matching uses no endpoint twice. To schedule every request, each subset $S$ of requests must have at least $|S|$ distinct neighboring slots. Hall’s theorem says this condition also suffices for finite bipartite graphs. Four requests sharing only three allowed slots cannot all fit, even if an extra slot exists elsewhere. Testing each request separately can miss this obstruction.",
+    "cards": [
+      [
+        "What does an edge represent in a request-to-slot feasibility graph?",
+        "An acceptable assignment of that request to that slot."
+      ],
+      [
+        "Which endpoint restriction defines a graph matching?",
+        "No two selected edges share an endpoint."
+      ],
+      [
+        "What is the neighborhood of a subset of requests in a bipartite scheduling graph?",
+        "All slots adjacent to at least one request in the subset."
+      ],
+      [
+        "Which condition characterizes a matching covering the finite request side under Hall’s theorem?",
+        "Every request subset has at least as many neighboring slots as requests."
+      ]
+    ],
+    "task": "Requests A, B and C each accept slots $1,2$. Request D accepts slots $3,4$. Show why coverage fails. Then allow C to use slot $3$. Exhibit a full matching and prove the added option was necessary among C’s choices in any repaired schedule.",
+    "solution": "The neighborhood of A, B and C has size two, which is too small for three requests. After the change use A–1, B–2, C–3 and D–4. A and B exhaust slots $1,2$ in every full matching, forcing C to use $3$."
+  },
+  {
+    "id": "math-integers",
+    "title": "Which totals can two pack sizes supply?",
+    "semester": 3,
+    "requires": [
+      "math-proof"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Coin_problem",
+    "lesson": "Suppose packages contain $4$ or $7$ items and only whole packages may be used. To test a target, group attainable totals by their remainders on division by four. In each class, adding fours preserves attainability. The smallest reachable examples are $0,21,14,7$ for remainders $0,1,2,3$. Indeed the first four multiples of seven visit each class once, and further multiples are larger. The last gap in any class lies four below its first reachable total. Thus the largest impossible nonnegative total is $17$.",
+    "cards": [
+      [
+        "Which coefficients are allowed when expressing a package total as a combination of two pack sizes?",
+        "Nonnegative integers."
+      ],
+      [
+        "What does adding a four-item package preserve among totals grouped by division by four?",
+        "The remainder."
+      ],
+      [
+        "How is the largest gap in a residue class found from its smallest attainable total and step size?",
+        "Subtract one step if the result is nonnegative."
+      ],
+      [
+        "What common-divisor condition prevents infinitely many missing nonnegative totals for two positive pack sizes?",
+        "Their greatest common divisor must be one."
+      ]
+    ],
+    "task": "Packs contain $5$ or $8$ items. Find the smallest attainable total in each remainder class modulo five. Deduce the largest impossible total and construct a packing for every total from $28$ to $32$.",
+    "solution": "The first five multiples of eight are $0,8,16,24,32$, with remainders $0,3,1,4,2$. Adding fives only increases totals within a class. In remainder order the minima are $0,16,32,8,24$, giving largest gap $32-5=27$. Pack $28=8+4(5)$, $29=3(8)+5$, $30=6(5)$, $31=2(8)+3(5)$ and $32=4(8)$. Adding fives covers every larger target."
+  },
+  {
     "id": "math-ode",
     "title": "Ordinary Differential Equations",
     "semester": 4,
@@ -272,6 +393,37 @@
     ],
     "task": "A continuous function has opposite signs at −3 and 5. Assuming no midpoint is an exact root, how many halvings guarantee midpoint error at most 1/32 using only the bracket width? Does a sign change guarantee just one root?",
     "solution": "Initial width 8 gives error at most 4/2ⁿ. The first n with 2ⁿ ≥ 128 is 7. After six halvings the bound is still 1/16. Uniqueness fails because (3x − 1)(3x − 2)(3x − 4) changes sign across this interval and has three roots inside it. None is a bisection midpoint, since each root has denominator three in lowest terms."
+  },
+  {
+    "id": "math-geometry",
+    "title": "Curvature of a scaled track",
+    "semester": 4,
+    "requires": [
+      "math-gradient",
+      "math-calculus-ii"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Curvature",
+    "lesson": "For a regular smooth plane curve the unsigned curvature $\\kappa$ measures the rate at which the unit tangent turns per unit of arc length. A uniform enlargement by a positive factor $c$ keeps tangent angles and multiplies arc lengths by $c$. The resulting curvature at corresponding points is $\\kappa/c$. A circular bend with radius $10$ m has curvature $0.1$ per metre. Doubling the track gives a $20$ m radius and curvature $0.05$ per metre. The accumulated unsigned turning $\\int\\kappa\\,ds$ is unchanged.",
+    "cards": [
+      [
+        "What geometric change does unsigned curvature measure per unit arc length?",
+        "The magnitude of the change in tangent direction."
+      ],
+      [
+        "How does positive uniform scaling by $c$ change curve length?",
+        "It multiplies curve length by $c$."
+      ],
+      [
+        "What happens to unsigned curvature under a positive uniform enlargement by $c$?",
+        "Curvature is divided by $c$."
+      ],
+      [
+        "Which integral measures accumulated unsigned turning along a regular plane curve?",
+        "$\\int\\kappa\\,ds$."
+      ]
+    ],
+    "task": "A smooth track consists of a straight segment and two tangent circular bends of radii $4$ m and $6$ m, traversed through angles $\\pi/2$ and $\\pi/3$. Treat curvature piecewise. Find the maximum curvature, total unsigned turning and smallest uniform scale factor enforcing a curvature cap of $0.1$ per metre.",
+    "solution": "The straight part has zero curvature. The bends have curvatures $1/4$ and $1/6$ per metre, so the maximum is $1/4$. Each bend contributes angle magnitude, totaling $5\\pi/6$ radians. Scaling requires $1/(4c)\\le0.1$, hence $c\\ge2.5$. At equality the tighter radius is $10$ m."
   },
   {
     "id": "math-measure",
@@ -458,6 +610,37 @@
     ],
     "task": "A report gives 21, 15 and 13.8 on grids of spacing h, h/2 and h/4. Use only the first two to predict the third under a pure quadratic error model. Decide whether rounding each reported value by at most 0.02 could explain the discrepancy.",
     "solution": "The first two imply L = (60 − 21)/3 = 13 and predict 13.5. Equivalently the prediction is (5 × 15 − 21)/4. Input rounding moves this by at most 6 × 0.02/4 = 0.03. Allowing another 0.02 for the third reading still cannot explain the 0.3 gap."
+  },
+  {
+    "id": "math-topology",
+    "title": "A circle is different from a segment",
+    "semester": 6,
+    "requires": [
+      "math-contractions",
+      "math-symmetry"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Homeomorphism",
+    "lesson": "A homeomorphism is a continuous bijection with continuous inverse. Restricting it after removing a point and its image still gives a homeomorphism between the remaining spaces. A cut point is a point whose removal disconnects a connected space. Deleting any interior point of a closed nondegenerate interval leaves two components. Removing one point from a circle leaves a single arc, parameterized by an open interval. Since connectedness is preserved in both directions, no homeomorphism can carry the interval onto the circle.",
+    "cards": [
+      [
+        "Which maps must be continuous for a bijection to be a homeomorphism?",
+        "The bijection and its inverse."
+      ],
+      [
+        "What is a cut point of a connected space?",
+        "A point whose removal disconnects the space."
+      ],
+      [
+        "How does removing one point affect the connectedness of a circle?",
+        "The remainder is connected."
+      ],
+      [
+        "What happens to cut points under a homeomorphism?",
+        "They map to cut points."
+      ]
+    ],
+    "task": "Three line segments meet only at one common endpoint, forming a Y-shaped space. Compare deletion of that junction with deletion of any point of a closed interval. Decide whether the spaces can be homeomorphic and explain why a continuous bijection from the interval also fails.",
+    "solution": "Deleting the junction leaves three connected components. Deleting any point of the interval leaves at most two. A homeomorphism would preserve this count. Moreover the interval is compact and the Y-shaped subset of the plane is Hausdorff. A continuous bijection between them would have continuous inverse, which has just been ruled out."
   },
   {
     "id": "math-functional",

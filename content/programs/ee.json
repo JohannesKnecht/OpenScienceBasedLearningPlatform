@@ -839,5 +839,127 @@
     ],
     "task": "A receiver thesis specifies equivalence within $\\pm 0.40\\,\\mathrm{dB}$ for the mean change in noise figure. Two valid paired studies report matching $90\\%$ confidence intervals of $[-0.06,0.44]\\,\\mathrm{dB}$ and $[0.08,0.32]\\,\\mathrm{dB}$. Which establishes equivalence by two one-sided tests at $5\\%$? Explain the role of zero.",
     "solution": "The first interval includes zero but crosses the upper margin, so it leaves equivalence unresolved. The second lies wholly inside the margins and establishes equivalence under the stated test. It excludes zero, which is compatible with a small positive difference meeting the engineering tolerance."
+  },
+  {
+    "id": "ee-probability",
+    "title": "Averaging with a shared disturbance",
+    "semester": 3,
+    "requires": [
+      "ee-signals"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Variance",
+    "lesson": "Repeat a measurement $N$ times with errors $e_i=b+w_i$. A zero-mean random offset $b$ is common to the run, while $w_i$ are independent zero-mean fluctuations independent of $b$. With variances $B$ and $W$ respectively, the mean has variance $B+W/N$. For $B=1\\,\\mathrm{mV}^2$ and $W=9\\,\\mathrm{mV}^2$, nine readings leave $2\\,\\mathrm{mV}^2$. Averaging cannot reduce the shared term. A new reference measurement could quantify it separately.",
+    "cards": [
+      [
+        "Which part of an additive measurement error survives averaging unchanged within a run?",
+        "The offset shared by every reading."
+      ],
+      [
+        "How does independent equal-variance noise of variance $W$ contribute to an average of $N$ readings?",
+        "It contributes variance $W/N$."
+      ],
+      [
+        "What is the limiting variance of an average with independent fluctuations and common offset variance $B$?",
+        "$B$."
+      ],
+      [
+        "What reading count factor halves the standard deviation from independent noise alone?",
+        "Four."
+      ]
+    ],
+    "task": "A run has common offset standard deviation $2\\,\\mathrm{mV}$ and independent noise standard deviation $6\\,\\mathrm{mV}$ per reading. Find the smallest count giving total standard deviation at most $2.5\\,\\mathrm{mV}$. Could averaging alone reach $1.9\\,\\mathrm{mV}$?",
+    "solution": "Require $4+36/N\\le6.25$ in squared millivolts, giving $N\\ge16$. At sixteen readings the standard deviation is exactly $2.5\\,\\mathrm{mV}$. The limit is $2\\,\\mathrm{mV}$, above the second target."
+  },
+  {
+    "id": "ee-architecture",
+    "title": "A hardware acceleration budget",
+    "semester": 3,
+    "requires": [
+      "ee-logic"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Amdahl%27s_law",
+    "lesson": "If fraction $p$ of baseline execution time belongs to an operation sped up by factor $s$, normalized time becomes $1-p+p/s$. Overall speedup is its reciprocal. Accelerating $60\\%$ of a task by factor three leaves $0.4+0.2=0.6$ of the original time. The unchanged portion caps speedup at $2.5$ even with an arbitrarily fast accelerator. Transfers to and from the accelerator can consume some of the benefit.",
+    "cards": [
+      [
+        "What baseline quantity defines the accelerated fraction in Amdahl's law?",
+        "The share of original execution time spent on accelerated work."
+      ],
+      [
+        "What fraction of original total time does accelerated work occupy after speedup $s$ on fraction $p$?",
+        "$p/s$."
+      ],
+      [
+        "What overall speedup limit follows from a fixed unaccelerated fraction $q>0$?",
+        "$1/q$."
+      ],
+      [
+        "How is measured overall speedup formed from old and new runtimes?",
+        "Divide the old runtime by the new runtime."
+      ]
+    ],
+    "task": "A signal-processing job takes $40\\,\\mathrm{ms}$ of which $30\\,\\mathrm{ms}$ is filtering. A coprocessor makes filtering six times faster and adds $2\\,\\mathrm{ms}$ transfer time per job. Does it meet a $16\\,\\mathrm{ms}$ budget? Find the largest permissible transfer overhead.",
+    "solution": "The original nonfilter work takes $10\\,\\mathrm{ms}$ and accelerated filtering takes $5\\,\\mathrm{ms}$. Adding transfers gives $17\\,\\mathrm{ms}$, missing the budget by $1\\,\\mathrm{ms}$. Only $16-15=1\\,\\mathrm{ms}$ of transfer overhead is affordable."
+  },
+  {
+    "id": "ee-embedded",
+    "title": "Acquisition with alternating buffers",
+    "semester": 5,
+    "requires": [
+      "ee-architecture",
+      "ee-sampling"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Multiple_buffering",
+    "lesson": "A direct memory access controller can transfer samples into one buffer while the processor handles another. With two alternating buffers of $N$ samples and sampling rate $f_s$, processing a completed block must finish within the next $N/f_s$ seconds before that buffer is reused. At $8000$ samples per second a block of $80$ permits $10\\,\\mathrm{ms}$. Larger buffers relax fixed overhead per sample but increase delay before the first sample in a block is available for processing.",
+    "cards": [
+      [
+        "Which component moves sample data without a processor instruction for every transfer?",
+        "A direct memory access controller."
+      ],
+      [
+        "How long does filling one $N$-sample buffer take at sample rate $f_s$?",
+        "$N/f_s$ seconds."
+      ],
+      [
+        "What event creates the deadline for processing a block in continuous double buffering?",
+        "The acquisition controller starts reusing that block's storage."
+      ],
+      [
+        "How does increasing acquisition block size affect the wait for its first sample to reach block processing?",
+        "It increases the wait."
+      ]
+    ],
+    "task": "An alternating-buffer recorder samples at $20000\\,\\mathrm{Hz}$. Each block incurs $0.6\\,\\mathrm{ms}$ overhead and $40\\,\\mu\\mathrm{s}$ processing per sample. Derive the minimum integer block size assuming no other costs. Check the time margin for $80$ samples.",
+    "solution": "Acquisition allows $50N$ microseconds per block. Processing needs $600+40N$, requiring $10N\\ge600$. The smallest size is $60$ with no slack. For $80$ samples the difference is $4000-3800=200\\,\\mu\\mathrm{s}$."
+  },
+  {
+    "id": "ee-radio",
+    "title": "A far-field power transfer estimate",
+    "semester": 6,
+    "requires": [
+      "ee-communications",
+      "ee-lines"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Friis_transmission_equation",
+    "lesson": "In free space the power density at distance $r$ from a transmitter of power $P_t$ and gain $G_t$ is $P_tG_t/(4\\pi r^2)$ in the chosen direction. Multiplying by matched receiver aperture gives $P_r=P_tG_tG_r(\\lambda/(4\\pi r))^2$. The Friis model assumes far-field separation, polarization alignment and no competing paths. Doubling distance quarters received power at fixed gains and wavelength. Nearby reflecting surfaces can produce large departures from this trend.",
+    "cards": [
+      [
+        "What free-space power density occurs at far-field distance $r$ along transmitter gain $G_t$ for input power $P_t$?",
+        "$P_tG_t/(4\\pi r^2)$."
+      ],
+      [
+        "How does doubling separation affect received free-space power at fixed gains and frequency?",
+        "It divides the power by four."
+      ],
+      [
+        "Which antenna gains enter the Friis power formula directly?",
+        "Linear gains in the directions of the opposite antennas."
+      ],
+      [
+        "What propagation feature can spoil a single-path Friis prediction indoors?",
+        "Reflections create multiple interfering paths."
+      ]
+    ],
+    "task": "A free-space measurement gives $20\\,\\mu\\mathrm{W}$. Separation triples, transmitter gain doubles and wavelength halves, with receiver gain and input power unchanged. Predict the new received power and state a condition needed to use the ratio.",
+    "solution": "The distance factor is $1/9$, gain factor two and wavelength factor $1/4$. Thus $P_r=20(2)/(9\\times4)\\approx1.11\\,\\mu\\mathrm{W}$. Both arrangements must remain in the far field with aligned polarizations and negligible multipath."
   }
 ]

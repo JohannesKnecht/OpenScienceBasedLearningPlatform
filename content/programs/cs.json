@@ -832,5 +832,158 @@
     ],
     "task": "A thesis compares two implementations of a scheduler. The prespecified acceptable mean runtime difference is strictly between −2 and 2 ms. Use two one-sided tests at 5% under a continuous model. Study A gives a 90% interval from −2.4 to 0.3 ms. Study B gives one from 0.2 to 1.6 ms. Which supports equivalence? Address the role of zero.",
     "solution": "Study B supports equivalence because both endpoints lie strictly inside the prespecified limits. Its interval excludes zero, which is compatible with a small real difference. Study A includes zero but extends below −2 ms. It leaves an unacceptable effect plausible and cannot establish equivalence."
+  },
+  {
+    "id": "cs-digital",
+    "title": "Synchronous Circuit Design",
+    "semester": 2,
+    "requires": [
+      "computer-science"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Finite-state_machine",
+    "lesson": "A synchronous controller can separate its present state from its next-state rule. A Moore controller's output depends only on the present state. A Mealy controller can use the current input as well. Consider a detector that reports each adjacent pair of ones, including overlapping pairs. A Mealy design needs a state bit $q$ recording the preceding input. For input $x$ use $q'=x$ and output $qx$ where juxtaposition means logical AND. Starting with $q=0$, input $111$ produces $011$ when outputs are sampled before each update.",
+    "cards": [
+      [
+        "What determines a Moore controller's output?",
+        "The current state alone."
+      ],
+      [
+        "What additional signal can a Mealy controller use directly when computing its output?",
+        "The current input."
+      ],
+      [
+        "Which state information suffices for a Mealy detector of two consecutive one bits?",
+        "Whether the preceding input was one."
+      ],
+      [
+        "What is an overlapping occurrence of a detected bit pattern?",
+        "A match sharing at least one input position with another match."
+      ]
+    ],
+    "task": "Design a Mealy controller that pulses on each transition from input one to input zero. Assume the preceding bit was zero before the input $11010010$. Derive a one-bit state rule, list the eight output bits and explain why a memoryless rule fails.",
+    "solution": "Keep the preceding bit in $q$, update $q'=x$, and emit $q\\land\\neg x$ before that update. The falling edges occur at positions three, five and eight, giving $00101001$. An input zero following zero must give a different output from a zero following one. A rule using only the present bit cannot distinguish them."
+  },
+  {
+    "id": "cs-low-level",
+    "title": "Tracing a Compiled Array Loop",
+    "semester": 3,
+    "requires": [
+      "cs-architecture",
+      "cs-structures"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Assembly_language",
+    "lesson": "A compiler can implement an array traversal with a running pointer, a remaining count and an accumulator. A loop first tests for zero remaining elements. Otherwise it loads one element, updates the accumulator, advances the pointer by the element width and decrements the count before repeating. For two four-byte elements $6,9$ starting at address $400$, a sum loop starting at zero finishes with sum $15$, pointer $408$ and count zero. The final pointer can serve as an endpoint without being dereferenced.",
+    "cards": [
+      [
+        "What does the remaining count measure before an iteration of a counted array loop?",
+        "The number of elements still to process."
+      ],
+      [
+        "Which initial condition lets a pretested array loop skip all loads?",
+        "A remaining count of zero."
+      ],
+      [
+        "How does a running byte address advance to the next contiguous array element?",
+        "Add the element's size in bytes."
+      ],
+      [
+        "What does a running sum accumulator represent at the top of an array loop starting from zero?",
+        "The sum of the elements already processed."
+      ]
+    ],
+    "task": "A loop starts at byte address $800$ with four consecutive two-byte unsigned values $5,8,2,7$, count four and sum zero. It adds only even values, advances by one element and decrements the count each iteration. Give the effective load addresses, final sum and pointer. Explain what fails if the count test is moved after the first load for an empty input.",
+    "solution": "The loads read $800,802,804,806$. Only $8$ and $2$ contribute, giving $10$. The final pointer is $808$, one element past the last value. On empty input a load before the zero test tries to read an element that does not exist."
+  },
+  {
+    "id": "cs-program-logic",
+    "title": "Formal Specifications and Countermodels",
+    "semester": 2,
+    "requires": [
+      "discrete"
+    ],
+    "source": "https://en.wikipedia.org/wiki/First-order_logic",
+    "lesson": "A specification over a finite domain can be checked by searching for a countermodel, an interpretation making the premises true and the proposed conclusion false. A requirement $\\forall x\\exists y\\,R(x,y)$ allows a different witness for each $x$. A stronger requirement $\\exists y\\forall x\\,R(x,y)$ asks for one shared witness. If each of two jobs is assigned only to its own distinct worker, the first formula holds and the second fails. Interchanging quantifiers changes the rule being enforced.",
+    "cards": [
+      [
+        "What is a countermodel to a proposed logical consequence?",
+        "An interpretation satisfying every premise while falsifying the conclusion."
+      ],
+      [
+        "Which quantifier order allows an existential witness to depend on a preceding universal variable?",
+        "A universal quantifier followed by an existential quantifier."
+      ],
+      [
+        "What does a shared existential witness establish for a following universal claim?",
+        "One choice works for every value of the universal variable."
+      ],
+      [
+        "How can a universal statement about a finite domain be refuted?",
+        "Exhibit a domain element that fails its predicate."
+      ]
+    ],
+    "task": "Three tasks have eligible worker sets $\\{A,B\\},\\{B,C\\},\\{A,C\\}$. Compare the claims that each task has an eligible worker and that one worker is eligible for all tasks. Find the smallest number of eligibility additions making the second claim true and justify minimality.",
+    "solution": "Each set is nonempty, proving the first claim. The three-way intersection is empty, refuting the second. Adding B to the third set makes B eligible everywhere. At least one addition is necessary because the original intersection is empty, so this single change is minimal."
+  },
+  {
+    "id": "cs-computability",
+    "title": "Limits of Automated Program Analysis",
+    "semester": 4,
+    "requires": [
+      "cs-automata",
+      "cs-program-logic"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Rice%27s_theorem",
+    "lesson": "A semantic property of a program's recognized language depends only on the set of inputs it accepts. Rice's theorem rules out a total decision procedure for any nontrivial such property of unrestricted Turing machines. Nontrivial means that some recognizable language has the property and some lacks it. Accepting at least one word qualifies because machines recognizing the empty language and all words disagree. Having ten written states concerns the description itself and can be checked directly.",
+    "cards": [
+      [
+        "What determines a semantic property of a recognized language?",
+        "The set of accepted inputs alone."
+      ],
+      [
+        "What makes a property of recognizable languages nontrivial?",
+        "Some recognizable languages have it and others lack it."
+      ],
+      [
+        "What does Rice's theorem rule out for a nontrivial semantic property of unrestricted machine languages?",
+        "A decision procedure halting correctly on every description."
+      ],
+      [
+        "Which kind of machine feature can be checked by counting written states?",
+        "A syntactic feature of the description."
+      ]
+    ],
+    "task": "A proposed analyzer answers whether an arbitrary machine accepts exactly three words. Verify whether Rice's theorem applies. Compare this with deciding whether it accepts at least three distinct words within the first ten steps on each of five supplied inputs.",
+    "solution": "Exactly three words is semantic. A machine recognizing three fixed words satisfies it and a machine accepting nothing does not. Thus no total analyzer handles the first question. For the bounded question, simulate each supplied input for ten steps, retain accepted words in a set and compare its size with three. This always terminates."
+  },
+  {
+    "id": "cs-complexity",
+    "title": "Complexity and Efficient Verification",
+    "semester": 5,
+    "requires": [
+      "cs-computability",
+      "cs-algorithms"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Vertex_cover",
+    "lesson": "A vertex cover of an undirected graph contains at least one endpoint of every edge. The decision version asks whether a cover of size at most $k$ exists. A proposed list is a short certificate. Check its distinct members and size, mark those vertices, then scan all edges for an unmarked pair. This takes linear time in vertices plus edges for a valid-length list with indexed vertices. A matching of disjoint edges gives a lower bound because each edge needs a separate selected endpoint.",
+    "cards": [
+      [
+        "Which condition must every edge satisfy under a vertex cover?",
+        "At least one endpoint belongs to the cover."
+      ],
+      [
+        "What certificate can demonstrate a yes instance of the vertex cover decision problem?",
+        "A list of at most the allowed number of vertices covering every edge."
+      ],
+      [
+        "How can a proposed vertex cover be checked after its vertices are marked?",
+        "Scan all edges for a pair of unmarked endpoints."
+      ],
+      [
+        "What lower bound does a matching of $m$ disjoint edges give on vertex cover size?",
+        "At least $m$ vertices."
+      ]
+    ],
+    "task": "An undirected graph has edges $AB,BC,CD,DE,EF,FA,BE$. Find a minimum vertex cover, prove that a smaller one cannot exist and explain why this certificate pair provides more evidence than a feasible cover alone.",
+    "solution": "The set $\\{A,C,E\\}$ covers every edge, including $BE$. The edges $AB,CD,EF$ share no endpoints, forcing at least three distinct vertices. The feasible set gives an upper bound and the matching gives the same lower bound, certifying optimality. A cover alone only shows feasibility at its size."
   }
 ]

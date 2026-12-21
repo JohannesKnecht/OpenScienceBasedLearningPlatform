@@ -1,0 +1,1356 @@
+{
+  "civil-survey": {
+    "title": "Engineering Surveying and Site Control",
+    "outcome": "Transform field observations into coordinates, elevations and checked survey lines.",
+    "units": [
+      {
+        "id": "slope-distance",
+        "title": "Reducing a slope observation",
+        "source": "https://en.wikipedia.org/wiki/Surveying",
+        "lesson": "A site plan shows horizontal distance. A slope distance $s$ at angle $\\alpha$ above horizontal projects to $s\\cos\\alpha$ on the plan and rises by $s\\sin\\alpha$. When elevation difference is known directly, use the right triangle instead. A line $50$ m long with $14$ m of rise spans $\\sqrt{50^2-14^2}=48$ m horizontally. Reporting the slope length on a plan overstates the separation.",
+        "cards": [
+          [
+            "What distance does a horizontal site plan represent between two surveyed points?",
+            "Their horizontal separation."
+          ],
+          [
+            "How is horizontal distance obtained from slope distance $s$ and angle $\\alpha$ above horizontal?",
+            "$s\\cos\\alpha$."
+          ]
+        ],
+        "task": "Two marks differ in elevation by $8$ m and lie $15$ m apart on a horizontal plan. Enter the straight slope distance between them in metres.",
+        "answers": [
+          "17"
+        ],
+        "solution": "The measured line would be the hypotenuse. Its length is $\\sqrt{15^2+8^2}=\\sqrt{289}=17$ m."
+      },
+      {
+        "id": "azimuth",
+        "title": "Coordinates from azimuth and distance",
+        "source": "https://en.wikipedia.org/wiki/Azimuth",
+        "lesson": "Use easting $E$ and northing $N$ as rectangular grid coordinates. A grid azimuth $A$ increases clockwise from north. Therefore a horizontal traverse leg of length $L$ adds $\\Delta E=L\\sin A$ and $\\Delta N=L\\cos A$. A $40$ m leg at $120^\\circ$ runs southeast. It adds about $34.64$ m east and subtracts $20$ m north. Checking the quadrant can catch a swapped sine and cosine.",
+        "cards": [
+          [
+            "On which direction does a grid azimuth of zero lie?",
+            "Grid north."
+          ],
+          [
+            "How does a horizontal leg of length $L$ and clockwise grid azimuth $A$ change easting?",
+            "$\\Delta E=L\\sin A$."
+          ]
+        ],
+        "task": "Starting from easting $460$ m and northing $810$ m, follow a $120$ m horizontal leg on grid azimuth $210^\\circ$. Enter the new easting in metres.",
+        "answers": [
+          "400"
+        ],
+        "solution": "The line runs southwest. Its east component is $120\\sin210^\\circ=-60$ m, giving $460-60=400$ m."
+      },
+      {
+        "id": "traverse",
+        "title": "Balancing a closed traverse",
+        "source": "https://en.wikipedia.org/wiki/Traverse_(surveying)",
+        "lesson": "Returning to the starting mark should make both coordinate increments sum to zero. A residual in either direction is a misclosure. After checking for gross errors, the Bowditch rule assigns opposite corrections proportional to leg length. If the east residual is $+0.12$ m around $600$ m, a $150$ m leg receives $-0.12(150/600)=-0.03$ m. All corrections sum to the negative residual. This allocation assumes comparable quality across observations.",
+        "cards": [
+          [
+            "What coordinate condition must a closed plane traverse satisfy before rounding?",
+            "The increments sum to zero separately in easting and northing."
+          ],
+          [
+            "Which weight determines a leg’s share of the Bowditch correction?",
+            "Its length divided by total traverse length."
+          ]
+        ],
+        "task": "A $900$ m closed traverse has a northing sum of $-0.18$ m. One leg spans $250$ m with observed northing increment $38.20$ m. Enter its Bowditch-adjusted northing increment in metres to two decimals.",
+        "answers": [
+          "38.25"
+        ],
+        "solution": "The negative residual needs a positive correction. Add $0.18(250/900)=0.05$ m to obtain $38.25$ m."
+      },
+      {
+        "id": "contours",
+        "title": "Interpolating contour crossings",
+        "source": "https://en.wikipedia.org/wiki/Contour_line",
+        "lesson": "A contour joins points at equal elevation. To place one between surveyed marks, first assume constant grade along the connecting horizontal line. The fraction of horizontal distance to a target elevation equals the fraction of total rise needed. From $102$ to $108$ m across $30$ horizontal metres, the $106$ m contour lies $30(4/6)=20$ m from the low mark. A terrace or abrupt break in slope would defeat this interpolation.",
+        "cards": [
+          [
+            "Which property is constant along an elevation contour?",
+            "Elevation relative to the chosen datum."
+          ],
+          [
+            "What terrain assumption permits linear interpolation of a contour crossing between two marks?",
+            "Constant grade along the line between them."
+          ]
+        ],
+        "task": "A straight profile falls uniformly from elevation $94$ m at station $120$ m to elevation $86$ m at station $168$ m. Enter the station in metres where it crosses elevation $91$ m.",
+        "answers": [
+          "138"
+        ],
+        "solution": "The drop needed is $3$ m out of $8$ m. Travel $(3/8)(168-120)=18$ m along the profile, reaching station $138$ m."
+      }
+    ]
+  },
+  "civil-loads": {
+    "title": "Structural Loads and Equilibrium",
+    "outcome": "Trace actions through supports and quantify forces and moments for explicit load cases.",
+    "units": [
+      {
+        "id": "actions",
+        "title": "From material weight to column force",
+        "source": "https://en.wikipedia.org/wiki/Structural_load",
+        "lesson": "Permanent actions include the weight of the structure itself. Multiply unit weight $\\gamma$ by material volume to find weight. A slab of thickness $t$ therefore adds pressure $\\gamma t$ to its footprint. Concrete at $24$ kN/m³ and thickness $0.15$ m contributes $3.6$ kN/m². If an interior column receives that weight from $20$ m² on each of three levels, it carries $216$ kN from slabs alone. Beam weights require separate accounting.",
+        "cards": [
+          [
+            "How is the self-weight load per plan area of a uniform horizontal slab found?",
+            "Multiply thickness by material unit weight."
+          ],
+          [
+            "What is a column’s tributary area on one floor?",
+            "The plan area whose load is assigned to that column."
+          ]
+        ],
+        "task": "A column carries $12$ m² of slab on each of four floors. Slabs are $0.20$ m thick with unit weight $25$ kN/m³. Beams add $8$ kN per floor to this column. Enter total permanent force from these sources in kN.",
+        "answers": [
+          "272"
+        ],
+        "solution": "Each floor contributes $12(0.20)(25)+8=68$ kN. The four levels deliver $4(68)=272$ kN at the base."
+      },
+      {
+        "id": "supports",
+        "title": "Support models and rigid motion",
+        "source": "https://en.wikipedia.org/wiki/Structural_support",
+        "lesson": "In the plane, an ideal pin restrains translation in two directions and allows rotation. A smooth roller restrains only displacement normal to its bearing surface. A horizontal beam on a pin and a distant vertical roller reaction has three reaction components. Replacing the pin by another roller on the same level leaves horizontal translation free. Counting reactions must be paired with checking their directions and lines of action.",
+        "cards": [
+          [
+            "Which reaction components can an ideal planar pin support supply?",
+            "Two force components and no moment."
+          ],
+          [
+            "Which motion does an ideal smooth roller restrain at its contact?",
+            "Translation normal to the supporting surface."
+          ]
+        ],
+        "task": "A planar beam has a pin at its left end and a roller on a horizontal surface at its right end. A $12$ kN load points right and a $5$ kN load points left. With right positive, enter the horizontal pin reaction in kN.",
+        "answers": [
+          "-7"
+        ],
+        "solution": "The roller cannot resist a horizontal force. Equilibrium requires $R_x+12-5=0$, so $R_x=-7$ kN."
+      },
+      {
+        "id": "eccentricity",
+        "title": "Overturning and a reaction pair",
+        "source": "https://en.wikipedia.org/wiki/Moment_(physics)",
+        "lesson": "A horizontal force applied above a base creates a turning effect even if horizontal resistance balances the force. If two vertical reactions separated by width $B$ resist moment $M$, one increases by $M/B$ while the other decreases equally. With a centred weight $80$ kN, width $4$ m and moment $60$ kN·m, reactions shift from $40$ each to $55$ and $25$ kN. A negative result would require tensile restraint or a different contact model.",
+        "cards": [
+          [
+            "What is the magnitude of each reaction change when two vertical supports resist moment $M$ across spacing $B$?",
+            "$M/B$."
+          ],
+          [
+            "What does a negative upward reaction imply for an unanchored contact that can only push?",
+            "The assumed full contact cannot be maintained."
+          ]
+        ],
+        "task": "A frame of centred weight $120$ kN sits on supports $6$ m apart. A horizontal $30$ kN load acts $4$ m above the base and is balanced horizontally at base level. Enter the smaller vertical reaction in kN.",
+        "answers": [
+          "40"
+        ],
+        "solution": "The applied moment is $30(4)=120$ kN·m, shifting $120/6=20$ kN from one support to the other. The lighter support carries $60-20=40$ kN."
+      },
+      {
+        "id": "combinations",
+        "title": "Comparing load combinations",
+        "source": "https://en.wikipedia.org/wiki/Limit_state_design",
+        "lesson": "Variable actions can reinforce or oppose permanent effects. In linear analysis, form each prescribed combination from signed effects, then take the relevant extreme across complete combinations. Suppose permanent load gives $20$ kN·m and reversible wind gives $\\pm30$ kN·m. An illustrative combination $1.2G+1.5W$ gives $69$ and $-21$ kN·m. Both bending senses matter. The factors here serve only to demonstrate the calculation.",
+        "cards": [
+          [
+            "Which property of a structural model permits load effects to be added by superposition?",
+            "Linearity."
+          ],
+          [
+            "What does a bending moment envelope record at a given section?",
+            "The extreme signed moments across the load cases considered."
+          ]
+        ],
+        "task": "At one section permanent and occupancy actions give $G=40$ and $Q=25$ kN·m. Wind gives $W=\\pm32$ kN·m. Compare illustrative combinations $1.3G+1.4Q$ and $G+0.5Q+W$. Enter the largest positive moment in kN·m.",
+        "answers": [
+          "87"
+        ],
+        "solution": "The first combination gives $52+35=87$ kN·m. The greatest second combination gives $40+12.5+32=84.5$ kN·m. The occupancy-dominated case governs."
+      }
+    ]
+  },
+  "civil-concrete": {
+    "title": "Construction Materials and Concrete Technology",
+    "outcome": "Characterize aggregate grading, fresh concrete yield and hardened performance using laboratory data.",
+    "units": [
+      {
+        "id": "grading",
+        "title": "Reading a sieve analysis",
+        "source": "https://en.wikipedia.org/wiki/Sieve_analysis",
+        "lesson": "A sieve stack separates dry aggregate by particle size. For an opening $d$, add mass retained on that sieve and all coarser sieves. Subtract the cumulative mass from the original sample mass to obtain mass passing. If $100$ g and $250$ g of a $1000$ g sample remain on the largest two sieves, $65\\%$ passes the second. Check that all retained masses including the bottom pan recover the sample.",
+        "cards": [
+          [
+            "Which retained masses determine cumulative retention at a chosen sieve opening?",
+            "Mass on that sieve and every coarser sieve."
+          ],
+          [
+            "How is percentage passing related to cumulative percentage retained in sieve analysis?",
+            "It equals $100\\%$ minus cumulative percentage retained."
+          ]
+        ],
+        "task": "A dry $2.5$ kg sample leaves $0.20$, $0.45$ and $0.60$ kg on the three coarsest sieves in descending opening size. Enter the percent passing the third sieve without a percent sign.",
+        "answers": [
+          "50"
+        ],
+        "solution": "Cumulative retained mass is $1.25$ kg. The other $1.25$ kg passes, which is $100(1.25/2.5)=50\\%$."
+      },
+      {
+        "id": "fresh-yield",
+        "title": "Yield of a concrete batch",
+        "source": "https://en.wikipedia.org/wiki/Concrete",
+        "lesson": "Fresh yield is the volume produced by a batch. Weigh a known volume of fresh concrete after subtracting the empty measure. Divide the total batch mass by the resulting fresh density. A $10$ litre measure containing $23.5$ kg gives $2350$ kg/m³. A batch weighing $4700$ kg at that density yields $2$ m³. Entrained air occupies volume, so summing only the solid and water volumes would miss part of the yield.",
+        "cards": [
+          [
+            "What two quantities give fresh concrete yield by division?",
+            "Total batch mass divided by fresh concrete density."
+          ],
+          [
+            "Which mass is excluded when determining concrete density in a calibrated measure?",
+            "The mass of the empty measure."
+          ]
+        ],
+        "task": "A $0.02$ m³ measure weighs $6$ kg empty and $54$ kg full. A trial batch weighs $3600$ kg. Enter its predicted fresh yield in m³.",
+        "answers": [
+          "1.5",
+          "1.50"
+        ],
+        "solution": "Net mass is $48$ kg, so density is $48/0.02=2400$ kg/m³. Batch yield is $3600/2400=1.5$ m³."
+      },
+      {
+        "id": "hardened",
+        "title": "Interpreting compression tests",
+        "source": "https://en.wikipedia.org/wiki/Compressive_strength",
+        "lesson": "A compression test reports peak axial load divided by loaded area. For a cylinder of diameter $D$, area is $\\pi D^2/4$. A $100$ mm cylinder carrying $220$ kN at failure gives $220000/(2500\\pi)\\approx28.0$ MPa. Compare specimens at consistent age, curing history and geometry because these influence the measured strength. A larger failure load can simply reflect a larger cross-section.",
+        "cards": [
+          [
+            "How is nominal compressive strength obtained from a specimen’s failure load?",
+            "Divide peak compressive force by original loaded area."
+          ],
+          [
+            "What unit is equivalent to one newton per square millimetre in a concrete test?",
+            "One megapascal."
+          ]
+        ],
+        "task": "Two $150$ mm diameter concrete cylinders fail at $540$ and $590$ kN. Enter the mean nominal strength in MPa to one decimal place.",
+        "answers": [
+          "32.0",
+          "32"
+        ],
+        "solution": "Equal section areas permit averaging loads first. Mean load is $565000$ N, so the mean stress is $565000/(\\pi\\cdot75^2)\\approx32.0$ MPa."
+      },
+      {
+        "id": "shrinkage",
+        "title": "Drying shrinkage and restraint",
+        "source": "https://en.wikipedia.org/wiki/Creep_and_shrinkage_of_concrete",
+        "lesson": "Moisture loss can shorten hardened concrete. A measured free shortening of $0.3$ mm over $1$ m corresponds to shrinkage strain magnitude $0.0003$. Complete axial restraint must offset that shortening with tensile elastic strain. With modulus $25$ GPa, an instantaneous linear model gives tension $25000(0.0003)=7.5$ MPa. If the tensile capacity is exceeded, cracking changes the response. Slow deformation under sustained stress can also relax the restraint force.",
+        "cards": [
+          [
+            "Which stress sign develops in an uncracked restrained member trying to shorten by drying?",
+            "Tension."
+          ],
+          [
+            "What does free shrinkage strain magnitude measure?",
+            "Unrestrained shortening divided by original length."
+          ]
+        ],
+        "task": "A $4$ m specimen would shorten by $1.2$ mm freely. Its supports allow $0.8$ mm shortening. Assuming uniform linear response with $E=30$ GPa and no cracking or creep, enter predicted tensile stress in MPa.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Prevented shortening is $1.2-0.8=0.4$ mm. Elastic strain is $0.4/4000=0.0001$, so stress is $30000(0.0001)=3$ MPa."
+      }
+    ]
+  },
+  "civil-earthworks": {
+    "title": "Route Geometry and Earthworks",
+    "outcome": "Convert route profiles and soil densities into excavation, transport and fill quantities.",
+    "units": [
+      {
+        "id": "grade",
+        "title": "A crossing between cut and fill",
+        "source": "https://en.wikipedia.org/wiki/Grade_(slope)",
+        "lesson": "Vertical grade is elevation change divided by horizontal run. A proposed profile climbing at $2\\%$ rises $1$ m in $50$ m. Compare ground and profile at the same station. Where ground is higher, material must be cut. Where it is lower, fill is needed. If their signed difference varies linearly from $+3$ to $-1$ m over $80$ m, the transition lies $80(3/4)=60$ m from the start.",
+        "cards": [
+          [
+            "Which distance forms the denominator of a route’s longitudinal grade?",
+            "Horizontal run along the alignment."
+          ],
+          [
+            "What marks a change from cut to fill on a longitudinal profile?",
+            "The proposed profile crosses from below to above ground."
+          ]
+        ],
+        "task": "A route begins $1.5$ m below existing ground. The proposed profile rises at $4\\%$ while ground rises at $1\\%$. Assume constant grades. Enter horizontal distance in metres to their intersection.",
+        "answers": [
+          "50"
+        ],
+        "solution": "The vertical gap closes at $0.04-0.01=0.03$ m per horizontal metre. Dividing $1.5$ by $0.03$ gives $50$ m."
+      },
+      {
+        "id": "cross-section",
+        "title": "Areas with battered sides",
+        "source": "https://en.wikipedia.org/wiki/Earthworks_(engineering)",
+        "lesson": "A level embankment across flat ground has crest width $b$ and height $h$. If each side extends $m$ horizontal units per vertical unit, each toe reaches $mh$ beyond the crest edge. The rectangle and two triangular sides together have area $A=bh+mh^2$. At $b=6$ m, $h=2$ m and $m=1.5$, area is $18$ m². An inclined ground line requires separate intersection points on each side.",
+        "cards": [
+          [
+            "How far horizontally does an embankment side of ratio $m$ horizontal to one vertical extend over height $h$?",
+            "$mh$."
+          ],
+          [
+            "How does the combined area of symmetric embankment side triangles scale with height at fixed side slope?",
+            "It scales with height squared."
+          ]
+        ],
+        "task": "A flat-ground embankment has a $5$ m crest and height $3$ m. The left slope runs two horizontal units per vertical unit and the right slope runs three. Enter cross-sectional area in m².",
+        "answers": [
+          "37.5"
+        ],
+        "solution": "The central rectangle contributes $15$ m². The side triangles add $(6+9)3/2=22.5$ m², giving $37.5$ m²."
+      },
+      {
+        "id": "prismoid",
+        "title": "Capturing midsection curvature",
+        "source": "https://en.wikipedia.org/wiki/Prismatoid",
+        "lesson": "Even when height varies linearly, side triangles make earthwork area a quadratic function of distance. The prismoidal formula $V=L(A_0+4A_m+A_1)/6$ integrates a quadratic exactly, using areas at the ends and the midpoint of interval $L$. For $12$ m and areas $2$, $5$ and $10$ m², volume is $64$ m³. A simple end average gives $72$ m³ because it misses the smaller midpoint. Split at abrupt geometry changes.",
+        "cards": [
+          [
+            "What weight does the midpoint area receive relative to each endpoint in the prismoidal formula?",
+            "Four times each endpoint weight."
+          ],
+          [
+            "Which feature of a constant-slope embankment can make area quadratic in a linearly changing height?",
+            "The triangular side areas."
+          ]
+        ],
+        "task": "A $30$ m segment has end areas $4$ and $16$ m² and a surveyed middle area of $8$ m². Enter how much the end-average estimate exceeds the prismoidal estimate in m³.",
+        "answers": [
+          "40"
+        ],
+        "solution": "End averaging gives $30(4+16)/2=300$ m³. The midpoint-weighted estimate is $30(4+32+16)/6=260$ m³. Their difference is $40$ m³."
+      },
+      {
+        "id": "soil-volume",
+        "title": "Bank, loose and compacted volumes",
+        "source": "https://en.wikipedia.org/wiki/Soil_compaction",
+        "lesson": "Excavation changes void space. The same soil can have different volumes in place, loose in transport and compacted in fill. Without loss of solids, dry mass $\\rho_d V$ stays fixed for dry density $\\rho_d$ and volume $V$. Excavating $100$ m³ at $1.8$ t/m³ supplies $180$ tonnes dry. At loose density $1.5$ t/m³ this occupies $120$ m³. A truck allowance based only on bank volume would be low.",
+        "cards": [
+          [
+            "Which mass is conserved between excavation and compaction if no soil solids are lost?",
+            "Dry mass of soil solids."
+          ],
+          [
+            "How does required volume change as dry density rises for the same excavated material?",
+            "Volume decreases inversely with dry density."
+          ]
+        ],
+        "task": "A fill requires $450$ m³ compacted at dry density $1.8$ t/m³. Trucks each carry $12$ m³ at loose dry density $1.35$ t/m³. Assume no loss or payload restriction. Enter the minimum number of trips.",
+        "answers": [
+          "50"
+        ],
+        "solution": "The fill needs $450(1.8)=810$ dry tonnes. Each truck delivers $12(1.35)=16.2$ dry tonnes. Thus $810/16.2=50$ trips suffice."
+      }
+    ]
+  },
+  "civil-moments": {
+    "title": "Structural Analysis of Beams and Trusses",
+    "outcome": "Resolve member forces and predict beam response to fixed and moving loads.",
+    "units": [
+      {
+        "id": "truss",
+        "title": "Identifying load paths at truss joints",
+        "source": "https://en.wikipedia.org/wiki/Truss",
+        "lesson": "In a pin-jointed truss loaded only at joints, ideal straight members act along their axes. At an unloaded joint with two collinear members and one inclined member, only the inclined member has a component perpendicular to the line. Equilibrium therefore makes its force zero. If a $12$ kN transverse load is added and the diagonal lies at $30^\\circ$ to the line, its force magnitude becomes $12/\\sin30^\\circ=24$ kN.",
+        "cards": [
+          [
+            "What force does a lone noncollinear member carry at an unloaded three-member pin joint with no support reaction?",
+            "Zero axial force."
+          ],
+          [
+            "Which joint balance isolates one diagonal when all other member axes share a straight line?",
+            "Force balance perpendicular to that line."
+          ]
+        ],
+        "task": "A pin joint has two horizontal members and one diagonal running down and right at a rise-to-run magnitude ratio of $3:4$. A $30$ kN downward load acts there. With tension positive, enter signed diagonal force in kN.",
+        "answers": [
+          "-50"
+        ],
+        "solution": "A tensile diagonal would pull downward. To provide $30$ kN upward, the diagonal must push with magnitude $30/(3/5)=50$ kN. Its signed force is $-50$ kN."
+      },
+      {
+        "id": "sections",
+        "title": "Isolating a truss chord by moments",
+        "source": "https://en.wikipedia.org/wiki/Truss",
+        "lesson": "To find a force far from the supports, cut through the member of interest and two other members whose lines intersect. Retain one side. Moments about that intersection eliminate both other unknowns. A $40$ kN·m external moment balanced by a horizontal chord force with perpendicular offset $2$ m implies $20$ kN. If the target chord also passes through the intersection, this moment equation gives no information about it.",
+        "cards": [
+          [
+            "Which moment centre eliminates two cut truss forces with intersecting lines of action?",
+            "Their intersection."
+          ],
+          [
+            "What makes a moment equation insensitive to a particular cut member force?",
+            "Its line of action passes through the moment centre."
+          ]
+        ],
+        "task": "A truss section has an upward $60$ kN reaction $4$ m left of the chosen moment centre and a downward $20$ kN load $1$ m left. Two cut members pass through the centre. The third is horizontal $2.5$ m above it. Enter its force magnitude in kN.",
+        "answers": [
+          "88"
+        ],
+        "solution": "The external moments oppose, leaving $60(4)-20(1)=220$ kN·m clockwise. The third member must supply that magnitude through $2.5$ m, giving $88$ kN."
+      },
+      {
+        "id": "hinge",
+        "title": "Internal hinges and suspended spans",
+        "source": "https://en.wikipedia.org/wiki/Hinge",
+        "lesson": "An ideal internal hinge transfers force but permits relative rotation. The bending moment at the hinge is zero, so a compound beam can be separated into simpler bodies. A suspended $6$ m span pinned at both ends carries a $30$ kN load $2$ m from the left. The right hinge force on that span is $30(2)/6=10$ kN upward. The adjoining beam receives $10$ kN downward at the same hinge.",
+        "cards": [
+          [
+            "Which internal action vanishes at an ideal moment-free beam hinge?",
+            "Bending moment."
+          ],
+          [
+            "How are forces on the two separated sides of an internal hinge related?",
+            "They are equal and opposite."
+          ]
+        ],
+        "task": "A suspended weightless span is pinned at both ends, $8$ m apart. A $48$ kN downward force acts $3$ m from the right pin. With upward positive, enter the force the span applies to its left supporting beam in kN.",
+        "answers": [
+          "-18"
+        ],
+        "solution": "Moments about the right pin give the left reaction on the span as $48(3)/8=18$ kN upward. The span exerts $18$ kN downward on its support."
+      },
+      {
+        "id": "influence",
+        "title": "Influence lines for moving loads",
+        "source": "https://en.wikipedia.org/wiki/Influence_line",
+        "lesson": "An influence line holds a response location fixed while a unit load moves. For a simple span $L$ with a downward load at $x$ from the left, moment equilibrium gives right reaction per unit load $x/L$. Multiply each moving force by the ordinate at its own position and add. On a $10$ m span, $30$ kN at $2$ m and $20$ kN at $7$ m give $30(0.2)+20(0.7)=20$ kN at the right.",
+        "cards": [
+          [
+            "What varies along the horizontal axis of an influence line for a fixed bridge response?",
+            "The position of a moving unit load."
+          ],
+          [
+            "How are multiple moving point loads combined using an influence line in linear analysis?",
+            "Sum each load multiplied by its own influence ordinate."
+          ]
+        ],
+        "task": "On a $12$ m simple bridge, axle loads of $40$ and $60$ kN stand $3$ and $9$ m from the left support. Neglect self-weight. Enter the left reaction magnitude in kN.",
+        "answers": [
+          "45"
+        ],
+        "solution": "The left influence ordinate is $1-x/12$. The two contributions are $40(9/12)=30$ kN and $60(3/12)=15$ kN, giving $45$ kN."
+      }
+    ]
+  },
+  "civil-head": {
+    "title": "Fluid Mechanics and Water Distribution",
+    "outcome": "Use continuity and energy balances to assess pressure and supply in pipe networks.",
+    "units": [
+      {
+        "id": "continuity",
+        "title": "Water demand at a network junction",
+        "source": "https://en.wikipedia.org/wiki/Continuity_equation",
+        "lesson": "A full pipe carrying water of constant density delivers volume rate $Q=Av$, with area $A$ and cross-sectional mean velocity $v$. At a junction without storage, incoming rates equal outgoing rates including local withdrawals. Two pipes supply $18$ and $12$ L/s. A local demand of $5$ L/s leaves $25$ L/s downstream. Through $0.01$ m², the remaining $0.025$ m³/s travels at $2.5$ m/s.",
+        "cards": [
+          [
+            "Which speed converts full pipe area to volume discharge?",
+            "Mean normal velocity across the section."
+          ],
+          [
+            "What balance holds at a steady water junction with local demand and no storage?",
+            "Inflow equals outgoing pipe flow plus demand."
+          ]
+        ],
+        "task": "A supply main of area $0.04$ m² carries water at $1.5$ m/s. A branch removes $18$ L/s. Remaining flow enters a pipe of area $0.03$ m². Enter downstream mean speed in m/s.",
+        "answers": [
+          "1.4"
+        ],
+        "solution": "Inflow is $0.04(1.5)=0.060$ m³/s. After withdrawal $0.042$ m³/s remains, so mean speed is $0.042/0.03=1.4$ m/s."
+      },
+      {
+        "id": "energy-grade",
+        "title": "Energy and hydraulic grade lines",
+        "source": "https://en.wikipedia.org/wiki/Hydraulic_head",
+        "lesson": "A moving stream carries mechanical energy in elevation $z$, pressure head $p/\\gamma$ for water unit weight $\\gamma$, and velocity head $v^2/(2g)$ for gravity $g$. Their sum gives the energy grade elevation for a uniform profile. The hydraulic grade line omits velocity head. At $v=4$ m/s and $g=10$ m/s², the energy line lies $0.8$ m higher. A widening pipe can recover pressure even while mechanical energy decreases.",
+        "cards": [
+          [
+            "What separates the energy grade line from the hydraulic grade line for uniform pipe velocity?",
+            "Velocity head $v^2/(2g)$."
+          ],
+          [
+            "How can pressure rise along a level pipe while total head falls?",
+            "Velocity head can decrease by more than the head loss."
+          ]
+        ],
+        "task": "A pipe section has energy grade elevation $54$ m, centreline elevation $24$ m and mean velocity $6$ m/s. Use a uniform profile, $g=10$ m/s² and $\\gamma=10$ kN/m³. Enter gauge pressure in kPa.",
+        "answers": [
+          "282"
+        ],
+        "solution": "Velocity head is $36/20=1.8$ m, leaving pressure head $54-24-1.8=28.2$ m. Thus gauge pressure is $28.2(10)=282$ kPa."
+      },
+      {
+        "id": "friction",
+        "title": "Resistance of a long water main",
+        "source": "https://en.wikipedia.org/wiki/Darcy%E2%80%93Weisbach_equation",
+        "lesson": "For steady flow in a uniform circular pipe, the Darcy–Weisbach head loss is $h_f=f(L/D)v^2/(2g)$ with Darcy factor $f$, length $L$, diameter $D$ and mean speed $v$. At $f=0.02$, $L/D=1000$ and velocity head $0.2$ m, friction consumes $4$ m of head. At fixed flow rate, speed varies as $D^{-2}$. Holding $f$ constant then gives the strong dependence $h_f\\propto D^{-5}$.",
+        "cards": [
+          [
+            "What pipe length ratio appears in Darcy–Weisbach friction loss?",
+            "Pipe length divided by internal diameter."
+          ],
+          [
+            "How does pipe friction head loss scale with diameter at fixed length, volume flow and Darcy factor?",
+            "As diameter to the negative fifth power."
+          ]
+        ],
+        "task": "A main loses $16$ m of head. A replacement has double its diameter, twice its length and carries twice the volume flow. Assume unchanged Darcy factor. Enter the new friction loss in metres.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Doubling flow and quadrupling area halves speed. Length divided by diameter is unchanged, so velocity head and loss become one quarter of their old values. The new loss is $4$ m."
+      },
+      {
+        "id": "reservoir",
+        "title": "Water supply between reservoirs",
+        "source": "https://en.wikipedia.org/wiki/Hydraulic_head",
+        "lesson": "Between large reservoirs open to the same atmosphere, surface speeds and gauge pressures are negligible. A pump must add the elevation rise plus head consumed by pipe friction and fittings. If the upper surface is $15$ m higher and losses total $5$ m, pump head is $20$ m. At weight flow rate $0.4$ kN/s, this requires $0.4(20)=8$ kW of hydraulic power. Drive losses raise electrical demand further.",
+        "cards": [
+          [
+            "Which head terms must a pump overcome between two large open reservoirs at different elevations?",
+            "The elevation rise and total hydraulic losses."
+          ],
+          [
+            "How is hydraulic power obtained from weight flow rate and pump head?",
+            "Multiply weight flow rate by head added."
+          ]
+        ],
+        "task": "A pump supplies $0.05$ m³/s between open reservoirs with a $22$ m rise, $6$ m pipe loss and $2$ m fitting loss. Take water unit weight $10$ kN/m³ and overall efficiency $75\\%$. Enter electrical input in kW.",
+        "answers": [
+          "20"
+        ],
+        "solution": "Required head is $22+6+2=30$ m. Water gains $10(0.05)(30)=15$ kW from the pump. Dividing by $0.75$ gives $20$ kW input."
+      }
+    ]
+  },
+  "civil-stress": {
+    "title": "Geotechnical Engineering and Soil Behaviour",
+    "outcome": "Infer soil state and shear resistance from phase measurements and pore pressure.",
+    "units": [
+      {
+        "id": "phases",
+        "title": "Solids, water and air",
+        "source": "https://en.wikipedia.org/wiki/Void_ratio",
+        "lesson": "A soil sample contains solid volume $V_s$ and void volume $V_v$ occupied by water and air. Void ratio $e=V_v/V_s$ compares pores with solids. Porosity $n=V_v/(V_s+V_v)=e/(1+e)$ compares pores with total volume. A loose sample with $40$ cm³ of solids and $60$ cm³ of voids has $e=1.5$ but $n=0.6$. Void ratio can exceed unity because its denominator excludes the pores.",
+        "cards": [
+          [
+            "Which volume divides void volume in the soil void ratio?",
+            "Volume of solid particles."
+          ],
+          [
+            "How is soil porosity obtained from void ratio $e$?",
+            "$n=e/(1+e)$."
+          ]
+        ],
+        "task": "A soil core occupies $300$ cm³ and has void ratio $0.5$. Water fills three quarters of its voids. Enter the air volume in cm³.",
+        "answers": [
+          "25"
+        ],
+        "solution": "Solid volume is $300/(1+0.5)=200$ cm³, so void volume is $100$ cm³. Air occupies one quarter, giving $25$ cm³."
+      },
+      {
+        "id": "compaction",
+        "title": "A moisture–density test",
+        "source": "https://en.wikipedia.org/wiki/Proctor_compaction_test",
+        "lesson": "Water content $w$ is water mass divided by dry solids mass. Dry density $\\rho_d$ equals bulk density divided by $1+w$ with $w$ expressed as a fraction. A wet density of $2.016$ t/m³ at $12\\%$ water gives $1.80$ t/m³ dry. Repeated compaction trials at one effort trace a dry-density curve. Its peak defines maximum dry density and the corresponding optimum water content for that procedure.",
+        "cards": [
+          [
+            "Which reference mass defines gravimetric soil water content?",
+            "Dry mass of solids."
+          ],
+          [
+            "How is optimum water content identified on a fixed-effort compaction curve?",
+            "It is the water content at maximum dry density."
+          ]
+        ],
+        "task": "A field sample has wet density $2.09$ t/m³ at $10\\%$ water content. Laboratory maximum dry density is $2.00$ t/m³. Enter field dry density as a percentage of that maximum without a percent sign.",
+        "answers": [
+          "95"
+        ],
+        "solution": "Dry density is $2.09/1.10=1.90$ t/m³. Relative compaction is $100(1.90/2.00)=95\\%$. Comparing wet density directly would overstate compaction."
+      },
+      {
+        "id": "consistency",
+        "title": "Consistency limits of fine soil",
+        "source": "https://en.wikipedia.org/wiki/Atterberg_limits",
+        "lesson": "Standardized tests assign water contents to boundaries between soil consistency states. The plastic limit $PL$ marks onset of plastic behaviour on wetting. The liquid limit $LL$ marks the transition toward liquid-like behaviour. The plasticity index $PI=LL-PL$ gives the width of the plastic range. At $LL=48\\%$ and $PL=21\\%$, the range spans $27$ percentage points. Neither limit alone identifies the current state without the actual water content.",
+        "cards": [
+          [
+            "What does the plasticity index of a fine soil measure?",
+            "The difference in water content between its liquid and plastic limits."
+          ],
+          [
+            "Which consistency limit separates plastic and liquid-like states in an Atterberg classification?",
+            "The liquid limit."
+          ]
+        ],
+        "task": "A soil has plasticity index $18$ percentage points and plastic limit $22\\%$. Its current water content is $35\\%$. Enter the number of percentage points by which it falls below the liquid limit.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Add the range to the plastic limit to get $LL=22+18=40\\%$. The sample is $40-35=5$ percentage points below it."
+      },
+      {
+        "id": "strength",
+        "title": "Drained shear resistance",
+        "source": "https://en.wikipedia.org/wiki/Mohr%E2%80%93Coulomb_theory",
+        "lesson": "Under drained loading the available friction depends on effective normal stress $\\sigma'_n=\\sigma_n-u$, with compression positive and pore pressure $u$. A linear Mohr–Coulomb envelope gives shear strength $\\tau_f=c'+\\sigma'_n\\tan\\phi'$ using cohesion intercept $c'$ and friction angle $\\phi'$. With $c'=5$ kPa, $\\sigma'_n=80$ kPa and $\\tan\\phi'=0.5$, strength is $45$ kPa. Raising pore pressure at fixed total stress reduces the frictional part.",
+        "cards": [
+          [
+            "Which stress multiplies the friction coefficient in the drained Mohr–Coulomb shear strength model?",
+            "Effective normal stress on the plane."
+          ],
+          [
+            "How does increasing pore pressure affect frictional shear resistance at unchanged total normal stress and positive friction angle?",
+            "It reduces frictional resistance."
+          ]
+        ],
+        "task": "A laboratory shear plane carries $160$ kPa total normal stress. Take $c'=8$ kPa and $\\tan\\phi'=0.6$. Enter the pore pressure in kPa at which model shear strength falls to $68$ kPa.",
+        "answers": [
+          "60"
+        ],
+        "solution": "Friction must provide $68-8=60$ kPa. This needs $60/0.6=100$ kPa effective stress, so pore pressure is $160-100=60$ kPa."
+      }
+    ]
+  },
+  "civil-flexure": {
+    "title": "Mechanics of Structural Members",
+    "outcome": "Calculate axial deformation, section response and service deflection under linear elasticity.",
+    "units": [
+      {
+        "id": "tie",
+        "title": "Extension of a stepped tie",
+        "source": "https://en.wikipedia.org/wiki/Hooke%27s_law",
+        "lesson": "For axial force $N$ acting through a bar’s centroid, average normal stress is $N/A$ over area $A$. Within the linear range, strain equals stress divided by elastic modulus $E$, so extension over length $L$ is $NL/(EA)$. A $2$ m tie at $100$ MPa with $E=200000$ MPa extends $1$ mm. In a stepped tie without intermediate loads, segments carry the same force and their extensions add.",
+        "cards": [
+          [
+            "Which force condition applies to axial tie segments in series without intermediate loading?",
+            "They carry the same axial force."
+          ],
+          [
+            "How is total elongation found for a stepped elastic tie in axial tension?",
+            "Sum the individual segment extensions."
+          ]
+        ],
+        "task": "Two bars in series have axial rigidities $EA$ of $20000$ and $40000$ kN and lengths $2$ and $3$ m respectively. Each carries $80$ kN tensile force. Enter total elongation in mm.",
+        "answers": [
+          "14"
+        ],
+        "solution": "The extensions are $80(2)/20000=0.008$ m and $80(3)/40000=0.006$ m. Adding gives $0.014$ m or $14$ mm."
+      },
+      {
+        "id": "centroid",
+        "title": "The neutral axis of a built-up section",
+        "source": "https://en.wikipedia.org/wiki/Neutral_axis",
+        "lesson": "In pure bending of a homogeneous linear elastic beam, plane sections stay plane. Longitudinal strain varies linearly with depth. Zero net axial force requires the zero-strain axis to pass through the area centroid. For two parts with areas $30$ and $10$ cm² centred $4$ and $12$ cm above the base, the neutral axis height is $(30\\cdot4+10\\cdot12)/40=6$ cm. Different moduli would require stiffness weighting.",
+        "cards": [
+          [
+            "What strain vanishes along the neutral axis of a beam in pure bending?",
+            "Longitudinal normal strain."
+          ],
+          [
+            "Which weighting locates the neutral axis height in a homogeneous linear elastic composite shape under pure bending?",
+            "Area weighting of the component centroid heights."
+          ]
+        ],
+        "task": "A homogeneous T section has a $100$ mm wide web extending $300$ mm above the base and a $400$ mm wide flange $50$ mm thick on top. Enter neutral axis height above the base in mm for pure elastic bending.",
+        "answers": [
+          "220"
+        ],
+        "solution": "Web area is $30000$ mm² at $150$ mm and flange area is $20000$ mm² at $325$ mm. The weighted mean is $(30000\\cdot150+20000\\cdot325)/50000=220$ mm."
+      },
+      {
+        "id": "shear",
+        "title": "Where transverse shear concentrates",
+        "source": "https://en.wikipedia.org/wiki/Shear_stress",
+        "lesson": "For an elastic beam with transverse shear $V$, local shear stress is $\\tau=VQ/(Ib)$. Here $Q$ is the first moment about the neutral axis of area above the cut, $I$ the full second moment and $b$ the local width. On a solid rectangle the distribution is parabolic, peaking at $1.5V/A$ at mid-depth. With $V=40$ kN and $A=20000$ mm², average stress is $2$ MPa and peak stress is $3$ MPa.",
+        "cards": [
+          [
+            "Which area property appears as $Q$ in the beam shear formula $VQ/(Ib)$?",
+            "The first moment of the partial area about the neutral axis."
+          ],
+          [
+            "On which axis does transverse shear stress peak in a solid rectangular elastic beam?",
+            "At mid-depth on the neutral axis."
+          ]
+        ],
+        "task": "At a girder web cut, $V=100$ kN, $Q=600000$ mm³, $I=300000000$ mm⁴ and local width is $10$ mm. Enter shear stress magnitude in MPa.",
+        "answers": [
+          "20"
+        ],
+        "solution": "Using newtons and millimetres gives $\\tau=100000(600000)/(300000000\\cdot10)=20$ N/mm² or $20$ MPa. The denominator uses web thickness here."
+      },
+      {
+        "id": "virtual",
+        "title": "A unit load for truss displacement",
+        "source": "https://en.wikipedia.org/wiki/Virtual_work",
+        "lesson": "Apply a fictitious unit force at the desired truss joint in the desired direction. For member $i$, let $n_i$ be axial force per unit test force and $\\delta_i=N_iL_i/(E_iA_i)$ the real axial extension. Equating virtual work gives joint displacement $\\sum n_i\\delta_i$ along the test force. Test coefficients $1,-0.5$ and real extensions $2,-1$ mm contribute $2+0.5=2.5$ mm. A shortening can make a positive contribution.",
+        "cards": [
+          [
+            "What point and direction define the test force for a joint displacement by virtual work?",
+            "At the joint of interest along the requested displacement direction."
+          ],
+          [
+            "How does one truss member contribute to unit-load displacement using its real extension?",
+            "Multiply its signed extension by its axial force per unit test force."
+          ]
+        ],
+        "task": "A unit load points downward at a joint. Three members have axial force ratios $1.5,-1,0.5$ under that test and real extensions $2,1,-2$ mm respectively. There are no other contributions. Enter downward displacement in mm with sign.",
+        "answers": [
+          "1"
+        ],
+        "solution": "Keeping tension and extension positive gives $1.5(2)-1(1)+0.5(-2)=1$ mm. The positive result points downward."
+      }
+    ]
+  },
+  "civil-runoff": {
+    "title": "Catchment Hydrology and Flood Estimation",
+    "outcome": "Convert rainfall records into runoff volumes, hydrographs and exceedance probabilities.",
+    "units": [
+      {
+        "id": "rainfall",
+        "title": "Area-weighted storm depth",
+        "source": "https://en.wikipedia.org/wiki/Voronoi_diagram",
+        "lesson": "A rain gauge samples one location. Thiessen polygons assign each part of a catchment to its nearest gauge. Divide each clipped polygon area by the catchment area to weight that reading. If $20$ mm falls over the region covering three quarters of a basin and $40$ mm over the remainder, mean depth is $25$ mm. Simple averaging would give $30$ mm because it treats both regions as equally large.",
+        "cards": [
+          [
+            "Which gauge supplies the rainfall estimate for a point inside a Thiessen polygon?",
+            "The closest gauge."
+          ],
+          [
+            "What determines a gauge’s weight in a Thiessen estimate of catchment rainfall?",
+            "Its polygon area inside the catchment divided by total catchment area."
+          ]
+        ],
+        "task": "Three gauges represent $2$, $3$ and $5$ km² of a catchment and record $15$, $30$ and $26$ mm respectively. Enter mean catchment rainfall in mm.",
+        "answers": [
+          "25"
+        ],
+        "solution": "Total area is $10$ km². The weighted mean is $(2\\cdot15+3\\cdot30+5\\cdot26)/10=25$ mm."
+      },
+      {
+        "id": "losses",
+        "title": "Excess rainfall and runoff volume",
+        "source": "https://en.wikipedia.org/wiki/Infiltration_(hydrology)",
+        "lesson": "A simplified loss model removes a constant infiltration capacity from rainfall intensity while water is available. If rainfall is weaker, all of it infiltrates and excess is zero. Two one-hour periods with rates $4$ and $16$ mm/h and capacity $6$ mm/h produce $0+10=10$ mm excess. Over $1$ km² this becomes $0.010(10^6)=10000$ m³ of direct runoff when other losses and storage changes are negligible.",
+        "cards": [
+          [
+            "What excess rainfall remains when intensity is below a constant infiltration capacity and other sources are absent?",
+            "Zero."
+          ],
+          [
+            "How is runoff volume calculated from uniformly distributed excess depth in metres?",
+            "Multiply excess depth by contributing area in square metres."
+          ]
+        ],
+        "task": "Rain falls at $12$ mm/h for two hours and $3$ mm/h for one hour over $0.5$ km². Infiltration capacity stays at $5$ mm/h with no other losses or storage. Enter direct runoff volume in m³.",
+        "answers": [
+          "7000"
+        ],
+        "solution": "Only the first two hours produce excess. Depth is $2(12-5)=14$ mm. Multiplying $0.014$ m by $500000$ m² gives $7000$ m³."
+      },
+      {
+        "id": "hydrograph",
+        "title": "Combining runoff responses",
+        "source": "https://en.wikipedia.org/wiki/Hydrograph",
+        "lesson": "A unit hydrograph gives the direct runoff response to one unit depth of uniformly distributed excess rainfall during a fixed interval. Under linear, time-invariant behaviour, scale each response by excess depth and shift it to the correct start. A one-centimetre pulse giving successive hourly flows $2,5,1$ m³/s followed by a two-centimetre pulse gives combined flows $2,9,11,2$ m³/s. Keep groundwater baseflow separate.",
+        "cards": [
+          [
+            "Which rainfall quantity drives a direct runoff unit hydrograph?",
+            "A unit depth of excess rainfall over the specified duration."
+          ],
+          [
+            "What operations combine consecutive rainfall pulses under a linear time-invariant unit hydrograph model?",
+            "Scale, time-shift and add their responses."
+          ]
+        ],
+        "task": "A one-centimetre excess pulse yields consecutive hourly direct flows $1,4,3$ m³/s then zero. Two successive pulses contain $2$ and $3$ cm of excess. Enter peak combined direct flow in m³/s.",
+        "answers": [
+          "18"
+        ],
+        "solution": "The shifted sequences are $(2,8,6,0)$ and $(0,3,12,9)$ in m³/s. Their sum is $(2,11,18,9)$, with peak $18$ m³/s."
+      },
+      {
+        "id": "frequency",
+        "title": "Return periods over a service life",
+        "source": "https://en.wikipedia.org/wiki/Return_period",
+        "lesson": "An annual exceedance probability $p$ corresponds to return period $T=1/p$ years under stationary conditions. A twenty-year level has $p=0.05$ in each year. It may be exceeded in consecutive years. If years are independent, probability of no exceedance over $n$ years is $(1-p)^n$. Thus ten years give probability $1-0.95^{10}\\approx0.401$ of at least one exceedance. Changing rainfall statistics undermine the constant-probability assumption.",
+        "cards": [
+          [
+            "What annual exceedance probability corresponds to a stationary return period of $T$ years?",
+            "$1/T$."
+          ],
+          [
+            "Which probability is subtracted from one to obtain the chance of at least one flood exceedance over a period?",
+            "The probability of no exceedance throughout that period."
+          ]
+        ],
+        "task": "Under stationary independent annual maxima, a flow has a $50$ year return period. Enter the probability of at least one exceedance over $25$ years as a decimal rounded to three places.",
+        "answers": [
+          "0.397"
+        ],
+        "solution": "Annual non-exceedance probability is $0.98$. Over $25$ independent years the complement is $1-0.98^{25}\\approx0.397$."
+      }
+    ]
+  },
+  "civil-seepage": {
+    "title": "Groundwater Flow and Seepage",
+    "outcome": "Estimate hydraulic conductivity, seepage discharge and effective stress under flowing water.",
+    "units": [
+      {
+        "id": "permeameter",
+        "title": "A constant-head permeability test",
+        "source": "https://en.wikipedia.org/wiki/Hydraulic_conductivity",
+        "lesson": "A saturated specimen of length $L$ and area $A$ passes volume $V$ in time $t$ under steady head drop $\\Delta h$. Darcy’s linear law gives hydraulic conductivity $K=VL/(At\\Delta h)$. A specimen $0.2$ m long with $0.1$ m drop has gradient $0.5$. If its measured discharge per gross area is $0.001$ m/s, conductivity is $0.002$ m/s. Trapped air can bias a saturated conductivity test.",
+        "cards": [
+          [
+            "How is hydraulic gradient magnitude defined along a uniform specimen?",
+            "Head drop divided by flow path length."
+          ],
+          [
+            "Which quantity is obtained by dividing steady specific discharge by hydraulic gradient in saturated Darcy flow?",
+            "Hydraulic conductivity."
+          ]
+        ],
+        "task": "A saturated $0.3$ m specimen has area $0.01$ m². Under $0.15$ m of steady head loss, it passes $0.6$ litres in $120$ seconds. Enter conductivity in mm/s.",
+        "answers": [
+          "1"
+        ],
+        "solution": "Collected rate is $0.0006/120=0.000005$ m³/s. Divide by area to get $0.0005$ m/s and by gradient $0.5$ to get $0.001$ m/s or $1$ mm/s."
+      },
+      {
+        "id": "pore-speed",
+        "title": "Transport through connected pores",
+        "source": "https://en.wikipedia.org/wiki/Darcy%27s_law",
+        "lesson": "Specific discharge $q$ divides flow rate by the entire cross-section, including solids. Water actually travels through connected voids. With effective porosity $n_e$, mean linear groundwater speed is approximated by $v=q/n_e$. For $q=0.06$ m/day and $n_e=0.2$, mean advance is $0.3$ m/day. A conservative tracer can spread around that mean because different paths have different speeds. Arrival time at the leading edge is a different quantity.",
+        "cards": [
+          [
+            "Which porosity enters the conversion from Darcy flux to mean linear groundwater speed?",
+            "Effective porosity of connected flow paths."
+          ],
+          [
+            "How is mean advective travel time estimated along a uniform groundwater path?",
+            "Path length divided by mean linear groundwater speed."
+          ]
+        ],
+        "task": "A conservative tracer moves through a uniform aquifer of effective porosity $0.24$. Specific discharge is $0.12$ m/day. Enter the mean advective travel time in days over $45$ m.",
+        "answers": [
+          "90"
+        ],
+        "solution": "Mean pore speed is $0.12/0.24=0.5$ m/day. The mean travel time is $45/0.5=90$ days."
+      },
+      {
+        "id": "flow-net",
+        "title": "Reading a seepage flow net",
+        "source": "https://en.wikipedia.org/wiki/Flownet",
+        "lesson": "A flow net for steady two-dimensional flow in uniform isotropic soil has streamlines and equal-head lines crossing at right angles. For approximate curvilinear squares, each flow channel carries $K\\Delta H/N_d$ per unit width, with conductivity $K$, total head loss $\\Delta H$ and $N_d$ equal drops. Multiply by the number of channels $N_f$. With $K=0.2$ m/day, $\\Delta H=4$ m and $N_f/N_d=3/8$, the discharge per unit width is $0.3$ m²/day.",
+        "cards": [
+          [
+            "How do streamlines meet equipotential lines in an isotropic seepage flow net?",
+            "At right angles."
+          ],
+          [
+            "What is the head change across one of $N_d$ equal flow-net drops with total loss $\\Delta H$?",
+            "$\\Delta H/N_d$."
+          ]
+        ],
+        "task": "A square flow net has five flow channels and ten equal head drops. Total head difference is $6$ m and conductivity is $0.4$ m/day. Conditions extend uniformly across $12$ m of width. Enter total seepage in m³/day.",
+        "answers": [
+          "14.4"
+        ],
+        "solution": "Per unit width, $q'=0.4(6)(5/10)=1.2$ m²/day. Multiplying by $12$ m gives $14.4$ m³/day."
+      },
+      {
+        "id": "upward",
+        "title": "Upward seepage and loss of effective stress",
+        "source": "https://en.wikipedia.org/wiki/Soil_liquefaction",
+        "lesson": "A saturated soil column with submerged unit weight $\\gamma'$ gains effective vertical stress with depth at rate $\\gamma'$ under hydrostatic conditions. Upward flow at gradient $i$ subtracts $i\\gamma_w$ per metre, where $\\gamma_w$ is water unit weight. With $\\gamma'=9$ kN/m³, $\\gamma_w=10$ kN/m³ and $i=0.6$, effective stress increases by only $3$ kPa per metre. At $i=\\gamma'/\\gamma_w$ the ideal unloaded cohesionless column loses vertical effective confinement.",
+        "cards": [
+          [
+            "Which upward hydraulic gradient cancels submerged soil weight in a uniform unloaded column?",
+            "Submerged soil unit weight divided by water unit weight."
+          ],
+          [
+            "How does downward seepage affect effective vertical stress relative to hydrostatic conditions at unchanged total stress?",
+            "It increases effective vertical stress."
+          ]
+        ],
+        "task": "A uniform saturated sand column is $3$ m thick with no surcharge. Its submerged unit weight is $10$ kN/m³. Upward gradient is $0.7$ and water unit weight is $10$ kN/m³. Enter effective vertical stress at the base in kPa.",
+        "answers": [
+          "9"
+        ],
+        "solution": "The effective stress increase per metre is $10-0.7(10)=3$ kPa/m. Across $3$ m this gives $9$ kPa."
+      }
+    ]
+  },
+  "civil-reinforcement": {
+    "title": "Reinforced Concrete Mechanics",
+    "outcome": "Test strain compatibility, bond and shear assumptions in idealized reinforced members.",
+    "units": [
+      {
+        "id": "cracking",
+        "title": "The onset of flexural cracking",
+        "source": "https://en.wikipedia.org/wiki/Reinforced_concrete",
+        "lesson": "Before cracking, approximate a lightly reinforced beam by its gross concrete section. Peak tensile stress is $M/Z$, where section modulus $Z=I/y_t$ divides the second moment by distance to the tensile face. With tensile strength in bending $f_r$, estimated cracking moment is $M_{cr}=f_rZ$. A section with $Z=4\\times10^6$ mm³ and $f_r=3$ MPa cracks near $12$ kN·m. The steel can continue carrying tension across cracks.",
+        "cards": [
+          [
+            "What stress threshold defines the gross-section estimate of first flexural cracking?",
+            "The concrete tensile strength in bending."
+          ],
+          [
+            "How is section modulus for a tensile face obtained from second moment $I$ and extreme distance $y_t$?",
+            "$Z=I/y_t$."
+          ]
+        ],
+        "task": "A rectangular test beam has width $200$ mm, depth $300$ mm and modulus of rupture $4$ MPa. Use gross section modulus $bd^2/6$. Enter predicted first cracking moment in kN·m.",
+        "answers": [
+          "12"
+        ],
+        "solution": "The section modulus is $200(300)^2/6=3000000$ mm³. Multiplying by $4$ N/mm² gives $12000000$ N·mm or $12$ kN·m."
+      },
+      {
+        "id": "strain",
+        "title": "Checking whether reinforcement yields",
+        "source": "https://en.wikipedia.org/wiki/Reinforced_concrete",
+        "lesson": "Perfect bond makes steel and surrounding concrete share strain at their interface. With plane sections, a compressed edge strain magnitude $\\epsilon_c$ and neutral axis depth $c$ give tensile steel strain $\\epsilon_s=\\epsilon_c(d-c)/c$ at depth $d>c$. With $\\epsilon_c=0.003$, $d=450$ mm and $c=150$ mm, steel strain is $0.006$. Compare with yield strain $f_y/E_s$ using steel yield stress and modulus. A deeper neutral axis reduces steel strain.",
+        "cards": [
+          [
+            "What condition lets steel strain be read from the concrete section’s strain profile?",
+            "Perfect bond preventing relative slip."
+          ],
+          [
+            "How is tensile yield strain obtained in an elastic–perfectly plastic reinforcing steel model?",
+            "Yield stress divided by elastic modulus."
+          ]
+        ],
+        "task": "A beam has $\\epsilon_c=0.003$ and steel depth $d=500$ mm. The assumed steel yield strain is $0.002$. Enter neutral axis depth from the compressed edge in mm when steel first reaches that strain at this edge strain.",
+        "answers": [
+          "300"
+        ],
+        "solution": "Set $0.002c=0.003(500-c)$. Collecting terms gives $0.005c=1.5$ mm and $c=300$ mm. Larger depths would leave the steel below yield."
+      },
+      {
+        "id": "bond",
+        "title": "Force transfer along a bar",
+        "source": "https://en.wikipedia.org/wiki/Rebar",
+        "lesson": "A bar develops tension as bond shear acts around its perimeter. For a round bar diameter $D$ with uniform average bond stress $\\tau_b$ over embedded length $L$, force transfer is $\\tau_b\\pi DL$. A $16$ mm bar at $2$ MPa over $300$ mm transfers about $30.2$ kN in this model. Real bond varies with position, confinement and cracking. The calculation describes an ideal laboratory specimen and omits detailing requirements.",
+        "cards": [
+          [
+            "Which geometric area multiplies average bond stress to give force transfer along a round reinforcing bar?",
+            "The bar perimeter times bonded length."
+          ],
+          [
+            "How does the required bond length change if average bond stress halves at fixed force and diameter?",
+            "It doubles."
+          ]
+        ],
+        "task": "A test bar of diameter $20$ mm develops force $12\\pi$ kN over bonded length $400$ mm. Assume uniform perimeter transfer. Enter average bond stress in MPa.",
+        "answers": [
+          "1.5",
+          "1.50"
+        ],
+        "solution": "Divide $12000\\pi$ N by $\\pi(20)(400)$ mm². The result is $1.5$ N/mm², equivalent to $1.5$ MPa."
+      },
+      {
+        "id": "shear-truss",
+        "title": "A truss analogy for diagonal cracking",
+        "source": "https://en.wikipedia.org/wiki/Reinforced_concrete",
+        "lesson": "After inclined cracking, idealize concrete as diagonal compression struts and vertical stirrups as tension ties. A $45^\\circ$ crack spanning vertical lever arm $z$ intersects about $z/s$ stirrup sets at spacing $s$. If each set has total vertical steel area $A_v$ and stress $f_s$, its ties contribute $V_s=A_v f_s z/s$. For $A_v f_s=20$ kN and $z/s=3$, this gives $60$ kN. Strut crushing and anchorage remain separate limits.",
+        "cards": [
+          [
+            "Which action do vertical stirrups carry in a cracked beam truss analogy?",
+            "Tension across inclined cracks."
+          ],
+          [
+            "How does the ideal vertical tie contribution change when stirrup spacing halves at fixed stress, area and geometry?",
+            "It doubles."
+          ]
+        ],
+        "task": "A teaching model uses $45^\\circ$ struts, $z=450$ mm, stirrup spacing $150$ mm and $120$ mm² total vertical steel per set. For steel stress $300$ MPa, enter the stirrup contribution in kN.",
+        "answers": [
+          "108"
+        ],
+        "solution": "One set provides $120(300)=36000$ N or $36$ kN. The model counts $450/150=3$ sets across a crack, giving $108$ kN."
+      }
+    ]
+  },
+  "civil-traffic": {
+    "title": "Transportation Systems and Traffic Flow",
+    "outcome": "Estimate corridor speeds, capacities and bottleneck queues from observations and flow models.",
+    "units": [
+      {
+        "id": "mean-speed",
+        "title": "Two averages of traffic speed",
+        "source": "https://en.wikipedia.org/wiki/Traffic_flow",
+        "lesson": "For vehicles traversing equal lengths, divide total distance travelled by total travel time to find space-mean speed. This is the harmonic mean of their speeds. Two cars covering $1$ km each at $30$ and $60$ km/h take $2$ and $1$ minutes respectively. Combined speed is $2/(3/60)=40$ km/h. The arithmetic mean of the two spot speeds gives $45$ km/h, weighting the slow journey less than its duration would.",
+        "cards": [
+          [
+            "Which mean of individual speeds gives space-mean speed for equal-distance trips?",
+            "The harmonic mean."
+          ],
+          [
+            "What ratio defines aggregate speed across a collection of journeys?",
+            "Total distance travelled divided by total travel time."
+          ]
+        ],
+        "task": "Three vehicles each cover $2$ km in $2$, $3$ and $4$ minutes. Enter their space-mean speed in km/h.",
+        "answers": [
+          "40"
+        ],
+        "solution": "Total distance is $6$ km and total time is $9/60=0.15$ hours. Dividing gives $40$ km/h."
+      },
+      {
+        "id": "capacity",
+        "title": "A density-dependent speed model",
+        "source": "https://en.wikipedia.org/wiki/Fundamental_diagram_of_traffic_flow",
+        "lesson": "Suppose speed falls linearly from free speed $v_f$ to zero at jam density $k_j$. At density $k$, flow is $q=kv_f(1-k/k_j)$. Differentiation gives $dq/dk=v_f(1-2k/k_j)$, so capacity occurs at half jam density. For $v_f=80$ km/h and $k_j=120$ vehicles/km, maximum flow is $2400$ vehicles/h. A flow below capacity can correspond to either free or congested traffic in this model.",
+        "cards": [
+          [
+            "Which density maximizes traffic flow in the linear speed–density model?",
+            "Half the jam density."
+          ],
+          [
+            "What speed does the linear speed–density model predict at capacity?",
+            "Half the free-flow speed."
+          ]
+        ],
+        "task": "A lane follows a linear speed–density relation. Observed capacity is $1800$ vehicles/h at free-flow speed $60$ km/h. Enter implied jam density in vehicles/km.",
+        "answers": [
+          "120"
+        ],
+        "solution": "At capacity speed is $30$ km/h. Density is $1800/30=60$ vehicles/km, so jam density is twice that, $120$ vehicles/km."
+      },
+      {
+        "id": "signals",
+        "title": "Effective green and intersection capacity",
+        "source": "https://en.wikipedia.org/wiki/Traffic_signal_timing",
+        "lesson": "Saturation flow $s$ is the discharge rate for a sustained queue during effective green. With effective green duration $g$ in a cycle of length $C$, average capacity is $sg/C$. For $s=1800$ vehicles/h, $g=30$ s and $C=90$ s, capacity is $600$ vehicles/h. Effective green accounts for lost time. Even below capacity, vehicles arriving during red can experience delay.",
+        "cards": [
+          [
+            "Which fraction of the signal cycle multiplies saturation flow to give average lane capacity?",
+            "Effective green time divided by total cycle length."
+          ],
+          [
+            "What does signal saturation flow describe?",
+            "The sustained queue discharge rate during effective green."
+          ]
+        ],
+        "task": "An approach has saturation flow $2000$ vehicles/h and a cycle of $100$ seconds. Demand is $720$ vehicles/h. Enter the effective green time in seconds giving demand equal to $90\\%$ of capacity.",
+        "answers": [
+          "40"
+        ],
+        "solution": "Required capacity is $720/0.9=800$ vehicles/h. Solving $2000g/100=800$ gives $g=40$ seconds."
+      },
+      {
+        "id": "queues",
+        "title": "Accumulation at a bottleneck",
+        "source": "https://en.wikipedia.org/wiki/Queueing_theory",
+        "lesson": "A point queue counts waiting vehicles without resolving their positions. While the queue is positive its rate of change is arrival rate minus service capacity. With arrivals at $900$ vehicles/h and capacity $750$ vehicles/h for $20$ minutes, $50$ vehicles accumulate. If arrivals then fall to $600$ vehicles/h, the queue drains at $150$ vehicles/h and clears in $20$ minutes. Once empty, departures cannot exceed available arrivals.",
+        "cards": [
+          [
+            "What rate determines growth of a positive fluid traffic queue?",
+            "Arrival rate minus service capacity."
+          ],
+          [
+            "Which lower bound prevents a point queue model from storing unused service?",
+            "The queue length cannot fall below zero."
+          ]
+        ],
+        "task": "A closure reduces capacity to $800$ vehicles/h for $15$ minutes while arrivals remain $1200$ vehicles/h. The initial queue is empty. Capacity then rises to $1500$ vehicles/h with unchanged demand. Enter minutes after restoration until the queue clears.",
+        "answers": [
+          "20"
+        ],
+        "solution": "During closure the queue gains $(1200-800)(15/60)=100$ vehicles. It then drains at $300$ vehicles/h. Clearing takes $100/300$ hours or $20$ minutes."
+      }
+    ]
+  },
+  "civil-consolidation": {
+    "title": "Foundation Settlement and Ground Response",
+    "outcome": "Estimate stress changes, compression and differential movement beneath foundations.",
+    "units": [
+      {
+        "id": "spread",
+        "title": "A stress bulb approximation",
+        "source": "https://en.wikipedia.org/wiki/Shallow_foundation",
+        "lesson": "A footing adds vertical stress over a region that widens with depth. A simple two-to-one spread assumes two vertical units per horizontal unit on each side. At depth $z$ below a rectangular footing of width $B$ and length $L$, distribute net load $P$ over $(B+z)(L+z)$. A $600$ kN load on a $2$ by $3$ m footing gives $30$ kPa at $z=2$ m. This average approximation cannot resolve local edge stresses.",
+        "cards": [
+          [
+            "How much total width is added at depth $z$ under a two-vertical-to-one-horizontal load spread on both sides?",
+            "A total width of $z$."
+          ],
+          [
+            "What load is distributed over the enlarged area when estimating a stress increment beneath a replacement foundation?",
+            "The net added load after accounting for removed overburden."
+          ]
+        ],
+        "task": "A $3$ by $5$ m footing adds $1500$ kN after excavation removes $300$ kN of soil weight. Use the resulting net increase and two-to-one spread. Enter estimated stress increment in kPa at $2$ m below the base to one decimal place.",
+        "answers": [
+          "34.3"
+        ],
+        "solution": "The net addition is $1500-300=1200$ kN. The enlarged area is $(3+2)(5+2)=35$ m². Thus the estimated increment is $1200/35\\approx34.3$ kPa."
+      },
+      {
+        "id": "history",
+        "title": "Remembering past loading",
+        "source": "https://en.wikipedia.org/wiki/Soil_consolidation",
+        "lesson": "An oedometer compresses a confined soil sample vertically while permitting drainage. On a void ratio versus log effective stress plot, gentle recompression typically gives way to steeper virgin compression near preconsolidation stress $\\sigma'_p$. Compare it with current vertical effective stress $\\sigma'_0$ through $OCR=\\sigma'_p/\\sigma'_0$. At $180$ and $90$ kPa, $OCR=2$. Adding $60$ kPa after drainage keeps the final stress below the transition. Adding $120$ kPa crosses it.",
+        "cards": [
+          [
+            "Which test measures one-dimensional soil compression under lateral confinement?",
+            "An oedometer test."
+          ],
+          [
+            "How is overconsolidation ratio defined using preconsolidation and current vertical effective stresses?",
+            "Preconsolidation stress divided by current vertical effective stress."
+          ]
+        ],
+        "task": "A clay has current effective stress $80$ kPa and overconsolidation ratio $1.75$. A new load ultimately adds $100$ kPa effective stress. Enter the portion of the increment beyond preconsolidation stress in kPa.",
+        "answers": [
+          "40"
+        ],
+        "solution": "The transition stress is $1.75(80)=140$ kPa. Final effective stress is $180$ kPa, so the final $40$ kPa crosses into virgin compression."
+      },
+      {
+        "id": "compression",
+        "title": "Estimating primary settlement",
+        "source": "https://en.wikipedia.org/wiki/Soil_consolidation",
+        "lesson": "Under one-dimensional compression with fixed solid volume, vertical strain equals void ratio decrease divided by $1+e_0$, where $e_0$ is initial void ratio. On a virgin compression line the decrease is $C_c\\log_{10}(\\sigma'_f/\\sigma'_0)$ for compression index $C_c$ and final and initial effective stresses. A tenfold stress increase at $C_c=0.2$ and $e_0=1$ produces strain $0.1$. A uniform $2$ m layer then settles $0.2$ m.",
+        "cards": [
+          [
+            "Which initial quantity divides void ratio decrease to give one-dimensional compressive strain?",
+            "One plus the initial void ratio."
+          ],
+          [
+            "What void ratio decrease defines the conventional virgin compression index?",
+            "The decrease for a tenfold effective stress increase on the virgin line."
+          ]
+        ],
+        "task": "A normally consolidated $3$ m layer has $e_0=0.8$ and $C_c=0.24$. Average effective stress doubles from $75$ to $150$ kPa. Assuming uniform strain, enter final primary settlement in mm rounded to the nearest integer.",
+        "answers": [
+          "120"
+        ],
+        "solution": "Settlement is $3000(0.24)\\log_{10}(150/75)/(1+0.8)=120.41$ mm. Rounding gives $120$ mm."
+      },
+      {
+        "id": "differential",
+        "title": "Interpreting settlement observations",
+        "source": "https://en.wikipedia.org/wiki/Settlement_(structural)",
+        "lesson": "A structure can tolerate some uniform translation while relative movement strains connecting elements. Approximate angular distortion between two supports by the absolute settlement difference divided by horizontal separation after accounting for common rigid tilt where appropriate. Downward movements of $24$ and $9$ mm over $6$ m give $15/6000=0.0025$ rad if no tilt correction is needed. A single average settlement would hide this distortion. Several stations help distinguish bending from overall tilt.",
+        "cards": [
+          [
+            "What settlement quantity removes a common vertical translation of two supports?",
+            "Their settlement difference."
+          ],
+          [
+            "How is a relative settlement difference converted to a small angular distortion estimate after tilt correction?",
+            "Divide by the horizontal support spacing in consistent units."
+          ]
+        ],
+        "task": "Three equally spaced marks lie $4$ m apart. Settlements left to right are $8$, $22$ and $12$ mm. Remove the straight tilt line through the outer marks. Enter the remaining downward departure of the middle mark in mm.",
+        "answers": [
+          "12"
+        ],
+        "solution": "Linear interpolation between the outer marks gives $(8+12)/2=10$ mm at the middle. Measured settlement is $22$ mm, leaving $22-10=12$ mm."
+      }
+    ]
+  },
+  "civil-channels": {
+    "title": "Open-Channel Hydraulics and Flow Transitions",
+    "outcome": "Classify free-surface flow and analyze controls, transitions and energy dissipation.",
+    "units": [
+      {
+        "id": "regime",
+        "title": "Wave speed and flow regime",
+        "source": "https://en.wikipedia.org/wiki/Froude_number",
+        "lesson": "An open channel has a free surface that can transmit shallow-water waves. For a wide rectangular section at depth $y$, small waves travel at speed $c=\\sqrt{gy}$ relative to the water. Mean velocity $v$ gives Froude number $Fr=v/c$. At $v=2$ m/s, $y=1.6$ m and $g=10$ m/s², $Fr=0.5$. A disturbance can move upstream. At $Fr>1$ both characteristic directions point downstream.",
+        "cards": [
+          [
+            "Which ratio classifies subcritical and supercritical rectangular channel flow?",
+            "Mean flow speed divided by shallow-water wave speed."
+          ],
+          [
+            "What happens to small upstream-directed waves in supercritical flow relative to the channel bed?",
+            "The current carries them downstream."
+          ]
+        ],
+        "task": "A rectangular channel is $5$ m wide and carries $30$ m³/s at depth $2.5$ m. Take $g=10$ m/s². Enter the Froude number as a decimal.",
+        "answers": [
+          "0.48"
+        ],
+        "solution": "Mean speed is $30/(5\\cdot2.5)=2.4$ m/s and wave speed is $\\sqrt{10(2.5)}=5$ m/s. Thus $Fr=2.4/5=0.48$."
+      },
+      {
+        "id": "critical",
+        "title": "Minimum specific energy",
+        "source": "https://en.wikipedia.org/wiki/Open-channel_flow",
+        "lesson": "For a rectangular channel let $q$ denote discharge per unit width. At depth $y$, velocity is $q/y$ and specific energy above the bed is $E=y+q^2/(2gy^2)$. Differentiation gives $dE/dy=1-q^2/(gy^3)$. The minimum occurs at critical depth $y_c=(q^2/g)^{1/3}$ and equals $1.5y_c$. If $q^2/g=8$ m³, the minimum is $3$ m. Above minimum energy two positive depths are possible.",
+        "cards": [
+          [
+            "Which depth minimizes specific energy at fixed discharge per width in a rectangular channel?",
+            "Critical depth."
+          ],
+          [
+            "What is minimum specific energy in a rectangular channel in terms of critical depth $y_c$?",
+            "$1.5y_c$."
+          ]
+        ],
+        "task": "A rectangular channel carries $20$ m³/s across width $4$ m. Use $g=10$ m/s² and uniform velocity. Enter critical depth in metres rounded to two decimal places.",
+        "answers": [
+          "1.36"
+        ],
+        "solution": "Unit discharge is $q=20/4=5$ m²/s. The critical depth is $(25/10)^{1/3}=1.3572$ m or $1.36$ m."
+      },
+      {
+        "id": "control",
+        "title": "A raised bed as a flow control",
+        "source": "https://en.wikipedia.org/wiki/Open-channel_flow",
+        "lesson": "A smooth bed rise $\\Delta z$ consumes specific energy measured relative to the local bed. For fixed discharge, upstream energy $E_1$ leaves $E_2=E_1-\\Delta z-h_L$ at the crest after head loss $h_L$. With $E_1=3.0$ m, $h_L=0.2$ m and minimum crest energy $2.1$ m, a rise of $0.7$ m reaches critical flow. A taller rise demands changed upstream conditions or reduced discharge.",
+        "cards": [
+          [
+            "What lower bound must specific energy satisfy at a fixed-discharge channel crest?",
+            "It must reach at least the minimum energy for the local section."
+          ],
+          [
+            "How does an added head loss affect the allowable rise to critical flow for fixed upstream energy?",
+            "It reduces allowable rise by the same amount."
+          ]
+        ],
+        "task": "At a fixed inflow a channel has upstream specific energy $4.2$ m. The crest rises $1.6$ m, losses are $0.3$ m and minimum crest energy is $2.5$ m. Enter the additional upstream energy in metres needed to sustain that flow.",
+        "answers": [
+          "0.2",
+          "0.20"
+        ],
+        "solution": "Available crest energy is $4.2-1.6-0.3=2.3$ m. The deficit is $2.5-2.3=0.2$ m, so the original inflow cannot persist under the original upstream condition."
+      },
+      {
+        "id": "jump",
+        "title": "Momentum through a hydraulic jump",
+        "source": "https://en.wikipedia.org/wiki/Hydraulic_jump",
+        "lesson": "A hydraulic jump converts shallow fast flow to deeper slow flow. On a short horizontal rectangular reach with negligible boundary friction and hydrostatic end sections, momentum balance gives sequent depth ratio $y_2/y_1=(\\sqrt{1+8Fr_1^2}-1)/2$. Here $Fr_1>1$ is the upstream Froude number. At $Fr_1=2$, depth increases by a factor of about $2.37$. Turbulence dissipates energy, so conserving specific energy across the jump gives the wrong downstream depth.",
+        "cards": [
+          [
+            "Which balance determines sequent depths across a short horizontal hydraulic jump with negligible boundary friction?",
+            "Streamwise momentum balance including pressure forces."
+          ],
+          [
+            "How does specific energy change across a hydraulic jump on a horizontal bed?",
+            "It decreases through turbulent dissipation."
+          ]
+        ],
+        "task": "Flow enters an ideal rectangular hydraulic jump at depth $0.6$ m with upstream Froude number $\\sqrt{6}$. Enter the downstream sequent depth in metres.",
+        "answers": [
+          "1.8"
+        ],
+        "solution": "The ratio is $(\\sqrt{1+8(6)}-1)/2=(7-1)/2=3$. The downstream depth is $3(0.6)=1.8$ m."
+      }
+    ]
+  },
+  "civil-schedule": {
+    "title": "Construction Planning and Project Controls",
+    "outcome": "Reconcile production, resource limits, schedule acceleration and measured cost performance.",
+    "units": [
+      {
+        "id": "estimate",
+        "title": "Building a unit rate",
+        "source": "https://en.wikipedia.org/wiki/Cost_estimate",
+        "lesson": "A crew costs money while working and during delays. Divide cost per shift by expected completed quantity to obtain a production cost per unit. A crew costing $2400$ monetary units per shift and placing $80$ m³ has a rate of $30$ per m³. Add materials and allocated fixed costs separately. If only $60$ m³ can be placed, the crew rate rises to $40$ per m³ even though wages are unchanged.",
+        "cards": [
+          [
+            "What production quantity belongs in the denominator of a crew cost per unit?",
+            "Expected completed quantity over the same cost period."
+          ],
+          [
+            "How does spreading a fixed setup cost over twice the quantity affect its unit contribution?",
+            "It halves the contribution per unit."
+          ]
+        ],
+        "task": "A paving package covers $3000$ m² at $500$ m² per shift. Crew and equipment cost $1800$ monetary units per shift, material costs $7$ per m² and mobilization costs $1200$ once. Enter total cost per m² as a number.",
+        "answers": [
+          "11"
+        ],
+        "solution": "Six shifts cost $10800$. Add $21000$ for material and $1200$ for mobilization. Dividing $33000$ by $3000$ m² gives $11$ per m²."
+      },
+      {
+        "id": "resources",
+        "title": "Scheduling with a shared crew",
+        "source": "https://en.wikipedia.org/wiki/Resource_leveling",
+        "lesson": "A precedence network may allow two operations to overlap even when both need the same crew. Insert a resource order and compare feasible sequences. Excavation takes three days followed by five independent curing days. A separate two-day trench uses the excavation crew. Excavating first lets trenching overlap curing, giving eight days overall. Trenching first postpones curing and requires ten days. The added resource restriction changes the best start times.",
+        "cards": [
+          [
+            "What conflict can make a precedence-feasible construction schedule impossible to execute?",
+            "Simultaneous demand exceeding available resources."
+          ],
+          [
+            "Which tasks can be reordered without violating stated finish-to-start dependencies?",
+            "Tasks with no precedence path between them."
+          ]
+        ],
+        "task": "One crew performs task A for four days and task B for three days, in either order. After A a separate team needs two days. After B another separate team needs six days. Enter the shortest project duration in whole days.",
+        "answers": [
+          "9"
+        ],
+        "solution": "A first gives finishes at days $6$ and $13$. B first gives finishes at days $9$ and $9$. Both follow-on teams can work while the crew is elsewhere, so nine days suffices."
+      },
+      {
+        "id": "acceleration",
+        "title": "Buying a shorter schedule",
+        "source": "https://en.wikipedia.org/wiki/Critical_path_method",
+        "lesson": "Crashing shortens an activity by spending more on resources. With a linear tradeoff, divide extra direct cost by days saved. A task costing $9000$ over six days or $12000$ over four has a slope of $1500$ per day. If another parallel path already takes five days, shortening this six-day task by two days saves only one project day. Compare project-wide savings against added direct cost after each change.",
+        "cards": [
+          [
+            "What ratio defines a linear activity crash cost slope?",
+            "Additional direct cost divided by activity time saved."
+          ],
+          [
+            "What can prevent a shorter controlling activity from reducing the full project duration equally?",
+            "Another path becomes controlling."
+          ]
+        ],
+        "task": "Two independent paths last $12$ and $11$ days. Each can be shortened by whole days at costs of $400$ and $600$ per day respectively. Enter the least additional cost in monetary units to finish both within $10$ days.",
+        "answers": [
+          "1400"
+        ],
+        "solution": "The longer path must save two days and the other one day. Minimum added cost is $2(400)+600=1400$ monetary units. Shortening just one path cannot meet the target."
+      },
+      {
+        "id": "earned",
+        "title": "Measuring progress against budget",
+        "source": "https://en.wikipedia.org/wiki/Earned_value_management",
+        "lesson": "At a reporting date, planned value $PV$ is the budgeted cost of scheduled work. Earned value $EV$ is the budgeted cost of completed work, and actual cost $AC$ records spending. The cost variance is $EV-AC$ and schedule variance in budget units is $EV-PV$. With $PV=100$, $EV=80$ and $AC=90$, spending is below plan yet completed work costs $10$ more than budgeted. Progress also trails plan by $20$.",
+        "cards": [
+          [
+            "Which quantity measures completed construction work valued at its budgeted rates?",
+            "Earned value."
+          ],
+          [
+            "How is earned-value cost variance calculated?",
+            "Earned value minus actual cost."
+          ]
+        ],
+        "task": "A uniform work package has budget $200000$ monetary units. Progress is $45\\%$ complete against $55\\%$ planned, with actual spending of $98000$. Enter signed cost variance in monetary units.",
+        "answers": [
+          "-8000"
+        ],
+        "solution": "Earned value is $0.45(200000)=90000$. Subtracting $98000$ gives $-8000$. The planned percentage would enter schedule variance instead."
+      }
+    ]
+  }
+}

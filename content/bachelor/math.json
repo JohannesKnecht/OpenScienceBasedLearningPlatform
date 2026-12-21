@@ -397,6 +397,334 @@
       }
     ]
   },
+  "math-proof": {
+    "title": "Proof, Logic and Set Theory",
+    "outcome": "Translate quantified claims into proofs or counterexamples and compare sets through mappings.",
+    "units": [
+      {
+        "id": "scope",
+        "title": "Choosing witnesses in the right order",
+        "source": "https://en.wikipedia.org/wiki/Quantifier_(logic)",
+        "lesson": "In $\\forall x\\,\\exists y\\,P(x,y)$ the witness $y$ may depend on $x$. Reversing the quantifiers requires one $y$ working for every $x$. Over real numbers, each $x$ has a larger number $y=x+1$, yet no single real exceeds all others. To negate a quantified claim, swap each universal quantifier with an existential one and negate the final predicate. Thus failure of a common upper bound calls for a counterexample to each proposed bound.",
+        "cards": [
+          [
+            "Which dependence is allowed in $\\forall x\\,\\exists y\\,P(x,y)$?",
+            "The choice of $y$ may depend on $x$."
+          ],
+          [
+            "How does negation pass through a universal quantifier?",
+            "Replace it with an existential quantifier and negate the predicate."
+          ]
+        ],
+        "task": "For every integer $x$ from $-4$ through $6$, require one common integer $y$ satisfying $y>2x-1$. Enter the least possible $y$.",
+        "answers": [
+          "12"
+        ],
+        "solution": "The largest right side is $2(6)-1=11$. A common integer witness must be at least $12$, which works everywhere."
+      },
+      {
+        "id": "contrapositive",
+        "title": "Reversing a proof obligation",
+        "source": "https://en.wikipedia.org/wiki/Contraposition",
+        "lesson": "An implication $P\\Rightarrow Q$ fails only when $P$ holds and $Q$ fails. Its contrapositive $\\neg Q\\Rightarrow\\neg P$ has exactly that same failure case. To prove that an integer $n$ is odd whenever $n^2$ is odd, suppose $n$ is even. Writing $n=2k$ gives $n^2=4k^2$, which is even. Reversing the original implication without negating both parts creates a converse, which requires a separate argument.",
+        "cards": [
+          [
+            "Which implication is the contrapositive of $P\\Rightarrow Q$?",
+            "$\\neg Q\\Rightarrow\\neg P$."
+          ],
+          [
+            "What truth values make a material implication false?",
+            "A true antecedent and a false consequent."
+          ]
+        ],
+        "task": "For the claim that $x^2>16$ implies $|x|>4$, the contrapositive begins with $|x|\\le4$. Enter the smallest common upper bound it gives for $x^2$ over real $x$ satisfying this assumption.",
+        "answers": [
+          "16"
+        ],
+        "solution": "Squaring the nonnegative inequality gives $x^2\\le16$. Equality is attained at $x=4$, so the bound is sharp."
+      },
+      {
+        "id": "preimage",
+        "title": "Images and inverse images",
+        "source": "https://en.wikipedia.org/wiki/Image_(mathematics)",
+        "lesson": "The image $f(A)$ collects outputs produced by inputs in $A$. The inverse image $f^{-1}(B)$ collects inputs whose outputs lie in $B$, even when $f$ lacks an inverse function. For $f(x)=x^2$ on the reals, the inverse image of $[1,4]$ is $[-2,-1]\\cup[1,2]$. Inverse images preserve intersections because membership in both target sets is tested on the same output. Images can merge different inputs, so they can fail to preserve intersections.",
+        "cards": [
+          [
+            "What is the inverse image of a set $B$ under $f$?",
+            "The inputs $x$ for which $f(x)\\in B$."
+          ],
+          [
+            "How does inverse image distribute over a two-set intersection?",
+            "$f^{-1}(A\\cap B)=f^{-1}(A)\\cap f^{-1}(B)$."
+          ]
+        ],
+        "task": "For integer inputs and $f(n)=n^2$, enter the number of elements in $f^{-1}(\\{0,1,2,4,9\\})$.",
+        "answers": [
+          "7"
+        ],
+        "solution": "The preimages are zero and both signs of $1,2,3$. The target $2$ contributes no integer input."
+      },
+      {
+        "id": "classes",
+        "title": "Equivalence relations and partitions",
+        "source": "https://en.wikipedia.org/wiki/Equivalence_relation",
+        "lesson": "A relation is an equivalence if it is reflexive, symmetric and transitive. The equivalence class of $x$ consists of elements related to $x$. Any shared element forces two classes to agree by symmetry and transitivity, so classes partition the underlying set. On the plane, declare two points equivalent when they have equal distance from the origin. Positive radii give circles and radius zero gives a singleton. Treating every class as a circle would overlook that exceptional point.",
+        "cards": [
+          [
+            "Which three properties define an equivalence relation?",
+            "Reflexivity, symmetry and transitivity."
+          ],
+          [
+            "What follows if two equivalence classes have a common element?",
+            "They are identical."
+          ]
+        ],
+        "task": "On $\\{-4,-3,-2,-1,0,1,2,3,4\\}$ set $a\\sim b$ when $a^2=b^2$. Enter the number of equivalence classes.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Classes are determined by absolute value. The possible values are $0,1,2,3,4$, for five classes."
+      },
+      {
+        "id": "orders",
+        "title": "Partial orders and minimal elements",
+        "source": "https://en.wikipedia.org/wiki/Partially_ordered_set",
+        "lesson": "A partial order is reflexive, antisymmetric and transitive. Antisymmetry means that $a\\le b$ and $b\\le a$ force equality. Distinct elements may be incomparable. In a family of sets ordered by inclusion, an element is minimal when no strictly smaller member exists. A least member must lie below every member. For $\\{\\{1\\},\\{2\\},\\{1,2\\}\\}$ both singletons are minimal. No member is least because the empty set is absent.",
+        "cards": [
+          [
+            "What does antisymmetry require when $a\\le b$ and $b\\le a$?",
+            "$a=b$."
+          ],
+          [
+            "How does a least element compare to every other member of a partially ordered set?",
+            "It lies below every member."
+          ]
+        ],
+        "task": "Under divisibility on $\\{4,6,9,12,18,36\\}$ let $a\\le b$ mean $a$ divides $b$. Enter the number of minimal elements.",
+        "answers": [
+          "3"
+        ],
+        "solution": "No other listed element divides $4,6$ or $9$. The elements $12,18,36$ each have a smaller divisor in the set."
+      },
+      {
+        "id": "countable",
+        "title": "Enumerating infinite products",
+        "source": "https://en.wikipedia.org/wiki/Countable_set",
+        "lesson": "An infinite set is countable if its members can be listed once each by the positive integers. A list of pairs of nonnegative integers can follow diagonals of increasing sum. Within a diagonal, increase the first coordinate. This gives $(0,0),(0,1),(1,0),(0,2),\\ldots$. Every pair lies on a finite diagonal after finitely many earlier ones. Listing an entire infinite row before the next row would never reach the second row.",
+        "cards": [
+          [
+            "What bijection establishes that an infinite set is countable?",
+            "A bijection with the positive integers."
+          ],
+          [
+            "How many nonnegative integer pairs have coordinate sum $s$ for a nonnegative integer $s$?",
+            "$s+1$."
+          ]
+        ],
+        "task": "List nonnegative integer pairs by increasing coordinate sum, then increasing first coordinate. Count places from one. Enter the position of $(2,3)$.",
+        "answers": [
+          "18"
+        ],
+        "solution": "The sums zero through four supply $1+2+3+4+5=15$ pairs. On sum five, $(2,3)$ is third, placing it at $18$."
+      }
+    ]
+  },
+  "math-calculus-ii": {
+    "title": "Calculus II: Differentiation, Integration and Series",
+    "outcome": "Compute derivatives, integrals and series with explicit checks of endpoints and convergence.",
+    "units": [
+      {
+        "id": "rules",
+        "title": "Products and composite changes",
+        "source": "https://en.wikipedia.org/wiki/Chain_rule",
+        "lesson": "For differentiable $u,v$, a product has derivative $(uv)'=u'v+uv'$. Both factors contribute because each can change. A composition instead passes the inner rate through the outer derivative, $(f(u))'=f'(u)u'$. Using the power rule $(x^n)'=nx^{n-1}$, the derivative of $x^2(1+x^3)^4$ is $2x(1+x^3)^4+12x^4(1+x^3)^3$. Forgetting the derivative of the inner cubic removes the factor $3x^2$.",
+        "cards": [
+          [
+            "What derivative rule applies to the product of differentiable functions $u$ and $v$?",
+            "$(uv)'=u'v+uv'$."
+          ],
+          [
+            "How do you differentiate $f(u(x))$ when both functions are differentiable?",
+            "Multiply $f'(u(x))$ by $u'(x)$."
+          ]
+        ],
+        "task": "For $f(x)=x(2+x^2)^3$, enter $f'(1)$ as an integer.",
+        "answers": [
+          "81"
+        ],
+        "solution": "The derivative is $(2+x^2)^3+6x^2(2+x^2)^2$. Substitution gives $27+54=81$."
+      },
+      {
+        "id": "implicit",
+        "title": "Differentiating a constraint",
+        "source": "https://en.wikipedia.org/wiki/Implicit_differentiation",
+        "lesson": "When a curve is given by an equation, a local branch may represent $y$ as a function of $x$. Differentiate both sides, carrying $y'$ each time the chain rule acts on $y$. For $x^2+y^2=25$, obtain $2x+2yy'=0$, hence $y'=-x/y$ where $y\\ne0$. At $(3,4)$ the slope is $-3/4$. At $(5,0)$ the curve still has a tangent, but it is vertical and cannot be assigned a finite slope.",
+        "cards": [
+          [
+            "Which chain-rule factor appears when differentiating $y^2$ with respect to $x$ along a differentiable branch?",
+            "$dy/dx$."
+          ],
+          [
+            "What kind of tangent does a nondegenerate origin-centered circle have where it meets the horizontal axis?",
+            "A vertical tangent."
+          ]
+        ],
+        "task": "For $xy+y^2=12$ near $(4,2)$ enter the local slope $dy/dx$ as a decimal.",
+        "answers": [
+          "-0.25",
+          "-1/4"
+        ],
+        "solution": "Differentiation gives $y+(x+2y)y'=0$. Thus $y'=-2/(4+4)=-1/4$ at this point."
+      },
+      {
+        "id": "rates",
+        "title": "Exponential and logarithmic derivatives",
+        "source": "https://en.wikipedia.org/wiki/Logarithmic_differentiation",
+        "lesson": "The natural exponential has derivative $e^x$, and its inverse $\\log x$ has derivative $1/x$ for positive inputs. For a positive function $y$, $(\\log y)'=y'/y$ is a relative rate. To differentiate $y=x^x$ for $x>0$, write $\\log y=x\\log x$. The product rule gives $y'/y=\\log x+1$, so $y'=x^x(\\log x+1)$. Treating the exponent as constant here would omit its own variation.",
+        "cards": [
+          [
+            "Which derivative measures the instantaneous relative change of a positive differentiable function $y$?",
+            "$(\\log y)'=y'/y$."
+          ],
+          [
+            "How do you rewrite the natural logarithm of $x^x$ for $x>0$?",
+            "$x\\log x$."
+          ]
+        ],
+        "task": "Let $y=x^{2x}$ for $x>0$. Enter the value of $y'$ at $x=1$.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Differentiate $\\log y=2x\\log x$ to obtain $y'/y=2\\log x+2$. At one, $y=1$ and $\\log1=0$."
+      },
+      {
+        "id": "substitution",
+        "title": "Changing variables in a definite integral",
+        "source": "https://en.wikipedia.org/wiki/Integration_by_substitution",
+        "lesson": "Integration by substitution reverses the chain rule. If $F'=f$ and $u=g(x)$, then $[F(g(x))]'=f(g(x))g'(x)$. Thus $\\int_a^b f(g(x))g'(x)\\,dx=\\int_{g(a)}^{g(b)} f(u)\\,du$ for continuous $f$ and continuously differentiable $g$. For $\\int_0^2 2x/(1+x^2)\\,dx$, set $u=1+x^2$. The new bounds are $1,5$ and the resulting integral is $\\log5$. Mixing the original limits with the new variable changes the answer.",
+        "cards": [
+          [
+            "How do definite integration limits change under $u=g(x)$ from $x=a$ to $x=b$?",
+            "They become $g(a)$ and $g(b)$ in that order."
+          ],
+          [
+            "Which differentiation rule underlies integration by substitution?",
+            "The chain rule."
+          ]
+        ],
+        "task": "Evaluate $\\int_0^1 6x(2+x^2)^2\\,dx$. Enter an integer.",
+        "answers": [
+          "19"
+        ],
+        "solution": "Set $u=2+x^2$, so $6x\\,dx=3\\,du$. The integral is $3\\int_2^3u^2\\,du=27-8=19$."
+      },
+      {
+        "id": "parts",
+        "title": "Transferring a derivative between factors",
+        "source": "https://en.wikipedia.org/wiki/Integration_by_parts",
+        "lesson": "Integrate the product rule and rearrange to obtain $\\int_a^b u v'\\,dx=[uv]_a^b-\\int_a^b u'v\\,dx$. Choosing $u$ so its derivative simplifies often helps. For $\\int_0^1 xe^x\\,dx$, use $u=x$ and $v'=e^x$. The boundary term is $e$, and the remaining integral is $e-1$. Subtraction gives one. Omitting the endpoint term would even change the sign of this integral of a positive function.",
+        "cards": [
+          [
+            "Which boundary expression accompanies integration by parts of $\\int_a^b u v'\\,dx$?",
+            "$u(b)v(b)-u(a)v(a)$."
+          ],
+          [
+            "What integral is subtracted from the boundary term in integration by parts of $\\int_a^b u v'\\,dx$?",
+            "$\\int_a^b u'v\\,dx$."
+          ]
+        ],
+        "task": "Using $(\\sin x)'=\\cos x$ and $(\\cos x)'=-\\sin x$, evaluate $\\int_0^\\pi x\\cos x\\,dx$. Enter an integer.",
+        "answers": [
+          "-2"
+        ],
+        "solution": "Choose $u=x,v=\\sin x$. Both endpoint products vanish. The remainder is $-\\int_0^\\pi\\sin x\\,dx=-2$."
+      },
+      {
+        "id": "fractions",
+        "title": "Splitting rational functions",
+        "source": "https://en.wikipedia.org/wiki/Partial_fraction_decomposition",
+        "lesson": "A rational function with distinct linear denominator factors and lower numerator degree can be split into simpler fractions. For $1/[(x+1)(x+3)]$, write $A/(x+1)+B/(x+3)$. Clearing denominators gives $1=A(x+3)+B(x+1)$. Evaluate this polynomial identity at $-1$ and $-3$ to obtain $A=1/2$ and $B=-1/2$. Integrate each term using $\\log|x+c|$ on intervals avoiding its pole. A repeated factor requires additional denominator powers.",
+        "cards": [
+          [
+            "How can you isolate a numerator constant for a distinct simple linear denominator factor?",
+            "Clear denominators and evaluate the polynomial identity at that factor’s root."
+          ],
+          [
+            "Which antiderivative handles $1/(x+c)$ on an interval avoiding $-c$?",
+            "$\\log|x+c|+C$."
+          ]
+        ],
+        "task": "Write $(3x+7)/[(x+1)(x+5)]=A/(x+1)+B/(x+5)$. Enter $B$.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Clearing denominators and substituting $x=-5$ gives $-8=-4B$, hence $B=2$."
+      },
+      {
+        "id": "improper",
+        "title": "Infinite ends and singular inputs",
+        "source": "https://en.wikipedia.org/wiki/Improper_integral",
+        "lesson": "Define $\\int_1^\\infty x^{-p}\\,dx$ by taking a limit of finite integrals up to $R$. For $p\\ne1$, the truncated value is $(R^{1-p}-1)/(1-p)$. The limit is finite exactly when $p>1$, giving $1/(p-1)$. At $p=1$ the integral grows as $\\log R$. Near zero the criterion reverses because $x^{1-p}$ approaches zero there for $p<1$. Separate singular ends must each converge before adding their contributions.",
+        "cards": [
+          [
+            "Which exponents make $\\int_1^\\infty x^{-p}\\,dx$ finite?",
+            "$p>1$."
+          ],
+          [
+            "Which exponents make $\\int_0^1 x^{-p}\\,dx$ finite?",
+            "$p<1$."
+          ]
+        ],
+        "task": "Evaluate $\\int_4^\\infty x^{-3/2}\\,dx$ by a limit. Enter one number.",
+        "answers": [
+          "1"
+        ],
+        "solution": "The truncated integral is $[-2x^{-1/2}]_4^R=1-2/\\sqrt R$. Its limit is one."
+      },
+      {
+        "id": "power",
+        "title": "Power series and endpoint tests",
+        "source": "https://en.wikipedia.org/wiki/Radius_of_convergence",
+        "lesson": "For a series of nonzero terms, a limiting absolute term ratio below one implies absolute convergence by comparison with a geometric tail. A ratio above one forces divergence. In $\\sum_{n\\ge1}x^n/n$ the ratio approaches $|x|$ for $x\\ne0$, giving radius one. Test endpoints separately. At $x=1$ the harmonic series diverges, while at $x=-1$ alternating decreasing magnitudes give convergence. A limiting ratio of one settles neither case.",
+        "cards": [
+          [
+            "Which limiting absolute term ratios guarantee absolute convergence in the ratio test?",
+            "Limits strictly below one."
+          ],
+          [
+            "What separate checks remain after a finite positive power series radius is found on the real line?",
+            "Test convergence at both endpoints."
+          ]
+        ],
+        "task": "Find the radius of convergence of $\\sum_{n=1}^\\infty (x-2)^n/(5^n n^2)$. Enter one number.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The limiting ratio for $x\\ne2$ is $|x-2|/5$. It is below one within distance five of the center."
+      },
+      {
+        "id": "arc",
+        "title": "Measuring a curved graph",
+        "source": "https://en.wikipedia.org/wiki/Arc_length",
+        "lesson": "A short chord over horizontal change $dx$ has vertical change approximately $f'(x)dx$. Pythagoras leads to arc length $\\int_a^b\\sqrt{1+f'(x)^2}\\,dx$ for a continuously differentiable graph. For $f(x)=\\tfrac23x^{3/2}$ on $[0,3]$, the slope is $\\sqrt x$. The length becomes $\\int_0^3\\sqrt{1+x}\\,dx=\\tfrac23(8-1)=14/3$. It exceeds the horizontal span, as any nonhorizontal graph of this kind must.",
+        "cards": [
+          [
+            "Which factor converts a horizontal differential into arc length on a smooth graph?",
+            "$\\sqrt{1+f'(x)^2}$."
+          ],
+          [
+            "What geometric theorem produces the sum of squares in the graph arc length formula?",
+            "The Pythagorean theorem."
+          ]
+        ],
+        "task": "A ramp follows $y=\\tfrac34 x$ from $x=0$ to $x=12$, with coordinates in metres. Enter its length in metres.",
+        "answers": [
+          "15"
+        ],
+        "solution": "The length factor is $\\sqrt{1+9/16}=5/4$. Multiplying by the horizontal span gives $15$ metres."
+      }
+    ]
+  },
   "math-gradient": {
     "title": "Multivariable Calculus and Vector Fields",
     "outcome": "Connect local derivatives to constrained extrema, integrated work and flux.",
@@ -796,6 +1124,270 @@
       }
     ]
   },
+  "math-combinatorics": {
+    "title": "Combinatorics and Graph Theory",
+    "outcome": "Count constrained configurations and certify which networks admit paths, trees and matchings.",
+    "units": [
+      {
+        "id": "pigeonhole",
+        "title": "Forcing a repeated category",
+        "source": "https://en.wikipedia.org/wiki/Pigeonhole_principle",
+        "lesson": "If $n$ objects occupy $k>0$ categories, one category contains at least $\\lceil n/k\\rceil$ objects. Otherwise the sum of all occupancies would be too small. Among $37$ students, at least four share a birth month because twelve months with at most three each hold only $36$. To prove the guarantee sharp, distribute the students as evenly as possible. Eleven months can have three students and the last can have four.",
+        "cards": [
+          [
+            "What occupancy must some category reach when $n$ objects are assigned to $k$ positive-numbered categories?",
+            "At least $\\lceil n/k\\rceil$."
+          ],
+          [
+            "How can you show a proposed occupancy guarantee cannot be strengthened?",
+            "Construct a distribution meeting the bound with no larger category."
+          ]
+        ],
+        "task": "A venue assigns each arrival to one of seven entrances. Enter the smallest total number of arrivals guaranteeing at least nine at some entrance.",
+        "answers": [
+          "57"
+        ],
+        "solution": "Seven entrances could each receive eight arrivals for a total of $56$. The next arrival forces an entrance to reach nine."
+      },
+      {
+        "id": "allocations",
+        "title": "Distributing identical objects",
+        "source": "https://en.wikipedia.org/wiki/Stars_and_bars_(combinatorics)",
+        "lesson": "For $n$ identical counters and $k$ labeled boxes, encode a distribution by $n$ marks and $k-1$ separators. Consecutive separators allow empty boxes. Choosing the separator positions counts $\\binom{n+k-1}{k-1}$ distributions. For five counters in three boxes, this gives $\\binom72=21$. If every box must be occupied, reserve one counter in each and distribute the remaining two freely. Only $\\binom42=6$ distributions then qualify.",
+        "cards": [
+          [
+            "How many separators encode an allocation to $k$ labeled boxes in stars and bars?",
+            "$k-1$."
+          ],
+          [
+            "How can positive integer allocation constraints be reduced to nonnegative ones?",
+            "Reserve one object per box before distributing the rest."
+          ]
+        ],
+        "task": "Nine identical tickets must be divided among four labeled teams, each getting at least one. Enter the number of possible allocations.",
+        "answers": [
+          "56"
+        ],
+        "solution": "After assigning four tickets, five remain for unrestricted distribution. The count is $\\binom{5+4-1}{4-1}=\\binom83=56$."
+      },
+      {
+        "id": "generating",
+        "title": "Encoding choices in polynomials",
+        "source": "https://en.wikipedia.org/wiki/Generating_function",
+        "lesson": "A polynomial can store counts by size, using each exponent for size and its coefficient for the number of ways. Multiplication combines independent choices because exponents add and coefficients multiply. For one red packet available in sizes $1,2$ and one blue packet in sizes $2,3$, the product $(x+x^2)(x^2+x^3)=x^3+2x^4+x^5$ records total size. Two choices give four items. Labels matter, since swapping sizes between colors can create a different selection.",
+        "cards": [
+          [
+            "What does the coefficient of $x^n$ represent in a counting generating function indexed by size?",
+            "The number of objects of size $n$."
+          ],
+          [
+            "Which polynomial operation combines independent choices whose sizes add?",
+            "Multiplication."
+          ]
+        ],
+        "task": "Three labeled packets each allow $0,1,2$ tokens. Enter the coefficient of $x^3$ in $(1+x+x^2)^3$, counting ways to pack exactly three tokens.",
+        "answers": [
+          "7"
+        ],
+        "solution": "The combination $(1,1,1)$ contributes once. The six orderings of $(0,1,2)$ give the rest."
+      },
+      {
+        "id": "degree",
+        "title": "Counting incidences and Euler trails",
+        "source": "https://en.wikipedia.org/wiki/Eulerian_path",
+        "lesson": "An undirected graph has vertices and edges joining them. A vertex’s degree counts incident edge ends. Summing degrees counts every edge twice, so the number of odd-degree vertices is even. A trail uses each edge at most once. To traverse every edge in a connected graph with at least one edge, an Euler trail needs zero or two odd vertices, and this condition suffices. With two odd vertices they must be the endpoints because each internal arrival needs a departure.",
+        "cards": [
+          [
+            "What does the sum of degrees equal in a finite undirected graph?",
+            "Twice the number of edges."
+          ],
+          [
+            "Which endpoints must an Euler trail have when exactly two vertices have odd degree?",
+            "The two odd-degree vertices."
+          ]
+        ],
+        "task": "A connected undirected graph has degrees $4,3,3,2,2,2$. An Euler trail uses every edge exactly once. Enter the number of edges traversed.",
+        "answers": [
+          "8"
+        ],
+        "solution": "Exactly two odd degrees allow such a trail. The degree sum is $16$, so the traversal uses $16/2=8$ edges."
+      },
+      {
+        "id": "trees",
+        "title": "Connectivity without cycles",
+        "source": "https://en.wikipedia.org/wiki/Tree_(graph_theory)",
+        "lesson": "A tree is a connected undirected graph with no cycles. There is a unique simple path between any two vertices because a second path would create a cycle. Every finite tree with at least two vertices has a leaf, an endpoint of a longest simple path. Removing that leaf and its edge preserves the tree property. Induction therefore gives $n-1$ edges for $n$ vertices. Adding an edge between previously nonadjacent vertices creates exactly one cycle.",
+        "cards": [
+          [
+            "What defines a tree among finite undirected graphs?",
+            "Connectedness and absence of cycles."
+          ],
+          [
+            "How many edges does a tree on $n\\ge1$ vertices have?",
+            "$n-1$."
+          ]
+        ],
+        "task": "A connected network has $17$ vertices and $24$ edges. Enter the maximum number of edges removable while preserving connectivity.",
+        "answers": [
+          "8"
+        ],
+        "solution": "Delete edges from cycles until a spanning tree remains. This retains $16$ edges and removes $24-16=8$. Any further removal disconnects the tree."
+      },
+      {
+        "id": "walks",
+        "title": "Counting walks with matrices",
+        "source": "https://en.wikipedia.org/wiki/Adjacency_matrix",
+        "lesson": "An adjacency matrix $A$ of a simple graph records one for adjacent vertices and zero otherwise. The entry $(A^2)_{ij}=\\sum_k A_{ik}A_{kj}$ counts two-edge walks from $i$ to $j$ because each intermediate vertex contributes one exactly when both steps exist. Repeating the argument shows that $A^m$ counts length-$m$ walks. Revisiting vertices is allowed. In a triangle each vertex has two length-two walks back to itself, one through each neighbor.",
+        "cards": [
+          [
+            "What does entry $(i,j)$ of $A^m$ count for a simple graph’s adjacency matrix $A$?",
+            "Walks of length $m$ from $i$ to $j$."
+          ],
+          [
+            "How does a graph walk differ from a simple path in its vertex restriction?",
+            "A walk may repeat vertices."
+          ]
+        ],
+        "task": "In a simple undirected triangle with adjacency matrix $A$, enter the diagonal entry $(A^3)_{11}$.",
+        "answers": [
+          "2"
+        ],
+        "solution": "A three-step return must visit both other vertices before returning. Either ordering works, yielding two walks."
+      }
+    ]
+  },
+  "math-integers": {
+    "title": "Elementary Number Theory and Diophantine Equations",
+    "outcome": "Use divisibility, remainders and integer equations to characterize feasible counts.",
+    "units": [
+      {
+        "id": "division",
+        "title": "Quotients with negative inputs",
+        "source": "https://en.wikipedia.org/wiki/Euclidean_division",
+        "lesson": "For integer $a$ and positive divisor $d$, there is a unique expression $a=dq+r$ with integers $q,r$ and $0\\le r<d$. The quotient is $\\lfloor a/d\\rfloor$, the greatest integer at most $a/d$. For $a=-17$ and $d=5$, choosing $q=-4$ gives remainder $3$. Rounding toward zero would produce a negative remainder. Uniqueness follows because distinct valid remainders differ by less than $d$ and cannot differ by a nonzero multiple of $d$.",
+        "cards": [
+          [
+            "Which interval contains the Euclidean remainder for a positive integer divisor $d$?",
+            "$0\\le r<d$."
+          ],
+          [
+            "Which rounding operation gives the Euclidean quotient of an integer $a$ by positive $d$?",
+            "Round $a/d$ down to the greatest integer at most $a/d$."
+          ]
+        ],
+        "task": "A repeating eight-day roster uses labels zero through seven. Day zero is labeled zero. Enter the label $29$ days before day zero.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The division identity is $-29=8(-4)+3$. The nonnegative remainder gives label three."
+      },
+      {
+        "id": "gcd",
+        "title": "Common divisors and tilings",
+        "source": "https://en.wikipedia.org/wiki/Greatest_common_divisor",
+        "lesson": "Any divisor common to $a$ and $b$ divides $a-qb$. Conversely a divisor common to $b$ and $a-qb$ divides $a$. Replacing a larger positive integer by the remainder upon division by the smaller therefore preserves their greatest common divisor. For $54,24$ the successive pairs are $(24,6)$ then $(6,0)$, giving greatest common divisor $6$. A rectangle with these integer side lengths can be tiled by aligned squares of side six and no larger integral side.",
+        "cards": [
+          [
+            "What happens to the set of common divisors when $a$ is replaced by $a-qb$ alongside $b$?",
+            "It stays unchanged."
+          ],
+          [
+            "Which value gives the greatest common divisor when the Euclidean remainder process reaches zero?",
+            "The last nonzero divisor."
+          ]
+        ],
+        "task": "A rectangular board $84$ cm by $60$ cm is tiled with the largest possible equal axis-aligned squares of integral centimetre side. Enter the number of squares.",
+        "answers": [
+          "35"
+        ],
+        "solution": "Remainders $24,12,0$ give greatest common divisor $12$. Along the sides fit $7$ and $5$ squares, for $35$ total."
+      },
+      {
+        "id": "bezout",
+        "title": "Representing a greatest common divisor",
+        "source": "https://en.wikipedia.org/wiki/Bézout's_identity",
+        "lesson": "Bézout’s identity says that for positive integers $a,b$, their greatest common divisor $d$ can be written $ax+by=d$ with integer coefficients. Work backward through the division steps. Since $35=2(14)+7$, subtracting gives $35-2(14)=7$. Every integer combination is divisible by $7$, and scaling this identity produces each multiple of $7$. This characterizes attainable differences when quantities can be added or removed in whole batches.",
+        "cards": [
+          [
+            "Which positive integer is the smallest positive integer combination of $a,b>0$ when negative coefficients are allowed?",
+            "Their greatest common divisor."
+          ],
+          [
+            "How can Bézout coefficients be recovered from Euclidean division steps?",
+            "Substitute backward from the last nonzero remainder."
+          ]
+        ],
+        "task": "For the identity $26x+18y=2$, fix $x=-2$. Enter the integer coefficient $y$.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Substituting gives $-52+18y=2$. Thus $y=54/18=3$. The coefficients represent the greatest common divisor."
+      },
+      {
+        "id": "solutions",
+        "title": "All solutions of a linear integer equation",
+        "source": "https://en.wikipedia.org/wiki/Linear_Diophantine_equation",
+        "lesson": "Given one integer solution $(x_0,y_0)$ to $ax+by=c$ for positive $a,b$, put $d=\\gcd(a,b)$. Every solution has form $(x_0+kb/d,y_0-ka/d)$ with integer $k$. Subtraction of the equations forces $a/d$ times the first change to equal $-b/d$ times the second. The reduced coefficients are coprime, giving those steps. For $2x+3y=12$, begin at $(6,0)$. Nonnegativity permits $k=-2,-1,0$, yielding three pack combinations.",
+        "cards": [
+          [
+            "Which change in $x$ accompanies a change of $-a/d$ in $y$ while preserving $ax+by$?",
+            "$b/d$."
+          ],
+          [
+            "How do nonnegativity constraints restrict a one-parameter family of integer solutions?",
+            "They bound the allowed integer parameter values."
+          ]
+        ],
+        "task": "Find the number of nonnegative integer pairs satisfying $4x+6y=36$. Enter an integer.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Start at $(9,0)$ and use $(9-3k,2k)$. Nonnegativity gives $0\\le k\\le3$, producing four solutions."
+      },
+      {
+        "id": "squares",
+        "title": "Ruling out integer solutions by remainders",
+        "source": "https://en.wikipedia.org/wiki/Modular_arithmetic",
+        "lesson": "Two integers are congruent modulo $m>0$ when their difference is divisible by $m$. Replacing numbers by their remainders preserves sums and products modulo $m$. A square is congruent to zero or one modulo four because even and odd inputs give those two cases. Therefore a sum of two integer squares can have remainders $0,1,2$ but never $3$. This rules out $x^2+y^2=23$. Surviving one remainder test alone does not establish a solution.",
+        "cards": [
+          [
+            "What divisibility condition means that $a$ and $b$ are congruent modulo $m$?",
+            "$m$ divides $a-b$."
+          ],
+          [
+            "Which remainders can an integer square have modulo four?",
+            "Zero and one."
+          ]
+        ],
+        "task": "Among four consecutive targets $36,37,38,39$, enter the one ruled out as a sum of two integer squares by the modulo-four test.",
+        "answers": [
+          "39"
+        ],
+        "solution": "Only $39$ has remainder three. The method leaves $38$ unresolved because remainder two can occur for a sum of odd squares."
+      },
+      {
+        "id": "induction",
+        "title": "Infinite descent and irrationality",
+        "source": "https://en.wikipedia.org/wiki/Infinite_descent",
+        "lesson": "Infinite descent assumes a positive integer solution, then builds a smaller one of the same kind. The positive integers have a least element in every nonempty subset, so descent is impossible. Suppose $a^2=2b^2$ for positive integers. The left side is even, so $a=2c$. Then $b^2=2c^2$ and $b$ is even too. Dividing both by two produces another solution with smaller denominator. Hence $\\sqrt2$ cannot equal a ratio of positive integers.",
+        "cards": [
+          [
+            "Which property of positive integers rules out infinite descent?",
+            "Every nonempty subset has a least element."
+          ],
+          [
+            "What does evenness of an integer’s square imply about the integer?",
+            "It is even."
+          ]
+        ],
+        "task": "Suppose positive integers satisfy $a^2=3b^2$. Squares modulo three have residues zero and one, with zero only for multiples of three. Enter the common divisor greater than one forced by applying this test first to $a$ and then to $b$.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The equation forces $a=3c$, hence $b^2=3c^2$, making $b$ divisible by three. Dividing both by three gives a smaller solution, contradicting minimality."
+      }
+    ]
+  },
   "math-ode": {
     "title": "Ordinary Differential Equations and Dynamical Systems",
     "outcome": "Solve initial-value problems and diagnose stability, nonuniqueness and resonance.",
@@ -1190,6 +1782,138 @@
           "38"
         ],
         "solution": "The interval length is six seconds. The estimated volume is $(6/6)(2+4\\cdot8+4)=38$ litres."
+      }
+    ]
+  },
+  "math-geometry": {
+    "title": "Classical and Differential Geometry",
+    "outcome": "Compute distances, tangents, curvature and surface area from coordinates and parametrizations.",
+    "units": [
+      {
+        "id": "similarity",
+        "title": "Similarity and scale",
+        "source": "https://en.wikipedia.org/wiki/Similarity_(geometry)",
+        "lesson": "Similar triangles have equal corresponding angles and proportional corresponding sides. Two equal angle pairs suffice because the third angles agree as well. If a lamp post casts a $9$ m shadow while a vertical $2$ m marker casts a $3$ m shadow on level ground, parallel sunlight makes similar right triangles. Their lengths scale by three, giving post height $6$ m. Areas scale by the square of the length factor because both base and perpendicular height scale.",
+        "cards": [
+          [
+            "Which matching angle condition suffices for similarity of two Euclidean triangles?",
+            "Two corresponding angle pairs are equal."
+          ],
+          [
+            "How does area change under a positive uniform length scale factor $k$?",
+            "It is multiplied by $k^2$."
+          ]
+        ],
+        "task": "Two similar triangular panels have corresponding sides $6$ and $15$ cm. The smaller panel has area $24$ square centimetres. Enter the larger area in square centimetres.",
+        "answers": [
+          "150"
+        ],
+        "solution": "The length factor is $15/6=2.5$. The area scales by $2.5^2=6.25$, giving $24(6.25)=150$."
+      },
+      {
+        "id": "planes",
+        "title": "Distances to lines and planes",
+        "source": "https://en.wikipedia.org/wiki/Distance_from_a_point_to_a_plane",
+        "lesson": "A plane with nonzero normal vector $n$ has equation $n\\cdot x=c$. For a point $p$, its signed distance along the chosen normal is $(n\\cdot p-c)/\\|n\\|$. Dividing by length converts the normal into a unit direction. In the plane $2x-y+2z=6$, the normal has length three. Point $(4,0,2)$ has signed distance $(12-6)/3=2$. Reversing the orientation flips the sign but preserves ordinary distance.",
+        "cards": [
+          [
+            "How do you compute unsigned distance from $p$ to $n\\cdot x=c$ with $n\\ne0$?",
+            "$|n\\cdot p-c|/\\|n\\|$."
+          ],
+          [
+            "What geometric role does the coefficient vector play in a Cartesian plane equation?",
+            "It is perpendicular to the plane."
+          ]
+        ],
+        "task": "Enter the ordinary distance from $(1,2,-1)$ to the plane $3x+4y=1$.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The normal $(3,4,0)$ has length five. The absolute residual is $|3+8-1|=10$, yielding distance two."
+      },
+      {
+        "id": "conics",
+        "title": "Reading an ellipse from its equation",
+        "source": "https://en.wikipedia.org/wiki/Ellipse",
+        "lesson": "A centered axis-aligned ellipse with positive semiaxes $a>b$ satisfies $x^2/a^2+y^2/b^2=1$. Its foci are $(\\pm c,0)$ with $c=\\sqrt{a^2-b^2}$. The sum of distances from any point of the ellipse to both foci is $2a$. At the minor-axis endpoint $(0,b)$, both distances equal $\\sqrt{c^2+b^2}=a$. For $a=5,b=3$, the foci lie four units from the center. Setting $a=b$ merges the foci into a circle’s center.",
+        "cards": [
+          [
+            "Which fixed distance sum defines an ellipse with semimajor axis $a$?",
+            "The sum of distances to both foci equals $2a$."
+          ],
+          [
+            "How far from the center is each focus of an ellipse with semiaxes $a>b>0$?",
+            "$\\sqrt{a^2-b^2}$."
+          ]
+        ],
+        "task": "For $x^2/169+y^2/25=1$, enter the distance between the two foci.",
+        "answers": [
+          "24"
+        ],
+        "solution": "The center-to-focus distance is $\\sqrt{169-25}=12$. Opposite foci are twice as far apart."
+      },
+      {
+        "id": "tangent",
+        "title": "Velocity and the unit tangent",
+        "source": "https://en.wikipedia.org/wiki/Arc_length",
+        "lesson": "A differentiable parametrization $r(t)$ tracks a point on a curve. Its derivative is velocity and its length $\\|r'(t)\\|$ is speed. Where speed is positive, the unit tangent is $T=r'/\\|r'\\|$. Integrating speed gives distance traveled, counting any retracing. For $r(t)=(3\\cos t,3\\sin t,4t)$, speed is $\\sqrt{9\\sin^2 t+9\\cos^2 t+16}=5$. The helix therefore travels $10\\pi$ units during one turn.",
+        "cards": [
+          [
+            "Which condition permits defining the unit tangent by normalizing velocity?",
+            "The velocity must be nonzero."
+          ],
+          [
+            "How do you obtain path length from the speed of a smooth parametrization?",
+            "Integrate speed over the parameter interval."
+          ]
+        ],
+        "task": "A curve is $r(t)=(5\\cos t,5\\sin t,12t)$ for $0\\le t\\le3$. Enter its length.",
+        "answers": [
+          "39"
+        ],
+        "solution": "The speed is $\\sqrt{25+144}=13$ everywhere. Multiplying by the parameter interval of length three gives $39$."
+      },
+      {
+        "id": "bending",
+        "title": "Curvature of a graph",
+        "source": "https://en.wikipedia.org/wiki/Curvature",
+        "lesson": "For a smooth graph $y=f(x)$, let $\\theta$ be the tangent angle measured from the horizontal. Since $\\tan\\theta=f'(x)$, differentiating gives $d\\theta/dx=f''(x)/(1+f'(x)^2)$. Dividing its magnitude by arc length factor $\\sqrt{1+f'(x)^2}$ gives curvature $\\kappa=|f''|/(1+f'^2)^{3/2}$. A parabola $y=x^2$ has constant second derivative $2$, yet its curvature is greatest at the vertex and decreases along both arms. Tangent angle changes more slowly per distance as slope grows.",
+        "cards": [
+          [
+            "What is the unsigned curvature of a twice differentiable graph $y=f(x)$?",
+            "$|f''|/(1+f'^2)^{3/2}$."
+          ],
+          [
+            "Which derivative of tangent angle gives signed curvature for an oriented smooth plane curve?",
+            "The derivative with respect to arc length."
+          ]
+        ],
+        "task": "For $y=3x^2-6x+7$ enter the unsigned curvature at its vertex.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The vertex is at $x=1$ where $f'=0$. The second derivative is six, so the denominator becomes one and curvature is six."
+      },
+      {
+        "id": "surface",
+        "title": "Area of a parametrized surface",
+        "source": "https://en.wikipedia.org/wiki/Surface_integral",
+        "lesson": "A smooth surface patch $r(u,v)$ has tangent vectors $r_u,r_v$. A tiny parameter rectangle maps approximately to their scaled parallelogram. Its area factor is the cross product magnitude $\\|r_u\\times r_v\\|$, the product of lengths times the sine of the included angle. For a graph $r=(u,v,f(u,v))$, this simplifies to $\\sqrt{1+f_u^2+f_v^2}$. Above a rectangle of area $2$, the plane $z=2x+2y$ has surface area $2\\sqrt{1+4+4}=6$.",
+        "cards": [
+          [
+            "Which area factor converts parameter area to surface area for a regular patch $r(u,v)$?",
+            "$\\|r_u\\times r_v\\|$."
+          ],
+          [
+            "What is the surface area factor for a smooth graph $z=f(x,y)$ over its base?",
+            "$\\sqrt{1+f_x^2+f_y^2}$."
+          ]
+        ],
+        "task": "A plane $z=4x+8y$ lies over the rectangle $0\\le x\\le2$, $0\\le y\\le5$. Enter its surface area over the rectangle.",
+        "answers": [
+          "90"
+        ],
+        "solution": "The constant area factor is $\\sqrt{1+16+64}=9$. Multiplying by base area ten gives ninety."
       }
     ]
   },
@@ -1986,6 +2710,405 @@
           "0.20"
         ],
         "solution": "Subtract both allowances from the observed gap. The minimum discrepancy is $0.4-0.08-0.12=0.2$ seconds."
+      }
+    ]
+  },
+  "math-topology": {
+    "title": "General Topology and Geometric Invariants",
+    "outcome": "Use open sets, compactness and connectedness to decide whether two spaces can be equivalent.",
+    "units": [
+      {
+        "id": "open",
+        "title": "Specifying a topology",
+        "source": "https://en.wikipedia.org/wiki/Topological_space",
+        "lesson": "A topology on $X$ is a family of subsets called open sets. It contains $\\varnothing$ and $X$, and is closed under arbitrary unions and finite intersections. For $X=\\{a,b,c\\}$, the family $\\varnothing,\\{a\\},\\{a,b\\},X$ qualifies because it is a finite chain under inclusion. Its closed sets are complements of these opens. The discrete topology makes every subset open and therefore closed as well. Openness and closedness can occur together.",
+        "cards": [
+          [
+            "Which union and intersection operations must preserve membership in a topology?",
+            "Arbitrary unions and finite intersections."
+          ],
+          [
+            "What is the discrete topology on a set?",
+            "The family of all its subsets."
+          ]
+        ],
+        "task": "On a five-point set with the discrete topology, enter the number of subsets that are both open and closed.",
+        "answers": [
+          "32"
+        ],
+        "solution": "All subsets have this property. Each of five points may be included or excluded, giving $2^5=32$."
+      },
+      {
+        "id": "basis",
+        "title": "Generating open sets from basic neighborhoods",
+        "source": "https://en.wikipedia.org/wiki/Base_(topology)",
+        "lesson": "A basis is a collection of open sets whose unions give every open set. Equivalently, every point of each open set belongs to some basis element inside it. In the ordinary real line, intervals with rational endpoints form a countable basis. Given a point in an open interval, density of the rationals supplies rational endpoints on either side still inside that interval. Infinitely many such small intervals can combine into an open set with irrational boundary.",
+        "cards": [
+          [
+            "What local property must a topological basis have inside each open set?",
+            "Every point lies in a basis element contained in that open set."
+          ],
+          [
+            "Which countable interval family forms a basis for the usual real line?",
+            "Open intervals with rational endpoints."
+          ]
+        ],
+        "task": "On $X=\\{a,b,c\\}$ use basis $\\{\\{a\\},\\{a,b\\},\\{c\\}\\}$. Enter the number of distinct unions of basis elements, including the empty union.",
+        "answers": [
+          "6"
+        ],
+        "solution": "On $\\{a,b\\}$ the possible unions are empty, $\\{a\\}$ and $\\{a,b\\}$. Each can include or omit $c$, giving $3(2)=6$."
+      },
+      {
+        "id": "maps",
+        "title": "Continuity through preimages",
+        "source": "https://en.wikipedia.org/wiki/Continuous_function",
+        "lesson": "A function between topological spaces is continuous when the inverse image of every open target set is open in the domain. Checking a basis suffices because inverse images commute with unions. Every function from a discrete space is continuous. Conversely, a continuous map from the usual real line to a two-point discrete space cannot separate zero from all other inputs by assigning zero its own value. The singleton preimage $\\{0\\}$ would have to be open.",
+        "cards": [
+          [
+            "Which sets must have open inverse images for a map to be continuous between topological spaces?",
+            "All open sets in the target."
+          ],
+          [
+            "How does a discrete domain constrain the continuity of a function to any topological space?",
+            "Every such function is continuous."
+          ]
+        ],
+        "task": "A two-point domain has only the empty set and whole space open. The target has three points with the discrete topology. Enter the number of continuous functions from this domain to the target.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Any nonconstant map has a nonempty proper preimage of some open singleton. Only the three constant maps remain."
+      },
+      {
+        "id": "separation",
+        "title": "Separating points and limiting ambiguity",
+        "source": "https://en.wikipedia.org/wiki/Hausdorff_space",
+        "lesson": "A Hausdorff space gives each pair of distinct points disjoint open neighborhoods. In a metric space, balls of radius one third of the distance suffice by the triangle inequality. If a sequence converged to two distinct limits in a Hausdorff space, it would eventually lie in both disjoint neighborhoods, which is impossible. By contrast, in a space where only the empty set and whole space are open, every sequence converges to every point under the neighborhood definition.",
+        "cards": [
+          [
+            "Which neighborhood condition defines a Hausdorff space?",
+            "Distinct points have disjoint open neighborhoods."
+          ],
+          [
+            "What restriction does Hausdorff separation place on the limits of a sequence?",
+            "A sequence has at most one limit."
+          ]
+        ],
+        "task": "Two real points have distance $14$. Enter the largest common radius making their open interval neighborhoods disjoint.",
+        "answers": [
+          "7"
+        ],
+        "solution": "With radius seven the two open intervals exclude their common boundary midpoint. Larger radii include the midpoint in both."
+      },
+      {
+        "id": "covers",
+        "title": "Compactness beyond distance",
+        "source": "https://en.wikipedia.org/wiki/Compact_space",
+        "lesson": "An open cover is a family of open sets whose union contains the space. Compactness means every such cover has a finite subcover. For $(0,1)$, the sets $(1/n,1)$ with $n\\ge2$ cover but no finite subcollection reaches arbitrarily near zero. Continuous images of compact spaces are compact because a cover pulls back to one of the domain. Compact subsets of Hausdorff spaces are closed. Consequently a continuous bijection from a compact space to a Hausdorff space has continuous inverse.",
+        "cards": [
+          [
+            "What must every open cover of a compact topological space admit?",
+            "A finite subcover."
+          ],
+          [
+            "Which domain and target hypotheses make a continuous bijection automatically a homeomorphism?",
+            "A compact domain and a Hausdorff target."
+          ]
+        ],
+        "task": "For the cover by $(1/n,1)$ with integers $n\\ge2$, enter the smallest index whose single interval contains every point of $[0.05,0.8]$.",
+        "answers": [
+          "21"
+        ],
+        "solution": "The left endpoint must satisfy $1/n<0.05$. Hence $n>20$, and $21$ works. Equality would omit $0.05$."
+      },
+      {
+        "id": "connected",
+        "title": "Paths and components",
+        "source": "https://en.wikipedia.org/wiki/Connected_space",
+        "lesson": "A connected space cannot be partitioned into two disjoint nonempty open subsets. A path joins two points by a continuous map from $[0,1]$ taking the endpoints to those points. Path-connected spaces are connected because an interval cannot split into two such open pieces. Components are maximal connected subsets. The union $[0,1]\\cup[2,3]$ has two components. Filling the missing interval joins them. Continuous maps preserve connectedness, so they cannot send one connected space onto both separated pieces.",
+        "cards": [
+          [
+            "What is a connected component of a space?",
+            "A maximal connected subset."
+          ],
+          [
+            "Which continuous map defines a path between two specified points?",
+            "A map from $[0,1]$ taking its endpoints to those points."
+          ]
+        ],
+        "task": "From the usual real line remove the points $-2,0,5,9$. Enter the number of connected components remaining.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The four removed points cut the line into two unbounded and three bounded intervals. Each interval is connected, and no connected subset can cross a gap."
+      }
+    ]
+  },
+  "math-functional": {
+    "title": "Functional Analysis in Banach and Hilbert Spaces",
+    "outcome": "Establish continuity, solvability and optimality using operator bounds and Hilbert space geometry.",
+    "units": [
+      {
+        "id": "norm",
+        "title": "A change of norm can change the limit",
+        "source": "https://en.wikipedia.org/wiki/Banach_space",
+        "lesson": "A norm measures vector size with positivity, absolute homogeneity and the triangle inequality. A Banach space is complete for the distance induced by that norm. Continuous functions on $[0,1]$ form a Banach space under the uniform norm. Under $\\|f\\|_1=\\int_0^1|f|$ they need not have continuous limits. Smoothly narrowing a transition about $1/2$ can approximate a step in integral distance, though every continuous candidate disagrees with that step on a set of positive length.",
+        "cards": [
+          [
+            "What completeness requirement defines a Banach space?",
+            "Every norm-Cauchy sequence converges to an element of the space in that norm."
+          ],
+          [
+            "How does absolute homogeneity constrain a norm under scalar multiplication by $a$?",
+            "$\\|ax\\|=|a|\\|x\\|$."
+          ]
+        ],
+        "task": "A step jumps from zero to one at $1/2$. Replace it on $[0.4,0.6]$ by the line connecting its endpoint values. Enter the $L^1$ distance between the ramp and step as a decimal.",
+        "answers": [
+          "0.05",
+          "1/20"
+        ],
+        "solution": "Two triangular error regions each have base $0.1$ and height $0.5$. Their combined area is $2(0.1)(0.5)/2=0.05$ despite a uniform discrepancy of $0.5$."
+      },
+      {
+        "id": "operator",
+        "title": "Sharp bounds for linear operators",
+        "source": "https://en.wikipedia.org/wiki/Operator_norm",
+        "lesson": "For a linear operator $T$ between normed spaces, $\\|T\\|=\\sup_{\\|x\\|\\le1}\\|Tx\\|$. Finiteness is equivalent to continuity because $\\|Tx-Ty\\|\\le\\|T\\|\\|x-y\\|$, and continuity at zero reverses the estimate by rescaling. On continuous functions with the uniform norm, $Tf(x)=\\int_0^x f(t)\\,dt$ over $[0,2]$ has norm at most two. The constant function one attains two at $x=2$, proving sharpness.",
+        "cards": [
+          [
+            "What supremum defines the induced operator norm of a linear map $T$?",
+            "The supremum of $\\|Tx\\|$ over inputs with norm at most one."
+          ],
+          [
+            "How can a proposed operator norm upper bound be certified sharp by one input?",
+            "Find a unit input whose output norm equals the bound."
+          ]
+        ],
+        "task": "On continuous functions over $[0,3]$ with the uniform norm, take $Tf(x)=\\int_0^x 2t f(t)\\,dt$. Enter the exact operator norm.",
+        "answers": [
+          "9"
+        ],
+        "solution": "For $\\|f\\|_\\infty\\le1$, the magnitude is bounded by $\\int_0^3 2t\\,dt=9$. The constant input one attains nine at the right endpoint."
+      },
+      {
+        "id": "projection",
+        "title": "Best approximation in a closed subspace",
+        "source": "https://en.wikipedia.org/wiki/Hilbert_projection_theorem",
+        "lesson": "In a Hilbert space each vector $x$ has a unique closest point $p$ in a closed linear subspace $M$. The residual is orthogonal to all of $M$. Indeed varying $p$ by real multiples of any $v\\in M$ forces the linear term in squared error to vanish in the real case. For any candidate with this orthogonality, $\\|x-y\\|^2=\\|x-p\\|^2+\\|p-y\\|^2$ for $y\\in M$. Projecting a square-integrable function on $[0,1]$ onto constants therefore returns its integral.",
+        "cards": [
+          [
+            "What subspace condition guarantees a closest point for every vector under Hilbert space projection?",
+            "The linear subspace is closed."
+          ],
+          [
+            "Which condition on $x-p$ certifies that $p\\in M$ minimizes distance to a linear subspace $M$?",
+            "The residual is orthogonal to every vector in $M$."
+          ]
+        ],
+        "task": "Approximate $f(t)=3t$ on $[0,2]$ by a constant in ordinary $L^2$. Enter the minimum integrated squared error.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Orthogonality to one requires $2c=\\int_0^2 3t\\,dt=6$, so $c=3$. The error is $9\\int_0^2(t-1)^2\\,dt=6$."
+      },
+      {
+        "id": "extension",
+        "title": "Extending a bounded functional",
+        "source": "https://en.wikipedia.org/wiki/Hahn–Banach_theorem",
+        "lesson": "The real Hahn–Banach theorem extends a bounded linear functional from a subspace to the whole normed space while preserving its norm. Uniqueness can fail. Under $\\|(x,y)\\|_1=|x|+|y|$, define $f(x,0)=x$. Any extension has form $F(x,y)=x+by$. Its norm is $\\max(1,|b|)$ by the triangle inequality and coordinate tests. Thus all $b\\in[-1,1]$ preserve norm one. The choice of geometry affects how many extensions are possible.",
+        "cards": [
+          [
+            "Which quantitative property does a Hahn–Banach extension of a bounded real linear functional preserve?",
+            "Its operator norm."
+          ],
+          [
+            "What restriction must an extension of a functional satisfy on its original subspace?",
+            "It must agree with the original functional there."
+          ]
+        ],
+        "task": "Equip $\\mathbb R^2$ with the Euclidean norm. Extend $f(x,0)=3x$ by $F(x,y)=3x+by$. Using the Euclidean norm of the coefficient vector for the functional norm, enter the only norm-preserving value of $b$.",
+        "answers": [
+          "0"
+        ],
+        "solution": "The original norm is three. Equality $\\sqrt{9+b^2}=3$ forces $b^2=0$. Strict convexity of the Euclidean unit circle removes the freedom seen for the sum norm."
+      },
+      {
+        "id": "weak",
+        "title": "Weak convergence and escaping coordinates",
+        "source": "https://en.wikipedia.org/wiki/Weak_convergence_(Hilbert_space)",
+        "lesson": "A sequence $x_n$ in a real Hilbert space converges weakly to $x$ when $\\langle x_n,y\\rangle\\to\\langle x,y\\rangle$ for every fixed $y$. Norm convergence implies weak convergence by Cauchy–Schwarz. In $\\ell^2$, the coordinate vectors $e_n$ converge weakly to zero because each test sequence has coordinates tending to zero. Their norms remain one. Testing against $e_n$ itself changes the test vector each step, so it cannot contradict the weak limit.",
+        "cards": [
+          [
+            "Which test vectors are allowed to determine weak convergence in a Hilbert space?",
+            "Every fixed vector of the space."
+          ],
+          [
+            "What scalar limit does weak convergence $x_n\\rightharpoonup x$ impose on $\\langle x_n,y\\rangle$ for fixed $y$?",
+            "$\\langle x,y\\rangle$."
+          ]
+        ],
+        "task": "In real $\\ell^2$ take $x_n=2e_1+3e_n$ for $n\\ge2$ with coordinate unit vectors $e_n$. Enter the squared distance of each $x_n$ from its weak limit.",
+        "answers": [
+          "9"
+        ],
+        "solution": "Every fixed test vector has $n$th coordinate tending to zero, giving weak limit $2e_1$. The difference is $3e_n$, of squared norm nine."
+      },
+      {
+        "id": "inversion",
+        "title": "Solving operator equations by a norm series",
+        "source": "https://en.wikipedia.org/wiki/Neumann_series",
+        "lesson": "Let $T$ be a bounded operator on a Banach space with $\\|T\\|\\le q<1$. The geometric bound $\\|T^k\\|\\le q^k$ makes $\\sum_{k\\ge0}T^k$ converge in operator norm. Multiplication by $I-T$ telescopes to the identity, proving invertibility. For $(I-T)x=b$, retaining powers through $m$ leaves error at most $q^{m+1}\\|b\\|/(1-q)$. With $q=1/2$ and $\\|b\\|=1$, powers through three guarantee error at most $1/8$.",
+        "cards": [
+          [
+            "Which operator series supplies $(I-T)^{-1}$ on a Banach space when $\\|T\\|<1$?",
+            "$\\sum_{k=0}^\\infty T^k$."
+          ],
+          [
+            "What remains when $I-T$ multiplies the finite sum $I+T+\\cdots+T^m$?",
+            "$I-T^{m+1}$."
+          ]
+        ],
+        "task": "For $\\|T\\|\\le1/3$ and $\\|b\\|=6$, approximate $(I-T)^{-1}b$ using powers zero through $m$. Enter the smallest nonnegative $m$ making the geometric error bound at most $1/9$.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The bound is $6(1/3)^{m+1}/(1-1/3)=3^{1-m}$. At $m=3$ this equals $1/9$ and at $m=2$ it is $1/3$."
+      }
+    ]
+  },
+  "math-markov": {
+    "title": "Stochastic Processes and Random Dynamics",
+    "outcome": "Analyze hitting times, conditional forecasts and fluctuations in discrete and continuous time.",
+    "units": [
+      {
+        "id": "transition",
+        "title": "Propagating state probabilities",
+        "source": "https://en.wikipedia.org/wiki/Chapman–Kolmogorov_equation",
+        "lesson": "A time-homogeneous Markov process on a finite state set has transition matrix $P$ whose entry $P_{ij}$ is the chance of state $j$ next given state $i$ now. A row distribution evolves by right multiplication. Conditioning on the intermediate state gives $(P^2)_{ij}=\\sum_k P_{ik}P_{kj}$. If a queue can stay empty with probability $0.8$ and clears from occupied with probability $0.4$, the two-step empty probability starting empty is $0.8^2+0.2(0.4)=0.72$.",
+        "cards": [
+          [
+            "What does entry $(i,j)$ of $P^k$ represent for a homogeneous finite Markov chain?",
+            "The probability of state $j$ after $k$ transitions from state $i$."
+          ],
+          [
+            "Which operation advances a row distribution through a transition matrix?",
+            "Right multiplication by the transition matrix."
+          ]
+        ],
+        "task": "From state A the next probabilities for A, B and C are $(0.2,0.5,0.3)$. The one-step probabilities of reaching C from A, B and C are $0.3,0.6,0.8$. Enter the two-step probability of C from A as a decimal.",
+        "answers": [
+          "0.6",
+          "0.60"
+        ],
+        "solution": "Conditioning on the first destination gives $0.2(0.3)+0.5(0.6)+0.3(0.8)=0.60$."
+      },
+      {
+        "id": "hitting",
+        "title": "First-step equations for absorption",
+        "source": "https://en.wikipedia.org/wiki/Absorbing_Markov_chain",
+        "lesson": "Let $h_i$ be expected steps from state $i$ until first reaching a target. At the target $h_i=0$. Elsewhere $h_i=1+\\sum_jP_{ij}h_j$ when these expectations are finite. For a state that remains fixed with probability $0.75$ or enters the target otherwise, $h=1+0.75h$, hence $h=4$. The added one counts the first step even when it immediately hits. A reachable closed class avoiding the target can make the expectation infinite.",
+        "cards": [
+          [
+            "What boundary value does expected hitting time take at a target state when time zero counts?",
+            "Zero."
+          ],
+          [
+            "How does conditioning on the next state give a finite mean hitting time outside the target?",
+            "Add one to the transition-weighted mean of the next-state hitting times."
+          ]
+        ],
+        "task": "A always moves to B. From B, a chain reaches the target with probability $0.4$ and returns to A otherwise. Starting at A, enter the expected number of steps to reach the target.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Set $h_A=1+h_B$ and $h_B=1+0.6h_A$. Thus $0.4h_A=2$, giving five steps. Equivalently, attempts take two steps each."
+      },
+      {
+        "id": "martingale",
+        "title": "Stopping a fair process",
+        "source": "https://en.wikipedia.org/wiki/Optional_stopping_theorem",
+        "lesson": "A martingale has integrable values adapted to available information and conditional next mean equal to its current value. For a bounded stopping time $\\tau$, $E[M_\\tau]=E[M_0]$ because the decision to include each increment depends only on earlier information. For a fair nearest-neighbor walk starting at $2$, stop at $0$ or $5$. The stopping time can be unbounded, but the stopped values are bounded and absorption occurs almost surely. Applying the bounded result at $\\min(\\tau,n)$ and taking limits gives upper-hit probability $2/5$.",
+        "cards": [
+          [
+            "What conditional expectation defines an integrable adapted discrete martingale $M_n$?",
+            "$E[M_{n+1}\\mid\\mathcal F_n]=M_n$."
+          ],
+          [
+            "Which simple time restriction guarantees preservation of the mean when stopping an integrable discrete martingale?",
+            "The stopping time is bounded."
+          ]
+        ],
+        "task": "A fair nearest-neighbor integer walk begins at $4$ and stops on first reaching $-2$ or $8$. Absorption occurs almost surely. Enter the probability of hitting $8$ first as a decimal.",
+        "answers": [
+          "0.6",
+          "3/5"
+        ],
+        "solution": "Stopped values stay bounded, so the final mean remains four. If $p$ is the upper-hit probability, $8p-2(1-p)=4$ gives $p=0.6$."
+      },
+      {
+        "id": "thinning",
+        "title": "Splitting a Poisson stream",
+        "source": "https://en.wikipedia.org/wiki/Poisson_point_process",
+        "lesson": "Independently mark each arrival of a rate-$\\lambda$ Poisson process with probability $p$. Given $n$ arrivals over time $t$, marked count is binomial. Multiplying its probability by the Poisson mass at $n$ and writing $n=k+j$ separates into independent Poisson masses for $k$ marked and $j$ unmarked arrivals. The new rates are $\\lambda p$ and $\\lambda(1-p)$. At eight events per hour and $p=1/4$, marked events have mean four over two hours.",
+        "cards": [
+          [
+            "What is the rate of independently retained events under probability-$p$ thinning of a homogeneous Poisson process of rate $\\lambda$?",
+            "$\\lambda p$."
+          ],
+          [
+            "How are retained and discarded counts related over a fixed interval under independent Poisson thinning?",
+            "They are independent."
+          ]
+        ],
+        "task": "A Poisson stream of $18$ arrivals per hour is independently split with probability $1/3$ to a priority queue. In half an hour, given five priority arrivals, enter the expected number sent to the ordinary queue.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The ordinary stream is independent of the priority count. Its rate is $18(2/3)=12$ per hour, giving six in half an hour."
+      },
+      {
+        "id": "generator",
+        "title": "Rates and holding times",
+        "source": "https://en.wikipedia.org/wiki/Continuous-time_Markov_chain",
+        "lesson": "In a finite continuous-time chain with generator $Q$, off-diagonal entries $q_{ij}\\ge0$ give jump rates. Each row sums to zero, so the exit rate is $r_i=-q_{ii}$. At a state with $r_i>0$ the holding time is exponential of mean $1/r_i$, then destination $j$ has probability $q_{ij}/r_i$. Exit rates $2,3$ per minute give mean wait $1/5$ minute and second-destination probability $3/5$. A zero row denotes an absorbing state.",
+        "cards": [
+          [
+            "Which generator entry determines the total exit rate from state $i$?",
+            "The negative diagonal entry $-q_{ii}$."
+          ],
+          [
+            "How is the next-destination probability computed from rate $q_{ij}$ and positive exit rate $r_i$?",
+            "$q_{ij}/r_i$."
+          ]
+        ],
+        "task": "A state has only two possible destinations. The rate to the first is $3$ per hour and the first is chosen with probability $0.25$ on departure. Enter the mean holding time in minutes.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The total exit rate solves $3/r=0.25$, yielding $12$ per hour. The mean is $1/12$ hour or five minutes."
+      },
+      {
+        "id": "brownian",
+        "title": "Covariance of overlapping increments",
+        "source": "https://en.wikipedia.org/wiki/Brownian_motion",
+        "lesson": "Standard Brownian motion starts at zero, has continuous paths and independent increments on disjoint intervals. Over duration $h$, an increment is normal with mean zero and variance $h$. Two increments taken forward over overlapping intervals share the increment on the overlap. All disjoint pieces contribute zero covariance. Thus $B_5-B_1$ and $B_7-B_3$ have covariance two from times three through five. Their correlation is $2/\\sqrt{4(4)}=1/2$, although each marginal increment is centered.",
+        "cards": [
+          [
+            "What distribution describes a forward standard Brownian increment over duration $h>0$?",
+            "A normal distribution with mean zero and variance $h$."
+          ],
+          [
+            "What determines the covariance of two forward standard Brownian increments?",
+            "The length of their time overlap."
+          ]
+        ],
+        "task": "For standard Brownian motion define $X=B_6-B_1$ and $Y=B_9-B_4$. Enter $\\operatorname{Var}(X-Y)$.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Both variances are five. The overlap has length two, giving variance $5+5-2(2)=6$. The shared increment cancels in the difference."
       }
     ]
   }

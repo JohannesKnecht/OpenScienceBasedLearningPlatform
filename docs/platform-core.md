@@ -72,7 +72,7 @@ The host owns access checks, server acknowledgements, retry policy and conflict 
 
 Keep private data and teaching material out of public static assets. Browser tasks contain solutions, including the worked parts of final challenges. Use a separate assessment service for high-stakes grading.
 
-Hosts can provide a `progress.backupView` component to enable a fourth navigation tab at `#/backup`. Hosts that manage synchronization themselves can retain their own `progress.control`. Preserve the optional `selectedModules`, `completedModules` and `lastStudyFormat` properties when persisting progress. Use the same combined deck for loading and rating cards.
+Hosts can provide a `progress.backupView` component to enable a dedicated navigation tab at `#/backup`. Hosts that manage synchronization themselves can retain their own `progress.control`. Preserve the optional `selectedModules`, `completedModules`, `lastStudyFormat`, `dailyLesson`, `solvedUnits` and `unitReviews` properties when persisting progress. Use the same combined deck for loading and rating cards.
 
 ## Verify an upgrade
 

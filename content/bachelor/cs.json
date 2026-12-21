@@ -1392,7 +1392,7 @@
         "lesson": "A query first applies WHERE to individual rows, collects surviving rows into groups defined by GROUP BY, and applies HAVING to those groups. For readings $(A,3),(A,7),(B,8)$, requiring a sum of at least ten retains A if all readings count. A prior filter discarding readings below five leaves only seven for A, so neither group qualifies. Moving a predicate across aggregation can therefore change the result.",
         "cards": [
           [
-            "Which SQL clause filters input rows before grouping?",
+            "Which SQL filter evaluates individual rows before a GROUP BY operation?",
             "WHERE."
           ],
           [
@@ -3288,6 +3288,1674 @@
           "25"
         ],
         "solution": "For lookup fraction $p$, the net saving is $9p-3(1-p)=12p-3$. Setting this to zero gives $p=1/4$. Below that boundary the conclusion reverses."
+      }
+    ]
+  },
+  "cs-flow": {
+    "title": "Advanced Graph Algorithms and Network Optimization",
+    "outcome": "Construct optimality certificates for paths, network flows and matching problems.",
+    "units": [
+      {
+        "id": "components",
+        "title": "Strong components and condensation",
+        "source": "https://en.wikipedia.org/wiki/Strongly_connected_component",
+        "lesson": "Vertices of a directed graph lie in one strong component when each reaches the other. Contract each maximal such set to a vertex and remove internal edges. The resulting condensation is acyclic because any directed cycle would give mutual reachability across the contracted components. A useful decomposition therefore solves feedback locally within components and processes their dependencies in topological order.",
+        "cards": [
+          [
+            "What relation partitions vertices into strongly connected components?",
+            "Mutual directed reachability."
+          ],
+          [
+            "What contradiction would a directed cycle in a condensation graph create?",
+            "Its components would belong to one larger strongly connected component."
+          ]
+        ],
+        "task": "A graph has only edges $A\\to B,B\\to A,B\\to C,A\\to C,C\\to D,D\\to E,E\\to C,E\\to F$. Contract strong components and merge parallel edges. Enter the number of remaining edges.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The components are $\\{A,B\\}$, $\\{C,D,E\\}$ and $\\{F\\}$. Two edges enter the middle component from the first and collapse to one. One more leads to F."
+      },
+      {
+        "id": "all-pairs",
+        "title": "All-pairs distances by elimination",
+        "source": "https://en.wikipedia.org/wiki/Floyd%E2%80%93Warshall_algorithm",
+        "lesson": "Let $D_k(i,j)$ permit intermediate vertices only among the first $k$ in a fixed order. With no negative cycles, an optimal simple route either avoids vertex $k$ or splits there into two earlier routes. Update by taking the minimum of the old distance and $D_{k-1}(i,k)+D_{k-1}(k,j)$. Initialize the diagonal to zero and absent edges to infinity. The three nested vertex loops take cubic time, with the intermediate vertex loop outermost.",
+        "cards": [
+          [
+            "Which vertex restriction defines a Floyd–Warshall dynamic programming stage?",
+            "Only the processed vertices may occur as intermediate stops."
+          ],
+          [
+            "Which loop must enclose the endpoint loops in standard in-place Floyd–Warshall?",
+            "The intermediate vertex loop."
+          ]
+        ],
+        "task": "The only directed edges $AB,BC,AC,CD,BD,AD$ cost $4,-2,7,3,9,10$. Permit B and then C as intermediate vertices. Enter the resulting distance from A to D.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Allowing B improves $AC$ to $4-2=2$ while $AD$ remains ten. Allowing C gives $2+3=5$, better than the direct edge."
+      },
+      {
+        "id": "residual",
+        "title": "Residual paths and cancellation",
+        "source": "https://en.wikipedia.org/wiki/Ford%E2%80%93Fulkerson_algorithm",
+        "lesson": "An edge with capacity $c$ carrying flow $f$ permits an additional $c-f$ forward and cancellation of up to $f$ backward. These possibilities form the residual graph. Augmenting along a source-to-sink path changes each participating flow by the minimum residual capacity on that path, adding forward and subtracting backward. This preserves conservation because each internal vertex has equal net change entering and leaving. A backward step can undo an earlier routing choice.",
+        "cards": [
+          [
+            "What capacity does an original flow edge contribute in its reverse residual direction?",
+            "Its current flow."
+          ],
+          [
+            "Which quantity determines the largest augmentation along a specified residual path?",
+            "The minimum residual capacity on the path."
+          ]
+        ],
+        "task": "A residual path $s\\to b\\to a\\to t$ uses forward edges with spare capacities $5$ and $4$ at its ends. Its middle step reverses the only original edge between a and b, carrying $7$ from a to b. Enter that edge's new flow after maximum augmentation.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The path bottleneck is $\\min(5,7,4)=4$. Reversing four units leaves $7-4=3$ flowing from a to b."
+      },
+      {
+        "id": "certificate",
+        "title": "Finding a minimum cut after augmentation",
+        "source": "https://en.wikipedia.org/wiki/Max-flow_min-cut_theorem",
+        "lesson": "When no residual path reaches the sink, put all vertices reachable from the source along positive residual edges into $S$. Every original edge leaving $S$ must be full or its endpoint would be reachable. Every edge entering $S$ carries zero or its reverse would extend reachability. Summing conservation within $S$ therefore equates flow value with outgoing cut capacity. This establishes optimality rather than merely showing that one path search failed.",
+        "cards": [
+          [
+            "How is the source side of the residual minimum cut recovered after maximum flow?",
+            "Collect all vertices reachable from the source by positive residual edges."
+          ],
+          [
+            "What flow enters this reachable set across an original cut edge from outside?",
+            "Zero."
+          ]
+        ],
+        "task": "A network has directed edges $sa,sb,ab,at,bt$ with capacity and flow pairs $(5,3),(4,4),(1,1),(2,2),(5,5)$. Enter the number of original edges leaving the source-reachable residual set.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Only $sa$ has spare forward capacity. The reachable set is $\\{s,a\\}$. Edges $sb,ab,at$ leave it, with total capacity $4+1+2=7$, matching the flow."
+      },
+      {
+        "id": "matching",
+        "title": "Alternating paths in bipartite allocation",
+        "source": "https://en.wikipedia.org/wiki/Berge%27s_lemma",
+        "lesson": "A matching uses no vertex twice. An augmenting path starts and ends at unmatched vertices and alternates between edges outside and inside the matching. Flip membership along the path. Internal vertices exchange one chosen edge for another, and the endpoints gain partners. The matching grows by one. Conversely, comparing a matching with a larger one decomposes their symmetric difference into alternating paths and cycles, including a path on which the larger matching has one extra edge.",
+        "cards": [
+          [
+            "What distinguishes an augmenting path's endpoints from its interior vertices?",
+            "Both endpoints are unmatched."
+          ],
+          [
+            "How does flipping a matching along an augmenting path change its size?",
+            "It increases by one."
+          ]
+        ],
+        "task": "A matching contains $AX,BY$. Flip the alternating path $C-X-A-Y-B-Z$, whose consecutive pairs are all edges. Enter the new partners of A, B and C in that order as three letters.",
+        "answers": [
+          "YZX"
+        ],
+        "solution": "Remove $AX$ and $BY$ and insert $CX,AY,BZ$. The three left vertices now have distinct partners Y, Z and X."
+      },
+      {
+        "id": "hall",
+        "title": "Neighborhood conditions for complete assignment",
+        "source": "https://en.wikipedia.org/wiki/Hall%27s_marriage_theorem",
+        "lesson": "In a bipartite graph, a matching covering every left vertex exists exactly when every subset $S$ of left vertices has at least $|S|$ distinct neighbors. Necessity follows because matches cannot reuse neighbors. A deficiency of $d=|S|-|N(S)|>0$ forces at least $d$ unmatched left vertices. Pair this bound with an explicit matching of all but $d$ to prove the exact optimum.",
+        "cards": [
+          [
+            "What condition on left-side subsets characterizes a matching covering that side of a bipartite graph?",
+            "Every subset has at least as many distinct neighbors as members."
+          ],
+          [
+            "What lower bound does positive neighborhood deficiency give on unmatched left vertices?",
+            "At least the deficiency."
+          ]
+        ],
+        "task": "Applicants A, B and C can each use either slot one or two. D can use two or three and E can use three or four. Enter the maximum number of applicants assigned distinct allowable slots.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The first three applicants share two slots, forcing one unmatched. Assign A to one, B to two, D to three and E to four. This attains the upper bound."
+      },
+      {
+        "id": "min-cost",
+        "title": "Residual costs and cycle improvements",
+        "source": "https://en.wikipedia.org/wiki/Minimum-cost_flow_problem",
+        "lesson": "For fixed flow value, assign a forward residual step its original unit cost and a reverse step the negative of that cost. Sending an augmentation around a residual cycle changes no net source flow. A negative total cycle cost improves the objective. For costs $2,1,-5$ the saving is two per unit. If no negative residual cycle remains, a cheaper feasible flow of equal value cannot exist because its difference decomposes into residual cycles.",
+        "cards": [
+          [
+            "What cost belongs to a reverse residual step in minimum-cost flow?",
+            "The negative of the original edge's unit cost."
+          ],
+          [
+            "What does augmenting a residual cycle preserve at every vertex?",
+            "Net flow balance."
+          ]
+        ],
+        "task": "A residual cycle uses two forward steps of unit costs $3,2$ and reverses an edge of unit cost $9$. Its residual capacities are $4,6,3$. Enter the decrease in total cost from the largest cycle augmentation.",
+        "answers": [
+          "12"
+        ],
+        "solution": "The signed cost per unit is $3+2-9=-4$. The cycle permits three units, lowering cost by $3\\times4=12$."
+      },
+      {
+        "id": "potentials",
+        "title": "Reweighting paths without changing optima",
+        "source": "https://en.wikipedia.org/wiki/Johnson%27s_algorithm",
+        "lesson": "For vertex potential $h$, set $w'(u,v)=w(u,v)+h(u)-h(v)$. Internal potentials cancel along any path from $s$ to $t$, changing its length by $h(s)-h(t)$ regardless of route. If $h(v)\\le h(u)+w(u,v)$ on every edge, all new weights are nonnegative. Shortest distances from an added source with free edges to all vertices satisfy these inequalities when no negative cycle exists.",
+        "cards": [
+          [
+            "What additive change does potential reweighting make to every path from $s$ to $t$?",
+            "$h(s)-h(t)$."
+          ],
+          [
+            "Which inequality ensures an edge has nonnegative reduced cost when adding source potential and subtracting destination potential?",
+            "$h(v)\\le h(u)+w(u,v)$."
+          ]
+        ],
+        "task": "Under reweighting $w'(u,v)=w(u,v)+h(u)-h(v)$ the shortest distance from P to Q is $11$. Given $h(P)=-2,h(Q)=-8$, enter the original shortest distance.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The path shift is $-2-(-8)=6$. Undo it to recover $11-6=5$. The same shift applies to every competing route."
+      }
+    ]
+  },
+  "cs-models": {
+    "title": "Probabilistic Graphical and Sequential Models",
+    "outcome": "Factor distributions and compute posterior, predictive and sequence probabilities.",
+    "units": [
+      {
+        "id": "factor",
+        "title": "Factorization by conditional structure",
+        "source": "https://en.wikipedia.org/wiki/Bayesian_network",
+        "lesson": "A Bayesian network uses a directed acyclic graph and a conditional distribution at each node given its parents. The joint probability is the product of those local factors. In a fork $B\\leftarrow A\\to C$, the factorization is $P(A)P(B\\mid A)P(C\\mid A)$. The two children are independent given A. They can still be associated marginally because observations about B change the inferred distribution of A.",
+        "cards": [
+          [
+            "Which variables condition each local probability in a Bayesian network?",
+            "The node's direct parents."
+          ],
+          [
+            "What conditional independence follows for the children of an isolated three-node fork?",
+            "They are independent given the common parent."
+          ]
+        ],
+        "task": "In a binary network $B\\leftarrow A\\to C$, $P(A=1)=0.4$, $P(B=1\\mid A=1)=0.5$ and $P(C=1\\mid A=1)=0.8$. Enter the probability of $A=1,B=1,C=0$ as a decimal.",
+        "answers": [
+          "0.04",
+          "1/25"
+        ],
+        "solution": "The last factor uses $1-0.8=0.2$. Multiplying $0.4\\times0.5\\times0.2$ yields $0.04$."
+      },
+      {
+        "id": "collider",
+        "title": "Conditioning on a common effect",
+        "source": "https://en.wikipedia.org/wiki/Collider_(statistics)",
+        "lesson": "A collider has two incoming arrows, as in $A\\to C\\leftarrow B$. Independent causes can become associated after conditioning on their common effect. If A and B are independent fair bits and C is their OR, observing $C=1$ removes the all-zero case. Then $P(A=1\\mid C=1)=2/3$, but also knowing $B=0$ forces $A=1$. Conditioning can create dependence even where none existed marginally.",
+        "cards": [
+          [
+            "Which structure is called a collider on a directed graphical path?",
+            "A node where both neighboring arrows point inward."
+          ],
+          [
+            "What can observing a common effect do to two independent causes?",
+            "It can make them conditionally dependent."
+          ]
+        ],
+        "task": "A and B are independent with probabilities $0.2,0.5$ of one. C equals their OR. Enter $P(A=1\\mid C=1)$ as a reduced fraction.",
+        "answers": [
+          "1/3"
+        ],
+        "solution": "Only both zero makes $C=0$, with probability $0.8\\times0.5=0.4$. Every occurrence of $A=1$ contributes to $C=1$. The ratio is $0.2/0.6=1/3$."
+      },
+      {
+        "id": "eliminate",
+        "title": "Sum-product variable elimination",
+        "source": "https://en.wikipedia.org/wiki/Variable_elimination",
+        "lesson": "To eliminate a hidden discrete variable, multiply all factors mentioning it and sum that product over its possible values. Keep the resulting factor on the remaining variables. For $A\\to B\\to C$, the probability of $C=c$ given $A=a$ is $\\sum_b P(b\\mid a)P(c\\mid b)$. Eliminating variables in different orders gives the same exact marginal, but intermediate factor sizes can differ exponentially in the number of variables they contain.",
+        "cards": [
+          [
+            "How is a variable removed from its collected factors by sum-product elimination?",
+            "Multiply the factors and sum over that variable."
+          ],
+          [
+            "What aspect of exact variable elimination can change greatly with elimination order?",
+            "The size of intermediate factors."
+          ]
+        ],
+        "task": "For a chain $A\\to B\\to C$, $P(B=1\\mid A=0)=0.3$. The probabilities of $C=1$ given $B=0,1$ are $0.2,0.9$ respectively. Enter $P(C=1\\mid A=0)$ as a decimal.",
+        "answers": [
+          "0.41",
+          "41/100"
+        ],
+        "solution": "Eliminate B by combining both possibilities. The weighted sum is $0.7\\times0.2+0.3\\times0.9=0.41$."
+      },
+      {
+        "id": "filter",
+        "title": "Hidden states and filtering",
+        "source": "https://en.wikipedia.org/wiki/Hidden_Markov_model",
+        "lesson": "A hidden Markov model combines a state transition law with an observation distribution conditional on the current state. Filtering predicts the next state distribution, multiplies each entry by its observation likelihood and normalizes. If the predicted probabilities are $(0.6,0.4)$ and likelihoods $(0.2,0.8)$, the unnormalized weights are $(0.12,0.32)$. Their sum is the predictive probability of the observation. The updated second-state probability is $0.32/0.44=8/11$.",
+        "cards": [
+          [
+            "What does the filtering distribution condition on at time $t$?",
+            "Observations through time $t$."
+          ],
+          [
+            "What normalizes an observation-weighted discrete state prediction?",
+            "The sum of the unnormalized state weights."
+          ]
+        ],
+        "task": "States A and B currently have probabilities $0.5,0.5$. The next state is B with probability $0.4$ from A and $0.8$ from B. A signal has likelihood $0.5$ in next A and $1$ in next B. Enter the posterior probability of next B given the signal as a decimal.",
+        "answers": [
+          "0.75",
+          "3/4"
+        ],
+        "solution": "Prediction gives $0.5\\times0.4+0.5\\times0.8=0.6$ for B. Signal weights are $0.4\\times0.5=0.2$ and $0.6\\times1=0.6$. Normalize to $0.6/0.8=0.75$."
+      },
+      {
+        "id": "viterbi",
+        "title": "Most probable hidden paths",
+        "source": "https://en.wikipedia.org/wiki/Viterbi_algorithm",
+        "lesson": "The Viterbi algorithm keeps the greatest joint probability of any path ending at each state and producing the observations so far. For each destination, multiply each old score by its transition probability, take the maximum and multiply by the new observation likelihood. Store the maximizing predecessor for traceback. Summing instead of maximizing aggregates paths and answers a different question. A sequence of separately most probable states need not form a plausible path.",
+        "cards": [
+          [
+            "What does a Viterbi score retain for each destination?",
+            "The greatest joint path-and-observation probability ending there."
+          ],
+          [
+            "What information enables traceback of a maximizing hidden path?",
+            "The maximizing predecessor for each state and time."
+          ]
+        ],
+        "task": "Previous best path scores for A and B are $0.3,0.2$. Transition probabilities into C are $0.4,0.8$ respectively. The new observation likelihood in C is $0.25$. Enter the new Viterbi score at C as a decimal.",
+        "answers": [
+          "0.04",
+          "1/25"
+        ],
+        "solution": "Incoming scores are $0.12$ and $0.16$. The larger comes from B. Multiplying $0.16$ by $0.25$ gives $0.04$."
+      },
+      {
+        "id": "beta",
+        "title": "Updating an uncertain event rate",
+        "source": "https://en.wikipedia.org/wiki/Beta-binomial_distribution",
+        "lesson": "Treat a Bernoulli probability $p$ as unknown. A beta prior with positive parameters $\\alpha,\\beta$ has density proportional to $p^{\\alpha-1}(1-p)^{\\beta-1}$. Independent observations with $s$ successes and $f$ failures multiply it by $p^s(1-p)^f$, giving posterior parameters $\\alpha+s,\\beta+f$. The next success probability is the posterior mean $(\\alpha+s)/(\\alpha+\\beta+s+f)$. Positive prior counts avoid extreme predictions after a short uniform run.",
+        "cards": [
+          [
+            "How do Bernoulli successes update the first parameter of a beta prior?",
+            "Add the number of successes."
+          ],
+          [
+            "Which posterior statistic predicts the next Bernoulli success probability?",
+            "The posterior mean of the success probability."
+          ]
+        ],
+        "task": "Use a beta prior with parameters $(2,3)$. Observe seven successes and three failures from independent trials at the same unknown rate. Enter the posterior predictive success probability as a decimal.",
+        "answers": [
+          "0.6",
+          "3/5"
+        ],
+        "solution": "The updated parameters are $(9,6)$. Their first entry divided by their sum gives $9/15=0.6$."
+      },
+      {
+        "id": "mixture",
+        "title": "Mixture models and soft assignments",
+        "source": "https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm",
+        "lesson": "A finite mixture first chooses a hidden component with weight $\\pi_j$ and then draws an observation from its distribution. The responsibility of component $j$ for $x$ is proportional to $\\pi_jp(x\\mid j)$ and sums to one across components. In expectation-maximization, alternate computing these responsibilities with fitting parameters using the resulting fractional counts. The new component weight is its mean responsibility. Distinct initializations can converge to different local optima.",
+        "cards": [
+          [
+            "What does a component's responsibility describe in a mixture model?",
+            "Its posterior probability of having generated a particular observation."
+          ],
+          [
+            "How does the unrestricted mixture-weight update use responsibilities?",
+            "Average each component's responsibilities over observations."
+          ]
+        ],
+        "task": "Two components have prior weights $0.25,0.75$. A new observation has likelihoods $0.6,0.2$ respectively. Three other observations have first-component responsibilities $0.2,0.4,0.9$. Enter the updated first-component weight using all four observations.",
+        "answers": [
+          "0.5",
+          "1/2"
+        ],
+        "solution": "For the new case the unnormalized weights are both $0.15$, giving responsibility $0.5$. The updated weight is $(0.5+0.2+0.4+0.9)/4=0.5$."
+      }
+    ]
+  },
+  "cs-verification": {
+    "title": "Formal Verification of Programs and Protocols",
+    "outcome": "Discharge inductive proof obligations and distinguish genuine counterexamples from abstraction artifacts.",
+    "units": [
+      {
+        "id": "inductive",
+        "title": "Strengthening a safety invariant",
+        "source": "https://en.wikipedia.org/wiki/Invariant_(mathematics)",
+        "lesson": "To prove safety predicate $P$, find an assertion $I$ true initially, preserved by every allowed step and strong enough to imply $P$. The induction step ranges over all states satisfying $I$, even unreachable ones. A counter starting at zero and adding two while below ten stays at most ten. Yet $x\\le10$ alone admits the predecessor nine, which steps to eleven. Adding evenness excludes that spurious predecessor.",
+        "cards": [
+          [
+            "Which states must be considered when checking preservation of an inductive assertion?",
+            "Every state satisfying the assertion."
+          ],
+          [
+            "Which implication links a strengthened inductive invariant $I$ to a desired safety property $P$?",
+            "$I\\Rightarrow P$."
+          ]
+        ],
+        "task": "An integer starts at zero and repeatedly adds four while less than $12$. Among integers from zero through $12$, enter how many satisfy $x\\le12$ yet have an allowed successor exceeding $12$.",
+        "answers": [
+          "3"
+        ],
+        "solution": "A violating predecessor needs $x<12$ and $x+4>12$. These conditions select $9,10,11$. All three are excluded by strengthening to multiples of four."
+      },
+      {
+        "id": "variants",
+        "title": "Ranking functions and total correctness",
+        "source": "https://en.wikipedia.org/wiki/Termination_analysis",
+        "lesson": "A ranking function maps states to a well-founded order and strictly decreases on every loop iteration. A well-founded order has no infinite descending chain. To handle a nested countdown with outer counter $i$ and inner counter $j$ between zero and $m$, use $R=(m+1)i+j$ with nonnegative counters. Decreasing $i$ by one can safely reset $j$ from zero to $m$ because the net rank still falls by one.",
+        "cards": [
+          [
+            "What property of a well-founded order makes a decreasing rank prove termination?",
+            "It has no infinite strictly descending chain."
+          ],
+          [
+            "What extra obligation turns a partial correctness proof into total correctness?",
+            "A proof of termination on every allowed input."
+          ]
+        ],
+        "task": "An outer counter $i$ starts at $3$ and an inner counter $j$ at $2$. If $j>0$, decrement it. Otherwise if $i>0$, decrement $i$ and reset $j$ to $4$. Stop at $(0,0)$. Enter the number of transitions.",
+        "answers": [
+          "17"
+        ],
+        "solution": "The rank $5i+j$ starts at $17$ and falls by exactly one on either transition. Only the terminal state has rank zero."
+      },
+      {
+        "id": "temporal",
+        "title": "Linear-time response obligations",
+        "source": "https://en.wikipedia.org/wiki/Linear_temporal_logic",
+        "lesson": "A temporal formula describes positions along an execution. $G\\,P$ requires $P$ always and $F\\,Q$ requires $Q$ at some current or later position. Thus $G(P\\to F\\,Q)$ requires a response for every occurrence of $P$. A single $Q$ can fulfill several earlier requests unless the model distinguishes them. A finite delay alone cannot refute eventuality. An infinite loop with a pending request and no response can.",
+        "cards": [
+          [
+            "What does the temporal operator $G$ require along an execution?",
+            "Its operand holds at every current and future position."
+          ],
+          [
+            "What future behavior refutes an outstanding eventual response obligation?",
+            "The execution continues forever without the required response."
+          ]
+        ],
+        "task": "At times $1,2,4,7,9$ predicate $P$ holds. At times $3,6$ predicate $Q$ holds. Both stay false after time nine and are false at all unlisted times. Enter how many requests violate the obligation $P\\to FQ$ at their occurrence.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The response at three covers requests one and two. The response at six covers four. Requests seven and nine have no later response."
+      },
+      {
+        "id": "fairness",
+        "title": "Weak and strong fairness",
+        "source": "https://en.wikipedia.org/wiki/Fairness_(distributed_computing)",
+        "lesson": "A scheduler can postpone a transition even though some execution can take it. Weak fairness rules out ignoring an action that stays enabled continuously from some point onward. Strong fairness also addresses actions enabled infinitely often but repeatedly disabled between opportunities. For a service action enabled on every other round and never chosen, weak fairness alone permits starvation. Strong fairness for that action excludes the execution.",
+        "cards": [
+          [
+            "Which enabling pattern triggers weak fairness for a perpetually ignored action?",
+            "Continuous enablement from some point onward."
+          ],
+          [
+            "Which fairness condition also protects actions enabled infinitely often with intervening disabled periods?",
+            "Strong fairness."
+          ]
+        ],
+        "task": "A repeating scheduler cycle enables a waiting task during steps two and three of each five-step cycle and disables it otherwise. The task is never chosen. Enter the weakest of weak or strong fairness that excludes this execution.",
+        "answers": [
+          "strong",
+          "strong fairness"
+        ],
+        "solution": "Enablement recurs infinitely often but always ends after two steps. The weak fairness premise never becomes permanent. Strong fairness rules out the repeated neglect."
+      },
+      {
+        "id": "abstraction",
+        "title": "Overapproximations and false alarms",
+        "source": "https://en.wikipedia.org/wiki/Abstract_interpretation",
+        "lesson": "A sound overapproximation includes every concrete behavior after mapping states into abstract ones. If no abstract state violates a suitably represented safety property, the concrete system is safe. A reported abstract violation may still be unreachable. For possible pairs $(0,0),(1,1)$, storing independent ranges $0\\le x,y\\le1$ also permits $(0,1)$ and $(1,0)$. Tracking the relation $x=y$ can remove these false alarms.",
+        "cards": [
+          [
+            "What inclusion makes an abstract reachability analysis an overapproximation?",
+            "Its reachable set includes the images of every concrete reachable state."
+          ],
+          [
+            "What must be checked before reporting an abstract counterexample as a concrete failure?",
+            "Whether some concrete execution realizes the abstract trace."
+          ]
+        ],
+        "task": "Exactly the integer pairs $(0,2),(1,1),(2,0)$ are reachable. An abstraction keeps only independent ranges zero through two for each coordinate. Enter the number of abstractly permitted pairs violating $x+y=2$.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The ranges allow nine combinations. Exactly three satisfy the equality, leaving six spurious violations."
+      },
+      {
+        "id": "refinement",
+        "title": "Refinement mappings and stuttering",
+        "source": "https://en.wikipedia.org/wiki/Refinement_(computing)",
+        "lesson": "A refinement mapping projects an implementation state to an abstract specification state. For a safety simulation, check that initial states map to permitted starts and each concrete transition maps to an allowed abstract transition or permitted stutter. A stutter leaves the projected state unchanged. A queue might reserve storage before publishing an item, with reservation invisible abstractly. Infinite internal activity can satisfy such a safety check while preventing visible progress, requiring a separate liveness argument.",
+        "cards": [
+          [
+            "What is a stuttering step under a refinement mapping?",
+            "A concrete step leaving the mapped abstract state unchanged."
+          ],
+          [
+            "What additional property can fail despite stepwise safety refinement if internal steps continue forever?",
+            "Liveness."
+          ]
+        ],
+        "task": "A counter implementation has state $(v,p)$ with visible value $v$ and pending field $p$. A trace projects to visible values $0,0,1,1,1,2,2,3$. Enter its number of stuttering steps.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Seven transitions occur. The visible counter changes three times, leaving four steps where the projection is unchanged."
+      },
+      {
+        "id": "bounded-check",
+        "title": "Bounded counterexample search",
+        "source": "https://en.wikipedia.org/wiki/Model_checking",
+        "lesson": "A bounded safety query introduces variables for states $s_0,\\ldots,s_k$, constrains the first to be initial and consecutive pairs to satisfy the transition relation. Require a bad state somewhere along the trace. A satisfying assignment yields a witness. If shorter deadlocked traces matter, permit stuttering or test each shorter length. Unsatisfiability through a fixed bound alone leaves longer executions unchecked unless a completeness threshold is known.",
+        "cards": [
+          [
+            "How many state copies represent a bounded trace of $k$ transitions?",
+            "$k+1$."
+          ],
+          [
+            "What does an unsuccessful bounded safety search generally exclude?",
+            "Counterexamples within the checked lengths under the modeled transitions."
+          ]
+        ],
+        "task": "A system starts at $x=1$ and each transition either doubles $x$ or adds one. A bad state has $x\\ge20$. Enter the smallest transition bound permitting a counterexample.",
+        "answers": [
+          "5"
+        ],
+        "solution": "At each positive integer, doubling is at least as large as adding one. Four steps reach at most $16$. Five doublings reach $32$, proving the minimum."
+      }
+    ]
+  },
+  "cs-data-systems": {
+    "title": "Scalable Data Systems and Storage Engines",
+    "outcome": "Estimate storage, query and recovery costs under memory limits and uneven data distributions.",
+    "units": [
+      {
+        "id": "column",
+        "title": "Columnar scans and late materialization",
+        "source": "https://en.wikipedia.org/wiki/Column-oriented_DBMS",
+        "lesson": "A row store groups attributes of one record. A column store groups values of one attribute across records. For scans using few fields, read the predicate column first and fetch projected values only for matching row positions. This late materialization can save bytes. Sparse matches can still touch many blocks if positions are scattered. Distinguish an ideal byte count from physical block reads, which also depend on clustering and caching.",
+        "cards": [
+          [
+            "What does late materialization postpone during a columnar query?",
+            "Fetching or assembling projected values until after filtering."
+          ],
+          [
+            "How can sparse matching rows still require many columnar block reads?",
+            "Their positions may be scattered across many physical blocks."
+          ]
+        ],
+        "task": "One million rows have a two-byte status field and an eight-byte amount field. Scan all statuses and fetch amounts for exactly $15\\%$ of rows. Ignoring block overhead and compression, enter total bytes read.",
+        "answers": [
+          "3200000"
+        ],
+        "solution": "The predicate scan reads $2{,}000{,}000$ bytes. Reading $150{,}000$ amounts adds $1{,}200{,}000$, giving $3{,}200{,}000$ bytes."
+      },
+      {
+        "id": "index-order",
+        "title": "Composite indexes and contiguous ranges",
+        "source": "https://en.wikipedia.org/wiki/Database_index",
+        "lesson": "A composite index ordered by $(a,b,c)$ groups equal $a$ values and then orders by $b$ within each group. Equality on $a$ and a range on $b$ can identify one contiguous interval. A predicate on $c$ may filter entries inside it while leaving gaps across different $b$ values. Estimate scanned entries separately from qualifying entries, specifying whether the engine can skip portions of an index.",
+        "cards": [
+          [
+            "What determines the primary grouping in a lexicographically ordered composite index?",
+            "Its leading indexed field."
+          ],
+          [
+            "What can a later-column condition reduce without narrowing a chosen contiguous index scan?",
+            "The number of qualifying entries."
+          ]
+        ],
+        "task": "A composite index contains every triple $(a,b,c)$ with each coordinate from $1$ to $10$ exactly once. Scan all entries with $a=4$ and $2\\le b\\le6$, then keep $c=3$. Enter the number of scanned entries discarded.",
+        "answers": [
+          "45"
+        ],
+        "solution": "The fixed first coordinate and five second-coordinate values select $5\\times10=50$ entries. Only one per second-coordinate group survives, so $50-5=45$ are discarded."
+      },
+      {
+        "id": "lsm",
+        "title": "Sorted runs and write amplification",
+        "source": "https://en.wikipedia.org/wiki/Log-structured_merge-tree",
+        "lesson": "A log-structured merge tree buffers recent changes and flushes sorted runs. Compaction merges overlapping runs and discards obsolete versions when safe. This favors sequential writing, but the same logical data may be rewritten repeatedly. Write amplification divides physical bytes written by logical update bytes under a stated boundary. For $10$ GB of updates, a $10$ GB initial flush and $25$ GB of compaction writes give a factor of $3.5$ when logging is excluded.",
+        "cards": [
+          [
+            "What operation merges sorted runs in a log-structured merge tree?",
+            "Compaction."
+          ],
+          [
+            "How is storage write amplification calculated for a declared measurement boundary?",
+            "Divide physical bytes written by logical update bytes."
+          ]
+        ],
+        "task": "An engine receives $40$ GB of logical updates, writes a $40$ GB log, flushes $36$ GB and writes $104$ GB during compaction. Include all three write categories. Enter the write amplification factor.",
+        "answers": [
+          "4.5",
+          "9/2"
+        ],
+        "solution": "Total writes are $40+36+104=180$ GB. Dividing by $40$ GB gives $4.5$. Reads during compaction do not enter this metric."
+      },
+      {
+        "id": "filter",
+        "title": "Probabilistic filters before disk reads",
+        "source": "https://en.wikipedia.org/wiki/Bloom_filter",
+        "lesson": "A standard insertion-only Bloom filter sets several bit positions per key. A query finding any required bit clear proves absence. All required bits set means possible membership because unrelated keys may have set them. If a fraction $r$ of bits is set and $k$ queried positions behave like independent uniform samples, an absent key passes with probability approximately $r^k$. Confirm positive answers against the actual data.",
+        "cards": [
+          [
+            "Which Bloom filter outcome establishes absence under insertion-only use?",
+            "At least one required bit is clear."
+          ],
+          [
+            "What causes false positives in a Bloom filter?",
+            "Other inserted keys can collectively set all positions required by an absent key."
+          ]
+        ],
+        "task": "A store receives $8000$ absent-key queries. A filter has half its bits set and checks four independent uniform positions per query. Each positive triggers one disk read. Enter expected reads.",
+        "answers": [
+          "500"
+        ],
+        "solution": "An absent key passes with probability $(1/2)^4=1/16$. Multiplying by $8000$ gives $500$ expected unnecessary reads."
+      },
+      {
+        "id": "partitioned-join",
+        "title": "Partitioned joins under memory constraints",
+        "source": "https://en.wikipedia.org/wiki/Hash_join",
+        "lesson": "A partitioned hash join first writes both inputs into corresponding buckets using their join keys. It then loads each smaller build bucket into memory and probes with its matching bucket. If every build bucket fits and all partitions are materialized, each input page is read, written and read once more. This gives $3(R+S)$ transfers for inputs of $R,S$ pages, excluding output. Skewed build keys can force another partitioning pass on selected buckets.",
+        "cards": [
+          [
+            "What partitioning property ensures all matching records meet in a partitioned hash join?",
+            "Equal join keys route to corresponding buckets."
+          ],
+          [
+            "Which bucket-size condition permits the ordinary second phase without recursive partitioning?",
+            "Each build bucket fits in the available build memory."
+          ]
+        ],
+        "task": "Inputs hold $600$ and $900$ pages. All buckets are materialized. An oversized matching bucket pair totaling $120$ pages requires one extra read-and-write partitioning pass before the final joins. Excluding output, enter total page transfers.",
+        "answers": [
+          "4740"
+        ],
+        "solution": "The ordinary plan costs $3(600+900)=4500$ transfers. Repartitioning reads and writes $120$ more pages, adding $240$ transfers."
+      },
+      {
+        "id": "versions",
+        "title": "Snapshots and version reclamation",
+        "source": "https://en.wikipedia.org/wiki/Multiversion_concurrency_control",
+        "lesson": "Multiversion storage can serve readers a consistent snapshot while writers publish later versions. In a simplified committed sequence-number model a snapshot at $s$ sees the newest version committed at or before $s$. If a row has commits at $3,7,10$ and a reader holds snapshot $8$, that reader still needs version $7$. Reclamation must preserve versions visible to active snapshots and the latest version for new readers.",
+        "cards": [
+          [
+            "Which committed row version does a simple snapshot at sequence $s$ select?",
+            "The newest version committed at or before $s$."
+          ],
+          [
+            "How can a long-lived snapshot increase storage usage?",
+            "It can prevent reclamation of older row versions."
+          ]
+        ],
+        "task": "A row has committed versions at sequence numbers $2,5,8,11,14,17$. Only snapshots $6$ and $12$ remain active. Preserve just their visible versions and the newest version. Enter the number eligible for reclamation.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Snapshot six sees version five. Snapshot twelve sees eleven. Retain those and seventeen, leaving versions two, eight and fourteen eligible."
+      },
+      {
+        "id": "redo",
+        "title": "Log durability and group commit",
+        "source": "https://en.wikipedia.org/wiki/Write-ahead_logging",
+        "lesson": "Write-ahead logging requires the log describing a change to reach durable storage before its modified data page is persisted. A durable commit may wait for a log flush through its commit record. Group commit shares one flush among transactions whose records are ready. With a fixed two-millisecond flush and batches of eight, the flush-only service capacity is $4000$ transactions per second. Collecting batches can increase individual delay even when throughput improves.",
+        "cards": [
+          [
+            "What must reach durable storage before a modified data page under write-ahead logging?",
+            "Log records describing its changes."
+          ],
+          [
+            "What cost does group commit share among transactions?",
+            "A durable log flush."
+          ]
+        ],
+        "task": "At time zero $23$ transactions await durable commit. At most six fit per log flush. Flushes run sequentially for $3$ ms each, with no other delays. Enter elapsed milliseconds until every commit is durable.",
+        "answers": [
+          "12"
+        ],
+        "solution": "Three flushes cover eighteen transactions. The five remaining require a fourth flush, giving $4\\times3=12$ ms."
+      }
+    ]
+  },
+  "cs-statistical-learning": {
+    "title": "Statistical Learning Theory and Generalization",
+    "outcome": "Bound generalization error and assess how model selection and distribution shifts affect risk.",
+    "units": [
+      {
+        "id": "risk",
+        "title": "Expected loss and Bayes decisions",
+        "source": "https://en.wikipedia.org/wiki/Statistical_learning_theory",
+        "lesson": "Population risk $R(f)$ is the expected loss of a predictor $f$ on a fresh observation. Empirical risk averages losses over a finite sample. For binary zero-one loss, predicting one incurs conditional error $1-\\eta(x)$ where $\\eta(x)=P(Y=1\\mid X=x)$. Predict the more probable class to minimize this loss. The irreducible conditional error is $\\min(\\eta(x),1-\\eta(x))$, positive wherever neither label is certain.",
+        "cards": [
+          [
+            "What distribution defines population risk?",
+            "The target distribution of fresh inputs and outcomes."
+          ],
+          [
+            "What is the minimum conditional zero-one risk for a positive-class probability $\\eta$?",
+            "$\\min(\\eta,1-\\eta)$."
+          ]
+        ],
+        "task": "Two input groups have population shares $0.4,0.6$ and conditional positive probabilities $0.9,0.3$. Enter the minimum population classification error under zero-one loss as a decimal.",
+        "answers": [
+          "0.22",
+          "11/50"
+        ],
+        "solution": "Choose positive in the first group and negative in the second. The weighted error is $0.4\\times0.1+0.6\\times0.3=0.22$."
+      },
+      {
+        "id": "concentration",
+        "title": "Concentration for a fixed predictor",
+        "source": "https://en.wikipedia.org/wiki/Hoeffding%27s_inequality",
+        "lesson": "For a predictor fixed independently of $n$ independent identically distributed test observations and losses in $[0,1]$, Hoeffding's inequality gives $P(|\\hat R-R|\\ge\\epsilon)\\le2e^{-2n\\epsilon^2}$. Here $\\hat R$ is empirical risk and $R$ its expectation. Solving for a failure budget $\\delta$ requires $n\\ge\\ln(2/\\delta)/(2\\epsilon^2)$. Choosing the predictor after seeing these test losses changes the guarantee.",
+        "cards": [
+          [
+            "What loss range is assumed in the basic unit-range Hoeffding risk bound?",
+            "The closed interval from zero to one."
+          ],
+          [
+            "What independence must hold between a fixed predictor and its evaluation sample for a fixed-model test bound?",
+            "Predictor selection is independent of the evaluation observations."
+          ]
+        ],
+        "task": "Use the unit-range two-sided Hoeffding bound with error tolerance $0.1$ and failure budget $0.05$. Take $\\ln40=3.688879$. Enter the smallest whole sample count meeting this bound.",
+        "answers": [
+          "185"
+        ],
+        "solution": "The requirement is $n\\ge3.688879/(2\\times0.1^2)=184.44395$. Round upward to $185$."
+      },
+      {
+        "id": "uniform",
+        "title": "Uniform control and empirical minimization",
+        "source": "https://en.wikipedia.org/wiki/Empirical_risk_minimization",
+        "lesson": "For a fixed finite class of $M$ predictors, the union bound gives simultaneous deviation probability at most $2M e^{-2n\\epsilon^2}$ under the same bounded independent sampling assumptions. On the event that every deviation is at most $\\epsilon$, empirical minimization incurs at most $2\\epsilon$ excess population risk. Allow one deviation for the selected predictor, compare empirical risks, then allow another for the best population predictor in the class.",
+        "cards": [
+          [
+            "Which bound combines per-predictor failure probabilities without independence across predictors?",
+            "The union bound."
+          ],
+          [
+            "What excess population risk follows from exact empirical minimization under uniform deviation at most $\\epsilon$?",
+            "At most $2\\epsilon$ above the best in-class risk."
+          ]
+        ],
+        "task": "Uniform deviations are at most $0.03$. A numerical optimizer returns a predictor whose empirical risk is at most $0.02$ above the empirical minimum. Enter the resulting upper bound on excess population risk as a decimal.",
+        "answers": [
+          "0.08",
+          "2/25"
+        ],
+        "solution": "The selected model can deviate by $0.03$, optimization costs $0.02$, and the best population model can deviate by another $0.03$. Their sum is $0.08$."
+      },
+      {
+        "id": "capacity",
+        "title": "Shattering and interval classifiers",
+        "source": "https://en.wikipedia.org/wiki/VC_dimension",
+        "lesson": "A hypothesis class shatters a point set when it realizes every binary labeling there. Its VC dimension is the largest shattered size, or infinity if unbounded. Intervals on the line can select either, both or neither of two distinct points. For three ordered points, the labeling positive, negative, positive cannot arise from one interval. Thus the class has dimension two even though infinitely many intervals exist.",
+        "cards": [
+          [
+            "What does shattering require on a fixed set of input points?",
+            "Every binary labeling is realized by some classifier in the class."
+          ],
+          [
+            "What is the VC dimension of single-interval indicators on the real line?",
+            "Two."
+          ]
+        ],
+        "task": "On four fixed distinct points in increasing order, classifiers mark exactly the points in a single real interval. Allow an interval missing them all. Enter the number of different binary labelings realizable.",
+        "answers": [
+          "11"
+        ],
+        "solution": "Positive labels must form one contiguous run. There are $4+3+2+1=10$ nonempty runs of lengths one through four, plus the all-negative labeling."
+      },
+      {
+        "id": "margin",
+        "title": "Geometry of linear decision boundaries",
+        "source": "https://en.wikipedia.org/wiki/Support_vector_machine",
+        "lesson": "A hyperplane $w^\\top x+b=0$ has normal vector $w\\ne0$. For labels $y\\in\\{-1,1\\}$, the signed geometric margin is $y(w^\\top x+b)/\\|w\\|$. Positive values mean correct classification and measure perpendicular distance. Multiplying both $w$ and $b$ by the same positive factor leaves the margin unchanged. Under constraints $y_i(w^\\top x_i+b)\\ge1$, reducing $\\|w\\|$ improves the guaranteed training margin.",
+        "cards": [
+          [
+            "Which normalization converts a signed linear classification score to geometric margin?",
+            "Division by the Euclidean norm of the weight vector."
+          ],
+          [
+            "What does a negative signed geometric margin indicate?",
+            "The example lies on the wrong side of the separating hyperplane."
+          ]
+        ],
+        "task": "For $w=(3,4)$, $b=-5$, input $x=(1,-2)$ and label $y=-1$, enter the signed geometric margin.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The score is $3-8-5=-10$. Multiply by label $-1$ and divide by $\\sqrt{9+16}=5$ to obtain $2$."
+      },
+      {
+        "id": "selection",
+        "title": "Nested validation and selection bias",
+        "source": "https://en.wikipedia.org/wiki/Cross-validation_(statistics)",
+        "lesson": "Selecting the best among many noisy validation estimates tends to favor candidates with unusually favorable errors. Nested cross-validation places all selection steps inside an outer training split. An inner loop chooses hyperparameters, the chosen model refits on the full outer training portion, and an untouched outer fold evaluates that procedure. Different outer folds may choose different settings. The target is performance of the selection process under the training protocol.",
+        "cards": [
+          [
+            "What procedure does nested cross-validation evaluate through its outer test folds?",
+            "The entire model selection and refitting procedure."
+          ],
+          [
+            "Which observations must remain outside preprocessing and tuning in one nested validation iteration?",
+            "All observations in that iteration's outer test fold."
+          ]
+        ],
+        "task": "Use five outer folds, four inner folds and six hyperparameter candidates. Fit each candidate once per inner fold, then refit one selected model per outer fold. Exclude any final deployment fit. Enter total model fits.",
+        "answers": [
+          "125"
+        ],
+        "solution": "Each outer split requires $4\\times6=24$ inner fits and one refit. Five outer iterations give $5\\times25=125$ fits."
+      },
+      {
+        "id": "shift",
+        "title": "Importance weighting under covariate shift",
+        "source": "https://en.wikipedia.org/wiki/Importance_sampling",
+        "lesson": "Under covariate shift the input distribution changes while the conditional label distribution given input stays fixed. Where target inputs have source support, target risk equals source expected loss weighted by $p_{\\mathrm{target}}(x)/p_{\\mathrm{source}}(x)$. For a group rising from $10\\%$ to $30\\%$ prevalence, its observed losses receive weight three. Large ratios make estimates sensitive to a few observations. No reweighting can reconstruct losses in a completely unobserved group.",
+        "cards": [
+          [
+            "Which conditional distribution stays fixed under pure covariate shift?",
+            "The label distribution given the input."
+          ],
+          [
+            "What support requirement enables direct importance weighting from source to target?",
+            "Every target-supported input region must have positive source probability."
+          ]
+        ],
+        "task": "Two source groups have shares $0.8,0.2$ and mean losses $0.1,0.5$. Target shares are $0.25,0.75$, with unchanged conditional losses. Enter the reweighted mean loss.",
+        "answers": [
+          "0.4",
+          "2/5"
+        ],
+        "solution": "The source weights become $0.25/0.8$ and $0.75/0.2$. Multiplying through gives $0.25\\times0.1+0.75\\times0.5=0.4$."
+      }
+    ]
+  },
+  "cs-digital": {
+    "title": "Digital Systems and Logic Design",
+    "outcome": "Synthesize combinational circuits and trace clocked controllers under explicit timing assumptions.",
+    "units": [
+      {
+        "id": "minterms",
+        "title": "From a truth table to gates",
+        "source": "https://en.wikipedia.org/wiki/Canonical_normal_form",
+        "lesson": "A minterm is a conjunction matching exactly one input row. Use a variable uncomplemented for a one bit and complemented for zero. OR together the minterms of all rows producing one. For inputs $A,B$, rows $01,11$ yield $(\\neg A\\land B)\\lor(A\\land B)$. Factoring out $B$ leaves $\\neg A\\lor A$, always true, so the entire function reduces to $B$.",
+        "cards": [
+          [
+            "What makes a minterm true in a complete Boolean truth table?",
+            "Exactly one input assignment matches all its literals."
+          ],
+          [
+            "Which rows contribute minterms to a canonical sum of products?",
+            "The rows with output one."
+          ]
+        ],
+        "task": "For inputs $A,B,C$ in that order, the output is one only on $010,011,110,111$. Enter the single variable implementing this function.",
+        "answers": [
+          "B"
+        ],
+        "solution": "All four rows have middle bit one and cover every combination of the outer bits. Grouping by the first and last variables eliminates both."
+      },
+      {
+        "id": "maps",
+        "title": "Simplifying adjacent minterms",
+        "source": "https://en.wikipedia.org/wiki/Karnaugh_map",
+        "lesson": "A Karnaugh map orders neighboring labels so that one input changes between adjacent cells, including across opposite borders. A rectangular group of $2^r$ one-cells spanning all combinations of $r$ varying inputs eliminates those inputs from a product. In a three-input map, grouping $000,001,100,101$ leaves only $\\neg B$. Groups can overlap, but covering a zero-cell would change the function.",
+        "cards": [
+          [
+            "What input relation links adjacent cells of a Karnaugh map?",
+            "Their labels differ in exactly one variable."
+          ],
+          [
+            "How many varying literals disappear from a valid group of $2^r$ distinct cells?",
+            "$r$."
+          ]
+        ],
+        "task": "A four-input function is one precisely on $0000,0001,0100,0101,1000,1001,1100,1101$. In order $A,B,C,D$, these rows form one map group. Enter the letter of the variable that remains after grouping.",
+        "answers": [
+          "C"
+        ],
+        "solution": "The eight rows vary $A,B,D$ independently. Only $C$ remains fixed at zero. The resulting product is $\\neg C$."
+      },
+      {
+        "id": "nand",
+        "title": "Implementing logic with one gate type",
+        "source": "https://en.wikipedia.org/wiki/NAND_logic",
+        "lesson": "NAND returns the negation of its inputs' conjunction. Connecting both inputs to $A$ yields $\\neg A$. De Morgan's identity gives $X\\lor Y=\\neg(\\neg X\\land\\neg Y)$. Consequently $(A\\land B)\\lor(C\\land D)$ can use two NAND gates producing complemented products and a third NAND combining them. There is no need to invert each product separately before the last stage.",
+        "cards": [
+          [
+            "How can a two-input NAND gate invert one signal?",
+            "Feed the signal to both inputs."
+          ],
+          [
+            "Which Boolean identity converts a disjunction into a NAND of complemented inputs?",
+            "De Morgan's law."
+          ]
+        ],
+        "task": "Implement $(A\\land B)\\lor(\\neg C\\land D)$ using a tied-input NAND for the inversion, one NAND for each complemented product and a final NAND. Each gate costs $2$ ns. Enter the longest input-to-output delay in nanoseconds.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The path from $C$ passes through inversion, product and final combination. These three gates take $6$ ns. Other inputs traverse only two gates."
+      },
+      {
+        "id": "selection",
+        "title": "Decoders and multiplexers",
+        "source": "https://en.wikipedia.org/wiki/Multiplexer",
+        "lesson": "A decoder converts an $n$-bit selection into one active line among $2^n$. A multiplexer uses the selection to route one data input to its output. For a four-input multiplexer let $A,B$ select input $2A+B$. Connecting inputs in order to $0,C,\\neg C,1$ realizes a three-variable function. At $A=1,B=0,C=0$ the selected input is $\\neg C$, so the output is one.",
+        "cards": [
+          [
+            "What does a one-hot decoder produce for each valid selection?",
+            "Exactly one asserted output line."
+          ],
+          [
+            "What role do the select bits play in a multiplexer?",
+            "They choose which data input reaches the output."
+          ]
+        ],
+        "task": "A four-input multiplexer selects $2A+B$ from data inputs $C,1,0,\\neg C$ in order. With $C=1$, apply select pairs $00,01,10,11$. Enter four output bits in sequence.",
+        "answers": [
+          "1100"
+        ],
+        "solution": "The pairs address inputs zero through three in order. Substituting $C=1$ makes those inputs $1,1,0,0$."
+      },
+      {
+        "id": "hazard",
+        "title": "Unequal delays and static hazards",
+        "source": "https://en.wikipedia.org/wiki/Hazard_(logic)",
+        "lesson": "A static-one hazard is a brief low pulse during an input transition that should leave the Boolean output high. In $F=AB+\\neg A\\,C$, with juxtaposition for AND and plus for OR, let $B=C=1$. If $A$ falls, the first product may drop before the second rises. Adding the redundant product $BC$ bridges this gap. It is logically redundant because whenever $BC=1$, one of the original terms must hold in steady state.",
+        "cards": [
+          [
+            "What output behavior defines a static-one hazard?",
+            "A transient low pulse between two logically high output states."
+          ],
+          [
+            "Which product removes the single-input static-one hazard in $AB+\\neg A\\,C$?",
+            "$BC$."
+          ]
+        ],
+        "task": "An OR gate receives two products. One falls at $3$ ns and the other rises at $8$ ns. Both transitions propagate through the OR with equal transport delay of $2$ ns. Enter the output low pulse width in nanoseconds.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The output falls at $3+2=5$ ns and rises at $8+2=10$ ns. Equal delays shift both edges without changing their separation."
+      },
+      {
+        "id": "counter",
+        "title": "Synchronous counters and unused codes",
+        "source": "https://en.wikipedia.org/wiki/Ring_counter",
+        "lesson": "A synchronous counter updates all state bits at the same clock edge. A one-hot ring counter rotates a single one through a register. A four-bit left rotation sends $1000$ to $0001$ and returns after four clocks. Only four of the sixteen possible states belong to the desired cycle. Starting at $0000$ leaves the circuit stuck unless a reset or correction mechanism injects the required one.",
+        "cards": [
+          [
+            "What state invariant characterizes a one-hot ring counter's intended cycle?",
+            "Exactly one state bit is set."
+          ],
+          [
+            "What happens to an all-zero word under cyclic rotation alone?",
+            "It remains all zero."
+          ]
+        ],
+        "task": "A five-bit register starts at $00100$ and rotates left on every clock with the leftmost bit moved to the rightmost position. Enter its five bits after $13$ clocks.",
+        "answers": [
+          "00001"
+        ],
+        "solution": "The period is five, so thirteen clocks act like three. The intermediate words are $01000,10000,00001$."
+      },
+      {
+        "id": "encoding",
+        "title": "State encoding and transition activity",
+        "source": "https://en.wikipedia.org/wiki/Gray_code",
+        "lesson": "A Gray code orders bit patterns so successive entries differ in one bit. This limits ambiguous intermediate readings when a position sensor changes between adjacent positions. A reflected binary Gray word can be generated by XORing the unsigned position with itself shifted right one bit. Position six in four bits is $0110$, so $0110\\oplus0011=0101$. At position seven the code becomes $0100$, changing only its last bit.",
+        "cards": [
+          [
+            "How many bits change between adjacent words in a Gray code?",
+            "One."
+          ],
+          [
+            "How is a reflected binary Gray word obtained from an unsigned binary index?",
+            "XOR the index with itself shifted right one position."
+          ]
+        ],
+        "task": "Convert decimal position $13$ into a four-bit reflected binary Gray word. Enter exactly four bits.",
+        "answers": [
+          "1011"
+        ],
+        "solution": "The binary index is $1101$. Its right shift is $0110$. Bitwise XOR yields $1011$."
+      },
+      {
+        "id": "memory",
+        "title": "Synthesizing a memory bank",
+        "source": "https://en.wikipedia.org/wiki/Memory_bank",
+        "lesson": "A memory chip organized as $256\\times4$ stores $256$ words of four bits. Place two such chips in parallel with common address lines to obtain eight-bit words. Stack four of those pairs as separately selected banks to obtain $1024$ words. The eight low address bits select a word within each bank and the two high bits select one bank. Only the addressed bank should drive the shared data outputs.",
+        "cards": [
+          [
+            "How does parallel connection of memory chips with common addresses change the organization?",
+            "It increases word width."
+          ],
+          [
+            "What role do upper address bits play in a depth-expanded memory array?",
+            "They select the active bank."
+          ]
+        ],
+        "task": "Build a $2048\\times16$ memory from $512\\times4$ chips using width expansion and bank selection. Enter the required number of chips.",
+        "answers": [
+          "16"
+        ],
+        "solution": "Each bank needs $16/4=4$ chips to supply one word. Depth requires $2048/512=4$ banks, giving sixteen chips in total."
+      }
+    ]
+  },
+  "cs-low-level": {
+    "title": "Low-Level Programming in C and Assembly",
+    "outcome": "Translate C data access and function calls into loads, stores and register updates.",
+    "units": [
+      {
+        "id": "conversion",
+        "title": "Unsigned values and integer promotions",
+        "source": "https://en.wikipedia.org/wiki/C_data_types",
+        "lesson": "C converts a value to an unsigned type by reducing it modulo one more than that type's maximum. Small integer operands can first be promoted to int for arithmetic. With an eight-bit unsigned char and an int that represents all those values, adding ten to an unsigned char holding $250$ produces int value $260$. Assigning the result back to unsigned char stores $4$. Signed arithmetic overflow has different rules and cannot generally be assumed to wrap.",
+        "cards": [
+          [
+            "How is an integer converted to a $w$-value-bit unsigned C type?",
+            "Reduce it modulo $2^w$."
+          ],
+          [
+            "What type receives a promoted unsigned char when int represents every possible value?",
+            "int."
+          ]
+        ],
+        "task": "Assume eight-bit unsigned char and a 32-bit int. The variable x of type unsigned char holds $200$. Evaluate the C assignment expression “x = x * 3 + 5”. Enter the decimal value stored in x.",
+        "answers": [
+          "93"
+        ],
+        "solution": "Promotion allows the intermediate result $605$ in int. Conversion back stores $605-2\\times256=93$."
+      },
+      {
+        "id": "pointers",
+        "title": "Pointer arithmetic and array bounds",
+        "source": "https://en.wikipedia.org/wiki/Pointer_(computer_programming)",
+        "lesson": "A C pointer designates an object or an allowed boundary position. If p points to the first element in an array of four-byte integers, adding two advances by eight bytes. The expression p[2] refers to the same element as *(p + 2). A pointer just past the final element can be formed for traversal, but dereferencing it is invalid. Subtracting pointers into one array measures distance in elements when representable.",
+        "cards": [
+          [
+            "What determines the byte stride of adding one to a C array element pointer?",
+            "The size of its pointed-to element type."
+          ],
+          [
+            "What unit does subtraction of two element pointers into the same C array use?",
+            "Array elements."
+          ]
+        ],
+        "task": "A C array of ten four-byte integers starts at decimal byte address $1200$. Pointer p starts at its third element, counting from one. Enter the decimal byte address of p[4].",
+        "answers": [
+          "1224"
+        ],
+        "solution": "The third element is at zero-based index two. Adding four more elements reaches index six at $1200+6\\times4=1224$."
+      },
+      {
+        "id": "layout",
+        "title": "Structures, alignment and padding",
+        "source": "https://en.wikipedia.org/wiki/Data_structure_alignment",
+        "lesson": "A C structure can contain gaps to satisfy member alignment. Under a layout placing each member at its earliest aligned position, a one-byte field followed by a four-byte field aligned to four starts at offsets zero and four. Add a final one-byte field at offset eight. If the structure alignment is four bytes, its size rounds from nine to twelve bytes so that every element of an array stays aligned.",
+        "cards": [
+          [
+            "What purpose does internal structure padding serve?",
+            "It aligns a following field to its required boundary."
+          ],
+          [
+            "How does trailing padding help an array of structures?",
+            "It keeps each successive structure correctly aligned."
+          ]
+        ],
+        "task": "A structure has fields of sizes $2,8,1$ bytes with equal respective alignments. Use earliest aligned offsets from zero and round final size to a multiple of eight. Enter the byte size of three consecutive structures.",
+        "answers": [
+          "72"
+        ],
+        "solution": "The fields start at offsets $0,8,16$. The occupied extent is $17$ bytes and rounds to $24$. Three structures occupy $72$ bytes."
+      },
+      {
+        "id": "strings",
+        "title": "Character arrays and terminators",
+        "source": "https://en.wikipedia.org/wiki/C_string_handling",
+        "lesson": "A C string ends at the first zero byte. Its length excludes that terminator, while its containing character array can be larger. A five-byte array containing the codes for A, B, zero, C, zero holds a string of length two at its beginning. When joining strings, reserve space for all payload bytes and a final zero. Check the capacity and the size calculation before writing, including for empty inputs.",
+        "cards": [
+          [
+            "Which byte terminates a C string?",
+            "The first zero byte."
+          ],
+          [
+            "What distinguishes C string length from the occupied space including its terminator?",
+            "The length excludes the terminating byte."
+          ]
+        ],
+        "task": "Three strings occupy $4,7,5$ bytes respectively including exactly one final zero in each. Join them with one comma byte between neighbors. Enter the minimum destination size in bytes including the final terminator.",
+        "answers": [
+          "16"
+        ],
+        "solution": "Payloads contain $3+6+4=13$ bytes. Two separators and one shared terminator increase the requirement to $16$ bytes."
+      },
+      {
+        "id": "lifetime",
+        "title": "Storage duration and ownership",
+        "source": "https://en.wikipedia.org/wiki/C_dynamic_memory_allocation",
+        "lesson": "An automatic local object's lifetime normally ends on leaving its block. Returning its address does not extend that lifetime. Allocated storage obtained from a successful malloc call instead remains until released or replaced by an appropriate allocation operation. Ownership conventions identify which code must release it. Copying a pointer creates another reference to the same storage. A single release ends that allocation's lifetime for all aliases, which must no longer access it.",
+        "cards": [
+          [
+            "What determines who must release allocated memory under an ownership convention?",
+            "The designated owner of the allocation."
+          ],
+          [
+            "How does copying a pointer affect the number of allocated objects?",
+            "It leaves the object count unchanged."
+          ]
+        ],
+        "task": "A C program successfully allocates blocks of $48,72,96$ bytes. It makes two alias pointers to the second block, then releases the first and third blocks once each. Ignoring allocator overhead, enter the number of allocated bytes still live.",
+        "answers": [
+          "72"
+        ],
+        "solution": "Only the second block remains. Its aliases add no allocations. The live payload is $48+72+96-48-96=72$ bytes."
+      },
+      {
+        "id": "assembly",
+        "title": "Tracing register instructions",
+        "source": "https://en.wikipedia.org/wiki/Load%E2%80%93store_architecture",
+        "lesson": "In a load-store design arithmetic uses registers. A load copies a memory value to a register and a store writes a register value to memory. In a teaching notation, “load r1, 4(r2)” loads a word from the address in r2 plus four bytes. “add r3, r1, r1” doubles it into r3. If r2 holds $100$ and address $104$ stores seven, r3 receives fourteen. Memory stays unchanged until an explicit store.",
+        "cards": [
+          [
+            "Which register instruction transfers a value from a register into memory?",
+            "A store."
+          ],
+          [
+            "How is the address in a base-and-displacement assembly load formed?",
+            "Add the byte displacement to the base register's value."
+          ]
+        ],
+        "task": "Register r2 holds $200$. Memory words at $200,204$ hold $8,3$. Execute “load r1, 0(r2)”, “load r3, 4(r2)”, “sub r4, r1, r3”, then “store r4, 4(r2)”. Subtraction computes first source minus second. Enter the resulting word at $204$.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The loads set r1 to eight and r3 to three. The subtraction yields $8-3=5$, which the store writes to $200+4$."
+      },
+      {
+        "id": "conventions",
+        "title": "Calling conventions and stack frames",
+        "source": "https://en.wikipedia.org/wiki/Calling_convention",
+        "lesson": "A calling convention assigns registers for arguments, results and preserved values. A caller saves any live caller-saved register it still needs after a call. A callee must restore any callee-saved registers it changes. In a descending stack, reserving $24$ bytes lowers the stack pointer by $24$. If call boundaries require sixteen-byte alignment and the initial pointer is aligned, round that reservation up to $32$ bytes before making another call.",
+        "cards": [
+          [
+            "Which function must preserve a modified callee-saved register across a call?",
+            "The called function."
+          ],
+          [
+            "How does a descending stack pointer change when space is reserved?",
+            "It decreases by the reserved byte count."
+          ]
+        ],
+        "task": "A function must save three eight-byte registers and reserve $20$ local bytes. Its descending stack starts at address $4096$ and must remain sixteen-byte aligned at the next call. Enter the largest allowable stack pointer after reserving the frame.",
+        "answers": [
+          "4048"
+        ],
+        "solution": "The function needs $24+20=44$ bytes. Rounding up gives a $48$-byte frame and an aligned pointer of $4096-48=4048$."
+      },
+      {
+        "id": "bit-fields",
+        "title": "Packing and extracting fields",
+        "source": "https://en.wikipedia.org/wiki/Bit_field",
+        "lesson": "A packed unsigned word can hold several small nonnegative fields. Number bits from zero at the least significant end. To extract a field of $w$ bits starting at bit $k$, shift right by $k$ and AND with $2^w-1$. For unsigned word $11010110$ in binary, extracting bits two through four gives $101$ in binary, or five. Logical shifts insert zeros, and the mask discards any remaining higher fields.",
+        "cards": [
+          [
+            "What does the mask $2^w-1$ retain under bitwise AND?",
+            "The lowest $w$ bits."
+          ],
+          [
+            "Which shift aligns an unsigned field beginning at bit $k$ with bit zero?",
+            "A logical right shift by $k$ places."
+          ]
+        ],
+        "task": "A packed unsigned byte has binary value $10110101$. Extract the three-bit field starting at bit three, numbering the least significant bit zero. Enter the field value in decimal.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Shifting right by three gives binary $10110$. Masking with $111$ retains $110$, which represents six."
+      }
+    ]
+  },
+  "cs-program-logic": {
+    "title": "Logic in Computer Science",
+    "outcome": "Formalize requirements, derive consequences and prove small programs correct.",
+    "units": [
+      {
+        "id": "semantics",
+        "title": "Valuations and implication",
+        "source": "https://en.wikipedia.org/wiki/Propositional_calculus",
+        "lesson": "A valuation assigns a truth value to each propositional variable. The implication $P\\to Q$ excludes exactly the case where $P$ holds and $Q$ fails, so it equals $\\neg P\\lor Q$. A requirement that a saved record has a title allows a title on an unsaved record. Reversing the implication adds a different obligation. A tautology holds under every valuation and a satisfiable formula holds under at least one.",
+        "cards": [
+          [
+            "Which valuation falsifies the material implication $P\\to Q$?",
+            "$P$ true and $Q$ false."
+          ],
+          [
+            "What distinguishes a tautology from a merely satisfiable propositional formula?",
+            "A tautology holds under every valuation."
+          ]
+        ],
+        "task": "For Boolean variables $A,B,C$, enter the number of valuations satisfying both $A\\to B$ and $B\\to C$.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Writing false as zero and true as one, satisfying triples cannot decrease from left to right. The possibilities are $000,001,011,111$."
+      },
+      {
+        "id": "cnf",
+        "title": "Clauses and normal forms",
+        "source": "https://en.wikipedia.org/wiki/Conjunctive_normal_form",
+        "lesson": "A literal is a proposition or its negation. A clause joins literals by OR, and conjunctive normal form joins clauses by AND. Convert $A\\to(B\\land C)$ to $\\neg A\\lor(B\\land C)$ and distribute OR across AND. The result $(\\neg A\\lor B)\\land(\\neg A\\lor C)$ shows that enabling A creates two independent obligations. Direct distribution can multiply clause counts rapidly.",
+        "cards": [
+          [
+            "What is a literal in propositional logic?",
+            "A variable or its negation."
+          ],
+          [
+            "What combines clauses in conjunctive normal form?",
+            "Conjunction."
+          ]
+        ],
+        "task": "Distribute OR across AND in $(A\\land B\\land C)\\lor(D\\land E)$ without introducing new variables. Enter the number of distinct resulting clauses.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Each of the three left literals pairs with each of the two right literals. The six clauses include $A\\lor D$ through $C\\lor E$."
+      },
+      {
+        "id": "resolution",
+        "title": "Resolution and contradiction",
+        "source": "https://en.wikipedia.org/wiki/Resolution_(logic)",
+        "lesson": "The resolution rule derives $A\\lor B$ from $A\\lor P$ and $B\\lor\\neg P$. If $P$ is false the first premise forces $A$, and if true the second forces $B$. A unit clause has one literal, so resolving with it can remove a complementary literal. Resolving $P$ against $\\neg P$ yields an empty clause, false under all valuations. Deriving it proves the original clause set inconsistent.",
+        "cards": [
+          [
+            "Which literals are eliminated in one propositional resolution step?",
+            "A complementary pair on the chosen variable."
+          ],
+          [
+            "What does deriving the empty clause establish about the premises?",
+            "They have no satisfying valuation."
+          ]
+        ],
+        "task": "Use the unit clause $A$ and clauses $\\neg A\\lor B$, $\\neg B\\lor C$, $\\neg C$. Resolve successively from $A$ through the chain until obtaining the empty clause. Enter the number of resolution steps.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The first step derives $B$, the second derives $C$, and the third combines $C$ with $\\neg C$ to derive the empty clause."
+      },
+      {
+        "id": "predicates",
+        "title": "Predicates and quantifier negation",
+        "source": "https://en.wikipedia.org/wiki/Universal_quantification",
+        "lesson": "A predicate becomes true or false once its arguments receive values in a domain. A universal statement asserts every instance and an existential statement requires a witness. Negation interchanges the quantifiers. Thus denying $\\forall x\\exists y\\,R(x,y)$ yields $\\exists x\\forall y\\,\\neg R(x,y)$. For a table of route availability, a failed requirement that every origin reaches some destination means one row has no available destination at all.",
+        "cards": [
+          [
+            "How is the negation of a universal predicate written with an existential quantifier?",
+            "$\\neg\\forall x\\,P(x)$ is equivalent to $\\exists x\\,\\neg P(x)$."
+          ],
+          [
+            "What does a witness establish for an existential formula?",
+            "One domain value satisfies its predicate."
+          ]
+        ],
+        "task": "The rows of a relation are $010,000,110,000,001$, with one marking a true pair. Enter the number of witnesses $x$ for $\\forall y\\,\\neg R(x,y)$.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Every entry must be false in a witnessing row. Only the second and fourth rows consist entirely of zeros."
+      },
+      {
+        "id": "deduction",
+        "title": "Natural deduction and assumptions",
+        "source": "https://en.wikipedia.org/wiki/Natural_deduction",
+        "lesson": "A deduction establishes a conclusion from stated assumptions by sound rules. Modus ponens derives $Q$ from $P$ and $P\\to Q$. To prove an implication, temporarily assume its antecedent and derive its consequent, then discharge that assumption. From $A\\to B$ and $B\\to C$, assume $A$, derive $B$, then $C$. Discharging $A$ yields $A\\to C$ without asserting that $A$ itself holds.",
+        "cards": [
+          [
+            "What conclusion follows by modus ponens from $P$ and $P\\to Q$?",
+            "$Q$."
+          ],
+          [
+            "Which temporary assumption is discharged when introducing an implication?",
+            "The assumption of its antecedent."
+          ]
+        ],
+        "task": "Given $A\\to B$, $B\\to C$, $C\\to D$ and $D\\to E$, assume $A$ to prove $A\\to E$. Using only forward applications of modus ponens followed by implication introduction, enter the total number of rule applications.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Four applications derive $B,C,D,E$ in turn. One implication introduction discharges $A$, giving five applications altogether."
+      },
+      {
+        "id": "induction",
+        "title": "Structural induction on expressions",
+        "source": "https://en.wikipedia.org/wiki/Structural_induction",
+        "lesson": "Structural induction follows the rules constructing an object. For expression trees built from leaves and binary operators, claim that leaves equal internal nodes plus one. A leaf has counts $(1,0)$. Combining subtrees with internal counts $i,j$ produces $i+j+1$ internal nodes and $(i+1)+(j+1)$ leaves by the induction hypotheses. These cases cover every finite expression generated by the grammar, regardless of its shape.",
+        "cards": [
+          [
+            "What supplies the cases of a structural induction proof?",
+            "The constructors defining the objects."
+          ],
+          [
+            "Which objects receive induction hypotheses in a structural proof for a binary expression constructor?",
+            "Both immediate subexpressions."
+          ]
+        ],
+        "task": "An expression tree uses only leaves and binary operators. It contains $37$ total nodes. Enter the number of leaves.",
+        "answers": [
+          "19"
+        ],
+        "solution": "Let $i$ be the internal count. The total is $i+(i+1)=37$, so $i=18$ and the leaf count is nineteen."
+      },
+      {
+        "id": "hoare",
+        "title": "Assignment reasoning and preconditions",
+        "source": "https://en.wikipedia.org/wiki/Hoare_logic",
+        "lesson": "A Hoare triple $\\{P\\}\\ C\\ \\{Q\\}$ says that starting in $P$, if command $C$ terminates it leaves $Q$ true. This is partial correctness. For assignment $x\\gets E$, substitute $E$ for free occurrences of $x$ in the desired postcondition. To ensure $x>10$ after $x\\gets2x+1$, require $2x+1>10$. For integer input this means $x\\ge5$. Work backward through a sequence in reverse command order.",
+        "cards": [
+          [
+            "What does partial correctness promise about termination?",
+            "It makes no termination guarantee."
+          ],
+          [
+            "How is an assignment precondition derived from its desired postcondition?",
+            "Substitute the assigned expression for free occurrences of the assigned variable."
+          ]
+        ],
+        "task": "Over mathematical integers execute $x\\gets x+3$ and then $x\\gets4x$. Enter the least starting integer guaranteeing $x\\ge30$ at the end.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Work backward from $4(x+3)\\ge30$. The intermediate value must be at least eight, so the input must be at least five. Four would produce only $28$."
+      },
+      {
+        "id": "fixed-point",
+        "title": "Recursive definitions and least fixed points",
+        "source": "https://en.wikipedia.org/wiki/Fixed_point_(mathematics)",
+        "lesson": "A fixed point of an operator $F$ is a set $S$ satisfying $F(S)=S$. To define reachability, start with a source and repeatedly add all successors of known vertices while retaining them. The process stabilizes on a finite graph because each strict change adds a vertex. The result is the least successor-closed set containing the source. An unrelated cycle may belong to a larger fixed point despite being unreachable.",
+        "cards": [
+          [
+            "What equality defines a fixed point of a set operator $F$?",
+            "$F(S)=S$."
+          ],
+          [
+            "What makes the least successor-closed set containing a source useful for reachability?",
+            "It excludes vertices requiring an unsupported assumption of reachability."
+          ]
+        ],
+        "task": "Start with $\\{A\\}$ and synchronously add successors using edges $A\\to B,B\\to C,C\\to D,D\\to B,E\\to E$. Enter the number of strict set enlargements before stabilization.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The first three rounds add B, C and D respectively. D points back to an existing vertex. E has no reachable predecessor and never enters."
+      }
+    ]
+  },
+  "cs-computability": {
+    "title": "Computability and Undecidability",
+    "outcome": "Trace abstract machines and use reductions to establish limits on decision procedures.",
+    "units": [
+      {
+        "id": "machine",
+        "title": "Machine configurations and steps",
+        "source": "https://en.wikipedia.org/wiki/Turing_machine",
+        "lesson": "A deterministic Turing machine has finite control, a tape of symbols and a head reading one cell. A transition uses the current state and scanned symbol to choose a write, a head move and a new state. A configuration records state, head position and complete tape contents. For unary input $111$, a machine moving right over each one and writing one on the first blank appends a fourth one. Count the final writing transition as a step.",
+        "cards": [
+          [
+            "What information determines a complete single-tape machine configuration?",
+            "Control state, head position and tape contents."
+          ],
+          [
+            "Which two observations select the next deterministic Turing transition?",
+            "The current state and scanned tape symbol."
+          ]
+        ],
+        "task": "A head starts on the first of five consecutive ones. It moves right over each one, moves left on the first blank and enters a return state. It then erases one and moves left per step until seeing the left blank, when one last transition halts. Enter total transitions.",
+        "answers": [
+          "12"
+        ],
+        "solution": "Five right moves reach the right blank. One turn, five erasures and one final halt add seven transitions to the initial five."
+      },
+      {
+        "id": "recognition",
+        "title": "Recognizers and deciders",
+        "source": "https://en.wikipedia.org/wiki/Recursively_enumerable_language",
+        "lesson": "A recognizer eventually accepts every member of its language and never accepts a nonmember. On nonmembers it may reject or run forever. A decider halts on all inputs. If both a language and its complement have recognizers, alternate one step of each on the same input. Exactly one will eventually accept. Its identity determines the answer and yields a decider. Simply running the first recognizer to completion could wait forever.",
+        "cards": [
+          [
+            "What additional halting condition distinguishes a decider from a recognizer?",
+            "A decider halts on every input."
+          ],
+          [
+            "Which pair of recognizers suffices to decide a language by interleaving?",
+            "Recognizers for the language and for its complement."
+          ]
+        ],
+        "task": "Alternate one step of a language recognizer and one step of its complement recognizer, starting with the language. On a given nonmember the complement accepts on its seventh step. Enter the total simulated steps until the decision.",
+        "answers": [
+          "14"
+        ],
+        "solution": "Only the complement can accept this input. Its seventh step follows seven steps of the first recognizer, giving fourteen in total."
+      },
+      {
+        "id": "enumeration",
+        "title": "Dovetailing many computations",
+        "source": "https://en.wikipedia.org/wiki/Dovetailing_(computer_science)",
+        "lesson": "To enumerate accepted words, list all possible input words in length order with ties resolved alphabetically. At stage $s$ start the $s$th simulation and give each of the first $s$ simulations one further step. Print a word when its simulation accepts. A computation that never halts gets a fair share without blocking the others. The third input receives its first step in stage three and its fourth in stage six.",
+        "cards": [
+          [
+            "What guarantee does dovetailing provide each fixed simulated computation?",
+            "Arbitrarily many steps as the schedule continues."
+          ],
+          [
+            "How many simulations receive a step in stage $s$ when one new simulation starts per stage?",
+            "$s$."
+          ]
+        ],
+        "task": "In this schedule the fifth simulation accepts on its sixth step. Enter the total number of simulated transitions allocated through the end of that stage, assuming no simulation finishes earlier.",
+        "answers": [
+          "55"
+        ],
+        "solution": "The fifth simulation receives steps at stages five through ten. Total allocations through stage ten are $1+2+\\cdots+10=55$."
+      },
+      {
+        "id": "diagonal",
+        "title": "Countability and the diagonal argument",
+        "source": "https://en.wikipedia.org/wiki/Cantor%27s_diagonal_argument",
+        "lesson": "Finite machine descriptions over a finite alphabet can be listed. Every language corresponds to a membership bit sequence over an ordered list of words. Suppose all such sequences appeared in one list. Form a new sequence whose bit $i$ is the opposite of the $i$th listed sequence's bit $i$. It differs from every row at a designated position. Thus languages over a nonempty alphabet outnumber machines, so some languages have no recognizer.",
+        "cards": [
+          [
+            "What feature makes finite machine descriptions countable?",
+            "They can be enumerated by length and then lexicographically."
+          ],
+          [
+            "Which position witnesses that the diagonal complement differs from row $i$?",
+            "Position $i$."
+          ]
+        ],
+        "task": "The first four membership rows begin $1010,1001,1111,0110$. Enter the first four bits obtained by complementing each corresponding diagonal entry in row order.",
+        "answers": [
+          "0101"
+        ],
+        "solution": "The diagonal entries are $1,0,1,0$. Their complements produce $0101$, disagreeing with all four rows at least once."
+      },
+      {
+        "id": "halting",
+        "title": "Contradiction by self-application",
+        "source": "https://en.wikipedia.org/wiki/Halting_problem",
+        "lesson": "Suppose a total procedure $H(P,x)$ correctly said whether program $P$ halts on input $x$. Define a program $D(P)$ that loops if $H(P,P)$ says yes and halts if it says no. Ask what happens on $D(D)$. Either answer from $H$ makes the resulting behavior contradict that answer. Finite program encodings allow programs to serve as inputs. This rules out a universal halting decider while leaving many individual termination proofs possible.",
+        "cards": [
+          [
+            "What behavior does the diagonal program choose against a predicted halt?",
+            "It runs forever."
+          ],
+          [
+            "What assumption does the self-application contradiction refute?",
+            "A correct total halting decider for arbitrary programs and inputs."
+          ]
+        ],
+        "task": "A procedure simulates a program for at most $100$ steps and answers no when it has seen no halt. A program performs $12$ blocks of nine steps and then one halting step. Enter how many steps beyond the cutoff its actual halt occurs.",
+        "answers": [
+          "9"
+        ],
+        "solution": "The program halts at step $12\\times9+1=109$. The negative answer at step $100$ is wrong by nine steps, exposing the limit of finite testing."
+      },
+      {
+        "id": "reduction",
+        "title": "Mapping reductions and decision transfer",
+        "source": "https://en.wikipedia.org/wiki/Many-one_reduction",
+        "lesson": "A mapping reduction from $A$ to $B$ computes a total function $f$ with $x\\in A$ exactly when $f(x)\\in B$. A decider for $B$ would decide $A$ by composition. For instance, transform a program-input pair into a machine ignoring its new input, simulating that pair and accepting if the simulation halts. Its recognized language is either every word or none. Deciding nonemptiness would therefore decide halting.",
+        "cards": [
+          [
+            "Which direction must a mapping reduction take to show a target undecidable from a known undecidable problem?",
+            "From the known undecidable problem to the target."
+          ],
+          [
+            "What membership equivalence must a mapping reduction $f$ from $A$ to $B$ preserve?",
+            "$x\\in A$ exactly when $f(x)\\in B$."
+          ]
+        ],
+        "task": "A computable transformation maps a halting instance to a machine accepting every word if the original halts and none otherwise. A hypothetical nonemptiness decider returns yes, no, yes, yes on four transformed instances. Enter the number of original instances that halt.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Membership is preserved in both directions. Each yes corresponds to a halting original, and the sole no corresponds to nontermination."
+      },
+      {
+        "id": "bounded",
+        "title": "Decidable restrictions by finite configurations",
+        "source": "https://en.wikipedia.org/wiki/Linear_bounded_automaton",
+        "lesson": "Restrict a deterministic machine to $s$ tape cells, $q$ running states and an alphabet of $a$ symbols. There are at most $qs a^s$ nonhalting configurations, counting state, head position and tape contents. If more are observed, some configuration repeats. Determinism then repeats its future forever. This gives a terminating decision procedure for the bounded machine even though its configuration count can grow exponentially with the available space.",
+        "cards": [
+          [
+            "How many strings describe the contents of $s$ cells over an alphabet of size $a$?",
+            "$a^s$."
+          ],
+          [
+            "What follows if a running deterministic machine revisits an identical complete configuration?",
+            "It repeats indefinitely without halting."
+          ]
+        ],
+        "task": "A deterministic machine has four running states, three tape symbols and a fixed five-cell tape. Enter the smallest number of observed running configurations that guarantees a repetition by counting alone.",
+        "answers": [
+          "4861"
+        ],
+        "solution": "There are at most $4\\times5\\times3^5=4860$ distinct running configurations. Observing one more forces a duplicate."
+      },
+      {
+        "id": "functions",
+        "title": "Partial functions and composition",
+        "source": "https://en.wikipedia.org/wiki/Partial_function",
+        "lesson": "A program computes a partial function if some inputs yield no defined output. Its domain consists of inputs producing values. For sequential composition $g(f(x))$, both the first computation and the second on that result must finish. Suppose $f(n)=n-1$ on positive integers only and $g(m)=m/2$ on nonnegative even integers only. Their composition has precisely the positive odd integers as its domain. Undefined behavior here means absence of a mathematical result.",
+        "cards": [
+          [
+            "What is the domain of a partial computable function?",
+            "Inputs for which the computation returns a value."
+          ],
+          [
+            "Which two computations must terminate for ordinary sequential composition $g(f(x))$ to be defined?",
+            "Computing $f(x)$ and then computing $g$ on that result."
+          ]
+        ],
+        "task": "On nonnegative integers let $f(n)=n-2$ only for $n\\ge2$ and let $g(m)=m/3$ only for multiples of three. Enter how many inputs from $0$ through $18$ inclusive make $g(f(n))$ defined.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Require $n\\ge2$ and $n-2$ divisible by three. Qualifying inputs are $2,5,8,11,14,17$, six values."
+      }
+    ]
+  },
+  "cs-complexity": {
+    "title": "Computational Complexity and Reductions",
+    "outcome": "Classify decision problems by resources and verify the direction and cost of reductions.",
+    "units": [
+      {
+        "id": "encoding",
+        "title": "Input length and pseudopolynomial time",
+        "source": "https://en.wikipedia.org/wiki/Pseudo-polynomial_time",
+        "lesson": "Complexity counts resource growth against encoded input length. A positive integer $W$ in binary needs $\\lfloor\\log_2 W\\rfloor+1$ bits. A table with $W+1$ columns can therefore be exponential in the bits representing its bound. The standard zero-one knapsack table with $n+1$ rows and $W+1$ columns has pseudopolynomial size. Its size is polynomial in the numerical capacity, while a binary input may specify a very large capacity compactly.",
+        "cards": [
+          [
+            "What determines input size for bit complexity?",
+            "The length of the encoded instance in bits."
+          ],
+          [
+            "What makes a capacity-indexed table pseudopolynomial for binary capacities?",
+            "Its size can grow polynomially in capacity but exponentially in capacity bit length."
+          ]
+        ],
+        "task": "A table uses one row per item plus an initial row and columns for capacities zero through $W$. There are nine items and $W$ is the largest unsigned seven-bit integer. Enter the number of cells.",
+        "answers": [
+          "1280"
+        ],
+        "solution": "Seven bits permit $W=127$. There are $128$ columns including zero and ten rows, giving $1280$ cells."
+      },
+      {
+        "id": "classes",
+        "title": "Decision problems and certificates",
+        "source": "https://en.wikipedia.org/wiki/NP_(complexity)",
+        "lesson": "Class P contains decision problems solvable in deterministic polynomial time. NP permits a polynomial-length certificate checked by a deterministic polynomial-time verifier. A yes instance must admit at least one accepting certificate and a no instance none. For a graph coloring claim a certificate supplies one color per vertex. A verifier checks the allowed colors and every edge. Problems in P also belong to NP because the verifier can ignore the certificate and decide directly.",
+        "cards": [
+          [
+            "What condition must hold for all proposed NP certificates on a no instance?",
+            "The verifier must reject every certificate."
+          ],
+          [
+            "How can a deterministic polynomial-time decider serve as an NP verifier?",
+            "Ignore the certificate and run the decider."
+          ]
+        ],
+        "task": "A graph coloring certificate assigns red to A and C, blue to B and E, and green to D. Edges are $AB,AC,BE,CD,DE,AE$. Enter the number of edges violating proper coloring.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The endpoints of $AC$ are both red and those of $BE$ both blue. The four remaining edges join different colors, so two violations invalidate this certificate."
+      },
+      {
+        "id": "composition",
+        "title": "Polynomial many-one reductions",
+        "source": "https://en.wikipedia.org/wiki/Polynomial-time_reduction",
+        "lesson": "A polynomial many-one reduction converts an instance of problem $A$ into an equivalent instance of $B$ in polynomial time. If length $n$ maps to at most $n^2$ symbols and a solver for $B$ takes cubic time, the composed solver can take order $n^6$ plus conversion time. A reduction proves an upper bound on $A$ using a solver for $B$, or transfers hardness from $A$ to $B$.",
+        "cards": [
+          [
+            "Which resource bounds a polynomial many-one reduction's output length on an ordinary sequential machine?",
+            "The polynomial time available to write the output."
+          ],
+          [
+            "How does an upper bound for a target solver transfer through a reduction?",
+            "Evaluate the solver bound at the transformed size and add conversion cost."
+          ]
+        ],
+        "task": "For input length $n=10$, a reduction costs $3n$ steps and outputs exactly $2n+1$ symbols. A target solver uses the square of its input length in steps. Enter the combined step count.",
+        "answers": [
+          "471"
+        ],
+        "solution": "The converted length is $21$. Add $30$ reduction steps to $21^2=441$ solver steps to obtain $471$."
+      },
+      {
+        "id": "complete",
+        "title": "NP-completeness and independent sets",
+        "source": "https://en.wikipedia.org/wiki/Independent_set_(graph_theory)",
+        "lesson": "A problem is NP-hard if every problem in NP reduces to it by polynomial many-one reductions. NP-completeness additionally requires membership in NP. A useful transformation complements a vertex subset. A set of vertices is independent when no edge joins two chosen vertices. Exactly then its complement covers every edge. Thus an independent set of at least $k$ vertices exists precisely when a cover of at most $n-k$ vertices exists in the same graph.",
+        "cards": [
+          [
+            "Which two properties establish NP-completeness under polynomial many-one reductions?",
+            "NP-hardness and membership in NP."
+          ],
+          [
+            "What does the complement of an independent vertex set form?",
+            "A vertex cover."
+          ]
+        ],
+        "task": "A graph with $17$ vertices has a certified maximum independent set of size $11$. Enter its minimum vertex cover size.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Complementing the independent set gives a cover of size six. A smaller cover would yield an independent set larger than eleven, contradicting maximal size."
+      },
+      {
+        "id": "sat",
+        "title": "From clauses to compatible selections",
+        "source": "https://en.wikipedia.org/wiki/Clique_problem",
+        "lesson": "For a conjunction of clauses, build a graph with one vertex per literal occurrence. Connect occurrences from different clauses if they are not complementary. A clique is a set of pairwise adjacent vertices. A clique as large as the number of clauses must pick one literal from each, with no contradictory picks. Assign those literals true and every clause holds. Conversely a satisfying assignment supplies one true occurrence per clause, giving such a clique.",
+        "cards": [
+          [
+            "What does each vertex represent in the clause-to-clique construction?",
+            "One literal occurrence in one clause."
+          ],
+          [
+            "Which cross-clause literal pairs receive no edge in the standard clause-to-clique construction?",
+            "Complementary literals."
+          ]
+        ],
+        "task": "Build the clause-to-clique graph for $(A\\lor B)\\land(\\neg A\\lor C)\\land(\\neg B\\lor\\neg C)$. Enter the number of undirected edges.",
+        "answers": [
+          "9"
+        ],
+        "solution": "Each of the three clause pairs supplies four possible edges. One complementary pair per clause pair removes three edges overall, leaving $3\\times4-3=9$."
+      },
+      {
+        "id": "space",
+        "title": "Space bounds and reused storage",
+        "source": "https://en.wikipedia.org/wiki/PSPACE",
+        "lesson": "Polynomial space limits simultaneous working storage in the input length. A deterministic search through all truth assignments can reuse an $n$-bit counter and a polynomial-size evaluation workspace. It may inspect $2^n$ assignments while storing just one at a time. This gives a polynomial-space decision method for satisfiability without implying polynomial time. More generally a polynomial-time computation visits only polynomially many tape cells in a standard sequential model.",
+        "cards": [
+          [
+            "What storage quantity does a space complexity bound measure?",
+            "The maximum working storage used at one time."
+          ],
+          [
+            "How can exhaustive assignment search avoid storing an exponential table?",
+            "Generate and test assignments one at a time while reusing space."
+          ]
+        ],
+        "task": "A verifier enumerates all $12$-bit assignments and stores only the current assignment plus $60$ shared scratch bits. On an unsatisfiable input, enter the number of assignments evaluated before rejecting.",
+        "answers": [
+          "4096"
+        ],
+        "solution": "Two choices for each of twelve positions give $2^{12}=4096$ assignments. The reused workspace affects peak space but does not reduce this count."
+      },
+      {
+        "id": "approximation",
+        "title": "Guarantees from maximal matchings",
+        "source": "https://en.wikipedia.org/wiki/Approximation_algorithm",
+        "lesson": "A maximal matching is a collection of disjoint edges to which no further edge can be added. Select both endpoints of every matched edge. Any uncovered edge could have been added to the matching, contradicting maximality. This gives a vertex cover of size $2m$ for a matching of size $m$. Every cover has size at least $m$, so the returned size is at most twice optimal even if the matching is smaller than a maximum matching.",
+        "cards": [
+          [
+            "What distinguishes a maximal matching from an arbitrary matching?",
+            "No additional edge can be added while preserving disjointness."
+          ],
+          [
+            "How does taking both endpoints of a maximal matching guarantee a cover?",
+            "An uncovered edge would be disjoint from all matched edges."
+          ]
+        ],
+        "task": "A maximal matching contains six edges. Its endpoint cover is returned. A separate proof establishes that every cover needs at least eight vertices. Enter the strongest approximation-factor upper bound implied by these facts as a decimal.",
+        "answers": [
+          "1.5",
+          "3/2"
+        ],
+        "solution": "The returned size is $12$. The strengthened lower bound gives $12/\\mathrm{OPT}\\le12/8=1.5$, improving the general factor of two."
+      },
+      {
+        "id": "randomization",
+        "title": "One-sided error and repetition",
+        "source": "https://en.wikipedia.org/wiki/Randomized_algorithm",
+        "lesson": "A one-sided randomized decision procedure rejects every no instance and accepts any yes instance with probability at least $p$. Repeat independently and accept if any run accepts. A false positive remains impossible, while a yes instance is missed with probability at most $(1-p)^r$ after $r$ runs. For $p=1/2$ three runs reduce this bound to $1/8$. Reusing the same random choices could leave the original error unchanged.",
+        "cards": [
+          [
+            "What acceptance rule preserves zero false positives when independent trials reject every no instance?",
+            "Accept if at least one trial accepts."
+          ],
+          [
+            "Which assumption allows multiplication of repeated failure probabilities on a fixed input?",
+            "Independent randomness across trials."
+          ]
+        ],
+        "task": "A one-sided algorithm accepts a yes instance with probability at least $3/4$ per independent run. Enter the minimum number of runs guaranteeing miss probability at most $1/500$ under the any-success rule.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Four runs give a bound of $1/256$, still too large. Five give $1/1024$, below the requested threshold."
       }
     ]
   }
