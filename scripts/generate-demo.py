@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import argparse
 
 # id, title, prerequisite ids, Wikipedia background, lesson, worked example + solution,
 # then three independent multiple-choice items (lesson check, review, diagnostic).
@@ -154,5 +155,13 @@ def build():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Generate the public demo curriculum.")
+    parser.add_argument("--check", action="store_true", help="Check JSON without writing files.")
+    args = parser.parse_args()
     path = Path(__file__).resolve().parents[1] / "frontend/src/content/curriculum.json"
-    path.write_text(json.dumps(build(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    expected = (json.dumps(build(), indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+    if args.check:
+        if not path.is_file() or path.read_bytes() != expected:
+            parser.exit(1, "Demo curriculum is stale. Run npm run content:generate in frontend/.\n")
+    else:
+        path.write_bytes(expected)

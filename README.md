@@ -48,6 +48,15 @@ Two short English courses, **Astronomy** and **Earth & Sky**, with six skills ea
 
 Choose a target in the graph and follow its prerequisites, take or skip the placement check, then come back for reviews. You can postpone due reviews until tomorrow. Progress is stored only in your current browser, with no account, server or sync.
 
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| [`frontend/`](frontend/) | Browser demo: lessons, skill graph, assessment and local progress |
+| [`python/`](python/) | Standalone prerequisite audits and learning-content utilities |
+| [`scripts/generate-demo.py`](scripts/generate-demo.py) | Source of the demo lessons and questions |
+| [`docs/`](docs/) | Content schema and curriculum workflow |
+
 ## Run locally
 
 Use Node.js 24 and Python 3.12:
@@ -56,8 +65,9 @@ Use Node.js 24 and Python 3.12:
 cd frontend
 npm ci
 npm run dev
-npm run content:validate
 ```
+
+Run `npm run check` in `frontend/` to check the generated curriculum, type-check, build and run the frontend tests. To regenerate the curriculum after edits, run `npm run content:generate`.
 
 The generated demo content lives at `frontend/src/content/curriculum.json`. To edit it, start from `scripts/generate-demo.py` and see the [curriculum workflow](docs/curriculum-workflow.md).
 
