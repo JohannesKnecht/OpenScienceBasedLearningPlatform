@@ -8,6 +8,10 @@ Register first explanations, aliases and relevant course scopes in `content/term
 
 Set independent, observable learning outcomes before revising a course. Run the [same goal comparison](docs/topic-to-course.md#measure-a-revision) on the baseline and the draft. Inspect regressions individually, check blind solutions and validate any change in the method on a second discipline. Never feed an external course outline to an authoring tool.
 
+## Teach before demonstrating
+
+Write the actual lesson first. Ask the learner to reason about a new example using two to five small moves with a reason for each move. Finish with an independent check. Every new study unit needs a [guided example](docs/content-model.md#guided-examples). Retire IDs from `content/compact-lessons.json` as you expand them. Never add a new lesson to that backlog. Confirm that the first explanation also covers the terms in the primer and intermediate steps. Read the lesson on a phone and try the delayed exercise with the example hidden.
+
 ## Learn from defects
 
 For every confirmed error, reproduce it on a minimal example before fixing it. Keep a test that fails on the broken version and passes after the repair. Put reusable checks in the compiler or the audit. For task-specific reasoning, encode the omitted assumption and its counterexample in an assessment test. Check both false positives and false negatives. A changed answer key alone does not close an issue.

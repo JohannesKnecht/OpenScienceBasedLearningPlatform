@@ -1,142 +1,143 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { courseStatus, termName } from '../lib/programCourse'
+import { termName } from '../lib/programCourse'
 import { useLearningWorkspace } from '../lib/workspace'
+import CourseList from './CourseList.vue'
 
-const props = defineProps<{ fieldId: string }>()
-const { catalog, progress } = useLearningWorkspace()
-const isMedicine = computed(() => props.fieldId === 'field-med')
-const modules = computed(() =>
-  (catalog.curriculum.degreeModules ?? [])
-    .filter((item) => item.fieldId === props.fieldId)
-    .sort((a, b) => a.semester - b.semester),
-)
+const props = defineProps<{ fieldId?: string }>()
+const { catalog } = useLearningWorkspace()
 const query = ref('')
 const stage = ref('')
-const selected = (id: string) => progress.progressState.selectedModules?.includes(id) ?? false
-const results = computed(
-  () =>
-    new Map(
-      modules.value.map((course) => [course.id, courseStatus(course, progress.progressState)]),
-    ),
-)
+const batchSize = 24
+const limit = ref(batchSize)
+const field = computed(() => (props.fieldId ? catalog.getTrack(props.fieldId) : undefined))
+const isMedicine = computed(() => props.fieldId === 'field-med')
+const isSchool = computed(() => props.fieldId === 'field-school')
+const courses = computed(() => {
+  if (props.fieldId && !field.value) return []
+  const shared = (field.value ? catalog.getTrackCourses(field.value.id) : catalog.allCourses).map(
+    (course) => ({
+      id: course.id,
+      semester: isSchool.value ? -1 : (field.value?.semesters?.[course.id] ?? 1),
+      titles: [course.title, ...catalog.getOrderedCourseLessons(course.id).map((l) => l.title)],
+    }),
+  )
+  const other = (catalog.curriculum.degreeModules ?? [])
+    .filter((course) => !props.fieldId || course.fieldId === props.fieldId)
+    .map((course) => ({
+      id: course.id,
+      semester: course.semester,
+      titles: [course.title, course.caseTitle, ...(course.units ?? []).map((u) => u.title)],
+    }))
+  const list = [...shared, ...other]
+  return field.value ? list.sort((a, b) => a.semester - b.semester) : list
+})
 
 function stageTitle(semester: number) {
-  if (props.fieldId === 'field-school')
+  if (semester < 0) return ''
+  if (isSchool.value)
     return semester < 6 ? 'Elementary school' : semester < 9 ? 'Middle school' : 'High school'
   if (!isMedicine.value) return semester <= 6 ? 'Bachelor' : 'Master'
   if (semester <= 4) return 'Preclinical'
   return semester <= 10 ? 'Clinical studies' : 'Practical year'
 }
 
-const stages = computed(() => [...new Set(modules.value.map((item) => stageTitle(item.semester)))])
-const sections = computed(() => {
+const stages = computed(() => [
+  ...new Set(courses.value.map((item) => stageTitle(item.semester)).filter(Boolean)),
+])
+const matches = computed(() => {
   const title = query.value.trim().toLowerCase()
-  const groups = new Map<string, Map<number, typeof modules.value>>()
-  for (const item of modules.value) {
+  return courses.value.filter(
+    (item) =>
+      (!stage.value || stageTitle(item.semester) === stage.value) &&
+      (!title || item.titles.some((text) => text?.toLowerCase().includes(title))),
+  )
+})
+const sections = computed(() => {
+  const groups = new Map<string, Map<number, string[]>>()
+  for (const item of matches.value) {
     const name = stageTitle(item.semester)
-    if (stage.value && stage.value !== name) continue
-    if (
-      ![item.title, item.caseTitle, ...(item.units ?? []).map((u) => u.title)].some((text) =>
-        text?.toLowerCase().includes(title),
-      )
-    )
-      continue
     if (!groups.has(name)) groups.set(name, new Map())
     const terms = groups.get(name)!
     if (!terms.has(item.semester)) terms.set(item.semester, [])
-    terms.get(item.semester)!.push(item)
+    terms.get(item.semester)!.push(item.id)
   }
   return groups
 })
-
 function clearFilters() {
   query.value = ''
   stage.value = ''
+  limit.value = batchSize
 }
-
 watch(() => props.fieldId, clearFilters)
+watch(query, () => {
+  limit.value = batchSize
+})
 </script>
-
 <template>
-  <section v-if="modules.length" :key="fieldId" class="program" aria-label="Course sequence">
-    <div class="browser">
-      <div class="guide">
-        <p class="muted">
-          Open any module to explore its lessons. Add it on its own or include the full path under
-          Prerequisites.
-          <RouterLink
-            v-if="fieldId === 'field-math'"
-            :to="{ name: 'courses', query: { field: 'field-school' } }"
-            >Start with K–12 mathematics →</RouterLink
-          >
-          <template v-if="isMedicine"> Conceptual study only.</template>
-        </p>
-        <RouterLink class="module-map" :to="{ name: 'graph', query: { field: fieldId } }"
-          >View connections →</RouterLink
+  <section v-if="courses.length" :key="fieldId" class="program" aria-label="Course catalog">
+    <div class="guide">
+      <p class="muted">
+        {{
+          field
+            ? 'Follow the suggested order or choose any courses you like.'
+            : 'Search all courses or choose a study program above.'
+        }}
+        <RouterLink
+          v-if="fieldId === 'field-math'"
+          :to="{ name: 'courses', query: { field: 'field-school' } }"
+          >Explore K–12 mathematics →</RouterLink
         >
-      </div>
-      <div class="filters">
-        <input
-          v-model="query"
-          type="search"
-          aria-label="Search courses and topics"
-          placeholder="Search courses and topics"
-        />
-        <select v-model="stage" aria-label="Study stage">
-          <option value="">All stages</option>
-          <option v-for="name in stages" :key="name" :value="name">{{ name }}</option>
-        </select>
-      </div>
-      <div v-if="!sections.size" class="empty">
-        <span role="status">No courses match these filters.</span>
-        <button type="button" class="ui-button" @click="clearFilters">Clear filters</button>
-      </div>
+        <template v-if="isMedicine"> Conceptual study only.</template>
+      </p>
+      <RouterLink
+        v-if="field && catalog.curriculum.degreeModules?.some((m) => m.fieldId === fieldId)"
+        class="module-map"
+        :to="{ name: 'graph', query: { field: fieldId } }"
+        >View connections →</RouterLink
+      >
+    </div>
+    <div class="filters">
+      <input
+        v-model="query"
+        type="search"
+        aria-label="Search courses and topics"
+        placeholder="Search courses and topics"
+      />
+      <select v-if="field && stages.length > 1" v-model="stage" aria-label="Study stage">
+        <option value="">All stages</option>
+        <option v-for="name in stages" :key="name" :value="name">{{ name }}</option>
+      </select>
+    </div>
+    <div v-if="!matches.length" class="empty">
+      <span role="status">No courses match these filters.</span>
+      <button type="button" class="ui-button" @click="clearFilters">Clear filters</button>
+    </div>
+    <template v-else-if="field">
       <section v-for="[name, terms] in sections" :key="name">
-        <h3>{{ name }}</h3>
-        <div v-for="[semester, items] in terms" :key="semester" class="term">
-          <h4 class="eyebrow">
-            {{ termName(fieldId, semester) }}
-          </h4>
-          <ul>
-            <li
-              v-for="item in items"
-              :key="item.id"
-              :data-program="item.id"
-              :class="{ added: selected(item.id) }"
-            >
-              <RouterLink :to="{ name: 'module', params: { id: item.id } }">
-                <strong>{{ item.title }}</strong>
-                <span v-if="item.units" class="stats">
-                  {{ item.units.length }} lessons ·
-                  {{ item.units.reduce((n, u) => n + u.cards.length, item.cards.length) }} cards
-                  <template v-if="item.challenges?.length"> · Final problem</template>
-                </span>
-                <span v-else class="stats">Case study · {{ item.cards.length }} cards</span>
-                <span class="browse">Browse contents →</span>
-              </RouterLink>
-              <span v-if="results.get(item.id)?.done" class="complete">✓ Studied</span>
-              <span v-else-if="results.get(item.id)?.solved" class="complete"
-                >{{ results.get(item.id)?.solved }} solved</span
-              >
-              <button
-                type="button"
-                class="toggle"
-                :aria-label="(selected(item.id) ? 'Remove course, ' : 'Add course, ') + item.title"
-                :aria-pressed="selected(item.id)"
-                @click="progress.toggleModule(item.id)"
-              >
-                <span aria-hidden="true">{{ selected(item.id) ? '✓' : '+' }}</span>
-                {{ selected(item.id) ? 'Added' : 'Add' }}
-              </button>
-            </li>
-          </ul>
+        <h3 v-if="name">{{ name }}</h3>
+        <div v-for="[semester, ids] in terms" :key="semester" class="term">
+          <h4 v-if="semester >= 0" class="eyebrow">{{ termName(field.id, semester) }}</h4>
+          <CourseList :course-ids="ids" />
         </div>
       </section>
-    </div>
+    </template>
+    <template v-else>
+      <p class="count muted" role="status">
+        {{ matches.length }} {{ matches.length === 1 ? 'course' : 'courses' }}
+      </p>
+      <CourseList :course-ids="matches.slice(0, limit).map((c) => c.id)" />
+      <button
+        v-if="matches.length > limit"
+        class="ui-button more"
+        type="button"
+        @click="limit += batchSize"
+      >
+        Show more courses
+      </button>
+    </template>
   </section>
 </template>
-
 <style scoped>
 .program {
   container-type: inline-size;
@@ -200,115 +201,17 @@ h4::after {
   background: var(--color-border);
   flex: 1;
 }
-ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 246px), 1fr));
-  gap: 12px;
-  list-style: none;
-  padding: 0;
-  margin-top: 10px;
+.term .courses {
+  margin-top: 12px;
 }
-li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 18px;
-  padding: 0 15px 13px;
-  gap: 6px;
-  position: relative;
+.term + .term {
+  margin-top: 32px;
 }
-li:hover {
-  border-color: #81ae9c;
+.count {
+  margin: 12px 0;
 }
-li.added {
-  border-color: #85bc9c;
-  background: #f6fff8;
-}
-li a {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-  grid-column: 1/-1;
-  color: var(--color-heading);
-  text-decoration: none;
-  padding-top: 16px;
-  align-self: stretch;
-  overflow-wrap: anywhere;
-  line-height: 1.35;
-}
-li a::after {
-  position: absolute;
-  inset: 0;
-  content: '';
-  border-radius: 18px;
-}
-li a strong {
-  font-weight: 760;
-  font-size: 16px;
-  letter-spacing: -0.02em;
-}
-.stats {
-  color: var(--color-text-soft);
-  font-size: 13px;
-  margin-top: auto;
-}
-.browse {
-  position: absolute;
-  bottom: 25px;
-  font-size: 13px;
-  font-weight: 720;
-  color: var(--color-accent);
-}
-li a:hover .browse {
-  text-decoration: underline;
-}
-.complete {
-  font-weight: 700;
-  font-size: 12px;
-  color: var(--color-accent);
-  margin-bottom: 5px;
-  grid-column: 1/-1;
-}
-.toggle {
-  position: relative;
-  grid-column: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  gap: 4px;
-  min-height: 44px;
-  min-width: 86px;
-  padding: 6px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  color: var(--color-accent);
-  background: var(--color-surface);
-  font-weight: 700;
-  font-size: 13px;
-}
-.toggle span {
-  font-size: 17px;
-  line-height: 1;
-}
-.toggle:hover {
-  border-color: var(--color-accent);
-}
-.toggle[aria-pressed='true'] {
-  background: #e2f5eb;
-}
-@container (max-width: 300px) {
-  .toggle {
-    min-width: 66px;
-  }
-  .browse {
-    font-size: 12px;
-  }
-  li {
-    padding-inline: 12px;
-  }
+.more {
+  width: 100%;
+  margin-top: 20px;
 }
 </style>

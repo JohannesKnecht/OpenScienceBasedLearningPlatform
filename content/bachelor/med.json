@@ -192,7 +192,7 @@
         "cards": [
           [
             "How does an operational definition make a perceptual construct measurable?",
-            "How the construct will be measured."
+            "It names an observable response and the rule for scoring it."
           ],
           [
             "How can a stricter deadline change a timed recognition score at unchanged untimed accuracy?",
@@ -203,7 +203,23 @@
         "answers": [
           "60"
         ],
-        "solution": "Twenty-four correct responses meet the deadline. The denominator remains forty trials, giving $24/40=60\\%$."
+        "solution": "Twenty-four correct responses meet the deadline. The denominator remains forty trials, giving $24/40=60\\%$.",
+        "tutorial": {
+          "primer": "A construct is the idea you want to measure, such as the ability to recognize a shape. Each attempt is a trial. Accuracy is the fraction of trials answered correctly. In that fraction the total number of trials is the bottom number, called the denominator.",
+          "insight": "A response can satisfy one scoring rule and fail another. Decide how to treat the exact time limit and trials with no answer before looking at the results.",
+          "prompt": "Count a correct answer given at or before one second as a success. On four trials a viewer is correct at 0.8 seconds, correct at 1.0, wrong at 0.7 and silent on the last. What fraction succeeds?",
+          "steps": [
+            [
+              "Count the first two trials.",
+              "Both answers are correct. The words “at or before” include the exact deadline."
+            ],
+            [
+              "Keep all four trials in the total. The fraction is $2/4=1/2$.",
+              "The quick error and the silence both fail the rule, but both were opportunities to respond."
+            ]
+          ],
+          "check": "Change the rule to strictly before one second. The same responses now give one success in four trials."
+        }
       },
       {
         "id": "transduction",
@@ -224,7 +240,27 @@
         "answers": [
           "6"
         ],
-        "solution": "The responses are eighteen and twenty-four after applying the ceiling. The difference is six."
+        "solution": "The responses are eighteen and twenty-four after applying the ceiling. The difference is six.",
+        "tutorial": {
+          "primer": "A stimulus is an input such as light or pressure. A sensory receptor is a cell or part of a cell that responds to that input. The baseline is the starting level. The ceiling is the highest response the model allows. A response curve shows how the output changes as the input increases.",
+          "insight": "Once the model of the receptor reaches its output limit, several different inputs can produce the same reading. Working backward from the reading can then be ambiguous.",
+          "prompt": "A model receptor produces five signal units per unit of pressure above baseline, up to 25 signal units. A reading is 25. Can you tell whether pressure rose by five or seven units?",
+          "steps": [
+            [
+              "Try five pressure units. $5\\times5=25$.",
+              "This reaches the response limit exactly."
+            ],
+            [
+              "Try seven. $5\\times7=35$ before the limit applies.",
+              "The model stops at 25, so the recorded signals coincide."
+            ],
+            [
+              "Report that either increase fits.",
+              "The reading gives a lower bound of five pressure units, with no unique value above it."
+            ]
+          ],
+          "check": "At four pressure units the reading would be 20. The model still distinguishes four from five even though it loses the distinction between five and seven."
+        }
       },
       {
         "id": "neural-code",
@@ -245,7 +281,23 @@
         "answers": [
           "12"
         ],
-        "solution": "Divide each count by $0.5$ seconds to obtain eighteen and thirty impulses per second. Their difference is twelve."
+        "solution": "Divide each count by $0.5$ seconds to obtain eighteen and thirty impulses per second. Their difference is twelve.",
+        "tutorial": {
+          "primer": "A neuron is a cell that sends signals. A neural impulse is a brief electrical signal. Firing means sending these impulses.",
+          "insight": "Counting impulses discards information about when they happened. Two signals can be equal under a rate code and different to a cell that responds to closely spaced impulses.",
+          "prompt": "In one second, channel A fires at 0.1, 0.2 and 0.3 seconds. Channel B fires at 0.1, 0.5 and 0.9 seconds. Can a reader using only the rate over the whole second distinguish them?",
+          "steps": [
+            [
+              "Count three impulses in each channel.",
+              "The time window includes all three events in each list."
+            ],
+            [
+              "Divide by one second. Both rates are three impulses per second.",
+              "A reader given just those two rates receives identical numbers."
+            ]
+          ],
+          "check": "Count impulses in just the first half second, stopping before 0.5 seconds. A now has three and B has one. The choice of window matters."
+        }
       },
       {
         "id": "decision-task",
@@ -266,7 +318,27 @@
         "answers": [
           "15"
         ],
-        "solution": "The fixed choice scores $65\\%$. Uniform guessing averages $50\\%$ even with uneven positions. The difference is fifteen points."
+        "solution": "The fixed choice scores $65\\%$. Uniform guessing averages $50\\%$ even with uneven positions. The difference is fifteen points.",
+        "tutorial": {
+          "primer": "Probability means the chance of an event. Uniform guessing gives each option the same chance.",
+          "insight": "A useful chance comparison describes a particular way of guessing. If the correct location is predictable from the design, a participant can use that pattern without seeing the target.",
+          "prompt": "In 60 trials the target appears at the top 30 times, left 20 times and right 10 times. How many more correct answers does always choosing the top give than equally likely guesses across all three positions, on average?",
+          "steps": [
+            [
+              "Count 30 correct answers for always choosing the top.",
+              "That rule succeeds exactly when the target is at the top."
+            ],
+            [
+              "Find $60/3=20$ correct answers on average for equal guesses.",
+              "For each actual target location, the guess has one chance in three of matching."
+            ],
+            [
+              "Subtract $30-20=10$.",
+              "The extra ten answers can come entirely from the uneven locations."
+            ]
+          ],
+          "check": "Place the target 20 times at each location. The fixed rule and equal guesses then both give 20 correct answers on average."
+        }
       },
       {
         "id": "psychometric",
@@ -287,7 +359,27 @@
         "answers": [
           "60"
         ],
-        "solution": "Half the range is $(95-25)/2=35$ points. Adding that to chance gives $60\\%$."
+        "solution": "Half the range is $(95-25)/2=35$ points. Adding that to chance gives $60\\%$.",
+        "tutorial": {
+          "primer": "Stimulus intensity means the strength of the input. Here the response curve shows the chance of a response. Its upper asymptote is the level that chance approaches at high intensity. A lapse is an occasional error even when the signal is clear.",
+          "insight": "A threshold names an input level by choosing a response probability first. To estimate it between two measured points, assume the curve follows a straight line there. Check whether the target probability lies between the measurements.",
+          "prompt": "A study chooses 80 percent correct as its threshold rule. At intensity 3, performance is 70 percent. At intensity 9, it is 85 percent. With a straight line between them, which intensity meets the rule?",
+          "steps": [
+            [
+              "Find the needed rise of ten percentage points out of a total rise of fifteen.",
+              "The target is two thirds of the way from 70 to 85 percent."
+            ],
+            [
+              "Move two thirds of the six intensity units. $(2/3)\\times6=4$.",
+              "On a straight line, the same fraction of each change goes together."
+            ],
+            [
+              "Add the starting intensity. $3+4=7$.",
+              "Four is the distance traveled, so the threshold is at seven."
+            ]
+          ],
+          "check": "From seven to nine there are two units left. The remaining five percentage points are one third of the original rise, as expected."
+        }
       },
       {
         "id": "lapses",
@@ -308,7 +400,26 @@
         "answers": [
           "8"
         ],
-        "solution": "A guess fails with probability $3/4$. A total error share of $0.06$ requires guessing on $0.06/(3/4)=0.08$ of trials."
+        "solution": "A guess fails with probability $3/4$. A total error share of $0.06$ requires guessing on $0.06/(3/4)=0.08$ of trials.",
+        "tutorial": {
+          "insight": "A guess is a way of choosing an answer. An error is a result. The number of options determines how often guessing leaves an error you can count.",
+          "prompt": "In 120 very clear two-choice trials, a model guesses equally between the options on 24 trials. It answers the others perfectly. How many correct answers are expected?",
+          "steps": [
+            [
+              "Count $120-24=96$ answers known to be correct.",
+              "These are the trials on which the model uses the clear signal."
+            ],
+            [
+              "Expect $24/2=12$ correct guesses.",
+              "One of the two equally likely choices is right."
+            ],
+            [
+              "Add $96+12=108$ expected correct answers.",
+              "Both a successful guess and a signal-based success receive the same score."
+            ]
+          ],
+          "check": "Only guesses can go wrong here. Half of 24 is twelve expected errors, leaving 108 correct answers."
+        }
       },
       {
         "id": "comparison",
@@ -329,7 +440,27 @@
         "answers": [
           "1"
         ],
-        "solution": "The slope is five percentage points per unit. Increasing intensity from fourteen to sixteen reaches half, one unit above reference."
+        "solution": "The slope is five percentage points per unit. Increasing intensity from fourteen to sixteen reaches half, one unit above reference.",
+        "tutorial": {
+          "primer": "Sensory encoding is how a sensory system represents the input in its signals. A response preference is a tendency to choose one answer more often.",
+          "insight": "Equal judgements across many trials need no “equal” button. A person can choose one light on every trial while giving each light half the votes across repetitions.",
+          "prompt": "A reference light has intensity 30. A comparison is judged brighter on 8 of 20 trials at intensity 30 and 12 of 20 at intensity 34. What is the subjective match assuming a straight line between the two rates?",
+          "steps": [
+            [
+              "Look for ten brighter choices out of twenty.",
+              "At this point both lights would win equally often."
+            ],
+            [
+              "Locate ten halfway between eight and twelve.",
+              "The two counts have the same number of trials, so their midpoint is also halfway between the rates."
+            ],
+            [
+              "Go halfway from 30 to 34. The match is 32.",
+              "The straight-line assumption links the halfway response to the halfway intensity."
+            ]
+          ],
+          "check": "At physical equality, the comparison wins only eight times in twenty. A match above 30 makes sense because its brighter responses increase with intensity."
+        }
       },
       {
         "id": "slope",
@@ -350,7 +481,26 @@
         "answers": [
           "2.5"
         ],
-        "solution": "The slopes are $0.05$ and $0.125$ per unit. Their ratio is $0.125/0.05=2.5$."
+        "solution": "The slopes are $0.05$ and $0.125$ per unit. Their ratio is $0.125/0.05=2.5$.",
+        "tutorial": {
+          "insight": "Slope asks how much a small change in input moves the response. Always record the width of the tested range. A large response change over a very long range may still be gradual.",
+          "prompt": "Near a match, curve A rises from 0.35 to 0.65 over six units. Curve B rises from 0.40 to 0.60 over two units. Which has the steeper straight segment?",
+          "steps": [
+            [
+              "For A, divide $0.30$ by six to get $0.05$ per unit.",
+              "The total response change is spread across six intensity units."
+            ],
+            [
+              "For B, divide $0.20$ by two to get $0.10$ per unit.",
+              "The smaller total change occurs over a much shorter distance."
+            ],
+            [
+              "Choose B.",
+              "For the same one-unit change inside these segments, B changes twice as much."
+            ]
+          ],
+          "check": "Over two units within each segment, A rises by 0.10 and B by 0.20. No assumption about either curve outside these segments is needed."
+        }
       },
       {
         "id": "signal-noise",
@@ -371,7 +521,26 @@
         "answers": [
           "50"
         ],
-        "solution": "Hits represent $60/80=75\\%$ and false alarms $5/20=25\\%$. Their difference is fifty percentage points."
+        "solution": "Hits represent $60/80=75\\%$ and false alarms $5/20=25\\%$. Their difference is fifty percentage points.",
+        "tutorial": {
+          "insight": "Imagine a person who answers yes on every trial. They would detect every signal and also report every blank as a signal. Blank trials let you see that a high hit rate can have a simple alternative explanation.",
+          "prompt": "A viewer answers yes on 18 of 20 signal trials and on 27 of 30 blank trials. Does the viewer say yes more often when a signal is present?",
+          "steps": [
+            [
+              "Find the hit rate. $18/20=0.90$.",
+              "Only the 20 signal trials gave the viewer a chance to score a hit."
+            ],
+            [
+              "Find the false alarm rate. $27/30=0.90$.",
+              "Only blank trials could produce a false alarm."
+            ],
+            [
+              "Compare the rates. Both are 0.90.",
+              "There is no observed increase in yes responses on signal trials."
+            ]
+          ],
+          "check": "The viewer says no on two of twenty signal trials and three of thirty blank trials. Both no rates are also equal."
+        }
       },
       {
         "id": "adaptation",
@@ -392,7 +561,26 @@
         "answers": [
           "30"
         ],
-        "solution": "Subtract baseline at both times. The ratio is $(26-8)/(68-8)=18/60=0.30$."
+        "solution": "Subtract baseline at both times. The ratio is $(26-8)/(68-8)=18/60=0.30$.",
+        "tutorial": {
+          "insight": "A receptor may fire even before stimulation. Compare changes above that starting rate to isolate what the model attributes to the stimulus.",
+          "prompt": "Two model receptors both settle at 20 impulses per second after reaching 40. Their steady rates before stimulation were zero for A and 15 for B. Which retains a larger share of its initial increase?",
+          "steps": [
+            [
+              "For A, compute $20/40=1/2$.",
+              "A had no activity to subtract before stimulation."
+            ],
+            [
+              "For B, compute $(20-15)/(40-15)=5/25=1/5$.",
+              "The same baseline contributes to both measured rates."
+            ],
+            [
+              "Choose A.",
+              "A keeps half of its increase. B keeps only a fifth despite reaching the same final firing rate."
+            ]
+          ],
+          "check": "Return one fifth of B's original increase of 25 to its baseline of 15. The result is 20 impulses per second."
+        }
       },
       {
         "id": "habituation",
@@ -413,7 +601,23 @@
         "answers": [
           "75"
         ],
-        "solution": "The drop is twelve responses out of an original sixteen. That is $12/16=75\\%$, while the absolute decline is sixty percentage points."
+        "solution": "The drop is twelve responses out of an original sixteen. That is $12/16=75\\%$, while the absolute decline is sixty percentage points.",
+        "tutorial": {
+          "primer": "Percent means out of one hundred. A drop from 80 percent to 60 percent is a drop of 20 percentage points. The relative drop is 20 divided by the original 80, or 25 percent.",
+          "insight": "A visible response is the end of several steps. A weaker response might reflect a change in sensing, in what the signal means to the observer, or in the ability to move.",
+          "prompt": "In a simulation, a repeated light stops triggering a turn. A new light pattern immediately triggers a turn of the original size. What does the new pattern help rule out?",
+          "steps": [
+            [
+              "Ask what complete muscle fatigue would predict.",
+              "If the model could no longer produce that turn, changing the light alone should leave the movement absent."
+            ],
+            [
+              "Compare this prediction with the full turn to the new pattern.",
+              "The model still has the ability to make the movement. Complete loss of that ability cannot explain the earlier decline."
+            ]
+          ],
+          "check": "The new pattern could activate a different sensory channel. Measuring the original channel would help separate a change there from a learned response to repetition."
+        }
       },
       {
         "id": "grouping",
@@ -434,7 +638,22 @@
         "answers": [
           "3"
         ],
-        "solution": "The linked groups are $0,2,4$ and $8,9$, with $13$ alone. The two gaps of four create three groups."
+        "solution": "The linked groups are $0,2,4$ and $8,9$, with $13$ alone. The two gaps of four create three groups.",
+        "tutorial": {
+          "insight": "Joining nearby neighbours can form a group much wider than the gap limit. A chain stays connected as long as each individual link is short enough.",
+          "prompt": "Marks lie at 1, 3, 5 and 8. Join neighbours at most two units apart. What changes if a mark is added at 7?",
+          "steps": [
+            [
+              "Find the original gaps of two, two and three.",
+              "The first two links hold, so 1, 3 and 5 make one group. The gap of three leaves 8 alone."
+            ],
+            [
+              "Insert 7 between 5 and 8. The new gaps there are two and one.",
+              "Both now meet the rule. The new mark joins the two groups into one."
+            ]
+          ],
+          "check": "The first and last marks remain seven units apart. Trace the links through 3, 5 and 7 to see how they still belong to one group."
+        }
       },
       {
         "id": "attention",
@@ -455,7 +674,23 @@
         "answers": [
           "25"
         ],
-        "solution": "Neutral time is $295+20=315$ ms. The invalid cue adds $340-315=25$ ms."
+        "solution": "Neutral time is $295+20=315$ ms. The invalid cue adds $340-315=25$ ms.",
+        "tutorial": {
+          "primer": "A cue is a hint about the target location. A valid cue points to the right place, an invalid one points elsewhere and a neutral one favors neither place. One millisecond, written ms, is one thousandth of a second.",
+          "insight": "A neutral cue gives a reference for telling help from harm. The same gap between valid and invalid trials could come from a large benefit, a large cost or some of each.",
+          "prompt": "Valid trials take 300 milliseconds and invalid trials take 360. Compare a neutral time of 300 with a neutral time of 350. Does the valid cue give the same benefit in both cases?",
+          "steps": [
+            [
+              "For a neutral time of 300, find $300-300=0$ milliseconds saved.",
+              "A correct cue is as fast as a neutral one in this case."
+            ],
+            [
+              "For a neutral time of 350, find $350-300=50$ milliseconds saved.",
+              "The correct cue now improves on the neutral comparison by 50 milliseconds."
+            ]
+          ],
+          "check": "The invalid costs are 60 and 10 milliseconds. Adding each cost to its matching benefit gives the same 60-millisecond gap."
+        }
       },
       {
         "id": "search",
@@ -476,7 +711,26 @@
         "answers": [
           "546"
         ],
-        "solution": "The fitted increase is $180/10=18$ ms per item. Seven additional items beyond five give $420+7(18)=546$ ms."
+        "solution": "The fitted increase is $180/10=18$ ms per item. Seven additional items beyond five give $420+7(18)=546$ ms.",
+        "tutorial": {
+          "insight": "Compare changes in search time over equal increases in display size. A single line through the first and last measurements can hide a change in how much each extra item costs.",
+          "prompt": "Mean search times are 300, 340 and 460 milliseconds for 2, 6 and 10 items. Does a constant increase per item fit all three times exactly?",
+          "steps": [
+            [
+              "Compute $(340-300)/4=10$ milliseconds per item.",
+              "Moving from two to six adds four items."
+            ],
+            [
+              "Compute $(460-340)/4=30$ milliseconds per item.",
+              "The next four items add three times as much time per item."
+            ],
+            [
+              "Reject an exact straight-line fit.",
+              "An exact line would have equal slopes in both intervals."
+            ]
+          ],
+          "check": "Six items is halfway between two and ten. A line through the endpoints would predict 380 milliseconds there, 40 above the recorded mean."
+        }
       },
       {
         "id": "tradeoff",
@@ -497,7 +751,26 @@
         "answers": [
           "500"
         ],
-        "solution": "The slower strategy costs forty extra milliseconds but saves $0.08$ errors per trial. Equality requires $40/0.08=500$ ms per error."
+        "solution": "The slower strategy costs forty extra milliseconds but saves $0.08$ errors per trial. Equality requires $40/0.08=500$ ms per error.",
+        "tutorial": {
+          "insight": "An error penalty puts time and mistakes on a shared scale. To find the average cost, spread the penalties for the mistakes across all trials, including the correct ones.",
+          "prompt": "In ten trials, strategy A uses 3,000 milliseconds total and makes two errors. B uses 3,300 milliseconds total and makes one. Each error adds 400 milliseconds. Which has the lower average score?",
+          "steps": [
+            [
+              "Score A as $(3000+800)/10=380$ milliseconds per trial.",
+              "Two mistakes add two penalties to the total time."
+            ],
+            [
+              "Score B as $(3300+400)/10=370$ milliseconds per trial.",
+              "The longer total time comes with just one penalty."
+            ],
+            [
+              "Choose B under this rule.",
+              "B saves ten milliseconds per trial after the cost of mistakes is included."
+            ]
+          ],
+          "check": "Across all ten trials B spends 300 extra milliseconds but avoids a 400-millisecond penalty. The net saving is 100 milliseconds."
+        }
       },
       {
         "id": "working-memory",
@@ -518,7 +791,23 @@
         "answers": [
           "6"
         ],
-        "solution": "Four familiar groups and two singles give six units, representing fourteen physical symbols."
+        "solution": "Four familiar groups and two singles give six units, representing fourteen physical symbols.",
+        "tutorial": {
+          "primer": "A triplet is a group of three, such as the three letters in the word CAT.",
+          "insight": "A useful group must bring back its parts in the right order. Drawing spaces in a string may suggest groups, but the observer still has to know how to recover each part.",
+          "prompt": "Two viewers remember the six letters in SUNMAP. One knows SUN and MAP as familiar words. The other stores every letter separately. If each familiar word acts as one group, how many groups does each viewer hold?",
+          "steps": [
+            [
+              "For the first viewer, split the string into SUN and MAP.",
+              "The viewer can recover the three letters in order from each familiar word. That requires two groups in this model."
+            ],
+            [
+              "For the other viewer, count six separate letters.",
+              "This viewer has no larger familiar unit to call on."
+            ]
+          ],
+          "check": "Ask both viewers to write out the original string. Both must produce all six letters. Fewer stored groups need not mean fewer letters recalled."
+        }
       },
       {
         "id": "memory",
@@ -539,7 +828,27 @@
         "answers": [
           "20"
         ],
-        "solution": "Recognition is $80\\%$ and recall is $60\\%$. Their observed gap is twenty percentage points."
+        "solution": "Recognition is $80\\%$ and recall is $60\\%$. Their observed gap is twenty percentage points.",
+        "tutorial": {
+          "primer": "Retrieval means bringing previously learned information back to mind.",
+          "insight": "In recognition, an observer can earn a correct response by saying yes to an old item. Presenting new items as well lets you see whether that person also says yes indiscriminately.",
+          "prompt": "A viewer recognizes all ten studied pictures but also claims to remember eight of ten new pictures. What is the accuracy across the full test?",
+          "steps": [
+            [
+              "Count ten correct yes answers.",
+              "Every studied picture was correctly accepted."
+            ],
+            [
+              "Count $10-8=2$ correct no answers.",
+              "The eight new pictures called familiar are errors."
+            ],
+            [
+              "Find $(10+2)/20=0.60$.",
+              "The complete test includes all twenty decisions, so overall accuracy is 60 percent."
+            ]
+          ],
+          "check": "The eight incorrect decisions account for the remaining 40 percent. Reporting only the perfect score on old pictures would hide those errors."
+        }
       },
       {
         "id": "retention",
@@ -560,7 +869,26 @@
         "answers": [
           "0.6"
         ],
-        "solution": "Initial performance exceeds chance by $0.60$. Delayed performance exceeds it by $0.36$. The ratio is $0.36/0.60=0.6$."
+        "solution": "Initial performance exceeds chance by $0.60$. Delayed performance exceeds it by $0.36$. The ratio is $0.36/0.60=0.6$.",
+        "tutorial": {
+          "insight": "The adjusted ratio asks how much of the original advantage over guessing remains. A very small initial advantage makes the ratio sensitive to even a small scoring change.",
+          "prompt": "Chance accuracy is 0.50. Initial accuracy is 0.54. A scoring correction changes delayed accuracy from 0.52 to 0.53. How much does the chance-adjusted ratio move?",
+          "steps": [
+            [
+              "Compute the initial excess. $0.54-0.50=0.04$.",
+              "This small difference is the amount against which both later results are compared."
+            ],
+            [
+              "Compute the old ratio. $(0.52-0.50)/0.04=0.50$.",
+              "Two of the four percentage points above chance remain."
+            ],
+            [
+              "Compute the revised ratio. $(0.53-0.50)/0.04=0.75$.",
+              "Three of the original four points now remain. The ratio rose by 0.25."
+            ]
+          ],
+          "check": "Divide the one-point scoring change by the original four-point advantage. That gives the same quarter-unit change in the ratio."
+        }
       },
       {
         "id": "integrating",
@@ -581,7 +909,27 @@
         "answers": [
           "5.6"
         ],
-        "solution": "Variances are one and four. Normalized weights are $0.8$ and $0.2$, giving $0.8(4)+0.2(12)=5.6$ cm."
+        "solution": "Variances are one and four. Normalized weights are $0.8$ and $0.2$, giving $0.8(4)+0.2(12)=5.6$ cm.",
+        "tutorial": {
+          "primer": "Precision here describes how closely repeated estimates cluster together. In this model, precision equals one divided by the variance, also called the inverse variance.",
+          "insight": "Variance measures the average squared spread around a mean. A smaller variance means a more consistent estimate. If the two estimates are independent and each is right on average, giving the steadier one more weight can reduce the spread.",
+          "prompt": "A sound suggests a location of 2 metres and a light suggests 8 metres. The independent estimates are right on average. Their variances are 2 and 1 square metres respectively. Where does the minimum-variance combination place the source?",
+          "steps": [
+            [
+              "Take the reciprocals, meaning one divided by each variance. They are $1/2$ and $1$.",
+              "The light estimate has half the variance, so it gets twice the weight."
+            ],
+            [
+              "Divide each value by their sum of $1.5$. The weights are $1/3$ and $2/3$.",
+              "The weights must add to one so that matching inputs would keep their common location."
+            ],
+            [
+              "Compute $(1/3)\\times2+(2/3)\\times8=6$ metres.",
+              "The larger weight pulls the combined position closer to the light."
+            ]
+          ],
+          "check": "Start at the sound position of two metres. Moving two thirds of the six-metre gap toward the light also lands at six."
+        }
       },
       {
         "id": "order-check",
@@ -602,7 +950,26 @@
         "answers": [
           "22"
         ],
-        "solution": "Signed B advantages are $52$ and $-8$. Their mean is $(52-8)/2=22$ ms. The common second-position benefit is thirty milliseconds."
+        "solution": "Signed B advantages are $52$ and $-8$. Their mean is $(52-8)/2=22$ ms. The common second-position benefit is thirty milliseconds.",
+        "tutorial": {
+          "insight": "Switching the order swaps which display benefits from practice. Keep the subtraction in one direction in both groups. Then a shared practice saving adds to one difference and subtracts from the other.",
+          "prompt": "With A first, A takes 420 milliseconds and B takes 390. With B first, B takes 410 and A takes 400. Assume comparable groups and the same practice saving on the second display. How much time does B save apart from practice?",
+          "steps": [
+            [
+              "For A first, calculate A minus B as $420-390=30$ milliseconds.",
+              "Here B gets the practice saving, making its advantage look larger."
+            ],
+            [
+              "For B first, calculate A minus B as $400-410=-10$ milliseconds.",
+              "Now A gets the saving. B looks slower in this order."
+            ],
+            [
+              "Take the midpoint. $(30-10)/2=10$ milliseconds.",
+              "The two opposite practice contributions cancel, leaving the estimated time saved by B."
+            ]
+          ],
+          "check": "Compare just the first displays in the two groups. A took 420 milliseconds and B took 410. The difference is again ten before any second attempt."
+        }
       }
     ]
   },

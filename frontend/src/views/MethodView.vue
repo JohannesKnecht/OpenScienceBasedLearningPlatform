@@ -278,12 +278,12 @@ function jump(id: string) {
           <p>
             Mixing related problems can help you notice which cues distinguish them. Here you can
             also mix whole courses. Add several to your plan and the next ready course gets a turn
-            after you pass a lesson. If you also select university modules, the session alternates
-            between modules and lessons when both are available.
+            after you pass a lesson. A shared course keeps its progress wherever it appears in a
+            study program.
           </p>
           <p>
-            Each day’s new cards belong to the same lesson. Due cards from every subject keep
-            their priority. The rotation keeps several subjects moving. To practise choosing between
+            Each day’s new cards belong to the same lesson. Due cards from every subject keep their
+            priority. The rotation keeps several subjects moving. To practise choosing between
             similar methods, try a mixed course challenge without looking at the lesson title.
           </p>
         </section>
@@ -311,8 +311,8 @@ function jump(id: string) {
           <p>
             Course challenges ask you to build a model, justify a step or test a limit. Compare your
             reasoning with each worked solution. These are self-checks. The app can match typed
-            answers against a key, but it can’t judge the reasoning behind them. Marking a
-            university module Studied records your own assessment separately from lesson mastery.
+            answers against a key, but it can’t judge the reasoning behind them. Marking a case
+            study as complete records your own assessment separately from lesson mastery.
           </p>
           <details>
             <summary>How to read your progress</summary>

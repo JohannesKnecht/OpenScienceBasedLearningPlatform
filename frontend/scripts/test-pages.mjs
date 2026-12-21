@@ -87,6 +87,22 @@ async function checkBrowser(engine, width) {
       await old.close()
     }
 
+    await checkCatalog(async (page) => {
+      const search = page.getByRole('searchbox', { name: 'Search courses and topics' })
+      await search.fill('Data Structures')
+      await press(page.locator('[data-program=cs-structures] .browse'))
+      await page.locator('.chapter').first().waitFor()
+      if (mobile) {
+        await page.setViewportSize({ width: 320, height: 844 })
+        await page.goto(site + '#/courses/module/cs-algorithms')
+        await page.locator('.chapter').nth(18).waitFor()
+        await page
+          .locator('.chapter')
+          .evaluateAll((rows) => rows.forEach((row) => (row.open = true)))
+        await page.evaluate(() => document.fonts.ready)
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+      }
+    })
     for (let start = 0; start < curriculum.courses.length; start += 16) {
       await checkCatalog(async (page) => {
         for (const [i, course] of curriculum.courses.slice(start, start + 16).entries()) {
@@ -120,13 +136,28 @@ async function checkBrowser(engine, width) {
           assert.deepEqual(
             await page
               .locator('a.subject[data-course]')
-              .evaluateAll((links) => links.map((link) => link.dataset.course)),
-            field.courseIds,
+              .evaluateAll((links) => links.map((link) => link.dataset.course).sort()),
+            [
+              ...field.courseIds,
+              ...curriculum.degreeModules.filter((m) => m.fieldId === field.id).map((m) => m.id),
+            ].sort(),
           )
+          if (field.id !== 'field-school') {
+            assert.match(await page.locator('.term h4.eyebrow').first().innerText(), /semester 1$/i)
+            const ids = await page
+              .locator('.term')
+              .first()
+              .locator('a.subject')
+              .evaluateAll((links) => links.map((a) => a.dataset.course))
+            assert.deepEqual(
+              ids,
+              field.courseIds.filter((id) => field.semesters[id] === 1),
+            )
+          }
           await browse(page, field.courseIds[0], true)
           await press(page.getByRole('link', { name: '← Courses', exact: true }))
           await page.waitForURL(site + '#/courses?field=' + field.id)
-          await press(page.getByRole('link', { name: 'All fields', exact: true }))
+          await press(page.getByRole('link', { name: 'All programs', exact: true }))
           await page.waitForURL(site + '#/courses')
         }
       })
@@ -137,9 +168,9 @@ async function checkBrowser(engine, width) {
       if (!courses.length) continue
       await checkCatalog(async (page) => {
         await press(page.locator('a[data-field="' + field.id + '"]'))
-        await page.locator('.program li').first().waitFor()
+        await page.locator('.program article[data-program]').first().waitFor()
         const entries = await page
-          .locator('.program li')
+          .locator('.program article[data-program]')
           .evaluateAll((nodes) =>
             nodes.map((el) => [el.dataset.program, el.querySelector('a').hash]),
           )
@@ -157,6 +188,17 @@ async function checkBrowser(engine, width) {
           assert.equal(await page.locator('h1.page-title').innerText(), course.title)
           const units = page.locator('.chapter')
           assert.equal(await units.count(), course.units.length)
+          if (course.units[0].tutorial) {
+            const worked = units.first().locator('.walkthrough')
+            assert.equal(
+              await worked.locator('.reason').count(),
+              course.units[0].tutorial.steps.length,
+            )
+            await press(worked.getByRole('button', { name: /Hide steps/ }))
+            assert.equal(await worked.locator('.reason').count(), 0)
+            await press(worked.getByRole('button', { name: 'Show all steps' }))
+            await worked.getByRole('heading', { name: 'Check the result' }).waitFor()
+          }
           await press(units.last().locator('summary').first())
           await units.last().locator('.explanation').waitFor()
           const tabs = page.getByRole('navigation', { name: 'Course contents' })

@@ -3,37 +3,61 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { courseStatus, termName } from '../lib/programCourse'
 import { useLearningWorkspace } from '../lib/workspace'
 
-type Node = { id: string; title: string; semester: number; requires: string[] }
+type Node = {
+  id: string
+  title: string
+  semester: number
+  requires: string[]
+  lessonIds?: string[]
+}
 type Level = { label: string; nodes: Node[] }
-const props = defineProps<{ fieldId: string }>()
+const props = defineProps<{ fieldId: string; courseId?: string }>()
+const emit = defineEmits<{ select: [id: string] }>()
 const { catalog, progress } = useLearningWorkspace()
 const viewport = ref<HTMLElement>()
 const board = ref<HTMLElement>()
-const selection = ref('')
+const selection = ref(props.courseId ?? '')
 const lines = ref<{ d: string; long: boolean }[]>([])
 const modules = computed(() =>
-  (catalog.curriculum.degreeModules ?? [])
-    .filter((unit) => unit.fieldId === props.fieldId)
-    .sort((a, b) => a.semester - b.semester),
+  (catalog.curriculum.degreeModules ?? []).filter((unit) => unit.fieldId === props.fieldId),
 )
 const levels = computed(() => {
-  const required = new Set(modules.value.flatMap((unit) => unit.requires))
-  const courses: Node[] = catalog.allCourses
-    .filter((course) => required.has(course.id))
-    .map(({ id, title }) => ({ id, title, semester: 1, requires: [] }))
+  const track = catalog.getTrack(props.fieldId)
   const terms = new Map<number, Node[]>()
-  if (courses.length) terms.set(1, courses)
-  for (const item of modules.value) {
+  function add(item: Node) {
     if (!terms.has(item.semester)) terms.set(item.semester, [])
     terms.get(item.semester)!.push(item)
   }
-  return Array.from(terms, ([semester, nodes]) => ({
-    label:
-      semester === 1 && props.fieldId !== 'field-school'
-        ? 'Foundations'
-        : termName(props.fieldId, semester),
-    nodes,
-  }))
+  if (props.fieldId !== 'field-school') {
+    // Older plans can omit a course that a later module explicitly requires.
+    const ids = new Set([...(track?.courseIds ?? []), ...modules.value.flatMap((m) => m.requires)])
+    for (const id of ids) {
+      const course = catalog.getCourse(id)
+      if (!course) continue
+      const lessonIds = catalog.getOrderedCourseLessons(id).map((lesson) => lesson.id)
+      const requires = new Set<string>()
+      for (const lesson of lessonIds) {
+        for (const prior of catalog.getLessonGraphPredecessors(lesson)) {
+          const owner = catalog.getModule(prior.moduleId)?.courseId
+          if (owner && owner !== id && ids.has(owner)) requires.add(owner)
+        }
+      }
+      add({
+        id,
+        title: course.title,
+        semester: track?.semesters?.[id] ?? 1,
+        requires: [...requires],
+        lessonIds,
+      })
+    }
+  }
+  modules.value.forEach(add)
+  return [...terms]
+    .sort(([a], [b]) => a - b)
+    .map(([semester, nodes]) => ({
+      label: termName(props.fieldId, semester),
+      nodes,
+    }))
 })
 const nodes = computed(() => levels.value.flatMap((level) => level.nodes))
 const current = computed(() => nodes.value.find((item) => item.id === selection.value))
@@ -42,23 +66,29 @@ const visible = computed<Level[]>(() => {
   if (!item) return levels.value
   return [
     { label: 'Builds on', nodes: nodes.value.filter((other) => item.requires.includes(other.id)) },
-    {
-      label:
-        item.semester === 1 && props.fieldId !== 'field-school'
-          ? 'Foundation'
-          : termName(props.fieldId, item.semester),
-      nodes: [item],
-    },
+    { label: termName(props.fieldId, item.semester), nodes: [item] },
     {
       label: 'Used directly by',
-      nodes: modules.value.filter((other) => other.requires.includes(item.id)),
+      nodes: nodes.value.filter((other) => other.requires.includes(item.id)),
     },
   ].filter((group) => group.nodes.length)
 })
-const planned = (id: string) => progress.progressState.selectedModules?.includes(id) ?? false
-const studied = (id: string) => {
-  const course = modules.value.find((m) => m.id === id)
+const planned = (node: Node) =>
+  node.lessonIds
+    ? node.lessonIds.length > 0 && node.lessonIds.every(progress.isTargetLesson)
+    : (progress.progressState.selectedModules?.includes(node.id) ?? false)
+const studied = (node: Node) => {
+  if (node.lessonIds)
+    return (
+      node.lessonIds.length > 0 &&
+      node.lessonIds.every((id) => progress.getLessonState(id) === 'mastered')
+    )
+  const course = modules.value.find((m) => m.id === node.id)
   return course && courseStatus(course, progress.progressState).done
+}
+function toggle(node: Node) {
+  if (node.lessonIds) progress.toggleSelection(node.lessonIds)
+  else progress.toggleModule(node.id)
 }
 
 // Use the measured rows so wrapped titles and enlarged text keep the same anchors.
@@ -88,10 +118,21 @@ function draw() {
     for (const id of item.requires) {
       const start = boxes.get(id)
       if (!start || (focus && focus !== id && focus !== item.id)) continue
-      const x = start.x,
-        y = start.bottom,
-        u = end.x,
-        v = end.top
+      // Two courses in the same term can share skills. Keep their connector
+      // in the gutter instead of drawing through both course titles.
+      if (start.top === end.top) {
+        const rail = Math.max(start.bottom, end.bottom) + 15
+        edges.push({
+          d: `M${start.x} ${start.bottom} V${rail} H${end.x} V${end.bottom}`,
+          long: false,
+        })
+        continue
+      }
+      const [above, below] = start.top < end.top ? [start, end] : [end, start]
+      const x = above.x,
+        y = above.bottom,
+        u = below.x,
+        v = below.top
       const mid = (y + v) / 2
       const long = v - y > 80
       // Route distant connections in the margins, away from intervening rows.
@@ -116,6 +157,7 @@ onMounted(() => {
     observer.observe(board.value)
   }
   draw()
+  if (current.value) positionSelection()
 })
 onUnmounted(() => observer?.disconnect())
 watch(visible, draw, { flush: 'post' })
@@ -132,7 +174,11 @@ async function inspect(id: string) {
     origin = id
   }
   selection.value = id === selection.value ? '' : id
+  emit('select', selection.value)
   await nextTick()
+  positionSelection()
+}
+function positionSelection() {
   const focusId = selection.value || origin
   const target = Array.from(
     board.value?.querySelectorAll<HTMLButtonElement>('[data-node]') ?? [],
@@ -145,22 +191,25 @@ async function inspect(id: string) {
       ? target.offsetTop + (target.offsetHeight - view.clientHeight) / 2
       : returnTop
 }
-watch(
-  () => props.fieldId,
-  () => {
-    selection.value = ''
-    if (viewport.value) viewport.value.scrollTop = 0
-  },
-)
+watch([() => props.fieldId, () => props.courseId], async ([field, course], [previousField]) => {
+  if (field === previousField && course === selection.value) return
+  selection.value = course ?? ''
+  if (field !== previousField) {
+    origin = ''
+    returnTop = 0
+  }
+  await nextTick()
+  positionSelection()
+})
 </script>
 
 <template>
-  <section class="program-graph panel" aria-label="University module map" @keydown.esc="escape">
+  <section class="program-graph panel" aria-label="Course map" @keydown.esc="escape">
     <div class="bar">
       <button v-if="current" type="button" class="back" @click="inspect('')">
-        <span aria-hidden="true">←</span> All modules
+        <span aria-hidden="true">←</span> All courses
       </button>
-      <span v-else>Select a topic<span class="hint"> to see its connections</span></span>
+      <span v-else>Select a course<span class="hint"> to see its connections</span></span>
       <span class="legend"><i></i> In plan <i></i> Studied</span>
     </div>
     <div class="map" ref="viewport">
@@ -178,42 +227,39 @@ watch(
               :data-node="node.id"
               :aria-pressed="current?.id === node.id"
               :class="{
-                foundation: node.semester === 1 && fieldId !== 'field-school',
-                planned: planned(node.id),
-                studied: studied(node.id),
+                planned: planned(node),
+                studied: studied(node),
               }"
               @click="inspect(node.id)"
             >
               {{ node.title }}
-              <span v-if="studied(node.id)" class="badge" aria-label="Studied">✓</span>
-              <span v-else-if="planned(node.id)" class="badge" aria-label="In plan">+</span>
+              <span v-if="studied(node)" class="badge" aria-label="Studied">✓</span>
+              <span v-else-if="planned(node)" class="badge" aria-label="In plan">+</span>
             </button>
           </div>
         </section>
       </div>
     </div>
-    <aside v-if="current" aria-label="Selected topic">
+    <aside v-if="current" aria-label="Selected course">
       <strong aria-live="polite">{{ current.title }}</strong>
       <div class="actions">
         <RouterLink
-          v-if="current.semester === 1 && fieldId !== 'field-school'"
           class="ui-button primary"
-          :to="{ name: 'graph', query: { course: current.id } }"
-          >Open course graph</RouterLink
+          :to="
+            current.lessonIds
+              ? { name: 'course', params: { courseId: current.id }, query: { field: fieldId } }
+              : { name: 'module', params: { id: current.id } }
+          "
+          >Open course</RouterLink
         >
-        <template v-else>
-          <RouterLink class="ui-button primary" :to="{ name: 'module', params: { id: current.id } }"
-            >Open module</RouterLink
-          >
-          <button
-            type="button"
-            class="ui-button"
-            :aria-pressed="planned(current.id)"
-            @click="progress.toggleModule(current.id)"
-          >
-            {{ planned(current.id) ? 'Remove' : 'Add to plan' }}
-          </button>
-        </template>
+        <button
+          type="button"
+          class="ui-button"
+          :aria-pressed="planned(current)"
+          @click="toggle(current)"
+        >
+          {{ planned(current) ? 'Remove' : 'Add to plan' }}
+        </button>
       </div>
     </aside>
   </section>
@@ -350,12 +396,6 @@ h3 {
   box-shadow: 0 3px 0 #c6ded2;
   overflow-wrap: anywhere;
   min-width: 0;
-}
-.row .foundation {
-  background: #fff6dd;
-  color: #654112;
-  border-color: #d4a959;
-  box-shadow: 0 3px 0 #e9d8b8;
 }
 .row .planned {
   background: #e8f1ff;

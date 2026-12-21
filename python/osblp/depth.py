@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from statistics import median
 
-from .course_studio import prompt_shape
+from .programs import prompt_shape
 from .curriculum import compile_file
 from .path_terms import audit_paths
 
@@ -43,6 +43,8 @@ def inspect(catalog, policy):
             "field": course["fieldId"], "id": key, "title": course["title"],
             "outcome": course.get("outcome"), "requires": course["requires"],
             "lessonIds": ids, "lessons": len(ids), "cards": len(course["cards"]) + sum(len(u["cards"]) for u in lessons),
+            "guidedLessons": sum("tutorial" in u for u in lessons),
+            "missingTutorial": [u["id"] for u in lessons if "tutorial" not in u],
             "anchoredLessons": len(anchored), "reviewVariants": len(independent),
             "transferTasks": len(exercises), "targetedLessons": len(targets),
             "missingAnchor": [i for i in ids if i not in anchored],
@@ -63,7 +65,7 @@ def summary(courses):
             "field": field, "modules": len(modules), "lessons": total,
             "medianLessons": median(row["lessons"] for row in modules),
             **{name: sum(row[name] for row in modules) for name in
-               ("cards", "anchoredLessons", "reviewVariants", "targetedLessons", "transferTasks")},
+               ("cards", "anchoredLessons", "guidedLessons", "reviewVariants", "targetedLessons", "transferTasks")},
         }
 
 
@@ -71,13 +73,13 @@ def markdown(rows):
     yield "## Course depth by field"
     yield ""
     yield "Counts describe the available material. They cannot establish competence or degree equivalence."
-    yield "The last three columns count lessons with a local term introduction, a separate review question, or an explicit transfer target."
+    yield "The last four columns count lessons with a local term introduction, a guided example with reasons, a separate review question, or an explicit transfer target."
     yield ""
-    yield "| Field | Modules | Lessons | Median lessons | Cards | Introductions | Review variants | Transfer targets |"
-    yield "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+    yield "| Field | Modules | Lessons | Median lessons | Cards | Introductions | Guided examples | Review variants | Transfer targets |"
+    yield "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
     for row in summary(rows):
         yield ("| {field} | {modules} | {lessons} | {medianLessons:g} | {cards} | {anchoredLessons} | "
-               "{reviewVariants} | {targetedLessons} |").format(**row)
+               "{guidedLessons} | {reviewVariants} | {targetedLessons} |").format(**row)
 
 
 def main():
@@ -100,8 +102,8 @@ def main():
         previous = {row["id"]: row for row in old["courses"]
                     if not args.course or row["id"] == args.course}
         report["changes"] = {
-            row["id"]: {k: row[k] - previous[row["id"]][k] for k in
-                        ("lessons", "cards", "anchoredLessons", "reviewVariants", "targetedLessons")}
+            row["id"]: {k: row[k] - previous[row["id"]].get(k, 0) for k in
+                        ("lessons", "cards", "anchoredLessons", "guidedLessons", "reviewVariants", "targetedLessons")}
             for row in rows if row["id"] in previous and row != previous[row["id"]]}
         report["new"] = sorted({row["id"] for row in rows} - previous.keys())
         report["removed"] = sorted(previous.keys() - {row["id"] for row in rows})

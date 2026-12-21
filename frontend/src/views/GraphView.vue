@@ -26,10 +26,27 @@ const map = ref<HTMLElement>()
 const { getLessonState, isLessonUnlocked, isTargetLesson, toggleSelection } = useLearningProgress()
 const courseId = ref('')
 const modules = catalog.curriculum.degreeModules ?? []
-const fields = catalog.allTracks.filter((field) =>
-  modules.some((unit) => unit.fieldId === field.id),
+const fields = catalog.allTracks.filter(
+  (field) =>
+    field.tags.includes('first-semester') || modules.some((unit) => unit.fieldId === field.id),
 )
-const field = computed(() => fields.find((track) => track.id === route.query.field))
+const byCourse = new Map(modules.map((course) => [course.id, course]))
+const courses = [...allCourses, ...modules].sort((a, b) => a.title.localeCompare(b.title))
+const programCourse = computed(() =>
+  typeof route.query.course === 'string' ? byCourse.get(route.query.course) : undefined,
+)
+const field = computed(() =>
+  fields.find((track) => track.id === (route.query.field ?? programCourse.value?.fieldId)),
+)
+const graphFocus = computed(() => {
+  if (!field.value) return courseId.value
+  return programCourse.value?.fieldId === field.value.id ? programCourse.value.id : field.value.id
+})
+function selectInProgram(id: string) {
+  const query = { field: field.value?.id, course: id || undefined }
+  if (id) void router.push({ name: 'graph', query })
+  else void router.replace({ name: 'graph', query })
+}
 const lessonId = ref('')
 const query = ref('')
 const finder = ref<HTMLDetailsElement>()
@@ -199,6 +216,11 @@ const dependentNodes = computed(() =>
   lessonGraphNodes.filter((node) => node.prerequisiteLessonIds.includes(lessonId.value)),
 )
 function changeCourse(id: string): void {
+  const selectedCourse = byCourse.get(id)
+  if (selectedCourse) {
+    void router.push({ name: 'graph', query: { field: selectedCourse.fieldId, course: id } })
+    return
+  }
   if (fields.some((track) => track.id === id)) {
     void router.push({ name: 'graph', query: { field: id } })
     return
@@ -226,7 +248,7 @@ function changeCourse(id: string): void {
         <div>
           <h1 class="page-title" aria-label="Knowledge graph"><span>Knowledge </span>graph</h1>
           <p class="muted" aria-live="polite">
-            {{ field ? field.title + ' · Course sequences' : filterSummary }}
+            {{ field ? field.title : filterSummary }}
           </p>
         </div>
         <label class="graph-scope">
@@ -247,17 +269,17 @@ function changeCourse(id: string): void {
           </svg>
           <select
             aria-label="Course focus"
-            :value="field?.id ?? courseId"
+            :value="graphFocus"
             @change="changeCourse(($event.target as HTMLSelectElement).value)"
           >
-            <option value="">All courses</option>
-            <optgroup v-if="fields.length" label="Course sequences">
+            <option value="">Lesson map</option>
+            <optgroup v-if="fields.length" label="Study programs">
               <option v-for="track in fields" :key="track.id" :value="track.id">
                 {{ track.title }}
               </option>
             </optgroup>
-            <optgroup label="Foundation lessons">
-              <option v-for="course in allCourses" :key="course.id" :value="course.id">
+            <optgroup v-once label="Courses">
+              <option v-for="course in courses" :key="course.id" :value="course.id">
                 {{ course.title }}
               </option>
             </optgroup>
@@ -352,7 +374,13 @@ function changeCourse(id: string): void {
           </svg>
         </button>
       </header>
-      <ProgramGraph v-if="field" :key="field.id" :field-id="field.id" />
+      <ProgramGraph
+        v-if="field"
+        :key="field.id"
+        :field-id="field.id"
+        :course-id="typeof route.query.course === 'string' ? route.query.course : undefined"
+        @select="selectInProgram"
+      />
       <div v-else class="graph-layout" :class="{ inspecting }">
         <section ref="map" class="graph-map panel" aria-label="Shared lesson map">
           <LessonGraphCanvas

@@ -14,6 +14,9 @@ async function openProgram() {
     history: createMemoryHistory(),
     routes: [
       { name: 'graph', path: '/graph', component: { template: '<div />' } },
+      { name: 'course', path: '/courses/:courseId', component: { template: '<div />' } },
+      { name: 'courses', path: '/courses', component: { template: '<div />' } },
+      { name: 'learn', path: '/learn', component: { template: '<div />' } },
       { name: 'module', path: '/courses/module/:id', component: { template: '<div />' } },
     ],
   })
@@ -34,8 +37,8 @@ it('allows a later module to be previewed, added and removed independently of pr
   )!
   await view.get('input').setValue(' ' + unit.title.toUpperCase() + ' ')
   expect(view.get('h4').text()).toBe('Semester 8')
-  expect(view.get('li a').attributes('href')).toBe('/courses/module/' + unit.id)
-  const toggle = view.get('li button')
+  expect(view.get('article a').attributes('href')).toBe('/courses/module/' + unit.id)
+  const toggle = view.get('article button')
   await toggle.trigger('click')
   expect(toggle.attributes('aria-pressed')).toBe('true')
   expect(progress.progressState.selectedModules).toEqual([unit.id])
@@ -45,7 +48,7 @@ it('allows a later module to be previewed, added and removed independently of pr
   await toggle.trigger('click')
   expect(toggle.attributes('aria-pressed')).toBe('false')
   expect(progress.progressState.selectedModules).toEqual([])
-  expect(view.get('li').text()).toContain('Studied')
+  expect(view.get('article').text()).toContain('Studied')
   view.unmount()
 })
 
@@ -53,7 +56,7 @@ it('clears filters on field changes and shows medical stages by year without deg
   const { view } = await openProgram()
   await view.get('select').setValue('Master')
   await view.get('input').setValue('missing title')
-  expect(view.find('li').exists()).toBe(false)
+  expect(view.find('article').exists()).toBe(false)
   await view.get('.empty button').trigger('click')
   expect(view.findAll('h3')).toHaveLength(2)
   await view.get('select').setValue('Bachelor')
@@ -71,5 +74,27 @@ it('clears filters on field changes and shows medical stages by year without deg
   ])
   await view.setProps({ fieldId: 'missing' })
   expect(view.find('.program').exists()).toBe(false)
+  view.unmount()
+})
+
+it('makes the recommended first semester part of the same searchable program', async () => {
+  const { view, progress } = await openProgram()
+  await view.setProps({ fieldId: 'field-cs' })
+  await view.get('select').setValue('Bachelor')
+  const first = view.get('.term')
+  expect(first.get('h4').text()).toBe('Semester 1')
+  expect(first.find('[data-course="computer-science"]').exists()).toBe(true)
+  expect(first.find('[data-course="artificial-intelligence"]').exists()).toBe(false)
+  expect(view.findAll('[data-course="computer-science"]')).toHaveLength(1)
+  await view.get('input').setValue('What is a program?')
+  expect(view.findAll('article')).toHaveLength(1)
+  await view.get('article button.toggle').trigger('click')
+  expect(progress.targetLessonIds.value).toContain('program')
+  await view.get('input').setValue('Data Structures')
+  expect(view.get('[data-program="cs-structures"] .subject').attributes('href')).toBe(
+    '/courses/module/cs-structures',
+  )
+  await view.get('select').setValue('Master')
+  expect(view.find('[data-course="computer-science"]').exists()).toBe(false)
   view.unmount()
 })

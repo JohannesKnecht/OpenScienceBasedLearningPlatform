@@ -2,14 +2,16 @@
 
 The [public website](../frontend/src/public/options.ts) and external apps use the same workspace API. OSBLP provides the study session, graph, review scheduling and content compiler. Your application supplies course data, branding and storage. It can add authentication and database synchronization.
 
-## Install version 0.4.0
+## Install version 0.4.1
 
-The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.4.0** with the Python compiler **0.4.0**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
+The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.4.1** with the Python compiler **0.4.1**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.0/osblp_core-0.4.0-py3-none-any.whl"
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.0/osblp-workspace-0.4.0.tgz"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.1/osblp_core-0.4.1-py3-none-any.whl"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.1/osblp-workspace-0.4.1.tgz"
 ```
+
+The 0.4.1 release adds optional worked tutorials and suggested semesters. When extending a program that already declares `semesters`, assign a term to each new course in its `courseIds` array. The compiler checks the complete plan. Older manifests without this field remain valid.
 
 ## Mount an independent course
 

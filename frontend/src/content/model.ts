@@ -47,6 +47,7 @@ export interface Track {
   tagline: string
   description: string
   courseIds: string[]
+  semesters?: Record<string, number>
   tags: string[]
 }
 
@@ -152,7 +153,16 @@ export interface CourseProblem {
   solution: string
 }
 
+export interface CourseTutorial {
+  primer?: string
+  insight: string
+  prompt: string
+  steps: [action: string, reason: string][]
+  check: string
+}
+
 export interface CourseUnit extends CourseProblem {
+  tutorial?: CourseTutorial
   review?: CourseProblem
   id: string
   title: string

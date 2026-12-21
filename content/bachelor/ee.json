@@ -22,7 +22,26 @@
         "answers": [
           "6"
         ],
-        "solution": "With outward currents positive, $(V-12)/4+V/2-1.5=0$. Hence $3V=18$. At six volts the resistor to ground drains $3\\,\\mathrm{A}$, exactly the combined inflow."
+        "solution": "With outward currents positive, $(V-12)/4+V/2-1.5=0$. Hence $3V=18$. At six volts the resistor to ground drains $3\\,\\mathrm{A}$, exactly the combined inflow.",
+        "tutorial": {
+          "insight": "Imagine the node voltage creeping up. Each outward resistor current would increase, so more charge would leave. The steady voltage is the one where the flows balance exactly.",
+          "prompt": "A node connects to $10\\,\\mathrm{V}$ through $2\\,\\Omega$ and to $4\\,\\mathrm{V}$ through $4\\,\\Omega$. Where does its voltage settle?",
+          "steps": [
+            [
+              "Write $(V-10)/2+(V-4)/4=0$.",
+              "Choose outward arrows for both branches. A negative answer will tell us which way the current really flows."
+            ],
+            [
+              "Multiply by four to get $2(V-10)+(V-4)=0$.",
+              "The smaller resistor carries twice as much current for the same voltage difference. Its branch gets twice the weight."
+            ],
+            [
+              "$3V=24$ gives $V=8\\,\\mathrm{V}$.",
+              "The result sits closer to the voltage connected through the smaller resistor."
+            ]
+          ],
+          "check": "The higher side supplies $(10-8)/2=1\\,\\mathrm{A}$. The lower side takes $(8-4)/4=1\\,\\mathrm{A}$. No charge builds up."
+        }
       },
       {
         "id": "floating-source",
@@ -43,7 +62,26 @@
         "answers": [
           "6"
         ],
-        "solution": "The group drains $V_a/3+V_b/6=4$. Substitute $V_a=V_b+3$ to obtain $3V_b+6=24$. At $V_b=6\\,\\mathrm{V}$, the drains carry three and one amperes."
+        "solution": "The group drains $V_a/3+V_b/6=4$. Substitute $V_a=V_b+3$ to obtain $3V_b+6=24$. At $V_b=6\\,\\mathrm{V}$, the drains carry three and one amperes.",
+        "tutorial": {
+          "insight": "A source fixes how far apart its terminal voltages are. Slide both voltages up by the same amount and the difference stays fixed, but currents to ground change. Those currents tell us where to stop.",
+          "prompt": "A source keeps $a$ exactly $8\\,\\mathrm{V}$ above $b$. Only two resistors connect them to ground, $6\\,\\Omega$ at $a$ and $2\\,\\Omega$ at $b$. Which node is below ground?",
+          "steps": [
+            [
+              "Enclose both nodes and write $V_a/6+V_b/2=0$.",
+              "Current passing through the source never crosses our boundary. Only the two resistors count."
+            ],
+            [
+              "Use $V_a=V_b+8$ to get $V_b+8+3V_b=0$.",
+              "The voltage difference supplies the information lost when we grouped the nodes."
+            ],
+            [
+              "$V_b=-2\\,\\mathrm{V}$ and $V_a=6\\,\\mathrm{V}$.",
+              "The negative sign means ground can supply current through the resistor at b."
+            ]
+          ],
+          "check": "Exactly $1\\,\\mathrm{A}$ flows from $a$ to ground and from ground to $b$. Also $6-(-2)=8$."
+        }
       },
       {
         "id": "mesh",
@@ -64,7 +102,27 @@
         "answers": [
           "1"
         ],
-        "solution": "The second equation sets $I_2=I_1/2$, so the first yields $4I_1=8$. The shared current is $2-1=1\\,\\mathrm{A}$."
+        "solution": "The second equation sets $I_2=I_1/2$, so the first yields $4I_1=8$. The shared current is $2-1=1\\,\\mathrm{A}$.",
+        "tutorial": {
+          "primer": "A circuit is planar if it can be drawn without wires crossing except where they join. Each enclosed region in such a drawing is a face.",
+          "insight": "A real wire carries just one current. Two clockwise loops pass along their common wire in opposite directions, like fingers tracing neighboring squares. The larger loop current decides the actual direction there.",
+          "prompt": "Two clockwise loops share $1\\,\\Omega$ and each has another $2\\,\\Omega$. Only loop two has a clockwise rise of $8\\,\\mathrm{V}$. Find the shared current in loop one's direction.",
+          "steps": [
+            [
+              "Loop one gives $2I_1+(I_1-I_2)=0$, so $I_2=3I_1$.",
+              "Loop one has no source. The signed drops must add to zero."
+            ],
+            [
+              "Loop two gives $3I_2-I_1=8$. Thus $8I_1=8$.",
+              "Traversal reverses in the common branch, so the common drop now uses the opposite difference."
+            ],
+            [
+              "$I_1=1\\,\\mathrm{A}$ and $I_2=3\\,\\mathrm{A}$ give $I_1-I_2=-2\\,\\mathrm{A}$.",
+              "The minus sign points along the second loop in the shared wire."
+            ]
+          ],
+          "check": "The source supplies $8\\times3=24\\,\\mathrm{W}$. The three resistors use $2\\times1^2+2\\times3^2+1\\times2^2=24\\,\\mathrm{W}$."
+        }
       },
       {
         "id": "shared-source",
@@ -85,7 +143,26 @@
         "answers": [
           "1"
         ],
-        "solution": "The source requires $I_2=I_1+2$ in amperes. The perimeter gives $4I_1+2(I_1+2)=10$, leaving $I_1=1\\,\\mathrm{A}$."
+        "solution": "The source requires $I_2=I_1+2$ in amperes. The perimeter gives $4I_1+2(I_1+2)=10$, leaving $I_1=1\\,\\mathrm{A}$.",
+        "tutorial": {
+          "insight": "Adding the two loop equations makes the shared voltage appear once with each sign. It cancels even if we cannot measure it. The source still sets the difference between the two loop currents.",
+          "prompt": "Two clockwise meshes have outer resistors of $3\\,\\Omega$ each and a total clockwise rise of $6\\,\\mathrm{V}$. A shared source sends $4\\,\\mathrm{A}$ along loop one. Can both loop currents be positive?",
+          "steps": [
+            [
+              "The outer path gives $3I_1+3I_2=6$, hence $I_1+I_2=2$.",
+              "The path skips the source branch entirely. Both outer drops are read clockwise."
+            ],
+            [
+              "The shared source gives $I_1-I_2=4$.",
+              "Loop two crosses that branch against the source arrow."
+            ],
+            [
+              "Add the equations to obtain $2I_1=6$. Then $I_1=3\\,\\mathrm{A}$ and $I_2=-1\\,\\mathrm{A}$.",
+              "Loop two actually runs counterclockwise, so both currents help the source in their common branch."
+            ]
+          ],
+          "check": "The shared current is $3-(-1)=4\\,\\mathrm{A}$, while the outer drops give $9-3=6\\,\\mathrm{V}$."
+        }
       },
       {
         "id": "linearity",
@@ -106,7 +183,26 @@
         "answers": [
           "1"
         ],
-        "solution": "The combined voltage is $6-4=2\\,\\mathrm{V}$. Thus $P=V^2/R=4/4=1\\,\\mathrm{W}$. Either source alone would dissipate more."
+        "solution": "The combined voltage is $6-4=2\\,\\mathrm{V}$. Thus $P=V^2/R=4/4=1\\,\\mathrm{W}$. Either source alone would dissipate more.",
+        "tutorial": {
+          "insight": "A resistor responds to the current that actually passes through it. If two sources cancel each other's currents, the resistor stays cold even though either source alone would heat it. Adding separate heating powers would miss that cancellation.",
+          "prompt": "Two ideal voltage sources connect a node through separate $6\\,\\Omega$ resistors to $12\\,\\mathrm{V}$ and $-6\\,\\mathrm{V}$. A third $6\\,\\Omega$ runs to ground. What power does that third resistor absorb?",
+          "steps": [
+            [
+              "With only the positive drive, $3V=12$, giving $4\\,\\mathrm{V}$.",
+              "Set the other source voltage to zero. Its resistor remains, so all three equal branches still enter the node balance."
+            ],
+            [
+              "With only the negative drive, $3V=-6$, giving $-2\\,\\mathrm{V}$.",
+              "Keep the same ground and voltage direction so the two responses have compatible signs."
+            ],
+            [
+              "Combine to get $V=4-2=2\\,\\mathrm{V}$. Then $P=2^2/6=2/3\\,\\mathrm{W}$.",
+              "Square the combined voltage because both drives act on the same resistor at the same time."
+            ]
+          ],
+          "check": "Using both sources at once gives $(2-12)/6+(2+6)/6+2/6=0$, confirming the node voltage."
+        }
       },
       {
         "id": "intercept",
@@ -127,7 +223,26 @@
         "answers": [
           "17"
         ],
-        "solution": "The voltage drop of six volts over three additional amperes gives $R=2\\,\\Omega$. Hence $E=15+2(2)=19\\,\\mathrm{V}$. The load draws $19/(17+2)=1\\,\\mathrm{A}$, giving $17\\,\\mathrm{V}$."
+        "solution": "The voltage drop of six volts over three additional amperes gives $R=2\\,\\Omega$. Hence $E=15+2(2)=19\\,\\mathrm{V}$. The load draws $19/(17+2)=1\\,\\mathrm{A}$, giving $17\\,\\mathrm{V}$.",
+        "tutorial": {
+          "insight": "Each extra ampere causes the same extra internal voltage drop. Subtract two readings to remove the unknown source voltage. The change left over reveals the series resistance.",
+          "prompt": "A linear port supplies $18\\,\\mathrm{V}$ at $1\\,\\mathrm{A}$ and $12\\,\\mathrm{V}$ at $4\\,\\mathrm{A}$. At what current would its voltage reach zero?",
+          "steps": [
+            [
+              "$R=(18-12)/(4-1)=2\\,\\Omega$.",
+              "Voltage falls by six volts when delivered current rises by three amperes."
+            ],
+            [
+              "$E=18+2\\times1=20\\,\\mathrm{V}$.",
+              "Add back the internal drop to recover the voltage at zero current."
+            ],
+            [
+              "Set $0=20-2I$ to find $I=10\\,\\mathrm{A}$.",
+              "At zero terminal voltage the entire source voltage falls inside the model. This is a prediction, not a test to perform."
+            ]
+          ],
+          "check": "At $4\\,\\mathrm{A}$ the model gives $20-2\\times4=12\\,\\mathrm{V}$, in agreement with the second reading."
+        }
       },
       {
         "id": "parallel-model",
@@ -149,7 +264,26 @@
           "2.5",
           "5/2"
         ],
-        "solution": "The total injected current is $5\\,\\mathrm{A}$. The balance is $5=V(1/6+1/3+1/2)$, so $V=5\\,\\mathrm{V}$. The load takes $5/2=2.5\\,\\mathrm{A}$."
+        "solution": "The total injected current is $5\\,\\mathrm{A}$. The balance is $5=V(1/6+1/3+1/2)$, so $V=5\\,\\mathrm{V}$. The load takes $5/2=2.5\\,\\mathrm{A}$.",
+        "tutorial": {
+          "insight": "A Norton source supplies a fixed total current, but some flows through its own resistor. As the output voltage rises, that resistor takes more current and leaves less for the load.",
+          "prompt": "A $16\\,\\mathrm{V}$ source has $4\\,\\Omega$ in series. After conversion to Norton form, how much current stays inside that model with a $12\\,\\Omega$ load?",
+          "steps": [
+            [
+              "$J=16/4=4\\,\\mathrm{A}$, with $4\\,\\Omega$ in parallel.",
+              "At zero terminal voltage the parallel resistor takes no current. The source must then supply the original short-circuit current."
+            ],
+            [
+              "$4=V/4+V/12$ gives $V=12\\,\\mathrm{V}$.",
+              "Both branches have the same voltage and together take all four amperes."
+            ],
+            [
+              "The internal branch takes $12/4=3\\,\\mathrm{A}$.",
+              "The smaller resistance takes three times the current of the load."
+            ]
+          ],
+          "check": "The original series circuit supplies $16/(4+12)=1\\,\\mathrm{A}$ to the load. The Norton model leaves the same $4-3=1\\,\\mathrm{A}$ for it."
+        }
       },
       {
         "id": "test-source",
@@ -170,7 +304,26 @@
         "answers": [
           "2000"
         ],
-        "solution": "The resistor takes $2\\,\\mathrm{mA}$ while the source supplies $1\\,\\mathrm{mA}$. The test supplies the remaining $1\\,\\mathrm{mA}$, so $R=2/0.001=2000\\,\\Omega$."
+        "solution": "The resistor takes $2\\,\\mathrm{mA}$ while the source supplies $1\\,\\mathrm{mA}$. The test supplies the remaining $1\\,\\mathrm{mA}$, so $R=2/0.001=2000\\,\\Omega$.",
+        "tutorial": {
+          "insight": "A resistance test asks how much extra current a change of voltage demands. Even a source drawing zero current at zero volts can alter that answer. Its response to the test is precisely what we need to keep.",
+          "prompt": "At a port with independent sources set to zero, a $2\\,\\mathrm{k}\\Omega$ resistor lies in parallel with a controlled source drawing $0.25\\,\\mathrm{mA}$ per volt. What resistance does a test see?",
+          "steps": [
+            [
+              "Apply $4\\,\\mathrm{V}$. The resistor draws $4/2=2\\,\\mathrm{mA}$.",
+              "Volts divided by kilohms give milliamperes. Four volts makes both branch currents easy to read."
+            ],
+            [
+              "The controlled source draws $0.25\\times4=1\\,\\mathrm{mA}$.",
+              "Its current leaves the test terminal in the same direction as the resistor current."
+            ],
+            [
+              "$R=4/(2+1)=4/3\\,\\mathrm{k}\\Omega$.",
+              "The test supply feeds both currents. Drawing more current at a fixed voltage lowers the apparent resistance."
+            ]
+          ],
+          "check": "At $8\\,\\mathrm{V}$ the branches take $4+2=6\\,\\mathrm{mA}$. The ratio $8/6$ gives the same resistance in kilohms."
+        }
       },
       {
         "id": "sinusoidal",
@@ -191,7 +344,26 @@
         "answers": [
           "13"
         ],
-        "solution": "Sum the real and imaginary parts separately to get $5+12j$. Its magnitude is $\\sqrt{25+144}=13$."
+        "solution": "Sum the real and imaginary parts separately to get $5+12j$. Its magnitude is $\\sqrt{25+144}=13$.",
+        "tutorial": {
+          "insight": "Picture a phasor as an arrow that turns. Its horizontal projection, scaled by the square root of two, gives the instantaneous voltage. Arrows turning together preserve the angle between them, so adding them once works for the whole cycle.",
+          "prompt": "Two series voltages have RMS phasors $(6+2j)\\,\\mathrm{V}$ and $(-6+3j)\\,\\mathrm{V}$ at the same frequency. Can their sum be zero at time zero yet have a nonzero RMS value?",
+          "steps": [
+            [
+              "Add components to obtain $(6-6)+(2+3)j=5j$ in volts.",
+              "The horizontal parts cancel. Both vertical parts point the same way."
+            ],
+            [
+              "At $t=0$, $v(0)=\\sqrt{2}\\,\\mathrm{Re}(5j)=0$.",
+              "Only the horizontal component contributes at that instant."
+            ],
+            [
+              "The combined RMS voltage is $|5j|=5\\,\\mathrm{V}$.",
+              "RMS measures the size of the whole oscillation. One zero reading does not describe the cycle."
+            ]
+          ],
+          "check": "After a quarter turn, multiplication by $j$ gives $5j^2=-5$. The instantaneous voltage is then $-5\\sqrt{2}\\,\\mathrm{V}$, a full negative peak."
+        }
       },
       {
         "id": "reactance",
@@ -212,7 +384,27 @@
         "answers": [
           "2"
         ],
-        "solution": "The inductor contributes $10\\,\\Omega$ of reactance, the capacitor $-5\\,\\Omega$. The magnitude is $\\sqrt{12^2+5^2}=13\\,\\Omega$, so $|I|=26/13=2\\,\\mathrm{A}$."
+        "solution": "The inductor contributes $10\\,\\Omega$ of reactance, the capacitor $-5\\,\\Omega$. The magnitude is $\\sqrt{12^2+5^2}=13\\,\\Omega$, so $|I|=26/13=2\\,\\mathrm{A}$.",
+        "tutorial": {
+          "primer": "Measure inductance in henries and capacitance in farads. One millihenry is $10^{-3}$ henries. One millifarad is $10^{-3}$ farads and one microfarad is $10^{-6}$ farads.",
+          "insight": "An inductor requires voltage to change its current. A capacitor requires current to change its voltage. This reversal puts their voltage contributions on opposite sides of the current arrow, so they can partially cancel in series.",
+          "prompt": "A $30\\,\\mathrm{mH}$ inductor and a $1\\,\\mathrm{mF}$ capacitor carry the same RMS current phasor $2\\,\\mathrm{A}$ at $100\\,\\mathrm{rad/s}$. Find the voltage phasor across the pair.",
+          "steps": [
+            [
+              "$Z_L=j(100)(0.030)=3j\\,\\Omega$.",
+              "Convert millihenries to henries before multiplying by angular frequency."
+            ],
+            [
+              "$Z_C=1/(j\\times100\\times0.001)=-10j\\,\\Omega$.",
+              "The minus sign follows from $1/j=-j$. This part points opposite to the inductor contribution."
+            ],
+            [
+              "$V=2(3j-10j)=-14j\\,\\mathrm{V}$.",
+              "Since the current is shared, the series impedances add before multiplication by current."
+            ]
+          ],
+          "check": "The individual drops are $6j$ and $-20j$ volts. Their sum points with the larger capacitor drop and has magnitude $14\\,\\mathrm{V}$."
+        }
       },
       {
         "id": "complex-power",
@@ -233,7 +425,26 @@
         "answers": [
           "12"
         ],
-        "solution": "Conjugate current before multiplying. The real part of $(8+6j)(3+2j)$ is $24-12=12$, and the imaginary part is $34$."
+        "solution": "Conjugate current before multiplying. The real part of $(8+6j)(3+2j)$ is $24-12=12$, and the imaginary part is $34$.",
+        "tutorial": {
+          "insight": "Move the time origin and both phasors turn through the same angle. The average power should stay fixed. Conjugating one phasor makes that common rotation cancel in the product.",
+          "prompt": "A resistor carries the RMS current $(1+2j)\\,\\mathrm{A}$ into its positive terminal at RMS voltage $(3+6j)\\,\\mathrm{V}$. Does either imaginary part imply reactive power?",
+          "steps": [
+            [
+              "$I^*=(1-2j)\\,\\mathrm{A}$.",
+              "Reflect the current arrow across the real axis so its angle is subtracted from the voltage angle."
+            ],
+            [
+              "$S=(3+6j)(1-2j)=3-6j+6j+12$ in volt-amperes.",
+              "The two mixed terms cancel, and $j^2=-1$ makes the last term positive."
+            ],
+            [
+              "$S=15+0j$ in volt-amperes. The resistor absorbs $15\\,\\mathrm{W}$.",
+              "The arrows point in the same direction. Their individual angles contribute no reactive power."
+            ]
+          ],
+          "check": "$V/I=3\\,\\Omega$ is real. The resistor rule gives $R|I|^2=3(1^2+2^2)=15\\,\\mathrm{W}$."
+        }
       },
       {
         "id": "matching",
@@ -254,7 +465,26 @@
         "answers": [
           "6"
         ],
-        "solution": "Choose $(6+j8)\\,\\Omega$. The total impedance becomes $12\\,\\Omega$ and $1\\,\\mathrm{A}$ RMS flows. Only the load's $6\\,\\Omega$ contributes to its $6\\,\\mathrm{W}$."
+        "solution": "Choose $(6+j8)\\,\\Omega$. The total impedance becomes $12\\,\\Omega$ and $1\\,\\mathrm{A}$ RMS flows. Only the load's $6\\,\\Omega$ contributes to its $6\\,\\mathrm{W}$.",
+        "tutorial": {
+          "insight": "A load needs both voltage and current to receive power. Make its resistance tiny and the load gets almost no voltage. Make it huge and almost no current flows. Cancelling reactance first leaves just this tradeoff.",
+          "prompt": "An RMS source of $18\\,\\mathrm{V}$ has internal impedance $(3+4j)\\,\\Omega$. How much power is gained by replacing a $3\\,\\Omega$ load with its best complex alternative?",
+          "steps": [
+            [
+              "Initially $P=18^2\\times3/(6^2+4^2)=243/13\\,\\mathrm{W}$.",
+              "The resistances add to six ohms. The remaining reactance reduces the current through both."
+            ],
+            [
+              "Choose $Z_L=(3-4j)\\,\\Omega$. Then $|I|=18/6=3\\,\\mathrm{A}$.",
+              "The reactive parts cancel and the two resistances match. Together these maximize delivered power."
+            ],
+            [
+              "The load receives $3^2\\times3=27\\,\\mathrm{W}$, an increase of about $8.31\\,\\mathrm{W}$.",
+              "Only the real part of the load absorbs average power."
+            ]
+          ],
+          "check": "At the match, the source supplies $18\\times3=54\\,\\mathrm{W}$. Half is lost internally, leaving $27\\,\\mathrm{W}$ for the load."
+        }
       },
       {
         "id": "coupling",
@@ -275,7 +505,26 @@
         "answers": [
           "-2"
         ],
-        "solution": "An open winding carries zero current, leaving $v_2=0.005(-400)=-2\\,\\mathrm{V}$. Reversing the measurement leads would reverse the reading."
+        "solution": "An open winding carries zero current, leaving $v_2=0.005(-400)=-2\\,\\mathrm{V}$. Reversing the measurement leads would reverse the reading.",
+        "tutorial": {
+          "insight": "The dots relate voltage directions on different coils. A rising current into one dot raises the other dot relative to its partner. Reverse the voltage measurement and the reading changes sign even though nothing inside the coils changes.",
+          "prompt": "An open secondary has mutual inductance $M=6\\,\\mathrm{mH}$ with the primary. Current entering the primary dot rises from $1$ to $3\\,\\mathrm{A}$ uniformly in $4\\,\\mathrm{ms}$. What voltage is measured from the undotted secondary end to its dot?",
+          "steps": [
+            [
+              "$di_1/dt=(3-1)/0.004=500\\,\\mathrm{A/s}$.",
+              "The current rises uniformly, so the change divided by the elapsed time gives the rate throughout that interval."
+            ],
+            [
+              "Dot relative to undotted end gives $0.006\\times500=3\\,\\mathrm{V}$.",
+              "The open winding carries no current. Only the rate of change in the other winding contributes."
+            ],
+            [
+              "The requested reading is $-3\\,\\mathrm{V}$.",
+              "The question puts the positive measuring lead on the undotted end, reversing our first voltage direction."
+            ]
+          ],
+          "check": "If the primary current holds steady at $3\\,\\mathrm{A}$ afterward, the reading falls to zero. A large constant current alone induces no voltage."
+        }
       },
       {
         "id": "turns",
@@ -296,7 +545,26 @@
         "answers": [
           "240"
         ],
-        "solution": "Match the reflected load to the source by imposing $4n^2=36$. The positive turns ratio is $3$, so the primary needs $3(80)=240$ turns."
+        "solution": "Match the reflected load to the source by imposing $4n^2=36$. The positive turns ratio is $3$, so the primary needs $3(80)=240$ turns.",
+        "tutorial": {
+          "insight": "There are two changes in the resistance seen at the input. The turns ratio scales voltage one way and current the other way. Dividing voltage by current therefore introduces the ratio twice.",
+          "prompt": "A lossless ideal transformer with 100 primary and 200 secondary turns has $12\\,\\mathrm{V}$ RMS across the primary. What current does the primary draw when the secondary feeds $8\\,\\Omega$?",
+          "steps": [
+            [
+              "$n=100/200=1/2$, so $V_2=12/n=24\\,\\mathrm{V}$.",
+              "The secondary has twice as many turns. Each turn contributes the same voltage."
+            ],
+            [
+              "$I_2=24/8=3\\,\\mathrm{A}$ flows to the load.",
+              "The load sees the full secondary voltage because the transformer is ideal."
+            ],
+            [
+              "$I_1=3/n=6\\,\\mathrm{A}$.",
+              "At half the voltage the primary must carry twice the current to transfer the same power."
+            ]
+          ],
+          "check": "The reflected resistance is $(1/2)^2\\times8=2\\,\\Omega$. This gives the same input current, $12/2=6\\,\\mathrm{A}$."
+        }
       },
       {
         "id": "continuity",
@@ -317,7 +585,26 @@
         "answers": [
           "-30"
         ],
-        "solution": "Continuity fixes the current at $0.4\\,\\mathrm{A}$. The inductor's voltage in the current direction is $-15(0.4)=-6\\,\\mathrm{V}$, hence $di/dt=-6/0.2=-30\\,\\mathrm{A}/s$."
+        "solution": "Continuity fixes the current at $0.4\\,\\mathrm{A}$. The inductor's voltage in the current direction is $-15(0.4)=-6\\,\\mathrm{V}$, hence $di/dt=-6/0.2=-30\\,\\mathrm{A}/s$.",
+        "tutorial": {
+          "insight": "A capacitor can begin discharging the instant a switch moves. Its current can reverse at once even though its voltage cannot jump. Keep the stored voltage first, then solve the new circuit around it.",
+          "prompt": "A $4\\,\\mu\\mathrm{F}$ capacitor holds $9\\,\\mathrm{V}$ when connected through $2\\,\\mathrm{k}\\Omega$ to a $3\\,\\mathrm{V}$ source with the same ground. How fast does capacitor voltage start changing?",
+          "steps": [
+            [
+              "The initial voltage remains $9\\,\\mathrm{V}$.",
+              "A finite resistor keeps the current finite, so no finite amount of charge can move in zero time."
+            ],
+            [
+              "Into the positive capacitor terminal, $i=(3-9)/2000=-3\\,\\mathrm{mA}$.",
+              "The capacitor starts above the source voltage. Charge therefore leaves the positive terminal."
+            ],
+            [
+              "$dv/dt=i/C=-0.003/0.000004=-750\\,\\mathrm{V/s}$.",
+              "Divide charge flow per second by charge stored per volt. This gives the initial slope only."
+            ]
+          ],
+          "check": "If the source were already at $9\\,\\mathrm{V}$, the same computation would give zero slope. With a lower source, a negative slope moves the voltage toward it."
+        }
       },
       {
         "id": "relaxation",
@@ -338,7 +625,26 @@
         "answers": [
           "12"
         ],
-        "solution": "Zero the ideal voltage source. Both resistors now go to ground, giving $R=6(3)/(6+3)=2\\,\\mathrm{k}\\Omega$. Thus $RC=2000(6\\times10^{-6})\\,\\mathrm{s}=12\\,\\mathrm{ms}$."
+        "solution": "Zero the ideal voltage source. Both resistors now go to ground, giving $R=6(3)/(6+3)=2\\,\\mathrm{k}\\Omega$. Thus $RC=2000(6\\times10^{-6})\\,\\mathrm{s}=12\\,\\mathrm{ms}$.",
+        "tutorial": {
+          "insight": "The resistor feels the gap between the capacitor and the source. When that gap halves, the current halves and the voltage changes half as fast. Equal time intervals therefore remove equal fractions of the remaining gap.",
+          "prompt": "A capacitor starts at $11\\,\\mathrm{V}$ and relaxes toward $5\\,\\mathrm{V}$ through $4\\,\\mathrm{k}\\Omega$. Its capacitance is $5\\,\\mu\\mathrm{F}$. When does it reach $7\\,\\mathrm{V}$?",
+          "steps": [
+            [
+              "$\\tau=4000\\times0.000005=0.020\\,\\mathrm{s}$.",
+              "The product of resistance and capacitance sets the time scale."
+            ],
+            [
+              "The gap must fall from $11-5=6$ to $7-5=2$ volts. Thus $e^{-t/\\tau}=1/3$.",
+              "Subtract the final voltage first because only the excess decays to zero."
+            ],
+            [
+              "$t=\\tau\\ln 3\\approx22.0\\,\\mathrm{ms}$.",
+              "The natural logarithm undoes the exponential and brings the unknown time out of the exponent."
+            ]
+          ],
+          "check": "After exactly $20\\,\\mathrm{ms}$ the voltage is $5+6/e\\approx7.21\\,\\mathrm{V}$. Reaching seven volts should take slightly longer."
+        }
       },
       {
         "id": "poles",
@@ -360,7 +666,27 @@
           "0.5",
           "1/2"
         ],
-        "solution": "Divide the characteristic equation by $0.5$ to get $(s+2)(s+8)=0$. The slower exponent is $-2\\,\\mathrm{s}^{-1}$, so $\\tau=0.5\\,\\mathrm{s}$."
+        "solution": "Divide the characteristic equation by $0.5$ to get $(s+2)(s+8)=0$. The slower exponent is $-2\\,\\mathrm{s}^{-1}$, so $\\tau=0.5\\,\\mathrm{s}$.",
+        "tutorial": {
+          "primer": "A mode is one possible time pattern in the circuit’s response. For example, two decaying terms can fall at different rates.",
+          "insight": "Each negative real root describes a possible rate of decay. A large negative value removes its contribution quickly. The slowest surviving term tells us about late behavior, even if it starts out smaller.",
+          "prompt": "A source-free series circuit has $L=1\\,\\mathrm{H}$, $R=6\\,\\Omega$ and $C=0.2\\,\\mathrm{F}$. Which charge contribution lasts longer if both are present?",
+          "steps": [
+            [
+              "In SI units, $q''+6q'+5q=0$.",
+              "The charge term uses the reciprocal of capacitance, which is five here."
+            ],
+            [
+              "Try $q=e^{st}$. Dividing by the exponential gives $s^2+6s+5=0$.",
+              "Each derivative contributes one factor of the same unknown rate. This turns the differential equation into a quadratic."
+            ],
+            [
+              "Factor as $(s+1)(s+5)=0$. With time in seconds, $e^{-t}$ outlasts $e^{-5t}$.",
+              "The first contribution loses a factor of e in one second. The other does so in just a fifth of a second."
+            ]
+          ],
+          "check": "Over one second the slow contribution keeps about $37\\%$ of its own value. The fast one keeps less than $1\\%$."
+        }
       },
       {
         "id": "double-root",
@@ -381,7 +707,26 @@
         "answers": [
           "5"
         ],
-        "solution": "Set $q=(2+Bt)e^{-3t}$. At zero the derivative is $B-6=-1$, which fixes $B=5\\,\\mathrm{A}$."
+        "solution": "Set $q=(2+Bt)e^{-3t}$. At zero the derivative is $B-6=-1$, which fixes $B=5\\,\\mathrm{A}$.",
+        "tutorial": {
+          "insight": "Two copies of the same exponential would combine into just one adjustable coefficient. Multiplying one copy by time gives a second shape that starts at zero but can change the initial slope. Now charge and current can be chosen separately.",
+          "prompt": "A critically damped circuit satisfies $q''+8q'+16q=0$ in SI units. Initially $q=0$ and $q'=2\\,\\mathrm{A}$. When does charge first stop increasing?",
+          "steps": [
+            [
+              "Since $(s+4)^2=0$, use $q=(A+Bt)e^{-4t}$.",
+              "A repeated root calls for both independent shapes, including the one multiplied by time."
+            ],
+            [
+              "$q(0)=0$ sets $A=0$. Then $q'(0)=B=2$, so $q=2te^{-4t}$.",
+              "The time factor vanishes at the start, but its derivative is one."
+            ],
+            [
+              "$q'=2e^{-4t}(1-4t)$ vanishes at $t=0.25\\,\\mathrm{s}$.",
+              "Differentiate both factors. The exponential stays positive, leaving only the bracket to set the sign."
+            ]
+          ],
+          "check": "Just before a quarter second the bracket is positive and just after it is negative. The zero marks a maximum of charge."
+        }
       },
       {
         "id": "frequency-response",
@@ -402,7 +747,26 @@
         "answers": [
           "10"
         ],
-        "solution": "The product $\\omega RC=3$, giving squared gain $1/(1+3^2)=1/10$. The squared input is $100\\,\\mathrm{V}^2$, hence the squared output is $10\\,\\mathrm{V}^2$."
+        "solution": "The product $\\omega RC=3$, giving squared gain $1/(1+3^2)=1/10$. The squared input is $100\\,\\mathrm{V}^2$, hence the squared output is $10\\,\\mathrm{V}^2$.",
+        "tutorial": {
+          "insight": "At low frequency the capacitor has time to charge nearly to the input voltage. At high frequency the source changes direction sooner, so the capacitor voltage swings less. The transition depends on how quickly the resistor lets charge through.",
+          "prompt": "An unloaded series RC circuit has $R=1\\,\\mathrm{k}\\Omega$ and $C=2\\,\\mu\\mathrm{F}$. At what positive angular frequency does the capacitor receive half the input voltage magnitude?",
+          "steps": [
+            [
+              "Compute $RC=0.002\\,\\mathrm{s}$ and write $|H|=1/\\sqrt{1+(0.002\\omega)^2}$.",
+              "The denominator has a real part of one and an imaginary part set by frequency. Their squares add when we find its magnitude."
+            ],
+            [
+              "Set $|H|=1/2$. This gives $1+(0.002\\omega)^2=4$.",
+              "A half-sized voltage requires a denominator of two. Squaring both positive sides removes the square root."
+            ],
+            [
+              "$\\omega=\\sqrt{3}/0.002\\approx866\\,\\mathrm{rad/s}$.",
+              "Choose the positive root because the question asks for a positive frequency."
+            ]
+          ],
+          "check": "At $1/(RC)=500\\,\\mathrm{rad/s}$ the magnitude is still about $0.707$. Reaching $0.5$ requires going higher."
+        }
       },
       {
         "id": "open-tests",
@@ -423,7 +787,22 @@
         "answers": [
           "7"
         ],
-        "solution": "The tests give $z_{21}=6/2=3\\,\\Omega$ and $z_{22}=15/3=5\\,\\Omega$. Thus $V_2=3(4)+5(-1)=7\\,\\mathrm{V}$."
+        "solution": "The tests give $z_{21}=6/2=3\\,\\Omega$ and $z_{22}=15/3=5\\,\\Omega$. Thus $V_2=3(4)+5(-1)=7\\,\\mathrm{V}$.",
+        "tutorial": {
+          "insight": "Each column describes what one entering current can do alone. Leaving the other port open removes one current from both equations simultaneously. Measuring both voltages then reveals two coefficients in one test.",
+          "prompt": "A linear two-port with no internal drive has port one open. Sending $2\\,\\mathrm{A}$ into port two produces $V_1=4\\,\\mathrm{V}$ and $V_2=14\\,\\mathrm{V}$. Which two parameters can we identify?",
+          "steps": [
+            [
+              "Set $I_1=0$. Then $V_1=z_{12}I_2$ and $V_2=z_{22}I_2$.",
+              "An open port blocks current. It does not force its measured voltage to zero."
+            ],
+            [
+              "$z_{12}=4/2=2\\,\\Omega$ and $z_{22}=14/2=7\\,\\Omega$.",
+              "The first index names the voltage measured. The second names the current we supplied, so both belong to column two."
+            ]
+          ],
+          "check": "Using $I_2=-1\\,\\mathrm{A}$ with port one still open would give $V_1=-2\\,\\mathrm{V}$ and $V_2=-7\\,\\mathrm{V}$. The first column still plays no role."
+        }
       },
       {
         "id": "termination",
@@ -444,7 +823,27 @@
         "answers": [
           "4"
         ],
-        "solution": "The reflected correction must equal $12-9=3\\,\\Omega$. Thus $36/(8+Z_L)=3$ in ohms, so $Z_L=12-8=4\\,\\Omega$."
+        "solution": "The reflected correction must equal $12-9=3\\,\\Omega$. Thus $36/(8+Z_L)=3$ in ohms, so $Z_L=12-8=4\\,\\Omega$.",
+        "tutorial": {
+          "primer": "The component or circuit connected across an output port is called its termination. It sets how much current can flow at a given output voltage.",
+          "insight": "An output load changes the current at port two. If that current affects the input voltage, the source can detect the load without touching it. The sign matters because current delivered to the load leaves the network.",
+          "prompt": "A two-port has $z_{11}=10$, $z_{12}=z_{21}=4$ and $z_{22}=6$ in ohms. Drive port one with $2\\,\\mathrm{A}$ and place $2\\,\\Omega$ across port two. Find the input voltage.",
+          "steps": [
+            [
+              "The output obeys $V_2=8+6I_2$ and $V_2=-2I_2$ in SI units.",
+              "One equation describes the network. The other describes the load, whose current points opposite to the entering port current."
+            ],
+            [
+              "$8+6I_2=-2I_2$ gives $I_2=-1\\,\\mathrm{A}$.",
+              "Both descriptions must give the same output voltage. The negative current confirms that the load receives current."
+            ],
+            [
+              "$V_1=10\\times2+4(-1)=16\\,\\mathrm{V}$.",
+              "Insert the signed entering current. The return contribution reduces the input voltage by four volts."
+            ]
+          ],
+          "check": "The input formula gives $Z_{in}=10-16/(6+2)=8\\,\\Omega$. At two amperes this also gives $16\\,\\mathrm{V}$."
+        }
       },
       {
         "id": "short-tests",
@@ -469,7 +868,26 @@
         "answers": [
           "-2"
         ],
-        "solution": "The determinant is $4(3)-2(2)=8\\,\\Omega^2$, so $y_{12}=-2/8\\,\\mathrm{S}$. With $V_1=0$, $I_1=(-2/8)(8)=-2\\,\\mathrm{A}$. Current exits through the short."
+        "solution": "The determinant is $4(3)-2(2)=8\\,\\Omega^2$, so $y_{12}=-2/8\\,\\mathrm{S}$. With $V_1=0$, $I_1=(-2/8)(8)=-2\\,\\mathrm{A}$. Current exits through the short.",
+        "tutorial": {
+          "insight": "A short fixes a voltage while allowing current to flow. That makes it useful when the known quantities are voltages. Inverting the impedance table answers the same question by solving the two current equations together.",
+          "prompt": "A two-port has $z_{11}=5$, $z_{22}=2$ and $z_{12}=z_{21}=1$ in ohms. Short port two and set $V_1=9\\,\\mathrm{V}$. Find both entering currents.",
+          "steps": [
+            [
+              "The determinant is $5\\times2-1\\times1=9\\,\\Omega^2$.",
+              "This nonzero value means the two voltages determine a unique pair of currents."
+            ],
+            [
+              "The first column of $Y$ is $(2/9,-1/9)$ in siemens.",
+              "Swap the diagonal entries, reverse the other signs and divide by nine. The short makes the second column multiply zero."
+            ],
+            [
+              "$I_1=(2/9)9=2\\,\\mathrm{A}$ and $I_2=(-1/9)9=-1\\,\\mathrm{A}$.",
+              "The second current leaves the network through the short, even though its voltage is zero."
+            ]
+          ],
+          "check": "Reconstruct the voltages in volts. $5(2)+1(-1)=9$ and $1(2)+2(-1)=0$, as required."
+        }
       },
       {
         "id": "cascade",
@@ -490,7 +908,26 @@
         "answers": [
           "7"
         ],
-        "solution": "Work back through the series section to get $8+6(2)=20\\,\\mathrm{V}$. The shunt draws $0.25(20)=5\\,\\mathrm{A}$, so the input supplies $5+2=7\\,\\mathrm{A}$."
+        "solution": "Work back through the series section to get $8+6(2)=20\\,\\mathrm{V}$. The shunt draws $0.25(20)=5\\,\\mathrm{A}$, so the input supplies $5+2=7\\,\\mathrm{A}$.",
+        "tutorial": {
+          "insight": "A chain matrix lets us work backward from the load. Across a series resistor the current stays fixed and voltage changes. At a parallel branch the voltage stays fixed and current changes. Which change comes first affects the next one.",
+          "prompt": "A $2\\,\\Omega$ series resistor feeds a $0.5\\,\\mathrm{S}$ parallel branch at the output. The load draws $1\\,\\mathrm{A}$ at $6\\,\\mathrm{V}$. What voltage must the input provide?",
+          "steps": [
+            [
+              "The parallel branch draws $0.5\\times6=3\\,\\mathrm{A}$.",
+              "The branch shares the load voltage. Start at the output because that voltage is known."
+            ],
+            [
+              "The series current is $1+3=4\\,\\mathrm{A}$.",
+              "Before the current splits, the series resistor must carry both the load current and the parallel branch current."
+            ],
+            [
+              "$V_1=6+2\\times4=14\\,\\mathrm{V}$.",
+              "Add back the resistor drop to move from the output toward the input."
+            ]
+          ],
+          "check": "The first chain row is $(1+2\\times0.5,2)=(2,2)$ in SI units. It gives $2\\times6+2\\times1=14$ volts."
+        }
       },
       {
         "id": "loaded-gain",
@@ -511,7 +948,26 @@
         "answers": [
           "8"
         ],
-        "solution": "The inverse gain is $2+4/12+2(0.25+1/12)=3$. Thus $V_2=8\\,\\mathrm{V}$. Checking back gives $I_2=2/3\\,\\mathrm{A}$, $I_1=8/3\\,\\mathrm{A}$ and $V_1=56/3\\,\\mathrm{V}$, consistent with the supply."
+        "solution": "The inverse gain is $2+4/12+2(0.25+1/12)=3$. Thus $V_2=8\\,\\mathrm{V}$. Checking back gives $I_2=2/3\\,\\mathrm{A}$, $I_1=8/3\\,\\mathrm{A}$ and $V_1=56/3\\,\\mathrm{V}$, consistent with the supply.",
+        "tutorial": {
+          "insight": "The network draws current before any of it reaches the load. That full input current passes through the source resistance. A parallel branch can therefore reduce the output voltage even when there is no series resistor inside the network.",
+          "prompt": "A source with $E=15\\,\\mathrm{V}$ and $R_s=2\\,\\Omega$ feeds a parallel branch of $0.1\\,\\mathrm{S}$ and a load of $5\\,\\Omega$ across the same terminals. What fraction of $E$ reaches the load?",
+          "steps": [
+            [
+              "$I_1=0.1V_2+V_2/5=0.3V_2$ in SI units.",
+              "Both branches share the output voltage. Their currents add at the source terminal."
+            ],
+            [
+              "$E=V_2+2(0.3V_2)=1.6V_2$.",
+              "The input and output share the same node, but the internal resistance still drops voltage before that node."
+            ],
+            [
+              "$V_2/E=1/1.6=0.625$, so $V_2=9.375\\,\\mathrm{V}$.",
+              "The gain is output divided by source voltage, so we take the reciprocal of the factor just found."
+            ]
+          ],
+          "check": "The two branch currents total $0.9375+1.875=2.8125\\,\\mathrm{A}$. Their source drop is $5.625\\,\\mathrm{V}$, exactly the difference between $15$ and $9.375$ volts."
+        }
       }
     ]
   },

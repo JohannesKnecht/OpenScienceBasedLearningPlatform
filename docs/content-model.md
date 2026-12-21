@@ -37,7 +37,9 @@ The optional `fields` array groups existing courses into suggested plans. Each e
 
 The compiler places the full catalog in `tracks[0]` and each `fields[i]` in `tracks[i + 1]` with the tag `first-semester`. Courses retain their original `trackId`. The [field picker](../frontend/src/components/FieldPicker.vue) uses each plan’s `courseIds` to show the selected courses. Adding courses combines their prerequisite paths across the catalog. Shared skills keep the same progress.
 
-## Short university modules
+The public catalog uses one card and one set of actions for every course. Fields can assign each shared course a suggested term with a `semesters` object keyed by course ID. This is a property of the plan. The same course can appear in different terms across programs without fragmenting progress. The compiler checks that the assignment covers the group, that the first semester exists and that every required course appears in a prior term. School grades keep their own labels. The historical `first-semester` tag is used to find study programs in older workspaces.
+
+## Courses in a study program
 
 The optional `programs` mapping associates a field ID with one JSON bank, such as [electrical engineering](../content/programs/ee.json). The compiler adds `fieldId` to each record and collects them in `degreeModules`. The original record remains a closing case. The public catalog requires a teaching sequence for every record, including the later study stages.
 
@@ -50,7 +52,28 @@ The session prioritizes earlier modules within a selection. Learners can enter a
 
 ### Teaching sequences
 
-The manifest's `bachelor` field maps each field of study to a course bank. This historical key covers all stages, including graduate study and the school track. A record gives the title, outcome and ordered `units`. Keep the unit ID stable. Each learner gets the full set of new cards (`unit:<module>:<unit>:<position>`), one worked example and a separate typed problem. The answer list contains short plain-text forms. Use KaTeX for mathematics in prompts and solutions. Reordering lessons preserves their IDs and schedules.
+The manifest's `bachelor` field maps each field of study to a course bank. This historical key covers all stages, including graduate study and the school track. A record gives the title, outcome and ordered `units`. Keep the unit ID stable. Each learner gets the full set of new cards (`unit:<module>:<unit>:<position>`), the lesson and a separate typed problem. The answer list contains short plain-text forms. Use KaTeX for mathematics in prompts and solutions. Reordering lessons preserves their IDs and schedules.
+
+### Guided examples
+
+Write `lesson` as a standalone explanation. Give the learner the principle, assumptions and a mental picture before solving a particular problem. New study units also include a `tutorial` object. Here is a small example for a lesson on averages.
+
+```json
+{
+  "primer": "A litre measures volume. A flow rate in litres per minute tells us how much water passes in a minute.",
+  "insight": "Imagine collecting all the water in a tank and pouring it out evenly over the same time. That steady rate is the average, even if the tap stopped for a while.",
+  "prompt": "A tap delivers 12 litres in the first two minutes and nothing for one more minute. What is its average rate over the whole interval?",
+  "steps": [
+    ["Count 2 + 1 = 3 minutes.", "The question includes the pause. The clock kept running while the tap was closed."],
+    ["Divide 12 litres by 3 minutes to get 4 litres per minute.", "Dividing shares all the water equally across those three minutes."]
+  ],
+  "check": "At 4 litres per minute for 3 minutes the tank gains 12 litres. Using only the two active minutes would predict 18 litres over three minutes."
+}
+```
+
+The optional `primer` appears before the main explanation. The insight and worked example come after it. Use two to five pairs of action and reason, followed by an independent check. Keep the exercise and delayed problem distinct. The browser hides all teaching material during the scheduled attempt. Browse mode shows the reasoning immediately.
+
+`content/compact-lessons.json` lists older public units that still need this work. Remove an ID when expanding that lesson. The build catches an omitted tutorial on a new unit, an accidental removal of a finished example and a stale entry. External workspaces can continue to load older units.
 
 The optional `reviewProblems` bank supplies an alternative problem with a task, accepted answers and solution, keyed by `<module>:<unit>`. Without one, the same task returns without its example. Each `programExams` file maps a module to worked applications and a final problem. Its targets are local lesson IDs. These are open practice problems with self-checks. The [authoring guide](course-quality.md#check-each-first-use) explains the separate terminology policy.
 

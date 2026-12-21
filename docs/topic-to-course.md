@@ -78,11 +78,23 @@ The blind packet covers typed questions and review variants. A second solver sup
 
 ### Interpret the goal report
 
-For each outcome, Course Lab tests whether all named lessons exist, all have a registered introduction, all offer a separately worded review, and at least one is targeted in an application or final. These are structural checks. Inspect the quoted passage and solve the exercise yourself to judge the actual relationship. A count of zero in the first column can mean a single step is missing in each group.
+For each outcome, Course Lab tests whether all named lessons exist, all have a registered term introduction, all have their own explanation and worked steps with reasons, all offer a separately worded review, and at least one is targeted in an application or final. These are structural checks. Inspect the quoted passage and solve the exercise yourself to judge the actual relationship. A count of zero in the first column can mean a single step is missing in each group.
 
 Start with `nextSteps`. Resolve missing teaching steps first, prioritizing those shared by several outcomes. Then check explanations and vary the reviews. Finally add a new problem in which the learner has to choose the method. A new task that changes only numbers cannot satisfy the review check. Unrelated material cannot increase these counts. Check `outsideGoal` to see what the goals omit.
 
-The comparison lists each criterion gained and lost. A regression fails even if the total increased. Use `--strict` to require all four criteria for every named outcome. CI runs this on the published goal examples. During development keep incomplete goals in a working file. Recheck a different discipline before changing how evidence is counted.
+The comparison lists each criterion gained and lost. A regression fails even if the total increased. Use `--strict` to require all five criteria for every named outcome. CI runs this on the published goal examples. During development keep incomplete goals in a working file. Recheck a different discipline before changing how evidence is counted.
+
+## Review the teaching itself
+
+A vocabulary entry says where a word first appears. It cannot show that the learner has a useful mental model. The report separates `introduced` from `explained`. The latter requires a compiled [guided example](content-model.md#guided-examples) for every linked unit. Older snapshots lacking this information receive no credit for it.
+
+1. State the problem a rule solves. Explain where the rule comes from, when it applies and one tempting mistake.
+2. Use a different situation for the worked example. Before revealing each step, ask a reader what they would do next and why. If their first obstacle is notation, introduce it before that point. If they cannot justify a move, explain the missing link.
+3. Check the result using units, a second representation, a counterexample or a limiting case. Then hide the example and ask for an independent attempt.
+4. Save the failure as a test. Compare both reports using the same goal. Also run the improved rule on a second discipline. Check a sample of non-flagged lessons for missed defects.
+5. Review the later attempt separately. A learner who recalls the earlier answer but fails under a small change in assumptions has identified a missing task. Add it and rerun the blind review.
+
+A count measures the presence of evidence. Establishing that learners retain and transfer the idea needs actual learner observations. Do not equate agreement between models with that result.
 
 ## Split the work and repeat
 

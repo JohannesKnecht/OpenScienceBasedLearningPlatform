@@ -22,7 +22,22 @@
         "answers": [
           "240"
         ],
-        "solution": "There are $120(4)=480$ bond ends. Each bond contributes two ends, so the region contains $480/2=240$ distinct bonds. Periodicity avoids dangling ends at an external surface."
+        "solution": "There are $120(4)=480$ bond ends. Each bond contributes two ends, so the region contains $480/2=240$ distinct bonds. Periodicity avoids dangling ends at an external surface.",
+        "tutorial": {
+          "insight": "A bond shared between two atoms can be counted from either end. If the ends are different species and every bond joins unlike atoms, counting from just one species gives the total directly.",
+          "prompt": "An ideal network contains twelve A atoms, each bonded to three B atoms. Each B bonds to two A atoms. There are no other bonds. How many B atoms does the network contain?",
+          "steps": [
+            [
+              "Count $12(3)=36$ bonds from the A atoms.",
+              "Each bond starts at exactly one A atom, so this count includes every bond once."
+            ],
+            [
+              "Divide by two to find $36/2=18$ B atoms.",
+              "The 36 ends on the B side come in pairs on each B atom."
+            ]
+          ],
+          "check": "Counting from both sides gives $12(3)+18(2)=72$ bond ends. Pairing those ends gives the original 36 bonds."
+        }
       },
       {
         "id": "energy-reference",
@@ -44,7 +59,27 @@
           "0.5",
           "0.50"
         ],
-        "solution": "The first model has cohesion $32/8=4$ eV per atom. The second gives $54/12=4.5$ eV per atom. The difference is $0.5$ eV per atom."
+        "solution": "The first model has cohesion $32/8=4$ eV per atom. The second gives $54/12=4.5$ eV per atom. The difference is $0.5$ eV per atom.",
+        "tutorial": {
+          "primer": "A crystal is a solid with a repeating arrangement of atoms. Different uniform forms of a material are called phases. Energy here is measured in electronvolts (eV). One electronvolt is about $1.60\\times10^{-19}$ joules.",
+          "insight": "The zero on an energy scale can be moved without changing the energy needed to separate a solid. Shift the reference for each atom and the total for the whole crystal by consistent amounts.",
+          "prompt": "A model crystal of four identical atoms has total energy $-28$ eV. One isolated atom has energy $-3$ eV on the same scale. What will the crystal’s total energy be if each isolated atom is assigned zero instead?",
+          "steps": [
+            [
+              "The four separated atoms originally have energy $4(-3)=-12$ eV.",
+              "The comparison must involve the same number of atoms on each side."
+            ],
+            [
+              "Subtract this reference from the crystal energy to get $-28-(-12)=-16$ eV.",
+              "This shifts the separated atoms to zero while keeping their energy difference from the crystal unchanged."
+            ],
+            [
+              "The cohesive energy is $16/4=4$ eV per atom.",
+              "The positive cost to separate the crystal is the rise from $-16$ eV to zero, shared among four atoms."
+            ]
+          ],
+          "check": "On the original scale each crystal atom had energy $-7$ eV. Raising it to $-3$ eV costs the same $4$ eV."
+        }
       },
       {
         "id": "ionic-force",
@@ -65,7 +100,23 @@
         "answers": [
           "4"
         ],
-        "solution": "The separation ratio is $0.30/0.20=1.5$. The force changes by $1/1.5^2$, so the new magnitude is $9/2.25=4$ nN. This excludes the repulsive contribution."
+        "solution": "The separation ratio is $0.30/0.20=1.5$. The force changes by $1/1.5^2$, so the new magnitude is $9/2.25=4$ nN. This excludes the repulsive contribution.",
+        "tutorial": {
+          "primer": "We measure tiny distances in nanometres (nm) and tiny forces in nanonewtons (nN). Each is a billionth of a metre or a newton respectively. Attraction pulls atoms together. Repulsion pushes them apart when the regions occupied by their electrons overlap too strongly.",
+          "insight": "Two large forces can nearly cancel. For stability we must know how their balance changes after a small displacement, because a zero net force by itself tells us nothing about the direction of recovery.",
+          "prompt": "At separation $r_0$ the attractive and repulsive forces each have magnitude $8$ nN. At $0.8r_0$ the repulsion rises to $16$ nN. Using the inverse-square law for attraction, which way does the pair move if released there?",
+          "steps": [
+            [
+              "The new attraction is $8/(0.8)^2=12.5$ nN.",
+              "The shorter distance strengthens attraction by the square of the inverse distance ratio."
+            ],
+            [
+              "Take increasing separation as positive. The net force is $16-12.5=3.5$ nN.",
+              "Repulsion acts outward and attraction acts inward. The positive result means the pair begins to move apart."
+            ]
+          ],
+          "check": "The pair begins on the compressed side and moves back toward $r_0$. Checking the stretched side as well would be needed to establish stability on both sides."
+        }
       },
       {
         "id": "bond",
@@ -86,7 +137,27 @@
         "answers": [
           "60"
         ],
-        "solution": "Rearrange to $k=2U/(\\Delta r)^2$. Substitution gives $2.4\\times10^{-20}/(4\\times10^{-22})=60$ N/m."
+        "solution": "Rearrange to $k=2U/(\\Delta r)^2$. Substitution gives $2.4\\times10^{-20}/(4\\times10^{-22})=60$ N/m.",
+        "tutorial": {
+          "primer": "For energy $U$ at separation $r$, the derivative $U'(r)$ measures how quickly energy changes with distance. Its own derivative $U''(r)$ measures how the slope changes. At a stable balance, called equilibrium, the restoring force for a small change $\\Delta r$ in separation is approximately $-k\\Delta r$, where stiffness $k$ measures force per unit change in length.",
+          "insight": "The slope of an energy curve tells you which way a pair is pushed. How quickly that slope changes near the bottom tells you how stiff the bond feels under a small displacement.",
+          "prompt": "Two ideal bonds near their minima have stiffnesses of $20$ and $60$ newtons per metre. Both are compressed by $0.005$ nm. Find the force on each, taking increasing separation as positive.",
+          "steps": [
+            [
+              "The displacement is $\\Delta r=-5\\times10^{-12}$ metres.",
+              "Compression shortens the separation. One nanometre is $10^{-9}$ metres."
+            ],
+            [
+              "For the first bond, $-k\\Delta r=+1.0\\times10^{-10}$ newtons.",
+              "The force opposes the change in separation. The two negative signs give an outward force."
+            ],
+            [
+              "The second force is $+3.0\\times10^{-10}$ newtons.",
+              "The stiffness is three times as large for the same displacement, so it takes three times as much force to hold this compression."
+            ]
+          ],
+          "check": "Releasing the compression takes $\\Delta r$ back toward zero. Both forces then fall toward zero even though the two stiffnesses are different."
+        }
       },
       {
         "id": "minimum",
@@ -107,7 +178,27 @@
         "answers": [
           "0.354"
         ],
-        "solution": "The equilibrium condition is $r_0^4=5B/A=0.015625$ nm⁴. Its positive fourth root is $0.353553$ nm, which rounds to $0.354$ nm."
+        "solution": "The equilibrium condition is $r_0^4=5B/A=0.015625$ nm⁴. Its positive fourth root is $0.353553$ nm, which rounds to $0.354$ nm.",
+        "tutorial": {
+          "primer": "In a fraction, the numerator sits above the line and the denominator below. At a stationary point the first derivative is zero.",
+          "insight": "An equilibrium is stable when a small push in either direction raises the energy. A positive second derivative at a stationary point captures that upward bending of the energy curve.",
+          "prompt": "Use a common set of distance and energy units in which $U(r)=-4/r+2/r^2$ for $r>0$. Find the equilibrium and use the direction of force on either side to test its stability.",
+          "steps": [
+            [
+              "Differentiate to get $U'(r)=4/r^2-4/r^3=4(r-1)/r^3$.",
+              "The slope determines the force. Writing it over one denominator makes the sign easy to read."
+            ],
+            [
+              "The slope vanishes at $r=1$.",
+              "The denominator stays positive at every allowed distance, so only the numerator can vanish."
+            ],
+            [
+              "Below one the slope is negative, so the force is outward. Above one the force is inward.",
+              "The force is the negative slope. Both directions lead back toward $r=1$, making this a stable equilibrium."
+            ]
+          ],
+          "check": "The energy at $r=1$ is $-2$. At $r=0.5$ it is zero and at $r=2$ it is $-1.5$. Moving either way raises the energy."
+        }
       },
       {
         "id": "bond-network",
@@ -128,7 +219,26 @@
         "answers": [
           "30"
         ],
-        "solution": "Rearrange $E=k/a$ to $k=Ea$. Multiplication gives $(120\\times10^9)(0.25\\times10^{-9})=30$ N/m. The resulting dimensions are force per length."
+        "solution": "Rearrange $E=k/a$ to $k=Ea$. Multiplication gives $(120\\times10^9)(0.25\\times10^{-9})=30$ N/m. The resulting dimensions are force per length.",
+        "tutorial": {
+          "insight": "The axial force of a single chain depends on its bond extension. The stress of an entire sample also depends on how many such chains can fit across its area.",
+          "prompt": "Two square arrays have identical vertical bonds of length $a$ and stiffness $k$. The spacing between chains is $a$ in the first array and $2a$ in the second. How do their axial moduli compare?",
+          "steps": [
+            [
+              "At strain $\\epsilon$, each chain in either array carries force $ka\\epsilon$.",
+              "Strain is extension divided by original length. The vertical length stays the same in both arrays."
+            ],
+            [
+              "The area per chain changes from $a^2$ to $(2a)^2=4a^2$.",
+              "Doubling the sideways spacing in two directions places one quarter as many chains in the same area."
+            ],
+            [
+              "The second modulus is $k/(4a)$, one quarter of the first.",
+              "Divide the chain force by its area to get stress, then divide stress by the common strain."
+            ]
+          ],
+          "check": "A square of side $2a$ contains four effective chains in the first repeating array and one in the second. Its total force at the same strain therefore falls by a factor of four."
+        }
       },
       {
         "id": "basis",
@@ -150,7 +260,27 @@
           "12",
           "twelve"
         ],
-        "solution": "Each motif contributes three atoms. Multiplying by the four effective lattice points gives four A and eight B atoms, twelve in total."
+        "solution": "Each motif contributes three atoms. Multiplying by the four effective lattice points gives four A and eight B atoms, twelve in total.",
+        "tutorial": {
+          "primer": "A translation shifts every atom by the same amount in the same direction. A cell is a region that repeats to fill the crystal. If a point lies on a shared edge or face, divide its count equally among the cells meeting there.",
+          "insight": "To test a translation, shift the whole pattern by the same distance. Every occupied position must land on the correct kind of atom, including those inside a repeating group.",
+          "prompt": "An infinite row has equally spaced sites $0.20$ nm apart with species repeating A, A, B. What is its shortest positive lattice translation, and what basis can be attached to it?",
+          "steps": [
+            [
+              "Try shifts of one and two sites. Each takes a B site to an A site.",
+              "A translation that exchanges the species changes the decorated row."
+            ],
+            [
+              "Shift by three sites, giving $3(0.20)=0.60$ nm.",
+              "Each group of three is identical, and no shorter positive shift worked."
+            ],
+            [
+              "Choose A at zero, A at $0.20$ nm and B at $0.40$ nm as the basis.",
+              "Repeating these positions every $0.60$ nm recreates all the sites. The next A starts the next group."
+            ]
+          ],
+          "check": "Two translations span $1.20$ nm and contain six sites when the right endpoint is left to the next interval. Their sequence is A, A, B, A, A, B."
+        }
       },
       {
         "id": "primitive",
@@ -172,7 +302,27 @@
           "5",
           "five"
         ],
-        "solution": "The primitive area is $\\lvert3(3)-1(1)\\rvert=8$ nm². The larger region covers $40/8=5$ primitive areas regardless of its boundary shape."
+        "solution": "The primitive area is $\\lvert3(3)-1(1)\\rvert=8$ nm². The larger region covers $40/8=5$ primitive areas regardless of its boundary shape.",
+        "tutorial": {
+          "primer": "In a plane, a vector $(x,y)$ specifies a move with horizontal and vertical coordinates. Two moves in different, nonparallel directions form the sides of a parallelogram, a shape with opposite sides parallel. The signed area formula $a_xb_y-a_yb_x$ is called their determinant.",
+          "insight": "Changing the tilt of a cell can leave its area unchanged. Whether a cell is primitive depends on the number of lattice points represented after sharing its edges, rather than the apparent simplicity of its outline.",
+          "prompt": "In a planar lattice the primitive vectors are $(2,0)$ and $(1,2)$ nm. Does a region built with vectors $(2,0)$ and $(0,4)$ nm describe one primitive area or several?",
+          "steps": [
+            [
+              "The primitive area is $|2(2)-0(1)|=4$ square nanometres.",
+              "The first vector provides a base of two nanometres, and the second rises two above that base."
+            ],
+            [
+              "The proposed region is a rectangle of area $2(4)=8$ square nanometres.",
+              "The proposed edges are perpendicular but have different lengths."
+            ],
+            [
+              "The area ratio is $8/4=2$.",
+              "The rectangle contains two primitive areas. It repeats because $(0,4)=2(1,2)-(2,0)$ is a lattice translation."
+            ]
+          ],
+          "check": "The four corners together contribute one lattice point and the interior point $(1,2)$ contributes another. This agrees with the area ratio."
+        }
       },
       {
         "id": "fractional",
@@ -193,7 +343,23 @@
         "answers": [
           "0.361"
         ],
-        "solution": "The actual offsets are $0.2$ and $0.3$ nm along perpendicular directions. Separation is $\\sqrt{0.2^2+0.3^2}=0.360555$ nm, rounded to $0.361$ nm."
+        "solution": "The actual offsets are $0.2$ and $0.3$ nm along perpendicular directions. Separation is $\\sqrt{0.2^2+0.3^2}=0.360555$ nm, rounded to $0.361$ nm.",
+        "tutorial": {
+          "primer": "Cartesian coordinates give distances with signs along perpendicular axes, one for each direction. Cell edges need not be perpendicular.",
+          "insight": "A fractional coordinate records how much of a cell vector to follow. Fractions can be negative or exceed one when you choose a copy in a neighbouring cell.",
+          "prompt": "A rectangular cell has edges $0.8$, $0.6$ and $0.4$ nm. Which point inside the original cell is equivalent to fractional position $(1.25,-0.5,0.75)$? Give its distances along the three axes.",
+          "steps": [
+            [
+              "Subtract one from the first fraction and add one to the second, giving $(0.25,0.5,0.75)$.",
+              "Whole steps along cell vectors move between equivalent positions. Each new coordinate lies between zero and one."
+            ],
+            [
+              "Multiply by the corresponding lengths to get $(0.20,0.30,0.30)$ nm.",
+              "The edges are perpendicular and lie along the three axes, so each fraction scales its own axis length."
+            ]
+          ],
+          "check": "The original position was $(1.00,-0.30,0.30)$ nm. Its difference from the new one is one full first edge and one negative second edge."
+        }
       },
       {
         "id": "periodic",
@@ -215,7 +381,27 @@
           "0.180",
           "0.18"
         ],
-        "solution": "Direct differences $(-0.80,0.70,0)$ reduce to $(0.20,-0.30,0)$. Multiplying the norm by edge length gives $0.50\\sqrt{0.13}=0.18028$ nm, or $0.180$ nm."
+        "solution": "Direct differences $(-0.80,0.70,0)$ reduce to $(0.20,-0.30,0)$. Multiplying the norm by edge length gives $0.50\\sqrt{0.13}=0.18028$ nm, or $0.180$ nm.",
+        "tutorial": {
+          "primer": "A vector's norm here is its length. In perpendicular coordinates, square its components, add them and take the square root.",
+          "insight": "The edge of a cell is a choice of where to stop drawing. An atom just beyond that edge may be a closer copy of a neighbour than the one drawn inside.",
+          "prompt": "Two points in a rectangular periodic cell have fractions $(0.10,0.20)$ and $(0.85,0.20)$. The first edge is $1.2$ nm. What is the shortest signed displacement along it from the first point to the second?",
+          "steps": [
+            [
+              "The direct fractional change is $0.85-0.10=0.75$.",
+              "Both points have the same second coordinate, so only the first edge matters."
+            ],
+            [
+              "Use the copy one cell to the left. Its fractional change is $0.75-1=-0.25$.",
+              "The size of this change is smaller than $0.75$. Further copies lie farther away."
+            ],
+            [
+              "The signed displacement is $-0.25(1.2)=-0.30$ nm.",
+              "The negative sign says to move toward decreasing first coordinate. The distance is positive $0.30$ nm."
+            ]
+          ],
+          "check": "The two routes around a full repeat have lengths $0.30$ and $0.90$ nm, which add to the edge length of $1.2$ nm."
+        }
       },
       {
         "id": "symmetry",
@@ -237,7 +423,27 @@
           "3",
           "three"
         ],
-        "solution": "A $60^\\circ$ turn swaps species. The first matching turn is $120^\\circ$, so the order is $360/120=3$. The identity, $120^\\circ$ and $240^\\circ$ all preserve the pattern."
+        "solution": "A $60^\\circ$ turn swaps species. The first matching turn is $120^\\circ$, so the order is $360/120=3$. The identity, $120^\\circ$ and $240^\\circ$ all preserve the pattern.",
+        "tutorial": {
+          "primer": "A regular polygon has equal sides and equal angles. Each corner is a vertex. A regular hexagon has six corners and a regular octagon has eight. The identity turn leaves every point where it started.",
+          "insight": "A single distinctive site can rule out most rotations. Track where it would land before checking all the other sites. Any successful rotation must put the same species there.",
+          "prompt": "A square has A on three corners, B on the fourth corner and C at the centre. What is its rotational order about the axis perpendicular to the square through C?",
+          "steps": [
+            [
+              "Consider $0^\\circ$, $90^\\circ$, $180^\\circ$ and $270^\\circ$.",
+              "Only these angles in one revolution take square corners back to square corners. The central C stays fixed for all of them."
+            ],
+            [
+              "Each nonzero candidate moves B to a corner occupied by A.",
+              "Only one corner carries B, so the entire pattern can match only if B returns to that corner."
+            ],
+            [
+              "The order is one.",
+              "Only the unchanged orientation survives. A full turn repeats this orientation."
+            ]
+          ],
+          "check": "If the B site were replaced by A, all four candidate rotations would work. The central C alone places no restriction on the square’s rotations."
+        }
       },
       {
         "id": "shells",
@@ -258,7 +464,27 @@
         "answers": [
           "26"
         ],
-        "solution": "The first shell contains six and the second twelve. Three independent signs in the third give $2^3=8$ more. Thus the total is $6+12+8=26$."
+        "solution": "The first shell contains six and the second twelve. Three independent signs in the third give $2^3=8$ more. Thus the total is $6+12+8=26$.",
+        "tutorial": {
+          "primer": "A simple cubic lattice repeats a cube with sites only at its corners. Permuting coordinates means changing their order.",
+          "insight": "Equal distance does not require the same direction. Group sites by their squared distance first, then count the choices of axes and signs that produce that distance.",
+          "prompt": "In a simple cubic solid, how many sites lie exactly $2a$ from a chosen atom, where $a$ is the edge length?",
+          "steps": [
+            [
+              "Write an offset as $(i,j,k)a$ with integer coordinates. The distance condition gives $i^2+j^2+k^2=4$.",
+              "Squaring the length and dividing by $a^2$ removes the square root and leaves a counting problem."
+            ],
+            [
+              "One coordinate must have magnitude two and the others must vanish.",
+              "If all three magnitudes were at most one, the largest sum would be three. A single square of four uses the whole allowance."
+            ],
+            [
+              "Choose one of three axes and one of two signs, giving $3(2)=6$ sites.",
+              "The two zero coordinates have no separate sign choices."
+            ]
+          ],
+          "check": "Moving two edges along each of the positive and negative directions of the three axes reaches six sites. A diagonal move of two edges on one axis and one on another would be too long."
+        }
       },
       {
         "id": "neighbours",
@@ -279,7 +505,27 @@
         "answers": [
           "0.139"
         ],
-        "solution": "The nearest spacing is two radii. Thus $r=\\sqrt3(0.32)/4\\approx0.13856$ nm, which rounds to $0.139$ nm."
+        "solution": "The nearest spacing is two radii. Thus $r=\\sqrt3(0.32)/4\\approx0.13856$ nm, which rounds to $0.139$ nm.",
+        "tutorial": {
+          "primer": "A hard sphere models an atom as a solid ball. Its radius is the distance from centre to surface. Its diameter is twice its radius. When identical spheres touch, their centres are one diameter apart.",
+          "insight": "A corner atom belongs to several adjoining cubes. A centre atom is especially convenient for counting because its nearest neighbours lie at the eight corners of just one cube.",
+          "prompt": "A simple cubic crystal and a body-centred cubic crystal share the same edge $a=0.40$ nm. Which has the shorter nearest distance and by how much?",
+          "steps": [
+            [
+              "The simple cubic distance is $0.40$ nm.",
+              "Its nearest neighbour lies one complete edge from a corner site."
+            ],
+            [
+              "For the body-centred cell use $\\sqrt{3}(0.40)/2\\approx0.3464$ nm.",
+              "From the centre to a corner the offset is $0.20$ nm along each of the three perpendicular axes."
+            ],
+            [
+              "The body-centred distance is shorter by about $0.0536$ nm.",
+              "Subtract the shorter centre-to-corner distance from the full edge length."
+            ]
+          ],
+          "check": "The squared distances are $3(0.20)^2=0.12$ and $0.40^2=0.16$ square nanometres. The body-centred value is indeed smaller."
+        }
       },
       {
         "id": "faces",
@@ -300,7 +546,22 @@
         "answers": [
           "0.039"
         ],
-        "solution": "The edge is $\\sqrt2(0.24)=0.3394$ nm. Cubing the unrounded edge gives about $0.03910$ nm³, hence $0.039$ nm³."
+        "solution": "The edge is $\\sqrt2(0.24)=0.3394$ nm. Cubing the unrounded edge gives about $0.03910$ nm³, hence $0.039$ nm³.",
+        "tutorial": {
+          "insight": "An atom at the centre of a cube face belongs to the plane of that face. From a corner, the nearest step to it lies along half of a face diagonal, which leaves one coordinate unchanged.",
+          "prompt": "In a face-centred cubic solid, how many nearest neighbours of a corner lie in the same horizontal plane, and how are they arranged for an edge of $0.60$ nm?",
+          "steps": [
+            [
+              "Keep the vertical coordinate zero. The other two offsets must each have magnitude $0.30$ nm.",
+              "A nearest step needs two half-edge components. The same-plane condition fixes which component vanishes."
+            ],
+            [
+              "Choose both signs independently to obtain four neighbours at $(\\pm0.30,\\pm0.30,0)$ nm.",
+              "Each horizontal direction admits a positive or a negative step. The four combinations mark a square around the corner."
+            ]
+          ],
+          "check": "Each of the four distances is $\\sqrt{0.30^2+0.30^2}\\approx0.424$ nm, matching $0.60/\\sqrt{2}$ for a nearest step."
+        }
       },
       {
         "id": "layers",
@@ -321,7 +582,27 @@
         "answers": [
           "4"
         ],
-        "solution": "A returns every three layers. Layers 4, 7, 10 and 13 are the four repeats within the stack."
+        "solution": "A returns every three layers. Layers 4, 7, 10 and 13 are the four repeats within the stack.",
+        "tutorial": {
+          "primer": "In a triangular layer, three adjacent atomic centres form an equal-sided triangle. The space between them is a hollow where a sphere in the next layer can rest. Close packing fits spheres into such hollows to leave little unused space.",
+          "insight": "Two adjacent close-packed layers can look identical in two different stacks. The choice made by the third layer reveals whether its spheres line up vertically with the first.",
+          "prompt": "A stack begins with layers A and B. In a repeating pattern the fourth layer is the first later layer whose centres lie directly above those in the first. Which ideal stacking pattern fits, and where does the next A layer occur?",
+          "steps": [
+            [
+              "Test AB repetition. Its first four layers would be A, B, A, B.",
+              "The third layer would already line up with the first, which conflicts with the observation."
+            ],
+            [
+              "Test ABC repetition. Its first four layers are A, B, C, A.",
+              "The third position is different from both earlier ones and the fourth returns to A. This is cubic close packing."
+            ],
+            [
+              "The next A occurs at layer $4+3=7$.",
+              "The pattern repeats after three steps from any layer."
+            ]
+          ],
+          "check": "Writing seven layers gives A, B, C, A, B, C, A. Both returns are separated by the same three layer spacings."
+        }
       },
       {
         "id": "layer-height",
@@ -343,7 +624,27 @@
           "0.980",
           "0.98"
         ],
-        "solution": "Five planes span four intervals. Each interval is $0.30\\sqrt{2/3}$ nm, giving $4(0.30)\\sqrt{2/3}=0.9798$ nm, about $0.980$ nm."
+        "solution": "Five planes span four intervals. Each interval is $0.30\\sqrt{2/3}$ nm, giving $4(0.30)\\sqrt{2/3}=0.9798$ nm, about $0.980$ nm.",
+        "tutorial": {
+          "primer": "A regular tetrahedron has a triangular base and a fourth corner above its centre, called the apex. All six edges have equal length.",
+          "insight": "A sphere resting in a triangular hollow sits lower than it would directly above another sphere. The line between touching centres tilts, so only part of its length contributes to the vertical rise.",
+          "prompt": "Compare three close-packed layers of spheres of diameter $0.36$ nm with three layers placed directly over one another. How much smaller is the distance from the bottom centre plane to the top centre plane in the close-packed stack?",
+          "steps": [
+            [
+              "For vertical alignment two gaps give $2(0.36)=0.72$ nm.",
+              "Three centre planes define two intervals, each one full diameter high when the contacts are vertical."
+            ],
+            [
+              "For close packing the two gaps give $2(0.36)\\sqrt{2/3}\\approx0.588$ nm.",
+              "Each contact still spans a diameter, but the triangular hollow introduces a horizontal offset."
+            ],
+            [
+              "The decrease is $0.72-0.588\\approx0.132$ nm.",
+              "The same number of planes is compared in both stacks."
+            ]
+          ],
+          "check": "The close-packed distance is about $82\\%$ of the vertically aligned distance, agreeing with the geometric factor $\\sqrt{2/3}$."
+        }
       },
       {
         "id": "packing",
@@ -365,7 +666,26 @@
           "0.260",
           "0.26"
         ],
-        "solution": "The occupied fraction is $4(4\\pi/3)(\\sqrt2/4)^3=\\pi/(3\\sqrt2)\\approx0.74048$. Its complement is approximately $0.25952$, rounding to $0.260$."
+        "solution": "The occupied fraction is $4(4\\pi/3)(\\sqrt2/4)^3=\\pi/(3\\sqrt2)\\approx0.74048$. Its complement is approximately $0.25952$, rounding to $0.260$.",
+        "tutorial": {
+          "insight": "The packing factor compares volumes, so a change in sphere radius enters three times as a length factor. A fixed cell can lose a substantial occupied fraction after a small reduction in radius.",
+          "prompt": "A simple cubic cell contains one effective sphere. Keep the cell edge $a$ fixed and reduce the sphere radius from $a/2$ to $0.4a$. What fraction of the original occupied volume remains?",
+          "steps": [
+            [
+              "The new radius divided by the old is $0.4a/(0.5a)=0.8$.",
+              "Dividing the lengths removes the common cell scale."
+            ],
+            [
+              "Cube the ratio to get $0.8^3=0.512$.",
+              "Sphere volume is proportional to the cube of radius. The number of spheres and the cell volume remain unchanged."
+            ],
+            [
+              "The spheres retain $51.2\\%$ of their original occupied volume.",
+              "The comparison uses the original sphere volume as the denominator, so this percentage is relative to that volume."
+            ]
+          ],
+          "check": "The new fraction of the entire cell is $(4\\pi/3)(0.4)^3\\approx0.268$. Dividing it by the original fraction $\\pi/6$ gives $0.512$."
+        }
       },
       {
         "id": "rows",
@@ -386,7 +706,26 @@
         "answers": [
           "3.61"
         ],
-        "solution": "Two half corners and one interior centre give two atoms along $\\sqrt3(0.32)$ nm. The density is $2/(\\sqrt3\\cdot0.32)=3.6084$ atoms per nm, rounded to $3.61$."
+        "solution": "Two half corners and one interior centre give two atoms along $\\sqrt3(0.32)$ nm. The density is $2/(\\sqrt3\\cdot0.32)=3.6084$ atoms per nm, rounded to $3.61$.",
+        "tutorial": {
+          "insight": "Only centres exactly on the row count. A nearby atom can touch the row with part of its sphere without contributing a centre to its linear density.",
+          "prompt": "A body-centred cubic solid has edge $0.40$ nm. Compare the linear densities along one cube edge and along a face diagonal.",
+          "steps": [
+            [
+              "Along the edge, the two shared endpoints give one effective centre. The density is $1/0.40=2.5$ centres per nm.",
+              "Each endpoint belongs to the segment on either side, so each contributes half."
+            ],
+            [
+              "The face diagonal also has only one effective centre.",
+              "The atom at the body centre is inside the cube, away from the face. The face diagonal contains no additional centre."
+            ],
+            [
+              "The diagonal density is $1/(0.40\\sqrt2)\\approx1.77$ centres per nm.",
+              "The same number of effective centres is spread over a longer segment, making this row less dense."
+            ]
+          ],
+          "check": "Doubling either repeat length adds one interior corner and leaves two half endpoints. Two effective centres over twice the length give the same density as before."
+        }
       },
       {
         "id": "planes",
@@ -409,7 +748,27 @@
           "face-centered",
           "fcc"
         ],
-        "solution": "One face contains $12.5(0.40)^2=2$ effective centres. A simple or body-centred cube has only the shared corners in the face plane. A face-centred cube supplies the additional centre."
+        "solution": "One face contains $12.5(0.40)^2=2$ effective centres. A simple or body-centred cube has only the shared corners in the face plane. A face-centred cube supplies the additional centre.",
+        "tutorial": {
+          "primer": "The abbreviation FCC means face-centred cubic. A midplane lies halfway between two opposite faces and runs parallel to them.",
+          "insight": "The sharing rule depends on the region being counted. In a plane four square tiles meet at a corner, even if eight three-dimensional cubes share the same atom.",
+          "prompt": "A face-centred cubic crystal has edge $0.50$ nm. Tile one face plane with a rectangle two cell edges wide and one high. What is the planar density from this larger tile?",
+          "steps": [
+            [
+              "Count the four outer corners as $4/4=1$ centre and the two extra boundary vertices as $2/2=1$ centre.",
+              "A corner belongs to four rectangles. A point midway along the top or bottom edge belongs to two."
+            ],
+            [
+              "Add the two face centres to get four effective centres.",
+              "Each square contributes one face centre strictly inside the rectangle."
+            ],
+            [
+              "The area is $1.00(0.50)=0.50$ square nanometres. The density is $4/0.50=8$ centres per square nanometre.",
+              "Planar density divides the effective count by the area of that same tile."
+            ]
+          ],
+          "check": "A single square holds two effective centres in $0.25$ square nanometres. It gives the same density of eight."
+        }
       },
       {
         "id": "holes",
@@ -430,7 +789,27 @@
         "answers": [
           "12"
         ],
-        "solution": "Each cell has four octahedral and eight tetrahedral sites. Occupation gives $4/2+8/4=4$ guests per cell, or twelve across three cells."
+        "solution": "Each cell has four octahedral and eight tetrahedral sites. Occupation gives $4/2+8/4=4$ guests per cell, or twelve across three cells.",
+        "tutorial": {
+          "primer": "An octahedron has six corners, four around a square and one above and below its centre. Occupancy is the fraction of available sites that actually contain a guest atom.",
+          "insight": "Counting empty sites is a question about geometry. Counting guest atoms also needs an occupancy, the fraction of those sites that actually contain a guest.",
+          "prompt": "A face-centred cubic host contains $48$ host atoms. Assume each available gap holds at most one guest. How many tetrahedral sites remain empty if $36$ guests occupy only such sites?",
+          "steps": [
+            [
+              "There are $48/4=12$ conventional cells.",
+              "The eight corners give one effective host atom and the six face centres give three more in each cell."
+            ],
+            [
+              "The total number of tetrahedral sites is $12(8)=96$.",
+              "Each cell splits into eight smaller cubes, each with a tetrahedral site at its centre."
+            ],
+            [
+              "Subtract the occupied sites to get $96-36=60$ empty sites.",
+              "Every guest uses exactly one of the counted sites. The octahedral sites are a different set."
+            ]
+          ],
+          "check": "There are three guests per cell on average. Five of eight sites per cell therefore remain empty on average, giving $12(5)=60$."
+        }
       },
       {
         "id": "species",
@@ -452,7 +831,26 @@
           "3",
           "three"
         ],
-        "solution": "Corners contribute $8/8=1$ A and face centres contribute $6/2=3$ B. The ordered structure therefore has three B atoms per A atom."
+        "solution": "Corners contribute $8/8=1$ A and face centres contribute $6/2=3$ B. The ordered structure therefore has three B atoms per A atom.",
+        "tutorial": {
+          "insight": "A repeating pattern must preserve chemical identity as well as position. Counting the atoms in a cell tells you its composition, but it does not tell you which translations preserve the arrangement.",
+          "prompt": "A cubic structure has A at every corner and B at every face centre. Does a shift by half of one face diagonal preserve the structure? What changes if every B is replaced by A?",
+          "steps": [
+            [
+              "Follow the corner at $(0,0,0)$ to the face centre at $(1/2,1/2,0)$ in cell fractions.",
+              "The proposed shift advances half a cell in two directions at once."
+            ],
+            [
+              "In the ordered structure this sends A to B, so the shift fails.",
+              "One mismatch is sufficient to rule out the proposed translation."
+            ],
+            [
+              "If all sites hold A, the shift works.",
+              "The corners exchange with one set of face centres. The other two face-centre sets exchange with each other, and all sites now have the same species."
+            ]
+          ],
+          "check": "Trying the shift twice gives $(1,1,0)$, a whole-cell translation along two edges. That longer shift preserves even the ordered structure."
+        }
       },
       {
         "id": "volume-change",
@@ -474,7 +872,26 @@
           "1.61",
           "+1.61"
         ],
-        "solution": "The old volume per atom is $0.30^3/2$ nm³ and the new one $0.38^3/4$ nm³. The percentage change is $100[(0.38^3/4)/(0.30^3/2)-1]=1.6148\\%$, an expansion of about $1.61\\%$."
+        "solution": "The old volume per atom is $0.30^3/2$ nm³ and the new one $0.38^3/4$ nm³. The percentage change is $100[(0.38^3/4)/(0.30^3/2)-1]=1.6148\\%$, an expansion of about $1.61\\%$.",
+        "tutorial": {
+          "insight": "A larger cell can describe a denser crystal when it contains more atoms. Compare equal numbers of atoms by dividing each cell volume by its own atom count.",
+          "prompt": "Two phases of the same element have cubic cells. Phase A has edge $0.30$ nm and two atoms per cell. Phase B has edge $0.36$ nm and four atoms per cell. Which phase has less volume per atom, and by what percentage relative to A?",
+          "steps": [
+            [
+              "Calculate $v_A=0.30^3/2=0.0135$ cubic nanometres per atom.",
+              "Each cell volume belongs to two effective atoms, including their share of the space between them."
+            ],
+            [
+              "Calculate $v_B=0.36^3/4=0.011664$ cubic nanometres per atom.",
+              "The larger cell contains twice as many atoms, more than offsetting the volume increase."
+            ],
+            [
+              "The decrease is $100(1-v_B/v_A)=13.6\\%$. Phase B uses less volume per atom.",
+              "Dividing by the starting value gives a percentage relative to A."
+            ]
+          ],
+          "check": "For four atoms compare two A cells with one B cell. Their volumes are $0.054$ and $0.046656$ cubic nanometres, with ratio $0.864$."
+        }
       }
     ]
   },

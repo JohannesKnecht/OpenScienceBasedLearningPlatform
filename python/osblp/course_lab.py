@@ -34,19 +34,23 @@ def evaluate(goal, report):
         available = set(lessons) & present
         gaps = {
             "teach": sorted(set(lessons) - present),
-            "explain": sorted(available.intersection(row["missingAnchor"])),
+            "introduce": sorted(available.intersection(row["missingAnchor"])),
+            # Reports predating guided practice provide no evidence for this criterion.
+            "explain": sorted(available.intersection(row.get("missingTutorial", present))),
             "vary": sorted(available.intersection(row["missingVariant"])),
         }
         targets = sorted(available.difference(row["outsideTransfer"]))
-        # Test four separate claims. A missing lesson can never count as
+        # Test separate claims. A missing lesson can never count as
         # reviewed or explained. A transfer link is a reason to inspect the task.
         evidence[key] = {
             "taught": not gaps["teach"],
+            "introduced": not gaps["teach"] and not gaps["introduce"],
             "explained": not gaps["teach"] and not gaps["explain"],
             "varied": not gaps["teach"] and not gaps["vary"],
             "transfer": bool(targets),
         }
         details[key] = {"taught": sorted(available),
+                        "introduced": sorted(available - set(gaps["introduce"])),
                         "explained": sorted(available - set(gaps["explain"])),
                         "varied": sorted(available - set(gaps["vary"])), "transfer": targets}
         for kind, ids in gaps.items():
@@ -54,14 +58,14 @@ def evaluate(goal, report):
                 tasks.setdefault((kind, lesson), []).append(key)
         if not targets:
             tasks[("apply", key)] = [key]
-    priorities = {"teach": 0, "explain": 1, "vary": 2, "apply": 3}
+    priorities = {"teach": 0, "introduce": 1, "explain": 2, "vary": 3, "apply": 4}
     next_steps = [{"action": kind, "target": name, "outcomes": affected}
                   for (kind, name), affected in sorted(tasks.items(),
                      key=lambda item: (priorities[item[0][0]], -len(item[1]), item[0][1]))]
     counts = Counter(k for checks in evidence.values() for k, ok in checks.items() if ok)
     return {
         "course": goal["course"], "goalRevision": digest(goal), "outcomes": len(evidence),
-        "counts": {k: counts[k] for k in ("taught", "explained", "varied", "transfer")},
+        "counts": {k: counts[k] for k in ("taught", "introduced", "explained", "varied", "transfer")},
         "evidence": evidence, "lessons": details, "nextSteps": next_steps,
         "outsideGoal": sorted(present - used),
     }
@@ -93,7 +97,7 @@ def main():
     parser.add_argument("goal", type=Path)
     parser.add_argument("report", type=Path, help="Full JSON report from osblp.depth")
     parser.add_argument("--before", type=Path, help="Earlier depth report, evaluated with the same goal")
-    parser.add_argument("--strict", action="store_true", help="Require all four checks for every outcome")
+    parser.add_argument("--strict", action="store_true", help="Require all five checks for every outcome")
     args = parser.parse_args()
     goal = json.loads(args.goal.read_text())
     result = evaluate(goal, json.loads(args.report.read_text()))

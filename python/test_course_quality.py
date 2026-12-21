@@ -96,6 +96,40 @@ class CourseQuality(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "repeated final problem"):
             compile_workspace(self.read("workspace.json"), self.read)
 
+    def test_every_university_plan_starts_in_semester_one_and_orders_required_courses(self):
+        manifest = self.read("workspace.json")
+        doc = compile_workspace(manifest, self.read)
+        plans = {t["id"]: t for t in doc["tracks"] if "first-semester" in t["tags"]}
+        self.assertNotIn("semesters", plans["field-school"])
+        for field in manifest["fields"]:
+            if field["id"] == "field-school":
+                continue
+            plan = plans[field["id"]]
+            self.assertIn("semesters", plan, field["id"])
+            terms = plan["semesters"]
+            self.assertEqual(set(terms), set(field["courseIds"]))
+            self.assertEqual(min(terms.values()), 1)
+            self.assertEqual([terms[k] for k in plan["courseIds"]], sorted(terms.values()))
+            available = {**terms, **{c["id"]: c["semester"] for c in doc["degreeModules"]
+                                     if c["fieldId"] == plan["id"]}}
+            for module in doc["degreeModules"]:
+                if module["fieldId"] == plan["id"]:
+                    for key in module["requires"]:
+                        self.assertIn(key, available, module["id"])
+                        self.assertLess(available[key], module["semester"], module["id"])
+        for course in ("machine-learning", "artificial-intelligence"):
+            self.assertGreater(plans["field-cs"]["semesters"][course], 1)
+
+    def test_recommended_semesters_reject_omissions_invalid_terms_and_late_prerequisites(self):
+        manifest = self.read("workspace.json")
+        cs = next(f for f in manifest["fields"] if f["id"] == "field-cs")
+        valid = {k: 1 for k in cs["courseIds"]}
+        for bad in (None, {}, {"missing": 1}, {**valid, "extra": 1},
+                    {k: 2 for k in valid}, *({**valid, "discrete": v} for v in (0, 11, 1.0, True, "2", 2))):
+            cs["semesters"] = bad
+            with self.subTest(mapping=bad), self.assertRaisesRegex(ValueError, "semester"):
+                compile_workspace(manifest, self.read)
+
     def test_fields_reuse_courses_without_copying_lessons(self):
         manifest = self.read("workspace.json")
         doc = compile_workspace(manifest, self.read)

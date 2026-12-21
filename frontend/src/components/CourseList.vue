@@ -1,50 +1,93 @@
 <script setup lang="ts">
 import CourseChallenges from './CourseChallenges.vue'
-import SubjectArt from './SubjectArt.vue'
+import SubjectArt, { fieldArt } from './SubjectArt.vue'
+import { courseStatus } from '../lib/programCourse'
 import { computed, nextTick } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const props = defineProps<{ courseIds?: string[] }>()
 const { catalog, progress } = useLearningWorkspace()
+const program = new Map((catalog.curriculum.degreeModules ?? []).map((item) => [item.id, item]))
+function describe(id: string) {
+  const course = catalog.getCourse(id)
+  if (course) {
+    const ids = catalog.getOrderedCourseLessons(id).map((l) => l.id)
+    const path = catalog.getLessonGraphPathLessonIds(ids)
+    const shared = new Map<string, string[]>()
+    for (const key of path) {
+      const owner = catalog.getLessonModule(key)?.courseId
+      if (!owner || id === owner) continue
+      const required = shared.get(owner) ?? []
+      required.push(key)
+      shared.set(owner, required)
+    }
+    const dependencies = Array.from(shared, ([courseId, required]) => ({
+      id: courseId,
+      title: catalog.getCourse(courseId)?.title,
+      count: required.length,
+      to: {
+        name: 'graph',
+        query: {
+          course: courseId,
+          lesson:
+            required.find((key) => progress.getLessonState(key) !== 'mastered') ?? required[0],
+        },
+      },
+    }))
+    return {
+      ...course,
+      subject: id,
+      dependencies,
+      ids,
+      path,
+      units: undefined,
+      outline: catalog
+        .getCourseModules(id)
+        .map((m) => ({ id: m.id, title: m.title, size: m.lessonIds.length })),
+      done: path.filter((key) => progress.getLessonState(key) === 'mastered').length,
+      length: ids.length,
+      total: path.length,
+      active: ids.length > 0 && ids.every(progress.isTargetLesson),
+      fieldId: undefined,
+    }
+  }
+  const item = program.get(id)
+  if (!item) return
+  const field = catalog.getTrack(item.fieldId)
+  const status = courseStatus(item, progress.progressState)
+  const units = item.units ?? []
+  return {
+    ...item,
+    entry: undefined,
+    ids: undefined,
+    subject: field ? fieldArt(field) : id,
+    description: item.outcome ?? item.caseTitle,
+    length: units.length,
+    total: units.length + 1,
+    done: status.solved + Number(status.caseStudied),
+    active: progress.progressState.selectedModules?.includes(id) ?? false,
+    outline: units.map((u) => ({ id: u.id, title: u.title, size: undefined })),
+    dependencies: item.requires.map((key) => ({
+      id: key,
+      title: catalog.getCourse(key)?.title ?? program.get(key)?.title,
+      count: program.get(key)?.units?.length ?? catalog.getOrderedCourseLessons(key).length,
+      to: program.has(key)
+        ? { name: 'module', params: { id: key } }
+        : { name: 'course', params: { courseId: key } },
+    })),
+  }
+}
 const courses = computed(() =>
-  (props.courseIds?.flatMap((id) => catalog.getCourse(id) ?? []) ?? catalog.allCourses).map(
-    (course) => {
-      const ids = catalog.getOrderedCourseLessons(course.id).map((l) => l.id)
-      const path = catalog.getLessonGraphPathLessonIds(ids)
-      const done = path.filter((id) => progress.getLessonState(id) === 'mastered').length
-      const shared = new Map<string, string[]>()
-      for (const id of path) {
-        const owner = catalog.getLessonModule(id)?.courseId
-        if (!owner || course.id === owner) continue
-        const required = shared.get(owner) ?? []
-        required.push(id)
-        shared.set(owner, required)
-      }
-      const dependencies = Array.from(shared, ([courseId, required]) => ({
-        id: courseId,
-        title: catalog.getCourse(courseId)?.title,
-        count: required.length,
-        first: required.find((id) => progress.getLessonState(id) !== 'mastered') ?? required[0],
-      }))
-      return {
-        ...course,
-        dependencies,
-        modules: catalog.getCourseModules(course.id),
-        ids,
-        path,
-        prerequisites: path.length - ids.length,
-        done,
-        active: ids.length > 0 && ids.every(progress.isTargetLesson),
-      }
-    },
-  ),
+  (props.courseIds ?? catalog.allCourses.map((course) => course.id))
+    .map(describe)
+    .filter((course) => course !== undefined),
 )
 
-async function toggleGoal(event: MouseEvent, ids: string[]) {
+async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
   const card = (event.currentTarget as HTMLButtonElement).closest('article')
-  progress.toggleSelection(ids)
+  if (ids) progress.toggleSelection(ids)
+  else progress.toggleModule(id)
   await nextTick()
-  // Keep the new start button above the mobile navigation after the card expands.
   card?.querySelector('.start')?.scrollIntoView?.({ block: 'nearest' })
 }
 </script>
@@ -56,24 +99,30 @@ async function toggleGoal(event: MouseEvent, ids: string[]) {
       :key="course.id"
       :aria-labelledby="'course-' + course.id"
       class="panel"
+      :data-program="course.id"
       :class="{ active: course.active }"
     >
       <RouterLink
         class="subject"
         :data-course="course.id"
-        :to="{
-          name: 'course',
-          params: { courseId: course.id },
-          query: { field: $route.query.field },
-        }"
+        :data-art="course.subject"
+        :to="
+          course.fieldId
+            ? { name: 'module', params: { id: course.id } }
+            : {
+                name: 'course',
+                params: { courseId: course.id },
+                query: { field: $route.query.field },
+              }
+        "
         :aria-label="course.title"
       >
-        <SubjectArt :subject="course.id" />
+        <SubjectArt :subject="course.subject" />
         <div class="eyebrow">
-          {{ course.ids.length }} {{ course.ids.length === 1 ? 'lesson' : 'lessons' }}
-          <span v-if="course.prerequisites"
-            >· {{ course.prerequisites }}
-            {{ course.prerequisites === 1 ? 'prerequisite' : 'prerequisites' }}</span
+          {{ course.length }} {{ course.length === 1 ? 'lesson' : 'lessons' }}
+          <span v-if="course.dependencies.length"
+            >· {{ course.dependencies.length }}
+            {{ course.dependencies.length === 1 ? 'prerequisite' : 'prerequisites' }}</span
           >
         </div>
         <h2 :id="'course-' + course.id">{{ course.title }}</h2>
@@ -85,41 +134,38 @@ async function toggleGoal(event: MouseEvent, ids: string[]) {
           Prerequisites · {{ course.dependencies.length }}
           {{ course.dependencies.length === 1 ? 'course' : 'courses' }}
         </summary>
-        <RouterLink
-          v-for="dep in course.dependencies"
-          :key="dep.id"
-          :to="{ name: 'graph', query: { course: course.id, lesson: dep.first } }"
-        >
+        <RouterLink v-for="dep in course.dependencies" :key="dep.id" :to="dep.to">
           <span>{{ dep.title }}</span
           ><span>{{ dep.count }} {{ dep.count === 1 ? 'lesson' : 'lessons' }} ↗</span>
         </RouterLink>
       </details>
-      <details v-if="course.entry || course.modules.length > 1">
+      <details v-if="course.entry || course.outline.length > 1">
         <summary>Course outline</summary>
         <p v-if="course.entry">{{ course.entry }}</p>
         <ol>
-          <li v-for="unit in course.modules" :key="unit.id">
-            {{ unit.title }} · {{ unit.lessonIds.length }}
+          <li v-for="unit in course.outline" :key="unit.id">
+            {{ unit.title }}<template v-if="unit.size"> · {{ unit.size }}</template>
           </li>
         </ol>
       </details>
       <div class="progress">
-        <progress :value="course.done" :max="course.path.length" :aria-label="course.title" />{{
+        <span v-if="course.total && course.done === course.total">✓ Studied</span>
+        <progress :value="course.done" :max="course.total" :aria-label="course.title" />{{
           course.done
         }}
-        / {{ course.path.length }}
+        / {{ course.total }}
       </div>
       <div class="links">
         <button
-          class="ui-button"
+          class="ui-button toggle"
           :aria-pressed="course.active"
           :aria-label="(course.active ? 'Remove course, ' : 'Add course, ') + course.title"
-          @click="toggleGoal($event, course.ids)"
+          @click="toggleGoal($event, course.id, course.ids)"
         >
           {{ course.active ? '✓ Added' : 'Add course' }}
         </button>
         <RouterLink
-          :to="{ name: 'graph', query: { course: course.id } }"
+          :to="{ name: 'graph', query: { field: course.fieldId, course: course.id } }"
           :aria-label="'Graph for ' + course.title"
           >Graph</RouterLink
         >
@@ -153,6 +199,7 @@ async function toggleGoal(event: MouseEvent, ids: string[]) {
         v-if="course.challenges?.length"
         :course-title="course.title"
         :challenges="course.challenges"
+        :units="course.units"
       />
     </article>
   </section>
@@ -270,38 +317,38 @@ progress::-moz-progress-bar {
   position: relative;
   padding-right: 39%;
 }
-.subject[data-course='materials-science'],
-.subject[data-course='linear-algebra'],
-.subject[data-course='computer-science'] {
+.subject[data-art='materials-science'],
+.subject[data-art='linear-algebra'],
+.subject[data-art='computer-science'] {
   background: #e8e4ff;
 }
-.subject[data-course='data-science'] {
+.subject[data-art='data-science'] {
   background: #d3f4e3;
 }
-.subject[data-course='machine-learning'] {
+.subject[data-art='machine-learning'] {
   background: #cff3f1;
 }
-.subject[data-course='artificial-intelligence'] {
+.subject[data-art='artificial-intelligence'] {
   background: #ffe4cf;
 }
-.subject[data-course='economics'],
-.subject[data-course='school-math'] {
+.subject[data-art='economics'],
+.subject[data-art='school-math'] {
   background: #fff1be;
 }
-.subject[data-course='chemistry'],
-.subject[data-course='engineering-math'] {
+.subject[data-art='chemistry'],
+.subject[data-art='engineering-math'] {
   background: #ffebcc;
 }
-.subject[data-course='civil-engineering'],
-.subject[data-course='measurement'],
-.subject[data-course='calculus'],
-.subject[data-course='physics-1'] {
+.subject[data-art='civil-engineering'],
+.subject[data-art='measurement'],
+.subject[data-art='calculus'],
+.subject[data-art='physics-1'] {
   background: #dceeff;
 }
-.subject[data-course='psychology'],
-.subject[data-course='anatomy'],
-.subject[data-course='medicine'],
-.subject[data-course='physics-2'] {
+.subject[data-art='psychology'],
+.subject[data-art='anatomy'],
+.subject[data-art='medicine'],
+.subject[data-art='physics-2'] {
   background: #ffe0e8;
 }
 .subject svg {

@@ -422,7 +422,22 @@
         "answers": [
           "82"
         ],
-        "solution": "Only site status matters here. Removing the eight closed sites leaves $90-8=82$ operating units, including all twelve sites under common ownership."
+        "solution": "Only site status matters here. Removing the eight closed sites leaves $90-8=82$ operating units, including all twelve sites under common ownership.",
+        "tutorial": {
+          "insight": "Ask what a single mark in your count stands for. Two lists of the same activity can give very different answers if one counts visits and the other counts people.",
+          "prompt": "On Monday, 18 people each visited a town library once and 4 others each came twice. How large is the population of people who visited that day?",
+          "steps": [
+            [
+              "Count the 18 people who came once.",
+              "Each meets both the location rule and the Monday time rule."
+            ],
+            [
+              "Add the other 4 to get $18+4=22$ people.",
+              "A second visit still belongs to the same person. Each of the four adds one person to the population."
+            ]
+          ],
+          "check": "The door recorded $18+2(4)=26$ visits. Removing the four repeat entries gives the same 22 people."
+        }
       },
       {
         "id": "indicator",
@@ -443,7 +458,22 @@
         "answers": [
           "210"
         ],
-        "solution": "The adequate share is $1-0.16=0.84$. Multiplying by $250$ gives $210$ crossings. This uses complete classification of every crossing."
+        "solution": "The adequate share is $1-0.16=0.84$. Multiplying by $250$ gives $210$ crossings. This uses complete classification of every crossing.",
+        "tutorial": {
+          "insight": "An indicator turns a yes or no answer into a number you can add. Be clear about which answer gets the one, since a high mean always signals more of that answer.",
+          "prompt": "Five buses arrive early, on time, late, late and on time. What fraction arrive no later than scheduled?",
+          "steps": [
+            [
+              "Code the arrivals as $1,1,0,0,1$.",
+              "No later includes both early and on time. A late arrival is the only case coded zero."
+            ],
+            [
+              "Average the entries to get $(1+1+0+0+1)/5=0.6$.",
+              "The ones count qualifying buses, and all five buses belong in the denominator."
+            ]
+          ],
+          "check": "Two buses were late, so the complementary share is $2/5=0.4$. Together the shares give one."
+        }
       },
       {
         "id": "coverage",
@@ -465,7 +495,22 @@
           "0.05",
           "1/20"
         ],
-        "solution": "Six favorable rows among $120$ give $6/120=0.05$. A uniform facility draw would have assigned this facility probability $1/115$."
+        "solution": "Six favorable rows among $120$ give $6/120=0.05$. A uniform facility draw would have assigned this facility probability $1/115$.",
+        "tutorial": {
+          "insight": "A list can have the correct number of rows and still be wrong. An extra copy can hide an omission, so compare the identities as well as the counts.",
+          "prompt": "Eligible homes are A, B, C and D. The list reads A, B, B, D. What chance does each home have in one uniform draw?",
+          "steps": [
+            [
+              "Give each row probability $1/4$.",
+              "The draw treats all four rows equally, even where a name repeats."
+            ],
+            [
+              "A and D each get $1/4$. B gets $2/4$ and C gets zero.",
+              "Two different rows can lead to B. No possible row leads to C."
+            ]
+          ],
+          "check": "The probabilities sum to one. Replacing the extra B with C before the draw would give every home $1/4$."
+        }
       },
       {
         "id": "design",
@@ -487,7 +532,23 @@
           "0.25",
           "1/4"
         ],
-        "solution": "Each household belongs to exactly one zone and enters whenever its zone is selected. Hence its probability is one quarter, even if zone sizes differ."
+        "solution": "Each household belongs to exactly one zone and enters whenever its zone is selected. Hence its probability is one quarter, even if zone sizes differ.",
+        "tutorial": {
+          "primer": "The expectation of a quantity is its average over possible outcomes, counting each outcome according to its probability. For instance, if two equally likely samples give estimates three and seven, the expected estimate is five.",
+          "insight": "A sample can be random even when some pairs can never appear together. Describe exactly what is drawn before counting how many ways a unit can enter.",
+          "prompt": "A fair six-sided die selects block A on 1, B on 2 or 3, and C otherwise. All homes in the chosen block are visited. Is every home equally likely to enter?",
+          "steps": [
+            [
+              "List the possible results for each block. A has one, B has two and C has three.",
+              "The six die results are equally likely. The three block names alone do not tell us their chances."
+            ],
+            [
+              "Homes in A, B and C have chances $1/6$, $2/6$ and $3/6$ respectively.",
+              "Every home in a block enters whenever its block is chosen. The chances are known and positive but unequal."
+            ]
+          ],
+          "check": "A home in C can enter on 4, 5 or 6. Its probability is three times that of a home in A, whatever the block sizes."
+        }
       },
       {
         "id": "inclusion",
@@ -508,7 +569,23 @@
         "answers": [
           "200"
         ],
-        "solution": "Their expanded contributions are $40/0.5=80$ and $30/0.25=120$, totaling $200$ shipments."
+        "solution": "Their expanded contributions are $40/0.5=80$ and $30/0.25=120$, totaling $200$ shipments.",
+        "tutorial": {
+          "primer": "Inclusion means being selected at least once. A survey weight tells how many units a selected unit stands for in the estimate. The inverse, or reciprocal, of a positive chance $p$ is $1/p$. A unit with chance one in four gets weight four under this rule. Write $y_i$ for the observed value of unit $i$.",
+          "insight": "A unit that rarely enters needs a larger contribution when it does appear. Over many draws its occasional large contribution should average to the value it actually has.",
+          "prompt": "One of two farms is chosen. Farm A has chance $1/4$ and produces 8 crates. Farm B has chance $3/4$ and produces 15. What total would each possible sample estimate?",
+          "steps": [
+            [
+              "If A enters, report $8/(1/4)=32$ crates.",
+              "A appears in only a quarter of draws, so its value is multiplied by four."
+            ],
+            [
+              "If B enters, report $15/(3/4)=20$ crates.",
+              "B enters more often, so a smaller multiplier restores its contribution on average."
+            ]
+          ],
+          "check": "Average over the design. The mean is $(1/4)32+(3/4)20=23$, exactly the actual total $8+15$."
+        }
       },
       {
         "id": "joint",
@@ -530,7 +607,23 @@
           "-0.25",
           "-1/4"
         ],
-        "solution": "The joint probability is zero, while both individual probabilities equal $0.5$. The covariance is $0-0.5(0.5)=-0.25$."
+        "solution": "The joint probability is zero, while both individual probabilities equal $0.5$. The covariance is $0-0.5(0.5)=-0.25$.",
+        "tutorial": {
+          "primer": "Covariance measures whether two quantities move together. Take each one's difference from its own mean, multiply the two differences and average the product. For two selection indicators, a positive result means the pair enters together more often than under independent selection.",
+          "insight": "Compare how often two units enter together with how often they would do so independently. A smaller joint chance means that seeing one makes the other less likely.",
+          "prompt": "Two of three shops A, B and C are picked uniformly without replacement. What is the covariance of the indicators for A and B?",
+          "steps": [
+            [
+              "List the equally likely pairs AB, AC and BC. Each shop appears in two pairs.",
+              "Both individual inclusion chances are $2/3$, because two of the three outcomes contain each named shop."
+            ],
+            [
+              "Only AB includes both, so the covariance is $1/3-(2/3)^2=-1/9$.",
+              "The true joint chance is smaller than the product of the individual chances."
+            ]
+          ],
+          "check": "Given A entered, just AB and AC remain possible. B now has chance $1/2$, below its original $2/3$, consistent with the negative sign."
+        }
       },
       {
         "id": "unbiased",
@@ -551,7 +644,23 @@
         "answers": [
           "-0.8"
         ],
-        "solution": "The design expectation is $1.2+4.5+4.5=10.2$. Subtracting the target gives $10.2-11=-0.8$."
+        "solution": "The design expectation is $1.2+4.5+4.5=10.2$. Subtracting the target gives $10.2-11=-0.8$.",
+        "tutorial": {
+          "primer": "An estimate is the number a sample gives us. An estimator is the rule that produces that number. The rule is unbiased if its expected estimate equals the target. This property is called unbiasedness.",
+          "insight": "Bias asks about the direction of errors over repeated selection. A rare large error can cancel many small errors of the opposite sign.",
+          "prompt": "The target is 20. A fair die gives an estimate of 19 on results 1 through 5 and 25 on result 6. Is the rule biased?",
+          "steps": [
+            [
+              "Find the errors $19-20=-1$ and $25-20=5$.",
+              "Subtracting the target keeps the direction of each miss."
+            ],
+            [
+              "Compute $(5/6)(-1)+(1/6)5=0$. The rule is unbiased.",
+              "The smaller negative error occurs five times as often as the larger positive one."
+            ]
+          ],
+          "check": "The six estimates total $5(19)+25=120$. Dividing by six gives the target 20, even though no single estimate equals it."
+        }
       },
       {
         "id": "replacement",
@@ -573,7 +682,27 @@
           "0.9375",
           "15/16"
         ],
-        "solution": "Absence on all four draws has probability $(1/2)^4=1/16$. The complement is $15/16$."
+        "solution": "Absence on all four draws has probability $(1/2)^4=1/16$. The complement is $15/16$.",
+        "tutorial": {
+          "primer": "The complement of an event consists of all outcomes in which it fails to happen. Its probability is one minus the probability of the event.",
+          "insight": "Adding up draw probabilities counts repeat selections more than once. Looking instead at the one way to stay out, by missing every draw, avoids this double count.",
+          "prompt": "Draw twice independently with replacement from three equally likely names A, B and C. What chance does A have of appearing at least once?",
+          "steps": [
+            [
+              "Avoiding A on one draw has probability $2/3$.",
+              "Either B or C is a miss. Returning the name preserves those chances for the next draw."
+            ],
+            [
+              "The probability of two misses is $(2/3)^2=4/9$.",
+              "The draws are independent, so the two miss probabilities multiply."
+            ],
+            [
+              "Subtract from one to obtain $1-4/9=5/9$.",
+              "Every outcome except two misses includes A at least once."
+            ]
+          ],
+          "check": "The favorable ordered pairs are AA, AB, AC, BA and CA. That gives five of nine outcomes, with AA counted once."
+        }
       },
       {
         "id": "finite",
@@ -594,7 +723,23 @@
         "answers": [
           "0.9"
         ],
-        "solution": "The correction is $1-80/200=0.6$. Multiply by $120/80$ to get $0.9$."
+        "solution": "The correction is $1-80/200=0.6$. Multiply by $120/80$ to get $0.9$.",
+        "tutorial": {
+          "primer": "Imagine listing the mean for every possible sample. The variance of those means measures how much the result changes with the draw. We call it the variance of the sample mean, or mean variance for short.",
+          "insight": "Without replacement, each new observation leaves fewer unknown values. Near a complete count the remaining uncertainty can be tiny, even if individual values are spread far apart.",
+          "prompt": "The population is $2,4,6$. Choose two values uniformly without replacement. What is the variance of their mean?",
+          "steps": [
+            [
+              "The population mean is four. Compute $S^2=(4+0+4)/2=4$.",
+              "The deviations are $-2,0,2$. This formula uses divisor $N-1=2$."
+            ],
+            [
+              "Compute $(1-2/3)(4/2)=2/3$.",
+              "Dividing by two accounts for averaging. Only one third of the population remains unseen, giving the extra factor $1/3$."
+            ]
+          ],
+          "check": "The possible means are $3,4,5$, each with probability $1/3$. Their average squared distance from four is $(1+0+1)/3=2/3$."
+        }
       },
       {
         "id": "fraction",
@@ -615,7 +760,27 @@
         "answers": [
           "250"
         ],
-        "solution": "The requirement is $1/n\\le0.05/25+1/500=0.004$. Inverting gives $n\\ge250$. At this size the variance is exactly $0.05$."
+        "solution": "The requirement is $1/n\\le0.05/25+1/500=0.004$. Inverting gives $n\\ge250$. At this size the variance is exactly $0.05$.",
+        "tutorial": {
+          "primer": "An inequality compares values, for example $1/n\\le 1/5$. For positive numbers, taking reciprocals reverses the order. The larger the number, the smaller one divided by it becomes. Thus this condition requires $n\\ge5$.",
+          "insight": "An interview count must be a whole number. Round the calculated lower bound up, even if rounding to the nearest integer would go down.",
+          "prompt": "For a simple random sample without replacement, let $N=60$ and $S^2=12$ with divisor $59$. How many units are needed for mean variance at most $0.7$?",
+          "steps": [
+            [
+              "Set $12(1/n-1/60)\\le 0.7$.",
+              "The negative term accounts for drawing from only 60 units without replacing them."
+            ],
+            [
+              "Move $12/60=0.2$ to the right, giving $12/n\\le0.9$. Thus $n\\ge12/0.9=13\\frac13$.",
+              "Multiplying by the positive count $n$ preserves the inequality. Dividing by $0.9$ then isolates $n$."
+            ],
+            [
+              "Choose $14$ units.",
+              "This is the smallest whole count at least as large as the lower bound."
+            ]
+          ],
+          "check": "At $n=13$ the variance is about $0.723$, too high. At $n=14$ it is about $0.657$, within the limit."
+        }
       },
       {
         "id": "estimated",
@@ -636,7 +801,26 @@
         "answers": [
           "1"
         ],
-        "solution": "The mean is six, and squared deviations total twenty. The sample variance is $20/3$. The variance estimate is $(1-4/10)(20/3)/4=1$."
+        "solution": "The mean is six, and squared deviations total twenty. The sample variance is $20/3$. The variance estimate is $(1-4/10)(20/3)/4=1$.",
+        "tutorial": {
+          "insight": "Spread among individual observations and uncertainty in their mean answer different questions. First estimate how much values vary, then account for how many of them were averaged and how many remain unseen.",
+          "prompt": "A simple random sample without replacement gives $5,7,9,11$ from 10 units. Estimate the standard error of the mean.",
+          "steps": [
+            [
+              "The mean is $8$. The squared deviations sum to $9+1+1+9=20$.",
+              "Squaring stops the negative and positive deviations from canceling."
+            ],
+            [
+              "Estimate the population variance by $20/(4-1)=20/3$.",
+              "The four deviations already sum to zero. The sample variance uses the three remaining independent choices."
+            ],
+            [
+              "The estimated mean variance is $(1-4/10)(20/3)/4=1$. The standard error is $\\sqrt1=1$.",
+              "Correct for the fraction observed, divide by the sample size, then take the square root to return to the original units."
+            ]
+          ],
+          "check": "Using $s^2(1/n-1/N)$ instead gives $(20/3)(1/4-1/10)=1$ in squared units, consistent with the result."
+        }
       },
       {
         "id": "systematic",
@@ -657,7 +841,26 @@
         "answers": [
           "12"
         ],
-        "solution": "The mean is zero with probability $3/4$ and eight with probability $1/4$. Its expectation is two. The variance is $(3/4)4+(1/4)36=12$."
+        "solution": "The mean is zero with probability $3/4$ and eight with probability $1/4$. Its expectation is two. The variance is $(3/4)4+(1/4)36=12$.",
+        "tutorial": {
+          "insight": "Randomizing where you start does not randomize the spacing. When the list repeats at exactly that spacing, each draw can keep landing on the same kind of unit.",
+          "prompt": "A list reads $2,10,2,10,2,10$. Pick start one or two with equal chance, then every second item. Is the sample mean unbiased?",
+          "steps": [
+            [
+              "Start one selects positions $1,3,5$ with mean two. Start two selects $2,4,6$ with mean ten.",
+              "Spacing by two keeps every chosen position either odd or even."
+            ],
+            [
+              "Average the possible means to get $(2+10)/2=6$.",
+              "The starts are equally likely, so the two sample means have equal weight."
+            ],
+            [
+              "The population mean is $(3(2)+3(10))/6=6$. The rule is unbiased.",
+              "Bias compares the average over starts with the full list mean."
+            ]
+          ],
+          "check": "Each realized mean still misses six by four. Zero bias alone offers no guarantee of a close answer on one draw."
+        }
       },
       {
         "id": "strata",
@@ -678,7 +881,22 @@
         "answers": [
           "81"
         ],
-        "solution": "The region weights are $0.2,0.3,0.5$. The weighted mean is $0.2(50)+0.3(70)+0.5(100)=81$."
+        "solution": "The region weights are $0.2,0.3,0.5$. The weighted mean is $0.2(50)+0.3(70)+0.5(100)=81$.",
+        "tutorial": {
+          "insight": "Sampling extra members of a small group can improve what you know about them. It should not increase that group’s share of the population when you combine estimates.",
+          "prompt": "A school has 90 day pupils and 30 boarders. Ten of each are surveyed. Their mean weekly travel times are 60 and 12 minutes respectively. Estimate the school mean.",
+          "steps": [
+            [
+              "Compute the population shares $90/120=3/4$ and $30/120=1/4$.",
+              "Each group supplied ten responses, but the school has three times as many day pupils."
+            ],
+            [
+              "Combine the means as $(3/4)60+(1/4)12=48$ minutes.",
+              "Give each group the influence it would have if every pupil were counted."
+            ]
+          ],
+          "check": "Estimated total travel time is $90(60)+30(12)=5760$ minutes. Dividing by 120 pupils again gives 48 minutes."
+        }
       },
       {
         "id": "proportional",
@@ -699,7 +917,22 @@
         "answers": [
           "150"
         ],
-        "solution": "The common sampling fraction is $45/360=1/8$. The total population is $1200$, giving $1200/8=150$ observations."
+        "solution": "The common sampling fraction is $45/360=1/8$. The total population is $1200$, giving $1200/8=150$ observations.",
+        "tutorial": {
+          "insight": "To give each unit the same chance, take the same fraction of each group. Giving every group the same count can give members of the smaller groups much higher chances.",
+          "prompt": "Three branches have 40, 60 and 100 staff. Allocate 30 interviews proportionally, then sample uniformly within each branch.",
+          "steps": [
+            [
+              "Compute the common fraction $30/(40+60+100)=0.15$.",
+              "All interviews must fit across 200 staff, so this fraction uses exactly the available total."
+            ],
+            [
+              "Take $0.15(40)=6$, $0.15(60)=9$ and $0.15(100)=15$ interviews.",
+              "The products are already whole numbers, so no rounding changes the planned chances."
+            ]
+          ],
+          "check": "The counts total $6+9+15=30$, and $6/40=9/60=15/100$. All staff have the same selection chance."
+        }
       },
       {
         "id": "variance",
@@ -720,7 +953,27 @@
         "answers": [
           "5"
         ],
-        "solution": "The weighted standard errors are three and four. Independence gives variance $3^2+4^2=25$ and standard error five."
+        "solution": "The weighted standard errors are three and four. Independence gives variance $3^2+4^2=25$ and standard error five.",
+        "tutorial": {
+          "primer": "Two estimates are dependent if learning one gives information about the other. If both tend to miss high together or low together, this shared error increases the variance of their sum.",
+          "insight": "Halving a group’s weight halves its contribution to the error. Squaring that smaller error gives one quarter of the variance contribution, which explains the squared weights.",
+          "prompt": "Two independent group means have variances 25 and 4. Their population shares are $0.2$ and $0.8$. Which group contributes more to the combined variance?",
+          "steps": [
+            [
+              "The first contributes $0.2^2(25)=1$.",
+              "Only a fifth of the first estimate’s error reaches the combined mean."
+            ],
+            [
+              "The second contributes $0.8^2(4)=2.56$. Its contribution is larger.",
+              "The second estimate is more precise alone. Its much larger weight more than offsets that advantage."
+            ],
+            [
+              "Add to obtain $1+2.56=3.56$.",
+              "Independence makes the covariance term zero."
+            ]
+          ],
+          "check": "The weighted standard errors are $0.2(5)=1$ and $0.8(2)=1.6$. Their squares add to $3.56$, confirming the comparison."
+        }
       },
       {
         "id": "allocation",
@@ -741,7 +994,23 @@
         "answers": [
           "100"
         ],
-        "solution": "The allocation scores are $1.5$ and $2.5$. The second stratum receives $160(2.5/4)=100$ interviews."
+        "solution": "The allocation scores are $1.5$ and $2.5$. The second stratum receives $160(2.5/4)=100$ interviews.",
+        "tutorial": {
+          "primer": "Heterogeneity means differences between groups, here in the spread of their values. With a fixed number of equally costly interviews, the aim is to make the variance of the estimated overall mean as small as possible.",
+          "insight": "Two things make another interview valuable. A group can have a large influence on the overall mean, or its individual values can vary widely. Multiply the population share by the standard deviation to balance these effects.",
+          "prompt": "Large groups A and B have shares $0.8,0.2$ and standard deviations 2 and 8. How should 100 equal-cost interviews be split for precision?",
+          "steps": [
+            [
+              "Compute $0.8(2)=1.6$ and $0.2(8)=1.6$.",
+              "Group B represents a quarter as many people as A, but its standard deviation is four times as large."
+            ],
+            [
+              "Allocate $100(1.6/3.2)=50$ interviews to each group.",
+              "The two products are equal, so each group receives half of the total."
+            ]
+          ],
+          "check": "The approximate variance is $2.56/50+2.56/50=0.1024$. Splitting 80 and 20 by size alone would give $2.56/80+2.56/20=0.16$, which is larger."
+        }
       },
       {
         "id": "cost",
@@ -762,7 +1031,26 @@
         "answers": [
           "50"
         ],
-        "solution": "The first count should be $\\sqrt{8/2}=2$ times the second. Write them as $2m,m$. Total cost $2(2m)+8m=12m=600$ gives $m=50$."
+        "solution": "The first count should be $\\sqrt{8/2}=2$ times the second. Write them as $2m,m$. Total cost $2(2m)+8m=12m=600$ gives $m=50$.",
+        "tutorial": {
+          "insight": "A costly interview must justify the money it uses. The square root appears because the gain from one more interview falls roughly as the inverse square of the number already taken.",
+          "prompt": "Two large groups have equal shares and equal positive standard deviations. Interviews cost 1 credit in A and 16 in B. How should 200 credits be allocated?",
+          "steps": [
+            [
+              "Compare $1/\\sqrt1$ with $1/\\sqrt{16}$. The count ratio is $4$ to $1$.",
+              "The common share and standard deviation cancel. The higher cost reduces B’s interview count by a factor of four."
+            ],
+            [
+              "Budget for sets of four A interviews and one B interview. Each set costs $4+16=20$ credits.",
+              "The ratio specifies numbers of interviews. To use the spending limit we must price those interviews."
+            ],
+            [
+              "Buy $200/20=10$ sets, giving 40 A interviews and 10 B interviews.",
+              "The exact ratio is feasible with whole interviews and uses the full budget."
+            ]
+          ],
+          "check": "The costs are 40 and 160 credits. For equal shares and spread, the products $1(40^2)$ and $16(10^2)$ agree, confirming equal marginal gain per credit."
+        }
       },
       {
         "id": "pps",
@@ -784,7 +1072,22 @@
           "0.01",
           "1/100"
         ],
-        "solution": "School probability is $250/500$. Conditional selection probability is $5/250$. Multiplication gives $5/500=0.01$, also the probability for pupils in the other schools."
+        "solution": "School probability is $250/500$. Conditional selection probability is $5/250$. Multiplication gives $5/500=0.01$, also the probability for pupils in the other schools.",
+        "tutorial": {
+          "insight": "A large group gives each member a smaller chance once you are inside it. Selecting the larger group more often can cancel that disadvantage exactly.",
+          "prompt": "A club has 12 swimmers and 36 runners, with nobody in both groups. Pick a group in proportion to its size, then one member uniformly. Who has a better chance, a given swimmer or a given runner?",
+          "steps": [
+            [
+              "A swimmer has chance $(12/48)(1/12)=1/48$.",
+              "The swimmers are chosen only a quarter of the time, but there are just 12 names in their draw."
+            ],
+            [
+              "A runner has chance $(36/48)(1/36)=1/48$. The chances are equal.",
+              "The runner’s group enters three times as often, exactly offsetting the three times longer list."
+            ]
+          ],
+          "check": "If the two groups were equally likely instead, the chances would be $1/24$ and $1/72$. A swimmer would be three times as likely to enter."
+        }
       },
       {
         "id": "clusters",
@@ -805,7 +1108,27 @@
         "answers": [
           "150"
         ],
-        "solution": "For the actual class size $10$, the multiplier is $1+9(1/9)=2$. Dividing $300$ by two gives $150$."
+        "solution": "For the actual class size $10$, the multiplier is $1+9(1/9)=2$. Dividing $300$ by two gives $150$.",
+        "tutorial": {
+          "primer": "Correlation measures how strongly two quantities vary together along a straight line. Divide their covariance by the product of their standard deviations when both are positive. Values near one indicate a strong tendency to rise and fall together.",
+          "insight": "Two similar answers from the same group can carry less information than two independent answers. The number of other people sharing a group with each person matters as much as the strength of the similarity.",
+          "prompt": "Take 24 independent groups of 5 people each. With equal variances and common within-group correlation $0.5$, how many independent observations would give the same mean variance?",
+          "steps": [
+            [
+              "Count $24(5)=120$ observations. Each has four other members in its group.",
+              "A person does not count as one of their own neighbors when measuring shared variation."
+            ],
+            [
+              "The design effect is $1+4(0.5)=3$.",
+              "The independent variance supplies the one. The four correlated neighbors together add two."
+            ],
+            [
+              "Divide $120/3=40$.",
+              "Tripling the mean variance has the same effect as using one third as many independent observations of the same variance."
+            ]
+          ],
+          "check": "With zero correlation all 120 would count independently. With perfect correlation only 24 would. The answer 40 is between these limits."
+        }
       },
       {
         "id": "stages",
@@ -826,7 +1149,26 @@
         "answers": [
           "20"
         ],
-        "solution": "District inclusion is $6/40$. Conditional household inclusion is $30/90$. Their product is $1/20$, so the reciprocal weight is twenty."
+        "solution": "District inclusion is $6/40$. Conditional household inclusion is $30/90$. Their product is $1/20$, so the reciprocal weight is twenty.",
+        "tutorial": {
+          "insight": "An individual reaches the sample through two decisions. The second probability applies only once the first decision has admitted their group, so multiply along that path.",
+          "prompt": "Pick two of eight clubs uniformly. In each selected club draw three members uniformly without replacement. Compare the weights for members of clubs with 12 and 24 members. Each person belongs to one club.",
+          "steps": [
+            [
+              "Each club enters with probability $2/8=1/4$.",
+              "Uniform selection of two distinct clubs gives each the same first-stage chance."
+            ],
+            [
+              "The final chances are $(1/4)(3/12)=1/16$ and $(1/4)(3/24)=1/32$.",
+              "After the club enters, the three available places are shared among different numbers of members."
+            ],
+            [
+              "The weights are 16 and 32 respectively.",
+              "Taking reciprocals gives more influence to the member with the smaller selection probability."
+            ]
+          ],
+          "check": "Summing the chances within either club gives $12/16=24/32=3/4$. That agrees with drawing three members when the club enters one quarter of the time."
+        }
       },
       {
         "id": "intraclass",
@@ -847,7 +1189,26 @@
         "answers": [
           "0.95"
         ],
-        "solution": "Use $100[0.1+0.9/10]/20=0.95$. Equivalently, independent-observation variance $100/200=0.5$ is inflated by a factor $1.9$."
+        "solution": "Use $100[0.1+0.9/10]/20=0.95$. Equivalently, independent-observation variance $100/200=0.5$ is inflated by a factor $1.9$.",
+        "tutorial": {
+          "insight": "Adding another member helps estimate that group’s mean. Adding another independent group also tells us how much means differ between groups, which matters when members of the same group resemble one another.",
+          "prompt": "Compare 6 groups of 8 with 12 groups of 4. Take independent groups, individual variance 16 and common intraclass correlation $0.25$. Which plan gives a more precise mean?",
+          "steps": [
+            [
+              "For groups of eight, compute $16[0.25+0.75/8]/6=11/12$.",
+              "Only the part multiplied by $0.75$ shrinks as the number of people within a group grows."
+            ],
+            [
+              "For groups of four, compute $16[0.25+0.75/4]/12=7/12$.",
+              "Each group mean is less precise on its own, but we average twice as many independent groups."
+            ],
+            [
+              "Choose 12 groups of four since $7/12<11/12$.",
+              "Both plans observe 48 people, so the improvement comes from spreading them across more groups."
+            ]
+          ],
+          "check": "With zero correlation both variances would be $16/48=1/3$. The advantage of extra groups here comes from the positive correlation."
+        }
       },
       {
         "id": "response",
@@ -868,7 +1229,27 @@
         "answers": [
           "16"
         ],
-        "solution": "Estimated response probability is $45/60=0.75$. The adjusted weight is $12/0.75=16$. The total adjusted weight $45(16)$ restores $60(12)$."
+        "solution": "Estimated response probability is $45/60=0.75$. The adjusted weight is $12/0.75=16$. The total adjusted weight $45(16)$ restores $60(12)$.",
+        "tutorial": {
+          "primer": "A respondent is a selected person or household that answers. A nonrespondent was selected but gave no answer. This missing reply is called nonresponse. To adjust for it, first form groups in which response chances are thought to be similar.",
+          "insight": "Response weighting asks each reply to stand in for some missing replies. It can restore a group’s estimated size even when the people who answered are poor representatives of those who stayed silent.",
+          "prompt": "Thirty of 50 invited commuters reply. Everyone invited had design weight 6. What weight should a reply receive, and what assumption matters for estimating travel times?",
+          "steps": [
+            [
+              "The estimated response probability is $30/50=0.6$.",
+              "Thirty answers came from all 50 invitations, so the denominator must include the silent commuters."
+            ],
+            [
+              "Increase each respondent’s weight to $6/0.6=10$.",
+              "There are fewer records left to represent the same group of commuters."
+            ],
+            [
+              "Assume within this group that replying is unrelated to travel time.",
+              "If people on longer trips reply less often, multiplying every observed time by the same weight cannot recover their missing pattern."
+            ]
+          ],
+          "check": "The 30 replies now represent $30(10)=300$ commuters, matching $50(6)$ before nonresponse. This checks the count only."
+        }
       },
       {
         "id": "poststrata",
@@ -889,7 +1270,26 @@
         "answers": [
           "18"
         ],
-        "solution": "The group adjustment is $420/350=1.2$. Applying it gives $15(1.2)=18$, with all adjusted weights summing to the known total."
+        "solution": "The group adjustment is $420/350=1.2$. Applying it gives $15(1.2)=18$, with all adjusted weights summing to the known total.",
+        "tutorial": {
+          "insight": "The known group count tells us how much total weight the group needs. Multiplying everyone’s weight by the same factor preserves how much each person matters relative to others in that group.",
+          "prompt": "Three responses in a group of known size 90 have initial weights 8, 12 and 16. Find their adjusted weights.",
+          "steps": [
+            [
+              "Add the original weights to get $8+12+16=36$.",
+              "The survey currently represents only 36 of the 90 group members."
+            ],
+            [
+              "Use the factor $90/36=2.5$.",
+              "The factor must turn the current total into the known one, so the target goes on top."
+            ],
+            [
+              "Multiply to obtain $20,30,40$.",
+              "Each respondent represents two and a half times the original number of people."
+            ]
+          ],
+          "check": "The weights sum to 90 and the last is still twice the first, just as 16 was twice 8."
+        }
       },
       {
         "id": "effective",
@@ -910,7 +1310,26 @@
         "answers": [
           "2.5"
         ],
-        "solution": "Weights total twenty and squared weights total $4(4)+144=160$. The ratio is $400/160=2.5$, half the nominal sample count."
+        "solution": "Weights total twenty and squared weights total $4(4)+144=160$. The ratio is $400/160=2.5$, half the nominal sample count.",
+        "tutorial": {
+          "insight": "The effective count measures how evenly the evidence is shared among observations. When one reading carries most of the weight, its individual error has a large influence on the average.",
+          "prompt": "Three independent readings of common variance have fixed weights $1,2,3$. How many equally weighted independent readings give equivalent precision?",
+          "steps": [
+            [
+              "Add the weights, then square to obtain $(1+2+3)^2=36$.",
+              "The weighted mean divides by six, so its variance includes the square of that total."
+            ],
+            [
+              "Square the weights separately and add to get $1+4+9=14$.",
+              "Each individual error is multiplied by its weight. Independence lets its variance contribution be added separately."
+            ],
+            [
+              "Compute $36/14=18/7$, about $2.57$.",
+              "This is a comparison of precision. The equivalent number need not be a whole number."
+            ]
+          ],
+          "check": "If the weights were $2,2,2$ instead, the same numerator would give $36/12=3$. The uneven weights reduce the effective count."
+        }
       },
       {
         "id": "bounds",
@@ -931,7 +1350,26 @@
         "answers": [
           "0.664"
         ],
-        "solution": "There are $50$ unknown outcomes. Assigning all yes gives $(116+50)/250=0.664$."
+        "solution": "There are $50$ unknown outcomes. Assigning all yes gives $(116+50)/250=0.664$.",
+        "tutorial": {
+          "insight": "Before assuming anything about missing answers, ask whether they can change the decision. If even the most favorable assignment falls short, the available information already settles it.",
+          "prompt": "A club needs more than half of all 60 members to approve a proposal. There are 24 yes votes, 30 no votes and 6 unknown. Could the proposal pass?",
+          "steps": [
+            [
+              "With all unknown votes counted as no, the share is $24/60=0.4$.",
+              "The known yes votes provide a lower bound. All members count toward the required majority."
+            ],
+            [
+              "With all six counted as yes, the share is $(24+6)/60=0.5$.",
+              "No assignment of the unknown votes can give more approvals than this."
+            ],
+            [
+              "The proposal cannot pass.",
+              "Even the upper bound is exactly half. A strict majority must exceed half."
+            ]
+          ],
+          "check": "Passing would require 31 yes votes, or seven more than are recorded. Only six votes are unknown."
+        }
       },
       {
         "id": "ratio",
@@ -952,7 +1390,26 @@
         "answers": [
           "4.38"
         ],
-        "solution": "Estimated jobs total $2(12)+3(30)=114$, and hours total $2(4)+3(6)=26$. The rate is $114/26\\approx4.38$ jobs per hour."
+        "solution": "Estimated jobs total $2(12)+3(30)=114$, and hours total $2(4)+3(6)=26$. The rate is $114/26\\approx4.38$ jobs per hour.",
+        "tutorial": {
+          "insight": "An overall rate gives each unit in the denominator the same influence. A place handling many transactions therefore contributes more to the overall price per transaction than one handling very few.",
+          "prompt": "A stall with weight 2 sells 3 items for 18 credits in total. Another with weight 1 sells 9 items for 27 credits in total. Estimate credits per item across the market.",
+          "steps": [
+            [
+              "Estimate total receipts as $2(18)+1(27)=63$ credits.",
+              "The first stall represents two stalls like it, so its receipts enter twice."
+            ],
+            [
+              "Estimate total items as $2(3)+1(9)=15$.",
+              "The same weights must apply to the items whose sales produced those receipts."
+            ],
+            [
+              "Divide $63/15=4.2$ credits per item.",
+              "The target is a price per item, so items belong in the denominator."
+            ]
+          ],
+          "check": "Six represented items cost six credits each and nine cost three each. The result lies closer to three because more items sold at that price."
+        }
       },
       {
         "id": "domain",
@@ -973,7 +1430,26 @@
         "answers": [
           "81"
         ],
-        "solution": "Only domain members contribute. Their projected total is $3(60)+7(90)=810$ credits, and domain count is estimated as $3+7=10$. The mean is $81$ credits."
+        "solution": "Only domain members contribute. Their projected total is $3(60)+7(90)=810$ credits, and domain count is estimated as $3+7=10$. The mean is $81$ credits.",
+        "tutorial": {
+          "insight": "To estimate a subgroup mean, restrict both the measured total and the represented count to subgroup members. Keeping outsiders in the denominator would spread the subgroup’s total over too many people.",
+          "prompt": "Three readers have weights $2,5,4$ and borrowed $3,9,6$ books respectively. Only the first and third are students. Estimate books borrowed per student.",
+          "steps": [
+            [
+              "Use membership indicators $1,0,1$. Estimate $2(3)+0+4(6)=30$ books.",
+              "The second reader’s nine books contribute nothing to a student total."
+            ],
+            [
+              "Estimate the student count as $2+4=6$.",
+              "The same membership rule excludes the second reader’s weight from this count."
+            ],
+            [
+              "Divide $30/6=5$ books per student.",
+              "This ratio divides the estimated total books borrowed by students by the estimated number of students."
+            ]
+          ],
+          "check": "The weighted mean of three and six should be closer to six because its weight is twice as large. Five satisfies that check."
+        }
       },
       {
         "id": "tradeoff",
@@ -994,7 +1470,26 @@
         "answers": [
           "4"
         ],
-        "solution": "The inequality $9+b^2<34$ gives $b^2<25$. The largest qualifying integer is four. At five the two risks tie."
+        "solution": "The inequality $9+b^2<34$ gives $b^2<25$. The largest qualifying integer is four. At five the two risks tie.",
+        "tutorial": {
+          "insight": "The squared error penalizes both random variation and a persistent miss in either direction. A more stable survey can still perform worse if its bias is large enough.",
+          "prompt": "Plan A always estimates 18 for a target of 20. Plan B gives 17 or 23 with equal chances. Which has smaller mean squared error?",
+          "steps": [
+            [
+              "Plan A always misses by $-2$, giving squared error $4$.",
+              "There is no variation across draws, but the same error remains every time."
+            ],
+            [
+              "Plan B misses by $-3$ or $3$, so its mean squared error is $(9+9)/2=9$.",
+              "The signed misses cancel on average. Their squares stay positive."
+            ],
+            [
+              "Choose A under this criterion since $4<9$.",
+              "Every estimate from A lies closer to the target, even though B has zero bias."
+            ]
+          ],
+          "check": "Using variance plus squared bias gives $0+(-2)^2=4$ for A and $9+0^2=9$ for B."
+        }
       }
     ]
   },

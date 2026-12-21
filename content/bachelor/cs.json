@@ -22,7 +22,26 @@
         "answers": [
           "B"
         ],
-        "solution": "Removing C leaves A and B. Placing D makes it the next plate removed. That exposes B as the last plate requested."
+        "solution": "Removing C leaves A and B. Placing D makes it the next plate removed. That exposes B as the last plate requested.",
+        "tutorial": {
+          "insight": "Imagine using the same two buttons, Add and Remove, on two different machines. You can compare the returned items even if both machines hide their storage. A single wrong return is enough to disprove a promised rule.",
+          "prompt": "Two machines promise to return the oldest remaining ticket first. One always removes from the left. The other always removes from the right. Can both be correct?",
+          "steps": [
+            [
+              "Add ticket 1 and then ticket 2. Expect 1 first.",
+              "The contract uses arrival order. Ticket 1 has waited longer."
+            ],
+            [
+              "Store [1, 2] on the first machine and [2, 1] on the second.",
+              "Each machine can put the oldest ticket at the end it removes from."
+            ],
+            [
+              "Remove twice on each machine. Both return 1, then 2.",
+              "Both arrangements obey the rule if new tickets always go at the opposite end from removal."
+            ]
+          ],
+          "check": "Try adding ticket 3 after removing 1. Both must still return 2 next, even with 3 present."
+        }
       },
       {
         "id": "invariant",
@@ -43,7 +62,26 @@
         "answers": [
           "5"
         ],
-        "solution": "Six minus two plus one leaves five counters. The stored count is seven, so repair it by subtracting two."
+        "solution": "Six minus two plus one leaves five counters. The stored count is seven, so repair it by subtracting two.",
+        "tutorial": {
+          "insight": "Think of the stored count as a promise to the next operation. If that promise is false even briefly between calls, the next caller might trust it and skip a real item. Check each way an operation can finish.",
+          "prompt": "A box must contain at most two names and report their exact count. It holds Jo and Kim, with count two. An attempt to add Sam raises the count before checking for room. It rejects Sam and returns. What must change?",
+          "steps": [
+            [
+              "Compare the two names with the stored count of three.",
+              "The rejected addition changed the count without changing the contents."
+            ],
+            [
+              "Check for room before making either change.",
+              "A full box can now reject the request with its original, correct count intact."
+            ],
+            [
+              "When room exists, add the name and raise the count once.",
+              "The number of names and the count then grow by the same amount."
+            ]
+          ],
+          "check": "Starting with one name, the first addition fills the box and the second leaves the count at two."
+        }
       },
       {
         "id": "slots",
@@ -64,7 +102,26 @@
         "answers": [
           "10"
         ],
-        "solution": "Ten items occupy indices zero through nine. The first unused slot is ten. It is still below the capacity."
+        "solution": "Ten items occupy indices zero through nine. The first unused slot is ten. It is still below the capacity.",
+        "tutorial": {
+          "insight": "Read the index as the number of slots you skip from the start. The size tells you how many slots to skip to reach the next free one only if the items are packed at the front.",
+          "prompt": "A row has capacity four. Slot 0 holds J, slot 1 is free, slot 2 holds K and slot 3 is free. Can we safely write at the index equal to the size?",
+          "steps": [
+            [
+              "Count J and K. The size is two.",
+              "Free slots contribute to capacity but do not count as stored items."
+            ],
+            [
+              "Skip two slots and inspect slot 2. It contains K.",
+              "The gap at slot 1 puts an existing item at the index equal to the size. Writing there would destroy K."
+            ],
+            [
+              "Move K to slot 1, then write the new item at slot 2.",
+              "Packing the row puts the two old items in slots 0 and 1 while preserving their order."
+            ]
+          ],
+          "check": "With four items in four slots the next index would be 4, outside the row. Check capacity even when the row is packed."
+        }
       },
       {
         "id": "costs",
@@ -85,7 +142,27 @@
         "answers": [
           "16"
         ],
-        "solution": "Indices zero through six require seven checks. A failed search checks all nine. Together the searches require sixteen comparisons."
+        "solution": "Indices zero through six require seven checks. A failed search checks all nine. Together the searches require sixteen comparisons.",
+        "tutorial": {
+          "primer": "An algorithm is a set of steps for solving a problem. To compare algorithms we need a way to count the work each one does.",
+          "insight": "A loop may do a different amount of work on each visit. Count the actions actually performed. A single comparison can end one search, while a later search of the same row may need every slot.",
+          "prompt": "Search [6, 8, 6, 1] from the start for 6. How much work separates finding the first occurrence from counting every occurrence?",
+          "steps": [
+            [
+              "For the first match, compare with slot 0 and stop. That costs one comparison.",
+              "The first entry is 6. No earlier entry could match."
+            ],
+            [
+              "For a total count, compare with all four entries. There are two matches.",
+              "Each unexamined slot might hold another 6, including the last slot."
+            ],
+            [
+              "The count needs three additional comparisons on this row.",
+              "Both searches paid for the first comparison. Only the second had to continue."
+            ]
+          ],
+          "check": "Replace the last 1 with 6. The first match stays put but the total changes, showing why the final comparison mattered."
+        }
       },
       {
         "id": "growth",
@@ -106,7 +183,27 @@
         "answers": [
           "17"
         ],
-        "solution": "Subtract $2n$ to get $17\\leq n$. At sixteen the left cost is forty-nine and the proposed upper bound is forty-eight."
+        "solution": "Subtract $2n$ to get $17\\leq n$. At sixteen the left cost is forty-nine and the proposed upper bound is forty-eight.",
+        "tutorial": {
+          "primer": "An inequality compares two quantities. The sign $\\le$ means the value on the left is at most the value on the right.",
+          "insight": "A fixed setup cost matters most on small inputs. Once the input is large enough, the allowance in a linear upper bound can pay for that setup as well as the repeated work.",
+          "prompt": "One routine takes $n+40$ steps and another takes $3n$ steps. Can both have linear growth even if the faster routine changes with input size?",
+          "steps": [
+            [
+              "At $n=10$ the costs are 50 and 30. At $n=100$ they are 140 and 300.",
+              "The first routine starts with more work but adds only one step per extra item."
+            ],
+            [
+              "For $n\\ge 40$, we have $n\\le n+40\\le 2n$.",
+              "There are now at least 40 items, so a second allowance of $n$ covers the fixed 40 steps."
+            ],
+            [
+              "Both costs have growth $\\Theta(n)$.",
+              "The second cost is exactly three times the size. Both costs stay between positive fixed multiples of the size for all large inputs."
+            ]
+          ],
+          "check": "At $n=20$ both take 60 steps. The input where they tie differs from the starting point chosen for the bound."
+        }
       },
       {
         "id": "operands",
@@ -127,7 +224,26 @@
         "answers": [
           "6"
         ],
-        "solution": "First compute twelve minus four. The eight is now the left operand of eight minus two, giving six."
+        "solution": "First compute twelve minus four. The eight is now the left operand of eight minus two, giving six.",
+        "tutorial": {
+          "insight": "An operator replaces its two inputs with one result. Write down what remains after each replacement. The position of that result determines which side of the next operation it occupies.",
+          "prompt": "Do the streams $16,8,2,-,-$ and $16,8,-,2,-$ give the same answer?",
+          "steps": [
+            [
+              "In the first stream, replace $8,2,-$ by 6.",
+              "The first minus uses the two values immediately before it. The 16 is still waiting."
+            ],
+            [
+              "The remaining $16,6,-$ gives 10.",
+              "The entire result of the inner subtraction is the right operand."
+            ],
+            [
+              "In the second stream, $16,8,-$ gives 8. Then $8,2,-$ gives 6.",
+              "This time the first subtraction supplies the left operand, so the answers differ."
+            ]
+          ],
+          "check": "Write both with parentheses. $16-(8-2)=10$ while $(16-8)-2=6$."
+        }
       },
       {
         "id": "stack",
@@ -148,7 +264,26 @@
         "answers": [
           "23"
         ],
-        "solution": "The inner subtraction leaves $5-2=3$. The stack then reduces to $9\\times3=27$, followed by $27-4=23$."
+        "solution": "The inner subtraction leaves $5-2=3$. The stack then reduces to $9\\times3=27$, followed by $27-4=23$.",
+        "tutorial": {
+          "insight": "The number of items on the stack gives a quick check before any arithmetic. Each number adds one item. Each binary operation needs two items and replaces them with one, reducing the count by one.",
+          "prompt": "Can a calculator evaluate $5,-,3,2,+$ as one binary expression? It has three numbers and two operators.",
+          "steps": [
+            [
+              "Push 5. The stack now contains just [5].",
+              "The first number is available for a future operator."
+            ],
+            [
+              "Stop at the minus sign.",
+              "Subtraction needs a right and a left operand. Only one value is available, and later numbers cannot supply an earlier operation."
+            ],
+            [
+              "Move the minus past 3 to get $5,3,-,2,+$. This gives 4.",
+              "The revised stream has two operands ready at both signs and finishes with one result."
+            ]
+          ],
+          "check": "The original and revised streams contain the same numbers and operators. Their totals alone cannot show whether every pop is valid."
+        }
       },
       {
         "id": "references",
@@ -169,7 +304,22 @@
         "answers": [
           "11"
         ],
-        "solution": "The update through $p$ changes the shared node from seven to eleven. The separate copy ends at nine and cannot change what $q$ sees."
+        "solution": "The update through $p$ changes the shared node from seven to eleven. The separate copy ends at nine and cannot change what $q$ sees.",
+        "tutorial": {
+          "insight": "A useful drawing gives each object its own box and each name an arrow. Assigning a new reference moves an arrow. Changing a field edits a box and leaves all the arrows in place.",
+          "prompt": "Names $a$ and $b$ both point to a box containing 4. Name $c$ points to a different box containing 9. Make $a$ point to the same box as $c$, then set the value through $a$ to 0. What do $b$ and $c$ see?",
+          "steps": [
+            [
+              "Move the arrow for $a$ to the box containing 9.",
+              "Changing what $a$ points to leaves both stored values untouched. The arrow for $b$ still leads to 4."
+            ],
+            [
+              "Replace the 9 with 0. Now $b$ sees 4 and $c$ sees 0.",
+              "The edit through $a$ reaches the box shared with $c$. The first box still has its original value."
+            ]
+          ],
+          "check": "Follow the arrows backwards from the edited box. Both $a$ and $c$ reach it, so they must report the same value."
+        }
       },
       {
         "id": "links",
@@ -190,7 +340,23 @@
         "answers": [
           "3"
         ],
-        "solution": "Follow $P$ to $Q$ and then $S$. The last link is null. Neither $R$ nor $T$ can be reached from this head."
+        "solution": "Follow $P$ to $Q$ and then $S$. The last link is null. Neither $R$ nor $T$ can be reached from this head.",
+        "tutorial": {
+          "primer": "A traversal is a visit to a sequence of nodes. Here you start at one node and follow the arrows one at a time.",
+          "insight": "To find what a starting point can reach, follow its outgoing links. A link leading into a node gives you no way to travel back along it. Keep track of which nodes you have already visited in case a link takes you back.",
+          "prompt": "Start with $L\\to M\\to N$ and a separate node $X$ pointing to $M$. Set the next link of $N$ to $M$. Starting from $X$, will you reach $L$?",
+          "steps": [
+            [
+              "Follow $X$ to $M$, then $M$ to $N$.",
+              "The link from $L$ into $M$ is an incoming link. Following the next field of $M$ takes us to $N$."
+            ],
+            [
+              "Follow $N$ back to $M$ and stop. We never reach $L$.",
+              "At the second visit to $M$ its next link is unchanged. Every further step repeats the same pair."
+            ]
+          ],
+          "check": "Starting at $L$ also reaches $M$ and $N$, but this time $X$ is unreachable. The choice of start matters."
+        }
       },
       {
         "id": "linked-list",
@@ -211,7 +377,27 @@
         "answers": [
           "ABDFE"
         ],
-        "solution": "Bypassing $C$ preserves $D$ and its suffix. The splice saves $E$ as the successor of $F$, so the traversal reaches five nodes."
+        "solution": "Bypassing $C$ preserves $D$ and its suffix. The splice saves $E$ as the successor of $F$, so the traversal reaches five nodes.",
+        "tutorial": {
+          "primer": "The suffix of a chain is the part from some chosen node through the end. A splice changes how parts of a chain connect by changing links.",
+          "insight": "Before changing a link, ask whether it is your last way to reach the rest of the list. Saving the old link gives you a temporary starting point while you reconnect the nodes.",
+          "prompt": "Move the first node of $J\\to K\\to L$ to the end. You have the head and a reference to the last node $L$. How can you keep the list intact?",
+          "steps": [
+            [
+              "Save the old head $J$ and move the head to $J.next$, which is $K$.",
+              "The new head preserves the route to $K$ and $L$. The saved reference keeps $J$ available."
+            ],
+            [
+              "Set $J.next$ to null.",
+              "After the move $J$ will be last. Leaving its old link would lead back to $K$."
+            ],
+            [
+              "Set $L.next$ to $J$.",
+              "The old last node now connects the rest of the list to its new end."
+            ]
+          ],
+          "check": "Walk from the new head. The path is $K\\to L\\to J$ and then null. Each original node appears exactly once."
+        }
       },
       {
         "id": "wrap",
@@ -232,7 +418,23 @@
         "answers": [
           "3"
         ],
-        "solution": "The raw position is thirty. Three full turns account for twenty-seven steps of position. The remainder is three."
+        "solution": "The raw position is thirty. Three full turns account for twenty-seven steps of position. The remainder is three.",
+        "tutorial": {
+          "primer": "If you make groups of four from eleven counters, you get two full groups and three left over. The operation called modulo asks for that leftover count.",
+          "insight": "A whole turn brings you back to your starting slot. You can discard whole turns before adding the remaining steps to the start. There may still be one more crossing of slot zero.",
+          "prompt": "A display cycles through slots 0 to 4. It starts at 3 and advances 14 times. Which slot is shown?",
+          "steps": [
+            [
+              "Remove two turns of five steps each. Four steps remain.",
+              "Ten advances return the display to 3, so those advances cannot affect the final position."
+            ],
+            [
+              "Add the remaining four to 3 to get 7. Subtract five to get slot 2.",
+              "The result crosses the end of the row once, so the slot number starts over at zero."
+            ]
+          ],
+          "check": "Count the last four advances by hand. They visit 4, 0, 1 and 2."
+        }
       },
       {
         "id": "ring",
@@ -253,7 +455,26 @@
         "answers": [
           "4"
         ],
-        "solution": "The new front is $0$ and two old items remain. New arrivals occupy slots $2,3,4$ in that order."
+        "solution": "The new front is $0$ and two old items remain. New arrivals occupy slots $2,3,4$ in that order.",
+        "tutorial": {
+          "insight": "The front gives the oldest item a physical address. Removing it changes the meaning of every remaining position without moving those items in memory. In a full queue the next calculated write position points back at the front.",
+          "prompt": "A three-slot queue holds A at slot 2, B at slot 0 and C at slot 1, in that arrival order. When can D safely occupy slot 2?",
+          "steps": [
+            [
+              "With front 2 and count 3, the write formula gives $(2+3)\\bmod 3=2$. Wait.",
+              "All slots are occupied. Writing now would silently discard A, which still belongs to the queue."
+            ],
+            [
+              "Remove A. The new front is 0 and the count is 2.",
+              "The front advances one slot from 2 and wraps around. B is now the oldest item."
+            ],
+            [
+              "Write D at $(0+2)\\bmod 3=2$ and restore the count to 3.",
+              "There is room again and slot 2 follows both waiting items."
+            ]
+          ],
+          "check": "Read three items from the new front. The order B, C, D preserves both earlier arrivals ahead of D."
+        }
       },
       {
         "id": "collisions",
@@ -274,7 +495,22 @@
         "answers": [
           "3"
         ],
-        "solution": "The remainders are four, two, four, four, one and two. Only buckets one, two and four receive entries."
+        "solution": "The remainders are four, two, four, four, one and two. Only buckets one, two and four receive entries.",
+        "tutorial": {
+          "insight": "A bucket number can be a useful clue even when it fails to identify a unique key. Matching bucket numbers tell you where to compare. Different bucket numbers rule out equality when the same fixed function was used.",
+          "prompt": "A table stores key 13 with value red and key 18 with value blue. It uses $h(k)=k\\bmod 5$. Someone asks for key 23. What should the table return?",
+          "steps": [
+            [
+              "Compute $13\\bmod5=18\\bmod5=23\\bmod5=3$.",
+              "Each number leaves three after removing whole groups of five. All three choose the same bucket."
+            ],
+            [
+              "Compare 23 with both stored keys. Report that the key is absent.",
+              "Neither 13 nor 18 equals 23. Returning either color would give the value belonging to another key."
+            ]
+          ],
+          "check": "A request for 18 selects the same bucket but succeeds on the equality check and returns blue."
+        }
       },
       {
         "id": "chaining",
@@ -295,7 +531,23 @@
         "answers": [
           "120"
         ],
-        "solution": "Solve $180/m\\le1.5$ for positive $m$. Exactly $120$ buckets meet the target at equality, regardless of the distribution of stored keys."
+        "solution": "Solve $180/m\\le1.5$ for positive $m$. Exactly $120$ buckets meet the target at equality, regardless of the distribution of stored keys.",
+        "tutorial": {
+          "primer": "Equal probability means each bucket is equally likely to be chosen. For such a choice, the expected cost is the sum of the costs for all buckets divided by the number of buckets.",
+          "insight": "An average gives every possible search its share of the total work. Empty buckets count as zero comparisons for a miss. A crowded bucket still matters if many requests are sent there.",
+          "prompt": "Four buckets contain 0, 1, 1 and 6 keys. A missing key selects each bucket with equal probability. How can the expected work be small when one list is long?",
+          "steps": [
+            [
+              "Count the comparisons for one miss in each bucket. The total is $0+1+1+6=8$.",
+              "A missing key requires checking the whole selected list. No key comparison is needed in the empty bucket."
+            ],
+            [
+              "Divide by four to get two comparisons on average.",
+              "All four buckets are equally likely, so their costs have equal weight. The longest single search still costs six comparisons."
+            ]
+          ],
+          "check": "Spread the eight keys evenly. Every miss now takes two comparisons. The average stays the same while the worst case improves."
+        }
       },
       {
         "id": "probing",
@@ -316,7 +568,27 @@
         "answers": [
           "4"
         ],
-        "solution": "All four keys start at $5$. The lookup inspects slot $5$, the marker at $6$, then slots $0$ and $1$, where it finds $26$."
+        "solution": "All four keys start at $5$. The lookup inspects slot $5$, the marker at $6$, then slots $0$ and $1$, where it finds $26$.",
+        "tutorial": {
+          "primer": "A probe is a check of one slot in a table. A tombstone is a deletion marker that records that a slot once held a key.",
+          "insight": "A search may stop at a never-used slot because an earlier insertion would have used it before passing it. A deleted slot gives no such guarantee. When updating a key, remember the first deleted slot but keep looking for an existing copy.",
+          "prompt": "A four-slot table holds key 7 at slot 3 and key 11 at slot 0. Both have home slot 3. Delete 7, then update the value for 11. Where should the update go?",
+          "steps": [
+            [
+              "Leave a deletion marker at slot 3.",
+              "Key 11 passed through this slot during insertion. A future lookup still needs that path."
+            ],
+            [
+              "Start at 3 and continue past the marker to 0.",
+              "The next index wraps around. A reusable slot alone cannot tell us whether 11 is already stored."
+            ],
+            [
+              "Change the value at slot 0 and keep the marker at 3.",
+              "The key at 0 matches. Inserting a second copy at 3 would leave two conflicting values for one key."
+            ]
+          ],
+          "check": "Remove 11 once and search again. A correct update leaves no older copy to reappear."
+        }
       },
       {
         "id": "tree-language",
@@ -337,7 +609,23 @@
         "answers": [
           "4"
         ],
-        "solution": "The two children below $B$ are leaves. The single child of $C$ is an internal node with two leaves. Four nodes have no children."
+        "solution": "The two children below $B$ are leaves. The single child of $C$ is an internal node with two leaves. Four nodes have no children.",
+        "tutorial": {
+          "primer": "In a tree drawing, the nodes below a chosen node along its branches are its descendants. Two nodes directly below the same node are siblings.",
+          "insight": "Imagine cutting the edge directly above a node. Everything that comes away with that node belongs to its subtree. If the node is a leaf, that entire subtree consists of just one node.",
+          "prompt": "A tree has root R with children U and V. U has child W, and W has children X and Y. Which nodes and edges are in the subtree rooted at U?",
+          "steps": [
+            [
+              "Start with U and follow children to W, then to X and Y.",
+              "A subtree includes its own root and all descendants. V belongs to another branch of R."
+            ],
+            [
+              "Keep the three edges from U to W, W to X and W to Y.",
+              "Both ends of each edge are inside the subtree. The edge from R to U crosses the cut and stays out."
+            ]
+          ],
+          "check": "Each of W, X and Y has one parent inside this subtree. U is the only one without a parent there, giving three edges for four nodes."
+        }
       },
       {
         "id": "ordered-tree",
@@ -358,7 +646,27 @@
         "answers": [
           "4"
         ],
-        "solution": "Compare against twelve, five, nine and seven. The next child to the right of seven is absent. The missing child contains no key to compare."
+        "solution": "Compare against twelve, five, nine and seven. The next child to the right of seven is absent. The missing child contains no key to compare.",
+        "tutorial": {
+          "primer": "To insert a new key into an empty tree, make it the root. Otherwise start at the root and go left for a smaller key or right for a larger one. Put the key in the first empty position you reach. In this lesson leave all the existing nodes in place.",
+          "insight": "A search passes down more information than the last comparison alone. Every turn limits the possible keys farther down that branch. Keep both a lower and an upper limit as you go.",
+          "prompt": "A search tree has root 50. Its left child is 20, whose right child is 35. Could 55 be the right child of 35?",
+          "steps": [
+            [
+              "Going left at 50 sets an upper limit of 50.",
+              "The ordering rule covers the entire left subtree, however deep it grows."
+            ],
+            [
+              "Going right at 20 and then at 35 raises the lower limit to 35.",
+              "Any key in the proposed position must be larger than both 20 and 35."
+            ],
+            [
+              "Reject 55. The position requires a key strictly between 35 and 50.",
+              "Being larger than the immediate parent satisfies only one of the conditions."
+            ]
+          ],
+          "check": "Search for 55 starting at the root. The very first comparison sends you right, so a copy stored under 20 would be missed."
+        }
       },
       {
         "id": "search-tree",
@@ -379,7 +687,27 @@
         "answers": [
           "27"
         ],
-        "solution": "The right subtree's leftmost key is $25$. Moving it to the root leaves its old parent $28$ linked directly to its right child $27$."
+        "solution": "The right subtree's leftmost key is $25$. Moving it to the root leaves its old parent $28$ linked directly to its right child $27$.",
+        "tutorial": {
+          "primer": "A rotation changes which node sits above another to adjust the shape of the tree. Without rotations, insertion leaves all existing nodes where they are.",
+          "insight": "The smallest node on the right has no left child. Otherwise that child would be an even smaller candidate. This is what turns a deletion with two children into a simpler removal with at most one child.",
+          "prompt": "Root 14 has left child 6 and right child 21. Node 21 has right child 24 and no left child. Delete 14 using its successor. What happens when the successor is already a child of the root?",
+          "steps": [
+            [
+              "Choose 21 as the successor.",
+              "Starting at the right child, there is no left link to follow. So 21 is the smallest available key above 14."
+            ],
+            [
+              "Copy 21 into the root and connect the root directly to 24 on the right.",
+              "The old copy of 21 must disappear. Its only child can take its place because 24 exceeds the new root."
+            ],
+            [
+              "Keep 6 on the left.",
+              "Every key smaller than 14 is also smaller than 21, so that side needs no change."
+            ]
+          ],
+          "check": "Reading left child, root, right child now gives 6, 21, 24. Exactly one key disappeared and the remaining keys are in order."
+        }
       },
       {
         "id": "rotation",
@@ -400,7 +728,26 @@
         "answers": [
           "30"
         ],
-        "solution": "Twenty rises and forty becomes its right child. The middle key thirty must stay above twenty in value and below forty, so it moves to forty’s left."
+        "solution": "Twenty rises and forty becomes its right child. The middle key thirty must stay above twenty in value and below forty, so it moves to forty’s left.",
+        "tutorial": {
+          "insight": "A rotation must keep the middle keys between the same two outside keys. When the old root and its child exchange levels, those middle keys are the part that needs a new parent.",
+          "prompt": "Root 10 has right child 16. The left subtree of 16 has root 13 with children 12 and 15. After a left rotation at 10, where does the three-node subtree belong?",
+          "steps": [
+            [
+              "Raise 16 to the root and make 10 its left child.",
+              "This reverses which of the two is higher while keeping the smaller key on the left."
+            ],
+            [
+              "Move the subtree rooted at 13 to the right of 10.",
+              "All three keys exceed 10 and are below 16. That position enforces both limits."
+            ],
+            [
+              "Keep 12 and 15 attached to 13.",
+              "The order inside the moved subtree already holds. Only its connection to the rest of the tree changes."
+            ]
+          ],
+          "check": "To find 15, go left from 16, right from 10, then right from 13. The moved subtree remains searchable."
+        }
       },
       {
         "id": "rotations",
@@ -421,7 +768,26 @@
         "answers": [
           "22"
         ],
-        "solution": "The new root $15$ takes $30$ as its right child. Subtree $22$ moves under $30$, preserving $15<22<30$ and restoring balance."
+        "solution": "The new root $15$ takes $30$ as its right child. Subtree $22$ moves under $30$, preserving $15<22<30$ and restoring balance.",
+        "tutorial": {
+          "insight": "Counting edges makes a leaf height zero. Moving up one level adds one to the taller child’s height. A tree can satisfy the search order and still need a rotation because one side is too tall.",
+          "prompt": "Insert 4, 9 and 11 into an empty binary search tree in that order. Where does the AVL condition fail, and how can we repair it?",
+          "steps": [
+            [
+              "Draw the rightward chain from 4 to 9 to 11. The heights of 11 and 9 are 0 and 1.",
+              "The last node has no edges below it. Its parent has one edge on the longest downward path."
+            ],
+            [
+              "At 4 compare the left height $-1$ with the right height 1. The gap is 2.",
+              "An empty side has height $-1$. This gap exceeds the allowed difference of one."
+            ],
+            [
+              "Rotate left at 4. The new root 9 has children 4 and 11.",
+              "Raising the middle key turns both outer keys into leaves while keeping the smaller one on the left."
+            ]
+          ],
+          "check": "Both child heights are now zero. Each leaf has two empty sides, so all three nodes satisfy the AVL rule."
+        }
       },
       {
         "id": "levels",
@@ -442,7 +808,22 @@
         "answers": [
           "2"
         ],
-        "solution": "The first three levels hold seven nodes, leaving six on level four. Eight positions minus six occupied leaves two holes on the right."
+        "solution": "The first three levels hold seven nodes, leaving six on level four. Eight positions minus six occupied leaves two holes on the right.",
+        "tutorial": {
+          "insight": "A level number describes depth in the drawing. An array index counts how many nodes have already been visited. To switch between them, count the full rows above the node before counting across its own row.",
+          "prompt": "A complete binary tree has ten nodes. Which position in which row does index 8 occupy if the root is in row one?",
+          "steps": [
+            [
+              "The first three rows hold $1+2+4=7$ nodes.",
+              "Every row above the fourth must be full. The first seven visits use indices 0 through 6."
+            ],
+            [
+              "Row four starts at 7. Index 8 is the second position from the left.",
+              "Subtracting 7 gives the number of earlier nodes in this row. Exactly one comes before index 8."
+            ]
+          ],
+          "check": "Ten nodes use indices 0 through 9. The bottom row is 7, 8, 9, with 8 in the middle of the occupied positions."
+        }
       },
       {
         "id": "heap",
@@ -463,7 +844,27 @@
         "answers": [
           "5"
         ],
-        "solution": "Swap $10$ with $3$ at index $2$, then with $4$ at index $5$. That position has no remaining children."
+        "solution": "Swap $10$ with $3$ at index $2$, then with $4$ at index $5$. That position has no remaining children.",
+        "tutorial": {
+          "primer": "To add an item to a tree whose parents must be no larger than their children, put it in the next free position in level order. Swap it with its parent while it is smaller than that parent. This repair is called sifting up.",
+          "insight": "After replacing the root, only the moved item can be out of order with its children. The smaller child can safely rise above both the moved item and its sibling. Then we only need to follow the moved item down one branch.",
+          "prompt": "Remove the minimum from $[1,3,6,5,8,7,9]$. Why would exchanging the replacement with 6 first be a mistake?",
+          "steps": [
+            [
+              "Remove 1 and move 9 to the front. The array becomes $[9,3,6,5,8,7]$.",
+              "Using the last item fills the hole and keeps the remaining tree complete."
+            ],
+            [
+              "Raise 3 instead of 6. The array becomes $[3,9,6,5,8,7]$.",
+              "Raising 6 would leave it above 3, which violates the minimum rule immediately."
+            ],
+            [
+              "Compare 9 with its children 5 and 8. Raise 5 to obtain $[3,5,6,9,8,7]$.",
+              "Five is smaller than both 9 and 8. Now 9 is a leaf, so no child below it can violate the rule."
+            ]
+          ],
+          "check": "Check every parent. The 3 is below both 5 and 6 in value, the 5 is below 9 and 8, and the 6 is below 7."
+        }
       },
       {
         "id": "groups",
@@ -484,7 +885,26 @@
         "answers": [
           "4"
         ],
-        "solution": "Joining A with C and then C with G makes a group of three. The next request is redundant. Joining B with D makes a third effective merge, leaving four groups."
+        "solution": "Joining A with C and then C with G makes a group of three. The next request is redundant. Joining B with D makes a third effective merge, leaving four groups.",
+        "tutorial": {
+          "insight": "Putting two items together also puts their previous groups together. If you kept both old groups and simply added a new pair, the shared items would have two memberships.",
+          "prompt": "The groups are {A, B}, {C, D} and {E}. A request puts B together with D. Is it enough to create the pair {B, D}?",
+          "steps": [
+            [
+              "Locate B in the first group and D in the second.",
+              "A merge acts on the entire groups that currently contain those two items."
+            ],
+            [
+              "Replace those groups by {A, B, C, D}. Keep {E} unchanged.",
+              "A must stay with B, and C must stay with D. Combining all four preserves those old commitments."
+            ],
+            [
+              "Ignore a later request to join A with C.",
+              "They already share a group. A second merge would count the same connection twice."
+            ]
+          ],
+          "check": "The final groups have sizes four and one. Their five members are distinct and every original item appears once."
+        }
       },
       {
         "id": "connections",
@@ -505,7 +925,26 @@
         "answers": [
           "1"
         ],
-        "solution": "From $A$ you can go to $B$ and $C$. Only $C$ has an arrow back to $A$. The sole qualifying neighbor is $B$."
+        "solution": "From $A$ you can go to $B$ and $C$. Only $C$ has an arrow back to $A$. The sole qualifying neighbor is $B$.",
+        "tutorial": {
+          "insight": "A directed list answers a question about a starting vertex. To find who can arrive at that vertex in one step, we must also inspect where other lists lead. A square table makes the two directions visible as rows and columns.",
+          "prompt": "A directed graph has edges $P\\to Q$, $Q\\to R$ and $P\\to R$. A table uses rows for starts and columns for destinations. Which row and column entries describe Q?",
+          "steps": [
+            [
+              "Mark the cell in row Q, column R.",
+              "The only edge starting at Q ends at R, so the outdegree of Q is one."
+            ],
+            [
+              "Mark the cell in row P, column Q.",
+              "The edge arriving at Q starts at P. It appears in the column for Q even though it does not appear in the row for Q."
+            ],
+            [
+              "Leave the cell in row Q, column P empty.",
+              "A directed edge from P to Q does not promise a return trip."
+            ]
+          ],
+          "check": "Write the outgoing lists. P lists Q and R, Q lists R, and R lists nobody. Q appears exactly once as a destination."
+        }
       },
       {
         "id": "sets",
@@ -526,7 +965,26 @@
         "answers": [
           "2"
         ],
-        "solution": "Unions on $AB,BC$ form one triple. Edges $DE,FG,EG$ form a group of four. Both $AC$ and $DF$ lie within existing groups, leaving $7-5=2$ roots."
+        "solution": "Unions on $AB,BC$ form one triple. Edges $DE,FG,EG$ form a group of four. Both $AC$ and $DF$ lie within existing groups, leaving $7-5=2$ roots.",
+        "tutorial": {
+          "insight": "A parent link is a route to the group’s representative. Shortening that route is safe when it ends at the very same root. Joining two groups is a different operation because it changes which representative some items reach.",
+          "prompt": "Parent links are $D\\to C\\to A$ and $B\\to A$, with A pointing to itself. Another root E points to itself. Compress the path from D, then join E to D’s group. What changes?",
+          "steps": [
+            [
+              "Follow D to C to A and stop at A.",
+              "The self-link marks A as the representative. Its group already contains A, B, C and D."
+            ],
+            [
+              "Point D directly at A. Keep C pointing at A.",
+              "The next search from D follows one link instead of two. Both nodes still reach the same root."
+            ],
+            [
+              "Set the parent of E to A.",
+              "The group of one joins the group of four. Linking the smaller root to the larger root keeps the existing four paths short."
+            ]
+          ],
+          "check": "Before the join, D and E reach different roots even after compression. After the join both reach A. Only the join changes membership."
+        }
       },
       {
         "id": "graphs",
@@ -547,7 +1005,26 @@
         "answers": [
           "2480"
         ],
-        "solution": "Headers cost $100\\times8=800$ bytes. Both endpoints together need $2\\times210\\times4=1680$ bytes, giving $2480$ bytes."
+        "solution": "Headers cost $100\\times8=800$ bytes. Both endpoints together need $2\\times210\\times4=1680$ bytes, giving $2480$ bytes.",
+        "tutorial": {
+          "insight": "An adjacency table pays for every possible pair, including missing edges. An outgoing list pays for each vertex and each edge actually present. To compare them fairly, decide whether you want one particular connection or every neighbor.",
+          "prompt": "Six vertices have directed edges $A\\to B$, $A\\to D$ and $D\\to E$ only. Count one inspection per table cell, list header or list entry. What does it cost to list all neighbors of all vertices?",
+          "steps": [
+            [
+              "Scan six rows of six cells each. The table costs 36 inspections.",
+              "Each row must be checked all the way across to rule out any further outgoing edges."
+            ],
+            [
+              "Visit six list headers and read three entries. The lists cost nine inspections.",
+              "Each vertex has a header, even with no outgoing edges. Each directed edge contributes exactly one destination."
+            ],
+            [
+              "For the single question of whether A leads directly to D, inspect just the table cell in row A, column D.",
+              "The known endpoints identify one cell. The list for A may require checking multiple destinations."
+            ]
+          ],
+          "check": "Remove all three edges. A full table scan still costs 36 inspections while the six empty lists cost six. The list cost includes the vertices themselves."
+        }
       }
     ]
   },
@@ -574,7 +1051,26 @@
         "answers": [
           "3"
         ],
-        "solution": "From the right the column totals including incoming carries are $2,3,2,1$. Only the last total falls below two."
+        "solution": "From the right the column totals including incoming carries are $2,3,2,1$. Only the last total falls below two.",
+        "tutorial": {
+          "insight": "Binary columns count groups of two. When the current column has two units, trading them for one unit in the next column preserves the total value.",
+          "prompt": "Add the binary words $0011$ and $0001$ with no initial carry. What happens to the carry at each stage?",
+          "steps": [
+            [
+              "In the rightmost column, $1+1=2$. Write zero and carry one.",
+              "Two units make one pair. The ones column has nothing left over."
+            ],
+            [
+              "In the next column, $1+0+1=2$. Write zero and carry one again.",
+              "The carry from the previous column joins the two input bits. Two pairs make a group of four."
+            ],
+            [
+              "In the next column, $0+0+1=1$. Write one, then finish with a leading zero.",
+              "One group of four fits without another carry. Reading from left to right gives $0100$."
+            ]
+          ],
+          "check": "In decimal, the inputs are three and one. Their sum is four, the value of the single set bit in $0100$."
+        }
       },
       {
         "id": "signed",
@@ -595,7 +1091,26 @@
         "answers": [
           "-27"
         ],
-        "solution": "The mathematical sum $37$ exceeds $31$. Its six bits have the high bit set, so they decode to $37-64=-27$."
+        "solution": "The mathematical sum $37$ exceeds $31$. Its six bits have the high bit set, so they decode to $37-64=-27$.",
+        "tutorial": {
+          "insight": "Overflow depends on which numbers the chosen interpretation can represent. The same stored bits can describe a sensible unsigned result and a signed result with the wrong sign.",
+          "prompt": "A four-bit adder adds $0110$ and $0011$. Does the sum overflow as an unsigned number, a signed number, both or neither?",
+          "steps": [
+            [
+              "Read the inputs as six and three. Their sum is nine.",
+              "Both leading bits are zero, so the two interpretations agree on the inputs."
+            ],
+            [
+              "The four-bit result is $1001$. Unsigned, it is nine.",
+              "The bits for eight and one are set. Nine fits in the unsigned range zero through fifteen."
+            ],
+            [
+              "Signed, $1001$ means $9-16=-7$. Only the signed addition overflows.",
+              "The leading bit is one. Four signed bits reach only seven on the positive side."
+            ]
+          ],
+          "check": "The addition produced no carry out of the fourth column. That correctly describes the unsigned result even though the signed result overflowed."
+        }
       },
       {
         "id": "state",
@@ -616,7 +1131,27 @@
         "answers": [
           "100"
         ],
-        "solution": "The slower path sets a $1+8+1=10$ ns period. Taking the reciprocal gives $10^8$ cycles per second, or $100$ MHz."
+        "solution": "The slower path sets a $1+8+1=10$ ns period. Taking the reciprocal gives $10^8$ cycles per second, or $100$ MHz.",
+        "tutorial": {
+          "primer": "A clock is a repeating timing signal. Its edge is the instant it switches level. Clock skew is the difference in when that edge reaches two registers. The input must stay steady around the edge, for the setup time before it and the hold time after it. One megahertz (MHz) means a million cycles per second.",
+          "insight": "A clock edge is the instant a clock signal switches level. To store a reliable result, the receiving register needs its input ready a little before that instant. This lead time is the setup time.",
+          "prompt": "Clock edges occur at $0$ and $12$ ns. A register releases its value after $2$ ns and the next register needs $3$ ns of setup time. Ignoring clock differences, how much time can the logic use?",
+          "steps": [
+            [
+              "The old value is ready at time $2$ ns.",
+              "The launch delay consumes the first two nanoseconds after the initial clock edge."
+            ],
+            [
+              "The new input must be ready by time $12-3=9$ ns.",
+              "Reserve the final three nanoseconds for setup at the receiving register."
+            ],
+            [
+              "The logic can use $9-2=7$ ns.",
+              "The available window starts when the input to the logic is ready and ends at the setup deadline."
+            ]
+          ],
+          "check": "A logic delay of $8$ ns would deliver the result at time $10$ ns. That leaves only two nanoseconds before the edge, one too few."
+        }
       },
       {
         "id": "load",
@@ -637,7 +1172,26 @@
         "answers": [
           "775"
         ],
-        "solution": "The effective address is $84-4=80$. Byte $7$ has weight one and byte $3$ has weight $256$, giving $7+768=775$."
+        "solution": "The effective address is $84-4=80$. Byte $7$ has weight one and byte $3$ has weight $256$, giving $7+768=775$.",
+        "tutorial": {
+          "insight": "A byte has eight bits and can encode $256$ different values. In a two-byte unsigned number, the high byte counts whole groups of $256$ and the low byte counts the remainder.",
+          "prompt": "An unsigned two-byte little-endian load returns $513$ from address $40$. Which byte values, written in decimal, occupy addresses $40$ and $41$?",
+          "steps": [
+            [
+              "Split $513$ into $2\\times256+1$.",
+              "There are two complete groups of $256$ and one unit left."
+            ],
+            [
+              "Put $1$ at address $40$.",
+              "Little-endian order stores the low byte at the lower address. The remainder is the low byte."
+            ],
+            [
+              "Put $2$ at address $41$.",
+              "The second byte stores the number of complete groups."
+            ]
+          ],
+          "check": "Reversing the bytes would give $2+256\\times1=258$. Byte order changes the loaded value."
+        }
       },
       {
         "id": "branch",
@@ -658,7 +1212,26 @@
         "answers": [
           "15"
         ],
-        "solution": "The branch returns to $40$ four times and falls through on the fifth test. Each pass executes all three instructions, giving $5\\times3=15$."
+        "solution": "The branch returns to $40$ four times and falls through on the fifth test. Each pass executes all three instructions, giving $5\\times3=15$.",
+        "tutorial": {
+          "insight": "A branch makes a choice about which instruction comes next. A branch that falls through still executes, but its next address follows the ordinary sequence.",
+          "prompt": "A four-byte branch at address $60$ has a relative offset of $+12$ bytes from its own address. Which instructions does it skip if taken?",
+          "steps": [
+            [
+              "Without the jump, the next address is $60+4=64$.",
+              "The branch itself occupies four bytes. The next instruction begins immediately after them."
+            ],
+            [
+              "For a taken branch, compute $60+12=72$.",
+              "The model measures the offset from the branch's own address."
+            ],
+            [
+              "The skipped instructions start at $64$ and $68$.",
+              "These are the four-byte instruction starts strictly between the branch and its target. The target itself executes."
+            ]
+          ],
+          "check": "Three four-byte advances take us from $60$ to $72$, but only the two intermediate instruction starts are bypassed."
+        }
       },
       {
         "id": "performance",
@@ -679,7 +1252,27 @@
         "answers": [
           "6"
         ],
-        "solution": "The instruction classes consume $6+12=18$ million cycles. A $3$ GHz processor executes $3$ million cycles per millisecond."
+        "solution": "The instruction classes consume $6+12=18$ million cycles. A $3$ GHz processor executes $3$ million cycles per millisecond.",
+        "tutorial": {
+          "primer": "One gigahertz (GHz) means a billion cycles per second. A millisecond (ms) is one thousandth of a second.",
+          "insight": "The clock tells how fast cycles pass. To compare programs on the same processor, count the cycles each program spends on the entire job.",
+          "prompt": "One version executes $100$ instructions averaging two cycles each. A second executes $60$ averaging three cycles each. With equal clock frequency and no other costs, which finishes first?",
+          "steps": [
+            [
+              "The first version uses $100\\times2=200$ cycles.",
+              "Multiplying the instruction count by its average cost recovers the total cost."
+            ],
+            [
+              "The second uses $60\\times3=180$ cycles.",
+              "Each instruction costs more on average, but there are far fewer of them."
+            ],
+            [
+              "The second finishes $20$ cycles earlier.",
+              "Each cycle lasts the same amount of time in both versions, so fewer cycles mean less elapsed time."
+            ]
+          ],
+          "check": "At $1$ GHz each cycle lasts one nanosecond. The execution times would be $200$ ns and $180$ ns, in the same order."
+        }
       },
       {
         "id": "pipeline",
@@ -700,7 +1293,27 @@
         "answers": [
           "30"
         ],
-        "solution": "The ideal run takes $6+20-1=25$ cycles. Adding the five lost cycles gives $30$."
+        "solution": "The ideal run takes $6+20-1=25$ cycles. Adding the five lost cycles gives $30$.",
+        "tutorial": {
+          "primer": "A pipeline splits instruction processing into successive stages. A producer instruction computes a result that a consumer instruction needs. Without a direct route the consumer may have to wait for the result to be written to a register and read back.",
+          "insight": "One instruction can take several cycles to make the trip while the processor finishes one instruction per cycle. The key is that different instructions can occupy different stages at the same time.",
+          "prompt": "A three-stage pipeline starts empty. Each stage takes one cycle. Instructions A, B and C enter in consecutive cycles with no stalls. What happens during cycle three?",
+          "steps": [
+            [
+              "Cycle one places A in stage one.",
+              "The empty pipeline has no older instructions to occupy the later stages."
+            ],
+            [
+              "Cycle two places A in stage two and B in stage one.",
+              "A advances and frees the first stage for B."
+            ],
+            [
+              "Cycle three places A in stage three, B in stage two and C in stage one.",
+              "All three stages work at once. Only A finishes by the end of this cycle."
+            ]
+          ],
+          "check": "B finishes in cycle four and C in cycle five. The total agrees with $3+3-1=5$ cycles for three stages and three instructions."
+        }
       },
       {
         "id": "locality",
@@ -721,7 +1334,31 @@
         "answers": [
           "5"
         ],
-        "solution": "Only $60$ ns is additional. Solve $3+60m\\le6$ to obtain $m\\le0.05$, or $5\\%$."
+        "solution": "Only $60$ ns is additional. Solve $3+60m\\le6$ to obtain $m\\le0.05$, or $5\\%$.",
+        "tutorial": {
+          "primer": "A cache is a small, fast store of copies of data from memory. A lookup checks for the requested address. A hit finds the data there, while a miss requires fetching a block of neighbouring bytes from memory.",
+          "insight": "A cache hit means the requested data is already in the cache. A miss brings in a block, which may help a later request even if that later address has never been requested before.",
+          "prompt": "An empty cache keeps every block it fetches. Each block contains four bytes grouped as addresses $0$ through $3$, $4$ through $7$, and so on. Which reads hit in the sequence $1,2,5,1$?",
+          "steps": [
+            [
+              "Address $1$ misses and brings in addresses $0$ through $3$.",
+              "The cache starts empty and fetches the whole block containing the requested byte."
+            ],
+            [
+              "Address $2$ hits.",
+              "The preceding fetch supplied this nearby byte. Spatial locality helps even at its first request."
+            ],
+            [
+              "Address $5$ misses and brings in addresses $4$ through $7$.",
+              "This byte belongs to a different block, which has yet to be fetched."
+            ],
+            [
+              "The final read of address $1$ hits.",
+              "The first block is still present. Revisiting the same address exploits temporal locality."
+            ]
+          ],
+          "check": "Four reads touch exactly two blocks. Since neither is removed, only the first read of each block can miss."
+        }
       },
       {
         "id": "float",
@@ -742,7 +1379,30 @@
         "answers": [
           "32"
         ],
-        "solution": "Spacing near $32=2^5$ is $2^{5-4+1}=4$. Each exact $33$ rounds back to $32$. Combining the increments first would give representable $36$."
+        "solution": "Spacing near $32=2^5$ is $2^{5-4+1}=4$. Each exact $33$ rounds back to $32$. Combining the increments first would give representable $36$.",
+        "tutorial": {
+          "insight": "With fixed precision, larger powers of two spread the representable values farther apart. Two neighboring values on opposite sides of a power of two can therefore be different distances from it.",
+          "prompt": "With three significant binary bits, including the leading one, which representable numbers lie immediately below and above $8$?",
+          "steps": [
+            [
+              "Below eight, use the range $[4,8)$ with exponent $e=2$.",
+              "Four is $2^2$. The spacing in this range is $2^{2-3+1}=1$."
+            ],
+            [
+              "The last value below eight is $8-1=7$.",
+              "The lower range reaches the boundary in steps of one."
+            ],
+            [
+              "Starting at eight, use $e=3$. The spacing becomes $2^{3-3+1}=2$.",
+              "Eight is $2^3$, so the exponent increases by one while the precision stays fixed."
+            ],
+            [
+              "The next value is $8+2=10$.",
+              "The first upward step already uses the new spacing."
+            ]
+          ],
+          "check": "In binary the three values are $1.11_2\\times2^2$, $1.00_2\\times2^3$ and $1.01_2\\times2^3$. Each uses exactly three significant bits."
+        }
       },
       {
         "id": "speedup",
@@ -763,7 +1423,27 @@
         "answers": [
           "3"
         ],
-        "solution": "Half of $120$ ms is $60$ ms. Waiting still takes $30$ ms, so computation must shrink from $90$ to $30$ ms."
+        "solution": "Half of $120$ ms is $60$ ms. Waiting still takes $30$ ms, so computation must shrink from $90$ to $30$ ms.",
+        "tutorial": {
+          "primer": "A program’s runtime is the time it takes to finish. Amdahl’s law gives the speedup, or original runtime divided by new runtime, when only part of the work gets faster.",
+          "insight": "Even a perfect improvement can save only the time originally spent on the part it changes. The unchanged time sets a lower bound on the new runtime.",
+          "prompt": "A job takes $80$ ms, including $50$ ms of work that must stay unchanged. Can speeding up the rest double the overall speed?",
+          "steps": [
+            [
+              "A twofold speedup would require $80/2=40$ ms.",
+              "Completing the same job twice as fast means using half the original time."
+            ],
+            [
+              "The unchanged work alone takes $50$ ms.",
+              "Even reducing the other $30$ ms to zero would leave more than the target time."
+            ],
+            [
+              "Doubling the speed is impossible. The upper bound is $80/50=1.6$ times.",
+              "Overall speedup divides original runtime by new runtime. The smallest possible denominator gives the largest possible factor."
+            ]
+          ],
+          "check": "Even a tenfold improvement of the adjustable part gives $50+30/10=53$ ms, still above the $50$ ms lower bound."
+        }
       }
     ]
   },
@@ -1008,7 +1688,26 @@
         "answers": [
           "2"
         ],
-        "solution": "The input requires three fives and one seven. Change positions four and five, counting from one, from seven to five. Two missing occurrences require at least two changed positions."
+        "solution": "The input requires three fives and one seven. Change positions four and five, counting from one, from seven to five. Two missing occurrences require at least two changed positions.",
+        "tutorial": {
+          "insight": "Test each promise separately. If a promise matters, try to invent an output that breaks just that promise while passing all the other checks.",
+          "prompt": "The input is [3, 1, 3]. A proposed sorting test checks length, sum and increasing order with ties allowed. Can a wrong answer pass all three?",
+          "steps": [
+            [
+              "Try [1, 2, 4]. It has length three and goes from small to large.",
+              "Choosing a sorted output of the right length takes care of two checks."
+            ],
+            [
+              "Add the entries. Both sums are seven.",
+              "Replacing two copies of 3 by 2 and 4 loses one on one entry and gains one on the other."
+            ],
+            [
+              "Reject the proposed test. Check the count of each value instead of just the sum.",
+              "The output contains zero copies of 3 even though the input contains two."
+            ]
+          ],
+          "check": "With one 1 and two copies of 3, the only ascending output is [1, 3, 3]. It passes all the original checks too."
+        }
       },
       {
         "id": "instance",
@@ -1030,7 +1729,27 @@
           "3.25",
           "13/4"
         ],
-        "solution": "When present, the target requires $(1+2+3+4)/4=2.5$ comparisons on average. Absence always costs four. The weighted mean is $0.5(2.5)+0.5(4)=3.25$."
+        "solution": "When present, the target requires $(1+2+3+4)/4=2.5$ comparisons on average. Absence always costs four. The weighted mean is $0.5(2.5)+0.5(4)=3.25$.",
+        "tutorial": {
+          "primer": "An input's probability is its chance of occurring, from zero for impossible to one for certain. To find the expected cost, multiply each possible cost by its probability and add the products. If a left-to-right search finds no match, it must inspect every slot.",
+          "insight": "Picture a stack of search requests. If one kind of request appears many times, its cost should count many times in the mean. The worst case still asks how long a single allowed search can take.",
+          "prompt": "Search three slots from left to right. In every ten requests, the target occurs first eight times, second once and last once. What are the mean and worst costs in comparisons?",
+          "steps": [
+            [
+              "Charge eight comparisons for the eight first-slot matches.",
+              "Each of these requests stops as soon as the first entry matches."
+            ],
+            [
+              "Charge two for the second-slot match and three for the last. The total is 13.",
+              "Each of these searches pays once for every earlier mismatch as well as for the final match."
+            ],
+            [
+              "Divide by ten to get 1.3 comparisons per request. The maximum is three.",
+              "The mean spreads the work over all requests. The maximum is the cost of the longest search."
+            ]
+          ],
+          "check": "If all requests hit the last slot, the mean rises to three. The longest search still uses three comparisons."
+        }
       },
       {
         "id": "growth",
@@ -1051,7 +1770,26 @@
         "answers": [
           "445"
         ],
-        "solution": "The costs rise from $0$ to $9$ over ten positions. Forty more positions each cost ten, giving $45+400=445$."
+        "solution": "The costs rise from $0$ to $9$ over ten positions. Forty more positions each cost ten, giving $45+400=445$.",
+        "tutorial": {
+          "insight": "For a pair of different positions, one position must come later. Charging the comparison to that later position counts every pair once and avoids paying again when the two positions are reversed.",
+          "prompt": "Compare each of five items with every earlier item. How much does the comparison count grow when a sixth item arrives?",
+          "steps": [
+            [
+              "For the first five items, add $0+1+2+3+4=10$.",
+              "The first item has no earlier partner. Each later item gains one possible partner."
+            ],
+            [
+              "The sixth item adds five comparisons, for a total of 15.",
+              "All pairs among the original five have already been counted. Every new pair contains the sixth item."
+            ],
+            [
+              "In general, adding one item to $n$ items adds $n$ comparisons.",
+              "An increasing extra cost at every arrival explains why the full count grows faster than a fixed cost per item."
+            ]
+          ],
+          "check": "With six items, each has five possible partners. Dividing $6\\times5$ by two to remove the two orders of each pair also gives 15."
+        }
       },
       {
         "id": "logs",
@@ -1072,7 +1810,22 @@
         "answers": [
           "8"
         ],
-        "solution": "Seven doublings reach $5\\times128=640$, which permits another pass. Eight reach $1280$, ending the loop."
+        "solution": "Seven doublings reach $5\\times128=640$, which permits another pass. Eight reach $1280$, ending the loop.",
+        "tutorial": {
+          "insight": "Each doubling multiplies the amount by two. Starting twice as high therefore saves one doubling whenever at least one doubling was needed. Count the moves between values, leaving the starting value at step zero.",
+          "prompt": "Two counters start at 4 and 8. Each doubles until reaching at least 60. How many operations does each need?",
+          "steps": [
+            [
+              "From 4, write the successive results 8, 16, 32, 64.",
+              "Each new number costs one operation. Only the fourth result reaches the target."
+            ],
+            [
+              "From 8, the results are 16, 32, 64. This requires three operations.",
+              "The second counter begins where the first counter lands after one operation."
+            ]
+          ],
+          "check": "At one fewer operation both would be at 32. Since 32 is below 60, both counts are minimal."
+        }
       },
       {
         "id": "invariant",
@@ -1093,7 +1846,27 @@
         "answers": [
           "3"
         ],
-        "solution": "Index $4$ holds $6$, so the right bound becomes $4$. Index $2$ also holds $6$, shrinking it to $2$. Index $1$ holds $2$, raising the left bound to $2$ and ending the search."
+        "solution": "Index $4$ holds $6$, so the right bound becomes $4$. Index $2$ also holds $6$, shrinking it to $2$. Index $1$ holds $2$, raising the left bound to $2$ and ending the search.",
+        "tutorial": {
+          "primer": "A half-open range $[l,r)$ includes index $l$ and stops before $r$. Its midpoint is halfway between the two bounds. The floor signs $\\lfloor\\,\\rfloor$ tell us to round down to the nearest integer at or below that midpoint.",
+          "insight": "Think of $l$ and $r$ as fences around the slots still needing inspection. A value equal to the target is evidence that the first qualifying slot is here or earlier. Stopping at that first equality can miss an earlier copy.",
+          "prompt": "Find the first slot at least 4 in [1, 4, 4, 7, 9] using zero-based indices. Why keep searching after seeing a 4?",
+          "steps": [
+            [
+              "Start with $l=0,r=5$. The middle slot is 2 and holds 4. Set $r=2$.",
+              "Slot 2 and everything after it qualify. Earlier slots could still qualify, so 2 remains a possible boundary."
+            ],
+            [
+              "The next middle slot is 1 and also holds 4. Set $r=1$.",
+              "This proves that our first match at slot 2 was too far right."
+            ],
+            [
+              "Slot 0 holds 1. Set $l=1$. Both bounds now equal 1.",
+              "The only earlier value is too small. There are no untested slots left between the fences."
+            ]
+          ],
+          "check": "Slot 1 contains 4 and its predecessor contains 1. Those two adjacent values certify the boundary in a sorted row."
+        }
       },
       {
         "id": "sort-insertion",
@@ -1114,7 +1887,26 @@
         "answers": [
           "6"
         ],
-        "solution": "The incoming values $2,4,1,3$ have $1,0,3,2$ larger predecessors respectively. The two equal fours never pass each other. The total is six shifts."
+        "solution": "The incoming values $2,4,1,3$ have $1,0,3,2$ larger predecessors respectively. The two equal fours never pass each other. The total is six shifts.",
+        "tutorial": {
+          "insight": "Imagine keeping the incoming record in your hand. Each shift leaves a gap one place farther left. Stopping at the first key no larger than the one in your hand keeps older ties in front of newer ties.",
+          "prompt": "Sort [2A, 5B, 2C, 1D] by the number on each record. Which 2 comes first, and why?",
+          "steps": [
+            [
+              "Start with [2A, 5B]. Hold 2C aside and shift 5B right.",
+              "The first two records already have increasing keys. Only 5B is larger than the incoming 2C."
+            ],
+            [
+              "Place 2C after 2A, giving [2A, 2C, 5B].",
+              "Shifting 2A would reverse the arrival order of the equal keys."
+            ],
+            [
+              "Shift all three existing records right for 1D. The result is [1D, 2A, 2C, 5B].",
+              "The three move together in order. A later insertion cannot split or reverse the two equal keys here."
+            ]
+          ],
+          "check": "Remove all records except those with key 2 from the input and the result. Both leave A followed by C."
+        }
       },
       {
         "id": "recursion",
@@ -1135,7 +1927,27 @@
         "answers": [
           "31"
         ],
-        "solution": "The call levels contain $1,2,4,8,16$ calls. Their sum is $31$, of which sixteen are base cases. Only the other fifteen compare returned maxima."
+        "solution": "The call levels contain $1,2,4,8,16$ calls. Their sum is $31$, of which sixteen are base cases. Only the other fifteen compare returned maxima.",
+        "tutorial": {
+          "primer": "An algorithm is a set of steps for solving a problem. A recursive call runs the same steps on a smaller problem here. A singleton is a group with just one item.",
+          "insight": "A smaller call can return just the information its parent needs. To find the largest value, any item that lost to another in its own group can never beat that group's winner.",
+          "prompt": "Split [9, 2, 7, 12, 4] into [9, 2] and [7, 12, 4]. Find the maximum by splitting down to single items. Does the uneven split cost extra comparisons?",
+          "steps": [
+            [
+              "Return each single value directly. Compare 9 with 2 to get the left maximum 9.",
+              "A group of one has no competitor. Combining two such answers takes one comparison."
+            ],
+            [
+              "On the right, compare 12 with 4, then compare their winner 12 with 7.",
+              "Splitting the three into one and two gives two smaller groups. Two comparisons settle this side."
+            ],
+            [
+              "Compare 9 with 12. The overall maximum is 12 after four comparisons.",
+              "One final comparison settles which group supplied the winner."
+            ]
+          ],
+          "check": "Each comparison eliminates one of the five distinct candidates. Four eliminations are necessary to leave one, so the uneven split cost no extra comparisons."
+        }
       },
       {
         "id": "recurrence",
@@ -1156,7 +1968,27 @@
         "answers": [
           "92"
         ],
-        "solution": "The nonbase sizes are $16,8,4,2$. Their total local charge is $3(16+8+4+2)=90$. The single base case adds two."
+        "solution": "The nonbase sizes are $16,8,4,2$. Their total local charge is $3(16+8+4+2)=90$. The single base case adds two.",
+        "tutorial": {
+          "primer": "A call made inside another call is a subcall. Substitution means replacing an expression by something equal to it. If $T(4)=T(2)+4$, we can write $T(2)+4$ wherever we see $T(4)$.",
+          "insight": "Write a separate cost for the work a call does itself. Then count how many calls of that size exist. Shrinking the size can be offset by increasing the number of calls.",
+          "prompt": "At powers of two let $T(1)=0$ and $T(n)=2T(n/2)+n$. What is $T(8)$, and how much work occurs at each size?",
+          "steps": [
+            [
+              "At size eight, charge eight units of work.",
+              "The final term $+n$ pays for this call alone. The two smaller calls will be charged separately."
+            ],
+            [
+              "At size four, charge $2\\times4=8$. At size two, charge $4\\times2=8$.",
+              "Each split doubles the number of calls while halving their individual charges."
+            ],
+            [
+              "At size one, charge zero. Add the levels to get $8+8+8=24$.",
+              "The base case replaces the rule for larger inputs, so its eight calls add no work in this model."
+            ]
+          ],
+          "check": "Compute upward instead. $T(2)=2$, $T(4)=8$ and $T(8)=2\\times8+8=24$."
+        }
       },
       {
         "id": "merge",
@@ -1177,7 +2009,26 @@
         "answers": [
           "768"
         ],
-        "solution": "Six merge levels each handle $64$ items. Two writes per item give $6\\times64\\times2=768$."
+        "solution": "Six merge levels each handle $64$ items. Two writes per item give $6\\times64\\times2=768$.",
+        "tutorial": {
+          "insight": "Once one side is empty, the remaining items on the other side are already in the right order. They still have to be written out. That is why a merge can make fewer comparisons than writes.",
+          "prompt": "Merge [2, 3, 8] with [5, 6] into a new row. Count comparisons between values and writes into the new row separately.",
+          "steps": [
+            [
+              "Compare 2 with 5, then 3 with 5. Write 2 and 3.",
+              "The smaller front is safe to take because nothing behind the other front can be smaller."
+            ],
+            [
+              "Compare 8 with 5, then 8 with 6. Write 5 and 6.",
+              "The left front stays at 8 until it wins a comparison or the right side runs out."
+            ],
+            [
+              "Copy 8. The result is [2, 3, 5, 6, 8], with four comparisons and five writes.",
+              "The second row is empty, so placing the last value needs no comparison."
+            ]
+          ],
+          "check": "Every input value was written once. Five writes are required even if one row runs out much sooner."
+        }
       },
       {
         "id": "inversions",
@@ -1198,7 +2049,26 @@
         "answers": [
           "6"
         ],
-        "solution": "The right key two is below three left values. The right four is smaller only than nine, and the same holds for five and seven. The total is $3+1+1+1=6$."
+        "solution": "The right key two is below three left values. The right four is smaller only than nine, and the same holds for five and seven. The total is $3+1+1+1=6$.",
+        "tutorial": {
+          "insight": "A right item moves ahead of a whole group of larger left items in one merge step. Count that group while it is still visible. Once a left item has been written, later right items cannot form an inversion with it.",
+          "prompt": "Two consecutive sorted groups are [3, 7, 7] and [3, 5]. How many cross inversions involve the two copies of 7?",
+          "steps": [
+            [
+              "Take the left 3 first, adding zero.",
+              "The two front values tie. Equal values are never an inversion."
+            ],
+            [
+              "Take the right 3 and add two.",
+              "It passes both copies of 7. These are two distinct earlier positions even though their values match."
+            ],
+            [
+              "Take 5 and add two more. The total is four.",
+              "Both 7s are still waiting, and both are larger than 5."
+            ]
+          ],
+          "check": "Count by left item instead. Each 7 exceeds two right items, so the two copies contribute $2+2=4$."
+        }
       },
       {
         "id": "selection",
@@ -1219,7 +2089,27 @@
         "answers": [
           "1"
         ],
-        "solution": "The first partition removes five low ranks, leaving local rank six. The second removes another five, leaving rank one among the larger elements."
+        "solution": "The first partition removes five low ranks, leaving local rank six. The second removes another five, leaving rank one among the larger elements.",
+        "tutorial": {
+          "primer": "Choose one value, called the pivot, to compare the other values against. To partition means to divide the items into groups according to that comparison.",
+          "insight": "A rank is a position in the order the items would have if sorted. We can locate a block of equal values from its size and the number of smaller items, even if neither outer group has been sorted.",
+          "prompt": "Find the sixth smallest value of [8, 4, 6, 2, 4, 9, 4] using 4 as the pivot. Which values still need to be compared?",
+          "steps": [
+            [
+              "Put 2 in the smaller group, the three 4s in the equal group and [8, 6, 9] in the larger group.",
+              "The smaller item takes rank 1 and the ties take ranks 2 through 4."
+            ],
+            [
+              "Seek rank $6-4=2$ among [8, 6, 9].",
+              "Exactly four positions precede this remaining group. Subtract them once to count from its beginning."
+            ],
+            [
+              "Compare 8 with 6 and 9. Return 8.",
+              "One remaining value lies below 8 and one lies above. That makes 8 second within this group."
+            ]
+          ],
+          "check": "Across the entire input exactly five items lie below 8, and it occurs once. Its global rank is six."
+        }
       },
       {
         "id": "quicksort",
@@ -1240,7 +2130,26 @@
         "answers": [
           "21"
         ],
-        "solution": "The initial partition costs eight. The three-item branch costs $2+1=3$. The five-item branch costs $4+3+2+1=10$. Thus the total is $8+3+10=21$."
+        "solution": "The initial partition costs eight. The three-item branch costs $2+1=3$. The five-item branch costs $4+3+2+1=10$. Thus the total is $8+3+10=21$.",
+        "tutorial": {
+          "insight": "Every time a key survives a partition it can pay for another comparison at the next level. A pivot near the middle limits the sizes of both surviving groups. An extreme pivot leaves almost everyone together.",
+          "prompt": "Five distinct keys arrive in the order [5, 2, 3, 1, 4]. Compare choosing 3 first with choosing the largest key at every partition.",
+          "steps": [
+            [
+              "Using 3 first costs four comparisons and leaves the groups [2, 1] and [5, 4].",
+              "Every other key is compared once with 3. Two keys fall on each side."
+            ],
+            [
+              "Each pair costs one more comparison. The total is $4+1+1=6$.",
+              "A pair is settled as soon as one key has been compared with the other."
+            ],
+            [
+              "Always choosing the largest costs $4+3+2+1=10$.",
+              "Each pivot leaves all the smaller keys in one group, so the group shrinks by just one each time."
+            ]
+          ],
+          "check": "The two runs have identical first charges. All four saved comparisons come from the work remaining after the first split."
+        }
       },
       {
         "id": "random-pivot",
@@ -1261,7 +2170,26 @@
         "answers": [
           "29/6"
         ],
-        "solution": "Three adjacent pairs each contribute one. Two pairs separated by one other rank contribute $2/3$ each. The two extreme ranks contribute $1/2$. Adding gives $3+4/3+1/2=29/6$."
+        "solution": "Three adjacent pairs each contribute one. Two pairs separated by one other rank contribute $2/3$ each. The two extreme ranks contribute $1/2$. Adding gives $3+4/3+1/2=29/6$.",
+        "tutorial": {
+          "insight": "Watch two particular keys and ignore pivots that keep them on the same side. The first pivot between them, including either key itself, decides whether the two keys ever meet directly.",
+          "prompt": "Quicksort chooses uniformly at random in each group of the keys 1 through 9. What is the chance that 3 and 7 are compared directly?",
+          "steps": [
+            [
+              "Focus on 3, 4, 5, 6 and 7. Ignore 1, 2, 8 and 9.",
+              "For example, pivot 2 sends both 3 and 7 to the larger side, along with 4, 5 and 6. Every outside pivot keeps those five together."
+            ],
+            [
+              "Count 3 and 7 as the two winning choices for the first pivot among the five.",
+              "Either endpoint compares directly with the other. Any of 4, 5 or 6 would send the endpoints into separate groups."
+            ],
+            [
+              "The probability is $2/5$.",
+              "At every turn all five are in the same group with equal chances. Even if outside pivots delay the decision, no one of the five gains an advantage."
+            ]
+          ],
+          "check": "For neighboring keys the same argument gives two winning choices out of two. There is no key between them that could separate them."
+        }
       },
       {
         "id": "lower-bound",
@@ -1282,7 +2210,27 @@
         "answers": [
           "10"
         ],
-        "solution": "A depth-nine tree has at most $512$ leaves. Depth ten permits $1024$, so the counting argument forces at least ten comparisons."
+        "solution": "A depth-nine tree has at most $512$ leaves. Depth ten permits $1024$, so the counting argument forces at least ten comparisons.",
+        "tutorial": {
+          "primer": "A deterministic sort makes the same choices given the same input. A permutation is a rearrangement using each item exactly once. For distinct items there are $n$ choices for the first place, then $n-1$ for the next, down to one. Their product is written $n!$ and read as $n$ factorial.",
+          "insight": "Each binary comparison can split the possible input orders into at most two groups. A sorting routine must keep asking questions until the answers tell it exactly how to arrange the original positions.",
+          "prompt": "Three records have distinct keys. Could a procedure that learns only through binary comparisons always sort them in two comparisons?",
+          "steps": [
+            [
+              "Count the possible orders. There are $3\\times2\\times1=6$.",
+              "Choose any record for first place, either remaining record for second, then the last record for third."
+            ],
+            [
+              "Two comparisons give at most $2\\times2=4$ different sequences of answers.",
+              "The second question can depend on the first answer, but each branch still leads to at most two more choices."
+            ],
+            [
+              "Reject the two-comparison promise. At least one input needs three or more comparisons.",
+              "Four possible outcomes cannot tell all six orders apart. Two orders would force the same rearrangement even though they need different ones."
+            ]
+          ],
+          "check": "Three comparisons permit up to eight outcomes. That clears this counting obstacle, although counting alone does not construct an algorithm."
+        }
       },
       {
         "id": "counting",
@@ -1303,7 +2251,27 @@
         "answers": [
           "DBEACF"
         ],
-        "solution": "The key-zero group contains D. The key-one group has B before E. The key-two group retains A, C and F. The tags therefore read DBEACF."
+        "solution": "The key-zero group contains D. The key-one group has B before E. The key-two group retains A, C and F. The tags therefore read DBEACF.",
+        "tutorial": {
+          "primer": "A record like $4Z$ has a numeric key $4$ and a label, or identifier, Z to track the record. Sorting in ascending order puts smaller keys before larger ones.",
+          "insight": "Picture the sorted output as consecutive blocks, one per key. A cumulative count points at the last free place in its block. Filling that block from the right preserves ties if the latest arriving record goes there first.",
+          "prompt": "Records are 1A, 0B, 1C, 1D. Positions start at one. Why should a counting sort place D before C while building an output that ends with C before D?",
+          "steps": [
+            [
+              "Reserve position 1 for key 0 and positions 2 through 4 for key 1.",
+              "One key is at most 0 and four are at most 1. These cumulative counts give the block ends."
+            ],
+            [
+              "Read backwards. Put D in position 4 and C in position 3.",
+              "Each placement moves the last free position in the block one place left. D arrived later, so it belongs farther right."
+            ],
+            [
+              "Place B in position 1 and A in position 2. Read B, A, C, D.",
+              "The two key groups have separate counters. Placing B leaves the free position for A unchanged."
+            ]
+          ],
+          "check": "The records with key 1 appear as A, C, D in both input and output. Reading backwards did not reverse their final order."
+        }
       },
       {
         "id": "breadth",
@@ -1324,7 +2292,30 @@
         "answers": [
           "13"
         ],
-        "solution": "B and C are one edge away. D and E are two, F is three and G is four. Thus $1+1+2+2+3+4=13$."
+        "solution": "B and C are one edge away. D and E are two, F is three and G is four. Thus $1+1+2+2+3+4=13$.",
+        "tutorial": {
+          "insight": "A queue lets every vertex at the current distance offer its neighbors a route before a longer route gets a turn. Mark a vertex as soon as it joins the queue so that two offers at the same distance do not cause duplicate work.",
+          "prompt": "Undirected edges join S to P and Q, both P and Q to R, and R to T. Start at S and visit P before Q. How often does R enter the queue, and how far is T?",
+          "steps": [
+            [
+              "Remove S at distance zero. Mark P and Q at distance one and queue them in that order.",
+              "Both can be reached in one step. Neither is the start."
+            ],
+            [
+              "Remove P. Mark R at distance two and put it behind Q.",
+              "The path from S through P takes two edges. Q is already waiting at the nearer distance."
+            ],
+            [
+              "Remove Q. Leave R alone.",
+              "Q also offers two edges to R. Since R was marked on entry, it joins the queue only once."
+            ],
+            [
+              "Remove R and mark T at distance three.",
+              "T is one edge beyond R. All shorter layers have already had their turn."
+            ]
+          ],
+          "check": "T has only R as a neighbor. Neither P nor Q connects directly to T, so a walk of fewer than three edges from S cannot reach it."
+        }
       },
       {
         "id": "dfs",
@@ -1345,7 +2336,27 @@
         "answers": [
           "ACEBD"
         ],
-        "solution": "The search finishes $D$ then $B$. From $C$ it skips finished $D$, finishes $E$, then $C$ and $A$. Reversing $DBECA$ gives $ACEBD$."
+        "solution": "The search finishes $D$ then $B$. From $C$ it skips finished $D$, finishes $E$, then $C$ and $A$. Reversing $DBECA$ gives $ACEBD$.",
+        "tutorial": {
+          "primer": "The current chain of unfinished calls forms a path. An earlier vertex on this path is an active ancestor of the current vertex. A topological order puts the start of every directed edge before its end.",
+          "insight": "Finishing a vertex means that every path you needed to explore from it has been handled. In a graph without directed cycles, each outgoing neighbor must finish before the vertex itself. Reading the finish list backwards puts prerequisites first.",
+          "prompt": "Arrows mean must come before. The only arrows are $P\\to Q$, $P\\to R$ and $R\\to Q$. Start at P and explore Q before R. Is the visit order a valid schedule?",
+          "steps": [
+            [
+              "Visit P, then Q. Finish Q immediately.",
+              "Q has no outgoing neighbors, so there is no further task to explore from Q."
+            ],
+            [
+              "Visit R. Its neighbor Q is already finished, so finish R and then P.",
+              "Reaching a finished vertex is safe. It would take an edge back to a still active ancestor to close a cycle."
+            ],
+            [
+              "Reverse the finish list Q, R, P to get the schedule P, R, Q.",
+              "The original visit order P, Q, R would put Q earlier than its prerequisite R."
+            ]
+          ],
+          "check": "Read each arrow against P, R, Q. P precedes both other tasks, and R precedes Q, so every constraint holds."
+        }
       },
       {
         "id": "indegree",
@@ -1366,7 +2377,27 @@
         "answers": [
           "3"
         ],
-        "solution": "A and E start with no prerequisites. Removing them frees F. B and C still require each other, and D still requires C. Three remain even though only two lie on the cycle."
+        "solution": "A and E start with no prerequisites. Removing them frees F. B and C still require each other, and D still requires C. Three remain even though only two lie on the cycle.",
+        "tutorial": {
+          "primer": "Draw a directed edge from a required task to the one that needs it. The task at the start of the arrow is a predecessor of the task at its end. Such a requirement is called a dependency.",
+          "insight": "Treat each incoming arrow as an unmet requirement. Finishing a task removes only the requirements it supplied. If every unfinished task is still waiting, following the chain of requirements must eventually return to a task already seen.",
+          "prompt": "The only prerequisite arrows are $P\\to Q$, $Q\\to R$, $R\\to Q$ and $R\\to S$. Which tasks lie on a cycle and which are just blocked?",
+          "steps": [
+            [
+              "Remove P, the only task with zero incoming arrows.",
+              "Nothing must happen before P. Removing its arrow lowers Q's remaining count from two to one."
+            ],
+            [
+              "Stop with Q, R and S unfinished.",
+              "Q still waits for R, R waits for Q, and S waits for R. None has a count of zero."
+            ],
+            [
+              "Identify Q and R as the cycle. S is blocked downstream.",
+              "Q and R lead back to each other. S has no outgoing arrow, so no cycle can pass through S."
+            ]
+          ],
+          "check": "Remove the arrow from R to Q in the original problem. The order P, Q, R, S then completes everything, including S."
+        }
       },
       {
         "id": "greedy",
@@ -1387,7 +2418,27 @@
         "answers": [
           "4"
         ],
-        "solution": "Choose $[1,2)$, then $[3,4)$, then $[4,6)$, then $[6,7)$. Each ends earliest among intervals still feasible, so the exchange argument certifies the four-request optimum."
+        "solution": "Choose $[1,2)$, then $[3,4)$, then $[4,6)$, then $[6,7)$. Each ends earliest among intervals still feasible, so the exchange argument certifies the four-request optimum.",
+        "tutorial": {
+          "primer": "A maximization problem asks for the largest possible value. A choice is feasible if it obeys the rules, and optimal if it also reaches that largest value. A time interval $[s,f)$ occupies a resource from start $s$ up to but excluding finish $f$. Nonoverlapping intervals share no occupied time.",
+          "insight": "With one point per completed job, the only advantage a first job can offer the rest of the schedule is leaving the room free sooner. A very short job starting late can still waste the early part of the day.",
+          "prompt": "One room is available. Jobs run from 0 to 4, from 3 to 5 and from 4 to 8. A job may start exactly when another ends. Would choosing the shortest job first give the most jobs?",
+          "steps": [
+            [
+              "Choose the shortest job, from 3 to 5. Neither of the other jobs fits around it.",
+              "It overlaps the first job from 3 to 4 and the last job from 4 to 5. The schedule earns one point."
+            ],
+            [
+              "Choose the earliest finish instead, from 0 to 4. Follow it with the job from 4 to 8.",
+              "The room becomes free exactly when the last job starts. This earns two points."
+            ],
+            [
+              "Two is the maximum.",
+              "All three cannot fit because the middle job conflicts with both others."
+            ]
+          ],
+          "check": "Replace the first job of the one-job schedule by the earliest finish. Its value stays at one and a second job becomes possible."
+        }
       },
       {
         "id": "mst",
@@ -1408,7 +2459,27 @@
         "answers": [
           "12"
         ],
-        "solution": "Take $AB,BC$ and skip $AC$ because it closes a cycle. Take $DE$ then $CD$ to join all five vertices with four edges costing $1+2+4+5=12$."
+        "solution": "Take $AB,BC$ and skip $AC$ because it closes a cycle. Take $DE$ then $CD$ to join all five vertices with four edges costing $1+2+4+5=12$.",
+        "tutorial": {
+          "primer": "An edge written $PQ$ connects vertices $P$ and $Q$. In an undirected graph it works both ways. A component is a group of vertices connected by paths, with no path to a vertex outside that group.",
+          "insight": "An edge is useful while it joins two groups that could not reach one another. Once its endpoints are connected, adding it creates a second route between them. Paying for that edge would create a cycle in a tree.",
+          "prompt": "An undirected network has edges PQ, QR, PR, RS and PS costing 2, 3, 4, 7 and 9 respectively. Why does the minimum tree skip the edge costing 4?",
+          "steps": [
+            [
+              "Take PQ and QR for a total of 5.",
+              "Each joins separate groups. P, Q and R can now reach each other."
+            ],
+            [
+              "Skip PR, even though its cost is only 4.",
+              "A route from P through Q to R already exists. Adding PR would close a cycle and leave S isolated."
+            ],
+            [
+              "Take RS, bringing the cost to 12.",
+              "It is the cheapest remaining connection to S. All four vertices are now joined without a cycle."
+            ]
+          ],
+          "check": "Any tree on four vertices needs three edges. At least one edge to S costs 7 or more. Even the cheapest two other edges add 5, so 12 cannot be beaten."
+        }
       },
       {
         "id": "prim",
@@ -1429,7 +2500,26 @@
         "answers": [
           "ACBDE"
         ],
-        "solution": "A first reaches C at weight four. The smallest crossing edge then reaches B at weight two. CD reaches D at weight five, bringing the cheap DE edge into consideration. E joins last."
+        "solution": "A first reaches C at weight four. The smallest crossing edge then reaches B at weight two. CD reaches D at weight five, bringing the cheap DE edge into consideration. E joins last.",
+        "tutorial": {
+          "insight": "Draw a circle around the vertices already reached. An eligible edge must leave the circle. An inexpensive edge can become useful later when one of its endpoints first enters the circle.",
+          "prompt": "Start at P. The undirected edges PQ, PR, QR, QS and RS cost 5, 8, 4, 6 and 1. Why does the cheapest edge come last?",
+          "steps": [
+            [
+              "Choose PQ for 5.",
+              "Only PQ and PR lead out of the initial circle. Both ends of the edge costing 1 are still outside."
+            ],
+            [
+              "From P and Q, choose QR for 4.",
+              "The boundary now offers PR for 8, QR for 4 and QS for 6. The cheapest eligible edge reaches R."
+            ],
+            [
+              "Choose RS for 1. The total is 10.",
+              "R is now inside and S is outside, so this edge finally crosses the boundary."
+            ]
+          ],
+          "check": "The three cheapest edges in the entire graph cost 1, 4 and 5. Together they connect the four vertices, confirming that the total is minimal."
+        }
       },
       {
         "id": "paths",
@@ -1450,7 +2540,26 @@
         "answers": [
           "ACDE"
         ],
-        "solution": "Trace from E to D, then follow the updated entry to C and its entry to A. Reversing this chain yields ACDE. The former route through B no longer describes the records."
+        "solution": "Trace from E to D, then follow the updated entry to C and its entry to A. Reversing this chain yields ACDE. The former route through B no longer describes the records.",
+        "tutorial": {
+          "insight": "A predecessor is a local answer to the question of where you just came from. A route is stored across several such answers. Changing one earlier link can therefore change the whole journey to a later destination.",
+          "prompt": "The records are $p(U)=S$, $p(V)=S$, $p(W)=U$ and $p(T)=W$. A cheaper route makes V the predecessor of W. What route now reaches T?",
+          "steps": [
+            [
+              "Replace $p(W)=U$ by $p(W)=V$. Leave $p(T)=W$ unchanged.",
+              "The final step into T still comes from W. Only the step into W changed."
+            ],
+            [
+              "Start at T and follow the records to W, V and S.",
+              "Each record points one step back on the chosen journey. Reaching the source completes the chain."
+            ],
+            [
+              "Reverse the sequence to obtain $S\\to V\\to W\\to T$.",
+              "The request asks for the direction of travel from the source, opposite to the direction of the records."
+            ]
+          ],
+          "check": "Read each arriving vertex in the route. V names S, W names V and T names W. U no longer appears on this route."
+        }
       },
       {
         "id": "dijkstra",
@@ -1471,7 +2580,26 @@
         "answers": [
           "6"
         ],
-        "solution": "From $S$, distances to $A,B$ are $8,2$. Settling $B$ lowers $A$ to $5$ and sets $T$ to $9$. Settling $A$ improves $T$ to $6$."
+        "solution": "From $S$, distances to $A,B$ are $8,2$. Settling $B$ lowers $A$ to $5$ and sets $T$ to $9$. Settling $A$ improves $T$ to $6$.",
+        "tutorial": {
+          "insight": "A tentative distance is the cheapest route found so far. Settling a vertex is a stronger statement that no cheaper route can appear later. A negative edge can break that promise by reducing the cost near the end of a route.",
+          "prompt": "The only directed edges are $S\\to P$ costing 2, $S\\to Q$ costing 5 and $Q\\to P$ costing $-4$. What goes wrong if we treat P as final the first time it is settled?",
+          "steps": [
+            [
+              "From S record 2 for P and 5 for Q.",
+              "Those are the two routes visible after the first outgoing edges are examined."
+            ],
+            [
+              "The smallest tentative value belongs to P, so the usual rule would settle P at 2.",
+              "With nonnegative costs a route through Q could only cost at least 5. That assumption fails here."
+            ],
+            [
+              "Go from S through Q to P for $5-4=1$.",
+              "The late negative edge makes the initially more expensive direction cheaper overall. Settling P at 2 was unsafe."
+            ]
+          ],
+          "check": "Change the last cost to zero. The route through Q then costs 5, and the direct cost of 2 really is final."
+        }
       },
       {
         "id": "dag-cost",
@@ -1492,7 +2620,26 @@
         "answers": [
           "-2"
         ],
-        "solution": "A gives $B=5,C=2$. B improves C to $5-6=-1$ and sets D to seven. C improves D to two and offers E at seven. D finally lowers E to $2-4=-2$."
+        "solution": "A gives $B=5,C=2$. B improves C to $5-6=-1$ and sets D to seven. C improves D to two and offers E at seven. D finally lowers E to $2-4=-2$.",
+        "tutorial": {
+          "insight": "When all arrows point forward in the chosen order, every offer of a route arrives before its destination takes a turn. A negative cost can improve an offer without creating a need to go back.",
+          "prompt": "The only directed edges are $S\\to P$ costing 3, $S\\to Q$ costing 8, $Q\\to P$ costing $-7$ and $P\\to T$ costing 4. Which order gives the cheapest route to T in one pass?",
+          "steps": [
+            [
+              "Choose S, Q, P, T. Record 3 at P and 8 at Q after processing S.",
+              "Q must precede P because Q can still offer P a route. The order follows the arrows even though P initially looks cheaper."
+            ],
+            [
+              "Process Q. Replace 3 at P with $8-7=1$.",
+              "The two incoming edges of P have now both made their offers. No later vertex can change P."
+            ],
+            [
+              "Process P, giving T the value $1+4=5$.",
+              "P is the only predecessor of T. Using its final value passes the improvement forward."
+            ]
+          ],
+          "check": "There are exactly two routes to T. The direct trip through P costs 7 and the route through Q and P costs 5."
+        }
       },
       {
         "id": "cycles",
@@ -1513,7 +2660,26 @@
         "answers": [
           "4"
         ],
-        "solution": "The cycle from A to B and back costs $2-5=-3$. S reaches it, and from it one reaches A, B, C and D. There is no return to S or path to E from this cycle."
+        "solution": "The cycle from A to B and back costs $2-5=-3$. S reaches it, and from it one reaches A, B, C and D. There is no return to S or path to E from this cycle.",
+        "tutorial": {
+          "insight": "Repeating a cheap loop helps only when you can enter it and still finish the trip. Check these two directions separately. A destination that can lead into the loop may still be impossible to reach from it.",
+          "prompt": "The only directed edges are $S\\to P$ costing 6, $P\\to Q$ costing 2, $Q\\to R$ costing 1 and $R\\to Q$ costing $-3$. What happens to the best walk costs for P and R?",
+          "steps": [
+            [
+              "Add the costs around Q and R to get $1-3=-2$.",
+              "Returning to Q costs two less each time, so walks can keep reducing their cost by repeating the loop."
+            ],
+            [
+              "Reach R by walking from S through P and Q for 9. Each extra circuit lowers this by 2.",
+              "The loop can be repeated before stopping at R. The costs 9, 7, 5 and so on have no finite minimum."
+            ],
+            [
+              "Keep the cost of P at 6.",
+              "The only edge entering P comes from S. Neither Q nor R has any route back to P."
+            ]
+          ],
+          "check": "Add a return edge from Q to P costing 100. Enough loops could then pay even that large final cost, so P would also lose its finite minimum."
+        }
       },
       {
         "id": "bellman",
@@ -1534,7 +2700,26 @@
         "answers": [
           "8"
         ],
-        "solution": "After one round $A,B$ cost $4,6$. Round two gives $T$ the smaller of $4+7$ and $6+2$. The new $B$ cost of $1$ can contribute to $T$ only in round three."
+        "solution": "After one round $A,B$ cost $4,6$. Round two gives $T$ the smaller of $4+7$ and $6+2$. The new $B$ cost of $1$ can contribute to $T$ only in round three.",
+        "tutorial": {
+          "insight": "Picture two sheets of distances. Read only the old sheet while writing the new one. Otherwise two consecutive edges processed in a convenient order could both be used during a round meant to allow just one more edge.",
+          "prompt": "The directed edges are $S\\to P$ costing 5, $P\\to Q$ costing $-2$ and $S\\to Q$ costing 8. What distance should Q have after each of the first two rounds?",
+          "steps": [
+            [
+              "Start with zero at S and infinity at P and Q.",
+              "With no edges available, only the starting vertex can be reached. Infinity here means no known route."
+            ],
+            [
+              "After round one, record 5 at P and 8 at Q.",
+              "The old sheet has no route to P. The edge from P to Q therefore cannot extend a route during this round."
+            ],
+            [
+              "In round two, compare 8 with $5-2=3$. Keep 3 at Q.",
+              "The previous sheet now contains a one-edge route to P, so a two-edge route to Q is allowed."
+            ]
+          ],
+          "check": "List the routes by length. The only one-edge route to Q costs 8. The cheaper route uses two edges and belongs in the second round."
+        }
       },
       {
         "id": "memoization",
@@ -1555,7 +2740,26 @@
         "answers": [
           "11"
         ],
-        "solution": "The first request computes indices two through nine, using eight additions. Six is already stored. Extending through twelve adds three more, giving eleven additions."
+        "solution": "The first request computes indices two through nine, using eight additions. Six is already stored. Extending through twelve adds three more, giving eleven additions.",
+        "tutorial": {
+          "insight": "The name used to look up a saved answer must contain every input that can change it. A fast lookup with a missing input can silently reuse the right answer to a different question.",
+          "prompt": "A routine counts ways to climb three stairs. A step may be one or two stairs in the first request, but only one stair in the second. Can a saved result keyed just by the number of stairs answer both?",
+          "steps": [
+            [
+              "With both step sizes, list the ways as [1, 1, 1], [1, 2] and [2, 1]. Save the count 3.",
+              "The order of the steps distinguishes the last two ways of climbing."
+            ],
+            [
+              "With only single steps, the sole possibility is [1, 1, 1].",
+              "The same number of stairs now has the answer 1. Looking up 3 stairs alone would return the earlier count."
+            ],
+            [
+              "Store the number of stairs and the allowed step sizes together as the key.",
+              "Two requests now share an answer only when they have the same choices at every remaining stair."
+            ]
+          ],
+          "check": "For two stairs, allowing both lengths gives two ways and allowing only one gives one way. The missing input matters even on smaller calls."
+        }
       },
       {
         "id": "subsequence",
@@ -1576,7 +2780,26 @@
         "answers": [
           "4"
         ],
-        "solution": "ACDE and BCDE both work. Length five would require the original strings themselves to agree, yet the first pair is reversed. Four is optimal."
+        "solution": "ACDE and BCDE both work. Length five would require the original strings themselves to agree, yet the first pair is reversed. Four is optimal.",
+        "tutorial": {
+          "insight": "Think of a table cell as a question about two beginnings of strings. If the last letters differ, they cannot both be the last letter of one shared sequence. Trying both possible omissions avoids discarding the more useful letter by accident.",
+          "prompt": "Find the longest common subsequence length of BCA and BA. How does the final pair of matching letters help?",
+          "steps": [
+            [
+              "Use the final A in each string. The remaining question compares BC with B.",
+              "The matching A can extend any shared sequence from the shorter prefixes by one."
+            ],
+            [
+              "For BC and B, drop C to get B against B, or drop B from the second string to leave it empty.",
+              "The final C and B differ. The two shorter questions give lengths one and zero respectively."
+            ],
+            [
+              "Keep the larger length one and add the matched A. The result is two.",
+              "The shared B comes before A in both strings, even though C interrupts them in the first."
+            ]
+          ],
+          "check": "BA itself occurs in both strings if we skip C. A longer answer cannot fit inside the two-letter second string."
+        }
       },
       {
         "id": "edit",
@@ -1597,7 +2820,31 @@
         "answers": [
           "2"
         ],
-        "solution": "Replace L by R and append S. One edit would have to be an insertion to increase length, yet no insertion removes L. Two edits are necessary."
+        "solution": "Replace L by R and append S. One edit would have to be an insertion to increase length, yet no insertion removes L. Two edits are necessary.",
+        "tutorial": {
+          "primer": "An alignment lines up letters in order, pairing a letter with another letter or a gap. A gap in the starting string means insert a letter. A gap in the target means delete one. A diagonal move in the table takes one letter from each string.",
+          "insight": "A table entry compares the cheapest ways to finish a transformation. Choosing the last edit first tells you which smaller prefixes still have to be matched. Charge the final edit exactly once when adding it to that earlier cost.",
+          "prompt": "Change AT into ATX with unit edit costs. At the final cell, how do insertion, deletion and substitution compare?",
+          "steps": [
+            [
+              "Insert X after matching AT to AT. The cost is $0+1=1$.",
+              "Removing the last target letter leaves identical prefixes. No earlier edits are needed."
+            ],
+            [
+              "Try a final deletion. Insert T and X before the original last T, giving ATXT, then delete that last T. This costs $2+1=3$.",
+              "The original T is reserved for deletion. That leaves A to supply ATX, which needs at least two insertions because the lengths differ by two."
+            ],
+            [
+              "Try a final substitution. Insert T before the original T to get ATT. Change the last T to X. This costs $1+1=2$.",
+              "Pairing the original T with X leaves the earlier A to supply AT. That requires one insertion."
+            ],
+            [
+              "Choose the insertion at cost one.",
+              "All three possible ways to handle the last letters were compared, and this one has the lowest cost."
+            ]
+          ],
+          "check": "An edit is necessary because the lengths differ. Appending X achieves that lower bound in one operation."
+        }
       },
       {
         "id": "traceback",
@@ -1618,7 +2865,26 @@
         "answers": [
           "5"
         ],
-        "solution": "Five diagonals consume five source and five target symbols. The rest require one deletion and three insertions. One diagonal is a substitution, so the total is $1+3+1=5$."
+        "solution": "Five diagonals consume five source and five target symbols. The rest require one deletion and three insertions. One diagonal is a substitution, so the total is $1+3+1=5$.",
+        "tutorial": {
+          "insight": "Several cheapest transformations can end at the same cell. A traceback needs both the neighboring cost and the price of the step from that neighbor. A tie means that either route can explain the recorded optimum.",
+          "prompt": "Transform AA into A with unit edit costs. Can a minimum-cost traceback tell which copy of A was removed?",
+          "steps": [
+            [
+              "Label the source letters first and second. Delete the second A after matching the first. The cost is $0+1=1$.",
+              "The last source letter is consumed by deletion. The preceding prefixes A and A match for free."
+            ],
+            [
+              "Instead, match the second A after deleting the first. The cost is $1+0=1$.",
+              "A final matching step consumes the last letter on each side. The earlier A must then be deleted against an empty target prefix."
+            ],
+            [
+              "Keep either route. The table alone does not identify a unique deleted copy.",
+              "Both previous cells yield the same minimum once the final step is charged."
+            ]
+          ],
+          "check": "The source is longer by one letter, so zero edits cannot succeed. Removing either labeled copy leaves exactly A."
+        }
       },
       {
         "id": "packing",
@@ -1639,7 +2905,27 @@
         "answers": [
           "17"
         ],
-        "solution": "The pairs give values $12,15,17$ at weights $5,6,7$. Taking all three weighs $9$. No singleton beats $17$."
+        "solution": "The pairs give values $12,15,17$ at weights $5,6,7$. Taking all three weighs $9$. No singleton beats $17$.",
+        "tutorial": {
+          "primer": "For a project, one staff-day is the work of one person for one day. Counting staff-days lets us use the same capacity rule for work as for weight.",
+          "insight": "Before handling a new item, every stored value describes a choice among earlier items only. When you consider taking the new item, the smaller capacity must still refer to that earlier set. Reading an updated value could silently take the same item twice.",
+          "prompt": "A bag holds weight 5. Item A weighs 2 and is worth 3. Item B weighs 2 and is worth 5. Both are unique. Why does visiting capacities downward matter when B arrives?",
+          "steps": [
+            [
+              "After A, every capacity from 2 through 5 has value 3. Capacities 0 and 1 have value zero.",
+              "A fits once from capacity 2 onward. Extra room cannot create another copy."
+            ],
+            [
+              "Handle B at capacity 5 first. Compare 3 with $5+F(3)=5+3=8$. Keep 8.",
+              "Taking B leaves room for weight 3. That old entry can include A but cannot include B yet."
+            ],
+            [
+              "Compare an upward pass from the original values. At capacity 3, taking B sets $F(3)=5+F(1)=5$. Later, at capacity 5, taking B gives $5+F(3)=10$.",
+              "The same $F(3)$ that meant A in the downward pass now means B. Adding B to that choice spends the same item twice."
+            ]
+          ],
+          "check": "List the possible values from real choices. They are 0, 3, 5 and 8. Taking both weighs 4 and leaves one unit of room, so 8 is attainable."
+        }
       }
     ]
   },

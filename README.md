@@ -40,7 +40,7 @@ Open **Learn** and select **Start Learning Session**. First clear the reviews du
 | **Due cards** | Recall the answer before revealing it. Rate how hard it was to remember. | The rating sets the next review date for that card. Overdue cards from every course come first, oldest first. |
 | **Problem reviews** | Attempt an earlier problem without the example. | A miss reveals the worked solution. Course problems have their own FSRS schedules. |
 | **New flashcards** | Learn each new fact used in today’s lesson. | Each card has its own interval. You can resume the same lesson after a reload or backup transfer. |
-| **One lesson** | Study a worked example, put it away and solve a different problem. | In a foundation lesson, two different correct answers in a row mark a skill *Mastered*. A solved course exercise and a self-checked case are recorded separately. |
+| **One lesson** | Learn the idea, trace a worked example, put it away and solve a different problem. | Two different correct answers in a row mark an assessed skill *Mastered*. A solved course exercise and a self-checked case are recorded separately. |
 
 A card asks **“What is a computer?”** Its entire answer is **“A machine that follows steps to process information.”** The lamp experiment belongs in the lesson. The stamp machine asks you to apply the idea in a new setting. Keeping these separate makes it clear what you are rating.
 
@@ -93,9 +93,9 @@ Open a course title to explore all its lessons, flashcards, exercises and worked
 
 ## What can I study?
 
-Explore 13 fields and 21 foundation courses in **Courses**. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
+Search the full catalog in **Courses** or choose one of 13 university programs and K–12 mathematics. Each university plan starts at Semester 1. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
 
-| Field | Foundation courses |
+| Study program | Examples of courses |
 | --- | --- |
 | [Computer Science](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-cs) | Introduction to Computer Science, Discrete Mathematics, Linear Algebra I, Calculus I, Machine Learning, Artificial Intelligence |
 | [Mathematics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-math) | School Mathematics, Discrete Mathematics, Calculus I, Linear Algebra I |
@@ -129,15 +129,17 @@ In [Artificial Intelligence](https://johannesknecht.github.io/OpenScienceBasedLe
 - [Economics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/economics) — When does one more delivery cost more than it adds?
 - [Psychology](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/psychology) — Can a study distinguish the effect of a teaching method from extra time spent practising?
 
-### Beyond the foundations
+### Exploring a study program
 
 Choose a field to see its courses, search lesson titles and inspect prerequisite connections. The semester labels suggest an order. You can start with one topic or combine subjects. Medicine uses preclinical, clinical and practical-year themes with fictional cases.
+
+In a guided lesson you first learn what the rule means. Then you can predict each move, reveal its explanation and check the result in a different way. Put the example away to try a fresh problem. When you return for review, the reasoning stays hidden until you answer. In the course browser you can inspect every step at once.
 
 In [Data Structures](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/cs-structures), trace a queue as storage wraps, repair a hash table after deleting a key and design a dispatcher that can cancel a job by ID. Open **Lessons**, **Exercises**, **Flashcards** or **Case study** without joining the course. The original cases keep their links, progress and review histories.
 
 [K–12 mathematics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-school) starts with counting and ends with calculus and statistical inference. All 13 university fields have course sequences with worked examples, recall cards, exercises and closing cases. Open **Prerequisites** inside a course to add its full path. Choose **Add to study plan** to study it on its own if you already know the foundations.
 
-To improve a course, I start by writing down decisions a student should be able to make. In [Linear Algebra II](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/math-projection), one such decision is how to fit inconsistent observations. [Course Lab](docs/topic-to-course.md#measure-a-revision) checks whether the planned steps have teaching evidence, separate review questions and a related transfer problem. The same process applies to other subjects.
+To improve a course, I start by writing down decisions a student should be able to make. In [Linear Algebra II](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/math-projection), one such decision is how to fit inconsistent observations. [Course Lab](docs/topic-to-course.md#measure-a-revision) checks whether the planned steps have a term introduction, an explanation with guided steps, separate review questions and a related transfer problem. The same process applies to other subjects.
 
 The courses vary in depth. Their labels describe suggested study stages. A short sequence of examples cannot certify a degree, examination readiness, laboratory competence or clinical training.
 

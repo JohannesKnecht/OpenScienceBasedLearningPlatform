@@ -22,7 +22,27 @@
         "answers": [
           "12"
         ],
-        "solution": "At thirteen coins only the first two buy. At twelve both tied walkers also enter, giving four purchases. No price attracts exactly three."
+        "solution": "At thirteen coins only the first two buy. At twelve both tied walkers also enter, giving four purchases. No price attracts exactly three.",
+        "tutorial": {
+          "primer": "A market brings buyers and sellers together. Demand tells us how many units buyers would choose at each possible price. Supply tells us how many units sellers would offer at that price.",
+          "insight": "A price change matters for a buyer only if it crosses their limit. A small change can remove several buyers when their limits coincide.",
+          "prompt": "Four people each want one ticket and will pay up to 10, 7, 7 and 3 coins. They buy at their limits. Compare sales at 6, 7 and 8 coins.",
+          "steps": [
+            [
+              "At 6 coins, three people buy.",
+              "The two limits of seven and the limit of ten cover the price. The limit of three falls short."
+            ],
+            [
+              "At 7 coins, the same three buy.",
+              "Equality counts, so the two buyers at their exact limits stay."
+            ],
+            [
+              "At 8 coins, only one buys.",
+              "The price now exceeds both limits of seven at once."
+            ]
+          ],
+          "check": "Lowering the price from eight back to seven brings exactly two buyers back, restoring sales of three."
+        }
       },
       {
         "id": "inverse",
@@ -43,7 +63,22 @@
         "answers": [
           "7"
         ],
-        "solution": "Inverse demand is $p=40-q/5$. The two fees are $24$ and $17$ coins. The fee must fall by seven coins."
+        "solution": "Inverse demand is $p=40-q/5$. The two fees are $24$ and $17$ coins. The fee must fall by seven coins.",
+        "tutorial": {
+          "insight": "Demand as a function of price answers how many people buy. Inverting it lets a seller start with the number of sales desired and work backward to the price.",
+          "prompt": "A pool expects $q=90-3p$ visits daily for fees $0\\le p\\le30$. What fee gives 54 visits?",
+          "steps": [
+            [
+              "Rearrange to $3p=90-q$, so $p=(90-q)/3$.",
+              "Each extra coin removes three visits from the starting count of 90. Dividing the missing visits by three gives the fee."
+            ],
+            [
+              "Set $q=54$. The fee is $(90-54)/3=12$ coins.",
+              "The target is 36 visits below the free-entry count, and the implied fee lies inside the stated range."
+            ]
+          ],
+          "check": "At $p=12$ the original formula gives $90-3(12)=54$ visits."
+        }
       },
       {
         "id": "suppliers",
@@ -64,7 +99,26 @@
         "answers": [
           "14"
         ],
-        "solution": "At ten coins the first seller supplies six kilograms. Above ten the sum is $4p-34$. Setting it equal to $22$ gives $p=14$. The individual quantities are ten and twelve."
+        "solution": "At ten coins the first seller supplies six kilograms. Above ten the sum is $4p-34$. Setting it equal to $22$ gives $p=14$. The individual quantities are ten and twelve.",
+        "tutorial": {
+          "insight": "An offer of zero means that seller is sitting out. Once the price rises above their starting point, their extra units join any increases from sellers already active.",
+          "prompt": "Two farms offer $\\max(0,p-2)$ and $2\\max(0,p-6)$ crates. How does total supply change when the price goes from five to seven coins?",
+          "steps": [
+            [
+              "At five coins the offers are $5-2=3$ and zero.",
+              "The second farm’s expression inside the maximum is negative, so it chooses zero."
+            ],
+            [
+              "At seven coins the offers are $7-2=5$ and $2(7-6)=2$.",
+              "Both farms now operate at the same market price."
+            ],
+            [
+              "Total supply increases from three to seven crates, a gain of four.",
+              "The first farm adds two and the second enters with two."
+            ]
+          ],
+          "check": "At six coins the total is four. The first price increase adds one crate and the second adds three, giving four extra crates overall."
+        }
       },
       {
         "id": "balance",
@@ -85,7 +139,27 @@
         "answers": [
           "11"
         ],
-        "solution": "The difference changes from $20$ to $-20$. A straight line reaches zero halfway between the prices, at eleven coins. Both schedules give $37$ units there."
+        "solution": "The difference changes from $20$ to $-20$. A straight line reaches zero halfway between the prices, at eleven coins. Both schedules give $37$ units there.",
+        "tutorial": {
+          "primer": "A price clears the market when buyers together want exactly the amount sellers offer. If buyers want more than sellers offer at that price, there is a shortage.",
+          "insight": "A price rise can close a shortage from both sides. Some buyers withdraw while more sellers offer units, so both responses reduce excess demand.",
+          "prompt": "At 4 coins, 38 units are requested and 14 offered. Each extra coin removes five requests and adds three offers. Where does this market clear?",
+          "steps": [
+            [
+              "The initial shortage is $38-14=24$ units.",
+              "Excess demand counts the requests left after all offers could be filled."
+            ],
+            [
+              "Each coin shrinks the shortage by $5+3=8$ units.",
+              "Five fewer requests and three extra offers move the gap in the same direction."
+            ],
+            [
+              "Raise the price by $24/8=3$ coins to reach seven coins.",
+              "At the clearing price the entire gap has disappeared."
+            ]
+          ],
+          "check": "Buyers request $38-15=23$ units. Sellers offer $14+9=23$, giving an exact match."
+        }
       },
       {
         "id": "aggregation",
@@ -106,7 +180,26 @@
         "answers": [
           "13"
         ],
-        "solution": "With both groups buying, even $p=10$ leaves demand of $20$. For $p>10$, solve $40-2p=14$. At $13$ the second group buys nothing."
+        "solution": "With both groups buying, even $p=10$ leaves demand of $20$. For $p>10$, solve $40-2p=14$. At $13$ the second group buys nothing.",
+        "tutorial": {
+          "insight": "At one posted price, each buyer group chooses its own quantity. A group that leaves the market contributes zero, so a change in price can affect fewer groups than before.",
+          "prompt": "Two clubs order $\\max(0,12-p)$ and $\\max(0,10-2p)$ balls. Can the shop sell six balls in total at a price of six coins each?",
+          "steps": [
+            [
+              "The first club orders $12-6=6$ balls.",
+              "Its demand expression remains positive at this price."
+            ],
+            [
+              "The second club orders $\\max(0,10-12)=0$.",
+              "A value of negative two inside the formula means this club buys nothing."
+            ],
+            [
+              "Yes. The combined order is $6+0=6$ balls.",
+              "The shop adds the actual orders after each club has made its decision."
+            ]
+          ],
+          "check": "At five coins the second club already orders zero. Raising the price to six can remove only one ball from the first club’s order."
+        }
       },
       {
         "id": "inactive",
@@ -128,7 +221,23 @@
           "5",
           "five"
         ],
-        "solution": "Demand vanishes at and above ten. Supply vanishes at and below fourteen. The common interval includes $10,11,12,13,14$, so five whole prices qualify."
+        "solution": "Demand vanishes at and above ten. Supply vanishes at and below fourteen. The common interval includes $10,11,12,13,14$, so five whole prices qualify.",
+        "tutorial": {
+          "primer": "A repair voucher is a promise to cover part of a repair bill. The person or group offering it is the issuer. The issuer pays this amount, called its outlay. Count it when measuring costs to everyone.",
+          "insight": "For a sale to suit both sides, the price must cover the seller’s cost while staying within the buyer’s limit. A gap between those limits can leave both sides unwilling to trade.",
+          "prompt": "A buyer accepts prices up to 17 coins. A seller accepts prices of 21 coins or more. At which whole-coin prices do both decline?",
+          "steps": [
+            [
+              "The buyer declines when $p>17$. The seller declines when $p<21$.",
+              "Each accepts its own boundary price, so both inequalities must be strict."
+            ],
+            [
+              "Both decline at 18, 19 or 20 coins.",
+              "These are exactly the whole numbers inside the gap between the two limits."
+            ]
+          ],
+          "check": "At 17 the buyer would still buy. At 21 the seller would still sell. Neither endpoint belongs in the list."
+        }
       },
       {
         "id": "capacity",
@@ -149,7 +258,22 @@
         "answers": [
           "10"
         ],
-        "solution": "At the old limit demand equals ninety at $p=30$. The new limit allows the unrestricted solution $6p=180-3p$, or $p=20$ and $120$ places. Price falls by ten."
+        "solution": "At the old limit demand equals ninety at $p=30$. The new limit allows the unrestricted solution $6p=180-3p$, or $p=20$ and $120$ places. Price falls by ten.",
+        "tutorial": {
+          "insight": "The smaller of planned output and physical capacity determines the actual offer. Ignoring either one can produce a price at which buyers and sellers still disagree.",
+          "prompt": "A ferry faces demand $54-2p$ and offers $\\min(24,4p)$ seats. What fare clears the market?",
+          "steps": [
+            [
+              "Ignoring the seat limit gives $54-2p=4p$, so $p=9$ and planned sales are 36.",
+              "This first guess assumes that all planned seats are available. The ferry has only 24, so the guess fails."
+            ],
+            [
+              "Set $54-2p=24$ and solve for $p=15$ coins.",
+              "With all seats in use, the fare must reduce demand to the number that can actually travel."
+            ]
+          ],
+          "check": "At 15 coins the offer is $\\min(24,60)=24$ and demand is $54-30=24$. The capacity really does limit sales."
+        }
       },
       {
         "id": "shifts",
@@ -170,7 +294,27 @@
         "answers": [
           "4"
         ],
-        "solution": "Initial price is $20$ and volume is $40$. New demand equals $40$ at $p=24$. Original supply there is $44$, requiring a reduction of $4$."
+        "solution": "Initial price is $20$ and volume is $40$. New demand equals $40$ at $p=24$. Original supply there is $44$, requiring a reduction of $4$.",
+        "tutorial": {
+          "primer": "Comparative statics compares two settled outcomes, one before a change and one after it. It makes no claim about how quickly prices adjust in between.",
+          "insight": "First compare the new plans at the old price. The gap there tells us how far price must move before we can tell whether sales rise or fall.",
+          "prompt": "Original demand is $40-p$ and supply is $2p+10$. Buyers then want six more units and sellers offer six fewer at every price. What changes?",
+          "steps": [
+            [
+              "Solve $40-p=2p+10$ to get $p=10$ and 30 units sold.",
+              "This gives the original price and quantity for comparison."
+            ],
+            [
+              "At ten coins the new plans are 36 requested and 24 offered, a shortage of 12.",
+              "Both changes open the same gap from opposite sides."
+            ],
+            [
+              "Each extra coin closes three units of the gap. Price rises by four to 14 and sales reach $46-14=32$.",
+              "Demand falls by one per coin while supply rises by two. The price response more than offsets the initial cut in supply."
+            ]
+          ],
+          "check": "The new supply at 14 coins is $2(14)+10-6=32$. Sales have risen by two even though offers at each fixed price fell."
+        }
       },
       {
         "id": "ambiguity",
@@ -191,7 +335,26 @@
         "answers": [
           "-5"
         ],
-        "solution": "The shock moves equilibrium along the same demand curve. The slope is $(52-72)/(14-10)=-5$ units per coin. A simultaneous buyer shock would remove this interpretation."
+        "solution": "The shock moves equilibrium along the same demand curve. The slope is $(52-72)/(14-10)=-5$ units per coin. A simultaneous buyer shock would remove this interpretation.",
+        "tutorial": {
+          "insight": "A market observation tells you where buyers and sellers agreed that day. If buyers’ plans changed between days, joining the observed points need not tell you how the same buyers would react to a price change.",
+          "prompt": "Price rises from 4 to 6 coins and sales from 12 to 18. Could buyers still want fewer units at higher prices on each day?",
+          "steps": [
+            [
+              "Keep supply fixed at $q=3p$. It gives 12 and 18 at the two observed prices.",
+              "A single upward supply line can account for both sellers’ choices."
+            ],
+            [
+              "Try first-day demand $q=16-p$ and second-day demand $q=24-p$.",
+              "Each line falls by one unit per extra coin. The second day starts with eight extra orders at every price."
+            ],
+            [
+              "At four coins the first line gives $16-4=12$. At six the second gives $24-6=18$. So yes, both observations fit.",
+              "Sales rose between days because demand shifted, even as each day’s demand slopes down."
+            ]
+          ],
+          "check": "Keeping first-day demand fixed and raising the price to six would give only ten units. This is a different comparison from the two observed days."
+        }
       },
       {
         "id": "receipts",
@@ -212,7 +375,26 @@
         "answers": [
           "15"
         ],
-        "solution": "Rearrange $100p-4p^2=600$ to get $p^2-25p+150=0$. The factors are $(p-10)(p-15)$. At fifteen coins the seller moves forty units and receives $600$."
+        "solution": "Rearrange $100p-4p^2=600$ to get $p^2-25p+150=0$. The factors are $(p-10)(p-15)$. At fifteen coins the seller moves forty units and receives $600$.",
+        "tutorial": {
+          "insight": "A price cut loses money on units you would already have sold. The extra units bring in money at the lower price. Comparing these two amounts reveals which effect wins.",
+          "prompt": "At eight coins a shop sells 30 bags. At seven coins it sells 36. How much does daily revenue change?",
+          "steps": [
+            [
+              "The original 30 bags bring in $30(8-7)=30$ fewer coins.",
+              "Every bag now sells for one coin less, including the first 30."
+            ],
+            [
+              "The six extra bags bring in $6(7)=42$ coins.",
+              "Only the extra sales belong in this gain, and each earns the new price."
+            ],
+            [
+              "Revenue rises by $42-30=12$ coins.",
+              "The gain on extra sales exceeds the loss from the lower price. Costs would also be needed to judge profit."
+            ]
+          ],
+          "check": "Direct multiplication gives $7(36)-8(30)=252-240=12$ coins."
+        }
       },
       {
         "id": "arc",
@@ -233,7 +415,27 @@
         "answers": [
           "-3"
         ],
-        "solution": "The quantity change relative to its midpoint is $120/200=0.6$. The fare change is $-2/10=-0.2$. Dividing gives $-3$, consistent with higher revenue after the cut."
+        "solution": "The quantity change relative to its midpoint is $120/200=0.6$. The fare change is $-2/10=-0.2$. Dividing gives $-3$, consistent with higher revenue after the cut.",
+        "tutorial": {
+          "primer": "Elasticity measures how strongly one quantity responds to a change in another. Divide one relative change by the other. The sign tells the direction. The magnitude is the size without the sign.",
+          "insight": "Using the midpoint gives each pair of endpoints the same reference value in either direction. Reversing the change then flips both signs and leaves their ratio unchanged.",
+          "prompt": "With everything else fixed, a ticket price rises from 9 to 11 coins and sales fall from 60 to 40. Find the signed midpoint elasticity.",
+          "steps": [
+            [
+              "The quantity midpoint is 50. Relative sales change by $(40-60)/50=-0.4$.",
+              "The negative sign records the fall in purchases."
+            ],
+            [
+              "The price midpoint is 10. Relative price change is $(11-9)/10=0.2$.",
+              "Price uses its own midpoint because coins and tickets have different scales."
+            ],
+            [
+              "Divide $-0.4/0.2=-2$.",
+              "The relative fall in purchases is twice the size of the relative rise in price."
+            ]
+          ],
+          "check": "Going back from 11 to nine coins gives $0.4/(-0.2)=-2$. The midpoint calculation is unchanged."
+        }
       },
       {
         "id": "local",
@@ -254,7 +456,22 @@
         "answers": [
           "20"
         ],
-        "solution": "Solve $5p/(150-5p)=2$. Rearranging gives $15p=300$, so price is twenty. Quantity is fifty and $-5(20)/50=-2$."
+        "solution": "Solve $5p/(150-5p)=2$. Rearranging gives $15p=300$, so price is twenty. Quantity is fifty and $-5(20)/50=-2$.",
+        "tutorial": {
+          "insight": "The slope measures units lost per extra coin. Elasticity compares percentage changes, so both the current price and current sales matter when translating the slope.",
+          "prompt": "Demand is $q=100-2p$. What is the signed point elasticity at a price of 20 coins?",
+          "steps": [
+            [
+              "Compute $q=100-2(20)=60$.",
+              "The current quantity gives the base for measuring a proportional change in sales."
+            ],
+            [
+              "Use slope $-2$ and calculate $(-2)(20)/60=-2/3$.",
+              "Multiplying by the price converts a relative price increase to coins. Dividing by sales converts the resulting quantity change to a share."
+            ]
+          ],
+          "check": "A one percent price rise adds $0.2$ coins and removes $0.4$ units on this line. That is two thirds of one percent of 60, in the opposite direction."
+        }
       },
       {
         "id": "income",
@@ -276,7 +493,26 @@
           "2.5",
           "2.50"
         ],
-        "solution": "Income increases by $50/500=0.10$. Purchases increase by $1/4=0.25$. The ratio is $0.25/0.10=2.5$."
+        "solution": "Income increases by $50/500=0.10$. Purchases increase by $1/4=0.25$. The ratio is $0.25/0.10=2.5$.",
+        "tutorial": {
+          "insight": "A purchase increase can look large or small depending on how much income changed. Comparing the two changes as shares also lets you compare goods sold in different units.",
+          "prompt": "Weekly income rises from 300 to 360 coins. At fixed prices, weekly purchases rise from 10 to 13 portions. With other factors fixed, find income elasticity using starting values.",
+          "steps": [
+            [
+              "Income rises by $60/300=0.2$.",
+              "The starting income measures the size of the extra 60 coins relative to the original budget."
+            ],
+            [
+              "Purchases rise by $3/10=0.3$.",
+              "Use the starting count of portions for the quantity change."
+            ],
+            [
+              "The elasticity is $0.3/0.2=1.5$.",
+              "Quantity is the response, so its relative change goes on top. Purchases grew proportionally faster than income."
+            ]
+          ],
+          "check": "Multiplying the income rise of 20 percent by 1.5 gives a 30 percent increase. Adding three portions to ten recovers the observed 13."
+        }
       },
       {
         "id": "related",
@@ -298,7 +534,26 @@
           "-0.5",
           "-0.50"
         ],
-        "solution": "Camera demand changes by $-30/500=-0.06$. Divide by the card price change $0.12$ to obtain $-0.5$."
+        "solution": "Camera demand changes by $-30/500=-0.06$. Divide by the card price change $0.12$ to obtain $-0.5$.",
+        "tutorial": {
+          "insight": "The price change belongs to one good and the quantity change to another. Keeping those roles clear helps distinguish people switching purchases from people buying two things together.",
+          "prompt": "Coffee rises from 4 to 5 coins. Tea sales rise from 80 to 90 cups with all else fixed. Using starting values, what does the cross-price elasticity suggest?",
+          "steps": [
+            [
+              "Coffee’s relative price change is $(5-4)/4=0.25$.",
+              "The price of coffee is the change we want to explain the response to."
+            ],
+            [
+              "Tea’s relative quantity change is $(90-80)/80=0.125$.",
+              "Tea sales are the response even though tea’s own price is fixed."
+            ],
+            [
+              "Divide $0.125/0.25=0.5$. The two drinks behave as substitutes here.",
+              "Tea demand rises when coffee costs more, as we would expect when customers switch toward tea."
+            ]
+          ],
+          "check": "The positive sign follows from both quantities in the ratio being positive. A fall in tea sales instead would reverse the sign."
+        }
       },
       {
         "id": "lags",
@@ -319,7 +574,22 @@
         "answers": [
           "15"
         ],
-        "solution": "Clearing gives $p_t=21-0.5p_{t-1}$. Today’s price is $21-9=12$. Tomorrow’s price is $21-6=15$. Both are measured against the steady price of fourteen."
+        "solution": "Clearing gives $p_t=21-0.5p_{t-1}$. Today’s price is $21-9=12$. Tomorrow’s price is $21-6=15$. Both are measured against the steady price of fourteen.",
+        "tutorial": {
+          "insight": "An unusually high price encourages extra output for the next period. Once that output arrives, a lower price may be needed to sell it all. The delay lets prices cross back and forth around a steady level.",
+          "prompt": "Today’s supply is $8+p_{t-1}$, based on yesterday’s price. Demand is $32-2p_t$. Yesterday’s price was 12. What are today’s and tomorrow’s clearing prices?",
+          "steps": [
+            [
+              "Today 20 units arrive. Solve $32-2p_t=20$ to get six coins.",
+              "Yesterday’s price fixed the supply before today’s buyers chose their purchases."
+            ],
+            [
+              "Tomorrow $8+6=14$ units arrive. Set $32-2p=14$ to get nine coins.",
+              "Today’s low price reduces tomorrow’s planned output. Selling fewer units calls for a higher price on this demand line."
+            ]
+          ],
+          "check": "A steady price of eight gives 16 units on both sides. The deviations from eight are $4,-2,1$, switching sign and halving each period."
+        }
       },
       {
         "id": "buyers",
@@ -340,7 +610,26 @@
         "answers": [
           "28"
         ],
-        "solution": "At twenty coins quantity is six and surplus is $6(12)/2=36$. At sixteen quantity is eight and surplus is $8(16)/2=64$. The increase is $28$."
+        "solution": "At twenty coins quantity is six and surplus is $6(12)/2=36$. At sixteen quantity is eight and surplus is $8(16)/2=64$. The increase is $28$.",
+        "tutorial": {
+          "insight": "Each unit gives its buyer the gap between what it was worth to them and the posted price. Along a straight demand line this gap falls evenly, so its average is halfway between the first and last gaps.",
+          "prompt": "Inverse demand for a divisible good is $p=18-2q$. At six coins per unit, every willing buyer can buy. What is consumer surplus?",
+          "steps": [
+            [
+              "Solve $6=18-2q$ to get six units.",
+              "The final unit is worth exactly the posted price. Later units would be worth less."
+            ],
+            [
+              "The gap starts at $18-6=12$ coins per unit and ends at zero.",
+              "Every buyer pays six, but willingness to pay falls along the line."
+            ],
+            [
+              "Multiply the average gap by the quantity to get $((12+0)/2)6=36$ coins.",
+              "Because the line is straight, the gap averages six coins across the six units."
+            ]
+          ],
+          "check": "The triangle above price has base six and height 12. Its area is half of $6(12)$, giving 36 coins."
+        }
       },
       {
         "id": "sellers",
@@ -361,7 +650,22 @@
         "answers": [
           "16"
         ],
-        "solution": "Producer surplus is $10(13-3)/2=50$. Subtract rent to find profit of $16$. Directly, the average variable expense is eight per unit, so $130-80-34=16$."
+        "solution": "Producer surplus is $10(13-3)/2=50$. Subtract rent to find profit of $16$. Directly, the average variable expense is eight per unit, so $130-80-34=16$.",
+        "tutorial": {
+          "insight": "To measure the gain from making sales, compare the seller’s position with and without those sales. A bill that is due either way cancels from that comparison, though it still matters for profit.",
+          "prompt": "A baker can sell three loaves for seven coins each. Their extra production costs are two, four and six coins. Daily rent of 12 is due either way. Should the baker sell if these are the only costs?",
+          "steps": [
+            [
+              "The three gains above production cost are $7-2=5$, $7-4=3$ and $7-6=1$.",
+              "Each loaf brings in more than its extra cost, so selling all three improves the baker’s position."
+            ],
+            [
+              "Producer surplus is $5+3+1=9$ coins. After rent, profit is $9-12=-3$ coins.",
+              "Rent is unavoidable today. It reduces profit without changing the extra gain from selling."
+            ]
+          ],
+          "check": "With no sales the baker loses 12 coins. Selling leaves a loss of only three, an improvement of nine coins."
+        }
       },
       {
         "id": "efficiency",
@@ -382,7 +686,22 @@
         "answers": [
           "18"
         ],
-        "solution": "The marginal curves meet at ten. The excess three units cost increasingly more than they are worth, reaching a gap of $36-24=12$ at thirteen. Lost surplus is $3(12)/2=18$."
+        "solution": "The marginal curves meet at ten. The excess three units cost increasingly more than they are worth, reaching a gap of $36-24=12$ at thirteen. Lost surplus is $3(12)/2=18$.",
+        "tutorial": {
+          "insight": "Decide whether each extra trade creates value by comparing the next buyer’s value with the next seller’s cost. A payment between them cancels when both sides count equally.",
+          "prompt": "Three buyers value one unit each at 15, 11 and 5 coins. Three sellers can supply one each at costs of 4, 8 and 9. With no other costs or effects, how many units maximize combined gains?",
+          "steps": [
+            [
+              "Match the highest values to the lowest costs. The first two trades add $15-4=11$ and $11-8=3$ coins.",
+              "For any given quantity we want the largest available total value and the smallest total cost."
+            ],
+            [
+              "The third trade adds $5-9=-4$. Stop after two units.",
+              "The last unit uses more resources than its buyer values. Including it would lower the total."
+            ]
+          ],
+          "check": "Total gains for zero, one, two and three units are $0,11,14,10$ coins. The maximum occurs at two units."
+        }
       },
       {
         "id": "floor",
@@ -403,7 +722,23 @@
         "answers": [
           "360"
         ],
-        "solution": "At $p=18$ buyers request $28$ units and suppliers offer $48$. The government buys the difference of twenty units at eighteen coins each, spending $360$ coins."
+        "solution": "At $p=18$ buyers request $28$ units and suppliers offer $48$. The government buys the difference of twenty units at eighteen coins each, spending $360$ coins.",
+        "tutorial": {
+          "primer": "A price ceiling puts an upper limit on the price. It is slack if the price that would clear the market is already below the limit.",
+          "insight": "A minimum price matters only when it prevents a lower clearing price. Test the unrestricted market first, since an offer above the minimum is still legal.",
+          "prompt": "Demand is $36-2p$ and supply is $3p-4$ around the clearing price. A public buyer promises to purchase excess offers at a minimum of seven coins. Does it need to buy anything?",
+          "steps": [
+            [
+              "Equate $36-2p=3p-4$ to get $p=8$.",
+              "First find the price at which buyers and sellers would trade without the guarantee."
+            ],
+            [
+              "Eight exceeds seven. At eight coins both sides plan 20 units, so public purchases are zero.",
+              "The minimum allows this higher price. There is no excess supply to absorb."
+            ]
+          ],
+          "check": "At seven coins buyers would request 22 units while sellers offer 17. That shortage would favor a higher price even without public purchases."
+        }
       },
       {
         "id": "wedge",
@@ -424,7 +759,27 @@
         "answers": [
           "26"
         ],
-        "solution": "The price gap is $41-3q=5$, giving $q=12$. Buyers pay $50-24=26$. Sellers receive $21$, exactly five less."
+        "solution": "The price gap is $41-3q=5$, giving $q=12$. Buyers pay $50-24=26$. Sellers receive $21$, exactly five less.",
+        "tutorial": {
+          "primer": "Inverse supply tells us the price sellers need to offer a chosen quantity. Inverse demand tells us the price buyers will pay for that quantity.",
+          "insight": "A fee per unit separates the buyer’s payment from the seller’s receipt. The two sides still trade exactly the same number of units, so use one quantity with two prices.",
+          "prompt": "Buyers pay $30-2q$ coins per unit. Sellers require $6+q$ coins per unit. A service takes three coins on each sale. How many units trade and what does each side pay or receive?",
+          "steps": [
+            [
+              "Require $(30-2q)-(6+q)=3$.",
+              "The amount left after paying the seller must cover the service charge on each unit."
+            ],
+            [
+              "Solve $24-3q=3$ to obtain $q=7$.",
+              "Each extra unit lowers willingness to pay by two and raises the required receipt by one, shrinking the gap by three."
+            ],
+            [
+              "Buyers pay $30-14=16$ coins each and sellers receive $6+7=13$.",
+              "Use the traded quantity in both schedules to recover the two prices."
+            ]
+          ],
+          "check": "Buyers spend $7(16)=112$. Sellers receive $7(13)=91$, leaving 21 coins for seven fees of three."
+        }
       },
       {
         "id": "quota",
@@ -445,7 +800,23 @@
         "answers": [
           "168"
         ],
-        "solution": "Without the limit the curves meet at eighteen units, so fourteen binds. Buyers pay $32$, marginal cost is $20$, and each permit is worth $12$. Revenue is $14(12)=168$."
+        "solution": "Without the limit the curves meet at eighteen units, so fourteen binds. Buyers pay $32$, marginal cost is $20$, and each permit is worth $12$. Revenue is $14(12)=168$.",
+        "tutorial": {
+          "primer": "A quota puts an upper limit on quantity. It binds if people would trade more without it. A licence is permission to sell a specified amount.",
+          "insight": "A permit has value when sellers would like to make extra sales but cannot obtain permission. If the limit already exceeds what the market would trade, unused permits have no scarcity value.",
+          "prompt": "Inverse demand is $24-q$ and marginal cost is $4+q$. There are 12 transferable permits for sale, one per unit. With competition and no other fees, what is a permit worth?",
+          "steps": [
+            [
+              "Without the limit, solve $24-q=4+q$ to get ten units.",
+              "The final buyer value then just covers the cost of the final unit."
+            ],
+            [
+              "Ten sales need only ten of the 12 permits. The competitive permit price is zero.",
+              "Two permits can go unused. A seller can obtain permission without displacing another profitable trade."
+            ]
+          ],
+          "check": "At ten units both marginal value and cost are 14 coins, leaving zero for a permit. Using all 12 would force trades that cost more than buyers value them."
+        }
       },
       {
         "id": "allocation",
@@ -466,7 +837,27 @@
         "answers": [
           "16"
         ],
-        "solution": "Each bidder wins with probability $1/2$. Expected gross value is $(42+33+25+18)/2=59$, against $75$ under efficient allocation. Costs cancel from the difference."
+        "solution": "Each bidder wins with probability $1/2$. Expected gross value is $(42+33+25+18)/2=59$, against $75$ under efficient allocation. Costs cancel from the difference.",
+        "tutorial": {
+          "primer": "An allocation tells us who gets each available unit. An applicant asks for a unit. A bidder states how much they offer. In a lottery, chance decides who receives a unit.",
+          "insight": "When the number of seats and their costs are fixed, changing who receives a seat changes total gains by the difference in their values. The same seat can therefore create different gains depending on the assignment rule.",
+          "prompt": "One seat costs four coins to provide. Two applicants value it at 18 and 10 coins. Both accept the fare. How much gain is lost on average if a fair coin assigns the seat instead of giving it to the higher value?",
+          "steps": [
+            [
+              "The best assignment gives $18-4=14$ coins of gain.",
+              "The cost is the same for either applicant, so the higher value gives the larger gain."
+            ],
+            [
+              "The other assignment gives $10-4=6$ coins. The fair draw averages $(14+6)/2=10$.",
+              "Each applicant wins half the time, so each outcome has equal weight."
+            ],
+            [
+              "The expected loss is $14-10=4$ coins.",
+              "Compare the draw with the best available assignment under the same seat limit."
+            ]
+          ],
+          "check": "Half the time the best applicant wins and nothing is lost. Otherwise the loss is eight coins. The average loss is four."
+        }
       },
       {
         "id": "queues",
@@ -487,7 +878,26 @@
         "answers": [
           "12"
         ],
-        "solution": "The saving is nine coins and the wait is $45/60=0.75$ hour. Equate $0.75v=9$ to obtain $v=12$ coins per hour. Higher time values make the lower posted price more expensive overall."
+        "solution": "The saving is nine coins and the wait is $45/60=0.75$ hour. Equate $0.75v=9$ to obtain $v=12$ coins per hour. Higher time values make the lower posted price more expensive overall.",
+        "tutorial": {
+          "insight": "The money saved by waiting is easy to see. Put the time spent waiting in the same units so you can compare the saving with what the visitor gives up.",
+          "prompt": "Entry today costs 12 coins with a 30-minute wait. Entry tomorrow costs 16 with no wait. A visitor values time at 10 coins per hour and values both visits equally. Which is cheaper overall?",
+          "steps": [
+            [
+              "Convert 30 minutes to $30/60=0.5$ hours.",
+              "The time value is quoted per hour, so a half-hour wait costs half the hourly amount."
+            ],
+            [
+              "Today’s full cost is $12+0.5(10)=17$ coins.",
+              "The visitor gives up time worth five coins as well as paying the entry price."
+            ],
+            [
+              "Tomorrow costs 16 coins in total. Waiting until tomorrow saves one coin overall.",
+              "There is no queue tomorrow, and the visits themselves are equally valuable."
+            ]
+          ],
+          "check": "Today’s four-coin saving on the ticket is smaller than the five-coin time cost. The difference is one coin."
+        }
       }
     ]
   },

@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { mount, flushPromises } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import GraphView from '../GraphView.vue'
@@ -18,6 +18,7 @@ async function open(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
+      { path: '/courses/module/:id', name: 'module', component: { template: '<div />' } },
       { path: '/courses/:courseId', name: 'course', component: { template: '<div />' } },
       { path: '/graph', name: 'graph', component: GraphView },
       { path: '/learn/:lesson?', component: { template: '<div />' } },
@@ -30,6 +31,35 @@ async function open(path: string) {
 
 describe('unified graph', () => {
   beforeEach(() => useLearningProgress().resetProgress())
+
+  it('opens a course inside a study program from a direct link and follows focus changes', async () => {
+    const view = await open('/graph?field=field-cs&course=cs-structures')
+    const focus = view.get<HTMLSelectElement>('select[aria-label="Course focus"]')
+    expect(focus.findAll('optgroup').map((group) => group.attributes('label'))).toEqual([
+      'Study programs',
+      'Courses',
+    ])
+    expect(focus.element.value).toBe('cs-structures')
+    expect(view.get('[data-node="cs-structures"]').attributes('aria-pressed')).toBe('true')
+    expect(view.get('aside a').attributes('href')).toBe('/courses/module/cs-structures')
+    await focus.setValue('math-projection')
+    await flushPromises()
+    expect(view.vm.$route.query).toEqual({ field: 'field-math', course: 'math-projection' })
+    expect(view.get('[data-node="math-projection"]').attributes('aria-pressed')).toBe('true')
+    await view.get('.program-graph .back').trigger('click')
+    await flushPromises()
+    expect(view.vm.$route.query).toEqual({ field: 'field-math' })
+    expect(view.find('.program-graph aside').exists()).toBe(false)
+    expect(focus.element.value).toBe('field-math')
+    await view.get('[data-node="math-sequences"]').trigger('click')
+    await flushPromises()
+    expect(view.vm.$route.query).toEqual({ field: 'field-math', course: 'math-sequences' })
+    await focus.setValue('computer-science')
+    await flushPromises()
+    expect(view.find('.program-graph').exists()).toBe(false)
+    expect(view.get('[data-lesson-id="program"]').attributes('aria-pressed')).toBe('true')
+    view.unmount()
+  })
 
   it('groups both computing courses with their own lessons and cross-subject inputs', async () => {
     const view = await open('/graph')

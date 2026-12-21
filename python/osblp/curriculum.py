@@ -147,10 +147,20 @@ def compile_workspace(manifest, read, *, learner=False):
                 or any(c not in course_ids for c in group) or len(set(group)) != len(group)):
             raise ValueError(f"{field['id']}: duplicate field or invalid semester course list")
         track_ids.add(field["id"])
-        result["tracks"].append({
+        plan = {
             "id": field["id"], "title": field["title"], "description": field["description"],
-            "tagline": "First semester", "courseIds": group, "tags": ["first-semester"],
-        })
+            "tagline": "Study plan", "courseIds": group, "tags": ["first-semester"],
+        }
+        if "semesters" in field:
+            terms = field["semesters"]
+            last = 12 if field["id"] == "field-med" else 10
+            if (field["id"] == "field-school" or not isinstance(terms, dict)
+                    or set(terms) != set(group)
+                    or any(type(n) is not int or not 1 <= n <= last for n in terms.values())
+                    or 1 not in terms.values()):
+                raise ValueError(f"{field['id']}: assign each course a valid semester starting at 1")
+            plan["semesters"] = dict(terms)
+        result["tracks"].append(plan)
     diagnostics = []
     seen = set()
     authored = [row for c in courses for m in c["modules"] for row in banks[m["file"]]]
@@ -180,6 +190,16 @@ def compile_workspace(manifest, read, *, learner=False):
             exams=manifest.get("programExams"),
             problems=read(manifest["reviewProblems"]) if manifest.get("reviewProblems") else None,
         )
+        # Plans with explicit terms must schedule every required course before
+        # its dependent module. Older hosts may still omit a suggested schedule.
+        plans = {f["id"]: f["semesters"] for f in fields if "semesters" in f}
+        for unit in result["degreeModules"]:
+            terms = plans.get(unit["fieldId"])
+            if terms is None:
+                continue
+            for key in unit["requires"]:
+                if key in course_ids and (key not in terms or terms[key] >= unit["semester"]):
+                    raise ValueError(f"{unit['id']}: schedule {key} in an earlier semester of {unit['fieldId']}")
     prompts = {normalize_prompt(question["prompt"]) for row in authored
                for question in [*row["practice"], row["review"], row["diagnostic"]]}
     prompts.update(normalize_prompt(row["example"]["prompt"]) for row in authored)

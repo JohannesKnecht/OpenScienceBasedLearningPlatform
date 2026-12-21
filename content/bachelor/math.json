@@ -22,7 +22,26 @@
         "answers": [
           "5"
         ],
-        "solution": "The permissible interval is $(3.7,4.3)$. The grid points inside are $3.8,3.9,4.0,4.1,4.2$. The two endpoints fail the strict test."
+        "solution": "The permissible interval is $(3.7,4.3)$. The grid points inside are $3.8,3.9,4.0,4.1,4.2$. The two endpoints fail the strict test.",
+        "tutorial": {
+          "insight": "Imagine sliding the number line until the target sits at zero. Subtracting the target makes that shift, and the absolute value counts how far you are from the new zero.",
+          "prompt": "The target is $-3$. Which readings are strictly less than $2$ units away?",
+          "steps": [
+            [
+              "Write $|x+3|<2$.",
+              "The difference from the target is $x-(-3)$. Adding three puts the target at zero."
+            ],
+            [
+              "Write $-2<x+3<2$.",
+              "The shifted reading may lie on either side of zero, up to the two excluded endpoints."
+            ],
+            [
+              "Subtract three to get $-5<x<-1$.",
+              "Moving all three numbers back by the same amount keeps them in order."
+            ]
+          ],
+          "check": "At $-1$ the distance is exactly $2$, so that endpoint fails. At $-4$ the distance is only $1$."
+        }
       },
       {
         "id": "triangle",
@@ -44,7 +63,26 @@
           "0.2",
           "0.20"
         ],
-        "solution": "The two allowances add to $0.20$. Taking truth zero, reference $0.08$ and estimate $0.20$ attains the bound."
+        "solution": "The two allowances add to $0.20$. Taking truth zero, reference $0.08$ and estimate $0.20$ attains the bound.",
+        "tutorial": {
+          "insight": "A signed change remembers direction. Once you replace each change by its size, you lose the information that could tell you how much the two changes undo each other.",
+          "prompt": "Start at $2$, move exactly $5$ units right, then exactly $3$ units in either direction. Which distances from the start are possible?",
+          "steps": [
+            [
+              "The first move ends at $2+5=7$.",
+              "The direction is fixed, so the first change has a positive sign."
+            ],
+            [
+              "The next move ends at $10$ or $4$.",
+              "From $7$ the permitted changes are $+3$ and $-3$."
+            ],
+            [
+              "The distances are $|10-2|=8$ and $|4-2|=2$.",
+              "Measure from the original point in each case. The largest distance uses both moves in the same direction."
+            ]
+          ],
+          "check": "A distance of $6$ would satisfy the bound $6\\le 5+3$, yet neither permitted move produces it. A bound alone does not list the possible values."
+        }
       },
       {
         "id": "indices",
@@ -65,7 +103,26 @@
         "answers": [
           "33"
         ],
-        "solution": "Updating in order gives $3,5,9,17,33$. The differences from one double each time, so $a_5=1+2\\cdot2^4$ independently confirms the count."
+        "solution": "Updating in order gives $3,5,9,17,33$. The differences from one double each time, so $a_5=1+2\\cdot2^4$ independently confirms the count.",
+        "tutorial": {
+          "insight": "An index counts positions. The first position already has its value, so moving to position $n$ takes just $n-1$ updates.",
+          "prompt": "A sequence starts at $a_1=48$ and halves at each update. Give a formula for $a_n$ and use it to find $a_4$.",
+          "steps": [
+            [
+              "One update gives $48/2$ and two give $48/2^2$.",
+              "Each update contributes one more factor of two to the denominator."
+            ],
+            [
+              "Write $a_n=48/2^{n-1}$.",
+              "To reach index $n$ from index one, apply the halving rule $n-1$ times."
+            ],
+            [
+              "At $n=4$, get $a_4=48/8=6$.",
+              "The exponent is three because there are three moves from the first position to the fourth."
+            ]
+          ],
+          "check": "Substituting $n=1$ gives $48/2^0=48$. Using the exponent $n$ instead would already fail at the first term."
+        }
       },
       {
         "id": "limits",
@@ -86,7 +143,27 @@
         "answers": [
           "21"
         ],
-        "solution": "The condition $4/n^2<0.01$ means $n^2>400$. Index twenty gives exactly the excluded error, so the first valid integer is twenty-one."
+        "solution": "The condition $4/n^2<0.01$ means $n^2>400$. Index twenty gives exactly the excluded error, so the first valid integer is twenty-one.",
+        "tutorial": {
+          "primer": "A cutoff is the first index from which we require a condition to keep holding. Convergence means that the sequence has a finite limit.",
+          "insight": "Picture a narrow band around the proposed limit. Your job is to find a point in the list beyond which the sequence never leaves that band, even if it keeps switching sides.",
+          "prompt": "For $a_n=2+(-1)^n/n$, find the first cutoff that guarantees error strictly below $0.05$ from $2$.",
+          "steps": [
+            [
+              "Compute $|a_n-2|=1/n$.",
+              "The alternating sign changes which side of two the term is on. The distance stays positive on both sides."
+            ],
+            [
+              "Solve $1/n<1/20$ to get $n>20$.",
+              "The tolerance $0.05$ is one twentieth. Multiplying both sides by the positive number $20n$ gives $20<n$."
+            ],
+            [
+              "Take $N=21$.",
+              "For every $n\\ge21$, the distance is at most $1/21$, which is strictly below the tolerance."
+            ]
+          ],
+          "check": "At $n=20$ the distance equals the tolerance. That single failure rules out every cutoff at or before $20$."
+        }
       },
       {
         "id": "negation",
@@ -107,7 +184,26 @@
         "answers": [
           "55"
         ],
-        "solution": "Only multiples of five reach distance $4$. The previous one is $50$ and the next is $55$. Multiples continue beyond every cutoff."
+        "solution": "Only multiples of five reach distance $4$. The previous one is $50$ and the next is $55$. Multiples continue beyond every cutoff.",
+        "tutorial": {
+          "insight": "A claimed limit promises that every late term passes the test. Even very rare failures break that promise if you can still find one after any proposed cutoff.",
+          "prompt": "Suppose $a_n=5$ when $n$ is a power of two and $a_n=4$ otherwise. Can $4$ be the limit?",
+          "steps": [
+            [
+              "Fix $\\varepsilon=1/2$.",
+              "Each term equal to five lies a full unit from four, so one such term will defeat this tolerance."
+            ],
+            [
+              "Given any $N$, double $1$ repeatedly until reaching a power of two at least $N$.",
+              "The powers of two grow without bound. This supplies a failing index however late the proposed cutoff is."
+            ],
+            [
+              "At that index $|a_n-4|=1>1/2$. The limit cannot be four.",
+              "The same tolerance defeats every proposed cutoff, exactly what is needed to refute the claim."
+            ]
+          ],
+          "check": "For $N=1000$, the index $1024$ fails. If the exceptions stopped at $1024$, the cutoff $1025$ would work."
+        }
       },
       {
         "id": "uniqueness",
@@ -128,7 +224,26 @@
         "answers": [
           "0.35"
         ],
-        "solution": "At half the separation, $0.7/2=0.35$, the open intervals only touch at an excluded boundary. Any larger tolerance admits the midpoint $2.15$."
+        "solution": "At half the separation, $0.7/2=0.35$, the open intervals only touch at an excluded boundary. Any larger tolerance admits the midpoint $2.15$.",
+        "tutorial": {
+          "insight": "Two claims can each allow different early exceptions. Past both cutoffs there is only one value at a given index, so that value has to satisfy both claims at once.",
+          "prompt": "A report claims $|a_n-2|<1$ from index $30$ onward. Another claims $|a_n-5|<1$ from index $80$ onward. Can both be true?",
+          "steps": [
+            [
+              "Choose the single index $n=80$.",
+              "This is the first index covered by both claims. A test at $30$ would miss the second guarantee."
+            ],
+            [
+              "The first claim gives $1<a_{80}<3$.",
+              "The permitted values lie within one unit of two."
+            ],
+            [
+              "The second gives $4<a_{80}<6$. The reports conflict.",
+              "No real number is both below three and above four."
+            ]
+          ],
+          "check": "The centers are three units apart. A path through a value less than one unit from each would cover less than two units in total, violating the triangle inequality."
+        }
       },
       {
         "id": "bounds",
@@ -149,7 +264,27 @@
         "answers": [
           "11"
         ],
-        "solution": "The tail lies strictly between $-10$ and $-2$, hence has magnitude below ten. The third term forces eleven, which covers the entire sequence."
+        "solution": "The tail lies strictly between $-10$ and $-2$, hence has magnitude below ten. The third term forces eleven, which covers the entire sequence.",
+        "tutorial": {
+          "primer": "Oscillation means swinging back and forth. For example, the sequence alternating between one and minus one stays within a fixed distance of zero but never settles.",
+          "insight": "A bound for a convergent sequence must cover even the terms you can ignore in a limit proof. Splitting the list lets you handle the early values exactly and all later values with one estimate.",
+          "prompt": "Let $a_1=7$ and $a_n=-10+2/n$ for $n\\ge2$. Find the smallest $M$ with $|a_n|\\le M$ for every $n$.",
+          "steps": [
+            [
+              "For $n\\ge2$, write $|a_n|=10-2/n$.",
+              "The term is negative because $2/n$ is at most one. Taking the absolute value reverses its sign."
+            ],
+            [
+              "Use $M=10$ for the whole sequence.",
+              "Every later magnitude is below ten, and the first magnitude is only seven."
+            ],
+            [
+              "For any $M<10$, choose $n\\ge2$ with $n>2/(10-M)$.",
+              "This ensures $2/n<10-M$, so $10-2/n>M$. Every smaller bound fails somewhere."
+            ]
+          ],
+          "check": "The tempting bound $9.9$ works at $n=20$ but fails at $n=21$. No term needs to reach ten for ten to be the best bound."
+        }
       },
       {
         "id": "arithmetic",
@@ -170,7 +305,26 @@
         "answers": [
           "70"
         ],
-        "solution": "The independent bounds give $(2\\cdot2+3)/n=7/n$. This is at most $0.1$ for $n\\ge70$. Opposite signed errors can attain the sum of magnitudes."
+        "solution": "The independent bounds give $(2\\cdot2+3)/n=7/n$. This is at most $0.1$ for $n\\ge70$. Opposite signed errors can attain the sum of magnitudes.",
+        "tutorial": {
+          "insight": "Think of the allowed error as a budget shared by the two inputs. If one input is already very accurate, its unused share can go to the other.",
+          "prompt": "Suppose $|x_n-2|\\le1/n$ and $|y_n-4|\\le1/n^2$. Can you guarantee that $x_n+y_n$ is within $0.11$ of six, strictly, for all $n\\ge11$?",
+          "steps": [
+            [
+              "Write $(x_n+y_n)-6=(x_n-2)+(y_n-4)$.",
+              "Grouping each input with its own limit exposes the two errors we know how to bound."
+            ],
+            [
+              "Bound the total distance by $1/n+1/n^2$.",
+              "The triangle inequality covers the worst case in which both errors point the same way."
+            ],
+            [
+              "At $n=11$, the bound is $12/121<0.11$. Yes.",
+              "Both fractions decrease as $n$ grows, so the same strict guarantee holds at every later index."
+            ]
+          ],
+          "check": "At $n=10$ the two allowed errors $+0.1$ and $+0.01$ add to exactly $0.11$. The strict guarantee cannot start there."
+        }
       },
       {
         "id": "reciprocal",
@@ -192,7 +346,27 @@
           "0.05",
           "1/20"
         ],
-        "solution": "Readings lie in $[4,6]$. The reciprocal decreases, so compare $1/4-1/5=1/20$ and $1/5-1/6=1/30$. The lower reading gives the larger error."
+        "solution": "Readings lie in $[4,6]$. The reciprocal decreases, so compare $1/4-1/5=1/20$ and $1/5-1/6=1/30$. The lower reading gives the larger error.",
+        "tutorial": {
+          "primer": "The reciprocal of a nonzero number $x$ is $1/x$. In a fraction $a/b$, the top number $a$ is the numerator and the bottom number $b$ is the denominator.",
+          "insight": "Dividing by a tiny number can turn a small change into a large one. To control a reciprocal, first show that the numbers you divide by have a safe distance from zero.",
+          "prompt": "Suppose $|x-3|<0.3$. Show that $1/x$ is strictly within $0.05$ of $1/3$.",
+          "steps": [
+            [
+              "From $x>2.7$, keep the simpler bound $x>2$.",
+              "A positive lower bound lets us control the size of the fraction. Two is already strong enough here."
+            ],
+            [
+              "Write $|1/x-1/3|=|3-x|/(3x)$.",
+              "Putting both fractions over the same denominator reveals the given error in the numerator."
+            ],
+            [
+              "Use $|3-x|/(3x)<0.3/6=0.05$.",
+              "The numerator is below $0.3$ and the denominator exceeds six. Both comparisons make the fraction smaller."
+            ]
+          ],
+          "check": "At $x=2.8$, the exact error is $1/42$, below $1/20=0.05$. The estimate leaves room because we weakened the lower bound on $x$."
+        }
       },
       {
         "id": "squeeze",
@@ -214,7 +388,27 @@
           "3.5",
           "7/2"
         ],
-        "solution": "The denominator is positive. Replacing $u_n$ by $-2$ and $3$ bounds the quotient by two sequences whose limits are both $7/2$."
+        "solution": "The denominator is positive. Replacing $u_n$ by $-2$ and $3$ bounds the quotient by two sequences whose limits are both $7/2$.",
+        "tutorial": {
+          "primer": "An amplitude gives the size of a swing away from a centre. The sine of an angle, written $\\sin$, lies between minus one and one. For division by five, the remainder is what is left after removing as many whole groups of five as possible.",
+          "insight": "You can sometimes discard almost all information about a changing quantity. If the entire range of possible answers closes in on one number, every choice inside it has the same limit.",
+          "prompt": "For $n\\ge1$, let $r_n$ be the remainder after dividing $n$ by five. What is the limit of $(n-r_n)/n$?",
+          "steps": [
+            [
+              "Use $0\\le r_n\\le4$.",
+              "The remainder is one of the five integers from zero through four, regardless of how large $n$ becomes."
+            ],
+            [
+              "Obtain $1-4/n\\le(n-r_n)/n\\le1$.",
+              "Divide by positive $n$, then subtract from one. The largest remainder gives the smallest possible result."
+            ],
+            [
+              "Both bounds tend to one, so the limit is $1$.",
+              "For large $n$, even the full possible gap of $4/n$ becomes arbitrarily small."
+            ]
+          ],
+          "check": "At $n=100$ the remainder is zero, so the ratio equals $1$. At $n=104$ it is four, so the ratio equals $1-4/104$. The gap shrinks as $n$ grows."
+        }
       },
       {
         "id": "supremum",
@@ -235,7 +429,30 @@
         "answers": [
           "36"
         ],
-        "solution": "Widths satisfy $0<w<6$, so all areas fall below $36$. Widths $6-1/n$ give areas arbitrarily close to $36$."
+        "solution": "Widths satisfy $0<w<6$, so all areas fall below $36$. Widths $6-1/n$ give areas arbitrarily close to $36$.",
+        "tutorial": {
+          "insight": "Proving a supremum takes two arguments. First put a ceiling over the set, then show that lowering it by any positive amount would cut off a member.",
+          "prompt": "Take all real numbers $x$ with $1\\le x<5$, except $x=4$. Find the supremum. Is there a maximum?",
+          "steps": [
+            [
+              "Five is an upper bound.",
+              "Every allowed number lies below five, even after removing four."
+            ],
+            [
+              "For a proposed upper bound $b\\le4$, choose $x=4.5$.",
+              "This allowed point beats every such candidate, including the missing point four."
+            ],
+            [
+              "For $4<b<5$, choose $x=(b+5)/2$.",
+              "The midpoint lies strictly between $b$ and five, so it is allowed and exceeds $b$."
+            ],
+            [
+              "The supremum is five. There is no maximum.",
+              "Every smaller upper bound failed, and five itself is excluded."
+            ]
+          ],
+          "check": "If five were admitted, it would become the maximum without changing the supremum. The missing point four has no effect on either conclusion."
+        }
       },
       {
         "id": "lower",
@@ -256,7 +473,26 @@
         "answers": [
           "3"
         ],
-        "solution": "Rewrite the cost as $3+2/(n+1)$. It always exceeds three and approaches three, defeating any larger proposed lower bound."
+        "solution": "Rewrite the cost as $3+2/(n+1)$. It always exceeds three and approaches three, defeating any larger proposed lower bound.",
+        "tutorial": {
+          "insight": "The infimum can be a lower edge that no member reaches. To test a larger proposed edge, look for a member squeezed between the true edge and the proposal.",
+          "prompt": "For $0<t\\le1$, consider all values of $2+t^2$. Find their infimum and decide whether it is attained.",
+          "steps": [
+            [
+              "Every value is strictly above two.",
+              "A strictly positive $t$ has a strictly positive square, so two is a lower bound and is never reached."
+            ],
+            [
+              "Given $b>2$, choose $0<t<1$ small enough that $t<b-2$.",
+              "Both upper limits on $t$ are positive. Half of the smaller one always works."
+            ],
+            [
+              "Then $2+t^2<2+t<b$. The infimum is two.",
+              "Squaring a number between zero and one makes it smaller. This produces a member below every proposed larger bound."
+            ]
+          ],
+          "check": "For $b=2.1$, taking $t=0.05$ gives $2.0025$, strictly between two and the proposed bound."
+        }
       },
       {
         "id": "monotone",
@@ -277,7 +513,31 @@
         "answers": [
           "4"
         ],
-        "solution": "The map sends $[1,4]$ into itself. Since $x_2>x_1$, monotonicity of the map propagates this inequality. The limit satisfies $(L-4)(L+3)=0$ and lies in the interval."
+        "solution": "The map sends $[1,4]$ into itself. Since $x_2>x_1$, monotonicity of the map propagates this inequality. The limit satisfies $(L-4)(L+3)=0$ and lies in the interval.",
+        "tutorial": {
+          "primer": "An increasing rule preserves order. If one input is smaller than another, its output is no larger. This property is called monotonicity in the increasing direction.",
+          "insight": "Solving an equation for a possible limit gives a destination without proving that the sequence gets there. A bound and a consistent direction of movement establish that the sequence settles.",
+          "prompt": "Start with $x_1=3$ and set $x_{n+1}=2-1/x_n$. Does this sequence converge, and where?",
+          "steps": [
+            [
+              "Prove $x_n\\ge1$ by induction.",
+              "The initial value three works. Whenever $x_n\\ge1$, the reciprocal is at most one, so $2-1/x_n\\ge1$."
+            ],
+            [
+              "Compute $x_{n+1}-x_n=-(x_n-1)^2/x_n\\le0$.",
+              "A square is nonnegative and the denominator is positive. Each update therefore moves down or stays put."
+            ],
+            [
+              "The sequence decreases with a lower bound, so it has a limit $L\\ge1$.",
+              "Negating the terms gives an increasing sequence bounded above. Its convergence also gives convergence of the original terms."
+            ],
+            [
+              "Solve $L=2-1/L$ to get $(L-1)^2=0$, so $L=1$.",
+              "The reciprocal rule applies because the bound keeps the limit away from zero."
+            ]
+          ],
+          "check": "The first updates give $5/3$ and $7/5$. Both decrease toward one. Starting exactly at one would keep every term equal to one."
+        }
       },
       {
         "id": "subsequences",
@@ -298,7 +558,27 @@
         "answers": [
           "3"
         ],
-        "solution": "Indices modulo four give cosine values $1,0,-1,0$. The correction vanishes. Every infinite subsequence contains infinitely many indices from at least one such class."
+        "solution": "Indices modulo four give cosine values $1,0,-1,0$. The correction vanishes. Every infinite subsequence contains infinitely many indices from at least one such class.",
+        "tutorial": {
+          "primer": "Divergence means failure to converge to a finite limit. An index modulo four is its remainder after division by four. On a circle of radius one, a quarter turn is $\\pi/2$ radians. Starting at the rightmost point, cosine gives the signed horizontal distance from the centre. The values start at $1$ and cycle through $0,-1,0,1$ on successive quarter turns.",
+          "insight": "Selecting later and later terms cannot bring back early exceptions. This makes subsequences useful for disproving convergence, because two different long-term behaviors cannot both fit one limit.",
+          "prompt": "The terms $a_n$ repeat $1,1,1,0$ forever. Show that the sequence diverges by selecting two subsequences.",
+          "steps": [
+            [
+              "Take indices $4,8,12,\\ldots$, given by $4k$ for $k\\ge1$.",
+              "Each index selects the last position in a block of four, so every selected term is zero."
+            ],
+            [
+              "Take indices $5,9,13,\\ldots$, given by $4k+1$.",
+              "Each is the first position of a new block. These selected terms are all one."
+            ],
+            [
+              "The two limits are zero and one. The original sequence diverges.",
+              "Any proposed limit of the full sequence would have to be the limit along both increasing lists of indices."
+            ]
+          ],
+          "check": "Even though three quarters of every block equal one, a tolerance of $1/2$ around one misses every fourth term."
+        }
       },
       {
         "id": "tails",
@@ -319,7 +599,30 @@
         "answers": [
           "7"
         ],
-        "solution": "Every tail has terms approaching five and terms approaching minus two. Neither group can produce values beyond those limiting extremes. The gap is $5-(-2)=7$."
+        "solution": "Every tail has terms approaching five and terms approaching minus two. Neither group can produce values beyond those limiting extremes. The gap is $5-(-2)=7$.",
+        "tutorial": {
+          "insight": "A tail starts at a chosen index and keeps everything after it. Its supremum may be a value the remaining terms approach from below, even when none of them reaches it.",
+          "prompt": "Let $a_n=3-1/n$ for even $n$ and $a_n=1$ for odd $n$. Find the supremum and infimum of every tail.",
+          "steps": [
+            [
+              "Every tail has infimum one.",
+              "All terms are at least one, and an odd index with value one occurs after any chosen starting point."
+            ],
+            [
+              "Every tail has upper bound three.",
+              "The even terms fall short of three by $1/n$, and the odd terms equal one."
+            ],
+            [
+              "For any $b<3$, take an even $n$ in the tail with $n>1/(3-b)$.",
+              "Even indices are unbounded. This choice makes $3-1/n>b$, so no smaller upper bound works."
+            ],
+            [
+              "Each tail has supremum three. The limit superior is three and the limit inferior is one.",
+              "The two lists of tail bounds stay constant as the starting index increases."
+            ]
+          ],
+          "check": "Starting at $n=100$ leaves $a_{100}=2.99$ and $a_{101}=1$. Later even terms exceed $2.99$, so that first high value cannot be a maximum."
+        }
       },
       {
         "id": "nested",
@@ -340,7 +643,30 @@
         "answers": [
           "4"
         ],
-        "solution": "The endpoints are $4-6/(n+1)$ and $4+3/(n+1)$. Both approach four from opposite sides, so the intervals are nested and their widths vanish."
+        "solution": "The endpoints are $4-6/(n+1)$ and $4+3/(n+1)$. Both approach four from opposite sides, so the intervals are nested and their widths vanish.",
+        "tutorial": {
+          "insight": "Nesting keeps each old restriction in force. Vanishing width adds a separate guarantee, since two different points a fixed distance apart cannot fit inside every shrinking interval.",
+          "prompt": "Consider $I_n=[-1/n,2+1/n]$ for $n\\ge1$. Which real numbers lie in every interval?",
+          "steps": [
+            [
+              "Every number in $[0,2]$ stays inside.",
+              "The left endpoint is always negative and the right endpoint always exceeds two."
+            ],
+            [
+              "If $x<0$, choose $n>1/|x|$.",
+              "Then $1/n<|x|$, so the left endpoint $-1/n$ lies to the right of $x$ and excludes it."
+            ],
+            [
+              "If $x>2$, choose $n>1/(x-2)$.",
+              "The right endpoint $2+1/n$ then falls below $x$. This rules out every point above two."
+            ],
+            [
+              "The common set is $[0,2]$.",
+              "We have included all points in this interval and excluded all others."
+            ]
+          ],
+          "check": "The widths are $2+2/n$, which approach two. Nesting alone leaves room for more than one common point."
+        }
       },
       {
         "id": "cauchy",
@@ -362,7 +688,27 @@
           "0.0625",
           "1/16"
         ],
-        "solution": "All future movement is at most $3(1/4)^3/(1-1/4)=1/16$. The same argument starting later gives a bound tending to zero."
+        "solution": "All future movement is at most $3(1/4)^3/(1-1/4)=1/16$. The same argument starting later gives a bound tending to zero.",
+        "tutorial": {
+          "primer": "An iteration repeats a rule to produce one new value at each step.",
+          "insight": "Imagine hiding the destination of a sequence and measuring only the spread of its late terms. If every pair in the tail fits within any requested distance, the Cauchy condition holds.",
+          "prompt": "Suppose $a_n=c+(-1)^n/n$ where $c$ is unknown. Find a cutoff that makes every pair of tail terms strictly less than $0.1$ apart.",
+          "steps": [
+            [
+              "Subtract to get $a_m-a_n=(-1)^m/m-(-1)^n/n$.",
+              "The common unknown value cancels, so we can compare the terms without finding $c$."
+            ],
+            [
+              "For $m,n\\ge N$, bound $|a_m-a_n|\\le1/m+1/n\\le2/N$.",
+              "The triangle inequality covers terms on opposite sides of $c$. Each fraction is at most $1/N$."
+            ],
+            [
+              "Choose $N=21$.",
+              "Then $2/N=2/21<0.1$, so the same estimate works for every pair in this tail."
+            ]
+          ],
+          "check": "At indices $21$ and $22$, the actual gap is $1/21+1/22<2/21$. We only needed a working cutoff, so the estimate need not be sharp."
+        }
       },
       {
         "id": "rational-gap",
@@ -383,7 +729,31 @@
         "answers": [
           "5"
         ],
-        "solution": "Width $10^{-4}=0.0001$ is too large and $10^{-5}=0.00001$ works. All later truncations remain in the interval starting at $q_5$."
+        "solution": "Width $10^{-4}=0.0001$ is too large and $10^{-5}=0.00001$ works. All later truncations remain in the interval starting at $q_5$.",
+        "tutorial": {
+          "primer": "A rational number is a fraction of integers with a nonzero denominator. The set of these numbers is $\\mathbb Q$. An irrational number has no such fraction. Decimal truncation keeps a chosen number of places after the decimal point and drops all later digits.",
+          "insight": "Distances between rational numbers are unchanged when we view them on the real line. The difference is which numbers are available as possible destinations.",
+          "prompt": "Let $q_n$ be rational numbers tending to $\\sqrt{2}$ on the real line. Set $r_n=3+2q_n$. Could the new sequence have a rational limit?",
+          "steps": [
+            [
+              "Each $r_n$ is rational.",
+              "Multiplying a fraction by two and adding three still gives a fraction."
+            ],
+            [
+              "The real limit is $3+2\\sqrt{2}$.",
+              "The error from this value is $2|q_n-\\sqrt{2}|$, which tends to zero."
+            ],
+            [
+              "Suppose a rational limit $R$ existed. Then $R=3+2\\sqrt{2}$.",
+              "A rational limit would also be a real limit because the distance test is identical. Limits are unique."
+            ],
+            [
+              "This gives $\\sqrt{2}=(R-3)/2$, which is impossible.",
+              "The right side would be rational, contradicting the irrationality of $\\sqrt{2}$."
+            ]
+          ],
+          "check": "Replacing the multiplier two by zero gives $r_n=3$ throughout. That case has a rational limit because reversing the operation would require division by zero."
+        }
       },
       {
         "id": "partial",
@@ -404,7 +774,26 @@
         "answers": [
           "1/20"
         ],
-        "solution": "The fourth contribution is $4/5-3/4=(16-15)/20=1/20$."
+        "solution": "The fourth contribution is $4/5-3/4=(16-15)/20=1/20$.",
+        "tutorial": {
+          "insight": "A term tells you how much the running total changes. A run of terms can instantly undo itself, so seeing a familiar total at regular intervals does not prove that every late total stays nearby.",
+          "prompt": "Suppose $a_n=2$ for odd $n$ and $a_n=-2$ for even $n$. Do the partial sums converge?",
+          "steps": [
+            [
+              "Write $S_1=2$, $S_2=0$, $S_3=2$, $S_4=0$.",
+              "Each partial sum includes all the terms up to its own index."
+            ],
+            [
+              "For any $k\\ge1$, find $S_{2k}=0$ and $S_{2k+1}=2$.",
+              "Every complete pair adds zero. An odd number of terms leaves one extra positive term."
+            ],
+            [
+              "The running totals do not converge.",
+              "The even and odd partial sums have different limits. Convergence requires one limit for the full list of totals."
+            ]
+          ],
+          "check": "Each new term moves the total by two. If the running totals converged, successive differences would have to tend to zero."
+        }
       },
       {
         "id": "series",
@@ -425,7 +814,31 @@
         "answers": [
           "99"
         ],
-        "solution": "After $N$ terms the next magnitude is $1/(N+1)$. The inequality requires $N+1\\ge100$, so $99$ terms suffice."
+        "solution": "After $N$ terms the next magnitude is $1/(N+1)$. The inequality requires $N+1\\ge100$, so $99$ terms suffice.",
+        "tutorial": {
+          "primer": "Stopping a sum after a finite number of terms is called truncation. When the running totals approach a finite limit, the difference between that limit and the retained part is the truncation error.",
+          "insight": "Imagine changing the sign of each term at will. If the remaining magnitudes already have a tiny total, even arranging all the signs to reinforce each other cannot make a large change.",
+          "prompt": "The term $a_n$ may be either $1/[n(n+1)]$ or its negative. How large can the absolute error be if we stop after four terms?",
+          "steps": [
+            [
+              "Write $|a_n|=1/n-1/(n+1)$.",
+              "The difference on the right has numerator $(n+1)-n=1$ over the required denominator."
+            ],
+            [
+              "From index five through $m$, the magnitudes sum to $1/5-1/(m+1)$.",
+              "Writing out $1/5-1/6+1/6-1/7+\\cdots$ shows how every interior fraction cancels."
+            ],
+            [
+              "Let $m$ grow. The omitted magnitudes total $1/5$.",
+              "The final fraction tends to zero. Since the total of the omitted magnitudes is finite, the series converges absolutely."
+            ],
+            [
+              "The largest possible absolute error is $1/5$.",
+              "The triangle inequality gives this upper bound. Choosing every omitted sign positive attains it."
+            ]
+          ],
+          "check": "If only the fifth term switches from positive to negative, the tail drops by $2/30$ to $2/15$. Its magnitude remains below the bound."
+        }
       },
       {
         "id": "geometric",
@@ -446,7 +859,26 @@
         "answers": [
           "5"
         ],
-        "solution": "The remaining amount is $24(1/2)^N$. At five it equals $0.75$ and at four it is $1.5$, proving minimality."
+        "solution": "The remaining amount is $24(1/2)^N$. At five it equals $0.75$ and at four it is $1.5$, proving minimality.",
+        "tutorial": {
+          "insight": "A repeating decimal has an endless list of contributions. Moving each contribution two places to the right multiplies its value by $1/100$, giving a geometric series.",
+          "prompt": "Write $0.272727\\ldots$ as a reduced fraction using its geometric series.",
+          "steps": [
+            [
+              "Expand as $27/100+27/10000+\\cdots$.",
+              "Each pair of digits contributes a separate amount according to its place in the decimal."
+            ],
+            [
+              "Identify $a=27/100$ and $r=1/100$.",
+              "Each contribution is one hundredth of the preceding one. Since $|r|<1$, the infinite sum formula applies."
+            ],
+            [
+              "Compute $(27/100)/(1-1/100)=27/99=3/11$.",
+              "Multiplying top and bottom by one hundred removes the small fractions. Dividing by nine reduces the result."
+            ]
+          ],
+          "check": "If $x=3/11$, then $100x=27+x$. Shifting the decimal by two places removes exactly one copy of the repeating pair."
+        }
       },
       {
         "id": "ratio",
@@ -467,7 +899,30 @@
         "answers": [
           "15"
         ],
-        "solution": "The ratio is $8/(n+1)$, decreasing as $n$ grows. Solving $8/(N+1)\\le1/2$ gives $N\\ge15$."
+        "solution": "The ratio is $8/(n+1)$, decreasing as $n$ grows. Solving $8/(N+1)\\le1/2$ gives $N\\ge15$.",
+        "tutorial": {
+          "insight": "A ratio approaching one leaves open how much shrinkage accumulates over many steps. Looking at the ratio alone can hide a cancellation that determines the whole sum.",
+          "prompt": "For $a_n=2/[n(n+2)]$, what does the ratio test tell us, and can we still decide whether the series converges?",
+          "steps": [
+            [
+              "Compute $a_{n+1}/a_n=\\frac{n(n+2)}{(n+1)(n+3)}$.",
+              "Replacing $n$ by $n+1$ shifts both factors in the denominator by one. The twos cancel in the ratio."
+            ],
+            [
+              "The ratio tends to one, so the test is inconclusive.",
+              "Divide each of the four factors by $n$. Both factors above and both below then tend to one."
+            ],
+            [
+              "Rewrite $a_n=1/n-1/(n+2)$.",
+              "The difference has numerator $(n+2)-n=2$. Its negative fraction cancels with the positive fraction two terms later."
+            ],
+            [
+              "The partial sums are $1+1/2-1/(N+1)-1/(N+2)$ and tend to $3/2$.",
+              "The first two positive fractions and the last two negative fractions remain after cancellation. Both negative fractions tend to zero."
+            ]
+          ],
+          "check": "At $N=2$ the direct sum is $2/3+1/4=11/12$. The formula gives $3/2-1/3-1/4=11/12$ as well."
+        }
       },
       {
         "id": "integral",
@@ -488,7 +943,31 @@
         "answers": [
           "10"
         ],
-        "solution": "The integral equals $1/(2N^2)$. The requirement is $N^2\\ge100$, so ten suffices while nine fails this particular guarantee."
+        "solution": "The integral equals $1/(2N^2)$. The requirement is $N^2\\ge100$, so ten suffices while nine fails this particular guarantee.",
+        "tutorial": {
+          "primer": "An integral from $N$ to infinity means the limit of integrals from $N$ to $b$ as $b$ increases without bound.",
+          "insight": "Use the same rectangle twice, placing it first to the left of the point where its height is measured and then to the right. The decreasing graph stays above the first placement and below the second.",
+          "prompt": "You keep the first four terms of $\\sum_{k=1}^{\\infty} 1/k^2$. Can the omitted sum be $0.18$?",
+          "steps": [
+            [
+              "The first omitted term is $1/25$ at index five.",
+              "After four retained terms, the omitted rectangles start with the one of height $1/5^2$."
+            ],
+            [
+              "For a lower bound, compare with the area from five onward, $1/5=0.2$.",
+              "On $[5,6]$, the graph lies below the first omitted rectangle. Each later rectangle also covers the area to its right over one unit."
+            ],
+            [
+              "For an upper bound, use the area from four onward, $1/4=0.25$.",
+              "On $[4,5]$, the same rectangle is below the graph. The area formula for $1/x^2$ applies with starting point four."
+            ],
+            [
+              "The omitted sum lies in $[0.2,0.25]$, so $0.18$ is impossible.",
+              "The lower estimate alone rules it out. The upper estimate also limits the size of the error."
+            ]
+          ],
+          "check": "The gap between the bounds is $0.25-0.2=0.05$. It equals the area under the graph from four to five, the one strip counted only in the upper estimate."
+        }
       },
       {
         "id": "conditional",
@@ -509,7 +988,27 @@
         "answers": [
           "3"
         ],
-        "solution": "The first two total $4/3$, below $3/2$. The third raises this to $23/15$, exceeding $3/2$ by $1/30$."
+        "solution": "The first two total $4/3$, below $3/2$. The third raises this to $23/15$, exceeding $3/2$ by $1/30$.",
+        "tutorial": {
+          "primer": "An overshoot is the amount by which a running total passes above a chosen target.",
+          "insight": "When you stop adding positive terms at the first crossing of a target, only the last term can account for the overshoot. This gives a way to control the error without predicting the entire rearrangement.",
+          "prompt": "A running sum first rises strictly above its target when $1/21$ is added. Could the overshoot be $0.05$?",
+          "steps": [
+            [
+              "Let $S$ be the sum before this step and $T$ the target. Then $S\\le T$.",
+              "A first crossing means the previous sum had not yet gone above the target."
+            ],
+            [
+              "The overshoot is $S+1/21-T\\le1/21$.",
+              "The amount $S-T$ is zero or negative, so adding it cannot increase the last term."
+            ],
+            [
+              "Since $1/21<1/20=0.05$, the proposed overshoot is impossible.",
+              "The crossing term itself is too small, even if the previous sum had reached the target exactly."
+            ]
+          ],
+          "check": "If the previous sum were exactly $T$, the overshoot would be $1/21$. That boundary case explains why the upper bound allows equality."
+        }
       },
       {
         "id": "averages",
@@ -530,7 +1029,26 @@
         "answers": [
           "4"
         ],
-        "solution": "Every complete block contributes twelve over three terms. At most two terms remain unpaired, with bounded total contribution. Dividing by the growing term count makes that remainder negligible."
+        "solution": "Every complete block contributes twelve over three terms. At most two terms remain unpaired, with bounded total contribution. Dividing by the growing term count makes that remainder negligible.",
+        "tutorial": {
+          "insight": "An average gives each of the first $n$ entries weight $1/n$. A fixed early error keeps contributing to the total, while its share of the average shrinks with every new entry.",
+          "prompt": "Two lists agree from the second entry onward. Their first entries are $52$ and $2$. When do their running averages first differ by strictly less than $0.5$?",
+          "steps": [
+            [
+              "The first $n$ entries of the two lists have totals differing by $50$.",
+              "Every shared entry cancels when subtracting the totals. Only $52-2$ remains."
+            ],
+            [
+              "The averages differ by $50/n$.",
+              "Both totals are divided by the same count $n$, so their difference is divided by that count too."
+            ],
+            [
+              "Solve $50/n<0.5$ to get $n>100$. The first such index is $101$.",
+              "Multiplying by the positive number $2n$ keeps the inequality direction. The difference decreases as $n$ grows."
+            ]
+          ],
+          "check": "At $n=100$ the difference is exactly $0.5$, so the strict test still fails. At $n=101$ the difference is already smaller."
+        }
       }
     ]
   },
@@ -557,7 +1075,27 @@
         "answers": [
           "5"
         ],
-        "solution": "The equations are $a+3b=11$ and $2a+b=7$. Doubling the first and subtracting the second gives $5b=15$, so $b=3$ and $a=2$."
+        "solution": "The equations are $a+3b=11$ and $2a+b=7$. Doubling the first and subtracting the second gives $5b=15$, so $b=3$ and $a=2$.",
+        "tutorial": {
+          "primer": "A coordinate is one entry of a vector. For a move in the plane, its two entries give the horizontal and vertical displacement, meaning how far and in which direction the point moves.",
+          "insight": "Think of a coefficient as a dial for one move. Turning it scales every coordinate of that move together, so matching one coordinate can upset another.",
+          "prompt": "Can moves $(1,1)$ and $(1,-1)$ reach $(2,6)$? Find the two dial settings.",
+          "steps": [
+            [
+              "Call the settings $a,b$. Then $a+b=2$ and $a-b=6$.",
+              "Both moves push right by one, but the second pushes down instead of up."
+            ],
+            [
+              "Add the equations to get $2a=8$, so $a=4$.",
+              "The two contributions from $b$ have opposite signs and cancel."
+            ],
+            [
+              "Use $4+b=2$ to get $b=-2$.",
+              "The first move has carried us too far right. The negative setting reverses the second move."
+            ]
+          ],
+          "check": "Two reversed moves give $(-2,2)$. Add this to $(4,4)$ to reach $(2,6)$ exactly."
+        }
       },
       {
         "id": "span",
@@ -578,7 +1116,26 @@
         "answers": [
           "5"
         ],
-        "solution": "Matching the first two coordinates forces coefficients four and three. The third is $4(2)+3(-1)=5$."
+        "solution": "Matching the first two coordinates forces coefficients four and three. The third is $4(2)+3(-1)=5$.",
+        "tutorial": {
+          "insight": "Finding one impossible target can show a span misses part of the plane. To show a whole line is reachable, you need a way to make every point on it.",
+          "prompt": "What points can you reach using $(2,-4)$ and $(-1,2)$? Can you reach $(3,-5)$?",
+          "steps": [
+            [
+              "Write any result as $(2a-b,-4a+2b)$.",
+              "Letting both coefficients vary covers every allowed combination."
+            ],
+            [
+              "Every result satisfies $y=-2x$, ruling out $(3,-5)$.",
+              "Multiply the first coordinate by $-2$ to get the second. At $x=3$ this forces $y=-6$."
+            ],
+            [
+              "To reach $(t,-2t)$, set $a=0$ and $b=-t$.",
+              "This construction works for any real $t$, so the entire line is reachable."
+            ]
+          ],
+          "check": "The first move equals $-2$ times the second. Dropping it leaves exactly the same line."
+        }
       },
       {
         "id": "independent",
@@ -599,7 +1156,23 @@
         "answers": [
           "-6"
         ],
-        "solution": "The vector $v$ is $3u$, so $au+2v=(a+6)u$. Since $u$ is nonzero, its coefficient must vanish."
+        "solution": "The vector $v$ is $3u$, so $au+2v=(a+6)u$. Since $u$ is nonzero, its coefficient must vanish.",
+        "tutorial": {
+          "primer": "A nontrivial relation makes a sum equal zero with at least one coefficient different from zero.",
+          "insight": "A dependence relation gives a way to change the coefficients without changing the result. Add a combination that makes zero and the endpoint stays put.",
+          "prompt": "Let $u=(1,2)$, $v=(1,0)$ and $w=(1,1)$. Can you remove $u$ without losing any reachable point?",
+          "steps": [
+            [
+              "Compute $2w-v=(2,2)-(1,0)=(1,2)=u$.",
+              "Only $w$ contributes to the second coordinate among the two remaining moves. Take two copies and correct the first coordinate with $v$."
+            ],
+            [
+              "Replace $au+bv+cw$ by $(b-a)v+(c+2a)w$.",
+              "Each copy of $u$ calls for two copies of $w$ and one reversed $v$. The substitution works for every coefficient, so $u$ can go."
+            ]
+          ],
+          "check": "For instance $u+v=2w=(2,2)$. Moving all terms to one side gives the nontrivial relation $u+v-2w=0$."
+        }
       },
       {
         "id": "basis",
@@ -620,7 +1193,27 @@
         "answers": [
           "3"
         ],
-        "solution": "Matching the quadratic term fixes the last coefficient at $1$. Its expansion already contributes $2x$, leaving $3x$ for the middle term."
+        "solution": "Matching the quadratic term fixes the last coefficient at $1$. Its expansion already contributes $2x$, leaving $3x$ for the middle term.",
+        "tutorial": {
+          "primer": "A polynomial of degree at most two is an expression $a+bx+cx^2$ with numbers $a,b,c$, any of which can be zero.",
+          "insight": "Coordinates describe how much of each basis element to use. The same polynomial can have very different coordinates when you change the basis.",
+          "prompt": "Write $7+x-2x^2$ in the ordered basis $(1,1-x,x^2)$.",
+          "steps": [
+            [
+              "Expand $a+b(1-x)+cx^2=(a+b)-bx+cx^2$.",
+              "Writing both polynomials in powers of $x$ lets us compare like terms."
+            ],
+            [
+              "Match $c=-2$ and $-b=1$, so $b=-1$.",
+              "Only the third basis element contributes a square. The second contributes a negative multiple of $x$."
+            ],
+            [
+              "Solve $a-1=7$ to get coordinates $(8,-1,-2)$.",
+              "The second basis element also contributes to the constant. Its contribution must be counted before choosing $a$."
+            ]
+          ],
+          "check": "Rebuild the polynomial. Expanding $8-(1-x)-2x^2$ returns $7+x-2x^2$."
+        }
       },
       {
         "id": "subspace",
@@ -641,7 +1234,23 @@
         "answers": [
           "0"
         ],
-        "solution": "The origin must satisfy the equation, forcing $c=0$. With that choice the equation is homogeneous, and addition and real scaling preserve it."
+        "solution": "The origin must satisfy the equation, forcing $c=0$. With that choice the equation is homogeneous, and addition and real scaling preserve it.",
+        "tutorial": {
+          "primer": "A subset chooses some or all of the vectors in a space. Closure under an operation means applying it to members always gives another member. The two coordinate axes in the plane are the lines $x=0$ and $y=0$.",
+          "insight": "A single failure is enough to rule out a subspace. Testing a few successful sums cannot prove closure, because every pair and every real scale factor must work.",
+          "prompt": "Do the points satisfying $y=x^2$ form a subspace of the plane?",
+          "steps": [
+            [
+              "Test $(0,0)$ and $(1,1)$. Both satisfy the equation.",
+              "Zero is required. A nonzero point gives us something useful to scale."
+            ],
+            [
+              "Double $(1,1)$ to get $(2,2)$. This point fails since $2^2=4$.",
+              "Scaling a vector doubles both coordinates, while squaring the doubled first coordinate gives four times the original square."
+            ]
+          ],
+          "check": "Even adding $(1,1)$ to itself leaves the set. Both closure tests fail, so this is not a subspace."
+        }
       },
       {
         "id": "dimension",
@@ -662,7 +1271,27 @@
         "answers": [
           "4"
         ],
-        "solution": "The two conditions set the constant and linear coefficients to zero. Independent powers $x^2,x^3,x^4,x^5$ span every allowed polynomial, giving dimension four."
+        "solution": "The two conditions set the constant and linear coefficients to zero. Independent powers $x^2,x^3,x^4,x^5$ span every allowed polynomial, giving dimension four.",
+        "tutorial": {
+          "primer": "The transpose of a matrix exchanges rows and columns. Its main diagonal runs from top left to bottom right in a square matrix.",
+          "insight": "The number of coordinates on the page can overstate how many choices you have. A coordinate determined by the others adds no freedom.",
+          "prompt": "Find a basis and the dimension of all triples with $x+y+z=0$.",
+          "steps": [
+            [
+              "Choose $x=s$ and $y=t$ freely. Then $z=-s-t$.",
+              "Once the first two numbers are set, precisely one last number makes the sum zero."
+            ],
+            [
+              "Write the triple as $s(1,0,-1)+t(0,1,-1)$.",
+              "Collecting the terms in each free number gives two vectors that span the set."
+            ],
+            [
+              "Only $s=t=0$ produces the zero triple. The vectors form a basis, so the dimension is two.",
+              "The first coordinate reveals $s$ and the second reveals $t$. Neither vector can replace the other."
+            ]
+          ],
+          "check": "Both basis vectors have coordinate sum zero. A third independent choice would have to change $z$ while keeping $x,y$ fixed, which would break the equation."
+        }
       },
       {
         "id": "intersection",
@@ -683,7 +1312,27 @@
         "answers": [
           "3"
         ],
-        "solution": "The overlap dimension $d$ satisfies $8=6+5-d$. Thus $d=3$. Counting both original dimensions without removing the overlap would overcount by three."
+        "solution": "The overlap dimension $d$ satisfies $8=6+5-d$. Thus $d=3$. Counting both original dimensions without removing the overlap would overcount by three.",
+        "tutorial": {
+          "primer": "The intersection $U\\cap W$ consists of the vectors that belong to both $U$ and $W$. Write $\\dim U$ for the dimension of $U$.",
+          "insight": "The sum of two subspaces lets you combine what each can do. The intersection records what either one can already do alone, so adding their dimensions counts those shared choices twice.",
+          "prompt": "Let $U$ contain all polynomials of degree at most two and $W$ all multiples of $x$ of degree at most three, both including zero. What is the dimension of $U+W$?",
+          "steps": [
+            [
+              "Use bases $(1,x,x^2)$ and $(x,x^2,x^3)$.",
+              "In $W$ the constant must vanish, but a cubic term is allowed."
+            ],
+            [
+              "The intersection has basis $(x,x^2)$.",
+              "A shared polynomial can have neither a constant nor a cubic term. Both remaining coefficients are free."
+            ],
+            [
+              "Compute $3+3-2=4$.",
+              "Subtract the two shared directions once so that each contributes just one choice."
+            ]
+          ],
+          "check": "The combined list $(1,x,x^2,x^3)$ makes every polynomial of degree at most three, with a unique choice of coefficients."
+        }
       },
       {
         "id": "maps",
@@ -704,7 +1353,26 @@
         "answers": [
           "-9"
         ],
-        "solution": "Use $3T(e_1)-2T(e_2)$. The second coordinate is $3(-1)-2(3)=-9$."
+        "solution": "Use $3T(e_1)-2T(e_2)$. The second coordinate is $3(-1)-2(3)=-9$.",
+        "tutorial": {
+          "insight": "A linear map can be reconstructed by testing one input coordinate at a time. Whatever mix of standard vectors built the input, use that same mix of their outputs.",
+          "prompt": "Find the columns for $T(x,y,z)=(x-z,2y+z)$ and explain the effect of increasing only $z$ by three.",
+          "steps": [
+            [
+              "Compute $T(1,0,0)=(1,0)$ and $T(0,1,0)=(0,2)$.",
+              "Each test turns on just one input. These are the first two columns, in input order."
+            ],
+            [
+              "The third column is $T(0,0,1)=(-1,1)$.",
+              "The final input subtracts from the first output and adds to the second."
+            ],
+            [
+              "The output changes by $3(-1,1)=(-3,3)$.",
+              "Linearity turns the sum of an old input and a change into the sum of their separate outputs."
+            ]
+          ],
+          "check": "Try $(2,1,0)$ and $(2,1,3)$. Their outputs are $(2,2)$ and $(-1,5)$, differing by exactly $(-3,3)$."
+        }
       },
       {
         "id": "reduction",
@@ -725,7 +1393,26 @@
         "answers": [
           "-4"
         ],
-        "solution": "The second left side becomes $(6-6)x+(5-9)y=-4y$. The right side becomes $13-21=-8$, giving $-4y=-8$."
+        "solution": "The second left side becomes $(6-6)x+(5-9)y=-4y$. The right side becomes $13-21=-8$, giving $-4y=-8$.",
+        "tutorial": {
+          "insight": "Elimination works by keeping one equation and simplifying the other with it. If you kept only the simplified equation, you might lose a condition on the solution.",
+          "prompt": "Solve $2x-y=1$ and $-4x+5y=7$ by removing $x$ from the second equation.",
+          "steps": [
+            [
+              "Double the first equation to get $4x-2y=2$.",
+              "We want the opposite of the second equation’s $-4x$, so that adding will cancel it."
+            ],
+            [
+              "Add to the second equation to obtain $3y=9$, hence $y=3$.",
+              "Both sides must be added. We can undo the move by subtracting twice the first equation."
+            ],
+            [
+              "Use $2x-3=1$ to find $x=2$.",
+              "The first equation still ties $x$ to the newly known $y$."
+            ]
+          ],
+          "check": "Substitution gives $4-3=1$ and $-8+15=7$. Both original equations hold."
+        }
       },
       {
         "id": "pivots",
@@ -746,7 +1433,26 @@
         "answers": [
           "3"
         ],
-        "solution": "The reduced fourth column is $(-2,5)$. The pivot columns are the two coordinate vectors, so $a=-2$ and $b=5$. The same coefficients hold before reduction."
+        "solution": "The reduced fourth column is $(-2,5)$. The pivot columns are the two coordinate vectors, so $a=-2$ and $b=5$. The same coefficients hold before reduction.",
+        "tutorial": {
+          "insight": "Reduction tells us which column positions matter. The columns themselves may move to a different subspace, even though all their linear relations survive.",
+          "prompt": "A matrix has rows $(1,1,0)$, $(1,1,1)$ and $(0,0,1)$. Choose a basis for its original column span.",
+          "steps": [
+            [
+              "Subtract row one from row two, giving $(0,0,1)$. Subtract that new row from row three to get zero.",
+              "The first subtraction exposes the last entry. The second removes a repeated row."
+            ],
+            [
+              "The leading entries are in columns one and three.",
+              "The first row starts in column one. In the next nonzero row the first two entries vanish."
+            ],
+            [
+              "Take the original columns $(1,1,0)$ and $(0,1,1)$.",
+              "The reduced columns identify positions. We need the vectors at those positions before the row operations."
+            ]
+          ],
+          "check": "Column two repeats column one. The two chosen columns are independent because only the first contributes to the top entry and only the other to the bottom entry."
+        }
       },
       {
         "id": "rank",
@@ -767,7 +1473,27 @@
         "answers": [
           "3"
         ],
-        "solution": "Four pivots give rank $4$. Invisible changes form the kernel, of dimension $7-4=3$. The five output slots include a redundancy."
+        "solution": "Four pivots give rank $4$. Invisible changes form the kernel, of dimension $7-4=3$. The five output slots include a redundancy.",
+        "tutorial": {
+          "primer": "Injectivity means that two different inputs always have different outputs. If the outputs agree, the difference between the inputs goes to zero.",
+          "insight": "Two inputs look identical to a linear map precisely when their difference goes to zero. The kernel therefore describes all the changes a measurement cannot detect.",
+          "prompt": "A device reports $T(x,y,z)=(x+y,y+z)$. Which changes leave the readings fixed, and what is its rank?",
+          "steps": [
+            [
+              "Set both changes in the readings to zero, giving $x+y=0$ and $y+z=0$.",
+              "Here $(x,y,z)$ denotes the change in input. Linearity makes its output the change in readings."
+            ],
+            [
+              "Let $y=t$. Then $(x,y,z)=t(-1,1,-1)$.",
+              "An increase in the middle input can be hidden by equal decreases in both neighbors. There is one free choice."
+            ],
+            [
+              "The kernel has dimension one, so the rank is $3-1=2$.",
+              "The input space has three independent directions. Only one independent direction disappears."
+            ]
+          ],
+          "check": "Any desired pair $(a,b)$ is the output of $(a,0,b)$. This confirms that the image is the entire plane."
+        }
       },
       {
         "id": "solutions",
@@ -788,7 +1514,27 @@
         "answers": [
           "15"
         ],
-        "solution": "Write $(4,1,3)+t(2,-1,4)$. The equation $1-t=-2$ gives $t=3$. The third coordinate is $3+4(3)=15$."
+        "solution": "Write $(4,1,3)+t(2,-1,4)$. The equation $1-t=-2$ gives $t=3$. The third coordinate is $3+4(3)=15$.",
+        "tutorial": {
+          "primer": "A nontrivial kernel contains an input other than zero that maps to zero.",
+          "insight": "Once you have a working input, you can search for changes that do nothing to the output. This separates the question of reaching the target from the question of how many ways there are to reach it.",
+          "prompt": "Find all triples satisfying $x+y=4$ and $y-z=1$.",
+          "steps": [
+            [
+              "Set $y=0$ to find one solution $(4,0,-1)$.",
+              "Starting with zero for the shared variable makes both remaining equations immediate."
+            ],
+            [
+              "For a change $(a,b,c)$, require $a+b=0$ and $b-c=0$. Thus $(a,b,c)=b(-1,1,1)$.",
+              "Neither right side may change. The two conditions fix the outside changes once the middle one is chosen."
+            ],
+            [
+              "All solutions are $(4-t,t,-1+t)$ for real $t$.",
+              "Add an arbitrary allowed change to the starting solution. Every solution differs from it by such a change."
+            ]
+          ],
+          "check": "Substitute into both equations. The sums simplify to $4-t+t=4$ and $t-(-1+t)=1$ for every $t$."
+        }
       },
       {
         "id": "composition",
@@ -809,7 +1555,22 @@
         "answers": [
           "1"
         ],
-        "solution": "The intermediate vector is $(5,2,3)$. The second output of $B$ is $2(2)-3=1$."
+        "solution": "The intermediate vector is $(5,2,3)$. The second output of $B$ is $2(2)-3=1$.",
+        "tutorial": {
+          "insight": "The rightmost map touches the input first. Writing down its output before moving on helps keep the order straight, especially when both orders are possible.",
+          "prompt": "Let $A(x,y)=(y,x)$ and $B(x,y)=(3x,y)$. Do $BA$ and $AB$ give the same output on $(2,5)$?",
+          "steps": [
+            [
+              "For $BA$, first swap to get $(5,2)$. Then triple the first coordinate to get $(15,2)$.",
+              "Swapping first puts the original second number in the position that $B$ changes."
+            ],
+            [
+              "For $AB$, first triple to get $(6,5)$. Then swap to get $(5,6)$.",
+              "This time the original first number gets tripled. The two outputs differ."
+            ]
+          ],
+          "check": "Try $(1,0)$. The two orders give $(0,1)$ and $(0,3)$, confirming that the maps differ even on a standard coordinate vector."
+        }
       },
       {
         "id": "inverse",
@@ -830,7 +1591,27 @@
         "answers": [
           "3"
         ],
-        "solution": "Add the output equations to obtain $4x=12$. Thus $x=3$ and $y=1$. Forward substitution gives $(10,2)$."
+        "solution": "Add the output equations to obtain $4x=12$. Thus $x=3$ and $y=1$. Forward substitution gives $(10,2)$.",
+        "tutorial": {
+          "primer": "A rectangular matrix with unequal row and column counts takes a different number of coordinates in than it sends out. The identity matrix $I$ leaves every input unchanged.",
+          "insight": "An inverse must work for every possible output. Recovering a formula for the input shows exactly where reversal could fail, such as a step that would divide by zero.",
+          "prompt": "Reverse the map $T(x,y)=(x+y,x-y)$. Which input produces $(9,3)$?",
+          "steps": [
+            [
+              "Name the outputs $u=x+y$ and $v=x-y$. Add to get $2x=u+v$.",
+              "The two copies of $y$ cancel because the second reading subtracts it."
+            ],
+            [
+              "Subtract to get $2y=u-v$. Thus the inverse sends $(u,v)$ to $((u+v)/2,(u-v)/2)$.",
+              "The difference isolates $y$. Dividing by two gives exactly one value for each input for every output pair."
+            ],
+            [
+              "Use $(u,v)=(9,3)$ to obtain $(6,3)$.",
+              "The first input is half the sum of the readings and the second is half their difference."
+            ]
+          ],
+          "check": "Running the original map on $(6,3)$ gives $(6+3,6-3)=(9,3)$."
+        }
       },
       {
         "id": "change",
@@ -851,7 +1632,26 @@
         "answers": [
           "2"
         ],
-        "solution": "The second basis vector maps to $(3,1)=2(1,0)+(1,1)$. Its new coordinates give column two."
+        "solution": "The second basis vector maps to $(3,1)=2(1,0)+(1,1)$. Its new coordinates give column two.",
+        "tutorial": {
+          "insight": "Each column answers a specific question. If you send one basis vector through the map, how much of each basis vector do you need to rebuild the result?",
+          "prompt": "Reflect across the horizontal axis with $T(x,y)=(x,-y)$. Find its matrix in the ordered basis $u=(1,1)$, $v=(0,2)$.",
+          "steps": [
+            [
+              "Compute $T(u)=(1,-1)=u-v$.",
+              "Only $u$ supplies the first coordinate. Subtracting $v$ then lowers the second coordinate by two."
+            ],
+            [
+              "Compute $T(v)=(0,-2)=-v$.",
+              "A vertical vector simply reverses under this reflection. Its coefficient of $u$ is zero."
+            ],
+            [
+              "The new matrix is $\\begin{pmatrix}1&0\\\\-1&-1\\end{pmatrix}$.",
+              "The columns are the basis coefficients $(1,-1)$ and $(0,-1)$, in the order of the inputs $u,v$."
+            ]
+          ],
+          "check": "Reflect twice. The first column says $u$ becomes $u-v$, which then becomes $(u-v)-(-v)=u$. The vector $v$ also returns to itself."
+        }
       },
       {
         "id": "determinant",
@@ -872,7 +1672,22 @@
         "answers": [
           "-8/3"
         ],
-        "solution": "Orientation gives determinant $-10$. The column formula gives $3k-2=-10$, so $k=-8/3$."
+        "solution": "Orientation gives determinant $-10$. The column formula gives $3k-2=-10$, so $k=-8/3$.",
+        "tutorial": {
+          "insight": "The determinant measures signed area. Swapping the ordered sides of a parallelogram changes the sign, even though its shape and ordinary area stay the same.",
+          "prompt": "A map has first column $(2,0)$ and second column $(3,-4)$. How does it change the area and orientation of the unit square?",
+          "steps": [
+            [
+              "Compute $2(-4)-3(0)=-8$.",
+              "The first column runs along the horizontal axis. Only the vertical part of the second column supplies height."
+            ],
+            [
+              "The new area is $8$ and orientation reverses.",
+              "Area uses the absolute value. The negative sign records that the second side now points below the first instead of above it."
+            ]
+          ],
+          "check": "Base times height gives $2\\cdot4=8$. Sliding the second endpoint horizontally changes neither the height nor the area."
+        }
       },
       {
         "id": "eigen",
@@ -893,7 +1708,26 @@
         "answers": [
           "13"
         ],
-        "solution": "The two components scale separately to $16u-3v$. Their first coordinates add to $16-3=13$."
+        "solution": "The two components scale separately to $16u-3v$. Their first coordinates add to $16-3=13$.",
+        "tutorial": {
+          "insight": "Most vectors mix directions as a map acts. On an eigenvector the map only multiplies by a number, so each repeated application contributes one more copy of that factor.",
+          "prompt": "Take $T(x,y)=(y,x)$. Where is $(5,1)$ after 17 applications?",
+          "steps": [
+            [
+              "Set $u=(1,1)$ and $v=(1,-1)$. Then $T(u)=u$ and $T(v)=-v$.",
+              "Swapping equal coordinates does nothing. Swapping opposite coordinates reverses both signs."
+            ],
+            [
+              "Write $(5,1)=3u+2v$.",
+              "The two coefficients must sum to five and differ by one. This splits the input into directions with simple behavior."
+            ],
+            [
+              "Compute $T^{17}(5,1)=3u-2v=(1,5)$.",
+              "The factor on $u$ stays one. The factor on $v$ is $(-1)^{17}=-1$ because 17 is odd."
+            ]
+          ],
+          "check": "Every pair of swaps returns the starting vector. Eight pairs and one extra swap give $(1,5)$."
+        }
       },
       {
         "id": "similarity",
@@ -914,7 +1748,26 @@
         "answers": [
           "7"
         ],
-        "solution": "The inverse basis matrix divides coordinates by two and three, giving $(4,3)$. The coordinate sum is seven, although eigenvector scaling itself is arbitrary."
+        "solution": "The inverse basis matrix divides coordinates by two and three, giving $(4,3)$. The coordinate sum is seven, although eigenvector scaling itself is arbitrary.",
+        "tutorial": {
+          "insight": "An eigenvector describes a direction that the map preserves up to a scale factor. Renaming its coordinates changes the numbers you write down for that direction, while the scale factor stays the same.",
+          "prompt": "Let $A(x,y)=(4x,y)$ and let $P$ have columns $(1,1)$ and $(0,1)$. Find an eigenvector of $B=P^{-1}AP$ with eigenvalue $4$.",
+          "steps": [
+            [
+              "Start with $v=(1,0)$. We have $Av=(4,0)=4v$.",
+              "The first coordinate direction is stretched by four in the original coordinates."
+            ],
+            [
+              "Solve $a(1,1)+b(0,1)=(1,0)$. This gives $a=1$, $b=-1$.",
+              "We want new coordinates for the old vector. Solving $Pw=v$ yields $w=P^{-1}v$."
+            ],
+            [
+              "Use $w=(1,-1)$. Then $Bw=P^{-1}(4v)=4w$.",
+              "The conversion back to new coordinates is linear, so the factor four survives."
+            ]
+          ],
+          "check": "Rebuild the scaled vector with the new basis. The combination $4(1,1)-4(0,1)=(4,0)$ equals the original output."
+        }
       },
       {
         "id": "powers",
@@ -939,7 +1792,26 @@
         "answers": [
           "-58"
         ],
-        "solution": "Each application adds $3(-1)=-3$ to the first coordinate while the second stays fixed. The result is $2-60=-58$."
+        "solution": "Each application adds $3(-1)=-3$ to the first coordinate while the second stays fixed. The result is $2-60=-58$.",
+        "tutorial": {
+          "insight": "Look at what one application adds. If that added vector is unchanged by the map, every further application adds the same amount, even when no eigenvalue exceeds one.",
+          "prompt": "Take $A(x,y)=(x,y-2x)$. Which starting vectors stay fixed, and where does $(3,1)$ go after five applications?",
+          "steps": [
+            [
+              "The added part is $N(x,y)=(0,-2x)$. It vanishes exactly when $x=0$.",
+              "The first coordinate never changes, so only the second can move. Every vector on the vertical axis stays fixed."
+            ],
+            [
+              "Compute $N(0,-2x)=(0,0)$, so $N^2=0$.",
+              "The added part has zero first coordinate. It cannot itself cause any further change."
+            ],
+            [
+              "Use $A^5(3,1)=(3,1)+5(0,-6)=(3,-29)$.",
+              "The unchanged first coordinate keeps the decrease at six for each application."
+            ]
+          ],
+          "check": "One more application gives $(3,-35)$, the same value as subtracting six copies of six from the original second coordinate."
+        }
       },
       {
         "id": "inner",
@@ -964,7 +1836,27 @@
         "answers": [
           "5"
         ],
-        "solution": "The weighted squared length is $9(1)^2+4(2)^2=25$. Its square root is five."
+        "solution": "The weighted squared length is $9(1)^2+4(2)^2=25$. Its square root is five.",
+        "tutorial": {
+          "primer": "For a function of two inputs, symmetric means that exchanging the inputs leaves its value unchanged.",
+          "insight": "A weight multiplies a squared coordinate in the length formula. Doubling a unit of length therefore multiplies its weight by four.",
+          "prompt": "Under $\\langle x,y\\rangle=x_1y_1+9x_2y_2$, which is longer, $u=(5,0)$ or $v=(3,1)$?",
+          "steps": [
+            [
+              "Compute $\\langle u,u\\rangle=25$.",
+              "Using the same vector twice gives squared length. The weighted second coordinate contributes nothing here."
+            ],
+            [
+              "Compute $\\langle v,v\\rangle=3^2+9\\cdot1^2=18$.",
+              "One step along the second axis has length three under this rule, so it contributes nine to the square."
+            ],
+            [
+              "The vector $u$ is longer since $25>18$.",
+              "Taking square roots of nonnegative numbers preserves their order, so the squares already settle it."
+            ]
+          ],
+          "check": "Triple every second coordinate and use ordinary length. The vectors become $(5,0)$ and $(3,3)$, with lengths $5$ and $\\sqrt{18}$."
+        }
       },
       {
         "id": "orthogonal",
@@ -985,7 +1877,27 @@
         "answers": [
           "2"
         ],
-        "solution": "The weighted inner product of $(1,6)$ with $(1,1)$ equals ten. The squared length of $(1,1)$ is five, so $c=10/5=2$."
+        "solution": "The weighted inner product of $(1,6)$ with $(1,1)$ equals ten. The squared length of $(1,1)$ is five, so $c=10/5=2$.",
+        "tutorial": {
+          "primer": "The ordinary dot product $x\\cdot u$ adds the products of matching coordinates. The projection of $x$ onto a line through zero is the closest point on that line. Subtracting it leaves a remainder perpendicular to the line, meeting it at a right angle.",
+          "insight": "A coefficient tells you how many copies of a direction to take. Doubling the direction should halve its coefficient, leaving the actual component unchanged.",
+          "prompt": "Using the ordinary dot product, split $x=(4,2)$ into a part along $u=(2,2)$ and a perpendicular remainder.",
+          "steps": [
+            [
+              "Compute $x\\cdot u=12$ and $u\\cdot u=8$.",
+              "The dot product adds the products of matching coordinates. The second calculation measures the squared length of the direction."
+            ],
+            [
+              "Use $c=12/8=3/2$. The part along $u$ is $cu=(3,3)$.",
+              "We need $x\\cdot u=c(u\\cdot u)$ so that subtracting $cu$ leaves zero dot product with $u$."
+            ],
+            [
+              "Subtract to get $r=(4,2)-(3,3)=(1,-1)$.",
+              "The remainder is exactly the part left over after removing the component along $u$."
+            ]
+          ],
+          "check": "The dot product $(1,-1)\\cdot(2,2)=2-2=0$ confirms perpendicularity. The two parts add back to $(4,2)$."
+        }
       },
       {
         "id": "gram",
@@ -1006,7 +1918,26 @@
         "answers": [
           "20"
         ],
-        "solution": "The component coefficient is $3$. Orthogonality splits the original squared length $29$ into $9$ along the first vector and $20$ perpendicular to it."
+        "solution": "The component coefficient is $3$. Orthogonality splits the original squared length $29$ into $9$ along the first vector and $20$ perpendicular to it.",
+        "tutorial": {
+          "insight": "Subtracting the component along an earlier vector removes any overlap with that direction. Scaling what remains to length one changes its size while keeping it perpendicular.",
+          "prompt": "Build an orthonormal basis from $(1,1)$ followed by $(3,1)$ using the ordinary dot product.",
+          "steps": [
+            [
+              "Divide the first vector by $\\sqrt2$ to get $q_1=(1,1)/\\sqrt2$.",
+              "Its squared length is two. Dividing by the length makes the new vector a unit vector."
+            ],
+            [
+              "The dot product $(3,1)\\cdot q_1=4/\\sqrt2$ gives the component $(4/\\sqrt2)q_1=(2,2)$.",
+              "Since $q_1$ has length one, the dot product gives the coefficient directly."
+            ],
+            [
+              "Subtract $(2,2)$ to leave $(1,-1)$, then divide by $\\sqrt2$ to get $q_2=(1,-1)/\\sqrt2$.",
+              "The remainder is perpendicular to $q_1$ and nonzero, so it supplies a second direction."
+            ]
+          ],
+          "check": "Both squared lengths are $(1+1)/2=1$. The dot product is $(1-1)/2=0$, so the pair is orthonormal."
+        }
       },
       {
         "id": "schwarz",
@@ -1027,7 +1958,26 @@
         "answers": [
           "39"
         ],
-        "solution": "The coefficient vector has length thirteen and input length at most three. Their product is thirty-nine and is attained by $(15/13,36/13)$."
+        "solution": "The coefficient vector has length thirteen and input length at most three. Their product is thirty-nine and is attained by $(15/13,36/13)$.",
+        "tutorial": {
+          "insight": "A bound tells you how large a response could be. To prove that bound is the maximum, exhibit an allowed input that reaches it.",
+          "prompt": "For $x^2+y^2=1$, find the smallest possible value of $8x-6y$ and an input that gives it.",
+          "steps": [
+            [
+              "Write $8x-6y=(8,-6)\\cdot(x,y)$. The first vector has length $\\sqrt{64+36}=10$.",
+              "The dot product makes the inequality available. The other vector has length one by assumption."
+            ],
+            [
+              "The absolute value is at most $10$, so the response is at least $-10$.",
+              "A bound on magnitude limits both positive and negative responses."
+            ],
+            [
+              "Take $(x,y)=(-8,6)/10=(-4/5,3/5)$.",
+              "Pointing directly opposite the coefficient vector gives a negative response with the largest possible magnitude."
+            ]
+          ],
+          "check": "The squared length is $16/25+9/25=1$. The response is $-32/5-18/5=-10$, so the lower bound is attained."
+        }
       },
       {
         "id": "qr",
@@ -1048,7 +1998,27 @@
         "answers": [
           "5"
         ],
-        "solution": "The first unit direction is $(0,1,0)$. Removing its contribution from the second column leaves $(4,0,3)$ of length five."
+        "solution": "The first unit direction is $(0,1,0)$. Removing its contribution from the second column leaves $(4,0,3)$ of length five.",
+        "tutorial": {
+          "primer": "An upper triangular matrix has zeros everywhere below the main diagonal. A factorization writes a matrix as a product of matrices.",
+          "insight": "Each original column can be rebuilt using the directions found so far. The entries of its column in $R$ are the amounts needed, with zeros for directions introduced later.",
+          "prompt": "Find reduced $Q$ and $R$ for columns $a=(0,2)$ and $b=(-3,4)$, with positive diagonal entries in $R$.",
+          "steps": [
+            [
+              "Use $r_{11}=2$ and $q_1=(0,1)$.",
+              "The first column has length two. Dividing by that length gives the first direction."
+            ],
+            [
+              "Compute $r_{12}=q_1\\cdot b=4$. Subtract $4q_1$ from $b$ to obtain $(-3,0)$.",
+              "The dot product tells us how much of the second column the first direction already explains."
+            ],
+            [
+              "Use $r_{22}=3$ and $q_2=(-1,0)$. Thus $Q$ has columns $q_1,q_2$ and $R$ has rows $(2,4),(0,3)$.",
+              "The remaining length is positive. Its leftward direction goes into $q_2$, keeping the diagonal entry positive."
+            ]
+          ],
+          "check": "Multiply by columns. We get $2q_1=(0,2)$ and $4q_1+3q_2=(-3,4)$, exactly the two starting columns."
+        }
       },
       {
         "id": "fit",
@@ -1073,7 +2043,26 @@
         "answers": [
           "4"
         ],
-        "solution": "The second row gives $x_2=2$. Then $2x_1+3(2)=14$, yielding $x_1=4$."
+        "solution": "The second row gives $x_2=2$. Then $2x_1+3(2)=14$, yielding $x_1=4$.",
+        "tutorial": {
+          "insight": "If an error still has a component along an available column, adjusting that coefficient can shrink it. The best fit leaves only error perpendicular to every available direction.",
+          "prompt": "Fit $b=(2,6,9)$ as closely as possible with $s(1,1,1)+t(0,0,1)$ in ordinary least squares.",
+          "steps": [
+            [
+              "Write the fit as $(s,s,s+t)$ and the residual as $(2-s,6-s,9-s-t)$.",
+              "The model forces the first two predictions to agree. The last prediction has an extra adjustable term."
+            ],
+            [
+              "Set $9-s-t=0$.",
+              "Perpendicularity to $(0,0,1)$ requires the last error to vanish. Varying $t$ can remove it without changing either other error."
+            ],
+            [
+              "Set $(2-s)+(6-s)=0$ to get $s=4$, then $t=5$.",
+              "The residual must also have zero dot product with $(1,1,1)$. The last error is already zero."
+            ]
+          ],
+          "check": "The residual $(-2,2,0)$ is perpendicular to both columns. Its squared length is eight. Changing $s$ by one while still matching the last reading increases this to ten."
+        }
       },
       {
         "id": "spectral",
@@ -1098,7 +2087,27 @@
         "answers": [
           "25"
         ],
-        "solution": "Squared length is $25x^2+4y^2=4+21x^2$, at most $25$. Input $(1,0)$ attains it."
+        "solution": "Squared length is $25x^2+4y^2=4+21x^2$, at most $25$. Input $(1,0)$ attains it.",
+        "tutorial": {
+          "primer": "An eigenbasis is a basis made of eigenvectors. A symmetric matrix equals its transpose, written $A^\\top$ for a matrix $A$.",
+          "insight": "The matrix $A^\\top A$ measures squared output length. Its eigenvalues therefore describe squared stretch factors, so take a square root when you want a length.",
+          "prompt": "Suppose $A^\\top A$ has rows $(5,4)$ and $(4,5)$. Which unit inputs give the greatest output length?",
+          "steps": [
+            [
+              "Multiplying by $(1,1)$ gives $(9,9)$, and multiplying by $(1,-1)$ gives $(1,-1)$.",
+              "The equal diagonal entries suggest trying equal and opposite coordinates. The two directions are perpendicular and span the plane."
+            ],
+            [
+              "In the corresponding unit directions, write a unit input with coefficients $a,b$. Then $\\|Ax\\|^2=9a^2+b^2$.",
+              "The directions have eigenvalues nine and one. Their perpendicularity removes the mixed term, and $a^2+b^2=1$."
+            ],
+            [
+              "The square is $9-8b^2$, greatest at $b=0$. Both $\\pm(1,1)/\\sqrt2$ give length three.",
+              "Placing any input length in the second direction loses some stretch. Reversing the input preserves length."
+            ]
+          ],
+          "check": "On the first standard coordinate vector the squared output length is five, the top left entry. It lies between the two extremes of one and nine."
+        }
       },
       {
         "id": "quadratic",
@@ -1119,7 +2128,26 @@
         "answers": [
           "2"
         ],
-        "solution": "The symmetric matrix has off-diagonal entries $-3$. Direction $(1,1)$ has eigenvalue two and $(1,-1)$ has eigenvalue eight. A unit vector along the first attains the smaller value."
+        "solution": "The symmetric matrix has off-diagonal entries $-3$. Direction $(1,1)$ has eigenvalue two and $(1,-1)$ has eigenvalue eight. A unit vector along the first attains the smaller value.",
+        "tutorial": {
+          "insight": "A mixed term can hide a direction in which a form is negative. Testing only the two coordinate axes may miss that direction entirely.",
+          "prompt": "Is $q(x,y)=x^2+4xy+y^2$ positive definite? Check both axes and two other directions.",
+          "steps": [
+            [
+              "Compute $q(1,0)=q(0,1)=1$.",
+              "On either axis the mixed term vanishes, so both axis checks give positive values."
+            ],
+            [
+              "Compute $q(1,1)=1+4+1=6$ and $q(1,-1)=1-4+1=-2$.",
+              "Flipping the sign of one coordinate changes the mixed term while leaving both squares unchanged."
+            ],
+            [
+              "The form takes both signs and therefore fails positive definiteness.",
+              "Just one nonzero vector with a negative value rules out positivity on every nonzero vector."
+            ]
+          ],
+          "check": "Expand $(x+y)^2+2xy$. On $y=-x$ the square disappears and $q=-2x^2$, confirming an entire direction with negative values away from zero."
+        }
       },
       {
         "id": "svd",
@@ -1141,7 +2169,26 @@
           "1.4",
           "7/5"
         ],
-        "solution": "The output $(3,4,0)$ has length five. Normalizing gives $(3/5,4/5,0)$, whose coordinates sum to $7/5$."
+        "solution": "The output $(3,4,0)$ has length five. Normalizing gives $(3/5,4/5,0)$, whose coordinates sum to $7/5$.",
+        "tutorial": {
+          "insight": "The right direction describes a unit input. The left direction tells you where its output points, and the singular value tells you how far it reaches.",
+          "prompt": "Let $A(x,y)=(2y,-5x)$. Find the largest singular value and the left direction paired with a maximizing right direction of your choice.",
+          "steps": [
+            [
+              "For a unit input, $\\|A(x,y)\\|^2=4y^2+25x^2=25-21y^2$.",
+              "Each input goes to a different output axis. Substituting $x^2=1-y^2$ shows exactly what is lost by increasing $y^2$."
+            ],
+            [
+              "Choose $v=(1,0)$. The largest singular value is $\\sqrt{25}=5$.",
+              "The squared length reaches its maximum at $y=0$. The singular value measures length itself."
+            ],
+            [
+              "Compute $Av=(0,-5)$, then $u=Av/5=(0,-1)$.",
+              "Divide by the positive stretch to get the output direction. The minus sign belongs to the direction."
+            ]
+          ],
+          "check": "Reconstruct $5u=(0,-5)=Av$. Choosing $-v$ instead would reverse $u$ as well and keep the stretch equal to five."
+        }
       }
     ]
   },

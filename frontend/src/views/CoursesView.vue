@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import CourseList from '../components/CourseList.vue'
 import ProgramCourses from '../components/ProgramCourses.vue'
 import FieldPicker from '../components/FieldPicker.vue'
 import { useLearningWorkspace } from '../lib/workspace'
@@ -47,14 +46,9 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
         </button>
       </div>
     </header>
-    <FieldPicker v-slot="{ courses, field }">
-      <div v-if="field || courses.length > 1">
-        <h2>{{ field ? field.title : 'Foundation courses' }}</h2>
-        <p class="muted" v-if="!field">Choose a field above to explore the full course sequence.</p>
-      </div>
-      <ProgramCourses v-if="field" :field-id="field.id" />
-      <h2 v-if="field">Foundation courses</h2>
-      <CourseList :course-ids="courses.map((c) => c.id)" />
+    <FieldPicker v-slot="{ field }">
+      <h2>{{ field?.title ?? 'All courses' }}</h2>
+      <ProgramCourses :field-id="field?.id" />
     </FieldPicker>
   </div>
 </template>

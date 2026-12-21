@@ -123,6 +123,36 @@ class Programs(unittest.TestCase):
         }
         return units
 
+    def test_guided_example_requires_reasons_check_and_a_new_problem(self):
+        guide = {
+            "primer": "A gauge collects rain in a cylinder.",
+            "insight": "A total cannot tell you whether it rained at a steady rate.",
+            "prompt": "The gauge held 4 mm at dawn and 7 mm at noon. How much fell?",
+            "steps": [["Read the two levels.", "They include the same overnight rain."],
+                      ["Subtract 4 from 7 to get 3 mm.", "Subtracting removes the earlier water."]],
+            "check": "Adding the new 3 mm to the old 4 mm gives the observed 7 mm.",
+        }
+        self.expanded()[0]["tutorial"] = guide
+        actual = self.compile()["degreeModules"][0]["units"][0]["tutorial"]
+        self.assertEqual(actual, guide)
+        for key, value in [("prompt", "What was the depth in week 99?"), ("check", ""),
+                           ("primer", "https://example.com"), ("insight", "Week 1 had 1 mm of rainfall."),
+                           ("steps", guide["steps"][:1]), ("steps", [["Read.", "Read."], guide["steps"][1]]),
+                           ("steps", [["Read.", ""], guide["steps"][1]])]:
+            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
+                self.expanded()[0]["tutorial"] = {**guide, key: value}
+                self.compile()
+
+    def test_repeated_operation_with_different_inputs_is_valid_within_a_trace(self):
+        self.expanded()[0]["tutorial"] = {
+            "insight": "A running total keeps all the rain seen so far.",
+            "prompt": "How does the gauge change on two rainy days?",
+            "steps": [["Add 4 mm.", "The empty gauge starts at zero."],
+                      ["Add 5 mm.", "The earlier water stays in the gauge."]],
+            "check": "Removing the second amount from 9 mm restores the first reading.",
+        }
+        self.compile()
+
     def test_expanded_lessons_keep_original_cases_and_remove_sources_at_every_depth(self):
         self.expanded()
         module = self.compile()["degreeModules"][0]

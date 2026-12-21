@@ -23,6 +23,15 @@ def main():
     if set(manifest["bachelor"]) != set(manifest["programs"]):
         parser.error("Provide lessons for every field")
     catalog = compile_file(path, learner=True)
+    # Everything added after the compact catalog must have an explanation,
+    # worked reasoning and a check. Retire each legacy entry as it is expanded.
+    compact = json.loads((path.parent / "compact-lessons.json").read_text())
+    actual = {m["id"]: sorted(u["id"] for u in m["units"] if "tutorial" not in u)
+              for m in catalog["degreeModules"] if any("tutorial" not in u for u in m["units"])}
+    expected = {key: sorted(ids) for key, ids in compact.items()}
+    if expected != actual:
+        changed = sorted(key for key in expected.keys() | actual.keys() if expected.get(key) != actual.get(key))
+        parser.error(f"Add guided examples for new units or retire expanded compact lessons in {changed}")
     policy = json.loads((path.parent / manifest["terminology"]).read_text())
     report = audit_paths(catalog, policy, require_coverage=True)
     if report["errors"]:

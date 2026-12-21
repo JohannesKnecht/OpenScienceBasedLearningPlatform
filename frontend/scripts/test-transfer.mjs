@@ -177,9 +177,9 @@ async function checkReader() {
   }
   assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
   await page.goto(url + '#/graph?field=field-ee')
-  const map = page.getByRole('region', { name: 'University module map' })
+  const map = page.getByRole('region', { name: 'Course map' })
   await map.getByRole('button', { name: 'Linear Networks and Circuit Dynamics' }).tap()
-  await map.getByRole('link', { name: 'Open module' }).tap()
+  await map.getByRole('link', { name: 'Open course' }).tap()
   await page.getByRole('link', { name: 'Case study', exact: true }).tap()
   const reveal = page.getByRole('button', { name: 'Show worked solution' })
   await reveal.tap()
@@ -225,6 +225,19 @@ async function checkModule() {
   await page.waitForURL('**/#/courses/module/ee-two-port?session=active')
   const attempt = page.getByRole('button', { name: 'Try the problem' })
   await attempt.waitFor()
+  const guide = page.locator('.walkthrough')
+  await page.getByRole('heading', { name: 'The idea' }).waitFor()
+  await page.getByRole('heading', { name: 'How to think about it' }).waitFor()
+  await guide.getByRole('heading', { name: 'Worked example' }).waitFor()
+  assert.equal(await guide.locator('.reason').count(), 0)
+  await guide.getByRole('button', { name: /Show first step/ }).tap()
+  assert.equal(await guide.locator('.reason').count(), 1)
+  while (await guide.getByRole('button', { name: /Next step/ }).count()) {
+    await guide.getByRole('button', { name: /Next step/ }).tap()
+  }
+  assert((await guide.locator('.reason').count()) >= 2)
+  await guide.getByRole('heading', { name: 'Check the result' }).waitFor()
+  await checkWidth(page)
   assert.equal(await page.locator('.exercise').count(), 0)
   await attempt.tap()
   assert.equal(await page.locator('.explanation').count(), 0)
@@ -251,7 +264,10 @@ async function checkModule() {
   await page.reload()
   await page.getByRole('heading', { name: 'Solve from memory' }).waitFor()
   await page.getByText(/A linear DC network connects/).waitFor()
-  assert.equal(await page.locator('.explanation,.reasoning,.cards').count(), 0)
+  assert.equal(
+    await page.locator('.explanation,.reasoning,.cards,.walkthrough,.insight').count(),
+    0,
+  )
   await input.fill('99')
   await check.tap()
   await page.getByRole('heading', { name: 'Worked solution' }).waitFor()
@@ -265,7 +281,7 @@ async function checkNarrowScreen() {
   await page.goto(url)
   await checkMethodTab(page)
   await openTab(page, 'Courses')
-  const semester = page.getByRole('region', { name: 'Fields of study' })
+  const semester = page.getByRole('region', { name: 'Study programs' })
   const biology = page.getByRole('article', { name: 'Introduction to Biology' })
   await biology.waitFor()
   await semester.getByRole('link', { name: 'Electrical Engineering', exact: true }).tap()

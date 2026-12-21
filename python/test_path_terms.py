@@ -36,6 +36,25 @@ class PathTerms(unittest.TestCase):
                                          evidence=self.body)]}
         self.spec = self.policy["concepts"][0]
 
+    def test_primers_and_worked_reasons_follow_the_order_seen_by_the_learner(self):
+        example = {"primer": "Read the trie.", "insight": "A prefix starts a word.",
+                   "prompt": "Insert cat.", "steps": [["Follow the root.", "Reuse the shared prefix."]],
+                   "check": "Read back the path."}
+        self.intro["tutorial"] = example
+        doc = workspace(self.bank)
+        error, = audit_paths(doc, self.policy)["errors"]
+        self.assertEqual((error["field"], error["term"]), ("primer.1", "trie"))
+        example["primer"] = "Read the letters from left to right."
+        self.assertEqual(audit_paths(doc, self.policy)["errors"], [])
+        self.bank["units"].append(lesson("later", "A root is the starting point."))
+        self.policy["concepts"].append(dict(term="root", introducedBy="first:later",
+                                            evidence="A root is the starting point."))
+        error, = audit_paths(doc, self.policy)["errors"]
+        self.assertEqual((error["field"], error["term"]), ("worked.2", "root"))
+        example["steps"] = [["Read the word.", "Each edge leaves the root."]]
+        error, = audit_paths(doc, self.policy)["errors"]
+        self.assertEqual((error["field"], error["term"]), ("worked.3", "root"))
+
     def test_missing_transitive_edge_is_an_error_even_when_teacher_is_earlier_in_file(self):
         middle = course("middle", requires=["first"])
         other = course("last", lesson("use", "Inspect two tries."), requires=["middle"])

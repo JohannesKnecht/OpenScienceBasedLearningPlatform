@@ -4,6 +4,7 @@ import type { CourseUnit, DegreeModule } from '../content/model'
 import { degreeCards } from '../lib/flashcardEngine'
 import { useLearningWorkspace } from '../lib/workspace'
 import StudyText from './StudyText.vue'
+import WorkedExample from './WorkedExample.vue'
 import CourseExercise from './CourseExercise.vue'
 import MaterialFlashcards from './MaterialFlashcards.vue'
 
@@ -58,8 +59,20 @@ const units = computed(() =>
         </summary>
         <div class="material">
           <section v-if="view === 'lessons' && !attempting" class="explanation">
-            <h3 class="eyebrow">Worked example</h3>
+            <h3 class="eyebrow">The idea</h3>
+            <p v-if="row.tutorial?.primer"><StudyText :text="row.tutorial.primer" /></p>
             <p><StudyText :text="row.lesson" /></p>
+            <template v-if="row.tutorial">
+              <div class="insight">
+                <h4>How to think about it</h4>
+                <p><StudyText :text="row.tutorial.insight" /></p>
+              </div>
+              <WorkedExample
+                :key="course.id + ':' + row.id + ':' + !!activeUnit"
+                :guided="!!activeUnit"
+                :example="row.tutorial"
+              />
+            </template>
             <button
               type="button"
               v-if="activeUnit"
@@ -139,17 +152,27 @@ details[open] > summary svg {
 .solved {
   color: var(--color-accent);
 }
+.material,
+.explanation {
+  display: flex;
+  flex-direction: column;
+}
 .material {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: 22px;
   padding-bottom: var(--inset);
 }
 .explanation {
-  display: grid;
   gap: 12px;
-  grid-template-columns: minmax(0, 1fr);
   line-height: 1.75;
+}
+.insight {
+  padding: 2px 0 2px 16px;
+  border-left: 3px solid var(--color-accent);
+  margin: 4px 0;
+}
+.insight h4 {
+  color: var(--color-accent);
+  margin-bottom: 4px;
 }
 .material > * + * {
   padding-top: 18px;

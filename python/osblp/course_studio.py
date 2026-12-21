@@ -9,11 +9,11 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import random
-import re
 
 from .course_review import agrees, lesson_items, load_courses
 from .course_term_audit import audit_course_terms
 from .curriculum import compile_file
+from .programs import prompt_shape
 from .language import load_nlp
 from .wiki_research import discover, WikiResearchError
 
@@ -47,6 +47,10 @@ def brief(topic, research, *, audience, catalog=None):
             "the report and review the actual work against the original outcome.",
             "Write one bank at a time using docs/curriculum-workflow.md. Define symbols and terms in order. "
             "Derive a rule, give its valid range, then solve a fresh case step by step.",
+            "Separate concept, worked example and independent practice. Explain the mechanism "
+            "before any calculation. For study modules add tutorial.insight, a fresh prompt, two "
+            "to five [action, reason] pairs in steps and an independent check. Ask a reader to "
+            "explain why each move is valid and predict what changes in a boundary case.",
             "Write one recall question per definition. Put the conditions on the front. Keep the answer "
             "to one fact. Separate examples and explanations from the card. Test the first step as a beginner.",
             "Ask one self-contained question per item. Vary direction, representation and boundary case. "
@@ -96,11 +100,6 @@ def questions(rows):
             continue
         for kind, item in lesson_items(row).items():
             yield f"{row['id']}/{kind}", item
-
-
-def prompt_shape(text):
-    # Number-only variants can look independent to an exact duplicate check.
-    return re.findall(r"[^\W\d_]+|#|[+−*/=]", re.sub(r"\d+(?:[.,]\d+)?", "#", text.casefold()))
 
 
 def audit(path, course, concepts, nlp=None):

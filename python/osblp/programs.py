@@ -91,6 +91,41 @@ def validate_review(uid, review):
         raise ValueError(f"{uid}: expected review task, short answers and solution")
 
 
+def prompt_shape(text):
+    # Number-only variants can look independent to an exact duplicate check.
+    return re.findall(r"[^\W\d_]+|#|[+−*/=]", re.sub(r"\d+(?:[.,]\d+)?", "#", text.casefold()))
+
+
+def validate_tutorial(uid, unit):
+    """Distinguish a lesson, guided example and independent attempts."""
+    example = unit["tutorial"]
+    if (not isinstance(example, dict) or set(example) - {"primer"} != {"insight", "prompt", "steps", "check"}
+            or not isinstance(example["steps"], list) or not 2 <= len(example["steps"]) <= 5):
+        raise ValueError(f"{uid}: expected insight, problem, two to five steps and a check")
+    chunks = [example[key] for key in ("insight", "prompt", "check")]
+    if "primer" in example:
+        chunks.append(example["primer"])
+    for pair in example["steps"]:
+        if not isinstance(pair, list) or len(pair) != 2:
+            raise ValueError(f"{uid}: give an action and a reason for each worked step")
+        chunks.extend(pair)
+    previous = {unit["lesson"], unit["task"], unit["solution"]}
+    if "review" in unit:
+        previous.update([unit["review"]["task"], unit["review"]["solution"]])
+    seen = {tuple(prompt_shape(text)) for text in previous}
+    unique = set()
+    for text in chunks:
+        if not _text(text) or re.search(r"https?://|www\.", text, re.I):
+            raise ValueError(f"{uid}: expected a nonempty tutorial passage without links")
+        shape = tuple(prompt_shape(text))
+        # Repeated operations inside a single trace can legitimately change only
+        # a number. The learner's own practice must pose a different problem.
+        exact = " ".join(text.casefold().split())
+        if not shape or shape in seen or exact in unique:
+            raise ValueError(f"{uid}: tutorial repeats material or only changes the numbers: {text}")
+        unique.add(exact)
+
+
 def course_cards(key, course):
     """Validate a taught sequence. The existing module remains its closing case."""
     if (not isinstance(course, dict) or course.keys() != {"title", "outcome", "units"}
@@ -99,7 +134,7 @@ def course_cards(key, course):
         raise ValueError(f"{key}: expected a title, outcome and at least four units")
     ids = set()
     for i, unit in enumerate(course["units"], 1):
-        if (not isinstance(unit, dict) or unit.keys() != _TEXT | {"cards", "answers"}
+        if (not isinstance(unit, dict) or unit.keys() - {"tutorial"} != _TEXT | {"cards", "answers"}
                 or not all(_text(unit[k]) for k in _TEXT)):
             raise ValueError(f"{key}: invalid unit at position {i}")
         uid = unit["id"]
@@ -218,6 +253,13 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
                                 raise ValueError(f"{uid}: repeated review {part}")
                             seen[part, text] = uid
                         unit = {**unit, "review": review}
+                    if "tutorial" in unit:
+                        validate_tutorial(uid, unit)
+                        for part in ("insight", "prompt", "check"):
+                            text = " ".join(unit["tutorial"][part].casefold().split())
+                            if (part, text) in seen:
+                                raise ValueError(f"{uid}: repeated tutorial {part} from {seen[part, text]}")
+                            seen[part, text] = uid
                     taught.append(unit)
                 item.update(course, units=taught, caseTitle=row["title"])
                 if key in exam_bank:

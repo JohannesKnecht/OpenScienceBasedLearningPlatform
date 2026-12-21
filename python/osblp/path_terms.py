@@ -85,7 +85,11 @@ def path_blocks(doc):
             key = base if item is course else base + ":" + item["id"]
             graph[key], owners[key] = parents, base
             parents = [key]
+            add(key, "primer", item.get("tutorial", {}).get("primer"), True)
             add(key, "lesson", item["lesson"], True)
+            if guide := item.get("tutorial"):
+                add(key, "insight", guide["insight"], True)
+                add(key, "worked", [guide["prompt"], guide["steps"], guide["check"]])
             add(key, "card", item["cards"])
             add(key, "task", item["task"])
             add(key, "answer", item.get("answers"))

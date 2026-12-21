@@ -23,10 +23,12 @@ const courses = computed(() =>
 <template>
   <section v-if="fields.length" aria-labelledby="study-fields">
     <div class="section-title">
-      <h2 id="study-fields">Fields of study</h2>
-      <RouterLink v-if="selected" to="/courses">All fields</RouterLink>
+      <h2 id="study-fields">Study programs</h2>
+      <RouterLink v-if="selected" to="/courses">All programs</RouterLink>
     </div>
-    <p class="muted">Choose a field, then add courses. You can mix subjects in the same session.</p>
+    <p class="muted">
+      Choose a program or search all courses below. You can mix subjects in the same session.
+    </p>
     <div class="fields">
       <RouterLink
         v-for="field in fields"

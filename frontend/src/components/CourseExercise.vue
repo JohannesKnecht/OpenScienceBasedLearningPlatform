@@ -97,6 +97,7 @@ async function retry() {
 <style scoped>
 .exercise {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   line-height: 1.65;
 }

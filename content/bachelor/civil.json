@@ -25,7 +25,23 @@
           "34.0",
           "34.00"
         ],
-        "solution": "The regional offset is $36.850-2.100=34.750$ m. Adding the signed local value gives $34.750-0.750=34.000$ m."
+        "solution": "The regional offset is $36.850-2.100=34.750$ m. Adding the signed local value gives $34.750-0.750=34.000$ m.",
+        "tutorial": {
+          "primer": "Surveying means measuring where points on a site are and how high they sit. We need an agreed zero to compare heights.",
+          "insight": "Think of the same wall beside two rulers whose zero marks sit at different heights. A single shared mark tells us how far apart the zeros are. Every other reading shifts by the same amount if the surfaces stay parallel.",
+          "prompt": "A mark reads 3.40 m locally and 51.90 m regionally. A doorway reads 50.70 m regionally. Assuming a constant offset, what is its local elevation?",
+          "steps": [
+            [
+              "Subtract $51.90-3.40=48.50$ m.",
+              "The regional number is larger at the same mark, so converting from local to regional adds this much."
+            ],
+            [
+              "Compute $50.70-48.50=2.20$ m locally.",
+              "Here we are going from regional to local, so we undo the addition."
+            ]
+          ],
+          "check": "The doorway is $51.90-50.70=1.20$ m below the mark. On the local ruler, $3.40-2.20$ gives the same drop."
+        }
       },
       {
         "id": "control",
@@ -46,7 +62,27 @@
         "answers": [
           "5"
         ],
-        "solution": "Orthogonal differences give radial discrepancy $\\sqrt{12^2+16^2}=20$ mm. The remaining margin is $25-20=5$ mm. Summing absolute coordinate errors would use the wrong geometry."
+        "solution": "Orthogonal differences give radial discrepancy $\\sqrt{12^2+16^2}=20$ mm. The remaining margin is $25-20=5$ mm. Summing absolute coordinate errors would use the wrong geometry.",
+        "tutorial": {
+          "primer": "Here the coordinates of a point give its east and north distances from a common starting point, in that order. Aligning the survey means matching instrument readings to this grid of positions. The conversion is a transformation, and the difference still left at a known point is its residual. Since east and north are perpendicular, the squared distance is the sum of the two squared differences.",
+          "insight": "A line on a map can turn around one fixed point while that point still fits perfectly. A separate check farther away can reveal the turn. Keep it out of the alignment so the check can disagree.",
+          "prompt": "A check point should be at $(15.000,20.000)$ m. The fitted survey puts it at $(14.995,20.012)$ m. Does it meet a 12 mm horizontal limit?",
+          "steps": [
+            [
+              "The differences are $-0.005$ m east and $+0.012$ m north.",
+              "Subtract the known coordinates from the survey values in the same order."
+            ],
+            [
+              "Convert to millimetres and find $\\sqrt{(-5)^2+12^2}=13$ mm.",
+              "The limit applies to the straight distance between the marks. East and north are perpendicular."
+            ],
+            [
+              "The check exceeds the limit by 1 mm.",
+              "The two components can each fit a limit even if their combined length exceeds it."
+            ]
+          ],
+          "check": "The north component alone uses all 12 mm. Any nonzero east component must increase the total beyond the allowance."
+        }
       },
       {
         "id": "scale",
@@ -67,7 +103,23 @@
         "answers": [
           "150"
         ],
-        "solution": "The ground sides are $6(250)/100=15$ m and $4(250)/100=10$ m. Their product is $150$ m². Both dimensions require scaling."
+        "solution": "The ground sides are $6(250)/100=15$ m and $4(250)/100=10$ m. Their product is $150$ m². Both dimensions require scaling.",
+        "tutorial": {
+          "primer": "The frontage of a plot is the length of its front boundary, for example along a street.",
+          "insight": "A scale ratio assumes the drawing still has its original size. A copied plan may have been enlarged or reduced. A bar copied with the plan gives a length comparison that survives a uniform size change.",
+          "prompt": "An enlarged drawing still says $1:500$. Its 10 m scale bar now measures 25 mm. How long is a wall measuring 40 mm on this copy?",
+          "steps": [
+            [
+              "Compute $40/25=1.6$ bar lengths.",
+              "Both lengths were measured on the same copy, so the enlargement cancels in their ratio."
+            ],
+            [
+              "Multiply $1.6(10)=16$ m.",
+              "Each full scale bar stands for ten metres on site."
+            ]
+          ],
+          "check": "The current scale is $25:10000=1:400$ in millimetres. Multiplying 40 mm by 400 also gives 16 m."
+        }
       },
       {
         "id": "distance-bias",
@@ -88,7 +140,27 @@
         "answers": [
           "6"
         ],
-        "solution": "The reference length is halfway between $50$ and $250$ m. A linear error law gives $(3+9)/2=6$ mm. The fitted slope is $6$ mm per $200$ m and offset $1.5$ mm."
+        "solution": "The reference length is halfway between $50$ and $250$ m. A linear error law gives $(3+9)/2=6$ mm. The fitted slope is $6$ mm per $200$ m and offset $1.5$ mm.",
+        "tutorial": {
+          "primer": "A baseline is a line between two marks. A bench check compares the instrument reading with a known baseline length. An overreading is the amount by which the reading exceeds the true length. One part per million means one extra unit per million units of length.",
+          "insight": "Imagine a tape with its zero mark displaced and its divisions slightly too wide. One error occurs once per reading and the other accumulates with length. Comparing two known distances separates the effects.",
+          "prompt": "An instrument reads 2 mm short at 50 m and 4 mm long at 200 m. Under a linear error model, where will its error be zero?",
+          "steps": [
+            [
+              "The error grows by $4-(-2)=6$ mm over $200-50=150$ m.",
+              "Use signed errors. The same fixed offset disappears when we subtract."
+            ],
+            [
+              "The growth rate is $6/150=0.04$ mm per metre.",
+              "A linear error adds the same amount for each extra metre."
+            ],
+            [
+              "Recovering 2 mm takes $2/0.04=50$ m more. The distance is 100 m.",
+              "Start from the 50 m test where the reading was short."
+            ]
+          ],
+          "check": "From 100 m to 200 m the error should rise by $100(0.04)=4$ mm. This matches the long test."
+        }
       },
       {
         "id": "slope-distance",
@@ -109,7 +181,23 @@
         "answers": [
           "17"
         ],
-        "solution": "The measured line would be the hypotenuse. Its length is $\\sqrt{15^2+8^2}=\\sqrt{289}=17$ m."
+        "solution": "The measured line would be the hypotenuse. Its length is $\\sqrt{15^2+8^2}=\\sqrt{289}=17$ m.",
+        "tutorial": {
+          "primer": "In a right triangle, the longest side faces the right angle and is called the hypotenuse. Pick either of the two smaller angles. Its sine is the opposite side divided by that length. Cosine uses the adjacent short side instead.",
+          "insight": "A plan looks straight down, so a change in elevation disappears from view. The straight line through space is the longest side of the right triangle. Its horizontal projection must be shorter whenever the endpoints differ in height.",
+          "prompt": "A 41 m straight line joins marks at elevations 113 m and 104 m. How far apart do they appear on a horizontal plan?",
+          "steps": [
+            [
+              "The height change is $104-113=-9$ m.",
+              "The line descends. The triangle's vertical side has length nine metres."
+            ],
+            [
+              "The horizontal length is $\\sqrt{41^2-9^2}=40$ m.",
+              "The measured line already includes both directions. Remove the squared vertical contribution before taking the square root."
+            ]
+          ],
+          "check": "Reversing the line changes the rise to $+9$ m. Squaring gives the same horizontal distance, and $40^2+9^2=41^2$."
+        }
       },
       {
         "id": "zenith",
@@ -131,7 +219,27 @@
           "109",
           "109.0"
         ],
-        "solution": "The line descends $30(0.10)=3.0$ m. The far mark is at $112.4+1.6-3.0-2.0=109.0$ m. A negative cosine places the target below the instrument centre."
+        "solution": "The line descends $30(0.10)=3.0$ m. The far mark is at $112.4+1.6-3.0-2.0=109.0$ m. A negative cosine places the target below the instrument centre.",
+        "tutorial": {
+          "primer": "The instrument is set over the occupied mark. Its sight starts at the instrument axis, the point at the stated height above that mark. A full turn measures 360 degrees, so one quarter turn is 90 degrees.",
+          "insight": "Trace a path up from the near ground mark, along the sight and down to the far mark. Only the middle part depends on the angle. Forgetting the last downward step reports the height of the target instead of the ground.",
+          "prompt": "A mark is at 60.0 m. The instrument stands 1.5 m above it and sights a target 10 m away at $Z=60^\\circ$. The target stands 2.0 m above the far mark. Find that mark's elevation.",
+          "steps": [
+            [
+              "The instrument centre is at $60.0+1.5=61.5$ m.",
+              "The sight begins above the known mark."
+            ],
+            [
+              "The target centre is at $61.5+10\\cos60^\\circ=66.5$ m.",
+              "Zenith angles start at the upward vertical. An angle below 90 degrees gives a positive rise."
+            ],
+            [
+              "The far mark is at $66.5-2.0=64.5$ m.",
+              "Descend from the target centre to the mark."
+            ]
+          ],
+          "check": "The two ground marks differ by 4.5 m. The target stands 0.5 m higher above its mark, bringing the sight rise back to 5 m."
+        }
       },
       {
         "id": "azimuth",
@@ -152,7 +260,27 @@
         "answers": [
           "400"
         ],
-        "solution": "The line runs southwest. Its east component is $120\\sin210^\\circ=-60$ m, giving $460-60=400$ m."
+        "solution": "The line runs southwest. Its east component is $120\\sin210^\\circ=-60$ m, giving $460-60=400$ m.",
+        "tutorial": {
+          "primer": "A traverse follows a series of measured straight segments called legs from one survey point to the next. On a flat rectangular grid, clockwise turns from north pass east, south and west in order. These axes divide the grid around a point into four quarter-turn regions called quadrants.",
+          "insight": "At zero grid azimuth, walking forward changes only northing. Cosine begins at one while sine begins at zero, which tells us which function goes with which coordinate. Check the direction before using a calculator.",
+          "prompt": "From $(100,200)$ m in easting and northing, follow 60 m at azimuth $300^\\circ$. Where do you arrive?",
+          "steps": [
+            [
+              "Expect northwest because $300^\\circ$ lies between west and north.",
+              "The easting must decrease while the northing grows."
+            ],
+            [
+              "$\\Delta E=60\\sin300^\\circ\\approx-51.96$ m and $\\Delta N=60\\cos300^\\circ=30$ m.",
+              "The angle starts at north and increases clockwise. Use degrees here."
+            ],
+            [
+              "Add the increments to reach approximately $(48.04,230)$ m.",
+              "The new coordinates include both the starting position and the travel."
+            ]
+          ],
+          "check": "The direction agrees with the prediction. The distance is $\\sqrt{51.96^2+30^2}\\approx60$ m."
+        }
       },
       {
         "id": "inverse",
@@ -173,7 +301,27 @@
         "answers": [
           "315"
         ],
-        "solution": "The displacement is $(-30,30)$ m. Equal magnitudes imply a $45^\\circ$ angle west of north. Clockwise from north this is $360-45=315^\\circ$."
+        "solution": "The displacement is $(-30,30)$ m. Equal magnitudes imply a $45^\\circ$ angle west of north. Clockwise from north this is $360-45=315^\\circ$.",
+        "tutorial": {
+          "primer": "The tangent of an angle is its sine divided by its cosine when the cosine is nonzero. Arctangent recovers an angle between minus and plus 90 degrees from this ratio. The function atan2 takes the two signed components separately so it can also distinguish opposite directions. We report angles from zero inclusive to 360 exclusive, so a full turn is written as zero. When both coordinate changes vanish the marks coincide, leaving no direction to measure.",
+          "insight": "A ratio alone cannot distinguish opposite directions. A positive east change and a negative north change tell us at once that the destination lies southeast. Keep those signs when finding the angle.",
+          "prompt": "A line runs from $(40,90)$ m to $(70,50)$ m in easting and northing. Find its length and clockwise grid azimuth to one decimal place.",
+          "steps": [
+            [
+              "Compute $\\Delta E=30$ m and $\\Delta N=-40$ m.",
+              "Subtract the start from the end. We move east and south."
+            ],
+            [
+              "The length is $\\sqrt{30^2+40^2}=50$ m.",
+              "The two changes are perpendicular sides of a right triangle."
+            ],
+            [
+              "$\\operatorname{atan2}(30,-40)\\approx143.1^\\circ$.",
+              "With angles measured from north, put the east change first in this two-argument angle function."
+            ]
+          ],
+          "check": "Due south is $180^\\circ$. The direction is about $36.9^\\circ$ east of south, giving the same $143.1^\\circ$."
+        }
       },
       {
         "id": "orientation",
@@ -194,7 +342,27 @@
         "answers": [
           "20"
         ],
-        "solution": "The reverse sight is $265+180-360=85^\\circ$. The target lies at $85+295=380^\\circ$, equivalent to $20^\\circ$. Subtracting a full turn preserves direction."
+        "solution": "The reverse sight is $265+180-360=85^\\circ$. The target lies at $85+295=380^\\circ$, equivalent to $20^\\circ$. Subtracting a full turn preserves direction.",
+        "tutorial": {
+          "primer": "The station is the mark where you set up the instrument. A planar direction lies in the flat map. Reducing an angle modulo 360 degrees means adding or subtracting full turns until the angle is at least zero and less than 360 degrees.",
+          "insight": "When you arrive at a new station, the previous mark is behind you. Looking back reverses the direction you walked. The instrument measures its turn from this backward sight.",
+          "prompt": "A survey reaches B from A at $135^\\circ$. At B the instrument points back to A, then turns $90^\\circ$ clockwise to a gate. In which direction is the gate?",
+          "steps": [
+            [
+              "The backsight is $135^\\circ+180^\\circ=315^\\circ$.",
+              "A half turn converts the southeast arrival direction to the northwest direction back."
+            ],
+            [
+              "Add the measured turn to get $315^\\circ+90^\\circ=405^\\circ$.",
+              "Clockwise turns increase grid azimuth."
+            ],
+            [
+              "Subtract $360^\\circ$ to get $45^\\circ$, northeast.",
+              "One whole turn leaves the sight direction unchanged."
+            ]
+          ],
+          "check": "Imagine facing northwest and turning right by a quarter turn. You end up facing northeast."
+        }
       },
       {
         "id": "polygon",
@@ -216,7 +384,27 @@
           "7",
           "7.0"
         ],
-        "solution": "The theoretical sum is $720^\\circ$. The observed sum is short by $42$ arcseconds, so each of six angles gains $42/6=7$ arcseconds."
+        "solution": "The theoretical sum is $720^\\circ$. The observed sum is short by $42$ arcseconds, so each of six angles gains $42/6=7$ arcseconds.",
+        "tutorial": {
+          "primer": "A simple polygon is a closed outline of straight sides that do not cross. A four-sided one is a quadrilateral and a five-sided one is a pentagon. Each degree contains 60 arcminutes (′) and each arcminute contains 60 arcseconds (″). Equal precision here means the measurements have the same expected scatter.",
+          "insight": "A fixed angle sum provides one check on the whole survey. It cannot say which individual angle caused the discrepancy. Equal corrections share the mismatch only when the observations merit equal trust.",
+          "prompt": "A planar quadrilateral has measured interior sum $359^\\circ59'36''$. After checking for mistakes, assume equal precision. How much should be added to each angle?",
+          "steps": [
+            [
+              "The expected sum is $(4-2)180^\\circ=360^\\circ$.",
+              "A diagonal splits the quadrilateral into two triangles."
+            ],
+            [
+              "The measured sum falls short by $60-36=24$ arcseconds.",
+              "One minute holds 60 arcseconds. The measured value needs 24 more seconds to reach the next minute and degree."
+            ],
+            [
+              "Add $24/4=6$ arcseconds to each angle.",
+              "All four corrections must together supply the missing positive amount."
+            ]
+          ],
+          "check": "Four increases of six arcseconds add exactly 24 arcseconds, bringing the sum to 360 degrees."
+        }
       },
       {
         "id": "traverse",
@@ -237,7 +425,26 @@
         "answers": [
           "38.25"
         ],
-        "solution": "The negative residual needs a positive correction. Add $0.18(250/900)=0.05$ m to obtain $38.25$ m."
+        "solution": "The negative residual needs a positive correction. Add $0.18(250/900)=0.05$ m to obtain $38.25$ m.",
+        "tutorial": {
+          "insight": "Picture the endpoint of a loop slightly west of the start. Bringing it back requires a total shift east. The Bowditch rule shares that shift among the legs according to distance, including legs that point west.",
+          "prompt": "A 500 m closed traverse ends 0.10 m west of its start. Under the Bowditch rule, how does a 100 m leg with easting increment $-60.00$ m change?",
+          "steps": [
+            [
+              "The total easting correction must be $+0.10$ m.",
+              "West is negative. The adjustment must undo the residual."
+            ],
+            [
+              "The leg gets $0.10(100/500)=0.02$ m east.",
+              "Its length accounts for one fifth of the loop. Use the full leg length to assign its share."
+            ],
+            [
+              "The adjusted increment is $-60.00+0.02=-59.98$ m.",
+              "An eastward correction reduces the distance reported westward."
+            ]
+          ],
+          "check": "The other 400 m receive 0.08 m east in total. Both shares together cancel the 0.10 m westward error."
+        }
       },
       {
         "id": "precision",
@@ -258,7 +465,26 @@
         "answers": [
           "15000"
         ],
-        "solution": "The radial error is $\\sqrt{36^2+48^2}=60$ mm or $0.060$ m. Dividing $900$ by $0.060$ gives $15000$."
+        "solution": "The radial error is $\\sqrt{36^2+48^2}=60$ mm or $0.060$ m. Dividing $900$ by $0.060$ gives $15000$.",
+        "tutorial": {
+          "insight": "Two loops may miss their start by the same distance. The longer loop accumulated that miss over a greater length and therefore has the smaller relative error. Convert both measurements to the same units before comparing.",
+          "prompt": "A 650 m loop closes 15 mm west and 20 mm south of its start. Does it meet a relative precision requirement of $1:25000$ or better?",
+          "steps": [
+            [
+              "The closure distance is $\\sqrt{15^2+20^2}=25$ mm.",
+              "West and south represent perpendicular components of one endpoint difference."
+            ],
+            [
+              "Convert 650 m to 650000 mm. Divide $650000/25=26000$.",
+              "Using the same units makes the ratio independent of the unit chosen."
+            ],
+            [
+              "The result is $1:26000$, which meets the requirement.",
+              "For one unit of error the survey covers more than the required 25000 units of length."
+            ]
+          ],
+          "check": "The largest permitted miss is $650000/25000=26$ mm. The actual 25 mm is smaller."
+        }
       },
       {
         "id": "offset",
@@ -279,7 +505,23 @@
         "answers": [
           "338"
         ],
-        "solution": "The forward displacement adds $50(0.6)=30$ m east. The right offset adds $10(0.8)=8$ m east. Thus easting is $300+30+8=338$ m. The two direction vectors have zero dot product."
+        "solution": "The forward displacement adds $50(0.6)=30$ m east. The right offset adds $10(0.8)=8$ m east. Thus easting is $300+30+8=338$ m. The two direction vectors have zero dot product.",
+        "tutorial": {
+          "primer": "A vector lists the changes in the two coordinates. A unit vector has length one and describes a direction. The dot product adds the products of corresponding entries. It is zero for perpendicular directions.",
+          "insight": "An offset moves sideways from a point on the route. Imagine standing there facing forward. Your right hand may point south or west depending on the travel direction, so a positive right offset can reduce a coordinate.",
+          "prompt": "A route starts at $(200,300)$ m and runs east. A mark lies 35 m along and 6 m right. Find its easting and northing.",
+          "steps": [
+            [
+              "The forward vector is $(1,0)$. Move to $(235,300)$ m.",
+              "Heading east adds the full station distance to easting and leaves northing unchanged."
+            ],
+            [
+              "The right vector is $(0,-1)$. Move to $(235,294)$ m.",
+              "Turning right from east points south. The offset decreases northing by six metres."
+            ]
+          ],
+          "check": "From the mark, going six metres north reaches the route at the same easting. That point lies exactly 35 m from the start."
+        }
       },
       {
         "id": "area",
@@ -300,7 +542,27 @@
         "answers": [
           "20"
         ],
-        "solution": "Successive cross products are $-6,30,20,-4$ m². Their sum is $40$ m² and half gives $20$ m². The trapezoid check gives mean parallel length $5$ m times height $4$ m."
+        "solution": "Successive cross products are $-6,30,20,-4$ m². Their sum is $40$ m² and half gives $20$ m². The trapezoid check gives mean parallel length $5$ m times height $4$ m.",
+        "tutorial": {
+          "primer": "A vertex is a corner. To follow the boundary, visit the vertices in order around the edge and then return to the first one.",
+          "insight": "Picture a triangle joining the coordinate origin to each boundary edge. The signed products give twice the area of each triangle, with a sign for direction. Following the boundary in order lets the unwanted outside portions cancel.",
+          "prompt": "A plot has corners $(2,1),(6,1),(6,4),(2,4)$ m in order. How does the closing edge affect the shoelace calculation?",
+          "steps": [
+            [
+              "The first three edge terms are $2(1)-6(1)=-4$, $6(4)-6(1)=18$ and $6(4)-2(4)=16$.",
+              "Multiply the easting at each end by the northing at the opposite end and subtract in travel order."
+            ],
+            [
+              "The return edge gives $2(1)-2(4)=-6$.",
+              "The last vertex must also connect to the first. Its contribution need not be zero."
+            ],
+            [
+              "Area is $|-4+18+16-6|/2=12$ m².",
+              "The signed sum counts twice the enclosed area."
+            ]
+          ],
+          "check": "The rectangle is 4 m by 3 m, which confirms 12 m². Omitting the last edge would give 15 m²."
+        }
       },
       {
         "id": "resection-check",
@@ -321,7 +583,23 @@
         "answers": [
           "60"
         ],
-        "solution": "Set $2E=90-E$, so $E=30$ m. The corresponding northing is $2(30)=60$ m. Substituting into the second ray returns the same northing."
+        "solution": "Set $2E=90-E$, so $E=30$ m. The corresponding northing is $2(30)=60$ m. Substituting into the second ray returns the same northing.",
+        "tutorial": {
+          "primer": "A ray starts at the instrument and extends forward along its sight direction. The line connecting the two known starting points is the baseline.",
+          "insight": "An equation for a straight line continues behind the instrument. A sight only extends forward. Even after solving the two equations, check that each station faces the proposed position.",
+          "prompt": "A sight from $(0,0)$ m goes northeast on $N=E$. A second from $(60,0)$ m points northwest on $N=120-2E$. Where do the sights meet?",
+          "steps": [
+            [
+              "Set $E=120-2E$, so $3E=120$.",
+              "At a common point the two equations give the same northing for the same easting."
+            ],
+            [
+              "The position is $(40,40)$ m.",
+              "Divide by three for the easting and substitute into the first sight for the northing."
+            ]
+          ],
+          "check": "From the first station the changes are $(40,40)$ m. From the second they are $(-20,40)$ m. Both point forward in the stated directions."
+        }
       },
       {
         "id": "contours",
@@ -342,7 +620,26 @@
         "answers": [
           "138"
         ],
-        "solution": "The drop needed is $3$ m out of $8$ m. Travel $(3/8)(168-120)=18$ m along the profile, reaching station $138$ m."
+        "solution": "The drop needed is $3$ m out of $8$ m. Travel $(3/8)(168-120)=18$ m along the profile, reaching station $138$ m.",
+        "tutorial": {
+          "insight": "On a constant grade, each metre of horizontal travel buys the same change in height. You can measure progress either by distance or by elevation. The same fraction works even when the profile runs downhill.",
+          "prompt": "A path rises uniformly from 68 m to 74 m over 42 horizontal metres. How far before the high end does it cross the 72 m contour?",
+          "steps": [
+            [
+              "From the high end the drop required is $74-72=2$ m.",
+              "Start from the end named in the question so the distance has the right origin."
+            ],
+            [
+              "The full drop is $74-68=6$ m. The fraction is $2/6=1/3$.",
+              "A third of the vertical change takes a third of the horizontal distance at constant grade."
+            ],
+            [
+              "The contour lies $42/3=14$ m from the high end.",
+              "Multiply the horizontal total by the fraction just found."
+            ]
+          ],
+          "check": "From the low end the rise is four metres, requiring 28 m. The two distances add to 42 m."
+        }
       },
       {
         "id": "surface",
@@ -363,7 +660,26 @@
         "answers": [
           "55"
         ],
-        "solution": "The second weight is $5/20=0.25$ and the third $4/10=0.4$. The first is $1-0.25-0.4=0.35$. Their weighted elevation is $0.35(50)+0.25(54)+0.4(60)=55$ m."
+        "solution": "The second weight is $5/20=0.25$ and the third $4/10=0.4$. The first is $1-0.25-0.4=0.35$. Their weighted elevation is $0.35(50)+0.25(54)+0.4(60)=55$ m.",
+        "tutorial": {
+          "insight": "A flat triangular patch has a constant slope in each direction. The same blend of the three corners that locates a point horizontally also gives its height. An edge point uses only the two corners of that edge.",
+          "prompt": "A terrain triangle has corners $(0,0),(12,0),(0,6)$ m with elevations 20, 26 and 29 m respectively. Find the elevation at $(4,4)$ m.",
+          "steps": [
+            [
+              "The second weight is $4/12=1/3$ and the third is $4/6=2/3$.",
+              "Only the second corner contributes to easting and only the third to northing."
+            ],
+            [
+              "The first weight is $1-1/3-2/3=0$.",
+              "The other two weights already sum to one. The point lies on their connecting edge."
+            ],
+            [
+              "The elevation is $(26+2(29))/3=28$ m.",
+              "Use those same corner weights on the heights."
+            ]
+          ],
+          "check": "Travel two thirds from the second corner to the third. The elevation rises by two thirds of 3 m, giving 28 m."
+        }
       },
       {
         "id": "grade-vector",
@@ -384,7 +700,27 @@
         "answers": [
           "0"
         ],
-        "solution": "The directional grade is $0.06(0.8)+0.08(-0.6)=0$. Multiplying by $30$ m gives zero elevation change. The survey line follows a contour even though the surface slopes."
+        "solution": "The directional grade is $0.06(0.8)+0.08(-0.6)=0$. Multiplying by $30$ m gives zero elevation change. The survey line follows a contour even though the surface slopes.",
+        "tutorial": {
+          "primer": "The tangent to a contour is the direction along the equal-height line at a point. Moving along it produces no change in height to first order.",
+          "insight": "Each gradient component tells how much height changes per metre in its own direction. An eastward step may gain height while a northward step loses some. On one plane, add these effects to find the total change.",
+          "prompt": "A planar field has gradient $(0.04,-0.01)$. Starting at elevation 80 m, move 10 m west and 20 m north. Find the new elevation.",
+          "steps": [
+            [
+              "The westward change is $0.04(-10)=-0.40$ m.",
+              "West reverses the positive east direction, so a positive east grade now lowers the height."
+            ],
+            [
+              "The northward change is $-0.01(20)=-0.20$ m.",
+              "The second gradient component is already negative for northward travel."
+            ],
+            [
+              "The elevation is $80-0.40-0.20=79.40$ m.",
+              "Both parts of the journey descend on this plane."
+            ]
+          ],
+          "check": "Retracing the journey gives 0.20 m of rise going south and 0.40 m going east. The final elevation returns to 80 m."
+        }
       },
       {
         "id": "sight-balance",
@@ -405,7 +741,27 @@
         "answers": [
           "-3"
         ],
-        "solution": "The backward reading is biased by $6.75$ mm and the forward by $3.75$ mm. The observed height change is too high by $3$ mm. Correct it by adding $-3$ mm."
+        "solution": "The backward reading is biased by $6.75$ mm and the forward by $3.75$ mm. The observed height change is too high by $3$ mm. Correct it by adding $-3$ mm.",
+        "tutorial": {
+          "primer": "A level is an instrument intended to sight horizontally. At each instrument position, or setup, read a vertical measuring rod called a staff. The backward reading is on the starting mark and the forward reading is on the next mark. Their difference gives the rise because the lower mark has more rod below a horizontal sight.",
+          "insight": "A tilted sight climbs a little farther with every extra metre of range. Subtracting two staff readings cancels the shared part of the tilt error. Only the unmatched distance matters.",
+          "prompt": "A level sight rises 0.10 mm per metre. The backward range is 20 m and the forward range is 50 m. The measured backward-minus-forward rise is 125 mm. What rise remains after correcting the tilt?",
+          "steps": [
+            [
+              "The readings are high by $20(0.10)=2$ mm and $50(0.10)=5$ mm.",
+              "Both sights rise with range, but the farther staff receives the larger error."
+            ],
+            [
+              "The measured difference has bias $2-5=-3$ mm.",
+              "The forward reading is subtracted, so its larger positive error reduces the apparent rise."
+            ],
+            [
+              "Correct to $125-(-3)=128$ mm.",
+              "Subtract the signed bias from the measured height change."
+            ]
+          ],
+          "check": "Adding the predicted bias back gives $128-3=125$ mm. Equal sight lengths would have removed the bias altogether."
+        }
       },
       {
         "id": "height-types",
@@ -428,7 +784,23 @@
           "5.00",
           "5.0"
         ],
-        "solution": "The ellipsoidal rise is $5.45$ m and the geoid height increase is $0.45$ m. Subtraction gives $5.00$ m. Directly subtracting the converted heights gives the same answer."
+        "solution": "The ellipsoidal rise is $5.45$ m and the geoid height increase is $0.45$ m. Subtraction gives $5.00$ m. Directly subtracting the converted heights gives the same answer.",
+        "tutorial": {
+          "primer": "A satellite receiver reports a position using a smooth model of Earth called an ellipsoid, shaped like a slightly flattened sphere. Gravity defines a different level surface called the geoid, approximately the sea surface at rest extended beneath the continents.",
+          "insight": "A negative geoid height places the gravity reference surface below the ellipsoid. Measuring upward from that lower surface gives a larger height for the same point. Drawing the two zeros helps keep the signs straight.",
+          "prompt": "A satellite measurement gives ellipsoidal height 72.5 m. The geoid height is $-8.2$ m there. What is the approximate orthometric height?",
+          "steps": [
+            [
+              "Place the geoid 8.2 m below ellipsoid zero.",
+              "The signed separation tells which surface is higher."
+            ],
+            [
+              "Compute $H=72.5-(-8.2)=80.7$ m.",
+              "The distance upward from the geoid includes both the gap to the ellipsoid and the rise above it."
+            ]
+          ],
+          "check": "Recover the satellite height by adding the signed separation. $80.7+(-8.2)=72.5$ m."
+        }
       },
       {
         "id": "weighting",
@@ -449,7 +821,26 @@
         "answers": [
           "20.018"
         ],
-        "solution": "Relative weights are $1:9$ because uncertainty enters squared. The weighted mean is $(20.000+9\\cdot20.020)/10=20.018$ m. It lies closer to the more precise estimate."
+        "solution": "Relative weights are $1:9$ because uncertainty enters squared. The weighted mean is $(20.000+9\\cdot20.020)/10=20.018$ m. It lies closer to the more precise estimate.",
+        "tutorial": {
+          "insight": "An observation with less uncertainty should pull the mean closer to itself. Squaring matters because the uncertainty describes a typical size of error, while the variance measures squared error. Halving uncertainty makes the weight four times as large.",
+          "prompt": "Two independent unbiased elevations are 14.000 m and 14.030 m with standard uncertainties of 2 mm and 3 mm respectively. Find the weighted estimate to the nearest millimetre.",
+          "steps": [
+            [
+              "Weights $1/4$ and $1/9$ have ratio $9:4$.",
+              "Square the uncertainties in the same units and take reciprocals. Multiplying both weights by 36 gives simple whole numbers."
+            ],
+            [
+              "The second reading is 30 mm higher. Take $4/13$ of that gap, about 9.23 mm.",
+              "The second reading carries four of the thirteen total weight units."
+            ],
+            [
+              "The estimate is 14.009 m to the nearest millimetre.",
+              "Add the weighted gap to the lower reading before rounding."
+            ]
+          ],
+          "check": "Equal weights would put the result 15 mm above the lower reading. Our estimate is closer to the first reading because it has smaller uncertainty."
+        }
       },
       {
         "id": "closure-adjustment",
@@ -470,7 +861,27 @@
         "answers": [
           "9"
         ],
-        "solution": "The total correction is $+14$ mm. Variances are proportional to $1,4,9$, summing to $14$. The last segment receives $14(9/14)=9$ mm, with the other $5$ mm assigned to the first two."
+        "solution": "The total correction is $+14$ mm. Variances are proportional to $1,4,9$, summing to $14$. The last segment receives $14(9/14)=9$ mm, with the other $5$ mm assigned to the first two.",
+        "tutorial": {
+          "primer": "Let $v_i$ be the amount added to rise $i$ and $s_i$ its standard uncertainty. Compare corrections in units of their own uncertainty. At the minimum, transferring a tiny correction from one rise to another cannot reduce the cost. The rates $2v_i/s_i^2$ must therefore share one value, called a multiplier.",
+          "insight": "A correction of one millimetre matters more to a precise observation than to a noisy one. A fixed endpoint forces the corrections to add to a known amount. Putting the larger share on the less certain segment keeps the most reliable measurements closer to their readings.",
+          "prompt": "Two independent rises have standard uncertainties of 3 mm and 4 mm. The calculated endpoint lies 50 mm below the known mark. How should the correction be shared under variance-proportional adjustment?",
+          "steps": [
+            [
+              "The needed correction is $+50$ mm.",
+              "The calculated endpoint is low, so the adjusted rises must increase in total."
+            ],
+            [
+              "The variance ratio is $3^2:4^2=9:16$.",
+              "Square each uncertainty. The second segment can accept a larger correction."
+            ],
+            [
+              "Apply $50(9/25)=18$ mm and $50(16/25)=32$ mm upward.",
+              "Divide each variance by their sum to get its share of the total correction."
+            ]
+          ],
+          "check": "The corrections sum to 50 mm, and both correction-to-variance ratios agree since $18/9=32/16$."
+        }
       }
     ]
   },
