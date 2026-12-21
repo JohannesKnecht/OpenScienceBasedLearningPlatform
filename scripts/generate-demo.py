@@ -28,7 +28,7 @@ ROWS = [
      ("If temperature = 14, what does temperature < 20 produce?", "True", "False", "20")),
     ("conditionals", "Choose a branch with if", ["comparisons"], "Conditional_(computer_programming)",
      "An if statement runs its indented block when the condition is True. The optional else runs instead when the condition is False. To solve a branch question, evaluate the condition before looking at either block.",
-     ("If stock = 0, which branch runs in if stock > 0: ship() else: wait()?",
+     ("The program calls ship() if stock > 0 and wait() otherwise. Which function runs when stock = 0?",
       "The comparison is False, so the else branch runs wait()."),
      ("With score = 5, what runs when the condition is score >= 5 and the if branch gives a badge?",
       "The badge branch", "The else branch", "Both branches"),
