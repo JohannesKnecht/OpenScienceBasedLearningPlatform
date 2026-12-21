@@ -5,3 +5,4 @@
 - The public authoring banks are in `content/` and compile with `scripts/build-curriculum.py`. Follow `docs/curriculum-workflow.md`: one focused Knowledge Point, definitions before use, worked reasoning, multiple application variants and independent review and diagnostic items. Do not copy private course content.
 - Keep `frontend/src/content/curriculum.json` in sync with the generator. Run `npm run check` in `frontend/` and `python -m unittest discover -s python` after installing the Python package.
 - Keep the Python tooling separately usable. Private integrations own authentication and synchronization; never copy their data or credentials into this repo.
+- For new courses, follow `docs/topic-to-course.md`: the user supplies a broad field, Wikipedia leads to references for factual checks, and the research determines the scope. Do not use any existing course or syllabus as a template. Write the graph, lessons, examples, illustrations, and assessments independently.
