@@ -145,7 +145,7 @@ Checks include:
 
 Validation lives in:
 
-- `frontend/AnkiAICardCreationFrontend/src/content/validate.ts`
+- `frontend/src/content/validate.ts`
 
 ## Future Model Work
 
