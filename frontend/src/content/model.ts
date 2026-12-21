@@ -50,7 +50,17 @@ export interface Track {
   tags: string[]
 }
 
+export interface CourseChallenge {
+  parts?: { prompt: string; solution: string }[]
+  title: string
+  task: string
+  checks: string[]
+  targets: string[]
+}
+
 export interface Course {
+  entry?: string
+  challenges?: CourseChallenge[]
   id: string
   trackId: string
   title: string
@@ -97,7 +107,7 @@ export interface Lesson {
   estimatedMinutes: number
   skillIds: string[]
   prerequisiteSkillIds: string[]
-  definitions: { term: string; meaning: string }[]
+  definitions: { term: string; meaning: string; question?: string; answer?: string }[]
   sections: LessonSection[]
   workedExamples: WorkedExample[]
   assessmentId: string

@@ -1,43 +1,69 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import type { WorkedExample } from '../content/model'
+import StudyText from './StudyText.vue'
+
 const props = defineProps<{ example: WorkedExample }>()
 const emit = defineEmits<{ prediction: [step: number, correct: boolean, assisted: boolean] }>()
-const helped = ref(false)
-function onHint(event: Event) {
-  if ((event.target as HTMLDetailsElement).open) helped.value = true
-}
-function choose(choice: string) {
-  if (selected.value || !frame.value) return
-  selected.value = choice
-  emit('prediction', index.value, choice === frame.value.result, helped.value)
-}
 const index = ref(0)
 const selected = ref('')
+const helped = ref(false)
+const question = ref<HTMLElement>()
 const frames = computed(() => props.example.trace ?? [])
 const frame = computed(() => frames.value[index.value])
+const visibleFrames = computed(() => frames.value.slice(0, index.value + 1))
+const explanation = computed(() => props.example.steps[index.value] ?? '')
 const choices = computed(() => {
   const f = frame.value
   if (!f) return []
   return [f.result, f.alternative].sort()
 })
-function advance() {
-  index.value = (index.value + 1) % frames.value.length
+function choose(choice: string) {
+  if (selected.value || !frame.value) return
+  selected.value = choice
+  emit('prediction', index.value, choice === frame.value.result, helped.value)
+}
+
+function showStep(step: number) {
+  index.value = step
   selected.value = ''
   helped.value = false
+}
+
+watch(
+  () => props.example.id,
+  () => showStep(0),
+)
+
+async function advance() {
+  showStep((index.value + 1) % frames.value.length)
+  await nextTick()
+  question.value?.focus({ preventScroll: true })
 }
 </script>
 <template>
   <div v-if="frame" class="trace">
+    <div class="step-count">
+      Step {{ index + 1 }} of {{ frames.length }}
+      <progress aria-label="Worked example step" :value="index + 1" :max="frames.length" />
+    </div>
     <ol aria-label="Instructions">
-      <li v-for="(line, i) in frames" :key="i" :aria-current="i === index ? 'step' : undefined">
-        <span>{{ i + 1 }}</span
-        ><code>{{ line.instruction }}</code>
-        <b v-if="i < index || (i === index && selected)">{{ line.result }}</b>
+      <li
+        v-for="(line, i) in visibleFrames"
+        :key="i"
+        :aria-current="i === index ? 'step' : undefined"
+        :aria-posinset="i + 1"
+        :aria-setsize="frames.length"
+      >
+        <span class="number">{{ i + 1 }}</span>
+        <StudyText class="instruction" :text="line.instruction" />
+        <b v-if="i < index || selected"><StudyText :text="line.result" /></b>
       </li>
     </ol>
     <div aria-live="polite">
-      <p class="question">{{ frame.label }} after step {{ index + 1 }}?</p>
+      <p ref="question" tabindex="-1" class="question">
+        <StudyText :text="frame.label" /> after step {{ index + 1 }}?
+      </p>
       <div class="choices">
         <button
           v-for="choice in choices"
@@ -51,23 +77,22 @@ function advance() {
           :disabled="!!selected"
           @click="choose(choice)"
         >
-          {{ choice }}
+          <StudyText :text="choice" />
         </button>
       </div>
       <template v-if="selected">
         <p>
-          <strong>{{
-            selected === frame.result ? 'Correct.' : 'The result is ' + frame.result + '.'
-          }}</strong>
-          {{ example.steps[index] }}
+          <strong v-if="selected === frame.result">Correct.</strong>
+          <strong v-else>The result is <StudyText :text="frame.result" />.</strong>
+          <StudyText :text="' ' + explanation" />
         </p>
         <button type="button" class="ui-button" @click="advance">
           {{ index + 1 === frames.length ? 'Try again' : 'Next step →' }}
         </button>
       </template>
-      <details v-else @toggle="onHint">
-        <summary>Show this step</summary>
-        {{ example.steps[index] }}
+      <details v-else :key="example.id">
+        <summary @click="helped = true">Show this step</summary>
+        <StudyText v-if="helped" :text="explanation" />
       </details>
     </div>
   </div>
@@ -75,7 +100,24 @@ function advance() {
 <style scoped>
 .trace {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.step-count {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--color-text-soft);
+}
+progress {
+  flex: 1;
+  min-width: 0;
+  height: 8px;
+  accent-color: var(--color-progress);
 }
 ol {
   list-style: none;
@@ -86,24 +128,26 @@ ol {
 }
 li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   padding: 10px 6px;
   color: #51665a;
   border-left: 3px solid transparent;
-  overflow-wrap: anywhere;
 }
 li[aria-current] {
   background: white;
   border-color: #29563f;
   color: #163b2a;
 }
-li span {
+.number {
   font-size: 12px;
 }
-code {
+.instruction {
+  flex: 1 1 12ch;
+  min-width: 0;
   font-size: 14px;
-  white-space: pre-wrap;
+  font-family: ui-monospace, monospace;
 }
 b {
   margin-left: auto;
@@ -113,11 +157,12 @@ b {
 }
 .choices {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 10px 0;
 }
 .choices button {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;

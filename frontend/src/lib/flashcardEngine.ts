@@ -233,16 +233,13 @@ export function definitionCards(lessons: readonly Lesson[]): Flashcard[] {
     const source = lesson.metadata.source
     if (!source) continue
     const common = { source, prerequisites: lesson.skillIds, preview: true }
-    for (const { term, meaning } of lesson.definitions) {
+    for (const { term, meaning, question, answer } of lesson.definitions) {
       flashcards.push({
         ...common,
         id: 'definition:' + lesson.id + ':' + term,
         kind: 'definition',
-        front:
-          lesson.id === 'program' && term === 'Computer'
-            ? 'What is a computer?'
-            : 'What does “' + term + '” mean?',
-        back: meaning,
+        front: question ?? 'What does “' + term + '” mean?',
+        back: answer ?? meaning,
       })
     }
   }

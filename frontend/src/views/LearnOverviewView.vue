@@ -3,13 +3,13 @@ import JourneyArt from '../components/JourneyArt.vue'
 import RecallEvidence from '../components/RecallEvidence.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import CourseList from '../components/CourseList.vue'
-import AcademyShell from '../components/AcademyShell.vue'
+import ActivityChart from '../components/ActivityChart.vue'
+import StudyLayout from '../components/StudyLayout.vue'
 import AssessmentRunner from '../components/AssessmentRunner.vue'
 import FlashcardPrompt from '../components/FlashcardPrompt.vue'
 import InlineReview from '../components/InlineReview.vue'
-import { ratingLabels, localDay, rateFlashcard, type CardRating } from '../lib/flashcardEngine'
-import { selectStudyStep, type StudyStep } from '../lib/studySession'
+import { localDay, ratingLabels, rateFlashcard, type CardRating } from '../lib/flashcardEngine'
+import { selectStudyStep, studyPlan, type StudyStep } from '../lib/studySession'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const workspace = useLearningWorkspace()
@@ -21,11 +21,10 @@ const clock = ref(Date.now())
 let timer: number | undefined
 let unsubscribe: (() => void) | undefined
 onMounted(() => {
-  if (!deck) return
   timer = window.setInterval(() => {
     clock.value = Date.now()
   }, 15000)
-  unsubscribe = deck.persistence.subscribe?.(() => {
+  unsubscribe = deck?.persistence.subscribe?.(() => {
     if (!saveFailed.value) schedule.value = deck.persistence.load()
   })
 })
@@ -33,14 +32,7 @@ onUnmounted(() => {
   window.clearInterval(timer)
   unsubscribe?.()
 })
-const today = computed(() => {
-  const now = clock.value
-  const entries = Object.values(schedule.value)
-  return {
-    due: entries.filter((e) => e && e.dueAt <= now).length,
-    introduced: entries.some((e) => e?.introduced === localDay(now)),
-  }
-})
+const today = computed(() => studyPlan(workspace, schedule.value, clock.value))
 const step = shallowRef<StudyStep>()
 const currentHeading = ref<HTMLElement>()
 const warmupChecked = ref(false)
@@ -48,17 +40,6 @@ const saveFailed = ref(false)
 const confirmReset = ref(false)
 let advancing = false
 
-const scope = computed(() => {
-  const targets = progress.targetLessons.value
-  if (targets.length === 0) return 'All available topics'
-  const ids = new Set(targets.map((lesson) => lesson.id))
-  for (const course of catalog.allCourses) {
-    const lessons = catalog.getOrderedCourseLessons(course.id)
-    if (lessons.length === ids.size && lessons.every((lesson) => ids.has(lesson.id)))
-      return course.title
-  }
-  return targets.length === 1 ? targets[0]!.title : `${targets.length} selected topics`
-})
 const warmupAssessment = computed(() => {
   const item = catalog.curriculum.warmup
   return item
@@ -96,7 +77,9 @@ async function advance() {
       return
     }
     await nextTick()
-    currentHeading.value?.focus()
+    // Inline steps share a route, so the router cannot reset the previous step's scroll.
+    currentHeading.value?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0 })
   } finally {
     advancing = false
   }
@@ -117,6 +100,7 @@ function grade(rating: CardRating) {
   }
   schedule.value = rateFlashcard(schedule.value, active.card.id, rating, Date.now(), deck.cards)
   saveFailed.value = !deck.persistence.save(schedule.value)
+  if (!saveFailed.value) progress.recordCardRating(clock.value)
 
   void advance()
 }
@@ -147,7 +131,7 @@ function reset() {
 </script>
 
 <template>
-  <AcademyShell
+  <StudyLayout
     :title="step ? 'Study session' : 'Today’s plan'"
     :class="{ studying: step }"
     subtitle=""
@@ -155,19 +139,26 @@ function reset() {
     <article v-if="!step" class="hero learn-start">
       <div>
         <JourneyArt class="journey" />
-        <p class="eyebrow">Learning goal</p>
-        <h2>{{ scope }}</h2>
-        <div v-if="deck?.cards.length" class="daily" aria-label="Daily study plan">
-          <div>
-            <strong>{{ today.due }}</strong
+        <p class="eyebrow">{{ today.nextLesson ? 'Next lesson' : 'Review' }}</p>
+        <h2>
+          {{
+            today.nextLesson?.title ??
+            (today.due.length || today.reviews.length || today.newCard
+              ? 'Keep your skills fresh'
+              : 'You’re caught up')
+          }}
+        </h2>
+        <div class="daily" aria-label="Daily study plan">
+          <div v-if="deck?.cards.length">
+            <strong>{{ today.due.length }}</strong
             >Cards due
           </div>
-          <div>
-            <strong>{{ today.introduced ? '✓' : '0 / 1' }}</strong
+          <div v-if="deck?.cards.length">
+            <strong>{{ today.introduced ? 'Done' : today.newCard ? '1' : '0' }}</strong
             >Daily card
           </div>
           <div>
-            <strong>{{ progress.reviewsDueAt(clock).length }}</strong
+            <strong>{{ today.reviews.length }}</strong
             >Skill reviews
           </div>
         </div>
@@ -224,8 +215,8 @@ function reset() {
         <RouterLink class="ui-button primary" to="/learn">Done</RouterLink>
       </article>
     </div>
+    <ActivityChart v-if="!step" :now="clock" />
     <RecallEvidence v-if="!step" />
-    <CourseList v-if="!step" />
     <p v-if="saveFailed" class="muted" role="status">Card progress could not be saved.</p>
 
     <details v-if="!step && allowReset" class="learn-details">
@@ -245,7 +236,7 @@ function reset() {
         <button type="button" class="ui-button" @click="reset">Delete progress</button>
       </div>
     </details>
-  </AcademyShell>
+  </StudyLayout>
 </template>
 
 <style scoped>
@@ -259,7 +250,10 @@ function reset() {
   display: grid;
   padding: clamp(18px, 4vw, 30px);
   color: white;
-  background: linear-gradient(115deg, #183c33, #2c5948);
+  background: linear-gradient(115deg, #0d4036, #195948);
+  position: relative;
+  overflow: hidden;
+  padding-right: 36%;
   border-radius: var(--radius-card);
   gap: 1rem;
   align-items: flex-start;
@@ -270,6 +264,8 @@ function reset() {
 .learn-start h2 {
   color: white;
   font-size: clamp(23px, 3vw, 30px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
   margin-top: 4px;
 }
 .daily {
@@ -290,7 +286,9 @@ function reset() {
   font-variant-numeric: tabular-nums;
 }
 .learn-start .ui-button.primary {
-  background: #e2f5c5;
+  box-shadow: 0 3px 0 #91c768;
+  background: #c9f693;
+  font-weight: 800;
   color: #183c33;
   border: none;
   min-height: 46px;
@@ -328,23 +326,10 @@ function reset() {
 }
 .journey {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 31%;
-}
-.learn-start {
-  position: relative;
-  overflow: hidden;
-  padding-right: 32%;
-  background: #124a3d;
-}
-.learn-start h2 {
-  font-weight: 800;
-}
-.learn-start .ui-button.primary {
-  box-shadow: 0 3px 0 #91c768;
-  background: #c9f693;
-  font-weight: 800;
+  right: 4%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30%;
 }
 .studying :deep(> header) {
   position: absolute;
@@ -358,14 +343,15 @@ function reset() {
     padding-right: 18px;
   }
   .journey {
-    width: 100px;
+    width: 26%;
+    transform: none;
     bottom: auto;
     top: 15px;
     right: 12px;
     border-radius: 12px;
   }
   .learn-start h2 {
-    max-width: calc(100% - 90px);
+    max-width: 70%;
     font-size: 21px;
   }
   .daily {

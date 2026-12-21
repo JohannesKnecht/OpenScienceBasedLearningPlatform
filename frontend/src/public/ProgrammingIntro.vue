@@ -12,7 +12,8 @@ const lit = ref(false)
       <button class="ui-button primary" @click="lit = !lit">Run {{ lit ? 'OFF' : 'ON' }} →</button>
       <output><span :class="{ lit }"></span>{{ lit ? 'Lit' : 'Dark' }}</output>
     </div>
-    <p>ON is the instruction. Light is the result. Run OFF to make the lamp dark again.</p>
+    <p v-if="lit">ON is the instruction. Light is the result. Run OFF next.</p>
+    <p v-else>Run ON to light the lamp. Watch what changes.</p>
   </div>
 </template>
 <style scoped>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StudyText from './StudyText.vue'
 import { nextTick, ref } from 'vue'
 import type { CardKind, CardRating, Flashcard } from '../lib/flashcardEngine'
 
@@ -30,7 +31,7 @@ async function reveal() {
   <section class="panel study-card flashcard" aria-label="Current flashcard">
     <div>
       <p class="eyebrow">{{ labels[card.kind] }}</p>
-      <h2 class="card-prompt">{{ card.front }}</h2>
+      <h2 class="card-prompt"><StudyText :text="card.front" /></h2>
     </div>
     <button v-if="!revealed" type="button" class="ui-button primary reveal-button" @click="reveal">
       Reveal answer
@@ -38,10 +39,13 @@ async function reveal() {
     <template v-else>
       <div class="card-back">
         <h3 ref="answer" tabindex="-1">Answer</h3>
-        <p>{{ card.back }}</p>
-        <a :href="card.source.url" rel="noopener noreferrer" target="_blank">{{
-          card.source.label
-        }}</a>
+        <p><StudyText :text="card.back" /></p>
+        <details>
+          <summary>Source</summary>
+          <a :href="card.source.url" rel="noopener noreferrer" target="_blank">{{
+            card.source.label
+          }}</a>
+        </details>
       </div>
       <div class="rating-buttons">
         <button
@@ -91,6 +95,12 @@ async function reveal() {
 .card-back p {
   margin-bottom: 0.65rem;
 }
+.card-back summary {
+  cursor: pointer;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: #426350;
+}
 .card-back a {
   color: #284f3b;
   overflow-wrap: anywhere;
@@ -115,11 +125,6 @@ async function reveal() {
 .caught-up h2,
 .caught-up p {
   margin: 0;
-}
-@media (max-width: 340px) {
-  .rating-buttons {
-    grid-template-columns: 1fr;
-  }
 }
 .flashcard {
   border-top: 6px solid #91cfac;
@@ -149,6 +154,12 @@ async function reveal() {
 .card-back p {
   font-size: 17px;
 }
+.card-back summary {
+  cursor: pointer;
+  font-size: 0.79rem;
+  font-weight: 600;
+  color: #426350;
+}
 .card-back a {
   font-size: 13px;
 }
@@ -156,6 +167,26 @@ async function reveal() {
   color: #923d32;
   background: #fff2ef;
   border-color: #f5d9d4;
+}
+@media (max-height: 680px) and (max-width: 569px) {
+  .flashcard .card-prompt {
+    margin-top: 8px;
+  }
+  .card-back {
+    padding: 10px 12px;
+  }
+  .card-back p {
+    font-size: 16px;
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  .rating-buttons {
+    gap: 8px;
+  }
+  .rating-buttons button {
+    min-height: 56px;
+    padding: 4px 8px;
+  }
 }
 @media (min-width: 570px) {
   .rating-buttons {

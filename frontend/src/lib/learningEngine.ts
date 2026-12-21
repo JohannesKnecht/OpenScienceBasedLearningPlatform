@@ -1,4 +1,11 @@
 import { computed, reactive } from 'vue'
+import {
+  activityWindow,
+  countActivity,
+  fromEvidence,
+  localDate,
+  type ActivityHistory,
+} from './activity'
 import type { CurriculumCatalog } from '../content/catalog'
 import type { AssessmentRunResult, LessonState, SkillState } from '../content/model'
 
@@ -30,6 +37,7 @@ export interface LearningEvidence {
 }
 export interface LearningProgress {
   evidence?: LearningEvidence[]
+  dailyActivity?: ActivityHistory
   xp: number
   streak: number
   lastActiveDate: string | null
@@ -133,6 +141,7 @@ export function createLearningProgress(
     return {
       ...structuredClone(defaultProgress),
       ...parsed,
+      dailyActivity: parsed.dailyActivity ?? fromEvidence(parsed.evidence ?? [], Date.now()),
       targetLessonIds: parsed.targetLessonIds?.filter((id) => getLesson(id)) ?? [],
       skillProgress: parsed.skillProgress ?? {},
       assessmentProgress,
@@ -153,12 +162,18 @@ export function createLearningProgress(
     return progressState.skillProgress[skillId]
   }
 
-  function getTodayKey(): string {
-    return new Date().toISOString().slice(0, 10)
+  function recentActivity(days = 7, now = Date.now()) {
+    return activityWindow(progressState.dailyActivity ?? {}, days, now)
   }
 
-  function markActiveDay(): void {
-    const today = getTodayKey()
+  function recordCardRating(at = Date.now()): void {
+    countActivity((progressState.dailyActivity ??= {}), at, 'cards')
+    markActiveDay(at)
+    persist()
+  }
+
+  function markActiveDay(at = Date.now()): void {
+    const today = localDate(at)
 
     if (!progressState.lastActiveDate) {
       progressState.lastActiveDate = today
@@ -443,6 +458,8 @@ export function createLearningProgress(
   ) {
     const history = (progressState.evidence ??= [])
     const at = Date.now()
+    countActivity((progressState.dailyActivity ??= {}), at, 'answers')
+    markActiveDay(at)
     const previous = [...history].reverse().find((e) => e.itemId === item.itemId)
     const skill = getSkillProgressRecord(item.skillId)
     const last = skill.lastAssessedAt ? Date.parse(skill.lastAssessedAt) : null
@@ -590,6 +607,7 @@ export function createLearningProgress(
 
   function resetProgress(): void {
     progressState.evidence = []
+    progressState.dailyActivity = {}
     progressState.xp = 0
     progressState.streak = 0
     progressState.lastActiveDate = null
@@ -627,6 +645,8 @@ export function createLearningProgress(
     isTargetLesson,
     touchLesson,
     recordEvidence,
+    recordCardRating,
+    recentActivity,
     completeAssessment,
     skipDiagnostic,
     postponeReview,

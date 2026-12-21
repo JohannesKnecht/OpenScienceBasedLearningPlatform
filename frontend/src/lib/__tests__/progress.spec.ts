@@ -131,9 +131,15 @@ describe('useLearningProgress', () => {
   it('permits a fresh learner to reach every lesson and the capstone through real gates', () => {
     const p = useLearningProgress()
     for (const lesson of allLessons) {
-      expect(p.isLessonUnlocked(lesson.id), lesson.id).toBe(true)
+      expect({ id: lesson.id, unlocked: p.isLessonUnlocked(lesson.id) }).toEqual({
+        id: lesson.id,
+        unlocked: true,
+      })
       p.completeAssessment(lesson.assessmentId, proof(lesson.id))
-      expect(p.isSkillMastered(lesson.id), lesson.id).toBe(true)
+      expect({ id: lesson.id, mastered: p.isSkillMastered(lesson.id) }).toEqual({
+        id: lesson.id,
+        mastered: true,
+      })
     }
     expect(p.isSkillMastered('capstone-python')).toBe(true)
   })

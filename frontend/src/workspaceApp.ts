@@ -33,6 +33,7 @@ export function createLearningApp(
     }
     if (
       to.meta.workshop ||
+      to.name === 'courses' ||
       to.name === 'graph' ||
       (to.name === 'learn' && to.query.session !== 'active')
     ) {

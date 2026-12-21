@@ -57,16 +57,16 @@ async function open(path: string, curriculum: CurriculumDocument = publicOptions
     const link = [...el.querySelectorAll<HTMLElement>('button, a')].find((item) =>
       item.textContent?.trim().startsWith(label),
     )
-    expect(link, label).toBeDefined()
-    link!.click()
+    if (!link) throw new Error(`Missing button or link for "${label}"`)
+    link.click()
     await settle()
   }
   async function answer(value: string) {
     const option = [...el.querySelectorAll<HTMLInputElement>('input[type=radio]')].find(
       (input) => input.value === value,
     )
-    expect(option, value).toBeDefined()
-    option!.click()
+    if (!option) throw new Error(`Missing answer option "${value}"`)
+    option.click()
     await settle()
     await click('Check answer')
   }
@@ -107,12 +107,21 @@ describe('guided learning', () => {
     expect(el.textContent).toContain('Daily card')
     expect(el.textContent).toContain('Definition')
     await click('Reveal answer')
+    vi.mocked(window.scrollTo).mockClear()
     await click('Good')
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 })
     expect(Object.values(cardSnapshot())[0]?.memory?.reps).toBe(1)
     expect(el.textContent).toContain('Step 1 of 5')
     expect(el.textContent).toContain('What is a program?')
+    expect(el.textContent).toContain('Run ON to light the lamp')
+    expect(el.textContent).not.toContain('Run OFF')
     await click('Run ON')
     expect(el.querySelector('output')?.textContent).toContain('Lit')
+    expect(el.textContent).toContain('Run OFF next')
+    await click('Run OFF')
+    expect(el.querySelector('output')?.textContent).toContain('Dark')
+    expect(el.textContent).toContain('Run ON to light the lamp')
+    await click('Run ON')
     await answer('The program')
     expect(workspace.progress.isSkillMastered('program')).toBe(false)
     await click('Continue the lesson')
@@ -183,14 +192,43 @@ describe('guided learning', () => {
   })
 })
 
-it('sets an engineering goal and opens the linked lab', async () => {
-  const { el, workspace, click } = await open('/learn')
+it('sets an engineering goal and navigates to the lab and back', async () => {
+  const { el, workspace, click, router } = await open('/learn')
+  await click('Courses')
+  expect(router.currentRoute.value.name).toBe('courses')
   const lab = el.querySelector('a[href*="lab/electrical-engineering"]')!
   lab.closest('article')!.querySelector('button')!.click()
   await settle()
   expect(workspace.progress.targetLessonIds.value).toContain('ee-divider')
   await click('Open lab')
   expect(el.querySelector('h1')?.textContent).toContain('Design a sensor input')
+  await click('← Courses')
+  expect(router.currentRoute.value.name).toBe('courses')
+  expect(el.querySelector('.courses .active h2')?.textContent).toBe('Electrical Engineering I')
+})
+
+it('uses the selected course and its prerequisites while keeping the daily card first', async () => {
+  const { el, workspace, router, click, lessonSnapshot } = await open('/courses')
+  const article = el.querySelector('[aria-labelledby="course-electrical-engineering"]')!
+  expect(article.querySelector('a[href*="course=electrical-engineering"]')).not.toBeNull()
+  expect(article.querySelectorAll('details li')).toHaveLength(3)
+  expect(el.querySelector('.courses .start')).toBeNull()
+  article.querySelector('button')!.click()
+  await settle()
+  expect(lessonSnapshot()?.targetLessonIds).toContain('ee-divider')
+  expect(workspace.progress.targetPathLessons.value.length).toBeGreaterThan(
+    workspace.progress.targetLessonIds.value.length,
+  )
+  await click('Start learning')
+  expect(router.currentRoute.value.fullPath).toBe('/learn?session=active')
+  expect(workspace.session.state.active).toBe(true)
+  expect(el.querySelector('.flashcard')).not.toBeNull()
+  await router.push('/courses')
+  await settle()
+  expect(workspace.session.state.active).toBe(false)
+  await click('Clear goal')
+  expect(lessonSnapshot()?.targetLessonIds).toEqual([])
+  expect(el.querySelector('.courses .active')).toBeNull()
 })
 
 it('asks for a written answer on the second spaced check and separates the retry', async () => {

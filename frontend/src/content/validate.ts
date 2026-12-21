@@ -112,7 +112,13 @@ export function validateCurriculum(document: CurriculumDocument): void {
 
     if (
       !lesson.objective.trim() ||
-      lesson.definitions.some(({ term, meaning }) => !term.trim() || !meaning.trim())
+      lesson.definitions.some(
+        ({ term, meaning, question, answer }) =>
+          !term.trim() ||
+          !meaning.trim() ||
+          (question !== undefined && (typeof question !== 'string' || !question.trim())) ||
+          (answer !== undefined && (!question || typeof answer !== 'string' || !answer.trim())),
+      )
     ) {
       throw new Error(`Lesson ${lesson.id} needs an objective and introduced terms`)
     }
@@ -123,7 +129,7 @@ export function validateCurriculum(document: CurriculumDocument): void {
         (section) => !section.body.length || section.body.some((paragraph) => !paragraph.trim()),
       )
     ) {
-      throw new Error(`Lesson ${lesson.id} needs an introduction and a Knowledge Point`)
+      throw new Error(`Lesson ${lesson.id} needs an introduction and an explanation`)
     }
 
     const example = lesson.workedExamples[0]

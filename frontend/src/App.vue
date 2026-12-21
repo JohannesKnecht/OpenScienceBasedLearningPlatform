@@ -24,12 +24,19 @@ const recalling = computed(() =>
   ['Daily card', 'Card review', 'Review'].includes(session.state.label),
 )
 const stepNumber = computed(() => Math.min(session.state.completed + 1, session.limit))
+const activePage = computed(() => (route.meta.workshop ? 'courses' : String(route.name)))
 const destinations = [
   {
     to: '/learn',
     title: 'Learn',
     icon: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
     names: ['learn', 'lesson', 'lesson-legacy', 'practice', 'practice-legacy'],
+  },
+  {
+    to: '/courses',
+    title: 'Courses',
+    icon: 'M3 4h5v16H3zM8 4h5v16H8zM14 5l4-1 4 15-4 1zM4 8h3m2 8h3',
+    names: ['courses'],
   },
   {
     to: '/graph',
@@ -55,7 +62,7 @@ const destinations = [
     >
     <aside class="workspace-sidebar">
       <RouterLink class="workspace-brand" to="/learn" :aria-label="`${projectName} home`">
-        <span class="brand-mark" aria-hidden="true">o.</span><span>{{ projectName }}</span>
+        <img class="brand-mark" src="./assets/osblp.svg" alt="" /><span>{{ projectName }}</span>
       </RouterLink>
       <p class="eyebrow sidebar-label">Workspace</p>
       <nav class="workspace-nav" aria-label="Primary navigation">
@@ -63,8 +70,8 @@ const destinations = [
           v-for="item in destinations"
           :key="item.to"
           :to="item.to"
-          :class="{ 'is-active': item.names.includes(String(route.name)) }"
-          :aria-current="item.names.includes(String(route.name)) ? 'page' : undefined"
+          :class="{ 'is-active': item.names.includes(activePage) }"
+          :aria-current="item.names.includes(activePage) ? 'page' : undefined"
         >
           <svg
             aria-hidden="true"
@@ -89,10 +96,14 @@ const destinations = [
     <div class="workspace-body" :class="{ 'map-workspace': route.name === 'graph' }">
       <header class="workspace-topbar">
         <RouterLink class="mobile-brand" to="/learn"
-          ><span class="brand-mark" aria-hidden="true">o.</span>{{ shortName }}</RouterLink
+          ><img class="brand-mark" src="./assets/osblp.svg" alt="" />{{ shortName }}</RouterLink
         >
         <span class="desktop-topbar">{{
-          route.name === 'graph' ? 'Knowledge graph' : 'Learning workspace'
+          activePage === 'graph'
+            ? 'Knowledge graph'
+            : activePage === 'courses'
+              ? 'Course library'
+              : 'Learning workspace'
         }}</span>
         <component :is="progressControl" v-if="progressControl" />
         <span v-else-if="progressLabel" class="local-pill"

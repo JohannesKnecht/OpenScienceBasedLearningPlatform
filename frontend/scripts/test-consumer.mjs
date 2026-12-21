@@ -72,27 +72,37 @@ const base = JSON.parse(readFileSync(new URL('./curriculum.json', import.meta.ur
 const headless = createLearningWorkspace({ curriculum: base, learning: { load: () => null, save: () => {} } })
 assert.equal(headless.catalog.allLessons[0].id, 'rain-gauge')
 const recorded = {}
-for (const learner of ['one', 'two']) {
-  const b = structuredClone(base)
-  const { app, router, workspace } = createLearningApp({
-    curriculum: b,
-    learning: { load: () => null, save: (snapshot) => { recorded[learner] = snapshot } },
-  }, createMemoryHistory())
-  await router.push(learner === 'one' ? '/graph' : '/learn')
-  await router.isReady()
-  app.mount('#' + learner)
-  if (learner === 'one') workspace.progress.setLearningGoal(['rain-gauge'])
-  else assert.deepEqual(workspace.progress.targetLessonIds.value, [])
+const mounted = []
+try {
+  for (const learner of ['one', 'two']) {
+    const b = structuredClone(base)
+    const { app, router, workspace } = createLearningApp({
+      curriculum: b,
+      learning: { load: () => null, save: (snapshot) => { recorded[learner] = snapshot } },
+    }, createMemoryHistory())
+    await router.push(learner === 'one' ? '/graph' : '/learn')
+    await router.isReady()
+    app.mount('#' + learner)
+    mounted.push(app)
+    if (learner === 'one') workspace.progress.setLearningGoal(['rain-gauge'])
+    else assert.deepEqual(workspace.progress.targetLessonIds.value, [])
+  }
+  assert.deepEqual(recorded.one.targetLessonIds, ['rain-gauge'])
+  assert.equal(recorded.two, undefined)
+  assert.match(document.querySelector('#one').textContent, /North School.*Read a rain gauge/s)
+  assert.match(document.querySelector('#two').textContent, /Start Learning Session/)
+  assert.doesNotMatch(document.body.textContent, /Variables and assignment|Programming Basics/)
+} finally {
+  for (const app of mounted) app.unmount()
+  window.close()
 }
-assert.deepEqual(recorded.one.targetLessonIds, ['rain-gauge'])
-assert.equal(recorded.two, undefined)
-assert.match(document.querySelector('#one').textContent, /North School.*Read a rain gauge/s)
-assert.match(document.querySelector('#two').textContent, /Start Learning Session/)
-assert.doesNotMatch(document.body.textContent, /Variables and assignment|Programming Basics/)
 console.log('Packed framework: external curriculum, injected persistence and isolated learners work.')
 `,
   )
-  execFileSync(process.execPath, [join(consumer, 'consumer.mjs')], { stdio: 'inherit' })
+  execFileSync(process.execPath, [join(consumer, 'consumer.mjs')], {
+    stdio: 'inherit',
+    timeout: 45000,
+  })
 } finally {
   rmSync(consumer, { recursive: true, force: true })
 }

@@ -1,0 +1,150 @@
+import { mount } from '@vue/test-utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { expect, it, vi } from 'vitest'
+import CourseList from '../components/CourseList.vue'
+import { curriculum } from '../content'
+import type { CourseChallenge } from '../content/model'
+import { createLearningWorkspace, learningWorkspacePlugin } from '../lib/workspace'
+
+const practice: CourseChallenge[] = [
+  {
+    title: 'Trace a switch',
+    task: 'Run `ON`, then `OFF`. Is the lamp lit?',
+    checks: ['The last instruction switches it off.'],
+    targets: ['program', 'input-output'],
+  },
+  {
+    title: 'Trace a display',
+    task: 'Predict the display.',
+    checks: ['The number appears.'],
+    targets: ['first-print'],
+  },
+]
+const exam: CourseChallenge = {
+  title: 'Design a lamp controller',
+  task: 'A lamp starts switched off.',
+  checks: [],
+  targets: ['program'],
+  parts: [
+    { prompt: 'Trace the first instruction.', solution: 'The controller reads `ON`.' },
+    { prompt: 'Trace the final instruction.', solution: 'The controller reads `OFF`.' },
+    { prompt: 'How might the program fail?', solution: 'A wire could be loose.' },
+    { prompt: 'Design a test.', solution: 'Check the circuit.' },
+  ],
+}
+
+async function mountChallenges(challenges: CourseChallenge[]) {
+  const fixture = structuredClone(curriculum)
+  for (const course of fixture.courses) delete course.challenges
+  fixture.courses[0]!.challenges = challenges
+  const save = vi.fn<() => void>()
+  const workspace = createLearningWorkspace({
+    curriculum: fixture,
+    learning: { load: () => null, save },
+  })
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: ['graph', 'learn', 'courses'].map((name) => ({
+      name,
+      path: '/' + name,
+      component: { template: '<div/>' },
+    })),
+  })
+  await router.push('/courses')
+  const view = mount(CourseList, {
+    global: { plugins: [router, learningWorkspacePlugin(workspace)] },
+  })
+  const dialog = view.get('dialog')
+  // jsdom has no native dialog implementation.
+  const element = dialog.element as HTMLDialogElement
+  element.showModal = () => {
+    element.open = true
+  }
+  element.close = () => {
+    element.open = false
+    element.dispatchEvent(new Event('close'))
+  }
+  return { view, dialog, element, save }
+}
+
+it('offers optional ungraded challenges, keeps checks hidden and links individual lessons', async () => {
+  const { view, dialog, element, save } = await mountChallenges(practice)
+  expect(view.findAll('.challenge-link')).toHaveLength(1)
+  expect(view.find('.final-link').exists()).toBe(false)
+  await view.get('.challenge-link').trigger('click')
+  expect(element.open).toBe(true)
+  expect(dialog.text()).toContain('Trace a switch')
+  expect(dialog.text()).not.toContain('The last instruction')
+  expect(dialog.findAll('a').map((a) => a.attributes('href'))).toEqual([
+    '/graph?lesson=program',
+    '/graph?lesson=input-output',
+  ])
+  await dialog.get('.reveal').trigger('click')
+  expect(dialog.text()).toContain('The last instruction switches it off.')
+  await dialog.get('footer .primary').trigger('click')
+  expect(dialog.text()).toContain('Trace a display')
+  expect(dialog.find('ol').exists()).toBe(false)
+  await dialog.get('footer button').trigger('click')
+  expect(dialog.text()).toContain('Trace a switch')
+  expect(dialog.find('ol').exists()).toBe(false)
+  expect(save).not.toHaveBeenCalled()
+  view.unmount()
+})
+
+it('separates the final problem from practice and reveals only requested solutions', async () => {
+  const { view, dialog, save } = await mountChallenges([...practice, exam])
+  await view.get('.challenge-link').trigger('click')
+  expect(dialog.text()).toContain('Self-check · 1 of 2')
+  await dialog.get('footer .primary').trigger('click')
+  expect(dialog.get('footer .primary').text()).toBe('Close')
+  await dialog.get('footer .primary').trigger('click')
+  await view.get('.final-link').trigger('click')
+  expect(dialog.get('h2').text()).toBe(exam.title)
+  expect(dialog.text()).toContain('ungraded')
+  expect(dialog.findAll('section')).toHaveLength(4)
+  expect(dialog.find('input').exists()).toBe(false)
+  expect(dialog.find('.reveal').exists()).toBe(false)
+  expect(dialog.get('a').attributes('href')).toBe('/graph?lesson=program')
+  for (const part of exam.parts!) {
+    expect(dialog.text()).toContain(part.prompt)
+    expect(dialog.text()).not.toContain(part.solution.replace(/`/g, ''))
+  }
+  const toggle = dialog.get('[aria-label="Show solution for part 1"]')
+  expect(toggle.attributes('aria-expanded')).toBe('false')
+  await toggle.trigger('click')
+  expect(toggle.attributes('aria-expanded')).toBe('true')
+  expect(dialog.get('code').text()).toBe('ON')
+  expect(dialog.findAll('input')).toHaveLength(1)
+  await dialog.get('[aria-label="Show solution for part 3"]').trigger('click')
+  expect(dialog.text()).toContain('A wire could be loose.')
+  expect(dialog.findAll('input')).toHaveLength(2)
+  await toggle.trigger('click')
+  expect(dialog.find('code').exists()).toBe(false)
+  expect(dialog.text()).toContain('A wire could be loose.')
+  expect(save).not.toHaveBeenCalled()
+  view.unmount()
+})
+
+it('keeps self-assessment in the open dialog only, including for a standalone final problem', async () => {
+  const { view, dialog, save } = await mountChallenges([exam])
+  expect(view.find('.challenge-link').exists()).toBe(false)
+  const launch = view.get('.final-link')
+  await launch.trigger('click')
+  expect(dialog.get('output').text()).toBe('0 / 4')
+  for (const part of dialog.findAll('section')) {
+    await part.get('button').trigger('click')
+    await part.get('input').setValue(true)
+  }
+  expect(dialog.get('output').text()).toBe('4 / 4')
+  await dialog.get('input').setValue(false)
+  expect(dialog.get('output').text()).toBe('3 / 4')
+  await dialog.get('.close').trigger('click')
+  expect(view.find('output').exists()).toBe(false)
+  await launch.trigger('click')
+  expect(dialog.get('output').text()).toBe('0 / 4')
+  expect(dialog.find('input').exists()).toBe(false)
+  await dialog.get('[aria-label="Show solution for part 2"]').trigger('click')
+  expect(dialog.get('input').element.checked).toBe(false)
+  expect(save).not.toHaveBeenCalled()
+  view.unmount()
+})

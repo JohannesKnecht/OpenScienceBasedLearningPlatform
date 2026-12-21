@@ -4,8 +4,9 @@ import { createLearningRouter } from '../index'
 const router = createLearningRouter(createMemoryHistory())
 
 describe('router', () => {
-  it('has 10 routes', () => {
-    expect(router.getRoutes()).toHaveLength(10)
+  it('opens the course catalog separately from the study queue', () => {
+    expect(router.resolve({ name: 'courses' }).path).toBe('/courses')
+    expect(router.resolve('/courses').name).toBe('courses')
   })
 
   it('redirects / to /learn', () => {

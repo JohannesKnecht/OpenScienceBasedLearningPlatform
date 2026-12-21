@@ -1,5 +1,4 @@
 import { createRouter, type RouterHistory } from 'vue-router'
-import GraphView from '../views/GraphView.vue'
 import LearnOverviewView from '../views/LearnOverviewView.vue'
 
 export function createLearningRouter(history: RouterHistory) {
@@ -20,9 +19,14 @@ export function createLearningRouter(history: RouterHistory) {
         redirect: '/learn',
       },
       {
+        path: '/courses',
+        name: 'courses',
+        component: () => import('../views/CoursesView.vue'),
+      },
+      {
         path: '/graph',
         name: 'graph',
-        component: GraphView,
+        component: () => import('../views/GraphView.vue'),
       },
       {
         path: '/diagnostic',

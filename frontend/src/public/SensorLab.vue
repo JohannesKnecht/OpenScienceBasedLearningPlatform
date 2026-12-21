@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { sensor } from './sensor'
-const parts = [4.7, 6.8, 8.2, 10, 15, 22, 33]
+const parts = [4.7, 6.8, 8.2, 10, 15, 22, 30, 33]
 const top = ref(10)
 const bottom = ref(10)
 const load = ref(30)
@@ -17,7 +17,7 @@ const curve = computed(() =>
 </script>
 <template>
   <article class="lab">
-    <RouterLink to="/learn">← Courses</RouterLink>
+    <RouterLink :to="{ name: 'courses' }">← Courses</RouterLink>
     <header>
       <p class="eyebrow">Electrical Engineering I · Simulation</p>
       <h1 class="page-title">Design a sensor input</h1>
@@ -63,7 +63,7 @@ const curve = computed(() =>
         >
         <label
           >C · Capacitor<select v-model.number="cap">
-            <option v-for="c in [100, 220, 470]" :value="c" :key="c">{{ c }} µF</option>
+            <option v-for="c in [100, 150, 220, 470]" :value="c" :key="c">{{ c }} µF</option>
           </select></label
         >
         <label

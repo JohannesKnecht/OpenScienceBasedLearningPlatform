@@ -96,7 +96,7 @@ async function nextQuestion(): Promise<void> {
       <h1 class="page-title">{{ lesson.title }}</h1>
       <p class="muted">
         Answer {{ assessment.passRule.minCorrect }} different questions correctly in a row to
-        complete this Knowledge Point.
+        complete this lesson.
       </p>
     </div>
     <section v-if="!isLessonUnlocked(lesson.id)" class="panel practice-card">

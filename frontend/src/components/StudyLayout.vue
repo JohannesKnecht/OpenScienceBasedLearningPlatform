@@ -3,7 +3,7 @@ defineProps<{ eyebrow?: string; title: string; subtitle: string }>()
 </script>
 
 <template>
-  <div class="academy-shell">
+  <div class="study-layout">
     <header>
       <p v-if="eyebrow" class="eyebrow">{{ eyebrow }}</p>
       <h1 class="page-title">{{ title }}</h1>
@@ -14,11 +14,11 @@ defineProps<{ eyebrow?: string; title: string; subtitle: string }>()
 </template>
 
 <style scoped>
-.academy-shell {
+.study-layout {
   display: grid;
   gap: 23px;
 }
-.academy-shell > header {
+.study-layout > header {
   width: 100%;
   max-width: 46rem;
   margin: auto;

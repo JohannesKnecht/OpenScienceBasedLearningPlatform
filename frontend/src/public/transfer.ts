@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { activityDays } from '../lib/activity'
 import { STORAGE_KEY } from '../lib/learningEngine'
 import { flashcardStorageKey } from '../lib/flashcardEngine'
 
@@ -39,6 +40,10 @@ const schema = z.strictObject({
     }),
   ),
   learning: z.strictObject({
+    dailyActivity: z
+      .record(z.iso.date(), z.strictObject({ cards: count, answers: count }))
+      .refine((history) => Object.keys(history).length <= activityDays)
+      .optional(),
     xp: count,
     streak: count,
     lastActiveDate: z.iso.date().nullable(),
