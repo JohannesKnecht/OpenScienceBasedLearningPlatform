@@ -840,5 +840,128 @@
     ],
     "task": "A thesis prespecifies a symmetric equivalence margin of 0.5 mm for the mean displacement difference between two models. At 5% per one-sided test, study A reports a 90% interval (−0.65, 0.10) mm and study B reports (0.08, 0.42) mm. Which supports equivalence? Explain the role of zero.",
     "solution": "Study B supports equivalence because 0.08 and 0.42 mm both fall strictly between −0.5 and 0.5 mm. Its interval excludes zero, yet the entire estimated range is practically acceptable. Study A includes zero but crosses the lower margin, so equivalence remains unresolved."
+  },
+  {
+    "id": "me-materials",
+    "title": "Comparing Strength-Limited Links",
+    "semester": 3,
+    "requires": [
+      "me-statics"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Specific_strength",
+    "lesson": "A tension link must carry force $F$ over distance $L$. For allowable stress $s$ and density $\\rho$, a fully stressed uniform design has area $F/s$ and mass $m=\\rho FL/s$. At equal load and length the largest specific allowable strength $s/\\rho$ minimizes mass. Doubling strength while increasing density by half cuts mass to $75\\%$ of its original value. A stiffness requirement may reverse the selection.",
+    "cards": [
+      [
+        "What is the smallest area of a uniform link under axial force $F$ at allowable stress $s$?",
+        "$F/s$."
+      ],
+      [
+        "Which specific property minimizes link mass under a tensile strength constraint alone?",
+        "Allowable tensile strength divided by density."
+      ],
+      [
+        "How does minimum strength-limited link mass vary with fixed design length as force doubles?",
+        "It doubles."
+      ],
+      [
+        "Which independent elastic constraint can overturn a ranking by specific allowable strength?",
+        "A maximum extension."
+      ]
+    ],
+    "task": "A $1$ m link carries $12$ kN. Material A has allowable stress $120$ MPa, density $2700$ kg/m³ and modulus $70$ GPa. B has $300$ MPa, $7800$ kg/m³ and $200$ GPa. Compare minimum masses, then impose a $1$ mm extension limit using $\\delta=FL/(EA)$. Which material gives the lighter compliant design?",
+    "solution": "Strength alone requires $100$ and $40$ mm², giving $0.270$ and $0.312$ kg. Stiffness requires $171.43$ and $60$ mm² respectively. Taking the larger area for each gives approximately $0.463$ and $0.468$ kg. A remains slightly lighter. Section availability could erase that small advantage."
+  },
+  {
+    "id": "me-geometry",
+    "title": "A Linkage at Dead Centre",
+    "semester": 4,
+    "requires": [
+      "me-manufacturing",
+      "me-statics"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Slider-crank_linkage",
+    "lesson": "A centred slider–crank has crank radius $r$, connecting rod length $l>r$ and crank angle $\\theta$ from the positive slider axis. The rod’s transverse projection is $r\\sin\\theta$. Taking the slider to the right of the crank pin gives position $x=r\\cos\\theta+\\sqrt{l^2-r^2\\sin^2\\theta}$. At $0$ and $180^\\circ$ the positions are $l+r$ and $l-r$. These turning points have zero slider velocity even while the crank turns.",
+    "cards": [
+      [
+        "Which projection of a centred slider–crank rod follows from its length and transverse offset?",
+        "Its axial projection follows from the Pythagorean theorem."
+      ],
+      [
+        "What is the stroke of a centred slider–crank of radius $r$ with rod longer than the crank?",
+        "$2r$."
+      ],
+      [
+        "Which crank positions give zero slider velocity in a centred mechanism with rod longer than crank?",
+        "The two collinear dead centres."
+      ],
+      [
+        "How does increasing connecting rod length alone change centred slider stroke?",
+        "It leaves the stroke unchanged."
+      ]
+    ],
+    "task": "A centred crank of radius $30$ mm drives a $50$ mm rod. Find both extreme positions and the position after a quarter-turn from maximum extension. Does the quarter-turn bring the slider halfway through its stroke?",
+    "solution": "Extreme positions are $80$ and $20$ mm, separated by $60$ mm. At $90^\\circ$ the crank has no axial projection and the rod contributes $\\sqrt{50^2-30^2}=40$ mm. Mid-stroke lies at $50$ mm. Rod obliquity explains the difference."
+  },
+  {
+    "id": "me-mechatronics",
+    "title": "Quantization of a Position Signal",
+    "semester": 5,
+    "requires": [
+      "electrical-engineering",
+      "me-dynamics"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Analog-to-digital_converter",
+    "lesson": "An ideal $b$-bit unipolar converter partitions its voltage span into $2^b$ bins. For a $4$ V span and $8$ bits the bin width is $4/256$ V. A position sensor changing by $0.5$ V/mm therefore represents increments of $0.03125$ mm. Reporting the centre of an interior bin limits ideal quantization error to half a bin. Noise and calibration drift add separate errors.",
+    "cards": [
+      [
+        "How many distinct codes are available to an unsigned $b$-bit converter?",
+        "$2^b$."
+      ],
+      [
+        "Which voltage interval sets the ideal quantization step of a uniform converter?",
+        "Full voltage span divided by the number of bins."
+      ],
+      [
+        "How is position per code found from voltage bin width and sensor sensitivity?",
+        "Divide bin width by sensitivity in volts per unit length."
+      ],
+      [
+        "What ideal error bound follows from reporting each occupied bin’s centre without clipping?",
+        "Half a bin width."
+      ]
+    ],
+    "task": "A displacement sensor covers $80$ mm across a converter’s full voltage span. Ideal error from bin centres must not exceed $0.015$ mm. Find the fewest whole bits. Would that result guarantee detection of every $0.01$ mm displacement?",
+    "solution": "Require $80/(2\\cdot2^b)\\le0.015$, so $2^b\\ge2666.67$ and $b=12$. Bin width is $80/4096\\approx0.01953$ mm. A $0.01$ mm shift can stay within a single bin."
+  },
+  {
+    "id": "me-energy",
+    "title": "Heat Pump Performance in Winter",
+    "semester": 6,
+    "requires": [
+      "me-turbomachinery",
+      "me-thermal"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Heat_pump",
+    "lesson": "A heat pump delivers heat rate $\\dot Q_h$ by drawing source heat $\\dot Q_c$ and consuming work rate $\\dot W$. At steady state $\\dot Q_h=\\dot Q_c+\\dot W$. Heating coefficient of performance is $\\dot Q_h/\\dot W$. A unit supplying $9$ kW from $3$ kW of work extracts $6$ kW from its source. Its coefficient is three because part of the delivered energy arrives from outside.",
+    "cards": [
+      [
+        "What ratio defines the heating coefficient of performance?",
+        "Heat delivered to the warm side divided by work input."
+      ],
+      [
+        "Which heat flow supplements work input to a heat pump?",
+        "Heat extracted from the cold source."
+      ],
+      [
+        "How do heating and cooling coefficients of performance differ for the same ideal energy balance?",
+        "The heating coefficient exceeds the cooling coefficient by one."
+      ],
+      [
+        "What is the SI dimension of heat pump coefficient of performance?",
+        "It is dimensionless."
+      ]
+    ],
+    "task": "A room loses heat at $12$ kW. A pump with heating coefficient $3.2$ runs for six hours at exactly that output. Find electrical and source energies. If its coefficient drops to $2.4$ at unchanged heating demand, what additional electricity is needed?",
+    "solution": "Heating demand is $72$ kWh. Initial electrical energy is $72/3.2=22.5$ kWh, leaving $49.5$ kWh from the source. Lower performance requires $72/2.4=30$ kWh, an extra $7.5$ kWh."
   }
 ]

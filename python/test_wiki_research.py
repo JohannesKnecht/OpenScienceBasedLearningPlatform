@@ -192,3 +192,13 @@ class WikiCliTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DirectTitle(unittest.TestCase):
+    def test_saturated_search_can_still_resolve_the_requested_article(self):
+        client = WikiClient("en", opener=Opener([
+            Response({"error": {"code": "cirrussearch-too-busy-error"}}), Response(parsed("Light", 1, 123))]))
+        result = discover("Light", client=client)
+        self.assertEqual(result["pages"][0]["discovered_via"], "direct")
+        self.assertEqual(result["pages"][0]["revision_id"], 123)
+        self.assertTrue(result["warnings"])

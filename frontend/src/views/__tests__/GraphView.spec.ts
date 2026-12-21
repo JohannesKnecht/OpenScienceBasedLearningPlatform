@@ -297,9 +297,10 @@ describe('unified graph', () => {
     try {
       const view = await open('/graph')
       const lanes = view.findAll('.column').map((column) => column.attributes('data-lane'))
-      // Mechanical engineering shares foundation courses with other fields.
+      // Mechanical engineering and K–12 share foundation courses with other fields.
       const fields = allTracks.filter(
-        (track) => track.tags.includes('first-semester') && track.id !== 'field-me',
+        (track) =>
+          track.tags.includes('first-semester') && !['field-me', 'field-school'].includes(track.id),
       )
       expect(lanes.map((lane) => 'field-' + lane).sort()).toEqual(fields.map((f) => f.id).sort())
       for (const field of fields) {

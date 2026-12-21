@@ -1,0 +1,226 @@
+{
+  "civil-survey": [
+    {
+      "title": "Does the diagonal fit the plan?",
+      "targets": [
+        "slope-distance",
+        "azimuth"
+      ],
+      "task": "Two pins are $120$ m apart in easting and $50$ m apart in northing, with the second to the southeast. The second pin is $24$ m lower. A crew reports a direct sight distance of $130$ m and grid azimuth $67.38^\\circ$. Check both fields. Give a corrected plan distance, slope distance and azimuth, then explain one possible recording error.",
+      "checks": [
+        "The plan vector is $(120,-50)$ m. Its magnitude is $\\sqrt{120^2+50^2}=130$ m. The direct slope distance is $\\sqrt{130^2+24^2}\\approx132.20$ m. Reporting the horizontal distance in the slope column would account for the first error.",
+        "The grid azimuth runs clockwise from north. The displacement is south of east, so $A=90^\\circ+\\arctan(50/120)\\approx112.62^\\circ$. The reported acute angle reverses the sign of northing.",
+        "Reproject the corrected plan vector. The sine component is positive and the cosine component negative. Elevation changes the slope distance but cannot fix the wrong horizontal quadrant."
+      ]
+    },
+    {
+      "title": "An adjustment that closes only one axis",
+      "targets": [
+        "traverse",
+        "azimuth"
+      ],
+      "task": "A closed traverse has measured leg lengths $80,120,200$ m. Before adjustment its final coordinates are $0.20$ m east and $0.12$ m south of the start. Give Bowditch corrections to each leg. For the $120$ m leg whose observed grid azimuth is $90^\\circ$, find its adjusted easting and northing increments. Would subtracting $0.20$ m solely from the last easting prove closure?",
+      "checks": [
+        "The residual vector is $(0.20,-0.12)$ m. Opposing corrections use weights $0.2,0.3,0.5$. They are $(-0.040,0.024)$, $(-0.060,0.036)$ and $(-0.100,0.060)$ m.",
+        "The second observed leg advances $(120,0)$ m. Its adjusted vector is $(119.940,0.036)$ m. The adjusted direction need not stay exactly east.",
+        "Corrections sum to $(-0.20,0.12)$ m. Editing just the final easting would leave a northing discrepancy of $-0.12$ m. Even full numerical closure cannot exclude compensating field errors."
+      ]
+    },
+    {
+      "title": "Locating a contour along a checked route",
+      "targets": [
+        "slope-distance",
+        "azimuth",
+        "traverse",
+        "contours"
+      ],
+      "task": "A route starts at grid easting $400$ m, northing $900$ m and elevation $102$ m. Its first leg has slope length $65$ m, rises $16$ m and has grid azimuth $120^\\circ$. Elevation is assumed linear along this leg. A supporting closed traverse has total horizontal length $315$ m including this leg and ends $0.15$ m west and $0.10$ m north of its start. Balance horizontal coordinates only.",
+      "parts": [
+        {
+          "prompt": "Derive the unadjusted horizontal length and coordinate increments of the first leg. Check their signs.",
+          "solution": "The horizontal length is $\\sqrt{65^2-16^2}=63$ m. Clockwise azimuth gives $\\Delta E=63\\sin120^\\circ\\approx54.560$ m and $\\Delta N=63\\cos120^\\circ=-31.500$ m. The southeast direction confirms the signs."
+        },
+        {
+          "prompt": "Use the known horizontal leg length $63$ m to allocate its Bowditch correction. Calculate the adjusted endpoint to the nearest centimetre without rounding intermediate values.",
+          "solution": "The leg weight is $63/315=0.2$. Correcting opposite to $(-0.15,0.10)$ gives $(0.03,-0.02)$ m. The endpoint is $(400+63\\sin120^\\circ+0.03,900-31.50-0.02)=(454.59,868.48)$ m to the nearest centimetre."
+        },
+        {
+          "prompt": "Using an adjusted horizontal increment of $(54.590,-31.520)$ m and end elevation $118$ m, locate the $108$ m contour crossing. Explain why the correction belongs inside the interpolation.",
+          "solution": "The required fraction is $(108-102)/(118-102)=3/8$. The crossing is $(400,900)+(3/8)(54.590,-31.520)\\approx(420.47,888.18)$ m. A fraction of the corrected leg includes only that fraction of the endpoint correction."
+        },
+        {
+          "prompt": "An additional survey mark exactly halfway along the adjusted plan segment has elevation $106$ m. Keeping the two original endpoint elevations, replace the single-grade assumption by two linear segments. What is the new crossing fraction? Could one horizontal closure test have detected this issue?",
+          "solution": "The crossing now lies beyond halfway. The second segment rises from $106$ to $118$ m, so the total fraction is $1/2+(1/2)(2/12)=7/12$. The horizontal traverse check constrains coordinate increments only. An intermediate elevation was needed to identify the change of grade."
+        }
+      ]
+    }
+  ],
+  "civil-runoff": [
+    {
+      "title": "Averaging before or after losses",
+      "targets": [
+        "rainfall",
+        "losses"
+      ],
+      "task": "Two gauges represent $0.6$ and $0.4$ km² of a catchment. During one hour they record $20$ and $2$ mm respectively. Each region has infiltration capacity $8$ mm/h with no other losses. Compare direct runoff volume obtained by applying losses locally with the result from applying one loss to the area-mean storm. Explain the difference.",
+      "checks": [
+        "Local excess depths are $12$ and $0$ mm. The wetter area produces $0.012(600000)=7200$ m³. The drier area absorbs all of its rainfall.",
+        "Area-mean rainfall is $0.6(20)+0.4(2)=12.8$ mm. Subtracting $8$ mm gives $4.8$ mm across one square kilometre, or $4800$ m³.",
+        "The mean-first calculation understates runoff by $2400$ m³. It effectively lets the dry area’s unused infiltration capacity remove water elsewhere. If both intensities exceeded the common loss capacity, the two calculations would agree."
+      ]
+    },
+    {
+      "title": "Checking a unit response against volume",
+      "targets": [
+        "hydrograph",
+        "losses"
+      ],
+      "task": "A $1.8$ km² basin has a proposed one-centimetre unit hydrograph. Its hourly mean direct discharges are $1,3,2$ m³/s for successive hours and zero later. Does it conserve runoff volume? Preserve the relative hourly shape while repairing any discrepancy. Then predict the peak for consecutive one-hour excess pulses of $1$ cm each.",
+      "checks": [
+        "One centimetre over this area is $0.01(1800000)=18000$ m³. The tabulated volume is $(1+3+2)(3600)=21600$ m³, which is $20\\%$ too large.",
+        "Multiply all ordinates by $18000/21600=5/6$. The corrected response is $(5/6,5/2,5/3)$ m³/s and conserves volume.",
+        "Adding a one-hour delayed copy gives $(5/6,10/3,25/6,5/3)$ m³/s. Peak is $25/6\\approx4.17$ m³/s. The sum over all four hours recovers $36000$ m³."
+      ]
+    },
+    {
+      "title": "Reconstructing a storm and its exceedance risk",
+      "targets": [
+        "rainfall",
+        "losses",
+        "hydrograph",
+        "frequency"
+      ],
+      "task": "A $1.8$ km² basin has two gauges representing one third and two thirds of its area. In two consecutive one-hour periods, gauge A measures $16$ and $26$ mm while gauge B measures $10$ and $20$ mm. Infiltration capacity is $2$ mm/h everywhere. Ignore other losses. Use the resulting area-mean excess in a linear basin model whose one-centimetre pulse response has hourly mean direct flows $(1,3,1)$ m³/s.",
+      "parts": [
+        {
+          "prompt": "Determine hourly excess depths in centimetres and the total runoff volume. State why averaging rain before applying the loss is justified for this event.",
+          "solution": "The area means are $(16+20)/3=12$ mm and $(26+40)/3=22$ mm. All rates exceed the same loss capacity. Subtracting $2$ mm each hour therefore commutes with averaging. Excess depths are $1$ and $2$ cm. Volume is $0.03(1800000)=54000$ m³."
+        },
+        {
+          "prompt": "For successive excess pulses of $1$ and $2$ cm, derive all hourly mean direct discharges, identify the peak and verify total volume.",
+          "solution": "The response sequences are $(1,3,1,0)$ and $(0,2,6,2)$ m³/s. Total discharge is $(1,5,7,2)$ m³/s, peaking at $7$ in hour three. Integrated volume is $15(3600)=54000$ m³, as required."
+        },
+        {
+          "prompt": "Redistribute the same total excess uniformly over three consecutive hours. Compare the peak with that produced by a single one-hour $3$ cm pulse. Identify the property that allows this comparison.",
+          "solution": "Three equal one-centimetre pulses yield $(1,4,5,4,1)$ m³/s with peak $5$. One concentrated pulse gives $(3,9,3)$ m³/s with peak $9$. Linear time-invariant response permits shifted scaled addition. Equal volume does not set peak flow."
+        },
+        {
+          "prompt": "A separate regional analysis estimates an annual probability $0.04$ of exceeding $7$ m³/s. Calculate the probability of at least one such exceedance over fifteen years. Why cannot the two-hour rainfall record alone establish this probability?",
+          "solution": "Under independent stationary years the complement is $1-0.96^{15}\\approx0.458$. One event gives a conditional runoff response for its temporal and spatial pattern. Estimating an annual exceedance rate requires a population of annual conditions or a justified probability model."
+        }
+      ]
+    }
+  ],
+  "civil-traffic": [
+    {
+      "title": "Combining speed observations before estimating flow",
+      "targets": [
+        "mean-speed",
+        "capacity"
+      ],
+      "task": "Four cars each cover a $2$ km observation segment in $1.5$, $2$, $2.5$ and $4$ minutes. A simultaneous spatial survey gives lane density $30$ vehicles/km. Compute two speed averages. If these trips represent the stream, estimate flow using the appropriate speed. Compare with the prediction of a linear speed–density relation having free speed $72$ km/h and jam density $90$ vehicles/km.",
+      "checks": [
+        "Trip speeds are $80,60,48,30$ km/h. Their arithmetic average is $54.5$ km/h. Space-mean speed is total distance over total time, $8/(10/60)=48$ km/h.",
+        "The density-based estimate is $30(48)=1440$ vehicles/h. Using the arithmetic average would give $1635$ vehicles/h and overstate flow by $195$ vehicles/h.",
+        "The linear relation gives $72(1-30/90)=48$ km/h, agreeing at this density. One matching point cannot test the assumed linear shape. Collect comparable measurements at other densities."
+      ]
+    },
+    {
+      "title": "Two signals and one bottleneck",
+      "targets": [
+        "signals",
+        "queues"
+      ],
+      "task": "A lane passes through two signals with identical $90$ s cycles. Their saturation flows are $1800$ and $1500$ vehicles/h, and effective greens are $42$ and $45$ s. Demand is $810$ vehicles/h. Use continuous cycle-average service with no storage restriction between the signals. Locate the bottleneck and calculate the queue after twenty minutes starting empty. If only the second green becomes $54$ s, how fast can the backlog clear?",
+      "checks": [
+        "Average capacities are $1800(42/90)=840$ and $1500(45/90)=750$ vehicles/h. The first can pass demand, so the second receives $810$ and serves $750$ vehicles/h.",
+        "Growth over twenty minutes is $(810-750)/3=20$ vehicles. Extending the second green to $54$ s raises its capacity to $900$ vehicles/h.",
+        "With unchanged demand it clears at $90$ vehicles/h, taking $20/90$ h or about $13.33$ min. Once clear, departures average $810$ vehicles/h. Individual cycle offsets and upstream blocking are excluded."
+      ]
+    },
+    {
+      "title": "A temporary lane restriction",
+      "targets": [
+        "mean-speed",
+        "capacity",
+        "signals",
+        "queues"
+      ],
+      "task": "A single approach has free speed $60$ km/h and jam density $120$ vehicles/km. Its model speed decreases linearly to zero at jam density. An intermittent restriction downstream operates on a $100$ s cycle with saturation discharge $1800$ vehicles/h. Model queues in cycle-average time without spatial limits. Demand is $990$ vehicles/h for the first twenty minutes and $720$ vehicles/h afterwards.",
+      "parts": [
+        {
+          "prompt": "Derive the unconstrained lane capacity and compare it with the average capacity of the restriction at $45$ seconds of effective green. Identify the active bottleneck.",
+          "solution": "Lane flow is $q(k)=60k(1-k/120)$. Its derivative $60-k$ vanishes at $60$ vehicles/km, giving capacity $1800$ vehicles/h. Signal service is $1800(45/100)=810$ vehicles/h, so the restriction controls."
+        },
+        {
+          "prompt": "Assume service $810$ vehicles/h and no initial queue. Find the maximum queue and its clearing time from the start under the stated demand change.",
+          "solution": "During the first third of an hour the excess rate is $990-810=180$ vehicles/h. Queue peaks at $60$ vehicles. The later spare capacity is $90$ vehicles/h, requiring $60/90$ hours or $40$ minutes to clear. The queue first returns to zero at minute $60$."
+        },
+        {
+          "prompt": "Keep the first twenty minutes unchanged. Choose the smallest whole effective green in seconds for subsequent cycles that clears a $60$ vehicle backlog within ten minutes at demand $720$ vehicles/h.",
+          "solution": "To clear within one sixth of an hour, surplus service must reach $360$ vehicles/h. Total service must be $1080$ vehicles/h, requiring $100(1080/1800)=60$ s of green. A smaller whole number leaves positive backlog at the deadline in this model."
+        },
+        {
+          "prompt": "A free lane observation reports two $1$ km trips at $60$ and $30$ km/h. Estimate their space-mean speed and the implied density and flow under the linear relation. Explain why the resulting flow should not be read as the restricted cycle-average throughput.",
+          "solution": "The two trips take $1$ and $2$ minutes. Their aggregate speed is $2/(3/60)=40$ km/h, giving $k=120(1-40/60)=40$ vehicles/km and $q=1600$ vehicles/h. This is a local unconstrained relation. Restriction timing, actual demand and queue storage control average discharge."
+        }
+      ]
+    }
+  ],
+  "civil-stiffness": [
+    {
+      "title": "Two diagonal ties and a disappearing restraint",
+      "targets": [
+        "transformation",
+        "mechanisms"
+      ],
+      "task": "A planar joint is connected to two fixed anchors by ideal axial members of stiffness $100$ kN/mm each. Unit directions from anchors to joint are $(0.8,0.6)$ and $(-0.8,0.6)$. Each member can carry either sign of force. Derive joint stiffness and displacement under load $(64,36)$ kN. Explain why removing either member makes this particular load impossible to equilibrate.",
+      "checks": [
+        "For direction $d$, linear member contribution is $kdd^\\mathsf{T}$. Each supplies horizontal stiffness $64$ and vertical stiffness $36$ kN/mm. The coupling terms $+48$ and $-48$ cancel.",
+        "Total stiffness is $\\mathrm{diag}(128,72)$ kN/mm, so $u=(0.5,0.5)$ mm. Extensions are $0.7$ and $-0.1$ mm. The corresponding internal forces are $70$ and $-10$ kN.",
+        "One member alone restrains only its axial direction. The load ratio $36/64$ is neither $0.6/0.8$ nor its negative. With a remaining transverse mechanism, the load has an unbalanced component."
+      ]
+    },
+    {
+      "title": "Eliminating a loaded coordinate",
+      "targets": [
+        "condensation",
+        "settlement"
+      ],
+      "task": "A reduced stiffness system reads $10u-4v=12$ and $-4u+8v=8$, in kN with displacements in mm. An analyst condenses out $v$ and solves $8u=12$. Check the stiffness and right-hand side separately. Recover both displacements and verify the original equations.",
+      "checks": [
+        "The second row gives $v=1+u/2$. Substitution gives $10u-4-2u=12$, hence $8u=16$. Condensed stiffness $8$ is correct. The interior load contributes another $4$ kN.",
+        "Solving gives $u=2$ mm and $v=2$ mm. The first row returns $20-8=12$ kN and the second returns $-8+16=8$ kN.",
+        "Discarding the interior load would give $u=1.5$ mm. Correct condensation transfers both stiffness and force. Replacing an elastically coupled interior node by a fixed one would change the stiffness itself."
+      ]
+    },
+    {
+      "title": "A frame model with support movement",
+      "targets": [
+        "transformation",
+        "settlement",
+        "condensation",
+        "mechanisms"
+      ],
+      "task": "A horizontal spring chain has coordinate order $(u_1,u_2,u_3)$. A spring of stiffness $6$ kN/mm connects nodes one and two, and a spring of $3$ kN/mm connects nodes two and three. Node one is also connected to a stationary wall through $2$ kN/mm. Node three is prescribed to move $1$ mm right. Apply $12$ kN rightward to node one and no load to node two. Positive displacement points right.",
+      "parts": [
+        {
+          "prompt": "Write the original stiffness matrix as three rows. Show how prescribed movement changes the right-hand side for the two unknowns.",
+          "solution": "Each spring contributes positive diagonal and negative coupling terms. Rows are $(8,-6,0)$, $(-6,9,-3)$ and $(0,-3,3)$ in kN/mm. With $u_3=1$ mm the free equations become $8u_1-6u_2=12$ and $-6u_1+9u_2=3$. The second right-hand side includes support movement."
+        },
+        {
+          "prompt": "Starting from $8u_1-6u_2=12$ and $-6u_1+9u_2=3$, condense node two and recover both displacements. Explain the reduced stiffness using the spring arrangement.",
+          "solution": "The second row gives $u_2=1/3+2u_1/3$. Substitution yields $4u_1=14$, so $u_1=3.5$ mm and $u_2=8/3$ mm. The two inter-node springs in series provide $1/(1/6+1/3)=2$ kN/mm in addition to the wall spring’s $2$ kN/mm."
+        },
+        {
+          "prompt": "Using displacements $(3.5,8/3,1)$ mm, find the support force applied to the chain at node three. Check the full force balance including the wall spring.",
+          "solution": "The original third row gives $-3(8/3)+3(1)=-5$ kN. The wall exerts $-2(3.5)=-7$ kN. Together with the applied $+12$ kN the total is zero. Using the reduced matrix alone would omit the support equation."
+        },
+        {
+          "prompt": "Remove the wall spring and release node three. Keep only the two inter-node springs. Identify a null motion and decide whether loads $(12,0,-12)$ kN yield a unique solution.",
+          "solution": "Equal translation $(1,1,1)$ stretches neither spring, so the matrix has a null mode. Applied loads sum to zero and are orthogonal to that mode. Extensions are determined but absolute displacements are not. Fixing one reference translation selects a representative equilibrium solution."
+        }
+      ]
+    }
+  ]
+}

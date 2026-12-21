@@ -1,0 +1,226 @@
+{
+  "chem-analysis": [
+    {
+      "title": "An optical calibration with two hidden shifts",
+      "targets": [
+        "composition",
+        "calibration"
+      ],
+      "task": "A simulated optical channel gives $10$ units at $2$ mg/L and $34$ at $8$ mg/L. A later unknown gives $23$ units. The later readings include an additional three-unit offset confirmed by an independent archive. Assuming unchanged slope, recover the unknown’s concentration and its amount in micromoles per litre for molar mass $60$ g/mol. Quantify the error from ignoring the shift.",
+      "checks": [
+        "Slope is $(34-10)/(8-2)=4$ signal units per mg/L. The original intercept is $10-4(2)=2$. The later relation is $y=5+4c$.",
+        "Concentration is $(23-5)/4=4.5$ mg/L. Converting units gives $0.0045/60=0.000075$ mol/L, or $75$ micromoles per litre.",
+        "Ignoring the shift gives $(23-2)/4=5.25$ mg/L, too high by $0.75$ mg/L. A reference at another nonzero concentration would help distinguish an offset from a slope change."
+      ]
+    },
+    {
+      "title": "Two peaks and one optical total",
+      "targets": [
+        "chromatography",
+        "mixture"
+      ],
+      "task": "A theoretical chromatogram has two centres at $3.2$ and $4.1$ minutes, with baseline widths $0.8$ and $0.7$ minutes. The archive accepts separate peak-area estimates only at resolution at least $1.5$. Check the rule. Independent optical estimates satisfy $x+y=12$ and $3x+2y=29$ in common concentration units. Recover the mixture and test an alternative second reading of $38$.",
+      "checks": [
+        "Resolution is $2(4.1-3.2)/(0.8+0.7)=1.2$. The peak areas fail the stated separation criterion. This does not invalidate independent optical information.",
+        "Subtract twice the first equation from the second. The result is $x=5$, giving $y=7$. Substitution gives $15+14=29$.",
+        "With fixed total twelve and nonnegative components, the second signal lies between $24$ and $36$. A reading of $38$ would imply $x=14,y=-2$, outside the model."
+      ]
+    },
+    {
+      "title": "Can a two-component report be certified?",
+      "targets": [
+        "composition",
+        "calibration",
+        "mixture",
+        "chromatography"
+      ],
+      "task": "A simulated archive lists two components with mass concentrations $x,y$ in mg/L. Channel one responds to $x+y$. It reads $9$ at total $2$ and $25$ at total $6$ mg/L. Channel two follows $S_2=3+2x+5y$. An unknown gives $S_1=21$ and $S_2=22$. Assume linear response. An independent separation record is available for comparison.",
+      "parts": [
+        {
+          "prompt": "Derive the channel-one equation, solve for both concentrations and check that each is physically possible.",
+          "solution": "The slope is four and the intercept one. Thus $x+y=(21-1)/4=5$. The second relation gives $2x+5y=19$. Subtraction yields $3y=9$, so $y=3$ and $x=2$ mg/L. Both are positive and regenerate the signals."
+        },
+        {
+          "prompt": "The archive represents a volume of $0.40$ L. Molar masses are $100$ g/mol for X and $150$ for Y. Find amounts in micromoles. Explain why the larger mass fraction does not identify a larger molecule count.",
+          "solution": "The represented masses are $0.8$ mg and $1.2$ mg. Divide the corresponding gram amounts by molar mass. Both give $8\\times10^{-6}$ mol, or eight micromoles. The larger mass of Y reflects its larger molar mass."
+        },
+        {
+          "prompt": "Peak centres are $0.84$ minutes apart. Both widths are $0.6$ minutes at baseline. A claim requires resolution of at least $1.5$ before using separate peak areas. Find the largest allowed sum of widths at this spacing and assess the claim.",
+          "solution": "Solving $2(0.84)/(w_1+w_2)\\ge1.5$ gives a width sum at most $1.12$ minutes. The actual sum is $1.2$, giving resolution $1.4$. The independent record falls short of that evidential standard."
+        },
+        {
+          "prompt": "Suppose both unknown signals carry an extra common offset $b$ with $0\\le b\\le4$, absent during calibration. Derive $x(b)$ and $y(b)$. Which concentration is more sensitive, and does either become negative?",
+          "solution": "Now $x+y=5-b/4$ and $2x+5y=19-b$. Hence $y=3-b/6$ and $x=2-b/12$. The absolute slope for Y is twice that for X. Both decrease, reaching minima $7/3$ and $5/3$ mg/L respectively at $b=4$, so both remain feasible."
+        }
+      ]
+    }
+  ],
+  "chem-energy": [
+    {
+      "title": "Can a sealed model warm while losing heat?",
+      "targets": [
+        "first-law",
+        "calorimetry"
+      ],
+      "task": "A closed gas model is compressed from $5$ to $2$ L against constant external pressure $90$ kPa. A surrounding body of heat capacity $60$ J/K warms by $3$ K. Assume that all its heat comes from the gas and that the compression work comes from a separate weight. Find the changes in energy of gas, body and weight. Then find the gas temperature change for constant heat capacity at fixed volume $45$ J/K in an ideal-gas model.",
+      "checks": [
+        "Compression supplies $-90(2-5)=270$ J to the gas. The body gains $60(3)=180$ J of heat, so the gas loses that amount as heat.",
+        "The gas gains $270-180=90$ J of internal energy. The weight loses $270$ J, checking the combined sum $90+180-270=0$.",
+        "Ideal-gas internal energy depends on temperature only, so the rise is $90/45=2$ K. Heat leaving the gas is compatible with warming when the work entering is larger."
+      ]
+    },
+    {
+      "title": "A phase boundary as a consistency test",
+      "targets": [
+        "hess",
+        "phase-entropy"
+      ],
+      "task": "At a common temperature, model solid A changes to solid B with molar enthalpy $-3$ kJ/mol. B changes to liquid L with $+15$ kJ/mol. A and L coexist at $400$ K. An archive assigns liquid-minus-A entropy $35$ J per mole per kelvin. Check consistency. What B-to-L enthalpy would make the entropy claim work if the other entries stayed fixed?",
+      "checks": [
+        "The A-to-L enthalpy is $-3+15=12$ kJ/mol by path addition. All intermediate states must refer to the same conditions.",
+        "At coexistence the required entropy is $12000/400=30$ J per mole per kelvin. The reported thirty-five would give $\\Delta G=12-400(0.035)=-2$ kJ/mol, contradicting coexistence.",
+        "An entropy of thirty-five requires $14$ kJ/mol for A to L. Since the first step contributes $-3$, B to L would need $17$ kJ/mol. The conflict alone does not establish which entry was measured incorrectly."
+      ]
+    },
+    {
+      "title": "Where does the heat go during a transition?",
+      "targets": [
+        "first-law",
+        "calorimetry",
+        "hess",
+        "phase-entropy"
+      ],
+      "task": "An ideal insulated assembly contains two moles of a model solid A at $300$ K and a warm block at $380$ K. The block has heat capacity $500$ J/K. A melts to L at $320$ K under fixed pressure. The solid’s constant molar heat capacity is $50$ J per mole per kelvin. At $320$ K, A to B requires $4$ kJ/mol and B to L requires $12$ kJ/mol. Only pressure–volume work occurs.",
+      "parts": [
+        {
+          "prompt": "Calculate the heat required to reach the melting point and melt all of A. Compare it with the heat available as the block cools to $320$ K.",
+          "solution": "Heating the solid needs $2(50)(20)=2000$ J. Path addition gives $16$ kJ/mol of fusion enthalpy, so complete melting needs a further $32$ kJ. Available block heat is $500(60)=30000$ J, four kilojoules short of the full requirement."
+        },
+        {
+          "prompt": "Find the equilibrium temperature and liquid mole fraction. Explain why choosing a lower final temperature to obtain more block heat would fail.",
+          "solution": "After warming, $28$ kJ remains for fusion. This melts $28/16=1.75$ mol, or $87.5\\%$. Both phases remain, fixing equilibrium at $320$ K. Below this temperature the liquid would be unstable relative to A under the stipulated phase model."
+        },
+        {
+          "prompt": "Compute the entropy change for the material actually melted during the isothermal part. A model assigns that portion expansion of $0.40$ L against $100$ kPa. Find its internal energy change over this portion only.",
+          "solution": "The entropy change of the melting portion is $28000/320=87.5$ J/K. Expansion work on it is $-100(0.40)=-40$ J. With $28000$ J absorbed at constant pressure, its internal energy rises by $27960$ J. This excludes the earlier warming step."
+        },
+        {
+          "prompt": "Holding all other quantities fixed, find the least initial block temperature allowing complete melting. What extra information is needed to calculate the final temperature for a still hotter block?",
+          "solution": "The block must supply $34000$ J while cooling to $320$ K. Thus $T_{start}=320+34000/500=388$ K. Above that value the liquid can warm beyond melting. Its heat capacity, or an equivalent enthalpy curve, is needed for the additional balance."
+        }
+      ]
+    }
+  ],
+  "chem-mixtures": [
+    {
+      "title": "The same recipe by two counting rules",
+      "targets": [
+        "sites",
+        "mixing"
+      ],
+      "task": "Two hypothetical polymers have chain lengths $20$ and $80$. One proposal counts equal numbers of chains. Another assigns equal numbers of occupied sites. Ignore free volume and use the combinatorial mixing entropy per site. Compare the A site fraction and mixing entropy for the two proposals in units of $k$. Does the larger entropy establish which mixture is globally stable?",
+      "checks": [
+        "Call the shorter polymer A. Equal chain numbers give $\\phi_A=20/(20+80)=0.2$. Equal site counts require four A chains for each B chain, giving $\\phi_A=0.5$.",
+        "For equal chain counts, entropy per site divided by $k$ is $-0.01(\\ln0.2+\\ln0.8)\\approx0.01833$. Equal site counts give $(0.5/20+0.5/80)\\ln2\\approx0.02166$.",
+        "Equal site counts give the larger of these two entropy terms. Stability also requires the interaction contribution and comparison with allowed separated states at the same overall composition."
+      ]
+    },
+    {
+      "title": "When an intercept depends on the fitted pair",
+      "targets": [
+        "osmotic",
+        "sites"
+      ],
+      "task": "A polymer has repeat molar mass $0.10$ kg/mol with negligible end-group mass. A reduced osmotic-pressure archive gives $0.026$, $0.032$ and $0.048$ mol/kg at mass concentrations $1,2,4$ in common units. Use the first two points to estimate number-average molar mass and chain length. Test the third and compare with extrapolation from the last two.",
+      "checks": [
+        "The low-concentration slope is $0.006$, giving intercept $0.020$ mol/kg. Thus $M_n=50$ kg/mol and the estimated mean chain length is $50/0.10=500$.",
+        "The fitted line predicts $0.020+4(0.006)=0.044$ mol/kg. The last record is higher by $0.004$ mol/kg.",
+        "The last pair gives slope $0.008$ and intercept $0.016$ mol/kg, implying $62.5$ kg/mol or $625$ units. The disagreement challenges an exact linear law over this range. Without uncertainties it cannot distinguish curvature from noise."
+      ]
+    },
+    {
+      "title": "When a blend is least stable",
+      "targets": [
+        "sites",
+        "mixing",
+        "critical",
+        "osmotic"
+      ],
+      "task": "A lattice blend has $N_A=9$, $N_B=36$ and A site fraction $x$. Its dimensionless free energy per site is $g=x\\ln(x)/9+(1-x)\\ln(1-x)/36+\\chi x(1-x)$. Here $\\chi$ is independent of composition. The archive reports four A chains per B chain.",
+      "parts": [
+        {
+          "prompt": "Recover the reported mixture’s site fraction. Evaluate the entropy of mixing per site in units of $k$ at that composition.",
+          "solution": "Four A chains occupy $4(9)=36$ sites and one B chain another thirty-six, giving $x=1/2$. Entropy is minus the two logarithmic terms, $(1/18+1/72)\\ln2=5\\ln2/72\\approx0.0481$."
+        },
+        {
+          "prompt": "Differentiate twice. Show where the curvature has its minimum on $0<x<1$ and find the critical value of $\\chi$ that first permits zero curvature.",
+          "solution": "Curvature is $g''=1/(9x)+1/[36(1-x)]-2\\chi$. Its derivative vanishes when $1/(9x^2)=1/[36(1-x)^2]$, yielding $x=2/3$. Curvature diverges at both ends and this is its only stationary point. There $g''=1/6+1/12-2\\chi$, so $\\chi_c=1/8$."
+        },
+        {
+          "prompt": "At $\\chi=0.13$, test the reported composition and the minimum-curvature composition. Explain why one observation could miss the instability.",
+          "solution": "At $x=1/2$, curvature is $2/9+1/18-0.26\\approx0.0178$, giving local stability. At $x=2/3$, it is $0.25-0.26=-0.01$. Looking only at equal site fractions misses an unstable range. Positive curvature at a point cannot exclude a lower two-phase free energy."
+        },
+        {
+          "prompt": "A separate ideal dilute measurement gives a B reduced-pressure intercept of $0.25$ mol/kg and repeat molar mass $0.10$ kg/mol. If B were uniform with negligible end groups, infer its chain length and revise the critical composition.",
+          "solution": "The intercept implies $M_n=4$ kg/mol and length $40$. The new critical composition is $\\sqrt{40}/(3+\\sqrt{40})\\approx0.678$. This substitution requires the uniform-chain assumption. A number average alone does not determine the full chain distribution."
+        }
+      ]
+    }
+  ],
+  "chem-inverse": [
+    {
+      "title": "Two channels disagree about zero",
+      "targets": [
+        "least-squares",
+        "constraints"
+      ],
+      "task": "A synthetic instrument reports $y_1=x+y$ and $y_2=2y$ for nonnegative concentrations $x,y$. The readings are three and ten with independent equal-variance errors. Compare the exact unconstrained solution, simply clipping its negative component to zero, and a constrained least-squares fit. Show why the optimum lies on the boundary.",
+      "checks": [
+        "The exact fit gives $y=5,x=-2$. Clipping gives $(0,5)$ and squared error $(5-3)^2+(10-10)^2=4$.",
+        "An interior stationary point would require the unconstrained solution because the response matrix is invertible. On $x=0$, minimize $(y-3)^2+(2y-10)^2$. The derivative $10y-46$ gives $y=4.6$.",
+        "Squared error there is $1.6^2+(-0.8)^2=3.2$. On $y=0$ the best possible error is $100$ at $x=3$. The constrained optimum is therefore $(0,4.6)$, improving on clipping while preserving nonnegativity."
+      ]
+    },
+    {
+      "title": "A weak direction produces a large claim",
+      "targets": [
+        "singular",
+        "ridge"
+      ],
+      "task": "Two orthogonal parameter directions have gains $1$ and $0.02$. Measured coefficients are $2$ and $0.06$. Recover both directional parameters with and without a common ridge penalty $\\lambda=0.0004$. How does a $+0.01$ error in the second measurement affect each estimate of that parameter? Explain the trade-off.",
+      "checks": [
+        "Dividing by the gains gives $2$ and $3$. Ridge estimates are $2/1.0004\\approx1.9992$ and $0.02(0.06)/(0.02^2+0.0004)=1.5$.",
+        "Unpenalized inversion amplifies the second error to $0.01/0.02=0.5$. With the penalty the change is $0.02(0.01)/0.0008=0.25$.",
+        "The penalty halves both sensitivity and the second estimate. Reduced variation comes with shrinkage toward zero. Physical scale and independent predictive performance should guide the strength chosen."
+      ]
+    },
+    {
+      "title": "Can a spectrum separate two components?",
+      "targets": [
+        "least-squares",
+        "singular",
+        "ridge",
+        "constraints"
+      ],
+      "task": "A virtual spectrometer measures two scaled combinations of nonnegative concentrations $x,y$. Define $s=x+y$ and $d=x-y$. Channel one estimates $s$ directly and channel two reports $0.05d$. Readings are $6$ and $0.4$ with equal variance. Work in the stated signal and concentration units.",
+      "parts": [
+        {
+          "prompt": "Recover the exact unconstrained pair. Translate nonnegativity into a constraint on $s,d$. Explain the sensitivity of the contrast channel to a small additive signal error.",
+          "solution": "The observations imply $s=6,d=8$, so $x=(s+d)/2=7$ and $y=(s-d)/2=-1$. Nonnegativity requires $s\\ge |d|$. A signal error of $0.01$ changes $d$ by $0.2$ because the contrast gain is $0.05$."
+        },
+        {
+          "prompt": "Suppose the first reading is now known exactly. Find the best nonnegative fit on this fixed-total line and give the second-channel residual as observation minus prediction.",
+          "solution": "With $s=6$ the allowed contrast is $-6\\le d\\le6$. The closest allowed value to eight is six, yielding $x=6,y=0$. Channel two predicts $0.30$ and leaves residual $0.10$."
+        },
+        {
+          "prompt": "Return to equal finite error variances. On the boundary $y=0$ minimize $(x-6)^2+(0.05x-0.4)^2$. Compare with the fixed-total result and explain why the opposite boundary cannot improve the fit.",
+          "solution": "Differentiation gives $1.0025x=6.02$, so $x\\approx6.005$. The fit permits a small total error to reduce contrast error. On $x=0$, channel two is nonpositive, forcing squared error at least $0.16$, already above the fixed-total candidate’s $0.01$. The exact interior solution was infeasible."
+        },
+        {
+          "prompt": "Instead penalize only the contrast by adding $\\lambda d^2$ to the original equal-variance squared loss. Find the least nonnegative $\\lambda$ that makes the unconstrained penalized optimum physically admissible. Does admissibility prove that the mixture has been measured accurately?",
+          "solution": "The total remains $s=6$. The contrast estimate becomes $0.05(0.4)/(0.0025+\\lambda)$. Requiring it to be at most six gives $\\lambda\\ge0.02/6-0.0025=1/1200$. The penalty enforces a plausible range by shrinking a noisy contrast. It cannot provide independent evidence for the actual component values."
+        }
+      ]
+    }
+  ]
+}

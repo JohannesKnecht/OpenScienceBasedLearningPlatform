@@ -38,6 +38,13 @@ def brief(topic, research, *, audience, catalog=None):
             "State the entry contract, failure modes, observable success criteria and exclusions.",
             "Work backwards from that task. Reuse an existing skill only if its assessment tests the "
             "operation needed here. Name a downstream task that fails without each prerequisite.",
+            "Teach each technical term before it is needed. Walk every prerequisite path in learning "
+            "order, including card prompts, worked steps, solutions and delayed tasks. Register the "
+            "first teaching passage and aliases in the terminology bank, then run osblp.path_terms "
+            "with --all-courses --nlp. Investigate every new first mention and review notation manually.",
+            "Inspect the depth report. Find an outcome with no independent transfer task, missing "
+            "delayed variant or unanchored vocabulary. Teach and test the missing reasoning. Rerun "
+            "the report and review the actual work against the original outcome.",
             "Write one bank at a time using docs/curriculum-workflow.md. Define symbols and terms in order. "
             "Derive a rule, give its valid range, then solve a fresh case step by step.",
             "Write one recall question per definition. Put the conditions on the front. Keep the answer "
@@ -53,8 +60,13 @@ def brief(topic, research, *, audience, catalog=None):
             "For public courses, link existing course IDs in suitable first-semester fields. Provide at "
             "least two transfer tasks and a four-part final with separately checkable solutions. Test "
             "assumptions, derivation, a limiting case and a generalization. Solve the final independently.",
+            "Check every important decision under changed assumptions. Teach a contrasting case "
+            "and explain why the same rule fails or needs modification. Require a later unaided attempt.",
             "Run the compiler and terminology audit, then give a separate solver only the blind packet. "
             "Repair disagreements and obtain subject review before claiming validation.",
+            "Turn each confirmed defect into a failing test, including the counterexample and the "
+            "corrected case. Reissue affected review packets. Compare both drafts using the same "
+            "course_lab goal and run the changed rule on a second discipline.",
         ],
         "deliverables": ["claim ledger", "workspace.json and module banks", "application bank", "concepts.json",
                          "challenges.json", "edge witnesses", "tested assignments and rubric", "limitations"],
@@ -65,11 +77,23 @@ def brief(topic, research, *, audience, catalog=None):
 
 
 def rows_for(path, course_id):
+    catalog = compile_file(path, learner=True)
+    for course in catalog.get("degreeModules", []):
+        if course["id"] == course_id:
+            if not course.get("units"):
+                raise ValueError(f"{course_id} has no typed exercises")
+            return course["units"]
     return load_courses(path, course_id)[course_id]
 
 
 def questions(rows):
     for row in rows:
+        if "task" in row and "answers" in row:
+            for kind, exercise in (("practice", row), ("review", row.get("review"))):
+                if exercise:
+                    yield f"{row['id']}/{kind}", dict(prompt=exercise["task"],
+                        acceptedAnswers=exercise["answers"], explanation=exercise["solution"])
+            continue
         for kind, item in lesson_items(row).items():
             yield f"{row['id']}/{kind}", item
 

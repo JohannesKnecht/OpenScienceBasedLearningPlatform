@@ -146,15 +146,19 @@ export interface Review {
   initialIntervalDays: number
 }
 
-export interface CourseUnit {
+export interface CourseProblem {
+  task: string
+  answers: string[]
+  solution: string
+}
+
+export interface CourseUnit extends CourseProblem {
+  review?: CourseProblem
   id: string
   title: string
   source?: string
   lesson: string
   cards: [question: string, answer: string][]
-  task: string
-  answers: string[]
-  solution: string
 }
 
 export interface DegreeModule {

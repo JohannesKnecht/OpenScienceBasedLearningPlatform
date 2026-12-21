@@ -82,7 +82,7 @@ async function advance() {
     if (next.kind === 'card') session.select(next.newCard ? 'Daily card' : 'Card review')
     if (next.kind === 'lesson') session.select(next.warmup ? 'Warm-up' : 'Lesson', next.lesson.id)
     if (next.kind === 'module') {
-      session.select(next.module.units ? 'Course lesson' : 'Case study')
+      session.select(next.module.units ? 'Course lesson' : 'Case study', 'module:' + next.module.id)
       await router.replace({
         name: 'module',
         params: { id: next.module.id },

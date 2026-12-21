@@ -1,5 +1,21 @@
 # Repository instructions
 
+## Teach before use, in every field
+
+Walk each path from a beginner's starting point. Identify every operation, symbol and technical term needed by the first prompt, worked step, flashcard, exercise, solution, review and transfer task. Introduce it in plain language before asking learners to use it. A topic title, an unexplained mention or a definition on a different path cannot do that work. Teach on the spot, connect a real prerequisite or remove the dependency. Keep the flashcard about a single fact.
+
+Register first explanations, aliases and relevant course scopes in `content/terminology.json`. Follow [the point-of-use checks](docs/course-quality.md#check-each-first-use) with the pinned language model. Inspect every changed candidate. Never approve a batch, extend the open queue to make a build pass or silence findings by shrinking a scope. Check equations, code, diagrams, procedural skills and subject accuracy by hand. Recheck affected downstream courses whenever you move a lesson or remove an edge.
+
+Set independent, observable learning outcomes before revising a course. Run the [same goal comparison](docs/topic-to-course.md#measure-a-revision) on the baseline and the draft. Inspect regressions individually, check blind solutions and validate any change in the method on a second discipline. Never feed an external course outline to an authoring tool.
+
+## Learn from defects
+
+For every confirmed error, reproduce it on a minimal example before fixing it. Keep a test that fails on the broken version and passes after the repair. Put reusable checks in the compiler or the audit. For task-specific reasoning, encode the omitted assumption and its counterexample in an assessment test. Check both false positives and false negatives. A changed answer key alone does not close an issue.
+
+Follow the [parallel review protocol](docs/topic-to-course.md#split-the-work-and-repeat). Keep authoring, prerequisite review, blind solving and integration separate. Issue small versioned packets with `python -m osblp.review_packets`. Resolve differences, rerun the same goals and check a second subject before promoting a new rule.
+
+## Development and publication
+
 - Open pull requests against `main`. GitHub Actions checks every push. Only a checked push to `main` publishes the platform.
 - Keep the public app local-first and the Python tools separately usable. Authentication and synchronization belong to external hosts. Keep private lessons, credentials and learner data out of this repository.
 - For a topic request, follow [the authoring workflow](docs/topic-to-course.md). Run `python -m osblp.course_studio brief` with the topic, audience and shared workspace. Use Wikipedia for discovery, verify claims in direct references and follow the [source guide](docs/source-guide.md). Research determines scope. Never copy a course or use its syllabus as a template.

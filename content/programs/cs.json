@@ -31,36 +31,6 @@
     "solution": "Doubling copies 2 + 4 + 8 = 14 items and writes nine arrivals for 23 writes. Fixed growth copies 2 + 4 + 6 + 8 = 20, giving 29 writes. Check the last resize at arrival nine. Both policies then have room, with capacities 16 and 10 respectively."
   },
   {
-    "id": "cs-architecture",
-    "title": "Computer Architecture",
-    "semester": 2,
-    "requires": [
-      "computer-science"
-    ],
-    "source": "https://en.wikipedia.org/wiki/Cache_placement_policies",
-    "lesson": "A cache holds copies of fixed-size blocks from slower memory. In a direct-mapped cache with L lines, block b can occupy only line b mod L, the remainder after division by L. A tag distinguishes blocks mapped to the same line. A valid matching entry gives a hit. On a read miss, the requested block replaces that line. With four empty lines, reads of blocks 1, 5, 1 all miss because both blocks compete for line 1, even though three other lines stay free.",
-    "cards": [
-      [
-        "What determines the cache line for block b in a direct-mapped cache with L lines?",
-        "The remainder of b divided by L."
-      ],
-      [
-        "What does a tag distinguish in a direct-mapped cache?",
-        "Different memory blocks assigned to the same line."
-      ],
-      [
-        "What must hold for a direct-mapped cache read to hit?",
-        "The selected line must be valid with a matching tag."
-      ],
-      [
-        "Which block is displaced when a read miss fills an occupied direct-mapped cache line?",
-        "The block currently in that line."
-      ]
-    ],
-    "task": "A byte-addressed machine reads addresses 0, 3, 16, 4, 0, 17 in order. Blocks hold four bytes, so block b covers addresses 4b through 4b + 3. Count read hits with four initially empty direct-mapped lines. Would eight lines change the result?",
-    "solution": "The block sequence is 0, 0, 4, 1, 0, 4. With four lines, blocks 0 and 4 evict each other, so only the second read hits. With eight lines they coexist. Reads two, five and six hit. Three misses remain, one per distinct block."
-  },
-  {
     "id": "cs-probability",
     "title": "Probability for Computing",
     "semester": 2,
@@ -89,6 +59,66 @@
     ],
     "task": "A request takes 2 ms on a hit and 14 ms on a miss. Let p be the miss probability. Find the largest p consistent with a mean time of at most 5 ms. Can this mean guarantee that every request finishes in 5 ms?",
     "solution": "The expected time is 2(1 − p) + 14p = 2 + 12p milliseconds. Requiring at most 5 gives p ≤ 1/4. At equality three hits and one miss average 5 ms. The miss still takes 14 ms, so the mean gives no individual deadline guarantee."
+  },
+  {
+    "id": "cs-program-logic",
+    "title": "Formal Specifications and Countermodels",
+    "semester": 2,
+    "requires": [
+      "discrete"
+    ],
+    "source": "https://en.wikipedia.org/wiki/First-order_logic",
+    "lesson": "A specification over a finite domain can be checked by searching for a countermodel, an interpretation making the premises true and the proposed conclusion false. A requirement $\\forall x\\exists y\\,R(x,y)$ allows a different witness for each $x$. A stronger requirement $\\exists y\\forall x\\,R(x,y)$ asks for one shared witness. If each of two jobs is assigned only to its own distinct worker, the first formula holds and the second fails. Interchanging quantifiers changes the rule being enforced.",
+    "cards": [
+      [
+        "What is a countermodel to a proposed logical consequence?",
+        "An interpretation satisfying every premise while falsifying the conclusion."
+      ],
+      [
+        "Which quantifier order allows an existential witness to depend on a preceding universal variable?",
+        "A universal quantifier followed by an existential quantifier."
+      ],
+      [
+        "What does a shared existential witness establish for a following universal claim?",
+        "One choice works for every value of the universal variable."
+      ],
+      [
+        "How can a universal statement about a finite domain be refuted?",
+        "Exhibit a domain element that fails its predicate."
+      ]
+    ],
+    "task": "Three tasks have eligible worker sets $\\{A,B\\},\\{B,C\\},\\{A,C\\}$. Compare the claims that each task has an eligible worker and that one worker is eligible for all tasks. Find the smallest number of eligibility additions making the second claim true and justify minimality.",
+    "solution": "Each set is nonempty, proving the first claim. The three-way intersection is empty, refuting the second. Adding B to the third set makes B eligible everywhere. At least one addition is necessary because the original intersection is empty, so this single change is minimal."
+  },
+  {
+    "id": "cs-number-systems",
+    "title": "Decoding a packed instrument reading",
+    "semester": 2,
+    "requires": [
+      "computer-science"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Bit_field",
+    "lesson": "A packed word uses separate groups of bits, called fields, with a different rule for each. Suppose an eight-bit message contains a two-bit unsigned channel followed by a six-bit signed two's complement reading with two fractional bits. In $10001101$ the channel is $10_2=2$. The reading is $001101_2=13$ before scaling, so it represents $13/4=3.25$. The sign belongs to the reading field. Using the first bit of the whole byte would reverse the interpretation.",
+    "cards": [
+      [
+        "What is a bit field within a packed word?",
+        "A designated group of bits interpreted by a specified rule."
+      ],
+      [
+        "Which bit gives the sign of a two's complement field inside a larger message?",
+        "The field's most significant bit."
+      ],
+      [
+        "What operation restores the scale after decoding a signed field with two fractional bits?",
+        "Divide its signed integer by four."
+      ],
+      [
+        "Which bit positions must a bitwise AND mask set to one to preserve only a chosen field?",
+        "Exactly the positions belonging to that field."
+      ]
+    ],
+    "task": "A byte has three unsigned channel bits followed by a five-bit two's complement reading with one fractional bit. Decode channel and reading from hexadecimal $\\mathrm{B9}$. Which byte keeps that channel but replaces the reading by $+2.5$?",
+    "solution": "Hexadecimal $\\mathrm{B9}$ gives $101\\,11001$. Channel $101$ is five and reading field $11001$ means $-16+8+1=-7$, hence $-3.5$. Storing $+2.5$ requires integer five, or $00101$. Joining $101\\,00101$ gives $1010\\,0101$, hexadecimal $\\mathrm{A5}$."
   },
   {
     "id": "cs-algorithms",
@@ -121,37 +151,6 @@
     "solution": "The successive best totals are 0, 5, 9, 10 and 13. The third request can follow the first for 10. The fourth can instead follow the second for 9 + 4 = 13. Earliest finish picks the first and third for 10, losing three units."
   },
   {
-    "id": "cs-os",
-    "title": "Operating Systems",
-    "semester": 3,
-    "requires": [
-      "cs-architecture",
-      "cs-structures"
-    ],
-    "source": "https://en.wikipedia.org/wiki/Round-robin_scheduling",
-    "lesson": "Round-robin scheduling gives each ready job up to one time slice, called a quantum. An unfinished job joins the back of the queue. A job that finishes early releases the processor immediately. With no switching cost, a quantum of 2 ms and jobs A and B needing 3 and 1 ms, A runs first for 2 ms, B finishes at 3 ms and A at 4 ms. Turnaround is completion time minus arrival time. Smaller quanta can improve responsiveness but cause more switches.",
-    "cards": [
-      [
-        "What limits one uninterrupted turn in round-robin scheduling?",
-        "The time quantum."
-      ],
-      [
-        "Which position does an unfinished ready job take when its round-robin quantum expires?",
-        "The back of the ready queue."
-      ],
-      [
-        "What happens to unused time when a round-robin job finishes before its quantum ends?",
-        "The next ready job can start immediately."
-      ],
-      [
-        "How is job turnaround time calculated?",
-        "Completion time minus arrival time."
-      ]
-    ],
-    "task": "Jobs A, B and C arrive at time zero in that queue order. They need 5, 2 and 3 ms of processor time and never block. With round-robin scheduling, a 2 ms quantum and free switches, find their completion times and mean turnaround.",
-    "solution": "The turns are A for 2, B for 2, C for 2, A for 2, C for 1 and A for 1 ms. The completion times are A at 10, B at 4 and C at 9 ms. Mean turnaround is 23/3 ms. The final time equals the total requested work."
-  },
-  {
     "id": "cs-automata",
     "title": "Automata and Formal Languages",
     "semester": 3,
@@ -181,6 +180,129 @@
     ],
     "task": "A device accepts exactly the binary strings containing at least two 1 symbols. Use the prefixes consisting of no symbols, a single 1 and two consecutive 1 symbols to prove a lower bound. Give a matching machine.",
     "solution": "The empty continuation distinguishes the two-1 prefix from both shorter prefixes. Appending one 1 distinguishes the empty prefix from the single 1. Three states are necessary. Track counts zero, one and at least two. A 0 leaves the state unchanged, and 1 advances until the accepting third state stays fixed."
+  },
+  {
+    "id": "cs-combinational",
+    "title": "Verifying a one-bit arithmetic and logic slice",
+    "semester": 3,
+    "requires": [
+      "cs-number-systems",
+      "discrete"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Arithmetic_logic_unit",
+    "lesson": "A one-bit slice processes one position of a word. Its data path computes candidate results and its control path selects one. Suppose $P=A\\oplus B$, $S=P\\oplus C_i$ and $G=A\\land B$. A selector passes $G$ at mode zero and $S$ at mode one. With $A=B=1$ and $C_i=0$, the arithmetic sum bit is zero even though a carry is generated. The logic result is one. Test both modes on the same row to reveal an accidentally reversed selector. A row where both candidates agree cannot expose that fault.",
+    "cards": [
+      [
+        "What is a one-bit slice of an arithmetic circuit?",
+        "The circuitry that processes one bit position."
+      ],
+      [
+        "Which path chooses the operation in a selectable logic slice?",
+        "The control path."
+      ],
+      [
+        "What property must candidate outputs have to expose a reversed two-input selector on a test row?",
+        "The candidate outputs must differ."
+      ],
+      [
+        "What arithmetic information is lost when a one-bit addition reports only the sum bit?",
+        "The outgoing carry."
+      ]
+    ],
+    "task": "For the slice above, apply $A=1,B=0,C_i=0$. Find the results at mode zero and mode one. Each XOR takes at most $3\\,\\mathrm{ns}$, the AND $2\\,\\mathrm{ns}$ and the final selector $2\\,\\mathrm{ns}$. All inputs settle at time zero. Give a valid latest output bound covering either mode. Would testing $A=B=C_i=0$ detect a swapped selector?",
+    "solution": "The partial sum and sum are one while $G=0$, so mode zero gives zero and mode one gives one. Two successive XOR gates can take $6\\,\\mathrm{ns}$, making the final bound $8\\,\\mathrm{ns}$ including selection. The all-zero row gives both candidates zero, hiding a swapped selector."
+  },
+  {
+    "id": "cs-machine",
+    "title": "Reading a complete program trace",
+    "semester": 3,
+    "requires": [
+      "cs-number-systems"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Instruction_set_architecture",
+    "lesson": "A trace records what each instruction changes in execution order. On a word-addressed teaching machine, start at instruction $20$ and take $R_0=0$ permanently. Instruction $20$ is LI R1,40. It puts $40$ in $R_1$. Instruction $21$ is LD R2,0(R1). If word $40$ holds $6$, the load gives $R_2=6$. Instruction $22$ is ADD R2,R2,R2. Reading both sources before updating the destination gives $12$. Instruction $23$ is ST R2,1(R1). It writes word $41$ while word $40$ remains unchanged. HALT at $24$ ends the trace.",
+    "cards": [
+      [
+        "What order does a dynamic instruction trace follow?",
+        "The order in which the instructions actually execute."
+      ],
+      [
+        "What does LI R1,40 place in register one on this teaching machine?",
+        "The literal value $40$."
+      ],
+      [
+        "Which register contents contribute to ADD R2,R2,R2 when the destination also supplies both inputs?",
+        "The pre-instruction contents of register two, read twice."
+      ],
+      [
+        "Which memory word changes under ST R2,1(R1) with $R_1=40$ on the word-addressed machine?",
+        "Word $41$."
+      ]
+    ],
+    "task": "Start at word $8$ with $R_0=0$. Consecutive instructions are LI R1,70 then LD R2,0(R1) then ADDI R2,R2,-3 then BZ R2,1 then ST R2,1(R1) then HALT. A taken BZ adds its offset to the next word address. Word $71$ initially holds $9$. Trace the program for initial word $70$ equal to $3$, then repeat for $8$. Which value reaches word $71$ in each run?",
+    "solution": "The first run loads three and subtracts three. BZ at $11$ sees zero and goes from the sequential address $12$ to $13$. The store is skipped and word $71$ remains nine. In the second run $R_2$ becomes five. The branch falls through to $12$ and writes five before halting. Both runs leave word $70$ unchanged."
+  },
+  {
+    "id": "cs-architecture",
+    "title": "Computer Architecture",
+    "semester": 4,
+    "requires": [
+      "cs-combinational",
+      "cs-machine"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Cache_placement_policies",
+    "lesson": "A cache holds copies of fixed-size blocks from slower memory. In a direct-mapped cache with L lines, block b can occupy only line b mod L, the remainder after division by L. A tag distinguishes blocks mapped to the same line. A valid matching entry gives a hit. On a read miss, the requested block replaces that line. With four empty lines, reads of blocks 1, 5, 1 all miss because both blocks compete for line 1, even though three other lines stay free.",
+    "cards": [
+      [
+        "What determines the cache line for block b in a direct-mapped cache with L lines?",
+        "The remainder of b divided by L."
+      ],
+      [
+        "What does a tag distinguish in a direct-mapped cache?",
+        "Different memory blocks assigned to the same line."
+      ],
+      [
+        "What must hold for a direct-mapped cache read to hit?",
+        "The selected line must be valid with a matching tag."
+      ],
+      [
+        "Which block is displaced when a read miss fills an occupied direct-mapped cache line?",
+        "The block currently in that line."
+      ]
+    ],
+    "task": "A byte-addressed machine reads addresses 0, 3, 16, 4, 0, 17 in order. Blocks hold four bytes, so block b covers addresses 4b through 4b + 3. Count read hits with four initially empty direct-mapped lines. Would eight lines change the result?",
+    "solution": "The block sequence is 0, 0, 4, 1, 0, 4. With four lines, blocks 0 and 4 evict each other, so only the second read hits. With eight lines they coexist. Reads two, five and six hit. Three misses remain, one per distinct block."
+  },
+  {
+    "id": "cs-os",
+    "title": "Operating Systems",
+    "semester": 4,
+    "requires": [
+      "cs-machine",
+      "cs-structures"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Round-robin_scheduling",
+    "lesson": "Round-robin scheduling gives each ready job up to one time slice, called a quantum. An unfinished job joins the back of the queue. A job that finishes early releases the processor immediately. With no switching cost, a quantum of 2 ms and jobs A and B needing 3 and 1 ms, A runs first for 2 ms, B finishes at 3 ms and A at 4 ms. Turnaround is completion time minus arrival time. Smaller quanta can improve responsiveness but cause more switches.",
+    "cards": [
+      [
+        "What limits one uninterrupted turn in round-robin scheduling?",
+        "The time quantum."
+      ],
+      [
+        "Which position does an unfinished ready job take when its round-robin quantum expires?",
+        "The back of the ready queue."
+      ],
+      [
+        "What happens to unused time when a round-robin job finishes before its quantum ends?",
+        "The next ready job can start immediately."
+      ],
+      [
+        "How is job turnaround time calculated?",
+        "Completion time minus arrival time."
+      ]
+    ],
+    "task": "Jobs A, B and C arrive at time zero in that queue order. They need 5, 2 and 3 ms of processor time and never block. With round-robin scheduling, a 2 ms quantum and free switches, find their completion times and mean turnaround.",
+    "solution": "The turns are A for 2, B for 2, C for 2, A for 2, C for 1 and A for 1 ms. The completion times are A at 10, B at 4 and C at 9 ms. Mean turnaround is 23/3 ms. The final time equals the total requested work."
   },
   {
     "id": "cs-databases",
@@ -244,9 +366,131 @@
     "solution": "At the optional position, NAME could start the optional name or follow its empty expansion. Consume one required NAME first. Then accept a period immediately or a second NAME followed by a period. The alternatives now begin differently and still permit exactly one or two names."
   },
   {
+    "id": "cs-low-level",
+    "title": "Tracing a Compiled Array Loop",
+    "semester": 4,
+    "requires": [
+      "cs-machine",
+      "cs-structures"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Assembly_language",
+    "lesson": "A compiler can implement an array traversal with a running pointer, a remaining count and an accumulator. A loop first tests for zero remaining elements. Otherwise it loads one element, updates the accumulator, advances the pointer by the element width and decrements the count before repeating. For two four-byte elements $6,9$ starting at address $400$, a sum loop starting at zero finishes with sum $15$, pointer $408$ and count zero. The final pointer can serve as an endpoint without being dereferenced.",
+    "cards": [
+      [
+        "What does the remaining count measure before an iteration of a counted array loop?",
+        "The number of elements still to process."
+      ],
+      [
+        "Which initial condition lets a pretested array loop skip all loads?",
+        "A remaining count of zero."
+      ],
+      [
+        "How does a running byte address advance to the next contiguous array element?",
+        "Add the element's size in bytes."
+      ],
+      [
+        "What does a running sum accumulator represent at the top of an array loop starting from zero?",
+        "The sum of the elements already processed."
+      ]
+    ],
+    "task": "A loop starts at byte address $800$ with four consecutive two-byte unsigned values $5,8,2,7$, count four and sum zero. It adds only even values, advances by one element and decrements the count each iteration. Give the effective load addresses, final sum and pointer. Explain what fails if the count test is moved after the first load for an empty input.",
+    "solution": "The loads read $800,802,804,806$. Only $8$ and $2$ contribute, giving $10$. The final pointer is $808$, one element past the last value. On empty input a load before the zero test tries to read an element that does not exist."
+  },
+  {
+    "id": "cs-computability",
+    "title": "Limits of Automated Program Analysis",
+    "semester": 4,
+    "requires": [
+      "cs-automata",
+      "cs-program-logic"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Rice%27s_theorem",
+    "lesson": "A semantic property of a program's recognized language depends only on the set of inputs it accepts. Rice's theorem rules out a total decision procedure for any nontrivial such property of unrestricted Turing machines. Nontrivial means that some recognizable language has the property and some lacks it. Accepting at least one word qualifies because machines recognizing the empty language and all words disagree. Having ten written states concerns the description itself and can be checked directly.",
+    "cards": [
+      [
+        "What determines a semantic property of a recognized language?",
+        "The set of accepted inputs alone."
+      ],
+      [
+        "What makes a property of recognizable languages nontrivial?",
+        "Some recognizable languages have it and others lack it."
+      ],
+      [
+        "What does Rice's theorem rule out for a nontrivial semantic property of unrestricted machine languages?",
+        "A decision procedure halting correctly on every description."
+      ],
+      [
+        "Which kind of machine feature can be checked by counting written states?",
+        "A syntactic feature of the description."
+      ]
+    ],
+    "task": "A proposed analyzer answers whether an arbitrary machine accepts exactly three words. Verify whether Rice's theorem applies. Compare this with deciding whether it accepts at least three distinct words within the first ten steps on each of five supplied inputs.",
+    "solution": "Exactly three words is semantic. A machine recognizing three fixed words satisfies it and a machine accepting nothing does not. Thus no total analyzer handles the first question. For the bounded question, simulate each supplied input for ten steps, retain accepted words in a set and compare its size with three. This always terminates."
+  },
+  {
+    "id": "cs-sequential",
+    "title": "A clocked controller for grouped events",
+    "semester": 4,
+    "requires": [
+      "cs-combinational"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Finite-state_machine",
+    "lesson": "A controller emits a pulse for every third accepted event. Use state $0,1,2$ for the number of events accumulated since the last pulse. A zero input holds the state and emits zero. A one input advances $0$ to $1$ or $1$ to $2$ without a pulse. From $2$ it returns to $0$ and emits one. Starting at zero, $1101$ produces $0001$. Two state bits suffice, with the unused word $11$ assigned a safe return to zero.",
+    "cards": [
+      [
+        "What history must a controller retain to pulse on every third accepted event?",
+        "The count of accepted events modulo three."
+      ],
+      [
+        "Which present state and input trigger the every-third-event pulse in the count-based controller?",
+        "Present count two and input one."
+      ],
+      [
+        "How many bits are needed at minimum to store a count modulo three?",
+        "Two."
+      ],
+      [
+        "What does an explicit transition from an unused controller code provide?",
+        "A defined recovery path back to a valid state."
+      ]
+    ],
+    "task": "Starting at count zero, trace $10111011$ through the every-third-event controller. Give the pulse word and final state. A register path needs $1\\,\\mathrm{ns}$ maximum clock-to-Q delay, $5\\,\\mathrm{ns}$ maximum next-state logic delay and $2\\,\\mathrm{ns}$ setup. With aligned clocks, find the minimum period for setup. Does this also guarantee hold?",
+    "solution": "Events occur at positions $1,3,4,5,7,8$. Pulses occur on the third and sixth events, giving $00010001$ and final state zero. The minimum period for setup is $1+5+2=8\\,\\mathrm{ns}$. Hold depends on the minimum path delay and hold requirement, neither supplied."
+  },
+  {
+    "id": "cs-memory",
+    "title": "Removing a conflict by changing the row stride",
+    "semester": 4,
+    "requires": [
+      "cs-machine"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Cache_placement_policies",
+    "lesson": "An array's row stride is the byte distance between consecutive row starts. Suppose a direct-mapped cache has four sets of eight bytes each. A matrix begins at address zero and has rows of $32$ bytes. The first entries of consecutive rows use blocks $0,4,8,\\ldots$, all in set zero. Padding each row by eight unused bytes changes the stride to $40$ bytes. The row starts then visit sets $0,1,2,3$ before repeating. The logical matrix is unchanged, although its storage grows.",
+    "cards": [
+      [
+        "What does the row stride of a matrix measure?",
+        "The byte difference between consecutive row starts."
+      ],
+      [
+        "Which stride in blocks sends consecutive row starts to the same set under ordinary modulo indexing?",
+        "Any integer multiple of the set count."
+      ],
+      [
+        "What does row padding add to a matrix layout?",
+        "Unused storage between consecutive logical rows."
+      ],
+      [
+        "How does adding one whole cache block to each row change its stride in blocks?",
+        "It increases the stride by one."
+      ]
+    ],
+    "task": "A direct-mapped cache starts empty and has eight sets with one sixteen-byte line each. A four-row matrix starts at byte zero. Read the first byte of each row in order three times. Compare row strides of $128$ and $144$ bytes. Count misses and total bytes fetched for each layout. State one cost of the padded design.",
+    "solution": "With stride $128$, the block numbers $0,8,16,24$ all select set zero, causing twelve misses and $12\\times16=192$ bytes fetched. With stride $144$, blocks $0,9,18,27$ select four different sets. The first pass incurs four misses and the next two hit, so $64$ bytes are fetched. Padding consumes extra storage, and the same improvement need not hold for another access pattern."
+  },
+  {
     "id": "cs-networks",
     "title": "Computer Networks",
-    "semester": 4,
+    "semester": 5,
     "requires": [
       "cs-os"
     ],
@@ -366,6 +610,129 @@
     "solution": "The first read of 7 forces the write before it. The later read cannot then see zero, so the history fails. With reversed values, place the write at time 3.5. The first read now sees zero and the second sees 7, and all effect instants lie within the calls."
   },
   {
+    "id": "cs-digital",
+    "title": "Synchronous Circuit Design",
+    "semester": 5,
+    "requires": [
+      "cs-sequential"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Finite-state_machine",
+    "lesson": "A synchronous controller can separate its present state from its next-state rule. A Moore controller's output depends only on the present state. A Mealy controller can use the current input as well. Consider a detector that reports each adjacent pair of ones, including overlapping pairs. A Mealy design needs a state bit $q$ recording the preceding input. For input $x$ use $q'=x$ and output $qx$ where juxtaposition means logical AND. Starting with $q=0$, input $111$ produces $011$ when outputs are sampled before each update.",
+    "cards": [
+      [
+        "What determines a Moore controller's output?",
+        "The current state alone."
+      ],
+      [
+        "What additional signal can a Mealy controller use directly when computing its output?",
+        "The current input."
+      ],
+      [
+        "Which state information suffices for a Mealy detector of two consecutive one bits?",
+        "Whether the preceding input was one."
+      ],
+      [
+        "What is an overlapping occurrence of a detected bit pattern?",
+        "A match sharing at least one input position with another match."
+      ]
+    ],
+    "task": "Design a Mealy controller that pulses on each transition from input one to input zero. Assume the preceding bit was zero before the input $11010010$. Derive a one-bit state rule, list the eight output bits and explain why a memoryless rule fails.",
+    "solution": "Keep the preceding bit in $q$, update $q'=x$, and emit $q\\land\\neg x$ before that update. The falling edges occur at positions three, five and eight, giving $00101001$. An input zero following zero must give a different output from a zero following one. A rule using only the present bit cannot distinguish them."
+  },
+  {
+    "id": "cs-complexity",
+    "title": "Complexity and Efficient Verification",
+    "semester": 5,
+    "requires": [
+      "cs-computability",
+      "cs-algorithms"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Vertex_cover",
+    "lesson": "A vertex cover of an undirected graph contains at least one endpoint of every edge. The decision version asks whether a cover of size at most $k$ exists. A proposed list is a short certificate. Check its distinct members and size, mark those vertices, then scan all edges for an unmarked pair. This takes linear time in vertices plus edges for a valid-length list with indexed vertices. A matching of disjoint edges gives a lower bound because each edge needs a separate selected endpoint.",
+    "cards": [
+      [
+        "Which condition must every edge satisfy under a vertex cover?",
+        "At least one endpoint belongs to the cover."
+      ],
+      [
+        "What certificate can demonstrate a yes instance of the vertex cover decision problem?",
+        "A list of at most the allowed number of vertices covering every edge."
+      ],
+      [
+        "How can a proposed vertex cover be checked after its vertices are marked?",
+        "Scan all edges for a pair of unmarked endpoints."
+      ],
+      [
+        "What lower bound does a matching of $m$ disjoint edges give on vertex cover size?",
+        "At least $m$ vertices."
+      ]
+    ],
+    "task": "An undirected graph has edges $AB,BC,CD,DE,EF,FA,BE$. Find a minimum vertex cover, prove that a smaller one cannot exist and explain why this certificate pair provides more evidence than a feasible cover alone.",
+    "solution": "The set $\\{A,C,E\\}$ covers every edge, including $BE$. The edges $AB,CD,EF$ share no endpoints, forcing at least three distinct vertices. The feasible set gives an upper bound and the matching gives the same lower bound, certifying optimality. A cover alone only shows feasibility at its size."
+  },
+  {
+    "id": "cs-datapath",
+    "title": "Diagnosing a missing control signal",
+    "semester": 5,
+    "requires": [
+      "cs-sequential",
+      "cs-machine"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Datapath",
+    "lesson": "Trace both the data value and the permission to store it. Suppose LD R3,2(R1) reads $R_1=30$ and word $32$ contains $12$. The address adder produces $32$, memory returns $12$ and a selector routes that value to the register input. Yet $R_3$ remains at its old value $7$ after the active edge. If the destination index really is three and timing is valid, inspect the register write enable. A low enable preserves the old value even with correct data at the input.",
+    "cards": [
+      [
+        "What two quantities should be traced at a register write port besides the incoming value?",
+        "The destination index and the write enable."
+      ],
+      [
+        "Which unit produces the location used by a base-plus-offset load?",
+        "The address adder."
+      ],
+      [
+        "What does a low write enable do to stored data at the active edge?",
+        "It preserves the old value."
+      ],
+      [
+        "Which load result should reach the register data input when the effective address is $32$ and word $32$ contains $12$?",
+        "$12$."
+      ]
+    ],
+    "task": "An instruction should load word $54$ into $R_2$. Memory returns $19$, the arithmetic result is $54$, and $R_2$ was $6$. The observed write port has destination two, enable high and incoming value $54$. Assuming timing is valid, predict the post-edge value, locate the likely fault and propose a second load that distinguishes a selector fault from a disabled write.",
+    "solution": "The edge records $54$. Memory contains the expected value but the write bus carries the address, pointing to incorrect writeback selection. Load a different address, say $61$, containing $7$ into a register initialized to $4$. A selector stuck on the address predicts $61$, while disabled writing preserves $4$. Correct execution would produce $7$."
+  },
+  {
+    "id": "cs-io",
+    "title": "Sizing a buffered acquisition path",
+    "semester": 5,
+    "requires": [
+      "cs-memory",
+      "cs-machine"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Double_buffering",
+    "lesson": "Double buffering gives a producer and a consumer separate storage regions. A device fills one while the processor works on the previous one. If filling takes $4$ ms and processing takes $3$ ms, the first block completes after $7$ ms. With switching costs ignored and enough input, a new completed block follows every $4$ ms. The two stages overlap across blocks, but the processor cannot consume a block before the device has finished writing it.",
+    "cards": [
+      [
+        "What does double buffering allow a producer and consumer to do simultaneously?",
+        "Fill one buffer and process the other."
+      ],
+      [
+        "Which stage determines the steady completion interval of two fully overlapped stages?",
+        "The slower stage."
+      ],
+      [
+        "Which event makes a filled input buffer ready for the processor?",
+        "The device completes writing it and transfers ownership."
+      ],
+      [
+        "How is first-block latency obtained from fill and processing times without prior overlap?",
+        "Add both stage durations."
+      ]
+    ],
+    "task": "A device fills a buffer in $6$ ms. Processing needs $9$ ms per buffer. Ten blocks must be handled without loss. Compare total time for one buffer and two buffers when the device can pause and switching is free. Would two buffers alone sustain continuous arrivals every $6$ ms indefinitely?",
+    "solution": "One buffer serializes both stages for $10(6+9)=150$ ms. Two buffers complete the first block at $15$ ms, then one every $9$ ms, so the tenth finishes at $15+9(9)=96$ ms. Continuous arrivals every six milliseconds would outrun processing. No finite buffer alone can absorb a sustained excess input rate."
+  },
+  {
     "id": "cs-distributed",
     "title": "Distributed Systems",
     "semester": 6,
@@ -457,6 +824,36 @@
     ],
     "task": "Three independently sampled files took 12, 19 and 21 ms on the old implementation and 10, 15 and 15 ms respectively on the new one. Estimate the mean time saved and its standard error. Would repeating just the first file ten times supply ten more independent files?",
     "solution": "The paired savings are 2, 4 and 6 ms. Their mean is 4 ms. Squared deviations sum to 8, giving sample variance 8/2 = 4 ms². The standard error is 2/√3 ≈ 1.15 ms. Rerunning one file measures variation on that input and leaves the independent file count at three."
+  },
+  {
+    "id": "cs-pipelines",
+    "title": "Auditing a proposed cycle budget",
+    "semester": 6,
+    "requires": [
+      "cs-datapath"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Instruction_pipelining",
+    "lesson": "A five-stage single-issue processor finishes one useful instruction per cycle after filling when nothing interrupts it. For $20$ completed instructions the ideal span is $24$ cycles. Suppose two load consumers each stall once and three branch misses each discard two younger slots. If these penalties never overlap, the trace takes $24+2+6=32$ cycles. Confirm the accounting with a stage chart before adding measured stall categories. Two counters can report the same blocked cycle, and discarded instructions do not contribute to useful completions.",
+    "cards": [
+      [
+        "Which instructions count toward useful throughput in a speculative pipeline?",
+        "Instructions whose results are committed."
+      ],
+      [
+        "What condition allows adding separate stall counts directly to an ideal cycle budget?",
+        "The counted penalty cycles are disjoint."
+      ],
+      [
+        "Which chart shows whether two reported delays occupied the same cycle?",
+        "A pipeline stage chart."
+      ],
+      [
+        "How do squashed instructions affect the count of useful completions?",
+        "They add no useful completions."
+      ]
+    ],
+    "task": "A five-stage single-issue core commits $40$ instructions from an empty pipeline. Its load-stall counter reports six cycles, its port-stall counter four cycles and the two counters overlap for three cycles. Two additional branch misses each waste two distinct cycles outside these stalls. Predict total cycles and elapsed time at $500$ MHz. A redesign eliminates port stalls but lengthens the period to $2.2$ ns. Compare runtimes if all load stalls remain.",
+    "solution": "The baseline is $44$ cycles. Load and port penalties cover $6+4-3=7$ cycles. Branch misses add four, for $55$ cycles at $2$ ns each or $110$ ns. Removing port stalls leaves $44+6+4=54$ cycles. The redesign takes $54(2.2)=118.8$ ns. It saves one cycle and costs $8.8$ ns on this trace."
   },
   {
     "id": "cs-flow",
@@ -832,158 +1229,5 @@
     ],
     "task": "A thesis compares two implementations of a scheduler. The prespecified acceptable mean runtime difference is strictly between −2 and 2 ms. Use two one-sided tests at 5% under a continuous model. Study A gives a 90% interval from −2.4 to 0.3 ms. Study B gives one from 0.2 to 1.6 ms. Which supports equivalence? Address the role of zero.",
     "solution": "Study B supports equivalence because both endpoints lie strictly inside the prespecified limits. Its interval excludes zero, which is compatible with a small real difference. Study A includes zero but extends below −2 ms. It leaves an unacceptable effect plausible and cannot establish equivalence."
-  },
-  {
-    "id": "cs-digital",
-    "title": "Synchronous Circuit Design",
-    "semester": 2,
-    "requires": [
-      "computer-science"
-    ],
-    "source": "https://en.wikipedia.org/wiki/Finite-state_machine",
-    "lesson": "A synchronous controller can separate its present state from its next-state rule. A Moore controller's output depends only on the present state. A Mealy controller can use the current input as well. Consider a detector that reports each adjacent pair of ones, including overlapping pairs. A Mealy design needs a state bit $q$ recording the preceding input. For input $x$ use $q'=x$ and output $qx$ where juxtaposition means logical AND. Starting with $q=0$, input $111$ produces $011$ when outputs are sampled before each update.",
-    "cards": [
-      [
-        "What determines a Moore controller's output?",
-        "The current state alone."
-      ],
-      [
-        "What additional signal can a Mealy controller use directly when computing its output?",
-        "The current input."
-      ],
-      [
-        "Which state information suffices for a Mealy detector of two consecutive one bits?",
-        "Whether the preceding input was one."
-      ],
-      [
-        "What is an overlapping occurrence of a detected bit pattern?",
-        "A match sharing at least one input position with another match."
-      ]
-    ],
-    "task": "Design a Mealy controller that pulses on each transition from input one to input zero. Assume the preceding bit was zero before the input $11010010$. Derive a one-bit state rule, list the eight output bits and explain why a memoryless rule fails.",
-    "solution": "Keep the preceding bit in $q$, update $q'=x$, and emit $q\\land\\neg x$ before that update. The falling edges occur at positions three, five and eight, giving $00101001$. An input zero following zero must give a different output from a zero following one. A rule using only the present bit cannot distinguish them."
-  },
-  {
-    "id": "cs-low-level",
-    "title": "Tracing a Compiled Array Loop",
-    "semester": 3,
-    "requires": [
-      "cs-architecture",
-      "cs-structures"
-    ],
-    "source": "https://en.wikipedia.org/wiki/Assembly_language",
-    "lesson": "A compiler can implement an array traversal with a running pointer, a remaining count and an accumulator. A loop first tests for zero remaining elements. Otherwise it loads one element, updates the accumulator, advances the pointer by the element width and decrements the count before repeating. For two four-byte elements $6,9$ starting at address $400$, a sum loop starting at zero finishes with sum $15$, pointer $408$ and count zero. The final pointer can serve as an endpoint without being dereferenced.",
-    "cards": [
-      [
-        "What does the remaining count measure before an iteration of a counted array loop?",
-        "The number of elements still to process."
-      ],
-      [
-        "Which initial condition lets a pretested array loop skip all loads?",
-        "A remaining count of zero."
-      ],
-      [
-        "How does a running byte address advance to the next contiguous array element?",
-        "Add the element's size in bytes."
-      ],
-      [
-        "What does a running sum accumulator represent at the top of an array loop starting from zero?",
-        "The sum of the elements already processed."
-      ]
-    ],
-    "task": "A loop starts at byte address $800$ with four consecutive two-byte unsigned values $5,8,2,7$, count four and sum zero. It adds only even values, advances by one element and decrements the count each iteration. Give the effective load addresses, final sum and pointer. Explain what fails if the count test is moved after the first load for an empty input.",
-    "solution": "The loads read $800,802,804,806$. Only $8$ and $2$ contribute, giving $10$. The final pointer is $808$, one element past the last value. On empty input a load before the zero test tries to read an element that does not exist."
-  },
-  {
-    "id": "cs-program-logic",
-    "title": "Formal Specifications and Countermodels",
-    "semester": 2,
-    "requires": [
-      "discrete"
-    ],
-    "source": "https://en.wikipedia.org/wiki/First-order_logic",
-    "lesson": "A specification over a finite domain can be checked by searching for a countermodel, an interpretation making the premises true and the proposed conclusion false. A requirement $\\forall x\\exists y\\,R(x,y)$ allows a different witness for each $x$. A stronger requirement $\\exists y\\forall x\\,R(x,y)$ asks for one shared witness. If each of two jobs is assigned only to its own distinct worker, the first formula holds and the second fails. Interchanging quantifiers changes the rule being enforced.",
-    "cards": [
-      [
-        "What is a countermodel to a proposed logical consequence?",
-        "An interpretation satisfying every premise while falsifying the conclusion."
-      ],
-      [
-        "Which quantifier order allows an existential witness to depend on a preceding universal variable?",
-        "A universal quantifier followed by an existential quantifier."
-      ],
-      [
-        "What does a shared existential witness establish for a following universal claim?",
-        "One choice works for every value of the universal variable."
-      ],
-      [
-        "How can a universal statement about a finite domain be refuted?",
-        "Exhibit a domain element that fails its predicate."
-      ]
-    ],
-    "task": "Three tasks have eligible worker sets $\\{A,B\\},\\{B,C\\},\\{A,C\\}$. Compare the claims that each task has an eligible worker and that one worker is eligible for all tasks. Find the smallest number of eligibility additions making the second claim true and justify minimality.",
-    "solution": "Each set is nonempty, proving the first claim. The three-way intersection is empty, refuting the second. Adding B to the third set makes B eligible everywhere. At least one addition is necessary because the original intersection is empty, so this single change is minimal."
-  },
-  {
-    "id": "cs-computability",
-    "title": "Limits of Automated Program Analysis",
-    "semester": 4,
-    "requires": [
-      "cs-automata",
-      "cs-program-logic"
-    ],
-    "source": "https://en.wikipedia.org/wiki/Rice%27s_theorem",
-    "lesson": "A semantic property of a program's recognized language depends only on the set of inputs it accepts. Rice's theorem rules out a total decision procedure for any nontrivial such property of unrestricted Turing machines. Nontrivial means that some recognizable language has the property and some lacks it. Accepting at least one word qualifies because machines recognizing the empty language and all words disagree. Having ten written states concerns the description itself and can be checked directly.",
-    "cards": [
-      [
-        "What determines a semantic property of a recognized language?",
-        "The set of accepted inputs alone."
-      ],
-      [
-        "What makes a property of recognizable languages nontrivial?",
-        "Some recognizable languages have it and others lack it."
-      ],
-      [
-        "What does Rice's theorem rule out for a nontrivial semantic property of unrestricted machine languages?",
-        "A decision procedure halting correctly on every description."
-      ],
-      [
-        "Which kind of machine feature can be checked by counting written states?",
-        "A syntactic feature of the description."
-      ]
-    ],
-    "task": "A proposed analyzer answers whether an arbitrary machine accepts exactly three words. Verify whether Rice's theorem applies. Compare this with deciding whether it accepts at least three distinct words within the first ten steps on each of five supplied inputs.",
-    "solution": "Exactly three words is semantic. A machine recognizing three fixed words satisfies it and a machine accepting nothing does not. Thus no total analyzer handles the first question. For the bounded question, simulate each supplied input for ten steps, retain accepted words in a set and compare its size with three. This always terminates."
-  },
-  {
-    "id": "cs-complexity",
-    "title": "Complexity and Efficient Verification",
-    "semester": 5,
-    "requires": [
-      "cs-computability",
-      "cs-algorithms"
-    ],
-    "source": "https://en.wikipedia.org/wiki/Vertex_cover",
-    "lesson": "A vertex cover of an undirected graph contains at least one endpoint of every edge. The decision version asks whether a cover of size at most $k$ exists. A proposed list is a short certificate. Check its distinct members and size, mark those vertices, then scan all edges for an unmarked pair. This takes linear time in vertices plus edges for a valid-length list with indexed vertices. A matching of disjoint edges gives a lower bound because each edge needs a separate selected endpoint.",
-    "cards": [
-      [
-        "Which condition must every edge satisfy under a vertex cover?",
-        "At least one endpoint belongs to the cover."
-      ],
-      [
-        "What certificate can demonstrate a yes instance of the vertex cover decision problem?",
-        "A list of at most the allowed number of vertices covering every edge."
-      ],
-      [
-        "How can a proposed vertex cover be checked after its vertices are marked?",
-        "Scan all edges for a pair of unmarked endpoints."
-      ],
-      [
-        "What lower bound does a matching of $m$ disjoint edges give on vertex cover size?",
-        "At least $m$ vertices."
-      ]
-    ],
-    "task": "An undirected graph has edges $AB,BC,CD,DE,EF,FA,BE$. Find a minimum vertex cover, prove that a smaller one cannot exist and explain why this certificate pair provides more evidence than a feasible cover alone.",
-    "solution": "The set $\\{A,C,E\\}$ covers every edge, including $BE$. The edges $AB,CD,EF$ share no endpoints, forcing at least three distinct vertices. The feasible set gives an upper bound and the matching gives the same lower bound, certifying optimality. A cover alone only shows feasibility at its size."
   }
 ]

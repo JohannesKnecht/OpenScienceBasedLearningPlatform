@@ -4,6 +4,90 @@
     "outcome": "Resolve distributed loads, joint forces and contact reactions on isolated bodies.",
     "units": [
       {
+        "id": "isolation",
+        "title": "Choosing a body and its boundary",
+        "source": "https://en.wikipedia.org/wiki/Free_body_diagram",
+        "lesson": "A free-body diagram isolates one body or assembly and shows the external actions crossing its boundary. Two blocks stacked on a table weigh $20$ and $50$ N. For the upper $20$ N block alone, the contact from below balances $20$ N. For the combined stack, the contact between blocks is internal. The table supports $70$ N. Including the lower block’s upward force on the upper block again would count an internal interaction as an external load.",
+        "cards": [
+          [
+            "What interactions belong on a free-body diagram of an entire assembly?",
+            "Interactions between the assembly and its surroundings."
+          ],
+          [
+            "How do internal contact pairs affect the net force on an isolated assembly?",
+            "They cancel in equal and opposite pairs."
+          ]
+        ],
+        "task": "A platform weighs $90$ N and supports a stationary package weighing $140$ N. A separate overhead cable pulls the package vertically upward with $30$ N. Treat package and platform as one body. Enter the upward floor reaction in N.",
+        "answers": [
+          "200"
+        ],
+        "solution": "Their combined weight is $90+140=230$ N. The overhead cable crosses the chosen boundary and supplies $30$ N. Force balance leaves $230-30=200$ N at the floor."
+      },
+      {
+        "id": "components",
+        "title": "Resolving an inclined force",
+        "source": "https://en.wikipedia.org/wiki/Force",
+        "lesson": "A scalar component is the signed projection of a force on a chosen unit axis. For magnitude $F$ at angle $\\theta$ counterclockwise from positive horizontal, components are $F\\cos\\theta$ and $F\\sin\\theta$. A $100$ N pull at $150^\\circ$ contributes about $-86.6$ N horizontally and $50$ N vertically. Opposite signs on different axes represent directions, not different force magnitudes. Recombining squared components must recover $F^2$ for perpendicular axes.",
+        "cards": [
+          [
+            "Which projection gives a signed force component on a unit axis?",
+            "The dot product of force with the axis unit vector."
+          ],
+          [
+            "What magnitude follows from perpendicular planar force components $F_x,F_y$?",
+            "$\\sqrt{F_x^2+F_y^2}$."
+          ]
+        ],
+        "task": "A pin feels a $100$ N pull directed three units left and four up. Another force acts $30$ N right. Enter the magnitude in N of the third force needed for equilibrium, to one decimal place.",
+        "answers": [
+          "85.4"
+        ],
+        "solution": "Components of the first pull are $(-60,80)$ N. The combined force is $(-30,80)$ N. Its opposite has magnitude $\\sqrt{30^2+80^2}\\approx85.4$ N."
+      },
+      {
+        "id": "space-cable",
+        "title": "Cable directions from surveyed points",
+        "source": "https://en.wikipedia.org/wiki/Unit_vector",
+        "lesson": "A unit direction vector points from the force application point toward the other cable end and has length one. Subtract the endpoint coordinates in that order, then divide by the distance. For a cable from $(1,0,2)$ to $(3,3,8)$ metres, the displacement $(2,3,6)$ has length $7$ m. A $350$ N tension therefore applies $(100,150,300)$ N to the first point. Reversing endpoints reverses every component.",
+        "cards": [
+          [
+            "How is a displacement vector normalized to define a cable direction?",
+            "Divide it by its Euclidean length."
+          ],
+          [
+            "Which way does a taut cable pull on an attached point?",
+            "Toward the opposite end along the cable."
+          ]
+        ],
+        "task": "A cable runs from point $(2,1,1)$ to anchor $(5,-3,13)$ in metres. Its upward component must equal $480$ N. Enter the required cable tension in N.",
+        "answers": [
+          "520"
+        ],
+        "solution": "The displacement $(3,-4,12)$ has length $13$. The vertical fraction is $12/13$, so $T=480(13/12)=520$ N. The negative second coordinate affects direction only."
+      },
+      {
+        "id": "two-force",
+        "title": "Recognizing axial members",
+        "source": "https://en.wikipedia.org/wiki/Statics",
+        "lesson": "A two-force member is a body in equilibrium under forces at only two points with no other applied actions. Zero net force makes the end forces equal and opposite. Zero turning effect requires that they share a line of action, the straight line along each force. Even a bent weightless link with only two end pins transmits force along the line between those pins. Attaching a third load generally removes this shortcut.",
+        "cards": [
+          [
+            "Which geometric condition must the two end forces of an equilibrated two-force member satisfy?",
+            "Their lines of action must coincide."
+          ],
+          [
+            "What additional loading invalidates a pure two-force assumption for a pin-ended link?",
+            "A separate applied force at a third point."
+          ]
+        ],
+        "task": "The pins of a bent link differ by $5$ cm horizontally and $12$ cm vertically. The weightless link carries only end forces. One has vertical component magnitude $72$ N. Enter the horizontal component magnitude in N.",
+        "answers": [
+          "30"
+        ],
+        "solution": "The force follows the line joining the pins regardless of the bend. Its component magnitudes are in ratio $5:12$, so the horizontal component is $72(5/12)=30$ N."
+      },
+      {
         "id": "pin-joint",
         "title": "Forces at a pin joint",
         "source": "https://en.wikipedia.org/wiki/Truss",
@@ -23,6 +107,48 @@
           "250"
         ],
         "solution": "The inclined length is $5$ m. Only that tie lifts the load, so $3T/5=150$ and $T=250$ N. The other tie balances $200$ N horizontally."
+      },
+      {
+        "id": "signed-moment",
+        "title": "Computing a moment without a lever-arm sketch",
+        "source": "https://en.wikipedia.org/wiki/Torque",
+        "lesson": "The signed planar moment measures turning effect about a point. Choose counterclockwise positive and a position vector $(x,y)$ from that point to the force. Then $M=xF_y-yF_x$. A force $(30,20)$ N at $(0.4,0.1)$ m gives $0.4(20)-0.1(30)=5$ N·m. The two components turn in opposite senses. Sliding the application point along the force line leaves the moment unchanged because the added position is parallel to the force.",
+        "cards": [
+          [
+            "What signed planar moment follows from position $(x,y)$ and force $(F_x,F_y)$ with counterclockwise positive?",
+            "$xF_y-yF_x$."
+          ],
+          [
+            "How does moving a force along its own line affect its external moment about a fixed point?",
+            "The moment remains unchanged."
+          ]
+        ],
+        "task": "A force of $(50,-40)$ N acts at $(-0.2,0.3)$ m relative to a pivot. Enter signed moment in N·m with counterclockwise positive.",
+        "answers": [
+          "-7"
+        ],
+        "solution": "The vertical component gives $(-0.2)(-40)=8$ N·m and the horizontal component gives $-0.3(50)=-15$ N·m. Net moment is $-7$ N·m."
+      },
+      {
+        "id": "axis-torque",
+        "title": "Moment about an inclined axis",
+        "source": "https://en.wikipedia.org/wiki/Torque",
+        "lesson": "The moment vector about a point is $\\mathbf M=\\mathbf r\\times\\mathbf F$, with position $\\mathbf r$ measured from that point. To find the turning effect about an axis through it, project $\\mathbf M$ onto the axis unit vector. For $\\mathbf r=(2,0,0)$ m and $\\mathbf F=(0,5,4)$ N, the moment is $(0,-8,10)$ N·m. About the positive vertical third axis only $10$ N·m contributes. Shifting the reference point along that axis leaves the projection unchanged.",
+        "cards": [
+          [
+            "How is the signed moment about a specified axis obtained from a moment vector at a point on it?",
+            "Take the dot product with the directed axis unit vector."
+          ],
+          [
+            "Which position vector enters the force moment cross product about a chosen point?",
+            "The vector from the reference point to the force application point."
+          ]
+        ],
+        "task": "A force $(0,6,8)$ N acts at $(0.5,0,0)$ m relative to a pivot. Enter its signed moment in N·m about the directed unit axis $(0,0.8,0.6)$ through the pivot.",
+        "answers": [
+          "-1.4"
+        ],
+        "solution": "The cross product gives $(0,-4,3)$ N·m. Its projection is $0.8(-4)+0.6(3)=-1.4$ N·m. Reversing the axis would reverse the sign."
       },
       {
         "id": "couple",
@@ -46,6 +172,49 @@
         "solution": "The original force turns the hub clockwise. The translated force passes through the centre, so the couple must supply $-75(0.24)=-18$ N·m."
       },
       {
+        "id": "constraints",
+        "title": "Translating support geometry into reactions",
+        "source": "https://en.wikipedia.org/wiki/Structural_support",
+        "lesson": "A frictionless roller transmits one force normal to its supporting surface. An ideal planar pin can supply horizontal and vertical reactions while allowing rotation. A planar clamp can additionally supply a resisting moment. A weightless cantilever extends $2$ m from its clamp and carries $15$ N down at the tip. Equilibrium needs $15$ N upward and $30$ N·m counterclockwise at the clamp. A pin alone at the same location cannot furnish that resisting moment.",
+        "cards": [
+          [
+            "Which direction fixes a frictionless roller reaction?",
+            "The normal to its contact surface."
+          ],
+          [
+            "Which extra action can a planar clamp supply that an ideal pin cannot?",
+            "A resisting moment."
+          ]
+        ],
+        "task": "A horizontal beam is pinned on the left. At the right a smooth roller force points up and left at $30^\\circ$ from vertical. Moment balance requires its vertical component to be $90$ N. With no other horizontal forces, enter the rightward pin reaction in N to one decimal place.",
+        "answers": [
+          "52.0",
+          "52"
+        ],
+        "solution": "The roller force has horizontal magnitude $90\\tan30^\\circ\\approx51.96$ N leftward. The pin must supply the same magnitude rightward. The full roller force is greater than either component."
+      },
+      {
+        "id": "independence",
+        "title": "When three equations are insufficient",
+        "source": "https://en.wikipedia.org/wiki/Static_indeterminacy",
+        "lesson": "Static determinacy means equilibrium equations alone uniquely determine the unknown reactions or internal forces for a stable configuration. A planar rigid body has at most three independent equilibrium equations. Three vertical rollers supply three unknown magnitudes, yet their forces cannot restrain horizontal translation. Even under purely vertical loads, only vertical and moment balance constrain the three reactions. Checking directions and possible free motions is therefore as important as counting unknowns.",
+        "cards": [
+          [
+            "What distinguishes a statically determinate reaction system on a stable rigid body?",
+            "Equilibrium alone uniquely determines its reactions."
+          ],
+          [
+            "How many independent scalar equilibrium equations can one general planar rigid body supply?",
+            "Three."
+          ]
+        ],
+        "task": "Three vertical rollers support a horizontal beam at $x=0,2,4$ m. A $120$ N downward force acts at $2$ m. A separate measurement gives $50$ N upward at the middle. Enter the right roller force in N.",
+        "answers": [
+          "35"
+        ],
+        "solution": "The outer supports carry $120-50=70$ N together. Taking moments about the middle makes their reactions equal, so each carries $35$ N. Without that measurement their sum would depend on the unknown middle force."
+      },
+      {
         "id": "load-centroid",
         "title": "Replacing a distributed load",
         "source": "https://en.wikipedia.org/wiki/Structural_load",
@@ -67,6 +236,132 @@
         "solution": "Split the diagram into a $10$ kN rectangle at $2.5$ m and a $15$ kN triangle at $10/3$ m. Their moments sum to $25+50=75$ kN·m."
       },
       {
+        "id": "piecewise",
+        "title": "Loads that change direction",
+        "source": "https://en.wikipedia.org/wiki/Structural_load",
+        "lesson": "The signed resultant of parallel distributed forces is the algebraic area of their load diagram. When upward and downward areas cancel, retain the first moment before trying to locate an equivalent force. A downward $4$ N/m over $0$ to $2$ m and an upward $4$ N/m over $2$ to $4$ m give forces $-8$ and $8$ N at $1$ and $3$ m. Their net force is zero, yet moment is $16$ N·m counterclockwise. A pure couple remains.",
+        "cards": [
+          [
+            "What equivalent loading remains when parallel forces have zero algebraic area but a nonzero first moment?",
+            "A pure couple."
+          ],
+          [
+            "Which division becomes impossible when the signed resultant of a distributed load vanishes?",
+            "Dividing the first moment by the resultant to locate its line of action."
+          ]
+        ],
+        "task": "A beam carries $6$ kN/m upward from $x=0$ to $2$ m and $4$ kN/m downward from $x=2$ to $5$ m. Enter the signed net moment about zero in kN·m with counterclockwise positive.",
+        "answers": [
+          "-30"
+        ],
+        "solution": "The upward force is $12$ kN at $1$ m and the downward force is $12$ kN at $3.5$ m. Net moment is $12(1)-12(3.5)=-30$ kN·m, independent of pivot because net force vanishes."
+      },
+      {
+        "id": "cut",
+        "title": "Tracing force through a section",
+        "source": "https://en.wikipedia.org/wiki/Shear_and_moment_diagram",
+        "lesson": "An internal resultant replaces the action of material removed by an imaginary section cut. On a planar beam the cut can transmit axial force, transverse shear and a bending moment. Retain the rightmost $1.5$ m of a cantilever with only a $20$ N downward tip load. Its left cut must supply $20$ N up and $30$ N·m counterclockwise. The removed part receives the opposite actions. These forces are internal to the full beam yet external to each isolated piece.",
+        "cards": [
+          [
+            "What three actions can an ordinary planar beam section transmit across a cut?",
+            "Axial force, transverse shear and bending moment."
+          ],
+          [
+            "How are corresponding internal resultants related on opposite faces of a section cut?",
+            "They are equal and opposite in a common coordinate frame."
+          ]
+        ],
+        "task": "A $2$ m outboard beam segment carries $3$ kN/m downward throughout and a clockwise tip couple of $4$ kN·m. Its left cut supplies equilibrium. Enter the signed cut moment in kN·m with counterclockwise positive.",
+        "answers": [
+          "10"
+        ],
+        "solution": "The distributed load gives $6$ kN acting $1$ m from the cut. Its clockwise moment and the tip couple add to $10$ kN·m. The cut must supply $+10$ kN·m."
+      },
+      {
+        "id": "hinged",
+        "title": "Separating a frame at an internal hinge",
+        "source": "https://en.wikipedia.org/wiki/Hinge",
+        "lesson": "An ideal internal hinge transfers forces between connected bodies while permitting relative rotation and transferring no moment. Separating a frame at the hinge exposes a force pair. A weightless horizontal arm pinned to a frame at its left end and supported vertically $3$ m to the right carries $90$ N at $1$ m. Moment balance gives $30$ N from the right support. The hinge supplies $60$ N upward on the arm and therefore $60$ N downward on the adjoining frame.",
+        "cards": [
+          [
+            "Which action must vanish at an ideal internal hinge between planar members?",
+            "The transmitted moment."
+          ],
+          [
+            "What benefit follows from taking moments about an internal hinge after separating a frame?",
+            "Both unknown hinge force components drop out."
+          ]
+        ],
+        "task": "A weightless horizontal arm is hinged on the left and supported vertically $4$ m away. A $200$ N downward force acts $3$ m from the hinge. Taking upward positive, enter the vertical force the arm applies to the adjoining frame in N.",
+        "answers": [
+          "-50"
+        ],
+        "solution": "The vertical support supplies $200(3)/4=150$ N upward. The hinge supplies the other $50$ N to the arm. The arm pushes the frame downward with $50$ N."
+      },
+      {
+        "id": "zero-force",
+        "title": "Recognizing unloaded truss members",
+        "source": "https://en.wikipedia.org/wiki/Truss",
+        "lesson": "A zero-force member carries no axial load under the particular loading pattern being analyzed. At an unloaded pin connecting two collinear members and one noncollinear member, only the third force can have a component normal to the common line. It must vanish. If that joint subsequently receives a $50$ N transverse load and the inclined member is at $30^\\circ$, it must carry $100$ N. A zero result in one case is insufficient reason to remove the member.",
+        "cards": [
+          [
+            "Which truss member vanishes in force at an unloaded unsupported three-member joint with two collinear members?",
+            "The noncollinear member."
+          ],
+          [
+            "What does the designation zero-force member depend on besides joint geometry?",
+            "The current loading and support conditions."
+          ]
+        ],
+        "task": "A joint joins two horizontal members and a diagonal rising to the right at $30^\\circ$. An upward $80$ N load now acts there. Taking member tension positive, enter signed diagonal force in N.",
+        "answers": [
+          "-160"
+        ],
+        "solution": "Horizontal members cannot oppose the upward load. A tensile diagonal would pull upward, so the member must push. Vertical balance gives $T\\sin30^\\circ=-80$ N and $T=-160$ N."
+      },
+      {
+        "id": "section-method",
+        "title": "Extracting one force from a truss cut",
+        "source": "https://en.wikipedia.org/wiki/Truss",
+        "lesson": "The method of sections isolates part of a truss by cutting members and exposing their axial forces. To find one of three cut forces, take moments about the intersection of the other two lines of action. If the known actions create $48$ kN·m clockwise and the target force line lies $3$ m from the intersection, its magnitude is $16$ kN. If all three lines meet at the chosen point, the moment equation cannot distinguish them.",
+        "cards": [
+          [
+            "Which moment centre directly eliminates two intersecting unknown truss forces from a section equation?",
+            "The intersection of their lines of action."
+          ],
+          [
+            "What geometry prevents the same moment equation from determining a third cut force?",
+            "The third force line also passes through the moment centre."
+          ]
+        ],
+        "task": "A left truss section has an upward reaction of $35$ kN acting $4$ m left of point P. A $20$ kN load acts downward $1$ m left of P. Two cut members pass through P. The top chord runs horizontally $3$ m above P and tension would pull right. Enter signed chord force in kN with tension positive.",
+        "answers": [
+          "-40"
+        ],
+        "solution": "Known moments about P sum to $-35(4)+20(1)=-120$ kN·m. A rightward chord force $T$ adds $-3T$. Solving $-120-3T=0$ gives $T=-40$ kN, hence compression."
+      },
+      {
+        "id": "lever",
+        "title": "Tracing a force through two levers",
+        "source": "https://en.wikipedia.org/wiki/Mechanical_advantage",
+        "lesson": "Mechanical advantage is output force divided by input force for a specified machine configuration. For a weightless pivoted lever, equal opposing moments give an ideal force ratio equal to input arm divided by output arm, using perpendicular arms. A $40$ N input at $0.30$ m drives a link at $0.10$ m with $120$ N. A second lever multiplying that link force by two delivers $240$ N. Correct moment arms must be evaluated at the current angles.",
+        "cards": [
+          [
+            "How is force mechanical advantage defined?",
+            "Output force magnitude divided by input force magnitude."
+          ],
+          [
+            "How do successive ideal lever force ratios combine when one output directly drives the next input?",
+            "Multiply the force ratios."
+          ]
+        ],
+        "task": "A $60$ N input acts at $30^\\circ$ to a radial lever arm of length $0.4$ m. A perpendicular link acts $0.1$ m from the same pivot. The next lever multiplies link force by three. Enter final output force in N.",
+        "answers": [
+          "360"
+        ],
+        "solution": "Input moment is $60(0.4)\\sin30^\\circ=12$ N·m. The link carries $12/0.1=120$ N. Multiplying by three gives $360$ N, half the result from incorrectly using the full first arm."
+      },
+      {
         "id": "contact",
         "title": "Sticking and impending sliding",
         "source": "https://en.wikipedia.org/wiki/Friction",
@@ -86,6 +381,91 @@
           "0.45"
         ],
         "solution": "Vertical balance leaves $N=100-20=80$ N. Sticking demands $\\mu_s N\\ge36$ N, hence $\\mu_s\\ge36/80=0.45$."
+      },
+      {
+        "id": "incline",
+        "title": "Static equilibrium on a slope",
+        "source": "https://en.wikipedia.org/wiki/Inclined_plane",
+        "lesson": "The friction angle $\\phi=\\arctan\\mu_s$ gives the maximum inclination of a rough contact resultant away from its normal in the dry friction model. On a slope of angle $\\beta$, gravity alone demands tangential force $W\\sin\\beta$ and normal force $W\\cos\\beta$ for weight $W$. Their ratio is $\\tan\\beta$. A block at grade $0.3$ can therefore stick with $\\mu_s=0.4$ if tipping is excluded. Applying a force with a normal component changes the ratio.",
+        "cards": [
+          [
+            "What is the limiting contact-resultant angle from the normal for static friction coefficient $\\mu_s$?",
+            "$\\arctan\\mu_s$."
+          ],
+          [
+            "Which ratio of downslope weight component to normal weight component occurs on an incline of angle $\\beta$?",
+            "$\\tan\\beta$."
+          ]
+        ],
+        "task": "A $500$ N block rests on a ramp with $\\sin\\beta=0.6$ and $\\cos\\beta=0.8$. The static coefficient is $0.5$. Assume no tipping. Enter the smallest upslope pull parallel to the ramp that prevents downward sliding in N.",
+        "answers": [
+          "100"
+        ],
+        "solution": "Downslope weight is $300$ N and the normal force is $400$ N. Limiting friction supplies $0.5(400)=200$ N uphill. A pull of $100$ N completes the balance."
+      },
+      {
+        "id": "tipping",
+        "title": "Which limit is reached first?",
+        "source": "https://en.wikipedia.org/wiki/Torque",
+        "lesson": "The tipping threshold occurs when the resultant normal force reaches the edge of a support footprint. A horizontal push $P$ at height $h$ on a centred block of width $b$ and weight $W$ produces moment $Ph$. At tipping this equals $Wb/2$. For $W=200$ N, $b=0.6$ m and $h=1$ m, tipping begins at $60$ N. At friction coefficient $0.2$, sliding begins at $40$ N and occurs first.",
+        "cards": [
+          [
+            "Which contact condition marks incipient tipping of an unanchored block?",
+            "The normal resultant reaches the support edge."
+          ],
+          [
+            "How does the horizontal push required for tipping vary with application height at fixed weight and width?",
+            "Inversely with height."
+          ]
+        ],
+        "task": "A centred block is $0.8$ m wide in the push direction. Its static friction coefficient is $0.5$. A horizontal push starts from zero. Enter the height in metres giving equal predicted sliding and tipping thresholds.",
+        "answers": [
+          "0.8",
+          "0.80"
+        ],
+        "solution": "Set $Wb/(2h)=\\mu_s W$. Cancelling weight gives $h=b/(2\\mu_s)=0.8$ m. A higher application point would make tipping occur first."
+      },
+      {
+        "id": "belt",
+        "title": "Distributed friction around a drum",
+        "source": "https://en.wikipedia.org/wiki/Capstan_equation",
+        "lesson": "The wrap angle $\\theta$ is the total contact angle of a flexible line around a drum, measured in radians. A short arc $d\\theta$ carries normal force approximately $T\\,d\\theta$ for local tension $T$. At impending slip, $dT=\\mu_s T\\,d\\theta$. Integrating gives limiting tight-to-slack tension ratio $e^{\\mu_s\\theta}$. At $\\mu_s=0.2$ and $\\theta=\\pi$, this is about $1.87$. A stationary line below the limit can sustain a smaller ratio.",
+        "cards": [
+          [
+            "Which angle enters the exponent in the capstan tension ratio?",
+            "The total wrap angle in radians."
+          ],
+          [
+            "What contact state makes the ideal capstan tension bound an equality?",
+            "Impending slip throughout the contact arc."
+          ]
+        ],
+        "task": "A line has tensions $150$ N and $50$ N on a fixed drum. With wrap angle $2\\pi$ radians, enter the minimum static friction coefficient rounded to three decimal places.",
+        "answers": [
+          "0.175"
+        ],
+        "solution": "No slip requires $3\\le e^{2\\pi\\mu_s}$. Taking logarithms gives $\\mu_s\\ge\\ln3/(2\\pi)\\approx0.17485$. Rounded to three decimals this is $0.175$."
+      },
+      {
+        "id": "virtual-work",
+        "title": "Equilibrium from permitted motion",
+        "source": "https://en.wikipedia.org/wiki/Virtual_work",
+        "lesson": "A virtual displacement is an imagined infinitesimal motion satisfying the current geometric constraints. In equilibrium the total work of applied forces over such motions vanishes when ideal constraint reactions do no work. A lever input moving $3$ mm along its force while output moves $1$ mm against a $90$ N resistance gives $3F-90(1)=0$ in N·mm, so $F=30$ N. Use displacement ratios evaluated at the configuration of interest.",
+        "cards": [
+          [
+            "What geometric restriction must a virtual displacement satisfy?",
+            "It must be compatible with the current constraints."
+          ],
+          [
+            "Which ideal reactions vanish from a virtual-work balance?",
+            "Reactions doing zero work in every permitted virtual motion."
+          ]
+        ],
+        "task": "In a frictionless linkage a positive infinitesimal input rotation $\\delta\\theta$ gives output lift $0.04\\delta\\theta$ metres and spring extension $0.02\\delta\\theta$ metres. A $300$ N weight and a $100$ N spring force oppose motion. Enter balancing input torque in N·m.",
+        "answers": [
+          "14"
+        ],
+        "solution": "The output work demand is $[300(0.04)+100(0.02)]\\delta\\theta$ joules. Equating it to $T\\delta\\theta$ and cancelling any nonzero permitted rotation gives $T=14$ N·m."
       }
     ]
   },
@@ -1351,6 +1731,1455 @@
           "0.50"
         ],
         "solution": "The implied total mass is $k/\\omega^2=1800/400=4.5$ kg. The difference is $0.5$ kg. Measuring that mass separately would test the hypothesis."
+      }
+    ]
+  },
+  "me-fem": {
+    "title": "Finite Element Formulation and Analysis",
+    "outcome": "Construct a weak form, discretize its terms and verify constrained system equilibrium.",
+    "units": [
+      {
+        "id": "weak-form",
+        "title": "From local balance to virtual work",
+        "source": "https://en.wikipedia.org/wiki/Weak_formulation",
+        "lesson": "For axial displacement $u$, rigidity $EA$ and line load $q$, equilibrium on a bar reads $-(EAu')'=q$. Multiply by a virtual displacement $v$ vanishing at a fixed left end and integrate by parts. With right end load $P$, $\\int EAu'v'\\,dx=\\int qv\\,dx+Pv(L)$. Only first derivatives remain. For $v=x/L$ and constant $q$, the distributed term is $qL/2$, the area under a triangular weighting. Displacement trial functions may have slope jumps at element boundaries.",
+        "cards": [
+          [
+            "Which operation lowers the derivative order in the axial bar weak form?",
+            "Integration by parts."
+          ],
+          [
+            "What condition applies to a virtual displacement at a point of prescribed displacement?",
+            "It must vanish there."
+          ]
+        ],
+        "task": "A $3$ m bar carries axial line load $q(x)=6x$ kN/m for $x$ in metres and a $4$ kN end force in the same direction. Using $v=x/3$ as a dimensionless test function, enter the total weighted external force in kN.",
+        "answers": [
+          "22"
+        ],
+        "solution": "The distributed term is $\\int_0^3 6x(x/3)\\,dx=18$ kN. The shape function equals one at the end, adding $4$ kN for a total of $22$ kN."
+      },
+      {
+        "id": "shape",
+        "title": "Interpolation and the patch test",
+        "source": "https://en.wikipedia.org/wiki/Finite_element_method",
+        "lesson": "A two-node element on $0\\le x\\le L$ interpolates $u=N_1u_1+N_2u_2$ with $N_1=1-x/L$ and $N_2=x/L$. Since $N_1+N_2=1$, translating both nodes equally produces zero strain. Differentiating gives constant strain $(u_2-u_1)/L$. For $u_1=1$ mm, $u_2=1.6$ mm and $L=300$ mm, strain is $0.002$. A constant-strain patch test checks whether connected elements reproduce linear displacement without spurious forces at unloaded interior nodes.",
+        "cards": [
+          [
+            "Which shape-function identity reproduces rigid translation in nodal interpolation?",
+            "The shape functions sum to one."
+          ],
+          [
+            "What displacement field must a constant-strain bar patch reproduce?",
+            "A displacement varying linearly with position."
+          ]
+        ],
+        "task": "A linear element runs from $x=200$ to $500$ mm. Its nodal displacements are $-0.4$ and $0.8$ mm. Enter interpolated displacement at $x=425$ mm in mm.",
+        "answers": [
+          "0.5",
+          "0.50"
+        ],
+        "solution": "The local fraction is $(425-200)/(500-200)=0.75$. Hence $u=0.25(-0.4)+0.75(0.8)=0.5$ mm. Using absolute coordinates directly would give incorrect weights."
+      },
+      {
+        "id": "quadrature",
+        "title": "Numerical integration of an element",
+        "source": "https://en.wikipedia.org/wiki/Gaussian_quadrature",
+        "lesson": "Mapping an element to natural coordinate $-1\\le\\xi\\le1$ introduces $dx=(L/2)\\,d\\xi$ for an affine map. Two-point Gauss quadrature sums integrand values at $\\xi=\\pm1/\\sqrt3$ with unit weights before multiplying by $L/2$. It integrates polynomials through degree three exactly. For $1+\\xi^2$ the two values sum to $8/3$. A midpoint rule gives just $2$ on the reference interval and misses the curvature.",
+        "cards": [
+          [
+            "What Jacobian factor maps reference integration on $[-1,1]$ to an affine segment of length $L$?",
+            "$L/2$."
+          ],
+          [
+            "Which polynomial degree is integrated exactly at most in general by two-point Gauss–Legendre quadrature?",
+            "Degree three."
+          ]
+        ],
+        "task": "A $6$ m affine element has line load $q(\\xi)=4+3\\xi^2$ kN/m in its natural coordinate. Using two-point Gaussian integration, enter resultant load in kN.",
+        "answers": [
+          "30"
+        ],
+        "solution": "At both Gauss points $\\xi^2=1/3$, giving $5$ kN/m each. Multiplying their sum by the mapping factor $6/2$ gives $30$ kN."
+      },
+      {
+        "id": "reaction",
+        "title": "Recovering constrained reactions",
+        "source": "https://en.wikipedia.org/wiki/Direct_stiffness_method",
+        "lesson": "After assembly, split displacement coordinates into prescribed and unknown groups. Prescribed displacements contribute known terms to the free rows of $K\\mathbf u=\\mathbf F$. Recover reactions from the original constrained rows by evaluating $K\\mathbf u-\\mathbf F_{\\mathrm{applied}}$. A support row $4u_1-4u_2$ in kN for millimetre displacements gives $-8$ kN at $(0,2)$ mm with no applied support load. Replacing that row by an identity before recovery would discard the physical force balance.",
+        "cards": [
+          [
+            "Which matrix rows recover support reactions after a displacement solution?",
+            "The original stiffness rows at prescribed coordinates."
+          ],
+          [
+            "What residual should an exactly solved linear finite element system have at unconstrained degrees of freedom?",
+            "Zero force residual."
+          ]
+        ],
+        "task": "A two-coordinate model has stiffness rows $(5,-3)$ and $(-3,3)$ in kN/mm. Prescribe $u_1=1$ mm and apply $6$ kN at node two with no applied force at node one. Enter signed reaction at node one in kN.",
+        "answers": [
+          "-4"
+        ],
+        "solution": "The free equation $-3(1)+3u_2=6$ gives $u_2=3$ mm. The constrained row then gives $5(1)-3(3)=-4$ kN. The prescribed movement activates the additional grounded stiffness."
+      }
+    ]
+  },
+  "me-continuum": {
+    "title": "Continuum Kinematics and Constitutive Mechanics",
+    "outcome": "Distinguish strain measures, stress invariants and elastic constraints in multiaxial fields.",
+    "units": [
+      {
+        "id": "deformation",
+        "title": "The local deformation gradient",
+        "source": "https://en.wikipedia.org/wiki/Finite_strain_theory",
+        "lesson": "A motion maps material coordinates $\\mathbf X$ to current positions $\\mathbf x$. The deformation gradient $F=\\partial\\mathbf x/\\partial\\mathbf X$ transforms an infinitesimal reference line by $d\\mathbf x=F\\,d\\mathbf X$. Its determinant $J$ is the local volume ratio for an orientation-preserving motion. A diagonal map with stretches $1.2,1,0.9$ gives $J=1.08$. A shear can change angles with $J=1$. Conservation of mass then gives current density $\\rho_0/J$ for reference density $\\rho_0$.",
+        "cards": [
+          [
+            "Which local tensor maps a reference material line element to its current vector?",
+            "The deformation gradient."
+          ],
+          [
+            "What does the positive determinant of the deformation gradient measure?",
+            "The current-to-reference volume ratio."
+          ]
+        ],
+        "task": "A local deformation has $x=1.1X+0.4Y$, $y=0.8Y$ and $z=Z$. Initial density is $2200$ kg/m³. Enter current density in kg/m³.",
+        "answers": [
+          "2500"
+        ],
+        "solution": "The gradient is upper triangular, so $J=1.1(0.8)(1)=0.88$ regardless of the shear term. Mass balance gives $\\rho=2200/0.88=2500$ kg/m³."
+      },
+      {
+        "id": "strain",
+        "title": "Testing rigid rotation invariance",
+        "source": "https://en.wikipedia.org/wiki/Green%E2%80%93Lagrange_strain_tensor",
+        "lesson": "Finite rotations can produce misleading infinitesimal strains. Green–Lagrange strain $E=(F^\\mathsf{T}F-I)/2$ uses the deformation gradient $F$ to compare squared lengths. A pure rotation $R$ has $R^\\mathsf{T}R=I$, so $E=0$ at any angle. A stretch $\\lambda=1.2$ gives axial component $(1.2^2-1)/2=0.22$, compared with engineering strain $0.20$. Their difference is second order in the extension.",
+        "cards": [
+          [
+            "Which tensor product removes a superposed rigid rotation from the deformation gradient in Green–Lagrange strain?",
+            "$F^\\mathsf{T}F$."
+          ],
+          [
+            "What axial Green–Lagrange strain follows from line stretch $\\lambda$?",
+            "$(\\lambda^2-1)/2$."
+          ]
+        ],
+        "task": "A simple shear maps a unit reference vector along the second axis to $(0.6,1,0)$. Enter the Green–Lagrange normal strain along that reference direction as a decimal.",
+        "answers": [
+          "0.18"
+        ],
+        "solution": "The deformed squared length is $0.6^2+1^2=1.36$. Subtract the original squared length and halve to get $E_{22}=(1.36-1)/2=0.18$."
+      },
+      {
+        "id": "deviator",
+        "title": "Separating mean and distortional stress",
+        "source": "https://en.wikipedia.org/wiki/Cauchy_stress_tensor",
+        "lesson": "With tension positive, mean stress $m=\\mathrm{tr}(\\sigma)/3$ captures the spherical part of Cauchy stress. Subtract $mI$ to obtain deviator $s$, whose trace is zero. In principal coordinates with stresses $100,40,40$ MPa, $m=60$ MPa and deviatoric components are $40,-20,-20$ MPa. The second deviatoric invariant is $J_2=(s_1^2+s_2^2+s_3^2)/2$. Adding equal pressure to all faces leaves $J_2$ unchanged.",
+        "cards": [
+          [
+            "Which condition on the trace identifies a purely deviatoric stress tensor?",
+            "Its trace is zero."
+          ],
+          [
+            "How does uniform hydrostatic pressure affect the second deviatoric stress invariant?",
+            "It leaves the invariant unchanged."
+          ]
+        ],
+        "task": "A state has principal stresses $80$, $20$ and $-10$ MPa. Enter its second deviatoric invariant $J_2$ in squared MPa.",
+        "answers": [
+          "2100"
+        ],
+        "solution": "Mean stress is $30$ MPa. The deviator has entries $50,-10,-40$ MPa and zero sum. Thus $J_2=(2500+100+1600)/2=2100$ MPa²."
+      },
+      {
+        "id": "plane",
+        "title": "Plane stress versus plane strain",
+        "source": "https://en.wikipedia.org/wiki/Plane_strain",
+        "lesson": "A freely surfaced thin plate often has negligible out-of-plane stresses. A constrained long section can instead have negligible out-of-plane strains. In isotropic linear elasticity $\\epsilon_z=[\\sigma_z-\\nu(\\sigma_x+\\sigma_y)]/E$ with Young’s modulus $E$ and Poisson ratio $\\nu$. For plane strain, $\\epsilon_z=0$ leads to $\\sigma_z=\\nu(\\sigma_x+\\sigma_y)$. With two $50$ MPa in-plane tensions and $\\nu=0.3$, the constraint develops $30$ MPa of out-of-plane tension.",
+        "cards": [
+          [
+            "Which out-of-plane normal quantity is set to zero in a plane stress idealization?",
+            "Normal stress perpendicular to the modelled plane."
+          ],
+          [
+            "What out-of-plane stress enforces zero normal strain in isotropic elasticity without thermal strain?",
+            "$\\sigma_z=\\nu(\\sigma_x+\\sigma_y)$."
+          ]
+        ],
+        "task": "At one point $\\sigma_x=100$ MPa, $\\sigma_y=-40$ MPa, $E=150$ GPa and $\\nu=0.25$. Under plane stress, enter signed out-of-plane strain in microstrain.",
+        "answers": [
+          "-100"
+        ],
+        "solution": "Plane stress makes $\\sigma_z=0$. Hence $\\epsilon_z=-0.25(100-40)/150000=-0.0001$, or $-100$ microstrain. A plane strain calculation would instead predict a nonzero reaction stress."
+      }
+    ]
+  },
+  "me-convection": {
+    "title": "Advanced Convective Heat Transfer",
+    "outcome": "Evaluate transport scales, boundary layers and exchanger driving temperatures with regime checks.",
+    "units": [
+      {
+        "id": "diffusivity",
+        "title": "Momentum and heat diffusion",
+        "source": "https://en.wikipedia.org/wiki/Prandtl_number",
+        "lesson": "Thermal diffusivity $\\alpha=k/(\\rho c_p)$ compares thermal conductivity $k$ with volumetric heat capacity $\\rho c_p$. Prandtl number $Pr=\\nu/\\alpha$ compares momentum diffusivity $\\nu$ to thermal diffusivity. In equal times, simple diffusion distances scale as the square root of diffusivity. At $Pr=9$, momentum diffuses about three times as far as heat by that estimate. Convective boundary layers also depend on advection, so their thickness ratio need not equal three.",
+        "cards": [
+          [
+            "Which two diffusivities form the Prandtl number?",
+            "Momentum diffusivity divided by thermal diffusivity."
+          ],
+          [
+            "What property converts thermal conductivity to thermal diffusivity by division?",
+            "Volumetric heat capacity."
+          ]
+        ],
+        "task": "A liquid has $k=0.6$ W/(m·K), $\\rho c_p=4.0\\times10^6$ J/(m³·K) and $\\nu=1.2\\times10^{-6}$ m²/s. Enter its Prandtl number.",
+        "answers": [
+          "8"
+        ],
+        "solution": "Thermal diffusivity is $0.6/(4.0\\times10^6)=1.5\\times10^{-7}$ m²/s. Dividing momentum diffusivity by this value gives $8$."
+      },
+      {
+        "id": "wall-flux",
+        "title": "From a temperature profile to wall flux",
+        "source": "https://en.wikipedia.org/wiki/Thermal_boundary_layer_thickness_and_shape",
+        "lesson": "At an impermeable stationary wall the normal heat flux into the fluid is conducted through the adjacent fluid layer. If $y$ points into the fluid, $q''=-k(\\partial T/\\partial y)_w$. A near-wall gradient of $-3000$ K/m in a fluid with $k=0.6$ W/(m·K) gives $1800$ W/m². Dividing by a wall excess of $12$ K gives local convection coefficient $150$ W/(m²·K). A bulk-temperature gradient cannot substitute for the wall derivative.",
+        "cards": [
+          [
+            "Which temperature derivative controls conductive flux from a solid wall into a fluid?",
+            "The wall-normal temperature gradient at the interface."
+          ],
+          [
+            "How is local convection coefficient recovered from wall flux and positive wall temperature excess?",
+            "Divide outward heat flux by wall-to-reference temperature difference."
+          ]
+        ],
+        "task": "Near a wall, $T(y)=350-4000y+20000y^2$ K for $y$ in metres. Bulk fluid is $330$ K and $k=0.5$ W/(m·K). Enter local convection coefficient in W/(m²·K).",
+        "answers": [
+          "100"
+        ],
+        "solution": "Differentiate and evaluate at $y=0$ to obtain $-4000$ K/m. The positive flux is $2000$ W/m². The wall excess is $20$ K, giving $100$ W/(m²·K)."
+      },
+      {
+        "id": "average",
+        "title": "Local and average flat-plate coefficients",
+        "source": "https://en.wikipedia.org/wiki/Boundary_layer",
+        "lesson": "For constant plate width and surface temperature with uniform free-stream temperature, integrate local coefficient $h(x)$ before predicting total heat. A laminar similarity model gives $h(x)=Cx^{-1/2}$ from the leading edge. The idealized singularity is integrable. Over length $L$, $\\bar h=L^{-1}\\int_0^L h\\,dx=2C/\\sqrt L=2h(L)$. A trailing-edge value of $25$ W/(m²·K) therefore corresponds to a plate mean of $50$ W/(m²·K). Transition would change this relation.",
+        "cards": [
+          [
+            "How does mean flat-plate coefficient compare with its endpoint value if $h=Cx^{-1/2}$ from the leading edge?",
+            "The mean is twice the endpoint value."
+          ],
+          [
+            "Which averaging operation produces an overall convection coefficient at uniform temperature difference?",
+            "Integrate local coefficient over the surface and divide by area."
+          ]
+        ],
+        "task": "A laminar plate follows $h=Cx^{-1/2}$, with $x$ measured from its leading edge. Its full length is $4$ m. For uniform width and temperature difference, enter the fraction of total heat transferred within its first metre as a decimal.",
+        "answers": [
+          "0.5",
+          "0.50"
+        ],
+        "solution": "Integrated heat from the leading edge to $x$ scales with $2\\sqrt{x}$. The first-metre fraction is $\\sqrt{1}/\\sqrt4=0.5$. The high leading-edge coefficient matters."
+      },
+      {
+        "id": "mean-gap",
+        "title": "Temperature variation in a counterflow exchanger",
+        "source": "https://en.wikipedia.org/wiki/Logarithmic_mean_temperature_difference",
+        "lesson": "An ideal counterflow exchanger with constant overall conductance per area $U$ and constant capacity rates has heat duty $\\dot Q=UA\\Delta T_{lm}$. The logarithmic mean $\\Delta T_{lm}=(a-b)/\\ln(a/b)$ uses positive stream temperature gaps $a,b$ at opposite physical ends. For gaps $40$ and $20$ K it is $28.85$ K. As $a$ approaches $b$, the limit is their common value. Pairing both inlet temperatures together would use locations at opposite ends.",
+        "cards": [
+          [
+            "Which temperatures form each terminal gap in a counterflow exchanger?",
+            "Hot and cold stream temperatures at the same physical end."
+          ],
+          [
+            "What is the limiting logarithmic mean temperature difference when both terminal gaps equal $a>0$?",
+            "$a$."
+          ]
+        ],
+        "task": "Counterflow hot water cools from $100$ to $60$ °C while cold water warms from $20$ to $80$ °C. With $UA=3$ kW/K, enter model heat duty in kW to one decimal place.",
+        "answers": [
+          "86.6"
+        ],
+        "solution": "The terminal gaps are $100-80=20$ K and $60-20=40$ K. Duty is $3(40-20)/\\ln2\\approx86.6$ kW. The cold outlet exceeding the hot outlet is possible in counterflow."
+      }
+    ]
+  },
+  "me-modal": {
+    "title": "Modal Analysis and Structural Dynamics",
+    "outcome": "Estimate mode frequencies and forces and assess the consequences of modal truncation.",
+    "units": [
+      {
+        "id": "rayleigh",
+        "title": "A trial shape for the first mode",
+        "source": "https://en.wikipedia.org/wiki/Rayleigh_quotient",
+        "lesson": "For symmetric mass and stiffness matrices $M,K$ of a constrained undamped elastic system, a nonzero admissible shape $v$ gives trial frequency squared $R=v^\\mathsf{T}Kv/(v^\\mathsf{T}Mv)$. In modal coordinates this is a weighted mean of exact squared frequencies. Thus it bounds the smallest from above when $M$ is positive definite. Trial stiffness $90$ N/m and trial mass $2$ kg give $\\sqrt{45}\\approx6.71$ rad/s. Rescaling $v$ cancels between numerator and denominator.",
+        "cards": [
+          [
+            "Which trial-shape ratio estimates squared natural frequency in a conservative elastic system?",
+            "Generalized stiffness divided by generalized mass."
+          ],
+          [
+            "What bound does the Rayleigh quotient provide for the smallest eigenvalue of a symmetric definite vibration problem?",
+            "An upper bound."
+          ]
+        ],
+        "task": "For trial shape $v=(1,2)$, a model gives $Kv=(30,35)$ and $Mv=(2,1)$ in compatible SI units. Enter trial angular frequency in rad/s.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The numerator is $1(30)+2(35)=100$ and denominator $1(2)+2(1)=4$. The quotient is $25$ s⁻². Taking the square root gives $5$ rad/s."
+      },
+      {
+        "id": "orthogonal",
+        "title": "Modal orthogonality and normalization",
+        "source": "https://en.wikipedia.org/wiki/Modal_analysis",
+        "lesson": "With symmetric $K,M$, two modes of distinct frequencies satisfy $\\phi_i^\\mathsf{T}M\\phi_j=0$. This follows by left multiplying each eigenproblem by the other mode, transposing and subtracting. The mass-weighted inner product matters when coordinates represent unequal masses. For $M=\\mathrm{diag}(2,1)$, vectors $(1,1)$ and $(1,-2)$ are mass orthogonal despite ordinary dot product $-1$. Divide each mode by the square root of its generalized mass to normalize it.",
+        "cards": [
+          [
+            "Which inner product establishes modal orthogonality for distinct frequencies in symmetric undamped systems?",
+            "The mass-weighted inner product."
+          ],
+          [
+            "How is a vibration mode scaled to unit generalized mass?",
+            "Divide by the square root of its generalized mass."
+          ]
+        ],
+        "task": "A mode has shape $(2,-1)$ with mass matrix $\\mathrm{diag}(2,1)$ in SI units. Normalize to unit generalized mass preserving sign. Enter the first component rounded to three decimals.",
+        "answers": [
+          "0.667"
+        ],
+        "solution": "Generalized mass is $2(2^2)+1(-1)^2=9$. Dividing the first component by $\\sqrt9$ gives $2/3\\approx0.667$."
+      },
+      {
+        "id": "participation",
+        "title": "Which modes does a load excite?",
+        "source": "https://en.wikipedia.org/wiki/Normal_mode",
+        "lesson": "In a linear system expand displacement as a sum of mode shapes times generalized coordinates. Project force vector $f$ onto mode $\\phi_j$ to obtain generalized force $\\phi_j^\\mathsf{T}f$. For equal forces $(8,8)$ N and antisymmetric shape $(1,-1)$, this is zero. The mode receives no direct excitation even if forcing frequency matches its natural frequency. An asymmetric load, initial motion or coupling from nonclassical damping can change that result.",
+        "cards": [
+          [
+            "What scalar projects a physical force vector $f$ onto a real mode $\\phi$?",
+            "$\\phi^\\mathsf{T}f$."
+          ],
+          [
+            "Which spatial load condition removes direct forcing from an uncoupled mode?",
+            "The force vector has zero projection onto that mode."
+          ]
+        ],
+        "task": "A two-coordinate structure starts from rest. An uncoupled mode has shape $(1,-2)$ and generalized mass $5$ kg. Initial forces are $(15,5)$ N. Enter initial modal acceleration in m/s².",
+        "answers": [
+          "1"
+        ],
+        "solution": "At rest the displacement and velocity terms vanish. Projected force is $15-2(5)=5$ N, so the modal acceleration is $5/5=1$ m/s²."
+      },
+      {
+        "id": "damping",
+        "title": "Fitting proportional damping",
+        "source": "https://en.wikipedia.org/wiki/Rayleigh_damping",
+        "lesson": "Rayleigh damping assumes $C=aM+bK$. Projection onto undamped modes then gives damping ratio $\\zeta_j=a/(2\\omega_j)+b\\omega_j/2$ at angular frequency $\\omega_j$. A mass term dominates low frequencies while a stiffness term grows at high frequencies. With $a=0.4$ s⁻¹ and $b=0.002$ s, $\\omega=10$ rad/s gives $\\zeta=0.03$. A fit at two modes need not describe the rest of the spectrum accurately.",
+        "cards": [
+          [
+            "Which matrix combination defines Rayleigh damping?",
+            "A linear combination of mass and stiffness matrices."
+          ],
+          [
+            "Which Rayleigh damping term dominates the modal damping ratio at high frequency for positive coefficients?",
+            "The stiffness-proportional term."
+          ]
+        ],
+        "task": "Measured damping ratios are $0.05$ at $10$ and $40$ rad/s. Fit $C=aM+bK$. Enter the stiffness coefficient $b$ in seconds as a decimal.",
+        "answers": [
+          "0.002"
+        ],
+        "solution": "Multiply each damping equation by $2\\omega$. This gives $a+100b=1$ and $a+1600b=4$. Subtraction gives $1500b=3$, hence $b=0.002$ s."
+      }
+    ]
+  },
+  "me-optimization": {
+    "title": "Constrained Mechanical Design Optimization",
+    "outcome": "Diagnose active constraints, compute sensitivities and evaluate robustness in design models.",
+    "units": [
+      {
+        "id": "scaling",
+        "title": "Scaling design variables and constraints",
+        "source": "https://en.wikipedia.org/wiki/Nondimensionalization",
+        "lesson": "Optimization updates can depend strongly on units. Replace a positive reference dimension $L_0$ and length $L$ by coordinate $x=L/L_0$. With objective $J$, the chain rule gives $dJ/dx=L_0\\,dJ/dL$. A gradient of $0.2$ cost units per millimetre at scale $500$ mm becomes $100$ per unit of $x$. To compare limits consistently, a stress constraint can be written $\\sigma/\\sigma_{\\max}-1\\le0$. Positive scaling leaves feasible designs unchanged.",
+        "cards": [
+          [
+            "How does the gradient transform under $x=L/L_0$ for fixed $L_0$?",
+            "$dJ/dx=L_0\\,dJ/dL$."
+          ],
+          [
+            "What sign indicates violation of the normalized stress constraint $\\sigma/\\sigma_{\\max}-1\\le0$?",
+            "Positive."
+          ]
+        ],
+        "task": "Set $x=L/200$ with $L$ in mm and objective $j=J/50$. At one design $dJ/dL=-0.75$ per mm. Enter $dj/dx$.",
+        "answers": [
+          "-3"
+        ],
+        "solution": "Both scales enter the derivative. The chain rule gives $dj/dx=(200/50)(-0.75)=-3$. The decrease keeps its sign."
+      },
+      {
+        "id": "active",
+        "title": "A bound and its multiplier",
+        "source": "https://en.wikipedia.org/wiki/Karush%E2%80%93Kuhn%E2%80%93Tucker_conditions",
+        "lesson": "Minimize differentiable $J(x)$ subject to $g(x)\\le0$. At a regular local solution, stationarity requires $J'+\\lambda g'=0$ with $\\lambda\\ge0$ and complementary slackness $\\lambda g=0$. An inactive constraint therefore has zero multiplier. Minimizing $(x-5)^2$ with $x\\le3$ gives $x=3$ and $\\lambda=4$. Increasing the upper bound slightly lowers optimal cost by about four cost units per bound unit.",
+        "cards": [
+          [
+            "Which product vanishes under complementary slackness for one inequality constraint?",
+            "The product of its multiplier and constraint function."
+          ],
+          [
+            "What multiplier must a strictly inactive inequality constraint have under the KKT conditions?",
+            "Zero."
+          ]
+        ],
+        "task": "Minimize $J=(x-2)^2$ subject to $g=5-x\\le0$. Using $J+\\lambda g$, enter the optimal nonnegative multiplier.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The unconstrained minimum violates $x\\ge5$, so the active solution is $x=5$. Stationarity gives $2(5-2)-\\lambda=0$ and $\\lambda=6$."
+      },
+      {
+        "id": "adjoint",
+        "title": "Sensitivities without repeated state solves",
+        "source": "https://en.wikipedia.org/wiki/Adjoint_state_method",
+        "lesson": "For a symmetric stiffness equation $K(p)u=f$ with fixed load and scalar design parameter $p$, differentiation gives $Ku'=-K'u$. Compliance $J=f^\\mathsf{T}u$ therefore has derivative $-u^\\mathsf{T}K'u$ because $f=Ku$. The same displacement solve serves many stiffness parameters. If an added spring connects coordinates one and two, derivative with respect to its stiffness is $-(u_1-u_2)^2$. Equal endpoint motion gives zero first-order benefit.",
+        "cards": [
+          [
+            "What fixed-load compliance derivative follows from a symmetric stiffness matrix with parameter derivative $K'$?",
+            "$-u^\\mathsf{T}K'u$."
+          ],
+          [
+            "Which spring locations have zero first-order compliance gain from increased stiffness in the current load case?",
+            "Locations whose two endpoints have equal displacement along the spring."
+          ]
+        ],
+        "task": "Three nodal displacements are $2$, $-1$ and $3$ mm. A scalar parameter increases the stiffness of springs joining nodes one–two and two–three equally by one N/mm per unit. Enter compliance derivative in N·mm per parameter unit.",
+        "answers": [
+          "-25"
+        ],
+        "solution": "Add derivatives for both spring contributions. They give $-(2+1)^2-(-1-3)^2=-9-16=-25$ N·mm per unit. The negative sign indicates reduced compliance."
+      },
+      {
+        "id": "worst-case",
+        "title": "Robust sizing under bounded inputs",
+        "source": "https://en.wikipedia.org/wiki/Robust_optimization",
+        "lesson": "A robust design satisfies each hard constraint for every input in the uncertainty set. For independent bounds on positive load $F$ and manufactured diameter $d$, tension stress $4F/(\\pi d^2)$ rises with force and falls with diameter. If actual diameter can undershoot nominal by $0.2$ mm, a required minimum actual diameter of $12.3$ mm calls for nominal $12.5$ mm. If extreme inputs cannot coexist, an independent box may be conservative.",
+        "cards": [
+          [
+            "Which pair maximizes circular tie stress over independent positive load and diameter intervals?",
+            "Largest force and smallest diameter."
+          ],
+          [
+            "What property permits testing just one corner of a bounded box for a scalar response?",
+            "Known monotonicity in every input across the box."
+          ]
+        ],
+        "task": "A circular tie faces at most $6400\\pi$ N and permits stress at most $100$ N/mm². Actual diameter can fall $0.3$ mm below nominal. Enter minimum robust nominal diameter in mm.",
+        "answers": [
+          "16.3"
+        ],
+        "solution": "The worst load requires $d^2\\ge4(6400\\pi)/(100\\pi)=256$ mm². The minimum actual diameter is $16$ mm, so nominal must reach $16.3$ mm."
+      }
+    ]
+  },
+  "me-cfd": {
+    "title": "Computational Fluid Dynamics",
+    "outcome": "Discretize transport balances and distinguish conservation, stability and numerical diffusion.",
+    "units": [
+      {
+        "id": "finite-volume",
+        "title": "Conservative face fluxes",
+        "source": "https://en.wikipedia.org/wiki/Finite_volume_method",
+        "lesson": "A fixed control volume stores quantity $V\\bar c$ for cell average $\\bar c$. Its rate of change is incoming flux minus outgoing flux plus integrated source. A face shared by two cells must use one numerical flux with opposite signs in their balances. For volume $2$ m³, net influx $0.6$ kg/s over $0.5$ s raises the average by $0.15$ kg/m³. Summing all cells cancels internal transfers, exposing boundary and source errors.",
+        "cards": [
+          [
+            "How must two adjacent finite volumes account for the same shared face flux?",
+            "Use one flux magnitude with opposite signs."
+          ],
+          [
+            "Which fluxes survive summing conservative cell equations over the entire domain?",
+            "Boundary fluxes."
+          ]
+        ],
+        "task": "Two cells together hold $6$ kg. During a $0.4$ s step, boundary inflow is $3$ kg/s, boundary outflow $1$ kg/s and total source $0.5$ kg/s. An internal face carries $4$ kg/s. Enter final combined mass in kg.",
+        "answers": [
+          "7"
+        ],
+        "solution": "The internal face cancels. Net increase is $0.4(3-1+0.5)=1$ kg, so total mass becomes $7$ kg."
+      },
+      {
+        "id": "diffusive",
+        "title": "Stability of explicit diffusion",
+        "source": "https://en.wikipedia.org/wiki/Finite_difference_method",
+        "lesson": "For one-dimensional diffusion with constant coefficient $D$, central second differences and forward Euler time stepping give $u_i^{n+1}=r u_{i-1}^n+(1-2r)u_i^n+r u_{i+1}^n$, with $r=D\\Delta t/\\Delta x^2$. Nonnegative weights require $r\\le1/2$. For $r=0.2$, adjacent values $1,5,3$ give $3.8$ at the centre. Halving cell width requires quartering the time step to keep the same stability ratio.",
+        "cards": [
+          [
+            "What is the largest stable diffusion number for forward Euler with centred second differences in one dimension?",
+            "One half."
+          ],
+          [
+            "How must an explicit diffusion step scale with uniform mesh spacing at fixed diffusion number?",
+            "As the square of mesh spacing."
+          ]
+        ],
+        "task": "A one-dimensional diffusion model uses $D=0.002$ m²/s and spacing $0.01$ m. Enter the largest forward Euler time step in milliseconds for the standard centred stencil.",
+        "answers": [
+          "25"
+        ],
+        "solution": "Use $\\Delta t_{\\max}=\\Delta x^2/(2D)=0.0001/0.004=0.025$ s. This equals $25$ ms."
+      },
+      {
+        "id": "projection",
+        "title": "Pressure correction and incompressibility",
+        "source": "https://en.wikipedia.org/wiki/Projection_method_(fluid_dynamics)",
+        "lesson": "An incompressible solver can compute provisional velocity $\\mathbf u^*$ and correct it by $\\mathbf u=\\mathbf u^*-(\\Delta t/\\rho)\\nabla p$ for constant density $\\rho$. Taking divergence and requiring $\\nabla\\cdot\\mathbf u=0$ yields $\\nabla^2p=(\\rho/\\Delta t)\\nabla\\cdot\\mathbf u^*$. A uniform shift of pressure leaves velocity unchanged. With only normal pressure derivatives prescribed, fix one pressure reference and check compatibility of the boundary fluxes.",
+        "cards": [
+          [
+            "Which condition on corrected velocity generates the pressure Poisson equation in a projection method?",
+            "Zero divergence."
+          ],
+          [
+            "What ambiguity remains in a compatible pressure Poisson problem with only Neumann data on a connected domain?",
+            "An arbitrary additive pressure constant."
+          ]
+        ],
+        "task": "At a face, provisional speed is $1.6$ m/s and pressure gradient along the positive face direction is $3000$ Pa/m. Use density $1000$ kg/m³ and step $0.2$ s. Enter corrected signed speed in m/s.",
+        "answers": [
+          "1",
+          "1.0"
+        ],
+        "solution": "The correction is $(0.2/1000)(3000)=0.6$ m/s opposite the positive gradient. Subtraction gives $1.0$ m/s."
+      },
+      {
+        "id": "smearing",
+        "title": "Estimating numerical diffusion",
+        "source": "https://en.wikipedia.org/wiki/Numerical_diffusion",
+        "lesson": "For smooth transport at constant positive speed $a$, first-order upwind differencing with forward Euler introduces a leading artificial diffusivity $D_{\\mathrm{num}}=a\\Delta x(1-C)/2$ for Courant number $C=a\\Delta t/\\Delta x$. At $C=0.5$, $a=2$ m/s and $\\Delta x=0.1$ m, this contributes $0.05$ m²/s. At $C=1$ the stencil shifts data exactly one cell in the ideal uniform problem. Smaller steps alone need not reduce numerical smearing.",
+        "cards": [
+          [
+            "How does leading upwind numerical diffusivity vary with cell width at fixed positive speed and Courant number below one?",
+            "It is proportional to cell width."
+          ],
+          [
+            "Which Courant number eliminates the leading upwind diffusion term in constant-speed uniform-grid advection?",
+            "One."
+          ]
+        ],
+        "task": "A forward Euler upwind run uses $a=4$ m/s, $\\Delta x=0.1$ m and $\\Delta t=0.02$ s. Physical diffusivity is $0.01$ m²/s. Enter leading artificial diffusivity divided by physical diffusivity.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The Courant number is $4(0.02)/0.1=0.8$. Artificial diffusivity is $4(0.1)(0.2)/2=0.04$ m²/s, four times the physical diffusivity."
+      }
+    ]
+  },
+  "me-composites": {
+    "title": "Anisotropic Elasticity and Laminate Mechanics",
+    "outcome": "Transform ply stresses and assess coupling, stiffness and failure in layered composites.",
+    "units": [
+      {
+        "id": "orthotropy",
+        "title": "Reciprocity in a unidirectional ply",
+        "source": "https://en.wikipedia.org/wiki/Orthotropic_material",
+        "lesson": "In an orthotropic ply the longitudinal and transverse moduli $E_1,E_2$ generally differ. Let $\\nu_{12}$ describe transverse contraction under longitudinal tension. Symmetry of the elastic compliance matrix requires $\\nu_{12}/E_1=\\nu_{21}/E_2$. With $E_1=120$ GPa, $E_2=8$ GPa and $\\nu_{12}=0.3$, the reverse ratio is $0.02$. Assigning equal Poisson ratios in both directions here would violate energy reciprocity.",
+        "cards": [
+          [
+            "What symmetry follows from a quadratic elastic strain energy in work-conjugate stress and strain coordinates?",
+            "The compliance matrix is symmetric."
+          ],
+          [
+            "Which relation links reciprocal Poisson ratios and moduli in an orthotropic ply?",
+            "$\\nu_{12}/E_1=\\nu_{21}/E_2$."
+          ]
+        ],
+        "task": "A ply has $E_1=135$ GPa, $E_2=9$ GPa and $\\nu_{12}=0.27$. Under transverse stress $90$ MPa alone, enter longitudinal strain in microstrain with tension positive.",
+        "answers": [
+          "-180"
+        ],
+        "solution": "The reverse ratio is $\\nu_{21}=0.27(9/135)=0.018$. Transverse strain is $90/9000=0.01$, so longitudinal strain is $-0.018(0.01)=-180$ microstrain."
+      },
+      {
+        "id": "off-axis",
+        "title": "Transforming stress into fibre axes",
+        "source": "https://en.wikipedia.org/wiki/Stress_transformation",
+        "lesson": "A lamina under global uniaxial stress $\\sigma$ has its fibre axis at angle $\\theta$ to the load. Projecting twice gives local normal stresses $\\sigma_1=\\sigma\\cos^2\\theta$, $\\sigma_2=\\sigma\\sin^2\\theta$ and shear magnitude $\\lvert\\tau_{12}\\rvert=\\lvert\\sigma\\sin\\theta\\cos\\theta\\rvert$. At $45^\\circ$ all three magnitudes are equal. A strong longitudinal ply can therefore reach its lower shear limit first. Opposite ply angles reverse local shear while preserving local normal stresses.",
+        "cards": [
+          [
+            "How do the local normal stresses change when a uniaxially loaded ply angle reverses sign?",
+            "They stay unchanged."
+          ],
+          [
+            "What is the maximum local shear magnitude obtainable by rotating a uniaxial stress state?",
+            "Half the applied stress magnitude."
+          ]
+        ],
+        "task": "A ply has $\\cos\\theta=0.8$ and $\\sin\\theta=0.6$. Its local shear limit is $48$ MPa and transverse tensile limit $45$ MPa. Ignore fibre failure and interaction. Enter the lower global tensile stress limit in MPa.",
+        "answers": [
+          "100"
+        ],
+        "solution": "Shear permits $48/(0.8\\cdot0.6)=100$ MPa globally. Transverse tension permits $45/0.6^2=125$ MPa. Shear governs this independent-limit estimate."
+      },
+      {
+        "id": "laminate",
+        "title": "Extensional and bending coupling",
+        "source": "https://en.wikipedia.org/wiki/Classical_laminate_theory",
+        "lesson": "For one in-plane stiffness component $\\bar Q(z)$ through a laminate thickness, membrane stiffness is $A=\\int\\bar Q\\,dz$, coupling is $B=\\int z\\bar Q\\,dz$ and bending stiffness is $D=\\int z^2\\bar Q\\,dz$. A symmetric stack gives $B=0$ about its mid-plane by cancellation of odd contributions. Moving stiff plies from near the middle to both faces can raise $D$ while keeping $A$ unchanged. Symmetry alone does not ensure isotropic in-plane response.",
+        "cards": [
+          [
+            "Which laminate stiffness integral accounts for extension–bending coupling?",
+            "The first thickness moment of transformed ply stiffness."
+          ],
+          [
+            "What stacking symmetry guarantees zero classical laminate coupling matrix about the mid-plane?",
+            "Mirrored ply stiffnesses and thicknesses on the two sides."
+          ]
+        ],
+        "task": "A two-layer model uses $z$ in mm. Stiffness $\\bar Q$ is $20$ GPa from $-1$ to $0$ mm and $60$ GPa from $0$ to $1$ mm. Enter signed coupling $B$ in GPa·mm².",
+        "answers": [
+          "20"
+        ],
+        "solution": "Integrating $z\\bar Q$ gives $20(0-1)/2+60(1-0)/2=-10+30=20$ GPa·mm². Reversing the layers would reverse the coupling sign."
+      },
+      {
+        "id": "failure",
+        "title": "An interacting ply criterion",
+        "source": "https://en.wikipedia.org/wiki/Tsai%E2%80%93Hill_failure_criterion",
+        "lesson": "A quadratic ply model for tensile normal stresses uses index $I=(\\sigma_1/X)^2-\\sigma_1\\sigma_2/X^2+(\\sigma_2/Y)^2+(\\tau_{12}/S)^2$ with longitudinal, transverse and shear strengths $X,Y,S$. The boundary is $I=1$. Scaling all stresses together by $\\lambda$ scales $I$ by $\\lambda^2$. A current index of $0.36$ implies reserve factor $1/\\sqrt{0.36}\\approx1.67$. This predicts initial ply failure and does not model subsequent load redistribution.",
+        "cards": [
+          [
+            "How does a homogeneous quadratic ply failure index scale with proportional load factor $\\lambda$?",
+            "It scales by $\\lambda^2$."
+          ],
+          [
+            "What proportional reserve factor corresponds to positive quadratic failure index $I$ with boundary one?",
+            "$1/\\sqrt I$."
+          ]
+        ],
+        "task": "A ply under transverse tension and shear has zero longitudinal stress, $\\sigma_2/Y=0.3$ and $\\tau_{12}/S=0.4$. Under the stated quadratic criterion, enter the proportional load factor to initial failure.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The index is $0.3^2+0.4^2=0.25$. The load factor solves $\\lambda^2(0.25)=1$, so $\\lambda=2$. Checking each component separately would give a larger estimate."
+      }
+    ]
+  },
+  "me-uncertainty": {
+    "title": "Experimental Mechanics and Measurement Uncertainty",
+    "outcome": "Construct uncertainty budgets and distinguish independent variation from shared calibration effects.",
+    "units": [
+      {
+        "id": "repeatability",
+        "title": "Separating scatter from uncertainty of a mean",
+        "source": "https://en.wikipedia.org/wiki/Standard_error",
+        "lesson": "For $n$ independent repeat measurements under unchanged conditions, sample standard deviation $s$ estimates single-reading scatter. The estimated standard uncertainty of the mean is $s/\\sqrt n$. With $s=0.12$ mm and $n=9$, the estimate is $0.04$ mm. A shared zero error remains after averaging. Slowly drifting data can also invalidate the independence assumption, making the usual standard error optimistic.",
+        "cards": [
+          [
+            "Which repeatability statistic estimates the standard uncertainty of an independent sample mean?",
+            "Sample standard deviation divided by the square root of the repeat count."
+          ],
+          [
+            "What type of measurement offset cannot be reduced by taking more readings at one unchanged calibration?",
+            "A shared systematic offset."
+          ]
+        ],
+        "task": "Instrument scatter is $0.24$ N per reading. Assuming independent observations with unchanged scatter, enter the minimum whole repeat count for estimated standard error no greater than $0.05$ N.",
+        "answers": [
+          "24"
+        ],
+        "solution": "Require $n\\ge(0.24/0.05)^2=23.04$. Round up to $24$ because $23$ leaves a standard error slightly above the target."
+      },
+      {
+        "id": "shared",
+        "title": "Covariance in a differential gauge",
+        "source": "https://en.wikipedia.org/wiki/Propagation_of_uncertainty",
+        "lesson": "A differential measurement $d=x-y$ has variance $u_x^2+u_y^2-2ru_xu_y$ for standard uncertainties $u_x,u_y$ and correlation $r$. If each reading contains the same additive calibration offset, it cancels in the difference. With both uncertainties $5$ micrometres and $r=0.8$, the difference has variance $10$ square micrometres. Treating the readings as independent would give $50$. A common multiplicative gain generally remains in the difference.",
+        "cards": [
+          [
+            "What sign multiplies the covariance term in the variance of a difference?",
+            "Negative, with coefficient $-2$."
+          ],
+          [
+            "Which common calibration term cancels exactly when subtracting two readings from the same gauge?",
+            "An unchanged additive offset."
+          ]
+        ],
+        "task": "A force difference uses readings with standard uncertainties $3$ and $4$ N and correlation $0.5$. Enter its standard uncertainty in N to two decimal places.",
+        "answers": [
+          "3.61"
+        ],
+        "solution": "The variance is $9+16-2(0.5)(3)(4)=13$ N². Its square root is approximately $3.61$ N."
+      },
+      {
+        "id": "rectangular",
+        "title": "Resolution and Type B estimates",
+        "source": "https://en.wikipedia.org/wiki/Measurement_uncertainty",
+        "lesson": "When a rounded digital reading has increment $d$ and the rounding error can reasonably be treated as uniform from $-d/2$ to $d/2$, its standard uncertainty is $d/\\sqrt{12}$. For $d=0.12$ mm this gives $0.0346$ mm. This Type B estimate uses information about the device. If repeatability data already include the same rounding variability, adding it again as an independent term can double count uncertainty.",
+        "cards": [
+          [
+            "What uniform rounding interval corresponds to an instrument reporting the nearest increment $d$?",
+            "From $-d/2$ to $d/2$."
+          ],
+          [
+            "Which standard uncertainty follows from a rectangular distribution of half-width $a$?",
+            "$a/\\sqrt3$."
+          ]
+        ],
+        "task": "A displacement sensor rounds to $0.06$ mm. A separate independent calibration contribution has standard uncertainty $0.01$ mm. Assume uniform rounding without double counting. Enter combined standard uncertainty in mm.",
+        "answers": [
+          "0.02"
+        ],
+        "solution": "Rounding variance is $0.06^2/12=0.0003$ mm². Adding calibration variance $0.0001$ mm² and taking the square root gives $0.02$ mm."
+      },
+      {
+        "id": "coverage",
+        "title": "Reporting an expanded result",
+        "source": "https://en.wikipedia.org/wiki/Uncertainty_quantification",
+        "lesson": "Expanded uncertainty $U=ku_c$ uses combined standard uncertainty $u_c$ and a stated coverage factor $k$. With a near-normal distribution and well-established standard uncertainty, $k=2$ gives roughly $95\\%$ coverage. A reported $24.8\\pm0.6$ N with that factor corresponds to $u_c=0.3$ N. For limited degrees of freedom the desired factor may be larger. An uncertainty interval crossing a specification limit calls for an explicit decision rule.",
+        "cards": [
+          [
+            "What additional number must accompany expanded uncertainty to recover combined standard uncertainty?",
+            "The coverage factor."
+          ],
+          [
+            "How is expanded uncertainty obtained from standard uncertainty $u_c$ and coverage factor $k$?",
+            "$U=ku_c$."
+          ]
+        ],
+        "task": "A laboratory accepts a part only if its full expanded measurement interval lies within $9.90$ to $10.10$ mm. Measured length is $10.04$ mm and $k=2.5$. Enter the maximum combined standard uncertainty allowing acceptance in mm.",
+        "answers": [
+          "0.024"
+        ],
+        "solution": "The upper limit leaves $0.06$ mm, less than the lower margin. Thus $2.5u_c\\le0.06$ mm or $u_c\\le0.024$ mm."
+      }
+    ]
+  },
+  "me-verification": {
+    "title": "Numerical Verification and Model Validation",
+    "outcome": "Test discretization, solver convergence and prediction error against independent evidence.",
+    "units": [
+      {
+        "id": "manufactured",
+        "title": "A solution chosen before the source",
+        "source": "https://en.wikipedia.org/wiki/Method_of_manufactured_solutions",
+        "lesson": "To verify a differential solver, prescribe a smooth exact field and derive forcing and boundary data by substitution. For $-u''=f$ on $[0,1]$, choosing $u=\\sin(\\pi x)$ gives $f=\\pi^2\\sin(\\pi x)$ and zero endpoint values. Error can then be measured everywhere on successive grids. A constant test field would leave derivative terms inactive. Select a field that exercises each operator whose implementation is under test.",
+        "cards": [
+          [
+            "How is forcing constructed in a manufactured-solution test?",
+            "Apply the governing differential operator to the chosen exact field."
+          ],
+          [
+            "Which weakness makes a spatially constant manufactured field inadequate for testing derivative terms?",
+            "Its spatial derivatives vanish."
+          ]
+        ],
+        "task": "A solver targets $-(ku')'=f$ with $k(x)=1+x$ and manufactured field $u=x(1-x)$ on the unit interval. Enter the value of $f$ at $x=0.5$.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The flux factor is $(1+x)(1-2x)=1-x-2x^2$. Negating its derivative gives $f=1+4x$, which equals $3$ at the midpoint. Differentiating only $u'$ would generally miss a term."
+      },
+      {
+        "id": "norms",
+        "title": "Local and distributed error",
+        "source": "https://en.wikipedia.org/wiki/Norm_(mathematics)",
+        "lesson": "A maximum norm reports the largest absolute discrepancy. For a finite-volume field, a volume-weighted root mean square error is $\\sqrt{\\sum V_i e_i^2/\\sum V_i}$ for cell errors $e_i$ and volumes $V_i$. Errors $0$ and $4$ K on volume fractions $0.75$ and $0.25$ give $2$ K RMS and $4$ K maximum. Unweighted grid-point averages would emphasize regions where mesh points are dense.",
+        "cards": [
+          [
+            "Which error norm highlights the largest pointwise absolute discrepancy?",
+            "The maximum norm."
+          ],
+          [
+            "How should cell squared errors be weighted for a spatial RMS on a nonuniform finite-volume mesh?",
+            "By cell volume divided by total volume."
+          ]
+        ],
+        "task": "Three cells occupy volume fractions $0.2$, $0.3$ and $0.5$. Temperature errors are $-2$, $4$ and $0$ K respectively. Enter volume-weighted RMS error in K to two decimal places.",
+        "answers": [
+          "2.37"
+        ],
+        "solution": "The weighted mean square is $0.2(4)+0.3(16)+0.5(0)=5.6$ K². The root is $2.37$ K. Opposing signs cannot cancel in this norm."
+      },
+      {
+        "id": "iterative",
+        "title": "Separating residual and solution error",
+        "source": "https://en.wikipedia.org/wiki/Condition_number",
+        "lesson": "For a linear solve $Ax=b$ with iterate $\\hat x$, residual $r=b-A\\hat x$ and error $e=x-\\hat x$ satisfy $Ae=r$. Hence $\\lVert e\\rVert\\le\\lVert A^{-1}\\rVert\\lVert r\\rVert$ for compatible norms. An inverse norm of $1000$ with residual norm $10^{-6}$ permits an error as large as $0.001$. Tighten the iterative tolerance until further iterations have negligible influence compared with mesh refinement.",
+        "cards": [
+          [
+            "Which equation links residual and solution error for $r=b-A\\hat x$ and $e=x-\\hat x$?",
+            "$Ae=r$."
+          ],
+          [
+            "Which operator norm amplifies an absolute residual bound into an absolute solution error bound?",
+            "The norm of the inverse system matrix."
+          ]
+        ],
+        "task": "A nonsingular dimensionless system has $\\lVert A^{-1}\\rVert\\le400$. Require the norm error bound to be at most $0.002$. Enter the largest residual norm permitted by this bound as a decimal.",
+        "answers": [
+          "0.000005",
+          "5e-6"
+        ],
+        "solution": "Use $400\\lVert r\\rVert\\le0.002$. Division gives $0.000005$. A larger residual could still have a smaller actual error, but this bound would not certify it."
+      },
+      {
+        "id": "validation",
+        "title": "Comparing computation with an experiment",
+        "source": "https://en.wikipedia.org/wiki/Verification_and_validation_of_computer_simulation_models",
+        "lesson": "Verification asks whether the discretized model is solved accurately. Validation examines whether the model predicts physical measurements for its intended use. For independent numerical and experimental standard uncertainties $u_n,u_e$, scale the prediction difference by $\\sqrt{u_n^2+u_e^2}$. A discrepancy of $6$ N with uncertainties $3$ and $4$ N gives a scaled discrepancy of $1.2$. Small discrepancy in one loading condition does not establish accuracy after a regime change.",
+        "cards": [
+          [
+            "Which modelling question is tested by comparison with independent physical measurements?",
+            "Whether the model adequately represents the measured physical system for its intended use."
+          ],
+          [
+            "How are independent numerical and measurement standard uncertainties combined for a prediction difference?",
+            "Take the square root of their summed squares."
+          ]
+        ],
+        "task": "A simulated force is $108$ N and a measured force is $99$ N. Independent numerical, input and experimental standard uncertainties are $2$, $1$ and $2$ N. Enter the signed simulation-minus-measurement discrepancy divided by combined standard uncertainty.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Combined uncertainty is $\\sqrt{2^2+1^2+2^2}=3$ N. The difference is $9$ N, giving a scaled value of $3$. Additional modelling assumptions merit examination."
+      }
+    ]
+  },
+  "me-reliability": {
+    "title": "Reliability and Maintenance Engineering",
+    "outcome": "Estimate survival, failure rates and replacement burden from service and test data.",
+    "units": [
+      {
+        "id": "hazard",
+        "title": "From hazard rate to survival",
+        "source": "https://en.wikipedia.org/wiki/Survival_function",
+        "lesson": "Hazard $h(t)$ is the instantaneous failure rate conditional on survival to age $t$. With cumulative hazard $H(t)=\\int_0^t h(s)\\,ds$, survival is $R(t)=e^{-H(t)}$. A constant rate $0.002$ per hour for $100$ hours gives $H=0.2$ and $R\\approx0.819$. Doubling duration doubles cumulative hazard, while survival squares. Failure probability is bounded by one even when cumulative hazard exceeds one.",
+        "cards": [
+          [
+            "What is the conditioning event in an instantaneous failure hazard?",
+            "Survival up to the age being considered."
+          ],
+          [
+            "How is survival probability obtained from cumulative hazard $H$?",
+            "$e^{-H}$."
+          ]
+        ],
+        "task": "A component sees hazard $0.001$ per hour for $100$ hours and $0.003$ per hour for the next $200$ hours. Enter cumulative probability of failure by hour $300$ as a decimal to three places.",
+        "answers": [
+          "0.503"
+        ],
+        "solution": "Cumulative hazard is $0.001(100)+0.003(200)=0.7$. Failure probability is $1-e^{-0.7}\\approx0.503$."
+      },
+      {
+        "id": "weibull",
+        "title": "Age-dependent mechanical failure",
+        "source": "https://en.wikipedia.org/wiki/Weibull_distribution",
+        "lesson": "Weibull survival $R(t)=\\exp[-(t/\\eta)^\\beta]$ has scale $\\eta$ and shape $\\beta$. Differentiating cumulative hazard gives $h(t)=(\\beta/\\eta)(t/\\eta)^{\\beta-1}$. Shape above one gives increasing hazard, while $\\beta=1$ gives constant hazard. Conditional survival over another interval is $R(t+\\Delta)/R(t)$. With $\\beta=2$ and age $\\eta$, survival to $2\\eta$ given survival so far is $e^{-3}$, much smaller than first-interval survival.",
+        "cards": [
+          [
+            "Which Weibull shape range gives an increasing hazard with service age?",
+            "$\\beta>1$."
+          ],
+          [
+            "How is survival over the next interval computed for a component already surviving to age $t$?",
+            "Divide survival at the interval end by survival at age $t$."
+          ]
+        ],
+        "task": "A bearing model has Weibull scale $1000$ h and shape $2$. Given survival to $500$ h, enter probability of reaching $1000$ h as a decimal to three places.",
+        "answers": [
+          "0.472"
+        ],
+        "solution": "Cumulative hazard rises from $0.25$ to $1$, so conditional survival is $\\exp[-(1-0.25)]\\approx0.472$."
+      },
+      {
+        "id": "censoring",
+        "title": "Using unfinished life tests",
+        "source": "https://en.wikipedia.org/wiki/Censoring_(statistics)",
+        "lesson": "A right-censored unit is known to have survived up to its last observation. In an independent constant-hazard model, each failure contributes a density and each censored unit a survival factor. The likelihood is proportional to $\\lambda^d e^{-\\lambda T}$ for $d$ failures and total time on test $T$. Maximization gives $\\hat\\lambda=d/T$. Two failures over $4000$ component-hours give $0.0005$ failures per hour. Ignoring censored exposure biases the estimate upward.",
+        "cards": [
+          [
+            "What time information is available from a right-censored component life?",
+            "It exceeded its last observed service age."
+          ],
+          [
+            "Which exposure enters the exponential lifetime rate estimate with independent right censoring?",
+            "The sum of all observed times, including censored units."
+          ]
+        ],
+        "task": "Four non-replaced units fail at $100$ and $300$ hours or survive to test end at $500$ hours each. Enter the estimated exponential failure rate per thousand component-hours to two decimals.",
+        "answers": [
+          "1.43"
+        ],
+        "solution": "The two censored units each contribute $500$ hours. Total exposure is $100+300+500+500=1400$ hours. The estimate is $1000(2/1400)\\approx1.43$."
+      },
+      {
+        "id": "availability",
+        "title": "Repair and long-run availability",
+        "source": "https://en.wikipedia.org/wiki/Availability",
+        "lesson": "For independent renewal cycles of operation followed by repair, long-run availability is mean uptime divided by mean cycle duration. A machine operating on average $90$ hours between repairs lasting $10$ hours has availability $90/(90+10)=0.90$. Repair speed can increase availability even if the failure mechanism stays unchanged. Reliability over a continuous mission instead requires operation without an intervening failure.",
+        "cards": [
+          [
+            "Which time ratio gives long-run availability under alternating operation and repair?",
+            "Mean uptime divided by mean uptime plus mean downtime."
+          ],
+          [
+            "Which maintenance change raises availability without changing the uptime distribution?",
+            "Reducing mean repair duration."
+          ]
+        ],
+        "task": "An equipment fleet averages $240$ operating hours between repairs. A policy requires long-run availability at least $0.96$. Enter the maximum allowable mean repair duration in hours.",
+        "answers": [
+          "10"
+        ],
+        "solution": "For mean repair duration $d$, solve $240/(240+d)\\ge0.96$. This gives $240+d\\le250$ hours and $d\\le10$ hours."
+      }
+    ]
+  },
+  "me-systems": {
+    "title": "Integrated Mechanical Systems Design",
+    "outcome": "Allocate performance budgets and test system feasibility across coupled operating scenarios.",
+    "units": [
+      {
+        "id": "allocation",
+        "title": "A system-level efficiency budget",
+        "source": "https://en.wikipedia.org/wiki/Energy_conversion_efficiency",
+        "lesson": "For serial power conversion stages without branching, each output feeds the next input. Overall efficiency is the product of stage efficiencies. A motor at $0.9$ and gearbox at $0.8$ deliver $72\\%$ of electrical input as shaft output. To attain a specified system efficiency, divide the target by the product of known efficiencies. If the required missing stage exceeds one, the architecture cannot meet the target without other changes.",
+        "cards": [
+          [
+            "How do efficiencies combine in a serial unbranched power chain?",
+            "Multiply the individual stage efficiencies."
+          ],
+          [
+            "What does a computed passive stage efficiency requirement above unity indicate?",
+            "The specified system target is infeasible with the other stages unchanged."
+          ]
+        ],
+        "task": "A motor and transmission have efficiencies $0.90$ and $0.96$. A final conversion stage must bring overall efficiency to at least $0.81$. Enter the minimum final efficiency as a percentage to two decimals without a percent sign.",
+        "answers": [
+          "93.75"
+        ],
+        "solution": "Known stages pass $0.90(0.96)=0.864$. The final stage must pass at least $0.81/0.864=0.9375$, or $93.75\\%$."
+      },
+      {
+        "id": "matching",
+        "title": "Matching a motor to a load",
+        "source": "https://en.wikipedia.org/wiki/Torque-speed_characteristic",
+        "lesson": "At the common shaft of a drive, inertia $J$ obeys $J\\dot\\omega=T_m(\\omega)-T_L(\\omega)$ for motor and load torques. Steady speeds occur at intersections. Local stability requires negative slope of net torque because an upward speed perturbation must produce deceleration. With $T_m=12-0.2\\omega$ and $T_L=2+0.3\\omega$ in SI units, equilibrium is $20$ rad/s and the slope is $-0.5$. A speed crossing alone does not establish stability.",
+        "cards": [
+          [
+            "Which condition defines an equilibrium speed on a common drive shaft?",
+            "Motor torque equals resisting load torque."
+          ],
+          [
+            "What sign of net torque slope gives local decay of small shaft-speed disturbances at positive inertia?",
+            "Negative."
+          ]
+        ],
+        "task": "At equilibrium the motor and load torque slopes are $-0.4$ and $0.1$ N·m per rad/s respectively. Combined inertia is $2$ kg·m². Enter the small-disturbance decay time constant in seconds.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The net slope is $-0.5$. Write $2\\,d(\\Delta\\omega)/dt=-0.5\\Delta\\omega$. The decay rate is $0.25$ s⁻¹, giving a $4$ s time constant."
+      },
+      {
+        "id": "duty",
+        "title": "Separating peak and thermal duty",
+        "source": "https://en.wikipedia.org/wiki/Root_mean_square",
+        "lesson": "For a motor whose torque is proportional to current, winding loss at fixed resistance is proportional to torque squared. Over a repeated cycle short compared with the thermal time constant, an equivalent steady torque is $T_{\\mathrm{rms}}=\\sqrt{\\sum T_i^2t_i/\\sum t_i}$. Driving at $8$ N·m for one quarter of a cycle and zero otherwise gives $4$ N·m RMS. The motor still needs enough peak capability for $8$ N·m.",
+        "cards": [
+          [
+            "Which motor loss mechanism motivates RMS torque sizing under constant torque per ampere?",
+            "Resistive winding heating."
+          ],
+          [
+            "What separate demand can exceed a motor limit even when RMS torque is acceptable?",
+            "Peak instantaneous torque."
+          ]
+        ],
+        "task": "A drive produces $6$ N·m for $4$ s and $-3$ N·m for $5$ s, then rests for $3$ s. Enter RMS torque over the full cycle in N·m to two decimals.",
+        "answers": [
+          "3.97"
+        ],
+        "solution": "Square both torque signs and weight by time. Mean square is $(36\\cdot4+9\\cdot5)/12=15.75$ N²·m², so RMS is approximately $3.97$ N·m."
+      },
+      {
+        "id": "regret",
+        "title": "Design selection under uncertain usage",
+        "source": "https://en.wikipedia.org/wiki/Minimax_regret",
+        "lesson": "A design’s regret in a scenario is its cost minus the least cost available in that scenario. Minimax regret selects the feasible design whose worst regret is smallest. Two drives cost $(6,12)$ and $(9,8)$ across light and heavy duty. Scenario minima are $6,8$, so worst regrets are $4$ and $3$. The second drive wins this criterion. With reliable operating probabilities an expected-cost ranking may differ.",
+        "cards": [
+          [
+            "How is cost regret defined within one operating scenario?",
+            "Design cost minus the lowest feasible cost in that scenario."
+          ],
+          [
+            "Which value does the minimax regret rule minimize over feasible designs?",
+            "The largest scenario regret for each design."
+          ]
+        ],
+        "task": "Three candidate drives have costs $(8,15,12)$, $(10,11,13)$ and $(14,9,10)$ in the same three scenarios. Enter the smallest achievable worst-case regret in cost units.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The scenario minima are $8,9,10$. Maximum regrets are respectively $6$, $3$ and $6$. The second drive attains worst regret $3$."
+      }
+    ]
+  },
+  "me-thesis": {
+    "title": "Mechanical Engineering Research and Thesis Methods",
+    "outcome": "Design an independent comparison, quantify its precision and challenge claims of model agreement.",
+    "units": [
+      {
+        "id": "estimand",
+        "title": "Choosing the comparison unit",
+        "source": "https://en.wikipedia.org/wiki/Pseudoreplication",
+        "lesson": "Define the estimand, the quantity the study aims to estimate, before reducing a test record. To compare typical machines equally, compute one signed prediction error per independently selected machine and average those errors. If one machine contributes $100$ readings averaging $1$ N and another contributes ten averaging $5$ N, the machine-weighted mean is $3$ N. Pooling readings emphasizes the more heavily instrumented machine and changes the target.",
+        "cards": [
+          [
+            "What is a statistical estimand in an engineering study?",
+            "The population quantity the study is designed to estimate."
+          ],
+          [
+            "Which units receive equal weights when estimating mean error for a randomly selected machine?",
+            "Independent sampled machines."
+          ]
+        ],
+        "task": "Three machines supply $5$, $20$ and $30$ repeated trials. Mean signed errors are $-3$, $2$ and $7$ N. Enter the equally machine-weighted mean signed error in N.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Average the three independent machine summaries as $(-3+2+7)/3=2$ N. Weighting by trial counts would target a different population of observations."
+      },
+      {
+        "id": "planning",
+        "title": "Sizing a paired comparison",
+        "source": "https://en.wikipedia.org/wiki/Sample_size_determination",
+        "lesson": "When both models predict the same tests, form paired differences. For expected standard deviation $s_d$ of independent differences, the approximate confidence half-width is $h=z s_d/\\sqrt n$ with chosen normal critical value $z$. A target $h=1$ N, $s_d=4$ N and $z=1.96$ require at least $(1.96\\cdot4)^2=61.47$ pairs, rounded up to $62$. If spread is estimated from few tests, allow for uncertainty in this planning value.",
+        "cards": [
+          [
+            "Which spread enters precision planning for a mean paired model comparison?",
+            "The standard deviation of independent within-pair differences."
+          ],
+          [
+            "How does halving a target confidence half-width affect the approximate required sample size at unchanged spread and confidence?",
+            "It quadruples the required size."
+          ]
+        ],
+        "task": "A paired validation study expects difference standard deviation $3.5$ N. For planning use normal critical value $1.96$ and half-width no greater than $0.8$ N. Enter the minimum whole number of independent pairs.",
+        "answers": [
+          "74"
+        ],
+        "solution": "The bound is $n\\ge(1.96\\cdot3.5/0.8)^2=73.530625$. Round up to $74$ pairs. This targets interval width, without specifying power for an equivalence test."
+      },
+      {
+        "id": "agreement",
+        "title": "Mean bias versus individual agreement",
+        "source": "https://en.wikipedia.org/wiki/Bland%E2%80%93Altman_plot",
+        "lesson": "A paired difference plot places each difference against the mean of the two measurements. A trend can signal scale-dependent bias. For approximately normal independent differences of constant spread, approximate limits of agreement are $\\bar d\\pm1.96s_d$. Mean difference $0$ N and standard deviation $4$ N give limits near $\\pm7.84$ N. More pairs sharpen the estimated limits but do not inherently reduce individual disagreement.",
+        "cards": [
+          [
+            "Which horizontal coordinate is used on a standard Bland–Altman plot?",
+            "The mean of each measurement pair."
+          ],
+          [
+            "What do approximate limits of agreement describe for stable normal paired differences?",
+            "The central range of individual differences expected under similar conditions."
+          ]
+        ],
+        "task": "Differences average $1.2$ N with sample standard deviation $2.5$ N. Using normal limits with factor $1.96$, enter the larger absolute limit of agreement in N.",
+        "answers": [
+          "6.1",
+          "6.10"
+        ],
+        "solution": "The half-span is $1.96(2.5)=4.9$ N. Limits are $-3.7$ and $6.1$ N. The latter is farther from zero, so it controls a symmetric tolerance check."
+      },
+      {
+        "id": "sensitivity",
+        "title": "Testing dependence on one specimen",
+        "source": "https://en.wikipedia.org/wiki/Influential_observation",
+        "lesson": "A leave-one-out sensitivity analysis asks how much the headline estimate depends on one experimental unit. For $n$ equally weighted errors with mean $\\bar e$, removing error $e_i$ gives $(n\\bar e-e_i)/(n-1)$. A mean of $3$ N over six tests falls to $1.8$ N after removing a $9$ N observation. Report influence alongside a technical investigation. Influence alone is insufficient grounds for deleting a valid observation.",
+        "cards": [
+          [
+            "What does a leave-one-unit-out sensitivity analysis measure?",
+            "How the reported estimate changes when a single independent unit is omitted."
+          ],
+          [
+            "Which total is recovered from sample size $n$ and mean signed error $\\bar e$?",
+            "The sum of signed errors $n\\bar e$."
+          ]
+        ],
+        "task": "Eight independent beam tests give mean prediction error $0.75$ mm. A particular test contributed $-2.4$ mm. Enter mean error in mm after omitting that test.",
+        "answers": [
+          "1.2",
+          "1.20"
+        ],
+        "solution": "The original sum is $8(0.75)=6$ mm. Subtracting $-2.4$ leaves $8.4$ mm over seven tests, giving $1.2$ mm. The sign of the omitted observation matters."
+      }
+    ]
+  },
+  "me-materials": {
+    "title": "Engineering Materials and Selection",
+    "outcome": "Screen candidate materials for stiffness, strength, service temperature and cost.",
+    "units": [
+      {
+        "id": "families",
+        "title": "Bonding and elastic stiffness",
+        "source": "https://en.wikipedia.org/wiki/Interatomic_potential",
+        "lesson": "The slope of interatomic force against separation near equilibrium sets bond stiffness. Many stiff bonds arranged in parallel across a section give a high elastic modulus $E$. In small uniaxial strain $\\epsilon$, stress is $\\sigma=E\\epsilon$. At strain $0.001$, an aluminium-like metal of modulus $70$ GPa develops $70$ MPa, while a polymer at $2$ GPa develops $2$ MPa. Neither modulus specifies the stress for permanent deformation.",
+        "cards": [
+          [
+            "Which microscopic property near the equilibrium bond distance contributes to elastic modulus?",
+            "The local stiffness of atomic bonds."
+          ],
+          [
+            "Which bulk property describes the onset of significant permanent tensile deformation?",
+            "Yield strength."
+          ]
+        ],
+        "task": "Two coupons at the same elastic strain develop $18$ and $90$ MPa. The first has modulus $12$ GPa. Enter the second modulus in GPa.",
+        "answers": [
+          "60"
+        ],
+        "solution": "Equal strain makes stress ratio equal to modulus ratio. The second modulus is $12(90/18)=60$ GPa."
+      },
+      {
+        "id": "creep",
+        "title": "Long-term dimensional stability",
+        "source": "https://en.wikipedia.org/wiki/Creep_(deformation)",
+        "lesson": "Under sustained load a material may keep straining with time. In the approximately steady stage of creep, estimate additional strain by $\\Delta\\epsilon=\\dot\\epsilon t$ for measured rate $\\dot\\epsilon$. At $2\\times10^{-6}$ per hour, a thousand hours adds strain $0.002$ or $1$ mm to a $500$ mm element. Rate depends strongly on stress and temperature. Extending the steady estimate into an accelerating final stage can underestimate deformation.",
+        "cards": [
+          [
+            "What distinguishes creep from an immediate elastic extension?",
+            "Strain continues to accumulate under sustained stress."
+          ],
+          [
+            "Which creep stage has an approximately constant strain rate?",
+            "Secondary creep."
+          ]
+        ],
+        "task": "A $250$ mm specimen can gain $0.15$ mm more length. At constant creep rate $3\\times10^{-7}$ per hour, enter the predicted remaining time in hours.",
+        "answers": [
+          "2000"
+        ],
+        "solution": "The remaining strain allowance is $0.15/250=0.0006$. At the given rate it lasts $0.0006/(3\\times10^{-7})=2000$ hours."
+      },
+      {
+        "id": "defects",
+        "title": "Strength loss from a sharp flaw",
+        "source": "https://en.wikipedia.org/wiki/Fracture_mechanics",
+        "lesson": "A brittle component can fracture suddenly from a sharp crack. In a linear elastic opening model, intensity $K=Y\\sigma\\sqrt{\\pi a}$ depends on geometry factor $Y$, tensile stress $\\sigma$ and crack dimension $a$. Fracture begins at critical intensity $K_c$. If a batch contains flaws four times longer at fixed geometry factor, the corresponding critical stress halves. Comparing nominal strengths alone can hide a strong dependence on surface preparation.",
+        "cards": [
+          [
+            "Which resistance is compared with opening stress intensity in a linear elastic fracture screen?",
+            "Critical opening stress intensity or fracture toughness."
+          ],
+          [
+            "How does predicted brittle fracture stress vary with flaw size at fixed geometry factor and toughness?",
+            "Inversely with the square root of flaw size."
+          ]
+        ],
+        "task": "A brittle coupon fractures at $90$ MPa with a $1$ mm flaw. Another has a $0.36$ mm flaw with identical geometry factor and toughness. Enter predicted fracture stress in MPa.",
+        "answers": [
+          "150"
+        ],
+        "solution": "Use the ratio $90\\sqrt{1/0.36}=150$ MPa. The smaller flaw raises the predicted stress threshold."
+      },
+      {
+        "id": "stock",
+        "title": "Mass yield and purchase cost",
+        "source": "https://en.wikipedia.org/wiki/Material_selection",
+        "lesson": "Compare manufacturing routes on the mass of stock purchased for each accepted part. Material yield $y$ equals finished mass divided by input mass. At $y=0.60$ a $3$ kg part consumes $5$ kg of stock. For stock price $p$ per kilogram and finished mass $m$, gross material cost is $pm/y$. Scrap credits, tooling and rejected parts require additional terms. A cheaper alloy per kilogram can lose its cost advantage through low yield.",
+        "cards": [
+          [
+            "How is purchased stock mass related to finished mass $m$ and material yield $y$?",
+            "Purchased mass is $m/y$."
+          ],
+          [
+            "How should recoverable offcuts enter a net material cost estimate?",
+            "Subtract any realizable scrap credits."
+          ]
+        ],
+        "task": "A bracket weighs $1.8$ kg with material yield $60\\%$. Stock costs $8$ monetary units per kg and all offcuts earn $2$ per kg. Enter net material cost per bracket.",
+        "answers": [
+          "21.6",
+          "21.60"
+        ],
+        "solution": "Purchase $1.8/0.6=3$ kg for $24$ units and recover $2(3-1.8)=2.4$ units. Net material cost is $21.6$."
+      }
+    ]
+  },
+  "me-geometry": {
+    "title": "Engineering Drawing, CAD and Mechanisms",
+    "outcome": "Define functional geometry and predict planar mechanism motion from constraints.",
+    "units": [
+      {
+        "id": "projection",
+        "title": "Orthographic views and true length",
+        "source": "https://en.wikipedia.org/wiki/Orthographic_projection",
+        "lesson": "An orthographic view projects points along parallel rays normal to the drawing plane. A sloping edge appears shortened unless parallel to the view plane. If its projected length is $40$ mm and the ends differ by $30$ mm in depth, true length is $\\sqrt{40^2+30^2}=50$ mm. Use a second aligned view to recover missing depth. Inferring a drilling angle from one projection alone can be misleading.",
+        "cards": [
+          [
+            "Which straight edges retain true length under orthographic projection onto a drawing plane?",
+            "Edges parallel to the plane."
+          ],
+          [
+            "What extra dimension recovers true edge length from an orthographic projected length?",
+            "The difference in endpoint depths normal to the view."
+          ]
+        ],
+        "task": "An edge measures $130$ mm in space and $120$ mm in the front projection. Enter the magnitude of its endpoint depth difference in mm.",
+        "answers": [
+          "50"
+        ],
+        "solution": "The normal component is $\\sqrt{130^2-120^2}=\\sqrt{2500}=50$ mm. The projection alone cannot determine which endpoint is closer."
+      },
+      {
+        "id": "constraints",
+        "title": "Degrees of freedom in a sketch",
+        "source": "https://en.wikipedia.org/wiki/Parametric_design",
+        "lesson": "A free circular sketch entity has three scalar degrees of freedom, two centre coordinates and radius. A diameter dimension fixes one. Locating the centre on a prescribed line removes one more, leaving sliding along that line. A second independent centre coordinate can finish the definition. Repeating an existing dimension adds no information. Constraint counts predict motion only when the constraints are consistent and locally independent.",
+        "cards": [
+          [
+            "Which three variables define a freely placed circle in a plane?",
+            "Two centre coordinates and one radius."
+          ],
+          [
+            "What happens to local sketch freedom when a redundant consistent constraint is added?",
+            "The number of degrees of freedom stays unchanged."
+          ]
+        ],
+        "task": "Two planar circles start with independent centres and radii. Constrain them to share a centre and prescribe one radius. Enter the number of scalar degrees of freedom remaining.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Six initial freedoms lose two through concentricity and one through the radius dimension. The common centre and second radius remain free."
+      },
+      {
+        "id": "datum",
+        "title": "A position tolerance zone",
+        "source": "https://en.wikipedia.org/wiki/Geometric_dimensioning_and_tolerancing",
+        "lesson": "A datum frame defines the origin and directions for inspecting a feature. For a hole axis parallel to its target axis, a cylindrical position zone of diameter $D$ permits radial offset at most $D/2$. Centre errors $0.03$ and $0.04$ mm in perpendicular directions combine to $0.05$ mm radial error. They require a diameter tolerance of at least $0.10$ mm under this fixed-size zone model.",
+        "cards": [
+          [
+            "Which geometry establishes the reference coordinates for inspecting feature position?",
+            "The datum reference frame."
+          ],
+          [
+            "What radial offset does a cylindrical position tolerance of diameter $D$ permit for a parallel hole axis?",
+            "At most $D/2$."
+          ]
+        ],
+        "task": "A parallel bore axis lies $0.08$ mm east and $0.06$ mm north of its target. With no size-dependent allowance, enter the smallest cylindrical tolerance diameter in mm.",
+        "answers": [
+          "0.2",
+          "0.20"
+        ],
+        "solution": "The radial error is $\\sqrt{0.08^2+0.06^2}=0.10$ mm. The specified zone diameter must reach $0.20$ mm."
+      },
+      {
+        "id": "mobility",
+        "title": "Counting planar linkage mobility",
+        "source": "https://en.wikipedia.org/wiki/Chebychev%E2%80%93Gr%C3%BCbler%E2%80%93Kutzbach_criterion",
+        "lesson": "Each free rigid link in a plane has two translations and one rotation. A revolute pin or sliding pair removes two relative freedoms. For $n$ links including ground and $j$ independent single-freedom joints, mobility is $M=3(n-1)-2j$. A four-bar chain with four pin joints has $M=9-8=1$. Special geometry can make constraints dependent, so check the intended motion after counting.",
+        "cards": [
+          [
+            "How many unconstrained degrees of freedom does one planar rigid link possess?",
+            "Three."
+          ],
+          [
+            "How many independent scalar constraints does an ideal planar revolute joint impose?",
+            "Two."
+          ]
+        ],
+        "task": "A planar mechanism has six links including the fixed frame, six pin joints and one sliding joint. Assume independent constraints. Enter its mobility as an integer.",
+        "answers": [
+          "1",
+          "one"
+        ],
+        "solution": "Five moving links start with $15$ freedoms. Seven lower pairs remove $14$, leaving one independent motion."
+      }
+    ]
+  },
+  "me-mechatronics": {
+    "title": "Sensors, Actuators and Mechatronics",
+    "outcome": "Translate motion requirements into motor, sensor and sampling specifications.",
+    "units": [
+      {
+        "id": "feedback-sensor",
+        "title": "Incremental encoders",
+        "source": "https://en.wikipedia.org/wiki/Rotary_encoder",
+        "lesson": "An incremental encoder produces pulses as a shaft turns. Two channels displaced by a quarter cycle reveal direction from the leading channel. Counting both rising and falling edges on both channels gives four counts per electrical cycle. A disk producing $500$ cycles per revolution therefore resolves $2000$ counts per turn or $0.18^\\circ$ per count. Incremental counting requires a reference position after an untracked movement.",
+        "cards": [
+          [
+            "How can a quadrature encoder indicate the direction of rotation?",
+            "The channel that leads identifies direction under the chosen wiring convention."
+          ],
+          [
+            "How many counts occur per electrical cycle when all edges of both quadrature channels are counted?",
+            "Four."
+          ]
+        ],
+        "task": "An encoder produces $250$ cycles per shaft turn. All edges on both channels are counted. The shaft advances a screw by $8$ mm per turn. Enter travel in micrometres per count.",
+        "answers": [
+          "8"
+        ],
+        "solution": "There are $4(250)=1000$ counts per turn. Dividing $8000$ micrometres by $1000$ gives $8$ micrometres per count."
+      },
+      {
+        "id": "motor",
+        "title": "Current, torque and back voltage",
+        "source": "https://en.wikipedia.org/wiki/DC_motor",
+        "lesson": "A simple permanent-magnet DC motor develops torque $T=k_t I$ and opposing voltage $k_e\\omega$ at angular speed $\\omega$. At steady current, terminal voltage is $V=IR+k_e\\omega$ for resistance $R$. With $V=12$ V, $R=2$ Ω and back voltage $8$ V, current is $2$ A. The same supply produces less torque as speed rises. Friction reduces the torque available at the load.",
+        "cards": [
+          [
+            "Which electrical quantity is proportional to electromagnetic torque in a linear permanent-magnet DC motor?",
+            "Armature current."
+          ],
+          [
+            "How does motor back voltage vary with angular speed at fixed field strength?",
+            "It increases in direct proportion to angular speed."
+          ]
+        ],
+        "task": "A DC motor has $R=1.5$ Ω, $k_t=0.1$ N·m/A and $k_e=0.1$ V·s/rad. At $100$ rad/s it must deliver $0.4$ N·m. Ignore friction and transients. Enter required terminal voltage in V.",
+        "answers": [
+          "16"
+        ],
+        "solution": "Torque requires $0.4/0.1=4$ A. The resistive drop is $6$ V and back voltage is $10$ V. The sum is $16$ V."
+      },
+      {
+        "id": "drive",
+        "title": "Average voltage from pulse width",
+        "source": "https://en.wikipedia.org/wiki/Pulse-width_modulation",
+        "lesson": "A switching drive alternates between supply voltage $V_s$ and zero over each period $T$. Duty fraction $D=t_{\\mathrm{on}}/T$ gives average voltage $DV_s$. For a $24$ V supply and $30$ microseconds on in each $50$ microseconds, the average is $14.4$ V. Motor inductance can smooth the current when switching is fast against the electrical time constant. Actual current ripple still depends on load and switching frequency.",
+        "cards": [
+          [
+            "How is duty fraction defined for a periodic two-state drive?",
+            "On-time divided by total switching period."
+          ],
+          [
+            "What is the average voltage of an ideal zero-to-$V_s$ drive with duty fraction $D$?",
+            "$DV_s$."
+          ]
+        ],
+        "task": "A drive switches between zero and $30$ V at $10$ kHz. Enter on-time in microseconds needed for $18$ V average output.",
+        "answers": [
+          "60"
+        ],
+        "solution": "The period is $100$ microseconds and the desired duty is $18/30=0.6$. Their product gives $60$ microseconds."
+      },
+      {
+        "id": "sampling",
+        "title": "Aliasing in motion measurements",
+        "source": "https://en.wikipedia.org/wiki/Aliasing",
+        "lesson": "A sensor sampled at $f_s$ samples per second cannot distinguish sinusoids that agree at every sample. For a real sinusoid, fold frequency differences from multiples of $f_s$ into the range from zero to $f_s/2$. At $100$ samples per second, an $80$ Hz vibration can appear at $20$ Hz. An analogue low-pass filter before sampling can attenuate higher frequencies. Filtering an already aliased record cannot reliably separate the original tones.",
+        "cards": [
+          [
+            "What is the Nyquist frequency for a uniformly sampled motion signal at sample rate $f_s$?",
+            "$f_s/2$."
+          ],
+          [
+            "Which stage should suppress unwanted high-frequency content to prevent aliasing during acquisition?",
+            "An analogue filter before sampling."
+          ]
+        ],
+        "task": "A shaft feature passes a sensor six times per turn at $1800$ revolutions per minute. Sampling is at $250$ samples per second. Enter the apparent baseband frequency of the passage tone in Hz.",
+        "answers": [
+          "70"
+        ],
+        "solution": "Shaft speed is $1800/60=30$ turns per second. Passage frequency is $6(30)=180$ Hz, folding to $250-180=70$ Hz."
+      }
+    ]
+  },
+  "me-energy": {
+    "title": "Applied Energy Systems and Refrigeration",
+    "outcome": "Evaluate gas cycles, refrigeration, ventilation loads and heat recovery for specified duties.",
+    "units": [
+      {
+        "id": "gas-cycle",
+        "title": "A simple Brayton cycle",
+        "source": "https://en.wikipedia.org/wiki/Brayton_cycle",
+        "lesson": "An ideal gas turbine cycle compresses air, adds heat at high pressure, expands through a turbine and rejects heat at low pressure. With constant specific heat $c_p$, net specific work is $c_p[(T_3-T_4)-(T_2-T_1)]$ using temperatures around the cycle beginning at compressor inlet. A turbine drop of $500$ K and compressor rise of $250$ K at $c_p=1$ kJ/(kg·K) yield $250$ kJ/kg. Compressor demand absorbs half the gross work.",
+        "cards": [
+          [
+            "Which two processes exchange shaft work in a simple Brayton cycle?",
+            "Compression and turbine expansion."
+          ],
+          [
+            "What temperature difference sets heat input per unit heat capacity in a constant-property Brayton model?",
+            "Turbine inlet temperature minus compressor outlet temperature."
+          ]
+        ],
+        "task": "A gas cycle has compressor inlet and outlet temperatures $300$ and $550$ K. Turbine inlet and outlet are $1300$ and $780$ K. With equal constant specific heats, enter net thermal efficiency as a percentage without a percent sign.",
+        "answers": [
+          "36"
+        ],
+        "solution": "Net work divided by heat capacity is $(1300-780)-(550-300)=270$ K. Input heat divided by heat capacity is $1300-550=750$ K. Thus efficiency is $270/750=0.36$."
+      },
+      {
+        "id": "chiller",
+        "title": "Vapour-compression refrigeration",
+        "source": "https://en.wikipedia.org/wiki/Vapor-compression_refrigeration",
+        "lesson": "A refrigerant evaporates while absorbing heat, enters a compressor, rejects heat in a condenser and returns through a throttle. Neglecting heat transfer and shaft work at the throttle, enthalpy stays constant there when kinetic changes are negligible. With evaporator inlet and exit enthalpies $220$ and $390$ kJ/kg and compressor exit $440$ kJ/kg, cooling effect is $170$ kJ/kg and adiabatic work input is $50$ kJ/kg. Cooling coefficient of performance is $3.4$.",
+        "cards": [
+          [
+            "Which specific energy property remains constant across a steady insulated throttle without shaft work or significant kinetic changes?",
+            "Specific enthalpy."
+          ],
+          [
+            "How is cooling coefficient of performance defined for a refrigerator?",
+            "Heat removed from the cold space divided by work input."
+          ]
+        ],
+        "task": "A chiller evaporator absorbs $24$ kW. Specific enthalpies leaving the condenser, evaporator and adiabatic compressor are $200$, $360$ and $400$ kJ/kg. Assume isenthalpic throttling. Enter compressor power in kW.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Evaporator heat gain is $360-200=160$ kJ/kg, so mass rate is $24/160=0.15$ kg/s. Compression requires $0.15(400-360)=6$ kW."
+      },
+      {
+        "id": "moisture",
+        "title": "Moist air and latent load",
+        "source": "https://en.wikipedia.org/wiki/Psychrometrics",
+        "lesson": "Humidity ratio $w$ is water vapour mass per unit dry air mass. Cooling moist air below its dew point removes condensate. At dry air rate $\\dot m_a$, condensate rate is $\\dot m_a(w_{\\mathrm{in}}-w_{\\mathrm{out}})$. A stream of $2$ kg dry air per second dropping from $12$ to $9$ grams water per kilogram dry air releases $0.006$ kg/s of water. Its latent cooling load is additional to the sensible temperature change.",
+        "cards": [
+          [
+            "Which air mass is the reference for humidity ratio?",
+            "Mass of dry air."
+          ],
+          [
+            "What temperature marks the onset of condensation when moist air cools at fixed pressure without prior moisture loss?",
+            "The dew point."
+          ]
+        ],
+        "task": "A cooling coil treats $1.5$ kg dry air per second. Humidity ratio falls from $14$ to $10$ grams per kilogram of dry air. Approximate latent heat as $2450$ kJ/kg of condensate. Enter latent cooling power in kW.",
+        "answers": [
+          "14.7"
+        ],
+        "solution": "The condensate rate is $1.5(0.014-0.010)=0.006$ kg/s. Multiplication by $2450$ kJ/kg gives $14.7$ kW."
+      },
+      {
+        "id": "recovery",
+        "title": "Ventilation heat recovery",
+        "source": "https://en.wikipedia.org/wiki/Heat_recovery_ventilation",
+        "lesson": "An equal-flow air exchanger preheats outdoor air with outgoing room air. At sensible effectiveness $\\epsilon$, supply temperature is $T_o+\\epsilon(T_i-T_o)$ for outdoor temperature $T_o$ and indoor temperature $T_i$. With $T_o=0$ °C, $T_i=20$ °C and $\\epsilon=0.7$, recovered heat raises supply to $14$ °C. Only $6$ K of further heating remains. A net energy assessment must include extra fan power caused by exchanger resistance.",
+        "cards": [
+          [
+            "What fraction of the indoor–outdoor temperature gap is recovered in an equal-capacity sensible exchanger?",
+            "Its sensible effectiveness."
+          ],
+          [
+            "Which additional electrical load can offset savings from ventilation heat recovery?",
+            "Extra fan power from exchanger pressure loss."
+          ]
+        ],
+        "task": "Balanced ventilation has heat capacity rate $1.2$ kW/K and indoor–outdoor temperature difference $16$ K. Heat recovery effectiveness is $0.75$. Heating uses direct resistance and extra fans need $0.6$ kW. Enter net electrical power saved in kW.",
+        "answers": [
+          "13.8"
+        ],
+        "solution": "Recovered heat is $1.2(16)(0.75)=14.4$ kW. Direct resistance heating converts that to equal avoided electrical power. Subtracting $0.6$ kW leaves $13.8$ kW."
       }
     ]
   }

@@ -111,7 +111,7 @@ async function checkBrowser(engine, width) {
       }
     })
     const fields = curriculum.tracks.filter((track) => track.tags.includes('first-semester'))
-    assert.equal(fields.length, 13)
+    assert.equal(fields.length, 14)
     for (let start = 0; start < fields.length; start += 8) {
       await checkCatalog(async (page) => {
         for (const field of fields.slice(start, start + 8)) {
@@ -148,7 +148,10 @@ async function checkBrowser(engine, width) {
             entries.some(([id, href]) => id === m.id && href === '#/courses/module/' + m.id),
             m.id,
           )
-        for (const course of [courses[0], courses.at(-1)]) {
+        // Each subject must have a real synthesis task, including the school track.
+        const assessed = courses.find((m) => m.challenges?.length)
+        assert(assessed, field.id)
+        for (const course of new Set([courses[0], courses.at(-1), assessed])) {
           await press(page.locator('[data-program="' + course.id + '"] .browse'))
           await page.waitForURL(site + '#/courses/module/' + course.id)
           assert.equal(await page.locator('h1.page-title').innerText(), course.title)
@@ -159,7 +162,10 @@ async function checkBrowser(engine, width) {
           const tabs = page.getByRole('navigation', { name: 'Course contents' })
           await press(tabs.getByRole('link', { name: /^Exercises/ }))
           await press(
-            page.locator('.chapter[open]').getByRole('button', { name: 'Show worked solution' }),
+            page
+              .locator('.chapter[open]')
+              .getByRole('button', { name: 'Show worked solution' })
+              .first(),
           )
           await page.locator('.reasoning').waitFor()
           await press(tabs.getByRole('link', { name: /^Flashcards/ }))

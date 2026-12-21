@@ -178,6 +178,7 @@ def compile_workspace(manifest, read, *, learner=False):
             manifest["programs"], read, track_ids=track_ids, course_ids=set(course_ids),
             module_ids=module_ids, lessons=authored, cards=cards, bachelor=manifest.get("bachelor"),
             exams=manifest.get("programExams"),
+            problems=read(manifest["reviewProblems"]) if manifest.get("reviewProblems") else None,
         )
     prompts = {normalize_prompt(question["prompt"]) for row in authored
                for question in [*row["practice"], row["review"], row["diagnostic"]]}

@@ -1,0 +1,249 @@
+{
+  "ee-two-port": [
+    {
+      "title": "A bridge with a quiet central branch",
+      "targets": [
+        "mesh"
+      ],
+      "task": "A simulated pair of adjacent clockwise loops shares a $4\\,\\Omega$ resistor. The left loop has an additional $6\\,\\Omega$ and a $12\\,\\mathrm{V}$ clockwise rise. The right has an additional $3\\,\\Omega$ and an adjustable clockwise rise $V$. Find $V$ that removes current from the shared branch. With $V$ then reduced to zero, find the shared current and verify power balance.",
+      "checks": [
+        "With loop currents $a,b$ in amperes, the equations are $10a-4b=12$ and $-4a+7b=V$. Zero shared current requires $a=b$. The left equation gives $a=b=2$, and the right requires $V=6\\,\\mathrm{V}$. Both loops can carry current while the shared resistor stays idle.",
+        "For $V=0$, the second loop gives $b=4a/7$. Substitution gives $a=14/9$ and $b=8/9$. The shared current is $2/3\\,\\mathrm{A}$ in the left loop's direction.",
+        "The source supplies $12(14/9)=56/3\\,\\mathrm{W}$. The sum $6(14/9)^2+3(8/9)^2+4(2/3)^2$ gives the same value. Treating the common resistor as two separate loads would spoil the check."
+      ]
+    },
+    {
+      "title": "Inferring a controlled output resistance",
+      "targets": [
+        "test-source"
+      ],
+      "task": "An unloaded linear source reads $9\\,\\mathrm{V}$. After independent sources are suppressed, the model has a $300\\,\\Omega$ resistor in parallel with a controlled source injecting $1\\,\\mathrm{mA}$ per volt of test voltage into the positive terminal. Determine the terminal resistance. Predict the voltage with a $600\\,\\Omega$ load. A colleague instead predicts $6\\,\\mathrm{V}$. Identify the omitted effect and give a terminal check.",
+      "checks": [
+        "At $3\\,\\mathrm{V}$ test voltage the resistor takes $10\\,\\mathrm{mA}$ and the controlled source returns $3\\,\\mathrm{mA}$. The test supplies $7\\,\\mathrm{mA}$, so the equivalent resistance is $3000/7\\,\\Omega$.",
+        "The loaded voltage is $9(600)/(600+3000/7)=5.25\\,\\mathrm{V}$. Ignoring the returned current would leave only $300\\,\\Omega$, giving the colleague's $6\\,\\mathrm{V}$.",
+        "The load draws $5.25/600=8.75\\,\\mathrm{mA}$. Multiplying by $3000/7\\,\\Omega$ gives the missing $3.75\\,\\mathrm{V}$ between the open and loaded terminals."
+      ]
+    },
+    {
+      "title": "Reflected load and reversed polarity",
+      "targets": [
+        "coupling",
+        "turns",
+        "matching"
+      ],
+      "task": "An ideal transformer has primary to secondary turns ratio $3:1$. A sinusoidal source of $18\\,\\mathrm{V}$ RMS with $9\\,\\Omega$ series resistance drives its primary. A $2\\,\\Omega$ resistor is connected to its secondary. Find the load power using two viewpoints. Would reversing the secondary terminals change it? Which secondary resistance would maximize power?",
+      "checks": [
+        "The input sees $3^2\\cdot 2=18\\,\\Omega$. The primary current is $18/(9+18)=2/3\\,\\mathrm{A}$. The reflected resistor receives $(2/3)^2\\cdot18=8\\,\\mathrm{W}$.",
+        "The primary has $12\\,\\mathrm{V}$ across it. The secondary therefore has $4\\,\\mathrm{V}$ RMS and dissipates $4^2/2=8\\,\\mathrm{W}$. Reversing the secondary reverses its measured voltage and current signs together, preserving their product.",
+        "Match the reflected resistance to the source by imposing $9R_L=9\\,\\Omega$. A $1\\,\\Omega$ secondary load then receives $18^2/(4\\cdot9)=9\\,\\mathrm{W}$."
+      ]
+    },
+    {
+      "title": "A voltage divider that changes its neighbour",
+      "targets": [
+        "termination",
+        "cascade",
+        "loaded-gain"
+      ],
+      "task": "An ideal $12\\,\\mathrm{V}$ source feeds a $2\\,\\mathrm{k}\\Omega$ series resistor followed by a $2\\,\\mathrm{k}\\Omega$ shunt to ground. A second identical section connects directly to the first output. A high-resistance meter reads the second output with negligible current. Predict the reading, check it from node equations and explain how a lossless measurement of the first voltage followed by a separate ideal voltage source would change the result.",
+      "checks": [
+        "The second section presents $4\\,\\mathrm{k}\\Omega$ to the first. Its parallel combination with the first shunt is $4/3\\,\\mathrm{k}\\Omega$. The first output becomes $12(4/3)/(2+4/3)=4.8\\,\\mathrm{V}$. The second section halves this to $2.4\\,\\mathrm{V}$.",
+        "Write the node voltages as $x,y$ in volts. Multiplying current balance by the common resistance gives $3x-y=12$ and $2y-x=0$. These yield the same $x=4.8$ and $y=2.4$.",
+        "An ideal isolated copy draws no current from the first divider. Its output remains $6\\,\\mathrm{V}$ and the new source supplies the second divider, giving $3\\,\\mathrm{V}$. Multiplying two unloaded gains works only with that isolation."
+      ]
+    },
+    {
+      "title": "A resonant sensor with two operating modes",
+      "targets": [
+        "matching",
+        "poles",
+        "test-source"
+      ],
+      "task": "A sensor has an open-circuit sinusoidal voltage of $12\\,\\mathrm{V}$ RMS. After independent excitation is suppressed, a DC test at steady state gives $2\\,\\mathrm{V}$ at $0.5\\,\\mathrm{A}$ entering the output. Treat the resistive part as constant with frequency. At its operating frequency the source also has series reactance $+3\\,\\Omega$. In a separate decay test, the resistive part is in series with $L=1\\,\\mathrm{H}$, $C=0.25\\,\\mathrm{F}$ and an optional additional resistance $R$.",
+      "parts": [
+        {
+          "prompt": "Extract the internal resistance and write the operating-frequency complex impedance. What assumption connects the two tests?",
+          "solution": "The test ratio is $2/0.5=4\\,\\Omega$, so $Z_s=(4+j3)\\,\\Omega$ with $j^2=-1$. We assume a linear source whose real part remains four ohms. The DC ratio alone cannot determine the operating reactance."
+        },
+        {
+          "prompt": "Choose a complex load for maximum average power and calculate the power and resistive efficiency.",
+          "solution": "The conjugate load $(4-j3)\\,\\Omega$ cancels reactance and matches resistance. Total impedance is $8\\,\\Omega$ and current $1.5\\,\\mathrm{A}$. The load receives $1.5^2(4)=9\\,\\mathrm{W}$. The identical internal loss gives $50\\%$ efficiency."
+        },
+        {
+          "prompt": "The available load is restricted to a pure resistance. Derive its best value and compare its power with the complex match.",
+          "solution": "For resistance $r>0$, $P=144r/[(r+4)^2+9]$. Divide the denominator by $r$ to minimize $r+8+25/r$. Its derivative $1-25/r^2$ changes from negative to positive at $r=5\\,\\Omega$. Power there is $144/18=8\\,\\mathrm{W}$, one watt below the complex match."
+        },
+        {
+          "prompt": "In the decay test compare $R=0$ and $R=1\\,\\Omega$. Which has the faster worst-case exponential decay rate at late times? Explain how an initial condition could reverse the comparison.",
+          "solution": "The decay polynomial is $s^2+(4+R)s+4$ in SI units. At zero added resistance it is $(s+2)^2$, allowing $(a+bt)e^{-2t}$. At $R=1\\,\\Omega$ it factors as $(s+1)(s+4)$, normally leaving $e^{-t}$ at late times. Zero added resistance gives faster worst-case decay. A particular initial state can cancel the slow mode, so the ordering need not hold for every trajectory."
+        }
+      ]
+    }
+  ],
+  "ee-sampling": [
+    {
+      "title": "A narrow transition band at the recorder input",
+      "targets": [
+        "bandlimit",
+        "prefilter"
+      ],
+      "task": "A science recorder retains frequencies from zero through $9\\,\\mathrm{kHz}$. Its analog filter stays flat through $9\\,\\mathrm{kHz}$ but guarantees strong rejection only from $15\\,\\mathrm{kHz}$ onward. A digital filter removes everything outside the retained band. Compare sample rates $22$ and $24\\,\\mathrm{kHz}$. For each rate identify the first unwanted interval folding into the retained band and decide whether the analog specification suffices. Give one tone that distinguishes the designs.",
+      "checks": [
+        "For sample rate $f_s$ the first positive unwanted interval extends from $f_s-9$ through $f_s+9$ in kilohertz. The two intervals are $[13,31]$ and $[15,33]$. Both sample rates exceed twice the useful limit.",
+        "Only the $24\\,\\mathrm{kHz}$ design guarantees that every tone in this interval already meets the rejection requirement. At $22\\,\\mathrm{kHz}$, frequencies between $13$ and $15\\,\\mathrm{kHz}$ are insufficiently specified.",
+        "A $14\\,\\mathrm{kHz}$ disturbance appears at $8\\,\\mathrm{kHz}$ under the slower rate, where the digital filter passes it. The faster rate places it at $10\\,\\mathrm{kHz}$, outside the retained band. The filter guarantee specifies attenuation, so residual energy can remain."
+      ]
+    },
+    {
+      "title": "Locating the dominant conversion error",
+      "targets": [
+        "quantization",
+        "jitter"
+      ],
+      "task": "A $1\\,\\mathrm{V}$ peak sine at $10\\,\\mathrm{kHz}$ is sampled above the reconstruction limit. The converter rounds with $2\\,\\mathrm{mV}$ steps. Clock timing error is bounded by $10\\,\\mathrm{ns}$. Compare the largest first-order timing error with the rounding bound at this frequency and at $25\\,\\mathrm{kHz}$. Give a conservative combined bound at the higher frequency and explain whether it applies at a crest. Assume no overload.",
+      "checks": [
+        "The rounding bound is $1\\,\\mathrm{mV}$. The largest timing error is approximately $2\\pi fA|\\delta t|$. The two frequencies give $0.628\\,\\mathrm{mV}$ and $1.571\\,\\mathrm{mV}$ respectively, so the larger contribution changes with frequency.",
+        "At $25\\,\\mathrm{kHz}$ the sum of magnitudes is about $2.571\\,\\mathrm{mV}$. Adding variances would require probabilistic assumptions that a pair of maximum errors does not supply.",
+        "At a sine crest the slope vanishes. The global bound remains conservative, but its timing term greatly overstates the local first-order error there. At a zero crossing the slope has its largest magnitude."
+      ]
+    },
+    {
+      "title": "Qualifying a replacement acquisition board",
+      "targets": [
+        "bandlimit",
+        "prefilter",
+        "quantization",
+        "jitter"
+      ],
+      "task": "A replacement recorder must retain zero through $6\\,\\mathrm{kHz}$. Its analog filter needs a $5\\,\\mathrm{kHz}$ transition above the passband before specified rejection is reached. Sample rates of $16$, $18$ and $24\\,\\mathrm{kHz}$ are available. For a $2\\,\\mathrm{V}$ peak tone at $6\\,\\mathrm{kHz}$, the total absolute error allowance for rounding and timing is $1\\,\\mathrm{mV}$. Assume ideal rounding with step $1.2\\,\\mathrm{mV}$, no clipping and a clock error bounded by $8\\,\\mathrm{ns}$.",
+      "parts": [
+        {
+          "prompt": "Choose the lowest sample rate compatible with the specified filter. Explain why checking the sampling theorem alone is insufficient.",
+          "solution": "Rejection begins at $11\\,\\mathrm{kHz}$. The first unwanted interval begins at $f_s-6\\,\\mathrm{kHz}$, so $f_s$ must reach $17\\,\\mathrm{kHz}$. Choose $18\\,\\mathrm{kHz}$. The $16\\,\\mathrm{kHz}$ option separates ideal baseband copies but leaves only $4\\,\\mathrm{kHz}$ for the filter transition."
+        },
+        {
+          "prompt": "Test the worst-case error allowance at the chosen rate. Treat timing by a first-order slope bound.",
+          "solution": "Rounding can contribute $0.6\\,\\mathrm{mV}$. Timing contributes up to $2\\pi(6000)(2)(8\\times10^{-9})\\,\\mathrm{V}$, about $0.603\\,\\mathrm{mV}$. The conservative sum is about $1.203\\,\\mathrm{mV}$. The separate bounds do not certify the requested accuracy."
+        },
+        {
+          "prompt": "Keep the step unchanged. Derive the largest timing error bound compatible with this budget and assess whether switching only to $24\\,\\mathrm{kHz}$ guarantees success.",
+          "solution": "The remaining budget is $0.4\\,\\mathrm{mV}$. Divide by maximum slope $2\\pi(6000)(2)$ to obtain about $5.31\\,\\mathrm{ns}$. The slope depends on the analog tone, so increasing sample rate alone leaves this timing requirement unchanged."
+        },
+        {
+          "prompt": "A laboratory report substitutes the RMS rounding error for its absolute bound. Evaluate that substitution and give an input for which the uniform rounding model can mislead.",
+          "solution": "A uniform error model gives $1.2/\\sqrt{12}\\approx0.346\\,\\mathrm{mV}$ RMS. It describes an average over a distribution and cannot replace a maximum-error guarantee. A constant voltage close to a rounding boundary can repeat nearly the full $0.6\\,\\mathrm{mV}$ error on every reading."
+        }
+      ]
+    }
+  ],
+  "ee-embedded": [
+    {
+      "title": "A timer change exposes a serial bottleneck",
+      "targets": [
+        "timer",
+        "serial"
+      ],
+      "task": "An instrument uses a $24\\,\\mathrm{MHz}$ clock divided by $12$. Its timer counts zero through $499$ inclusively before sampling. Each sample produces three eight-bit bytes, each sent with one start and one stop bit. A continuous link offers $115200$ bits per second. Determine whether the stream fits, then find the smallest integer terminal count that avoids loss at the given link rate. Assume no other traffic or pauses.",
+      "checks": [
+        "The effective clock is $2\\,\\mathrm{MHz}$. Five hundred ticks per sample give $4000$ samples per second. Each requires $30$ transmitted bits, so demand is $120000$ bits per second and exceeds capacity.",
+        "Capacity is $115200/30=3840$ samples per second. The timer therefore needs at least $2000000/3840\\approx520.83$ ticks. Choose $521$ ticks, corresponding to terminal count $520$.",
+        "The resulting sample rate is about $3838.77$ samples per second. A terminal count of $519$ would give only $520$ ticks and about $3846.15$ samples per second, still too many. Extra framing overhead would demand additional margin."
+      ]
+    },
+    {
+      "title": "A reader pauses while sampling continues",
+      "targets": [
+        "buffer"
+      ],
+      "task": "A circular sample buffer reserves one slot to distinguish full from empty. Its read and write indices advance modulo $32$ and point to the next removal and next insertion. Initially they are $25$ and $7$ respectively. One sample arrives every $0.5\\,\\mathrm{ms}$. The first arrives at time zero. The reader resumes at $9\\,\\mathrm{ms}$, processing any arrival at that instant only after it has removed a sample. How many earlier writes fail if full buffers reject new samples? Propose two distinct fixes.",
+      "checks": [
+        "The occupied segment contains seven entries from index $25$ through $31$ and seven from zero through six. Occupancy is fourteen. Usable capacity is thirty-one, giving seventeen free positions.",
+        "Arrivals at times zero through $8.5\\,\\mathrm{ms}$ total eighteen. The eighteenth write fails once. The $9\\,\\mathrm{ms}$ arrival follows a removal and therefore fits.",
+        "Raising physical capacity to at least $33$ slots gives eighteen free positions under the same reservation convention. Alternatively guarantee a read no later than $8.5\\,\\mathrm{ms}$ before that instant's write. A high average read rate alone cannot establish this latency bound."
+      ]
+    },
+    {
+      "title": "Choosing an acquisition and processing schedule",
+      "targets": [
+        "timer",
+        "serial",
+        "buffer",
+        "utilization"
+      ],
+      "task": "A recorder samples every $250\\,\\mu\\mathrm{s}$ using a timer driven by a $48\\,\\mathrm{MHz}$ clock divided by twelve. An independent serial transmitter sends four eight-bit bytes per sample, adding one start and one stop bit to each byte. A processor spends $90\\,\\mu\\mathrm{s}$ per sample and $2\\,\\mathrm{ms}$ on another task every $5\\,\\mathrm{ms}$. Both tasks are independent and preemptible, with deadlines equal to periods. For a separate buffer stress test, a reader pauses for $7\\,\\mathrm{ms}$ while recording continues.",
+      "parts": [
+        {
+          "prompt": "Give an inclusive terminal count for the timer and the number of records produced in each $5\\,\\mathrm{ms}$ task period.",
+          "solution": "The divided clock is $4\\,\\mathrm{MHz}$, so each sampling period contains $1000$ ticks. Use terminal count $999$ starting from zero. The $5\\,\\mathrm{ms}$ period contains $5000/250=20$ sample intervals."
+        },
+        {
+          "prompt": "Test processor feasibility under earliest-deadline-first scheduling. What maximum extra execution time per sample is allowed if the slower task is unchanged?",
+          "solution": "Utilization is $90/250+2/5=0.76$. The unused fraction $0.24$ permits another $60\\,\\mu\\mathrm{s}$ per sample in the ideal model. At that boundary utilization is one and no allowance remains for scheduling overhead."
+        },
+        {
+          "prompt": "Choose between link rates $150000$ and $180000$ bits per second. At the lower rate, by how many whole sample records does backlog grow over $0.1\\,\\mathrm{s}$?",
+          "solution": "Each record costs $40$ bits at $4000$ records per second, requiring $160000$ bits per second. Choose $180000$. In $0.1\\,\\mathrm{s}$, the lower rate can send $15000/40=375$ of the $400$ arrivals, leaving $25$ more queued records."
+        },
+        {
+          "prompt": "During the pause, exactly $28$ samples arrive and five records already occupy the ring. Find the smallest physical slot count with one reserved slot. Would that ring also cure permanent overload on the slower link?",
+          "solution": "Total occupancy reaches $5+28=33$, so $34$ slots suffice with one reserved. Permanent overload adds about $250$ queued records per second. Any fixed buffer eventually fills unless production slows or service capacity rises."
+        }
+      ]
+    }
+  ],
+  "ee-state-control": [
+    {
+      "title": "Two pulses to cancel a displacement",
+      "targets": [
+        "reachability",
+        "observability"
+      ],
+      "task": "An actuator obeys $x^+=Ax+Bu$ with $A=\\begin{pmatrix}1&2\\\\0&1\\end{pmatrix}$ and $B=(0,1)^T$. Only the first coordinate is measured. With zero input, consecutive readings are $3$ and $7$. Infer the present state at the second reading. From that state find two commands that bring both coordinates to zero. Test the proposal if each command must lie between $-4$ and $4$.",
+      "checks": [
+        "The first coordinate increases by twice the second. Its change of four reveals a second coordinate of two, unchanged by zero input. The present state is $(7,2)^T$.",
+        "Two further steps give first coordinate $7+4(2)+2u_0$ and second coordinate $2+u_0+u_1$. Zeroing them requires $u_0=-7.5$ and $u_1=5.5$.",
+        "The two inputs act through $(2,1)^T$ and $(0,1)^T$, which are independent. The solution is unique without limits, and it violates both bounds. Full rank alone cannot guarantee a bounded two-step transfer."
+      ]
+    },
+    {
+      "title": "A fast observer in a noisy instrument",
+      "targets": [
+        "observer"
+      ],
+      "task": "A scalar predictor uses $\\hat x^+=1.2\\hat x+L(y-\\hat x)$ with $x^+=1.2x$ and $y=x+v$. Compare $L=0.4$ and $L=1.2$. For each find the noiseless error multiplier, the next error when current error is zero and $v=0.5$, and the limiting variance when successive noise samples are independent, zero mean and variance one. Treat each noise sample as independent of the current error.",
+      "checks": [
+        "With $e=x-\\hat x$, subtraction gives $e^+=(1.2-L)e-Lv$. The multipliers are $0.8$ and zero. For the single noise sample the next errors are $-0.2$ and $-0.6$ respectively.",
+        "In steady state, variance solves $P=(1.2-L)^2P+L^2$. Both multipliers have magnitude below one, giving $P=L^2/[1-(1.2-L)^2]$.",
+        "For the smaller gain this is $0.16/0.36=4/9$. The larger gain gives $1.44$. Eliminating inherited error in one step is attractive for a noiseless transient but gives the larger steady error variance here."
+      ]
+    },
+    {
+      "title": "Recovery of an unmeasured state after sampling",
+      "targets": [
+        "sampling",
+        "reachability",
+        "observability",
+        "observer"
+      ],
+      "task": "A continuous integrator $\\dot x_1=x_2$ with $\\dot x_2=u$ receives a command held constant for each period $T>0$. Only $y=x_1$ is measured. Consider a noiseless model before assessing measurement errors. A predictor observer has correction $L(y-C\\hat x)$ with $C=(1,0)$ and $L=(\\ell_1,\\ell_2)^T$.",
+      "parts": [
+        {
+          "prompt": "Derive the exact discrete matrices $A,B$ and identify the position term lost if the old velocity were simply held fixed.",
+          "solution": "During a period the second coordinate is $x_2+tu$. Integrating it gives $x_1^+=x_1+Tx_2+T^2u/2$. Thus $A=\\begin{pmatrix}1&T\\\\0&1\\end{pmatrix}$ and $B=(T^2/2,T)^T$. Holding velocity fixed omits the displacement $T^2u/2$."
+        },
+        {
+          "prompt": "Check reachability in two steps and recover the initial second coordinate from consecutive readings with known command $u_0$.",
+          "solution": "The two columns $B,AB$ are $(T^2/2,T)^T$ and $(3T^2/2,T)^T$. Their determinant is $-T^3$, nonzero for positive $T$. The output change gives $x_2(0)=(y_1-y_0-T^2u_0/2)/T$. The known command contribution must be removed."
+        },
+        {
+          "prompt": "Choose observer gains so both roots of the error matrix are zero. Use the fact that their sum is its trace and their product its determinant.",
+          "solution": "The error matrix is $\\begin{pmatrix}1-\\ell_1&T\\\\-\\ell_2&1\\end{pmatrix}$. Setting trace $2-\\ell_1$ to zero gives $\\ell_1=2$. Setting determinant $1-\\ell_1+T\\ell_2$ to zero gives $\\ell_2=1/T$. Squaring this matrix gives zero, so exact noiseless errors vanish within two steps."
+        },
+        {
+          "prompt": "Each reading can independently err by up to $0.01$ position units. Compare the worst possible error in the two-reading velocity estimate for $T=0.1\\,\\mathrm{s}$ and $T=0.02\\,\\mathrm{s}$. Explain why faster sampling need not improve it.",
+          "solution": "Opposite reading errors contribute up to $0.02/T$ velocity units. The bounds are $0.2$ and $1$ position units per second respectively. A shorter interval gives less physical displacement against the same possible noise difference. The observer's increasing second gain reflects the same sensitivity."
+        }
+      ]
+    }
+  ]
+}

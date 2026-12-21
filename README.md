@@ -83,7 +83,9 @@ Suppose a circuit problem asks for the voltage **one time constant later**. The 
 3. **Read the actual questions.** The checker searches explanations, worked steps, answer options, feedback and written questions as well as definitions. For a transfer challenge, it uses only the paths to that challenge’s target skills.
 4. **Investigate gaps.** In a [test copy](python/test_course_quality.py), removing the arrow from *Exponential relaxation* to *RC step response* flags “time constant” in the example and the written question. An author can restore a necessary prerequisite, explain the idea on the spot or rewrite the question.
 
-Every build checks whole terms and aliases. An optional local [spaCy](https://spacy.io/) pass also compares word forms, so *time constants* can match *time constant*. Ambiguous names go to a reviewer. The checker cannot infer a missing mathematical technique from a formula alone, and it never adds arrows automatically. [See how to run the check and review a course](docs/course-quality.md).
+Every field also has [teaching passages](content/terminology.json) tied to a specific point on its learning path. For example, [Data Structures](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/cs-structures) explains a slot and its index before asking you to trace a queue. Moving that explanation after the question breaks the build. The same check includes flashcards, alternative review tasks, solutions and final problems.
+
+[spaCy](https://spacy.io/) also looks for unfamiliar nouns and names, grouping forms such as *vertices* and *vertex*. It reports where they first appear so an author can check the explanation. New or changed findings must be resolved before deployment. An [open review queue](content/open-terms.json) tracks earlier candidates, including everyday words that the model may have misclassified. These checks cannot establish whether a derivation is sound or a learner knows how to use a formula. [Read the review procedure](docs/course-quality.md#check-each-first-use).
 
 ## Browse everything in a course
 
@@ -133,7 +135,11 @@ Choose a field to see its courses, search lesson titles and inspect prerequisite
 
 In [Data Structures](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/cs-structures), trace a queue as storage wraps, repair a hash table after deleting a key and design a dispatcher that can cancel a job by ID. Open **Lessons**, **Exercises**, **Flashcards** or **Case study** without joining the course. The original cases keep their links, progress and review histories.
 
-The catalog distinguishes multi-lesson courses from short case studies. These are pilot materials. Curriculum coverage, independent examination performance, laboratory practice and clinical training require different kinds of evidence.
+[K–12 mathematics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-school) starts with counting and ends with calculus and statistical inference. All 13 university fields have course sequences with worked examples, recall cards, exercises and closing cases. Open **Prerequisites** inside a course to add its full path. Choose **Add to study plan** to study it on its own if you already know the foundations.
+
+To improve a course, I start by writing down decisions a student should be able to make. In [Linear Algebra II](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/math-projection), one such decision is how to fit inconsistent observations. [Course Lab](docs/topic-to-course.md#measure-a-revision) checks whether the planned steps have teaching evidence, separate review questions and a related transfer problem. The same process applies to other subjects.
+
+The courses vary in depth. Their labels describe suggested study stages. A short sequence of examples cannot certify a degree, examination readiness, laboratory competence or clinical training.
 
 ## From practice to independent work
 

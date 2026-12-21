@@ -13,6 +13,8 @@ const files = [
   'workspace.json',
   manifest.flashcards,
   manifest.applications,
+  manifest.reviewProblems,
+  manifest.terminology,
   manifest.challenges,
   manifest.warmup?.file,
   ...Object.values(manifest.programs ?? {}),

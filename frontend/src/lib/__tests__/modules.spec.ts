@@ -36,15 +36,15 @@ describe('university modules', () => {
     expect(status().caseStudied).toBe(true)
     const plan = studyPlan(w, {}, now)
     expect(plan.fresh.map((c) => c.id)).toEqual([
-      'unit:cs-structures:stack:1',
-      'unit:cs-structures:stack:2',
+      'unit:cs-structures:contract:1',
+      'unit:cs-structures:contract:2',
     ])
     const unit = status().next!
     w.progress.solveUnit(current.id, unit.id)
     w.progress.solveUnit(current.id, unit.id)
     expect(status().solved).toBe(1)
     expect(studyPlan(w, {}, now).nextModule?.id).toBe('ee-two-port')
-    const key = 'cs-structures:stack'
+    const key = 'cs-structures:contract'
     const due = w.progress.progressState.unitReviews![key]!.dueAt
     w.progress.clearTargetLessons()
     expect(selectStudyStep(w, {}, due)).toMatchObject({ kind: 'exercise', key })
@@ -56,6 +56,28 @@ describe('university modules', () => {
     expect(status().solved).toBe(0)
     expect(w.progress.progressState.unitReviews).toEqual({})
   })
+  it('adds prerequisites once, studies shared foundations first and keeps other fields', () => {
+    const w = create({ selectedModules: ['school-grade-0'] })
+    w.progress.addCoursePath('cs-pipelines')
+    w.progress.addCoursePath('cs-pipelines')
+    const keys = w.progress.selectedModules.value.map((m) => m.id)
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        'school-grade-0',
+        'cs-number-systems',
+        'cs-pipelines',
+        'cs-machine',
+        'cs-datapath',
+        'cs-sequential',
+      ]),
+    )
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(studyPlan(w, {}, now).nextModule?.id).toBe('school-grade-0')
+    w.progress.toggleModule('school-grade-0')
+    expect(studyPlan(w, {}, now).nextModule).toBeUndefined()
+    expect(studyPlan(w, {}, now).nextLesson?.id).toBe('program')
+  })
+
   it('accepts equivalent phone input and preserves exact long integers', () => {
     const task = curriculum.degreeModules!.find((m) => m.units)!.units![0]!
     const accepts = (input: string, answer: string) =>
@@ -72,7 +94,8 @@ describe('university modules', () => {
     const child = curriculum.degreeModules!.find((unit) => unit.requires.includes(unitId))!
     const w = create({ selectedModules: [child.id, unitId] })
     expect(studyPlan(w, {}, now).nextModule?.id).toBe(unitId)
-    expect(studyPlan(w, {}, now).newCard?.id).toBe(first)
+    const units = curriculum.degreeModules!.find((m) => m.id === unitId)!.units!
+    expect(studyPlan(w, {}, now).newCard?.id).toBe('unit:' + unitId + ':' + units[0]!.id + ':1')
     w.progress.toggleSelection(['program', 'input-output'])
     w.progress.completeModule(unitId)
     w.progress.completeModule(unitId)
@@ -80,6 +103,7 @@ describe('university modules', () => {
     expect(w.progress.progressState.xp).toBe(0)
     expect(w.progress.progressState.completedModules).toEqual([unitId])
     expect(w.progress.recentActivity(1)[0]?.answers).toBe(1)
+    for (const u of units) w.progress.solveUnit(unitId, u.id)
     expect(studyPlan(w, reviewed, now).nextLesson?.id).toBe('program')
     const bank = w.catalog.getAssessment('program-check')!
     w.progress.completeAssessment(bank.id, {
@@ -117,7 +141,7 @@ describe('university modules', () => {
     expect(copy.progress.progressState.dailyLesson?.key).toBe('module:' + unitId)
     expect(copy.progress.selectedModules.value.map((m) => m.id)).toEqual([unitId])
     expect(selectStudyStep(copy, deck, now).kind).toBe('done')
-    expect(studyPlan(copy, deck, tomorrow).newCard).toBeUndefined()
+    expect(studyPlan(copy, deck, tomorrow).newCard?.id).toMatch(/^unit:ee-estimation:/)
     copy.progress.resetProgress()
     expect(copy.progress.progressState.completedModules).toEqual([])
     expect(copy.progress.selectedModules.value).toEqual([])

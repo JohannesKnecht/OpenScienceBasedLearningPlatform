@@ -839,5 +839,129 @@
     ],
     "task": "A thesis proposes at most $5\\%$ failure at a specified tensile stress for a new ceramic part. Its stressed volume is three times the coupon volume. Model coupon survival is $0.99$. Predict part survival under independent bulk flaws. In a separate trial all $40$ full-size parts survive. Does a one-sided $95\\%$ bound support the target? Design a fresh zero-failure study and address kiln effects.",
     "solution": "The model predicts $0.99^3\\approx0.9703$ survival, or about $2.97\\%$ failure. The direct bound is $1-0.05^{1/40}\\approx0.0722$, above the target. For a new fixed-size study require $0.95^n\\le0.05$. Taking logs gives $n\\ge\\ln(0.05)/\\ln(0.95)$, so plan at least $59$ independent parts. Define the load and failure criterion in advance. Randomly select one representative part per independent kiln run from the target run population. Shared run defects could correlate outcomes within a run and invalidate a calculation treating them as independent."
+  },
+  {
+    "id": "materials-ceramics",
+    "title": "Porous Ceramic Density",
+    "semester": 3,
+    "requires": [
+      "materials-cells",
+      "materials-composition"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Porosity",
+    "lesson": "A ceramic specimen contains matter and pores. Bulk density divides dry mass by external volume. If the solid itself has density $\\rho_s$ and pore mass is negligible, total pore fraction is $P=1-\\rho_b/\\rho_s$ for bulk density $\\rho_b$. A body at $3.2$ g/cm³ with solid density $4$ g/cm³ has $P=0.20$. Direct liquid uptake can miss sealed pores.",
+    "cards": [
+      [
+        "Which volume divides dry mass in a ceramic bulk density calculation?",
+        "The external volume including pores."
+      ],
+      [
+        "What ratio gives relative density of a porous single-phase ceramic?",
+        "Bulk density divided by pore-free solid density."
+      ],
+      [
+        "How is total ceramic pore fraction related to relative density?",
+        "One minus relative density."
+      ],
+      [
+        "Which voids can a penetrating liquid fail to reveal in a ceramic porosity test?",
+        "Closed pores disconnected from the surface."
+      ]
+    ],
+    "task": "A ceramic block of volume $50$ cm³ has dry mass $150$ g and pore-free density $3.75$ g/cm³. A liquid fills $6$ cm³ of all accessible pores. Find total and closed pore fractions and propose a check on the estimates.",
+    "solution": "The solid occupies $150/3.75=40$ cm³, so $10$ cm³ is void. Total porosity is $10/50=0.20$ and closed porosity is $(10-6)/50=0.08$. Adding open fraction $0.12$, closed fraction $0.08$ and solid fraction $0.80$ recovers unity."
+  },
+  {
+    "id": "materials-imaging",
+    "title": "Sampling a Two-Phase Micrograph",
+    "semester": 4,
+    "requires": [
+      "materials-diffraction",
+      "measurement"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Stereology",
+    "lesson": "For a representative random section, the expected area fraction of a phase equals its volume fraction. In a segmented micrograph, count pixels inside the specimen after excluding labels and empty margins. If $18000$ of $60000$ specimen pixels are assigned to a dark phase, estimated volume fraction is $0.30$. More pixels in one field improve sampling of that image but cannot remove a biased choice of location.",
+    "cards": [
+      [
+        "What volume property does mean sectional phase area fraction estimate on representative random sections?",
+        "Phase volume fraction."
+      ],
+      [
+        "Which pixels supply the denominator of a phase area fraction in a micrograph?",
+        "All valid specimen pixels."
+      ],
+      [
+        "Which image selection error can persist when resolution increases?",
+        "Biased selection of the field location."
+      ],
+      [
+        "What sampling change tests whether a single field represents the specimen?",
+        "Examine additional independently chosen fields."
+      ]
+    ],
+    "task": "One micrograph has $2400$ dark pixels of $12000$ specimen pixels. Another at the same calibration has $8400$ of $28000$. Estimate pooled dark phase volume fraction and compare with equally weighting the two fields. Which estimate weights every sampled area equally?",
+    "solution": "The pooled fraction is $10800/40000=0.27$. Averaging field fractions gives $(0.20+0.30)/2=0.25$. Pooling weights each equal-area pixel equally. Neither result repairs nonrepresentative field selection."
+  },
+  {
+    "id": "materials-corrosion",
+    "title": "Average Penetration and Local Pits",
+    "semester": 5,
+    "requires": [
+      "materials-vacancies",
+      "materials-elasticity"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Pitting_corrosion",
+    "lesson": "A coupon losing mass $\\Delta m$ uniformly over exposed area $A$ has mean thickness loss $\\Delta m/(\\rho A)$ at density $\\rho$. A loss of $0.78$ g over $100$ cm² at $7.8$ g/cm³ implies $0.001$ cm or $10$ micrometres. Pitting factor divides deepest penetration by average penetration. A deep isolated pit can matter mechanically even when the average loss is small.",
+    "cards": [
+      [
+        "How is removed metal volume calculated from mass loss?",
+        "Divide mass loss by metal density."
+      ],
+      [
+        "What area is used for mean corrosion penetration from volume loss?",
+        "Total exposed surface area."
+      ],
+      [
+        "What ratio defines the pitting factor?",
+        "Maximum pit depth divided by mean penetration."
+      ],
+      [
+        "Which spatial information is absent from total coupon mass loss?",
+        "The distribution of attack over the exposed surface."
+      ]
+    ],
+    "task": "A metal coupon loses $1.6$ g from $200$ cm² at density $8$ g/cm³ over six months. Maximum pit depth is $80$ micrometres. Calculate mean loss, pitting factor and a linear annual mean rate. Can the deepest future pit be established from that rate?",
+    "solution": "Volume loss is $0.20$ cm³, giving mean loss $0.001$ cm or $10$ micrometres. Pitting factor is $80/10=8$. A constant mean rate gives $20$ micrometres per year. The local growth history is unknown, so future maximum depth needs separate evidence."
+  },
+  {
+    "id": "materials-functional",
+    "title": "Hysteretic Energy Loss",
+    "semester": 6,
+    "requires": [
+      "materials-phases",
+      "physics-2"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Magnetic_hysteresis",
+    "lesson": "In cyclic magnetization, magnetic flux density $B$ can follow a different path on increasing and decreasing applied field $H$. Energy lost per unit volume in one cycle is the magnitude of the loop integral $\\oint H\\,dB$. A loop area of $60$ J/m³ in a $0.002$ m³ core gives $0.12$ J per cycle. At $50$ Hz, that contribution to heating is $6$ W if the loop is unchanged.",
+    "cards": [
+      [
+        "What integral measures energy dissipated per unit volume in a magnetic hysteresis cycle?",
+        "The magnitude of $\\oint H\\,dB$."
+      ],
+      [
+        "Which units describe magnetic loop area on a plot of flux density against field strength?",
+        "Joules per cubic metre."
+      ],
+      [
+        "How is hysteretic power estimated from loop energy per volume for a uniform core?",
+        "Multiply by active volume and cycles per second."
+      ],
+      [
+        "What assumption permits linear scaling of hysteresis power with frequency at fixed core volume?",
+        "The energy lost per cycle remains unchanged."
+      ]
+    ],
+    "task": "A core of $400$ cm³ has measured hysteresis loop area $80$ J/m³ at $100$ Hz. Compute power. A revised material halves the loop area but needs $25\\%$ more core volume at the same frequency. Compare its hysteresis power.",
+    "solution": "Initial power is $80(0.0004)(100)=3.2$ W. The new core occupies $0.0005$ m³ and loses $40(0.0005)(100)=2.0$ W. The power ratio $0.625$ agrees with multiplying the area and volume ratios."
   }
 ]

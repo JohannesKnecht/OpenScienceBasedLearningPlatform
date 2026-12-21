@@ -41,6 +41,7 @@ it('allows a later module to be previewed, added and removed independently of pr
   expect(progress.progressState.selectedModules).toEqual([unit.id])
   expect(progress.targetLessonIds.value).toEqual([])
   progress.completeModule(unit.id)
+  for (const step of unit.units!) progress.solveUnit(unit.id, step.id)
   await toggle.trigger('click')
   expect(toggle.attributes('aria-pressed')).toBe('false')
   expect(progress.progressState.selectedModules).toEqual([])

@@ -226,7 +226,7 @@ function changeCourse(id: string): void {
         <div>
           <h1 class="page-title" aria-label="Knowledge graph"><span>Knowledge </span>graph</h1>
           <p class="muted" aria-live="polite">
-            {{ field ? field.title + ' · University modules' : filterSummary }}
+            {{ field ? field.title + ' · Course sequences' : filterSummary }}
           </p>
         </div>
         <label class="graph-scope">
@@ -251,7 +251,7 @@ function changeCourse(id: string): void {
             @change="changeCourse(($event.target as HTMLSelectElement).value)"
           >
             <option value="">All courses</option>
-            <optgroup v-if="fields.length" label="University modules">
+            <optgroup v-if="fields.length" label="Course sequences">
               <option v-for="track in fields" :key="track.id" :value="track.id">
                 {{ track.title }}
               </option>

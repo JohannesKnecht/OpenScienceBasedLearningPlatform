@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId } from 'vue'
-import type { CourseUnit } from '../content/model'
+import type { CourseProblem } from '../content/model'
 import { acceptsAnswer } from '../lib/programCourse'
 import StudyText from './StudyText.vue'
 
-const props = defineProps<{ unit: CourseUnit; active: boolean; review?: boolean }>()
+const props = defineProps<{
+  unit: CourseProblem
+  active: boolean
+  review?: boolean
+  alternate?: boolean
+}>()
 const emit = defineEmits<{ solved: [assisted: boolean]; reviewed: [correct: boolean]; next: [] }>()
 const assisted = ref(false)
 const keyboard = computed(() => {
@@ -34,7 +39,7 @@ async function retry() {
 
 <template>
   <div class="exercise">
-    <h3>{{ review ? 'Solve from memory' : 'Try it yourself' }}</h3>
+    <h3>{{ review ? 'Solve from memory' : alternate ? 'Review problem' : 'Try it yourself' }}</h3>
     <p><StudyText :text="unit.task" /></p>
     <form v-if="result !== 'shown'" @submit.prevent="check">
       <label :for="id">Your answer</label>

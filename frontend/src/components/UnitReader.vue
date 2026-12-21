@@ -75,6 +75,12 @@ const units = computed(() =>
             :active="!!activeUnit"
             @solved="$emit('solved', row.id, $event)"
           />
+          <CourseExercise
+            v-if="row.review && view === 'exercises' && !activeUnit"
+            :unit="row.review"
+            :active="false"
+            alternate
+          />
           <MaterialFlashcards v-if="view === 'lessons' && !activeUnit" :cards="row.cards" />
         </div>
       </details>

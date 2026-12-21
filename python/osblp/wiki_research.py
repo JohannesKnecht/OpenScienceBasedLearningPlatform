@@ -271,10 +271,19 @@ def discover(topic, *, language="en", seed_limit=3, follow_limit=3, reference_li
     if client is None:
         client = WikiClient(language, user_agent=user_agent)
     base = f"https://{language}.wikipedia.org"
-    found = client.request(
-        {"action": "query", "list": "search", "srsearch": topic,
-         "srnamespace": 0, "srlimit": seed_limit, "srprop": ""}
-    ).get("query")
+    direct = False
+    try:
+        found = client.request(
+            {"action": "query", "list": "search", "srsearch": topic,
+             "srnamespace": 0, "srlimit": seed_limit, "srprop": ""}
+        ).get("query")
+    except WikiResearchError as exc:
+        # A saturated search service can still serve the named article. Do
+        # not retry other errors here or bypass a rate-limit instruction.
+        if "cirrussearch-too-busy-error" not in str(exc) or not _title(topic):
+            raise
+        found = {"search": []}
+        direct = True
     hits = found.get("search") if isinstance(found, dict) else None
     if not isinstance(hits, list):
         raise WikiResearchError("Wikipedia API omitted search hits.")
@@ -305,6 +314,12 @@ def discover(topic, *, language="en", seed_limit=3, follow_limit=3, reference_li
             }
             links[page_id] = internal
         return page_id
+
+    if direct:
+        warnings.append({"page": topic, "message": "Search busy. Used the exact article title."})
+        parsed = add({"page": topic}, topic, "direct")
+        if parsed is not None:
+            seed_ids.add(parsed)
 
     seen_hits = set()
     for hit in hits[:seed_limit]:

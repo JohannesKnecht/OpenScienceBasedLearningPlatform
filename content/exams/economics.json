@@ -1,0 +1,221 @@
+{
+  "econ-risk": [
+    {
+      "title": "A warning before a delivery",
+      "targets": [
+        "signals",
+        "information"
+      ],
+      "task": "A shop loses $90$ coins if a late delivery leaves a shelf empty. An emergency order costs $30$ and prevents the entire loss. A fifth of deliveries are late. A supplier raises a warning for $80\\%$ of late deliveries and $10\\%$ of on-time ones. A manager minimizes expected cost. Determine the best order policy with and without the warning and the most the shop should pay per delivery for access to it.",
+      "checks": [
+        "Without information, expected loss is $0.2(90)=18$, below the emergency price. The manager should normally wait.",
+        "In $100$ deliveries, expect $16$ late and eight on-time warnings. The conditional loss after a warning is $90(16/24)=60$, so order. Without a warning, only four of $76$ deliveries are late, making the conditional loss less than five.",
+        "The warning strategy costs $24(30)+4(90)=1080$ per hundred deliveries. Its saving is $18-10.8=7.2$ coins per delivery. At that price the manager is indifferent."
+      ]
+    },
+    {
+      "title": "Two stalls and a shared crowd",
+      "targets": [
+        "dispersion",
+        "portfolios"
+      ],
+      "task": "Two festival stalls each have daily profit variance $100$ in squared coins. A contract for half of each stall’s profit has variance $70$. A third stall has variance $144$ and zero covariance with the first. Compare the original contract with a split giving half of the first and half of the third. All expected stall profits are equal. Infer the hidden covariance and check whether your recommendation survives a fixed fee on the new contract.",
+      "checks": [
+        "Write $C$ for covariance of the first two stalls. The variance of half their combined profit is $(100+100+2C)/4=70$, hence $C=40$.",
+        "With the third stall, the variance is $(100+144)/4=61$. Despite its larger individual variance, the third stall reduces total risk because its shocks do not move systematically with the first.",
+        "A fixed fee leaves $61$ unchanged but lowers mean profit. A lower-variance recommendation still holds. Whether the manager would actually pay the fee depends on the value placed on risk reduction."
+      ]
+    },
+    {
+      "title": "Booking a concert after a weather report",
+      "targets": [
+        "signals",
+        "dispersion",
+        "information"
+      ],
+      "task": "An organizer must choose an indoor hall paying $50$ coins for certain or a courtyard paying $110$ in dry weather and losing $40$ in rain. Rain probability is $0.4$. A weather service predicts rain correctly on three quarters of rainy days and predicts rain on one sixth of dry days. The report arrives before booking. Assume no other costs and maximize expected profit.",
+      "parts": [
+        {
+          "prompt": "Find the best choice without a report. Work out the rain probability at which the organizer would switch venues.",
+          "solution": "With rain probability $p$, courtyard profit averages $110-150p$. It ties the hall at $p=60/150=0.4$. At the stated probability either choice earns $50$ in expectation. Below it the courtyard wins."
+        },
+        {
+          "prompt": "Construct a table of expected counts for $60$ days and choose a venue for each report.",
+          "solution": "Of $24$ rainy days, $18$ receive rain warnings. Of $36$ dry days, six receive warnings. Rain probability is $18/24=0.75$ with a warning and $6/36=1/6$ otherwise. Choose the hall after a warning and the courtyard otherwise."
+        },
+        {
+          "prompt": "The service charges $18$ per booking. Compare expected net profit with the best uninformed choice and explain why prediction accuracy alone cannot set the fee.",
+          "solution": "The hall pays $50$ on $24$ days. The courtyard pays $110$ on thirty dry days and loses $40$ on six rainy days. Mean gross profit is $(1200+3300-240)/60=71$. Net profit is $53$, a gain of three. Value depends on payoff differences and whether the report changes choices."
+        },
+        {
+          "prompt": "A rival offers perfect forecasts at $25$ per booking. Compare the two services and calculate profit variance under the perfect service after its fee.",
+          "solution": "Perfect information gives $0.6(110)+0.4(50)-25=61$, eight more than the other paid service. Net outcomes are $85$ and $25$, so variance is $0.6(85-61)^2+0.4(25-61)^2=864$ squared coins. Knowing tomorrow’s state before choosing still leaves uncertainty today."
+        }
+      ]
+    }
+  ],
+  "econ-incidence": [
+    {
+      "title": "A permit market with a capacity limit",
+      "targets": [
+        "abatement"
+      ],
+      "task": "Two factories must reduce annual emissions by twelve tonnes altogether. After cuts $a$ and $b$, their costs in coins of removing another tonne are $2a$ and $b$. Each may trade permits freely, but the second factory can remove at most six tonnes. Derive the least-cost cuts, the permit price that supports them and the savings if the limit rises from six to eight. Use triangle areas under the straight marginal cost lines for total costs.",
+      "checks": [
+        "Without a limit, equal costs per extra tonne require $2a=b$ and $a+b=12$, giving $a=4,b=8$. With $b\\le6$, shift cuts toward the cheaper second plant until the limit binds. Both cut six.",
+        "At a permit price of twelve, the first factory wants to cut six. The second would like to cut more than six because its sixth tonne costs only six, but cannot. Equal marginal costs require both plants to be free to adjust.",
+        "Total costs are $a^2+b^2/2$. They fall from $36+18=54$ to $16+32=48$ when the cap on the second factory’s cuts rises to eight. The saving is six coins."
+      ]
+    },
+    {
+      "title": "A tax change across a benefit threshold",
+      "targets": [
+        "phaseout"
+      ],
+      "task": "Four workers earn $60$, $80$, $120$ and $160$ coins. A tax takes $20\\%$ of earnings. Each also receives $\\max(0,40-0.4y)$ at gross earnings $y$. Find total disposable income and identify workers still receiving transfers. The second worker can earn forty more coins. Calculate the gain after taxes and benefits and compare it with a prediction based on the initial marginal rate alone.",
+      "checks": [
+        "Disposable income is $0.8y+\\max(0,40-0.4y)$. The four incomes are $64,72,96,128$. They total $360$ coins. Only the first two receive positive transfers.",
+        "The transfer disappears at $y=100$. The first twenty additional coins add $20(1-0.2-0.4)=8$, and the next twenty add $16$. Disposable income rises by $24$.",
+        "Applying the original effective marginal tax rate to all forty coins predicts only $16$ extra. The error arises because the benefit can fall only to zero. The actual change also agrees with $96-72=24$."
+      ]
+    },
+    {
+      "title": "How much street lighting should a town buy?",
+      "targets": [
+        "shared",
+        "burden",
+        "phaseout"
+      ],
+      "task": "Two neighbourhoods share every hour of street lighting. Their marginal values after $h$ hours are $\\max(0,18-2h)$ and $\\max(0,6-h)$ coins per hour. Operating cost is six coins per hour. Time is divisible. Count both groups’ benefits and public costs equally. Assume tax payments transfer resources to the town and ignore any lost trades until asked to reconsider.",
+      "parts": [
+        {
+          "prompt": "Choose efficient hours and explain why adding quantities demanded separately would give the wrong rule.",
+          "solution": "Both neighbourhoods enjoy the same hours. Add marginal values, which sum to $24-3h$ through six hours and $18-2h$ from six to nine. The first expression meets cost at $h=6$. The second is below cost beyond six, so six hours are efficient."
+        },
+        {
+          "prompt": "Calculate each group’s total benefit from six hours using the average of its first and last marginal values. Would an equal split of costs leave each group strictly better off than darkness?",
+          "solution": "Benefits are $6(18+6)/2=72$ and $6(6+0)/2=18$. Total cost is $36$. An equal charge of eighteen leaves gains of $54$ and zero. The second group is indifferent. A charge of $24$ to the first group and $12$ to the second gives both positive gains."
+        },
+        {
+          "prompt": "Instead, a unit tax finances the $36$ bill. At tax $t$, sales in a separate market are $24-3t$ for $0\\le t\\le8$. Find both tax rates that exactly fund the bill and prefer one if each lost sale reduces surplus.",
+          "solution": "Revenue $t(24-3t)=36$ implies $t^2-8t+12=0$. Rates of two and six both work, with sales of eighteen and six respectively. Choose two to preserve twelve more trades. A financing distortion can also alter the optimal lighting quantity if total spending is reconsidered."
+        },
+        {
+          "prompt": "For the smaller tax, demand falls by six units per coin of buyer price and supply increases by six per coin of seller price. Who bears the tax if sellers remit it? A separate transfer offsets half of the buyer burden. How much does that cost and what budget issue follows?",
+          "solution": "Equal absolute slopes split the two-coin wedge evenly. Buyers bear one coin per unit and sellers one. At eighteen sales the buyer burden on purchases is eighteen coins. A lump-sum transfer of nine covers half, leaving nine fewer coins for lighting. This assumes the transfer leaves quantity unchanged."
+        }
+      ]
+    }
+  ],
+  "econ-trial": [
+    {
+      "title": "A pilot with incomplete follow-up",
+      "targets": [
+        "attrition"
+      ],
+      "task": "A mentoring invitation goes to $150$ randomly selected applicants. Another $150$ serve as controls. Invitations yield $96$ observed successes and twelve missing outcomes. Controls have $78$ observed successes and twenty-one missing outcomes. All remaining outcomes are failures. Bound the group difference and tell the team how many missing control outcomes must be confirmed as failures to guarantee a positive observed advantage regardless of other missing values.",
+      "checks": [
+        "The least favourable case counts every missing invitation outcome as a failure and every missing control outcome as a success. The difference is $(96-99)/150=-0.02$.",
+        "The largest possible difference is $(108-78)/150=0.20$. The observed comparison can therefore range from minus two to twenty percentage points before accounting for sampling uncertainty.",
+        "With $k$ confirmed control failures the worst remaining contrast is $(96-99+k)/150$. It is strictly positive once $k>3$. Four confirmations are enough. With just three, a tie remains possible."
+      ]
+    },
+    {
+      "title": "When competitors benefit from another firm’s offer",
+      "targets": [
+        "spillovers",
+        "compliance"
+      ],
+      "task": "Markets are randomly assigned either no offers or offers to half of firms, chosen randomly. Firms are equally numerous per market. Monthly sales average $80$ without offers anywhere, $92$ for offered firms in half-covered markets and $86$ for unoffered firms there. Participation in half-covered markets is $0.6$ among offered and $0.2$ among unoffered firms. Estimate the within-market offer contrast and the market-wide change. Explain the problem with interpreting the latter divided by $0.4$ as a participant effect.",
+      "checks": [
+        "Within half-covered markets, the offer contrast is $92-86=6$ sales. Unoffered firms differ by $86-80=6$ sales across coverage levels, suggesting spillovers.",
+        "Half-covered markets average $(92+86)/2=89$ sales per firm. The change from no coverage is nine, combining direct and indirect changes.",
+        "The nine-unit contrast changes market coverage, whereas the $0.4$ participation difference compares offer groups within one coverage level. They describe different comparisons. Even $6/0.4=15$ needs assumptions about direct effects of the offer, peer exposure and participation responses."
+      ]
+    },
+    {
+      "title": "Auditing a transit subsidy lottery",
+      "targets": [
+        "precision",
+        "compliance",
+        "attrition",
+        "spillovers"
+      ],
+      "task": "A lottery randomly assigns $400$ workers a fare subsidy offer and $400$ no offer. Initially assume complete records, independent workers and no effects on peers. Mean workdays are $18$ with the offer and $16$ without. Sample standard deviations are $6$ and $8$ days. Subsidized travel rates are $0.70$ and $0.30$ respectively. Workdays range from zero to twenty.",
+      "parts": [
+        {
+          "prompt": "Estimate the effect of offering the subsidy and its standard error. Use $1.96$ standard errors for an approximate interval.",
+          "solution": "The offer contrast is two days. The standard error is $\\sqrt{6^2/400+8^2/400}=0.5$ day. The interval is $2\\pm0.98$, or $[1.02,2.98]$ days per assigned worker."
+        },
+        {
+          "prompt": "Estimate the effect per worker induced to use subsidized travel. State the behavioural assumptions needed and identify whose effect this calculation misses.",
+          "solution": "The change in travel participation is $0.70-0.30=0.40$. The ratio $2/0.40=5$ days applies to switchers if the lottery affects attendance only through subsidized travel, nobody is discouraged from using it and workers do not affect peers. The effects for those who would always or never use it remain unknown."
+        },
+        {
+          "prompt": "An audit now finds that the offer mean of $18$ was based on only $360$ records. The other forty are missing. Rebuild the sharpest bounds on the observed group contrast and find the missing workers’ mean that produces a one-day advantage.",
+          "solution": "The full offer mean lies between $360(18)/400=16.2$ and $16.2+40(20)/400=18.2$. Subtracting sixteen gives $0.2$ to $2.2$ days. For a one-day advantage, solve $16.2+0.1m=17$, giving $m=8$ days. The original interval cannot simply be reused."
+        },
+        {
+          "prompt": "Suppose extra riders crowd out coworkers on the same shuttle. Propose a design distinguishing an effect on those offered from the effect on everyone commuting together.",
+          "solution": "Randomly assign independent shuttle routes to zero or half coverage, then randomize individual offers within half-covered routes. Compare offered with unoffered workers there, compare unoffered riders across coverage levels and compare whole-route means. Record route sizes and account for shared route shocks. Reassignment across routes could still spread effects."
+        }
+      ]
+    }
+  ],
+  "econ-thesis": [
+    {
+      "title": "From placements to additional employment",
+      "targets": [
+        "displacement",
+        "risk"
+      ],
+      "task": "A job program adds an estimated $140$ placements for recipients but reduces jobs elsewhere in the same labor market by $60$. The estimates have independent standard errors of $12$ and $16$ jobs. Each additional job produces $2{,}000$ coins of value and total delivery costs are $120{,}000$. Evaluate a rule requiring the one-sided lower bound on net value to be positive, using multiplier $1.645$. Identify the error in using placements alone.",
+      "checks": [
+        "Net creation is $140-60=80$ jobs. Its standard error is $\\sqrt{12^2+16^2}=20$ jobs. This addition of variances uses independence.",
+        "Net value is $80(2000)-120000=40000$ coins. Its lower bound is $(80-1.645(20))2000-120000=-25800$, so the stated rule fails despite a positive point estimate.",
+        "Using placements alone counts jobs transferred from other residents as newly created. The point estimate would rise by $60(2000)=120000$ coins. A wider market boundary might reveal further displacement."
+      ]
+    },
+    {
+      "title": "Which costs actually change?",
+      "targets": [
+        "estimand",
+        "scale"
+      ],
+      "task": "A grant office considers sending $5{,}000$ invitations to people already eligible to apply. Enrollment would rise from $0.16$ to $0.28$. Sending an invitation costs $4$ coins. Each additional enrollee costs $90$ in resources. A service desk already funded for $900$ enrollees can expand to $1{,}500$ for $12{,}000$ more. Compare the expansion with current access and find the break-even value per additional enrollee.",
+      "checks": [
+        "Without invitations enrollment is $800$. With invitations it is $1400$, so six hundred new enrollees require more capacity despite the desk’s hundred spare places.",
+        "Incremental costs are $5000(4)+600(90)+12000=86000$ coins. Existing fixed desk costs appear under both plans and cancel.",
+        "The break-even benefit is $86000/600\\approx143.33$ coins per additional enrollee. Dividing by all $1400$ would count benefits for people who would enroll under current access. This comparison assumes their outcomes do not change."
+      ]
+    },
+    {
+      "title": "Defend a staged employment expansion",
+      "targets": [
+        "estimand",
+        "displacement",
+        "risk",
+        "scale"
+      ],
+      "task": "A randomized offer raises program participation from $0.25$ to $0.55$ and paid work by $2.4$ days per eligible person. The standard error of this work contrast is $0.6$ day. In a proposed first district of $1{,}000$ people the program would use $30$ coins per offer plus $50$ per additional participant. Each genuinely additional workday creates $30$ coins in social value. Assume costs and participation rates are known for this exercise.",
+      "parts": [
+        {
+          "prompt": "Report total use, additional use and the implied work gain per induced participant. State when the participant interpretation is credible.",
+          "solution": "Total use is $550$ and the increase is $300$. The offer creates an estimated $2400$ workdays. The ratio $2.4/0.30=8$ days per induced participant needs random assignment, no influence except through use, no discouraged users and no spillovers. The offer contrast is the direct basis for planning."
+        },
+        {
+          "prompt": "A market study now suggests that $20\\%$ of recipient gains displace work by others. Treat that fraction as fixed and apply it to the work contrast. Find first-district net value and the displacement fraction that would erase it.",
+          "solution": "Additional days are $2400(0.8)=1920$. Resource cost is $1000(30)+300(50)=45000$ coins. Net value is $1920(30)-45000=12600$. Solving $72000(1-d)=45000$ gives a break-even displacement share of $37.5\\%$. Spillovers call the earlier individual interpretation into question."
+        },
+        {
+          "prompt": "With displacement fixed at $20\\%$, compare a positive point-estimate rule with a positive lower-bound rule using $1.645$. Explain which uncertainty the bound leaves out.",
+          "solution": "Net benefit per person is $12.60$. Its standard error is $0.6(0.8)(30)=14.4$ coins. The lower bound is $12.60-1.645(14.4)\\approx-11.09$. The point rule approves and the bound rule does not. This calculation leaves the displacement estimate and valuation assumptions fixed."
+        },
+        {
+          "prompt": "A second district has $500$ eligible people, the same cost schedule and participation change, a predicted gain of two workdays per offer and $30\\%$ displacement. Should a planner maximizing estimated net value add it? Name an observation that could overturn the decision.",
+          "solution": "Benefit per person is $2(0.7)(30)=42$ coins, below cost $30+0.30(50)=45$. Adding the district loses $1500$ coins even if combined value stays positive. A measured displacement share below $25\\%$ at two days would reverse that conclusion. Compare total employment in otherwise comparable markets with randomly varied coverage."
+        }
+      ]
+    }
+  ]
+}

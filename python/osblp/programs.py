@@ -46,17 +46,18 @@ def _text(value):
     return isinstance(value, str) and bool(value.strip())
 
 
-def _validated_cards(row, location, last_semester):
+def _validated_cards(row, location, last_semester, school=False):
     if not isinstance(row, dict) or row.keys() != _KEYS or not all(_text(row[k]) for k in _TEXT):
         raise ValueError(f"{location}: expected a complete degree module with nonempty text")
     key = row["id"]
     if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key):
         raise ValueError(f"{location}: invalid module ID {key}")
-    if type(row["semester"]) is not int or not 2 <= row["semester"] <= last_semester:
-        raise ValueError(f"{key}: semester must be an integer from 2 to {last_semester}")
+    minimum = 0 if school else 2
+    if type(row["semester"]) is not int or not minimum <= row["semester"] <= last_semester:
+        raise ValueError(f"{key}: semester must be an integer from {minimum} to {last_semester}")
     _validate_source(key, row["source"])
     parents = row["requires"]
-    if (not isinstance(parents, list) or not parents or not all(map(_text, parents))
+    if (not isinstance(parents, list) or (not parents and not (school and row["semester"] == 0)) or not all(map(_text, parents))
             or len(parents) != len(set(parents))):
         raise ValueError(f"{key}: requires must list distinct prerequisites")
     yield from _cards(row["cards"], f"module:{key}", 4)
@@ -78,6 +79,16 @@ def _cards(cards, prefix, minimum):
         if not isinstance(pair, list) or len(pair) != 2 or not all(map(_text, pair)):
             raise ValueError(f"{card_id}: expected a question and answer")
         yield {"id": card_id, "kind": "theorem", "front": pair[0], "back": pair[1]}
+
+
+def validate_review(uid, review):
+    if (not isinstance(review, dict) or set(review) != {"task", "solution", "answers"}
+            or not _text(review["task"]) or not _text(review["solution"])
+            or not isinstance(review["answers"], list) or not review["answers"]
+            or not all(_text(a) and len(a) <= 120 and "$" not in a for a in review["answers"])
+            or any(re.search(r"https?://|www\.", v, re.I)
+                   for v in [review["task"], review["solution"], *review["answers"]])):
+        raise ValueError(f"{uid}: expected review task, short answers and solution")
 
 
 def course_cards(key, course):
@@ -143,7 +154,7 @@ def exam_tasks(course, tasks):
         yield {**task, "checks": task.get("checks", [])}
 
 
-def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lessons, cards, bachelor=None, exams=None):
+def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lessons, cards, bachelor=None, exams=None, problems=None):
     """Keep author order, resolving prerequisites by semester within each field."""
     if not isinstance(programs, dict):
         raise ValueError("programs must map track IDs to banks")
@@ -151,6 +162,9 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
         bachelor = {}
     if not isinstance(bachelor, dict) or not bachelor.keys() <= programs.keys():
         raise ValueError("bachelor must map programme fields to course banks")
+    if problems is not None and not isinstance(problems, dict):
+        raise ValueError("reviewProblems must be indexed by course:unit")
+    reviews = dict(problems or {})
     seen = {}
     exam_bank = {}
     for file in exams or []:
@@ -172,10 +186,11 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
             courses = read(bachelor[field])
             if not isinstance(courses, dict):
                 raise ValueError(f"{field}: expected a course bank indexed by module ID")
-        last_semester = 12 if field == "field-med" else 10
+        school = field == "field-school"
+        last_semester = 12 if school or field == "field-med" else 10
         semesters = {}
         for i, row in enumerate(rows, 1):
-            recall.extend(_validated_cards(row, f"{field} module {i}", last_semester))
+            recall.extend(_validated_cards(row, f"{field} module {i}", last_semester, school))
             key = row["id"]
             if key in reserved:
                 raise ValueError(f"{field}: duplicate module ID {key}")
@@ -185,6 +200,7 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
             if key in courses:
                 course = courses[key]
                 recall.extend(course_cards(key, course))
+                taught = []
                 for unit in course["units"]:
                     location = f'{key}/{unit["id"]}'
                     for part in ("lesson", "task", "solution"):
@@ -192,13 +208,25 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
                         if (part, text) in seen:
                             raise ValueError(f"{location}: repeated {part} from {seen[part, text]}")
                         seen[part, text] = location
-                item.update(course, caseTitle=row["title"])
+                    uid = f'{key}:{unit["id"]}'
+                    if uid in reviews:
+                        review = reviews.pop(uid)
+                        validate_review(uid, review)
+                        for part in ("task", "solution"):
+                            text = " ".join(review[part].casefold().split())
+                            if (part, text) in seen:
+                                raise ValueError(f"{uid}: repeated review {part}")
+                            seen[part, text] = uid
+                        unit = {**unit, "review": review}
+                    taught.append(unit)
+                item.update(course, units=taught, caseTitle=row["title"])
                 if key in exam_bank:
                     item["challenges"] = list(exam_tasks(item, exam_bank.pop(key)))
             result.append(item)
-        core = {k for k, term in semesters.items() if term <= 6}
-        if field in bachelor and not core <= courses.keys() <= semesters.keys():
-            raise ValueError(f"{field}: cover every module in terms 2 to 6 and use known IDs")
+        if school and set(semesters.values()) != set(range(13)):
+            raise ValueError("School sequence must include kindergarten through grade 12")
+        if field in bachelor and courses.keys() != semesters.keys():
+            raise ValueError(f"{field}: cover every module in every term and use known IDs")
         for row in rows:
             for parent in row["requires"]:
                 if parent not in course_ids and (
@@ -206,6 +234,8 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
                 ):
                     raise ValueError(f"{row['id']}: {parent} must be a base course or earlier module in {field}")
 
+    if reviews:
+        raise ValueError(f"Unknown review keys: {sorted(reviews)}")
     if exam_bank:
         raise ValueError(f"Unknown exam courses: {sorted(exam_bank)}")
     # Compare against existing cues, leaving legacy lesson quality checks to the CLI.

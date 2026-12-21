@@ -63,7 +63,13 @@ watch(() => props.fieldId, clearFilters)
     <div class="browser">
       <div class="guide">
         <p class="muted">
-          Open any course or add it to your daily plan. Follow the suggested order or mix subjects.
+          Open any module to explore its lessons. Add it on its own or include the full path under
+          Prerequisites.
+          <RouterLink
+            v-if="fieldId === 'field-math'"
+            :to="{ name: 'courses', query: { field: 'field-school' } }"
+            >Start with K–12 mathematics →</RouterLink
+          >
           <template v-if="isMedicine"> Conceptual study only.</template>
         </p>
         <RouterLink class="module-map" :to="{ name: 'graph', query: { field: fieldId } }"
@@ -104,6 +110,7 @@ watch(() => props.fieldId, clearFilters)
                 <span v-if="item.units" class="stats">
                   {{ item.units.length }} lessons ·
                   {{ item.units.reduce((n, u) => n + u.cards.length, item.cards.length) }} cards
+                  <template v-if="item.challenges?.length"> · Final problem</template>
                 </span>
                 <span v-else class="stats">Case study · {{ item.cards.length }} cards</span>
                 <span class="browse">Browse contents →</span>

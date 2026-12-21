@@ -508,6 +508,30 @@ export function createLearningProgress(
     (progressState.selectedModules ?? []).flatMap((id) => modules.get(id) ?? []),
   )
 
+  // Include the complete path only on request. Standalone study and read-only
+  // browsing remain available to people who already know the material.
+  function addCoursePath(id: string) {
+    if (!modules.has(id)) return
+    const visited = new Set<string>()
+    const selected = new Set(progressState.selectedModules)
+    const lessons = new Set(targetLessonIds.value)
+    function add(key: string) {
+      if (visited.has(key)) return
+      visited.add(key)
+      const entry = modules.get(key)
+      if (!entry) {
+        for (const lesson of catalog.getOrderedCourseLessons(key)) lessons.add(lesson.id)
+        return
+      }
+      entry.requires.forEach(add)
+      selected.add(key)
+    }
+    add(id)
+    progressState.targetLessonIds = [...lessons]
+    progressState.selectedModules = [...selected]
+    persist()
+  }
+
   function toggleModule(id: string) {
     if (!modules.has(id)) return
     const selected = new Set(progressState.selectedModules)
@@ -770,6 +794,7 @@ export function createLearningProgress(
     selectedPaths,
     selectedModules,
     toggleModule,
+    addCoursePath,
     completeModule,
     solveUnit,
     reviewUnit,

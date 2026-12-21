@@ -4,6 +4,70 @@
     "outcome": "Relate bonding, crystal geometry and atomic packing to measurable solid properties.",
     "units": [
       {
+        "id": "electrons",
+        "title": "How valence electrons hold solids together",
+        "source": "https://en.wikipedia.org/wiki/Chemical_bond",
+        "lesson": "Valence electrons are the outer electrons most directly involved in bonding. In a simple ionic picture, electrons transfer between atoms and opposite charges attract. A covalent bond concentrates shared electron density between atoms. In metallic bonding, electrons can extend across many atomic sites. A tetrahedral carbon atom sharing one electron with each of four neighbours forms four covalent links. Each link belongs to two atoms, so counting all local neighbours twice would overstate the number of distinct bonds.",
+        "cards": [
+          [
+            "Which electrons participate most directly in ordinary chemical bonding?",
+            "Valence electrons."
+          ],
+          [
+            "What distinguishes the elementary metallic bonding picture from localized electron-pair bonding?",
+            "Bonding electrons extend across many atomic sites."
+          ]
+        ],
+        "task": "An ideal periodic covalent solid contains $120$ identical atomic sites. Every atom has four neighbours and every bond joins two atoms. Enter the number of distinct bonds in the periodic region.",
+        "answers": [
+          "240"
+        ],
+        "solution": "There are $120(4)=480$ bond ends. Each bond contributes two ends, so the region contains $480/2=240$ distinct bonds. Periodicity avoids dangling ends at an external surface."
+      },
+      {
+        "id": "energy-reference",
+        "title": "Comparing cohesion on a common scale",
+        "source": "https://en.wikipedia.org/wiki/Cohesive_energy",
+        "lesson": "Cohesive energy here means the positive energy per atom required to separate a bound solid into isolated neutral atoms in a chosen reference state. If isolated atoms define zero and the crystal energy is $-3$ eV per atom, cohesion is $3$ eV per atom. Comparing total energies without normalizing atom counts can reverse a ranking. For phases of one element, the lower energy per atom has stronger cohesion relative to the same reference.",
+        "cards": [
+          [
+            "What isolated reference is used for cohesive energy under the neutral-atom convention?",
+            "Separated neutral atoms in their specified reference states."
+          ],
+          [
+            "How is a negative crystal energy converted to positive cohesive energy per atom when isolated atoms define zero?",
+            "Negate the total crystal energy and divide by atom count."
+          ]
+        ],
+        "task": "Two periodic models of the same element have energies $-32$ eV for eight atoms and $-54$ eV for twelve atoms relative to separated atoms. Enter the larger cohesive energy minus the smaller in eV per atom.",
+        "answers": [
+          "0.5",
+          "0.50"
+        ],
+        "solution": "The first model has cohesion $32/8=4$ eV per atom. The second gives $54/12=4.5$ eV per atom. The difference is $0.5$ eV per atom."
+      },
+      {
+        "id": "ionic-force",
+        "title": "Attraction and short-range repulsion",
+        "source": "https://en.wikipedia.org/wiki/Coulomb%27s_law",
+        "lesson": "Coulomb attraction between two fixed unlike charges in a uniform medium has magnitude proportional to $1/r^2$ for separation $r$. Doubling separation reduces the attraction to one quarter. Attraction alone would favour ever smaller separations. Overlap of occupied electronic states produces steep short-range repulsion, which can balance attraction at a finite distance. If the separation falls slightly below a stable balance point, the repulsive force must dominate and push the atoms apart.",
+        "cards": [
+          [
+            "How does Coulomb attraction between fixed unlike charges vary with distance in a uniform medium?",
+            "Inversely with distance squared."
+          ],
+          [
+            "Which interaction prevents collapse in a simple attractive ionic pair model?",
+            "Short-range repulsion as occupied electronic states overlap."
+          ]
+        ],
+        "task": "For a fixed ion pair the attractive force magnitude is $9$ nN at $0.20$ nm. Assume unchanged medium. Enter the attractive contribution alone in nN at $0.30$ nm.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The separation ratio is $0.30/0.20=1.5$. The force changes by $1/1.5^2$, so the new magnitude is $9/2.25=4$ nN. This excludes the repulsive contribution."
+      },
+      {
         "id": "bond",
         "title": "A bond as an energy well",
         "source": "https://en.wikipedia.org/wiki/Interatomic_potential",
@@ -23,6 +87,48 @@
           "60"
         ],
         "solution": "Rearrange to $k=2U/(\\Delta r)^2$. Substitution gives $2.4\\times10^{-20}/(4\\times10^{-22})=60$ N/m."
+      },
+      {
+        "id": "minimum",
+        "title": "Finding an equilibrium separation",
+        "source": "https://en.wikipedia.org/wiki/Interatomic_potential",
+        "lesson": "An equilibrium distance is a separation where net radial force vanishes. For a model $U(r)=-A/r+B/r^n$ with $A,B>0$ and $n>1$, differentiate to obtain $U'=A/r^2-nB/r^{n+1}$. Zero slope requires $r_0^{n-1}=nB/A$. At this point $U''=(n-1)A/r_0^3>0$, so the balance is stable against small changes of separation. For $n=3$ and $3B/A=0.09$ nm², the equilibrium distance is $0.30$ nm.",
+        "cards": [
+          [
+            "What sign of the second energy derivative guarantees a nondegenerate local minimum at a stationary bond length?",
+            "Positive."
+          ],
+          [
+            "Which power of the equilibrium distance equals $nB/A$ in the model $U=-A/r+B/r^n$?",
+            "$r_0^{n-1}$."
+          ]
+        ],
+        "task": "For $U=-A/r+B/r^5$, the fitted ratio $B/A$ is $0.003125$ nm⁴. Enter the equilibrium separation in nm rounded to three decimal places.",
+        "answers": [
+          "0.354"
+        ],
+        "solution": "The equilibrium condition is $r_0^4=5B/A=0.015625$ nm⁴. Its positive fourth root is $0.353553$ nm, which rounds to $0.354$ nm."
+      },
+      {
+        "id": "bond-network",
+        "title": "Estimating modulus from ideal bond chains",
+        "source": "https://en.wikipedia.org/wiki/Young%27s_modulus",
+        "lesson": "An axial modulus relates small axial stress to axial strain. Picture a square array of independent vertical bond chains spaced $a$ apart, each bond of length $a$ and spring stiffness $k$. Strain $\\epsilon$ extends each bond by $a\\epsilon$, giving force $ka\\epsilon$. Dividing by area $a^2$ per chain gives stress $k\\epsilon/a$ and modulus $E=k/a$. At $k=30$ N/m and $a=0.3$ nm this gives $100$ GPa. Real crystals can deform through bond-angle changes as well.",
+        "cards": [
+          [
+            "Which ideal modulus follows from bond stiffness $k$ and equal axial and lateral spacing $a$ in independent square-packed chains?",
+            "$E=k/a$."
+          ],
+          [
+            "How does doubling the number of identical parallel chains at fixed specimen area change its axial stiffness?",
+            "It doubles the axial stiffness."
+          ]
+        ],
+        "task": "A square array of independent bond chains has axial and lateral spacing $0.25$ nm. A model must give axial modulus $120$ GPa. Enter required individual bond stiffness in N/m.",
+        "answers": [
+          "30"
+        ],
+        "solution": "Rearrange $E=k/a$ to $k=Ea$. Multiplication gives $(120\\times10^9)(0.25\\times10^{-9})=30$ N/m. The resulting dimensions are force per length."
       },
       {
         "id": "basis",
@@ -47,6 +153,114 @@
         "solution": "Each motif contributes three atoms. Multiplying by the four effective lattice points gives four A and eight B atoms, twelve in total."
       },
       {
+        "id": "primitive",
+        "title": "Translation vectors and primitive cells",
+        "source": "https://en.wikipedia.org/wiki/Primitive_cell",
+        "lesson": "A primitive cell is a repeating region containing one effective lattice point. In two dimensions, two independent primitive translation vectors span a parallelogram of area $\\lvert a_xb_y-a_yb_x\\rvert$. Vectors $(2,0)$ and $(1,3)$ nm give area $6$ nm². Replacing the second by its sum with the first gives the same area and the same set of integer translations. A primitive cell need not display the full visible symmetry of the crystal.",
+        "cards": [
+          [
+            "How many effective lattice points does a primitive cell contain?",
+            "One."
+          ],
+          [
+            "How is the area of a primitive planar parallelogram found from two translation vectors?",
+            "Take the absolute determinant of their two coordinate vectors."
+          ]
+        ],
+        "task": "A two-dimensional array has primitive vectors $(3,1)$ and $(1,3)$ nm. A larger repeating region covers $40$ nm². Enter the number of primitive cell areas in that region.",
+        "answers": [
+          "5",
+          "five"
+        ],
+        "solution": "The primitive area is $\\lvert3(3)-1(1)\\rvert=8$ nm². The larger region covers $40/8=5$ primitive areas regardless of its boundary shape."
+      },
+      {
+        "id": "fractional",
+        "title": "Using coordinate fractions in a cell",
+        "source": "https://en.wikipedia.org/wiki/Crystal_structure",
+        "lesson": "Fractional coordinates $(u,v,w)$ specify a point as $\\mathbf r=u\\mathbf a+v\\mathbf b+w\\mathbf c$ in the cell vectors. For perpendicular edges of lengths $0.4,0.6,0.8$ nm, the point $(1/2,1/3,1/4)$ lies $0.2$ nm along each axis. Adding an integer to any fraction reaches a translationally equivalent position. A point on the right face and its counterpart on the left face should therefore be identified consistently when assembling neighbouring cells.",
+        "cards": [
+          [
+            "Which vectors define the axes for fractional coordinates in a crystal cell?",
+            "The cell translation vectors."
+          ],
+          [
+            "How can a fractional position be shifted to a translationally equivalent cell?",
+            "Add integers to its fractional coordinates."
+          ]
+        ],
+        "task": "In a rectangular cell of edges $0.4$, $0.6$ and $0.8$ nm, two points differ in fractional coordinates by $(0.5,0.5,0)$. Enter their direct separation in nm to three decimals.",
+        "answers": [
+          "0.361"
+        ],
+        "solution": "The actual offsets are $0.2$ and $0.3$ nm along perpendicular directions. Separation is $\\sqrt{0.2^2+0.3^2}=0.360555$ nm, rounded to $0.361$ nm."
+      },
+      {
+        "id": "periodic",
+        "title": "Nearest images across a cell boundary",
+        "source": "https://en.wikipedia.org/wiki/Periodic_boundary_conditions",
+        "lesson": "The minimum image convention uses the closest periodic copy of a neighbouring atom. In a rectangular cell, reduce each fractional displacement by an integer until it lies between $-0.5$ and $0.5$. Atoms at fractions $0.95$ and $0.05$ along the same edge differ directly by $0.90$ of the cell but their closest images differ by $0.10$. In strongly oblique cells, minimizing each coordinate separately may miss a closer image. Compare full vector lengths there.",
+        "cards": [
+          [
+            "Which neighbouring copy is used by the minimum image convention?",
+            "The periodic copy with shortest spatial separation."
+          ],
+          [
+            "What range contains each reduced fractional displacement for a nearest image in an orthogonal cell?",
+            "From $-0.5$ to $0.5$ inclusive."
+          ]
+        ],
+        "task": "In a cubic cell with edge $0.50$ nm, two fractional positions are $(0.90,0.15,0)$ and $(0.10,0.85,0)$. Enter the minimum image separation in nm to three decimal places.",
+        "answers": [
+          "0.180",
+          "0.18"
+        ],
+        "solution": "Direct differences $(-0.80,0.70,0)$ reduce to $(0.20,-0.30,0)$. Multiplying the norm by edge length gives $0.50\\sqrt{0.13}=0.18028$ nm, or $0.180$ nm."
+      },
+      {
+        "id": "symmetry",
+        "title": "Testing rotations of a decorated square",
+        "source": "https://en.wikipedia.org/wiki/Crystallographic_point_group",
+        "lesson": "Rotational symmetry means a turn about a specified axis maps the entire decorated arrangement onto itself. The order is the number of distinct matching turns in one revolution including the identity. A square with an identical atom at every corner has order four about its centre. Colour opposite corners as one species and the remaining corners as another. A quarter turn now swaps species, so only the identity and half turn survive. The chemical decoration has lowered the order.",
+        "cards": [
+          [
+            "What must a crystal rotation preserve besides the positions of atomic sites?",
+            "The atomic identities at the mapped positions."
+          ],
+          [
+            "How is the order of a discrete rotation axis related to its smallest positive matching angle in degrees?",
+            "Divide $360^\\circ$ by that angle."
+          ]
+        ],
+        "task": "Six sites surround a regular hexagon, alternating species A and B. Consider rotations about its perpendicular centre axis. Enter the rotational order of this decorated ring as an integer.",
+        "answers": [
+          "3",
+          "three"
+        ],
+        "solution": "A $60^\\circ$ turn swaps species. The first matching turn is $120^\\circ$, so the order is $360/120=3$. The identity, $120^\\circ$ and $240^\\circ$ all preserve the pattern."
+      },
+      {
+        "id": "shells",
+        "title": "Counting neighbours from coordinate offsets",
+        "source": "https://en.wikipedia.org/wiki/Cubic_crystal_system",
+        "lesson": "A neighbour shell groups atomic sites at equal distance from a chosen atom. In a simple cubic solid, nearest offsets have one coordinate $\\pm a$ and two zero coordinates for edge $a$. The next shell has two nonzero coordinates $\\pm a$, giving distance $\\sqrt2a$. Choose the zero coordinate three ways and the two signs four ways, yielding twelve neighbours. Counting only atoms visible inside a single drawn cube omits neighbouring cells.",
+        "cards": [
+          [
+            "What common geometric property defines a neighbour shell around one atom?",
+            "Equal radial distance from the central atom."
+          ],
+          [
+            "How many second-shell neighbours surround an atom in the ideal simple cubic array?",
+            "Twelve."
+          ]
+        ],
+        "task": "In a simple cubic array, the third shell has coordinate offsets $(\\pm a,\\pm a,\\pm a)$. Enter the total number of neighbours across the first three shells, excluding the central atom.",
+        "answers": [
+          "26"
+        ],
+        "solution": "The first shell contains six and the second twelve. Three independent signs in the third give $2^3=8$ more. Thus the total is $6+12+8=26$."
+      },
+      {
         "id": "neighbours",
         "title": "Nearest neighbours in cubic lattices",
         "source": "https://en.wikipedia.org/wiki/Coordination_number",
@@ -66,6 +280,70 @@
           "0.139"
         ],
         "solution": "The nearest spacing is two radii. Thus $r=\\sqrt3(0.32)/4\\approx0.13856$ nm, which rounds to $0.139$ nm."
+      },
+      {
+        "id": "faces",
+        "title": "Tracing the shortest steps in a face-centred cube",
+        "source": "https://en.wikipedia.org/wiki/Cubic_crystal_system",
+        "lesson": "A face-centred cubic lattice repeats sites at cube corners and all face centres. From a corner, the nearest vectors have one zero coordinate and two coordinates of magnitude $a/2$ for cube edge $a$. Three choices of the zero coordinate and four sign combinations give coordination number twelve. Their length is $a/\\sqrt2$. A corner of one drawn cube sees only three adjacent face centres inside it. The other nine lie in neighbouring cells.",
+        "cards": [
+          [
+            "Which sites supplement the corners of a conventional face-centred cubic lattice cell?",
+            "The centres of all six faces."
+          ],
+          [
+            "What distance separates nearest sites in a face-centred cubic lattice of edge $a$?",
+            "$a/\\sqrt2$."
+          ]
+        ],
+        "task": "A monatomic face-centred cubic crystal has nearest spacing $0.24$ nm. Enter the conventional cell volume in nm³ to three decimal places.",
+        "answers": [
+          "0.039"
+        ],
+        "solution": "The edge is $\\sqrt2(0.24)=0.3394$ nm. Cubing the unrounded edge gives about $0.03910$ nm³, hence $0.039$ nm³."
+      },
+      {
+        "id": "layers",
+        "title": "Stacking close-packed layers",
+        "source": "https://en.wikipedia.org/wiki/Close-packing_of_equal_spheres",
+        "lesson": "A stacking sequence records the successive lateral positions of atomic layers. Label a triangular layer A. Centres in the next layer occupy one set of triangular hollows, labelled B. A third layer can repeat A or use the remaining position C. Repeating AB gives hexagonal close packing and repeating ABC gives cubic close packing. Both have six contacts in a layer and three in each adjacent layer. Equal coordination alone cannot identify the sequence.",
+        "cards": [
+          [
+            "Which repeating stacking sequence produces cubic close packing along its layer normal?",
+            "ABC."
+          ],
+          [
+            "How many spheres touch one sphere from the layer immediately above in ideal close packing?",
+            "Three."
+          ]
+        ],
+        "task": "In a stack of 14 layers repeating ABC, number the bottom layer 1 and label it A. Enter the number of layers directly registered with the bottom layer, excluding layer 1.",
+        "answers": [
+          "4"
+        ],
+        "solution": "A returns every three layers. Layers 4, 7, 10 and 13 are the four repeats within the stack."
+      },
+      {
+        "id": "layer-height",
+        "title": "Inferring interlayer spacing from a tetrahedron",
+        "source": "https://en.wikipedia.org/wiki/Close-packing_of_equal_spheres",
+        "lesson": "Interlayer spacing is the perpendicular distance between adjacent layer planes. Four touching equal spheres form a regular tetrahedron of centres with edge $a$. The horizontal distance from the centre of its triangular base to a vertex is $a/\\sqrt3$. The apex stands at height $h=\\sqrt{a^2-a^2/3}=a\\sqrt{2/3}$. In ideal AB stacking the vertical repeat $c=2h$ gives $c/a\\approx1.633$. A measured ratio can differ when contacts along different directions are unequal.",
+        "cards": [
+          [
+            "Which centre-to-centre distance gives the edge of a regular tetrahedron formed by touching equal spheres?",
+            "One sphere diameter."
+          ],
+          [
+            "How many interlayer spacings separate successive A layers in ideal AB stacking?",
+            "Two."
+          ]
+        ],
+        "task": "Five triangular layers of touching equal spheres are close packed. The diameter is $0.30$ nm. Enter the perpendicular distance between the first and last centre planes in nm to three decimals.",
+        "answers": [
+          "0.980",
+          "0.98"
+        ],
+        "solution": "Five planes span four intervals. Each interval is $0.30\\sqrt{2/3}$ nm, giving $4(0.30)\\sqrt{2/3}=0.9798$ nm, about $0.980$ nm."
       },
       {
         "id": "packing",
@@ -88,6 +366,115 @@
           "0.26"
         ],
         "solution": "The occupied fraction is $4(4\\pi/3)(\\sqrt2/4)^3=\\pi/(3\\sqrt2)\\approx0.74048$. Its complement is approximately $0.25952$, rounding to $0.260$."
+      },
+      {
+        "id": "rows",
+        "title": "Counting centres along a crystal row",
+        "source": "https://en.wikipedia.org/wiki/Linear_density",
+        "lesson": "Linear atomic density counts atom centres on a specified crystal row per unit length. For one repeating segment, split endpoint centres equally between successive segments and count every interior centre once. A face diagonal of a monatomic face-centred cube holds two effective centres along length $\\sqrt2a$. An edge holds one along length $a$. The diagonal therefore has $\\sqrt2$ times the edge density even though its repeat segment is longer.",
+        "cards": [
+          [
+            "What is counted when measuring linear atomic density along a crystal row?",
+            "Atom centres on the row."
+          ],
+          [
+            "How much does one endpoint centre contribute to the count on a repeating line segment?",
+            "One half."
+          ]
+        ],
+        "task": "A monatomic body-centred cubic cell has edge $0.32$ nm. Enter the linear atomic density along a body diagonal in atoms per nm to two decimals.",
+        "answers": [
+          "3.61"
+        ],
+        "solution": "Two half corners and one interior centre give two atoms along $\\sqrt3(0.32)$ nm. The density is $2/(\\sqrt3\\cdot0.32)=3.6084$ atoms per nm, rounded to $3.61$."
+      },
+      {
+        "id": "planes",
+        "title": "Choosing a repeat tile on a lattice plane",
+        "source": "https://en.wikipedia.org/wiki/Crystal_structure",
+        "lesson": "Planar atomic density counts centres lying in a plane per unit area. On the square face of a monatomic face-centred cubic crystal, four corner centres contribute one total and the face centre adds one. The planar density is $2/a^2$. A plane parallel to this face halfway across the cell has four edge midpoints on its square boundary. Each contributes half, giving the same density with a different arrangement relative to the chosen square.",
+        "cards": [
+          [
+            "What geometric measure divides the effective site count in planar atomic density?",
+            "The area of a repeat tile in the plane."
+          ],
+          [
+            "What share of a corner centre belongs to one square in a plane tiled with identical squares?",
+            "One quarter."
+          ]
+        ],
+        "task": "A monatomic cubic crystal of edge $0.40$ nm has a measured density of $12.5$ centres per nm² on its square cell faces. Choose simple, body-centred or face-centred for the cubic structure.",
+        "answers": [
+          "face-centred",
+          "face-centered",
+          "fcc"
+        ],
+        "solution": "One face contains $12.5(0.40)^2=2$ effective centres. A simple or body-centred cube has only the shared corners in the face plane. A face-centred cube supplies the additional centre."
+      },
+      {
+        "id": "holes",
+        "title": "Counting sites between host atoms",
+        "source": "https://en.wikipedia.org/wiki/Interstitial_defect",
+        "lesson": "An octahedral site is a gap surrounded by six host atoms at the vertices of an octahedron. In a face-centred cubic host these sites occur at the cube centre and the twelve edge midpoints. Each midpoint belongs to four cells, giving $1+12/4=4$ such sites per cell. Tetrahedral sites have four surrounding atoms and occur at the eight smaller cube centres obtained by halving each cell edge. Site counts describe possible positions, regardless of occupancy.",
+        "cards": [
+          [
+            "How many host atoms surround an octahedral site in the ideal geometry?",
+            "Six."
+          ],
+          [
+            "How many tetrahedral sites occur per conventional face-centred cubic host cell?",
+            "Eight."
+          ]
+        ],
+        "task": "In three conventional face-centred cubic host cells, guest atoms occupy half the octahedral sites and one quarter of the tetrahedral sites. Enter the total number of guest atoms.",
+        "answers": [
+          "12"
+        ],
+        "solution": "Each cell has four octahedral and eight tetrahedral sites. Occupation gives $4/2+8/4=4$ guests per cell, or twelve across three cells."
+      },
+      {
+        "id": "species",
+        "title": "Distinguishing decorated cubes by translation",
+        "source": "https://en.wikipedia.org/wiki/Cubic_crystal_system",
+        "lesson": "Chemical ordering assigns species to specific site sets in a crystal. In a cube with A at each corner and B at each body centre, translation from a corner to the body centre exchanges A and B. It fails the test for a lattice translation. The structure instead has a simple cubic lattice with an AB basis. Each A has eight B neighbours, whereas in rock salt each ion has six nearest neighbours of the other species.",
+        "cards": [
+          [
+            "Which lattice describes an ordered cube with A at every corner and B at every body centre?",
+            "Simple cubic."
+          ],
+          [
+            "What property prevents a translation exchanging unlike sites from preserving an ordered crystal?",
+            "The atomic identities would change at the translated positions."
+          ]
+        ],
+        "task": "An ordered structure has A at corners and B at face centres of every cube. Enter the number of B atoms per A atom after accounting for cell sharing.",
+        "answers": [
+          "3",
+          "three"
+        ],
+        "solution": "Corners contribute $8/8=1$ A and face centres contribute $6/2=3$ B. The ordered structure therefore has three B atoms per A atom."
+      },
+      {
+        "id": "volume-change",
+        "title": "Comparing transformed crystals at fixed atom count",
+        "source": "https://en.wikipedia.org/wiki/Allotropy",
+        "lesson": "Atomic volume here means mean crystal volume per atom, including the space between neighbouring atoms. A cubic cell of edge $a$ containing $n$ atoms gives $v=a^3/n$. For two structures containing equal numbers of atoms, the volume ratio is the ratio of these atomic volumes. If the second cell contains twice as many atoms but only $1.9$ times the volume, the specimen contracts by $5\\%$. Comparing the two edge lengths alone would predict the wrong sign.",
+        "cards": [
+          [
+            "Which count divides the cell volume to obtain mean atomic volume?",
+            "The effective number of atoms per cell."
+          ],
+          [
+            "What must remain fixed to equate a specimen volume ratio with an atomic volume ratio?",
+            "The total number of atoms."
+          ]
+        ],
+        "task": "A monatomic solid changes from body-centred cubic with edge $0.30$ nm to face-centred cubic with edge $0.38$ nm. At fixed atom count, enter the signed percentage volume change to two decimals.",
+        "answers": [
+          "1.61",
+          "+1.61"
+        ],
+        "solution": "The old volume per atom is $0.30^3/2$ nm³ and the new one $0.38^3/4$ nm³. The percentage change is $100[(0.38^3/4)/(0.30^3/2)-1]=1.6148\\%$, an expansion of about $1.61\\%$."
       }
     ]
   },
@@ -1356,6 +1743,1454 @@
           "19.0"
         ],
         "solution": "The phonon contribution is $16.5-1.5=15$ microohm centimetres. Adding the second residual gives $15+4=19$ microohm centimetres."
+      }
+    ]
+  },
+  "materials-relaxation": {
+    "title": "Linear Viscoelasticity and Polymer Rheology",
+    "outcome": "Interpret time-dependent compliance, dynamic moduli and temperature-shifted relaxation measurements.",
+    "units": [
+      {
+        "id": "retardation",
+        "title": "A delayed elastic response",
+        "source": "https://en.wikipedia.org/wiki/Kelvin%E2%80%93Voigt_material",
+        "lesson": "A Kelvin–Voigt element places a spring and a viscous dashpot in parallel. They share strain $\\epsilon$ and add stresses, so $\\sigma=E\\epsilon+\\eta\\dot\\epsilon$ for modulus $E$ and viscosity $\\eta$. Under a stress step $\\sigma_0$ from rest, $\\epsilon=(\\sigma_0/E)(1-e^{-t/\\tau})$ with retardation time $\\tau=\\eta/E$. A final strain of $0.02$ becomes about $0.0126$ after one retardation time. The dashpot prevents an instantaneous jump.",
+        "cards": [
+          [
+            "Which quantity is shared by the spring and dashpot in a Kelvin–Voigt element?",
+            "Strain."
+          ],
+          [
+            "What strain does a Kelvin–Voigt element approach under a sustained stress $\\sigma_0$?",
+            "$\\sigma_0/E$."
+          ]
+        ],
+        "task": "A Kelvin–Voigt specimen has $E=100$ MPa and $\\eta=500$ MPa·s. A stress step of $2$ MPa acts from rest. Enter time to reach strain $0.015$ in seconds to two decimal places.",
+        "answers": [
+          "6.93"
+        ],
+        "solution": "Final strain is $0.02$ and $\\tau=5$ s. The remaining fraction at $0.015$ is $0.25$, so $t=5\\ln4\\approx6.93$ s."
+      },
+      {
+        "id": "memory",
+        "title": "Superposing stress steps",
+        "source": "https://en.wikipedia.org/wiki/Boltzmann_superposition_principle",
+        "lesson": "Creep compliance $J(t)$ is strain per unit step stress after elapsed time $t$. Linear time-invariant viscoelasticity permits adding the responses to successive stress increments, each evaluated at its own age. A $3$ MPa stress applied at zero and removed at $5$ s gives strain $3[J(8)-J(3)]$ at $8$ s for compliance in inverse MPa. The unloading term subtracts a younger response, so immediate complete recovery need not occur.",
+        "cards": [
+          [
+            "What does creep compliance measure after a unit stress step?",
+            "Time-dependent strain per unit applied stress."
+          ],
+          [
+            "Which elapsed time enters the compliance for an individual stress increment?",
+            "Time since that increment occurred."
+          ]
+        ],
+        "task": "Stress rises from zero to $4$ MPa at $t=0$ then falls to $1$ MPa at $t=6$ s. Given $J(10)=0.008$ and $J(4)=0.005$ MPa⁻¹, enter strain at $10$ s as a decimal.",
+        "answers": [
+          "0.017"
+        ],
+        "solution": "The second step is $1-4=-3$ MPa. Its age is four seconds, so strain is $4(0.008)-3(0.005)=0.017$."
+      },
+      {
+        "id": "oscillatory",
+        "title": "Stored and dissipated energy",
+        "source": "https://en.wikipedia.org/wiki/Dynamic_mechanical_analysis",
+        "lesson": "Under sinusoidal strain $\\epsilon_0\\sin\\omega t$, linear stress is $\\epsilon_0[E'\\sin\\omega t+E''\\cos\\omega t]$. Storage modulus $E'$ multiplies the in-phase response. Loss modulus $E''$ multiplies the quadrature response. Their ratio $\\tan\\delta=E''/E'$ measures damping. Integrating stress over the strain cycle gives dissipated energy density $\\pi E''\\epsilon_0^2$. At $E''=2$ MPa and amplitude $0.01$, this is about $628$ J/m³. Doubling amplitude quadruples dissipation within the linear range.",
+        "cards": [
+          [
+            "Which dynamic modulus multiplies the stress component in phase with imposed strain?",
+            "Storage modulus."
+          ],
+          [
+            "How is the mechanical loss tangent obtained from oscillatory moduli?",
+            "Loss modulus divided by storage modulus."
+          ]
+        ],
+        "task": "A polymer has storage modulus $80$ MPa and loss tangent $0.10$. Under sinusoidal strain amplitude $0.005$, enter energy dissipated per cycle in J/m³ rounded to the nearest integer.",
+        "answers": [
+          "628"
+        ],
+        "solution": "Loss modulus is $0.10(80)=8$ MPa. Dissipated energy density is $\\pi(8\\times10^6)(0.005)^2=200\\pi\\approx628$ J/m³."
+      },
+      {
+        "id": "shift",
+        "title": "Time–temperature superposition",
+        "source": "https://en.wikipedia.org/wiki/Time%E2%80%93temperature_superposition",
+        "lesson": "For a thermorheologically simple material, changing temperature can shift all relaxation times by a common factor. Define $a_T=\\tau(T)/\\tau(T_r)$ relative to reference temperature $T_r$. Matching equal fractions of a relaxation time gives reference time $t_r=t/a_T$. If $a_T=0.01$, a $5$ s measurement corresponds to $500$ s at the reference. Changes in curve shape indicate that a single horizontal shift may fail, for instance across a structural transition.",
+        "cards": [
+          [
+            "What must different relaxation mechanisms share for a single horizontal time shift to work?",
+            "The same temperature-dependent time scaling factor."
+          ],
+          [
+            "How is laboratory time converted to reference time for shift convention $a_T=\\tau(T)/\\tau(T_r)$?",
+            "Divide laboratory time by $a_T$."
+          ]
+        ],
+        "task": "At one temperature a feature occurs at $3$ seconds, compared with $150$ seconds at reference. Under a common horizontal shift, enter the reference time in seconds corresponding to a $12$ second measurement.",
+        "answers": [
+          "600"
+        ],
+        "solution": "The feature gives $a_T=3/150=0.02$. Thus $t_r=12/0.02=600$ s. The reference observation time is longer because relaxation is slower there."
+      }
+    ]
+  },
+  "materials-fracture": {
+    "title": "Fracture Mechanics and Crack Resistance",
+    "outcome": "Compare energy and stress-intensity descriptions and identify where linear fracture models lose validity.",
+    "units": [
+      {
+        "id": "release",
+        "title": "An energy criterion for crack extension",
+        "source": "https://en.wikipedia.org/wiki/Strain_energy_release_rate",
+        "lesson": "Energy release rate $G=-d\\Pi/dA$ measures reduction in mechanical potential energy $\\Pi$ per increment of projected crack area $A$ under prescribed loading conditions. Extension is energetically possible when $G$ reaches resistance $G_c$. An ideal brittle crack creating two surfaces of energy $\\gamma$ per area has $G_c=2\\gamma$. A potential drop of $0.004$ J over $2$ mm² gives mean $G=2000$ J/m². Plastic work can make measured resistance much higher than surface energy alone.",
+        "cards": [
+          [
+            "What area is used in the mechanical energy release rate for a planar crack?",
+            "The increment of projected crack area."
+          ],
+          [
+            "What gives the factor of two in an ideally brittle surface energy criterion?",
+            "Crack extension creates two opposing free surfaces."
+          ]
+        ],
+        "task": "A model predicts mechanical potential energy falls by $0.018$ J as projected crack area grows by $12$ mm². Resistance is $1200$ J/m². Enter mean release rate minus resistance in J/m².",
+        "answers": [
+          "300"
+        ],
+        "solution": "The area increment is $12\\times10^{-6}$ m². Release rate is $1500$ J/m², so the calculated excess is $1500-1200=300$ J/m²."
+      },
+      {
+        "id": "constraint",
+        "title": "Connecting energy and intensity",
+        "source": "https://en.wikipedia.org/wiki/Fracture_mechanics",
+        "lesson": "For isotropic linear elastic opening, stress intensity $K_I$ and energy release rate satisfy $G=K_I^2/E'$. Plane stress uses $E'=E$ while plane strain uses $E'=E/(1-\\nu^2)$ for Poisson ratio $\\nu$. At equal intensity and $\\nu=0.3$, the plane-strain release rate is $0.91$ of the plane-stress value. Match units before squaring intensity. Material resistance itself can change with constraint, so this ratio alone does not predict measured toughness.",
+        "cards": [
+          [
+            "What effective modulus enters the isotropic opening energy relation under plane strain?",
+            "$E/(1-\\nu^2)$."
+          ],
+          [
+            "How does opening energy release rate scale with stress intensity at fixed elastic constraint?",
+            "It scales with intensity squared."
+          ]
+        ],
+        "task": "An isotropic specimen has $K_I=20$ MPa$\\sqrt{\\mathrm m}$, $E=100$ GPa and $\\nu=0.25$. Under plane strain enter $G$ in J/m².",
+        "answers": [
+          "3750"
+        ],
+        "solution": "Use $G=K_I^2(1-\\nu^2)/E$. In pascals this gives $(20\\times10^6)^2(1-0.25^2)/(100\\times10^9)=3750$ J/m²."
+      },
+      {
+        "id": "plastic-zone",
+        "title": "Testing small-scale yielding",
+        "source": "https://en.wikipedia.org/wiki/Small-scale_yielding",
+        "lesson": "The elastic opening stress directly ahead of a crack varies approximately as $K_I/\\sqrt{2\\pi r}$ at distance $r$ in the leading field. Equating this to yield stress $\\sigma_y$ gives first plane-stress estimate $r_y=(K_I/\\sigma_y)^2/(2\\pi)$. At $K_I=10$ MPa$\\sqrt{\\mathrm m}$ and $\\sigma_y=500$ MPa, $r_y\\approx0.064$ mm. Compare with crack length and ligament dimensions. A large estimate undermines the assumed elastic field outside a small core.",
+        "cards": [
+          [
+            "Which stress equality gives the first crack-tip yield distance in the plane-stress estimate?",
+            "The leading elastic opening stress equals uniaxial yield stress."
+          ],
+          [
+            "How does the first elastic crack-tip yield distance scale with yield strength at fixed intensity?",
+            "Inversely with yield strength squared."
+          ]
+        ],
+        "task": "For $K_I=30$ MPa$\\sqrt{\\mathrm m}$ and yield stress $600$ MPa, use $r_y=(K_I/\\sigma_y)^2/(2\\pi)$. Enter the yield distance as a percentage of a $5$ mm ligament to two decimals without a percent sign.",
+        "answers": [
+          "7.96"
+        ],
+        "solution": "The estimate gives $0.05^2/(2\\pi)=0.0003979$ m or $0.3979$ mm. Dividing by $5$ mm and multiplying by $100$ gives $7.96\\%$."
+      },
+      {
+        "id": "resistance",
+        "title": "A rising crack resistance curve",
+        "source": "https://en.wikipedia.org/wiki/R-curve",
+        "lesson": "A resistance curve $R(\\Delta a)$ records the energy needed for further extension after growth $\\Delta a$. At an intersection $G=R$, compare slopes under the actual loading control. If $dG/da<dR/da$, a small advance creates a resistance surplus and tends to arrest. With slopes $20$ and $35$ J/m² per mm, the surplus grows by $15$ J/m² per mm. Equal slopes require a closer stability analysis.",
+        "cards": [
+          [
+            "What does a rising crack resistance curve indicate?",
+            "Further crack extension requires increasing energy per unit new crack area."
+          ],
+          [
+            "Which slope inequality favours stable arrest at an intersection of driving force and resistance?",
+            "$dG/da<dR/da$ under the imposed loading control."
+          ]
+        ],
+        "task": "At an intersection, driving force increases by $50$ and resistance by $20$ J/m² per mm of extension. Under a linear approximation enter the new driving surplus $G-R$ in J/m² after $0.4$ mm.",
+        "answers": [
+          "12"
+        ],
+        "solution": "The initial surplus is zero. Its slope is $50-20=30$ J/m² per mm, giving $30(0.4)=12$ J/m² in favour of continued extension."
+      }
+    ]
+  },
+  "materials-sintering": {
+    "title": "Ceramic Powder Processing and Sintering",
+    "outcome": "Relate pore geometry, diffusion paths and particle size to densification and grain growth.",
+    "units": [
+      {
+        "id": "curvature",
+        "title": "Capillary pressure in a pore",
+        "source": "https://en.wikipedia.org/wiki/Young%E2%80%93Laplace_equation",
+        "lesson": "For an isotropic interface of energy $\\gamma$, the capillary pressure magnitude for a sphere is $2\\gamma/r$ with radius $r$. A $2$ micrometre spherical pore at $\\gamma=1$ J/m² has a pressure scale of $1$ MPa. A smaller pore gives a larger driving scale. Gas trapped inside a closed pore can develop opposing pressure during shrinkage. Curvature alone cannot specify a rate without a transport mechanism.",
+        "cards": [
+          [
+            "How does spherical pore capillary pressure vary with pore radius for fixed interface energy?",
+            "It varies inversely with radius."
+          ],
+          [
+            "Which opposing effect can slow the closure of a sealed gas-filled pore?",
+            "Increasing pressure of the trapped gas."
+          ]
+        ],
+        "task": "An ideal spherical pore has radius $0.5$ micrometres and interface energy $0.75$ J/m². Opposing excess gas pressure is $1.2$ MPa. Enter net inward pressure scale in MPa.",
+        "answers": [
+          "1.8"
+        ],
+        "solution": "Capillarity gives $2(0.75)/(0.5\\times10^{-6})=3$ MPa. Subtract the opposing $1.2$ MPa to leave $1.8$ MPa."
+      },
+      {
+        "id": "neck",
+        "title": "Neck growth and particle approach",
+        "source": "https://en.wikipedia.org/wiki/Sintering",
+        "lesson": "Material moving along the external surface from a particle flank into a contact neck can enlarge that neck without bringing particle centres together. A densifying path can instead remove material from the contacting grain boundary as vacancies are absorbed there. If centre spacing falls from $10.0$ to $9.7$ micrometres, local approach is $3\\%$. A neck image alone cannot establish that approach. Pair imaging with a bulk shrinkage or density measurement.",
+        "cards": [
+          [
+            "Which transport path can enlarge a sintering neck without directly reducing particle centre spacing?",
+            "Surface diffusion from a free particle surface to the neck."
+          ],
+          [
+            "What independent macroscopic observation distinguishes densification from neck enlargement alone?",
+            "A measured increase in relative density."
+          ]
+        ],
+        "task": "Neck radius grows from $2$ to $3$ micrometres while centre spacing falls from $25$ to $24$ micrometres. Enter the percentage reduction in centre spacing without a percent sign.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Spacing decreases by $1$ micrometre relative to $25$, giving $100/25=4\\%$. The separate $50\\%$ neck-radius growth is not a measure of bulk shrinkage."
+      },
+      {
+        "id": "scaling",
+        "title": "Particle size sensitivity of sintering",
+        "source": "https://en.wikipedia.org/wiki/Sintering",
+        "lesson": "At fixed temperature and geometry, a candidate transport mechanism may predict time $t$ to a chosen scaled neck size proportional to particle radius raised to power $n$. Comparing two powders gives $n=\\ln(t_2/t_1)/\\ln(r_2/r_1)$. If doubling radius requires eight times as long, $n=3$. This test presumes geometrically similar starting contacts and one dominant transport mechanism. Agglomeration can alter the effective length scale and confound interpretation.",
+        "cards": [
+          [
+            "Which endpoint must be held geometrically equivalent when testing particle-size scaling of neck growth?",
+            "The same neck-radius to particle-radius ratio."
+          ],
+          [
+            "How is a size exponent obtained from a log time versus log particle radius plot at fixed scaled neck size?",
+            "It is the slope of the plot."
+          ]
+        ],
+        "task": "At identical temperature, powders of radius $1$ and $3$ micrometres reach the same scaled neck size in $2$ and $162$ minutes. Enter the fitted power-law exponent.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Time ratio is $162/2=81$ and radius ratio is $3$. Since $3^4=81$, the exponent is $4$. Two points alone do not prove a unique mechanism."
+      },
+      {
+        "id": "pinning",
+        "title": "Grain growth limited by particles",
+        "source": "https://en.wikipedia.org/wiki/Zener_pinning",
+        "lesson": "Insoluble particles can resist boundary migration. A simple Zener pinning model gives limiting grain size $D_{\\mathrm{lim}}=Cr/f$ with particle radius $r$, particle volume fraction $f$ and geometry coefficient $C$. At $C=1.5$, $r=0.1$ micrometres and $f=0.02$, the estimate is $7.5$ micrometres. Coarsening particles at unchanged fraction weakens pinning. This expression assumes a dispersed population and may fail if particles dissolve or cluster.",
+        "cards": [
+          [
+            "How does the simplified Zener grain-size limit depend on particle volume fraction at fixed radius?",
+            "It varies inversely with particle volume fraction."
+          ],
+          [
+            "What happens to boundary pinning when dispersed particles coarsen at unchanged volume fraction?",
+            "Pinning weakens."
+          ]
+        ],
+        "task": "A ceramic initially has pinning-limited size $12$ micrometres. Particle radius rises by $50\\%$ and retained particle volume fraction falls to $75\\%$ of its initial value. With unchanged geometry coefficient, enter the new limit in micrometres.",
+        "answers": [
+          "24"
+        ],
+        "solution": "The ratio is $1.5/0.75=2$. Thus the size limit doubles from $12$ to $24$ micrometres."
+      }
+    ]
+  },
+  "materials-fatigue": {
+    "title": "Fatigue Crack Mechanics and Life Prediction",
+    "outcome": "Estimate crack growth intervals and examine sensitivity to closure, thresholds and loading history.",
+    "units": [
+      {
+        "id": "cycle-range",
+        "title": "Distinguishing cyclic and peak intensity",
+        "source": "https://en.wikipedia.org/wiki/Stress_intensity_factor",
+        "lesson": "For fixed crack geometry under proportional opening loading, define stress ratio $R=\\sigma_{\\min}/\\sigma_{\\max}$ with a positive maximum. If the crack stays open and response is linear, $K_{\\min}=RK_{\\max}$ and applied range is $\\Delta K=(1-R)K_{\\max}$. At $R=0.25$ and peak intensity $20$ MPa$\\sqrt{\\mathrm m}$, the range is $15$ MPa$\\sqrt{\\mathrm m}$. Equal cyclic ranges can correspond to different peaks, which matters when assessing proximity to rapid fracture.",
+        "cards": [
+          [
+            "How is fatigue stress ratio defined for positive peak tensile stress?",
+            "Minimum cycle stress divided by maximum cycle stress."
+          ],
+          [
+            "What applied opening intensity range follows from peak intensity $K_{\\max}$ and proportional load ratio $R$?",
+            "$(1-R)K_{\\max}$."
+          ]
+        ],
+        "task": "Two open-crack cycles have identical range $12$ MPa$\\sqrt{\\mathrm m}$ but ratios $0.2$ and $0.5$. Enter the larger peak intensity minus the smaller in MPa$\\sqrt{\\mathrm m}$.",
+        "answers": [
+          "9"
+        ],
+        "solution": "The peaks are $12/0.8=15$ and $12/0.5=24$ MPa$\\sqrt{\\mathrm m}$. Their difference is $9$ MPa$\\sqrt{\\mathrm m}$ despite equal ranges."
+      },
+      {
+        "id": "closure",
+        "title": "The effective open portion of a cycle",
+        "source": "https://en.wikipedia.org/wiki/Crack_closure",
+        "lesson": "Crack faces may remain in contact through part of a tensile cycle. If measured opening intensity $K_{\\mathrm{op}}$ is below peak $K_{\\max}$, a simple effective range is $K_{\\max}-\\max(K_{\\min},K_{\\mathrm{op}})$. At minimum, opening and peak values $3,7,18$ in common units, applied range is $15$ but effective range is $11$. If opening occurs below the minimum, use the whole applied range. Closure depends on prior loading and measurement method.",
+        "cards": [
+          [
+            "Which part of a cycle is excluded by an effective crack-opening range model?",
+            "The part during which the crack faces remain closed."
+          ],
+          [
+            "What effective range applies when opening intensity lies below the cycle minimum?",
+            "The full applied stress intensity range."
+          ]
+        ],
+        "task": "A cycle runs from $4$ to $24$ MPa$\\sqrt{\\mathrm m}$. Opening occurs at $9$ MPa$\\sqrt{\\mathrm m}$. Enter the effective range divided by applied range as a decimal.",
+        "answers": [
+          "0.75"
+        ],
+        "solution": "Applied range is $24-4=20$. Effective range begins at $9$, giving $24-9=15$. The ratio is $15/20=0.75$."
+      },
+      {
+        "id": "threshold",
+        "title": "Interpreting long-crack thresholds",
+        "source": "https://en.wikipedia.org/wiki/Fatigue_limit",
+        "lesson": "For a specified material, load ratio and environment, an operational long-crack threshold $\\Delta K_{\\mathrm{th}}$ identifies a very low measured growth rate. Combining it with $\\Delta K=Y\\Delta\\sigma\\sqrt{\\pi a}$ gives threshold stress range $\\Delta\\sigma_{\\mathrm{th}}=\\Delta K_{\\mathrm{th}}/(Y\\sqrt{\\pi a})$ at crack size $a$. Doubling crack length reduces this range by $1/\\sqrt2$. Small cracks can grow below a threshold measured on long cracks, especially when closure differs.",
+        "cards": [
+          [
+            "What does an operational fatigue crack growth threshold identify?",
+            "An intensity range associated with a specified very low measured growth rate."
+          ],
+          [
+            "How does the predicted long-crack threshold stress range depend on crack size at fixed threshold intensity and geometry factor?",
+            "Inversely with the square root of crack size."
+          ]
+        ],
+        "task": "A long crack of size $2$ mm has threshold stress range $60$ MPa. Under unchanged geometry factor and threshold intensity, enter the crack size in mm giving threshold stress range $40$ MPa.",
+        "answers": [
+          "4.5",
+          "4.50"
+        ],
+        "solution": "Holding intensity range fixed gives $\\Delta\\sigma^2 a$ constant. Thus $a=2(60/40)^2=4.5$ mm. The extrapolation assumes the same long-crack regime."
+      },
+      {
+        "id": "life-integral",
+        "title": "Integrating a changing crack speed",
+        "source": "https://en.wikipedia.org/wiki/Paris%27_law",
+        "lesson": "When a fitted crack growth rate $da/dN$ increases with crack length, cycle count follows by integrating its reciprocal over length. Suppose a calibrated interval gives $da/dN=Ba^2$. Separating variables yields $N=(1/a_0-1/a_1)/B$. For $a$ in mm and $B=0.0001$ per mm per cycle, growth from $1$ to $2$ mm takes $5000$ cycles. Growth from $2$ to $3$ mm then takes only about $1667$ cycles. Keep the entire calculation inside the fitted interval.",
+        "cards": [
+          [
+            "Which integrand gives cycles per unit advance from a measured crack growth curve?",
+            "The reciprocal of crack growth rate per cycle."
+          ],
+          [
+            "How does holding a rising crack growth rate at its initial value bias integrated remaining life?",
+            "It overestimates remaining cycles."
+          ]
+        ],
+        "task": "A fitted interval follows $da/dN=0.0002a^2$ with crack size $a$ in mm. Enter predicted cycles to advance from $0.5$ to $2$ mm.",
+        "answers": [
+          "7500"
+        ],
+        "solution": "The reciprocal-length difference is $1/0.5-1/2=1.5$ per mm. Dividing by $0.0002$ gives $7500$ cycles. The initial-rate approximation would predict $30000$ cycles."
+      }
+    ]
+  },
+  "materials-weibull": {
+    "title": "Statistical Fracture and Strength Distributions",
+    "outcome": "Infer strength distributions from ranked and censored data and evaluate lower-tail predictions.",
+    "units": [
+      {
+        "id": "ranks",
+        "title": "Estimating fracture probabilities from order",
+        "source": "https://en.wikipedia.org/wiki/Order_statistic",
+        "lesson": "Rank uncensored fracture stresses in increasing order for comparable independent specimens. A simple plotting position assigns failure probability $p_i=i/(n+1)$ to rank $i$ among $n$ tests. For nine tests the first and last positions are $0.1$ and $0.9$. These are plotting estimates derived from expected uniform probability ranks. They do not prove zero risk below the first observed break. Other conventions can noticeably change a small-sample tail fit.",
+        "cards": [
+          [
+            "Which observation receives rank one on an ascending fracture-stress plot?",
+            "The smallest observed fracture stress."
+          ],
+          [
+            "What failure probability does the plotting convention $i/(n+1)$ assign to the largest observation?",
+            "$n/(n+1)$."
+          ]
+        ],
+        "task": "A complete sample contains $19$ fracture stresses in increasing order. Under plotting positions $i/(n+1)$, enter estimated survival probability at the third weakest specimen as a decimal.",
+        "answers": [
+          "0.85"
+        ],
+        "solution": "Estimated failure probability is $3/20=0.15$. Survival is the complement $1-0.15=0.85$."
+      },
+      {
+        "id": "weibull-plot",
+        "title": "Linearizing the survival curve",
+        "source": "https://en.wikipedia.org/wiki/Weibull_distribution",
+        "lesson": "For survival $S=\\exp[-(\\sigma/s)^m]$, the transform $\\ln[-\\ln S]=m\\ln\\sigma-m\\ln s$ is linear when stress values use consistent units. The slope estimates shape $m$ and the zero crossing identifies scale $s$. If negative log survival increases by a factor of eight as stress doubles, the slope is $\\ln8/\\ln2=3$. Curvature may suggest mixed flaw populations, although random tail scatter can also bend a plot.",
+        "cards": [
+          [
+            "Which plotted ordinate makes two-parameter Weibull survival linear in logarithmic stress?",
+            "$\\ln[-\\ln S]$."
+          ],
+          [
+            "What stress corresponds to zero transformed Weibull ordinate?",
+            "The scale stress $s$."
+          ]
+        ],
+        "task": "At stresses $100$ and $150$ MPa, estimated negative log survivals are $0.08$ and $0.405$. Enter the implied two-point Weibull shape exponent.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The negative-log ratio is $0.405/0.08=5.0625$ and the stress ratio is $1.5$. Since $1.5^4=5.0625$, the fitted shape is four."
+      },
+      {
+        "id": "quantile",
+        "title": "A lower-tail strength requirement",
+        "source": "https://en.wikipedia.org/wiki/Quantile",
+        "lesson": "A lower failure quantile $\\sigma_p$ solves $1-S(\\sigma_p)=p$. For a two-parameter Weibull law, $\\sigma_p=s[-\\ln(1-p)]^{1/m}$. At $p=0.1$ and $m=2$, the tenth percentile lies near $0.325s$. This is a population prediction conditional on fitted parameters. A confidence bound on that percentile must also reflect parameter uncertainty. Very low target probabilities can extend far beyond the observations.",
+        "cards": [
+          [
+            "Which survival probability corresponds to a lower failure quantile at probability $p$?",
+            "$1-p$."
+          ],
+          [
+            "What source of uncertainty separates a fitted strength percentile from a confidence bound on that percentile?",
+            "Uncertainty in the fitted distribution parameters."
+          ]
+        ],
+        "task": "A Weibull fit has scale $300$ MPa and shape $2$. Enter the stress at which $99\\%$ of comparable specimens survive, in MPa to one decimal place.",
+        "answers": [
+          "30.1"
+        ],
+        "solution": "Set $S=0.99$ and calculate $300\\sqrt{-\\ln0.99}=30.075$ MPa. This rounds to $30.1$ MPa. Substituting $0.01$ for survival would target the opposite tail."
+      },
+      {
+        "id": "censored",
+        "title": "Retaining unbroken test coupons",
+        "source": "https://en.wikipedia.org/wiki/Censoring_(statistics)",
+        "lesson": "A specimen still intact at its test limit contributes survival probability at that limit to a likelihood. A measured break contributes probability density at the fracture stress. With known Weibull shape $m$ and $d>0$ failures, maximizing the independent right-censored likelihood gives $\\hat s^m=\\sum_i \\sigma_i^m/d$, where $\\sigma_i$ includes break stresses and censoring limits. At shape two, breaks $3,4$ and one limit $5$ in common units give $\\hat s=\\sqrt{50/2}=5$.",
+        "cards": [
+          [
+            "What likelihood term belongs to an intact specimen stopped at a prescribed stress limit?",
+            "Survival probability at the censoring limit."
+          ],
+          [
+            "Which count divides the sum of powered observed stresses in the fixed-shape Weibull scale estimate?",
+            "The number of observed fractures."
+          ]
+        ],
+        "task": "Two specimens fracture at $120$ and $160$ MPa. Two others remain unbroken at $200$ MPa. Assume independent censoring and known Weibull shape $2$. Enter estimated scale in MPa to one decimal place.",
+        "answers": [
+          "244.9"
+        ],
+        "solution": "The squared observations sum to $120^2+160^2+2(200)^2=120000$ MPa². Divide by two fractures before taking the square root, giving $\\sqrt{60000}\\approx244.9$ MPa."
+      }
+    ]
+  },
+  "materials-thermal": {
+    "title": "Heat Transport in Heterogeneous Solids",
+    "outcome": "Separate intrinsic thermal transport from interface, directional and transient effects.",
+    "units": [
+      {
+        "id": "carriers",
+        "title": "Lattice heat transport",
+        "source": "https://en.wikipedia.org/wiki/Phonon",
+        "lesson": "Atomic vibrations carry energy in an insulating crystal. A simple isotropic kinetic estimate gives lattice conductivity $k=C_v v\\ell/3$ for volumetric heat capacity $C_v$, representative group speed $v$ and mean free path $\\ell$. With $C_v=2\\times10^6$ J/(m³·K), $v=3000$ m/s and $\\ell=5$ nm, $k=10$ W/(m·K). Scattering from defects shortens transport paths. The estimate compresses many vibration modes into one average.",
+        "cards": [
+          [
+            "Which transport distance enters the simple kinetic model of lattice conductivity?",
+            "The phonon mean free path."
+          ],
+          [
+            "How does additional defect scattering affect phonon mean free path at otherwise fixed conditions?",
+            "It shortens the mean free path."
+          ]
+        ],
+        "task": "An insulating ceramic has $k=12$ W/(m·K), $C_v=1.5\\times10^6$ J/(m³·K) and representative phonon speed $4000$ m/s. Enter mean free path in nm under the isotropic kinetic model.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Solve $\\ell=3k/(C_vv)=36/(6\\times10^9)=6\\times10^{-9}$ m. Thus the inferred mean free path is $6$ nm."
+      },
+      {
+        "id": "anisotropy",
+        "title": "Heat flux in a textured solid",
+        "source": "https://en.wikipedia.org/wiki/Thermal_conductivity_and_resistivity",
+        "lesson": "An anisotropic conductor obeys $\\mathbf q=-K\\nabla T$ with conductivity tensor $K$. In principal axes each flux component is its gradient component multiplied by the negative corresponding conductivity. For $K=\\mathrm{diag}(10,2)$ W/(m·K) and gradient $(3,3)$ K/m, flux is $(-30,-6)$ W/m². It points away from higher temperature but is not collinear with the gradient. A scalar fit may therefore depend strongly on specimen orientation.",
+        "cards": [
+          [
+            "Which object relates heat flux to temperature gradient in a generally anisotropic material?",
+            "The thermal conductivity tensor."
+          ],
+          [
+            "What is special about the conductivity matrix written in its principal axes?",
+            "It is diagonal."
+          ]
+        ],
+        "task": "A crystal has principal conductivities $6$ and $8$ W/(m·K). Temperature gradient components are $2$ and $2$ K/m. Enter the magnitude of the resulting heat flux in W/m².",
+        "answers": [
+          "20"
+        ],
+        "solution": "Flux components are $-12$ and $-16$ W/m². Their Euclidean magnitude is $\\sqrt{12^2+16^2}=20$ W/m²."
+      },
+      {
+        "id": "contact",
+        "title": "Separating bulk and interface resistance",
+        "source": "https://en.wikipedia.org/wiki/Thermal_contact_conductance",
+        "lesson": "A steady through-thickness measurement can combine bulk conduction and contact drops. For otherwise identical slabs of thickness $L$, area-normalized resistance follows $R''=L/k+2R_c''$ when both contacts contribute equally. Plotting resistance against thickness gives slope $1/k$ and intercept $2R_c''$. An intercept of $0.0004$ m²·K/W implies $0.0002$ per contact. Systematic changes in surface finish with thickness would confound this separation.",
+        "cards": [
+          [
+            "Which fitted quantity identifies inverse bulk conductivity in a resistance-per-area versus thickness plot?",
+            "The slope."
+          ],
+          [
+            "What does the zero-thickness intercept represent in a linear model with two contacts?",
+            "The sum of both area-normalized contact resistances."
+          ]
+        ],
+        "task": "Two slabs of one material have thicknesses $1$ and $3$ mm and measured area-normalized resistances $0.0007$ and $0.0017$ m²·K/W. The two identical contacts are unchanged. Enter each contact resistance in m²·K/W as a decimal.",
+        "answers": [
+          "0.0001",
+          "1e-4"
+        ],
+        "solution": "The slope is $(0.0017-0.0007)/(0.003-0.001)=0.5$ m·K/W. Bulk contribution at $1$ mm is $0.0005$ m²·K/W. The remainder $0.0002$ splits equally between contacts."
+      },
+      {
+        "id": "flash",
+        "title": "Thermal diffusivity from a pulse",
+        "source": "https://en.wikipedia.org/wiki/Laser_flash_analysis",
+        "lesson": "An ideal flash experiment deposits a short heat pulse on one face of an insulated homogeneous slab and tracks rear-face warming. For thickness $L$ and time $t_{1/2}$ to half the final rise, the one-dimensional approximation gives diffusivity $\\alpha\\approx0.1388L^2/t_{1/2}$. Doubling thickness should quadruple half-rise time. Conductivity follows from $k=\\alpha\\rho c_p$. Finite pulse duration or appreciable heat loss biases the simple estimate.",
+        "cards": [
+          [
+            "What measured time enters the ideal flash diffusivity relation?",
+            "Time for the rear surface to reach half its final temperature rise."
+          ],
+          [
+            "Which property multiplies thermal diffusivity to recover thermal conductivity?",
+            "Volumetric heat capacity."
+          ]
+        ],
+        "task": "A $2$ mm slab reaches half its rear-face temperature rise in $0.05552$ s. Take volumetric heat capacity $2.4\\times10^6$ J/(m³·K). Under ideal flash assumptions, enter conductivity in W/(m·K).",
+        "answers": [
+          "24"
+        ],
+        "solution": "The diffusivity is $0.1388(0.002)^2/0.05552=10^{-5}$ m²/s. Multiplication by volumetric heat capacity gives $24$ W/(m·K)."
+      }
+    ]
+  },
+  "materials-selection": {
+    "title": "Materials Selection and Structural Optimization",
+    "outcome": "Derive performance indices and screen designs under coupled mass, stiffness, strength and footprint constraints.",
+    "units": [
+      {
+        "id": "strength-index",
+        "title": "A strength-limited bending member",
+        "source": "https://en.wikipedia.org/wiki/Material_selection",
+        "lesson": "For a solid square beam of side $b$, elastic section modulus is $b^3/6$. Bending moment $M$ and allowable stress $s$ require $6M/b^3\\le s$. Minimum area then scales as $s^{-2/3}$ at fixed moment. With fixed length, minimizing mass favours large $s^{2/3}/\\rho$ for density $\\rho$. Multiplying allowable stress by eight permits halving side length and quartering area. Other shape families can change this exponent.",
+        "cards": [
+          [
+            "Which material index should be maximized for minimum mass of a square beam governed only by bending strength?",
+            "$s^{2/3}/\\rho$."
+          ],
+          [
+            "How does doubling square-section side length affect elastic section modulus?",
+            "It increases by a factor of eight."
+          ]
+        ],
+        "task": "Material B has eight times the allowable bending stress and three times the density of material A. For equal length and moment, enter the ratio of minimum strength-limited square beam mass B to A.",
+        "answers": [
+          "0.75"
+        ],
+        "solution": "B needs half the side and one quarter the area. Multiplying by the density ratio gives $3/4=0.75$ of A’s mass. The strength exponent enters through beam geometry."
+      },
+      {
+        "id": "plate-index",
+        "title": "Stiffness with only thickness free",
+        "source": "https://en.wikipedia.org/wiki/Plate_theory",
+        "lesson": "If plate width and length are fixed, only thickness $t$ can reduce mass. Isotropic small-deflection plate rigidity is $D=Et^3/[12(1-\\nu^2)]$ with elastic modulus $E$ and Poisson ratio $\\nu$. For equal required rigidity, minimum areal mass scales with $\\rho[(1-\\nu^2)/E]^{1/3}$. At unchanged $\\nu$, an eightfold rise in modulus halves the required thickness. Local bearing, buckling and fabrication tolerances can impose higher thickness limits.",
+        "cards": [
+          [
+            "What power of plate thickness controls isotropic small-deflection bending rigidity?",
+            "The third power."
+          ],
+          [
+            "Which density measure describes mass per plan area of a uniform plate?",
+            "Areal density $\\rho t$."
+          ]
+        ],
+        "task": "Two materials have equal Poisson ratios. A reference plate is $6$ mm thick. A replacement has $27$ times the elastic modulus and twice the density. Enter the replacement thickness in mm giving equal bending rigidity.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Equality requires $27t^3=6^3$, hence $t=6/3=2$ mm. The density changes mass per area, while the rigidity condition uses modulus and thickness."
+      },
+      {
+        "id": "coupled",
+        "title": "Screening simultaneous bar constraints",
+        "source": "https://en.wikipedia.org/wiki/Structural_optimization",
+        "lesson": "A tensile bar of force $F$, length $L$ and modulus $E$ must satisfy both allowable stress $s$ and elongation limit $\\delta$. Minimum area is the larger of $F/s$ and $FL/(E\\delta)$. The governing limit changes where $\\delta/L=s/E$, the elastic strain at allowable stress. If $s/E=0.002$ and permitted strain is $0.001$, stiffness requires twice the strength-only area. Separate material rankings may therefore be insufficient.",
+        "cards": [
+          [
+            "Which area satisfies both strength and stiffness lower bounds with the least material?",
+            "The larger of the two lower bounds."
+          ],
+          [
+            "What extension-to-length ratio marks the crossover between axial strength and stiffness constraints?",
+            "Allowable stress divided by elastic modulus."
+          ]
+        ],
+        "task": "A $1500$ mm tie carries $15000$ N. Allowable stress is $200$ MPa, modulus $100000$ MPa and maximum elongation $1.5$ mm. Enter minimum area meeting both conditions in mm².",
+        "answers": [
+          "150"
+        ],
+        "solution": "Strength calls for $15000/200=75$ mm². Stiffness needs $15000(1500)/(100000\\cdot1.5)=150$ mm². The larger value meets both limits."
+      },
+      {
+        "id": "impact",
+        "title": "Life-cycle break-even distance",
+        "source": "https://en.wikipedia.org/wiki/Life-cycle_assessment",
+        "lesson": "A lightweight design may require more embodied emissions but reduce operating emissions per kilometre. Compare alternatives on the same delivered service. With additional production footprint $\\Delta C$ and positive savings $s$ per kilometre, the use distance to offset production is $\\Delta C/s$. An extra $120$ kg of carbon dioxide equivalent at $3$ grams saved per kilometre breaks even at $40000$ km. If service lives differ, include replacement units and end-of-life assumptions.",
+        "cards": [
+          [
+            "What common basis makes life-cycle comparisons of alternative materials meaningful?",
+            "An equivalent functional unit of delivered service."
+          ],
+          [
+            "How is break-even use distance obtained for constant emissions savings per distance?",
+            "Divide additional embodied emissions by operating emissions saved per unit distance."
+          ]
+        ],
+        "task": "A replacement adds $240$ kg of production emissions but reduces emissions by $5$ g/km. Over $60000$ km with equal service and disposal, enter net avoided emissions in kg of carbon dioxide equivalent.",
+        "answers": [
+          "60"
+        ],
+        "solution": "Operating savings total $5(60000)/1000=300$ kg. Subtract the initial $240$ kg penalty to obtain $60$ kg of net avoided emissions."
+      }
+    ]
+  },
+  "materials-research": {
+    "title": "Experimental Design and Process Inference",
+    "outcome": "Estimate factor interactions and separate process variation, bias and response curvature in materials trials.",
+    "units": [
+      {
+        "id": "factorial",
+        "title": "Estimating a main processing effect",
+        "source": "https://en.wikipedia.org/wiki/Factorial_experiment",
+        "lesson": "A balanced two-factor experiment varies both factors across low and high levels. The main effect of factor A is the mean response at high A minus the mean at low A, averaging over B. At low A, strengths $80,100$ MPa average $90$. At high A, $110,130$ MPa average $120$, so the main effect is $30$ MPa. Replication at independently assigned settings is needed to estimate run-to-run variation directly.",
+        "cards": [
+          [
+            "What is a main effect in a balanced two-level factorial experiment?",
+            "The high-level mean minus the low-level mean averaged over other factors."
+          ],
+          [
+            "How many distinct settings form a full factorial with three factors at two levels each?",
+            "Eight."
+          ]
+        ],
+        "task": "In a balanced two-factor experiment, hardness at low B is $140$ and $164$ for low and high A. At high B the corresponding values are $150$ and $184$. Enter the main effect of A in hardness units.",
+        "answers": [
+          "29"
+        ],
+        "solution": "At high A the mean is $(164+184)/2=174$. At low A it is $(140+150)/2=145$. Their difference is $29$ hardness units."
+      },
+      {
+        "id": "interaction",
+        "title": "When one setting changes another effect",
+        "source": "https://en.wikipedia.org/wiki/Interaction_(statistics)",
+        "lesson": "An interaction occurs when the response to factor A depends on factor B. If raising temperature increases strength by $20$ MPa for fine powder but decreases it by $4$ MPa for coarse powder, the difference in temperature effects is $24$ MPa when fine is taken first. The average effect of $8$ MPa hides the reversal. State whether the reported contrast is the full difference or a scaled regression coefficient.",
+        "cards": [
+          [
+            "Which response pattern indicates interaction between two processing factors?",
+            "The effect of one factor changes across levels of the other."
+          ],
+          [
+            "What is a difference-in-differences interaction contrast in a two-level process experiment?",
+            "The difference between two conditional high-minus-low effects."
+          ]
+        ],
+        "task": "Under slow cooling, low and high treatment levels give $50$ and $66$ MPa. Under fast cooling, they give $62$ and $58$ MPa. Enter the full interaction contrast in MPa as fast treatment effect minus slow treatment effect.",
+        "answers": [
+          "-20"
+        ],
+        "solution": "Fast cooling gives $58-62=-4$ MPa while slow cooling gives $66-50=16$ MPa. The full contrast is $-4-16=-20$ MPa."
+      },
+      {
+        "id": "curvature",
+        "title": "Centre points and a quadratic response",
+        "source": "https://en.wikipedia.org/wiki/Response_surface_methodology",
+        "lesson": "In a coded one-factor model $y=a+bx+cx^2$, observations at $x=-1,0,1$ identify curvature. The centre gives $a$, half the endpoint difference gives $b$, and endpoint mean minus centre gives $c$. Values $70,88,82$ give $a=88$, $b=6$, $c=-12$. The stationary point is $x=-b/(2c)=0.25$, a local maximum. Replicate and validate near that candidate because three points can always fit a quadratic exactly.",
+        "cards": [
+          [
+            "Which contrast estimates quadratic curvature coefficient at coded settings $-1,0,1$?",
+            "Endpoint mean minus the centre response."
+          ],
+          [
+            "Which sign of a nonzero quadratic coefficient gives an interior stationary maximum?",
+            "Negative."
+          ]
+        ],
+        "task": "At coded settings $-1,0,1$, measured strengths are $60,84,76$ MPa. Fit $a+bx+cx^2$ exactly. Enter the coded maximizing setting as a decimal.",
+        "answers": [
+          "0.25"
+        ],
+        "solution": "The coefficients are $a=84$, $b=(76-60)/2=8$ and $c=(60+76)/2-84=-16$. The maximum occurs at $-8/(-32)=0.25$ within the tested interval."
+      },
+      {
+        "id": "variance",
+        "title": "Estimating between-batch variability",
+        "source": "https://en.wikipedia.org/wiki/Variance_components",
+        "lesson": "A random-intercept model separates batch effects of variance $\\sigma_b^2$ from independent specimen errors of variance $\\sigma_e^2$. For $m$ specimens per batch, variance of a batch mean is $\\sigma_b^2+\\sigma_e^2/m$. If observed variance among means is $25$ MPa² and within-batch variance is $16$ MPa² for four specimens each, the moment estimate is $25-4=21$ MPa². Replicating specimens reduces the second contribution while independent batches reveal the first.",
+        "cards": [
+          [
+            "Which variance component persists in a batch mean as within-batch replicate count grows?",
+            "The between-batch variance."
+          ],
+          [
+            "How does independent within-batch variance enter the variance of a mean over $m$ specimens?",
+            "Divide the within-batch variance by $m$."
+          ]
+        ],
+        "task": "A process has estimated between-batch variance $9$ MPa² and within-batch variance $36$ MPa². Mean strengths use four specimens per batch. Enter the standard deviation of an independent batch mean in MPa to two decimals.",
+        "answers": [
+          "4.24"
+        ],
+        "solution": "Mean variance is $9+36/4=18$ MPa². Its square root is approximately $4.24$ MPa. Dividing the entire variance by four would wrongly average away the batch effect."
+      }
+    ]
+  },
+  "materials-size-effect": {
+    "title": "Weakest-Link Scaling and Defect Populations",
+    "outcome": "Predict geometric strength shifts and infer whether bulk or surface flaws dominate fracture.",
+    "units": [
+      {
+        "id": "uniform",
+        "title": "Changing the reference volume",
+        "source": "https://en.wikipedia.org/wiki/Weibull_modulus",
+        "lesson": "For uniform tensile stress and a homogeneous population of independent volume flaws, write survival as $S=\\exp[-(V/V_0)(\\sigma/s_0)^m]$. Here $s_0$ is characteristic stress at reference volume $V_0$ and $m$ is Weibull modulus. Holding survival constant requires $\\sigma\\propto V^{-1/m}$. At $m=6$, increasing volume by $64$ halves equal-probability strength. A larger modulus weakens this size effect while narrowing scatter at fixed volume.",
+        "cards": [
+          [
+            "How does equal-survival stress scale with uniformly stressed volume in a bulk Weibull flaw model?",
+            "As $V^{-1/m}$ for shape $m$."
+          ],
+          [
+            "Which change in Weibull modulus reduces sensitivity of predicted strength to volume?",
+            "Increasing the modulus."
+          ]
+        ],
+        "task": "Two uniformly loaded ceramics differ in volume by a factor of $32$. Shape is $5$ and the smaller body reaches a selected survival at $240$ MPa. Enter the larger body’s equal-survival stress in MPa.",
+        "answers": [
+          "120"
+        ],
+        "solution": "Apply the size multiplier $32^{-1/5}=1/2$. The larger body reaches the same survival at $240/2=120$ MPa."
+      },
+      {
+        "id": "effective-volume",
+        "title": "Nonuniform tensile fields",
+        "source": "https://en.wikipedia.org/wiki/Weakest_link_theory",
+        "lesson": "A stressed body can be divided into regions at different tensile stresses. Normalize each positive stress by peak stress $\\sigma_p$. For Weibull modulus $m$, effective volume is $\\sum_i V_i(\\sigma_i/\\sigma_p)^m$ under a local tensile model. A region occupying $100$ cm³ at half peak stress contributes only $6.25$ cm³ at $m=4$. Setting the entire volume to peak stress overstates hazard when substantial regions carry low stress.",
+        "cards": [
+          [
+            "How is a positive local volume weighted in the Weibull effective-volume formula?",
+            "By its stress-to-peak ratio raised to the Weibull modulus."
+          ],
+          [
+            "Which regions contribute zero hazard in a tensile-only local weakest-link model?",
+            "Regions with no positive tensile stress."
+          ]
+        ],
+        "task": "A ceramic has $12$ cm³ at peak tensile stress, $48$ cm³ at half peak and $20$ cm³ entirely compressed. For modulus $3$, enter tensile effective volume in cm³.",
+        "answers": [
+          "18"
+        ],
+        "solution": "The peak region contributes $12$ cm³. Half stress contributes $48(1/2)^3=6$ cm³ and the compressed region contributes zero. Their sum is $18$ cm³."
+      },
+      {
+        "id": "competing",
+        "title": "Surface and bulk hazard together",
+        "source": "https://en.wikipedia.org/wiki/Survival_analysis",
+        "lesson": "Suppose surface and bulk defects act independently. Multiply the two survival probabilities, or add cumulative hazards $H=-\\ln S$. Under geometric scale factor $b$ at fixed uniform stress, surface area scales as $b^2$ and volume as $b^3$. Thus $H(b)=b^2H_s+b^3H_v$ using the two reference contributions. Equal contributions of $0.01$ become $0.04$ and $0.08$ when all lengths double. Bulk hazards then dominate.",
+        "cards": [
+          [
+            "How do cumulative hazards combine for independent surface and bulk failure processes?",
+            "They add."
+          ],
+          [
+            "Which geometric scaling exponent applies to uniform surface flaw hazard under similar enlargement at fixed stress?",
+            "Two."
+          ]
+        ],
+        "task": "Reference cumulative hazard is $0.05$ from surface and bulk flaws together. After doubling every dimension at unchanged stress it is $0.32$. Enter the original bulk hazard as a decimal.",
+        "answers": [
+          "0.03"
+        ],
+        "solution": "Let bulk hazard be $v$. Then $4(0.05-v)+8v=0.32$, so $4v=0.12$ and $v=0.03$. The remaining $0.02$ came from the surface."
+      },
+      {
+        "id": "screening",
+        "title": "Conditional survival after a proof test",
+        "source": "https://en.wikipedia.org/wiki/Proof_test",
+        "lesson": "A nondamaging proof test removes specimens weaker than proof stress $\\sigma_p$. If a later demand $\\sigma_d$ exceeds $\\sigma_p$ and strengths have not changed, survivors reach demand with conditional probability $S(\\sigma_d)/S(\\sigma_p)$. With original survival $0.95$ at proof and $0.76$ at demand, screened survival is $0.80$. If proof loading extends cracks or service introduces new defects, selection alone no longer describes the tested population.",
+        "cards": [
+          [
+            "Which assumption permits treating proof screening as simple truncation of the strength distribution?",
+            "The proof test leaves the strengths of surviving specimens unchanged."
+          ],
+          [
+            "What conditional survival applies above proof stress in a nondamaging monotone test?",
+            "Demand survival divided by proof survival."
+          ]
+        ],
+        "task": "A batch survives proof stress with probability $0.96$ and a greater demand with unconditional probability $0.90$. Assume no damage or aging. Enter the probability of failing the greater demand conditional on passing proof as a decimal.",
+        "answers": [
+          "0.0625"
+        ],
+        "solution": "Of the original population, $0.96-0.90=0.06$ passes proof but fails the larger demand. Relative to the selected population, that is $0.06/0.96=0.0625$."
+      }
+    ]
+  },
+  "materials-coatings": {
+    "title": "Thin Films, Interfaces and Process Qualification",
+    "outcome": "Infer thickness and residual stress from independent measurements and test process uniformity.",
+    "units": [
+      {
+        "id": "deposition",
+        "title": "Separating incubation from deposition rate",
+        "source": "https://en.wikipedia.org/wiki/Thin_film",
+        "lesson": "A film may start continuous growth only after an incubation interval. A post-incubation thickness model is $d=v(t-t_0)$ for rate $v$ and effective delay $t_0$. Films measuring $30$ and $90$ nm after $4$ and $10$ minutes give slope $(90-30)/(10-4)=10$ nm/min and $t_0=1$ minute. A simple thickness-to-time ratio would give inconsistent rates. More time points are needed to distinguish a delay from curved growth.",
+        "cards": [
+          [
+            "Which slope estimates the growth rate once thin-film thickness increases linearly with time?",
+            "Thickness change divided by deposition time change."
+          ],
+          [
+            "What does the time-axis intercept represent in a delayed linear film growth model?",
+            "The effective incubation time."
+          ]
+        ],
+        "task": "A coating measures $50$ nm after $7$ minutes and $110$ nm after $13$ minutes. Assume one delayed linear growth law. Enter total deposition time in minutes predicted for $150$ nm.",
+        "answers": [
+          "17"
+        ],
+        "solution": "Rate is $(110-50)/(13-7)=10$ nm/min and delay is $7-50/10=2$ minutes. Reaching $150$ nm then takes $2+150/10=17$ minutes."
+      },
+      {
+        "id": "optical",
+        "title": "Interference spacing as a thickness check",
+        "source": "https://en.wikipedia.org/wiki/Thin-film_interference",
+        "lesson": "At normal incidence with nearly constant refractive index $n$, adjacent interference maxima for thickness $d$ satisfy $2nd(1/\\lambda_1-1/\\lambda_2)=1$ with $\\lambda_1<\\lambda_2$. The round-trip optical path increases by one wavelength count between orders. For inverse wavelength spacing $0.5$ per micrometre and $n=2$, $d=0.5$ micrometres. Absorption, index dispersion and misidentified fringe order can bias the estimate.",
+        "cards": [
+          [
+            "Which optical path length determines interference order for a uniform film at normal incidence?",
+            "The round-trip optical thickness $2nd$."
+          ],
+          [
+            "What order difference separates adjacent maxima of the same thin-film interference family?",
+            "One."
+          ]
+        ],
+        "task": "Adjacent reflected maxima appear at $500$ and $600$ nm for a film of refractive index $1.5$. Assume normal incidence and negligible dispersion. Enter film thickness in nm.",
+        "answers": [
+          "1000"
+        ],
+        "solution": "Inverse wavelength spacing is $1/500-1/600=1/3000$ nm⁻¹. Thus $d=3000/(2\\cdot1.5)=1000$ nm. Using the direct wavelength difference would be incorrect."
+      },
+      {
+        "id": "curvature",
+        "title": "Inferring film stress from substrate bending",
+        "source": "https://en.wikipedia.org/wiki/Stoney%27s_equation",
+        "lesson": "A thin uniformly stressed film bends a much thicker elastic substrate. For small curvature change $\\Delta\\kappa$, the Stoney stress magnitude is $M_s t_s^2\\lvert\\Delta\\kappa\\rvert/(6t_f)$, where $M_s$ is substrate biaxial modulus and $t_s,t_f$ are substrate and film thicknesses. At fixed curvature, doubling the assumed film thickness halves inferred stress. Subtract the initial curvature before calculation. The approximation can fail for a thick film or a nonuniform residual field.",
+        "cards": [
+          [
+            "Which curvature enters the Stoney thin-film stress estimate?",
+            "The change in substrate curvature caused by coating."
+          ],
+          [
+            "How does inferred film stress scale with substrate thickness at fixed curvature change and film thickness?",
+            "It scales with substrate thickness squared."
+          ]
+        ],
+        "task": "A substrate has biaxial modulus $150$ GPa and thickness $0.4$ mm. A $1$ micrometre film changes curvature from $0.03$ to $0.08$ m⁻¹. Enter estimated stress magnitude in MPa.",
+        "answers": [
+          "200"
+        ],
+        "solution": "Use $\\Delta\\kappa=0.05$ m⁻¹. Substitution gives $150\\times10^9(0.0004)^2(0.05)/(6\\times10^{-6})=2\\times10^8$ Pa or $200$ MPa."
+      },
+      {
+        "id": "uniformity",
+        "title": "Distinguishing uniformity from target accuracy",
+        "source": "https://en.wikipedia.org/wiki/Thin-film_deposition",
+        "lesson": "A process map may report half-range nonuniformity $U=(d_{\\max}-d_{\\min})/(2\\bar d)$ for film thickness. If minimum, maximum and mean are $92$, $108$ and $100$ nm, $U=0.08$. Adding the same offset to every thickness leaves the absolute range unchanged but moves the film away from its target. Check min and max against absolute acceptance bounds as well. A sparse sampling grid cannot rule out missed local extremes.",
+        "cards": [
+          [
+            "What thickness statistic appears in the numerator of relative half-range nonuniformity before normalization?",
+            "Half the difference between maximum and minimum measured thickness."
+          ],
+          [
+            "Which systematic deviation can a narrow thickness range conceal?",
+            "A common offset from the specified target thickness."
+          ]
+        ],
+        "task": "A coating map has minimum $110$, maximum $122$ and mean $120$ nm. The required target is $100$ nm. Enter relative half-range nonuniformity as a percentage without a percent sign.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The half-range is $(122-110)/2=6$ nm and $100(6/120)=5\\%$. Every measured thickness still exceeds the target by at least $10$ nm."
+      }
+    ]
+  },
+  "materials-integrity": {
+    "title": "Structural Integrity and Defect Assessment",
+    "outcome": "Combine fracture, plastic collapse, residual loading and inspection uncertainty into a defensible assessment.",
+    "units": [
+      {
+        "id": "residual",
+        "title": "Adding residual stress intensity",
+        "source": "https://en.wikipedia.org/wiki/Stress_intensity_factor",
+        "lesson": "Linear elastic superposition permits adding applied and residual stress intensity factors for the same crack geometry. If both stresses are uniform across the prospective crack, use $K=Y(\\sigma_{\\mathrm{app}}+\\sigma_{\\mathrm{res}})\\sqrt{\\pi a}$. A constant tensile residual stress raises peak intensity while cancelling from the applied cyclic range in an always-open crack. Applied stresses $20$ and $80$ MPa with residual $40$ MPa give total extrema $60$ and $120$ MPa. Closure or relaxation complicates this model.",
+        "cards": [
+          [
+            "Which intensity measure is unchanged by a constant additive residual intensity for an always-open linear elastic crack?",
+            "The cyclic stress intensity range."
+          ],
+          [
+            "How does a positive tensile residual stress alter peak opening intensity in linear superposition?",
+            "It adds a positive residual contribution."
+          ]
+        ],
+        "task": "An open crack experiences applied minimum and maximum intensities $4$ and $16$ MPa$\\sqrt{\\mathrm m}$ plus a constant residual intensity $8$ MPa$\\sqrt{\\mathrm m}$. Enter the effective total minimum-to-maximum intensity ratio as a decimal.",
+        "answers": [
+          "0.5",
+          "0.50"
+        ],
+        "solution": "Total extrema are $4+8=12$ and $16+8=24$ MPa$\\sqrt{\\mathrm m}$. Their ratio is $12/24=0.5$. The intensity range stays at $12$ MPa$\\sqrt{\\mathrm m}$."
+      },
+      {
+        "id": "interaction",
+        "title": "Fracture and collapse on one diagram",
+        "source": "https://en.wikipedia.org/wiki/Structural_integrity_and_failure",
+        "lesson": "A failure assessment diagram combines normalized intensity $K_r=K_I/K_{\\mathrm{mat}}$ with load ratio $L_r=P/P_{\\mathrm{lim}}$. Toughness $K_{\\mathrm{mat}}$ and plastic limit load $P_{\\mathrm{lim}}$ define different mechanisms. For an illustrative interaction boundary $K_r^2+L_r^2=1$, a point $(0.8,0.8)$ lies outside because the sum is $1.28$. Separate checks against unity would miss this interaction. Actual assessment curves depend on material, geometry and the governing procedure.",
+        "cards": [
+          [
+            "Which two failure mechanisms are combined in a fracture assessment diagram?",
+            "Crack-driven fracture and plastic collapse."
+          ],
+          [
+            "What normalizes stress intensity in a fracture assessment ratio?",
+            "The appropriate material fracture toughness."
+          ]
+        ],
+        "task": "Use the illustrative interaction $K_r^2+L_r^2\\le1$. A specimen has $P=60$ kN, plastic limit load $100$ kN and toughness $50$ MPa$\\sqrt{\\mathrm m}$. Enter the greatest allowed intensity under this model in MPa$\\sqrt{\\mathrm m}$.",
+        "answers": [
+          "40"
+        ],
+        "solution": "Load ratio is $0.6$. The available intensity ratio is $\\sqrt{1-0.6^2}=0.8$. Multiplying by $50$ gives $40$ MPa$\\sqrt{\\mathrm m}$. This describes only the assumed interaction."
+      },
+      {
+        "id": "sizing",
+        "title": "Bounding defect size after measurement",
+        "source": "https://en.wikipedia.org/wiki/Measurement_uncertainty",
+        "lesson": "A reported crack size can include a signed bias and a bounded residual error. Write reading $a_m=a+b+\\epsilon$ for true size $a$, known bias $b$ and residual $\\lvert\\epsilon\\rvert\\le u$. The largest compatible size is $a_m-b+u$. At $a_m=2.4$ mm, $b=-0.2$ mm and $u=0.3$ mm, the upper size is $2.9$ mm. A standard deviation is not automatically a hard error bound.",
+        "cards": [
+          [
+            "How is a known additive measurement bias removed from a flaw-size reading?",
+            "Subtract the signed bias from the reading."
+          ],
+          [
+            "Which residual measurement error gives the largest compatible true flaw in an additive bounded-error model?",
+            "The most negative allowed error."
+          ]
+        ],
+        "task": "A flaw reads $3.2$ mm. The instrument overreads by $0.15$ mm before a residual error bounded by $\\pm0.25$ mm. Growth over the next interval is bounded by $0.4$ mm. Enter the upper end-of-interval size in mm.",
+        "answers": [
+          "3.7",
+          "3.70"
+        ],
+        "solution": "Correct the positive bias first. The largest initial size is $3.2-0.15+0.25=3.30$ mm. Adding possible growth gives $3.70$ mm."
+      },
+      {
+        "id": "inspection",
+        "title": "A bounded crack growth interval",
+        "source": "https://en.wikipedia.org/wiki/Damage_tolerance",
+        "lesson": "An inspection interval can be screened by integrating a conservative growth-rate envelope over the size range from largest missed flaw to a specified assessment limit. If the upper rate is $0.002$ mm per thousand cycles over the first $0.4$ mm and $0.004$ thereafter, the first part takes at least $200000$ cycles. Bound each segment separately. Credibility depends on detection assumptions, load history and whether the rate bound holds throughout the stated interval.",
+        "cards": [
+          [
+            "Which initial crack size defines a conservative growth calculation after a nominally clear inspection?",
+            "The largest flaw assumed capable of escaping detection."
+          ],
+          [
+            "How does an upper crack-growth rate bound translate into a time-to-limit bound?",
+            "It gives a lower bound on time to reach the limit."
+          ]
+        ],
+        "task": "A laboratory coupon may start at $1.0$ mm crack size. Growth is bounded above by $0.005$ mm per thousand cycles until $1.5$ mm and $0.010$ thereafter until $2.2$ mm. Enter the lower bound on cycles to that limit as an integer.",
+        "answers": [
+          "170000"
+        ],
+        "solution": "The first segment takes at least $0.5/0.005=100$ thousand cycles. The second takes at least $0.7/0.010=70$ thousand. The total is $170000$ cycles under the stated envelope."
+      }
+    ]
+  },
+  "materials-thesis": {
+    "title": "Materials Research, Qualification and Thesis Design",
+    "outcome": "Predefine experimental claims and quantify evidence for a new production batch under explicit sampling assumptions.",
+    "units": [
+      {
+        "id": "sampling",
+        "title": "Defining the qualification population",
+        "source": "https://en.wikipedia.org/wiki/Sampling_frame",
+        "lesson": "The sampling frame lists the units from which specimens are actually selected. It may differ from the population a thesis intends to describe. If two production lines supply $80\\%$ and $20\\%$ of parts, testing equal counts per line oversamples the smaller line. For line failure rates $0.01$ and $0.05$, the production-weighted estimate is $0.8(0.01)+0.2(0.05)=0.018$. Missing lines cannot be repaired by reweighting the ones observed.",
+        "cards": [
+          [
+            "What does a qualification study’s sampling frame identify?",
+            "The actual set of units available for sampling."
+          ],
+          [
+            "Which weights combine stratum-specific defect rates to estimate a production-wide part defect rate?",
+            "Fractions of total production contributed by each stratum."
+          ]
+        ],
+        "task": "Two manufacturing routes supply $70\\%$ and $30\\%$ of production. Their sample defect rates are $2\\%$ and $6\\%$. Enter the production-weighted defect percentage without a percent sign.",
+        "answers": [
+          "3.2",
+          "3.20"
+        ],
+        "solution": "The weighted rate is $0.70(2)+0.30(6)=3.2\\%$. Equal weighting would give $4\\%$, which describes a different production mix."
+      },
+      {
+        "id": "independence",
+        "title": "Shared causes in a production lot",
+        "source": "https://en.wikipedia.org/wiki/Conditional_probability",
+        "lesson": "Parts from one firing can share a latent batch condition. If $10\\%$ of batches are weak and defects occur independently within each batch type at rates $0.30$ or $0.01$, the average per-part risk for equal batch sizes is $0.039$. For two parts from the same random batch the joint failure probability is $0.1(0.30)^2+0.9(0.01)^2=0.00909$. Squaring the average rate would substantially understate this chance.",
+        "cards": [
+          [
+            "Which shared factor can correlate part failures even under conditional independence within each batch type?",
+            "A common unobserved batch condition."
+          ],
+          [
+            "How is joint failure probability found for two conditionally independent parts from the same random batch?",
+            "Average the squared conditional defect rates over batch types."
+          ]
+        ],
+        "task": "One quarter of batches have defect probability $0.2$ and the rest have probability zero. Choose one batch uniformly and test two parts independently conditional on type. Enter the probability both are defective as a decimal.",
+        "answers": [
+          "0.01"
+        ],
+        "solution": "Both can fail only in the higher-risk batch type. The probability is $0.25(0.2)^2=0.01$. Independent selection from separate batches would give a different result."
+      },
+      {
+        "id": "acceptance",
+        "title": "Operating characteristics of a sampling plan",
+        "source": "https://en.wikipedia.org/wiki/Acceptance_sampling",
+        "lesson": "An acceptance sampling plan specifies sample size $n$ and a maximum accepted failure count $c$. With independent identical defect probability $p$, its operating characteristic is the binomial probability of at most $c$ failures. For $n=4$ and $c=1$, acceptance probability is $(1-p)^4+4p(1-p)^3$. At $p=0.1$ this gives $0.9477$. A high acceptance probability at poor quality indicates weak discrimination. Sampling a large fraction of a finite lot changes the model.",
+        "cards": [
+          [
+            "What does an acceptance sampling operating characteristic plot against the defect probability?",
+            "The probability of accepting a lot under the fixed rule."
+          ],
+          [
+            "Which failure counts contribute to acceptance when the specified acceptance number is $c$?",
+            "All counts from zero through $c$ inclusive."
+          ]
+        ],
+        "task": "A study accepts at most one defect in five independent trials. At true defect probability $0.2$, enter the probability of acceptance rounded to three decimal places.",
+        "answers": [
+          "0.737"
+        ],
+        "solution": "Zero defects contribute $0.8^5$ and one contributes $5(0.2)(0.8)^4$. Their sum is $0.73728$, or $0.737$ to three decimals."
+      },
+      {
+        "id": "replication",
+        "title": "Predicting new-lot variation",
+        "source": "https://en.wikipedia.org/wiki/Prediction_interval",
+        "lesson": "For independent approximately normal lot means with sample mean $\\bar x$ and standard deviation $s$, a prediction interval for one future comparable lot mean is $\\bar x\\pm t^*s\\sqrt{1+1/n}$. The one inside the root represents variation in the future lot itself. For $n=4$, $s=2$ MPa and illustrative multiplier $2$, the half-width is $4.47$ MPa. A confidence interval for the population mean would be narrower. Report the intended target with the interval.",
+        "cards": [
+          [
+            "What variability does a new-lot prediction interval include beyond uncertainty in the population mean?",
+            "Variation of the future lot around that population mean."
+          ],
+          [
+            "Which sample count enters an interval based on independent manufacturing lot means?",
+            "The number of independently sampled lots."
+          ]
+        ],
+        "task": "Nine independent lot means average $120$ MPa with standard deviation $6$ MPa. Use multiplier $2.306$ in the normal-lot prediction formula. Enter the lower endpoint for one comparable future lot mean in MPa to one decimal place.",
+        "answers": [
+          "105.4"
+        ],
+        "solution": "The prediction half-width is $2.306(6)\\sqrt{1+1/9}\\approx14.585$ MPa. Subtracting from $120$ gives about $105.4$ MPa. This targets a new lot mean under the same sampling procedure."
+      }
+    ]
+  },
+  "materials-ceramics": {
+    "title": "Ceramics, Glasses and Inorganic Solids",
+    "outcome": "Connect ion coordination, network connectivity and ceramic processing to structure and density.",
+    "units": [
+      {
+        "id": "coordination",
+        "title": "Fitting ions into an octahedral site",
+        "source": "https://en.wikipedia.org/wiki/Radius_ratio_rule",
+        "lesson": "A hard-sphere picture gives a geometric estimate for an octahedral interstice. Four touching anions of radius $R$ form an equatorial square of side $2R$. The centre lies $\\sqrt2R$ from each corner, leaving room for cation radius $r=(\\sqrt2-1)R$. For $R=140$ pm the limiting radius is about $58$ pm. Real coordination depends on bonding and lattice relaxation as well as size.",
+        "cards": [
+          [
+            "How many nearest anions surround a cation in ideal octahedral coordination?",
+            "Six."
+          ],
+          [
+            "What radius ratio fits the octahedral void in a touching equal-sphere array?",
+            "$\\sqrt2-1$."
+          ]
+        ],
+        "task": "A model octahedral void among touching anions accommodates a sphere of radius $50$ pm. Enter the anion radius in pm rounded to the nearest integer.",
+        "answers": [
+          "121"
+        ],
+        "solution": "Invert the ratio to get $R=50/(\\sqrt2-1)=120.71$ pm. This rounds to $121$ pm."
+      },
+      {
+        "id": "network",
+        "title": "Shared oxygen in glass networks",
+        "source": "https://en.wikipedia.org/wiki/Silicate_glass",
+        "lesson": "A silica network contains silicon-centred tetrahedra with four oxygen corners each. A bridging oxygen joins two tetrahedra and contributes one half to each. In a fully connected network, four shared corners give two oxygens per silicon. A nonbridging oxygen belongs to only one tetrahedron. If two corners per tetrahedron are nonbridging, the average oxygen count per silicon becomes $2+2/2=3$. Additional positive ions balance the resulting charge.",
+        "cards": [
+          [
+            "What defines a bridging oxygen in a silicate network?",
+            "It connects two network-forming tetrahedra."
+          ],
+          [
+            "How many oxygen atoms per silicon result from fully shared oxygen corners in silica?",
+            "Two."
+          ]
+        ],
+        "task": "A glass model contains $120$ silicon tetrahedra. Each averages one nonbridging corner and three bridging corners. Enter the total number of distinct oxygen atoms.",
+        "answers": [
+          "300"
+        ],
+        "solution": "Nonbridging corners account for $120$ oxygens. The remaining $360$ corners share $180$ oxygens. Together there are $300$."
+      },
+      {
+        "id": "powder",
+        "title": "Particle size and available surface",
+        "source": "https://en.wikipedia.org/wiki/Specific_surface_area",
+        "lesson": "For dense spherical powder particles of diameter $d$, surface divided by volume is $6/d$. Divide by solid density $\\rho$ to obtain surface per mass $S=6/(\\rho d)$. Particles with $d=2$ micrometres and $\\rho=3000$ kg/m³ have $S=1000$ m²/kg. Smaller particles supply more interface per kilogram for bonding during firing. Agglomeration can make part of that area inaccessible.",
+        "cards": [
+          [
+            "How is specific surface area defined on a powder mass basis?",
+            "Accessible surface area divided by powder mass."
+          ],
+          [
+            "How does halving uniform spherical particle diameter alter geometrical surface area per mass at fixed solid density?",
+            "It doubles the area per mass."
+          ]
+        ],
+        "task": "A dense spherical powder has geometric surface area $500$ m²/kg and solid density $4000$ kg/m³. Enter particle diameter in micrometres.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The diameter is $6/(4000\\cdot500)=3\\times10^{-6}$ m or $3$ micrometres."
+      },
+      {
+        "id": "drying",
+        "title": "Dimensional changes during processing",
+        "source": "https://en.wikipedia.org/wiki/Ceramic_engineering",
+        "lesson": "A shaped ceramic can contract during both drying and firing. A fractional linear shrinkage $s$ leaves length $(1-s)L$. Successive shrinkages of $5\\%$ and $10\\%$ leave $0.95(0.90)=0.855$ of initial length. For isotropic contraction the volume ratio is the cube of that length ratio. Direction-dependent packing can give different shrinkage along different axes, so a single scale correction needs evidence from all three dimensions.",
+        "cards": [
+          [
+            "How is a uniform fractional linear shrinkage converted to a retained volume fraction for isotropic contraction?",
+            "Cube the retained linear fraction."
+          ],
+          [
+            "How should successive fractional shrinkage stages be combined?",
+            "Multiply their remaining length fractions."
+          ]
+        ],
+        "task": "A trial tile loses $4\\%$ of its initial length during drying and $12.5\\%$ of dried length during firing. Enter initial length in mm for a final length of $210$ mm.",
+        "answers": [
+          "250"
+        ],
+        "solution": "The retained length fraction is $0.96(0.875)=0.84$. Dividing the target by that fraction gives $210/0.84=250$ mm."
+      }
+    ]
+  },
+  "materials-imaging": {
+    "title": "Microscopy and Materials Characterization",
+    "outcome": "Evaluate resolution, scale, sampling and composition in microstructural measurements.",
+    "units": [
+      {
+        "id": "resolution",
+        "title": "Diffraction-limited imaging",
+        "source": "https://en.wikipedia.org/wiki/Optical_resolution",
+        "lesson": "For an ideal circular aperture, the Rayleigh lateral resolution estimate is $d=0.61\\lambda/NA$, with wavelength $\\lambda$ and numerical aperture $NA=n\\sin\\theta$ from medium index $n$ and collection half-angle $\\theta$. At $550$ nm and $NA=1.1$, the separation limit is $305$ nm. Enlarging the displayed image cannot recover unresolved features. Aberrations and specimen contrast can increase the practical limit.",
+        "cards": [
+          [
+            "Which optical parameters enter the Rayleigh lateral separation estimate for a circular aperture?",
+            "Wavelength and numerical aperture."
+          ],
+          [
+            "How does the ideal resolvable separation respond to a larger numerical aperture at fixed wavelength?",
+            "It decreases inversely with numerical aperture."
+          ]
+        ],
+        "task": "A microscope uses $500$ nm light. Under the Rayleigh model, enter the minimum numerical aperture for a separation limit of $250$ nm.",
+        "answers": [
+          "1.22"
+        ],
+        "solution": "The requirement $0.61(500)/NA\\le250$ gives $NA\\ge1.22$. An immersion medium can allow numerical aperture above one."
+      },
+      {
+        "id": "calibration",
+        "title": "From pixels to specimen area",
+        "source": "https://en.wikipedia.org/wiki/Digital_image_processing",
+        "lesson": "Calibrate each image using a known specimen distance. If $200$ pixels span $50$ micrometres, a square pixel has side $0.25$ micrometres and area $0.0625$ square micrometres. A region of $400$ pixels then covers $25$ square micrometres. Resampling changes the distance represented by a pixel even when the displayed field looks unchanged. Use separate horizontal and vertical scales if pixels are rectangular.",
+        "cards": [
+          [
+            "How is linear scale per image pixel obtained from a calibrated feature?",
+            "Divide the known physical length by its pixel length."
+          ],
+          [
+            "What factor converts a square-pixel count to specimen area?",
+            "The square of the calibrated length per pixel."
+          ]
+        ],
+        "task": "A $20$ micrometre scale bar spans $160$ square pixels in length. A segmented inclusion covers $3200$ pixels. Enter inclusion area in square micrometres.",
+        "answers": [
+          "50"
+        ],
+        "solution": "Pixel width is $20/160=0.125$ micrometres. Area is $3200(0.125)^2=50$ square micrometres."
+      },
+      {
+        "id": "electrons",
+        "title": "Electron signals and contrast",
+        "source": "https://en.wikipedia.org/wiki/Scanning_electron_microscope",
+        "lesson": "A scanning electron microscope builds an image from signals measured as a focused beam moves across a surface. Low-energy secondary electrons escape mainly near the surface and reveal topography. Backscattered electron yield generally rises with atomic number under comparable conditions, giving composition contrast. A bright particle in a flat polished section can therefore suggest a heavier phase. A tilted surface can also alter brightness, so use chemical evidence to confirm identity.",
+        "cards": [
+          [
+            "Which electron signal is especially sensitive to near-surface topography?",
+            "Secondary electrons."
+          ],
+          [
+            "How does backscattered electron yield generally vary with mean atomic number on comparable flat specimens?",
+            "It rises with mean atomic number."
+          ]
+        ],
+        "task": "Two flat regions give backscattered counts $780$ and $540$ under equal exposure. Background is $60$ in each. Enter the ratio of corrected brighter to darker signal as a decimal.",
+        "answers": [
+          "1.5",
+          "1.50"
+        ],
+        "solution": "Subtract background from each signal before taking the ratio. The result is $(780-60)/(540-60)=720/480=1.5$. Inferring atomic numbers would require a calibrated response model."
+      },
+      {
+        "id": "spectra",
+        "title": "Elemental peaks and counting uncertainty",
+        "source": "https://en.wikipedia.org/wiki/Energy-dispersive_X-ray_spectroscopy",
+        "lesson": "Characteristic X-ray energies help identify elements in a sampled region. Peak area above background carries concentration information after appropriate sensitivity corrections. For independent Poisson counts $N$ in a peak window and $B$ in an equal-width background window, net counts are $N-B$ and estimated standard uncertainty is $\\sqrt{N+B}$. A reading of $120$ against $24$ has net $96$ with uncertainty $12$. Peak overlap introduces an additional systematic problem.",
+        "cards": [
+          [
+            "Which feature of a characteristic X-ray peak helps identify the emitting element?",
+            "Photon energy."
+          ],
+          [
+            "How are independent counting variances combined when subtracting an equal-width background window?",
+            "Add the two variances."
+          ]
+        ],
+        "task": "A spectrum records $500$ counts in a peak window and $125$ in a matching independent background window. Enter net peak counts divided by estimated counting standard uncertainty.",
+        "answers": [
+          "15"
+        ],
+        "solution": "The net signal is $500-125=375$. The estimated standard uncertainty is $\\sqrt{500+125}=25$. Their ratio is $375/25=15$."
+      }
+    ]
+  },
+  "materials-corrosion": {
+    "title": "Electrochemical Materials and Corrosion",
+    "outcome": "Connect electrochemical driving forces and measured charge transfer to material loss.",
+    "units": [
+      {
+        "id": "cell",
+        "title": "The driving voltage of a corrosion cell",
+        "source": "https://en.wikipedia.org/wiki/Galvanic_corrosion",
+        "lesson": "Metal oxidation at an anode releases electrons. A cathodic reduction consumes them. Using reduction potentials for both couples under the stated conditions, cell voltage is cathode potential minus anode potential. Values of $0.20$ and $-0.40$ V give $0.60$ V. A positive voltage indicates a favourable overall reaction under those conditions. Reaction kinetics and transport determine how quickly the process occurs.",
+        "cards": [
+          [
+            "Which electrode releases electrons during metal dissolution?",
+            "The anode."
+          ],
+          [
+            "How are reduction potentials combined to obtain cell voltage?",
+            "Subtract the anode reduction potential from the cathode reduction potential."
+          ]
+        ],
+        "task": "Two metal couples have reduction potentials $-0.55$ and $-0.12$ V against the same reference. Enter the positive spontaneous cell voltage in V as a decimal.",
+        "answers": [
+          "0.43"
+        ],
+        "solution": "The more positive potential is cathodic. Thus $E=-0.12-(-0.55)=0.43$ V. The potential difference alone gives no corrosion current."
+      },
+      {
+        "id": "charge",
+        "title": "Translating current into mass loss",
+        "source": "https://en.wikipedia.org/wiki/Faraday%27s_laws_of_electrolysis",
+        "lesson": "At steady anodic current $I$, charge $It$ passes over time $t$. If each dissolving atom releases $z$ electrons, dissolved mass is $MIt/(zF)$ for molar mass $M$ and Faraday constant $F$. A divalent metal losing one mole of electrons loses half a mole of metal. With $M=56$ g/mol that is $28$ g. Other anodic reactions can divert part of the measured charge.",
+        "cards": [
+          [
+            "Which factor converts moles of electrons into moles of dissolving metal for valence $z$?",
+            "Divide by $z$."
+          ],
+          [
+            "What assumption lets total anodic charge determine dissolved mass directly through Faraday’s law?",
+            "All measured anodic charge comes from the specified dissolution reaction."
+          ]
+        ],
+        "task": "A divalent model metal of molar mass $60$ g/mol passes $0.50$ A of dissolution current for $1930$ seconds. Use $F=96500$ C/mol. Enter mass lost in grams.",
+        "answers": [
+          "0.3",
+          "0.30"
+        ],
+        "solution": "Charge is $965$ C or $0.010$ mol of electrons. Metal loss is $0.005$ mol, equivalent to $0.005(60)=0.30$ g."
+      },
+      {
+        "id": "couple",
+        "title": "Cathode area and local attack",
+        "source": "https://en.wikipedia.org/wiki/Galvanic_corrosion",
+        "lesson": "For an isolated galvanic pair at steady state the anodic and cathodic currents balance in magnitude. If the average cathodic current density magnitude stays at $j_c$, total current is $j_cA_c$. Anode current density is then $j_a=j_cA_c/A_a$. A cathode ten times the exposed anode area concentrates dissolution into a small patch. The approximation can fail when polarization changes current density with the area ratio.",
+        "cards": [
+          [
+            "Which electrical balance holds in an isolated steady galvanic couple?",
+            "Total anodic and cathodic currents have equal magnitudes."
+          ],
+          [
+            "How does reducing anode area affect its average current density at constant total dissolution current?",
+            "It increases current density inversely with area."
+          ]
+        ],
+        "task": "An isolated couple has cathodic current density magnitude $4$ microamperes per cm² over $75$ cm². The anode occupies $3$ cm². Enter mean anodic current density in microamperes per cm².",
+        "answers": [
+          "100"
+        ],
+        "solution": "The cathode consumes $4(75)=300$ microamperes. Dividing by $3$ cm² gives $100$ microamperes per cm² at the anode."
+      },
+      {
+        "id": "passive",
+        "title": "Interpreting a polarization curve",
+        "source": "https://en.wikipedia.org/wiki/Passivation_(chemistry)",
+        "lesson": "Some metals form protective surface films as potential changes. A polarization curve can then show current falling from an active peak to a low passive plateau even as potential increases. If current density falls from $1$ mA/cm² to $5$ microamperes per cm², the reduction factor is $200$. A later sharp current rise can signal film breakdown or another electrode reaction. Surface examination helps distinguish those explanations.",
+        "cards": [
+          [
+            "What does a low anodic current plateau often indicate in a passivating material?",
+            "A protective film limits further anodic dissolution."
+          ],
+          [
+            "Which independent observation can help distinguish local film breakdown from another cause of increased current?",
+            "Inspection for localized surface damage."
+          ]
+        ],
+        "task": "A specimen of area $20$ cm² carries $6$ mA at the active peak and $30$ microamperes during passivation. Enter passive current density in microamperes per cm².",
+        "answers": [
+          "1.5",
+          "1.50"
+        ],
+        "solution": "The passive reading is already in microamperes. Dividing $30$ by $20$ cm² gives $1.5$ microamperes per cm²."
+      }
+    ]
+  },
+  "materials-functional": {
+    "title": "Optical, Dielectric and Magnetic Materials",
+    "outcome": "Compare material responses to light, electric fields and magnetic fields.",
+    "units": [
+      {
+        "id": "optical",
+        "title": "Absorption edges and band gaps",
+        "source": "https://en.wikipedia.org/wiki/Band_gap",
+        "lesson": "A photon of wavelength $\\lambda$ carries energy $hc/\\lambda$ for Planck constant $h$ and speed of light $c$. In a simple direct-gap semiconductor, photons with energy at least the band gap can excite electrons across it. Use $hc\\approx1240$ eV·nm. A $2$ eV gap corresponds to $620$ nm. Shorter wavelengths carry more energy. Defect levels and indirect transitions can complicate an observed absorption edge.",
+        "cards": [
+          [
+            "How does photon energy vary with vacuum wavelength?",
+            "It varies inversely with wavelength."
+          ],
+          [
+            "Which electronic energy separation sets the ideal direct interband absorption threshold?",
+            "The band gap."
+          ]
+        ],
+        "task": "A semiconductor has a direct gap of $2.48$ eV. Take $hc=1240$ eV·nm and neglect defect absorption. Enter the longest wavelength in nm meeting the direct excitation threshold.",
+        "answers": [
+          "500"
+        ],
+        "solution": "At threshold $\\lambda=1240/2.48=500$ nm. A longer wavelength has insufficient photon energy under this model."
+      },
+      {
+        "id": "attenuation",
+        "title": "Optical absorption through a film",
+        "source": "https://en.wikipedia.org/wiki/Beer%E2%80%93Lambert_law",
+        "lesson": "If each thin slice absorbs a constant fraction per unit thickness, intensity obeys $dI/dx=-\\alpha I$ with absorption coefficient $\\alpha$. Integration gives internal transmittance $I/I_0=e^{-\\alpha x}$. A layer passing $70\\%$ of incident intensity followed by another identical layer passes $0.70^2=0.49$ if reflections are negligible. Surface reflection and scattering must be separated before assigning all measured attenuation to absorption.",
+        "cards": [
+          [
+            "What dimension does an optical absorption coefficient have?",
+            "Inverse length."
+          ],
+          [
+            "How do internal transmittances combine across consecutive independent absorbing layers without reflections?",
+            "They multiply."
+          ]
+        ],
+        "task": "A nonreflecting film passes $36\\%$ of light at normal incidence. The same material is made into a film half as thick at the same wavelength. Enter the predicted transmitted percentage without a percent sign.",
+        "answers": [
+          "60"
+        ],
+        "solution": "Half the exponent gives the square root of the original transmittance. Thus $\\sqrt{0.36}=0.60$, giving $60\\%$."
+      },
+      {
+        "id": "dielectric",
+        "title": "Polarization and capacitance",
+        "source": "https://en.wikipedia.org/wiki/Permittivity",
+        "lesson": "An electric field can separate bound charges slightly within a dielectric. For a linear material, relative permittivity $\\epsilon_r$ multiplies the vacuum capacitance of a fully filled parallel-plate capacitor. With plate area $A$, gap $d$ and vacuum permittivity $\\epsilon_0$, $C=\\epsilon_0\\epsilon_r A/d$. A vacuum value of $40$ pF becomes $160$ pF at $\\epsilon_r=4$. Slowly responding polarization mechanisms may contribute less at high frequency.",
+        "cards": [
+          [
+            "Which dimensionless dielectric property multiplies capacitance when a vacuum gap is filled uniformly?",
+            "Relative permittivity."
+          ],
+          [
+            "How does capacitance vary with dielectric thickness at fixed permittivity and electrode area in a parallel-plate model?",
+            "Inversely with dielectric thickness."
+          ]
+        ],
+        "task": "A vacuum capacitor measures $25$ pF. A material of relative permittivity $6$ fills the gap while the plate separation doubles. Assume unchanged area and negligible fringing. Enter new capacitance in pF.",
+        "answers": [
+          "75"
+        ],
+        "solution": "Permittivity increases capacitance by a factor of six, while doubled separation halves it. The result is $25(6/2)=75$ pF."
+      },
+      {
+        "id": "magnetic",
+        "title": "Domains, remanence and coercivity",
+        "source": "https://en.wikipedia.org/wiki/Coercivity",
+        "lesson": "A ferromagnet can contain domains whose magnetizations point in different directions. An applied field changes their alignment. After saturation, the flux density remaining at zero applied field is remanence. The reverse field magnitude needed to reduce flux density to zero is normal coercivity. A loop crossing $B=0$ at $H=-120$ A/m after positive saturation has normal coercivity $120$ A/m. Magnetization reaching zero defines a separate intrinsic coercivity.",
+        "cards": [
+          [
+            "Which magnetic loop intercept defines remanent flux density after saturation?",
+            "Flux density at zero applied field."
+          ],
+          [
+            "Which condition defines normal coercivity on the descending branch of a magnetic loop?",
+            "The reverse field brings magnetic flux density to zero."
+          ]
+        ],
+        "task": "Two symmetric materials have normal coercivities $60$ and $240$ A/m. Enter the difference between their full horizontal loop widths at zero flux density in A/m.",
+        "answers": [
+          "360"
+        ],
+        "solution": "A symmetric loop has zero-flux intercepts at $\\pm H_c$. Widths are $120$ and $480$ A/m. Their difference is $360$ A/m."
       }
     ]
   }

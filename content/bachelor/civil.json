@@ -4,6 +4,93 @@
     "outcome": "Transform field observations into coordinates, elevations and checked survey lines.",
     "units": [
       {
+        "id": "datum",
+        "title": "Choosing a common elevation reference",
+        "source": "https://en.wikipedia.org/wiki/Vertical_datum",
+        "lesson": "A vertical datum defines the reference surface for reporting elevations. A benchmark is a durable mark with an assigned elevation on that reference. If a local construction zero has elevation $82.400$ m on a regional system, a point $1.250$ m below local zero has regional elevation $81.150$ m. Under a constant reference offset, height differences remain unchanged. Two readings with the same numerical elevation can represent different physical heights if their reference surfaces differ.",
+        "cards": [
+          [
+            "What does a vertical datum specify in an elevation survey?",
+            "The reference surface from which elevations are measured."
+          ],
+          [
+            "What is a benchmark in engineering surveying?",
+            "A stable mark with an assigned elevation on a stated datum."
+          ]
+        ],
+        "task": "A benchmark has elevation $36.850$ m on a regional datum and $2.100$ m in a local system. Another point reads $-0.750$ m locally. Assuming a constant offset, enter the second point’s regional elevation in metres to three decimals.",
+        "answers": [
+          "34.000",
+          "34",
+          "34.0",
+          "34.00"
+        ],
+        "solution": "The regional offset is $36.850-2.100=34.750$ m. Adding the signed local value gives $34.750-0.750=34.000$ m."
+      },
+      {
+        "id": "control",
+        "title": "Control marks and independent checks",
+        "source": "https://en.wikipedia.org/wiki/Survey_marker",
+        "lesson": "A control point is a marked position with established coordinates used to locate other observations. Reserve an independent check point to test the transformation from instrument readings to site coordinates. If a surveyed check lies $0.018$ m east and $0.024$ m south of its recorded horizontal position, the discrepancy magnitude is $\\sqrt{0.018^2+0.024^2}=0.030$ m. A point used to force the alignment can show negligible residual even when the network is wrongly oriented.",
+        "cards": [
+          [
+            "What information defines a horizontal control point for a site survey?",
+            "Established horizontal coordinates of an identifiable mark."
+          ],
+          [
+            "Which check point property gives independent evidence about a fitted survey transformation?",
+            "Its coordinates were withheld from fitting the transformation."
+          ]
+        ],
+        "task": "A check mark differs from its reference by $12$ mm east and $16$ mm north. The allowed horizontal discrepancy magnitude is $25$ mm. Enter remaining margin in mm.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Orthogonal differences give radial discrepancy $\\sqrt{12^2+16^2}=20$ mm. The remaining margin is $25-20=5$ mm. Summing absolute coordinate errors would use the wrong geometry."
+      },
+      {
+        "id": "scale",
+        "title": "From field distances to plotted lengths",
+        "source": "https://en.wikipedia.org/wiki/Scale_(map)",
+        "lesson": "A representative fraction is the ratio of plan length to corresponding ground length in identical units. At scale $1:500$, $32$ mm on a plan corresponds to $16000$ mm or $16$ m on site. Area ratios use the square of the length ratio. A $1$ cm² square on that plan represents $25$ m². If a print is resized, a printed scale bar changes with the drawing while a written ratio can become invalid.",
+        "cards": [
+          [
+            "Which units must be used on both sides of a map’s representative fraction?",
+            "The same length units."
+          ],
+          [
+            "How does an area on a plan at scale $1:n$ convert to ground area in matching units?",
+            "Multiply by $n^2$."
+          ]
+        ],
+        "task": "A rectangular site occupies $6$ cm by $4$ cm on a correctly scaled $1:250$ plan. Enter the represented horizontal area in m².",
+        "answers": [
+          "150"
+        ],
+        "solution": "The ground sides are $6(250)/100=15$ m and $4(250)/100=10$ m. Their product is $150$ m². Both dimensions require scaling."
+      },
+      {
+        "id": "distance-bias",
+        "title": "Separating offsets and scale errors",
+        "source": "https://en.wikipedia.org/wiki/Systematic_error",
+        "lesson": "An additive error shifts all measured distances by the same amount. A scale error grows in proportion to true distance $D$. Model a reading as $R=(1+s)D+b$ where $s$ is relative scale error and $b$ is a fixed offset. Bench errors $+4$ and $+7$ mm at $100$ and $200$ m differ by $3$ mm over $100$ m. The implied scale error is $30$ parts per million and the offset is $1$ mm.",
+        "cards": [
+          [
+            "How does a constant additive distance error vary with baseline length?",
+            "It stays unchanged."
+          ],
+          [
+            "What observation separates distance scale error from an additive offset?",
+            "Measurements of at least two distinct known baseline lengths."
+          ]
+        ],
+        "task": "An instrument reads $3$ mm too long on a $50$ m baseline and $9$ mm too long on a $250$ m baseline. Under a linear error model, enter its predicted overreading on a $150$ m baseline in mm.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The reference length is halfway between $50$ and $250$ m. A linear error law gives $(3+9)/2=6$ mm. The fitted slope is $6$ mm per $200$ m and offset $1.5$ mm."
+      },
+      {
         "id": "slope-distance",
         "title": "Reducing a slope observation",
         "source": "https://en.wikipedia.org/wiki/Surveying",
@@ -23,6 +110,28 @@
           "17"
         ],
         "solution": "The measured line would be the hypotenuse. Its length is $\\sqrt{15^2+8^2}=\\sqrt{289}=17$ m."
+      },
+      {
+        "id": "zenith",
+        "title": "Using a vertical circle reading",
+        "source": "https://en.wikipedia.org/wiki/Zenith_angle",
+        "lesson": "A zenith angle $Z$ is measured downward from the upward vertical, so a horizontal sight has $Z=90^\\circ$. A line of length $s$ contributes vertical difference $s\\cos Z$ between instrument and target centres. Add instrument height above the occupied mark and subtract target height above the remote mark. At $s=20$ m and $Z=90^\\circ$, heights $1.50$ and $1.80$ m make the remote ground mark $0.30$ m lower despite a horizontal sight.",
+        "cards": [
+          [
+            "Which direction defines zero zenith angle in surveying?",
+            "The upward vertical."
+          ],
+          [
+            "Which height correction converts the measured vertical line component into ground-mark elevation difference?",
+            "Add instrument height and subtract target height."
+          ]
+        ],
+        "task": "A total station measures a $30$ m sight with $\\cos Z=-0.10$. The instrument stands $1.6$ m above a mark of elevation $112.4$ m and the target stands $2.0$ m above the far mark. Enter the far mark elevation in metres.",
+        "answers": [
+          "109",
+          "109.0"
+        ],
+        "solution": "The line descends $30(0.10)=3.0$ m. The far mark is at $112.4+1.6-3.0-2.0=109.0$ m. A negative cosine places the target below the instrument centre."
       },
       {
         "id": "azimuth",
@@ -46,6 +155,70 @@
         "solution": "The line runs southwest. Its east component is $120\\sin210^\\circ=-60$ m, giving $460-60=400$ m."
       },
       {
+        "id": "inverse",
+        "title": "The inverse coordinate problem",
+        "source": "https://en.wikipedia.org/wiki/Atan2",
+        "lesson": "The inverse survey problem recovers length and direction from known endpoints. Subtract the starting easting and northing to get $\\Delta E,\\Delta N$. Distance is $\\sqrt{\\Delta E^2+\\Delta N^2}$. To get clockwise azimuth from north, use the quadrant-aware angle $\\operatorname{atan2}(\\Delta E,\\Delta N)$ and add $360^\\circ$ to a negative result. Equal negative components give $225^\\circ$. Ordinary arctangent of their ratio would give $45^\\circ$, pointing the wrong way. Coincident marks have no unique direction.",
+        "cards": [
+          [
+            "Which argument order gives clockwise azimuth from north with a standard two-argument arctangent?",
+            "Easting difference first, northing difference second."
+          ],
+          [
+            "What makes the inverse survey direction undefined?",
+            "The endpoint coordinates coincide."
+          ]
+        ],
+        "task": "A line starts at $(540,310)$ m and ends at $(510,340)$ m in easting–northing order. Enter its grid azimuth in degrees as a number from zero inclusive to $360$ exclusive.",
+        "answers": [
+          "315"
+        ],
+        "solution": "The displacement is $(-30,30)$ m. Equal magnitudes imply a $45^\\circ$ angle west of north. Clockwise from north this is $360-45=315^\\circ$."
+      },
+      {
+        "id": "orientation",
+        "title": "Setting a direction by backsight",
+        "source": "https://en.wikipedia.org/wiki/Total_station",
+        "lesson": "A backsight direction points from the occupied station to a known reference mark. To recover a target azimuth, add the measured clockwise angle from this reference to its known azimuth and reduce by full turns. If the preceding traverse leg approached the station at $70^\\circ$, the direction back to the previous station is $250^\\circ$. A clockwise turn of $140^\\circ$ from that sight gives $250+140-360=30^\\circ$. Using the incoming direction directly introduces half a turn of error.",
+        "cards": [
+          [
+            "How is a planar reverse azimuth obtained from the forward azimuth?",
+            "Add $180^\\circ$ and reduce modulo $360^\\circ$."
+          ],
+          [
+            "What known direction anchors a horizontal angle observation to the site grid?",
+            "The grid direction from the occupied station to the backsight mark."
+          ]
+        ],
+        "task": "A crew travels from A to B on grid azimuth $265^\\circ$. At B the instrument sights A, then measures $295^\\circ$ clockwise to C. Enter grid azimuth from B to C in degrees from zero inclusive to $360$ exclusive.",
+        "answers": [
+          "20"
+        ],
+        "solution": "The reverse sight is $265+180-360=85^\\circ$. The target lies at $85+295=380^\\circ$, equivalent to $20^\\circ$. Subtracting a full turn preserves direction."
+      },
+      {
+        "id": "polygon",
+        "title": "Checking interior angles before position",
+        "source": "https://en.wikipedia.org/wiki/Traverse_(surveying)",
+        "lesson": "Angular closure error is measured interior-angle sum minus the theoretical sum for the adopted geometry. A simple planar $n$-sided polygon should sum to $(n-2)180^\\circ$. Five measured interior angles totalling $540^\\circ00'25''$ exceed the expected $540^\\circ$ by $25$ arcseconds. Under equal precision, distribute corrections of $-5$ arcseconds each after ruling out gross mistakes. Agreement of the angle sum alone cannot detect an incorrect side length.",
+        "cards": [
+          [
+            "What interior-angle total is expected for a simple planar survey polygon with $n$ sides?",
+            "$(n-2)180^\\circ$."
+          ],
+          [
+            "How is a small angular closure error distributed among equally precise interior angles?",
+            "Apply the opposite error divided by the number of angles to each."
+          ]
+        ],
+        "task": "A six-sided planar traverse has measured interior-angle sum $719^\\circ59'18''$. Assign equal angular corrections. Enter the signed correction per angle in arcseconds.",
+        "answers": [
+          "7",
+          "7.0"
+        ],
+        "solution": "The theoretical sum is $720^\\circ$. The observed sum is short by $42$ arcseconds, so each of six angles gains $42/6=7$ arcseconds."
+      },
+      {
         "id": "traverse",
         "title": "Balancing a closed traverse",
         "source": "https://en.wikipedia.org/wiki/Traverse_(surveying)",
@@ -67,6 +240,90 @@
         "solution": "The negative residual needs a positive correction. Add $0.18(250/900)=0.05$ m to obtain $38.25$ m."
       },
       {
+        "id": "precision",
+        "title": "Interpreting traverse closure ratios",
+        "source": "https://en.wikipedia.org/wiki/Traverse_(surveying)",
+        "lesson": "A traverse’s relative precision is often reported as $1:N$ with $N$ equal to total horizontal length divided by linear closure error. Residuals of $0.06$ m east and $0.08$ m north produce a radial error of $0.10$ m. Across $1250$ m, the ratio is $1:12500$. A larger denominator means a smaller error relative to length. A perfectly closed loop can still be rotated relative to an external reference, so retain independent checks.",
+        "cards": [
+          [
+            "Which discrepancy appears in the denominator when computing traverse precision number $N$ from total length?",
+            "The magnitude of the horizontal closure vector."
+          ],
+          [
+            "What does a larger denominator indicate for a reported relative precision of $1:N$?",
+            "Smaller closure error relative to route length."
+          ]
+        ],
+        "task": "A $900$ m traverse ends $36$ mm east and $48$ mm north of the expected endpoint. Enter the denominator $N$ of its horizontal precision ratio $1:N$ as an integer.",
+        "answers": [
+          "15000"
+        ],
+        "solution": "The radial error is $\\sqrt{36^2+48^2}=60$ mm or $0.060$ m. Dividing $900$ by $0.060$ gives $15000$."
+      },
+      {
+        "id": "offset",
+        "title": "Locating a point by station and offset",
+        "source": "https://en.wikipedia.org/wiki/Linear_referencing",
+        "lesson": "Stationing measures horizontal distance along a route from a chosen origin. For a straight segment with unit direction $(e,n)$ in easting–northing coordinates, its unit vector pointing right is $(n,-e)$. At distance $s$ along and offset $d$ right, add $s(e,n)+d(n,-e)$ to the origin. On a northbound line, moving $50$ m ahead and $4$ m right therefore adds $(4,50)$ m. Reversing travel reverses the side called right.",
+        "cards": [
+          [
+            "What distance does stationing measure along a horizontal route?",
+            "Distance along the alignment from a designated origin."
+          ],
+          [
+            "Which unit vector points right of travel for grid direction $(e,n)$ in easting–northing order?",
+            "$(n,-e)$."
+          ]
+        ],
+        "task": "A route begins at easting $300$ m and northing $700$ m with unit direction $(0.6,0.8)$. A mark is $50$ m along and $10$ m right. Enter its easting in metres.",
+        "answers": [
+          "338"
+        ],
+        "solution": "The forward displacement adds $50(0.6)=30$ m east. The right offset adds $10(0.8)=8$ m east. Thus easting is $300+30+8=338$ m. The two direction vectors have zero dot product."
+      },
+      {
+        "id": "area",
+        "title": "Area from a closed coordinate list",
+        "source": "https://en.wikipedia.org/wiki/Shoelace_formula",
+        "lesson": "The shoelace formula gives the area enclosed by a simple ordered polygon. For successive coordinate pairs $(E_i,N_i)$, include the closing edge back to the start, sum $E_iN_{i+1}-E_{i+1}N_i$, and take half the absolute value. A triangle with vertices $(0,0),(6,0),(2,4)$ m gives $24/2=12$ m². Reversing vertex order reverses the sign before the absolute value. An unordered list can produce crossing edges and unintended cancellation.",
+        "cards": [
+          [
+            "Which edge completes a polygon area calculation by coordinate cross products?",
+            "The edge from the last listed vertex back to the first."
+          ],
+          [
+            "How does reversing polygon traversal affect the signed shoelace sum?",
+            "It reverses the sign without changing magnitude."
+          ]
+        ],
+        "task": "A boundary visits $(1,1),(7,1),(5,5),(1,5)$ m in order before returning to the start. Enter enclosed horizontal area in m².",
+        "answers": [
+          "20"
+        ],
+        "solution": "Successive cross products are $-6,30,20,-4$ m². Their sum is $40$ m² and half gives $20$ m². The trapezoid check gives mean parallel length $5$ m times height $4$ m."
+      },
+      {
+        "id": "resection-check",
+        "title": "Intersecting two direction observations",
+        "source": "https://en.wikipedia.org/wiki/Triangulation_(surveying)",
+        "lesson": "A forward intersection locates an unknown point from rays measured at known stations. Place stations at $(0,0)$ and $(80,0)$ m. If the first ray runs northeast along $N=E$ and the second northwest along $N=80-E$, equality gives $E=N=40$ m. Confirm that the intersection lies ahead on both rays. Nearly parallel lines can give very different positions after small direction errors. A third sight helps reveal that sensitivity.",
+        "cards": [
+          [
+            "What known information is needed for a two-ray forward intersection?",
+            "Two known station positions and the direction toward the target from each."
+          ],
+          [
+            "Which geometry makes a direction intersection especially sensitive to small angle errors?",
+            "Nearly parallel sight lines."
+          ]
+        ],
+        "task": "A target north of a baseline lies on rays $N=2E$ from $(0,0)$ and $N=90-E$ from $(90,0)$, with coordinates in metres. Enter target northing in metres.",
+        "answers": [
+          "60"
+        ],
+        "solution": "Set $2E=90-E$, so $E=30$ m. The corresponding northing is $2(30)=60$ m. Substituting into the second ray returns the same northing."
+      },
+      {
         "id": "contours",
         "title": "Interpolating contour crossings",
         "source": "https://en.wikipedia.org/wiki/Contour_line",
@@ -86,6 +343,134 @@
           "138"
         ],
         "solution": "The drop needed is $3$ m out of $8$ m. Travel $(3/8)(168-120)=18$ m along the profile, reaching station $138$ m."
+      },
+      {
+        "id": "surface",
+        "title": "Interpolating over survey triangles",
+        "source": "https://en.wikipedia.org/wiki/Triangulated_irregular_network",
+        "lesson": "A triangulated irregular network represents terrain by planar triangles joining surveyed points. Within a triangle, height is a weighted mean of vertex elevations, with weights summing to one and reproducing the horizontal coordinates. Vertices $(0,0),(10,0),(0,10)$ m at elevations $100,110,120$ m give weights $0.5,0.2,0.3$ at $(2,3)$. The interpolated elevation is $108$ m. A negative weight signals extrapolation outside the triangle. Preserve sharp ridges as triangle edges when possible.",
+        "cards": [
+          [
+            "What surface geometry is assumed within each face of a linear triangulated irregular network?",
+            "A plane through the three sampled vertices."
+          ],
+          [
+            "What sum must the three linear interpolation weights have at a point in a terrain triangle?",
+            "One."
+          ]
+        ],
+        "task": "A terrain triangle has vertices $(0,0),(20,0),(0,10)$ m with elevations $50,54,60$ m respectively. Enter the planar interpolation elevation at $(5,4)$ m in metres.",
+        "answers": [
+          "55"
+        ],
+        "solution": "The second weight is $5/20=0.25$ and the third $4/10=0.4$. The first is $1-0.25-0.4=0.35$. Their weighted elevation is $0.35(50)+0.25(54)+0.4(60)=55$ m."
+      },
+      {
+        "id": "grade-vector",
+        "title": "Finding steepest descent on a planar patch",
+        "source": "https://en.wikipedia.org/wiki/Gradient",
+        "lesson": "The terrain gradient is the vector of elevation change rates toward east and north. For a patch $z=100+0.03E-0.04N$ with all lengths in metres, the gradient is $(0.03,-0.04)$. Its magnitude $0.05$ gives maximum uphill grade, while its negative points toward steepest descent. Along a horizontal direction perpendicular to the gradient, elevation stays constant. A flow path inferred this way may change abruptly when it crosses into another survey triangle.",
+        "cards": [
+          [
+            "Which direction gives the steepest descent of a differentiable terrain surface with nonzero gradient?",
+            "The direction opposite the terrain gradient."
+          ],
+          [
+            "How is a contour tangent oriented relative to the local nonzero gradient?",
+            "Perpendicular to the gradient."
+          ]
+        ],
+        "task": "A planar field has terrain gradient $(0.06,0.08)$. A survey line runs $30$ horizontal metres in direction $(0.8,-0.6)$. Enter signed elevation change in metres.",
+        "answers": [
+          "0"
+        ],
+        "solution": "The directional grade is $0.06(0.8)+0.08(-0.6)=0$. Multiplying by $30$ m gives zero elevation change. The survey line follows a contour even though the surface slopes."
+      },
+      {
+        "id": "sight-balance",
+        "title": "Controlling a tilted line of sight",
+        "source": "https://en.wikipedia.org/wiki/Levelling",
+        "lesson": "A collimation error in a level is an angular departure of its sight line from horizontal. If it rises by slope $c$, a staff reading at range $d$ is biased high by approximately $cd$. Subtracting the forward staff reading from the backward reading gives a height change biased by $c(d_b-d_f)$. At $c=0.0001$ and ranges $30$ and $50$ m, this is $-0.002$ m. Equal sight lengths cancel the first-order error even when the instrument has a small tilt.",
+        "cards": [
+          [
+            "How does an upward level sight error affect a vertical staff reading as range increases?",
+            "The reading becomes increasingly too high."
+          ],
+          [
+            "Which range arrangement cancels first-order collimation bias in a differential height observation?",
+            "Equal backward and forward sight lengths."
+          ]
+        ],
+        "task": "A level sight rises $0.15$ mm per metre. The backward range is $45$ m and the forward range is $25$ m. Enter the signed correction in mm to add to the observed backward-minus-forward height change.",
+        "answers": [
+          "-3"
+        ],
+        "solution": "The backward reading is biased by $6.75$ mm and the forward by $3.75$ mm. The observed height change is too high by $3$ mm. Correct it by adding $-3$ mm."
+      },
+      {
+        "id": "height-types",
+        "title": "Connecting satellite height to site elevation",
+        "source": "https://en.wikipedia.org/wiki/Geoid",
+        "lesson": "Geoid height $N$ is the signed separation of the geoid, a gravity reference surface, above a reference ellipsoid. In a common surveying approximation, orthometric height $H$ above the geoid equals satellite-derived ellipsoidal height $h$ minus $N$. With $h=150$ m and $N=32$ m, $H=118$ m. Between distant points the geoid separation can change appreciably. A single correction applied everywhere can distort relative levels even when satellite height differences are precise.",
+        "cards": [
+          [
+            "How is orthometric height approximated from ellipsoidal height $h$ and geoid height $N$?",
+            "$H=h-N$."
+          ],
+          [
+            "Which reference surface underlies a satellite receiver’s unconverted ellipsoidal height?",
+            "The adopted reference ellipsoid."
+          ]
+        ],
+        "task": "Ellipsoidal heights at A and B are $210.35$ and $215.80$ m. Corresponding geoid heights are $27.10$ and $27.55$ m. Enter signed orthometric rise from A to B in metres.",
+        "answers": [
+          "5",
+          "5.00",
+          "5.0"
+        ],
+        "solution": "The ellipsoidal rise is $5.45$ m and the geoid height increase is $0.45$ m. Subtraction gives $5.00$ m. Directly subtracting the converted heights gives the same answer."
+      },
+      {
+        "id": "weighting",
+        "title": "Combining independent height estimates",
+        "source": "https://en.wikipedia.org/wiki/Weighted_arithmetic_mean",
+        "lesson": "Inverse-variance weighting combines independent unbiased estimates by assigning weight $1/s_i^2$ to each estimate of standard uncertainty $s_i$. Divide the weighted sum by total weight. Height estimates $50.000$ and $50.010$ m with uncertainties $2$ and $4$ mm receive weights in ratio $4:1$, giving $50.002$ m. The more precise observation contributes more. If both observations inherit the same benchmark error, their agreement does not establish accuracy on the external datum.",
+        "cards": [
+          [
+            "How are weights assigned under inverse-variance weighting of independent height observations?",
+            "Each weight is the reciprocal of its observation variance."
+          ],
+          [
+            "How do the weights compare when one independent observation has half another’s standard uncertainty?",
+            "The more precise observation receives four times the weight."
+          ]
+        ],
+        "task": "Two independent height estimates are $20.000$ and $20.020$ m with standard uncertainties $6$ and $2$ mm respectively. Enter their inverse-variance weighted mean in metres to three decimal places.",
+        "answers": [
+          "20.018"
+        ],
+        "solution": "Relative weights are $1:9$ because uncertainty enters squared. The weighted mean is $(20.000+9\\cdot20.020)/10=20.018$ m. It lies closer to the more precise estimate."
+      },
+      {
+        "id": "closure-adjustment",
+        "title": "Allocating a height discrepancy by uncertainty",
+        "source": "https://en.wikipedia.org/wiki/Least_squares_adjustment",
+        "lesson": "A constrained adjustment modifies observations to satisfy known geometry. For independent measured rises with variances $s_i^2$, minimize $\\sum v_i^2/s_i^2$ over corrections summing to the negative endpoint error. Differentiating with one multiplier makes $v_i$ proportional to $s_i^2$. If the endpoint is $10$ mm too high and variances are in ratio $1:4$, corrections are $-2,-8$ mm. The noisier segment receives more correction, although it would receive less weight in a mean.",
+        "cards": [
+          [
+            "Which quantity determines a segment’s correction share in a single constrained height sum with independent errors?",
+            "Its variance as a fraction of total variance."
+          ],
+          [
+            "What must the sum of corrections equal when a height route ends at a fixed benchmark?",
+            "The negative of the computed endpoint error."
+          ]
+        ],
+        "task": "Three independent height changes have standard uncertainties $1$, $2$ and $3$ mm. The computed endpoint is $14$ mm below the known benchmark. Enter the signed correction in mm to the third segment under variance-proportional adjustment.",
+        "answers": [
+          "9"
+        ],
+        "solution": "The total correction is $+14$ mm. Variances are proportional to $1,4,9$, summing to $14$. The last segment receives $14(9/14)=9$ mm, with the other $5$ mm assigned to the first two."
       }
     ]
   },
@@ -826,7 +1211,7 @@
             "Head drop divided by flow path length."
           ],
           [
-            "Which quantity is obtained by dividing steady specific discharge by hydraulic gradient in saturated Darcy flow?",
+            "Which quantity is obtained by dividing steady discharge per gross area by hydraulic gradient in saturated Darcy flow?",
             "Hydraulic conductivity."
           ]
         ],
@@ -1350,6 +1735,1456 @@
           "-8000"
         ],
         "solution": "Earned value is $0.45(200000)=90000$. Subtracting $98000$ gives $-8000$. The planned percentage would enter schedule variance instead."
+      }
+    ]
+  },
+  "civil-bearing": {
+    "title": "Advanced Foundation Engineering",
+    "outcome": "Evaluate stress distribution, bearing resistance, pile transfer and settlement in idealized ground models.",
+    "units": [
+      {
+        "id": "stress-bulb",
+        "title": "A point load on an elastic half-space",
+        "source": "https://en.wikipedia.org/wiki/Boussinesq_problem",
+        "lesson": "For a vertical surface force $P$ on a homogeneous isotropic elastic half-space, the Boussinesq vertical stress increment at depth $z$ and horizontal offset $r$ is $\\Delta\\sigma_z=3P[1+(r/z)^2]^{-5/2}/(2\\pi z^2)$. Directly beneath a load, doubling depth quarters the increment. At $r=z$ the increment is only $2^{-5/2}\\approx0.177$ of the centreline value. A finite footing needs integration over its loaded area, especially at shallow depth.",
+        "cards": [
+          [
+            "Which ground idealization underlies the Boussinesq surface point load solution?",
+            "A homogeneous isotropic elastic half-space."
+          ],
+          [
+            "How does centreline vertical stress increment vary with depth under a Boussinesq surface point load?",
+            "Inversely with depth squared."
+          ]
+        ],
+        "task": "A surface point load produces a centreline stress increment of $80$ kPa at depth $2$ m. In the same half-space, enter its increment at depth $4$ m and horizontal offset $4$ m in kPa to two decimals.",
+        "answers": [
+          "3.54"
+        ],
+        "solution": "The deeper centreline value is $80(2/4)^2=20$ kPa. Since $r/z=1$, the offset multiplies it by $2^{-5/2}$, giving $3.54$ kPa."
+      },
+      {
+        "id": "strip",
+        "title": "Separating bearing capacity terms",
+        "source": "https://en.wikipedia.org/wiki/Bearing_capacity",
+        "lesson": "A simplified drained strip footing model combines cohesion, surcharge and soil weight as $q_u=c'N_c+q'N_q+\\gamma'BN_\\gamma/2$. Here $B$ is width, $q'$ effective overburden at base, $\\gamma'$ applicable unit weight and the $N$ factors come from a chosen bearing model. If $c'=0$, $q'=20$ kPa and $N_q=8$, surcharge contributes $160$ kPa. Net ultimate capacity subtracts the prior overburden. Load inclination and layering require further treatment.",
+        "cards": [
+          [
+            "What three mechanisms contribute to a classical drained strip bearing capacity expression?",
+            "Cohesion, surcharge and soil self-weight."
+          ],
+          [
+            "Which pressure is subtracted from gross ultimate bearing pressure to obtain net ultimate pressure?",
+            "Original overburden pressure at foundation level on the same stress basis."
+          ]
+        ],
+        "task": "A strip model has $c'=5$ kPa, $N_c=15$, $q'=30$ kPa, $N_q=8$, $\\gamma'=10$ kN/m³, $B=2$ m and $N_\\gamma=6$. Enter net ultimate pressure in kPa.",
+        "answers": [
+          "345"
+        ],
+        "solution": "Gross capacity is $5(15)+30(8)+10(2)(6)/2=375$ kPa. Subtracting $30$ kPa of initial overburden gives $345$ kPa."
+      },
+      {
+        "id": "pile",
+        "title": "Transfer along a deep foundation",
+        "source": "https://en.wikipedia.org/wiki/Pile_foundation",
+        "lesson": "A compressed pile transmits axial load through shear along its shaft and pressure at its toe. For perimeter $p$, segment length $L_i$ and mobilized shaft shear $\\tau_i$, shaft resistance is $\\sum pL_i\\tau_i$. Add toe resistance $A_bq_b$ at base area $A_b$ and pressure $q_b$. A segment with $p=2$ m, $L=5$ m and $\\tau=30$ kPa transfers $300$ kN. Full shaft and toe resistances may require different movements.",
+        "cards": [
+          [
+            "What integral represents axial pile shaft resistance?",
+            "Mobilized interface shear integrated over shaft surface area."
+          ],
+          [
+            "Which force remains at a pile toe after subtracting upward shaft resistance from head load, neglecting pile weight?",
+            "The axial force transferred through base contact."
+          ]
+        ],
+        "task": "A pile with perimeter $1.6$ m passes through $5$ m mobilizing $20$ kPa shaft resistance and $10$ m mobilizing $40$ kPa. Head load is $1000$ kN and base area $0.20$ m². Neglect weight. Enter mobilized toe pressure in kPa.",
+        "answers": [
+          "1000"
+        ],
+        "solution": "Shaft resistance is $1.6[5(20)+10(40)]=800$ kN. The base carries $200$ kN, giving $200/0.20=1000$ kPa. This balances the head load."
+      },
+      {
+        "id": "deformability",
+        "title": "Elastic settlement and footing width",
+        "source": "https://en.wikipedia.org/wiki/Shallow_foundation",
+        "lesson": "A linear half-space estimate for immediate settlement is $s=qB(1-\\nu^2)I_s/E$, using net pressure $q$, width $B$, Poisson ratio $\\nu$, modulus $E$ and shape factor $I_s$. For similar square footings at fixed pressure, doubling width doubles the predicted settlement. If instead total load stays fixed, pressure falls fourfold and settlement halves. The controlling assumption is what stays fixed when footprint changes. This elastic estimate omits time-dependent compression.",
+        "cards": [
+          [
+            "What does the influence factor in a simplified elastic settlement expression account for?",
+            "Geometry and the specified settlement location or foundation condition."
+          ],
+          [
+            "How does immediate elastic settlement scale with square footing width at fixed total load and unchanged influence factor?",
+            "Inversely with width."
+          ]
+        ],
+        "task": "A square footing settles $18$ mm under a given total force. A geometrically similar footing has $1.5$ times the width on soil with twice the modulus. Hold load, Poisson ratio and influence factor fixed. Enter predicted settlement in mm.",
+        "answers": [
+          "6"
+        ],
+        "solution": "At fixed total force, $qB$ scales as $1/B$. The stiffness increase halves settlement again. Thus $s=18/(1.5\\cdot2)=6$ mm."
+      }
+    ]
+  },
+  "civil-stiffness": {
+    "title": "Matrix Structural Analysis and Finite Elements",
+    "outcome": "Transform member stiffness, apply imposed motion and diagnose singular or reduced structural systems.",
+    "units": [
+      {
+        "id": "transformation",
+        "title": "Projecting a planar truss member",
+        "source": "https://en.wikipedia.org/wiki/Direct_stiffness_method",
+        "lesson": "For a straight bar at angle $\\theta$, let $c=\\cos\\theta$ and $s=\\sin\\theta$. Relative nodal translations $\\Delta u,\\Delta v$ produce first-order extension $c\\Delta u+s\\Delta v$. Axial force is that extension times member stiffness $k=EA/L$. Projecting force back onto the horizontal axis gives a horizontal stiffness term $kc^2$ and coupling $kcs$. At $45^\\circ$ both are $k/2$. Pure transverse relative movement gives no first-order extension.",
+        "cards": [
+          [
+            "Which component of relative nodal motion stretches a linear planar truss member?",
+            "The component along the member axis."
+          ],
+          [
+            "What horizontal stiffness term results from projecting an axial spring of stiffness $k$ at angle $\\theta$ twice?",
+            "$k\\cos^2\\theta$."
+          ]
+        ],
+        "task": "A truss bar runs up and right with direction cosines $0.8,0.6$. The far node moves $2$ mm right and $1$ mm down relative to the near node. For $k=50$ kN/mm, enter the rightward force component the bar applies to the near node in kN.",
+        "answers": [
+          "40"
+        ],
+        "solution": "Axial extension is $0.8(2)-0.6(1)=1$ mm. Tension is $50$ kN, pulling the near node toward the far node with horizontal component $50(0.8)=40$ kN."
+      },
+      {
+        "id": "settlement",
+        "title": "Support movement as an equivalent load",
+        "source": "https://en.wikipedia.org/wiki/Displacement_method",
+        "lesson": "Divide coordinates into free $f$ and constrained $c$ sets. The free equations are $K_{ff}u_f=F_f-K_{fc}u_c$. An imposed support movement enters through coupling terms even when the external force vector is zero. For $K_{ff}=8$ kN/mm, $K_{fc}=-3$ kN/mm and $u_c=4$ mm, the induced free displacement is $12/8=1.5$ mm. Setting prescribed coordinates to zero without transferring their effects discards this load case.",
+        "cards": [
+          [
+            "Which term transfers prescribed displacements to the free right-hand side of a partitioned stiffness system?",
+            "$-K_{fc}u_c$."
+          ],
+          [
+            "What special support motion produces no strain in a freely translating connected axial chain?",
+            "Equal rigid translation of every support and node."
+          ]
+        ],
+        "task": "A free row reads $10u-4v-2w=6$ in kN for displacements in mm. Supports move to $v=3$ mm and $w=-1$ mm. Enter free displacement $u$ in mm.",
+        "answers": [
+          "1.6"
+        ],
+        "solution": "Moving the prescribed terms gives $10u=6+4(3)+2(-1)=16$. Thus $u=1.6$ mm. The negative second movement reduces the effective load."
+      },
+      {
+        "id": "condensation",
+        "title": "Eliminating interior coordinates",
+        "source": "https://en.wikipedia.org/wiki/Static_condensation",
+        "lesson": "An unloaded interior degree of freedom can be eliminated before solving for retained boundary coordinates. For a symmetric two-coordinate stiffness matrix with entries $K_{11},K_{12},K_{22}$, the interior row gives $u_2=-K_{12}u_1/K_{22}$. Substitute to obtain condensed stiffness $K_{11}-K_{12}^2/K_{22}$. With entries $10,-4,8$ kN/mm this gives $8$ kN/mm. Allowing internal adjustment lowers stiffness relative to locking the inner coordinate.",
+        "cards": [
+          [
+            "Which matrix operation eliminates internal degrees of freedom in linear static condensation?",
+            "Taking a Schur complement of the interior stiffness block."
+          ],
+          [
+            "What condition permits unique recovery of eliminated internal displacements for prescribed retained motion?",
+            "The internal stiffness block is invertible."
+          ]
+        ],
+        "task": "A two-coordinate structure has stiffness rows $(12,-6)$ and $(-6,9)$ in kN/mm. Only coordinate one carries an applied force of $20$ kN. Enter its displacement in mm after static condensation.",
+        "answers": [
+          "2.5"
+        ],
+        "solution": "The unloaded interior row gives $u_2=(6/9)u_1$. Condensed stiffness is $12-36/9=8$ kN/mm, so $u_1=20/8=2.5$ mm."
+      },
+      {
+        "id": "mechanisms",
+        "title": "Detecting zero-energy motion",
+        "source": "https://en.wikipedia.org/wiki/Stiffness_matrix",
+        "lesson": "In an elastic stiffness model, strain energy is $\\mathbf u^\\mathsf{T}K\\mathbf u/2$. A nonzero vector $v$ satisfying $Kv=0$ describes motion without restoring force. For $K$ with rows $(2,-2)$ and $(-2,2)$, equal nodal translations leave both rows zero. If such a mode remains after intended restraints, inspect missing supports or internal mechanisms. A load with nonzero projection onto this mode cannot be balanced by elastic forces.",
+        "cards": [
+          [
+            "What does a nonzero null vector of a restrained elastic stiffness matrix indicate?",
+            "A remaining motion with no restoring force."
+          ],
+          [
+            "Which load condition is necessary for equilibrium along a zero-energy mode of a symmetric stiffness matrix?",
+            "The load must be orthogonal to that mode."
+          ]
+        ],
+        "task": "A symmetric tangent stiffness has rows $(4,-2)$ and $(-2,1)$. The load vector is $(6,F)$ kN. Enter $F$ in kN that permits equilibrium even though displacement is nonunique.",
+        "answers": [
+          "-3"
+        ],
+        "solution": "The vector $(1,2)$ lies in the null space. Compatibility requires $6+2F=0$, so $F=-3$ kN. Any solution can still be shifted along the null vector."
+      }
+    ]
+  },
+  "civil-detention": {
+    "title": "Stormwater Storage and Unsteady Routing",
+    "outcome": "Construct stage-based storage and outlet laws and route inflows through a level-pool model.",
+    "units": [
+      {
+        "id": "stage",
+        "title": "Deriving storage from surveyed contours",
+        "source": "https://en.wikipedia.org/wiki/Reservoir",
+        "lesson": "A level water surface at elevation $h$ covers area $A(h)$. A thin rise $dh$ adds volume $A(h)\\,dh$, giving storage $S(h)=\\int_{h_0}^h A(z)\\,dz$ above reference stage $h_0$. With area rising linearly from $200$ to $500$ m² over $2$ m, the average is $350$ m² and added storage is $700$ m³. Equal stage increments store different amounts when the basin widens.",
+        "cards": [
+          [
+            "What does the derivative of stored basin volume with respect to water stage represent?",
+            "Water surface area at that stage."
+          ],
+          [
+            "How is added storage integrated over a stage interval with linearly varying surface area?",
+            "Multiply average endpoint area by stage change."
+          ]
+        ],
+        "task": "Basin areas at depths $0$, $1$ and $3$ m are $100$, $280$ and $520$ m². Assume linear variation between listed depths. Enter total storage at $3$ m in m³.",
+        "answers": [
+          "990"
+        ],
+        "solution": "The first metre adds $(100+280)/2=190$ m³. The next two add $2(280+520)/2=800$ m³. Total storage is $990$ m³."
+      },
+      {
+        "id": "outlet",
+        "title": "Nonlinear discharge through an outlet",
+        "source": "https://en.wikipedia.org/wiki/Orifice_plate",
+        "lesson": "For a small submerged opening discharging freely to air, approximate outflow as $Q=C_dA_o\\sqrt{2gH}$ for opening area $A_o$, coefficient $C_d$ and head $H$ above the centre. Quadrupling head doubles discharge. At $H=1.25$ m, $g=10$ m/s² and effective area $C_dA_o=0.1$ m², discharge is $0.5$ m³/s. If tailwater covers the opening, the downstream head matters as well.",
+        "cards": [
+          [
+            "Which head sets the ideal speed through a small free outlet in a large reservoir?",
+            "Water level above the opening centre."
+          ],
+          [
+            "How does free orifice discharge scale with positive head at fixed coefficient and area?",
+            "As the square root of head."
+          ]
+        ],
+        "task": "An outlet passes $0.48$ m³/s at head $1.8$ m. Effective area falls by $25\\%$ while head rises to $3.2$ m. Enter the new discharge in m³/s under the free-orifice law.",
+        "answers": [
+          "0.48"
+        ],
+        "solution": "The head factor is $\\sqrt{3.2/1.8}=4/3$. The area factor is $0.75$, so they cancel. Discharge stays at $0.48$ m³/s."
+      },
+      {
+        "id": "routing",
+        "title": "Storage indication and endpoint rates",
+        "source": "https://en.wikipedia.org/wiki/Routing_(hydrology)",
+        "lesson": "A level-pool model relates storage $S$ and outflow $O$ to the same stage. With step $\\Delta t$ and endpoint inflows $I_1,I_2$, trapezoidal continuity gives $2S_2/\\Delta t+O_2=I_1+I_2+2S_1/\\Delta t-O_1$. The left side is a storage indication function of end stage. For a linear reservoir $S=KO$, it becomes $(2K/\\Delta t+1)O_2$. With $K=\\Delta t$ this is $3O_2$. Nonlinear curves can be solved by interpolation.",
+        "cards": [
+          [
+            "Which end-stage combination is tabulated in storage indication routing with the doubled continuity equation?",
+            "$2S_2/\\Delta t+O_2$."
+          ],
+          [
+            "What numerical integration rule replaces inflow and outflow by their endpoint averages in level-pool routing?",
+            "The trapezoidal rule."
+          ]
+        ],
+        "task": "A linear basin obeys $S=600O$ in SI units. Over $300$ seconds inflow rises from $2$ to $5$ m³/s. Initial outflow is $1$ m³/s. Enter trapezoidally routed final outflow in m³/s.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Here $2K/\\Delta t=4$. Thus $5O_2=2+5+(4-1)(1)=10$ m³/s. Final outflow is $2$ m³/s, with storage increasing by $600$ m³."
+      },
+      {
+        "id": "recession",
+        "title": "Outlet drawdown after rainfall",
+        "source": "https://en.wikipedia.org/wiki/Torricelli%27s_law",
+        "lesson": "After rainfall ends, take constant water surface area $A$ and idealized discharge $O=k\\sqrt h$ at water depth $h$. Then $A\\,dh/dt=-k\\sqrt h$. Separation gives $\\sqrt{h(t)}=\\sqrt{h_0}-kt/(2A)$ until empty. Starting at four times the depth doubles emptying time. Holding outflow at its initial value would predict half the correct duration because discharge weakens as head falls.",
+        "cards": [
+          [
+            "Which depth transformation decreases linearly in time during constant-area drawdown with square-root outflow?",
+            "The square root of water depth."
+          ],
+          [
+            "What is the ideal emptying time for basin area $A$ and discharge $k\\sqrt h$ from depth $h_0$?",
+            "$2A\\sqrt{h_0}/k$."
+          ]
+        ],
+        "task": "An idealized basin has constant area $300$ m² and outflow $0.6\\sqrt h$ m³/s for depth $h$ in metres. Inflow ceases at depth $4$ m. Enter seconds until depth reaches $1$ m.",
+        "answers": [
+          "1000"
+        ],
+        "solution": "The square root of depth falls from $2$ to $1$ in metre-based units. Time is $2(300)(2-1)/0.6=1000$ s."
+      }
+    ]
+  },
+  "civil-stability": {
+    "title": "Soil Stability and Retaining Systems",
+    "outcome": "Analyze earth pressures and compare slope stability models under changing water and loading conditions.",
+    "units": [
+      {
+        "id": "earth-pressure",
+        "title": "Active pressure on a yielding wall",
+        "source": "https://en.wikipedia.org/wiki/Rankine_theory",
+        "lesson": "When a smooth vertical wall moves sufficiently away from level cohesionless backfill, Rankine active conditions give horizontal effective stress $\\sigma'_h=K_a\\sigma'_v$, where $K_a=(1-\\sin\\phi')/(1+\\sin\\phi')$ for friction angle $\\phi'$. At $30^\\circ$, $K_a=1/3$. With constant dry unit weight, pressure grows linearly with depth. Its resultant acts one third of the wall height above the base. A restrained wall may retain greater pressure.",
+        "cards": [
+          [
+            "Which wall movement mobilizes active earth pressure in a cohesionless backfill?",
+            "Movement away from the backfill."
+          ],
+          [
+            "What is the resultant height for a triangular soil pressure diagram increasing to the base?",
+            "One third of wall height above the base."
+          ]
+        ],
+        "task": "A smooth yielding wall retains $6$ m of level dry sand with unit weight $18$ kN/m³ and $\\sin\\phi'=0.5$. Ignore surcharge. Enter Rankine active thrust in kN per metre of wall.",
+        "answers": [
+          "108"
+        ],
+        "solution": "The active coefficient is $1/3$, giving base pressure $18(6)/3=36$ kPa. Integration of the triangle gives $36(6)/2=108$ kN/m."
+      },
+      {
+        "id": "water",
+        "title": "Water and effective lateral loading",
+        "source": "https://en.wikipedia.org/wiki/Effective_stress",
+        "lesson": "For a saturated backfill under hydrostatic conditions, submerged unit weight determines the effective vertical stress increment. Multiply that stress by the appropriate earth pressure coefficient and add water pressure separately. With submerged unit weight $10$ kN/m³, coefficient $0.4$ and water unit weight $10$ kN/m³, total lateral pressure increases by $14$ kPa per metre. Applying the soil coefficient to the water pressure would understate lateral force.",
+        "cards": [
+          [
+            "Which pressure is added directly to effective lateral earth pressure to obtain total pressure?",
+            "Pore water pressure."
+          ],
+          [
+            "What unit weight controls the effective vertical stress gradient below a hydrostatic water table?",
+            "Submerged soil unit weight."
+          ]
+        ],
+        "task": "A saturated backfill has water at its surface and no surcharge. Take saturated unit weight $20$ kN/m³, water unit weight $10$ kN/m³ and effective earth pressure coefficient $0.5$. Enter total horizontal pressure at $4$ m depth in kPa.",
+        "answers": [
+          "60"
+        ],
+        "solution": "Effective vertical stress is $(20-10)(4)=40$ kPa. Its lateral contribution is $20$ kPa. Add hydrostatic pressure $40$ kPa to obtain $60$ kPa."
+      },
+      {
+        "id": "infinite",
+        "title": "A shallow translational slope model",
+        "source": "https://en.wikipedia.org/wiki/Slope_stability_analysis",
+        "lesson": "On a long uniform dry slope of angle $\\beta$, consider a thin slab of weight $W$ sliding parallel to the surface. Its downslope force is $W\\sin\\beta$ and its normal force is $W\\cos\\beta$. For cohesionless material the resistance-to-demand ratio is $\\tan\\phi'/\\tan\\beta$. With $\\tan\\phi'=0.6$ and grade $0.4$ this gives $1.5$. An added basal pore force equal to one third of normal force reduces that ratio to one.",
+        "cards": [
+          [
+            "Which forces cancel from the dry cohesionless infinite slope stability ratio?",
+            "The common slab weight factors in resistance and driving force."
+          ],
+          [
+            "How does a basal pore force fraction $r$ of total normal force affect purely frictional slope resistance?",
+            "It multiplies resistance by $1-r$."
+          ]
+        ],
+        "task": "A uniform cohesionless slope has $\\tan\\beta=0.30$ and $\\tan\\phi'=0.50$. Enter the maximum pore force fraction of normal force that keeps the model resistance-to-demand ratio at least $1.25$.",
+        "answers": [
+          "0.25"
+        ],
+        "solution": "Set $(1-r)(0.50/0.30)\\ge1.25$. This gives $1-r\\ge0.75$ and $r\\le0.25$. The result concerns only the stated parallel slip mode."
+      },
+      {
+        "id": "slices",
+        "title": "Aggregating resistance over a circular arc",
+        "source": "https://en.wikipedia.org/wiki/Method_of_slices",
+        "lesson": "Divide a sliding mass into vertical slices above a circular trial arc. In the ordinary method of slices neglect interslice forces when estimating base normal loads. Each slice contributes resisting force $c'l+(N-U)\\tan\\phi'$ for base length $l$, gross normal force $N$ and pore force $U$ per unit width. The common moment radius cancels. Resistances $40,80$ kN/m against signed drives $20,60$ kN/m give $120/80=1.5$. Averaging slice ratios gives a different answer.",
+        "cards": [
+          [
+            "How is the ordinary circular slice stability ratio assembled from individual force contributions?",
+            "Divide summed resistance by summed signed driving force."
+          ],
+          [
+            "Which interaction is neglected in the ordinary method when estimating slice normal loads?",
+            "Forces between neighbouring slices."
+          ]
+        ],
+        "task": "Two cohesionless slices have gross normal forces $150$ and $100$ kN/m, pore forces $30$ and $20$ kN/m and downslope forces $50$ and $30$ kN/m. With $\\tan\\phi'=0.6$, enter the ordinary slice stability ratio.",
+        "answers": [
+          "1.5",
+          "1.50"
+        ],
+        "solution": "Effective normal forces sum to $150+100-30-20=200$ kN/m. Frictional resistance is $120$ kN/m. Divide by $80$ kN/m of drive to obtain $1.5$."
+      }
+    ]
+  },
+  "civil-vibration": {
+    "title": "Structural Dynamics and Seismic Response",
+    "outcome": "Estimate damping, modal participation and displacement demand from measured or idealized support motion.",
+    "units": [
+      {
+        "id": "decrement",
+        "title": "Damping from decaying peaks",
+        "source": "https://en.wikipedia.org/wiki/Logarithmic_decrement",
+        "lesson": "For a freely decaying underdamped linear mode, successive peaks on the same side of equilibrium decrease geometrically. The logarithmic decrement over one period is $\\delta=\\ln(x_0/x_n)/n$ using peaks $n$ full periods apart. With amplitudes $8$ and $4$ mm three periods apart, $\\delta=\\ln2/3\\approx0.231$. Damping ratio is $\\zeta=\\delta/\\sqrt{4\\pi^2+\\delta^2}$. A varying decrement can indicate multiple modes or nonlinear damping.",
+        "cards": [
+          [
+            "Which peaks should be compared to estimate logarithmic decrement over complete oscillation periods?",
+            "Same-side peaks measured from equilibrium."
+          ],
+          [
+            "How is logarithmic decrement per period recovered from peaks separated by $n$ periods?",
+            "Divide the natural logarithm of their earlier-to-later amplitude ratio by $n$."
+          ]
+        ],
+        "task": "A bridge mode decays from $12$ to $3$ mm over four full periods. Enter its damping ratio as a decimal to three places using the exact decrement formula.",
+        "answers": [
+          "0.055"
+        ],
+        "solution": "The decrement is $\\ln4/4\\approx0.3466$. The ratio is $0.3466/\\sqrt{4\\pi^2+0.3466^2}\\approx0.0551$, rounding to $0.055$."
+      },
+      {
+        "id": "base-motion",
+        "title": "Relative coordinates under base motion",
+        "source": "https://en.wikipedia.org/wiki/Seismic_analysis",
+        "lesson": "Let $u$ be displacement relative to a translating support with displacement $y$. Absolute acceleration is $\\ddot u+\\ddot y$. Spring and damper forces depend on relative motion, giving $m\\ddot u+c\\dot u+ku=-m\\ddot y$ without other forcing. For $m=2000$ kg and ground acceleration $0.5$ m/s², the effective forcing is $-1000$ N. A relative displacement sensor alone cannot distinguish rigid translation from a stationary support.",
+        "cards": [
+          [
+            "Which acceleration enters the equivalent forcing for a relative-coordinate oscillator under translating ground motion?",
+            "Support acceleration with a negative mass multiplier."
+          ],
+          [
+            "How is absolute acceleration obtained from relative and support accelerations in a common direction?",
+            "Add the two signed accelerations."
+          ]
+        ],
+        "task": "A single-mode model has $m=1000$ kg and $k=40000$ N/m. At an instant relative velocity is zero, relative displacement is $0.015$ m and ground acceleration is $0.2$ m/s². Enter signed relative acceleration in m/s².",
+        "answers": [
+          "-0.8"
+        ],
+        "solution": "The spring gives $-40000(0.015)=-600$ N and the support term gives $-200$ N. Divide by $1000$ kg to obtain $-0.8$ m/s². Absolute acceleration is $-0.6$ m/s²."
+      },
+      {
+        "id": "participation",
+        "title": "Effective mass under common excitation",
+        "source": "https://en.wikipedia.org/wiki/Modal_analysis",
+        "lesson": "For mode vector $\\phi$, mass matrix $M$ and ground-motion influence vector $r$, participation factor is $\\Gamma=\\phi^\\mathsf{T}Mr/(\\phi^\\mathsf{T}M\\phi)$. Effective modal mass is $\\Gamma^2\\phi^\\mathsf{T}M\\phi$, invariant under rescaling the mode. Two equal masses moving oppositely in shape $(1,-1)$ have zero effective mass for common translation $r=(1,1)$. Their inertial force projections cancel even though the mode has positive generalized mass.",
+        "cards": [
+          [
+            "What does zero effective modal mass mean for a specified base excitation direction?",
+            "That mode receives no generalized force from that base motion."
+          ],
+          [
+            "How does rescaling a real mode shape affect effective modal mass?",
+            "It leaves effective modal mass unchanged."
+          ]
+        ],
+        "task": "A two-storey model has masses $2$ and $1$ tonnes, common influence vector $(1,1)$ and shape $(1,2)$. Enter effective modal mass in tonnes rounded to two decimals.",
+        "answers": [
+          "2.67"
+        ],
+        "solution": "The influence projection is $2(1)+1(2)=4$ tonnes and generalized mass is $2(1)^2+1(2)^2=6$ tonnes. Effective mass is $4^2/6\\approx2.67$ tonnes."
+      },
+      {
+        "id": "spectrum",
+        "title": "Combining peak modal responses",
+        "source": "https://en.wikipedia.org/wiki/Response_spectrum",
+        "lesson": "A displacement response spectrum gives peak relative displacement for linear oscillators over period at a stated damping ratio. Multiplying by squared natural angular frequency gives spectral pseudoacceleration. For $\\omega=8$ rad/s and spectral displacement $0.02$ m, this is $1.28$ m/s². Modal peaks occur at different times. For well-separated modes with low correlation, the square root of the sum of squared response contributions provides an approximate combined peak. Closely spaced modes require correlation terms.",
+        "cards": [
+          [
+            "How is pseudoacceleration obtained from a displacement response spectrum?",
+            "Multiply spectral displacement by squared natural angular frequency."
+          ],
+          [
+            "Which modal condition supports combining peak contributions by the square root of summed squares?",
+            "Low correlation between modal responses."
+          ]
+        ],
+        "task": "Two well-separated modes give peak base shear contributions of $120$ and $90$ kN. Enter the combined estimate in kN under the uncorrelated square-root sum-of-squares rule.",
+        "answers": [
+          "150"
+        ],
+        "solution": "The estimate is $\\sqrt{120^2+90^2}=150$ kN. Adding $210$ kN would assume coincident same-sign peaks."
+      }
+    ]
+  },
+  "civil-delay": {
+    "title": "Transport Networks, Demand and Delay",
+    "outcome": "Compare route choice, queuing and network-wide delay under competing management strategies.",
+    "units": [
+      {
+        "id": "assignment",
+        "title": "Equilibrium on parallel routes",
+        "source": "https://en.wikipedia.org/wiki/Wardrop%27s_principles",
+        "lesson": "At deterministic user equilibrium, no traveller can reduce travel time by changing routes alone. All used parallel routes have equal time, while unused options are no faster. With demand $1000$ vehicles/h and costs $t_A=10+0.01x_A$, $t_B=16$ minutes, equality gives $x_A=600$ and $x_B=400$ vehicles/h. If demand were $300$, the equality solution would be infeasible and only route A would be used.",
+        "cards": [
+          [
+            "What travel time condition holds on all used paths between an origin and destination at user equilibrium?",
+            "They share the minimum available travel time."
+          ],
+          [
+            "How can a slower unused route coexist with deterministic traffic equilibrium?",
+            "No traveller benefits by switching onto that route."
+          ]
+        ],
+        "task": "Two parallel routes carry $1500$ vehicles/h. In minutes $t_A=8+0.004x_A$ and $t_B=10+0.002x_B$, with flows in vehicles/h. Enter equilibrium flow on A to the nearest vehicle per hour.",
+        "answers": [
+          "833"
+        ],
+        "solution": "Use $x_B=1500-x_A$. Equal times give $8+0.004x_A=13-0.002x_A$, so $x_A=833.33$ vehicles/h. Both implied flows are positive."
+      },
+      {
+        "id": "externality",
+        "title": "System-optimal flow and congestion pricing",
+        "source": "https://en.wikipedia.org/wiki/Congestion_pricing",
+        "lesson": "A link carrying flow $x$ with time $t(x)$ contributes $xt(x)$ to aggregate travel time per unit demand period. Its marginal contribution is $t(x)+xt'(x)$. The second term is delay imposed on other users. For $t=12+0.005x$ minutes at $x=400$ vehicles/h, private time is $14$ minutes and marginal time is $16$ minutes. Interior system-optimal assignments equalize marginal times across parallel routes.",
+        "cards": [
+          [
+            "What is the marginal congestion delay imposed on other travellers on a differentiable link with time $t(x)$?",
+            "$xt'(x)$."
+          ],
+          [
+            "Which costs are equalized across used parallel links by an interior system-optimal assignment?",
+            "Marginal total travel times."
+          ]
+        ],
+        "task": "For total demand $1000$ vehicles/h, one route has $t_A=10+0.01x_A$ minutes and the other has constant $t_B=18$ minutes. Enter the flow on A in vehicles/h minimizing aggregate travel time.",
+        "answers": [
+          "400"
+        ],
+        "solution": "Route A’s marginal time is $10+0.02x_A$. Equating it to $18$ gives $400$ vehicles/h. The positive slope of marginal time confirms a minimum with both routes used."
+      },
+      {
+        "id": "stochastic",
+        "title": "An idealized service queue",
+        "source": "https://en.wikipedia.org/wiki/Queueing_theory",
+        "lesson": "A single-server queue with independent Poisson arrivals at rate $\\lambda$ and exponential service at rate $\\mu$ has finite stationary mean only for $\\lambda<\\mu$. The mean time in system is $W=1/(\\mu-\\lambda)$, including service. At $30$ arrivals and $40$ services per hour, mean time is $0.1$ hours or six minutes. Mean service itself is $1/\\mu=1.5$ minutes. Random arrivals can create waiting even below capacity.",
+        "cards": [
+          [
+            "Which rate inequality permits a stationary single-server Poisson–exponential queue?",
+            "Arrival rate must be strictly less than service rate."
+          ],
+          [
+            "How is mean waiting before service obtained from mean time in a single-server system?",
+            "Subtract mean service duration."
+          ]
+        ],
+        "task": "A single toll booth has Poisson arrivals at $45$ vehicles/h and exponential service at $60$ vehicles/h. Enter stationary mean queue waiting time before service in minutes.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Total time is $60/(60-45)=4$ minutes. Service takes $60/60=1$ minute on average, leaving $3$ minutes in queue."
+      },
+      {
+        "id": "accumulation",
+        "title": "Inferring travel time from occupancy",
+        "source": "https://en.wikipedia.org/wiki/Little%27s_law",
+        "lesson": "For a stable system with consistent boundaries, long-run mean occupancy $L$ equals throughput $\\lambda$ times average time in system $W$. A corridor averaging $60$ vehicles while serving $900$ vehicles/h implies $W=60/900$ hours or four minutes. Using only stopped vehicles as the occupancy changes the target to queue waiting. During rapid queue growth, a snapshot need not represent the long-run mean needed for this identity.",
+        "cards": [
+          [
+            "What time measure corresponds to occupancy of an entire stable corridor under Little’s law?",
+            "Mean time spent inside the corridor."
+          ],
+          [
+            "How is average occupancy linked to throughput and mean residence time?",
+            "Occupancy equals throughput times mean residence time."
+          ]
+        ],
+        "task": "A stable corridor carries $1200$ vehicles/h and contains $180$ vehicles on average. Unimpeded traversal takes $6$ minutes. Enter implied mean delay per vehicle in minutes.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Mean journey time is $(180/1200)(60)=9$ minutes. Removing the unimpeded six minutes gives $3$ minutes of delay."
+      }
+    ]
+  },
+  "civil-reliability": {
+    "title": "Structural Reliability and Risk Analysis",
+    "outcome": "Model dependent resistance and demand, estimate failure probabilities and quantify simulation error.",
+    "units": [
+      {
+        "id": "limit",
+        "title": "A nonlinear performance boundary",
+        "source": "https://en.wikipedia.org/wiki/Reliability_engineering",
+        "lesson": "Define a limit state $g(X)$ so that $g>0$ meets a specified requirement and $g<0$ violates it. For load $P$, positive area $A$ and permitted stress $s$, both $g=s-P/A$ and $Ag=sA-P$ classify outcomes identically. At $s=100$ MPa, $A=500$ mm² and $P=45000$ N, margins are $10$ MPa and $5000$ N. Their magnitudes have different units, and linear approximations to them can behave differently.",
+        "cards": [
+          [
+            "What does the zero set of a structural limit state represent?",
+            "The boundary between satisfaction and violation of a performance requirement."
+          ],
+          [
+            "Which pointwise scaling preserves a limit state’s failure region exactly?",
+            "Multiplication by a strictly positive function."
+          ]
+        ],
+        "task": "A model beam has allowable deflection $12$ mm and predicted deflection $8000/k$ mm for positive stiffness parameter $k$. Define margin as allowable minus predicted. Enter the smallest whole $k$ yielding nonnegative margin.",
+        "answers": [
+          "667"
+        ],
+        "solution": "Multiplying by positive $k$ gives $12k\\ge8000$. The threshold is $666.67$ to two decimals, so $667$ is the smallest admissible integer."
+      },
+      {
+        "id": "first-order",
+        "title": "A first-order reliability approximation",
+        "source": "https://en.wikipedia.org/wiki/First-order_reliability_method",
+        "lesson": "Transform uncertain inputs to independent standard normal coordinates $u$. In first-order reliability analysis, the design point is the nearest point of $g(u)=0$ to the origin. For a safe origin and plane $g=b-a^\\mathsf{T}u$ with $b>0$, distance is $\\beta=b/\\lVert a\\rVert$. The plane $6-3u_1-4u_2=0$ gives $\\beta=1.2$. For curved boundaries the nearest tangent approximation can miss other important failure regions.",
+        "cards": [
+          [
+            "Which point on a limit surface defines the first-order reliability design point in standard normal space?",
+            "The point closest to the origin."
+          ],
+          [
+            "How is distance from the origin to $b-a^\\mathsf{T}u=0$ found for positive $b$?",
+            "Divide $b$ by the Euclidean norm of $a$."
+          ]
+        ],
+        "task": "A linearized limit state in standard normal space is $g=18-2u_1-3u_2-6u_3$. Enter reliability index to two decimals.",
+        "answers": [
+          "2.57"
+        ],
+        "solution": "The normal vector length is $\\sqrt{4+9+36}=7$. Distance to the surface is $18/7\\approx2.57$. The origin lies on the positive side."
+      },
+      {
+        "id": "simulation",
+        "title": "Precision of simulated failure counts",
+        "source": "https://en.wikipedia.org/wiki/Monte_Carlo_method",
+        "lesson": "A direct simulation estimates failure probability from $k$ failures in $n$ independent trials as $\\hat p=k/n$. For enough failures, estimated sampling standard error is $\\sqrt{\\hat p(1-\\hat p)/n}$. With $100$ failures in $10000$ trials, the estimate is $0.01$ with standard error about $0.001$. Rare events require many trials for modest relative precision. A zero count needs an upper bound because substituting zero into the formula gives misleading certainty.",
+        "cards": [
+          [
+            "Which random variable is averaged in direct Monte Carlo estimation of failure probability?",
+            "The indicator of failure in each simulated trial."
+          ],
+          [
+            "How does Monte Carlo standard error change when independent trial count quadruples at fixed failure probability?",
+            "It halves."
+          ]
+        ],
+        "task": "An independent simulation gives $25$ failures in $10000$ trials. Enter estimated standard error divided by estimated failure probability as a percentage to one decimal without a percent sign.",
+        "answers": [
+          "20.0",
+          "20"
+        ],
+        "solution": "Here $\\hat p=0.0025$. Relative standard error is $\\sqrt{(1-\\hat p)/(n\\hat p)}=\\sqrt{0.9975/25}\\approx0.19975$, or $20.0\\%$."
+      },
+      {
+        "id": "dependence",
+        "title": "Bounding a system failure event",
+        "source": "https://en.wikipedia.org/wiki/Boole%27s_inequality",
+        "lesson": "If either of two limit states can fail a system, system failure is their union. Without dependence information, its probability is at least the larger individual probability and at most their sum capped at one. With event probabilities $0.02$ and $0.03$, the range is $0.03$ to $0.05$. If shared loading causes both failures together with probability $0.015$, subtract that overlap once to obtain $0.035$. Independence needs separate justification.",
+        "cards": [
+          [
+            "Which lower bound follows for the probability of at least one of two failure events?",
+            "The larger individual failure probability."
+          ],
+          [
+            "What correction prevents double counting in a two-event union probability?",
+            "Subtract the probability of their intersection once."
+          ]
+        ],
+        "task": "Two inspection limit states have probabilities $0.04$ and $0.06$. Their union has probability $0.08$. Enter the conditional probability of the second given that the first occurs as a decimal.",
+        "answers": [
+          "0.5",
+          "0.50"
+        ],
+        "solution": "The overlap is $0.04+0.06-0.08=0.02$. Conditioning on the first gives $0.02/0.04=0.50$. Under independence the conditional probability would have remained $0.06$."
+      }
+    ]
+  },
+  "civil-research": {
+    "title": "Field Experiments and Spatial Inference",
+    "outcome": "Design blocked site comparisons and account for clustered or correlated observations in inference.",
+    "units": [
+      {
+        "id": "blocking",
+        "title": "Matching sites before allocation",
+        "source": "https://en.wikipedia.org/wiki/Blocking_(statistics)",
+        "lesson": "A block groups experimental units expected to respond similarly for reasons other than the treatment. Pairing adjacent test plots by soil layer and randomizing treatment inside each pair can remove much baseline variation. Suppose treated settlements are $8$ and $23$ mm while matched controls settle $11$ and $27$ mm. The within-block effects are $-3$ and $-4$ mm. Comparing unrelated plots would mix treatment effects with the large background difference.",
+        "cards": [
+          [
+            "What is a block in a randomized field experiment?",
+            "A group of experimental units matched on relevant background conditions."
+          ],
+          [
+            "How is treatment assignment randomized across units in a randomized complete block design?",
+            "Within each block."
+          ]
+        ],
+        "task": "Three blocks have control settlements $14$, $26$ and $45$ mm and respective treated settlements $10$, $21$ and $42$ mm. Enter the equally weighted mean treatment-minus-control effect in mm.",
+        "answers": [
+          "-4"
+        ],
+        "solution": "Matched differences are $-4,-5,-3$ mm. Their mean is $-12/3=-4$ mm. Equal weighting gives each block one contribution."
+      },
+      {
+        "id": "cluster",
+        "title": "Effective sample size for repeated readings",
+        "source": "https://en.wikipedia.org/wiki/Design_effect",
+        "lesson": "When $m$ readings per site have equal variance and common within-site correlation $\\rho$, the variance of their mean exceeds the independent formula by design effect $1+(m-1)\\rho$ for positive correlation. With $m=5$ and $\\rho=0.5$, that factor is three. Across independent equal-sized sites, dividing total readings by this factor gives an effective sample size for estimating a common mean. This approximates precision and does not create additional independent sites.",
+        "cards": [
+          [
+            "Which correlation enters the equal-cluster design effect?",
+            "The common correlation between distinct observations within a cluster."
+          ],
+          [
+            "How is an effective sample size obtained from total observations and variance design effect?",
+            "Divide total observations by the design effect."
+          ]
+        ],
+        "task": "Twelve independent sites each give six readings. Within-site correlation is $0.4$ and all variances are equal. Enter effective sample size for estimating the mean.",
+        "answers": [
+          "24"
+        ],
+        "solution": "There are $72$ observations. Design effect is $1+5(0.4)=3$, making the effective count $72/3=24$ for this mean estimate."
+      },
+      {
+        "id": "spatial",
+        "title": "Reading an experimental semivariogram",
+        "source": "https://en.wikipedia.org/wiki/Variogram",
+        "lesson": "A semivariogram describes how differences depend on separation. For a distance bin containing $N$ pairs, estimate semivariance as $\\sum(z_i-z_j)^2/(2N)$. Pair differences of $2,-2,4$ mm give $(4+4+16)/6=4$ mm². Nearby measurements often have small semivariance because they share ground conditions. A broad spatial trend can also drive increasing differences. Inspect or model such a trend before attributing the pattern to stationary spatial dependence.",
+        "cards": [
+          [
+            "How is experimental semivariance estimated within a separation bin?",
+            "One half of the mean squared pair difference."
+          ],
+          [
+            "What does small semivariance at short separations indicate about nearby readings?",
+            "Nearby readings tend to have small differences."
+          ]
+        ],
+        "task": "At a fixed separation, matched soil moisture differences are $-1,3,2,-4$ percentage points. Enter empirical semivariance in squared percentage points.",
+        "answers": [
+          "3.75"
+        ],
+        "solution": "There are four pairs with squared differences summing to $1+9+4+16=30$. Dividing by $2(4)$ gives $3.75$ squared percentage points."
+      },
+      {
+        "id": "trend",
+        "title": "A before-and-after control comparison",
+        "source": "https://en.wikipedia.org/wiki/Difference_in_differences",
+        "lesson": "A difference-in-differences estimate subtracts the control group change from the treated group change. If treated subsidence falls from $12$ to $7$ mm per year while untreated subsidence falls from $10$ to $8$, the estimate is $-5-(-2)=-3$ mm per year. A causal interpretation needs comparable untreated trends and freedom from treatment spillovers. Similar baseline levels alone do not establish this assumption.",
+        "cards": [
+          [
+            "Which change is subtracted from the treatment-group change in difference-in-differences?",
+            "The contemporaneous change in the comparison group."
+          ],
+          [
+            "What counterfactual trend assumption supports a causal difference-in-differences interpretation?",
+            "Both groups would have followed parallel trends without treatment."
+          ]
+        ],
+        "task": "Annual surface displacement rises from $18$ to $20$ mm at treated sites and from $14$ to $21$ mm at controls. Enter the difference-in-differences estimate in mm with treatment change first.",
+        "answers": [
+          "-5"
+        ],
+        "solution": "Treated sites change by $+2$ mm and controls by $+7$ mm. The adjusted difference is $2-7=-5$ mm, even though treated displacement itself rose."
+      }
+    ]
+  },
+  "civil-cost": {
+    "title": "Infrastructure Economics and Asset Management",
+    "outcome": "Compare replacement strategies, uncertain repair burdens and economic decisions on a common time basis.",
+    "units": [
+      {
+        "id": "annual",
+        "title": "Annualizing repeated capital costs",
+        "source": "https://en.wikipedia.org/wiki/Equivalent_annual_cost",
+        "lesson": "An asset costing present amount $P$ with useful life $n$ years has equivalent end-of-year cost $A=Pr/[1-(1+r)^{-n}]$ at positive annual rate $r$. Equating the present value of the annuity to $P$ gives this factor. At $10\\%$ over two years, $P=2100$ gives $A=1210$. Comparing unequal service lives this way assumes comparable service and repeatable replacement opportunities. At zero discount use $P/n$.",
+        "cards": [
+          [
+            "What makes a uniform annual cost economically equivalent to a present capital cost?",
+            "The annual payments have the same discounted present value."
+          ],
+          [
+            "Which replacement assumption supports ranking repeatable assets of unequal lives by annual equivalent cost?",
+            "Each asset can be replaced repeatedly on equivalent terms."
+          ]
+        ],
+        "task": "A two-year capital item costs $4200$ monetary units now, has no salvage and costs $300$ per year to operate. At $10\\%$ annual discount, enter total equivalent annual cost in monetary units.",
+        "answers": [
+          "2720"
+        ],
+        "solution": "The capital recovery amount is $4200(0.1)/(1-1.1^{-2})=2420$. Operating cost is already annual, giving $2420+300=2720$."
+      },
+      {
+        "id": "inflation",
+        "title": "Real and nominal rates",
+        "source": "https://en.wikipedia.org/wiki/Fisher_equation",
+        "lesson": "A nominal discount rate includes price growth. With annual inflation $\\pi$ and real rate $r$, the nominal equivalent is $i=(1+r)(1+\\pi)-1$. A real $4\\%$ and inflation $5\\%$ give $9.2\\%$ nominal. A constant-price cost of $100$ due next year becomes $105$ in future money. Discounting $105$ by $1.092$ gives the same present value as discounting $100$ by $1.04$. Mixing conventions distorts rankings of distant costs.",
+        "cards": [
+          [
+            "Which discount rate should accompany infrastructure costs expressed in constant purchasing power?",
+            "The real discount rate."
+          ],
+          [
+            "How is the real annual rate recovered from nominal rate $i$ and inflation $\\pi$?",
+            "$(1+i)/(1+\\pi)-1$."
+          ]
+        ],
+        "task": "A forecast gives nominal discount rate $8.15\\%$ and annual inflation $3\\%$. Enter the consistent real rate as a percentage without a percent sign.",
+        "answers": [
+          "5",
+          "5.0"
+        ],
+        "solution": "Real growth factor is $1.0815/1.03=1.05$. The real rate is $5\\%$, slightly below the simple percentage-point difference."
+      },
+      {
+        "id": "condition",
+        "title": "Predicting asset condition transitions",
+        "source": "https://en.wikipedia.org/wiki/Markov_chain",
+        "lesson": "A Markov condition model makes next-period probabilities depend on the current state. If $80$ lanes are in good condition and $20$ are poor, a $0.1$ probability of deteriorating from good and $0.3$ probability of recovery from poor give expected poor count $80(0.1)+20(0.7)=22$. Multiply those expected counts by state-dependent intervention costs to forecast budget. Aging or deferred work can require history beyond the current state.",
+        "cards": [
+          [
+            "Which historical information does a first-order Markov condition model retain for the next transition?",
+            "The current condition state."
+          ],
+          [
+            "How do transition probabilities leaving one condition state sum for exhaustive destinations?",
+            "They sum to one."
+          ]
+        ],
+        "task": "A network has $150$ good segments and $50$ poor ones. Each year $20\\%$ of good segments become poor and $40\\%$ of poor ones recover. With unchanged probabilities, enter expected poor count after two years.",
+        "answers": [
+          "64"
+        ],
+        "solution": "Year one gives $150(0.2)+50(0.6)=60$ poor, leaving $140$ good. Year two gives $140(0.2)+60(0.6)=64$ poor."
+      },
+      {
+        "id": "information",
+        "title": "The value of resolving uncertainty",
+        "source": "https://en.wikipedia.org/wiki/Expected_value_of_perfect_information",
+        "lesson": "A risk-neutral planner chooses the smallest expected cost under current information. If the true scenario were known first, the planner could choose each scenario’s lowest cost separately. Expected value of perfect information is the difference between these costs. With equally likely costs $(10,30)$ for one option and $(18,18)$ for another, current minimum expected cost is $18$ and perfect-information cost is $14$. Information is then worth at most four units before investigation costs.",
+        "cards": [
+          [
+            "What can a decision maker vary with perfect scenario information before committing to a project?",
+            "The chosen alternative in each scenario."
+          ],
+          [
+            "What upper bound does perfect information place on the expected economic value of a partial investigation?",
+            "Its expected benefit cannot exceed the value of perfect information."
+          ]
+        ],
+        "task": "A dry year has probability $0.75$ and a wet year $0.25$. One maintenance plan costs $12$ or $40$ thousand units respectively. A second costs $22$ thousand in either case. Enter expected value of perfect information in thousands.",
+        "answers": [
+          "4.5",
+          "4.50"
+        ],
+        "solution": "Expected first-plan cost is $0.75(12)+0.25(40)=19$, below $22$. Knowing the year would reduce expected cost to $0.75(12)+0.25(22)=14.5$. The difference is $4.5$ thousand."
+      }
+    ]
+  },
+  "civil-inspection": {
+    "title": "Structural Condition Assessment and Inspection Decisions",
+    "outcome": "Quantify detection limits, interpret multiple tests and connect uncertain deterioration to inspection choices.",
+    "units": [
+      {
+        "id": "detection",
+        "title": "Estimating detection performance",
+        "source": "https://en.wikipedia.org/wiki/Sensitivity_and_specificity",
+        "lesson": "A reference assessment separates specimens with and without a defect. Sensitivity is the flagged fraction among confirmed defects. Specificity is the unflagged fraction among sound specimens. A scan flagging $45$ of $50$ defective specimens and $12$ of $150$ sound specimens has sensitivity $0.90$ and specificity $138/150=0.92$. Both estimates depend on the sampled severity range. Omitting small defects can make detection appear easier than in service.",
+        "cards": [
+          [
+            "Which reference group supplies the denominator for inspection sensitivity?",
+            "All specimens confirmed to have the defect."
+          ],
+          [
+            "How is an inspection’s false-positive rate related to its specificity?",
+            "It equals one minus specificity."
+          ]
+        ],
+        "task": "A reference study includes $80$ defective and $120$ sound samples. A scan flags $68$ defective and $18$ sound samples. Enter the arithmetic mean of sensitivity and specificity as a decimal.",
+        "answers": [
+          "0.85"
+        ],
+        "solution": "Sensitivity is $68/80=0.85$ and specificity is $(120-18)/120=0.85$. Their mean is $0.85$. This measure weights both reference groups equally."
+      },
+      {
+        "id": "odds",
+        "title": "Combining independent inspection evidence",
+        "source": "https://en.wikipedia.org/wiki/Likelihood_ratios_in_diagnostic_testing",
+        "lesson": "Convert a prior probability $p$ to odds $p/(1-p)$. A scan result multiplies the odds by its likelihood ratio, the probability of that result with a defect divided by its probability without one. A ratio of four changes odds $1:9$ to $4:9$, giving probability $4/13$. For multiple scans multiply ratios only if results are conditionally independent given either defect state, or use conditional ratios.",
+        "cards": [
+          [
+            "What ratio of result probabilities multiplies prior defect odds in a Bayesian inspection update?",
+            "Result probability with a defect divided by result probability without one."
+          ],
+          [
+            "How are posterior odds $O$ converted to a probability?",
+            "$O/(1+O)$."
+          ]
+        ],
+        "task": "Initial defect probability is $0.20$. Two scans have result likelihood ratios $6$ and $0.5$. Assume conditional independence under both defect states. Enter final defect probability rounded to three decimal places.",
+        "answers": [
+          "0.429"
+        ],
+        "solution": "Prior odds are $0.20/0.80=0.25$. Updated odds are $0.25(6)(0.5)=0.75$. Converting back gives $0.75/1.75\\approx0.429$. The second result weakens the first."
+      },
+      {
+        "id": "diameter",
+        "title": "Section loss from corrosion depth",
+        "source": "https://en.wikipedia.org/wiki/Corrosion",
+        "lesson": "Suppose a reinforcement coupon corrodes uniformly inward by radial depth $p$. Remaining diameter is $d-2p$ from original diameter $d$. Area retention is $(1-2p/d)^2$. For $d=20$ mm and $p=1$ mm the retained fraction is $0.81$. Thus a $10\\%$ reduction in diameter corresponds to $19\\%$ area loss. Local pits, bond changes and surrounding concrete damage are excluded from this coupon model.",
+        "cards": [
+          [
+            "How does uniform radial penetration $p$ alter the diameter of a circular steel coupon?",
+            "It reduces diameter by $2p$."
+          ],
+          [
+            "What geometric factor converts a remaining diameter fraction into a remaining circular area fraction?",
+            "Square the remaining diameter fraction."
+          ]
+        ],
+        "task": "A laboratory bar initially measures $24$ mm in diameter. A uniform corrosion model estimates $75\\%$ of its area remains. Enter radial penetration depth in mm rounded to two decimals.",
+        "answers": [
+          "1.61"
+        ],
+        "solution": "The retained diameter ratio is $\\sqrt{0.75}$. Radial penetration is $24(1-\\sqrt{0.75})/2\\approx1.61$ mm. Using area fraction as diameter fraction would overstate penetration."
+      },
+      {
+        "id": "loss",
+        "title": "A threshold for further investigation",
+        "source": "https://en.wikipedia.org/wiki/Decision_theory",
+        "lesson": "In a laboratory screening exercise, follow-up costs $C$ per specimen and perfectly resolves uncertainty. Leaving an actual defect unidentified incurs model loss $L$. At current defect probability $p$, expected loss without follow-up is $pL$. Under these assumptions follow-up has lower expected cost if $p>C/L$. With $C=10$ and $L=200$, the threshold is $0.05$. Real infrastructure decisions also face safety requirements outside this simplified cost model.",
+        "cards": [
+          [
+            "Which expected cost is assigned to an uninvestigated laboratory specimen with defect probability $p$ and missed-defect loss $L$?",
+            "$pL$."
+          ],
+          [
+            "How does a larger missed-defect loss affect the simple risk-neutral investigation threshold at fixed follow-up cost?",
+            "It lowers the threshold."
+          ]
+        ],
+        "task": "In a specimen study, follow-up always costs $12$ units and detects $80\\%$ of existing defects without other effects. Each remaining undetected defect costs $300$ units. Enter the break-even prior defect probability as a decimal.",
+        "answers": [
+          "0.05"
+        ],
+        "solution": "Without follow-up expected loss is $300p$. Follow-up costs $12+0.2(300)p$. Equality gives $240p=12$, so $p=0.05$. Imperfect detection reduces the benefit of follow-up."
+      }
+    ]
+  },
+  "civil-design": {
+    "title": "Integrated Water Infrastructure Design",
+    "outcome": "Reconcile hydraulic performance, geotechnical constraints and whole-life costs across scenarios.",
+    "units": [
+      {
+        "id": "allocation",
+        "title": "Storage lost to sediment",
+        "source": "https://en.wikipedia.org/wiki/Sedimentation",
+        "lesson": "A basin’s available flood storage depends on its condition at the start of a storm. Subtract occupied permanent volume and accumulated sediment from the gross volume if those terms are independently measured and disjoint. A $2000$ m³ basin with $350$ m³ permanent water and $150$ m³ sediment has $1500$ m³ free. Deposition can also change the outlet rating. Recheck the stage–storage curve when the shape changes.",
+        "cards": [
+          [
+            "Which basin capacity is available to absorb a new storm before accounting for outflow?",
+            "Unoccupied volume up to the permitted maximum stage."
+          ],
+          [
+            "What storage-accounting error occurs if a recent survey already includes sediment displacement and the sediment volume is deducted again?",
+            "Sediment displacement is counted twice."
+          ]
+        ],
+        "task": "Gross basin volume is $3000$ m³ above the original bed. Permanent water uses $400$ m³ excluding deposits. Sediment accumulates at $45$ m³/year. Enter the maximum whole years from clean condition retaining at least $2200$ m³ free storage.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The sediment allowance is $3000-400-2200=400$ m³. Dividing by $45$ gives $8.89$ years. At nine years the deposits would exceed the allowance."
+      },
+      {
+        "id": "seepage-load",
+        "title": "A hydraulic limit from uplift",
+        "source": "https://en.wikipedia.org/wiki/Buoyancy",
+        "lesson": "A water head difference $h$ across an impermeable horizontal base produces net uplift pressure $\\gamma_w h$ for uniform conditions and water unit weight $\\gamma_w$. Multiply by base area to compare uplift with a resisting weight. A $2$ m head across $25$ m² at $10$ kN/m³ creates $500$ kN upward. A basin that drains quickly can retain external groundwater head after internal water has fallen. Evaluate the empty condition separately.",
+        "cards": [
+          [
+            "What pressure difference corresponds to a uniform water head difference $h$ across a basin floor?",
+            "Water unit weight times head difference."
+          ],
+          [
+            "Which hydraulic situation can create high net floor uplift during basin operation?",
+            "Rapid internal drawdown while external groundwater remains high."
+          ]
+        ],
+        "task": "For a hypothetical horizontal base, resisting weight is $900$ kN, area $30$ m² and water unit weight $10$ kN/m³. Require model weight-to-uplift ratio at least $1.5$. Enter maximum uniform head difference in metres.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Allowed uplift is $900/1.5=600$ kN. Divide by $30(10)$ to obtain $2$ m. Nonuniform pore pressures would require area integration."
+      },
+      {
+        "id": "scenario",
+        "title": "Joint scenario frequencies",
+        "source": "https://en.wikipedia.org/wiki/Conditional_probability",
+        "lesson": "Rain intensity and downstream water level can be dependent. Estimate their joint frequency using conditional probability. If intense rain occurs in $20\\%$ of model years and a restricted outlet occurs in $30\\%$ of those intense years, both occur with probability $0.2(0.3)=0.06$. Multiplying two unconditional frequencies would imply independence. To estimate expected annual model loss, sum probability times consequence over mutually exclusive outcomes, retaining severe rare cases.",
+        "cards": [
+          [
+            "What probability multiplies intense-rain probability to give the joint probability of intense rain and outlet restriction?",
+            "Probability of outlet restriction conditional on intense rain."
+          ],
+          [
+            "How is expected annual loss aggregated over mutually exclusive exhaustive scenarios?",
+            "Sum each annual scenario probability times its loss."
+          ]
+        ],
+        "task": "A severe-storm year has probability $0.10$. In such years the outlet is restricted with probability $0.40$. Loss is $80$ thousand units with restriction and $20$ thousand without. Other years have zero loss. Enter expected annual loss in thousands.",
+        "answers": [
+          "4.4",
+          "4.40"
+        ],
+        "solution": "Condition on a severe year first. Its mean loss is $0.4(80)+0.6(20)=44$ thousand. Weighting by $0.10$ gives $4.4$ thousand annually."
+      },
+      {
+        "id": "staging",
+        "title": "Expansion under a future trigger",
+        "source": "https://en.wikipedia.org/wiki/Real_options_valuation",
+        "lesson": "A staged design buys flexibility by reserving space or connections for a later upgrade. A first stage costing $500$ thousand plus a $300$ thousand upgrade needed with probability $0.4$ in year five has expected present cost $500+0.4(300)/(1+r)^5$ thousand at real rate $r$. Include any up-front reservation cost and check that implementing the upgrade after the trigger still meets requirements during construction. Expected cost alone cannot guarantee acceptable interim performance.",
+        "cards": [
+          [
+            "Which probability weights a future contingent expansion cost in a risk-neutral present cost model?",
+            "The probability that the expansion trigger occurs."
+          ],
+          [
+            "What timing risk remains when a staged upgrade starts only after demand crosses a threshold?",
+            "Capacity may be insufficient during the upgrade lead time."
+          ]
+        ],
+        "task": "A full design costs $900$ thousand now. A staged option costs $700$ thousand now including reserved land, plus $484$ thousand in year two if triggered. At real discount $10\\%$, enter the trigger probability giving equal expected present costs.",
+        "answers": [
+          "0.5",
+          "0.50"
+        ],
+        "solution": "Conditional upgrade present value is $484/1.1^2=400$ thousand. Setting $700+400p=900$ gives $p=0.5$. The comparison assumes identical service in every scenario."
+      }
+    ]
+  },
+  "civil-thesis": {
+    "title": "Civil Engineering Research Synthesis and Validation",
+    "outcome": "Specify a site-level prediction study and assess uncertainty, calibration and transfer limits.",
+    "units": [
+      {
+        "id": "baseline",
+        "title": "A baseline-relative skill score",
+        "source": "https://en.wikipedia.org/wiki/Skill_score",
+        "lesson": "A prediction study needs a reproducible reference model available at prediction time. A skill score based on mean squared error is $S=1-MSE_{\\mathrm{model}}/MSE_{\\mathrm{base}}$ for a positive baseline error. Errors of $3$ and $5$ mm² give $S=0.4$. A negative value means the proposed model performs worse. If reference parameters are estimated using held-out sites, the comparison no longer represents genuine deployment.",
+        "cards": [
+          [
+            "What skill score corresponds to equal positive model and baseline mean squared errors?",
+            "Zero."
+          ],
+          [
+            "Which baseline condition makes the ratio-based mean squared error skill score undefined?",
+            "Baseline mean squared error equal to zero."
+          ]
+        ],
+        "task": "A bridge vibration predictor has held-out root mean squared error $3$ mm versus $5$ mm for a fixed baseline. Enter skill based on mean squared error as a decimal.",
+        "answers": [
+          "0.64"
+        ],
+        "solution": "Square the reported root errors before forming the ratio. Skill is $1-3^2/5^2=1-9/25=0.64$."
+      },
+      {
+        "id": "calibration",
+        "title": "Testing interval coverage and width",
+        "source": "https://en.wikipedia.org/wiki/Prediction_interval",
+        "lesson": "For an interval forecast, empirical coverage counts outcomes lying within their predicted intervals. If $45$ of $50$ held-out observations fall inside nominal $90\\%$ intervals, observed coverage is $0.90$. Very wide intervals can inflate this fraction, so report typical width and investigate coverage by load or site type. An acceptable overall percentage can conceal undercoverage for lightweight structures. Small subgroups also create considerable uncertainty in observed rates.",
+        "cards": [
+          [
+            "What quantity estimates empirical prediction interval coverage?",
+            "The fraction of evaluated outcomes inside their predictive intervals."
+          ],
+          [
+            "Which companion measure reveals whether high interval coverage comes from uninformatively broad predictions?",
+            "Prediction interval width."
+          ]
+        ],
+        "task": "A validation set has $100$ site outcomes, with $92$ inside their intervals. Of $80$ conventional sites, $77$ are covered. Enter observed coverage for the other sites as a percentage without a percent sign.",
+        "answers": [
+          "75"
+        ],
+        "solution": "The other group contains $20$ sites and $92-77=15$ covered outcomes. Its coverage is $15/20=75\\%$, substantially lower than the pooled rate."
+      },
+      {
+        "id": "resampling",
+        "title": "Resampling whole sites",
+        "source": "https://en.wikipedia.org/wiki/Bootstrap_(statistics)",
+        "lesson": "A cluster bootstrap resamples independent sites with replacement and retains all dependent observations belonging to each selected site. Recompute the predefined statistic for each bootstrap sample to estimate its sampling variation. For site mean errors $1,2,6$ mm, a resample selecting the first site twice and the third once gives $(1+1+6)/3=2.67$ mm. Repeated sites carry repeated weight. Very few independent sites limit the range of plausible resamples.",
+        "cards": [
+          [
+            "Which units should be sampled with replacement in a site-cluster bootstrap?",
+            "Whole independent sites with their associated observations."
+          ],
+          [
+            "How is a site selected twice represented in a bootstrap estimate?",
+            "It contributes twice with its observations intact."
+          ]
+        ],
+        "task": "Four sites have signed prediction biases $-2,1,3,6$ mm. A cluster bootstrap draw selects sites $2,2,3,4$. Enter the equally site-weighted mean signed bias of this draw in mm.",
+        "answers": [
+          "2.75"
+        ],
+        "solution": "Use the selected sites with multiplicity. Their mean is $(1+1+3+6)/4=2.75$ mm. The omitted site contributes nothing to this replicate."
+      },
+      {
+        "id": "transfer",
+        "title": "Adjusting an evaluation to a target population",
+        "source": "https://en.wikipedia.org/wiki/Covariate_shift",
+        "lesson": "Deployment may involve a different mix of bridge types than the validation set. If conditional error distributions transfer within each type, weight type-specific mean errors by target proportions. Lightweight and heavy sites with errors $5$ and $2$ mm at target shares $0.2$ and $0.8$ give $2.6$ mm. This adjustment cannot estimate error for a type absent from the sample. Unmeasured site differences can also invalidate the transfer assumption.",
+        "cards": [
+          [
+            "Which proportions weight type-specific validation errors for a target-population estimate?",
+            "The target population’s type proportions."
+          ],
+          [
+            "What transfer assumption supports reweighting errors by observed bridge type?",
+            "The conditional error distribution within each type remains applicable in the target population."
+          ]
+        ],
+        "task": "A field study has equal numbers of two structure types with mean absolute errors $2$ and $8$ mm. The intended deployment has $75\\%$ of the first type and $25\\%$ of the second. Enter the target-weighted mean absolute error in mm.",
+        "answers": [
+          "3.5",
+          "3.50"
+        ],
+        "solution": "Using deployment weights gives $0.75(2)+0.25(8)=3.5$ mm. The balanced validation average of $5$ mm refers to the study mix."
+      }
+    ]
+  },
+  "civil-water": {
+    "title": "Environmental Engineering and Water Quality",
+    "outcome": "Balance water and pollutant loads through storage, settling and treatment models.",
+    "units": [
+      {
+        "id": "demand",
+        "title": "Sizing daily supply volumes",
+        "source": "https://en.wikipedia.org/wiki/Water_supply",
+        "lesson": "Start with delivered demand and account for losses at the correct boundary. If a fraction $f$ of inflow is lost before delivery, delivered volume is $(1-f)$ times supply. A district needing $900$ m³/day with losses of $10\\%$ of input therefore needs $1000$ m³/day. Simply adding ten percent of delivered demand would undersupply it. Hourly peaks require a separate demand profile or storage analysis.",
+        "cards": [
+          [
+            "Which volume is the denominator of a water loss fraction specified as a share of system input?",
+            "Total volume entering the system."
+          ],
+          [
+            "How is supply calculated from delivered demand $D$ and input loss fraction $f$?",
+            "$D/(1-f)$."
+          ]
+        ],
+        "task": "A service area delivers $140$ litres per person per day to $6000$ people. Losses consume $16\\%$ of incoming water. Enter required supply in m³/day.",
+        "answers": [
+          "1000"
+        ],
+        "solution": "Delivered demand is $840000$ L/day or $840$ m³/day. This represents $84\\%$ of supply, so input is $840/0.84=1000$ m³/day."
+      },
+      {
+        "id": "residence",
+        "title": "Storage and residence time",
+        "source": "https://en.wikipedia.org/wiki/Residence_time",
+        "lesson": "Nominal hydraulic residence time is water volume $V$ divided by steady throughput $Q$. A $600$ m³ tank passing $150$ m³/h has nominal residence time four hours. In an ideal plug-flow model each parcel traverses the tank in that time. In a fully mixed tank some new water exits quickly while some remains much longer. Inactive storage can reduce the effective volume participating in flow.",
+        "cards": [
+          [
+            "What quotient defines nominal hydraulic residence time?",
+            "Stored water volume divided by volumetric throughput."
+          ],
+          [
+            "Which ideal flow model gives every water parcel the same transit time?",
+            "Plug flow."
+          ]
+        ],
+        "task": "A basin contains $1200$ m³ but $15\\%$ is hydraulically inactive. At steady throughput $85$ m³/h, enter nominal residence time based on active volume in hours.",
+        "answers": [
+          "12"
+        ],
+        "solution": "Active volume is $1200(0.85)=1020$ m³. Dividing by $85$ m³/h gives $12$ hours."
+      },
+      {
+        "id": "settling",
+        "title": "An ideal settling basin",
+        "source": "https://en.wikipedia.org/wiki/Sedimentation_(water_treatment)",
+        "lesson": "A small discrete particle settling at constant speed $v_s$ falls distance $v_st$ in time $t$. In an ideal horizontal basin of plan area $A$, depth $H$ and throughput $Q$, available time is $AH/Q$. Settling from the surface to the bottom requires $v_s\\ge Q/A$. For $Q=300$ m³/h and $A=150$ m² the threshold is $2$ m/h. Depth cancels under these assumptions. Turbulence or short circuits can invalidate the estimate.",
+        "cards": [
+          [
+            "What ratio defines the surface overflow rate of a settling basin?",
+            "Volume flow rate divided by horizontal plan area."
+          ],
+          [
+            "How does increasing depth alone affect the ideal discrete settling threshold at fixed plan area and discharge?",
+            "The threshold stays unchanged."
+          ]
+        ],
+        "task": "A rectangular ideal settling tank handles $216$ m³/h at width $8$ m. Target particles settle at $1.5$ m/h. Enter minimum tank length in metres for capture from the surface.",
+        "answers": [
+          "18"
+        ],
+        "solution": "Required area is $216/1.5=144$ m². Dividing by width gives $144/8=18$ m."
+      },
+      {
+        "id": "decay",
+        "title": "A mixed tank with first-order removal",
+        "source": "https://en.wikipedia.org/wiki/Continuous_stirred-tank_reactor",
+        "lesson": "In a well-mixed basin the outlet concentration equals the internal concentration $C$. First-order removal consumes mass at rate $kVC$, where $k$ is a rate constant and $V$ active volume. With steady flow $Q$ and inlet concentration $C_i$, balance gives $QC_i=QC+kVC$. Hence $C=C_i/(1+kV/Q)$. A residence time of three hours and $k=1$ h⁻¹ leave one quarter of the inlet concentration.",
+        "cards": [
+          [
+            "Which concentration represents a completely mixed tank’s outlet?",
+            "The concentration throughout the tank."
+          ],
+          [
+            "How is first-order removal rate related to the current mass of solute?",
+            "It equals the rate constant times the mass present."
+          ]
+        ],
+        "task": "A steady mixed tank receives $40$ m³/h at $24$ mg/L. First-order removal has $k=0.5$ h⁻¹. Enter active volume in m³ to obtain $8$ mg/L at the outlet.",
+        "answers": [
+          "160"
+        ],
+        "solution": "The concentration ratio requires $1+kV/Q=24/8=3$. Thus $V=2Q/k=2(40)/0.5=160$ m³."
+      }
+    ]
+  },
+  "civil-steel": {
+    "title": "Steel Structures and Connections",
+    "outcome": "Compare idealized steel failure mechanisms in tension members, columns, beams and joints.",
+    "units": [
+      {
+        "id": "net-section",
+        "title": "Yielding and rupture in a tie",
+        "source": "https://en.wikipedia.org/wiki/Structural_steel",
+        "lesson": "A plate of width $b$ and thickness $t$ has gross area $bt$. Holes reduce the section available for rupture. Across one straight line of holes, subtract their total diameter from width before multiplying by thickness. For $b=100$ mm, $t=8$ mm and two $15$ mm holes, net area is $560$ mm². Compare gross area times yield stress with net area times ultimate stress as separate nominal limits, omitting code factors and shear lag.",
+        "cards": [
+          [
+            "Which plate area enters a simple gross yielding calculation?",
+            "The full area before hole deductions."
+          ],
+          [
+            "What hole deduction applies across one straight rupture line in a uniform plate?",
+            "Total intercepted hole diameter multiplied by plate thickness."
+          ]
+        ],
+        "task": "A $120$ mm wide, $10$ mm thick plate has two $20$ mm holes on one critical section. Yield and ultimate stresses are $250$ and $350$ MPa. Ignoring factors and shear lag, enter the smaller nominal force in kN.",
+        "answers": [
+          "280"
+        ],
+        "solution": "Gross yielding gives $1200(250)=300000$ N. Net rupture gives $(120-40)(10)(350)=280000$ N. The lower limit is $280$ kN."
+      },
+      {
+        "id": "euler",
+        "title": "Ideal column instability",
+        "source": "https://en.wikipedia.org/wiki/Euler%27s_critical_load",
+        "lesson": "A straight elastic pin-ended column can bend laterally under axial compression. For bending rigidity $EI$ and effective length $L_e$, the Euler prediction is $P_e=\\pi^2 EI/L_e^2$. A column with $EI=2000$ kN·m² and $L_e=5$ m has $P_e\\approx790$ kN. Halving length quadruples this prediction. Compare it with the force for yielding because a short steel member may leave the elastic range before Euler buckling.",
+        "cards": [
+          [
+            "What kind of instability does the Euler column formula predict?",
+            "Elastic lateral buckling under axial compression."
+          ],
+          [
+            "Which material assumption fails when Euler stress exceeds the proportional limit?",
+            "Linear elastic material behaviour."
+          ]
+        ],
+        "task": "An ideal column has Euler load $600$ kN. Bracing reduces effective length to $75\\%$ of its former value. Gross yielding begins at $950$ kN. Enter the lower of the two new idealized limits in kN.",
+        "answers": [
+          "950"
+        ],
+        "solution": "Euler load rises to $600/0.75^2\\approx1067$ kN. The yield estimate of $950$ kN is lower. Real column imperfections require further analysis."
+      },
+      {
+        "id": "plastic",
+        "title": "Plastic bending of a compact rectangle",
+        "source": "https://en.wikipedia.org/wiki/Plastic_moment",
+        "lesson": "In a fully plastic symmetric section under pure bending, one half carries yield stress in compression and the other half in tension. A rectangle of width $b$ and depth $h$ has force magnitude $f_y bh/2$ in each half with centroids $h/2$ apart. The plastic moment is therefore $M_p=f_y bh^2/4$. The first-yield moment is $f_y bh^2/6$. The ratio $1.5$ assumes sufficient ductility and no premature instability.",
+        "cards": [
+          [
+            "Which force condition locates the plastic neutral axis under pure bending?",
+            "Tensile and compressive resultants balance."
+          ],
+          [
+            "What is the plastic shape factor of a homogeneous rectangular section in bending?",
+            "$1.5$."
+          ]
+        ],
+        "task": "A stable compact rectangular steel section has $b=80$ mm, $h=150$ mm and $f_y=300$ MPa. Enter the difference between fully plastic and first-yield moments in kN·m.",
+        "answers": [
+          "45"
+        ],
+        "solution": "Plastic moment is $300(80)(150)^2/4=135$ million N·mm. First yield occurs at $90$ million N·mm, leaving $45$ kN·m between the two."
+      },
+      {
+        "id": "bolt-group",
+        "title": "Direct shear and plate bearing",
+        "source": "https://en.wikipedia.org/wiki/Bolted_joint",
+        "lesson": "An ideal concentric joint of $n$ equal bolts shares load $P$ as $P/n$ per bolt. A single shear plane of area $A_b$ carries average stress $P/(nA_b)$. Plate bearing instead averages force over projected contact area $dt$ for diameter $d$ and thickness $t$. A $12$ kN bolt force on a $20$ mm diameter through $8$ mm plate gives $75$ MPa bearing stress. Eccentric loading changes the distribution.",
+        "cards": [
+          [
+            "Which area gives the nominal plate bearing stress at a round bolt?",
+            "Bolt diameter times connected plate thickness."
+          ],
+          [
+            "What load placement permits direct equal sharing in an ideal symmetric bolt group?",
+            "A load through the group centroid."
+          ]
+        ],
+        "task": "Four equal $16$ mm bolts transfer a centred $96$ kN load through a $10$ mm plate. Enter nominal average bearing stress on that plate in MPa.",
+        "answers": [
+          "150"
+        ],
+        "solution": "Each bolt transmits $96000/4=24000$ N. Projected area is $16(10)=160$ mm² per bolt. Dividing gives $150$ MPa."
+      }
+    ]
+  },
+  "civil-roads": {
+    "title": "Transport Infrastructure and Geometric Design",
+    "outcome": "Analyze road alignment, stopping models and cumulative pavement loading under stated assumptions.",
+    "units": [
+      {
+        "id": "horizontal",
+        "title": "Geometry of a circular bend",
+        "source": "https://en.wikipedia.org/wiki/Circular_arc",
+        "lesson": "A simple horizontal curve connects two straight tangents with a circular arc of radius $R$. Direction changes by central angle $\\Delta$ in radians, giving arc length $R\\Delta$. Each tangent point lies distance $R\\tan(\\Delta/2)$ from the tangent intersection. At $R=150$ m and $\\Delta=60^\\circ$, arc length is $50\\pi$ m and tangent distance is about $86.6$ m. Stationing follows the arc rather than the two straight extensions.",
+        "cards": [
+          [
+            "Which angle units make arc length equal to radius times central angle?",
+            "Radians."
+          ],
+          [
+            "How far from the tangent intersection is a circular curve’s tangent point for radius $R$ and deflection $\\Delta$?",
+            "$R\\tan(\\Delta/2)$."
+          ]
+        ],
+        "task": "A route begins a circular bend at station $420$ m. Radius is $180$ m and deflection is $45^\\circ$. Enter the end station in metres to one decimal place.",
+        "answers": [
+          "561.4"
+        ],
+        "solution": "Convert $45^\\circ$ to $\\pi/4$ radians. The curve adds $180\\pi/4\\approx141.37$ m to station $420$, giving $561.4$ m."
+      },
+      {
+        "id": "lateral",
+        "title": "Balancing lateral acceleration",
+        "source": "https://en.wikipedia.org/wiki/Superelevation",
+        "lesson": "A vehicle moving at speed $v$ around radius $R$ requires inward acceleration $v^2/R$. In a simplified small-angle road model, cross slope $e$ and lateral friction ratio $f$ provide $e+f\\approx v^2/(gR)$ for gravitational acceleration $g$. At $20$ m/s, $R=250$ m and $g=10$ m/s², combined demand is $0.16$. A cross slope of $0.06$ leaves $0.10$ for friction. Local design limits require separate evidence.",
+        "cards": [
+          [
+            "Which acceleration must road banking and tyre friction provide on a constant-radius curve?",
+            "Inward centripetal acceleration $v^2/R$."
+          ],
+          [
+            "How does doubling speed affect combined lateral demand at unchanged curve radius?",
+            "It quadruples demand."
+          ]
+        ],
+        "task": "A classroom model gives radius $300$ m, cross slope $0.04$ and required friction ratio $0.08$. Use $g=10$ m/s². Enter the corresponding speed in m/s rounded to one decimal place.",
+        "answers": [
+          "19.0",
+          "19"
+        ],
+        "solution": "The combined ratio is $0.12$. Therefore $v=\\sqrt{0.12(10)(300)}=\\sqrt{360}\\approx19.0$ m/s."
+      },
+      {
+        "id": "stopping",
+        "title": "Two stages of stopping distance",
+        "source": "https://en.wikipedia.org/wiki/Stopping_sight_distance",
+        "lesson": "Suppose a vehicle continues at initial speed $v$ for response time $t_r$ and then decelerates at constant magnitude $a$ on level ground. The two distances sum to $vt_r+v^2/(2a)$. At $15$ m/s with $2$ s response and $3$ m/s² deceleration, the stages cover $30$ and $37.5$ m. The braking term grows faster with speed. This ideal calculation excludes changing grade and surface conditions.",
+        "cards": [
+          [
+            "How does response distance depend on vehicle speed at fixed response time?",
+            "It is directly proportional to speed."
+          ],
+          [
+            "Which stopping distance term is quadratic in initial speed under constant deceleration?",
+            "The braking distance."
+          ]
+        ],
+        "task": "In a level-road model a vehicle travels at $72$ km/h, responds for $1.5$ seconds and brakes at $4$ m/s². Enter total model stopping distance in metres.",
+        "answers": [
+          "80"
+        ],
+        "solution": "Speed is $72/3.6=20$ m/s. Response adds $20(1.5)=30$ m and braking adds $20^2/8=50$ m, totalling $80$ m."
+      },
+      {
+        "id": "pavement",
+        "title": "Equivalent axle repetitions",
+        "source": "https://en.wikipedia.org/wiki/Equivalent_single_axle_load",
+        "lesson": "For a simplified pavement comparison, assign an axle load $P$ a damage weight $(P/P_0)^4$ relative to reference load $P_0$. Multiplying repetitions by that weight gives equivalent reference passes. Two hundred passes at $1.5P_0$ contribute $200(1.5)^4=1012.5$ equivalent passes. The exponent is empirical and can vary by pavement and distress mechanism. Replacing a load spectrum by its average can hide disproportionate effects of heavy axles.",
+        "cards": [
+          [
+            "What quantity do equivalent axle repetitions express?",
+            "The number of reference axle passes with the same modelled damage."
+          ],
+          [
+            "How does a doubled axle load alter per-pass damage under a fourth-power model?",
+            "It multiplies damage by sixteen."
+          ]
+        ],
+        "task": "A model pavement receives $800$ axle passes at the reference load and $1600$ at half that load. Under the fourth-power rule, enter total equivalent reference passes.",
+        "answers": [
+          "900"
+        ],
+        "solution": "The half-load passes each count as $(1/2)^4=1/16$. They contribute $100$ equivalent passes. Together with the full-load passes the total is $900$."
+      }
+    ]
+  },
+  "civil-redundancy": {
+    "title": "Indeterminate Structures and Frame Analysis",
+    "outcome": "Recover redundant forces and joint rotations from equilibrium and deformation compatibility.",
+    "units": [
+      {
+        "id": "counting",
+        "title": "Counting planar frame redundants",
+        "source": "https://en.wikipedia.org/wiki/Static_indeterminacy",
+        "lesson": "For a stable connected planar rigid frame with $m$ members, $j$ joints and $r$ external reaction components, no internal releases and independent equilibrium equations, static indeterminacy is $3m+r-3j$. Each member introduces three independent end actions after member equilibrium. A portal of three members with four joints and two fixed bases gives $9+6-12=3$. The count cannot detect every geometric mechanism, so inspect stability separately.",
+        "cards": [
+          [
+            "How many independent scalar equilibrium equations belong to one planar rigid joint?",
+            "Three."
+          ],
+          [
+            "What does the degree of static indeterminacy count in a stable frame?",
+            "Independent force unknowns beyond those obtainable from equilibrium alone."
+          ]
+        ],
+        "task": "A stable planar rigid frame without releases has five members, six joints and nine support reaction components. Assume independent equilibrium equations. Enter its static indeterminacy as an integer.",
+        "answers": [
+          "6",
+          "six"
+        ],
+        "solution": "The count is $3(5)+9-3(6)=6$. Six additional independent deformation conditions are needed in a force formulation."
+      },
+      {
+        "id": "rotation",
+        "title": "Rotational stiffness at a joint",
+        "source": "https://en.wikipedia.org/wiki/Slope_deflection_method",
+        "lesson": "A prismatic elastic beam with fixed far end and no joint translation develops near-end moment $4EI\\theta/L$ when the near end rotates by $\\theta$. Here $EI$ is bending rigidity and $L$ span. For $EI=6000$ kN·m² and $L=4$ m, rotational stiffness is $6000$ kN·m/rad. A rotation of $0.002$ rad requires $12$ kN·m. A hinged far end permits extra motion and lowers the factor from four to three.",
+        "cards": [
+          [
+            "What is near-end rotational stiffness of a prismatic beam with fixed far end and no joint translation?",
+            "$4EI/L$."
+          ],
+          [
+            "How does releasing far-end rotation affect the near-end stiffness factor for a nonsway beam?",
+            "It reduces the factor from four to three."
+          ]
+        ],
+        "task": "A prismatic beam of $EI=8000$ kN·m² and span $6$ m has a hinged far end and no joint translation. Enter near-end moment magnitude in kN·m for imposed rotation $0.003$ rad.",
+        "answers": [
+          "12"
+        ],
+        "solution": "The near-end stiffness is $3(8000)/6=4000$ kN·m/rad. Multiplying by $0.003$ rad gives $12$ kN·m."
+      },
+      {
+        "id": "distribution",
+        "title": "Balancing a rigid joint",
+        "source": "https://en.wikipedia.org/wiki/Moment_distribution_method",
+        "lesson": "Members meeting at a rigid joint share its rotation. Balancing an unopposed joint moment therefore allocates resisting moments in proportion to member rotational stiffnesses. For near-end stiffnesses $2$ and $6$ in common units, the first share is $2/(2+6)=0.25$. A clockwise imbalance of $40$ kN·m requires counterclockwise increments $10$ and $30$ kN·m. The increments must sum to the negative imbalance.",
+        "cards": [
+          [
+            "What is a member’s moment distribution factor at a rigid joint?",
+            "Its rotational stiffness divided by total connected rotational stiffness."
+          ],
+          [
+            "Which signed sum must the moment corrections at an unbalanced joint equal?",
+            "The negative of the current moment imbalance."
+          ]
+        ],
+        "task": "Three members have joint stiffnesses in ratio $2:3:5$. With clockwise positive, the unbalanced moment is $-60$ kN·m. Enter the signed moment correction in kN·m for the middle member.",
+        "answers": [
+          "18"
+        ],
+        "solution": "Total required correction is $+60$ kN·m and the middle factor is $3/10$. Its contribution is $+18$ kN·m."
+      },
+      {
+        "id": "carry",
+        "title": "Carry-over between supports",
+        "source": "https://en.wikipedia.org/wiki/Moment_distribution_method",
+        "lesson": "A near-end rotation of an unloaded prismatic beam with fixed far end and no sidesway induces end moments $4EI\\theta/L$ and $2EI\\theta/L$, using clockwise positive at both ends. The far-end increment is half the near-end increment with the same sign. A near correction of $-24$ kN·m carries $-12$ kN·m to the restrained end. If the far joint is later released to rotate, rebalance it. An ideal hinged end cannot retain a moment.",
+        "cards": [
+          [
+            "What is the carry-over factor to a fixed far end for a prismatic nonsway member?",
+            "One half."
+          ],
+          [
+            "What moment increment can be retained at an ideal hinged far end?",
+            "Zero."
+          ]
+        ],
+        "task": "A clockwise imbalance of $48$ kN·m is corrected at a joint. A beam takes distribution factor $0.6$ and has a fixed far end. With clockwise positive at each end, enter the carried moment increment in kN·m.",
+        "answers": [
+          "-14.4"
+        ],
+        "solution": "The near-end correction is $-48(0.6)=-28.8$ kN·m. Carry half to the fixed end, giving $-14.4$ kN·m."
       }
     ]
   }

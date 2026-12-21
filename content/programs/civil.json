@@ -828,5 +828,128 @@
     ],
     "task": "Five independent new bridges give reductions in mean absolute error of $-1,1,2,3,5\\,\\mathrm{mm}$, with $1,1,1,1,100$ paired records respectively. Positive favours the new model. Compare a pooled claim with an equal-bridge estimate. Assume normally distributed site differences, use $t^*=2.776$ for a $95\\%$ interval and judge a claimed positive population mean. Specify one check needed for reproducibility.",
     "solution": "Pooling records gives $(-1+1+2+3+500)/104\\approx4.86\\,\\mathrm{mm}$. The bridge mean is $2\\,\\mathrm{mm}$. Squared deviations sum to $20\\,\\mathrm{mm^2}$, so $s^2=20/4=5\\,\\mathrm{mm^2}$ and the standard error is $1\\,\\mathrm{mm}$. The interval $[-0.776,4.776]\\,\\mathrm{mm}$ includes zero. A positive population mean remains uncertain. Archive the bridge assignments and check that no held-out identifier occurs in any fitting or tuning file."
+  },
+  {
+    "id": "civil-water",
+    "title": "A Water Quality Balance at a Confluence",
+    "semester": 4,
+    "requires": [
+      "civil-head",
+      "chemistry"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Mass_balance",
+    "lesson": "When two streams mix fully without reaction or storage, the outgoing solute mass rate equals the sum entering. With flow rates $Q_i$ and concentrations $C_i$, the mixed concentration is $(Q_1C_1+Q_2C_2)/(Q_1+Q_2)$. A stream of $6$ L/s at $20$ mg/L joining $2$ L/s at $4$ mg/L gives $128$ mg/s in $8$ L/s, or $16$ mg/L. Before mixing is complete, local readings may differ.",
+    "cards": [
+      [
+        "What product gives solute mass rate from concentration and water discharge?",
+        "Concentration times volume flow rate."
+      ],
+      [
+        "Which weighting gives mixed concentration at a conservative two-stream confluence?",
+        "Flow weighting of the entering concentrations."
+      ],
+      [
+        "What bounds the fully mixed concentration of a conservative solute from two positive inflows?",
+        "The smaller and larger inlet concentrations."
+      ],
+      [
+        "What condition lets a single local sample represent the mixed cross-section without a spatial correction?",
+        "Uniform concentration across the section."
+      ]
+    ],
+    "task": "A model stream carries $12$ L/s at $9$ mg/L. A tributary carries $3$ L/s at an unknown concentration. Fully mixed water reads $12$ mg/L. Infer the tributary concentration and predict the final concentration if tributary flow doubles with unchanged source concentrations.",
+    "solution": "Outgoing rate is $180$ mg/s and the main stream supplies $108$ mg/s. Thus the tributary brings $72/3=24$ mg/L. Doubling tributary flow gives $(108+6\\cdot24)/18=14$ mg/L, between the original mixture and tributary concentrations."
+  },
+  {
+    "id": "civil-steel",
+    "title": "Built-Up Steel Column Slenderness",
+    "semester": 5,
+    "requires": [
+      "civil-flexure"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Slenderness_ratio",
+    "lesson": "A column’s radius of gyration about a bending axis is $r=\\sqrt{I/A}$ for second moment $I$ and area $A$. Slenderness is effective length $KL$ divided by $r$. A member $3000$ mm long with $K=1$ and $r=30$ mm has slenderness $100$. Bracing that halves the effective length halves this value in the braced direction. Check both axes because the longest effective length need not accompany the smallest radius.",
+    "cards": [
+      [
+        "How is a steel section’s radius of gyration defined about a given axis?",
+        "The square root of second moment of area divided by area."
+      ],
+      [
+        "Which length belongs in the numerator of column slenderness?",
+        "Effective buckling length for the direction considered."
+      ],
+      [
+        "What dimension does column slenderness have?",
+        "It is dimensionless."
+      ],
+      [
+        "Which axis gives smaller elastic buckling stress for an isotropic column with unequal slenderness ratios?",
+        "The axis with greater slenderness."
+      ]
+    ],
+    "task": "A model column has radii of gyration $60$ and $30$ mm. Its effective lengths are $4800$ and $3000$ mm respectively. Compare slenderness values. If an added brace halves only the second effective length, which direction controls elastic buckling?",
+    "solution": "The original ratios are $4800/60=80$ and $3000/30=100$, so the second controls. The new ratios are $80$ and $50$. The first now controls even though it has the larger radius of gyration."
+  },
+  {
+    "id": "civil-roads",
+    "title": "A Parabolic Vertical Curve",
+    "semester": 5,
+    "requires": [
+      "civil-survey",
+      "civil-earthworks"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Vertical_curve",
+    "lesson": "A vertical road curve can vary grade linearly from $g_1$ to $g_2$ over length $L$. At horizontal distance $x$ from its start, grade is $g_1+(g_2-g_1)x/L$. Integrating gives elevation change $g_1x+(g_2-g_1)x^2/(2L)$ for grades expressed as decimals. A $200$ m curve going from $+3\\%$ to $-1\\%$ has a crest where $0.03-0.04x/200=0$, at $150$ m.",
+    "cards": [
+      [
+        "Which quantity changes linearly along a simple parabolic road profile?",
+        "Longitudinal grade."
+      ],
+      [
+        "What grade marks a smooth interior high point of a road profile?",
+        "Zero grade."
+      ],
+      [
+        "How is elevation change obtained from grade varying with horizontal distance?",
+        "Integrate grade over horizontal distance."
+      ],
+      [
+        "What must happen to grade sign across a smooth interior crest?",
+        "It changes from positive to negative."
+      ]
+    ],
+    "task": "A curve of length $120$ m starts at elevation $50$ m, with grades $+2\\%$ and $-4\\%$. Locate the crest and compute its elevation and the end elevation. Explain why the crest is displaced from the midpoint.",
+    "solution": "Zero grade occurs at $x=120(0.02/0.06)=40$ m. The triangular positive grade area gives rise $40(0.02)/2=0.4$ m to elevation $50.4$ m. Average grade over the whole curve is $-0.01$, giving end elevation $48.8$ m. The unequal end slopes put the sign change before mid-length."
+  },
+  {
+    "id": "civil-redundancy",
+    "title": "Compatibility at a Prop",
+    "semester": 6,
+    "requires": [
+      "civil-flexure",
+      "civil-moments"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Statically_indeterminate",
+    "lesson": "A propped cantilever cannot be solved by rigid-body equilibrium alone. Remove the vertical prop, calculate the free downward displacement $\\delta_0$ at its location, then apply upward force $R$. If unit upward force produces upward displacement $f$, a rigid unyielding prop imposes $\\delta_0-fR=0$. With $\\delta_0=8$ mm and $f=0.5$ mm/kN, $R=16$ kN. The released beam must remain stable.",
+    "cards": [
+      [
+        "What is a redundant reaction in the structural force method?",
+        "An unknown support force released to form a stable primary structure."
+      ],
+      [
+        "What does a direct flexibility coefficient measure?",
+        "Displacement per unit force at the same coordinate."
+      ],
+      [
+        "Which displacement condition applies at an unyielding vertical prop in contact?",
+        "Vertical displacement is zero."
+      ],
+      [
+        "What property permits superposing displacement from applied loads and the redundant reaction?",
+        "Linear structural response."
+      ]
+    ],
+    "task": "A released beam sags $9$ mm at its prop. Its upward flexibility there is $0.3$ mm/kN. Find the upward reaction if the support settles $3$ mm. Would a prop that can only push remain effective after $12$ mm settlement?",
+    "solution": "Matching settlement gives $9-0.3R=3$, hence $R=20$ kN. A $12$ mm settlement would formally require $R=-10$ kN. A push-only prop instead loses contact, leaving the free deflection of $9$ mm and a $3$ mm gap."
   }
 ]

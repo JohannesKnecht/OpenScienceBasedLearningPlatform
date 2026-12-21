@@ -1,0 +1,225 @@
+{
+  "data-sampling": [
+    {
+      "title": "A weighted census of shop traffic",
+      "targets": [
+        "inclusion",
+        "finite"
+      ],
+      "task": "A city has six shops with known fixed daily visitor counts $5,8,12,15,20,30$. A pilot survey draws two distinct shops uniformly without replacement. For a sample containing the shops with $8$ and $20$ visits, estimate the city total using inclusion probabilities. Prove the estimator is unbiased and compute its actual sampling variance from the finite population. Compare with ignoring the finite population correction.",
+      "checks": [
+        "Each shop has chance $2/6=1/3$ of selection. The weighted estimate is $3(8+20)=84$ visits. The actual total is $90$. An individual sample can give an error even when the procedure is unbiased.",
+        "For fixed shop count $y_i$, expected weighted contribution is $(1/3)(3y_i)=y_i$. Summing gives expectation $90$. Population mean is $15$ and squared deviations sum to $100+49+9+0+25+225=408$. With divisor five this gives $S^2=81.6$.",
+        "The total estimate equals six times the sample mean. Its variance is $36(1-2/6)81.6/2=979.2$ visits squared. Dropping the correction yields $1468.8$ visits squared. That calculation ignores the reduction from sampling a third of all shops without replacement."
+      ]
+    },
+    {
+      "title": "The cost of incomplete participation",
+      "targets": [
+        "response",
+        "bounds"
+      ],
+      "task": "A study invites all $200$ members of a club. Of $80$ daytime members, $60$ respond and $36$ say yes. Of $120$ evening members, $40$ respond and $12$ say yes. Estimate the club yes share under equal response behavior within membership groups. Give the widest defensible range without that assumption. Could a strict majority favor the proposal even if no missing daytime member says yes?",
+      "checks": [
+        "The response factors are $80/60=4/3$ and $120/40=3$. The adjusted count is $36(4/3)+12(3)=84$, giving $0.42$. This relies on respondents representing the missing members within each group. Using $48/100$ unweighted changes the group mix.",
+        "The observed yes count is $48$ and $100$ answers are missing. Thus the population share lies in $[48/200,148/200]=[0.24,0.74]$. Both endpoints are attainable.",
+        "A strict majority requires at least $101$ yes answers. With zero additional daytime supporters, $53$ of the $80$ missing evening members suffice. The survey alone cannot rule that out."
+      ]
+    },
+    {
+      "title": "A port survey with incomplete cargo checks",
+      "targets": [
+        "inclusion",
+        "finite",
+        "response",
+        "bounds"
+      ],
+      "task": "A port receives $300$ small vessels and $100$ large vessels during a month. Inspectors independently draw simple random samples without replacement of $30$ small and $25$ large vessels. For a binary indicator of a documentation error, the small-vessel sample has $4$ confirmed errors among $24$ observed outcomes. The large-vessel sample has $8$ errors among $20$ observed outcomes. All other selected records are missing their indicator.",
+      "parts": [
+        {
+          "prompt": "Compute each vessel type’s inclusion probability and design weight. Why would the observed error count divided by $44$ be an unsuitable population estimator in general?",
+          "solution": "Probabilities are $30/300=0.1$ and $25/100=0.25$, with design weights ten and four. The respondent ratio $12/44$ assigns large vessels weight $20/44$ instead of their population share $100/400$. An unequal mix matters if group rates differ."
+        },
+        {
+          "prompt": "Assume within each vessel type that observed cases represent all sampled cases. Compute the response-adjusted estimate of the port’s error total and proportion.",
+          "solution": "Response fractions are both $0.8$. Adjusted weights are $10/0.8=12.5$ and $4/0.8=5$. The estimated total is $4(12.5)+8(5)=90$ errors, so the estimated proportion is $90/400=0.225$. Equivalently, apply each respondent rate to its vessel population."
+        },
+        {
+          "prompt": "Drop the response assumption. Bound the complete-sample design-weighted error total as missing sample indicators vary. Explain why this range does not bound the actual population total.",
+          "solution": "Assigning all missing sample indicators zero gives $10(4)+4(8)=72$. Assigning them one gives $10(10)+4(13)=152$. The range $[72,152]$ concerns estimates from this draw. The unsampled vessels can have outcomes unlike the sample. Based solely on the $44$ known outcomes, actual totals can range from $12$ to $368$."
+        },
+        {
+          "prompt": "For a future complete-response survey use the same sample sizes and take planning population variances $S_s^2=0.14$ and $S_l^2=0.24$, with finite-population divisors. Compute planned variance of the estimated population proportion.",
+          "solution": "The population shares are $0.75$ and $0.25$. Independence between samples makes variance $0.75^2(1-30/300)(0.14/30)+0.25^2(1-25/100)(0.24/25)$. The terms are $0.0023625$ and $0.00045$, giving $0.0028125$. Additional response weighting would require a new variance analysis."
+        }
+      ]
+    }
+  ],
+  "data-regression": [
+    {
+      "title": "Two production lines with an interaction",
+      "targets": [
+        "design",
+        "interaction"
+      ],
+      "task": "A fitted model for output in units per hour is $\\hat y=40+3x+12g-2xg$, where $x$ is load between zero and ten and $g$ equals one for line B and zero for A. Compare the lines at loads two and eight. Re-express the model with $z=x-5$. Interpret the new group coefficient and explain why dropping the interaction would impose an unsupported restriction.",
+      "checks": [
+        "For A the fitted line is $40+3x$. For B it is $52+x$. At two their predictions are $46,54$, so B is ahead by eight. At eight they are $64,60$, so A is ahead by four. They cross at load six.",
+        "Substitute $x=z+5$. The fitted expression becomes $55+3z+2g-2zg$. At $z=0$, corresponding to original load five, B exceeds A by two.",
+        "Omitting the product term would force the same slope for both lines and a fixed gap for every load. It cannot represent this reversal. A fitted association does not establish a causal benefit of changing the line."
+      ]
+    },
+    {
+      "title": "A small residual that conceals a large error",
+      "targets": [
+        "leverage",
+        "validation"
+      ],
+      "task": "Three records from a larger full-rank least-squares fit have ordinary residuals $1,-3,2$ and leverages $0.9,0.25,0.5$. Identify the largest absolute residual before and after leave-one-out refitting. Compute mean absolute leave-one-out error for these records. All three are repeat visits from one device. Assess the relevance of the result for deployment on a new device.",
+      "checks": [
+        "The ordinary absolute residuals are $1,3,2$, so the second record has the largest absolute residual. For deletion, divide by one minus leverage. This gives signed errors $10,-4,4$, so the first now has greatest absolute error.",
+        "The mean absolute deletion error for these records is $(10+4+4)/3=6$. High leverage allowed the first record to pull its own fit close despite a poor held-out prediction.",
+        "Deleting one visit still leaves other visits from the same device in training. For an unseen-device claim, hold out whole devices, refit every transformation on the remaining ones and evaluate each held-out device. One device alone cannot support such a test."
+      ]
+    },
+    {
+      "title": "Deciding whether a group indicator helps",
+      "targets": [
+        "design",
+        "interaction",
+        "leverage",
+        "validation"
+      ],
+      "task": "A team predicts daily energy use from operating hours $x$ and an indicator $g$ for renovated buildings. Measurements repeat across days within a building. The candidate model is $\\hat y=10+2x+6g-xg$ in kilowatt-hours. A competing model omits the interaction. The deployment target is the mean absolute error per day at buildings absent from training.",
+      "parts": [
+        {
+          "prompt": "Write the design row for a renovated building operating eight hours. Predict consumption for both building types at eight hours. Interpret the sign of the group coefficient.",
+          "solution": "The design row in coefficient order is $(1,8,1,8)$. The renovated prediction is $10+16+6-8=24$ kWh. The other prediction is $26$ kWh. The positive group coefficient gives a gap of six at zero hours. At eight hours the product term reverses its sign."
+        },
+        {
+          "prompt": "A renovated building-day with $x=8$ records $26$ kWh. Its full-fit leverage is $0.8$. Compute the leave-one-day-out predicted value assuming the displayed model is fitted by full-rank ordinary least squares and the deletion fit exists.",
+          "solution": "The ordinary residual is $26-24=2$. The leave-one-out residual is $2/(1-0.8)=10$ kWh. Since residual means observed minus predicted, the deletion prediction is $26-10=16$ kWh. This diagnostic omits only one day."
+        },
+        {
+          "prompt": "An analyst scales features once using the entire table, randomly splits rows and selects the model with smaller validation error. Give a replacement procedure that addresses both leakage risks and provides an independent final performance estimate.",
+          "solution": "Separate complete buildings into development and final test groups before scaling. Within development, make validation folds of whole buildings. Fit feature means and scales only inside each training fold and apply them to its held-out buildings. Select the model by pooled daily loss, refit the pipeline on all development buildings and score the untouched test buildings once."
+        },
+        {
+          "prompt": "In two building-held-out validation folds of $20$ and $80$ days, the interaction model has mean absolute errors $1$ and $4$ kWh. Its competitor has $5$ and $2$ kWh. Select by the stated target, then show how equal fold weighting changes the decision.",
+          "solution": "The interaction model scores $[20(1)+80(4)]/100=3.4$ kWh per day. The competitor scores $[20(5)+80(2)]/100=2.6$ and wins. Equal fold means are $2.5$ and $3.5$, reversing the choice by overweighting days in the smaller fold."
+        }
+      ]
+    }
+  ],
+  "data-blocking": [
+    {
+      "title": "A training offer with uneven participation",
+      "targets": [
+        "assignment",
+        "compliance"
+      ],
+      "task": "A workshop randomly offers an optional class to exactly three of six technicians. Two invitees attend, scoring $84$ and $90$. The third declines and scores $66$. The three without an offer score $71,74,77$. Determine the assignment contrast, compare it with a contrast based on attendance and explain which supports a causal claim about the offer. Count possible randomized offer groups.",
+      "checks": [
+        "The offered mean is $(84+90+66)/3=80$. The comparison mean is $(71+74+77)/3=74$. Intention-to-treat gives six points. Under random assignment, complete outcomes and no interference, this estimates the effect of offering the class.",
+        "Attendees average $87$. The four nonattendees average $(66+71+74+77)/4=72$. The resulting gap of fifteen points also reflects who chose to attend. The invitation randomized eligibility, while attendance depended on uptake.",
+        "There are $\\binom63=20$ equally likely offer sets. Reassigning offers changes assignment groups while keeping exactly three offers. A comparison of the two attendees against the rest uses a different grouping rule."
+      ]
+    },
+    {
+      "title": "When an average hides opposite effects",
+      "targets": [
+        "factorial"
+      ],
+      "task": "A packaging experiment tests two binary changes A and B. The mean number of completed boxes per hour is $30$ with neither, $38$ with A alone, $46$ with B alone and $42$ with both. Determine the equally weighted main effect of A, the interaction and the preferred setting. A plant can change A but uses B for three quarters of its shifts. Recommend whether to turn A on for all shifts or leave it off for all.",
+      "checks": [
+        "The two A effects are $38-30=8$ and $42-46=-4$. Their equal-weight average is two boxes per hour. The additive interaction, high B minus low B, is $-4-8=-12$ boxes per hour.",
+        "The largest observed cell mean is $46$ for B alone. Adding the two isolated improvements to the baseline would predict $30+8+16=54$ for both, twelve above the observed $42$.",
+        "The plant-specific A effect is $0.25(8)+0.75(-4)=-1$. Leave A off if only one policy is permitted and these means transfer. If A can change by shift, use it only when B is off. These decisions neglect switching costs and estimation uncertainty."
+      ]
+    },
+    {
+      "title": "A factorial trial across service depots",
+      "targets": [
+        "assignment",
+        "factorial",
+        "clusters",
+        "compliance"
+      ],
+      "task": "Sixteen depots are randomized equally across four policies, formed by a scheduling change A and optional coaching B. Each depot contributes its average daily completed jobs per team over four weeks. Mean depot outcomes are $12$ for neither, $15$ for A alone, $14$ for B alone and $21$ for both. The primary target weights depots equally. One depot offered B had no team attend.",
+      "parts": [
+        {
+          "prompt": "State the randomization unit and the probability that a given depot receives both policies. Count possible assignments to the labeled groups using a product of binomial coefficients.",
+          "solution": "Depots receive assignments, so the sixteen depots are the randomization units. Four of sixteen receive both, giving probability $1/4$. Choose four for neither, then four for A, then four for B and put the rest in both. The assignment count is $\\binom{16}4\\binom{12}4\\binom84$. Team observations do not create extra assignments."
+        },
+        {
+          "prompt": "Compute both equal-weight main effects and the additive interaction. Check your answer by reconstructing the observed mean under both policies from the baseline and conditional increments.",
+          "solution": "A raises output by three when B is absent and seven when B is offered, so its main effect is five. B raises output by two or six, giving main effect four. Interaction is $7-3=4$, also $6-2=4$. Starting at twelve, add the isolated gains three and two plus interaction four to recover twenty-one."
+        },
+        {
+          "prompt": "The four depots assigned both have individual means $16,18,22,28$ and team counts $10,10,10,30$. Compare the registered group mean with pooling all teams equally, and state how to handle the depot with no attendance.",
+          "solution": "The equal-depot mean is $84/4=21$. A team-weighted mean is $(160+180+220+840)/60=1400/60=23\\frac13$. The larger depot has higher output, so the targets differ. Keep the nonattending depot in its assigned arm to estimate the policy offer effect. Excluding it changes the randomized contrast."
+        },
+        {
+          "prompt": "Future planning allows A at every depot while B is offered independently at fraction $p$ of depots. Assuming the observed conditional means apply, derive the expected A effect. Find when it strictly exceeds six jobs per team per day.",
+          "solution": "The A effect is $3(1-p)+7p=3+4p$. It exceeds six exactly when $p>3/4$, with equality at three quarters. The projection assumes a comparable depot mix, consistent delivery and no spillovers. The four cell means alone do not quantify uncertainty about this threshold."
+        }
+      ]
+    }
+  ],
+  "data-conformal": [
+    {
+      "title": "A required confidence level with too few cases",
+      "targets": [
+        "rank",
+        "resolution"
+      ],
+      "task": "An archive has $29$ exchangeable calibration scores and a future score, all distinct. A team requires $98$ percent marginal coverage from a threshold chosen among observed scores. Determine whether the requirement can be guaranteed. Find how many more calibration cases would suffice and analyze a proposal to duplicate each recorded score once.",
+      "checks": [
+        "There are thirty equally likely ranks for the future score. Even the maximum calibration score covers only $29/30$, about $96.67$ percent. Every smaller observed cutoff covers no more.",
+        "For $98$ percent, require $n/(n+1)\\ge0.98$, hence $n\\ge49$. Twenty additional exchangeable calibration observations suffice, using their combined maximum at $n=49$.",
+        "Duplicating existing values leaves the numerical maximum unchanged. The future observation is still drawn against only twenty-nine original observations. The repeated copies are tied and have a special dependence structure, so treating them as fifty-eight new exchangeable scores overstates coverage."
+      ]
+    },
+    {
+      "title": "Forecast widths across two delivery routes",
+      "targets": [
+        "scale",
+        "groups"
+      ],
+      "task": "Two routes use one conformal threshold $q=1.5$ on absolute errors divided by fitted positive scales. Route A predicts $24$ minutes with scale $2$ and route B predicts $35$ minutes with scale $6$. Compute both intervals and classify actual durations of $28$ and $43$ minutes. On a larger audit, A has coverage $0.95$ and B has coverage $0.75$. Determine the minimum share of A needed to reach $0.90$ overall, assuming these rates remain stable.",
+      "checks": [
+        "Route A has half-width $1.5(2)=3$, yielding $[21,27]$. Route B has half-width nine, yielding $[26,44]$. The first duration is outside, while the second is covered.",
+        "For A the scaled error is $4/2=2$. For B it is $8/6=4/3$. Thus the larger raw error can pass because the routes have different fitted uncertainty scales.",
+        "If $w$ is A’s share, overall coverage is $0.95w+0.75(1-w)=0.75+0.20w$. Requiring $0.90$ gives $w\\ge0.75$. Meeting this overall target can still leave B below it. Separate within-route calibration would address that concern if enough exchangeable cases exist."
+      ]
+    },
+    {
+      "title": "Calibrating a forecast for a new depot",
+      "targets": [
+        "rank",
+        "resolution",
+        "scale",
+        "groups"
+      ],
+      "task": "A fixed model predicts a parcel’s delivery time $m(x)$ and a positive error scale $s(x)$. Calibration uses scores $|y-m(x)|/s(x)$. The nine sorted scores from depot East are $0.2,0.3,0.5,0.7,0.9,1.0,1.1,1.4,2.0$. Depot West has only four scores $0.2,0.8,1.5,3.0$. Groups were fixed in advance. Within each depot the future and calibration scores are exchangeable and distinct almost surely. Target marginal coverage within each depot is $90$ percent.",
+      "parts": [
+        {
+          "prompt": "Derive the smallest qualifying observed score rank from the uniform rank argument. Select East’s threshold and form an interval for a parcel with $m=32$ and $s=3$ minutes.",
+          "solution": "For $n$ calibration points, a future score is at or below calibration rank $k$ when its rank among all $n+1$ scores is at most $k$. Coverage is $k/(n+1)$, so take $\\lceil0.9(n+1)\\rceil$. At East this gives nine and threshold two. The interval is $32\\pm6$, or $[26,38]$ minutes."
+        },
+        {
+          "prompt": "At West, evaluate using the maximum observed score. Give two defensible alternatives if the stated coverage is mandatory. Include the number of additional calibration examples needed for a finite observed cutoff.",
+          "solution": "West’s maximum gives $4/5=0.8$. The requested rank is $\\lceil4.5\\rceil=5$, beyond the sample. One valid conservative response is an unbounded interval. Another is collecting at least five more exchangeable cases so $n=9$ and a maximum score achieves $9/10$. Reusing East’s threshold would need extra distributional assumptions."
+        },
+        {
+          "prompt": "The team proposes an interval with East’s threshold whenever scale is below three minutes, claiming it guarantees $90$ percent for those parcels individually. Explain why this step needs a new argument. Quantify a possible unequal-coverage example using equal-sized scale groups.",
+          "solution": "The exchangeability argument averages over calibration data and future parcels within East. It does not condition on a particular scale. With equal probability of two scale groups, coverages $0.80$ and $1.00$ average to $0.90$. Thus the depot-level guarantee alone cannot rule out lower coverage among low-scale parcels. Prespecified scale groups would need their own within-group calibration and sufficient data."
+        },
+        {
+          "prompt": "A third depot has no labeled records. Its future scores might all exceed three. Determine the worst-case coverage of a cutoff equal to the largest recorded score across East and West. Specify a valid test of whether an East-based interval transports.",
+          "solution": "The largest pooled score is three. A future law entirely above three gives zero coverage and is consistent with the stated assumptions because none govern the third depot. Freeze the East procedure before collecting an independent representative third-depot evaluation sample. Record coverage and interval widths, quantify sampling uncertainty and reserve fresh cases for any recalibration. A finite audit estimates performance without proving exchangeability."
+        }
+      ]
+    }
+  ]
+}

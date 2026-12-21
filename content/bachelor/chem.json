@@ -4,6 +4,48 @@
     "outcome": "Infer molecular structure and polarity from electron counts and symmetry.",
     "units": [
       {
+        "id": "nuclides",
+        "title": "Two independent counts in an atom",
+        "source": "https://en.wikipedia.org/wiki/Isotope",
+        "lesson": "The mass number $A$ counts protons and neutrons together. The atomic number $Z$ counts only protons and identifies the element. Two atoms with the same $Z$ but different neutron counts are isotopes. An ion with $Z=12$, $A=25$ and charge $+2$ has thirteen neutrons and ten electrons. Changing its electron count cannot turn it into another isotope. Mass numbers are whole counts even when a periodic table reports a noninteger average mass.",
+        "cards": [
+          [
+            "Which nuclear count differs between isotopes of one element?",
+            "Neutron count."
+          ],
+          [
+            "How is neutron number recovered from mass number and atomic number?",
+            "Subtract atomic number from mass number."
+          ]
+        ],
+        "task": "An ion has $18$ electrons, charge $-1$ and mass number $37$. Enter its neutron count.",
+        "answers": [
+          "20"
+        ],
+        "solution": "One excess electron means seventeen protons. The nucleus has $37-17=20$ neutrons."
+      },
+      {
+        "id": "shells",
+        "title": "From a shell to possible states",
+        "source": "https://en.wikipedia.org/wiki/Electron_shell",
+        "lesson": "An electron shell groups atomic states with a common principal quantum number $n$. The allowed angular labels run from zero to $n-1$, called $s,p,d,f$ for the first four values. An angular label $\\ell$ admits $2\\ell+1$ possible spatial orientations. Thus the third shell has $1+3+5=9$ spatial orbitals. This counts possibilities. The order in which electrons occupy them also depends on the energies of other shells.",
+        "cards": [
+          [
+            "Which quantum number defines an electron shell?",
+            "The principal quantum number."
+          ],
+          [
+            "Which subshell labels are allowed for principal quantum number two?",
+            "$s$ and $p$."
+          ]
+        ],
+        "task": "In the fourth shell, count all spatial orbitals except those belonging to the $s$ and $p$ subshells. Enter an integer.",
+        "answers": [
+          "12"
+        ],
+        "solution": "The remaining labels are $\\ell=2$ and $\\ell=3$. Their orbital counts are five and seven, giving twelve."
+      },
+      {
         "id": "valence",
         "title": "Reading a main-group atom",
         "source": "https://en.wikipedia.org/wiki/Electron_configuration",
@@ -23,6 +65,27 @@
           "2"
         ],
         "solution": "Four electrons fill $1s$ and $2s$. The remaining four occupy $2p$ as one pair and two singles."
+      },
+      {
+        "id": "pairing",
+        "title": "Distinguishing an impossible state from an excited one",
+        "source": "https://en.wikipedia.org/wiki/Pauli_exclusion_principle",
+        "lesson": "The Pauli exclusion principle forbids two electrons in an atom from sharing all four quantum numbers. For one spatial orbital, this leaves two distinct spin choices. In three equal-energy $p$ orbitals, a proposed occupation of $3,1,0$ is impossible. Occupation $2,2,0$ respects exclusion but has fewer parallel unpaired spins than the ground arrangement $2,1,1$. Rules about allowed states and rules about energy preference answer different questions.",
+        "cards": [
+          [
+            "Which principle forbids two electrons from occupying the same atomic spin orbital?",
+            "The Pauli exclusion principle."
+          ],
+          [
+            "What distinguishes a higher-energy allowed electronic arrangement from one violating exclusion?",
+            "The allowed arrangement assigns each electron a distinct spin orbital."
+          ]
+        ],
+        "task": "A set of three $p$ orbitals contains five electrons. Assuming allowed occupancy, enter the number of doubly occupied orbitals.",
+        "answers": [
+          "2"
+        ],
+        "solution": "All three orbitals are needed because two can hold only four electrons. Two pairs and one single account for five."
       },
       {
         "id": "periodicity",
@@ -46,6 +109,153 @@
         "solution": "With comparable shielding across the common configuration, the twenty-proton nucleus attracts the electrons most strongly."
       },
       {
+        "id": "removal",
+        "title": "Recognizing a change of shell from energies",
+        "source": "https://en.wikipedia.org/wiki/Ionization_energy",
+        "lesson": "Successive ionization energies are the energy costs of removing electrons one at a time from isolated gaseous species. A large jump can mark the transition from removing outer electrons to disturbing a compact inner shell. Consider a hypothetical main-group atom with successive costs $5,10,48,65$ in common units. The sharp rise after two removals suggests two outer electrons. Energies also change with charge and orbital type, so the pattern is evidence for a shell assignment.",
+        "cards": [
+          [
+            "What does the first ionization energy measure for a gaseous atom?",
+            "Energy needed to remove its first electron."
+          ],
+          [
+            "What can a large jump after several successive ionizations indicate?",
+            "Further removal reaches a tightly bound inner shell."
+          ]
+        ],
+        "task": "A theoretical main-group atom has successive removal costs $7,14,24,112,139$. Using the largest adjacent increase to infer a shell boundary, enter its likely outer electron count.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The increases are $7,10,88,27$. The largest follows the third removal, suggesting three outer electrons."
+      },
+      {
+        "id": "affinity",
+        "title": "Adding an electron and tracking the sign",
+        "source": "https://en.wikipedia.org/wiki/Electron_affinity",
+        "lesson": "Define electron affinity here as energy released when an isolated neutral gas atom accepts one electron. A positive affinity lowers the energy of the products. For two very distant atoms, removing one electron from a donor costs $6$ eV and attaching it to an acceptor releases $4$ eV. The separated ions therefore lie $2$ eV higher than the original atoms. Bringing opposite charges together supplies another energy term. Some tables instead quote signed attachment energy.",
+        "cards": [
+          [
+            "Which sign of electron affinity denotes energy release under the positive-release convention?",
+            "Positive."
+          ],
+          [
+            "How is the separated-ion energy change computed from donor removal cost and positive acceptor affinity?",
+            "Subtract the affinity from the removal cost."
+          ]
+        ],
+        "task": "A model ion pair lies $3.2$ eV above the neutral atoms at infinite separation. The acceptor releases $2.4$ eV on electron attachment. Enter the donor removal cost in eV.",
+        "answers": [
+          "5.6"
+        ],
+        "solution": "The net cost is removal minus release. Adding back $2.4$ to $3.2$ gives $5.6$ eV."
+      },
+      {
+        "id": "ionic-energy",
+        "title": "Energy of separated and neighbouring ions",
+        "source": "https://en.wikipedia.org/wiki/Coulomb%27s_law",
+        "lesson": "For two point charges, electrostatic potential energy relative to infinite separation is proportional to $q_1q_2/r$. Opposite charges give a negative contribution. If a pair lowers energy by $5$ eV at distance $r$, the lowering at twice that distance is $2.5$ eV. Against a $3$ eV ion formation cost, the closer pair is energetically favoured and the farther pair is not. At very short distances electron-cloud repulsion invalidates the simple point-charge model.",
+        "cards": [
+          [
+            "What is the sign of a separated opposite-charge pair’s electrostatic energy relative to infinite separation?",
+            "Negative."
+          ],
+          [
+            "How does doubling separation affect point-charge attraction energy magnitude at fixed charge?",
+            "It halves the magnitude."
+          ]
+        ],
+        "task": "Separated ions cost $4$ eV to form. Their attraction energy is $-12$ eV at reference distance $r$. Enter the separation divided by $r$ at which the two contributions exactly cancel.",
+        "answers": [
+          "3"
+        ],
+        "solution": "At separation factor $a$ the combined change is $4-12/a$ eV. Setting this to zero gives $a=3$."
+      },
+      {
+        "id": "lattice",
+        "title": "Balancing a hypothetical ionic crystal",
+        "source": "https://en.wikipedia.org/wiki/Born%E2%80%93Haber_cycle",
+        "lesson": "A Born–Haber cycle relates crystal formation to a sequence of hypothetical energy changes with matching starting and ending states. In a model, converting elements to neutral gas atoms costs $160$ kJ/mol. Creating separated ions then costs $240$ kJ/mol. If overall formation releases $300$ kJ/mol, assembling the crystal must contribute $-700$ kJ/mol. A table listing energy needed to separate that crystal would report the opposite sign. Match stoichiometry before adding terms.",
+        "cards": [
+          [
+            "What lets a Born–Haber cycle recover an unknown energy contribution?",
+            "The total enthalpy change depends only on the specified endpoints."
+          ],
+          [
+            "How does lattice dissociation enthalpy relate to lattice formation enthalpy for matching states?",
+            "Their magnitudes agree and their signs oppose."
+          ]
+        ],
+        "task": "Producing neutral gas atoms costs $210$ kJ/mol and ion formation costs $180$ kJ/mol more. Overall crystal formation enthalpy is $-410$ kJ/mol. Enter lattice dissociation enthalpy in kJ/mol.",
+        "answers": [
+          "800"
+        ],
+        "solution": "Assembly contributes $-410-210-180=-800$ kJ/mol. Reversing assembly requires $800$ kJ/mol."
+      },
+      {
+        "id": "sharing",
+        "title": "Building a Lewis structure from an electron budget",
+        "source": "https://en.wikipedia.org/wiki/Lewis_structure",
+        "lesson": "A lone pair consists of two nonbonding electrons assigned to one atom in a Lewis drawing. A single bond contains one shared pair. For water, oxygen contributes six outer electrons and each hydrogen one. Two single bonds use four of the eight available electrons. The remaining four form two lone pairs on oxygen. Count shared electrons around each bonded atom when checking outer shells, but count them once when checking the molecule’s electron budget.",
+        "cards": [
+          [
+            "What does a lone pair represent in a Lewis structure?",
+            "Two nonbonding electrons assigned to one atom."
+          ],
+          [
+            "How many times does a shared electron pair enter the total molecular electron budget?",
+            "Once."
+          ]
+        ],
+        "task": "A model ammonia molecule has five outer electrons from nitrogen and one from each of three hydrogens. All hydrogens form single bonds to nitrogen. Enter the number of nitrogen lone pairs.",
+        "answers": [
+          "1"
+        ],
+        "solution": "There are eight electrons in total. Three bonds use six, leaving two electrons, or one pair."
+      },
+      {
+        "id": "octets",
+        "title": "When single bonds leave an incomplete shell",
+        "source": "https://en.wikipedia.org/wiki/Octet_rule",
+        "lesson": "The octet rule describes the tendency of many second-period atoms to have eight electrons around them in simple Lewis structures. Carbon dioxide has sixteen outer electrons. Two single bonds plus complete terminal oxygen shells use all sixteen but leave only four around carbon. Moving one lone pair from each oxygen into a bonding position produces two double bonds. Every atom then counts eight nearby electrons while the molecular total stays sixteen.",
+        "cards": [
+          [
+            "What local electron count does the octet rule favour?",
+            "Eight electrons around the atom."
+          ],
+          [
+            "How does moving a terminal lone pair into a shared bond affect the molecule’s total electron count?",
+            "It stays unchanged."
+          ]
+        ],
+        "task": "Two nitrogen atoms supply ten outer electrons. Each must count eight around itself. Enter the number of shared electron pairs required for the neutral two-atom molecule.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Local counts require sixteen electrons when added. Six of those counts duplicate shared electrons. Six shared electrons form three pairs."
+      },
+      {
+        "id": "exceptions",
+        "title": "Odd electrons and incomplete octets",
+        "source": "https://en.wikipedia.org/wiki/Radical_(chemistry)",
+        "lesson": "A radical has at least one unpaired electron. An odd total number of electrons guarantees at least one because pairing uses two at a time. A hypothetical neutral species with seventeen outer electrons cannot be represented using only pairs. A different exception is a central atom with three single bonds and no lone pair, which counts six electrons. An even total therefore guarantees neither complete octets nor pairing throughout the molecule.",
+        "cards": [
+          [
+            "What electron feature defines a chemical radical?",
+            "At least one electron is unpaired."
+          ],
+          [
+            "Which parity of total electron count guarantees an unpaired electron?",
+            "Odd."
+          ]
+        ],
+        "task": "A theoretical particle has $19$ outer electrons and an inner core made entirely of pairs. What is the largest possible number of paired outer electrons? Enter the number of electrons.",
+        "answers": [
+          "18"
+        ],
+        "solution": "Nine pairs account for eighteen electrons. At least one of the nineteen remains outside those pairs."
+      },
+      {
         "id": "resonance",
         "title": "Multiple valid electron drawings",
         "source": "https://en.wikipedia.org/wiki/Resonance_(chemistry)",
@@ -67,6 +277,48 @@
         "solution": "Average the two equally weighted orders to obtain $(1+2)/2=1.5$. The contributors represent a single structure."
       },
       {
+        "id": "polarity",
+        "title": "Distinguishing polarity from formal charges",
+        "source": "https://en.wikipedia.org/wiki/Electronegativity",
+        "lesson": "Electronegativity is an atom’s tendency to attract shared electrons in a bond. A difference shifts electron density toward the more electronegative end. In a hydrogen–fluorine drawing each atom has zero formal charge, yet electron density favours fluorine. The resulting separation creates a bond dipole. Electronegativity differences provide a qualitative ranking among comparable bonds. They do not measure actual transferred electron fractions, and bond length also influences the electrical effect.",
+        "cards": [
+          [
+            "Which end of a polar bond is relatively electron rich?",
+            "The more electronegative end."
+          ],
+          [
+            "How does equal formal charge constrain the polarity of a bond between unlike atoms?",
+            "It does not require the bond to be nonpolar."
+          ]
+        ],
+        "task": "Three model atoms A, B and C have electronegativities $2.0,2.7,3.8$. Among AB, AC and BC, enter the pair with the largest difference in alphabetical order.",
+        "answers": [
+          "AC"
+        ],
+        "solution": "The three differences are $0.7,1.8,1.1$. The greatest is between A and C."
+      },
+      {
+        "id": "vector-dipoles",
+        "title": "Adding dipoles at a known angle",
+        "source": "https://en.wikipedia.org/wiki/Electric_dipole_moment",
+        "lesson": "The dipole magnitude of an ideal separated pair is charge magnitude times separation. For two identical bond dipoles of magnitude $m$ meeting at angle $\\theta$, their sideways components cancel and each contributes $m\\cos(\\theta/2)$ along the angle bisector. At $120^\\circ$, the two vectors together give $m$. Straight opposing bonds cancel completely. The result assumes other contributions to the molecular dipole are negligible.",
+        "cards": [
+          [
+            "How is the magnitude of an ideal two-charge dipole calculated?",
+            "Multiply charge magnitude by separation."
+          ],
+          [
+            "Which direction carries the resultant of two equal nonopposing bond dipoles?",
+            "Their internal angle bisector."
+          ]
+        ],
+        "task": "Two equal bond dipoles of three debye meet at $90^\\circ$. Neglect other contributions. Enter their resultant magnitude in debye to two decimals.",
+        "answers": [
+          "4.24"
+        ],
+        "solution": "The perpendicular components give $\\sqrt{3^2+3^2}=\\sqrt{18}\\approx4.24$ debye."
+      },
+      {
         "id": "shape",
         "title": "Electron groups and molecular dipoles",
         "source": "https://en.wikipedia.org/wiki/VSEPR_theory",
@@ -86,6 +338,91 @@
           "0"
         ],
         "solution": "Three equal vectors separated by $120^\\circ$ close a triangle when placed head to tail. Their sum vanishes."
+      },
+      {
+        "id": "lone-direction",
+        "title": "When electron geometry and atom geometry differ",
+        "source": "https://en.wikipedia.org/wiki/VSEPR_theory",
+        "lesson": "Molecular geometry describes the positions of atomic nuclei around a centre. Four electron groups favour approximately tetrahedral directions. Four bonded neighbours then give a tetrahedron, three with one lone pair give a trigonal pyramid, and two with two lone pairs give a bent shape. Lone pairs often compress neighbouring bond angles because their density extends differently around the centre. Counting only the visible neighbouring atoms can therefore suggest the wrong angular arrangement.",
+        "cards": [
+          [
+            "What positions define molecular geometry in a VSEPR description?",
+            "The atomic nuclei around a central atom."
+          ],
+          [
+            "Which molecular shape follows from three bonded neighbours and one lone pair in four electron groups?",
+            "Trigonal pyramidal."
+          ]
+        ],
+        "task": "A centre has two single bonds, one double bond and one lone pair. Each bond joins a different atom. Enter its molecular shape as trigonal planar or trigonal pyramidal.",
+        "answers": [
+          "trigonal pyramidal",
+          "trigonal pyramid"
+        ],
+        "solution": "The double bond contributes one direction. Three bonded positions plus a lone pair make four groups, leaving a pyramidal arrangement of nuclei."
+      },
+      {
+        "id": "overlap",
+        "title": "Counting sigma and pi bonds",
+        "source": "https://en.wikipedia.org/wiki/Sigma_bond",
+        "lesson": "A sigma bond has electron density concentrated along the internuclear axis. A pi bond results from lateral orbital overlap, with a nodal plane containing that axis. In the localized picture a double bond contains one sigma and one pi bond. A triple bond contains one sigma and two pi bonds. A chain with two single connections and one triple connection therefore has three sigma bonds and two pi bonds between its chain atoms.",
+        "cards": [
+          [
+            "How many sigma bonds does one ordinary triple bond contain?",
+            "One."
+          ],
+          [
+            "Which orbital overlap forms a conventional pi bond?",
+            "Sideways overlap of neighbouring orbitals."
+          ]
+        ],
+        "task": "A three-carbon chain has a double bond at each connection and four carbon–hydrogen single bonds. Enter its total sigma bond count.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Each double bond contains one sigma contribution. Four additional single bonds bring the total to six."
+      },
+      {
+        "id": "orbital-energy",
+        "title": "Why adding an electron can weaken a bond",
+        "source": "https://en.wikipedia.org/wiki/Antibonding_molecular_orbital",
+        "lesson": "An antibonding orbital has a node between bonded nuclei and its occupancy can oppose binding. In a two-orbital model the net bond order is half the bonding electron count minus half the antibonding count. Two bonding electrons give order one. Adding a third electron to the antibonding level leaves order one half. This estimate compares related electronic arrangements. Predicting an actual bond energy requires the energies and interactions of the occupied states.",
+        "cards": [
+          [
+            "How does an extra electron in a previously empty antibonding orbital affect simple bond order?",
+            "It lowers bond order by one half."
+          ],
+          [
+            "Which two electron counts enter the two-level molecular bond-order model?",
+            "Bonding and antibonding electron counts."
+          ]
+        ],
+        "task": "A theoretical ion has six bonding and two antibonding electrons. Removing one electron increases its bond order. Enter the new bond order as a decimal.",
+        "answers": [
+          "2.5"
+        ],
+        "solution": "The starting order is $(6-2)/2=2$. An increase means removal from an antibonding level. The revised order is $(6-1)/2=2.5$."
+      },
+      {
+        "id": "intermolecular",
+        "title": "From bond polarity to bulk attraction",
+        "source": "https://en.wikipedia.org/wiki/Hydrogen_bond",
+        "lesson": "A hydrogen bond is an attraction involving hydrogen covalently attached to a donor atom and an electron-rich acceptor. In a simple water network, one molecule can donate through its two hydrogen atoms and accept through its two oxygen lone pairs. Counting each contact once matters because it belongs to two molecules. Ten water molecules each involved in four contacts would therefore account for twenty distinct contacts under an idealized complete network.",
+        "cards": [
+          [
+            "Which structural feature lets water donate a hydrogen bond?",
+            "A hydrogen atom covalently bonded to oxygen."
+          ],
+          [
+            "How many molecular contact counts does one hydrogen bond between two molecules contribute?",
+            "Two."
+          ]
+        ],
+        "task": "A closed model network contains sixteen molecules, each participating in three intermolecular hydrogen bonds on average. Enter the number of distinct hydrogen bonds.",
+        "answers": [
+          "24"
+        ],
+        "solution": "There are $16(3)=48$ participations. Each link touches two molecules, giving $48/2=24$ distinct contacts."
       }
     ]
   },
@@ -769,7 +1106,7 @@
         "id": "vibrations",
         "title": "Counting normal modes",
         "source": "https://en.wikipedia.org/wiki/Normal_mode",
-        "lesson": "A molecule of $N$ atoms has $3N$ Cartesian displacement coordinates. Three move the whole molecule by translation. A nonlinear molecule can also rotate about three independent axes, leaving $3N-6$ vibrations. A linear molecule has only two effective rotation axes, leaving $3N-5$. Thus bent water has three modes and linear carbon dioxide four. Degenerate modes share a frequency, and a vibration needs a changing electric dipole to appear by ordinary infrared absorption.",
+        "lesson": "A normal mode is an independent pattern of small oscillations at one frequency. A molecule of $N$ atoms has $3N$ Cartesian displacement coordinates. Three move the whole molecule by translation. A nonlinear molecule can also rotate about three independent axes, leaving $3N-6$ vibrations. A linear molecule has only two effective rotation axes, leaving $3N-5$. Thus bent water has three modes and linear carbon dioxide four. Degenerate modes share a frequency, and a vibration needs a changing electric dipole to appear by ordinary infrared absorption.",
         "cards": [
           [
             "How many vibrational modes does a nonlinear molecule of $N$ atoms have?",
@@ -1039,7 +1376,7 @@
         "id": "coils",
         "title": "Contour length and typical span",
         "source": "https://en.wikipedia.org/wiki/Ideal_chain",
-        "lesson": "An ideal chain has $N$ statistically independent segments of length $b$ with isotropic directions. Its contour length is $Nb$. The mean squared end-to-end distance is $Nb^2$ because cross terms average to zero. A chain of $100$ segments each $2$ nm long therefore has a $200$ nm contour but only a $20$ nm root mean square span. Persistent bending directions or interactions between distant parts change the result.",
+        "lesson": "An ideal chain has $N$ statistically independent segments of length $b$ with isotropic directions. The contour length, measured along the entire chain, is $Nb$. The mean squared end-to-end distance is $Nb^2$ because cross terms average to zero. A chain of $100$ segments each $2$ nm long therefore has a $200$ nm contour but only a $20$ nm root mean square span. Persistent bending directions or interactions between distant parts change the result.",
         "cards": [
           [
             "How does contour length scale with segment count at fixed segment length?",
@@ -1087,7 +1424,7 @@
         "id": "sharing",
         "title": "What belongs to a unit cell?",
         "source": "https://en.wikipedia.org/wiki/Unit_cell",
-        "lesson": "A repeating cell is a geometric accounting region in a periodic solid. A site at a cubic corner is shared by eight cells, an edge site by four and a face centre by two. An interior site belongs entirely to one cell. A conventional face-centred cubic cell with one atom at each corner and face centre contains $8/8+6/2=4$ atoms effectively. Counting every visible site in full would count boundary atoms repeatedly.",
+        "lesson": "A unit cell is a region that repeats by translation to fill a periodic solid. A site at a cubic corner is shared by eight cells, an edge site by four and a face centre by two. An interior site belongs entirely to one cell. A conventional face-centred cubic cell with one atom at each corner and face centre contains $8/8+6/2=4$ atoms effectively. Counting every visible site in full would count boundary atoms repeatedly.",
         "cards": [
           [
             "What share of an occupied cubic edge site belongs to one cell?",
@@ -1349,6 +1686,1088 @@
       }
     ]
   },
+  "chem-statistical": {
+    "title": "Statistical Thermodynamics and Molecular Ensembles",
+    "outcome": "Derive thermal observables from state counts, partition functions and fluctuations.",
+    "units": [
+      {
+        "id": "multiplicity",
+        "title": "Counting accessible arrangements",
+        "source": "https://en.wikipedia.org/wiki/Microcanonical_ensemble",
+        "lesson": "A microcanonical ensemble assigns equal probability to accessible microstates at fixed energy, volume and particle number. A macrostate groups microstates sharing an observable description. If four distinguishable sites share exactly two excitations with at most one per site, six pairs of sites are possible. Three include the first site, so its excitation probability is half. Counting only the number of occupied sites conceals how many microscopic arrangements produce the same total energy.",
+        "cards": [
+          [
+            "What is fixed in a microcanonical ensemble of a closed isolated system?",
+            "Energy, volume and particle number."
+          ],
+          [
+            "How is a macrostate probability obtained from equally likely accessible microstates?",
+            "Divide its multiplicity by total accessible multiplicity."
+          ]
+        ],
+        "task": "Six distinguishable sites share exactly two excitations on distinct sites. All arrangements are equally likely. Enter the probability that neither of the first two sites is excited as a decimal.",
+        "answers": [
+          "0.4"
+        ],
+        "solution": "There are $\\binom62=15$ pairs. Choosing both from the other four gives $\\binom42=6$. The probability is $6/15=0.4$."
+      },
+      {
+        "id": "partition",
+        "title": "Derivatives of a partition function",
+        "source": "https://en.wikipedia.org/wiki/Partition_function_(statistical_mechanics)",
+        "lesson": "For equilibrium at fixed temperature and volume, let $\\beta=1/(kT)$ with Boltzmann constant $k$. The canonical partition function sums $Z=\\sum_i e^{-\\beta E_i}$ over states. Differentiating brings down each $-E_i$, so mean energy is $U=-d\\ln Z/d\\beta$. For $Z=1+e^{-3\\beta}$ and excited-state weight $1/2$, the mean is $3(1/2)/(1+1/2)=1$ in the chosen energy units. The derivative assumes fixed energy levels.",
+        "cards": [
+          [
+            "What operation on the canonical partition function gives mean energy at fixed levels?",
+            "Take the negative derivative of its logarithm with respect to inverse thermal energy."
+          ],
+          [
+            "Which quantity normalizes canonical state weights?",
+            "The partition function."
+          ]
+        ],
+        "task": "In consistent energy units $Z=1+3e^{-4\\beta}+2e^{-8\\beta}$. At $e^{-4\\beta}=0.5$, enter mean energy to two decimals.",
+        "answers": [
+          "3.33"
+        ],
+        "solution": "Level weights are $1,1.5,0.5$ with sum three. Energy-weighted sum is $4(1.5)+8(0.5)=10$. The mean is $10/3$."
+      },
+      {
+        "id": "fluctuations",
+        "title": "Heat capacity from energy fluctuations",
+        "source": "https://en.wikipedia.org/wiki/Canonical_ensemble",
+        "lesson": "For temperature-independent energy levels in a canonical ensemble, differentiating mean energy gives $C_V=\\operatorname{Var}(E)/(kT^2)$. Variance is $\\langle E^2\\rangle-\\langle E\\rangle^2$. Two equally populated levels at zero and four energy units give mean two and mean square eight, hence variance four. Shifting every level by the same constant changes the mean but leaves variance and heat capacity unchanged. A single populated energy level gives zero fluctuation contribution.",
+        "cards": [
+          [
+            "How does canonical energy variance relate to constant-volume heat capacity?",
+            "It equals $kT^2C_V$."
+          ],
+          [
+            "What happens to energy variance when the energy reference shifts by a constant?",
+            "It stays unchanged."
+          ]
+        ],
+        "task": "At $k=1$ and $T=2$ in model units, a canonical system has mean energy three and mean squared energy fifteen. Enter $C_V$ in model units as a decimal.",
+        "answers": [
+          "1.5"
+        ],
+        "solution": "Variance is $15-3^2=6$. Dividing by $1(2^2)=4$ gives $1.5$."
+      },
+      {
+        "id": "free-energy",
+        "title": "Independent motions and free energy",
+        "source": "https://en.wikipedia.org/wiki/Helmholtz_free_energy",
+        "lesson": "When the allowed states form independent combinations and their energies add, the partition function factors. For two distinguishable independent motions with partition functions $Z_1$ and $Z_2$, $Z=Z_1Z_2$. Helmholtz energy $F=-kT\\ln Z$ then adds across motions. If an extra independent orientation doubles $Z$ without changing energy, $F$ falls by $kT\\ln2$. Coupling that forbids some combinations breaks this product rule even when individual state lists look unchanged.",
+        "cards": [
+          [
+            "How do partition functions combine for independent distinguishable modes with additive energies?",
+            "They multiply."
+          ],
+          [
+            "What is the canonical Helmholtz energy in terms of partition function $Z$?",
+            "$-kT\\ln Z$."
+          ]
+        ],
+        "task": "A model’s two independent mode partition functions change from $2,3$ to $4,6$ at fixed temperature. Enter the change in Helmholtz energy divided by $kT$ to two decimals.",
+        "answers": [
+          "-1.39"
+        ],
+        "solution": "The partition ratio is $24/6=4$. Thus $\\Delta F/(kT)=-\\ln4\\approx-1.39$."
+      }
+    ]
+  },
+  "chem-electronic": {
+    "title": "Molecular Electronic Structure Theory",
+    "outcome": "Evaluate orbital approximations using symmetry, energy bounds and electron correlation.",
+    "units": [
+      {
+        "id": "born",
+        "title": "Separating electronic and nuclear motion",
+        "source": "https://en.wikipedia.org/wiki/Born%E2%80%93Oppenheimer_approximation",
+        "lesson": "Nuclei are much heavier than electrons. The Born–Oppenheimer approximation solves an electronic problem at fixed nuclear positions, then treats nuclear motion on an energy surface. Include nuclear repulsion once when building that surface. Electronic energy $-12$ units with nuclear repulsion $+3$ gives total $-9$. A second geometry at $-11$ plus one has lower total energy despite its higher electronic contribution. Near closely spaced electronic states, coupling to nuclear motion can become important.",
+        "cards": [
+          [
+            "Which coordinates are held fixed in the Born–Oppenheimer electronic problem?",
+            "Nuclear coordinates."
+          ],
+          [
+            "What term must be added to a purely electronic fixed-nuclei energy for the molecular potential surface?",
+            "Internuclear repulsion."
+          ]
+        ],
+        "task": "Two geometries have electronic energies $-70$ and $-67$ units, excluding nuclear repulsions of $12$ and $7$ respectively. Enter the second total energy minus the first.",
+        "answers": [
+          "-2"
+        ],
+        "solution": "The totals are $-58$ and $-60$. Their difference is $-60-(-58)=-2$."
+      },
+      {
+        "id": "mixing",
+        "title": "Splitting two equivalent basis states",
+        "source": "https://en.wikipedia.org/wiki/Linear_combination_of_atomic_orbitals",
+        "lesson": "For two orthonormal basis orbitals with equal diagonal energy $a$ and real coupling $b$, symmetric and antisymmetric combinations diagonalize the matrix. Their energies are $a+b$ and $a-b$. At $a=-5,b=-2$ they give $-7$ and $-3$. The splitting is $2|b|$. Equal diagonals and zero overlap are important assumptions. Significant overlap changes the normalization and introduces an overlap matrix into the eigenvalue equation.",
+        "cards": [
+          [
+            "Which combinations diagonalize a real symmetric two-state Hamiltonian with equal diagonal entries?",
+            "Symmetric and antisymmetric combinations."
+          ],
+          [
+            "How large is the energy splitting for equal diagonal energies and real orthonormal-basis coupling $b$?",
+            "$2|b|$."
+          ]
+        ],
+        "task": "A symmetric two-orbital model in an orthonormal basis gives energies $-8.5$ and $-3.5$ eV with equal diagonal entries. Enter the magnitude of the coupling in eV as a decimal.",
+        "answers": [
+          "2.5"
+        ],
+        "solution": "The splitting is $-3.5-(-8.5)=5$ eV. Half of it gives $2.5$ eV."
+      },
+      {
+        "id": "exchange",
+        "title": "Antisymmetry and a determinant",
+        "source": "https://en.wikipedia.org/wiki/Slater_determinant",
+        "lesson": "Exchanging two identical electrons must reverse the sign of their total wavefunction. A Slater determinant builds this property by putting electron coordinates into rows and spin orbitals into columns. Swapping two rows changes the sign. Identical columns give zero, excluding double occupancy of the same spin orbital. A spatial orbital can still hold opposite spins. With four orthonormal spin orbitals and two electrons, six different occupied pairs define six determinants up to sign.",
+        "cards": [
+          [
+            "How does electron exchange affect the sign of a nonzero antisymmetric wavefunction?",
+            "It reverses the sign."
+          ],
+          [
+            "What happens to a Slater determinant containing the same spin orbital twice?",
+            "It vanishes."
+          ]
+        ],
+        "task": "A model has six distinct orthonormal spin orbitals and four electrons. Ignoring overall sign, enter the number of distinct occupation determinants with no other restrictions.",
+        "answers": [
+          "15"
+        ],
+        "solution": "Choose four occupied orbitals or equivalently two unoccupied ones. The count is $\\binom62=15$."
+      },
+      {
+        "id": "correlation",
+        "title": "How much correlation is recovered?",
+        "source": "https://en.wikipedia.org/wiki/Electronic_correlation",
+        "lesson": "Hartree–Fock minimizes energy over single determinants. For a common nonrelativistic Hamiltonian and basis, the difference between exact energy in that basis and Hartree–Fock energy defines a correlation contribution. With reference $-100$ and exact $-100.5$, the difference is $-0.5$. A correlated result of $-100.4$ recovers $0.4/0.5=80\\%$ of its magnitude. Comparing across different bases can mix correlation improvement with increased orbital flexibility.",
+        "cards": [
+          [
+            "Which wavefunction family underlies ordinary Hartree–Fock optimization?",
+            "Single Slater determinants."
+          ],
+          [
+            "Which two energies define electronic correlation energy under a fixed Hamiltonian?",
+            "Exact energy minus Hartree–Fock energy."
+          ]
+        ],
+        "task": "In one basis, Hartree–Fock gives $-25.0$ units and exact diagonalization gives $-25.8$. Another method leaves an energy gap of $0.2$ above the exact value. Enter percent correlation magnitude recovered.",
+        "answers": [
+          "75"
+        ],
+        "solution": "Full lowering is $0.8$. The method achieves $0.8-0.2=0.6$, or $0.6/0.8=75\\%$."
+      }
+    ]
+  },
+  "chem-mixtures": {
+    "title": "Polymer Mixtures and Solution Thermodynamics",
+    "outcome": "Use chain entropy, osmotic response and free-energy curvature to assess mixing behaviour.",
+    "units": [
+      {
+        "id": "sites",
+        "title": "Chain fractions and segment fractions",
+        "source": "https://en.wikipedia.org/wiki/Volume_fraction",
+        "lesson": "A site fraction is the share of lattice positions occupied by one component. If $n_A$ chains of length $N_A$ and $n_B$ chains of length $N_B$ fill equivalent sites, A occupies fraction $\\phi_A=n_AN_A/(n_AN_A+n_BN_B)$. Equal chain numbers with lengths ten and thirty give $\\phi_A=1/4$. Counting molecules instead gives one half. Site fraction represents volume fraction only when each occupied site has the same volume and unused space is negligible.",
+        "cards": [
+          [
+            "What weights chain counts when calculating polymer site fractions?",
+            "The number of sites occupied per chain."
+          ],
+          [
+            "Which lattice assumption lets occupied-site shares represent component volume shares?",
+            "Equal site volumes with no unoccupied space."
+          ]
+        ],
+        "task": "Polymer A occupies $60\\%$ of a lattice with chains of length $120$. B chains have length $40$. Enter the ratio of A chain count to B chain count as a decimal.",
+        "answers": [
+          "0.5"
+        ],
+        "solution": "Divide site shares by chain lengths. The count ratio is $(0.60/120)/(0.40/40)=0.5$."
+      },
+      {
+        "id": "mixing",
+        "title": "Why connectivity reduces mixing entropy",
+        "source": "https://en.wikipedia.org/wiki/Flory%E2%80%93Huggins_solution_theory",
+        "lesson": "In the simplest lattice approximation, the mixing entropy per site in units of $k$ is $-\\sum_i(\\phi_i/N_i)\\ln\\phi_i$, with site fraction $\\phi_i$ and chain length $N_i$. Segments connected into a chain cannot choose positions as independent molecules. Two equal fractions of equal length $N$ give $\\ln2/N$. Longer chains reduce this contribution, leaving even modest unfavourable interactions able to compete with it. The approximation neglects detailed local packing correlations.",
+        "cards": [
+          [
+            "How does common chain length enter the entropy of an equal-fraction symmetric lattice blend?",
+            "Entropy per site varies inversely with chain length."
+          ],
+          [
+            "What constraint reduces polymer mixing entropy compared with disconnected segments?",
+            "Covalent connectivity ties segment positions together."
+          ]
+        ],
+        "task": "At equal site fractions, A has chain length two and B length four. Enter the mixing entropy per site divided by $k\\ln2$ as a decimal.",
+        "answers": [
+          "0.375"
+        ],
+        "solution": "Both logarithms equal $-\\ln2$. The remaining sum is $0.5/2+0.5/4=0.375$."
+      },
+      {
+        "id": "osmotic",
+        "title": "Extrapolating dilute polymer pressure",
+        "source": "https://en.wikipedia.org/wiki/Osmotic_pressure",
+        "lesson": "For polymer mass concentration $c$, a dilute virial approximation is $\\Pi/(RTc)=1/M_n+A_2c$, with osmotic pressure $\\Pi$, number-average molar mass $M_n$ and second virial coefficient $A_2$. Extrapolating the reduced pressure to zero concentration removes the leading interaction term. An intercept of $0.002$ mol/kg implies $500$ kg/mol. Curvature at higher concentrations warns that neglected terms can bias a straight-line intercept.",
+        "cards": [
+          [
+            "Which average molar mass enters the dilute osmotic pressure intercept?",
+            "Number-average molar mass."
+          ],
+          [
+            "What does the slope represent in a first-order plot of $\\Pi/(RTc)$ against polymer mass concentration?",
+            "The second osmotic virial coefficient."
+          ]
+        ],
+        "task": "A linear reduced-pressure plot gives $0.003$ and $0.005$ mol/kg at concentrations one and three in matching units. Enter inferred number-average molar mass in kg/mol.",
+        "answers": [
+          "500"
+        ],
+        "solution": "Slope is $(0.005-0.003)/2=0.001$. The intercept is $0.003-0.001=0.002$ mol/kg. Its reciprocal gives $500$ kg/mol."
+      },
+      {
+        "id": "critical",
+        "title": "Critical composition for unequal chain lengths",
+        "source": "https://en.wikipedia.org/wiki/Spinodal",
+        "lesson": "In a binary lattice blend the dimensionless curvature is $1/(N_Ax)+1/[N_B(1-x)]-2\\chi$, where $x$ is A site fraction and $\\chi$ the interaction parameter. At the mean-field critical point its composition derivative also vanishes. Solving gives $x_c=\\sqrt{N_B}/(\\sqrt{N_A}+\\sqrt{N_B})$. For lengths four and nine this is $3/5$. The shorter chains occupy more than half the sites at this critical composition. The result assumes composition-independent $\\chi$.",
+        "cards": [
+          [
+            "Which additional derivative vanishes at an ordinary mean-field critical point alongside the second derivative of mixing free energy?",
+            "The third composition derivative."
+          ],
+          [
+            "How do equal polymer chain lengths set the mean-field critical composition?",
+            "Both site fractions equal one half."
+          ]
+        ],
+        "task": "For chain lengths $N_A=4$ and $N_B=16$, substitute the critical composition into the curvature and set it to zero. Enter critical $\\chi$ to five decimal places.",
+        "answers": [
+          "0.28125"
+        ],
+        "solution": "Here $x_c=4/(2+4)=2/3$. The curvature terms sum to $3/8+3/16=9/16$. Dividing by two gives $\\chi_c=9/32$."
+      }
+    ]
+  },
+  "chem-symmetry": {
+    "title": "Molecular Symmetry and Spectroscopic Selection Rules",
+    "outcome": "Use symmetry operations and characters to classify vibrations and predict allowed signals.",
+    "units": [
+      {
+        "id": "operations",
+        "title": "What a symmetry operation preserves",
+        "source": "https://en.wikipedia.org/wiki/Molecular_symmetry",
+        "lesson": "A symmetry operation moves a molecule into a configuration indistinguishable by atomic species and positions. A proper rotation $C_n$ turns it by $360^\\circ/n$ about an axis. A planar equilateral triangle of identical atoms admits a $120^\\circ$ rotation through its centre normal to the plane. Applying the operation twice gives $240^\\circ$, and three applications give the identity. Substituting one corner by a different element removes that threefold symmetry.",
+        "cards": [
+          [
+            "What rotation angle defines a proper $C_n$ operation?",
+            "$360^\\circ/n$."
+          ],
+          [
+            "What distinguishes a molecular symmetry operation from an arbitrary rigid movement?",
+            "It preserves the set of occupied positions for each atomic species."
+          ]
+        ],
+        "task": "A ring of six identical atoms has regular hexagonal geometry. Enter the minimum positive number of successive $120^\\circ$ rotations about its perpendicular central axis that returns every labelled atom to its starting position.",
+        "answers": [
+          "3"
+        ],
+        "solution": "A $120^\\circ$ turn advances two vertices. Three turns advance six vertices, completing one revolution."
+      },
+      {
+        "id": "characters",
+        "title": "Using the trace of a transformation",
+        "source": "https://en.wikipedia.org/wiki/Character_theory",
+        "lesson": "A representation assigns a matrix to each symmetry operation acting on a set of coordinates. Its character is the trace, the sum of diagonal entries. For a $180^\\circ$ rotation about $z$, vector components transform as $(x,y,z)\\mapsto(-x,-y,z)$. The trace is $-1-1+1=-1$. Changing the coordinate basis by a similarity transformation leaves the character unchanged. In a Cartesian displacement representation atoms moved to different sites contribute zero to the trace.",
+        "cards": [
+          [
+            "How is the character of a matrix representation obtained for one operation?",
+            "Sum the diagonal entries of its matrix."
+          ],
+          [
+            "Which atoms contribute to the trace of a molecular Cartesian displacement representation?",
+            "Atoms left on their original sites."
+          ]
+        ],
+        "task": "A reflection maps $(x,y,z)$ to $(x,y,-z)$. It fixes three atoms and exchanges two others. Enter the character of the complete Cartesian displacement representation for this reflection.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Each fixed atom contributes $1+1-1=1$. Exchanged atoms contribute zero, so the total is three."
+      },
+      {
+        "id": "decomposition",
+        "title": "Splitting motions by reflection parity",
+        "source": "https://en.wikipedia.org/wiki/Point_group",
+        "lesson": "For a molecule whose only nontrivial symmetry is reflection, every independent motion can be chosen even or odd under reflection. If a displacement space has dimension $d$ and reflection character $s$, the even and odd counts satisfy $n_++n_-=d$ and $n_+-n_-=s$. A space of dimension nine and trace three therefore contains six even and three odd directions. For vibrations, first exclude translations and rotations from the counts.",
+        "cards": [
+          [
+            "How does an odd displacement pattern transform under the specified reflection?",
+            "It reverses sign."
+          ],
+          [
+            "What does the reflection character equal in terms of even and odd dimensions?",
+            "Even dimension minus odd dimension."
+          ]
+        ],
+        "task": "A nonlinear molecule has twelve Cartesian displacement coordinates with reflection character four. Rigid motions account for three even and three odd directions. Enter the number of even vibrations.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The full even dimension is $(12+4)/2=8$. Removing three even rigid motions leaves five."
+      },
+      {
+        "id": "transition",
+        "title": "Testing an allowed transition moment",
+        "source": "https://en.wikipedia.org/wiki/Selection_rule",
+        "lesson": "An electric dipole transition requires a nonzero integral of the initial state, a dipole component and the final state multiplied together. If reflection changes the integrand’s sign, contributions cancel over symmetric space. With even initial and odd final states, an odd dipole component makes the product even. Such a transition passes this symmetry test. A nonzero intensity still depends on the actual states, and other symmetry operations may impose further restrictions.",
+        "cards": [
+          [
+            "What happens to an integral over symmetric space when a reflection reverses its integrand’s sign?",
+            "The integral vanishes."
+          ],
+          [
+            "What parity must the full transition integrand have to survive a reflection test?",
+            "Even parity."
+          ]
+        ],
+        "task": "A model has initial and final states both odd under reflection in the molecular plane. A perpendicular dipole component is odd and a parallel one even. Enter the component orientation that passes this test as parallel or perpendicular.",
+        "answers": [
+          "parallel"
+        ],
+        "solution": "The states multiply to even parity. Only an even dipole component preserves it, so the parallel component passes."
+      }
+    ]
+  },
+  "chem-interfaces": {
+    "title": "Interfacial Thermodynamics and Adsorption",
+    "outcome": "Quantify interfacial work, curvature effects and competition for finite binding sites.",
+    "units": [
+      {
+        "id": "surface-work",
+        "title": "The cost of creating area",
+        "source": "https://en.wikipedia.org/wiki/Surface_tension",
+        "lesson": "At fixed temperature and composition, creating interface reversibly costs work $\\gamma\\,dA$ for surface tension $\\gamma$ and total area increment $dA$. A free film has two interfaces. Increasing its projected area by $0.01$ square metres at constant $\\gamma=0.03$ J per square metre requires $2(0.03)(0.01)=0.0006$ J. Counting only projected area misses the back surface. If composition changes, tension may vary along the path and the work requires integration.",
+        "cards": [
+          [
+            "Which area enters reversible surface work for a film with two exposed faces?",
+            "The sum of both interfacial area increases."
+          ],
+          [
+            "How is reversible interfacial work calculated when tension varies with area?",
+            "Integrate surface tension over the area change."
+          ]
+        ],
+        "task": "A two-sided film has constant tension $0.025$ J per square metre. Its projected area rises by $0.04$ square metres. Enter reversible work in millijoules.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Both surfaces gain $0.08$ square metres in total. Work is $0.025(0.08)=0.002$ J or two millijoules."
+      },
+      {
+        "id": "curvature",
+        "title": "Pressure across curved interfaces",
+        "source": "https://en.wikipedia.org/wiki/Young%E2%80%93Laplace_equation",
+        "lesson": "For a spherical liquid droplet with one interface, force balance gives excess internal pressure $\\Delta p=2\\gamma/r$. Pressure acts across a disk of area $\\pi r^2$ while tension acts along a circumference $2\\pi r$. At $\\gamma=0.05$ N/m and $r=10^{-5}$ m, the excess is $10000$ Pa. A thin free bubble with two interfaces of nearly equal radius contributes twice the single-interface pressure difference.",
+        "cards": [
+          [
+            "How does excess pressure in a single spherical droplet scale with radius at fixed tension?",
+            "It is inversely proportional."
+          ],
+          [
+            "What doubles the pressure jump for an ideal thin free bubble relative to a single interface?",
+            "Two nearly coincident interfaces contribute."
+          ]
+        ],
+        "task": "A single-interface droplet has radius $20$ micrometres and tension $0.04$ N/m. A thin two-interface bubble has twice that radius and the same tension. Enter the bubble’s excess pressure in kPa.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Bubble radius is $40\\times10^{-6}$ m. The two interfaces give $4(0.04)/(40\\times10^{-6})=4000$ Pa or $4$ kPa."
+      },
+      {
+        "id": "wetting",
+        "title": "Predicting a contact angle",
+        "source": "https://en.wikipedia.org/wiki/Young%27s_equation",
+        "lesson": "A droplet at equilibrium on a smooth homogeneous solid satisfies $\\gamma_{SV}-\\gamma_{SL}=\\gamma_{LV}\\cos\\theta$, where $S,L,V$ denote solid, liquid and vapour. The contact angle $\\theta$ is measured through the liquid where the interface meets the solid. A solid tension difference of $20$ mN/m with liquid–vapour tension $40$ mN/m gives $\\cos\\theta=0.5$, hence $60^\\circ$. Surface roughness and pinning can produce a range of observed angles. A calculated cosine above one signals failure of finite-angle balance.",
+        "cards": [
+          [
+            "Which phase contains the equilibrium contact angle in Young’s droplet relation?",
+            "The liquid."
+          ],
+          [
+            "What angle follows from equal solid–vapour and solid–liquid tensions at positive liquid–vapour tension?",
+            "$90^\\circ$."
+          ]
+        ],
+        "task": "For a smooth surface $\\gamma_{SV}=55$ mN/m and $\\gamma_{LV}=30$ mN/m. The equilibrium angle is $120^\\circ$ with cosine $-0.5$. Enter $\\gamma_{SL}$ in mN/m.",
+        "answers": [
+          "70"
+        ],
+        "solution": "The difference is $30(-0.5)=-15$ mN/m. Solving $55-\\gamma_{SL}=-15$ gives seventy."
+      },
+      {
+        "id": "competition",
+        "title": "Two species sharing one site population",
+        "source": "https://en.wikipedia.org/wiki/Adsorption",
+        "lesson": "Suppose each site is empty or occupied by A or B. At equilibrium let each occupied fraction divided by vacant fraction equal $a=K_Ap_A$ or $b=K_Bp_B$. Normalizing the three alternatives gives $\\theta_A=a/(1+a+b)$ and $\\theta_B=b/(1+a+b)$. With $a=4,b=3$, half the sites carry A and one eighth are vacant. Increasing B pressure reduces A coverage even when A pressure remains unchanged. Distinct site families would require another model.",
+        "cards": [
+          [
+            "What term represents vacant sites in the competitive single-site normalization $1+a+b$?",
+            "The unit term."
+          ],
+          [
+            "How does increasing competitor pressure affect coverage of the original adsorbate at fixed positive original pressure?",
+            "Its coverage decreases."
+          ]
+        ],
+        "task": "In an independent-site model, A occupies $40\\%$ and B occupies $50\\%$ of all sites. Both compete for the same sites. Enter the dimensionless loading factor $K_Ap_A$.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Vacancy is $1-0.4-0.5=0.1$. The A-to-vacancy ratio is $0.4/0.1=4$."
+      }
+    ]
+  },
+  "chem-relaxation": {
+    "title": "Chemical Dynamics and Relaxation Spectra",
+    "outcome": "Distinguish kinetic timescales, reversible fluxes and pathways using transient signals.",
+    "units": [
+      {
+        "id": "time",
+        "title": "Converting relaxation times to rate constants",
+        "source": "https://en.wikipedia.org/wiki/Exponential_decay",
+        "lesson": "A perturbation $\\delta(t)$ relaxing as $\\delta_0 e^{-t/\\tau}$ has characteristic time $\\tau$. The time to halve the deviation is $\\tau\\ln2$. A signal approaching baseline four from twenty has deviation sixteen initially. After two half-times it has deviation four and measured value eight. Halving the total signal would give five and violate the model. Estimating the limiting baseline is essential for interpreting a logarithmic decay plot.",
+        "cards": [
+          [
+            "Which quantity halves in each relaxation half-time when the equilibrium baseline is nonzero?",
+            "The deviation from equilibrium."
+          ],
+          [
+            "How is relaxation half-time related to an exponential time constant $\\tau$?",
+            "It equals $\\tau\\ln2$."
+          ]
+        ],
+        "task": "A signal relaxes from $37$ to a baseline of five with a half-time of three seconds. Enter the measured signal after nine seconds.",
+        "answers": [
+          "9"
+        ],
+        "solution": "The initial excess is $32$. Three halvings leave four above baseline, giving nine."
+      },
+      {
+        "id": "balance",
+        "title": "Equilibrium flux in a three-state chain",
+        "source": "https://en.wikipedia.org/wiki/Detailed_balance",
+        "lesson": "Detailed balance requires reciprocal fluxes to match on every connected pair at equilibrium. With first-order changes between A and B, $k_{AB}p_A=k_{BA}p_B$, where $p_i$ is fractional population. A forward-to-reverse ratio of two gives twice as much B as A. If the B-to-C ratio of rate constants is three, relative populations are $1,2,6$. Dividing by nine normalizes them. Equal state populations are unnecessary for equal opposing fluxes.",
+        "cards": [
+          [
+            "What must match on each connected pair under detailed balance?",
+            "Forward and reverse population fluxes."
+          ],
+          [
+            "How is an equilibrium destination-to-source population ratio obtained for a reversible first-order pair?",
+            "Divide forward by reverse rate coefficient."
+          ]
+        ],
+        "task": "Three states satisfy detailed balance. Forward-to-reverse ratios are three from A to B and two from B to C. Enter the fraction in B as a decimal.",
+        "answers": [
+          "0.3"
+        ],
+        "solution": "Relative populations are $1,3,6$. Their sum is ten, leaving B with $3/10=0.3$."
+      },
+      {
+        "id": "modes",
+        "title": "Separating fast and slow relaxation",
+        "source": "https://en.wikipedia.org/wiki/Relaxation_(physics)",
+        "lesson": "A linear signal can contain several modes, $\\delta(t)=Ae^{-k_1t}+Be^{-k_2t}$. With positive amplitudes and $k_1>k_2$, the faster contribution fades first. At equal starting amplitudes and rates three and one per second, the fast-to-slow ratio after one second is $e^{-2}$. The late-time slope of $\\ln\\delta$ approaches $-k_2$ if the slow amplitude is nonzero. A single fitted rate can depend on which time interval is used.",
+        "cards": [
+          [
+            "Which exponential mode dominates a positive-amplitude relaxation signal at very late times?",
+            "The slowest mode with nonzero amplitude."
+          ],
+          [
+            "How is the two-mode signal’s initial deviation related to its amplitudes?",
+            "It equals their sum."
+          ]
+        ],
+        "task": "A fast mode starts at amplitude $16$ with half-time one second. A slow mode starts at amplitude four with half-time two seconds. Enter seconds until their contributions first match.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Their ratio starts at four and halves every two seconds because the fast mode undergoes one extra halving. Two such intervals give equality."
+      },
+      {
+        "id": "response",
+        "title": "Periodic forcing and phase lag",
+        "source": "https://en.wikipedia.org/wiki/Low-pass_filter",
+        "lesson": "A first-order response with time constant $\\tau$ to a sinusoidal input of angular frequency $\\omega$ has amplitude ratio $1/\\sqrt{1+(\\omega\\tau)^2}$ for unit static gain. The phase lag is $\\arctan(\\omega\\tau)$. At $\\omega\\tau=1$, amplitude falls to $1/\\sqrt2$ and phase lags by $45^\\circ$. Slow changes are followed closely, while rapid forcing averages out. These relations require a linear response around the reference state.",
+        "cards": [
+          [
+            "Which dimensionless product governs first-order attenuation under sinusoidal forcing?",
+            "Angular frequency times the response time constant."
+          ],
+          [
+            "How does first-order response amplitude change as forcing frequency increases at fixed positive time constant?",
+            "It decreases."
+          ]
+        ],
+        "task": "At angular frequency $6$ radians per second a unit-gain first-order system has amplitude ratio $0.8$. Enter its time constant in seconds as a decimal.",
+        "answers": [
+          "0.125"
+        ],
+        "solution": "Squaring and inverting gives $1+(6\\tau)^2=1/0.64$. Hence $6\\tau=0.75$ and $\\tau=0.125$ s."
+      }
+    ]
+  },
+  "chem-defects": {
+    "title": "Solid State Thermodynamics and Defect Transport",
+    "outcome": "Relate point defect populations and transport to stoichiometry, charge neutrality and configurational entropy.",
+    "units": [
+      {
+        "id": "defect-types",
+        "title": "Distinguishing missing and displaced ions",
+        "source": "https://en.wikipedia.org/wiki/Crystallographic_defect",
+        "lesson": "In a simple ionic lattice a Frenkel pair forms when an ion leaves its ordinary site for an interstitial position. This leaves a vacancy while preserving the number of ions inside the region. A Schottky defect cluster instead contains a charge-neutral combination of vacancies. In a crystal with divalent cations and monovalent anions, one missing cation requires two missing anions for a neutral Schottky cluster. Formal defect charges are relative to the perfect lattice.",
+        "cards": [
+          [
+            "Which two defects form a Frenkel pair?",
+            "A vacancy and an interstitial of the same species."
+          ],
+          [
+            "What charge constraint defines a Schottky vacancy cluster in an ionic solid?",
+            "The vacancy charges sum to zero."
+          ]
+        ],
+        "task": "A hypothetical crystal contains trivalent cations and divalent anions. Enter the total number of vacancies in the smallest neutral Schottky cluster.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Removing two cations and three anions cancels $+6$ against $-6$. Five sites are empty."
+      },
+      {
+        "id": "configurations",
+        "title": "Configurational entropy of vacancies",
+        "source": "https://en.wikipedia.org/wiki/Boltzmann%27s_entropy_formula",
+        "lesson": "Placing $n$ indistinguishable vacancies among $N$ equivalent sites gives multiplicity $\\Omega=\\binom{N}{n}$ if interactions are neglected. The configurational entropy is $S=k\\ln\\Omega$. Two vacancies among five sites allow ten arrangements, so $S/k=\\ln10$. Adding one vacancy increases multiplicity by factor $(N-n)/(n+1)$. This gain competes with formation energy. At high occupancy of vacancies the assumption of an intact independent-site lattice becomes questionable.",
+        "cards": [
+          [
+            "Which quantity counts independent placements of $n$ identical vacancies on $N$ distinct sites?",
+            "$\\binom{N}{n}$."
+          ],
+          [
+            "How does configurational entropy depend on the multiplicity of equally probable arrangements?",
+            "It is proportional to the logarithm of multiplicity."
+          ]
+        ],
+        "task": "An ideal lattice has twelve sites and two vacancies. A third vacancy is added. Enter the increase in configurational entropy divided by $k$ to two decimals.",
+        "answers": [
+          "1.20",
+          "1.2"
+        ],
+        "solution": "The multiplicity ratio is $(12-2)/(2+1)=10/3$. Its natural logarithm is approximately $1.20$."
+      },
+      {
+        "id": "compensation",
+        "title": "Balancing substitutional defects",
+        "source": "https://en.wikipedia.org/wiki/Kr%C3%B6ger%E2%80%93Vink_notation",
+        "lesson": "Defect charge is measured relative to the ion normally occupying a site. A trivalent ion on a divalent cation site contributes effective charge $+1$. A vacant divalent cation site contributes $-2$. If these are the only charged defects, two substitutions balance each vacancy. Real materials may also compensate through electronic carriers or other defects, so global neutrality rarely identifies the mechanism without independent evidence.",
+        "cards": [
+          [
+            "What effective charge results from a trivalent cation replacing a divalent cation?",
+            "Positive one in elementary charge units."
+          ],
+          [
+            "How is the effective charge of a vacant ionic site related to the missing ion’s charge?",
+            "It has the opposite sign and equal magnitude."
+          ]
+        ],
+        "task": "A model lattice contains $18$ trivalent substitutions on divalent cation sites. Six excess electrons contribute charge $-1$ each. The only other defects are vacant divalent cation sites. Enter their number.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The positive excess is $18-6=12$ units. Each vacancy contributes $-2$, so six restore neutrality."
+      },
+      {
+        "id": "diffusion",
+        "title": "From random jumps to diffusion",
+        "source": "https://en.wikipedia.org/wiki/Random_walk",
+        "lesson": "For an isotropic uncorrelated walk in three dimensions, mean squared displacement after $n$ steps of length $a$ is $na^2$. The diffusion description gives $6Dt$ over time $t$. If each particle makes $\\nu$ successful jumps per second, then $D=\\nu a^2/6$. Doubling jump length at fixed rate quadruples diffusivity. A vacancy-mediated return to a previous site can correlate successive jumps and reduce displacement relative to this estimate.",
+        "cards": [
+          [
+            "How does mean squared displacement grow with time for ordinary three-dimensional diffusion?",
+            "It grows linearly."
+          ],
+          [
+            "What jump assumption removes cross terms in the simple random-walk diffusion estimate?",
+            "Successive jump directions are independent and unbiased."
+          ]
+        ],
+        "task": "An isotropic model has step length $0.3$ nm and $400$ independent successful jumps per second. Enter diffusivity in square nanometres per second.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Substitution gives $D=400(0.3)^2/6=36/6=6$ square nanometres per second."
+      }
+    ]
+  },
+  "chem-computation": {
+    "title": "Computational Chemistry and Numerical Error",
+    "outcome": "Audit numerical forces, stationary points, convergence and ensemble averages in molecular models.",
+    "units": [
+      {
+        "id": "forces",
+        "title": "Testing a numerical force",
+        "source": "https://en.wikipedia.org/wiki/Finite_difference",
+        "lesson": "A potential energy curve $E(x)$ gives force $F=-dE/dx$. A centred estimate is $-[E(x+h)-E(x-h)]/(2h)$. For smooth functions the leading truncation error scales as $h^2$. With $h=0.01$ nm and energy difference $0.04$ eV, force is $-2$ eV/nm. Taking $h$ extremely small can amplify rounding or electronic convergence noise because the denominator also shrinks. Comparing several spacings exposes this trade-off.",
+        "cards": [
+          [
+            "How is force along a coordinate related to the potential energy derivative?",
+            "It is the negative derivative."
+          ],
+          [
+            "What is the leading truncation order of the centred two-point first derivative for a smooth potential?",
+            "Second order in step size."
+          ]
+        ],
+        "task": "At $x-0.02$ nm the computed energy is $1.24$ eV. At $x+0.02$ nm it is $1.12$ eV. Enter the signed centred force in eV/nm.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The difference is $1.12-1.24=-0.12$ eV across $0.04$ nm. Negating the slope gives $+3$ eV/nm."
+      },
+      {
+        "id": "stationary",
+        "title": "Classifying a stationary geometry",
+        "source": "https://en.wikipedia.org/wiki/Hessian_matrix",
+        "lesson": "A zero gradient identifies a stationary geometry. The Hessian contains second derivatives of energy with respect to coordinates. After excluding rigid translations and rotations, strictly positive eigenvalues establish a local minimum. One negative eigenvalue with the rest positive indicates a first-order saddle. For a normalized negative-curvature direction with eigenvalue $-4$, displacement $0.1$ changes energy by approximately $(-4)(0.1)^2/2=-0.02$ units. Zero eigenvalues can require higher-order analysis.",
+        "cards": [
+          [
+            "What does the Hessian of a molecular potential collect?",
+            "Second derivatives of energy with respect to coordinates."
+          ],
+          [
+            "How many negative internal Hessian eigenvalues characterize a nondegenerate first-order saddle?",
+            "One."
+          ]
+        ],
+        "task": "A stationary geometry has orthogonal internal Hessian eigenvalues $-6$ and $4$ in model units. Displacements along the corresponding coordinates are $0.2$ and $0.1$. Enter the quadratic energy change as a signed decimal.",
+        "answers": [
+          "-0.1",
+          "-0.10"
+        ],
+        "solution": "The change is $[-6(0.2)^2+4(0.1)^2]/2=(-0.24+0.04)/2=-0.10$."
+      },
+      {
+        "id": "basis",
+        "title": "Separating basis error from iterative error",
+        "source": "https://en.wikipedia.org/wiki/Basis_set_(chemistry)",
+        "lesson": "Basis functions constrain the shapes available to molecular orbitals. Iterative convergence makes updates small within the chosen representation. It cannot remove basis limitations. Suppose the last iteration changes total energy by $0.001$ units but a larger basis shifts the converged value by $0.08$. The larger change concerns representation. For an energy difference, similar basis shifts in the two states may cancel. Individual state energies and the target difference therefore need separate checks.",
+        "cards": [
+          [
+            "Which numerical limitation persists after exact optimization within an incomplete orbital basis?",
+            "Basis-set error."
+          ],
+          [
+            "How can a reaction energy appear more converged than its individual state energies?",
+            "Similar errors in the state energies cancel on subtraction."
+          ]
+        ],
+        "task": "Converged state energies A and B change from $-40,-36$ to $-40.30,-36.22$ units when the basis grows. Enter the new B-minus-A gap minus its previous value as a decimal.",
+        "answers": [
+          "0.08"
+        ],
+        "solution": "The first gap is four and the second is $-36.22+40.30=4.08$. The increase is $0.08$."
+      },
+      {
+        "id": "samples",
+        "title": "Correlated observations along a trajectory",
+        "source": "https://en.wikipedia.org/wiki/Autocorrelation",
+        "lesson": "Successive computed configurations often resemble one another. For a stationary trajectory of $N$ observations with lag correlations $\\rho_j$, a large-sample approximation gives effective count $N/(1+2\\sum_{j\\ge1}\\rho_j)$ when the sum converges. With only lag one equal to $0.4$, nine hundred frames give roughly five hundred independent equivalents. A long record trapped near one configuration may still miss another important region. Local precision does not establish global sampling adequacy.",
+        "cards": [
+          [
+            "What feature of a trajectory reduces information when neighbouring observations tend to agree?",
+            "Positive serial correlation."
+          ],
+          [
+            "How is the mean’s approximate standard error calculated from marginal standard deviation and effective sample count?",
+            "Divide standard deviation by the square root of effective count."
+          ]
+        ],
+        "task": "A stationary simulated record has $1600$ frames, marginal standard deviation $12$ and positive-lag correlation sum $1.5$. Enter its approximate standard error of the mean as a decimal.",
+        "answers": [
+          "0.6"
+        ],
+        "solution": "The inflation factor is $1+2(1.5)=4$. Effective count is $400$, giving $12/\\sqrt{400}=0.6$."
+      }
+    ]
+  },
+  "chem-inverse": {
+    "title": "Inverse Problems in Molecular and Analytical Chemistry",
+    "outcome": "Distinguish uniqueness, numerical sensitivity and uncertainty in recovering molecular parameters.",
+    "units": [
+      {
+        "id": "least-squares",
+        "title": "Fitting redundant channels",
+        "source": "https://en.wikipedia.org/wiki/Linear_least_squares",
+        "lesson": "For a single concentration $x$ and channel sensitivities $a_i$, predicted signals are $a_ix$. Minimizing $\\sum_i(y_i-a_ix)^2$ gives $\\hat x=\\sum_i a_iy_i/\\sum_i a_i^2$ when any sensitivity is nonzero. Readings $3,7$ with sensitivities one and two imply $(3+14)/(1+4)=3.4$. The residuals sum to zero only after multiplication by their sensitivities. Unequal noise variances call for weighting the squared errors.",
+        "cards": [
+          [
+            "What quantity does ordinary linear least squares minimize?",
+            "The sum of squared residuals."
+          ],
+          [
+            "Which weighted residual sum vanishes at the unconstrained one-parameter least-squares solution with zero intercept?",
+            "The sum of residuals multiplied by their channel sensitivities."
+          ]
+        ],
+        "task": "Channels with sensitivities $1,2,2$ give signals $4,7,9$ in consistent units. Assume zero intercept and equal independent noise. Enter the least-squares concentration in model units.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The numerator is $4+14+18=36$ and the denominator $1+4+4=9$. The estimate is four."
+      },
+      {
+        "id": "singular",
+        "title": "Directions the instrument barely sees",
+        "source": "https://en.wikipedia.org/wiki/Singular_value_decomposition",
+        "lesson": "A singular value decomposition expresses a linear response as orthogonal parameter directions mapped to orthogonal observation directions with gains $\\sigma_i$. Inverting a direction divides its measured coefficient by its gain. A signal error of $0.02$ becomes a parameter error of two when gain is $0.01$. The ratio of largest to smallest positive gain measures conditioning on the identifiable subspace. A zero gain leaves its parameter direction unobserved, regardless of precision.",
+        "cards": [
+          [
+            "What does a zero singular value indicate about a corresponding parameter direction?",
+            "Changes along that direction produce no observed signal."
+          ],
+          [
+            "How does inversion transform error along a singular observation direction with positive gain?",
+            "Divide the error component by that gain."
+          ]
+        ],
+        "task": "A full-rank response has singular values $5$ and $0.025$. Equal signal errors occur separately along the two singular directions. Enter the ratio of larger to smaller recovered parameter error magnitude.",
+        "answers": [
+          "200"
+        ],
+        "solution": "The ratio is $(1/0.025)/(1/5)=5/0.025=200$. The small-gain direction amplifies noise most."
+      },
+      {
+        "id": "ridge",
+        "title": "Stabilizing recovery with a penalty",
+        "source": "https://en.wikipedia.org/wiki/Tikhonov_regularization",
+        "lesson": "For a single sensitivity $a$ and observation $y$, adding a penalty gives objective $(y-ax)^2+\\lambda x^2$. Setting the derivative to zero yields $\\hat x=ay/(a^2+\\lambda)$. With $a=0.1$, $y=0.3$ and $\\lambda=0.01$, the estimate is $1.5$ instead of three. Shrinking weak directions reduces noise amplification but introduces bias. The penalty also depends on parameter scaling, so its units and reference scale matter.",
+        "cards": [
+          [
+            "Which parameter value does an ordinary squared-magnitude ridge penalty favour?",
+            "Zero."
+          ],
+          [
+            "How does increasing positive ridge strength affect a fixed nonzero scalar estimate’s magnitude?",
+            "It decreases the magnitude."
+          ]
+        ],
+        "task": "A scalar model has $a=0.5$ and $y=2$. Choose a squared-magnitude penalty $\\lambda x^2$ that reduces the fitted value of $x$ to two. Enter $\\lambda$ as a decimal.",
+        "answers": [
+          "0.25"
+        ],
+        "solution": "Use $2=1/(0.25+\\lambda)$. The denominator must be $0.5$, leaving $\\lambda=0.25$."
+      },
+      {
+        "id": "constraints",
+        "title": "When a physical bound changes the solution",
+        "source": "https://en.wikipedia.org/wiki/Non-negative_least_squares",
+        "lesson": "Concentrations must be nonnegative. Minimizing squared residuals subject to these bounds can change several estimates together because components share signals. Suppose two observations imply $x+y=3$ and $y=5$. The unconstrained exact solution has $x=-2$. On the boundary $x=0$, fitting both channels gives $y=(3+5)/2=4$. Simply replacing the negative estimate by zero while keeping $y=5$ gives a larger residual sum.",
+        "cards": [
+          [
+            "What restriction defines nonnegative least squares for mixture concentrations?",
+            "Every fitted concentration must be at least zero."
+          ],
+          [
+            "How can enforcing a bound on one component affect other fitted components?",
+            "Shared signal contributions require their reoptimization."
+          ]
+        ],
+        "task": "Equal-noise channels give observations $x+y=4$ and $y=8$ with $x,y\\ge0$. At the active bound $x=0$, enter the minimum sum of squared residuals.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The common prediction minimizing squared errors is $y=(4+8)/2=6$. Residuals are $-2$ and two, so the sum is eight."
+      }
+    ]
+  },
+  "chem-phase": {
+    "title": "Phase Equilibria and Multicomponent Stability",
+    "outcome": "Relate intensive variables and phase transitions to the chemical potentials of individual components.",
+    "units": [
+      {
+        "id": "phase-rule",
+        "title": "Counting degrees of freedom",
+        "source": "https://en.wikipedia.org/wiki/Gibbs_phase_rule",
+        "lesson": "For a nonreacting system with $C$ independent components and $P$ equilibrium phases, Gibbs’s phase rule gives $F=C-P+2$ independent intensive variables when temperature and pressure may vary. Each phase contributes $C-1$ composition variables. Equal chemical potentials impose $C(P-1)$ constraints. A binary two-phase system thus has two degrees of freedom. Fixing pressure generally leaves one. Relative amounts of the phases can still vary without changing their intensive states.",
+        "cards": [
+          [
+            "Which two noncomposition variables contribute to the ordinary Gibbs phase rule?",
+            "Temperature and pressure."
+          ],
+          [
+            "What equality supplies coexistence constraints for each transferable component?",
+            "Its chemical potential is equal across phases."
+          ]
+        ],
+        "task": "A nonreacting ternary system has three phases in ordinary equilibrium. Temperature is fixed and consumes one independent degree of freedom. Enter the number of remaining independent intensive variables.",
+        "answers": [
+          "1"
+        ],
+        "solution": "With three components and three phases, $F=3-3+2=2$. Fixing temperature leaves one."
+      },
+      {
+        "id": "clapeyron",
+        "title": "Following a coexistence line",
+        "source": "https://en.wikipedia.org/wiki/Clapeyron_equation",
+        "lesson": "Along coexistence of two pure phases their molar Gibbs energies stay equal. Using $dg=-s\\,dT+v\\,dp$ gives $dp/dT=\\Delta s/\\Delta v=\\Delta h/(T\\Delta v)$. Here $s,v,h$ are molar entropy, volume and enthalpy. A melting transition absorbing heat while decreasing volume has negative slope. Raising pressure then lowers the equilibrium melting temperature locally. A finite temperature interval may require integrating changing enthalpies and volumes.",
+        "cards": [
+          [
+            "Which molar changes determine the pressure–temperature slope of a pure-substance coexistence line?",
+            "Entropy change divided by volume change."
+          ],
+          [
+            "What sign has the melting-line slope for positive fusion enthalpy and negative fusion volume change?",
+            "Negative."
+          ]
+        ],
+        "task": "At $300$ K, a phase change has $\\Delta h=6000$ J/mol and $\\Delta v=2\\times10^{-5}$ cubic metres per mole. Enter the local coexistence slope in MPa per kelvin.",
+        "answers": [
+          "1"
+        ],
+        "solution": "The denominator is $300(2\\times10^{-5})=0.006$. Dividing gives $10^6$ Pa/K, or $1$ MPa/K."
+      },
+      {
+        "id": "partial-molar",
+        "title": "Recovering component potentials from a tangent",
+        "source": "https://en.wikipedia.org/wiki/Partial_molar_property",
+        "lesson": "In a binary mixture let $x$ be mole fraction B and $g(x)$ the molar Gibbs energy. Differentiating total Gibbs energy with respect to each amount gives $\\mu_A=g-xg'$ and $\\mu_B=g+(1-x)g'$. Thus the tangent line’s values at zero and one are the component potentials. For $x=0.25$, $g=8$ and $g'=4$ kJ/mol, the values are seven and eleven. Their composition-weighted mean recovers eight.",
+        "cards": [
+          [
+            "What does the slope of binary molar Gibbs energy against mole fraction B equal?",
+            "Chemical potential of B minus that of A."
+          ],
+          [
+            "How is molar Gibbs energy recovered from component chemical potentials?",
+            "Sum the chemical potentials weighted by mole fractions."
+          ]
+        ],
+        "task": "A binary mixture has B fraction $0.6$, molar Gibbs energy $-3$ kJ/mol and tangent slope $-5$ kJ/mol. Enter chemical potential of B in kJ/mol.",
+        "answers": [
+          "-5"
+        ],
+        "solution": "Substitution gives $\\mu_B=-3+(1-0.6)(-5)=-5$ kJ/mol. The corresponding A value is zero."
+      },
+      {
+        "id": "nonideal",
+        "title": "How interactions shift vapour composition",
+        "source": "https://en.wikipedia.org/wiki/Activity_coefficient",
+        "lesson": "For a low-pressure vapour in equilibrium with a nonideal liquid, a useful approximation is $p_i=x_i\\gamma_i p_i^*$, with liquid activity coefficient $\\gamma_i$ relative to pure liquid. In a binary azeotrope both vapour and liquid have the same component fractions. At an interior composition this requires $\\gamma_Ap_A^*=\\gamma_Bp_B^*=P$. Equal pure vapour pressures alone are unnecessary. The activity coefficients depend on composition and temperature.",
+        "cards": [
+          [
+            "Which composition equality defines a binary azeotrope?",
+            "Each component has the same mole fraction in liquid and vapour."
+          ],
+          [
+            "How does an activity coefficient above unity alter a component pressure relative to Raoult’s law at fixed composition?",
+            "It raises the pressure."
+          ]
+        ],
+        "task": "At an interior azeotrope, pure-component vapour pressures are $40$ and $60$ kPa. The first liquid activity coefficient is $1.8$. Assume ideal vapour. Enter the second coefficient as a decimal.",
+        "answers": [
+          "1.2"
+        ],
+        "solution": "The common pressure is $1.8(40)=72$ kPa. Therefore the second coefficient is $72/60=1.2$."
+      }
+    ]
+  },
+  "chem-uncertainty": {
+    "title": "Research Seminar in Chemical Measurement Uncertainty",
+    "outcome": "Construct uncertainty budgets that preserve calibration dependence and distinguish bias from sampling variation.",
+    "units": [
+      {
+        "id": "common",
+        "title": "Which errors survive replication?",
+        "source": "https://en.wikipedia.org/wiki/Measurement_uncertainty",
+        "lesson": "Suppose each reading contains an independent random error with variance $v$ and a shared calibration error with variance $b$. Assume the two sources are independent. Averaging $n$ readings gives variance $v/n+b$ because the common offset appears unchanged. With $v=16,b=1$ and four readings, the mean has variance five. Further repeats reduce the first contribution while the standard uncertainty approaches $\\sqrt b$. An independently calibrated system could change the second contribution.",
+        "cards": [
+          [
+            "Which variance contribution remains unchanged when averaging readings sharing one calibration offset?",
+            "The variance of the common offset."
+          ],
+          [
+            "What limiting standard uncertainty remains as independent reading count grows without bound in the shared-offset model?",
+            "The standard deviation of the shared offset."
+          ]
+        ],
+        "task": "Independent reading variance is $36$ square units and shared calibration variance is four. Enter the minimum integer count of readings giving mean standard uncertainty at most three units.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The variance must satisfy $36/n+4\\le9$. Thus $n\\ge7.2$, requiring eight readings."
+      },
+      {
+        "id": "sensitivity",
+        "title": "Uncertainty of a nonlinear response",
+        "source": "https://en.wikipedia.org/wiki/Propagation_of_uncertainty",
+        "lesson": "For a smooth function $y=f(x)$ and small input uncertainty $u_x$, first-order propagation gives $u_y\\approx|f'(x)|u_x$. A response $y=x^2$ at $x=3$ with $u_x=0.1$ has estimated uncertainty $0.6$. At $x=0$ the linear approximation gives zero even though a variable input can produce variable squares. A vanishing derivative is a warning to examine higher-order terms or the full distribution.",
+        "cards": [
+          [
+            "Which local quantity multiplies small input uncertainty in first-order propagation through one function?",
+            "The absolute derivative at the estimate."
+          ],
+          [
+            "What can make a first-order uncertainty estimate vanish despite a variable nonlinear output?",
+            "A zero derivative at the expansion point."
+          ]
+        ],
+        "task": "An optical model uses $y=1/x$ at $x=0.5$ with standard uncertainty $0.02$. Enter the first-order standard uncertainty of $y$ as a decimal.",
+        "answers": [
+          "0.08"
+        ],
+        "solution": "The derivative magnitude is $1/x^2=4$. Multiplying by $0.02$ gives $0.08$."
+      },
+      {
+        "id": "ratio",
+        "title": "Shared reference uncertainty in a ratio",
+        "source": "https://en.wikipedia.org/wiki/Covariance",
+        "lesson": "Linearizing $R=X/Y$ gives relative variance approximately $a^2+b^2-2\\rho ab$ for positive inputs with relative standard uncertainties $a,b$ and correlation $\\rho$. If both readings share only the same multiplicative gain, $a=b$ and $\\rho=1$, so that contribution cancels. Independent errors contribute in quadrature. Correlation must refer to the specific uncertainty components being combined. Assigning perfect correlation to unrelated noise can understate uncertainty.",
+        "cards": [
+          [
+            "Which sign multiplies the covariance term in first-order relative variance of a positive ratio?",
+            "Negative."
+          ],
+          [
+            "What shared instrumental error cancels exactly in a ratio of two nonzero readings?",
+            "A common multiplicative gain."
+          ]
+        ],
+        "task": "Positive readings have relative standard uncertainties $3\\%$ and $5\\%$ with correlation $0.6$. Enter the first-order relative standard uncertainty of their ratio as a percentage number.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Working in percent units, variance is $9+25-2(0.6)(3)(5)=16$. The standard uncertainty is four percent."
+      },
+      {
+        "id": "budget",
+        "title": "Which improvement matters most?",
+        "source": "https://en.wikipedia.org/wiki/Uncertainty_budget",
+        "lesson": "For independent contributions to one measurand, combine variances in output units. A source with standard uncertainty four contributes sixteen times the variance of a source with standard uncertainty one. Halving the larger standard uncertainty reduces its variance from sixteen to four, saving twelve. Halving the smaller saves only $0.75$. Budget decisions can compare variance reduction per cost, but dependence between components would require recalculating the covariance terms too.",
+        "cards": [
+          [
+            "What fraction of total independent output variance comes from one source?",
+            "Its variance contribution divided by the summed contributions."
+          ],
+          [
+            "How much of a variance contribution remains when its standard uncertainty is halved?",
+            "One quarter."
+          ]
+        ],
+        "task": "Independent standard uncertainty contributions are six and eight units. An improvement reduces the larger to four. Enter the percentage reduction in combined variance as a number.",
+        "answers": [
+          "48"
+        ],
+        "solution": "Original variance is $36+64=100$. Revised variance is $36+16=52$. The reduction is forty-eight percent."
+      }
+    ]
+  },
+  "chem-thesis": {
+    "title": "Chemistry Thesis in Model Discrimination",
+    "outcome": "Defend a chemical model using likelihood, independent validation and physically discriminating predictions.",
+    "units": [
+      {
+        "id": "likelihood",
+        "title": "Comparing residuals with known noise",
+        "source": "https://en.wikipedia.org/wiki/Likelihood_function",
+        "lesson": "For independent Gaussian readings with known standard deviations $s_i$, models predicting the same observations can be compared through $D=\\sum_i[(y_i-\\hat y_i)/s_i]^2$. Their log likelihoods differ by minus half the difference in $D$ when noise assumptions match. A residual of two at uncertainty four contributes $0.25$, while the same residual at uncertainty one contributes four. If the models estimate different noise levels, normalization terms must also enter the likelihood.",
+        "cards": [
+          [
+            "How is a residual standardized for a Gaussian model with known reading uncertainty?",
+            "Divide it by that reading’s standard deviation."
+          ],
+          [
+            "What factor converts a standardized squared-error difference to a log likelihood difference under matching known Gaussian noise?",
+            "Negative one half."
+          ]
+        ],
+        "task": "Model A has residuals $2,3$ and model B $1,0$ on the same independent readings with known standard deviations $1,3$. Enter log likelihood of B minus that of A.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Standardized squared sums are $4+1=5$ and $1+0=1$. The log likelihood difference is $-(1-5)/2=2$."
+      },
+      {
+        "id": "profile",
+        "title": "When a fitted parameter is poorly constrained",
+        "source": "https://en.wikipedia.org/wiki/Profile_likelihood",
+        "lesson": "A profile likelihood fixes one parameter at a sequence of values while optimizing all nuisance parameters separately at each value. The resulting loss can stay nearly flat because other parameters compensate. Under regular large-sample conditions, an approximate one-parameter $95\\%$ confidence set uses twice the log likelihood drop at most $3.84$. If the maximum is $-20$ and the profile is $-21.5$, the doubled drop is three. Boundaries or weak identification can invalidate this approximation.",
+        "cards": [
+          [
+            "Which parameters are reoptimized at each fixed value in a profile likelihood?",
+            "The nuisance parameters."
+          ],
+          [
+            "What does a nearly flat likelihood profile indicate about the focal parameter?",
+            "The observations constrain its value weakly."
+          ]
+        ],
+        "task": "A fitted maximum log likelihood is $-36$. At a proposed parameter value, reoptimizing the others gives $-38.4$. Enter twice the log likelihood drop as a positive decimal.",
+        "answers": [
+          "4.8"
+        ],
+        "solution": "The drop is $-36-(-38.4)=2.4$. Doubling gives $4.8$, above the stated regular one-parameter reference cutoff."
+      },
+      {
+        "id": "discrimination",
+        "title": "Finding a revealing prediction",
+        "source": "https://en.wikipedia.org/wiki/Optimal_experimental_design",
+        "lesson": "In a theoretical archive, rival models can differ greatly where measurements are noisy and barely differ where measurements are precise. One separation measure is the absolute difference in predicted means divided by observation standard deviation. A gap of five with noise four scores $1.25$. A gap of three with noise one scores three. This comparison assumes fixed predictions and a common noise model. Uncertain fitted parameters can widen both predictive distributions.",
+        "cards": [
+          [
+            "How is fixed-model prediction separation standardized by observation noise?",
+            "Divide the absolute prediction gap by measurement standard deviation."
+          ],
+          [
+            "Which additional uncertainty can make fixed prediction differences overstate discrimination?",
+            "Uncertainty in fitted model parameters."
+          ]
+        ],
+        "task": "At wavelength A, models predict $10$ and $16$ with standard deviation three. At B they predict $8$ and $12$ with standard deviation one. Enter B’s standardized separation divided by A’s.",
+        "answers": [
+          "2"
+        ],
+        "solution": "A scores $6/3=2$ and B scores $4/1=4$. Their ratio is two despite the smaller raw gap at B."
+      },
+      {
+        "id": "physical",
+        "title": "A fit can violate a physical limit",
+        "source": "https://en.wikipedia.org/wiki/Model_validation",
+        "lesson": "A fitted response may interpolate observations while violating a known bound. Suppose a surface has unit maximum occupancy and competing curves are $f(x)=0.3x$ and $g(x)=x/(3+x)$ for nonnegative dimensionless loading $x$. Both can look nearly linear near zero, yet $f$ exceeds one above $10/3$ while $g$ approaches one from below. A thesis should distinguish a useful local approximation from a defensible extrapolation and state the range tested independently.",
+        "cards": [
+          [
+            "What constrains the range of a fractional occupancy prediction?",
+            "It must lie between zero and one."
+          ],
+          [
+            "How can a model fit a narrow observed range yet fail as a global physical model?",
+            "Its extrapolation can violate physical limits."
+          ]
+        ],
+        "task": "A local model predicts occupied fraction $0.08+0.12x$ for nonnegative loading $x$. Enter the largest loading consistent with the unit upper bound to two decimals.",
+        "answers": [
+          "7.67"
+        ],
+        "solution": "Solve $0.08+0.12x\\le1$. The boundary is $0.92/0.12=7.666\\ldots$, which rounds to $7.67$."
+      }
+    ]
+  },
   "chem-reactivity": {
     "title": "Organic Chemistry of Polar Reactions",
     "outcome": "Interpret electron movement, energy profiles and stereochemical outcomes in idealized organic mechanisms.",
@@ -1488,7 +2907,7 @@
       {
         "id": "aromaticity",
         "title": "Counting electrons around a ring",
-        "source": "https://en.wikipedia.org/wiki/H%C3%BCckel%2527s_rule",
+        "source": "https://en.wikipedia.org/wiki/H%C3%BCckel%27s_rule",
         "lesson": "A simple planar monocyclic system with continuous pi overlap can be aromatic when its pi electron count is $4n+2$ for a nonnegative integer $n$. Three alternating double bonds around a benzene ring supply six electrons, giving $n=1$. An otherwise comparable planar ring with four pi electrons is antiaromatic in this model. Real rings may avoid that state by distorting out of plane. Electron count alone cannot establish the required geometry.",
         "cards": [
           [
@@ -1557,7 +2976,7 @@
       {
         "id": "vapor",
         "title": "Enrichment above an ideal solution",
-        "source": "https://en.wikipedia.org/wiki/Raoult%2527s_law",
+        "source": "https://en.wikipedia.org/wiki/Raoult%27s_law",
         "lesson": "For an ideal liquid mixture, each volatile component contributes vapour pressure $p_i=x_ip_i^*$, where $x_i$ is liquid mole fraction and $p_i^*$ the pure-component vapour pressure at the same temperature. Equal mole fractions with pure pressures $60$ and $20$ kPa give contributions of $30$ and $10$ kPa. The ideal vapour contains $30/40=0.75$ mole fraction of the more volatile component. Liquid and vapour compositions differ at equilibrium.",
         "cards": [
           [
@@ -1626,7 +3045,7 @@
       {
         "id": "retention",
         "title": "Separating transit from retention",
-        "source": "https://en.wikipedia.org/wiki/Retention_factor_(chromatography)",
+        "source": "https://en.wikipedia.org/wiki/Chromatography",
         "lesson": "An unretained reference marks the transit time $t_0$ of the moving phase through a column. A component reaching its peak at $t_R$ has retention factor $k=(t_R-t_0)/t_0$. With transit time two minutes and peak time eight minutes, $k=3$. The extra delay spans three transit times. Comparing raw times across instruments can be misleading if the transit times differ. Matching retention alone gives incomplete evidence of identity.",
         "cards": [
           [

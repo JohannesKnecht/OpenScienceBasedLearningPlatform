@@ -92,6 +92,7 @@ def audit_workspace(path, *, nlp=None):
                  for key, course in expansions.items() for unit in course["units"]]
         result["taughtCourses"] = len(expansions)
         result["courseUnits"] = len(units)
+        result["reviewVariants"] = len(_load_under(root, manifest["reviewProblems"])) if manifest.get("reviewProblems") else 0
         modules.extend(units)
         result["moduleCards"] = sum(len(row["cards"]) for row in modules)
         result["cards"] += result["moduleCards"]
@@ -170,6 +171,8 @@ def markdown(report):
     if "moduleNlp" in report:
         counts = ", ".join(f"{count} {key}" for key, count in report["moduleNlp"].items())
         yield f"The NLP scan compared {counts} for repeated wording."
+    if report.get("reviewVariants"):
+        yield f"Independent delayed problem variants: {report['reviewVariants']}."
     yield f"Recall cards checked: {report['cards']}."
     yield f"Items to inspect: {len(report['flags'])}. Coverage checks cannot establish subject correctness."
     for flag in report["flags"]:

@@ -1,0 +1,279 @@
+{
+  "math-projection": [
+    {
+      "title": "A telescope with a blind direction",
+      "targets": [
+        "rank",
+        "basis"
+      ],
+      "task": "A telescope controller translates three commands into two measured changes by $T(x,y,z)=(x+z,y+z)$. Which changes are reachable? Describe every command producing $(4,1)$, then find the command with smallest squared Euclidean length. An engineer wants to infer all three commands by appending the sum of the two measurements. Assess the proposal.",
+      "checks": [
+        "Setting $z=0$ realizes any measurement pair. Thus rank is two. Zero output requires $x=y=-z$, so the kernel has basis $(-1,-1,1)$ and dimension one, consistent with the three input dimensions.",
+        "All commands for the desired change are $(4-t,1-t,t)$. Their squared length is $3t^2-10t+17=3(t-5/3)^2+26/3$. The unique shortest command is $(7/3,-2/3,5/3)$. Its dot product with the kernel direction vanishes.",
+        "The proposed third measurement vanishes on the same kernel. Measuring $z$ separately would remove the ambiguity because the original pair would then determine both remaining coordinates."
+      ]
+    },
+    {
+      "title": "Calibrating two linked adjustments",
+      "targets": [
+        "gram",
+        "basis"
+      ],
+      "task": "Two actuators make changes $u=(1,1,0)$ and $v=(1,0,1)$ per unit command. Negative commands are allowed. A target change is $y=(2,0,1)$. Build perpendicular control directions, calculate the closest attainable change and recover commands in the original coordinates. Verify that no other pair of commands has smaller error.",
+      "checks": [
+        "Keep $u$ and remove the $u$ component of $v$. The second direction is $w=v-u/2=(1/2,-1/2,1)$. It has squared length $3/2$ and $u\\cdot w=0$.",
+        "The closest combination along the perpendicular directions uses coefficients $(y\\cdot u)/(u\\cdot u)=1$ and $(y\\cdot w)/(w\\cdot w)=4/3$. Hence the commands are $u/3+4v/3$, giving change $(5/3,1/3,4/3)$.",
+        "The residual $(1,-1,-1)/3$ is perpendicular to both actuator vectors. Any additional attainable displacement adds its own squared length to squared error $1/3$. Independence also makes these commands unique."
+      ]
+    },
+    {
+      "title": "How many measurements are genuinely different?",
+      "targets": [
+        "subspace",
+        "dimension",
+        "intersection"
+      ],
+      "task": "Two teams measure the same five unknowns. Their available linear readings form subspaces $U$ and $V$ of the space of all linear readings. Each team can take any linear combination of its own three independent readings. A shared calibration guarantees at least one common nonzero linear reading, possibly more. Is that enough to guarantee recovery of all five unknowns? Give the exact criterion, a counterexample and an example where recovery works.",
+      "checks": [
+        "Linear combinations of both teams’ readings form $U+V$. Unique recovery needs dimension five. The dimension formula gives $6-\\dim(U\\cap V)$, so exactly one shared independent direction is necessary and sufficient.",
+        "Write $e_i$ for the reading of coordinate $i$. Use $U$ spanned by $e_1,e_2,e_3$ and $V$ spanned by $e_1,e_2,e_4$. Both include $e_1$, yet every reading misses coordinate five.",
+        "Keep $U$ and instead use $V$ spanned by $e_1,e_4,e_5$. All five coordinate readings are now available. If two vectors give identical readings, every coordinate of their difference vanishes."
+      ]
+    },
+    {
+      "title": "One transformation on two displays",
+      "targets": [
+        "change",
+        "inverse",
+        "composition",
+        "determinant"
+      ],
+      "task": "A drawing tool reports a point in the basis $B=((1,1),(1,-1))$. Another display uses standard coordinates. In standard coordinates an edit sends $(x,y)$ to $(2x+y,y)$. Derive the matrix that applies the same edit directly to $B$ coordinates. Verify it on $(2,-1)_B$, check area scaling and explain why exchanging the two conversion matrices is unsafe in general.",
+      "checks": [
+        "Let $P$ have the basis vectors as columns. The display first converts by $P$, then uses the edit $A$, then converts back by $P^{-1}$. In order, the edited basis vectors are $(3,1)$ and $(1,-1)$. Their $B$ coordinates are $(2,1)$ and $(0,1)$, giving columns of $P^{-1}AP$.",
+        "For $(2,-1)_B$ the matrix returns $(4,1)_B$. The same point starts at $(1,3)$ in standard coordinates and moves to $(5,3)$, confirming the result. Both matrices have determinant two.",
+        "Here $P^{-1}=P/2$, so an order mistake can pass this test. For a different basis with columns $(1,0),(1,1)$, the correct first output column is $(2,0)$ and the second is $(2,1)$. Reversing the conversions instead gives $(0,1)$ in the second column."
+      ]
+    },
+    {
+      "title": "A repeated eigenvalue does not settle the forecast",
+      "targets": [
+        "eigen",
+        "similarity",
+        "powers"
+      ],
+      "task": "Two discrete models update a state by $A(x,y)=(x+2y,y)$ and $B(x,y)=(x,y)$. Each has just the eigenvalue one, counted twice. Determine every state for which the forecasts agree at all times. Can an invertible change of coordinates turn one model into the other? Give a second argument using growth.",
+      "checks": [
+        "After $n$ updates the first model gives $(x+2ny,y)$. The formula holds at zero, and one more update adds exactly $2y$ to the first coordinate. Agreement from the first update therefore requires and suffices that $y=0$.",
+        "The fixed vectors form a one-dimensional subspace for $A$ and the entire plane for $B$. An invertible change of coordinates preserves that dimension. Equivalently, every similarity of the identity is the identity.",
+        "The orbit of $(0,1)$ under $A$ is unbounded, whereas every orbit under $B$ is constant. An invertible linear change preserves constancy of an orbit, so this discrepancy cannot disappear."
+      ]
+    },
+    {
+      "title": "Fit a line after recalibration",
+      "targets": [
+        "qr",
+        "fit",
+        "orthogonal"
+      ],
+      "task": "At times $-1,0,1$ a probe reads $1,4,5$. Fit $a+bt$ in least squares using orthogonal columns. A recalibration adds $3$ to the middle reading only. Which coefficient changes? Verify both fits using residuals, and decide whether the recalibrated readings are closer to a line.",
+      "checks": [
+        "The constant column $(1,1,1)$ and the time column $(-1,0,1)$ are orthogonal with squared lengths three and two. Normalizing them supplies the two columns of $Q$. Projecting gives $a=10/3$ and $b=(-1+5)/2=2$.",
+        "The middle reading contributes nothing to the time projection. It raises the intercept by one to $13/3$, leaving the slope unchanged. Measured minus fitted residuals are $(-1,2,-1)/3$ before and $(-4,8,-4)/3$ after.",
+        "Both residuals have zero sum and equal first and last entries, so they are orthogonal to both columns. Their squared lengths are $2/3$ and $32/3$. The second fit has sixteen times the squared error."
+      ]
+    },
+    {
+      "title": "Recovering a two-channel signal",
+      "targets": [
+        "rank",
+        "basis",
+        "gram",
+        "spectral"
+      ],
+      "task": "A recording device maps input $(x,y)$ to $(x+y,2x-2y,0)$. The third output is zero before recording noise is added. Noise can change all three recorded coordinates. Use Euclidean distances throughout. Commands and readings are dimensionless.",
+      "parts": [
+        {
+          "prompt": "Identify the image and kernel. Decide whether losing the third output prevents exact recovery of noiseless inputs.",
+          "solution": "The two output coordinates are the sum and twice the difference. If both vanish, then $x=y=0$, so the kernel is zero. The image is the full plane with third coordinate zero. The input is uniquely recoverable on this plane."
+        },
+        {
+          "prompt": "Choose an orthonormal input basis that separates the two active channels. Calculate the stretch along each axis and the ratio of largest to smallest stretch.",
+          "solution": "Take $u=(1,1)/\\sqrt2$ and $v=(1,-1)/\\sqrt2$. Their images are $(\\sqrt2,0,0)$ and $(0,2\\sqrt2,0)$. These are perpendicular, with stretches $\\sqrt2$ and $2\\sqrt2$. Their ratio is two."
+        },
+        {
+          "prompt": "For recording $(5,6,2)$, find the least-squares input and minimum squared residual. Prove that the third reading cannot change the fitted input.",
+          "solution": "The nearest attainable point is $(5,6,0)$, since the third coordinate contributes a fixed four to every squared residual. Solving $x+y=5$ and $x-y=3$ gives $(4,1)$. The minimum squared residual is four. Replacing the third reading merely changes the constant term."
+        },
+        {
+          "prompt": "Suppose the second output becomes $c(x-y)$ for $c\\ge0$. Find the choice making all unit inputs stretch equally. At $c=0$ give two distinct unit inputs with identical outputs.",
+          "solution": "The separated stretches become $\\sqrt2$ and $c\\sqrt2$. Equality requires $c=1$, and the squared output length then equals $2(x^2+y^2)$ for every input. At $c=0$, the unit vectors $(1,0)$ and $(0,1)$ both map to $(1,0,0)$, revealing the new kernel."
+        }
+      ]
+    }
+  ],
+  "math-gradient": [
+    {
+      "title": "A moving thermal probe",
+      "targets": [
+        "jacobian",
+        "curvature"
+      ],
+      "task": "A probe travels through the temperature field $T(x,y)=20+x^2+2xy-y^2$ along $r(t)=(1+t,2-t)$. Coordinates are metres, time is in seconds and temperature is in degrees. Predict the instantaneous rate of change at $t=0$, then test the linear prediction at one second. Explain the sign of its error using the field’s second derivatives.",
+      "checks": [
+        "The derivative row at $(1,2)$ is $(2x+2y,2x-2y)=(6,-2)$. Its product with velocity $(1,-1)$ is $8$ degrees per second. The initial reading is $21$ degrees, so the linear prediction at one second is $29$ degrees.",
+        "Substitution gives $T(r(t))=21+8t-2t^2$, hence $27$ degrees at one second. The tangent approximation overestimates by two degrees.",
+        "The Hessian has rows $(2,2)$ and $(2,-2)$. For velocity $v=(1,-1)$ one finds $v^\\top Hv=-4$. A straight trajectory has zero acceleration, so the quadratic correction is $-4t^2/2$. This confirms the direct expansion."
+      ]
+    },
+    {
+      "title": "A disk with an offset load",
+      "targets": [
+        "area"
+      ],
+      "task": "A circular platform of radius $2$ m has surface density $\\rho(x,y)=5+x$ kilograms per square metre when $x,y$ are measured in metres from the center. Compute its total mass and its horizontal balance coordinate $\\bar x=\\int x\\rho\\,dA/\\int\\rho\\,dA$. Compare with replacing the density by its average everywhere.",
+      "checks": [
+        "Reflection across the vertical axis cancels $\\int x\\,dA$. The mass is five times disk area, $20\\pi$ kg. Density remains positive even at the left edge.",
+        "The first moment is $\\int(5x+x^2)\\,dA=\\int x^2\\,dA$. Set $x=r\\cos\\theta$ and $dA=r\\,dr\\,d\\theta$. The radial integral $\\int_0^2r^3dr=4$ and the angular integral $\\int_0^{2\\pi}\\cos^2\\theta\\,d\\theta=\\pi$ give moment $4\\pi$ kg m.",
+        "Thus $\\bar x=0.2$ m. Uniform density five preserves mass but gives zero first moment, so it predicts the wrong balance point."
+      ]
+    },
+    {
+      "title": "A process subject to a circular limit",
+      "targets": [
+        "jacobian",
+        "curvature",
+        "multipliers",
+        "area"
+      ],
+      "task": "A process permits dimensionless settings $x^2+y^2\\le4$. Its output is $F(x,y)=x^2+2y$. An operator must find global extrema, decide where a small adjustment helps, and estimate the average under uniform sampling by area.",
+      "parts": [
+        {
+          "prompt": "Prove that global extrema exist and determine whether any can occur in the interior.",
+          "solution": "The disk is closed and bounded and $F$ is continuous, so both extrema exist. Its gradient $(2x,2)$ never vanishes. Every interior point admits a sufficiently small move along this gradient that increases output and an opposite move that decreases it."
+        },
+        {
+          "prompt": "Use the multiplier equations on the boundary to find all candidate settings and classify the global extrema. Keep the case $x=0$.",
+          "solution": "Set $(2x,2)=\\lambda(2x,2y)$. If $x=0$, then $y=\\pm2$ gives outputs $\\pm4$. Otherwise $\\lambda=1$ and $y=1$, giving $x=\\pm\\sqrt3$ and output five. The minimum is $-4$ at $(0,-2)$ and both settings at height one maximize output."
+        },
+        {
+          "prompt": "At $(0,2)$ the derivative along the boundary vanishes. A technician therefore calls this a maximum. Challenge that claim with a nearby feasible adjustment and distinguish boundary behavior from interior behavior.",
+          "solution": "On the circle substitute $x^2=4-y^2$, obtaining $F=5-(y-1)^2$. Replacing $y=2$ by $2-h$ with $0<h<1$ and choosing $x=\\sqrt{4-(2-h)^2}$ raises output by $2h-h^2$. Moving straight inward to $(0,2-h)$ lowers it by $2h$. The point is a local boundary minimum but neither type of local extremum on the full disk."
+        },
+        {
+          "prompt": "If settings are drawn uniformly by area, compute mean output. Explain why averaging only the extrema gives a different answer.",
+          "solution": "The odd term $2y$ integrates to zero. Symmetry gives $\\int x^2\\,dA=\\tfrac12\\int r^2\\,dA=\\pi\\int_0^2 r^3dr=4\\pi$. Dividing by disk area $4\\pi$ gives mean one. Averaging the extreme outputs gives $1/2$ and discards the distribution of areas between them."
+        }
+      ]
+    }
+  ],
+  "math-measure": [
+    {
+      "title": "A recorder with unresolved points",
+      "targets": [
+        "null",
+        "norms",
+        "domination"
+      ],
+      "task": "On $[0,1]$ with ordinary length, a recorder reports $f_n(x)=n^{1/3}$ when $0<x<1/n$ and zero otherwise. A calibration routine also replaces the value at every rational point by $100$. Find the original pointwise limit, compare the two records in $L^1$ and $L^2$, and give one integrable bound that justifies taking the limit through the integral for the modified record.",
+      "checks": [
+        "At zero each original value is zero. At fixed $x>0$, all sufficiently large $n$ satisfy $1/n\\le x$, again giving zero. The modified pointwise limit is $100$ on rational points and zero elsewhere.",
+        "The records differ only on a countable null set. Their distance in both norms is zero. Each has $L^1$ norm $n^{1/3}/n=n^{-2/3}$ and squared $L^2$ norm $n^{2/3}/n=n^{-1/3}$, so both converge to zero in both norms.",
+        "For $x>0$ the spike condition implies $n^{1/3}<x^{-1/3}$. Thus $100+x^{-1/3}$ bounds both versions there. Assign the bound $100$ at zero. Its integral is $100+3/2$, and the modified limit integrates to zero. Dominated convergence now applies."
+      ]
+    },
+    {
+      "title": "Allocation of work across infinitely many queues",
+      "targets": [
+        "product"
+      ],
+      "task": "At time $x\\in(0,1)$ queue $k$ receives work at rate $r_k(x)=k(1-x)^2 x^{k-1}$ for $k=1,2,\\ldots$. The total work is the sum of all time-integrated rates. Evaluate it by summing first and again by integrating first. Explain why a signed correction to the rates would require a new check.",
+      "checks": [
+        "For $0<x<1$, the geometric derivative identity $\\sum_{k\\ge1} kx^{k-1}=1/(1-x)^2$ gives instantaneous total one. Integrating gives one unit of work. All terms are nonnegative, so increasing partial sums justify the calculation.",
+        "Direct integration gives $k[1/k-2/(k+1)+1/(k+2)]=2/[(k+1)(k+2)]$. The partial sum through $N$ telescopes to $1-2/(N+2)$ and tends to one.",
+        "Tonelli applies to length and counting measure here. After signed corrections, nonnegativity might fail. A sufficient replacement is a finite sum of integrals of the corrected absolute rates. Without a justification one cannot infer equality merely from matching finite truncations."
+      ]
+    },
+    {
+      "title": "When a narrowing pulse disappears",
+      "targets": [
+        "domination",
+        "norms",
+        "product"
+      ],
+      "task": "A sensor on $(0,1]$ estimates total input by integration with respect to length. Its $n$th nonnegative signal is $g_n(x)=n^a$ for $0<x\\le n^{-2}$ and zero elsewhere, with fixed real exponent $a$. A separate monitor records integrated squared input. Both devices ignore single-point changes.",
+      "parts": [
+        {
+          "prompt": "Calculate the pointwise limit. Determine exactly which exponents permit interchanging limit and integration for total input.",
+          "solution": "For every fixed $x>0$, eventually $n>x^{-1/2}$ and the signal is zero. The limit therefore integrates to zero. Each total input is $n^{a-2}$, so interchange works exactly when $a<2$. At equality the integral remains one and above it the integrals diverge."
+        },
+        {
+          "prompt": "Construct an integrable common majorant throughout the successful exponent range. Prove that none exists in the remaining range.",
+          "solution": "For $a\\le0$, use the constant one. When $0<a<2$, a nonzero pulse requires $n\\le x^{-1/2}$, so $g_n(x)\\le x^{-a/2}$. Its integral is $1/(1-a/2)$. At $a\\ge2$ an integrable majorant would force the integrals to vanish by dominated convergence, contradicting $n^{a-2}$."
+        },
+        {
+          "prompt": "Find the exponents giving vanishing total input but unbounded integrated squared input. Describe the lower boundary case explicitly.",
+          "solution": "Integrated squared input is $n^{2a-2}$. It diverges for $a>1$. Combining this with $a<2$ gives $1<a<2$. At $a=1$, total input is $1/n$ and tends to zero, but integrated squared input stays exactly one."
+        },
+        {
+          "prompt": "For $a=0$ the instrument instead accumulates all readings by summing $g_n(x)$ over positive $n$. Identify that function and prove its integral is finite without using a memorized value of a series.",
+          "solution": "At $x$, the count of active readings is $\\lfloor x^{-1/2}\\rfloor$. This is bounded above by $x^{-1/2}$, whose integral is two. Monotone convergence for partial sums, or Tonelli on counting and length measure, yields $\\int_0^1\\lfloor x^{-1/2}\\rfloor\\,dx=\\sum_{n\\ge1}n^{-2}\\le2$. Thus infinitely many finite readings have finite aggregate area here."
+        }
+      ]
+    }
+  ],
+  "math-inverse": [
+    {
+      "title": "An instrument with a hidden coordinate",
+      "targets": [
+        "least"
+      ],
+      "task": "A device maps four unknown settings to $(x_1+x_2,x_3,x_3)$, while $x_4$ is never recorded. A reading gives $(8,3,7)$. Find the least-squares fitted observation and all inputs attaining it. Determine the minimum-norm input and test whether a small fitting residual could guarantee every true setting is small.",
+      "checks": [
+        "The last two fitted coordinates must agree, so the closest pair to $(3,7)$ is $(5,5)$. The fitted vector is $(8,5,5)$ with squared residual eight. The observed vector is outside the range.",
+        "All minimizers have form $(4+t,4-t,5,s)$. Their squared input norm is $57+2t^2+s^2$, minimized uniquely at $(4,4,5,0)$.",
+        "Even an exact fit permits arbitrarily large fourth coordinate and arbitrarily large opposite shifts of the first pair. A residual measures data fit. A bound on the full input would require extra information about these invisible directions."
+      ]
+    },
+    {
+      "title": "A filter chosen for an entire signal class",
+      "targets": [
+        "filters"
+      ],
+      "task": "For $Y=x/4+\\varepsilon$ assume $|x|\\le8$, centered noise and variance one. Restrict estimates to $gY$ with one gain chosen before $x$ is known. Minimize the largest expected squared error over the class. Compare with direct inversion and with always reporting zero.",
+      "checks": [
+        "At fixed $x$ the risk is $(g/4-1)^2x^2+g^2$. The largest risk occurs at an endpoint, although all inputs tie when $g=4$. Thus the objective is $64(g/4-1)^2+g^2$.",
+        "Expand and complete the square to obtain $5(g-16/5)^2+64/5$. The optimal gain is $16/5$, with worst risk $64/5$. The positive square coefficient proves uniqueness.",
+        "Inversion uses $g=4$ and risk sixteen. Reporting zero gives worst risk sixty-four. The optimal rule tolerates bias to reduce noise sensitivity. A different signal bound would alter the optimization."
+      ]
+    },
+    {
+      "title": "Certifying a two-mode reconstruction",
+      "targets": [
+        "least",
+        "truncated",
+        "filters",
+        "discrepancy"
+      ],
+      "task": "An instrument gives $b=Ax+e$ with $A=\\operatorname{diag}(1,0.1)$, Euclidean noise bound $\\|e\\|\\le0.2$ and prior bound $|x_2|\\le1$. Compare exact inversion with the rule retaining only the first singular direction. The first true coefficient is unrestricted.",
+      "parts": [
+        {
+          "prompt": "Find the exact worst Euclidean reconstruction error of direct inversion. Give a feasible noise vector attaining it.",
+          "solution": "The reconstruction error is $(e_1,10e_2)$. Its squared norm is at most $100\\|e\\|^2\\le4$. The choice $e=(0,0.2)$ attains error two regardless of the signal, so the bound is sharp."
+        },
+        {
+          "prompt": "Derive a sharp guarantee for the truncated rule. Explain why summing two absolute bounds loses information.",
+          "solution": "The truncated estimate is $(b_1,0)$, so error is $(e_1,-x_2)$. Its norm is at most $\\sqrt{0.04+1}=\\sqrt{1.04}$, attained by $e=(0.2,0)$ and $x_2=1$. The sum $1.2$ ignores that the two errors occupy perpendicular coordinates."
+        },
+        {
+          "prompt": "For $b=(2,0.25)$, a discrepancy test accepts a residual of at most $1.1(0.2)$. Does truncation pass? Construct an admissible true signal and noise for these data. Can rejection alone refute the prior?",
+          "solution": "The truncated residual has norm $0.25>0.22$, so it fails. Yet $x=(2,1)$ with $e=(0,0.15)$ gives the data and meets both bounds. Truncation leaves signal and noise in the discarded reading. Failure of its fit criterion alone does not contradict the prior."
+        },
+        {
+          "prompt": "Replace $0.1$ by a positive response $s\\le1$ and the prior radius one by $B>0$. Determine exactly when the truncated rule has a strictly smaller worst error than direct inversion, including equality.",
+          "solution": "The sharp errors are $\\sqrt{0.04+B^2}$ and $0.2/s$, using the same extremal directions. Truncation wins for $s<0.2/\\sqrt{0.04+B^2}$, ties at equality and loses for larger $s$. This is a worst-case comparison, so individual data sets can favor either method."
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import type { CourseUnit, DegreeModule } from '../content/model'
+import type { CourseProblem, CourseUnit, DegreeModule } from '../content/model'
 import type { LearningProgress } from './learningEngine'
 
 /** Older progress records only describe the original worked case. */
@@ -18,7 +18,7 @@ export function courseStatus(course: DegreeModule, progress: LearningProgress) {
   return { latest, solved, next, caseStudied, done: !next && caseStudied }
 }
 
-export function acceptsAnswer(unit: CourseUnit, input: string) {
+export function acceptsAnswer(unit: CourseProblem, input: string) {
   const normalize = (text: string) => {
     const value = text.trim().toLowerCase().replace(/−/g, '-').replace(/\s+/g, ' ')
     // Compare finite decimals without parsing code, dropping units or rounding long integers.

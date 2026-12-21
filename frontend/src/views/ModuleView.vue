@@ -27,7 +27,11 @@ const status = computed(() => unit.value && courseStatus(unit.value, progress.pr
 const studied = computed(() => status.value?.caseStudied)
 const tabs = computed(() => [
   { id: 'lessons', label: 'Lessons', count: unit.value?.units?.length },
-  { id: 'exercises', label: 'Exercises', count: unit.value?.units?.length },
+  {
+    id: 'exercises',
+    label: 'Exercises',
+    count: unit.value?.units?.reduce((n, u) => n + (u.review ? 2 : 1), 0),
+  },
   { id: 'flashcards', label: 'Flashcards', count: cards.value.length },
   { id: 'case', label: 'Case study' },
 ])
@@ -55,6 +59,20 @@ const prerequisites = computed(() =>
     }
   }),
 )
+const pathAdded = computed(() => {
+  const planned = new Set(progress.progressState.selectedModules)
+  const lessons = new Set(progress.targetLessonIds.value)
+  const seen = new Set<string>()
+  function included(id: string): boolean {
+    if (seen.has(id)) return true
+    seen.add(id)
+    const entry = modules.find((item) => item.id === id)
+    return entry
+      ? planned.has(id) && entry.requires.every(included)
+      : catalog.getOrderedCourseLessons(id).every((lesson) => lessons.has(lesson.id))
+  }
+  return !!unit.value && included(unit.value.id)
+})
 const nextModules = computed(() => {
   const current = unit.value
   return current
@@ -171,6 +189,17 @@ async function finish() {
 
       <details v-if="prerequisites.length" class="panel preparation" :open="showPrerequisites">
         <summary>Prerequisites ({{ prerequisites.length }})</summary>
+        <button
+          v-if="!inSession && !pathAdded"
+          class="ui-button plan"
+          type="button"
+          @click="progress.addCoursePath(unit.id)"
+        >
+          Add course with all prerequisites
+        </button>
+        <p v-else-if="!inSession" class="muted" role="status">
+          Full path added to your study plan.
+        </p>
         <RouterLink v-for="item in prerequisites" :key="item.id" class="resource" :to="item.to">
           {{ item.title }} <span aria-hidden="true">→</span>
         </RouterLink>

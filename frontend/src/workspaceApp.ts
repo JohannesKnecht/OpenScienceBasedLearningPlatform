@@ -44,6 +44,14 @@ export function createLearningApp(
     ) {
       workspace.session.stop()
     }
+    if (
+      to.name === 'module' &&
+      to.query.session === 'active' &&
+      (!workspace.session.state.active ||
+        workspace.session.state.lessonId !== 'module:' + to.params.id)
+    ) {
+      return { name: 'module', params: to.params, replace: true }
+    }
     if (['lesson', 'lesson-legacy', 'practice', 'practice-legacy'].includes(String(to.name))) {
       const lessonId = typeof to.params.lessonSlug === 'string' ? to.params.lessonSlug : ''
       if (!workspace.session.state.active || workspace.session.state.lessonId !== lessonId) {

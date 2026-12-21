@@ -62,6 +62,27 @@ python -m osblp.course_quality content/workspace.json --strict --markdown
 
 `dependsOn` and `neededBy` list immediate neighbours. `tasks` also includes challenges affected through longer paths. Run the first command before and after a graph edit. Omit the output options for the full JSON report, including each challenge’s `outsideCourse` skills. With `--strict`, unresolved flags fail the command.
 
+### Check each first use
+
+The [point-of-use audit](../python/osblp/path_terms.py) runs on the compiled public catalog. It reads each foundation skill's actual ancestors, then each course's prerequisite courses, ordered lessons, closing case and transfer tasks. An assignment can draw on the explanation that precedes it. A solution cannot establish knowledge for the question. A recollection prompt may name the fact being learned. Read the prompt separately to check whether understanding it requires another unfamiliar idea.
+
+Each entry in [terminology.json](../content/terminology.json) names the teaching node, an exact excerpt containing the term, optional aliases and the courses where this meaning applies. Omitting `courses` limits the rule to its home course. For example, an array is introduced at `cs-structures:slots` and needed in algorithm design. Include both owners in its scope. Give different meanings separate scopes. A cross-course match requires an actual prerequisite edge. Within one lesson the excerpt must start no later than first use. Check that the quote really explains the concept. Matching a string cannot establish that.
+
+With the core environment active, run the exact checks locally and then scan all English prose with the same model as CI.
+
+```sh
+python -m osblp.path_terms content/workspace.json --all-courses
+uv pip install --python python/.venv/bin/python -r python/requirements-nlp.txt
+python -m osblp.path_terms content/workspace.json --all-courses --open-queue content/open-terms.json --report /tmp/term-report.json
+```
+
+Open the report's `errors`, `changedNodes` and `candidates`. The English pipeline checks nouns and proper names, joins inflected forms by lemma, and filters ordinary vocabulary. It reports both first mentions inside teaching passages and terminology first met elsewhere. A local mention may still need a real explanation. Headings, code and formulas need manual review. Read symbols aloud, trace a worked solution without filling in missing steps and try every card without the surrounding paragraph.
+
+1. For a genuine gap, write the missing explanation and a recall prompt, repair the path or rewrite the task. Record teaching evidence. Test the changed course and its dependents.
+2. For a false alarm, a `decisions` entry in the policy needs that single report occurrence's `id` and a specific `reason`. A changed block invalidates its decision. Stale decisions fail the model run.
+3. The versioned [open queue](../content/open-terms.json) records outstanding discovery work at rollout. Each entry holds a count and a fingerprint for a node. These are **unreviewed candidates**, never approvals. New or changed fingerprints block publication. For a touched node resolve its whole queue and remove its entry. Never regenerate the baseline. Use `--require-reviewed` to fail on every remaining candidate, including the historical ones.
+4. Check the CI artifact `terminology-report` for context. A clean deployment means the registered path contracts hold and the open queue did not grow. Independent review is still needed for the curriculum's scope, depth, facts, mathematical notation and applications.
+
 ## 3. Investigate language and exercise flags
 
 Read cards apart from their lessons. Can a learner tell precisely which fact to retrieve, and whether their answer earned credit? Move conditions to the front, split independent facts and reserve examples for the lesson. The strict public check flags missing or repeated cues, fronts over 24 words, backs over 18 words, extra sentences and common example markers. It checks for a single question except on translation prompts. A short prompt can still give away its answer or depend on an unseen diagram. Inspect these manually.

@@ -1,0 +1,224 @@
+{
+  "materials-elasticity": [
+    {
+      "title": "Comparing two attractive strength claims",
+      "targets": [
+        "energy",
+        "unloading"
+      ],
+      "task": "Two tensile coupons have idealized stress–strain curves. A rises linearly from zero to $400$ MPa at strain $0.004$ and fractures there. B rises linearly to $240$ MPa at strain $0.003$, then stays level until fracture at strain $0.020$. Compare initial moduli, maximum stresses and energy per original volume to fracture. If B is unloaded at strain $0.015$ along its initial slope, what remains?",
+      "checks": [
+        "Initial moduli are $400/0.004=100000$ MPa and $240/0.003=80000$ MPa. A is both stiffer and stronger by peak stress. Neither comparison integrates the full response.",
+        "A absorbs $400(0.004)/2=0.8$ MJ/m³. B absorbs $240(0.003)/2+240(0.020-0.003)=4.44$ MJ/m³. B is tougher in this tensile test.",
+        "At strain $0.015$, B still carries $240$ MPa. Elastic recovery is $240/80000=0.003$. Permanent strain is $0.015-0.003=0.012$. This assumes no time-dependent recovery."
+      ]
+    },
+    {
+      "title": "Are the two instruments consistent?",
+      "targets": [
+        "lateral",
+        "shear"
+      ],
+      "task": "A homogeneous isotropic elastic candidate is tested in tension and shear. Under $90$ MPa tension its axial strain is $0.0015$ and transverse strain is $-0.000375$. In shear a $5$ mm layer shifts by $0.005$ mm under stress $20$ MPa. For an isotropic elastic solid, $E=2G(1+\\nu)$. Test consistency and calculate the shear displacement expected from the tensile data.",
+      "checks": [
+        "Tension gives $E=90/0.0015=60000$ MPa and $\\nu=0.000375/0.0015=0.25$. The implied shear modulus is $60000/[2(1.25)]=24000$ MPa.",
+        "Shear gives strain $0.005/5=0.001$ and $G=20/0.001=20000$ MPa. The two exact results disagree. The measured modulus is about $16.7\\%$ below the isotropic prediction.",
+        "Predicted shift is $5(20/24000)\\approx0.00417$ mm. A relative displacement reading spanning compliant fixtures could overstate specimen shear. Repeat with markers on the specimen and consider directional dependence before rejecting either instrument."
+      ]
+    },
+    {
+      "title": "Recovering a tensile test after a sensor change",
+      "targets": [
+        "lateral",
+        "shear",
+        "unloading",
+        "energy"
+      ],
+      "task": "A flat specimen has original gauge length $50$ mm, width $10$ mm and thickness $2$ mm. A camera measures local deformation. At force $2000$ N the gauge extends $0.05$ mm and width falls $0.003$ mm. The testing frame reports travel $0.08$ mm. A later loading segment is linear to $300$ MPa at strain $0.003$, followed by constant stress to strain $0.018$. Assume engineering stress equals force divided by original area.",
+      "parts": [
+        {
+          "prompt": "Estimate modulus and Poisson’s ratio from the first camera reading. What would the frame imply for modulus if all its displacement were attributed to the gauge?",
+          "solution": "Area is $20$ mm² and stress is $100$ MPa. Camera strain is $0.05/50=0.001$, giving $E=100$ GPa. Transverse strain is $-0.003/10=-0.0003$, so $\\nu=0.30$. Frame strain $0.08/50=0.0016$ implies only $62.5$ GPa, consistent with extra compliance outside the gauge."
+        },
+        {
+          "prompt": "Assume $E=100$ GPa and $\\nu=0.30$. For a second elastic specimen use the isotropic relation $G=E/[2(1+\\nu)]$. What shear force over $40$ mm² would shift a $10$ mm thick layer by $0.01$ mm? State a material assumption the comparison tests.",
+          "solution": "Shear modulus is $100000/2.6\\approx38462$ MPa. Shear strain is $0.01/10=0.001$ and stress is $38.46$ MPa. Force is about $1538$ N. Agreement would support the assumed isotropic elastic response over the tested range."
+        },
+        {
+          "prompt": "At the end of the plateau, unload from $300$ MPa at strain $0.018$ with slope $100$ GPa. Find permanent strain and residual increase of a $50$ mm gauge length.",
+          "solution": "Unloadable strain is $300/100000=0.003$. Permanent strain is $0.018-0.003=0.015$. Residual extension is $50(0.015)=0.75$ mm, provided deformation remains uniform."
+        },
+        {
+          "prompt": "For the stated loading curve and linear unloading, compare total work supplied with energy recovered per original volume. Identify the area that remains after unloading.",
+          "solution": "Loading supplies the triangular $300(0.003)/2=0.45$ and rectangular $300(0.015)=4.50$ MJ/m³, for $4.95$ MJ/m³ total. A linear unloading triangle returns $0.45$ MJ/m³. The unrecovered work is $4.50$ MJ/m³. The calculation does not determine how it divides between heat and stored microstructural energy."
+        }
+      ]
+    }
+  ],
+  "materials-kinetics": [
+    {
+      "title": "Choosing a growth law from a third measurement",
+      "targets": [
+        "growth"
+      ],
+      "task": "A layer is $2$ micrometres thick at time zero and $4$ micrometres thick after three minutes. Compare constant interface velocity with diffusion-limited growth $x^2-x_0^2=2Kt$. Predict both thicknesses at minute eight. A third measurement then gives $6.0\\pm0.1$ micrometres. Which law fits this test and what evidence would strengthen the conclusion?",
+      "checks": [
+        "Constant speed is $(4-2)/3=2/3$ micrometres per minute. At minute eight this predicts $2+8(2/3)\\approx7.33$ micrometres.",
+        "The squared-thickness slope is $(16-4)/3=4$ square micrometres per minute, so $K=2$ in those units. At minute eight $x=\\sqrt{4+4(8)}=6$ micrometres.",
+        "The third reading supports the parabolic law if the earlier values and times are accurate. Additional times and independent specimens would test whether the squared-thickness slope remains constant. A fit alone cannot identify the atomic transport path."
+      ]
+    },
+    {
+      "title": "Which composition belongs to the newest solid?",
+      "targets": [
+        "partition"
+      ],
+      "task": "An alloy starts at $4\\%$ solute by mass and follows the Scheil model with $k=0.5$. At solid fraction $0.75$, compare liquid composition, composition of the solid forming now and mean composition of all solid accumulated so far. Check mass balance on a $100$ kg basis. At what solid fraction would the model first predict liquid at $16\\%$?",
+      "checks": [
+        "The remaining fraction is $0.25$, so liquid composition is $4/\\sqrt{0.25}=8\\%$. Newly forming solid contains $0.5(8)=4\\%$ solute.",
+        "In $100$ kg, liquid mass is $25$ kg with $2$ kg solute. The $75$ kg accumulated solid therefore holds the other $2$ kg, averaging $100(2/75)\\approx2.67\\%$. Using $4\\%$ for all solid would violate conservation.",
+        "For liquid at $16\\%$, $16=4/\\sqrt{1-f_s}$ gives $1-f_s=1/16$, hence $f_s=0.9375$. Continued validity requires the same partition model with no intervening phase reaction."
+      ]
+    },
+    {
+      "title": "Can two cooling histories share a prediction?",
+      "targets": [
+        "growth",
+        "incubation",
+        "cooling",
+        "partition"
+      ],
+      "task": "A research team models solidification followed by a separate solid-state transformation. A binary alloy initially contains $5\\%$ solute by mass and has partition coefficient $k=0.5$. Assume complete liquid mixing and negligible solid back-diffusion during freezing. After freezing, the solid-state transformation has isothermal start times of $50$, $10$ and $25$ seconds at temperatures A, B and C respectively. For the incubation calculation assume travel times between holds are negligible.",
+      "parts": [
+        {
+          "prompt": "Evaluate solute content of the remaining liquid and the newly forming solid when $84\\%$ of mass has frozen. Why could a subsequent coupon test depend on sampling position?",
+          "solution": "Liquid fraction is $0.16$, giving $C_l=5/\\sqrt{0.16}=12.5\\%$ and $C_s=0.5(12.5)=6.25\\%$ for new solid. Earlier crystals formed from less enriched liquid. Without back-diffusion those differences can persist, so coupon location may affect measured kinetics."
+        },
+        {
+          "prompt": "An isothermal test at B reports onset at $10$ s and completion at $100$ s. What can be concluded at $30$ s? Would estimating a transformed fraction by straight interpolation be justified?",
+          "solution": "The observation is past the recorded onset and before completion. It lies within the transforming interval, but neither a fraction of $30/100$ nor $(30-10)/(100-10)$ follows from the endpoints. Time-resolved fractions or a tested kinetic law are needed."
+        },
+        {
+          "prompt": "One path spends $10$ s at A, $4$ s at B and then goes to C. A second spends $10$ s at A and $2$ s at B before reaching C. Under additive incubation, calculate the time each needs at C to reach onset. Explain why the two-second difference matters.",
+          "solution": "The first path consumes $10/50+4/10=0.6$ and needs $0.4(25)=10$ s at C. The second consumes $0.2+0.2=0.4$ and needs $0.6(25)=15$ s at C. A second near the shortest start time consumes a larger incubation fraction."
+        },
+        {
+          "prompt": "After onset at C, a layer follows $x^2-x_0^2=4t$ with $x$ in micrometres and $t$ in seconds since onset. It starts at $x_0=2$ micrometres. Compare thicknesses after $20$ s at C if onset occurs at $10$ or $15$ s. State a reason the model may fail to transfer.",
+          "solution": "The two growth durations are $10$ and $5$ s. Predicted thicknesses are $\\sqrt{44}\\approx6.63$ and $\\sqrt{24}\\approx4.90$ micrometres. A change of local solute concentration can change the rate coefficient. The shared growth law and additive onset model should be checked on the actual cooling paths."
+        }
+      ]
+    }
+  ],
+  "materials-composites": [
+    {
+      "title": "Two geometries from one pair of ingredients",
+      "targets": [
+        "series",
+        "specific"
+      ],
+      "task": "Two linear elastic phases have moduli $120$ and $12$ GPa and densities $2$ and $1.5$ g/cm³. Each occupies half the solid volume. Compare an ideal equal-area stack loaded in series with a bonded side-by-side arrangement constrained to equal axial strain. Derive each modulus. Which arrangement needs less mass for an extension-limited tie of fixed length?",
+      "checks": [
+        "In series both stresses are equal. Average strain is the common stress times $(0.5/120+0.5/12)$ in reciprocal GPa. Thus effective modulus is approximately $21.82$ GPa.",
+        "With equal strain, average stress is strain times $0.5(120)+0.5(12)=66$ GPa. Both arrangements have density $0.5(2)+0.5(1.5)=1.75$ g/cm³ if there are no voids.",
+        "At fixed load and extension limit the mass scales as density divided by modulus. The parallel arrangement needs $21.82/66\\approx0.331$ of the series mass. Geometry, bonding and strength limits must still permit that cross-section."
+      ]
+    },
+    {
+      "title": "A fibre that cannot reach its catalogue strength",
+      "targets": [
+        "transfer"
+      ],
+      "task": "In an ideal short-fibre test, diameter is $16$ micrometres, embedded length $240$ micrometres and fibre strength $1200$ MPa. Average interface shear can reach $25$ MPa. Starting from equilibrium of half the fibre, determine whether axial strength can be developed. Compare doubling fibre length with halving interface capacity at that doubled length.",
+      "checks": [
+        "The axial force at the midpoint is bounded by perimeter times half-length times shear capacity. Dividing by fibre area gives $\\sigma_{\\max}=2\\tau\\ell/d=2(25)(240)/16=750$ MPa. This falls short of $1200$ MPa.",
+        "Critical length is $1200(16)/(2\\cdot25)=384$ micrometres. At $480$ micrometres the transfer model permits $1500$ MPa, so fibre strength can become limiting before full shear transfer.",
+        "If shear capacity falls to $12.5$ MPa while length doubles, attainable stress returns to $750$ MPa. The product $\\tau\\ell$ controls this ideal transfer limit at fixed diameter."
+      ]
+    },
+    {
+      "title": "A lightweight strip with uncertain alignment",
+      "targets": [
+        "orientation",
+        "transfer",
+        "specific",
+        "series"
+      ],
+      "task": "Two tension strip concepts must carry equal loads over equal lengths with the same extension limit. Strip A has measured modulus $50$ GPa and density $1.60$ g/cm³. For strip B use the simplified stiffness model $E_B=10+80\\eta$ in GPa, where $\\eta$ is the fibre-volume average of $\\cos^4\\theta$ and $\\theta$ is angle to the load. B has density $1.80$ g/cm³. Assume equal service conditions and a freely chosen area.",
+      "parts": [
+        {
+          "prompt": "For B, $60\\%$ of fibres are aligned, $20\\%$ are at $45^\\circ$ and $20\\%$ are transverse. Estimate modulus and the ratio of minimum mass B to minimum mass A under the extension limit alone.",
+          "solution": "Orientation factor is $0.60+0.20(0.25)+0.20(0)=0.65$, so $E_B=62$ GPa. Mass ratio is $(1.80/62)/(1.60/50)\\approx0.907$. B saves about $9.3\\%$ in this stiffness model."
+        },
+        {
+          "prompt": "If the only orientations available are aligned and transverse, derive the aligned fibre fraction required for B to weigh strictly less than A. Explain the equality case.",
+          "solution": "B must satisfy $E_B/1.80>50/1.60$, or $E_B>56.25$ GPa. With only aligned and transverse fibres, $\\eta$ equals the aligned fraction. It must exceed $(56.25-10)/80=0.578125$. Equality gives equal minimum masses."
+        },
+        {
+          "prompt": "B’s fibres have strength $1000$ MPa, diameter $12$ micrometres and length $180$ micrometres. If average interface shear capacity is $30$ MPa, can they develop their full axial strength? Does the stiffness ranking settle the strength question?",
+          "solution": "Critical length is $1000(12)/(2\\cdot30)=200$ micrometres, above the available length. Maximum centre stress from transfer is $900$ MPa. A modulus ranking addresses extension only. The force transferred near fibre ends requires a separate strength assessment."
+        },
+        {
+          "prompt": "An alternative structure places $90\\%$ of strip length at modulus $60$ GPa and the remaining $10\\%$ at $6$ GPa, with equal area. Predict overall modulus and explain why a simple arithmetic mean is misleading.",
+          "solution": "The series compliance is $0.9/60+0.1/6=0.03167$ GPa⁻¹, giving about $31.58$ GPa. An arithmetic average would give $54.6$ GPa. Force passes through both regions, so the softer region contributes disproportionately to total extension."
+        }
+      ]
+    }
+  ],
+  "materials-weibull": [
+    {
+      "title": "How far beyond the observations is the claim?",
+      "targets": [
+        "ranks",
+        "weibull-plot",
+        "quantile"
+      ],
+      "task": "A complete set of $24$ brittle strength tests has a weakest measured stress of $110$ MPa. A fitted Weibull curve has scale $200$ MPa and shape $4$. Use plotting positions $i/(n+1)$. Compare the failure probability assigned to the weakest point with the fitted failure probability there. Evaluate the fitted one-percent failure stress and discuss how strongly the observations constrain it.",
+      "checks": [
+        "The weakest observation plots at $1/25=0.04$. The fitted cumulative hazard there is $(110/200)^4\\approx0.0915$. Failure probability is $1-e^{-0.0915}\\approx0.0874$.",
+        "The fitted one-percent stress is $200[-\\ln(0.99)]^{1/4}\\approx63.3$ MPa. This lies far below the smallest measured break and below the plotting-position probability range.",
+        "The single weakest point need not land exactly on a fitted curve. Its discrepancy warrants checking the fit and tail sensitivity. A one-percent prediction from this fit is a model extrapolation, not a directly demonstrated failure rate."
+      ]
+    },
+    {
+      "title": "An interrupted strength campaign",
+      "targets": [
+        "censored",
+        "quantile"
+      ],
+      "task": "Two coupons fail at $90$ and $120$ MPa and another two remain intact when stopped at $150$ MPa. Assume the stops were planned independently of strength and Weibull shape is known to be two. Estimate scale from all records. Compare with treating all stops as failures and with discarding them entirely. Explain the ordering.",
+      "checks": [
+        "With right censoring the powered sum is $90^2+120^2+2(150)^2=67500$ MPa². There were two failures, giving scale $\\sqrt{67500/2}\\approx183.71$ MPa.",
+        "Counting all four as failures gives $\\sqrt{67500/4}\\approx129.90$ MPa. Discarding the stops gives $\\sqrt{(90^2+120^2)/2}\\approx106.07$ MPa.",
+        "The stopped coupons establish survival to $150$ MPa. Calling them failures artificially caps their strengths. Omitting them removes the strongest available evidence of survival. At fixed shape every fitted failure quantile follows the same ordering as scale."
+      ]
+    },
+    {
+      "title": "Comparing two ceramic batches",
+      "targets": [
+        "ranks",
+        "weibull-plot",
+        "quantile",
+        "censored"
+      ],
+      "task": "For batch A, estimated negative log survivals $-\\ln S$ are $0.0625$ and $1$ at $100$ and $200$ MPa. Batch B has independently fitted scale $240$ MPa and shape $2$. Use the two-parameter model $S=\\exp[-(\\sigma/s)^m]$. Both batches refer to equal specimen volumes and comparable test conditions. Treat parameter estimates as exact for the numerical comparisons.",
+      "parts": [
+        {
+          "prompt": "Infer the shape and scale of A. Explain why two fitted points are insufficient to establish the family of strength distributions.",
+          "solution": "The powered stress ratio is $1/0.0625=16$ while the stress ratio is two, so $2^m=16$ and $m=4$. Negative log survival is one at $200$ MPa, giving $s=200$ MPa. Two points fix the two coefficients but cannot expose curvature or competing populations."
+        },
+        {
+          "prompt": "Use shape $4$ and scale $200$ MPa for A. Compare A and B at $99\\%$ survival. Why can a larger scale fail to improve this lower tail?",
+          "solution": "The common factor is $h=-\\ln0.99\\approx0.01005$. A gives $200h^{1/4}\\approx63.3$ MPa while B gives $240h^{1/2}\\approx24.1$ MPa. Smaller shape in B spreads strength more widely and lowers this quantile despite its higher scale."
+        },
+        {
+          "prompt": "A separate $49$-specimen campaign has no censoring. Using $p_i=i/(n+1)$, determine whether a one-percent failure probability is within the plotted observations. What is the smallest sample size that would place the first plotting position at or below one percent?",
+          "solution": "The first plotted probability is $1/50=0.02$, so the one-percent quantile lies below the plotted range. Require $1/(n+1)\\le0.01$, giving $n\\ge99$. This is a plotting criterion only and offers no specified confidence guarantee."
+        },
+        {
+          "prompt": "A new audit of B reports breaks at $120$ and $160$ MPa and one planned censoring limit at $200$ MPa. Retain shape two, fit a scale to this audit alone and compare with the earlier $240$ MPa. State one reason to avoid treating the difference as proof of deterioration.",
+          "solution": "The squared sum is $14400+25600+40000=80000$ MPa². Only two specimens fractured, giving $\\hat s=\\sqrt{80000/2}=200$ MPa. The lower point estimate uses only three records with one censored. Sampling variability or an unverified shape assumption could explain part of the change."
+        }
+      ]
+    }
+  ]
+}

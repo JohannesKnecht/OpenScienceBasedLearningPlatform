@@ -1,6 +1,7 @@
 """Build the bundled public courses using the shared OSBLP compiler."""
 
 import argparse
+import json
 from pathlib import Path
 import sys
 
@@ -10,11 +11,25 @@ sys.path.insert(0, str(ROOT / "python"))
 from osblp.curriculum import compile_file, encode_curriculum  # noqa: E402
 
 
+from osblp.path_terms import audit_paths  # noqa: E402
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    data = encode_curriculum(compile_file(ROOT / "content/workspace.json", learner=True))
+    path = ROOT / "content/workspace.json"
+    manifest = json.loads(path.read_text())
+    if set(manifest["bachelor"]) != set(manifest["programs"]):
+        parser.error("Provide lessons for every field")
+    catalog = compile_file(path, learner=True)
+    policy = json.loads((path.parent / manifest["terminology"]).read_text())
+    report = audit_paths(catalog, policy, require_coverage=True)
+    if report["errors"]:
+        for row in report["errors"][:15]:
+            print(row["node"], row["field"], row["reason"], row["term"], row["context"])
+        parser.error("Resolve prerequisite errors before building")
+    data = encode_curriculum(catalog)
     if args.check:
         if not OUT.is_file() or OUT.read_bytes() != data:
             parser.exit(1, "Curriculum is stale. Run npm run content:generate in frontend/.\n")

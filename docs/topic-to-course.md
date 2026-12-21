@@ -1,5 +1,7 @@
 # From a topic to a course
 
+**Every subject follows the same prerequisite rule.** Draft a solution to a novel problem. For every step ask what the learner must already know, which earlier passage teaches it, where the learner practises it and how to check it later without the example. Work backwards until every path reaches the stated starting level. Record exact introductions as you write, including the terms in question prompts and feedback. Run the [point-of-use checks](course-quality.md#check-each-first-use) on the first lesson and again on the whole path before publication.
+
 A broad subject is enough to start. Research the field, propose an audience and define what learners should be able to do. State assumptions about language, time, prior knowledge and scope in the draft. Organize the catalog around school or university subjects. A tool or programming language usually belongs inside a subject module.
 
 ## 1. Prepare a research brief
@@ -52,3 +54,57 @@ Build out problem sheets, practical assignments and a project with an explicit s
 Follow the [course quality guide](course-quality.md) for the challenge schema, cross-course paths, terminology, blind packets and independent review. On a phone, add courses from two different fields in **Courses**, check that **Graph** includes the prerequisites and start the first study session from **Learn**. Remove one course and check that the other keeps its place. Keep a dated record of what has been tested and what remains uncertain.
 
 The [electrical foundations pilot](../examples/course-authoring/electrical-foundations/) shows a blueprint, two lessons, a lab and an item-level review. It illustrates the review format for an older workspace. For current public requirements, see the [challenge bank](../content/challenges.json) and [engineering problem sheets](../examples/engineering/README.md).
+
+
+## Measure a revision
+
+Write an independent goal file first. Use the examples for [linear algebra](../examples/course-authoring/goals/linear-algebra.json) and [linear circuits](../examples/course-authoring/goals/linear-networks.json). Specify the audience, observable decisions and the stable lesson IDs required for each decision. New IDs can represent work still to be written. Hold the goal fixed across drafts. Never derive lesson names, order or tasks from someone else's course. If you have permission to compare an external catalog, use aggregate counts only as a separate plausibility check. Topic counts alone have no place in the scoring rule.
+
+Save a report before editing a study sequence. Identify the specific operation each proposed lesson must teach. For a transfer task, write down which earlier concept a learner must choose without being told. Revisit the same report after authoring.
+
+```sh
+python -m osblp.depth content/workspace.json > /tmp/before.json
+python -m osblp.depth content/workspace.json --course cs-structures
+python -m osblp.depth content/workspace.json --compare /tmp/before.json > /tmp/after.json
+python -m osblp.course_lab examples/course-authoring/goals/linear-algebra.json /tmp/after.json --before /tmp/before.json
+python -m osblp.course_studio challenge content/workspace.json cs-structures > /tmp/blind.json
+python -m osblp.course_studio verify content/workspace.json cs-structures /tmp/answered.json
+```
+
+The report lists lessons with no local teaching anchor, no separately authored review question or no link to a transfer problem. A question with only changed numbers does not count as a new form. Ask whether a different decision, representation or failure mode is involved. A lesson may legitimately consolidate earlier terms. Review the content before acting on counts.
+
+The blind packet covers typed questions and review variants. A second solver supplies answers and reasoning in a copy of the packet. Check proofs, design decisions and open-ended cases separately. A verified packet establishes agreement with the stored answers. It provides no evidence about degree equivalence or performance on an unseen exam.
+
+
+### Interpret the goal report
+
+For each outcome, Course Lab tests whether all named lessons exist, all have a registered introduction, all offer a separately worded review, and at least one is targeted in an application or final. These are structural checks. Inspect the quoted passage and solve the exercise yourself to judge the actual relationship. A count of zero in the first column can mean a single step is missing in each group.
+
+Start with `nextSteps`. Resolve missing teaching steps first, prioritizing those shared by several outcomes. Then check explanations and vary the reviews. Finally add a new problem in which the learner has to choose the method. A new task that changes only numbers cannot satisfy the review check. Unrelated material cannot increase these counts. Check `outsideGoal` to see what the goals omit.
+
+The comparison lists each criterion gained and lost. A regression fails even if the total increased. Use `--strict` to require all four criteria for every named outcome. CI runs this on the published goal examples. During development keep incomplete goals in a working file. Recheck a different discipline before changing how evidence is counted.
+
+## Split the work and repeat
+
+Use separate roles for a large field. Give each author a bounded scope and a shared set of prerequisite IDs. Keep the exercise reviewer in a separate context with access only to a blind packet. Never give authors external course outlines, pages, example text or a competitor's lesson as generation input.
+
+| Role | Receives | Returns |
+| --- | --- | --- |
+| Curriculum editor | Audience, outcomes, existing skill graph | Entry assumptions, observable decisions and a new problem that requires each one |
+| Subject author | Approved decisions, allowed factual leads, existing lesson IDs | Original explanation, problem, feedback, cards, review variant, exact teaching evidence |
+| Prerequisite reviewer | Directed path, teaching passages, discovery report | First unexplained word or operation, affected prompt and proposed repair |
+| Blind solver | Shuffled questions with no teaching text or keys | Answers, reasoning, ambiguity flags and missing assumptions |
+| Integration reviewer | Findings, proposed corrections, previous report | Counterexamples, regression tests, comparison by outcome and a release decision |
+
+The lesson review has three passes. First, trace every symbol without relying on what a specialist would infer. Next, try a different representation or a nearby failure case and explain which assumption changed. Finally solve a new problem without the example visible and check whether the feedback explains the first mistaken step. Record which properties are observed directly. A static document cannot demonstrate how feedback changes after a wrong answer or how often a task returns.
+
+Create a new directory outside the repository. For a pilot, replace the field flag with one or more `--course` flags. A blank packet should fail verification.
+
+```sh
+python -m osblp.review_packets content/workspace.json --field field-math --size 12 --out /tmp/round-a
+python -m osblp.review_packets content/workspace.json --field field-math --verify /tmp/round-a
+```
+
+Give one file at a time to a solver. Preserve the course, revision, IDs and prompts. Each response needs an answer, reasoning and an explicit ambiguity decision. The verifier rejects missing, stale, duplicated, changed, ambiguous or disagreeing responses. Investigate disagreement before changing a key. The verifier checks the presence of reasoning, so a separate reviewer still needs to judge the reasoning itself.
+
+For each defect keep a minimal failing example, state why it fails and show a corrected case that passes. Generalize the test to every applicable lesson when the rule is structural. When a mathematical assumption is specific to a task, use an executable counterexample in the [assessment tests](../python/test_assessment_regressions.py). Update the authoring brief or template that produced the defect. Reissue affected packets, rerun the comparison and test a different subject. Record unresolved issues separately from completed checks. Revisit the goals if a new draft passes them but leaves a transfer problem unsolved.

@@ -8,8 +8,12 @@ const { catalog } = useLearningWorkspace()
 const route = useRoute()
 const fields = catalog.allTracks.filter((track) => track.tags.includes('first-semester'))
 const count = (id: string) =>
-  (catalog.curriculum.degreeModules ?? []).filter((course) => course.fieldId === id && course.units)
-    .length + catalog.getTrackCourses(id).length
+  (catalog.curriculum.degreeModules ?? [])
+    .filter((course) => course.fieldId === id && course.units)
+    .reduce((n, course) => n + (course.units?.length ?? 0), 0) +
+  catalog
+    .getTrackCourses(id)
+    .reduce((n, course) => n + catalog.getOrderedCourseLessons(course.id).length, 0)
 const selected = computed(() => fields.find((track) => track.id === route.query.field))
 const courses = computed(() =>
   selected.value ? catalog.getTrackCourses(selected.value.id) : catalog.allCourses,
@@ -34,7 +38,7 @@ const courses = computed(() =>
       >
         <SubjectArt :subject="fieldArt(field)" />
         <span
-          >{{ field.title }}<small aria-hidden="true">{{ count(field.id) }} courses</small></span
+          >{{ field.title }}<small aria-hidden="true">{{ count(field.id) }} lessons</small></span
         >
       </RouterLink>
     </div>

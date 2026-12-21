@@ -1,0 +1,224 @@
+{
+  "me-statics": [
+    {
+      "title": "Two ways to support the same junction",
+      "targets": [
+        "pin-joint"
+      ],
+      "task": "A display model hangs from a pin with a downward $240$ N load. A horizontal tie runs left. A second tie runs up and right to a point $4$ m across and $3$ m above. Ignore tie weights. Compare both tensions with a $350$ N limit. How far above the pin must the second anchor be if its horizontal offset stays fixed and both limits must hold?",
+      "checks": [
+        "The diagonal’s vertical fraction is $3/5$, so its tension is $240(5/3)=400$ N. Horizontal balance gives $320$ N in the other tie. Only the diagonal exceeds the limit.",
+        "For rise $h$ metres, horizontal tension is $240(4/h)$. The diagonal carries the resultant of this horizontal component and $240$ N. Its magnitude is always larger.",
+        "Require $(960/h)^2+240^2\\le350^2$. Thus $h\\ge960/\\sqrt{350^2-240^2}\\approx3.77$ m. At equality the horizontal tie carries about $255$ N. Raising the anchor reduces both tensions."
+      ]
+    },
+    {
+      "title": "Testing a load substitution",
+      "targets": [
+        "load-centroid",
+        "couple"
+      ],
+      "task": "A $6$ m beam supports a downward load rising linearly from zero on the left to $12$ kN/m on the right. A test rig can apply a single vertical force only at midspan, plus a freely chosen couple. Determine equivalent settings and verify the moment about the right end. Would internal forces at every section also agree?",
+      "checks": [
+        "The triangle gives $36$ kN acting $4$ m from the left. About the left end this is $144$ kN·m clockwise. Midspan loading supplies only $108$ kN·m, so add a $36$ kN·m clockwise couple.",
+        "About the right end the substitute gives $108-36=72$ kN·m counterclockwise, agreeing with $36(6-4)=72$ kN·m.",
+        "Whole-beam reactions agree under simple end supports. Internal forces need not. The original first $2$ m carry $4$ kN of distributed load, whereas the replacement force is still beyond that cut. A pure couple cannot supply that missing shear."
+      ]
+    },
+    {
+      "title": "A rail on two rough feet",
+      "targets": [
+        "pin-joint",
+        "contact",
+        "load-centroid",
+        "couple"
+      ],
+      "task": "A rigid $4$ m horizontal rail rests at its ends on two feet that can push upward and supply friction. Static friction coefficient is $0.30$ at both feet. A distributed downward load grows linearly from $0$ to $120$ N/m from left to right. At the right foot a cable pulls up and right with $3$ units of rise per $4$ horizontal. Take the cable attachment at contact height, ignore rail weight and assume friction can be shared as needed.",
+      "parts": [
+        {
+          "prompt": "Reduce the distributed load to one force and derive the normal reactions as functions of cable tension $T$ in newtons.",
+          "solution": "The load is $240$ N at $8/3$ m from the left. Its clockwise moment is $640$ N·m. Balance about the left foot gives $4(N_R+0.6T)=640$, hence $N_R=160-0.6T$. Vertical balance then gives $N_L=80$ N."
+        },
+        {
+          "prompt": "For a separate trial at $T=60$ N, determine whether sticking is possible and give a feasible split of friction.",
+          "solution": "Normal forces are $80$ and $124$ N. Friction limits are $24$ and $37.2$ N. Required leftward friction is $48$ N. For example, $20$ N leftward at the left foot and $28$ N leftward at the right meet both limits."
+        },
+        {
+          "prompt": "As cable tension increases from zero, compare the thresholds for sliding and loss of contact.",
+          "solution": "Sticking requires $0.8T\\le0.30(240-0.6T)$, so $T\\le72/0.98\\approx73.47$ N. The right reaction reaches zero at $160/0.6\\approx266.67$ N. Sliding is the first limiting condition under this static model."
+        },
+        {
+          "prompt": "A clockwise $40$ N·m couple is added to the rail. Recheck the sliding threshold and explain what changes in the normal reactions.",
+          "solution": "The couple shifts $40/4=10$ N from the left foot to the right. Now $N_L=70$ N and $N_R=170-0.6T$. Their sum is unchanged, so the aggregate friction threshold remains about $73.47$ N with both contacts active. Individual friction capacities still change."
+        }
+      ]
+    }
+  ],
+  "me-thermal": [
+    {
+      "title": "Can natural cooling explain the reading?",
+      "targets": [
+        "film",
+        "radiation"
+      ],
+      "task": "A small isothermal enclosure surface of area $0.20$ m² is at $350$ K in air at $300$ K, facing a large black room at $300$ K. Measured electrical heating is $150$ W and temperature is steady. Use convection coefficient $8$ W/(m²·K), emissivity $0.8$ and $\\sigma=5.67\\times10^{-8}$ W/(m²·K⁴). Estimate missing outward heat and evaluate whether emissivity uncertainty alone could account for it.",
+      "checks": [
+        "Convection removes $8(0.20)(50)=80$ W. Black-surface net radiation would be $0.20\\sigma(350^4-300^4)\\approx78.3$ W. At emissivity $0.8$ the radiative contribution is about $62.7$ W.",
+        "Predicted losses total about $142.7$ W. The remaining $7.3$ W could leave through supports or reflect uncertainty in the assumed coefficients.",
+        "Radiation alone must supply $150-80=70$ W after convection. Required emissivity is roughly $70/78.3=0.894$, physically possible. This shows consistency if emissivity may vary that far. The heat balance does not identify a unique cause."
+      ]
+    },
+    {
+      "title": "A cooling record with a hidden change",
+      "targets": [
+        "cooldown",
+        "film"
+      ],
+      "task": "A uniform test block in $20$ °C air has temperature readings $100$, $60$ and $45$ °C at times $0$, $60$ and $120$ seconds. Its thermal capacity is $1200$ J/K. Assume convection alone. Test whether one constant conductance explains all exact readings, estimate conductance separately in each interval and describe a plausible change.",
+      "checks": [
+        "Relative to the air, excesses are $80,40,25$ K. A constant conductance would require the same ratio over both equal intervals. The first interval predicts a final excess of $20$ K, giving $40$ °C.",
+        "For excesses $\\theta_1,\\theta_2$, conductance is $(1200/60)\\ln(\\theta_1/\\theta_2)$. The intervals give $13.86$ and $9.40$ W/K respectively.",
+        "The apparent conductance fell. Reduced airflow is one plausible explanation. Measuring air temperature and speed near the block would help distinguish changed convection from an incorrect ambient assumption."
+      ]
+    },
+    {
+      "title": "Recovering heat from a test cell",
+      "targets": [
+        "film",
+        "radiation",
+        "cooldown",
+        "effectiveness"
+      ],
+      "task": "A heated block of thermal capacity $3000$ J/K has area $0.50$ m² and a convection coefficient of $20$ W/(m²·K). It starts at $100$ °C in $20$ °C air. Air leaving the cell later passes through a heat exchanger. Treat the block as uniform and use constant properties unless a part changes the model.",
+      "parts": [
+        {
+          "prompt": "With the heater off and convection alone, derive the time for the block to fall to $40$ °C. Explain why halving the absolute Celsius temperature gives the wrong decay law.",
+          "solution": "Conductance is $10$ W/K and time constant is $3000/10=300$ s. The excess falls from $80$ to $20$ K, so $t=300\\ln4\\approx416$ s. Convection vanishes at ambient temperature, so the excess must decay toward zero."
+        },
+        {
+          "prompt": "At $100$ °C use absolute temperatures $373$ and $293$ K, emissivity $0.75$ and $\\sigma=5.67\\times10^{-8}$ W/(m²·K⁴). Estimate initial cooling power including net radiation to large black surroundings.",
+          "solution": "Initial convection is $10(80)=800$ W. Radiation adds $0.75(0.50)\\sigma(373^4-293^4)\\approx255$ W. Total removal is approximately $1055$ W. The radiation term changes nonlinearly during cooling."
+        },
+        {
+          "prompt": "In a steady exchanger test, hot air enters at $80$ °C with capacity rate $24$ W/K. A second air stream enters at $20$ °C with capacity rate $15$ W/K. For effectiveness $0.60$, find heat recovery and both outlet temperatures.",
+          "solution": "Maximum possible rate is $15(80-20)=900$ W. Actual recovery is $540$ W. The hot outlet is $80-540/24=57.5$ °C and the cold outlet is $20+540/15=56$ °C. Each stream gives the same energy transfer."
+        },
+        {
+          "prompt": "Another test reports hot and cold outlets $55$ and $65$ °C at those same inlet conditions and capacity rates. Can a steady insulated exchanger with only those two streams produce them? Identify the size of any discrepancy.",
+          "solution": "Hot-side loss is $24(80-55)=600$ W. Cold-side gain is $15(65-20)=675$ W. The $75$ W imbalance violates the stated model. A cold outlet above the hot outlet alone would be possible in counterflow. Check energy conservation before blaming temperature ordering."
+        }
+      ]
+    }
+  ],
+  "me-vibrations": [
+    {
+      "title": "Inferring damping from a forced test",
+      "targets": [
+        "forced",
+        "ringdown"
+      ],
+      "task": "A $5$ kg carriage with stiffness $2000$ N/m experiences a sinusoidal force of amplitude $8$ N. At the undamped natural frequency, measured steady displacement amplitude is $20$ mm. Assuming one linear viscous mode, infer damping ratio and damping coefficient. If damping doubles, how do the amplitude and free response change?",
+      "checks": [
+        "Undamped natural frequency is $\\sqrt{2000/5}=20$ rad/s. Static deflection under the force amplitude is $8/2000=4$ mm. The measured magnification is $20/4=5$.",
+        "At frequency ratio one, $1/(2\\zeta)=5$ gives $\\zeta=0.10$. Critical damping is $2\\sqrt{2000(5)}=200$ N·s/m, so $c=20$ N·s/m.",
+        "Doubling damping raises the ratio to $0.20$. At the same frequency, amplitude falls to $4/(2\\cdot0.20)=10$ mm. Free response still oscillates but decays more quickly. This frequency need not be the exact amplitude maximum."
+      ]
+    },
+    {
+      "title": "A sensor that moves less after damping is reduced",
+      "targets": [
+        "isolation",
+        "forced"
+      ],
+      "task": "A sensor on an isolator experiences harmonic support displacement of amplitude $2$ mm at three times the undamped natural frequency. Compare absolute sensor amplitudes for damping ratios $0.10$ and $0.50$. A colleague uses the force magnification formula for this test. Quantify the resulting error at the higher damping and explain the missing effect.",
+      "checks": [
+        "Base excitation requires numerator $\\sqrt{1+(2\\zeta r)^2}$ as well as denominator $\\sqrt{(1-r^2)^2+(2\\zeta r)^2}$. With $r=3$ these give sensor amplitudes about $0.291$ and $0.740$ mm respectively.",
+        "At $\\zeta=0.50$ force magnification alone would predict $2/\\sqrt{73}\\approx0.234$ mm, too low by a factor $\\sqrt{10}$. The moving base transmits velocity through the damper as well as displacement through the spring.",
+        "At high frequency increasing damping can raise the transmitted motion. Near resonance the same change can reduce the peak. A design decision needs the expected operating frequency range."
+      ]
+    },
+    {
+      "title": "An unbalanced rotor on an elastic carriage",
+      "targets": [
+        "ringdown",
+        "forced",
+        "isolation",
+        "balance"
+      ],
+      "task": "A thin rotor has an excess mass of $5$ g at radius $40$ mm. The rotor and carriage together have moving mass $4$ kg on stiffness $10000$ N/m and viscous damping $40$ N·s/m. Treat the horizontal component of rotor force as sinusoidal, neglect changes in moving mass during balancing and use a single linear mode.",
+      "parts": [
+        {
+          "prompt": "Derive the angular frequency and damping ratio, then find the unbalance force amplitude at that angular frequency.",
+          "solution": "The undamped natural frequency is $\\sqrt{10000/4}=50$ rad/s. Critical damping is $2\\sqrt{10000(4)}=400$ N·s/m, so $\\zeta=0.10$. Unbalance is $0.005(0.040)=0.0002$ kg·m. At $50$ rad/s the force amplitude is $0.0002(50)^2=0.5$ N."
+        },
+        {
+          "prompt": "For force amplitudes $0.5$ and $2$ N at $50$ and $100$ rad/s respectively, compare steady displacement amplitudes. Use $\\omega_n=50$ rad/s and $\\zeta=0.10$.",
+          "solution": "At $50$ rad/s the static amplitude is $0.05$ mm and magnification is five, giving $0.25$ mm. At $100$ rad/s the static amplitude is $0.20$ mm and magnification is $1/\\sqrt{9+0.16}$, giving $0.066$ mm. The increased load is offset by dynamic response."
+        },
+        {
+          "prompt": "An opposing mass can be added at radius $25$ mm. Find the ideal correction and the remaining unbalance force at $100$ rad/s if the mass is $10\\%$ smaller than intended.",
+          "solution": "The imbalance is $5(40)=200$ g·mm. An $8$ g correction at $25$ mm cancels it when placed diametrically opposite. A $10\\%$ shortfall leaves $20$ g·mm or $0.00002$ kg·m, producing $0.2$ N at $100$ rad/s."
+        },
+        {
+          "prompt": "After exact balancing, the floor moves with amplitude $0.5$ mm at frequency ratio $2$. Use damping ratio $0.10$. Does absolute motion disappear? State one limitation of single-plane balancing.",
+          "solution": "Base transmissibility is $\\sqrt{1.16/9.16}\\approx0.356$, giving $0.178$ mm absolute motion. Rotor correction cannot remove floor excitation. A distributed rotor may also retain a couple from forces acting in separated planes."
+        }
+      ]
+    }
+  ],
+  "me-cfd": [
+    {
+      "title": "A mass balance that hides a face error",
+      "targets": [
+        "finite-volume"
+      ],
+      "task": "Two cells initially contain $2$ and $3$ kg. Over a step of $0.5$ s, inflow to the first is $4$ kg/s and outflow from the second is $3$ kg/s. The first cell records $2.4$ kg/s leaving their internal face and the second records $2.0$ kg/s entering. There are no sources. Diagnose the defect and compare two conservative repairs.",
+      "checks": [
+        "The first computation gives $2+0.5(4-2.4)=2.8$ kg. The second gives $3+0.5(2-3)=2.5$ kg. The reported total $5.3$ kg is $0.2$ kg below the boundary prediction of $5.5$ kg.",
+        "Using $2.4$ kg/s on both sides gives $(2.8,2.7)$ kg. Using $2.0$ kg/s on both gives $(3.0,2.5)$ kg. Either choice restores global conservation because face contributions cancel.",
+        "Conservation cannot select between these distributions. The velocity, face concentration and chosen transport scheme must supply one common flux. A global check must be paired with a test of local accuracy."
+      ]
+    },
+    {
+      "title": "A stable calculation that smears a pulse",
+      "targets": [
+        "smearing",
+        "diffusive"
+      ],
+      "task": "For speed $a=2$ m/s, cell width $0.05$ m and step $0.02$ s, a model uses forward Euler with upwind advection and centred diffusion at $D=0.01$ m²/s. The three update weights from left to right are $C+r,1-C-2r,r$, where $C=a\\Delta t/\\Delta x$ and $r=D\\Delta t/\\Delta x^2$. Check positivity. Compare leading upwind artificial diffusion against physical diffusion before and after halving the time step alone.",
+      "checks": [
+        "Initially $C=0.8$ and $r=0.08$. The weights are $0.88,0.04,0.08$, all nonnegative and summing to one. The update cannot create a new extremum from these three values.",
+        "The leading upwind contribution is $a\\Delta x(1-C)/2=0.01$ m²/s, equal to the physical value. Positivity has not ensured an accurate spreading rate.",
+        "Halving the step gives $C=0.4$ and $r=0.04$, keeping the weights nonnegative. Artificial diffusion rises to $0.03$ m²/s. Time-step reduction alone makes this particular advection error worse."
+      ]
+    },
+    {
+      "title": "Checking a two-cell pressure projection",
+      "targets": [
+        "finite-volume",
+        "projection",
+        "diffusive",
+        "smearing"
+      ],
+      "task": "A horizontal one-dimensional model has two cells each $0.50$ m long with unit cross-sectional area. Boundary velocities are both fixed at $1$ m/s to the right. Provisional interior-face velocity is $1.4$ m/s to the right. Density is $1000$ kg/m³ and time step is $0.10$ s. Approximate interior pressure gradient by $(p_2-p_1)/0.50$ using cell-centre pressures. Each task can be checked independently.",
+      "parts": [
+        {
+          "prompt": "Calculate the provisional divergence in each cell as right-face speed minus left-face speed divided by cell width. Explain why a global mass check alone could miss the error.",
+          "solution": "Divergences are $(1.4-1)/0.50=0.8$ s⁻¹ and $(1-1.4)/0.50=-0.8$ s⁻¹. Their equal-volume integral vanishes because the interior flux cancels. Incompressibility requires each divergence to vanish separately."
+        },
+        {
+          "prompt": "What pressure difference $p_2-p_1$ brings the interior velocity from $1.4$ to $1$ m/s? Give two pressure pairs producing the same correction.",
+          "solution": "The velocity decrease of $0.4$ m/s requires gradient $0.4(1000)/0.10=4000$ Pa/m. The difference is $2000$ Pa. Both $(0,2000)$ Pa and $(500,2500)$ Pa work because only the gradient enters."
+        },
+        {
+          "prompt": "Suppose the inlet stays at $1$ m/s but the outlet is fixed at $0.9$ m/s. Can any interior pressure correction make both cells divergence-free? Quantify the remaining net mass rate.",
+          "solution": "Zero first-cell divergence requires interior speed $1$ m/s, while the second requires $0.9$ m/s. No single face speed works. The imposed net inflow is $1000(1-0.9)(1)=100$ kg/s. A boundary condition or physical model must change."
+        },
+        {
+          "prompt": "With corrected uniform speed $1$ m/s, a passive concentration follows upwind advection and centred diffusion with $D=0.25$ m²/s. Require $C+2r\\le1$ for nonnegative weights. Find the largest step on the original grid and on a grid with half the spacing. Does halving the original maximum step suffice?",
+          "solution": "The bound is $\\Delta t\\le1/(a/\\Delta x+2D/\\Delta x^2)$. At $0.50$ m it gives $1/(2+2)=0.25$ s. At $0.25$ m it gives $1/(4+8)=0.0833$ s. A halved maximum step of $0.125$ s violates the refined bound because the diffusion term grows quadratically with refinement."
+        }
+      ]
+    }
+  ]
+}

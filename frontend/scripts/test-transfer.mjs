@@ -187,6 +187,25 @@ async function checkReader() {
   assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
   await page.close()
 }
+async function checkFullPath() {
+  const page = await device(320)
+  await page.goto(url + '#/courses/module/cs-pipelines')
+  await page.locator('.preparation > summary').tap()
+  await page.getByRole('button', { name: 'Add course with all prerequisites' }).tap()
+  await page.getByText('Full path added to your study plan.').waitFor()
+  await checkWidth(page)
+  await page.reload()
+  const state = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('osblp.learning.progress.v1')),
+  )
+  assert(state.selectedModules.includes('cs-number-systems'))
+  assert(state.selectedModules.includes('cs-pipelines'))
+  assert(state.targetLessonIds.includes('program'))
+  await page.goto(url + '#/courses/module/cs-pipelines?session=active')
+  await page.waitForURL('**/#/courses/module/cs-pipelines')
+  await page.locator('.views').waitFor()
+  await page.close()
+}
 async function checkModule() {
   const page = await device(320)
   await page.goto(url + '#/courses?field=field-ee')
@@ -211,14 +230,14 @@ async function checkModule() {
   assert.equal(await page.locator('.explanation').count(), 0)
   const input = page.getByLabel('Your answer', { exact: true })
   const check = page.getByRole('button', { name: 'Check answer', exact: true })
-  await input.fill('1')
+  await input.fill('6')
   await check.tap()
   await checkWidth(page)
   await page.getByRole('button', { name: 'Save & continue' }).tap()
   await page.getByRole('heading', { name: 'Session complete' }).waitFor()
   assert.deepEqual(Object.keys(JSON.parse(await cards(page))), [
-    'unit:ee-two-port:mesh:1',
-    'unit:ee-two-port:mesh:2',
+    'unit:ee-two-port:node-balance:1',
+    'unit:ee-two-port:node-balance:2',
   ])
   await page.reload()
   await page.getByRole('heading', { name: 'You’re caught up' }).waitFor()
@@ -226,11 +245,12 @@ async function checkModule() {
   await page.evaluate(() => {
     const key = 'osblp.learning.progress.v1'
     const state = JSON.parse(localStorage.getItem(key))
-    state.unitReviews['ee-two-port:mesh'].dueAt = Date.now() - 1
+    state.unitReviews['ee-two-port:node-balance'].dueAt = Date.now() - 1
     localStorage.setItem(key, JSON.stringify(state))
   })
   await page.reload()
   await page.getByRole('heading', { name: 'Solve from memory' }).waitFor()
+  await page.getByText(/A linear DC network connects/).waitFor()
   assert.equal(await page.locator('.explanation,.reasoning,.cards').count(), 0)
   await input.fill('99')
   await check.tap()
@@ -336,6 +356,7 @@ const cards = (page) => page.evaluate(() => localStorage.getItem('osblp.flashcar
 try {
   await checkMathLayout()
   await checkReader()
+  await checkFullPath()
   await checkModule()
   await checkNarrowScreen()
   const phone = await device(390)

@@ -1,0 +1,284 @@
+{
+  "cs-probability": [
+    {
+      "title": "Interpreting a delayed job warning",
+      "targets": [
+        "conditioning",
+        "bayes"
+      ],
+      "task": "A queue receives two kinds of jobs. One in five is large. Half of large jobs and one eighth of small jobs cross a waiting threshold. A warning is issued exactly when the threshold is crossed. Find the probability that a warned job is large, then the probability that a job without a warning is large. Would treating every warned job as large give a majority of correct classifications within the warned group?",
+      "checks": [
+        "Imagine $80$ arrivals with proportions matching the model. There are $16$ large and $64$ small jobs. The warning applies to $8$ large and $8$ small jobs. These are probability weights expressed as counts, so the calculation does not assume each real batch has exactly that composition.",
+        "Within the warned group the large fraction is $8/16=1/2$. Exactly half the warned classifications would be correct in expectation. A strict majority requires more than half.",
+        "Among the $64$ jobs without a warning, eight are large. Their fraction is $8/64=1/8$. The conditional probability of warning given a large job happens to equal the first answer here. Changing the share of large jobs would generally break that equality."
+      ]
+    },
+    {
+      "title": "Which backup units receive work?",
+      "targets": [
+        "binomial",
+        "indicators"
+      ],
+      "task": "Three independent files are each sent uniformly to one of four backup units. A unit receiving one or more files incurs a fixed startup charge of six cents. Find the expected total charge and the probability that exactly two units start. Explain which steps would survive if all three files were always sent to the same uniformly chosen unit.",
+      "checks": [
+        "For any fixed unit, the number of files it receives has a binomial model with three trials and success probability $1/4$. The chance of at least one file is $1-(3/4)^3=37/64$.",
+        "Count started units by adding four zero-or-one indicators. Their means add even though the indicators can depend on one another. The expected charge is $6\\times4\\times37/64=13.875$ cents.",
+        "Choose the two occupied units in six ways. Among $2^3$ assignments to a chosen pair, exclude the two assigning all files to just one. That gives $6(8-2)=36$ of $4^3=64$ equally likely assignments, or $9/16$.",
+        "Sending the files together preserves addition of indicator means. Each indicator now has mean $1/4$ because just one unit starts. The charge is always six cents and two starts have probability zero. File assignments are no longer independent."
+      ]
+    },
+    {
+      "title": "A shared delay in a batch of requests",
+      "targets": [
+        "conditioning",
+        "bayes",
+        "binomial",
+        "indicators"
+      ],
+      "task": "An overnight import has four requests. The whole batch runs in one environment. With probability $1/4$ that environment is busy, otherwise it is quiet. Given the environment, requests are independent. Each misses its deadline with probability $1/2$ when busy and $1/6$ when quiet. A batch incurs a fixed penalty of $12$ dollars if at least one request misses. Let $X$ count the misses.",
+      "parts": [
+        {
+          "prompt": "Compute the miss probability of a single request and the expected value of $X$. Specify whether unconditional independence is required for the second calculation.",
+          "solution": "The miss probability is $(1/4)(1/2)+(3/4)(1/6)=1/4$. The four miss indicators sum to $X$, so $E[X]=4(1/4)=1$. This addition uses each indicator's mean and remains valid when the shared environment makes the requests dependent."
+        },
+        {
+          "prompt": "After seeing that request one missed, compute the probability that the environment was busy. Use that result to predict the miss probability for request two.",
+          "solution": "The joint probability of busy and first miss is $1/8$. Dividing by the first miss probability $1/4$ gives posterior busy probability $1/2$. Conditional independence within environments then gives $(1/2)(1/2)+(1/2)(1/6)=1/3$ for the next miss. This exceeds the original $1/4$."
+        },
+        {
+          "prompt": "Find the expected batch penalty. Give an exact expression and round the dollar amount to the nearest cent.",
+          "solution": "In a given environment no miss requires four independent successes. Average those conditional probabilities first. The no-miss probability is $(1/4)(1/2)^4+(3/4)(5/6)^4=163/432$. The expected penalty is $12(1-163/432)=269/36$ dollars, or about $7.47$."
+        },
+        {
+          "prompt": "A planner redraws the environment independently for each request while keeping the same marginal probabilities. Would the expected miss count and expected penalty each rise, fall or stay fixed? Explain the difference.",
+          "solution": "Every individual request still misses with probability $1/4$, so the expected count stays one. Now the four misses are independent even before seeing environments. The penalty becomes $12(1-(3/4)^4)=8.203125$ dollars and rises. Under a shared environment, misses tend to occur together and the single batch charge does not increase for extra misses."
+        }
+      ]
+    }
+  ],
+  "cs-algorithms": [
+    {
+      "title": "Locating a time window in a sorted event log",
+      "targets": [
+        "invariant",
+        "growth"
+      ],
+      "task": "A sorted array of event times is $[2,4,4,4,7,8,8,10,12]$. Return the number of events in $[4,8)$ without scanning the matching interval. Design two searches using half-open bounds and a midpoint rounded down. Show their traces, prove why duplicates are handled correctly and give a worst-case time bound for an array of length $n$.",
+      "checks": [
+        "For threshold $x$, start with $l=0,r=n$. While $l<r$, let $m=\\lfloor(l+r)/2\\rfloor$. If $A[m]<x$, set $l=m+1$. Otherwise set $r=m$. Indices below $l$ always hold smaller values. Indices from $r$ onward always hold values at least $x$.",
+        "For four the tested indices are $4,2,1,0$, leaving $l=r=1$. For eight the tested indices are $4,7,6,5$, leaving $l=r=5$. The count is $5-1=4$.",
+        "Equality moves the right bound left, so the search cannot skip an earlier equal item. The final index may equal $n$ if every entry is smaller. Each comparison leaves at most half the old width, giving $O(\\log(n+1))$ time for the two searches and constant extra space."
+      ]
+    },
+    {
+      "title": "A prerequisite that breaks ordinary knapsack",
+      "targets": [
+        "dfs",
+        "packing"
+      ],
+      "task": "Projects A, B and C require $2,3,4$ staff-days and yield values $1,9,7$. Project B requires completion of A before it starts. C is independent. A team has four staff-days on one shared calendar. Find the result of ordinary zero-one knapsack if the dependency is ignored and the actual optimum. Explain why simply considering projects in topological order cannot repair the original recurrence.",
+      "checks": [
+        "Without the dependency, every pair costs at least five days. B alone appears optimal at value nine. The directed prerequisite edge $A\\to B$ makes that singleton infeasible.",
+        "To include B the team needs A and B together, costing five days. The feasible nonempty options are A or C, so C wins with value seven.",
+        "Even if A is considered first, the state representing the best value at one day contains no A. Updating capacity four with B can still combine B with that empty state. A topological order constrains processing order, without recording which prerequisites were chosen.",
+        "For this single chain, enumerate the alternatives empty, A and A plus B as one group, then combine one alternative with an optional C. A general dependency graph may require tracking more than remaining capacity."
+      ]
+    },
+    {
+      "title": "Selecting a sponsor program with deadlines",
+      "targets": [
+        "dfs",
+        "packing",
+        "invariant",
+        "growth"
+      ],
+      "task": "A sponsor can fund each proposal at most once. A proposal has a time interval including its start but excluding its finish, a positive integer cost and a value. Funded intervals cannot overlap. The total cost budget is six. Proposal A uses $[0,2)$ with cost two and value four. B uses $[1,4)$ with cost three and value eight. C uses $[2,5)$ with cost two and value five. D uses $[4,6)$ with cost three and value six. E uses $[5,7)$ with cost two and value six. Proposals are listed by increasing finish time.",
+      "parts": [
+        {
+          "prompt": "For each proposal $j$, let $p(j)$ count earlier proposals finishing at or before its start. Find all five counts. Explain how to obtain each count by binary search, including when a finish equals the start.",
+          "solution": "The counts for A through E are $0,0,1,2,3$. Search earlier finish times for the first value strictly greater than the current start. Values equal to the start remain in the compatible prefix, so advance the lower bound past an equal midpoint. The resulting zero-based insertion index is exactly the compatible count."
+        },
+        {
+          "prompt": "Define a table whose entries capture both available money and allowed time order. Derive a recurrence and justify the order in which the entries can be evaluated.",
+          "solution": "Let $F(j,b)$ be the best value among the first $j$ proposals with budget at most $b$. Initialize $F(0,b)=0$. Skipping gives $F(j-1,b)$. If cost $c_j\\le b$, taking gives $v_j+F(p(j),b-c_j)$ because all earlier chosen proposals must finish by the new start. Keep the larger feasible option. Both dependencies point to smaller rows, so increasing row order is a valid topological order."
+        },
+        {
+          "prompt": "Compute the best value and a funding plan. Verify the last comparison by finding the best feasible value when E is forbidden.",
+          "solution": "For E, taking it leaves four units and the first three proposals. A plus C gives nine there, beating B's eight, so taking E gives fifteen. Without E the best plan containing D uses B plus D for fourteen. Without either D or E the first three provide at most nine. Thus A, C and E attain the optimum fifteen at total cost six."
+        },
+        {
+          "prompt": "Generalize the running time for $n$ proposals already sorted and budget $B\\ge1$. Explain whether keeping only the immediately previous row is safe. Give a concrete failure from the table if the previous row replaces the required compatible row.",
+          "solution": "Precomputing the compatible counts takes $O(n\\log(n+1))$ comparisons. Filling $n(B+1)$ entries costs $O(nB)$ time and a full table uses $O(nB)$ space. The compatible row can be much earlier. At D with budget five, adding D to the immediately preceding best plan at budget two would take C worth five, yielding eleven. C overlaps D. The correct compatible prefix contains only A and B, and with two units it allows only A or the empty plan."
+        }
+      ]
+    }
+  ],
+  "cs-automata": [
+    {
+      "title": "Two rules for conveyor labels",
+      "targets": [
+        "dfa",
+        "closure"
+      ],
+      "task": "A label is any word over $\\{a,b\\}$. Rule P requires an even number of $a$ symbols. Rule Q requires the word to end in $b$, so the empty word fails Q. Build one deterministic machine accepting exactly the labels satisfying both rules. Give a trace on $abab$ and show that every state in your construction can be reached.",
+      "checks": [
+        "Use states $(p,q)$, where $p$ records the parity of the number of $a$ symbols and $q$ is one exactly when the latest symbol is $b$. Begin at $(\\mathrm{even},0)$ and accept only $(\\mathrm{even},1)$.",
+        "On $a$, toggle parity and set $q$ to zero. On $b$, keep parity and set $q$ to one. Each update preserves the stated meanings from one prefix to the next.",
+        "On $abab$ the states after the four steps are $(\\mathrm{odd},0)$, $(\\mathrm{odd},1)$, $(\\mathrm{even},0)$ and $(\\mathrm{even},1)$. The label passes. The empty prefix, $a$, $ab$ and $b$ reach all four states. Reachability alone is insufficient to prove minimality."
+      ]
+    },
+    {
+      "title": "A packing machine with a doubled suffix",
+      "targets": [
+        "pumping",
+        "stack-machine"
+      ],
+      "task": "A valid tape contains a run of $a$ symbols followed by exactly twice as many $b$ symbols. Empty input is allowed. Explain how a stack machine can check the rule in one scan, including what happens if an $a$ appears late. Then show why no deterministic finite automaton checks every possible tape length.",
+      "checks": [
+        "In the first phase push two markers per $a$. Move to the second phase on the first $b$ and remove one marker for that symbol and for every later $b$. Reject on an empty pop or a new $a$ during the second phase. At the end accept exactly when no markers remain and no rule failed.",
+        "For $aabbbb$, four markers are created then removed. For $abba$, the last symbol breaks the phase rule. A count of outstanding markers alone would omit the requirement that all $a$ symbols precede all $b$ symbols.",
+        "If the language were regular with pumping length $p$, choose $a^pb^{2p}$. In every allowed decomposition $xyz$, the nonempty $y$ lies within the first $p$ letters and contains only $a$ symbols. Removing it leaves fewer than $p$ initial letters and still $2p$ final letters. That violates the rule, contradicting the pumping lemma."
+      ]
+    },
+    {
+      "title": "Certifying a bounded nesting monitor",
+      "targets": [
+        "dfa",
+        "closure",
+        "pumping",
+        "stack-machine"
+      ],
+      "task": "A stream contains opening symbols $a$ and closing symbols $b$. Depth is the number of openings minus closings in a prefix. A valid stream never goes below depth zero, never exceeds a specified limit $d\\ge1$ and ends at zero. The empty stream is valid. An invalid prefix permanently disqualifies its stream.",
+      "parts": [
+        {
+          "prompt": "Construct a deterministic machine for $d=3$. Specify every transition rule and trace $aababb$ and $aabbba$. Explain why a state for previous failure is necessary.",
+          "solution": "Use depth states $0,1,2,3$ and a failure state. Start and accept at zero. Each $a$ increases depth by one except that an increase from three enters failure. Each $b$ decreases depth by one except that a decrease from zero enters failure. Both letters keep failure unchanged. The first stream visits $1,2,1,2,1,0$ and passes. The second visits $1,2,1,0$, then failure twice. A final total of zero cannot repair a previous negative depth."
+        },
+        {
+          "prompt": "Prove a lower bound matching the size of this construction for any $d$. Include both the empty input and a failing prefix in the argument.",
+          "solution": "Use prefixes $a^i$ for $0\\le i\\le d$ together with $b$. The empty prefix is $a^0$. For distinct depths $i<j$, continuation $b^i$ makes the first stream valid while the other ends with positive depth. It also distinguishes $a^i$ from the failing prefix $b$. Hence the $d+2$ prefixes need distinct states. The generalized counter and failure construction attains this bound."
+        },
+        {
+          "prompt": "Add a rule requiring an even number of complete pairs. Give a product construction and its state count after combining all permanently failing states. Do these arguments alone prove the resulting count minimal?",
+          "solution": "For valid completed streams the pair count equals the number of $a$ symbols. Attach a parity bit toggled only by $a$. Accept only depth zero with even parity. All failures have identical future behavior, so combine them. The construction has $2(d+1)+1$ states. The earlier distinguishability argument was for another language and does not by itself prove this new bound optimal."
+        },
+        {
+          "prompt": "Remove the depth limit and parity rule. Describe a stack recognizer. Use the pumping lemma to decide whether some finite machine still suffices.",
+          "solution": "Push one marker per opening and pop one per closing. Reject an empty pop and accept only with an empty stack at the end. If a finite machine sufficed, choose pumping length $p$ and valid stream $a^pb^p$. Every legal pumped portion lies among the openings. Removing it leaves excess closings, causing underflow. This contradicts the required acceptance of every pumped word."
+        }
+      ]
+    }
+  ],
+  "cs-memory": [
+    {
+      "title": "Auditing a proposed cache layout",
+      "targets": [
+        "tags",
+        "sets"
+      ],
+      "task": "An embedded processor uses $28$-bit byte addresses. A proposed cache has $16$ KiB of data, four ways per set and $32$ bytes per aligned block. Its controller selects sets by block number modulo set count. A designer allocates six bits for set selection. Diagnose the error, derive the complete field widths and decode decimal address $13357$ into tag, set and byte offset. Verify by reconstructing the address.",
+      "checks": [
+        "There are $16384/32=512$ lines. Four lines per set give $128$ sets. Six bits would select only $64$ sets, leaving half the intended data capacity inaccessible under the specified organization.",
+        "The offset needs five bits and the set index seven. The remaining $28-5-7=16$ bits form the tag.",
+        "Address $13357$ divides into block $417$ and offset $13$. Block $417$ leaves remainder $33$ on division by $128$ and quotient $3$. Thus the tag is three and the set is thirty-three. Reconstructing gives $(3\\times128+33)32+13=13357$."
+      ]
+    },
+    {
+      "title": "Replacement changes write traffic",
+      "targets": [
+        "eviction",
+        "dirty"
+      ],
+      "task": "One two-way cache set starts empty. Blocks A, B and C all map there. Operations are write A, read B, read A, read C, read A, read B. A miss always fetches a $64$-byte block, a write changes the cached line, and only modified victims are written back. Compare least recently used replacement with first-in first-out. Count incoming and outgoing bytes up to the end of the sequence, with no final flush.",
+      "checks": [
+        "Both designs load A and B on the first two accesses. A is dirty. The third access refreshes A's recency but leaves its arrival position unchanged.",
+        "Least recently used evicts B for C. The next A hits, and the final B displaces C. The four incoming lines cost $256$ bytes. A remains dirty in the cache, so there is no outgoing traffic yet.",
+        "First-in first-out removes A for C and writes back $64$ bytes. Reloading A then displaces B, and the final B displaces C. Five incoming lines cost $320$ bytes. The two policies leave the same data blocks resident, but only the first still owes a dirty write-back."
+      ]
+    },
+    {
+      "title": "Choosing a cache for repeated graph updates",
+      "targets": [
+        "sets",
+        "tags",
+        "eviction",
+        "dirty"
+      ],
+      "task": "A small processor has $12$-bit byte addresses and a cache holding $128$ data bytes in aligned $16$-byte blocks. Compare a direct-mapped design with a two-way design using least recently used replacement. Use block number modulo set count. Both start empty, fetch an entire block on any miss and write out a full block only on dirty eviction. Each pass writes byte $0$, reads byte $128$, writes byte $16$ and reads byte $144$, in order. Run three passes with no final flush.",
+      "parts": [
+        {
+          "prompt": "Derive block numbers and the offset, set and tag widths for both designs. Explain which pairs compete for a set.",
+          "solution": "The addresses give block numbers $0,8,1,9$ and offset zero. Each design needs four offset bits. The direct cache has eight sets, so three index and five tag bits. The two-way cache has four sets, so two index and six tag bits. Blocks zero and eight share set zero in both designs. Blocks one and nine share set one."
+        },
+        {
+          "prompt": "Trace the direct-mapped cache. Count misses and dirty evictions and calculate total data bytes transferred in either direction combined.",
+          "solution": "In each pair, the write installs and modifies the first block. The following read displaces that dirty block and installs a clean block. At the next pass each initial write removes a clean block. All twelve accesses miss, with two dirty evictions per pass. The total is $(12+6)16=288$ bytes."
+        },
+        {
+          "prompt": "Repeat the accounting for the two-way design. Then compare both totals if the processor must synchronize every dirty line to the next level immediately after the final pass.",
+          "solution": "Each active set can hold both competing blocks. Four initial misses bring in $64$ bytes, then every access hits and no block is displaced. The two modified blocks remain dirty. Synchronizing them adds $32$ bytes, raising this design to $96$. The direct cache ends with only clean resident blocks and remains at $288$ bytes."
+        },
+        {
+          "prompt": "Add a read of byte $64$ at the end of each pass, keeping the two-way organization. Identify the affected set, explain the steady replacement pattern and compute three-pass traffic without a final flush.",
+          "solution": "The extra block is four, also in set zero. Its per-pass sequence is now $0,8,4$. A two-way least recently used set misses on every access to this repeating triple. Each four displaces dirty zero. Set one retains its original pair after two cold misses. There are $9+2=11$ fills and three dirty evictions, giving $14\\times16=224$ bytes. The extra references alter traffic even though only five distinct blocks occupy a cache with eight total lines."
+        }
+      ]
+    }
+  ],
+  "cs-flow": [
+    {
+      "title": "Reversing an early routing choice",
+      "targets": [
+        "residual",
+        "certificate"
+      ],
+      "task": "A network has directed edges $sA,sB,AB,At,Bt$, where the first symbol names the tail. Their capacities are $4,3,3,3,4$ respectively. A current flow sends three units along $s,A,B,t$ and one along $s,A,t$. Find a maximum flow by correcting the current assignment. Describe every residual path you use and supply an independent cut certificate.",
+      "checks": [
+        "The current flow values in the listed order are $4,0,3,1,3$. The only spare source edge is $sB$. First send one unit along $s,B,t$, saturating $Bt$.",
+        "The reverse residual edge $BA$ now allows cancellation of up to three units. Path $s,B,A,t$ has residual capacities $2,3,2$. Augment by two, decreasing the original flow on $AB$ from three to one.",
+        "The final flows are $4,3,1,3,4$. A receives four and sends one plus three. B receives three plus one and sends four. The flow value is seven and the cut containing only the source has capacity $4+3=7$. The equality certifies optimality."
+      ]
+    },
+    {
+      "title": "Repairing an incomplete mentor assignment",
+      "targets": [
+        "matching",
+        "hall"
+      ],
+      "task": "Four students A, B, C and D may each receive one mentor, and mentors can take at most one student. Permitted mentor sets are $A=\\{1,2\\}$, $B=\\{2,3\\}$, $C=\\{1\\}$ and $D=\\{3,4\\}$. The current assignments are $A1,B2,D3$. Find an augmenting path and a full assignment. If mentor four leaves, show exactly how many students can still be assigned.",
+      "checks": [
+        "The free student C must use mentor one, currently held by A. Continue through A to mentor two, through B to three and through D to free mentor four. The alternating path is $C,1,A,2,B,3,D,4$.",
+        "Remove the three currently matched edges on the path and insert the four alternative edges. The result $C1,A2,B3,D4$ covers every student. No student is paired with an ineligible mentor.",
+        "With mentor four gone, all four students have only three neighbors between them. The deficiency is one, forcing at least one unmatched student. Keeping $C1,A2,B3$ proves the best attainable count is exactly three."
+      ]
+    },
+    {
+      "title": "A capacity certificate for a workshop program",
+      "targets": [
+        "residual",
+        "certificate",
+        "matching",
+        "hall"
+      ],
+      "task": "Six teams A through F seek one workshop seat each. Workshop X has two seats, Y one seat and Z three seats. Teams A and B accept only X. Teams C and D accept X or Y. Team E accepts Y or Z. Team F accepts only Z. A team receives at most one seat. The organizer may add one seat to one workshop or negotiate one additional acceptable team-workshop pairing.",
+      "parts": [
+        {
+          "prompt": "Build a directed network whose integral flows represent valid assignments. Give all types of edges and capacities. Explain why any feasible integral flow has the same value as its represented assignment count.",
+          "solution": "Connect a source to each team with capacity one. Add capacity-one edges from each team to its acceptable workshops. Connect X, Y and Z to the sink with capacities two, one and three. Conservation together with integer flow and the unit source edges lets a served team send exactly one unit to exactly one acceptable workshop. Each assigned team contributes one unit to total flow. Any valid assignment sends those units in reverse correspondence."
+        },
+        {
+          "prompt": "Show that filling all six seats is impossible. Give both a neighborhood argument using separate vertices for individual seats and a cut in the original network with the same bound.",
+          "solution": "Teams A through D collectively see only the two X seats and one Y seat. Four teams with three neighbors force one unmatched team. For the flow cut put the source, A through D and workshops X and Y on the source side. The two edges to E and F and the outlet edges from X and Y cross forward. Their capacity is $1+1+2+1=5$. The edge from E to Y crosses backward and contributes nothing."
+        },
+        {
+          "prompt": "Exhibit an assignment meeting the bound. Compare adding one seat at each possible workshop. Identify every location for an added seat that permits all six teams to attend.",
+          "solution": "Assign A and B to X, C to Y and E and F to Z. This serves five. An extra X seat can take D, and an extra Y seat can also take D. Either change serves six. An added Z seat leaves the deficient neighborhood of A through D unchanged, so the bound remains five."
+        },
+        {
+          "prompt": "Return to the original capacities. Use the five-team assignment above with D unmatched. Suppose C now also accepts Z. Find a residual path that seats D without adding a seat, and explain precisely which assignments change.",
+          "solution": "Use $s,D,Y,C,Z,t$. The step from Y back to C cancels C's previous assignment to Y. Every step has at least one residual unit, including the last unused Z seat. Send one unit along the path. D now attends Y, C attends Z and the other four assignments remain unchanged. The six source edges cap the value at six, so this is optimal."
+        }
+      ]
+    }
+  ]
+}

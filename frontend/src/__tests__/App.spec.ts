@@ -130,6 +130,17 @@ describe('guided learning', () => {
     expect(workspace.progress.isSkillMastered('program')).toBe(false)
     await click('Continue the lesson')
     expect(el.textContent).toContain('Worked example')
+    // Keep actual reading order aligned with the compiler's prerequisite check.
+    const introduction = workspace.catalog
+      .getLesson('program')!
+      .sections[0]!.body[0]!.split('`')[0]!
+    const definition = el.querySelector('.term-list')!
+    const paragraph = [...el.querySelectorAll('p')].find((item) =>
+      item.textContent?.includes(introduction),
+    )!
+    expect(
+      definition.compareDocumentPosition(paragraph) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
     await click('Dark')
     expect(el.textContent).toContain('The result is Lit.')
     await click('Next step')
@@ -224,10 +235,21 @@ it('previews the complete lesson deck from the graph without using a daily card'
 
 it('shows module cards immediately in preview and after a prediction in a session', async () => {
   const path = '/courses/module/ee-estimation'
-  const { el, router, click, cardSnapshot, lessonSnapshot } = await open(path)
+  const { el, router, workspace, click, cardSnapshot, lessonSnapshot } = await open(path, {
+    ...publicOptions.curriculum,
+    degreeModules: publicOptions.curriculum.degreeModules?.map((row) =>
+      row.id === 'ee-estimation' ? { ...row, units: undefined } : row,
+    ),
+  })
   expect(el.querySelectorAll('.cards details')).toHaveLength(4)
   el.querySelector<HTMLElement>('.cards summary')!.click()
   expect(el.querySelector('.cards details[open]')).not.toBeNull()
+  await router.push(path + '?session=active')
+  await settle()
+  expect(router.currentRoute.value.fullPath).toBe(path)
+  expect(el.querySelector<HTMLTextAreaElement>('#prediction')?.required).toBe(false)
+  workspace.session.start()
+  workspace.session.select('Case study', 'module:ee-estimation')
   await router.push(path + '?session=active')
   await settle()
   expect(el.querySelector('.cards')).toBeNull()

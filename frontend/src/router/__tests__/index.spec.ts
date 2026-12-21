@@ -24,10 +24,10 @@ describe('router', () => {
       const module = { name: 'module', params: { id: 'cs-structures' } }
       expect(router.resolve(module).path).toBe('/courses/module/cs-structures')
       workspace.session.start()
-      workspace.session.complete()
+      workspace.session.select('Course lesson', 'module:cs-structures')
       await router.push({ ...module, query: { session: 'active' } })
       expect(workspace.session.state.active).toBe(true)
-      expect(workspace.session.state.completed).toBe(1)
+      expect(workspace.session.state.lessonId).toBe('module:cs-structures')
       await router.push(module)
       expect(workspace.session.state.active).toBe(false)
       workspace.session.start()

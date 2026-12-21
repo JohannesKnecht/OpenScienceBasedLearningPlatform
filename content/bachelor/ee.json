@@ -4,10 +4,52 @@
     "outcome": "Reduce a coupled network to a terminal model and predict its response to a load.",
     "units": [
       {
+        "id": "node-balance",
+        "title": "Write one equation per unknown node",
+        "source": "https://en.wikipedia.org/wiki/Nodal_analysis",
+        "lesson": "Choose a reference conductor at zero volts. A node voltage is the potential of a connected conductor relative to that reference. A resistor $R$ from node $a$ to $b$ carries $(V_a-V_b)/R$ toward $b$. With no accumulating charge the signed currents leaving a node sum to zero. A node joined to $9\\,\\mathrm{V}$ through $3\\,\\Omega$ and to ground through $6\\,\\Omega$ obeys $(V-9)/3+V/6=0$, giving $6\\,\\mathrm{V}$. The negative first current means current enters that node.",
+        "cards": [
+          [
+            "What sets the zero for all node voltages in nodal analysis?",
+            "The chosen reference conductor."
+          ],
+          [
+            "How is signed current leaving node $a$ toward $b$ through a resistor $R$ calculated?",
+            "$(V_a-V_b)/R$."
+          ]
+        ],
+        "task": "A node connects through $4\\,\\Omega$ to $12\\,\\mathrm{V}$ and through $2\\,\\Omega$ to ground. A current source injects $1.5\\,\\mathrm{A}$ into the node. Enter the node voltage in volts.",
+        "answers": [
+          "6"
+        ],
+        "solution": "With outward currents positive, $(V-12)/4+V/2-1.5=0$. Hence $3V=18$. At six volts the resistor to ground drains $3\\,\\mathrm{A}$, exactly the combined inflow."
+      },
+      {
+        "id": "floating-source",
+        "title": "A voltage source between unknown nodes",
+        "source": "https://en.wikipedia.org/wiki/Nodal_analysis",
+        "lesson": "A supernode groups two nodes joined by an ideal voltage source so its unknown current cancels in their combined balance. The source fixes a voltage difference, which supplies the missing equation. Suppose nodes $a,b$ each connect to ground through $2\\,\\Omega$ and only to each other through a source holding $V_a-V_b=4\\,\\mathrm{V}$. Then $V_a/2+V_b/2=0$, so $V_a=2\\,\\mathrm{V}$ and $V_b=-2\\,\\mathrm{V}$. Setting either terminal to ground would change the circuit.",
+        "cards": [
+          [
+            "Which branch current disappears from a supernode balance around a floating voltage source?",
+            "The current through the enclosed source."
+          ],
+          [
+            "What constraint accompanies a supernode balance for a known ideal voltage source?",
+            "The signed voltage difference between its terminals."
+          ]
+        ],
+        "task": "Nodes $a,b$ connect to ground through $3\\,\\Omega$ and $6\\,\\Omega$ respectively. A voltage source forces $V_a-V_b=3\\,\\mathrm{V}$. An additional source injects $4\\,\\mathrm{A}$ into $b$. Enter $V_b$ in volts.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The group drains $V_a/3+V_b/6=4$. Substitute $V_a=V_b+3$ to obtain $3V_b+6=24$. At $V_b=6\\,\\mathrm{V}$, the drains carry three and one amperes."
+      },
+      {
         "id": "mesh",
         "title": "Shared branches in loop equations",
         "source": "https://en.wikipedia.org/wiki/Mesh_analysis",
-        "lesson": "Draw clockwise loop currents in the faces of a planar network. In the common resistor the arrows oppose, so the drop seen by loop one is $R(I_1-I_2)$. With a shared $2\\,\\Omega$ and another $4\\,\\Omega$ in each loop, a $6\\,\\mathrm{V}$ rise only in loop one gives $6I_1-2I_2=6$ and $-2I_1+6I_2=0$ in SI units. Elimination gives $I_1=1.125\\,\\mathrm{A}$, leaving $0.75\\,\\mathrm{A}$ through the common branch.",
+        "lesson": "A mesh is a loop that encloses no smaller loop in a flat drawing of a circuit. A mesh current is a bookkeeping variable for the circulation around one such loop. Draw clockwise loop currents in the faces of a planar network. In the common resistor the arrows oppose, so the drop seen by loop one is $R(I_1-I_2)$. With a shared $2\\,\\Omega$ and another $4\\,\\Omega$ in each loop, a $6\\,\\mathrm{V}$ rise only in loop one gives $6I_1-2I_2=6$ and $-2I_1+6I_2=0$ in SI units. Elimination gives $I_1=1.125\\,\\mathrm{A}$, leaving $0.75\\,\\mathrm{A}$ through the common branch.",
         "cards": [
           [
             "How do adjacent clockwise mesh currents combine in their shared resistor?",
@@ -23,6 +65,91 @@
           "1"
         ],
         "solution": "The second equation sets $I_2=I_1/2$, so the first yields $4I_1=8$. The shared current is $2-1=1\\,\\mathrm{A}$."
+      },
+      {
+        "id": "shared-source",
+        "title": "Circling a current constraint",
+        "source": "https://en.wikipedia.org/wiki/Mesh_analysis",
+        "lesson": "A supermesh follows the outer perimeter of adjacent meshes sharing an ideal current source, bypassing its unknown voltage. Add a signed current constraint for the missing branch. If the source sends $1\\,\\mathrm{A}$ along the first clockwise current's direction, $I_1-I_2=1\\,\\mathrm{A}$. With $2\\,\\Omega$ on each outer side and a total clockwise rise of $6\\,\\mathrm{V}$, the perimeter gives $2I_1+2I_2=6$ in SI units. Thus the clockwise currents are two and one amperes.",
+        "cards": [
+          [
+            "What voltage is eliminated by drawing a supermesh around an ideal current source?",
+            "The unknown voltage across the source."
+          ],
+          [
+            "How does a shared current source constrain two adjacent clockwise mesh currents?",
+            "It fixes their signed difference."
+          ]
+        ],
+        "task": "A supermesh has clockwise currents $I_1,I_2$, outer resistances $4\\,\\Omega$ and $2\\,\\Omega$ respectively, and a net clockwise rise of $10\\,\\mathrm{V}$. The shared source pushes $2\\,\\mathrm{A}$ along the direction of $I_2$. Enter $I_1$ in amperes.",
+        "answers": [
+          "1"
+        ],
+        "solution": "The source requires $I_2=I_1+2$ in amperes. The perimeter gives $4I_1+2(I_1+2)=10$, leaving $I_1=1\\,\\mathrm{A}$."
+      },
+      {
+        "id": "linearity",
+        "title": "Separate drives and recombine responses",
+        "source": "https://en.wikipedia.org/wiki/Superposition_theorem",
+        "lesson": "Superposition means that in a linear network the voltage or current caused by several independent drives equals the signed sum of their separate responses, starting from zero stored energy. Set unused independent voltages to zero by shorting them and unused independent currents to zero by opening them. Keep sources governed by circuit variables active. If two drives contribute $3\\,\\mathrm{A}$ and $-1\\,\\mathrm{A}$ through $2\\,\\Omega$, the combined power is $2(3-1)^2=8\\,\\mathrm{W}$. Summing individual powers would lose the cross term.",
+        "cards": [
+          [
+            "How are individual resistor currents combined under superposition with one reference direction?",
+            "Add them with their signs."
+          ],
+          [
+            "What prevents direct addition of separate source contributions to resistor dissipation?",
+            "Squaring the total current produces cross terms."
+          ]
+        ],
+        "task": "One source alone produces $6\\,\\mathrm{V}$ across a $4\\,\\Omega$ resistor. A second alone produces $-4\\,\\mathrm{V}$ in the same orientation. Enter the power in watts when both act in this linear DC network.",
+        "answers": [
+          "1"
+        ],
+        "solution": "The combined voltage is $6-4=2\\,\\mathrm{V}$. Thus $P=V^2/R=4/4=1\\,\\mathrm{W}$. Either source alone would dissipate more."
+      },
+      {
+        "id": "intercept",
+        "title": "Recover a terminal model from two loads",
+        "source": "https://en.wikipedia.org/wiki/Thévenin%27s_theorem",
+        "lesson": "A port is a pair of terminals carrying equal and opposite currents. A Thévenin equivalent models a linear resistive port with a voltage source $E$ in series with resistance $R$ whenever terminal voltage is a single-valued function of delivered current. With voltage measured at the terminal supplying current $I$, write $V=E-RI$. Readings of $10\\,\\mathrm{V}$ at $1\\,\\mathrm{A}$ and $6\\,\\mathrm{V}$ at $3\\,\\mathrm{A}$ give $R=(10-6)/(3-1)=2\\,\\Omega$. Extrapolating to zero current gives the open-circuit voltage $E=12\\,\\mathrm{V}$.",
+        "cards": [
+          [
+            "What intercept gives the Thévenin voltage on a plot of terminal voltage against delivered current?",
+            "The voltage at zero delivered current."
+          ],
+          [
+            "How does the slope of terminal voltage against delivered current relate to Thévenin resistance?",
+            "It equals the negative of that resistance."
+          ]
+        ],
+        "task": "A linear port delivers $2\\,\\mathrm{A}$ at $15\\,\\mathrm{V}$ and $5\\,\\mathrm{A}$ at $9\\,\\mathrm{V}$. Attach a $17\\,\\Omega$ load. Enter the new terminal voltage in volts.",
+        "answers": [
+          "17"
+        ],
+        "solution": "The voltage drop of six volts over three additional amperes gives $R=2\\,\\Omega$. Hence $E=15+2(2)=19\\,\\mathrm{V}$. The load draws $19/(17+2)=1\\,\\mathrm{A}$, giving $17\\,\\mathrm{V}$."
+      },
+      {
+        "id": "parallel-model",
+        "title": "Move from series to parallel source form",
+        "source": "https://en.wikipedia.org/wiki/Norton%27s_theorem",
+        "lesson": "A Norton equivalent expresses a source port as an ideal current source $J$ feeding a parallel resistance $R$. The delivered current is $I=J-V/R$. Comparing this with $V=E-RI$ gives $J=E/R$ for finite nonzero $R$. A $9\\,\\mathrm{V}$ source with $3\\,\\Omega$ in series therefore becomes $3\\,\\mathrm{A}$ feeding $3\\,\\Omega$ in parallel. With a $6\\,\\Omega$ load, $3=V/3+V/6$ gives $V=6\\,\\mathrm{V}$. Internal losses can differ even when terminal measurements agree.",
+        "cards": [
+          [
+            "What output condition makes the entire ideal Norton current enter the load for finite positive parallel resistance?",
+            "A short circuit across the output."
+          ],
+          [
+            "Which resistance is preserved when a finite positive Thévenin resistance is converted to Norton form?",
+            "The same value becomes the parallel resistance."
+          ]
+        ],
+        "task": "Two Norton sources inject $4\\,\\mathrm{A}$ and $1\\,\\mathrm{A}$ into a shared output with parallel resistances $6\\,\\Omega$ and $3\\,\\Omega$ respectively. Attach a $2\\,\\Omega$ load. Enter the load current in amperes as a decimal.",
+        "answers": [
+          "2.5",
+          "5/2"
+        ],
+        "solution": "The total injected current is $5\\,\\mathrm{A}$. The balance is $5=V(1/6+1/3+1/2)$, so $V=5\\,\\mathrm{V}$. The load takes $5/2=2.5\\,\\mathrm{A}$."
       },
       {
         "id": "test-source",
@@ -46,10 +173,73 @@
         "solution": "The resistor takes $2\\,\\mathrm{mA}$ while the source supplies $1\\,\\mathrm{mA}$. The test supplies the remaining $1\\,\\mathrm{mA}$, so $R=2/0.001=2000\\,\\Omega$."
       },
       {
+        "id": "sinusoidal",
+        "title": "Represent a repeating voltage by one complex number",
+        "source": "https://en.wikipedia.org/wiki/Phasor",
+        "lesson": "A phasor records the size and phase of a sinusoid at a fixed angular frequency $\\omega$ using a complex number. Write $j^2=-1$ and $v(t)=\\sqrt{2}\\,\\mathrm{Re}(Ve^{j\\omega t})$. The magnitude of $V$ is the root mean square (RMS) voltage because the mean squared cosine is one half. Series voltages with phasors $3\\,\\mathrm{V}$ and $4j\\,\\mathrm{V}$ combine to $(3+4j)\\,\\mathrm{V}$, whose magnitude is $5\\,\\mathrm{V}$. Their peaks occur a quarter cycle apart.",
+        "cards": [
+          [
+            "Which quantity is shared by sinusoids combined in one steady phasor sum?",
+            "Angular frequency."
+          ],
+          [
+            "How does a sinusoid's peak voltage compare with its RMS phasor magnitude?",
+            "The peak is $\\sqrt{2}$ times the magnitude."
+          ]
+        ],
+        "task": "Two sinusoidal voltages at the same frequency add in series. Their RMS phasors are $(7+2j)\\,\\mathrm{V}$ and $(-2+10j)\\,\\mathrm{V}$. Enter the combined RMS voltage in volts.",
+        "answers": [
+          "13"
+        ],
+        "solution": "Sum the real and imaginary parts separately to get $5+12j$. Its magnitude is $\\sqrt{25+144}=13$."
+      },
+      {
+        "id": "reactance",
+        "title": "Differentiate a sinusoid by multiplication",
+        "source": "https://en.wikipedia.org/wiki/Electrical_impedance",
+        "lesson": "Impedance $Z=V/I$ relates voltage and current phasors. Its imaginary part is reactance, measured in ohms. Differentiation multiplies each phasor by $j\\omega$. Thus $v=L\\,di/dt$ gives inductor impedance $j\\omega L$, while $i=C\\,dv/dt$ gives capacitor impedance $1/(j\\omega C)$. At $100\\,\\mathrm{rad}/s$ an inductor of $20\\,\\mathrm{mH}$ contributes $2j\\,\\Omega$ and a capacitor of $2\\,\\mathrm{mF}$ contributes $-5j\\,\\Omega$. In series with $4\\,\\Omega$ the total $(4-3j)\\,\\Omega$ has magnitude $5\\,\\Omega$.",
+        "cards": [
+          [
+            "What complex multiplier represents differentiation under the $e^{j\\omega t}$ phasor convention?",
+            "$j\\omega$."
+          ],
+          [
+            "What is the signed reactance of an ideal capacitor at positive angular frequency $\\omega$?",
+            "$-1/(\\omega C)$."
+          ]
+        ],
+        "task": "At $200\\,\\mathrm{rad}/s$, a series network has $L=50\\,\\mathrm{mH}$, $C=1\\,\\mathrm{mF}$ and $R=12\\,\\Omega$. A sinusoidal source applies $26\\,\\mathrm{V}$ RMS. Enter the RMS current in amperes.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The inductor contributes $10\\,\\Omega$ of reactance, the capacitor $-5\\,\\Omega$. The magnitude is $\\sqrt{12^2+5^2}=13\\,\\Omega$, so $|I|=26/13=2\\,\\mathrm{A}$."
+      },
+      {
+        "id": "complex-power",
+        "title": "Distinguish energy transfer from energy storage",
+        "source": "https://en.wikipedia.org/wiki/AC_power",
+        "lesson": "Complex conjugation changes the sign of the imaginary part and leaves the real part fixed. For example, the complex conjugate of $3+2j$ is $3-2j$. For RMS phasors and current entering the positive terminal, complex power is $S=VI^*$, with the star denoting complex conjugation. Multiplying two real sinusoids and averaging removes the twice-frequency term, leaving $P=|V||I|\\cos(\\arg V-\\arg I)=\\mathrm{Re}(S)$. The imaginary part measures reactive power associated with energy exchanged each cycle. For $V=10\\,\\mathrm{V}$ and $I=(2-j)\\,\\mathrm{A}$, $S=(20+10j)\\,\\mathrm{VA}$. The load absorbs $20\\,\\mathrm{W}$, less than the product of the RMS magnitudes.",
+        "cards": [
+          [
+            "Which phasor is conjugated in complex power under the passive sign convention?",
+            "The RMS current phasor."
+          ],
+          [
+            "What does the real part of absorbed complex power measure?",
+            "Average power entering the load."
+          ]
+        ],
+        "task": "A load has RMS phasors $V=(8+6j)\\,\\mathrm{V}$ and $I=(3-2j)\\,\\mathrm{A}$ with current entering the positive terminal. Enter average absorbed power in watts.",
+        "answers": [
+          "12"
+        ],
+        "solution": "Conjugate current before multiplying. The real part of $(8+6j)(3+2j)$ is $24-12=12$, and the imaginary part is $34$."
+      },
+      {
         "id": "matching",
         "title": "Power delivered to a complex load",
         "source": "https://en.wikipedia.org/wiki/Maximum_power_transfer_theorem",
-        "lesson": "A sinusoidal source has open-circuit RMS voltage $V$ and internal impedance $R_s+jX_s$, where $j^2=-1$ and $R_s>0$. A load $R+jX$ receives $P=V^2R/[(R_s+R)^2+(X_s+X)^2]$. First cancel reactance. Then $(R_s+R)^2\\ge4R_sR$ gives the maximum at $R=R_s$. For $V=8\\,\\mathrm{V}$ and $Z_s=(4+j3)\\,\\Omega$, the matched load receives $4\\,\\mathrm{W}$. Equal source dissipation makes this a poor efficiency target.",
+        "lesson": "The complex conjugate keeps the real part of an impedance and reverses the sign of its imaginary part. Matching a load to that conjugate cancels the net reactance. A sinusoidal source has open-circuit RMS voltage $V$ and internal impedance $R_s+jX_s$, where $j^2=-1$ and $R_s>0$. A load $R+jX$ receives $P=V^2R/[(R_s+R)^2+(X_s+X)^2]$. First cancel reactance. Then $(R_s+R)^2\\ge4R_sR$ gives the maximum at $R=R_s$. For $V=8\\,\\mathrm{V}$ and $Z_s=(4+j3)\\,\\Omega$, the matched load receives $4\\,\\mathrm{W}$. Equal source dissipation makes this a poor efficiency target.",
         "cards": [
           [
             "What complex load maximizes average power from a sinusoidal Thévenin source with positive resistance?",
@@ -88,10 +278,73 @@
         "solution": "An open winding carries zero current, leaving $v_2=0.005(-400)=-2\\,\\mathrm{V}$. Reversing the measurement leads would reverse the reading."
       },
       {
+        "id": "turns",
+        "title": "Reflect a load through a transformer",
+        "source": "https://en.wikipedia.org/wiki/Transformer",
+        "lesson": "An ideal transformer transfers power without losses or energy storage and scales voltage by the turns ratio $n=N_1/N_2$. Both windings link the same changing flux, so the induced voltage per turn agrees. With consistent dot polarities, $V_1=nV_2$ and $I_1=I_2/n$ for current entering the primary and leaving the secondary. Thus a load $Z_L$ appears as $n^2 Z_L$ at the input. A ratio of three turns to one makes a $2\\,\\Omega$ load appear as $18\\,\\Omega$.",
+        "cards": [
+          [
+            "How does an ideal transformer with primary-to-secondary turns ratio $n$ scale the secondary load impedance at its input?",
+            "It multiplies the load impedance by $n^2$."
+          ],
+          [
+            "What current ratio $I_1/I_2$ accompanies $V_1/V_2=n$ in an ideal transformer delivering secondary current?",
+            "$1/n$."
+          ]
+        ],
+        "task": "A sinusoidal source has internal resistance $36\\,\\Omega$ and feeds a $4\\,\\Omega$ load through an ideal transformer. The secondary has 80 turns. Enter the number of primary turns for maximum load power.",
+        "answers": [
+          "240"
+        ],
+        "solution": "Match the reflected load to the source by imposing $4n^2=36$. The positive turns ratio is $3$, so the primary needs $3(80)=240$ turns."
+      },
+      {
+        "id": "continuity",
+        "title": "Pin down the instant after switching",
+        "source": "https://en.wikipedia.org/wiki/Capacitor",
+        "lesson": "The capacitor voltage records stored charge through $q=Cv$. A finite current cannot change it instantaneously because $\\Delta v=\\int i\\,dt/C$. Likewise an inductor current stays continuous under finite voltage by $\\Delta i=\\int v\\,dt/L$. Other variables can jump. A capacitor at $2\\,\\mathrm{V}$ suddenly connected through $3\\,\\Omega$ to $8\\,\\mathrm{V}$ still reads $2\\,\\mathrm{V}$ just after switching, while the initial current is $(8-2)/3=2\\,\\mathrm{A}$. Directly imposing a different ideal voltage would require an impulse of current.",
+        "cards": [
+          [
+            "Which capacitor quantity must be continuous at a switch under bounded current and constant positive capacitance?",
+            "Capacitor voltage."
+          ],
+          [
+            "What prevents a fixed positive inductance from changing its current instantly under bounded voltage?",
+            "The voltage integral over a vanishing interval is zero."
+          ]
+        ],
+        "task": "An ideal inductor carries $0.4\\,\\mathrm{A}$ and then discharges through $15\\,\\Omega$ alone in a closed loop. Its inductance is $0.2\\,\\mathrm{H}$. Enter the signed initial derivative of current in its original direction, in amperes per second.",
+        "answers": [
+          "-30"
+        ],
+        "solution": "Continuity fixes the current at $0.4\\,\\mathrm{A}$. The inductor's voltage in the current direction is $-15(0.4)=-6\\,\\mathrm{V}$, hence $di/dt=-6/0.2=-30\\,\\mathrm{A}/s$."
+      },
+      {
+        "id": "relaxation",
+        "title": "Reduce a switched circuit to one decay",
+        "source": "https://en.wikipedia.org/wiki/RC_circuit",
+        "lesson": "For a capacitor $C$ fed by a constant Thévenin source $E$ through $R>0$, the time constant $\\tau=RC$ is the interval for the gap from equilibrium to shrink by a factor $e$. The balance $C\\,dv/dt=(E-v)/R$ gives $v(t)=E+(v_0-E)e^{-t/\\tau}$. A $2\\,\\mu\\mathrm{F}$ capacitor driven through $5\\,\\mathrm{k}\\Omega$ has $\\tau=10\\,\\mathrm{ms}$. Starting from zero toward $8\\,\\mathrm{V}$, it reaches $8(1-e^{-1})\\approx5.06\\,\\mathrm{V}$ after that interval.",
+        "cards": [
+          [
+            "What decays exponentially after a constant drive is connected to a first-order RC network?",
+            "The difference between capacitor voltage and final voltage."
+          ],
+          [
+            "Which resistance sets the time constant of a single capacitor driven by a linear resistive network?",
+            "The Thévenin resistance seen by that capacitor."
+          ]
+        ],
+        "task": "A $6\\,\\mu\\mathrm{F}$ capacitor connects from a node to ground. The node connects through $6\\,\\mathrm{k}\\Omega$ to a constant $9\\,\\mathrm{V}$ source and through $3\\,\\mathrm{k}\\Omega$ to ground. Enter the time constant in milliseconds.",
+        "answers": [
+          "12"
+        ],
+        "solution": "Zero the ideal voltage source. Both resistors now go to ground, giving $R=6(3)/(6+3)=2\\,\\mathrm{k}\\Omega$. Thus $RC=2000(6\\times10^{-6})\\,\\mathrm{s}=12\\,\\mathrm{ms}$."
+      },
+      {
         "id": "poles",
         "title": "Natural modes of a loaded resonator",
         "source": "https://en.wikipedia.org/wiki/RLC_circuit",
-        "lesson": "A source-free series circuit with inductance $L$, resistance $R$ and capacitance $C$ obeys $Lq''+Rq'+q/C=0$ for capacitor charge $q$. Substituting $q=e^{st}$ gives two roots whose sum is $-R/L$ and product $1/(LC)$. For $s^2+6s+8=0$ the modes decay as $e^{-2t}$ and $e^{-4t}$ with time in seconds. Far from switching, expect the slower mode to dominate unless the initial conditions cancel its coefficient.",
+        "lesson": "A circuit pole is a value of the complex frequency where an uncancelled denominator of the circuit response vanishes. For a simple real negative pole, its reciprocal magnitude is the time to decay by a factor of $e$. A source-free series circuit with inductance $L$, resistance $R$ and capacitance $C$ obeys $Lq''+Rq'+q/C=0$ for capacitor charge $q$. Substituting $q=e^{st}$ gives two roots whose sum is $-R/L$ and product $1/(LC)$. For $s^2+6s+8=0$ the modes decay as $e^{-2t}$ and $e^{-4t}$ with time in seconds. Far from switching, expect the slower mode to dominate unless the initial conditions cancel its coefficient.",
         "cards": [
           [
             "What polynomial determines natural exponents for charge in a source-free series RLC circuit?",
@@ -108,6 +361,157 @@
           "1/2"
         ],
         "solution": "Divide the characteristic equation by $0.5$ to get $(s+2)(s+8)=0$. The slower exponent is $-2\\,\\mathrm{s}^{-1}$, so $\\tau=0.5\\,\\mathrm{s}$."
+      },
+      {
+        "id": "double-root",
+        "title": "What replaces a repeated exponential?",
+        "source": "https://en.wikipedia.org/wiki/RLC_circuit",
+        "lesson": "Critical damping occurs at the boundary between two distinct real decay exponents and an oscillating decay, where the characteristic equation has a repeated negative root $-a$. The two independent solutions are $e^{-at}$ and $te^{-at}$, as direct substitution verifies. For $q''+4q'+4q=0$, write $q=(A+Bt)e^{-2t}$. With $q(0)=3\\,\\mathrm{C}$ and $q'(0)=0$, one finds $A=3$ and $B-2A=0$, so $B=6$ in SI units. A single exponential would violate the initial current.",
+        "cards": [
+          [
+            "What condition on the characteristic roots marks critical damping in a passive second-order series circuit?",
+            "The two real negative roots coincide."
+          ],
+          [
+            "Which second independent solution accompanies $e^{-at}$ for a double circuit root $-a$?",
+            "$te^{-at}$."
+          ]
+        ],
+        "task": "A critically damped capacitor charge obeys $q''+6q'+9q=0$ in SI units. Its initial charge is $2\\,\\mathrm{C}$ with $q'(0)=-1\\,\\mathrm{A}$. Enter the coefficient of $te^{-3t}$ in amperes.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Set $q=(2+Bt)e^{-3t}$. At zero the derivative is $B-6=-1$, which fixes $B=5\\,\\mathrm{A}$."
+      },
+      {
+        "id": "frequency-response",
+        "title": "Locate gain at the transition frequency",
+        "source": "https://en.wikipedia.org/wiki/Low-pass_filter",
+        "lesson": "The frequency response $H(j\\omega)$ is the complex ratio of steady sinusoidal output to input as angular frequency varies. For a series resistor and capacitor with unloaded output across the capacitor, voltage division gives $H=Z_C/(R+Z_C)=1/(1+j\\omega RC)$. At $\\omega=1/(RC)$ the magnitude falls to $1/\\sqrt{2}$ and the phase is $-45^\\circ$. With $R=2\\,\\mathrm{k}\\Omega$ and $C=1\\,\\mu\\mathrm{F}$, this occurs at $500\\,\\mathrm{rad}/s$. As frequency rises, the decreasing capacitor impedance leaves more of the input voltage across the resistor.",
+        "cards": [
+          [
+            "What is the unloaded series RC frequency response measured across the capacitor?",
+            "$1/(1+j\\omega RC)$."
+          ],
+          [
+            "What is the phase of an unloaded RC low-pass output when $\\omega RC=1$?",
+            "$-45^\\circ$."
+          ]
+        ],
+        "task": "A series RC filter has $R=3\\,\\mathrm{k}\\Omega$ and $C=2\\,\\mu\\mathrm{F}$. At $500\\,\\mathrm{rad}/s$ the input RMS voltage is $10\\,\\mathrm{V}$. Enter the squared unloaded capacitor RMS voltage in square volts.",
+        "answers": [
+          "10"
+        ],
+        "solution": "The product $\\omega RC=3$, giving squared gain $1/(1+3^2)=1/10$. The squared input is $100\\,\\mathrm{V}^2$, hence the squared output is $10\\,\\mathrm{V}^2$."
+      },
+      {
+        "id": "open-tests",
+        "title": "Reconstruct a network from terminal tests",
+        "source": "https://en.wikipedia.org/wiki/Impedance_parameters",
+        "lesson": "A two-port network has separate input and output terminal pairs. With both currents entering, its impedance parameters are the coefficients in $V_1=z_{11}I_1+z_{12}I_2$ and $V_2=z_{21}I_1+z_{22}I_2$ for a linear network with no internal drive. Open port two so $I_2=0$. If $I_1=2\\,\\mathrm{A}$ gives $V_1=8\\,\\mathrm{V}$ and $V_2=6\\,\\mathrm{V}$, the first column is $(4,3)$ in ohms. Opening port one and driving port two reveals the other column. An open output can carry a voltage despite zero output current.",
+        "cards": [
+          [
+            "Which open-port condition isolates the first column of two-port impedance parameters?",
+            "$I_2=0$."
+          ],
+          [
+            "How is $z_{12}$ measured with port one open in a linear two-port without internal excitation?",
+            "Divide port-one voltage by the current entering port two."
+          ]
+        ],
+        "task": "Use a linear two-port with no independent internal sources. At $I_2=0$, a $2\\,\\mathrm{A}$ input gives $V_2=6\\,\\mathrm{V}$. At $I_1=0$, a $3\\,\\mathrm{A}$ current into port two gives $V_2=15\\,\\mathrm{V}$. Enter $V_2$ in volts for entering currents $I_1=4\\,\\mathrm{A}$ and $I_2=-1\\,\\mathrm{A}$.",
+        "answers": [
+          "7"
+        ],
+        "solution": "The tests give $z_{21}=6/2=3\\,\\Omega$ and $z_{22}=15/3=5\\,\\Omega$. Thus $V_2=3(4)+5(-1)=7\\,\\mathrm{V}$."
+      },
+      {
+        "id": "termination",
+        "title": "How the output changes the input",
+        "source": "https://en.wikipedia.org/wiki/Two-port_network",
+        "lesson": "Input impedance is the ratio $V_1/I_1$ with a specified termination on port two. If both port currents point inward, a load $Z_L$ sets $V_2=-Z_L I_2$. Eliminate $I_2$ to obtain $Z_{in}=z_{11}-z_{12}z_{21}/(z_{22}+Z_L)$ when the denominator is nonzero. For $z_{11}=8$, $z_{12}=z_{21}=2$, $z_{22}=3$ and $Z_L=1$ in ohms, the input falls to $7\\,\\Omega$. An open output instead gives $8\\,\\Omega$ because no current returns through the coupling term.",
+        "cards": [
+          [
+            "What sign relates $V_2$ to $Z_L I_2$ when the port current enters the network feeding the load?",
+            "A negative sign."
+          ],
+          [
+            "Which impedance parameter gives the input impedance with the second port open?",
+            "$z_{11}$."
+          ]
+        ],
+        "task": "A resistive network has $z_{11}=12$, $z_{12}=z_{21}=6$, $z_{22}=8$, all in ohms. Select a positive load giving input impedance $9\\,\\Omega$. Enter the load in ohms.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The reflected correction must equal $12-9=3\\,\\Omega$. Thus $36/(8+Z_L)=3$ in ohms, so $Z_L=12-8=4\\,\\Omega$."
+      },
+      {
+        "id": "short-tests",
+        "title": "Convert between current and voltage descriptions",
+        "source": "https://en.wikipedia.org/wiki/Admittance_parameters",
+        "lesson": "A matrix is a rectangular table of numbers. For a two-by-two matrix, the determinant is the product of the main diagonal entries minus the product of the other two. A zero determinant makes the matrix singular, meaning it has no inverse. A symmetric matrix has equal entries across its diagonal. An admittance matrix $Y$ maps port voltages to entering currents by $I=YV$, with entries in siemens. Each column follows by driving one port and shorting the other to set its voltage to zero. If $V=ZI$ and $Z$ is invertible, then $Y=Z^{-1}$. A symmetric $Z$ with both diagonal entries $3\\,\\Omega$ and off-diagonal entries $1\\,\\Omega$ has determinant $8\\,\\Omega^2$, giving $y_{12}=-1/8\\,\\mathrm{S}$. For a two-by-two inverse, swap the diagonal entries, negate the other two and divide every entry by the determinant.",
+        "cards": [
+          [
+            "Which output condition isolates the first column of a two-port admittance matrix?",
+            "A short circuit at port two."
+          ],
+          [
+            "How is a nonsingular impedance matrix converted to its admittance matrix?",
+            "Take the matrix inverse."
+          ],
+          [
+            "How does a zero determinant affect the inverse of a two-port impedance matrix?",
+            "The inverse does not exist."
+          ]
+        ],
+        "task": "A two-port has $z_{11}=4$, $z_{22}=3$, $z_{12}=z_{21}=2$, in ohms. Short port one and apply $8\\,\\mathrm{V}$ to port two. Enter the signed current into port one in amperes.",
+        "answers": [
+          "-2"
+        ],
+        "solution": "The determinant is $4(3)-2(2)=8\\,\\Omega^2$, so $y_{12}=-2/8\\,\\mathrm{S}$. With $V_1=0$, $I_1=(-2/8)(8)=-2\\,\\mathrm{A}$. Current exits through the short."
+      },
+      {
+        "id": "cascade",
+        "title": "Order matters in successive sections",
+        "source": "https://en.wikipedia.org/wiki/Two-port_network",
+        "lesson": "A chain matrix maps output voltage and outgoing current to input voltage and entering current. These directions make the output pair of one section identical to the next section's input pair. Write the matrix by rows as $(A,B)$ and $(C,D)$. A series $R$ gives rows $(1,R),(0,1)$, while a parallel conductance $G$ drawing $GV$ gives $(1,0),(G,1)$. For the series section first, multiplication in physical order gives $(1+RG,R),(G,1)$. Reversing the sections moves $RG$ to the lower diagonal entry. At $R=4\\,\\Omega$ and $G=0.5\\,\\mathrm{S}$, the first ordering gives $A=3$.",
+        "cards": [
+          [
+            "How are chain matrices combined for successive sections from source to load?",
+            "Multiply in source-to-load order."
+          ],
+          [
+            "What term does an ideal shunt conductance $G$ add to outgoing current to obtain input current?",
+            "$G$ times the common port voltage."
+          ]
+        ],
+        "task": "A $0.25\\,\\mathrm{S}$ shunt comes first, followed by a $6\\,\\Omega$ series section. The output is $8\\,\\mathrm{V}$ while $2\\,\\mathrm{A}$ leaves for the load. Enter the current drawn at the input in amperes.",
+        "answers": [
+          "7"
+        ],
+        "solution": "Work back through the series section to get $8+6(2)=20\\,\\mathrm{V}$. The shunt draws $0.25(20)=5\\,\\mathrm{A}$, so the input supplies $5+2=7\\,\\mathrm{A}$."
+      },
+      {
+        "id": "loaded-gain",
+        "title": "Carry a finite source through a cascade",
+        "source": "https://en.wikipedia.org/wiki/Two-port_network",
+        "lesson": "The loaded voltage gain from a Thévenin source to a load is $V_2/E$, including loss in the source resistance $R_s$. With outgoing $I_2=V_2/Z_L$, the source obeys $E=V_1+R_s I_1$. Substituting the chain equations gives $E/V_2=A+B/Z_L+R_s(C+D/Z_L)$. For a $2\\,\\Omega$ series section, $R_s=3\\,\\Omega$ and $Z_L=5\\,\\Omega$, this ratio is $1+2/5+3/5=2$, giving gain one half. Treating the input voltage as $E$ would predict an excessive output.",
+        "cards": [
+          [
+            "Which source voltage appears in the denominator of loaded voltage gain measured from a Thévenin source?",
+            "Its open-circuit voltage."
+          ],
+          [
+            "What voltage must be added to network input voltage to recover a resistive source's open-circuit voltage?",
+            "The drop $R_s I_1$ across its internal resistance."
+          ]
+        ],
+        "task": "A $24\\,\\mathrm{V}$ source with $2\\,\\Omega$ internal resistance feeds a network with chain rows $(2,4\\,\\Omega)$ and $(0.25\\,\\mathrm{S},1)$. A $12\\,\\Omega$ load draws the outgoing current. Enter its voltage in volts.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The inverse gain is $2+4/12+2(0.25+1/12)=3$. Thus $V_2=8\\,\\mathrm{V}$. Checking back gives $I_2=2/3\\,\\mathrm{A}$, $I_1=8/3\\,\\mathrm{A}$ and $V_1=56/3\\,\\mathrm{V}$, consistent with the supply."
       }
     ]
   },
@@ -1668,6 +2072,1101 @@
           "2"
         ],
         "solution": "The products are $2,4,0\\,\\mathrm{V}^2$. Their mean is $6/3=2\\,\\mathrm{V}^2$. This motivates testing a model with a delayed term on fresh data."
+      }
+    ]
+  },
+  "ee-estimation": {
+    "title": "Statistical Signal Estimation and Filtering",
+    "outcome": "Construct a state estimate and evaluate whether its uncertainty and innovations are credible.",
+    "units": [
+      {
+        "id": "mse",
+        "title": "Bias and mean squared error",
+        "source": "https://en.wikipedia.org/wiki/Mean_squared_error",
+        "lesson": "For estimator $\\hat x$ of a fixed quantity $x$, define bias $b=E[\\hat x]-x$. Subtract and add the estimator mean inside the squared error. The cross term averages to zero, leaving $\\mathrm{MSE}=\\operatorname{Var}(\\hat x)+b^2$. A gain correction that introduces bias $0.2\\,\\mathrm{V}$ while reducing variance from $0.12$ to $0.05\\,\\mathrm{V}^2$ improves on an unbiased estimate because the new error is $0.09\\,\\mathrm{V}^2$.",
+        "cards": [
+          [
+            "Which two terms sum to mean squared estimation error for a fixed scalar target?",
+            "Estimator variance and squared bias."
+          ],
+          [
+            "How does reversing bias sign at fixed variance change mean squared estimation error?",
+            "It leaves the error unchanged."
+          ]
+        ],
+        "task": "An unbiased estimator has standard deviation $5\\,\\mathrm{mV}$. A smoothed alternative has standard deviation $3\\,\\mathrm{mV}$. Enter the magnitude of bias in millivolts at which their mean squared errors become equal.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Equal error requires $25=9+b^2$ in squared millivolts. Thus $|b|=\\sqrt{16}=4\\,\\mathrm{mV}$. Smaller bias favours smoothing under this loss."
+      },
+      {
+        "id": "linear",
+        "title": "Orthogonality and affine estimation",
+        "source": "https://en.wikipedia.org/wiki/Minimum_mean_square_error",
+        "lesson": "For random target $X$ and observation $Y$, choose an affine estimate $\\hat X=\\mu_X+a(Y-\\mu_Y)$ using their means. Minimizing expected squared error makes the residual orthogonal to the centred observation. Thus $a=\\operatorname{Cov}(X,Y)/\\operatorname{Var}(Y)$ when the denominator is positive. Covariance $6$ and observation variance $9$ give slope $2/3$. A nonlinear estimator may improve on the affine one unless the conditional mean is itself affine.",
+        "cards": [
+          [
+            "Which covariance condition characterizes the least-squares affine estimation residual?",
+            "Its covariance with the observation vanishes."
+          ],
+          [
+            "What is the best mean-square affine slope for predicting $X$ from nonconstant $Y$?",
+            "$\\operatorname{Cov}(X,Y)/\\operatorname{Var}(Y)$."
+          ]
+        ],
+        "task": "Signals have means $\\mu_X=4$, $\\mu_Y=10$, covariance $-3$ and observation variance $6$. For $Y=14$, enter the minimum mean-square affine estimate of $X$.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Slope is $-3/6=-0.5$. The observation exceeds its mean by four, so the estimate is $4-0.5(4)=2$."
+      },
+      {
+        "id": "prediction",
+        "title": "Propagating state uncertainty",
+        "source": "https://en.wikipedia.org/wiki/Kalman_filter",
+        "lesson": "A scalar state evolves as $x_{k+1}=ax_k+bu_k+w_k$ with known command $u_k$ and fresh zero-mean process noise of variance $Q$ independent of current estimation error. Predict the mean using the deterministic terms. Prediction error is the old error multiplied by $a$ plus noise, giving $P_{k+1}^-=a^2P_k+Q$. A stable coefficient $0.5$ reduces inherited variance fourfold, yet process noise rebuilds uncertainty between observations.",
+        "cards": [
+          [
+            "What scalar prediction variance follows from prior variance $P$, transition $a$ and independent process variance $Q$?",
+            "$a^2P+Q$."
+          ],
+          [
+            "How does a known deterministic additive command affect prediction error variance in a linear model?",
+            "It contributes no additional variance."
+          ]
+        ],
+        "task": "A predictor uses $a=0.5$, constant independent process variance $Q=3$ and no new measurements. Enter its limiting prediction variance.",
+        "answers": [
+          "4"
+        ],
+        "solution": "At a steady variance $P=0.25P+3$, giving $P=4$. Multiplication by $0.25$ contracts deviations from that limit each step."
+      },
+      {
+        "id": "innovations",
+        "title": "Normalizing the innovation",
+        "source": "https://en.wikipedia.org/wiki/Innovation_(signal_processing)",
+        "lesson": "A scalar observation $z=h x+v$ has independent measurement noise variance $R$. Given prior mean $m$ and variance $P$, its innovation $\\nu=z-hm$ has predicted variance $S=h^2P+R$. Thus $\\nu^2/S$ is dimensionless with expected value one for correctly centred predictions. A persistent excess across many independent trials suggests underestimated uncertainty or a model discrepancy. One large value alone can occur by chance.",
+        "cards": [
+          [
+            "What predicted variance belongs to the scalar innovation when measurement gain is $h$ and independent noise variance is $R$?",
+            "$h^2P+R$ for prior variance $P$."
+          ],
+          [
+            "What mean is expected for a correctly centred scalar innovation squared divided by its true variance?",
+            "One."
+          ]
+        ],
+        "task": "A filter predicts $m=3$, $P=2$. A sensor has gain $2$ and independent noise variance $1$. It reports $12$. Enter the squared innovation divided by its predicted variance.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The predicted reading is $6$, so $\\nu=6$. Variance is $2^2(2)+1=9$. Thus $\\nu^2/S=36/9=4$."
+      }
+    ]
+  },
+  "ee-state-control": {
+    "title": "Discrete State-Space Control and Observation",
+    "outcome": "Determine which modes can be reached and reconstructed before assigning feedback poles.",
+    "units": [
+      {
+        "id": "sampling",
+        "title": "Exact discrete dynamics under a hold",
+        "source": "https://en.wikipedia.org/wiki/Zero-order_hold",
+        "lesson": "For continuous dynamics $\\dot x=ax+bu$, holding $u$ constant over sample period $T$ gives $x_{k+1}=e^{aT}x_k+b(e^{aT}-1)u_k/a$ for $a\\ne0$. Integration of the forced response accounts for decay during the hold. With $a=-2$, $b=2$ and $e^{-2T}=0.6$, the command coefficient is $0.4$. As $a$ tends to zero this coefficient approaches $bT$, giving the exact integrator update.",
+        "cards": [
+          [
+            "What state multiplier follows from exact sampling of $\\dot x=ax$ at period $T$?",
+            "$e^{aT}$."
+          ],
+          [
+            "What held-input coefficient applies to a pure integrator $\\dot x=bu$ sampled every $T$?",
+            "$bT$."
+          ]
+        ],
+        "task": "A scalar plant obeys $\\dot x=-4x+8u$ and has $e^{-4T}=0.25$. Starting at $x=4$, hold $u=2$ for one interval. Enter the next sampled state.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The inherited term is $0.25(4)=1$. The input coefficient is $8(0.25-1)/(-4)=1.5$, contributing three. This matches the initial equilibrium."
+      },
+      {
+        "id": "reachability",
+        "title": "Reachable directions",
+        "source": "https://en.wikipedia.org/wiki/Controllability",
+        "lesson": "In the two-state update $x_{k+1}=Ax_k+Bu_k$ with scalar unrestricted input and zero initial state, two commands give $x_2=ABu_0+Bu_1$. Every target is reachable if $B$ and $AB$ span the plane. With $B=(1,0)^T$ and a diagonal $A$, both columns stay on the first axis. Increasing gain alone cannot move the second coordinate. Dynamic coupling can rotate the input direction into a second dimension.",
+        "cards": [
+          [
+            "What two columns form the two-state single-input controllability matrix?",
+            "$B$ and $AB$."
+          ],
+          [
+            "Which rank allows arbitrary two-state transfers with unrestricted scalar inputs?",
+            "Rank two."
+          ]
+        ],
+        "task": "From rest take $B=(1,0)^T$ and $AB=(2,1)^T$. To reach $x_2=(7,2)^T$ in two commands, enter the second command $u_1$.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The second coordinate fixes $u_0=2$. The first then gives $2(2)+u_1=7$, requiring $u_1=3$."
+      },
+      {
+        "id": "observability",
+        "title": "Recovering hidden state",
+        "source": "https://en.wikipedia.org/wiki/Observability",
+        "lesson": "For an unforced two-state system with $x_{k+1}=Ax_k$ and $y_k=Cx_k$, the first two readings stack into rows $C$ and $CA$ acting on $x_0$. Full column rank gives a unique initial state. If $C=(1,0)$ and $CA=(1,T)$, the second coordinate follows from $(y_1-y_0)/T$. As $T$ becomes small the inversion amplifies measurement noise despite remaining algebraically possible for nonzero $T$.",
+        "cards": [
+          [
+            "Which rows form a two-state observability matrix for one output?",
+            "$C$ and $CA$."
+          ],
+          [
+            "What can make a full-rank observability inversion unreliable under small sensor errors?",
+            "Poor conditioning of the observability matrix."
+          ]
+        ],
+        "task": "An unforced two-state model has $C=(1,1)$ and $CA=(2,-1)$. Two readings give $y_0=5$ and $y_1=4$. Enter the second component of the initial state.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The equations are $x_1+x_2=5$ and $2x_1-x_2=4$. Adding yields $x_1=3$, hence $x_2=2$."
+      },
+      {
+        "id": "observer",
+        "title": "Correcting a state predictor",
+        "source": "https://en.wikipedia.org/wiki/State_observer",
+        "lesson": "A discrete observer advances $\\hat x^+=A\\hat x+Bu+L(y-C\\hat x)$. With exact model and no noise, subtract from the plant to find $e^+=(A-LC)e$, where $e=x-\\hat x$. A scalar plant with $A=1.2$ and $C=2$ needs $L=0.4$ for error multiplier $0.4$. Very rapid deterministic correction can make sensor noise more prominent because it enters through the same gain.",
+        "cards": [
+          [
+            "Which matrix propagates noiseless estimation error in a discrete predictor observer?",
+            "$A-LC$."
+          ],
+          [
+            "Which discrepancy drives a linear observer's correction term?",
+            "Measured output minus output predicted from the state estimate."
+          ]
+        ],
+        "task": "For scalar $A=1.1$, $C=0.5$, choose a predictor observer so each noiseless error equals $-0.2$ times the preceding error. Enter gain $L$.",
+        "answers": [
+          "2.6",
+          "13/5"
+        ],
+        "solution": "Set $1.1-0.5L=-0.2$. The required correction is $0.5L=1.3$, giving $L=2.6$. The negative multiplier alternates error sign."
+      }
+    ]
+  },
+  "ee-arrays": {
+    "title": "Antenna Arrays and Spatial Signal Processing",
+    "outcome": "Choose beamforming weights and predict angular response and noise performance.",
+    "units": [
+      {
+        "id": "delay",
+        "title": "True delay versus fixed phase",
+        "source": "https://en.wikipedia.org/wiki/Beamforming",
+        "lesson": "For wavefront delay $\\tau$ between two channels, the relative phase magnitude is $2\\pi f\\tau$. A compensating phase set at frequency $f_0$ leaves signed phase mismatch $2\\pi(f-f_0)\\tau$ under this convention. At an offset of $10\\,\\mathrm{MHz}$ and delay $5\\,\\mathrm{ns}$ the mismatch is $18^\\circ$. A true time delay tracks frequency, whereas fixed phase can shift the peak direction across a wide signal band.",
+        "cards": [
+          [
+            "What residual phase in radians follows from compensating delay $\\tau$ at $f_0$ when the frequency is $f$?",
+            "$2\\pi(f-f_0)\\tau$ under the positive-delay phase convention."
+          ],
+          [
+            "Which compensation tracks a geometric delay across signal frequencies?",
+            "True time delay."
+          ]
+        ],
+        "task": "Two channels have $4\\,\\mathrm{ns}$ relative delay. Their phase compensation is fixed at $500\\,\\mathrm{MHz}$. Enter the residual phase magnitude in degrees at $525\\,\\mathrm{MHz}$.",
+        "answers": [
+          "36"
+        ],
+        "solution": "The offset times delay is $25\\times10^6(4\\times10^{-9})=0.1$ cycle. The residual is $36^\\circ$."
+      },
+      {
+        "id": "coherent",
+        "title": "Coherent averaging with sensor noise",
+        "source": "https://en.wikipedia.org/wiki/Array_gain",
+        "lesson": "Average $N$ aligned sensor voltages containing the same signal and independent zero-mean noise of variance $\\sigma^2$ per sensor. The desired signal remains unchanged while output noise variance becomes $\\sigma^2/N$. Power signal-to-noise ratio improves by factor $N$. With four sensors this gives about $6\\,\\mathrm{dB}$. A disturbance identical across all sensors instead passes through with the desired signal, so alignment alone need not remove it.",
+        "cards": [
+          [
+            "What noise variance remains after averaging $N$ aligned sensors with independent noise variance $\\sigma^2$ each?",
+            "$\\sigma^2/N$."
+          ],
+          [
+            "Which spatial noise component passes unchanged through an equal-weight average of aligned sensors?",
+            "An identical component shared by all sensors."
+          ]
+        ],
+        "task": "Each aligned sensor has independent noise variance $16\\,\\mu\\mathrm{V}^2$ plus common noise variance $1\\,\\mu\\mathrm{V}^2$, independent of the other components. For an eight-sensor average enter output noise variance in squared microvolts.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Independent noise contributes $16/8=2\\,\\mu\\mathrm{V}^2$. The common component contributes $1\\,\\mu\\mathrm{V}^2$ unchanged, giving $3\\,\\mu\\mathrm{V}^2$."
+      },
+      {
+        "id": "nulls",
+        "title": "Nulls from complex weights",
+        "source": "https://en.wikipedia.org/wiki/Phased_array",
+        "lesson": "A normalized uniform row of $N$ sensors has response $A(\\psi)=\\sum_{n=0}^{N-1}e^{jn\\psi}/N$ for residual phase step $\\psi$. The geometric sum vanishes at $\\psi=2\\pi k/N$ for integers $k$ that are not multiples of $N$. At $\\psi=0$ the terms add instead. With four elements, steps of $90^\\circ$ place the phasors around a square, cancelling the sum. Changing weights moves the nulls and alters sidelobes.",
+        "cards": [
+          [
+            "What is the first positive null phase step in radians for a uniform $N$-element row with $N>1$?",
+            "$2\\pi/N$."
+          ],
+          [
+            "What normalized response occurs when every phasor in a uniform array aligns at phase zero?",
+            "One."
+          ]
+        ],
+        "task": "A uniformly weighted row has $12$ elements. Between zero and $180^\\circ$ of residual phase step, excluding both endpoints, enter the number of array-factor nulls.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Nulls occur at multiples of $360^\\circ/12=30^\\circ$. The included steps are $30,60,90,120,150$ degrees, giving five."
+      },
+      {
+        "id": "weights",
+        "title": "Minimum noise at fixed response",
+        "source": "https://en.wikipedia.org/wiki/Minimum_variance_distortionless_response_beamformer",
+        "lesson": "For two aligned sensors with independent noise variances $v_1,v_2$, real weights $w$ and $1-w$ preserve the common signal. Output noise variance is $w^2v_1+(1-w)^2v_2$. Differentiation gives $w=v_2/(v_1+v_2)$, assigning greater weight to the quieter sensor. For variances $1$ and $4$, the first receives $0.8$. In larger arrays the distortionless constraint uses the desired steering vector and full noise covariance.",
+        "cards": [
+          [
+            "What sum of real sensor weights preserves an identical aligned signal?",
+            "One."
+          ],
+          [
+            "What first-sensor weight minimizes variance for independent sensor noises $v_1,v_2$ with unit total response?",
+            "$v_2/(v_1+v_2)$."
+          ]
+        ],
+        "task": "Two aligned sensors have independent noise variances $3$ and $6$ in common squared units. Use real weights summing to one. Enter the minimum possible output noise variance.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The weights are $6/9=2/3$ and $1/3$. The variance is $3(2/3)^2+6(1/3)^2=2$."
+      }
+    ]
+  },
+  "ee-adaptive": {
+    "title": "Adaptive Filtering and Noise Cancellation",
+    "outcome": "Derive optimum linear filters and tune adaptation for noisy, changing inputs.",
+    "units": [
+      {
+        "id": "wiener",
+        "title": "The ensemble optimum",
+        "source": "https://en.wikipedia.org/wiki/Wiener_filter",
+        "lesson": "For real input vector $x$, desired value $d$ and coefficient vector $w$, minimize $E[(d-w^Tx)^2]$. Setting the gradient to zero gives $Rw=p$ with $R=E[xx^T]$ and $p=E[xd]$. A positive definite $R$ makes the optimum unique. For diagonal $R$ with entries two and eight and $p=(4,4)^T$, the weights are $2$ and $0.5$. Correlated inputs require solving coupled equations.",
+        "cards": [
+          [
+            "What normal equation defines the real Wiener filter coefficients for input second moment $R$ and cross moment $p$?",
+            "$Rw=p$."
+          ],
+          [
+            "What property of the input second-moment matrix ensures a unique unconstrained Wiener solution?",
+            "Positive definiteness."
+          ]
+        ],
+        "task": "A two-tap Wiener design has $R=\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$ and $p=(5,4)^T$. Enter the first coefficient of $w$.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Subtracting $w_1+2w_2=4$ from $2w_1+w_2=5$ gives $w_1-w_2=1$. Substitution gives $w_1=2$ and $w_2=1$."
+      },
+      {
+        "id": "eigenmodes",
+        "title": "Convergence along principal directions",
+        "source": "https://en.wikipedia.org/wiki/Gradient_descent",
+        "lesson": "For exact mean-gradient descent $w^+=w+\\mu(p-Rw)$ on a quadratic with positive definite $R$, subtract the optimum. Each eigencomponent of error scales by $1-\\mu\\lambda$ for its eigenvalue $\\lambda$. All must have magnitude below one, giving $0<\\mu<2/\\lambda_{\\max}$. Eigenvalues one and ten at $\\mu=0.1$ erase the fast component in one step but retain $90\\%$ of the slow component. Random sample gradients need additional analysis.",
+        "cards": [
+          [
+            "What multiplier governs an eigenmode of exact mean-gradient error with eigenvalue $\\lambda$ and step $\\mu$?",
+            "$1-\\mu\\lambda$."
+          ],
+          [
+            "Which eigenvalue sets the upper stable step boundary for positive definite quadratic mean-gradient descent?",
+            "The largest eigenvalue."
+          ]
+        ],
+        "task": "The exact iteration $w^+=w+\\mu(p-Rw)$ has eigenvalues of $R$ equal to $2$ and $8$. At $\\mu=0.2$ enter the largest absolute error multiplier.",
+        "answers": [
+          "0.6",
+          "3/5"
+        ],
+        "solution": "The multipliers are $1-0.4=0.6$ and $1-1.6=-0.6$. Their magnitudes agree. Both modes decay although one alternates."
+      },
+      {
+        "id": "normalization",
+        "title": "Adapting to changing input power",
+        "source": "https://en.wikipedia.org/wiki/Least_mean_squares_filter",
+        "lesson": "Normalized least mean squares uses $w^+=w+\\mu e x/(\\epsilon+x^Tx)$ for instantaneous error $e=d-w^Tx$. Dividing by input energy limits excessive adjustment when amplitude rises. A positive $\\epsilon$ avoids division by zero for quiet inputs. With $\\mu=1$, $\\epsilon=0$ and nonzero $x$, the correction makes the prediction exact on that sample. Future samples can still disagree because the update also responds to measurement noise.",
+        "cards": [
+          [
+            "Which input statistic normalizes the vector update in normalized least mean squares?",
+            "The squared Euclidean norm $x^Tx$ plus a stabilizing constant."
+          ],
+          [
+            "What purpose does a positive denominator offset serve when adaptive filter input vanishes?",
+            "It prevents division by zero."
+          ]
+        ],
+        "task": "An adaptive filter starts with zero weights. Use $x=(3,4)^T$, $d=10$, $\\mu=0.5$ and $\\epsilon=0$ in normalized least mean squares. Enter the second updated coefficient.",
+        "answers": [
+          "0.8",
+          "4/5"
+        ],
+        "solution": "Initial error is ten and input energy $3^2+4^2=25$. The second correction is $0.5(10)(4)/25=0.8$."
+      },
+      {
+        "id": "forgetting",
+        "title": "Tracking a drifting gain",
+        "source": "https://en.wikipedia.org/wiki/Recursive_least_squares_filter",
+        "lesson": "An exponentially weighted least-squares fit gives a sample $k$ steps old weight $\\lambda^k$ for forgetting factor $0<\\lambda\\le1$. With $\\lambda=0.5$, two-step-old data receive one quarter of current weight. Smaller factors improve responsiveness but discard information and can increase variance. For a constant-level fit, carry forward a weighted sum and a weight total, multiplying both by $\\lambda$ before adding the latest value and unit weight.",
+        "cards": [
+          [
+            "How much relative weight does exponentially weighted least squares give a sample $k$ steps old?",
+            "$\\lambda^k$."
+          ],
+          [
+            "How does reducing the forgetting factor affect the influence of older observations?",
+            "It makes their influence decay faster."
+          ]
+        ],
+        "task": "A constant-level tracker has weighted sum $18$ and weight total $4$. After applying forgetting factor $0.5$ it receives value $6$ with unit weight. Enter the updated estimate.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The new sum is $0.5(18)+6=15$. The new weight is $0.5(4)+1=3$. Their ratio gives five."
+      }
+    ]
+  },
+  "ee-grid-stability": {
+    "title": "Power System Dynamics and Frequency Control",
+    "outcome": "Analyze generator equilibrium, transient frequency change and recovery after a demand disturbance.",
+    "units": [
+      {
+        "id": "swing",
+        "title": "Initial rate of frequency change",
+        "source": "https://en.wikipedia.org/wiki/Swing_equation",
+        "lesson": "In a coherent generator approximation, inertia constant $H$ is stored rotational energy divided by rated apparent power. Near nominal frequency $f_0$, the initial frequency slope is $df/dt=f_0\\Delta P/(2H)$ with per-unit mechanical surplus $\\Delta P$. At $50\\,\\mathrm{Hz}$, $H=5\\,\\mathrm{s}$ and a sudden deficit of $0.02$ per unit, frequency initially falls at $0.1\\,\\mathrm{Hz}/s$. Governors and frequency-sensitive demand change the imbalance as time passes.",
+        "cards": [
+          [
+            "How is a generator's inertia constant defined at rated speed?",
+            "Stored rotational kinetic energy divided by rated apparent power."
+          ],
+          [
+            "What is the initial frequency-slope sign following a sudden generation deficit before control responds?",
+            "Negative."
+          ]
+        ],
+        "task": "On a $500\\,\\mathrm{MVA}$ base a simulated $60\\,\\mathrm{Hz}$ grid loses $20\\,\\mathrm{MW}$ of supply. Use $H=4\\,\\mathrm{s}$ and ignore immediate control. Enter signed initial frequency slope in hertz per second.",
+        "answers": [
+          "-0.3",
+          "-3/10"
+        ],
+        "solution": "Imbalance is $-20/500=-0.04$ per unit. Thus $df/dt=60(-0.04)/8=-0.3\\,\\mathrm{Hz}/s$."
+      },
+      {
+        "id": "synchronism",
+        "title": "Synchronizing stiffness",
+        "source": "https://en.wikipedia.org/wiki/Power_angle_equation",
+        "lesson": "For a lossless generator link with electrical output $P_e=P_{\\max}\\sin\\delta$, equilibrium satisfies $P_m=P_e$ at mechanical input $P_m$. A small angle increase changes electrical output by $K_s\\Delta\\delta$ with $K_s=P_{\\max}\\cos\\delta_0$. Positive stiffness creates restoring torque. Angles $30^\\circ$ and $150^\\circ$ carry the same active power, yet the larger angle gives negative stiffness. Positive damping is additionally needed for asymptotic decay of small oscillations.",
+        "cards": [
+          [
+            "What is the synchronizing coefficient of $P_{\\max}\\sin\\delta$ at equilibrium $\\delta_0$?",
+            "$P_{\\max}\\cos\\delta_0$ per radian."
+          ],
+          [
+            "Which sign of synchronizing stiffness produces restoring torque in the single-generator swing model?",
+            "Positive."
+          ]
+        ],
+        "task": "A lossless link has $P_{\\max}=300\\,\\mathrm{MW}$ and equilibrium angle $60^\\circ$. Enter the first-order electrical power change in megawatts for an angle increase of $0.02\\,\\mathrm{rad}$.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The local slope is $300\\cos60^\\circ=150\\,\\mathrm{MW}/\\,\\mathrm{rad}$. Multiplying by $0.02\\,\\mathrm{rad}$ gives $3\\,\\mathrm{MW}$."
+      },
+      {
+        "id": "damping",
+        "title": "A linear frequency transient",
+        "source": "https://en.wikipedia.org/wiki/Load_frequency_control",
+        "lesson": "Let $x$ denote signed frequency deviation after a demand step $L>0$. With inertia coefficient $M$ and proportional demand response $D$, take $M\\dot x=-L-Dx$ before slower controls act. From zero deviation, $x(t)=-(L/D)(1-e^{-Dt/M})$ for $D>0$. The final deviation is independent of inertia in this model, while settling time grows with $M$. As $D$ approaches zero the response tends to a ramp.",
+        "cards": [
+          [
+            "What time constant follows from the linear balance $M\\dot x=-L-Dx$ with positive $M,D$?",
+            "$M/D$."
+          ],
+          [
+            "What steady deviation follows from a persistent positive demand step $L$ with load damping $D>0$ alone?",
+            "$-L/D$."
+          ]
+        ],
+        "task": "A model has $M=12\\,\\mathrm{MW}\\,s/\\,\\mathrm{Hz}$, $D=3\\,\\mathrm{MW}/\\,\\mathrm{Hz}$ and $L=6\\,\\mathrm{MW}$. Starting at nominal frequency, enter the signed frequency deviation in hertz at $t=4\\ln2$ seconds.",
+        "answers": [
+          "-1"
+        ],
+        "solution": "The time constant is four seconds and the eventual deviation is $-2\\,\\mathrm{Hz}$. At the specified time the exponential is one half, so $x=-1\\,\\mathrm{Hz}$."
+      },
+      {
+        "id": "secondary",
+        "title": "Integral restoration",
+        "source": "https://en.wikipedia.org/wiki/Automatic_generation_control",
+        "lesson": "Introduce an aggregate secondary power command $z$ with $\\dot z=-K_i x$ for signed frequency error $x$. In a stable unsaturated equilibrium the integral stops changing only when $x=0$. Primary proportional corrections then disappear and secondary power balances the sustained load change. During a constant $-0.1\\,\\mathrm{Hz}$ deviation for $5\\,\\mathrm{s}$ with $K_i=2\\,\\mathrm{MW}/(\\,\\mathrm{Hz}\\,\\mathrm{s})$, the command increases by $1\\,\\mathrm{MW}$. Limited reserve can prevent restoration.",
+        "cards": [
+          [
+            "What must steady frequency deviation be when an unrestricted secondary integral controller of nonzero gain reaches equilibrium?",
+            "Zero."
+          ],
+          [
+            "Which physical limit can prevent an integral grid controller from restoring frequency after a demand rise?",
+            "Insufficient available upward reserve."
+          ]
+        ],
+        "task": "Use $\\dot z=-K_i x$ with $K_i=4\\,\\mathrm{MW}/(\\,\\mathrm{Hz}\\,\\mathrm{s})$. Deviation $x$ is $-0.2\\,\\mathrm{Hz}$ for $3\\,\\mathrm{s}$ and $+0.1\\,\\mathrm{Hz}$ for $2\\,\\mathrm{s}$. Enter net command change in megawatts.",
+        "answers": [
+          "1.6",
+          "8/5"
+        ],
+        "solution": "The signed frequency integral is $-0.6+0.2=-0.4\\,\\mathrm{Hz}\\,s$. Negating and scaling gives $1.6\\,\\mathrm{MW}$."
+      }
+    ]
+  },
+  "ee-noise": {
+    "title": "Low-Noise Receiver Design",
+    "outcome": "Allocate gain, bandwidth and linearity to meet a receiver sensitivity target.",
+    "units": [
+      {
+        "id": "thermal",
+        "title": "Thermal noise at a matched port",
+        "source": "https://en.wikipedia.org/wiki/Johnson%E2%80%93Nyquist_noise",
+        "lesson": "A resistor at temperature $T$ has classical one-sided open-circuit voltage noise density $4k_BTR$ in squared volts per hertz. A matched resistor halves the noise voltage from that source. Dividing the resulting mean square by load resistance gives available noise power $k_BTB$ across bandwidth $B$. At fixed temperature, narrowing bandwidth tenfold lowers available noise by $10\\,\\mathrm{dB}$. This approximation requires photon energy small relative to thermal energy.",
+        "cards": [
+          [
+            "What classical noise power is available from a matched thermal source over bandwidth $B$?",
+            "$k_BTB$."
+          ],
+          [
+            "What fraction of open-circuit source noise voltage appears across a matched resistive load?",
+            "One half."
+          ]
+        ],
+        "task": "Take $k_BT=4\\times10^{-21}\\,\\mathrm{J}$ and effective bandwidth $2\\,\\mathrm{MHz}$. A matched ideal amplifier has power gain $100$. Enter amplified source noise power in picowatts.",
+        "answers": [
+          "0.8",
+          "4/5"
+        ],
+        "solution": "Input noise is $8\\times10^{-15}\\,\\mathrm{W}$. Gain raises it to $8\\times10^{-13}\\,\\mathrm{W}=0.8\\,\\mathrm{pW}$."
+      },
+      {
+        "id": "temperature",
+        "title": "Equivalent input noise temperature",
+        "source": "https://en.wikipedia.org/wiki/Noise_temperature",
+        "lesson": "Represent receiver-added noise by an equivalent source temperature $T_e$ at the input. For reference temperature $T_0$, linear noise factor is $F=1+T_e/T_0$. An amplifier with $F=1.5$ at $T_0=290\\,\\mathrm{K}$ contributes $145\\,\\mathrm{K}$. A real antenna at $50\\,\\mathrm{K}$ then gives total input equivalent temperature $195\\,\\mathrm{K}$ for a matched connection. Applying $F$ directly to the colder antenna noise would misrepresent the amplifier's own contribution.",
+        "cards": [
+          [
+            "What equivalent input temperature corresponds to linear noise factor $F$ at reference temperature $T_0$?",
+            "$(F-1)T_0$."
+          ],
+          [
+            "How do independent antenna and input-referred receiver noise temperatures combine in a matched system?",
+            "They add."
+          ]
+        ],
+        "task": "A matched receiver has noise factor $1.2$ at $T_0=290\\,\\mathrm{K}$. Its antenna temperature is $42\\,\\mathrm{K}$. Enter the total input-equivalent system noise temperature in kelvins.",
+        "answers": [
+          "100"
+        ],
+        "solution": "The receiver contributes $(1.2-1)(290)=58\\,\\mathrm{K}$. Add the $42\\,\\mathrm{K}$ antenna contribution for $100\\,\\mathrm{K}$."
+      },
+      {
+        "id": "attenuation",
+        "title": "Loss before the first amplifier",
+        "source": "https://en.wikipedia.org/wiki/Noise_figure",
+        "lesson": "A matched passive attenuator with linear power loss $L\\ge1$ has gain $1/L$. At reference temperature it has noise factor $L$ because equilibrium thermal noise is restored while signal power falls. Follow it with an amplifier of noise factor $F_a$. Referring both stages to the entrance gives $L+L(F_a-1)=LF_a$. A factor-two cable loss before a factor-two amplifier therefore gives overall noise factor four. A colder cable changes this result.",
+        "cards": [
+          [
+            "What linear noise factor belongs to a matched passive attenuator of loss $L$ at reference temperature?",
+            "$L$."
+          ],
+          [
+            "How does matched front-end loss at reference temperature affect overall receiver noise figure in decibels?",
+            "Its loss in decibels adds to the receiver noise figure."
+          ]
+        ],
+        "task": "A matched cable at reference temperature transmits $40\\%$ of incident power. A following amplifier has linear noise factor $1.6$. Enter the combined linear noise factor.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Cable loss is $1/0.4=2.5$. Multiplying by $1.6$ gives four. The transmitted power fraction is gain, so it must first be inverted."
+      },
+      {
+        "id": "distortion",
+        "title": "Third-order dynamic range",
+        "source": "https://en.wikipedia.org/wiki/Third-order_intercept_point",
+        "lesson": "In a weakly nonlinear two-tone receiver, wanted output power rises approximately one decibel for each input decibel, while a third-order product rises three. If their output separation is $\\Delta$ decibels at per-tone output level $P$, extrapolated output intercept is $P+\\Delta/2$ in dBm. At $P=-20\\,\\mathrm{dBm}$ with products $50\\,\\mathrm{dB}$ lower, intercept is $5\\,\\mathrm{dBm}$. Compression usually invalidates the slopes before the lines actually meet.",
+        "cards": [
+          [
+            "How rapidly do third-order product powers rise per decibel of input in the weak nonlinear model?",
+            "Three decibels per input decibel."
+          ],
+          [
+            "What does the extrapolated third-order intercept represent?",
+            "The hypothetical equal-power crossing of the fundamental and third-order trends."
+          ]
+        ],
+        "task": "A two-tone test shows each output tone at $-15\\,\\mathrm{dBm}$ and a third-order product at $-75\\,\\mathrm{dBm}$. Enter the extrapolated output intercept in dBm.",
+        "answers": [
+          "15"
+        ],
+        "solution": "The $60\\,\\mathrm{dB}$ separation closes at two decibels per decibel of drive. The extrapolated crossing is $30\\,\\mathrm{dB}$ above $-15\\,\\mathrm{dBm}$, giving $15\\,\\mathrm{dBm}$."
+      }
+    ]
+  },
+  "ee-optimal": {
+    "title": "Optimal Control and Dynamic Programming",
+    "outcome": "Derive a finite-horizon control policy and distinguish constraints from quadratic penalties.",
+    "units": [
+      {
+        "id": "bellman",
+        "title": "Optimal continuation costs",
+        "source": "https://en.wikipedia.org/wiki/Bellman_equation",
+        "lesson": "A deterministic finite-horizon controller minimizes current cost plus the cheapest feasible continuation. Write $V_k(x)=\\min_u[\\ell_k(x,u)+V_{k+1}(f(x,u))]$ for state transition $f$ and stage cost $\\ell_k$. Start at the assigned terminal cost and propagate backward. Two commands costing one and four immediately might lead to continuation costs eight and two. The second wins with total six. This reasoning requires a state containing all information relevant to future costs and constraints.",
+        "cards": [
+          [
+            "What boundary value starts a finite-horizon Bellman recursion?",
+            "The terminal cost as a function of final state."
+          ],
+          [
+            "Which two costs determine the Bellman choice for a deterministic transition?",
+            "Immediate cost and optimal continuation cost from the next state."
+          ]
+        ],
+        "task": "From state $x=3$, choose integer $u$ from $0,1,2$. Immediate cost is $2u$, next state $x-u$ and terminal cost its square. Enter the minimum total cost.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The three totals are $9$, $2+4=6$ and $4+1=5$. The minimizing action is two, giving cost five."
+      },
+      {
+        "id": "costate",
+        "title": "Sensitivity propagated backward",
+        "source": "https://en.wikipedia.org/wiki/Costate_equation",
+        "lesson": "A costate represents the derivative of optimal remaining cost with respect to state. With $x^+=ax+bu$ and stage cost $(qx^2+ru^2)/2$, differentiating the Bellman objective at an interior optimum gives $\\lambda_k=qx_k+a\\lambda_{k+1}$. Stationarity gives $ru_k+b\\lambda_{k+1}=0$. A terminal penalty $px_N^2/2$ starts the recursion at $\\lambda_N=px_N$. The terminal state depends on controls, so state and costate equations must agree.",
+        "cards": [
+          [
+            "What derivative does a scalar optimal-control costate represent for a differentiable value function?",
+            "The derivative of remaining optimal cost with respect to state."
+          ],
+          [
+            "What terminal costate follows from terminal penalty $px_N^2/2$?",
+            "$px_N$."
+          ]
+        ],
+        "task": "At an interior optimum, $a=0.5$, $b=2$, $q=3$, $r=4$, $x_k=2$ and $u_k=-1$. Use $ru_k+b\\lambda_{k+1}=0$ and enter the current costate $\\lambda_k$.",
+        "answers": [
+          "7"
+        ],
+        "solution": "Stationarity yields $\\lambda_{k+1}=4/2=2$. Then $\\lambda_k=3(2)+0.5(2)=7$."
+      },
+      {
+        "id": "constraint",
+        "title": "Active control limits",
+        "source": "https://en.wikipedia.org/wiki/Constrained_optimization",
+        "lesson": "After computing continuation cost a scalar control objective can reduce to $J(u)=a(u-u_*)^2+c$ with $a>0$. Over a closed interval the closest feasible value to $u_*$ minimizes this expression. If $u_*=-3$ but the lower limit is $-1$, the solution is $-1$ and the derivative can be positive there. Clipping each member of a jointly optimized sequence independently can fail because later costs couple the decisions.",
+        "cards": [
+          [
+            "What minimizes a strictly convex scalar quadratic over an interval?",
+            "The projection of its unrestricted minimizer onto the interval."
+          ],
+          [
+            "What derivative sign is necessary at an optimum on a lower bound with feasible positive motion?",
+            "Nonnegative."
+          ]
+        ],
+        "task": "A constrained command minimizes $J(u)=(6-2u)^2+u^2$ for $0\\le u\\le2$. Enter the minimum cost.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The derivative $10u-24$ vanishes at $2.4$, beyond the upper bound. Choose $u=2$ and evaluate $J=2^2+2^2=8$."
+      },
+      {
+        "id": "infinite",
+        "title": "Evaluating a stationary feedback law",
+        "source": "https://en.wikipedia.org/wiki/Linear%E2%80%93quadratic_regulator",
+        "lesson": "For fixed feedback $u=-Kx$, a scalar next state is $(a-bK)x$. Set $c=a-bK$. When $|c|<1$, summing stage costs $qx^2+ru^2$ forever gives value $(q+rK^2)x_0^2/(1-c^2)$. This evaluates a proposed law without proving it optimal. As $|c|$ approaches one, slow decay makes long-run cost sensitive to small gain errors. A positive stage penalty prevents finite cost for persistent nonzero modes.",
+        "cards": [
+          [
+            "Which geometric ratio sums squared state costs under closed-loop multiplier $c$?",
+            "$c^2$."
+          ],
+          [
+            "What strict multiplier condition ensures decay of every scalar state under stationary feedback?",
+            "$|c|<1$."
+          ]
+        ],
+        "task": "A scalar system uses $x^+=x+u$ and $u=-0.5x$. Stage cost is $x^2+2u^2$. Starting at $x_0=3$, enter the total undiscounted infinite-horizon cost.",
+        "answers": [
+          "18"
+        ],
+        "solution": "The multiplier is $0.5$, so squared cost decays by $0.25$ per step. Initial cost is $9+2(1.5)^2=13.5$. The sum is $13.5/0.75=18$."
+      }
+    ]
+  },
+  "ee-multirate": {
+    "title": "Multirate Systems and Filter Banks",
+    "outcome": "Choose a sampling-rate conversion architecture and evaluate its spectral and computational cost.",
+    "units": [
+      {
+        "id": "interpolation",
+        "title": "Images after zero insertion",
+        "source": "https://en.wikipedia.org/wiki/Upsampling",
+        "lesson": "Upsampling by integer $L$ inserts $L-1$ zeros between original samples. The discrete spectrum becomes $X(e^{jL\\omega})$, creating repeated images. A low-pass interpolation filter with ideal cutoff $\\pi/L$ radians per new sample and gain $L$ removes images while restoring amplitude. For constant input two and $L=3$, the inserted sequence averages only $2/3$. Gain three restores the original constant. Zero insertion by itself does not estimate intermediate signal values.",
+        "cards": [
+          [
+            "How many zeros does integer upsampling by $L$ insert between neighbouring original samples?",
+            "$L-1$."
+          ],
+          [
+            "What ideal passband gain restores signal amplitude after zero insertion by factor $L$?",
+            "$L$."
+          ]
+        ],
+        "task": "A converter inserts four zeros between each pair of input samples. For input constant $15$, enter the mean of the inserted sequence before filtering.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Four zeros create blocks of five positions with one value $15$. Their mean is $15/5=3$. An interpolator with DC gain five restores the level."
+      },
+      {
+        "id": "rational",
+        "title": "Rational conversion and guard bands",
+        "source": "https://en.wikipedia.org/wiki/Sample-rate_conversion",
+        "lesson": "To convert at rational ratio $L/M$, first upsample by $L$, filter, then keep every $M$th value. The intermediate filter suppresses interpolation images and protects against later folding. Ideal cutoff at the intermediate rate must respect both $\\pi/L$ and $\\pi/M$ in radians per sample. Converting $48$ to $32\\,\\mathrm{kHz}$ uses factors two and three, with intermediate rate $96\\,\\mathrm{kHz}$ and limiting cutoff $16\\,\\mathrm{kHz}$. Real filters need a transition interval.",
+        "cards": [
+          [
+            "What intermediate rate results from upsampling input rate $f_s$ by $L$ before decimation?",
+            "$Lf_s$."
+          ],
+          [
+            "Which ideal intermediate cutoff satisfies both interpolation and decimation constraints for factors $L$ and $M$?",
+            "$\\min(\\pi/L,\\pi/M)$ radians per intermediate sample."
+          ]
+        ],
+        "task": "Convert $30\\,\\mathrm{kHz}$ to $24\\,\\mathrm{kHz}$ by interpolation then decimation using the smallest integer factors. Enter the intermediate sample rate in kilohertz.",
+        "answers": [
+          "120"
+        ],
+        "solution": "The reduced ratio is $24/30=4/5$. Upsampling by four produces $120\\,\\mathrm{kHz}$, then dividing by five yields $24\\,\\mathrm{kHz}$."
+      },
+      {
+        "id": "decimation",
+        "title": "Cascaded filtering cost",
+        "source": "https://en.wikipedia.org/wiki/Decimation_(signal_processing)",
+        "lesson": "A single decimator can use a narrow transition at high input rate. Cascading stages moves part of the filtering to cheaper lower rates, provided early aliasing stays outside the final signal band. In an FIR implementation computing only retained outputs, an $N$-tap stage costs $Nf_{\\rm out}$ multiplications per second without symmetry savings. A $40$-tap stage delivering $12\\,\\mathrm{kHz}$ therefore costs $480000$ multiplications per second. Count each stage at its own rate.",
+        "cards": [
+          [
+            "Which sample rate sets the multiplication count for a decimating FIR evaluated only at retained output times?",
+            "The output sample rate."
+          ],
+          [
+            "What irreversible problem can inadequate early filtering cause in a staged decimator?",
+            "Unwanted frequencies can alias into the final signal band."
+          ]
+        ],
+        "task": "A $96\\,\\mathrm{kHz}$ stream passes through a $20$-tap decimator by three and a $40$-tap decimator by two. Compute only retained samples without symmetry savings. Enter the total thousands of multiplications per second.",
+        "answers": [
+          "1280"
+        ],
+        "solution": "The first stage outputs $32\\,\\mathrm{kHz}$ and costs $20(32)=640$ thousand products per second. The second outputs $16\\,\\mathrm{kHz}$ and costs $40(16)=640$ thousand more."
+      },
+      {
+        "id": "bank",
+        "title": "A two-channel decomposition",
+        "source": "https://en.wikipedia.org/wiki/Haar_wavelet",
+        "lesson": "A simple orthonormal filter bank maps a pair $x_0,x_1$ to average-like component $a=(x_0+x_1)/\\sqrt2$ and detail $d=(x_0-x_1)/\\sqrt2$. Applying the same sum and difference to $a,d$ reconstructs the original pair. Squared energy satisfies $a^2+d^2=x_0^2+x_1^2$. If the detail is discarded, both reconstructed values equal the original arithmetic mean. This loss is deliberate and differs from perfect reconstruction using both channels.",
+        "cards": [
+          [
+            "Which Haar coefficient vanishes for equal adjacent sample values?",
+            "The detail coefficient."
+          ],
+          [
+            "What identity expresses energy preservation for an orthonormal two-sample Haar transform?",
+            "$a^2+d^2=x_0^2+x_1^2$."
+          ]
+        ],
+        "task": "A Haar transform acts on the pair $(7,1)$. The detail is set to zero before reconstruction. Enter the sum of squared reconstruction errors.",
+        "answers": [
+          "18"
+        ],
+        "solution": "Both samples reconstruct as $(7+1)/2=4$. Their errors have magnitudes three, so the total is $9+9=18$, equal to the discarded detail energy."
+      }
+    ]
+  },
+  "ee-research": {
+    "title": "Graduate Research Design for Electronic Systems",
+    "outcome": "Design randomized comparisons and quantify replication, uncertainty and instrument limits.",
+    "units": [
+      {
+        "id": "pairing",
+        "title": "Pairing measurements by device",
+        "source": "https://en.wikipedia.org/wiki/Paired_difference_test",
+        "lesson": "To compare two settings on the same receivers, form one difference per receiver. Variance of the difference is $v_A+v_B-2C$, where $C$ is covariance within pairs. If both variances equal nine and covariance equals seven, the difference variance is four. Across independent receivers, the standard error of the mean difference falls as $1/\\sqrt n$. Randomize setting order within pairs so warm-up does not consistently favour one setting.",
+        "cards": [
+          [
+            "What is the independent experimental unit when both settings are applied once to each independent receiver?",
+            "The receiver."
+          ],
+          [
+            "What order choice reduces systematic warm-up bias within paired receiver comparisons?",
+            "Randomization of setting order within pairs."
+          ]
+        ],
+        "task": "Two settings have variances $16$ and $9$ in squared decibels with within-pair covariance $8$. For $36$ independent receiver pairs enter the standard error of mean difference in decibels.",
+        "answers": [
+          "0.5",
+          "1/2"
+        ],
+        "solution": "The paired variance is $16+9-2(8)=9$. Its standard deviation is $3\\,\\mathrm{dB}$, so the mean's standard error is $3/\\sqrt{36}=0.5\\,\\mathrm{dB}$."
+      },
+      {
+        "id": "replication",
+        "title": "Device variation and repeated samples",
+        "source": "https://en.wikipedia.org/wiki/Pseudoreplication",
+        "lesson": "Multiple samples from a single device share manufacturing variation. Model measurements as $y_{ij}=\\mu+b_i+e_{ij}$ with independent device offsets of variance $B$ and independent readout errors of variance $W$. For $n$ devices each measured $m$ times, the overall mean variance is $B/n+W/(nm)$. Increasing $m$ leaves the device term fixed. Counting all readings as independent devices can produce artificially narrow uncertainty intervals.",
+        "cards": [
+          [
+            "Which variance contribution remains as within-device repeat count grows at fixed device count $n$ and offset variance $B$?",
+            "$B/n$."
+          ],
+          [
+            "What is pseudoreplication in an experiment comparing manufactured receivers?",
+            "Treating correlated readings from the same receiver as independent device replicates."
+          ]
+        ],
+        "task": "Independent device offsets have variance $4$ and independent reading errors variance $9$. Each of $10$ devices is measured $9$ times. Enter the variance of the grand mean.",
+        "answers": [
+          "0.5",
+          "1/2"
+        ],
+        "solution": "Device variation contributes $4/10=0.4$. Readout variation contributes $9/(10\\times9)=0.1$. Their sum is $0.5$."
+      },
+      {
+        "id": "precision",
+        "title": "Planning a precision target",
+        "source": "https://en.wikipedia.org/wiki/Sample_size_determination",
+        "lesson": "When independent paired differences are approximately normal with known standard deviation $\\sigma$, a two-sided normal interval for their mean has half-width $z\\sigma/\\sqrt n$. Specify its desired width before gathering definitive data. With multiplier $z=2$, $\\sigma=1.5\\,\\mathrm{dB}$ and target half-width $0.5\\,\\mathrm{dB}$, at least $36$ independent pairs are needed. Uncertain pilot variation calls for sensitivity analysis. This calculation addresses precision and does not specify power for a hypothesis test.",
+        "cards": [
+          [
+            "How does required independent sample count scale with target confidence half-width at fixed variability and multiplier?",
+            "Inversely with the squared half-width."
+          ],
+          [
+            "How should a noninteger minimum replication count be rounded to preserve the precision requirement?",
+            "Round upward to the next integer."
+          ]
+        ],
+        "task": "Use normal multiplier $1.96$ and known standard deviation $2\\,\\mathrm{dB}$ for independent paired differences. Enter the minimum pair count for half-width at most $0.6\\,\\mathrm{dB}$.",
+        "answers": [
+          "43"
+        ],
+        "solution": "The count must satisfy $n\\ge(1.96\\times2/0.6)^2\\approx42.68$. The first permissible integer is $43$."
+      },
+      {
+        "id": "censoring",
+        "title": "Measurements below a reporting threshold",
+        "source": "https://en.wikipedia.org/wiki/Censoring_(statistics)",
+        "lesson": "A receiver bench may report only that an input power is below a limit $L$. This is left censoring. For Gaussian readings with mean $\\mu$ and standard deviation $\\sigma$, the likelihood contribution is $\\Phi((L-\\mu)/\\sigma)$, where $\\Phi$ denotes the standard normal cumulative distribution. A limit equal to the mean gives probability one half. Replacing every censored value by its threshold can systematically raise the estimated mean.",
+        "cards": [
+          [
+            "What information is retained for a left-censored reading at threshold $L$?",
+            "The reading lies below the reporting threshold."
+          ],
+          [
+            "What likelihood contribution describes one left-censored continuous observation with cumulative distribution $F$ at threshold $L$?",
+            "$F(L)$."
+          ]
+        ],
+        "task": "Under a proposed receiver model, each of three independent readings has probability $0.2$ of falling below the reporting limit. Enter the probability that all three are censored as a decimal.",
+        "answers": [
+          "0.008",
+          "1/125"
+        ],
+        "solution": "Independence gives a joint contribution of $0.2^3=0.008$. This event is rare under the proposed model, so the reporting mechanism merits checking."
+      }
+    ]
+  },
+  "ee-robust": {
+    "title": "Robust Control and Uncertain Models",
+    "outcome": "Evaluate uncertainty margins and performance guarantees for a feedback design.",
+    "units": [
+      {
+        "id": "sensitivity",
+        "title": "Sensitivity and complementary sensitivity",
+        "source": "https://en.wikipedia.org/wiki/Sensitivity_(control_systems)",
+        "lesson": "In a well-posed scalar negative feedback loop, sensitivity $S=1/(1+L)$ and complementary sensitivity $T=L/(1+L)$ satisfy $S+T=1$ at every frequency. Output disturbances enter through $S$, while sensor noise enters the output through $-T$. At $L=9$, the magnitudes are $0.1$ and $0.9$. Large loop gain rejects slow disturbances but can transmit measurement noise. The identity concerns complex values, so their magnitudes need not sum to one.",
+        "cards": [
+          [
+            "What is complementary sensitivity for scalar negative feedback with loop transfer $L$?",
+            "$T=L/(1+L)$."
+          ],
+          [
+            "Which transfer maps additive sensor noise to output in a standard unity negative feedback loop?",
+            "$-T$."
+          ]
+        ],
+        "task": "At one frequency a scalar loop has sensitivity $S=0.4+0.8j$, where $j^2=-1$. Enter the magnitude of complementary sensitivity.",
+        "answers": [
+          "1"
+        ],
+        "solution": "Subtract from one to obtain $T=0.6-0.8j$. Its magnitude is $\\sqrt{0.6^2+0.8^2}=1$, despite the nonzero sensitivity."
+      },
+      {
+        "id": "uncertainty",
+        "title": "Frequency-dependent uncertainty weights",
+        "source": "https://en.wikipedia.org/wiki/Robust_control",
+        "lesson": "Represent a scalar plant as $P=P_0(1+W\\Delta)$, with stable uncertainty $\\Delta$ of peak gain at most one. For a nominally internally stable feedback system, the uncertainty return path contains $WT$, where $T$ is nominal complementary sensitivity. A sufficient robust stability test is $\\sup_\\omega|WT|<1$ under standard well-posedness assumptions. If $|W|$ rises at high frequency, the design must reduce $|T|$ there. A finite grid can miss narrow peaks.",
+        "cards": [
+          [
+            "Which weighted nominal transfer enters the small-gain test for multiplicative output uncertainty $W\\Delta$?",
+            "$WT$, with $T$ the nominal complementary sensitivity."
+          ],
+          [
+            "What limitation affects a robust stability check at finitely many sampled frequencies?",
+            "It can miss a peak between samples."
+          ]
+        ],
+        "task": "Certified bands bound $|WT|$ by $0.4$, $0.8$ and $0.5$ over all frequencies. Enter the uniform uncertainty scale factor at which the largest scaled bound first equals one.",
+        "answers": [
+          "1.25",
+          "5/4"
+        ],
+        "solution": "The controlling band is $0.8$. Scaling by $1/0.8=1.25$ reaches one. The sufficient strict inequality holds below this scale."
+      },
+      {
+        "id": "induced",
+        "title": "Worst-case directional amplification",
+        "source": "https://en.wikipedia.org/wiki/Singular_value",
+        "lesson": "For a multichannel frequency response matrix $G$, maximum output Euclidean norm over unit input vectors is its largest singular value. This equals $\\sqrt{\\lambda_{\\max}(G^*G)}$ where the star denotes conjugate transpose. Two identical rows can reinforce the same input direction. For $G=\\begin{pmatrix}1&0\\\\1&0\\end{pmatrix}$ the input $(1,0)^T$ produces norm $\\sqrt2$, larger than any entry. Robust bounds must specify the norm used.",
+        "cards": [
+          [
+            "What matrix quantity gives the induced Euclidean gain of a complex frequency response matrix?",
+            "Its largest singular value."
+          ],
+          [
+            "Which Hermitian matrix supplies squared singular values of $G$ through its eigenvalues?",
+            "$G^*G$."
+          ]
+        ],
+        "task": "A two-output response at one frequency is $G=\\begin{pmatrix}3&0\\\\4&0\\end{pmatrix}$. Enter the largest possible output Euclidean norm for unit input norm.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Here $G^*G$ is diagonal with entries $25,0$. The largest singular value is five, attained by input $(1,0)^T$."
+      },
+      {
+        "id": "lyapunov",
+        "title": "A common decay certificate",
+        "source": "https://en.wikipedia.org/wiki/Lyapunov_function",
+        "lesson": "For discrete dynamics $x^+=A_ix$ switching among known matrices, a common quadratic function $V=x^TPx$ with positive definite $P$ can certify decay. If $A_i^TPA_i\\preceq\\rho P$ for every mode with $0<\\rho<1$, then $V_k\\le\\rho^kV_0$ under arbitrary switching. Individual mode stability alone need not suffice because switching can redirect transient growth. With $P=I$ the bound applies to squared Euclidean norm.",
+        "cards": [
+          [
+            "What must be common across modes in a common quadratic switching stability certificate?",
+            "The same positive definite matrix $P$."
+          ],
+          [
+            "What bound follows after $k$ steps if every mode satisfies $V^+\\le\\rho V$?",
+            "$V_k\\le\\rho^kV_0$."
+          ]
+        ],
+        "task": "Every switching mode contracts squared Euclidean norm by a factor at most $0.64$ per step. Initial norm is $10$. Enter the guaranteed upper bound on the norm after three steps.",
+        "answers": [
+          "5.12"
+        ],
+        "solution": "Norm contracts by at most $\\sqrt{0.64}=0.8$ each step. The three-step bound is $10(0.8)^3=5.12$, not the squared-norm factor applied to the norm."
+      }
+    ]
+  },
+  "ee-codesign": {
+    "title": "Predictive Control and Energy Management",
+    "outcome": "Formulate a constrained energy schedule and test whether it stays feasible under forecast errors.",
+    "units": [
+      {
+        "id": "energy",
+        "title": "Storage dynamics with losses",
+        "source": "https://en.wikipedia.org/wiki/Energy_storage",
+        "lesson": "For interval length $\\Delta t$ in hours, track stored energy $E$ in kilowatt-hours. Charging with grid power $P_c$ adds $\\eta_cP_c\\Delta t$. Supplying grid power $P_d$ removes $P_d\\Delta t/\\eta_d$, since conversion losses require more stored energy. At discharge efficiency $0.8$, supplying $4\\,\\mathrm{kW}$ for half an hour removes $2.5$ kilowatt-hours. Separate nonnegative powers simplify efficiency bookkeeping, but simultaneous charging and discharging may need exclusion.",
+        "cards": [
+          [
+            "How much stored energy supplies output power $P_d$ for time $\\Delta t$ at discharge efficiency $\\eta_d$?",
+            "$P_d\\Delta t/\\eta_d$."
+          ],
+          [
+            "What grid-to-grid energy efficiency results from charging and discharging once with no standing losses?",
+            "$\\eta_c\\eta_d$."
+          ]
+        ],
+        "task": "An idealized store starts at $5$ kilowatt-hours. It charges from $4\\,\\mathrm{kW}$ for half an hour at efficiency $0.9$, then delivers $1.6\\,\\mathrm{kW}$ for one hour at efficiency $0.8$. Enter final energy in kilowatt-hours.",
+        "answers": [
+          "4.8",
+          "24/5"
+        ],
+        "solution": "Charging adds $0.9(4)(0.5)=1.8$. Discharging removes $1.6/0.8=2$. Final energy is $5+1.8-2=4.8$ kilowatt-hours."
+      },
+      {
+        "id": "reachability",
+        "title": "Terminal energy requirements",
+        "source": "https://en.wikipedia.org/wiki/Reachable_set",
+        "lesson": "A terminal reserve constraint couples present and future commands. If each remaining interval can add at most $c$ units and final reserve must reach $R$, a state with $m$ intervals left must hold at least $R-mc$. Intersect this condition with physical bounds. For $R=10$, $c=2$ and three future intervals, leaving only three units now makes the target unreachable. Energy already spent cannot always be restored within the horizon.",
+        "cards": [
+          [
+            "What lower bound on current energy follows from target $R$ and $m$ remaining additions bounded by $c$?",
+            "$R-mc$."
+          ],
+          [
+            "Which physical limit can make a terminal reserve impossible even with adequate storage capacity?",
+            "The maximum charging rate over the remaining time."
+          ]
+        ],
+        "task": "A store holds $12$ energy units. After today's discharge only two charge intervals remain, each adding at most three units. The final target is at least $15$ units. Enter today's greatest feasible discharge in units.",
+        "answers": [
+          "3"
+        ],
+        "solution": "After discharge at least $15-2(3)=9$ units must remain. From twelve the store can release three, assuming no additional losses or limits."
+      },
+      {
+        "id": "price",
+        "title": "Choosing when to shift energy",
+        "source": "https://en.wikipedia.org/wiki/Energy_arbitrage",
+        "lesson": "An extra unit of grid energy purchased at price $p_l$ yields only $\\eta$ units of later grid output for round-trip efficiency $\\eta$. At later avoided price $p_h$, net value is $\\eta p_h-p_l$ before degradation and fixed costs. For $p_l=30$, $p_h=36$ and $\\eta=0.8$, the result is $-1.2$ per unit purchased. A higher future price alone cannot justify shifting energy when losses matter.",
+        "cards": [
+          [
+            "What avoided cost follows from one purchased unit stored at round-trip efficiency $\\eta$ and later price $p_h$?",
+            "$\\eta p_h$."
+          ],
+          [
+            "What later unit price breaks even against purchase price $p_l$ at efficiency $\\eta$ without other costs?",
+            "$p_l/\\eta$."
+          ]
+        ],
+        "task": "Energy costs $24$ credits per unit now. A cycle also costs three credits per unit purchased. With round-trip efficiency $0.75$, enter the later break-even sale price in credits per delivered unit.",
+        "answers": [
+          "36"
+        ],
+        "solution": "Each purchased unit costs $27$ credits including cycling and produces $0.75$ delivered units. Thus the break-even price is $27/0.75=36$."
+      },
+      {
+        "id": "tightening",
+        "title": "Bounding forecast error",
+        "source": "https://en.wikipedia.org/wiki/Model_predictive_control",
+        "lesson": "Suppose actual stored energy equals nominal forecast plus error $e$ bounded by $|e|\\le d$. To respect physical limits $0\\le E\\le C$ for every error, constrain the nominal prediction to $[d,C-d]$. Independent of probability assumptions, this covers both signs. With $C=10$ and $d=2$, only nominal states from two through eight are protected. Uncorrected per-step disturbances may accumulate, shrinking feasible ranges farther into the horizon.",
+        "cards": [
+          [
+            "What nominal energy interval protects bounds $[0,C]$ against additive errors of magnitude at most $d$?",
+            "$[d,C-d]$ when nonempty."
+          ],
+          [
+            "What condition makes symmetric bound tightening leave no feasible nominal energy?",
+            "$2d>C$."
+          ]
+        ],
+        "task": "A lossless store has capacity $20$ units and precisely known starting energy. Three future steps can each add an unknown error from $-1.5$ to $1.5$ units. Without intermediate correction, enter the highest nominal final energy guaranteed safe.",
+        "answers": [
+          "15.5",
+          "31/2"
+        ],
+        "solution": "The largest cumulative positive error is $3(1.5)=4.5$ units. Nominal energy cannot exceed $20-4.5=15.5$. The lower error bound is also safe there."
+      }
+    ]
+  },
+  "ee-thesis": {
+    "title": "Master’s Thesis in Electrical Engineering",
+    "outcome": "Defend a receiver comparison using calibrated measurements, held-out tests and a reproducible uncertainty argument.",
+    "units": [
+      {
+        "id": "benchmark",
+        "title": "Matching conditions for a receiver comparison",
+        "source": "https://en.wikipedia.org/wiki/Signal-to-noise_ratio",
+        "lesson": "Compare receiver designs at a defined signal power, bandwidth and reference plane. If output noise is white over effective bandwidth $B$, total noise scales with $B$. A receiver measured across twice the bandwidth accumulates about $3.01\\,\\mathrm{dB}$ more noise even at identical noise density. Divide integrated noise by bandwidth in linear units before comparing densities. If noise is coloured, instead integrate measured spectra against a common specified response.",
+        "cards": [
+          [
+            "Which bandwidth effect can bias a comparison of integrated white receiver noise?",
+            "A wider bandwidth collects proportionally more noise power."
+          ],
+          [
+            "How is white noise power density estimated from integrated noise and equivalent bandwidth?",
+            "Divide linear noise power by equivalent noise bandwidth."
+          ]
+        ],
+        "task": "Receiver A gives $24\\,\\mathrm{pW}$ noise across $3\\,\\mathrm{kHz}$. Receiver B gives $20\\,\\mathrm{pW}$ across $2\\,\\mathrm{kHz}$. Assume flat spectra. Enter the ratio of B's noise density to A's.",
+        "answers": [
+          "1.25",
+          "5/4"
+        ],
+        "solution": "Densities are $8$ and $10$ picowatts per kilohertz respectively. Their ratio is $10/8=1.25$, reversing the ordering of integrated powers."
+      },
+      {
+        "id": "calibration",
+        "title": "Accounting for measurement uncertainty",
+        "source": "https://en.wikipedia.org/wiki/Uncertainty_budget",
+        "lesson": "Estimate receiver sensitivity from a calibrated input level and attenuator setting. If independent standard uncertainty components in decibels are $u_i$, their combined uncertainty for a signed sum is $\\sqrt{\\sum_i u_i^2}$. A shared reference contribution cancels when differencing measurements with identical coefficients. For two independent setting uncertainties of $0.1\\,\\mathrm{dB}$, difference uncertainty is $0.141\\,\\mathrm{dB}$ even if both share a much larger constant offset. Verify that recalibration has not changed the reference.",
+        "cards": [
+          [
+            "Which shared uncertainty contribution cancels in a difference with equal sensitivity to that contribution?",
+            "An identical additive reference error."
+          ],
+          [
+            "How are independent standard uncertainties combined for a signed sum with unit magnitude coefficients?",
+            "Take the square root of the sum of their squares."
+          ]
+        ],
+        "task": "Two sensitivity measurements share the same $0.6\\,\\mathrm{dB}$ reference uncertainty. Their independent setting uncertainties are $0.3$ and $0.4\\,\\mathrm{dB}$. Enter the standard uncertainty of their difference in decibels.",
+        "answers": [
+          "0.5",
+          "1/2"
+        ],
+        "solution": "The reference enters both readings with equal sign and subtracts away. Independent components give $\\sqrt{0.3^2+0.4^2}=0.5\\,\\mathrm{dB}$."
+      },
+      {
+        "id": "selection",
+        "title": "Validation after choosing a configuration",
+        "source": "https://en.wikipedia.org/wiki/Selection_bias",
+        "lesson": "Testing many configurations and reporting the best observed result favours favourable noise realizations. If each independent null comparison crosses a threshold with probability $\\alpha$, at least one crosses with probability $1-(1-\\alpha)^m$ for $m$ trials. At three tests and $\\alpha=0.1$ this is $0.271$. Freeze the selected design and evaluate it on independent receivers or runs. Shared measurements can correlate the screening tests, changing this calculation.",
+        "cards": [
+          [
+            "What event is complementary to at least one false positive across a screening study?",
+            "No false positives across all tests."
+          ],
+          [
+            "What protects a final benchmark from tuning on screening observations?",
+            "Evaluate the frozen design on independent observations."
+          ]
+        ],
+        "task": "Four independent receiver settings each have false positive probability $0.05$ under the null. Enter the probability of at least one false positive rounded to three decimal places.",
+        "answers": [
+          "0.185"
+        ],
+        "solution": "The probability of no false positive is $0.95^4=0.81450625$. Its complement is $0.18549375$, rounding to $0.185$."
+      },
+      {
+        "id": "replication",
+        "title": "Predicting a replication contrast",
+        "source": "https://en.wikipedia.org/wiki/Prediction_interval",
+        "lesson": "A thesis result should specify what a new run might show. If an estimated setting effect and an independent future estimate have the same true mean with known standard errors $s_1,s_2$, their difference has standard deviation $\\sqrt{s_1^2+s_2^2}$. For approximately normal errors, a prediction interval centres on the current estimate and spans both uncertainty sources. Equal precision makes its half-width $\\sqrt2$ times that of the corresponding confidence interval for the mean.",
+        "cards": [
+          [
+            "Which uncertainties enter a prediction interval for an independent replication estimate with unchanged true effect?",
+            "The current estimate's uncertainty and the replication estimate's uncertainty."
+          ],
+          [
+            "How does equal independent replication precision change prediction half-width relative to the original mean confidence half-width?",
+            "It multiplies the half-width by $\\sqrt2$."
+          ]
+        ],
+        "task": "The present estimated effect is $0.6\\,\\mathrm{dB}$ with standard error $0.3\\,\\mathrm{dB}$. An independent replication will have standard error $0.4\\,\\mathrm{dB}$. Assuming an unchanged true effect, use multiplier two and enter the lower prediction endpoint in decibels.",
+        "answers": [
+          "-0.4",
+          "-2/5"
+        ],
+        "solution": "The difference has standard deviation $\\sqrt{0.09+0.16}=0.5\\,\\mathrm{dB}$. The lower endpoint is $0.6-2(0.5)=-0.4\\,\\mathrm{dB}$, so a reversed sign remains plausible."
       }
     ]
   },

@@ -45,7 +45,9 @@ npm --prefix frontend run content:generate
 
 Commit the generated curriculum with the source changes. CI runs the strict audit with exact glossary matching and checks that the generated document is current. The [Python README](../python/README.md) covers standalone use.
 
-Two checks are optional and run locally.
+The [course development loop](topic-to-course.md#measure-a-revision) evaluates author-defined outcomes and compares drafts. CI publishes a course-depth report, checks the example goals and runs the [catalog-wide vocabulary check](course-quality.md#check-each-first-use) with the pinned language model. Both main checks must succeed before deployment.
+
+Two additional checks can run locally.
 
 - [Match inflected words with spaCy](course-quality.md#3-investigate-language-and-exercise-flags) in a separate research environment.
 - [Check for wording overlap](source-guide.md#optional-offline-wording-check) with a permitted plain-text reference. Keep reference files, reports and private inputs outside the repository. CI never needs your reference material.

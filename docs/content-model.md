@@ -39,14 +39,20 @@ The compiler places the full catalog in `tracks[0]` and each `fields[i]` in `tra
 
 ## Short university modules
 
-The optional `programs` mapping associates a field ID with one JSON bank, such as [electrical engineering](../content/programs/ee.json). The compiler adds `fieldId` to each record and collects them in `degreeModules`. A short module introduces a single idea. To turn it into an assessed course, follow the [topic workflow](topic-to-course.md).
+The optional `programs` mapping associates a field ID with one JSON bank, such as [electrical engineering](../content/programs/ee.json). The compiler adds `fieldId` to each record and collects them in `degreeModules`. The original record remains a closing case. The public catalog requires a teaching sequence for every record, including the later study stages.
 
-1. Give the module a unique `id`, a descriptive `title` and an integer `semester`. Use 2–10, or up to 12 in medicine. List at least one foundation course or earlier module from the same field in `requires`. Foundation courses may come from any field.
+1. Give the module a unique `id`, a descriptive `title` and an integer `semester`. Use 2–10, or up to 12 in medicine. In `field-school`, 0–12 denotes grades from kindergarten through grade 12. Kindergarten alone has no prior course. List at least one foundation course or earlier module from the same field in `requires`. Foundation courses may come from any field.
 2. Check the facts against the article in `source`. Write an original `lesson` that states assumptions, explains the model and works a small example. Use a new situation for `task` and verify the reasoning in `solution` independently.
 3. In `cards`, provide at least four distinct question and answer pairs. Ask about one fact in at most 24 words. Keep the answer to 18 words or fewer. Keep the order stable when editing. The position in the array determines each schedule ID, starting with `module:<id>:1`.
-4. Run the [quality checks](course-quality.md). The optional language pass compares complete module questions, explanations, tasks and solutions after lemmatization. The prerequisite glossary check applies to assessed lessons. Review module concept coverage and factual accuracy separately.
+4. Run the [quality checks](course-quality.md). The optional language pass compares complete module questions, explanations, tasks and solutions after lemmatization. Register exact teaching passages in `terminology.json`. The point-of-use check follows prerequisites through the full program, including closing cases, delayed tasks and transfer problems.
 
 The session prioritizes earlier modules within a selection. Learners can enter an advanced topic directly. A completed self-check counts as an answer in the activity chart. It updates neither skill mastery nor XP. Its four cards continue on their own schedules. Removing a module stops new introductions from it while preserving due reviews.
+
+### Teaching sequences
+
+The manifest's `bachelor` field maps each field of study to a course bank. This historical key covers all stages, including graduate study and the school track. A record gives the title, outcome and ordered `units`. Keep the unit ID stable. Each learner gets the full set of new cards (`unit:<module>:<unit>:<position>`), one worked example and a separate typed problem. The answer list contains short plain-text forms. Use KaTeX for mathematics in prompts and solutions. Reordering lessons preserves their IDs and schedules.
+
+The optional `reviewProblems` bank supplies an alternative problem with a task, accepted answers and solution, keyed by `<module>:<unit>`. Without one, the same task returns without its example. Each `programExams` file maps a module to worked applications and a final problem. Its targets are local lesson IDs. These are open practice problems with self-checks. The [authoring guide](course-quality.md#check-each-first-use) explains the separate terminology policy.
 
 ## Compiled document
 

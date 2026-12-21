@@ -1,4 +1,4 @@
-import type { CourseUnit, DegreeModule, Lesson } from '../content/model'
+import type { CourseProblem, DegreeModule, Lesson } from '../content/model'
 import type { Flashcard, FlashcardSchedule } from './flashcardEngine'
 import { courseContents } from './courseContents'
 import { localDate } from './activity'
@@ -9,7 +9,7 @@ export type StudyStep =
   | { kind: 'review'; skillId: string }
   | { kind: 'card'; card: Flashcard; newCard: boolean }
   | { kind: 'lesson'; lesson: Lesson; warmup: boolean }
-  | { kind: 'exercise'; key: string; unit: CourseUnit }
+  | { kind: 'exercise'; key: string; unit: CourseProblem }
   | { kind: 'module'; module: DegreeModule }
   | { kind: 'done' }
 
@@ -19,6 +19,10 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
   const modules = progress.selectedModules.value
   const statuses = new Map(modules.map((m) => [m.id, courseStatus(m, progress.progressState)]))
   const pending = new Set(modules.filter((m) => !statuses.get(m.id)?.done).map((m) => m.id))
+  for (const path of progress.selectedPaths.value) {
+    if (path.targets.some((id) => progress.getLessonState(id) !== 'mastered'))
+      pending.add(path.courseId)
+  }
   // Use prerequisite order among selected modules. A learner with prior
   // knowledge can also choose a single advanced topic directly.
   // Rotate eligible subjects by the most recently solved exercise, also after a reload.
@@ -82,7 +86,7 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
       const unit = catalog.curriculum.degreeModules
         ?.find((c) => c.id === courseId)
         ?.units?.find((u) => u.id === id)
-      return unit ? [{ key, unit }] : []
+      return unit ? [{ key, unit: unit.review ?? unit }] : []
     })
   return { nextLesson, nextModule, reviews, exercises, key, fresh, due, newCard }
 }

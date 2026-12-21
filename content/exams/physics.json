@@ -1,0 +1,219 @@
+{
+  "physics-waves": [
+    {
+      "title": "Two pulse measurements disagree",
+      "targets": [
+        "string",
+        "travelling"
+      ],
+      "task": "Two nominally identical strings are held at equal tension. A crest on the first follows $y=A\\cos(8x-320t)$, with position in metres and time in seconds. On the second, a pulse covers $1.8\\,\\mathrm{m}$ in $0.060\\,\\mathrm{s}$. Assume each string is uniform and nondispersive, meaning pulses and crests travel at the same speed. Compare their mass per length. What tension change on the second would equalize speeds without changing mass?",
+      "checks": [
+        "Follow constant phase on the first string. The speed is $320/8=40\\,\\mathrm{m}/s$. The second gives $1.8/0.060=30\\,\\mathrm{m}/s$, so equal lengths take longer on the second string.",
+        "Since $v^2=F/\\mu$, equal tension requires $\\mu_2/\\mu_1=(40/30)^2=16/9$. The second string is heavier per unit length. The ratio would be inverted if speed were confused with travel time.",
+        "At fixed $\\mu_2$, multiply the second tension by $16/9$ to reach $40\\,\\mathrm{m}/s$. A subsequent $1.8\\,\\mathrm{m}$ pulse should then take $0.045\\,\\mathrm{s}$. A failure of this prediction could challenge the common-speed assumption."
+      ]
+    },
+    {
+      "title": "Resolving a tuning ambiguity",
+      "targets": [
+        "beats",
+        "travelling"
+      ],
+      "task": "An oscillator and a reference tone at $250\\,\\mathrm{Hz}$ produce loudness peaks separated by $0.2\\,\\mathrm{s}$. Raise the reference to $252\\,\\mathrm{Hz}$ and observe peaks separated by $1/3\\,\\mathrm{s}$. Assume the oscillator frequency did not change. Find its frequency. Both tones now travel through a medium at $340\\,\\mathrm{m}/s$. For the new reference setting determine the distance between successive maxima of the spatial envelope at a fixed instant when they travel together.",
+      "checks": [
+        "The original beat rate is $1/0.2=5\\,\\mathrm{Hz}$, so the oscillator is either $245$ or $255\\,\\mathrm{Hz}$. At the new setting those candidates differ from the reference by seven or three hertz. The latter matches the observation.",
+        "For waves moving in the same direction, successive envelope maxima occur when relative phase changes by $2\\pi$. Over distance $x$ this change has magnitude $2\\pi|f_1-f_2|x/v$.",
+        "The spacing is $340/3\\approx113.3\\,\\mathrm{m}$. As a check, the common propagation speed carries an envelope peak this far in the measured third of a second. Oppositely directed waves would require different phase signs."
+      ]
+    },
+    {
+      "title": "Identifying a coupled vibration from two records",
+      "targets": [
+        "coupled",
+        "beats",
+        "travelling"
+      ],
+      "task": "Two identical masses are attached to opposite walls by identical springs of stiffness $k$ and connected to each other by a coupling spring of stiffness $K$. Each mass is $0.5\\,\\mathrm{kg}$. Small oscillations give two spectral peaks at angular frequencies $8$ and $10\\,\\mathrm{rad}/s$. Assume linear springs, negligible damping and no other degrees of freedom.",
+      "parts": [
+        {
+          "prompt": "Assign a displacement pattern to each peak and derive the spring constants.",
+          "solution": "Equal displacements leave the coupling spring unchanged, so $\\omega_1^2=k/m=64$ and $k=32\\,\\mathrm{N}/m$. Opposite displacements double the coupling extension relative to either mass. Thus $k+2K=m(10)^2=50\\,\\mathrm{N}/m$, giving $K=9\\,\\mathrm{N}/m$."
+        },
+        {
+          "prompt": "Displace only the first mass by $A$ and release both from rest. Construct $x_1(t)$ and $x_2(t)$ by combining the two modes and check the initial values.",
+          "solution": "The initial vector $(A,0)$ is half the sum of $(A,A)$ and $(A,-A)$. Therefore $x_1=A[\\cos(8t)+\\cos(10t)]/2$ and $x_2=A[\\cos(8t)-\\cos(10t)]/2$. Both derivatives vanish initially, and substituting zero gives the required positions."
+        },
+        {
+          "prompt": "Find the interval between consecutive maxima of the first mass's envelope magnitude. Explain the effect of using the angular frequency difference directly as a beat rate in hertz.",
+          "solution": "The sum identity gives $x_1=A\\cos(9t)\\cos t$. The envelope magnitude $|A\\cos t|$ repeats after $\\pi\\,\\mathrm{s}$. Equivalently, the angular difference is $2\\,\\mathrm{rad}/s$, giving beat rate $2/(2\\pi)=1/\\pi\\,\\mathrm{Hz}$. Treating the number two as hertz would give an incorrect half-second interval."
+        },
+        {
+          "prompt": "A second experiment shows only a single peak at $8\\,\\mathrm{rad}/s$. Give two distinct explanations and propose one initial condition that separates them.",
+          "solution": "An intact coupling with equal starting displacements and zero velocities excites only the lower mode. Alternatively, a disconnected coupling gives $K=0$ and both modes share angular frequency eight. Release opposite displacements from rest. The intact model predicts $10\\,\\mathrm{rad}/s$ while a disconnected model stays at eight."
+        }
+      ]
+    }
+  ],
+  "physics-analytical": [
+    {
+      "title": "Reconstructing a rolling object's inertia",
+      "targets": [
+        "rotation"
+      ],
+      "task": "An unknown rigid object of mass $2\\,\\mathrm{kg}$ and rolling radius $0.20\\,\\mathrm{m}$ rolls from rest without slipping through a vertical drop of $1.5\\,\\mathrm{m}$. Its final centre speed is $4\\,\\mathrm{m}/s$. Use $g=10\\,\\mathrm{m}/s^2$ and initially neglect dissipation. Infer the moment of inertia about its centre. Would $4\\,\\mathrm{J}$ of unmodelled energy loss increase or decrease the inferred physical inertia at that same observed speed? Quantify the change.",
+      "checks": [
+        "The potential energy decrease is $2(10)(1.5)=30\\,\\mathrm{J}$. Translation takes $2(4^2)/2=16\\,\\mathrm{J}$. The remaining $14\\,\\mathrm{J}$ is rotational in the lossless model. Rolling without slipping gives $\\omega=4/0.20=20\\,\\mathrm{rad}/s$.",
+        "Solve $I\\omega^2/2=14\\,\\mathrm{J}$ to get $I=0.070\\,\\mathrm{kg}\\,m^2$. The units follow from dividing energy by angular speed squared.",
+        "With $4\\,\\mathrm{J}$ lost, rotation receives only $10\\,\\mathrm{J}$, giving $I=0.050\\,\\mathrm{kg}\\,m^2$. The lossless estimate overstates inertia by $0.020\\,\\mathrm{kg}\\,m^2$. If slip occurred, centre speed alone would no longer determine $\\omega$."
+      ]
+    },
+    {
+      "title": "A turning point in phase space",
+      "targets": [
+        "lagrange",
+        "hamilton"
+      ],
+      "task": "A simulated oscillator has $L=3\\dot q^2-12q^2$ in SI units. The initial position is $0.5\\,\\mathrm{m}$ and canonical momentum is $6\\,\\mathrm{kg}\\,m/s$. Recover the initial velocity and conserved energy. Determine the largest positive displacement and the signed force there. Check the motion using a second formulation.",
+      "checks": [
+        "Canonical momentum is $p=6\\dot q$, so initial velocity is $1\\,\\mathrm{m}/s$. Forming $H=p\\dot q-L$ gives $H=p^2/12+12q^2$. Initial energy is $36/12+12(0.5)^2=6\\,\\mathrm{J}$.",
+        "Momentum vanishes at the positive turning point, so $q_{\\max}=\\sqrt{6/12}=1/\\sqrt2\\,\\mathrm{m}$. Hamilton's second equation gives $\\dot p=-24q$, hence force $-12\\sqrt2\\,\\mathrm{N}$ there.",
+        "The Euler–Lagrange equation gives $6\\ddot q=-24q$, with angular frequency $2\\,\\mathrm{rad}/s$. The solution $q=0.5\\cos(2t)+0.5\\sin(2t)$ has amplitude $\\sqrt{0.25+0.25}=1/\\sqrt2\\,\\mathrm{m}$, confirming the energy result."
+      ]
+    },
+    {
+      "title": "Radial stability and an orbital disturbance",
+      "targets": [
+        "orbits",
+        "lagrange",
+        "hamilton"
+      ],
+      "task": "A particle of mass $m=2\\,\\mathrm{kg}$ moves in a plane under potential $U(r)=-k/r$ with $k=18\\,\\mathrm{J}\\,m$. Its angular momentum magnitude is $\\ell=6\\,\\mathrm{kg}\\,m^2/\\,\\mathrm{s}$. Use Newtonian mechanics, no external torque and positive radius. Write canonical radial momentum as $p_r=m\\dot r$.",
+      "parts": [
+        {
+          "prompt": "Reduce the dynamics to one radial coordinate. Derive a radial Hamiltonian and explain where the angular kinetic energy appears.",
+          "solution": "The cyclic angle gives $\\ell=mr^2\\dot\\theta$ in magnitude. Substitution into angular kinetic energy gives $\\ell^2/(2mr^2)$. The conserved radial Hamiltonian is $H=p_r^2/(2m)+\\ell^2/(2mr^2)-k/r$. The final two terms form the effective potential at this fixed angular momentum."
+        },
+        {
+          "prompt": "Find the circular radius and energy. Test whether a small radial displacement creates a restoring force.",
+          "solution": "In SI units $U_{\\rm eff}=9/r^2-18/r$. Its derivative $18(r-1)/r^3$ vanishes at $r=1\\,\\mathrm{m}$, where the energy is $-9\\,\\mathrm{J}$. The second derivative there is $18\\,\\mathrm{N}/m$, positive. A small outward displacement therefore produces an inward force."
+        },
+        {
+          "prompt": "A short radial push at the circular radius adds $5\\,\\mathrm{J}$ of kinetic energy while leaving angular momentum unchanged. Find both turning radii and check that the starting radius is accessible.",
+          "solution": "New energy is $-4\\,\\mathrm{J}$. At turning points $p_r=0$, so $4r^2-18r+9=0$ in SI units. The roots are $(9\\pm3\\sqrt5)/4$ metres, approximately $0.573$ and $3.927\\,\\mathrm{m}$. The initial radius lies between them and has positive radial kinetic energy."
+        },
+        {
+          "prompt": "Find the smallest extra energy above the original circular orbit that permits arbitrarily large radii. Compare this with the energy needed to double the circular radius if angular momentum must stay fixed.",
+          "solution": "At infinity the effective potential tends to zero, so an outward radial push adding $9\\,\\mathrm{J}$ reaches the escape threshold. At fixed $\\ell$, the circular radius $\\ell^2/(mk)$ is unique. Adding radial energy alone cannot establish a second circular orbit at twice that radius. A circular orbit there would require $\\sqrt2$ times the original angular momentum."
+        }
+      ]
+    }
+  ],
+  "physics-quantum": [
+    {
+      "title": "A detector that covers only part of the interval",
+      "targets": [
+        "born"
+      ],
+      "task": "A particle has wavefunction $\\psi=A(1-x/L)$ for $0\\le x\\le L$ and zero elsewhere, with $L>0$. Determine the magnitude of $A$ and the probability of detection in the left half. A detector registers only $80\\%$ of particles that land there and never registers elsewhere. Predict the mean number of clicks in $200$ identically prepared trials. Would a constant complex phase multiplying $A$ change that prediction?",
+      "checks": [
+        "Normalization requires $|A|^2\\int_0^L(1-x/L)^2\\,dx=1$. The integral is $L/3$, so $|A|=\\sqrt{3/L}$. Only the magnitude enters the position density.",
+        "Integral probability in the right half is $(1/2)^3=1/8$ by substitution $u=1-x/L$. The left half therefore carries $7/8$. The higher probability near zero is consistent with the falling amplitude.",
+        "The click probability is $(7/8)(0.8)=0.7$, giving $140$ expected clicks. A constant phase factor of magnitude one cancels on taking the squared magnitude. An observed count need not equal its mean."
+      ]
+    },
+    {
+      "title": "A matter beam with finite momentum spread",
+      "targets": [
+        "uncertainty"
+      ],
+      "task": "A nonrelativistic beam has positive mean momentum $p_0$ and characteristic wavelength $\\lambda_0=h/p_0=2\\,\\mathrm{nm}$. Its longitudinal momentum standard deviation is $0.05p_0$. Use $\\hbar=h/(2\\pi)$. Find the uncertainty lower bound on longitudinal position spread. A second preparation doubles the mean momentum and keeps the same relative spread. Compare both bounds and assess a claim that the first preparation has position standard deviation $1\\,\\mathrm{nm}$.",
+      "checks": [
+        "For the first beam, $\\sigma_p=0.05h/\\lambda_0$. Substitute into $\\sigma_x\\ge\\hbar/(2\\sigma_p)$ to obtain $\\sigma_x\\ge\\lambda_0/(0.20\\pi)$. This is approximately $3.18\\,\\mathrm{nm}$.",
+        "Doubling mean momentum at fixed relative spread doubles the absolute momentum spread. The lower bound therefore falls to approximately $1.59\\,\\mathrm{nm}$. Equality is a special property of suitable states and cannot be inferred from the spread alone.",
+        "A $1\\,\\mathrm{nm}$ standard deviation for the first beam violates the stated bound. Check whether a reported width uses a different convention, such as a detector aperture instead of the prepared state's standard deviation."
+      ]
+    },
+    {
+      "title": "Inferring quantum coherence from two measurement bases",
+      "targets": [
+        "observables",
+        "evolution",
+        "born"
+      ],
+      "task": "Two orthonormal energy states $|a\\rangle,|b\\rangle$ have energies $1$ and $5\\,\\mathrm{eV}$. Prepare $|\\psi(0)\\rangle=(\\sqrt3|a\\rangle+|b\\rangle)/2$. An alternative measurement distinguishes $|+\\rangle=(|a\\rangle+|b\\rangle)/\\sqrt2$ and $|-\\rangle=(|a\\rangle-|b\\rangle)/\\sqrt2$. For any normalized test state, use the squared magnitude of its overlap with the prepared state as the corresponding probability. Use $h=4.14\\times10^{-15}\\,\\mathrm{eV}\\,s$.",
+      "parts": [
+        {
+          "prompt": "Check normalization, predict energy probabilities and calculate the mean and standard deviation of energy.",
+          "solution": "The coefficients give probabilities $3/4$ and $1/4$, summing to one. The mean is $(3+5)/4=2\\,\\mathrm{eV}$. The mean square is $(3+25)/4=7\\,\\mathrm{eV}^2$, so the standard deviation is $\\sqrt{7-4}=\\sqrt3\\,\\mathrm{eV}$. The mean itself is absent from the possible outcomes."
+        },
+        {
+          "prompt": "Evolve the state without measuring it. Derive the probability of obtaining plus at time $t$ and determine its full oscillation period.",
+          "solution": "Remove the common phase of the lower energy. The remaining relative phase is $e^{-i\\phi}$ with $\\phi=2\\pi(4\\,\\mathrm{eV})t/h$. The plus amplitude is $(\\sqrt3+e^{-i\\phi})/(2\\sqrt2)$. Its squared magnitude is $1/2+(\\sqrt3/4)\\cos\\phi$. The period is $h/(4\\,\\mathrm{eV})=1.035\\times10^{-15}\\,\\mathrm{s}$."
+        },
+        {
+          "prompt": "Compare the energy and plus probabilities at half a period with their initial values. Why can their time dependence differ?",
+          "solution": "Energy probabilities remain $3/4$ and $1/4$ because each energy amplitude acquires only a phase. The plus probability changes from $1/2+\\sqrt3/4$ to $1/2-\\sqrt3/4$. The plus measurement adds amplitudes before squaring, retaining their changing relative phase."
+        },
+        {
+          "prompt": "A competing source prepares $|a\\rangle$ in three quarters of trials and $|b\\rangle$ in the rest, with no superposition in a trial. Identify a measurement time that distinguishes it statistically from the original source and one that does not.",
+          "solution": "Each separate energy state gives plus with probability $1/2$ at every time. Their mixture therefore gives $1/2$. Measure plus at zero or half a period for the strongest contrast. At a quarter period the coherent source also gives $1/2$, so this measurement there cannot distinguish them. Energy counts alone also agree."
+        }
+      ]
+    }
+  ],
+  "physics-imaging": [
+    {
+      "title": "When fine stripes imitate coarse ones",
+      "targets": [
+        "sampling",
+        "transfer"
+      ],
+      "task": "A line detector has pixel pitch $10\\,\\mu\\mathrm{m}$ and sensitive width $5\\,\\mu\\mathrm{m}$. A sinusoidal test chart has contrast $0.8$ and frequency $60$ cycles per millimetre. At that frequency the preceding optics transfer $0.75$ of contrast. Pixel integration supplies another factor $\\sin(\\pi fw)/(\\pi fw)$ with $f,w$ in reciprocal units. Identify the lower apparent spatial frequency in the samples and estimate its contrast. Explain how a second pitch could break the ambiguity.",
+      "checks": [
+        "Pitch is $0.010\\,\\mathrm{mm}$, so the lattice samples at $100$ positions per millimetre and the Nyquist limit is $50$ cycles per millimetre. The $60$-cycle tone and a $40$-cycle tone can yield the same cosine samples because their frequencies add to the sampling rate.",
+        "The pixel width is $0.005\\,\\mathrm{mm}$, giving $fw=0.3$. The amplitude factor is $\\sin(0.3\\pi)/(0.3\\pi)\\approx0.8584$. The sampled contrast is about $0.8(0.75)(0.8584)=0.515$.",
+        "Use a pitch of $6\\,\\mu\\mathrm{m}$ with the same sensitive width. The new Nyquist frequency is roughly $83.3$ cycles per millimetre, separating the candidates if higher frequencies are absent. A contrast correction alone cannot reliably recover the original frequency."
+      ]
+    },
+    {
+      "title": "Selecting a detection region",
+      "targets": [
+        "detection"
+      ],
+      "task": "A four-pixel central region collects expected signal $60$ and background $20$ photoelectrons. An optional outer ring of eight more pixels adds signal $12$ and background $16$. Each read adds independent noise of standard deviation two electrons per pixel. Use independent Poisson arrivals. First compare signal-to-noise ratios if background means are known. Repeat when each region's background is estimated by subtracting an independent equal-duration blank exposure with identical read noise.",
+      "checks": [
+        "For known backgrounds the central variance is $60+20+4(4)=96$. The enlarged variance is $72+36+12(4)=156$. The ratios are $60/\\sqrt{96}\\approx6.12$ and $72/\\sqrt{156}\\approx5.76$. The central region wins despite capturing fewer signal electrons.",
+        "Subtracting a blank adds its own background and read variances. Add $20+16=36$ centrally and $36+48=84$ for the enlarged region. The variances become $132$ and $240$ respectively.",
+        "The new ratios are approximately $5.22$ and $4.65$. The central region remains preferable. This comparison targets detection significance under the given model. Estimating total source brightness would additionally require correcting for missed light."
+      ]
+    },
+    {
+      "title": "Recovering a weak periodic structure",
+      "targets": [
+        "transfer",
+        "sampling",
+        "regularization",
+        "detection"
+      ],
+      "task": "An imager records a sinusoidal object at $30$ cycles per millimetre. Pixel pitch is $8\\,\\mu\\mathrm{m}$. The calibrated overall transfer at that frequency is real $H=0.20$, including pixel integration. A measured real coefficient is $Y=4$ and repeated measurements follow $Y=HX+N$, where $X$ is the true coefficient and $N$ has mean zero and standard deviation two. Consider estimates $\\hat X=HY/(H^2+\\alpha)$ for $\\alpha\\ge0$.",
+      "parts": [
+        {
+          "prompt": "Check whether the target frequency lies within the sampling interval without folding. What additional assumption is needed to interpret this coefficient as coming only from that target?",
+          "solution": "The pitch is $0.008\\,\\mathrm{mm}$, giving a sampling rate of $125$ positions per millimetre and Nyquist limit $62.5$ cycles per millimetre. The target lies below it. Higher frequencies, including $95$ cycles per millimetre, could still appear at thirty. Assume the optics or object suppress those contributions."
+        },
+        {
+          "prompt": "Calculate the reconstructed coefficient and its standard deviation at $\\alpha=0$ and $\\alpha=0.04$. Explain the tradeoff.",
+          "solution": "At zero penalty the estimator multiplies $Y$ by five. The estimate is $20$ with standard deviation $10$. At $0.04$ the multiplier is $2.5$. The estimate becomes $10$ with standard deviation five. Its expected value is now $0.5X$, so reduced noise comes with systematic shrinkage."
+        },
+        {
+          "prompt": "For a separate calibration object with true coefficient $X=12$, compare the two estimators using expected squared error. You may use the identity that expected squared error equals variance plus squared bias.",
+          "solution": "Direct inversion has zero bias and variance $100$. With $\\alpha=0.04$, the mean estimate is six, so the bias is $-6$ and variance $25$. Total expected squared error is $25+36=61$, lower for this calibration object."
+        },
+        {
+          "prompt": "Now average four independent exposures of the same $X=12$ object before applying either estimator. Each exposure keeps the stated signal and noise levels. Does the preferred penalty change? Identify a failure of this argument.",
+          "solution": "The averaged measurement has standard deviation $2/\\sqrt4=1$. Expected squared errors become $25$ for direct inversion and $2.5^2+36=42.25$ for the penalized estimate. The preference reverses. A shared calibration error or correlated background can prevent the assumed noise reduction, so the four-exposure conclusion needs a dependence check."
+        }
+      ]
+    }
+  ]
+}
