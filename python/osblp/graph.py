@@ -1,4 +1,5 @@
 """Ordered study graphs and explicit prerequisite checks."""
+from collections.abc import Mapping
 import re
 import yaml
 
@@ -38,6 +39,74 @@ def read_yaml(path):
     return yaml.load(path.read_text(encoding="utf-8"), Loader=UniqueLoader)
 
 
+def prerequisite_closure(graph):
+    """Return each node's strict ancestors in stable DFS postorder.
+
+    A mapping entry points from a node to its direct prerequisites. Input
+    order is only a deterministic tie-breaker, not a mastery signal.
+    """
+    if not isinstance(graph, Mapping):
+        raise ValueError("Expected a mapping from nodes to prerequisites")
+    for key, dependencies in graph.items():
+        if not isinstance(key, str) or not key:
+            raise ValueError(f"Invalid prerequisite key: {key!r}")
+        if not isinstance(dependencies, (list, tuple)) or not all(
+            isinstance(dep, str) and dep for dep in dependencies
+        ):
+            raise ValueError(f"Expected a list of prerequisite keys for {key}")
+        if len(set(dependencies)) != len(dependencies):
+            raise ValueError(f"Duplicate prerequisite for {key}")
+        for dependency in dependencies:
+            if dependency not in graph:
+                raise ValueError(f"{key} needs unknown {dependency}")
+
+    ancestors = {}
+    for start in graph:
+        if start in ancestors:
+            continue
+        path = [start]
+        positions = {start: 0}
+        stack = [(start, iter(graph[start]))]
+        while stack:
+            node, pending = stack[-1]
+            dependency = next(pending, None)
+            if dependency is None:
+                known = set(graph[node])
+                for direct in graph[node]:
+                    known.update(ancestors[direct])
+                ancestors[node] = known
+                stack.pop()
+                path.pop()
+                del positions[node]
+            elif dependency in positions:
+                cycle = path[positions[dependency]:] + [dependency]
+                raise ValueError("Cycle: " + " -> ".join(cycle))
+            elif dependency not in ancestors:
+                positions[dependency] = len(path)
+                path.append(dependency)
+                stack.append((dependency, iter(graph[dependency])))
+    return ancestors
+
+
+def redundant_prerequisites(graph, *, ancestors=None):
+    """Return direct edges already implied by another direct prerequisite.
+
+    Pass a closure from prerequisite_closure(graph) to avoid recomputation.
+    The input graph is never modified.
+    """
+    if ancestors is None:
+        ancestors = prerequisite_closure(graph)
+    redundant = {}
+    for node, direct in graph.items():
+        implied = set()
+        for dependency in direct:
+            implied.update(ancestors[dependency])
+        unnecessary = tuple(dependency for dependency in direct if dependency in implied)
+        if unnecessary:
+            redundant[node] = unnecessary
+    return redundant
+
+
 def sequence(plan, graph):
     """Use authored priorities for ties. Never infer mastery from an export."""
     blocks = {}
@@ -48,34 +117,12 @@ def sequence(plan, graph):
     if missing:
         raise ValueError(f"Missing or obsolete prerequisite records: {sorted(missing)}")
     rank = {b: i for i, b in enumerate(plan)}
-    visiting = []
-    ancestors = {}
-
-    def visit(key):
-        if key in ancestors:
-            return
-        if key in visiting:
-            raise ValueError("Cycle: " + " -> ".join(visiting + [key]))
-        deps = graph[key]
-        if not isinstance(deps, list) or not all(isinstance(d, str) for d in deps):
-            raise ValueError(f"Expected a list of prerequisite keys for {key}")
-        if len(set(deps)) != len(deps):
-            raise ValueError(f"Duplicate prerequisite for {key}")
-        visiting.append(key)
-        known = set()
-        for dep in deps:
-            if dep not in graph:
-                raise ValueError(f"{key} needs unknown {dep}")
-            if rank[blocks[dep]] > rank[blocks[key]]:
-                raise ValueError(f"{key} needs {dep} from later block {blocks[dep]}")
-            visit(dep)
-            known.add(dep)
-            known.update(ancestors[dep])
-        visiting.pop()
-        ancestors[key] = known
-
-    for key in blocks:
-        visit(key)
+    ordered = {key: graph[key] for key in blocks}
+    ancestors = prerequisite_closure(ordered)
+    for key, direct in ordered.items():
+        for dependency in direct:
+            if rank[blocks[dependency]] > rank[blocks[key]]:
+                raise ValueError(f"{key} needs {dependency} from later block {blocks[dependency]}")
     return ancestors
 
 

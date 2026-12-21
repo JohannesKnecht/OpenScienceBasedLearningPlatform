@@ -7,7 +7,15 @@ const destinations = [
     to: '/learn',
     title: 'Learn',
     icon: '⌂',
-    names: ['learn', 'lesson', 'lesson-legacy', 'practice', 'practice-legacy', 'diagnostic'],
+    names: [
+      'learn',
+      'flashcards',
+      'lesson',
+      'lesson-legacy',
+      'practice',
+      'practice-legacy',
+      'diagnostic',
+    ],
   },
   { to: '/graph', title: 'Graph', icon: '◇', names: ['graph'] },
 ]
@@ -27,9 +35,9 @@ const destinations = [
       >Skip to content</a
     >
     <aside class="workspace-sidebar">
-      <RouterLink class="workspace-brand" to="/learn" aria-label="Open Learning Platform home">
+      <RouterLink class="workspace-brand" to="/learn" aria-label="OSBLP home">
         <span class="brand-mark" aria-hidden="true">o.</span
-        ><span>Open Learning<br />Platform</span>
+        ><span>Open Science<br />Learning Platform</span>
       </RouterLink>
       <p class="eyebrow sidebar-label">Workspace</p>
       <nav class="workspace-nav" aria-label="Primary navigation">
@@ -45,7 +53,7 @@ const destinations = [
         </RouterLink>
       </nav>
       <footer class="sidebar-footer">
-        <strong>Programming demo</strong>
+        <strong>Open Science Based Learning Platform</strong>
         <span>Your progress stays in this browser.</span>
         <a href="https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform"
           >View project on GitHub ↗</a
@@ -55,12 +63,28 @@ const destinations = [
     <div class="workspace-body" :class="{ 'map-workspace': route.name === 'graph' }">
       <header class="workspace-topbar">
         <RouterLink class="mobile-brand" to="/learn"
-          ><span class="brand-mark" aria-hidden="true">o.</span>Open Learning Platform</RouterLink
+          ><span class="brand-mark" aria-hidden="true">o.</span>OSBLP</RouterLink
         >
-        <span class="desktop-topbar">Open Learning Platform</span>
-        <span class="local-pill"><i aria-hidden="true"></i> Public demo</span>
+        <span class="desktop-topbar">Open Science Based Learning Platform</span>
+        <span class="local-pill"><i aria-hidden="true"></i> Local progress</span>
       </header>
       <main id="workspace-content" class="workspace-content" tabindex="-1">
+        <nav
+          v-if="route.name === 'learn' || route.name === 'flashcards'"
+          class="study-navigation"
+          aria-label="Study modes"
+        >
+          <RouterLink
+            :to="{ name: 'learn' }"
+            :aria-current="route.name === 'learn' ? 'page' : undefined"
+            >Lessons</RouterLink
+          >
+          <RouterLink
+            to="/learn/cards"
+            :aria-current="route.name === 'flashcards' ? 'page' : undefined"
+            >Flashcards</RouterLink
+          >
+        </nav>
         <RouterView />
       </main>
     </div>

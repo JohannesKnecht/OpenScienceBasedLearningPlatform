@@ -17,15 +17,26 @@ def render(source):
     return result.stdout.strip().replace("\n", " ").replace("\t", " ")
 
 
-def validate_prompt(kind, question):
-    if kind not in ("definition", "theorem"):
-        raise ValueError("Expected kind: definition or theorem")
+def validate_prompt(kind, question, *, source_language=None, target_language=None):
+    """Validate a recall prompt, not the truth or teaching quality of its answer."""
     q = question.strip()
-    if not q.startswith(("What ", "How ", "Which ", "On which ")) or not q.endswith("?"):
-        raise ValueError("Use a direct definition or theorem question")
-    if "![" in q or "..." in q or re.search(
+    if kind == "translation":
+        language_tag = re.compile(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*")
+        if (not isinstance(source_language, str) or not isinstance(target_language, str)
+                or not language_tag.fullmatch(source_language)
+                or not language_tag.fullmatch(target_language)
+                or source_language.casefold() == target_language.casefold()):
+            raise ValueError("A translation needs two distinct language tags")
+        if not q.startswith(("Translate ", "What is ")) or len(q.split()) < 2:
+            raise ValueError("Use a direct translation prompt")
+    elif kind in ("definition", "theorem"):
+        if not q.startswith(("What ", "How ", "Which ", "On which ")) or not q.endswith("?"):
+            raise ValueError("Use a direct definition or theorem question")
+    else:
+        raise ValueError("Expected kind: translation, definition or theorem")
+    if "![" in q or "..." in q or (kind != "translation" and re.search(
             r"\b(calculate|evaluate|solve|compute|derive|prove|fill in|shown below|from the diagram|would you)\b",
-            q, re.IGNORECASE):
+            q, re.IGNORECASE)):
         raise ValueError("No exercises or image prompts")
 
 
@@ -66,7 +77,8 @@ def export(folder, *, order=None, terms=None, gloss=None):
             ) or not q.strip() or not a.strip():
                 raise ValueError("Expected # Question and # Answer with content")
             if order:
-                validate_prompt(meta.get("kind"), q)
+                validate_prompt(meta.get("kind"), q, source_language=meta.get("source_language"),
+                                target_language=meta.get("target_language"))
                 tags.append("kind::" + meta["kind"])
                 tags.append("path::" + order[path])
             back = render(a)
@@ -76,3 +88,50 @@ def export(folder, *, order=None, terms=None, gloss=None):
         except (ValueError, KeyError, TypeError, yaml.YAMLError, subprocess.CalledProcessError) as exc:
             raise ValueError(f"{path}: {exc}") from exc
     return out.getvalue(), len(seen)
+
+
+def export_bank(bank, *, deck_namespace, prerequisite_ids=()):
+    """Build portable Anki TSV for declarative OSBLP cards.
+
+    This is a new-deck adapter. Do not use it to migrate UUID-backed existing
+    decks; export() keeps those note identifiers and rendering unchanged.
+    The namespace must be stable for repeated exports of the same card bank.
+    """
+    import html
+    from uuid import uuid5
+    from .content import validate_flashcards
+
+    namespace = UUID(str(deck_namespace))
+    validate_flashcards(bank, prerequisite_ids=prerequisite_ids)
+    rows = bank["cards"] if isinstance(bank, dict) else bank
+    out = io.StringIO()
+    out.write("#separator:Tab\n#html:true\n#notetype:GitNote\n#tags column:4\n")
+    out.write("#columns:UUID\tQuestion\tAnswer\tTags\n")
+    writer = csv.writer(out, delimiter="\t", lineterminator="\n")
+
+    def field(value):
+        return "<br>".join(html.escape(line.replace("\t", " ")) for line in value.splitlines())
+
+    for card in rows:
+        direction = ""
+        if card.get("sourceLanguage") and card.get("targetLanguage"):
+            direction = f" lang::{card['sourceLanguage']}::{card['targetLanguage']}"
+        writer.writerow([str(uuid5(namespace, card["id"])), field(card["front"]),
+                         field(card["back"]), "kind::" + card["kind"] + direction])
+    return out.getvalue(), len(rows)
+
+
+if __name__ == "__main__":
+    import argparse
+    import json
+    from pathlib import Path
+    import sys
+
+    parser = argparse.ArgumentParser(description="Export a public OSBLP card bank as UTF-8 Anki TSV")
+    parser.add_argument("bank", type=Path)
+    parser.add_argument("--namespace", required=True, help="Stable deck UUID; reuse it for subsequent exports")
+    parser.add_argument("--prerequisite", action="append", default=[], help="Known external lesson ID (repeatable)")
+    args = parser.parse_args()
+    content, _ = export_bank(json.loads(args.bank.read_text(encoding="utf-8")),
+                             deck_namespace=args.namespace, prerequisite_ids=args.prerequisite)
+    sys.stdout.write(content)

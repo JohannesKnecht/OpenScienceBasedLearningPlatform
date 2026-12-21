@@ -3,9 +3,13 @@
 import argparse
 import json
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 CURRICULUM = ROOT / "frontend/src/content/curriculum.json"
+sys.path.insert(0, str(ROOT / "python"))
+from osblp.content import validate_course, validate_flashcards  # noqa: E402
+
 COURSES = [
     (
         "programming-basics", "Programming Basics",
@@ -21,7 +25,7 @@ COURSES = [
         [("software-basics", "Test, debug and change code", "software-development.json")],
     ),
 ]
-TRACK = "software-demo"
+TRACK = "software-development"
 
 
 def read_module(filename):
@@ -73,23 +77,31 @@ def build():
             "id": TRACK, "title": "Programming and software development",
             "tagline": "From reading Python to making reliable changes",
             "description": "Original, mobile-first introductory teaching.",
-            "courseIds": [c[0] for c in COURSES], "tags": ["demo", "programming"],
+            "courseIds": [c[0] for c in COURSES], "tags": ["programming"],
         }],
         "courses": [], "modules": [], "lessons": [], "skills": [], "assessments": [], "reviews": [],
         "xp": {"events": {"diagnosticComplete": 10, "lessonComplete": 10, "skillMastery": 5, "reviewSuccess": 4}},
     }
     diagnostics = []
     seen = set()
-    prompts = set()
-    prereqs = {}
+    banks = {filename: read_module(filename) for _, _, _, modules in COURSES
+             for _, _, filename in modules}
+    authored = [row for rows in banks.values() for row in rows]
+    validate_course(authored)
+    validate_flashcards(
+        json.loads((ROOT / "content/flashcards.json").read_text(encoding="utf-8")),
+        prerequisite_ids=[row["id"] for row in authored],
+    )
+    prompts = {normalize_prompt(question["prompt"]) for row in authored
+               for question in [*row["practice"], row["review"], row["diagnostic"]]}
     for course_id, course_title, description, modules in COURSES:
         result["courses"].append({
             "id": course_id, "trackId": TRACK, "title": course_title, "tagline": description,
             "description": description, "moduleIds": [m[0] for m in modules],
-            "entryAssessmentId": "demo-diagnostic", "dailyXpGoal": 20, "weeklyStudyDays": 5,
+            "entryAssessmentId": "programming-placement", "dailyXpGoal": 20, "weeklyStudyDays": 5,
         })
         for module_id, module_title, filename in modules:
-            rows = read_module(filename)
+            rows = banks[filename]
             keys = [row["id"] for row in rows]
             result["modules"].append({
                 "id": module_id, "courseId": course_id, "badge": f"{len(result['modules']) + 1:02}",
@@ -104,25 +116,12 @@ def build():
                 if not set(parents) <= seen:
                     raise ValueError(f"{key}: teach prerequisites first, missing {set(parents) - seen}")
                 seen.add(key)
-                prereqs[key] = set(parents)
-                if len(row["practice"]) < 3 or len(row["example"]["steps"]) < 2:
-                    raise ValueError(f"{key}: need three practice variants and a worked reasoning example")
-                if not row["definitions"] or not row["explanation"] or not row["introduction"].strip():
-                    raise ValueError(f"{key}: missing original teaching material")
-                if not row["source"]["url"].startswith("https://"):
-                    raise ValueError(f"{key}: add an HTTPS background source")
-                for q in [*row["practice"], row["review"], row["diagnostic"]]:
-                    normalized = normalize_prompt(q["prompt"])
-                    if normalized in prompts:
-                        raise ValueError(f"{key}: reused a prompt verbatim")
-                    prompts.add(normalized)
-
                 check_id, review_id, review_ass = f"{key}-check", f"{key}-review", f"{key}-review-check"
                 result["skills"].append({
                     "id": key, "title": row["title"], "description": row["objective"],
                     "prerequisiteSkillIds": parents, "lessonIds": [key],
                     "masteryAssessmentIds": [check_id], "reviewIds": [review_id],
-                    "metadata": {"domain": course_id, "difficulty": 1, "tags": ["demo"]},
+                    "metadata": {"domain": course_id, "difficulty": 1, "tags": ["programming"]},
                 })
                 result["lessons"].append({
                     "id": key, "moduleId": module_id, "title": row["title"],
@@ -149,19 +148,12 @@ def build():
                                           "assessmentId": review_ass, "initialIntervalDays": 2})
                 diagnostics.append(item(key, "diagnostic", row["diagnostic"], i+2))
 
-    # Catch redundant direct edges; a transitive prerequisite already gates the learner.
-    closure = {}
-    for node, parents in prereqs.items():
-        reachable = set().union(*(closure[p] for p in parents)) if parents else set()
-        if parents & reachable:
-            raise ValueError(f"{node}: redundant prerequisite {parents & reachable}")
-        closure[node] = parents | reachable
     warmup = json.loads((ROOT / "content" / "warmup.json").read_text(encoding="utf-8"))
     if normalize_prompt(warmup["prompt"]) in prompts:
         raise ValueError("Warm-up must be independent of mastery, review and placement items")
     result["warmup"] = item("assignment", "warmup", warmup, 0)
     result["assessments"].insert(0, assessment(
-        "demo-diagnostic", "diagnostic", "Optional programming placement",
+        "programming-placement", "diagnostic", "Optional programming placement",
         "Answer only what you already know. Leave unfamiliar questions blank.", diagnostics, 1,
     ))
     return result

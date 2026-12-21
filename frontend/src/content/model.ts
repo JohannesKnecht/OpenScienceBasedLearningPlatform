@@ -139,7 +139,7 @@ export interface CurriculumDocument {
     defaultLocale: string
     contributionModel: string
   }
-  warmup: AssessmentItem
+  warmup?: AssessmentItem
   tracks: Track[]
   courses: Course[]
   modules: Module[]

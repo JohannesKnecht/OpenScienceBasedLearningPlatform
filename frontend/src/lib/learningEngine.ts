@@ -1,0 +1,581 @@
+import { computed, reactive } from 'vue'
+import type { CurriculumCatalog } from '../content/catalog'
+import type { AssessmentRunResult, LessonState, SkillState } from '../content/model'
+
+export interface SkillProgress {
+  state: SkillState
+  masteryCount: number
+  masteryAchievedAt: string | null
+  reviewDueAt: string | null
+  reviewCount: number
+  lastAssessedAt: string | null
+}
+
+export interface AssessmentProgress {
+  attempts: number
+  lastScore: number
+  passed: boolean
+  lastAttemptedAt: string | null
+}
+
+export interface LearningProgress {
+  xp: number
+  streak: number
+  lastActiveDate: string | null
+  lastLessonId: string | null
+  targetLessonIds: string[]
+  diagnosticCompleted: boolean
+  diagnosticSkipped: boolean
+  skillProgress: Record<string, SkillProgress>
+  assessmentProgress: Record<string, AssessmentProgress>
+}
+
+const STORAGE_KEY = 'osblp.learning.progress.v1'
+const LEGACY_KEY = 'osblp-software-demo-progress-v1'
+const LEGACY_PLACEMENT = 'demo-diagnostic'
+
+const defaultProgress: LearningProgress = {
+  xp: 0,
+  streak: 0,
+  lastActiveDate: null,
+  lastLessonId: null,
+  targetLessonIds: [],
+  diagnosticCompleted: false,
+  diagnosticSkipped: false,
+  skillProgress: {},
+  assessmentProgress: {},
+}
+
+/** Local state boundary. A downstream app can hydrate from its own service and
+ * persist to an outbox/cache. A successful call does not imply server receipt. */
+export interface LearningPersistence {
+  load(): Partial<LearningProgress> | null
+  save(snapshot: LearningProgress): void
+}
+
+export function browserLearningPersistence(
+  storage: () => Storage = () => window.localStorage,
+): LearningPersistence {
+  let memory: LearningProgress | null = null
+  return {
+    load() {
+      try {
+        const source = storage()
+        const raw = source.getItem(STORAGE_KEY) ?? source.getItem(LEGACY_KEY)
+        return raw ? (JSON.parse(raw) as Partial<LearningProgress>) : memory
+      } catch {
+        return memory
+      }
+    },
+    save(snapshot) {
+      memory = snapshot
+      try {
+        storage().setItem(STORAGE_KEY, JSON.stringify(snapshot))
+      } catch {
+        /* local browser storage may be unavailable */
+      }
+    },
+  }
+}
+
+export function createLearningProgress(
+  catalog: CurriculumCatalog,
+  persistence: LearningPersistence,
+) {
+  const {
+    allLessons,
+    allSkills,
+    getAssessment,
+    getLesson,
+    getLessonGraphPathLessonIds,
+    getReviewForSkill,
+    getReviewAssessmentForSkill,
+    getSkill,
+    primaryEntryAssessment,
+    xpConfig,
+  } = catalog
+
+  function createDefaultSkillProgress(): SkillProgress {
+    return {
+      state: 'not_started',
+      masteryCount: 0,
+      masteryAchievedAt: null,
+      reviewDueAt: null,
+      reviewCount: 0,
+      lastAssessedAt: null,
+    }
+  }
+
+  function loadProgress(): LearningProgress {
+    const stored = persistence.load()
+    if (!stored) return structuredClone(defaultProgress)
+    const parsed = structuredClone(stored)
+    const assessmentProgress = parsed.assessmentProgress ?? {}
+    if (
+      primaryEntryAssessment?.id &&
+      assessmentProgress[LEGACY_PLACEMENT] &&
+      !assessmentProgress[primaryEntryAssessment.id]
+    ) {
+      assessmentProgress[primaryEntryAssessment.id] = assessmentProgress[LEGACY_PLACEMENT]
+    }
+    return {
+      ...structuredClone(defaultProgress),
+      ...parsed,
+      targetLessonIds: parsed.targetLessonIds?.filter((id) => getLesson(id)) ?? [],
+      skillProgress: parsed.skillProgress ?? {},
+      assessmentProgress,
+    }
+  }
+
+  const progressState = reactive<LearningProgress>(loadProgress())
+
+  function persist(): void {
+    persistence.save(JSON.parse(JSON.stringify(progressState)) as LearningProgress)
+  }
+
+  function getSkillProgressRecord(skillId: string): SkillProgress {
+    if (!progressState.skillProgress[skillId]) {
+      progressState.skillProgress[skillId] = createDefaultSkillProgress()
+    }
+
+    return progressState.skillProgress[skillId]
+  }
+
+  function getTodayKey(): string {
+    return new Date().toISOString().slice(0, 10)
+  }
+
+  function markActiveDay(): void {
+    const today = getTodayKey()
+
+    if (!progressState.lastActiveDate) {
+      progressState.lastActiveDate = today
+      progressState.streak = 1
+      return
+    }
+
+    if (progressState.lastActiveDate === today) {
+      return
+    }
+
+    const previous = new Date(`${progressState.lastActiveDate}T00:00:00Z`)
+    const current = new Date(`${today}T00:00:00Z`)
+    const dayDifference = Math.round((current.getTime() - previous.getTime()) / 86400000)
+
+    progressState.streak = dayDifference === 1 ? progressState.streak + 1 : 1
+    progressState.lastActiveDate = today
+  }
+
+  function addXp(amount: number): void {
+    progressState.xp += amount
+  }
+
+  function scheduleReview(skillId: string, multiplier = 1): void {
+    const review = getReviewForSkill(skillId)
+    const record = getSkillProgressRecord(skillId)
+    const intervalDays = Math.max(1, Math.round((review?.initialIntervalDays ?? 2) * multiplier))
+    const dueDate = new Date()
+    dueDate.setDate(dueDate.getDate() + intervalDays)
+    record.reviewDueAt = dueDate.toISOString()
+  }
+
+  function markSkillMastered(skillId: string): void {
+    const record = getSkillProgressRecord(skillId)
+    const wasMastered = record.state === 'mastered'
+
+    record.state = 'mastered'
+    record.masteryAchievedAt = new Date().toISOString()
+    record.lastAssessedAt = new Date().toISOString()
+    record.masteryCount += 1
+    scheduleReview(skillId, 1 + record.reviewCount)
+
+    if (!wasMastered) {
+      addXp(xpConfig.events.skillMastery)
+    }
+  }
+
+  function markSkillLearning(skillId: string): void {
+    const record = getSkillProgressRecord(skillId)
+    if (record.state !== 'mastered') {
+      record.state = 'learning'
+    }
+
+    record.lastAssessedAt = new Date().toISOString()
+  }
+
+  function isSkillMastered(skillId: string): boolean {
+    return getSkillProgressRecord(skillId).state === 'mastered'
+  }
+
+  function isSkillUnlocked(skillId: string): boolean {
+    const skill = getSkill(skillId)
+    return skill ? skill.prerequisiteSkillIds.every(isSkillMastered) : false
+  }
+
+  function isLessonUnlocked(lessonId: string): boolean {
+    const lesson = getLesson(lessonId)
+    return lesson ? lesson.prerequisiteSkillIds.every(isSkillMastered) : false
+  }
+
+  function getLessonState(lessonId: string): LessonState {
+    const lesson = getLesson(lessonId)
+    if (!lesson) {
+      return 'locked'
+    }
+
+    if (lesson.skillIds.every(isSkillMastered)) {
+      return 'mastered'
+    }
+
+    if (!isLessonUnlocked(lessonId)) {
+      return 'locked'
+    }
+
+    if (lesson.skillIds.some((skillId) => getSkillProgressRecord(skillId).state === 'learning')) {
+      return 'learning'
+    }
+
+    return 'ready'
+  }
+
+  function initializeSkillRecords(): void {
+    allSkills.forEach((skill) => {
+      getSkillProgressRecord(skill.id)
+    })
+  }
+
+  initializeSkillRecords()
+
+  const entryAssessment = primaryEntryAssessment
+  const targetLessonIds = computed(() =>
+    progressState.targetLessonIds.filter((lessonId) => getLesson(lessonId)),
+  )
+  const targetLessons = computed(() =>
+    targetLessonIds.value
+      .map((lessonId) => getLesson(lessonId))
+      .filter((lesson): lesson is NonNullable<typeof lesson> => lesson !== undefined),
+  )
+  const targetPathLessonIds = computed(() => getLessonGraphPathLessonIds(targetLessonIds.value))
+  const targetPathLessons = computed(() =>
+    targetPathLessonIds.value
+      .map((lessonId) => getLesson(lessonId))
+      .filter((lesson): lesson is NonNullable<typeof lesson> => lesson !== undefined),
+  )
+
+  const masteredSkillCount = computed(
+    () => allSkills.filter((skill) => isSkillMastered(skill.id)).length,
+  )
+
+  const completedLessonCount = computed(
+    () => allLessons.filter((lesson) => getLessonState(lesson.id) === 'mastered').length,
+  )
+
+  const completionPercentage = computed(() =>
+    allSkills.length === 0 ? 0 : Math.round((masteredSkillCount.value / allSkills.length) * 100),
+  )
+
+  const targetPathCompletedLessonCount = computed(
+    () =>
+      targetPathLessons.value.filter((lesson) => getLessonState(lesson.id) === 'mastered').length,
+  )
+
+  const targetPathTotalLessonCount = computed(() => targetPathLessons.value.length)
+
+  const targetPathCompletionPercentage = computed(() =>
+    targetPathTotalLessonCount.value === 0
+      ? 0
+      : Math.round((targetPathCompletedLessonCount.value / targetPathTotalLessonCount.value) * 100),
+  )
+
+  const dueReviewSkillIds = computed(() => {
+    const now = Date.now()
+
+    return allSkills
+      .filter((skill) => {
+        const record = getSkillProgressRecord(skill.id)
+        return record.reviewDueAt !== null && new Date(record.reviewDueAt).getTime() <= now
+      })
+      .map((skill) => skill.id)
+  })
+
+  const dueReviewAssessments = computed(() =>
+    dueReviewSkillIds.value.map((skillId) => getReviewAssessmentForSkill(skillId)).filter(Boolean),
+  )
+
+  const continueLesson = computed(() => {
+    if (progressState.lastLessonId) {
+      return getLesson(progressState.lastLessonId) ?? null
+    }
+
+    return (
+      allLessons.find((lesson) => getLessonState(lesson.id) === 'ready') ?? allLessons[0] ?? null
+    )
+  })
+
+  const nextRecommendedAction = computed(() => {
+    if (dueReviewAssessments.value.length > 0) {
+      return {
+        type: 'review' as const,
+        title: 'Review is due',
+        description: `${dueReviewAssessments.value.length} skill review${dueReviewAssessments.value.length === 1 ? '' : 's'} are ready.`,
+        route: '/learn',
+      }
+    }
+
+    if (targetLessonIds.value.length === 0) {
+      return {
+        type: 'target' as const,
+        title: 'Choose target lessons',
+        description:
+          'Pick one or more lesson nodes from the graph so the system can build a path toward them.',
+        route: '/graph',
+      }
+    }
+
+    if (!progressState.diagnosticCompleted && !progressState.diagnosticSkipped && entryAssessment) {
+      return {
+        type: 'diagnostic' as const,
+        title: 'Run the entry diagnostic',
+        description: 'Place the learner before working toward the selected target nodes.',
+        route: '/diagnostic',
+      }
+    }
+
+    const nextTargetLesson = targetPathLessons.value.find((lesson) => {
+      const state = getLessonState(lesson.id)
+      return state === 'ready' || state === 'learning'
+    })
+
+    if (nextTargetLesson) {
+      return {
+        type: 'lesson' as const,
+        title: nextTargetLesson.title,
+        description: nextTargetLesson.summary,
+        route: `/learn/${nextTargetLesson.id}`,
+      }
+    }
+
+    if (targetPathLessons.value.length > 0) {
+      return {
+        type: 'complete' as const,
+        title: 'Target path completed',
+        description:
+          'All lessons required for the selected target nodes are mastered. Pick another target to continue.',
+        route: '/graph',
+      }
+    }
+
+    const nextLesson = allLessons.find((lesson) => {
+      const state = getLessonState(lesson.id)
+      return state === 'ready' || state === 'learning'
+    })
+
+    if (nextLesson) {
+      return {
+        type: 'lesson' as const,
+        title: nextLesson.title,
+        description: nextLesson.summary,
+        route: `/learn/${nextLesson.id}`,
+      }
+    }
+
+    return {
+      type: 'complete' as const,
+      title: 'All available lessons completed',
+      description:
+        'Keep reviews clear to retain the mastered skills, or add more lesson nodes to the curriculum.',
+      route: '/learn',
+    }
+  })
+
+  function setTargetLesson(lessonId: string): void {
+    if (!getLesson(lessonId) || progressState.targetLessonIds.includes(lessonId)) {
+      return
+    }
+
+    progressState.targetLessonIds.push(lessonId)
+    persist()
+  }
+
+  function removeTargetLesson(lessonId: string): void {
+    progressState.targetLessonIds = progressState.targetLessonIds.filter(
+      (targetLessonId) => targetLessonId !== lessonId,
+    )
+    persist()
+  }
+
+  function clearTargetLessons(): void {
+    progressState.targetLessonIds = []
+    persist()
+  }
+
+  function isTargetLesson(lessonId: string): boolean {
+    return progressState.targetLessonIds.includes(lessonId)
+  }
+
+  function touchLesson(lessonId: string): void {
+    progressState.lastLessonId = lessonId
+    persist()
+  }
+
+  function completeAssessment(assessmentId: string, result: AssessmentRunResult): void {
+    const assessment = getAssessment(assessmentId)
+    if (!assessment) {
+      return
+    }
+
+    if (assessment.type === 'lesson-check') {
+      const required = assessment.passRule.minCorrect
+      const proof = result.itemResults.slice(-required)
+      const known = new Map(assessment.items.map((item) => [item.id, item.skillId]))
+      if (
+        result.passed &&
+        (proof.length !== required ||
+          new Set(proof.map((item) => item.itemId)).size !== required ||
+          !proof.every((item) => item.correct && known.get(item.itemId) === item.skillId))
+      )
+        return
+      if (assessment.lessonId && !isLessonUnlocked(assessment.lessonId)) return
+    }
+
+    const previous = progressState.assessmentProgress[assessmentId]
+    const firstPassingAttempt = !previous?.passed && result.passed
+
+    progressState.assessmentProgress[assessmentId] = {
+      attempts: (previous?.attempts ?? 0) + 1,
+      lastScore: result.correctCount,
+      passed: result.passed,
+      lastAttemptedAt: new Date().toISOString(),
+    }
+
+    result.itemResults.forEach((itemResult) => {
+      if (itemResult.correct) {
+        getSkillProgressRecord(itemResult.skillId).lastAssessedAt = new Date().toISOString()
+      }
+    })
+
+    if (assessment.type === 'diagnostic') {
+      progressState.diagnosticCompleted = true
+
+      result.itemResults.forEach((itemResult) => {
+        if (itemResult.correct) {
+          if (!isSkillMastered(itemResult.skillId)) markSkillMastered(itemResult.skillId)
+        }
+      })
+
+      if (!previous) {
+        addXp(xpConfig.events.diagnosticComplete)
+      }
+
+      markActiveDay()
+      persist()
+      return
+    }
+
+    if (assessment.type === 'lesson-check') {
+      if (assessment.lessonId) {
+        progressState.lastLessonId = assessment.lessonId
+      }
+
+      if (result.passed) {
+        if (firstPassingAttempt) {
+          addXp(xpConfig.events.lessonComplete)
+        }
+
+        assessment.skillIds.forEach((skillId) => {
+          markSkillMastered(skillId)
+        })
+      } else {
+        assessment.skillIds.forEach((skillId) => {
+          markSkillLearning(skillId)
+        })
+      }
+
+      markActiveDay()
+      persist()
+      return
+    }
+
+    if (assessment.type === 'review') {
+      if (result.passed) {
+        assessment.skillIds.forEach((skillId) => {
+          const record = getSkillProgressRecord(skillId)
+          record.state = 'mastered'
+          record.reviewCount += 1
+          record.lastAssessedAt = new Date().toISOString()
+          scheduleReview(skillId, 1 + record.reviewCount)
+        })
+
+        addXp(xpConfig.events.reviewSuccess * assessment.skillIds.length)
+      } else {
+        assessment.skillIds.forEach((skillId) => {
+          const record = getSkillProgressRecord(skillId)
+          record.state = 'learning'
+          record.reviewDueAt = new Date().toISOString()
+          record.lastAssessedAt = new Date().toISOString()
+        })
+      }
+
+      markActiveDay()
+      persist()
+    }
+  }
+
+  function skipDiagnostic(): void {
+    progressState.diagnosticSkipped = true
+    persist()
+  }
+
+  function postponeReview(skillId: string): void {
+    if (!getReviewForSkill(skillId) || !getSkillProgressRecord(skillId).reviewDueAt) return
+    const tomorrow = new Date()
+    tomorrow.setDate(tomorrow.getDate() + 1)
+    getSkillProgressRecord(skillId).reviewDueAt = tomorrow.toISOString()
+    persist()
+  }
+
+  function resetProgress(): void {
+    progressState.xp = 0
+    progressState.streak = 0
+    progressState.lastActiveDate = null
+    progressState.lastLessonId = null
+    progressState.targetLessonIds = []
+    progressState.diagnosticCompleted = false
+    progressState.diagnosticSkipped = false
+    progressState.skillProgress = {}
+    progressState.assessmentProgress = {}
+    initializeSkillRecords()
+    persist()
+  }
+
+  return {
+    progressState,
+    completionPercentage,
+    targetLessonIds,
+    targetLessons,
+    targetPathLessonIds,
+    targetPathLessons,
+    targetPathCompletedLessonCount,
+    targetPathTotalLessonCount,
+    targetPathCompletionPercentage,
+    completedLessonCount,
+    masteredSkillCount,
+    dueReviewSkillIds,
+    dueReviewAssessments,
+    continueLesson,
+    nextRecommendedAction,
+    setTargetLesson,
+    removeTargetLesson,
+    clearTargetLessons,
+    isTargetLesson,
+    touchLesson,
+    completeAssessment,
+    skipDiagnostic,
+    postponeReview,
+    resetProgress,
+    isSkillMastered,
+    isSkillUnlocked,
+    isLessonUnlocked,
+    getLessonState,
+  }
+}

@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest'
 import router from '../index'
 
 describe('router', () => {
-  it('has 9 routes', () => {
-    expect(router.getRoutes()).toHaveLength(9)
+  it('has 10 routes', () => {
+    expect(router.getRoutes()).toHaveLength(10)
   })
 
   it('redirects / to /learn', () => {
@@ -14,6 +14,11 @@ describe('router', () => {
   it('has a learn overview route at /learn', () => {
     const route = router.getRoutes().find((item) => item.path === '/learn')
     expect(route?.name).toBe('learn')
+  })
+
+  it('keeps Flashcards under Learn and separate from lesson detail', () => {
+    expect(router.resolve('/learn/cards').name).toBe('flashcards')
+    expect(router.resolve('/learn/assignment').name).toBe('lesson')
   })
 
   it('has a graph route at /graph', () => {

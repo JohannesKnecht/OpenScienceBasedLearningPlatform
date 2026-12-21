@@ -16,6 +16,11 @@ const router = createRouter({
       component: LearnOverviewView,
     },
     {
+      path: '/learn/cards',
+      name: 'flashcards',
+      component: () => import('../views/FlashcardsView.vue'),
+    },
+    {
       path: '/graph',
       name: 'graph',
       component: GraphView,

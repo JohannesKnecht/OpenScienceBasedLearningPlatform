@@ -48,7 +48,7 @@ describe('useLearningProgress', () => {
   it('diagnostic credits only direct answers and does not undo known material', () => {
     const p = useLearningProgress()
     p.completeAssessment('assignment-check', proof('assignment'))
-    p.completeAssessment('demo-diagnostic', {
+    p.completeAssessment('programming-placement', {
       passed: true,
       totalCount: 2,
       correctCount: 1,

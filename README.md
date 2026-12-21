@@ -1,8 +1,8 @@
 # OpenScienceBasedLearningPlatform
 
-An open-source learning platform that connects **knowledge graphs, mastery learning, active recall and spaced repetition**. The public demo covers Python programming and basic software development. The same approach can support any subject where new ideas build on earlier ones.
+An open-source learning platform that connects **knowledge graphs, mastery learning, active recall and spaced repetition**. The first courses cover Python programming and basic software development. The same approach can support any subject where new ideas build on earlier ones.
 
-[Try the public demo](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/)
+[Open OSBLP](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/) · [Study flashcards](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn/cards)
 
 ## Why this helps you learn
 
@@ -40,7 +40,7 @@ These findings inform the design. The effectiveness of this particular graph, as
 
 ### How authors can check a learning path
 
-The [Python tools](python/) check for missing links, circular dependencies and selected terms or mathematical symbols used without a prerequisite. The optional English and German NLP tools flag vocabulary for review. Authors decide whether a term needs an earlier lesson, a local explanation or an explicit background assumption. These tools run separately from the browser prototype.
+The [Python tools](python/) check for missing links, circular dependencies and selected terms or mathematical symbols used without a prerequisite. The optional English and German NLP tools flag vocabulary for review. Authors decide whether a term needs an earlier lesson, a local explanation or an explicit background assumption. Those authoring checks run before the platform is built.
 
 ## What you can learn
 
@@ -64,17 +64,28 @@ To write and run the capstone, use Python 3 from a terminal; the project brief
 gives test cases and a reference solution. App questions check specific
 decisions, not a complete program you wrote elsewhere.
 
+The Flashcards study mode is separate from lessons: recall an answer before
+revealing it, then rate it for the next review. Translations, definitions and
+theorems are supported, and card ratings do not count as lesson mastery.
+
 Progress is saved in this browser. Public lessons are original and link to
 background references; no private course content is included.
+
+## Put your own learning app on OSBLP
+
+Public courses and browser storage are defaults, not restrictions. OSBLP owns
+the prerequisite, authoring, course and flashcard logic. Private deployments
+can supply more content, an account-scoped store or an Anki adapter without
+copying private data into this repo. See the [integration contracts](docs/platform-core.md).
 
 ## Repository map
 
 | Path | Purpose |
 | --- | --- |
-| [`frontend/`](frontend/) | Browser demo: lessons, skill graph, assessment and local progress |
+| [`frontend/`](frontend/) | Browser platform: lessons, skill graph, assessment and local progress |
 | [`python/`](python/) | Standalone prerequisite audits and learning-content utilities |
 | [`content/`](content/) | Authored courses, definitions, examples and question banks |
-| [`scripts/generate-demo.py`](scripts/generate-demo.py) | Validates and compiles the authored courses |
+| [`scripts/build-curriculum.py`](scripts/build-curriculum.py) | Validates and compiles the authored courses |
 | [`docs/`](docs/) | Content schema and curriculum workflow |
 
 ## Run locally
@@ -89,7 +100,7 @@ npm run dev
 
 Run `npm run check` in `frontend/` to check the generated curriculum, type-check, build and run the frontend tests. To regenerate the curriculum after edits, run `npm run content:generate`.
 
-The generated demo content lives at `frontend/src/content/curriculum.json`. To edit it, start from the banks in `content/` and see the [curriculum workflow](docs/curriculum-workflow.md).
+The compiled curriculum lives at `frontend/src/content/curriculum.json`. To edit it, start from the banks in `content/` and see the [curriculum workflow](docs/curriculum-workflow.md).
 
 ## Reuse the Python tools
 
@@ -98,7 +109,7 @@ python -m pip install ./python
 python -m unittest discover -s python
 ```
 
-The [Python package](python/) is separate from the demo. A private application can reuse its checks and exporters without sharing its curriculum or learner data.
+The [Python core](python/) owns prerequisite validation, authoring checks and Anki note rendering. Its consumers supply their own content and storage.
 
 ## Publishing
 

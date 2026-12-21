@@ -27,7 +27,7 @@ async function open(path: string) {
   return { wrapper: mount(App, { global: { plugins: [router] } }), router }
 }
 
-describe('public demo workspace', () => {
+describe('learning workspace', () => {
   beforeEach(() => {
     window.localStorage.clear()
     useLearningProgress().resetProgress()
@@ -38,7 +38,7 @@ describe('public demo workspace', () => {
     expect(router.currentRoute.value.path).toBe('/learn')
     expect(
       wrapper
-        .get('nav')
+        .get('nav[aria-label="Primary navigation"]')
         .findAll('a')
         .map((link) => link.get('span:last-child').text()),
     ).toEqual(['Learn', 'Graph'])

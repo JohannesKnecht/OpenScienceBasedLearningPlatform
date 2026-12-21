@@ -57,7 +57,10 @@ export function validateCurriculum(document: CurriculumDocument): void {
   assertUniqueIds(document.lessons, 'lesson')
   assertUniqueIds(document.assessments, 'assessment')
   assertUniqueIds(
-    [document.warmup, ...document.assessments.flatMap((assessment) => assessment.items)],
+    [
+      ...(document.warmup ? [document.warmup] : []),
+      ...document.assessments.flatMap((assessment) => assessment.items),
+    ],
     'question',
   )
   assertUniqueIds(document.reviews, 'review')

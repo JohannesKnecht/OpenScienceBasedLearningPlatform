@@ -68,17 +68,19 @@ function hideReviews(): void {
 
 const confirmReset = ref(false)
 const quickResult = ref<AssessmentRunResult | null>(null)
-const firstDemoLesson = getLesson('assignment')
-const quickAssessment = {
-  id: 'public-warmup',
-  type: 'lesson-check' as const,
-  title: 'Warm-up',
-  description: 'Try one question without creating an account.',
-  skillIds: ['assignment'],
-  items: [curriculum.warmup],
-  passRule: { minCorrect: 1 },
-  metadata: { difficulty: 1, calculatorAllowed: false },
-}
+const firstLesson = getLesson('assignment')
+const quickAssessment = curriculum.warmup
+  ? {
+      id: 'public-warmup',
+      type: 'lesson-check' as const,
+      title: 'Warm-up',
+      description: 'Try one question without creating an account.',
+      skillIds: ['assignment'],
+      items: [curriculum.warmup],
+      passRule: { minCorrect: 1 },
+      metadata: { difficulty: 1, calculatorAllowed: false },
+    }
+  : null
 const showQuickStart = computed(
   () =>
     quickResult.value ||
@@ -165,14 +167,14 @@ function reset(): void {
       />
     </div>
     <article
-      v-else-if="showQuickStart && firstDemoLesson && quickAssessment"
+      v-else-if="showQuickStart && firstLesson && quickAssessment"
       class="quick-start panel"
       aria-labelledby="quick-start"
     >
       <div class="quick-intro">
         <div>
           <p class="eyebrow">Try a mini-lesson · about 1 min</p>
-          <h2 id="quick-start">{{ firstDemoLesson.title }}</h2>
+          <h2 id="quick-start">{{ firstLesson.title }}</h2>
           <p>
             <code>points = 2</code> gives a value the name <strong>points</strong>. In
             <code>points = points + 1</code>, Python reads the old value first, adds 1, and stores
@@ -225,7 +227,7 @@ function reset(): void {
         <p class="stat-number">
           {{ masteredSkillCount }}<span> / {{ allSkills.length }}</span>
         </p>
-        <p class="muted">Across both demo courses</p>
+        <p class="muted">Across all courses</p>
       </article>
       <article class="panel stat">
         <p class="muted">Reviews due</p>
@@ -255,7 +257,7 @@ function reset(): void {
       <div>
         <div class="section-head">
           <h2>Courses</h2>
-          <span class="muted">Programming demo</span>
+          <span class="muted">Available courses</span>
         </div>
         <div class="panel">
           <article v-for="course in courses" :key="course.id" class="dashboard-row course-row">
