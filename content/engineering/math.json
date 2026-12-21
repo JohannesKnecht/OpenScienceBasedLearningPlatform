@@ -1,0 +1,659 @@
+[
+  {
+    "id": "eng-linear",
+    "title": "Coupled equations",
+    "objective": "Eliminate one unknown and distinguish a unique answer from a redundant or inconsistent constraint.",
+    "prerequisites": [],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Linear System of Equations -- from Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/LinearSystemofEquations.html"
+    },
+    "definitions": [
+      {
+        "term": "Linear system",
+        "meaning": "A collection of equations in the same unknowns with constant coefficients and no products between unknowns."
+      },
+      {
+        "term": "Elimination",
+        "meaning": "Adding a multiple of one equation to another so an unknown cancels."
+      }
+    ],
+    "introduction": "Two instruments report different combinations of the same signals. Can you recover both inputs?",
+    "explanation": [
+      "Align coefficients of one unknown, multiplying every term on both sides by the same nonzero factor. Subtract the matching rows. Solve the surviving equation and substitute back.",
+      "If both variables cancel, 0 = 0 leaves a redundant row and 0 = a nonzero number signals a contradiction. Test any candidate in both original equations."
+    ],
+    "example": {
+      "prompt": "Find x and y if 2x − y = 5 and x + y = 4.",
+      "steps": [
+        "Add the equations to cancel y. Then 3x = 9 gives x = 3.",
+        "Substitute in the sum to get y = 1. Check 2·3 − 1 = 5."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For x + y = 7 and x − y = 1, find x.",
+        "choices": [
+          "4",
+          "3",
+          "8"
+        ],
+        "explanation": "Adding gives 2x = 8. Dividing by two gives 4."
+      },
+      {
+        "prompt": "For 3u − v = 7 and u − v = 1, what is v?",
+        "choices": [
+          "2",
+          "3",
+          "−2"
+        ],
+        "explanation": "Subtract to get 2u = 6, hence u = 3. Then 3 − v = 1."
+      },
+      {
+        "prompt": "What happens with a + b = 3 and 2a + 2b = 7?",
+        "choices": [
+          "No solution",
+          "One solution",
+          "Infinitely many solutions"
+        ],
+        "explanation": "Twice the first sum must equal 6. The second requires 7."
+      }
+    ],
+    "review": {
+      "prompt": "A sensor gives x + 2y = 9 and x + y = 6. Recover x.",
+      "choices": [
+        "3",
+        "6",
+        "9"
+      ],
+      "explanation": "Subtract to get y = 3, then x = 6 − 3."
+    },
+    "diagnostic": {
+      "prompt": "How many real pairs satisfy u − v = 4 and 3u − 3v = 12?",
+      "choices": [
+        "Infinitely many",
+        "Exactly one",
+        "None"
+      ],
+      "explanation": "Dividing by three repeats the first constraint. Each real v gives one u = v + 4."
+    }
+  },
+  {
+    "id": "eng-dot",
+    "title": "Vector projections",
+    "objective": "Calculate the signed contribution of a vector along a chosen direction.",
+    "prerequisites": [],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Dot Product -- from Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/DotProduct.html"
+    },
+    "definitions": [
+      {
+        "term": "Vector",
+        "meaning": "A quantity with components along specified axes."
+      },
+      {
+        "term": "Unit vector",
+        "meaning": "A direction vector of length one."
+      },
+      {
+        "term": "Dot product",
+        "meaning": "The scalar sum of products of corresponding components."
+      }
+    ],
+    "introduction": "A force sensor responds along its own axis. Rotating the sensor changes the reading even if the force stays fixed.",
+    "explanation": [
+      "For a = (x,y) and b = (u,v), a · b = xu + yv. For nonzero vectors this also equals the product of their lengths times the cosine of their included angle.",
+      "Divide a direction b by its length √(u² + v²) before projecting. The result a · (b/length) is negative for an opposing component and zero for a perpendicular one."
+    ],
+    "example": {
+      "prompt": "Project (4,−2) along (3,4).",
+      "steps": [
+        "The direction has length 5, so use (3/5,4/5).",
+        "The signed projection is 12/5 − 8/5 = 0.8."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Find (2,−1) · (3,4).",
+        "choices": [
+          "2",
+          "10",
+          "−2"
+        ],
+        "explanation": "Multiply matching components and add to get 6 − 4 = 2."
+      },
+      {
+        "prompt": "Project (5,7) onto the direction (0,−2).",
+        "choices": [
+          "−7",
+          "−14",
+          "7"
+        ],
+        "explanation": "The direction becomes (0,−1) after normalization. Only the negative vertical component contributes."
+      },
+      {
+        "prompt": "Which vector is perpendicular to (1,2)?",
+        "choices": [
+          "(−2,1)",
+          "(2,1)",
+          "(1,−2)"
+        ],
+        "explanation": "The dot product with (−2,1) is −2 + 2 = 0."
+      }
+    ],
+    "review": {
+      "prompt": "A vector of length 8 makes a 60° angle with a unit axis. Find the projection.",
+      "choices": [
+        "4",
+        "8",
+        "−4"
+      ],
+      "explanation": "Multiply 8 by cos 60° = 1/2."
+    },
+    "diagnostic": {
+      "prompt": "Find the component of (3,4) along the positive x-axis.",
+      "choices": [
+        "3",
+        "4",
+        "5"
+      ],
+      "explanation": "The x-axis unit vector is (1,0), giving 3·1 + 4·0 = 3."
+    }
+  },
+  {
+    "id": "eng-rate",
+    "title": "Instantaneous rates",
+    "objective": "Differentiate a quadratic time trace and interpret the sign and units of its slope.",
+    "prerequisites": [],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Derivative -- from Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Derivative.html"
+    },
+    "definitions": [
+      {
+        "term": "Derivative",
+        "meaning": "The limiting ratio of the change in output to a shrinking change in input, written dy/dt."
+      }
+    ],
+    "introduction": "An average over a whole recording can hide a reversal halfway through. A local slope resolves the direction at a particular instant.",
+    "explanation": [
+      "For y = at² + bt + c, subtract y(t) from y(t+h) and divide by h. The result is 2at + ah + b. Let h approach zero to obtain 2at + b.",
+      "More generally, a power tⁿ contributes n tⁿ⁻¹ for positive integer n. Constants vanish. A second derivative differentiates the slope again. Each time differentiation divides the original unit by seconds."
+    ],
+    "example": {
+      "prompt": "A trace in metres is y = 3t² − 8t + 2 with t in seconds. Find the slope at t = 1.",
+      "steps": [
+        "The slope function is 6t − 8.",
+        "At one second it is −2 m/s. The trace is falling even though its curvature is positive."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Differentiate 2t² + 3t − 7.",
+        "choices": [
+          "4t + 3",
+          "2t + 3",
+          "4t − 4"
+        ],
+        "explanation": "Twice the quadratic coefficient gives 4t, the linear term contributes 3 and the offset vanishes."
+      },
+      {
+        "prompt": "At what t is the slope of t² − 6t zero?",
+        "choices": [
+          "3",
+          "6",
+          "0"
+        ],
+        "explanation": "Solve 2t − 6 = 0. The value 6 is a root of the original function instead."
+      },
+      {
+        "prompt": "What is the second derivative of −5t² + 4?",
+        "choices": [
+          "−10",
+          "−10t",
+          "4"
+        ],
+        "explanation": "The first derivative is −10t. Differentiating once more gives −10."
+      }
+    ],
+    "review": {
+      "prompt": "A trace in volts is 6 − t², with time in seconds. Its slope at t = 2 is …",
+      "choices": [
+        "−4 V/s",
+        "2 V/s",
+        "−2 V/s"
+      ],
+      "explanation": "The derivative is −2t. Insert 2 to get −4 volts per second."
+    },
+    "diagnostic": {
+      "prompt": "Find the instantaneous rate of 4t² at t = 3.",
+      "choices": [
+        "24",
+        "12",
+        "36"
+      ],
+      "explanation": "The rate is 8t, so at t = 3 it is 24. The value of the trace itself is 36."
+    }
+  },
+  {
+    "id": "eng-area",
+    "title": "Signed accumulation",
+    "objective": "Recover a net change by integrating a constant or linear rate with the correct bounds.",
+    "prerequisites": [
+      "eng-rate"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Definite Integral -- from Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/DefiniteIntegral.html"
+    },
+    "definitions": [
+      {
+        "term": "Definite integral",
+        "meaning": "The limit of signed strip areas over an interval, written ∫ₐᵇ f(t) dt."
+      },
+      {
+        "term": "Antiderivative",
+        "meaning": "A function whose derivative gives the integrand."
+      }
+    ],
+    "introduction": "A bidirectional flow counter has lost its total. Its rate history still contains the net change, including the periods of reverse flow.",
+    "explanation": [
+      "Partition time into short pieces. Rate times duration estimates the change in each. For continuous rates, summing and shrinking those pieces gives an integral.",
+      "For a rate at + b use F(t) = at²/2 + bt. Check by differentiation. Subtract F(start) from F(end) and add the initial quantity only if the question asks for the final value."
+    ],
+    "example": {
+      "prompt": "A tank holds 8 L. Its net inflow is 2t − 3 L/s from t = 0 to 2 s. How much remains?",
+      "steps": [
+        "Differentiate F = t² − 3t to confirm the stated rate.",
+        "F(2) − F(0) = −2 L. The final amount is 8 − 2 = 6 L."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Integrate 2t from 1 to 3.",
+        "choices": [
+          "8",
+          "9",
+          "4"
+        ],
+        "explanation": "Use t² at both endpoints. The difference is 9 − 1 = 8."
+      },
+      {
+        "prompt": "A rate is +4 for 2 s then −3 for 2 s. What is the net change?",
+        "choices": [
+          "2",
+          "14",
+          "1"
+        ],
+        "explanation": "The two rectangles contribute +8 and −6. Their sum is 2."
+      },
+      {
+        "prompt": "Which function accumulates 6t + 1 from time zero?",
+        "choices": [
+          "3t² + t",
+          "6t² + 1",
+          "3t + 1"
+        ],
+        "explanation": "Differentiating 3t² + t returns 6t + 1, and its initial value is zero."
+      }
+    ],
+    "review": {
+      "prompt": "An amount starts at 5 and has rate 4t from 0 to 2. Find its final value.",
+      "choices": [
+        "13",
+        "8",
+        "21"
+      ],
+      "explanation": "The change is 2t² evaluated at 2 minus its value at 0, hence 8. Add 5."
+    },
+    "diagnostic": {
+      "prompt": "What is the signed area of t − 1 between 0 and 2?",
+      "choices": [
+        "0",
+        "1",
+        "2"
+      ],
+      "explanation": "The equal triangles below and above zero cancel. Equivalently t²/2 − t is zero at both bounds."
+    }
+  },
+  {
+    "id": "eng-decay",
+    "title": "Exponential relaxation",
+    "objective": "Solve a stable first-order initial value problem and extract a settling time.",
+    "prerequisites": [
+      "eng-rate"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "First-Order Ordinary Differential Equation -- from Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/First-OrderOrdinaryDifferentialEquation.html"
+    },
+    "definitions": [
+      {
+        "term": "Exponential",
+        "meaning": "The function exp(x) = eˣ whose derivative equals itself, where e ≈ 2.718."
+      },
+      {
+        "term": "Time constant",
+        "meaning": "Positive duration τ over which a decaying deviation falls to 1/e of its size."
+      },
+      {
+        "term": "Natural logarithm",
+        "meaning": "The inverse of exp, written ln."
+      }
+    ],
+    "introduction": "A controller removes a fixed fraction of the remaining error per unit time. The closer the output gets to its target, the slower it moves.",
+    "explanation": [
+      "For τ dy/dt + y = B with constant B, subtract equilibrium B. The error z = y − B then satisfies dz/dt = −z/τ. Since d exp(at)/dt = a exp(at), the solution matching y(0) is B + (y(0) − B) exp(−t/τ).",
+      "Check the initial value and substitute the rate into the equation. For a nonzero initial error, a remaining fraction r between 0 and 1 takes −τ ln r. In particular ln 10 ≈ 2.303."
+    ],
+    "example": {
+      "prompt": "Solve 2 dy/dt + y = 9 for y(0) = 3 and find y(2).",
+      "steps": [
+        "Use B = 9 and τ = 2. The initial deviation is −6, so y = 9 − 6 exp(−t/2).",
+        "At t = 2 the deviation is −6/e ≈ −2.21. Thus y ≈ 6.79."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "If 4 dy/dt + y = 7 and y starts at 1, which expression fits?",
+        "choices": [
+          "7 − 6 exp(−t/4)",
+          "1 + 6 exp(−t/4)",
+          "7 − exp(−4t)"
+        ],
+        "explanation": "The equilibrium is 7. The initial deviation is 1 − 7 = −6 and τ is 4."
+      },
+      {
+        "prompt": "A deviation starts at 12 and falls with τ = 3 s. What remains at 6 s?",
+        "choices": [
+          "12/e²",
+          "12/e",
+          "6"
+        ],
+        "explanation": "The elapsed time is two time constants. The factor 1/e acts twice."
+      },
+      {
+        "prompt": "For τ = 2 s, when is 10% of the initial error left? Use ln 10 ≈ 2.30.",
+        "choices": [
+          "4.6 s",
+          "0.2 s",
+          "2.3 s"
+        ],
+        "explanation": "Set exp(−t/2) = 0.1. Taking logarithms gives t = 2 ln 10."
+      }
+    ],
+    "review": {
+      "prompt": "A response is 4 + 8 exp(−t/5). Find its initial slope.",
+      "choices": [
+        "−1.6",
+        "1.6",
+        "−0.8"
+      ],
+      "explanation": "Differentiate to get −(8/5) exp(−t/5). At zero the exponential is 1."
+    },
+    "diagnostic": {
+      "prompt": "For dy/dt = −3(y − 2), find the equilibrium.",
+      "choices": [
+        "2",
+        "−3",
+        "6"
+      ],
+      "explanation": "A constant solution has zero slope, requiring y − 2 = 0."
+    }
+  },
+  {
+    "id": "eng-complex",
+    "title": "Complex arithmetic",
+    "objective": "Compute the magnitude, product and reciprocal of a rectangular complex number.",
+    "prerequisites": [],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Complex Number -- from Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/ComplexNumber.html"
+    },
+    "definitions": [
+      {
+        "term": "Imaginary unit",
+        "meaning": "The engineering symbol j satisfies j² = −1."
+      },
+      {
+        "term": "Complex number",
+        "meaning": "An ordered pair written z = a + jb with real components a and b."
+      },
+      {
+        "term": "Conjugate",
+        "meaning": "The reflection a − jb of a + jb."
+      }
+    ],
+    "introduction": "Add perpendicular signal components one coordinate at a time. Multiplication also encodes a rotation, so treating the two entries as independent scale factors fails.",
+    "explanation": [
+      "Distribute products, replace j² with −1 and collect real and imaginary parts. The magnitude is √(a² + b²). Multiplication by j maps (a,b) to (−b,a).",
+      "A number times its conjugate gives a² + b². Divide by any nonzero z by multiplying numerator and denominator by that conjugate."
+    ],
+    "example": {
+      "prompt": "Write 10/(1 + 2j) in rectangular form.",
+      "steps": [
+        "Multiply top and bottom by 1 − 2j. The denominator becomes 1 + 4 = 5.",
+        "Divide 10 − 20j by 5 to obtain 2 − 4j. Multiplying back by 1 + 2j gives 10."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Evaluate j(3 + 2j).",
+        "choices": [
+          "−2 + 3j",
+          "2 + 3j",
+          "3 − 2j"
+        ],
+        "explanation": "Distribute j, then use 2j² = −2."
+      },
+      {
+        "prompt": "What is the magnitude of 3 − 4j?",
+        "choices": [
+          "5",
+          "7",
+          "1"
+        ],
+        "explanation": "The magnitude is √(9 + 16) = 5."
+      },
+      {
+        "prompt": "Which value equals 1/j?",
+        "choices": [
+          "−j",
+          "j",
+          "1"
+        ],
+        "explanation": "Multiplying −j by j gives −j² = 1."
+      }
+    ],
+    "review": {
+      "prompt": "Evaluate 6/(1 − j).",
+      "choices": [
+        "3 + 3j",
+        "3 − 3j",
+        "6 + 6j"
+      ],
+      "explanation": "Multiply top and bottom by 1 + j. Divide by the resulting denominator 2."
+    },
+    "diagnostic": {
+      "prompt": "What is (2 + j)(2 − j)?",
+      "choices": [
+        "5",
+        "3",
+        "4 + j"
+      ],
+      "explanation": "The mixed terms cancel, leaving 4 − j² = 5."
+    }
+  },
+  {
+    "id": "eng-phase",
+    "title": "Sinusoids and phase",
+    "objective": "Convert sinusoidal timing and phase shifts into complex amplitudes with a common clock.",
+    "prerequisites": [
+      "eng-complex"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Euler Formula -- from Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/EulerFormula.html"
+    },
+    "definitions": [
+      {
+        "term": "Angular frequency",
+        "meaning": "Phase advance ω in radians per second. A cycle is 2π radians, so ω = 2πf for f cycles per second (Hz)."
+      },
+      {
+        "term": "Phasor",
+        "meaning": "A complex amplitude X such that the signal is the real part of X exp(jωt). We use peak amplitude unless specified."
+      }
+    ],
+    "introduction": "Two periodic measurements can peak at different instants. Tracking their relative angle avoids comparing values at an arbitrary time.",
+    "explanation": [
+      "Euler’s identity exp(jθ) = cos θ + j sin θ makes A cos(ωt + φ) correspond to A exp(jφ). A delay d replaces t by t − d and subtracts ωd from the angle.",
+      "The period T is 1/f. A quarter-cycle lead multiplies the phasor by j, a quarter-cycle delay by −j. Only combine phasors that share a frequency and amplitude convention."
+    ],
+    "example": {
+      "prompt": "A signal 3 cos(4πt) is delayed by 1/8 s. Find its new phasor.",
+      "steps": [
+        "The delay angle is 4π/8 = π/2. The original phasor is 3.",
+        "Multiply by exp(−jπ/2) = −j, obtaining −3j. The delayed signal starts at zero."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What is ω for a 5 Hz signal?",
+        "choices": [
+          "10π rad/s",
+          "5π rad/s",
+          "2.5π rad/s"
+        ],
+        "explanation": "Five cycles each contribute 2π radians per second."
+      },
+      {
+        "prompt": "A phasor 4j is delayed by a quarter cycle. Find the result.",
+        "choices": [
+          "4",
+          "−4",
+          "−4j"
+        ],
+        "explanation": "Multiply by −j. The result is −4j² = 4."
+      },
+      {
+        "prompt": "Which peak phasor gives 2 cos(ωt + π)?",
+        "choices": [
+          "−2",
+          "2j",
+          "−2j"
+        ],
+        "explanation": "At angle π the real part is −2 and the imaginary part vanishes."
+      }
+    ],
+    "review": {
+      "prompt": "A cosine wave at 2 Hz is delayed 0.25 s. What factor acts on its phasor?",
+      "choices": [
+        "−1",
+        "−j",
+        "j"
+      ],
+      "explanation": "The period is 0.5 s, so the delay is half a cycle. The angle changes by −π."
+    },
+    "diagnostic": {
+      "prompt": "Which signal has phasor 5j under the cosine convention?",
+      "choices": [
+        "5 cos(ωt + π/2)",
+        "5 cos(ωt − π/2)",
+        "5 cos(ωt)"
+      ],
+      "explanation": "The phasor points along the positive imaginary axis, at +π/2."
+    }
+  },
+  {
+    "id": "eng-harmonic",
+    "title": "Harmonic derivatives",
+    "objective": "Differentiate or integrate a single nonzero frequency by transforming its complex amplitude.",
+    "prerequisites": [
+      "eng-phase",
+      "eng-area"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Derivative -- from Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Derivative.html"
+    },
+    "definitions": [
+      {
+        "term": "Harmonic component",
+        "meaning": "A single sinusoidal contribution to a signal at a fixed frequency."
+      }
+    ],
+    "introduction": "Computing rates directly on periodic traces changes both their height and phase. A single operator captures both changes.",
+    "explanation": [
+      "For constant X, differentiation of X exp(jωt) brings down jω. Taking the real part gives the physical rate. Two differentiations therefore multiply by −ω².",
+      "For the oscillating part of an antiderivative divide by jω. This cannot recover a constant offset, and the division fails at ω = 0. These rules describe steady sinusoids."
+    ],
+    "example": {
+      "prompt": "A displacement has peak phasor 2 − j at ω = 3 rad/s. Find the phasor of its rate.",
+      "steps": [
+        "Multiply by 3j to get 6j − 3j² = 3 + 6j.",
+        "Its magnitude is three times the initial magnitude and the phase advances by a quarter turn."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "At ω = 2 rad/s a trace has phasor 4. Find its rate phasor.",
+        "choices": [
+          "8j",
+          "−8j",
+          "2j"
+        ],
+        "explanation": "Multiplication by 2j gives a quarter-cycle lead and doubles the amplitude."
+      },
+      {
+        "prompt": "At ω = 3 rad/s what factor gives the second derivative?",
+        "choices": [
+          "−9",
+          "9",
+          "6j"
+        ],
+        "explanation": "Squaring 3j gives 9j² = −9."
+      },
+      {
+        "prompt": "The rate phasor is 6j at ω = 2 rad/s. Find the oscillating input phasor.",
+        "choices": [
+          "3",
+          "−3",
+          "12"
+        ],
+        "explanation": "Divide 6j by 2j to recover 3. Any constant offset is invisible."
+      }
+    ],
+    "review": {
+      "prompt": "At ω = 5 rad/s, differentiate the phasor −2j once.",
+      "choices": [
+        "10",
+        "−10",
+        "−10j"
+      ],
+      "explanation": "The product of 5j and −2j is −10j² = 10."
+    },
+    "diagnostic": {
+      "prompt": "A sinusoid has amplitude 2 at ω = 4 rad/s. What amplitude does its derivative have?",
+      "choices": [
+        "8",
+        "−8",
+        "0.5"
+      ],
+      "explanation": "The magnitude of the multiplying factor jω is 4, so the new amplitude is 8."
+    },
+    "project": {
+      "label": "Problem sets and lab notebook",
+      "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/engineering/README.md"
+    }
+  }
+]

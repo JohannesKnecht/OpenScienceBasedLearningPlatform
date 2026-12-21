@@ -15,8 +15,21 @@ export function createLearningApp(
 ) {
   const workspace = createLearningWorkspace(options)
   const router = createLearningRouter(history)
+  for (const [id, component] of Object.entries(options.workshops ?? {})) {
+    if (!workspace.catalog.getCourse(id)) throw new Error(`Unknown workshop course: ${id}`)
+    router.addRoute({
+      name: 'workshop-' + id,
+      path: '/lab/' + id,
+      component,
+      meta: { workshop: true },
+    })
+  }
   router.beforeEach((to) => {
-    if (to.name === 'graph' || (to.name === 'learn' && to.query.session !== 'active')) {
+    if (
+      to.meta.workshop ||
+      to.name === 'graph' ||
+      (to.name === 'learn' && to.query.session !== 'active')
+    ) {
       workspace.session.stop()
     }
     if (['lesson', 'lesson-legacy', 'practice', 'practice-legacy'].includes(String(to.name))) {

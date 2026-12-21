@@ -1,0 +1,494 @@
+[
+  {
+    "id": "ap-motion",
+    "title": "Motion from a trace",
+    "objective": "Recover signed velocity and acceleration from a polynomial position trace.",
+    "prerequisites": [
+      "eng-rate"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "3.3 Average and Instantaneous Acceleration – University Physics Volume 1",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics/chapter/3-3-average-and-instantaneous-acceleration/"
+    },
+    "definitions": [
+      {
+        "term": "Velocity",
+        "meaning": "The derivative of position with respect to time, measured in metres per second (m/s)."
+      },
+      {
+        "term": "Acceleration",
+        "meaning": "The derivative of velocity with respect to time, in m/s²."
+      }
+    ],
+    "introduction": "A moving stage brakes, stops and reverses. A single position reading cannot distinguish those events.",
+    "explanation": [
+      "Choose a positive axis. Differentiate position x(t) once for v and again for a. Speed is the magnitude of v. When v and a have opposite signs the stage slows down.",
+      "At v = 0 inspect the signs just before and after the instant to decide whether it reverses. Zero velocity alone does not imply zero acceleration."
+    ],
+    "example": {
+      "prompt": "A carriage follows x = 6t − t² metres with seconds as the time unit. What happens at 3 s?",
+      "steps": [
+        "v = 6 − 2t vanishes at 3 s while a = −2 m/s².",
+        "The velocity changes from positive to negative. The carriage reverses at its largest x."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For x = 4t² m, with t in s, what is v at 2 s?",
+        "choices": [
+          "16 m/s",
+          "8 m/s",
+          "4 m/s"
+        ],
+        "explanation": "The slope is 8t, so it reaches 16 m/s at 2 s."
+      },
+      {
+        "prompt": "A stage has v = −4 m/s and a = +2 m/s². What happens to its speed immediately?",
+        "choices": [
+          "It decreases",
+          "It increases",
+          "It stays constant"
+        ],
+        "explanation": "Positive acceleration drives the negative velocity toward zero."
+      },
+      {
+        "prompt": "For x = 7 − 3t + t² in SI units, find a.",
+        "choices": [
+          "2 m/s²",
+          "−3 m/s²",
+          "2t m/s²"
+        ],
+        "explanation": "The slope is −3 + 2t and its slope is 2."
+      }
+    ],
+    "review": {
+      "prompt": "A trace v = 8 − 4t m/s crosses zero. When does the stage turn around?",
+      "choices": [
+        "2 s",
+        "4 s",
+        "8 s"
+      ],
+      "explanation": "Solving 8 − 4t = 0 gives 2 s and the velocity changes sign there."
+    },
+    "diagnostic": {
+      "prompt": "A cart follows x = 2t² − 5t in SI units. Which way does it move at t = 1 s?",
+      "choices": [
+        "Negative axis",
+        "Positive axis",
+        "It is at rest"
+      ],
+      "explanation": "Its velocity is 4t − 5, hence −1 m/s at that instant."
+    }
+  },
+  {
+    "id": "ap-force",
+    "title": "Force balance",
+    "objective": "Infer an unknown force from measured motion in an inertial frame.",
+    "prerequisites": [
+      "ap-motion",
+      "eng-dot"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "5.3 Newton’s Second Law – University Physics Volume 1",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics/chapter/5-3-newtons-second-law/"
+    },
+    "definitions": [
+      {
+        "term": "Inertial frame",
+        "meaning": "A reference frame where an isolated body keeps a constant velocity."
+      },
+      {
+        "term": "Net force",
+        "meaning": "The vector sum of external forces. One newton (N) gives 1 kg an acceleration of 1 m/s²."
+      }
+    ],
+    "introduction": "A drive pushes a cart, while a brake opposes its motion. The motor reading alone cannot predict what the cart will do.",
+    "explanation": [
+      "For constant mass m, sum signed forces on the chosen body along one axis. Newton’s equation is ΣF = ma. Obtain a from the measured trace and solve for the missing force.",
+      "A force on another body belongs in a separate balance. Constant velocity requires zero net force even when individual forces are large."
+    ],
+    "example": {
+      "prompt": "A 2 kg stage has v = 3t m/s. A drive supplies +9 N. Find the remaining force.",
+      "steps": [
+        "The slope gives a = 3 m/s². The required total is +6 N.",
+        "Write 9 + F = 6. The unknown is −3 N."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A 4 kg object feels forces (10,3) N and (−2,1) N. Find acceleration projected along (1,0).",
+        "choices": [
+          "+2 m/s²",
+          "+3 m/s²",
+          "+8 m/s²"
+        ],
+        "explanation": "Sum the components to get (8,4) N. The dot product with (1,0) gives 8 N. Divide by 4 kg."
+      },
+      {
+        "prompt": "A 3 kg cart has x = t² in SI units. What total force acts?",
+        "choices": [
+          "6 N",
+          "3 N",
+          "0 N"
+        ],
+        "explanation": "Twice differentiating gives 2 m/s². Multiply by 3 kg."
+      },
+      {
+        "prompt": "A sliding block moves right at constant speed against 5 N of drag. What rightward drive is required?",
+        "choices": [
+          "5 N",
+          "0 N",
+          "10 N"
+        ],
+        "explanation": "Zero acceleration requires the drive to cancel the 5 N drag."
+      }
+    ],
+    "review": {
+      "prompt": "A known +7 N force and an unknown force accelerate 2 kg at −1 m/s². Find the unknown.",
+      "choices": [
+        "−9 N",
+        "−5 N",
+        "+9 N"
+      ],
+      "explanation": "The total must be −2 N. Subtract the known +7 N."
+    },
+    "diagnostic": {
+      "prompt": "A mass doubles while its net force stays fixed and nonzero. How does its acceleration change?",
+      "choices": [
+        "It halves",
+        "It doubles",
+        "It stays fixed"
+      ],
+      "explanation": "From a = ΣF/m, doubling the denominator halves the acceleration."
+    }
+  },
+  {
+    "id": "ap-work",
+    "title": "Work along a path",
+    "objective": "Compute signed work for a vector force or a linear force profile.",
+    "prerequisites": [
+      "eng-dot",
+      "eng-area"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "7.1 Work – University Physics Volume 1",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics/chapter/7-1-work/"
+    },
+    "definitions": [
+      {
+        "term": "Mechanical work",
+        "meaning": "Energy transferred by a force along a displacement, measured in joules (J), with 1 J = 1 N·m."
+      }
+    ],
+    "introduction": "A guide rail can push hard on a sliding component without transferring energy to it. Only the part along the motion contributes.",
+    "explanation": [
+      "For a constant force F and displacement d, work W = F · d. An opposing component gives negative work. For a varying force add the small contributions along the path.",
+      "Along x this becomes the signed integral of Fₓ(x) over position. Keep the limits in travel order. For a linear profile the average of the endpoint forces times the displacement gives the same result."
+    ],
+    "example": {
+      "prompt": "A force in newtons is (2x,5) along a straight horizontal path from x = 1 m to 3 m. Find its work.",
+      "steps": [
+        "The displacement has no vertical component, so only 2x contributes.",
+        "Integrate 2x to get x². The endpoint difference gives 9 − 1 = 8 J."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "F = (3,−2) N moves through (2,1) m. Find W.",
+        "choices": [
+          "4 J",
+          "8 J",
+          "6 J"
+        ],
+        "explanation": "The component contributions are 6 J and −2 J, for a total of 4 J."
+      },
+      {
+        "prompt": "A 7 N force stays perpendicular to 2 m of motion. What work does it do?",
+        "choices": [
+          "0 J",
+          "14 J",
+          "−14 J"
+        ],
+        "explanation": "The parallel component vanishes, so every small contribution is zero."
+      },
+      {
+        "prompt": "A force rises linearly from 0 to 8 N over 3 m in its direction. Find its work.",
+        "choices": [
+          "12 J",
+          "24 J",
+          "8 J"
+        ],
+        "explanation": "The mean force is 4 N. Multiply by 3 m."
+      }
+    ],
+    "review": {
+      "prompt": "A constant +3 N force acts while x falls from 5 to 2 m. Calculate the work.",
+      "choices": [
+        "−9 J",
+        "9 J",
+        "6 J"
+      ],
+      "explanation": "The displacement is −3 m. Multiply by +3 N to obtain −9 J."
+    },
+    "diagnostic": {
+      "prompt": "A force Fₓ = 3x in SI units acts from 0 to 2 m. Find W.",
+      "choices": [
+        "6 J",
+        "12 J",
+        "3 J"
+      ],
+      "explanation": "Integrate 3x to get 1.5x². Evaluate at 2 and subtract zero."
+    }
+  },
+  {
+    "id": "ap-energy",
+    "title": "Energy as a check",
+    "objective": "Test a force prediction against the change in kinetic energy.",
+    "prerequisites": [
+      "ap-work",
+      "ap-force"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "7.3 Work-Energy Theorem – University Physics Volume 1",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics/chapter/7-3-work-energy-theorem/"
+    },
+    "definitions": [
+      {
+        "term": "Kinetic energy",
+        "meaning": "Energy of motion K = mv²/2 for a nonrelativistic particle of mass m and speed v."
+      }
+    ],
+    "introduction": "A cart’s speed sensor can check the force model without reconstructing the time history.",
+    "explanation": [
+      "Along straight motion, a = dv/dt = v dv/dx wherever the position can serve as the independent variable. Integrating ma dx gives the change in mv²/2. Thus total work equals final K minus initial K.",
+      "Count all forces, including drag. Negative total work reduces K. A negative predicted final K means the assumed path cannot be completed under that model."
+    ],
+    "example": {
+      "prompt": "A 2 kg cart starts at 1 m/s. A 5 N drive and 1 N opposing drag act over 2 m. Find final speed.",
+      "steps": [
+        "The total is 4 N and does 8 J. Initially K = 1 J.",
+        "Final K = 9 J gives v² = 9, so speed is 3 m/s."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A 2 kg body at 4 m/s loses 7 J of kinetic energy. What speed remains?",
+        "choices": [
+          "3 m/s",
+          "9 m/s",
+          "1 m/s"
+        ],
+        "explanation": "It starts with 16 J and ends with 9 J, which gives speed 3 m/s."
+      },
+      {
+        "prompt": "A 1 kg object speeds up from 2 to 4 m/s. Find total work.",
+        "choices": [
+          "6 J",
+          "2 J",
+          "8 J"
+        ],
+        "explanation": "Subtract initial K = 2 J from final K = 8 J."
+      },
+      {
+        "prompt": "A cart has 5 J and faces a constant opposing force of 2 N. How far before it stops?",
+        "choices": [
+          "2.5 m",
+          "10 m",
+          "0.4 m"
+        ],
+        "explanation": "Stopping requires −5 J of work. Divide its magnitude by 2 N."
+      }
+    ],
+    "review": {
+      "prompt": "A 4 kg stage starts from rest and gains 8 J. Find the speed.",
+      "choices": [
+        "2 m/s",
+        "4 m/s",
+        "1 m/s"
+      ],
+      "explanation": "Solve 8 = 4v²/2 to get v² = 4."
+    },
+    "diagnostic": {
+      "prompt": "A motor does 12 J while drag does −12 J. What changes in kinetic energy?",
+      "choices": [
+        "0 J",
+        "24 J",
+        "−12 J"
+      ],
+      "explanation": "The total work is zero. Energy of motion ends at its starting value."
+    }
+  },
+  {
+    "id": "ap-spring",
+    "title": "Spring dynamics",
+    "objective": "Derive the natural frequency of a linear mass and spring.",
+    "prerequisites": [
+      "ap-force",
+      "eng-harmonic"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "15.1 Simple Harmonic Motion – University Physics Volume 1",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics/chapter/15-1-simple-harmonic-motion/"
+    },
+    "definitions": [
+      {
+        "term": "Spring stiffness",
+        "meaning": "The positive constant k in the restoring force −kx for displacement x from equilibrium."
+      },
+      {
+        "term": "Natural frequency",
+        "meaning": "The free oscillation rate of an undriven ideal system, written ω₀ in rad/s here."
+      }
+    ],
+    "introduction": "A sensor mounted on a flexible support can oscillate even after the excitation ends. Its time scale comes from two independent physical parameters.",
+    "explanation": [
+      "With negligible friction the force balance gives m x″ + kx = 0. For a nonzero sinusoid x″ = −ω²x. Substituting leaves (k − mω²)x = 0 for every t.",
+      "Hence ω₀ = √(k/m). A full period takes 2π/ω₀ seconds. A change in the initial displacement alone changes amplitude but leaves ω₀ fixed in this linear model."
+    ],
+    "example": {
+      "prompt": "Which free sinusoid fits m = 2 kg and k = 18 N/m, starting at 5 mm with zero velocity?",
+      "steps": [
+        "The coefficient 18 − 2ω² vanishes at ω = 3 rad/s.",
+        "Use x = 5 cos(3t) mm. Its starting slope is zero and its starting value is 5 mm."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For m = 4 kg and k = 64 N/m find ω₀.",
+        "choices": [
+          "4 rad/s",
+          "16 rad/s",
+          "8 rad/s"
+        ],
+        "explanation": "The ratio k/m is 16 per second squared. Take the positive square root."
+      },
+      {
+        "prompt": "Which stiffness gives ω₀ = 5 rad/s with m = 2 kg?",
+        "choices": [
+          "50 N/m",
+          "10 N/m",
+          "12.5 N/m"
+        ],
+        "explanation": "Rearrange to k = mω₀² and calculate 2·25."
+      },
+      {
+        "prompt": "At fixed stiffness the mass quadruples. What happens to the period?",
+        "choices": [
+          "It doubles",
+          "It halves",
+          "It quadruples"
+        ],
+        "explanation": "The angular rate halves, so one cycle takes twice as long."
+      }
+    ],
+    "review": {
+      "prompt": "An ideal oscillator obeys x″ + 9x = 0. What is its period?",
+      "choices": [
+        "2π/3 s",
+        "3 s",
+        "2π/9 s"
+      ],
+      "explanation": "The coefficient is ω₀² = 9. Use 2π divided by 3."
+    },
+    "diagnostic": {
+      "prompt": "A linear spring oscillates at 2 rad/s. Amplitude doubles while k and m stay fixed. What is the new rate?",
+      "choices": [
+        "2 rad/s",
+        "4 rad/s",
+        "1 rad/s"
+      ],
+      "explanation": "Amplitude cancels from the free-motion equation. Only k and m set this frequency."
+    }
+  },
+  {
+    "id": "ap-damping",
+    "title": "Damping regimes",
+    "objective": "Classify free motion by the roots of its differential equation.",
+    "prerequisites": [
+      "ap-spring"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "15.5 Damped Oscillations – University Physics Volume 1",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics/chapter/15-5-damped-oscillations/"
+    },
+    "definitions": [
+      {
+        "term": "Viscous damping",
+        "meaning": "A resisting force −b x′ proportional to velocity with positive coefficient b."
+      },
+      {
+        "term": "Characteristic root",
+        "meaning": "A value s for which exp(st) solves the homogeneous equation."
+      }
+    ],
+    "introduction": "A sensor mount should settle quickly after a tap. Too little resistance permits ringing, but very high resistance can slow its return.",
+    "explanation": [
+      "Adding viscous drag gives m x″ + b x′ + kx = 0. Insert exp(st), whose first and second rates are s and s² times itself. Cancel the nonzero factor. The quadratic ms² + bs + k = 0 has roots (−b ± √D)/(2m), D = b² − 4mk.",
+      "For positive parameters, D < 0 gives decaying oscillations, D = 0 gives critical damping and D > 0 gives two real decay rates. Compare b to 2√(mk) before computing roots."
+    ],
+    "example": {
+      "prompt": "A mount has m = 1 kg, k = 9 N/m and b = 4 N·s/m. Will a small disturbance ring?",
+      "steps": [
+        "The critical coefficient is 2√9 = 6 N·s/m. The actual value lies below it.",
+        "D = 16 − 36 = −20, so the response oscillates with a decaying envelope."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For m = 2 and k = 8 in SI units, which b gives critical damping?",
+        "choices": [
+          "8",
+          "4",
+          "16"
+        ],
+        "explanation": "Compute 2√(2·8) = 8."
+      },
+      {
+        "prompt": "Classify x″ + 5x′ + 4x = 0.",
+        "choices": [
+          "Overdamped",
+          "Underdamped",
+          "Critical"
+        ],
+        "explanation": "The discriminant is 25 − 16 = 9. Two distinct real roots give overdamping."
+      },
+      {
+        "prompt": "Which root pair produces decaying oscillations?",
+        "choices": [
+          "−1 ± 3j",
+          "−1 and −3",
+          "1 ± 3j"
+        ],
+        "explanation": "Negative real parts give decay and nonzero imaginary parts generate oscillation."
+      }
+    ],
+    "review": {
+      "prompt": "A spring with m = 1, k = 4 has b = 3 in SI units. Classify it.",
+      "choices": [
+        "Underdamped",
+        "Critical",
+        "Overdamped"
+      ],
+      "explanation": "The threshold is 4. At 3 the discriminant is negative."
+    },
+    "diagnostic": {
+      "prompt": "What is the repeated root of x″ + 6x′ + 9x = 0?",
+      "choices": [
+        "−3",
+        "3",
+        "−6"
+      ],
+      "explanation": "The characteristic polynomial is (s + 3)², giving s = −3 twice."
+    },
+    "project": {
+      "label": "Problem sets and lab notebook",
+      "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/engineering/README.md"
+    }
+  }
+]

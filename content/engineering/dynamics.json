@@ -1,0 +1,341 @@
+[
+  {
+    "id": "ee-port",
+    "title": "Equivalent source",
+    "objective": "Replace a resistive divider by an equivalent source at its output port.",
+    "prerequisites": [
+      "ee-load"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "10.2 Resistors in Series and Parallel – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/resistors-in-series-and-parallel/"
+    },
+    "definitions": [
+      {
+        "term": "Thévenin equivalent",
+        "meaning": "A voltage source Vₜ in series with a resistance Rₜ reproducing a linear port’s voltage versus load current."
+      },
+      {
+        "term": "Open circuit",
+        "meaning": "A disconnected port, so external current is zero."
+      }
+    ],
+    "introduction": "An instrument input may change repeatedly. One equation for the driving network lets you predict every reading without redrawing the entire circuit.",
+    "explanation": [
+      "For a divider delivering current i to an external load, (Vₛ − v)/R₁ = v/R₂ + i. Collect v to obtain v = VₛR₂/(R₁ + R₂) − i(R₁ ∥ R₂).",
+      "The first term is the unloaded tap Vₜ. The coefficient Rₜ is the resistance seen looking back with the ideal voltage source replaced by a short. Keep permanent loads in the network. The shortcut here assumes only resistors and independent voltage sources."
+    ],
+    "example": {
+      "prompt": "A 12 V ideal source drives a 6 kΩ top and 3 kΩ lower arm. Find the port law and the voltage at 1 mA load.",
+      "steps": [
+        "The open voltage is 12·3/9 = 4 V. The resistance is 6 ∥ 3 = 2 kΩ.",
+        "Use v = 4 V − (2 kΩ)i. At 1 mA the port gives 2 V."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A 5 V source drives two equal 8 kΩ arms. Which port model fits?",
+        "choices": [
+          "2.5 V and 4 kΩ",
+          "5 V and 16 kΩ",
+          "2.5 V and 16 kΩ"
+        ],
+        "explanation": "The open tap is half the source. With the source shorted, the two 8 kΩ arms appear in parallel."
+      },
+      {
+        "prompt": "A linear port reads 6 V unloaded and 5 V while supplying 0.5 mA. Find Rₜ.",
+        "choices": [
+          "2 kΩ",
+          "10 kΩ",
+          "12 kΩ"
+        ],
+        "explanation": "The drop from open circuit is 1 V. Divide by the load current of 0.5 mA."
+      },
+      {
+        "prompt": "A capacitor will replace an external load. The top, bottom and permanent input are each 9 kΩ. Find the resistance seen by the capacitor.",
+        "choices": [
+          "3 kΩ",
+          "4.5 kΩ",
+          "13.5 kΩ"
+        ],
+        "explanation": "Short the ideal supply. All three 9 kΩ paths now connect the port to reference in parallel."
+      }
+    ],
+    "review": {
+      "prompt": "A port has Vₜ = 8 V and Rₜ = 2 kΩ. Predict v at 1.5 mA delivered.",
+      "choices": [
+        "5 V",
+        "11 V",
+        "3 V"
+      ],
+      "explanation": "Subtract the internal drop 1.5·2 = 3 V from 8 V."
+    },
+    "diagnostic": {
+      "prompt": "A 10 V source drives 3 kΩ above and 2 kΩ below. Find the open-port voltage and resistance.",
+      "choices": [
+        "4 V and 1.2 kΩ",
+        "6 V and 5 kΩ",
+        "4 V and 5 kΩ"
+      ],
+      "explanation": "Use the lower fraction 2/5 and the parallel value 6/5 kΩ."
+    }
+  },
+  {
+    "id": "ee-rc",
+    "title": "RC step response",
+    "objective": "Derive a loaded capacitor step and check a fractional settling specification.",
+    "prerequisites": [
+      "ee-port",
+      "em-cap",
+      "eng-decay"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "10.5 RC Circuits – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/rc-circuits/"
+    },
+    "definitions": [
+      {
+        "term": "Step response",
+        "meaning": "The time trace after an abrupt change from one constant excitation to another."
+      },
+      {
+        "term": "Settling band",
+        "meaning": "An allowed remaining error around the final output, expressed here as a fraction of the full step."
+      }
+    ],
+    "introduction": "A sensor has the correct DC reading yet reports stale data just after switching. The finite source resistance limits how quickly its storage can change.",
+    "explanation": [
+      "After switching, find the equivalent source seen by the capacitor alone. Current balance gives (Vₜ − v)/Rₜ = C dv/dt. Rearrange to RₜC dv/dt + v = Vₜ. Voltage starts at v₀, its value just before switching.",
+      "Set τ = RₜC. Then v(t) = Vₜ + (v₀ − Vₜ) exp(−t/τ). At τ the remaining error fraction is 1/e ≈ 0.368. For 90% of a nonzero step use 2.303τ. One kΩ times one µF gives one millisecond."
+    ],
+    "example": {
+      "prompt": "A 6 V step feeds two 4 kΩ divider arms with a 100 µF capacitor across the bottom arm, initially at 1 V. Find v at one time constant.",
+      "steps": [
+        "The final value is 3 V and the capacitor sees 2 kΩ. The time constant is 200 ms.",
+        "At 200 ms the deviation is −2/e V. The output is about 2.26 V, between the starting and final values."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A 3 kΩ port charges 20 µF. Find τ.",
+        "choices": [
+          "60 ms",
+          "0.6 ms",
+          "6 s"
+        ],
+        "explanation": "Multiply 3 kΩ by 20 µF. The unit product gives milliseconds."
+      },
+      {
+        "prompt": "A capacitor falls from 8 V toward 2 V. With 1/e ≈ 0.37, find the reading at τ.",
+        "choices": [
+          "4.22 V",
+          "2.96 V",
+          "5.78 V"
+        ],
+        "explanation": "Add 0.37 times the initial 6 V deviation to the final 2 V."
+      },
+      {
+        "prompt": "A divider has 6 kΩ above and 3 kΩ below with 50 µF across the lower arm. Find τ.",
+        "choices": [
+          "100 ms",
+          "450 ms",
+          "150 ms"
+        ],
+        "explanation": "With the source zeroed, 6 ∥ 3 = 2 kΩ. Multiply by 50 µF."
+      }
+    ],
+    "review": {
+      "prompt": "For τ = 40 ms, when has a rising RC step covered 90%? Use ln 10 ≈ 2.3.",
+      "choices": [
+        "92 ms",
+        "36 ms",
+        "40 ms"
+      ],
+      "explanation": "Ten percent error remains after 2.3 time constants. Thus t = 2.3·40 ms."
+    },
+    "diagnostic": {
+      "prompt": "A capacitor starts at 2 V. Its new equilibrium is 5 V with τ = 0.5 s. Find its initial slope.",
+      "choices": [
+        "6 V/s",
+        "10 V/s",
+        "−6 V/s"
+      ],
+      "explanation": "The equation gives (5 − 2)/0.5 = 6 V/s."
+    }
+  },
+  {
+    "id": "ee-rl",
+    "title": "Coil switch-off",
+    "objective": "Solve the source-free current decay in a closed resistor and inductor loop.",
+    "prerequisites": [
+      "em-coil",
+      "ee-loop",
+      "ee-resistor",
+      "eng-decay"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "14.4 RL Circuits – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/rl-circuits/"
+    },
+    "definitions": [
+      {
+        "term": "Free response",
+        "meaning": "Evolution driven by initial storage with independent sources removed."
+      },
+      {
+        "term": "RL loop",
+        "meaning": "A series path through resistance R and inductance L."
+      }
+    ],
+    "introduction": "A switch disconnects the source while preserving a resistive return path. The current continues in its original direction, even as the winding reverses voltage.",
+    "explanation": [
+      "Sum passive drops in the direction of current. L di/dt + Ri = 0. Divide by R to identify τ = L/R and i(t) = i₀ exp(−t/τ). The coil drop is −Ri(t).",
+      "Increasing R shortens the decay but increases the initial voltage magnitude. A disconnected coil with no return path is outside this model."
+    ],
+    "example": {
+      "prompt": "A 0.4 H coil at 2 A is switched into a 10 Ω loop. Find τ and the initial coil drop.",
+      "steps": [
+        "The ratio L/R is 0.04 s. The current immediately after switching remains 2 A.",
+        "The resistor drop is 20 V. The winding drop must be −20 V to close the loop."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A 0.3 H coil discharges through 6 Ω. Find τ.",
+        "choices": [
+          "50 ms",
+          "1.8 s",
+          "20 ms"
+        ],
+        "explanation": "Divide 0.3 by 6 to obtain 0.05 s."
+      },
+      {
+        "prompt": "A coil starts at 3 A in a 4 Ω return loop. Find the initial passive coil voltage.",
+        "choices": [
+          "−12 V",
+          "+12 V",
+          "0 V"
+        ],
+        "explanation": "The resistor has a 12 V drop. The inductor supplies it, giving −12 V."
+      },
+      {
+        "prompt": "At fixed L and initial current, doubling return resistance has which effect?",
+        "choices": [
+          "Half the decay time constant",
+          "Twice the decay time constant",
+          "No change to the decay time constant"
+        ],
+        "explanation": "The time constant L/R decreases by a factor of two."
+      }
+    ],
+    "review": {
+      "prompt": "A free RL response starts at 5 A. Find the current at 2τ.",
+      "choices": [
+        "5/e² A",
+        "5/e A",
+        "0 A"
+      ],
+      "explanation": "Insert t/τ = 2 into the exponential decay."
+    },
+    "diagnostic": {
+      "prompt": "A closed loop has L = 2 H, R = 3 Ω and i = 4 A. Find di/dt.",
+      "choices": [
+        "−6 A/s",
+        "+6 A/s",
+        "−12 A/s"
+      ],
+      "explanation": "The coil sees −Ri = −12 V. Divide by L to get −6 A/s."
+    }
+  },
+  {
+    "id": "ee-ringing",
+    "title": "RLC natural response",
+    "objective": "Transfer the mass–spring model to a series RLC loop and predict ringing.",
+    "prerequisites": [
+      "ap-damping",
+      "em-storage",
+      "ee-rl"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "14.6 RLC Series Circuits – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/rlc-series-circuits/"
+    },
+    "definitions": [
+      {
+        "term": "Series RLC loop",
+        "meaning": "A single current path through R, L and C."
+      },
+      {
+        "term": "Critical resistance",
+        "meaning": "The series resistance separating oscillatory and nonoscillatory free response."
+      }
+    ],
+    "introduction": "A charged capacitor can transfer its energy to a winding and back. A resistor removes energy each cycle. This mirrors a damped support.",
+    "explanation": [
+      "Start from the free RL loop equation and insert the capacitor drop q/C. For signed plate charge q take i = q′ into its positive terminal. This gives Lq″ + Rq′ + q/C = 0. Compare with m x″ + b x′ + kx = 0. Here L replaces m, R replaces b and 1/C replaces k.",
+      "Hence Rcrit = 2√(L/C). Below this value the free response rings. Above it there are two real decay rates. Check energy by multiplying the equation by i. The derivative of Li²/2 + q²/(2C) equals −Ri²."
+    ],
+    "example": {
+      "prompt": "An unforced loop has L = 1 H, C = 0.25 F and R = 3 Ω. At i = 2 A classify its motion and find the storage rate.",
+      "steps": [
+        "The boundary is 2√(1/0.25) = 4 Ω, so this is underdamped.",
+        "The combined storage changes at −3·2² = −12 W regardless of the charge at that instant."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Find critical R for L = 4 H and C = 1 F.",
+        "choices": [
+          "4 Ω",
+          "2 Ω",
+          "8 Ω"
+        ],
+        "explanation": "Compute twice the square root of 4/1, giving 4 Ω."
+      },
+      {
+        "prompt": "A series loop has L = 1 H, C = 1 F and R = 3 Ω. What free response occurs?",
+        "choices": [
+          "Overdamped",
+          "Critical",
+          "Underdamped"
+        ],
+        "explanation": "The threshold is 2 Ω. Above it two distinct real decay rates appear."
+      },
+      {
+        "prompt": "At i = −2 A and R = 5 Ω what is the rate of change of total field energy in a free loop?",
+        "choices": [
+          "−20 W",
+          "+20 W",
+          "−10 W"
+        ],
+        "explanation": "The resistor removes 5·4 = 20 joules per second even for negative current."
+      }
+    ],
+    "review": {
+      "prompt": "Which mechanical coefficient plays the role of 1/C in the charge equation?",
+      "choices": [
+        "Spring stiffness",
+        "Mass",
+        "Viscous damping"
+      ],
+      "explanation": "The coefficient multiplying displacement maps to the one multiplying charge, 1/C."
+    },
+    "diagnostic": {
+      "prompt": "A series loop is critically damped. C quadruples while R and L stay fixed. What follows?",
+      "choices": [
+        "Overdamping",
+        "Underdamping",
+        "Critical damping"
+      ],
+      "explanation": "The critical resistance halves. The existing resistance now exceeds the boundary."
+    },
+    "project": {
+      "label": "Problem sets and lab notebook",
+      "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/engineering/README.md"
+    }
+  }
+]

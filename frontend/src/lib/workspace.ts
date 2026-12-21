@@ -15,6 +15,7 @@ export interface LearningWorkspaceOptions {
   branding?: { shortName?: string; projectUrl?: string }
   progress?: { label?: string; description?: string; allowReset?: boolean }
   warmupIntro?: Component
+  workshops?: Record<string, Component>
 }
 
 export function createLearningWorkspace(options: LearningWorkspaceOptions) {

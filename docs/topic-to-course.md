@@ -6,6 +6,44 @@ Do not start by choosing an existing course, syllabus, chapter sequence, or
 fixed list of lessons. **The research determines the course scope and learning
 outcomes.** Keep authoring and publication separate.
 
+## Reusable authoring loop
+
+Give the authoring assistant a request such as *Build a first-year course in acoustics for students familiar with algebra. They should diagnose an unfamiliar recording and justify a microphone placement.* If only a topic is supplied, propose an audience, realistic time budget and observable final task after initial research. State assumptions in the draft.
+
+From the repository root, install the package below and prepare a brief. Keep working files outside published assets.
+
+```sh
+python -m pip install ./python
+python -m osblp.course_studio brief 'Acoustics' --audience 'First year, school algebra' --workspace content/workspace.json > brief.json
+```
+
+Use `--language de` for German discovery or `--research research.json` for a saved map of the same topic. Give the JSON and this guide to the LLM writing the course. The CLI assembles evidence leads and existing objectives. The assistant does the research, design and writing. No model key is shipped with the app.
+
+### Design one transferable skill at a time
+
+1. **Start with a decision.** Specify the situation, the work a learner must produce and what would falsify their answer. Reserve a second situation for a delayed test. Write a scoring rubric before the lessons.
+2. **Trace the dependencies.** For every proposed edge name the step that would fail without the parent. For example, the sensor task needs parallel conductance because the load draws a separate branch current. Remove edges justified only by customary teaching order. Provide a short recovery exercise for likely errors.
+3. **Teach before testing.** Introduce each symbol, its meaning and units. Explain why the rule works, demonstrate a complete case and vary one condition at its limit. Fade assistance from a partly solved example to an unaided decision. Split a failed step when it hides a second unfamiliar operation.
+4. **Make errors informative.** Replace “What is attenuation?” with “The measured amplitude falls from 8 mV to 2 mV. What fraction remains?” A response of 3/4 reports loss instead of remainder. In feedback, ask which amount the numerator represents. For transfer, ask for the original amplitude given a ratio and measured output. Later require detecting when a ratio is undefined. Reserve multi-step synthesis for written work.
+5. **Test retention and transfer separately.** Mix a new item with older, easily confused skills after a delay. Ask for a prediction before the lab. Change one assumption and request an explanation of the discrepancy. Record anonymous error categories, hints required and delayed success separately. If quizzes pass but the new task fails, revisit the model and practice contexts before increasing repetitions.
+
+Use general teaching principles. Keep a ledger of facts, scope, checked references and revisions. Create the sequence, prose, numbers, diagrams and feedback independently. Exclude third-party course materials, distinctive exercises and paraphrases of protected text. For any separately licensed asset, record permission, attribution and applicable redistribution terms or leave it out. Keep learner records and proprietary material out of prompts and commits.
+
+### Check the draft
+
+The [engineering pilot](../examples/engineering/README.md) is a runnable example. Substitute your draft manifest, course ID and glossary. Run once per course.
+
+```sh
+python -m osblp.course_studio audit content/workspace.json electrical-engineering content/engineering/concepts.json --strict
+python -m osblp.course_studio challenge content/workspace.json electrical-engineering > blind.json
+# A separate solver receives only blind.json and returns answers.json
+python -m osblp.course_studio verify content/workspace.json electrical-engineering answers.json
+```
+
+Add `--spacy en` or `--spacy de` with the optional language model installed. Inspect unfamiliar terms, near copies including number swaps, long prompts and references to answer position. These checks are heuristics. A clean report can miss a prerequisite or a scientific error.
+
+The solver enters the exact choice, reasoning and ambiguity flag. Investigate every disagreement, including a possible author error. Reissue after edits. Verification checks completeness, revision and agreement. A reviewer still needs to read the reasoning, check sources, solve the final task independently and observe learners. Label unvalidated pilots clearly. Keep a dated record of what was actually tested and which claims remain open.
+
 ## 1. Start with Wikipedia, then verify the facts
 
 ```sh

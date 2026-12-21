@@ -74,7 +74,7 @@ def _lemmas(tokens):
     return tuple(token.lemma_.casefold() for token in tokens)
 
 
-def _inflected(text: str, register, nlp):
+def _lemma_index(register, nlp):
     aliases = [alias for alias in sorted(register)
                if not _case_sensitive(alias) and _NATURAL_ALIAS.fullmatch(alias)]
     index = defaultdict(set)
@@ -84,6 +84,11 @@ def _inflected(text: str, register, nlp):
             index[pattern].update(register[alias])
 
     widths = sorted({len(pattern) for pattern in index}, reverse=True)
+    return index, widths
+
+
+def _inflected(text, patterns, nlp):
+    index, widths = patterns
     matches = defaultdict(set)
     for parsed in language.parse_texts(nlp, [text]):
         tokens = _tokens(parsed)
@@ -109,14 +114,28 @@ def report_terms(
     An exact alias has priority over approximate lemma evidence at that span.
     Prefer a longer registered phrase to a contained shorter alias.
     """
-    if not isinstance(text, str):
-        raise TypeError("Expected draft prose as a string.")
+    return term_reporter(concepts, nlp=nlp)(text, known_ids)
+
+
+def term_reporter(concepts, *, nlp=None):
+    """Compile the glossary once per audit, including any local NLP analysis."""
     if isinstance(concepts, (Mapping, str)):
-        raise ValueError("Expected an array of concept records.")
-    if isinstance(known_ids, str):
-        raise ValueError("Pass known ids as an iterable, not a string.")
+        raise ValueError("Provide an array of concept records, not a string or mapping.")
     register = _registry(concepts)
     universe = set().union(*register.values())
+    patterns = _lemma_index(register, nlp) if nlp is not None else None
+
+    def report(text, known_ids=()):
+        return _report(text, known_ids, register, universe, patterns, nlp)
+
+    return report
+
+
+def _report(text, known_ids, register, universe, patterns, nlp):
+    if not isinstance(text, str):
+        raise TypeError("Expected draft prose as a string.")
+    if isinstance(known_ids, str):
+        raise ValueError("Pass known ids as an iterable, not a string.")
     known = set(known_ids)
     unknown = known - universe
     if unknown:
@@ -125,7 +144,7 @@ def report_terms(
     exact = _exact(text, register)
     matches = {(a, b): (ids, "exact") for (a, b), ids in exact.items()}
     if nlp is not None:
-        for span, ids in _inflected(text, register, nlp).items():
+        for span, ids in _inflected(text, patterns, nlp).items():
             matches.setdefault(span, (ids, "lemma"))
 
     rows = []

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .course_review import _load_under
-from .course_terms import report_terms
+from .course_terms import term_reporter
 from .curriculum import compile_workspace
 from .graph import prerequisite_closure
 from .language import load_nlp
@@ -45,13 +45,14 @@ def audit_terms(manifest_path, course_id, concepts, *, nlp=None):
             raise ValueError(f"{concept.get('id')}: missing declared definition in {origin}")
         definitions[origin][term].add(concept["id"])
 
+    report = term_reporter(concepts, nlp=nlp)
     candidates = []
     fields_scanned = 0
 
     def scan(row, field, content, known):
         nonlocal fields_scanned
         fields_scanned += 1
-        for match in report_terms(content, concepts, known_ids=known, nlp=nlp)["candidates"]:
+        for match in report(content, known)["candidates"]:
             candidates.append({"lesson": row["id"], "field": field, **match})
 
     for row in courses[course_id]:

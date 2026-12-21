@@ -1,3 +1,4 @@
+import SensorLab from './SensorLab.vue'
 import { publicCatalog } from '../content'
 import { flashcards } from '../lib/flashcards'
 import { browserFlashcardPersistence } from '../lib/flashcardEngine'
@@ -17,5 +18,6 @@ export const publicOptions: LearningWorkspaceOptions = {
     label: 'Local progress',
     description: 'No account. Progress is saved in this browser.',
   },
+  workshops: { 'electrical-engineering': SensorLab },
   warmupIntro: ProgrammingIntro,
 }

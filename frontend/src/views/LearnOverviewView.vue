@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import CourseList from '../components/CourseList.vue'
 import AcademyShell from '../components/AcademyShell.vue'
 import AssessmentRunner from '../components/AssessmentRunner.vue'
 import FlashcardPrompt from '../components/FlashcardPrompt.vue'
@@ -173,6 +174,7 @@ function reset() {
         <RouterLink class="ui-button primary" to="/learn">Done</RouterLink>
       </article>
     </div>
+    <CourseList v-if="!step" />
     <p v-if="saveFailed" class="muted" role="status">Card progress could not be saved.</p>
 
     <details v-if="!step && allowReset" class="learn-details">
@@ -202,6 +204,12 @@ function reset() {
   margin-inline: auto;
 }
 .learn-start {
+  width: 100%;
+  display: grid;
+  padding: clamp(18px, 4vw, 30px);
+  background: var(--color-surface-strong);
+  border-radius: var(--radius-card);
+  gap: 1rem;
   align-items: flex-start;
 }
 .study-card {

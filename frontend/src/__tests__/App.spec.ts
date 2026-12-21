@@ -166,3 +166,13 @@ describe('guided learning', () => {
     expect(router.currentRoute.value.path).toBe('/learn')
   })
 })
+
+it('sets an engineering goal and opens the linked lab', async () => {
+  const { el, workspace, click } = await open('/learn')
+  const lab = el.querySelector('a[href*="lab/electrical-engineering"]')!
+  lab.closest('article')!.querySelector('button')!.click()
+  await settle()
+  expect(workspace.progress.targetLessonIds.value).toContain('ee-divider')
+  await click('Open lab')
+  expect(el.querySelector('h1')?.textContent).toContain('Design a sensor input')
+})

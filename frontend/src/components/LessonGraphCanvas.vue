@@ -63,23 +63,21 @@ const positions = computed(() => new Map(layout.value.map((node) => [node.lesson
 const path = computed(() => new Set(props.pathIds))
 const focus = computed(() => (props.focusIds ? new Set(props.focusIds) : null))
 const edges = computed(() =>
-  props.edges
-    .flatMap((edge) => {
-      const from = positions.value.get(edge.fromLessonId),
-        to = positions.value.get(edge.toLessonId)
-      if (!from || !to) return []
-      const middle = (from.y + to.y) / 2
-      return [
-        {
-          id: edge.id,
-          d: `M ${from.x * 10} ${from.y} C ${from.x * 10} ${middle}, ${to.x * 10} ${middle}, ${to.x * 10} ${to.y}`,
-          highlighted: path.value.has(from.lessonId) && path.value.has(to.lessonId),
-          context:
-            !!focus.value && (!focus.value.has(from.lessonId) || !focus.value.has(to.lessonId)),
-        },
-      ]
-    })
-    .sort((a, b) => Number(a.highlighted) - Number(b.highlighted)),
+  props.edges.flatMap((edge) => {
+    const from = positions.value.get(edge.fromLessonId),
+      to = positions.value.get(edge.toLessonId)
+    if (!from || !to) return []
+    const middle = (from.y + to.y) / 2
+    return [
+      {
+        id: edge.id,
+        d: `M ${from.x * 10} ${from.y} C ${from.x * 10} ${middle}, ${to.x * 10} ${middle}, ${to.x * 10} ${to.y}`,
+        highlighted: path.value.has(from.lessonId) && path.value.has(to.lessonId),
+        context:
+          !!focus.value && (!focus.value.has(from.lessonId) || !focus.value.has(to.lessonId)),
+      },
+    ]
+  }),
 )
 const labels: Record<Status, string> = {
   locked: 'Locked',

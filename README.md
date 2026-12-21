@@ -4,6 +4,14 @@ A reusable learning platform that connects **knowledge graphs, mastery learning,
 
 [Open OSBLP](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/) · [Integrate OSBLP](docs/platform-core.md)
 
+## Build a course from a topic
+
+Use the [course authoring guide](docs/topic-to-course.md) to turn a topic into a research brief, prerequisite graph, original lessons, retrieval tasks and a graded project. The Python tools support Wikipedia discovery, terminology checks and blind answer review. Learners need only a browser. Progress stays on their device.
+
+Explore the English first-year pilot in [Learn](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn). Select **Electrical Engineering I → Set goal** to include its prerequisites. Engineering Mathematics, Physics I and Physics II are also available separately.
+
+[Sensor simulation](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/lab/electrical-engineering) · [Problem sheets and scoring](examples/engineering/README.md) · [Lesson sources](content/engineering)
+
 ## Why this helps you learn
 
 Two questions guide the design. **What am I ready to learn next?** And **what can I still remember weeks later?** The knowledge graph helps answer the first. Short assessments and scheduled reviews help answer the second.

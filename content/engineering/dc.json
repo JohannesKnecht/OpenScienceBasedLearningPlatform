@@ -1,0 +1,665 @@
+[
+  {
+    "id": "ee-resistor",
+    "title": "Resistor conventions",
+    "objective": "Use oriented terminal voltage and current to solve an ohmic branch.",
+    "prerequisites": [
+      "em-voltage",
+      "em-current"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "9.4 Ohm’s Law – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/ohms-law/"
+    },
+    "definitions": [
+      {
+        "term": "Ideal resistor",
+        "meaning": "A two-terminal element with constant positive resistance R in ohms (Ω), where 1 Ω = 1 V/A."
+      },
+      {
+        "term": "Passive sign convention",
+        "meaning": "Choose the current arrow to enter the terminal marked positive for the voltage measurement."
+      }
+    ],
+    "introduction": "A simulator shows a negative branch current. Before changing the circuit, compare the arrow with the terminal voltages.",
+    "explanation": [
+      "For a resistor between A and B label the drop V_A − V_B and draw the arrow from A to B. The constitutive law is V_A − V_B = Ri. Reversing the arrow alone reverses the computed sign.",
+      "One kilohm (kΩ) is 1000 Ω, so volts divided by kilohms give milliamperes. A negative result means actual conventional flow opposes your arrow. Constant R is a model assumption."
+    ],
+    "example": {
+      "prompt": "For a 3 kΩ resistor A is at −1 V and B at 5 V. Predict i from A to B.",
+      "steps": [
+        "The drop is −1 − 5 = −6 V. Divide by 3 kΩ.",
+        "The indicated current is −2 mA. The physical current runs from B toward A."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A 4 kΩ element connects 9 V to 1 V. Find current toward the 1 V terminal.",
+        "choices": [
+          "2 mA",
+          "2.25 mA",
+          "−2 mA"
+        ],
+        "explanation": "The voltage difference is 8 V. Divide by 4 kΩ for 2 mA."
+      },
+      {
+        "prompt": "An arrow from A to B reads −3 mA through 2 kΩ. Find V_A − V_B.",
+        "choices": [
+          "−6 V",
+          "6 V",
+          "−1.5 V"
+        ],
+        "explanation": "The marked drop is Ri = 2·(−3) V."
+      },
+      {
+        "prompt": "A 5 V drop produces 0.25 mA. Find R.",
+        "choices": [
+          "20 kΩ",
+          "1.25 kΩ",
+          "20 Ω"
+        ],
+        "explanation": "Divide 5 V by 0.25 mA. The ratio is 20 kΩ."
+      }
+    ],
+    "review": {
+      "prompt": "A 6 kΩ resistor has ends at 2 V and 8 V. Find the reading from the lower potential to the higher.",
+      "choices": [
+        "−1 mA",
+        "1 mA",
+        "−3 mA"
+      ],
+      "explanation": "For this arrow the drop is 2 − 8 = −6 V, giving −1 mA."
+    },
+    "diagnostic": {
+      "prompt": "The voltage across a fixed positive resistance triples. What happens to the signed current for an unchanged arrow?",
+      "choices": [
+        "It triples",
+        "It stays constant",
+        "It falls to one third"
+      ],
+      "explanation": "The ratio of voltage to resistance triples when only the numerator triples."
+    }
+  },
+  {
+    "id": "ee-node",
+    "title": "Current balance",
+    "objective": "Use charge conservation to recover an unknown branch or detect storage.",
+    "prerequisites": [
+      "em-current"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "10.3 Kirchhoff’s Rules – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/kirchhoffs-rules/"
+    },
+    "definitions": [
+      {
+        "term": "Circuit node",
+        "meaning": "All points connected by uninterrupted ideal wire. A junction is a node where several branches meet."
+      },
+      {
+        "term": "Kirchhoff’s current law",
+        "meaning": "At an ideal node with negligible charge storage, the signed sum of currents entering the node is zero."
+      }
+    ],
+    "introduction": "A schematic can be redrawn without changing which wires meet. Decide the connections before attaching meaning to the arrows.",
+    "explanation": [
+      "Surround the junction with a tiny closed surface. The incoming rate minus the outgoing rate equals dQ/dt inside. In the lumped circuit model all storage belongs to explicit components, leaving zero accumulation at the ideal node.",
+      "Use a plus sign for entering arrows and minus for leaving. A negative answer reverses an assumed arrow. Count a branch only once, regardless of bends in its wire."
+    ],
+    "example": {
+      "prompt": "A wire carries 2 mA in. Other arrows carry 5 mA out and x mA out. Solve for x.",
+      "steps": [
+        "The balance is 2 − 5 − x = 0.",
+        "Thus x = −3 mA. Reversing this arrow gives 2 + 3 entering and 5 leaving."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Two incoming branches carry 7 and 3 mA. One exit takes 4 mA. Find the other exit current.",
+        "choices": [
+          "6 mA",
+          "14 mA",
+          "4 mA"
+        ],
+        "explanation": "The inflow totals 10 mA. The remainder is 10 − 4 = 6 mA."
+      },
+      {
+        "prompt": "Three arrows all point into an ideal node. Two read +1 and +2 A. Find the third reading.",
+        "choices": [
+          "−3 A",
+          "3 A",
+          "−1 A"
+        ],
+        "explanation": "The signed sum must vanish. Add −3 A to +1 A and +2 A."
+      },
+      {
+        "prompt": "A small region receives 5 mA and emits 3 mA for 2 s. What charge accumulates?",
+        "choices": [
+          "4 mC",
+          "2 mC",
+          "0 mC"
+        ],
+        "explanation": "There is a 2 mA surplus for two seconds. This region cannot be treated as an ideal storage-free node."
+      }
+    ],
+    "review": {
+      "prompt": "An entering arrow reads −2 mA and another entering arrow +8 mA. Find the single leaving current.",
+      "choices": [
+        "6 mA",
+        "10 mA",
+        "−6 mA"
+      ],
+      "explanation": "The signed inflow is −2 + 8 = 6 mA."
+    },
+    "diagnostic": {
+      "prompt": "At a junction 4 A enters and two equal currents leave. What does each carry?",
+      "choices": [
+        "2 A",
+        "4 A",
+        "8 A"
+      ],
+      "explanation": "The two exit currents add to 4 A, so each is 2 A."
+    }
+  },
+  {
+    "id": "ee-loop",
+    "title": "Loop balance",
+    "objective": "Preserve signs while traversing a closed loop and identify the model’s limit.",
+    "prerequisites": [
+      "em-voltage"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "10.3 Kirchhoff’s Rules – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/kirchhoffs-rules/"
+    },
+    "definitions": [
+      {
+        "term": "Kirchhoff’s voltage law",
+        "meaning": "In a lumped circuit without external induction, the signed changes in potential along a closed route sum to zero. A lumped model assigns electrical effects to individual parts linked by ideal wires."
+      }
+    ],
+    "introduction": "Walking around a loop returns you to the potential where you began. A voltage source can contribute either a rise or a drop depending on your direction.",
+    "explanation": [
+      "Crossing from a marked minus terminal to plus adds the labelled value. Going from plus to minus subtracts it. Consecutive endpoint differences telescope, leaving zero on return.",
+      "Include source changes along with component drops. Reversing the whole traversal multiplies every term by −1. If a changing external magnetic field drives the loop, include its induced emf in the model."
+    ],
+    "example": {
+      "prompt": "A clockwise traversal rises 10 V, crosses a 2 V source from plus to minus and then a drop u. Find u.",
+      "steps": [
+        "The changes are +10, −2 and −u.",
+        "Set 10 − 2 − u = 0, so u = 8 V. Reverse traversal gives −10 + 2 + 8 = 0."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A loop rises by 12 V then drops by 7 V and x. Find x.",
+        "choices": [
+          "5 V",
+          "19 V",
+          "−5 V"
+        ],
+        "explanation": "The total change 12 − 7 − x must vanish, giving x = 5 V."
+      },
+      {
+        "prompt": "Traverse a labelled +4 V source from plus to minus. What change goes into the loop sum?",
+        "choices": [
+          "−4 V",
+          "+4 V",
+          "0 V"
+        ],
+        "explanation": "The final terminal is 4 V below the starting terminal."
+      },
+      {
+        "prompt": "A loop equation is 6 − u − 2 = 0. Which equation describes reverse travel?",
+        "choices": [
+          "−6 + u + 2 = 0",
+          "−6 − u − 2 = 0",
+          "6 + u − 2 = 0"
+        ],
+        "explanation": "Changing traversal reverses all three signs."
+      }
+    ],
+    "review": {
+      "prompt": "Two aiding rises of 3 V and 5 V feed one drop. Find its magnitude.",
+      "choices": [
+        "8 V",
+        "2 V",
+        "15 V"
+      ],
+      "explanation": "The drop balances the sum of the two rises, 3 + 5 = 8 V."
+    },
+    "diagnostic": {
+      "prompt": "A 9 V rise is followed by changes −4 V and −3 V. What final signed change closes the loop?",
+      "choices": [
+        "−2 V",
+        "2 V",
+        "−16 V"
+      ],
+      "explanation": "So far the path has gained 2 V. Returning to the start needs a −2 V change."
+    }
+  },
+  {
+    "id": "ee-power",
+    "title": "Power and signs",
+    "objective": "Check dissipation, delivered power and energy balance with one sign convention.",
+    "prerequisites": [
+      "ee-resistor"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "9.5 Electrical Energy and Power – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/electrical-energy-and-power/"
+    },
+    "definitions": [
+      {
+        "term": "Electrical power",
+        "meaning": "Energy transferred per unit time. One watt (W) is one joule per second."
+      },
+      {
+        "term": "Dissipation",
+        "meaning": "Conversion of electrical energy into thermal energy in a resistive element."
+      }
+    ],
+    "introduction": "A supply reading and a load reading may have opposite signs even though the same current passes through both.",
+    "explanation": [
+      "Under the passive sign convention the entering charge dQ brings energy v dQ. Divide by dt to get absorbed p = vi. Negative p indicates delivery. Multiply a constant power by duration to get energy.",
+      "For an ideal resistor substitute v = Ri to obtain p = i²R = v²/R. It cannot deliver sustained power. Volts times milliamperes give milliwatts. Sum signed powers to check a closed model."
+    ],
+    "example": {
+      "prompt": "A 6 V source drives a 3 kΩ resistor. Find both absorbed powers.",
+      "steps": [
+        "The load current is 2 mA, so it absorbs 12 mW.",
+        "Current leaves the positive supply terminal. Its entering current is −2 mA, giving −12 mW. The sum vanishes."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A port has 5 V and −3 mA into its positive terminal. Find absorbed power.",
+        "choices": [
+          "−15 mW",
+          "15 mW",
+          "−0.6 mW"
+        ],
+        "explanation": "The signed product is −15 mW, so the port supplies power."
+      },
+      {
+        "prompt": "A 4 kΩ resistor carries −2 mA. Find its dissipation.",
+        "choices": [
+          "16 mW",
+          "−16 mW",
+          "8 mW"
+        ],
+        "explanation": "Squaring the current removes its sign. The result is 4·4 = 16 mW."
+      },
+      {
+        "prompt": "A device absorbs 3 W for 20 s. How much energy enters?",
+        "choices": [
+          "60 J",
+          "6.67 J",
+          "23 J"
+        ],
+        "explanation": "Energy is the integral of the constant power, 3·20 joules."
+      }
+    ],
+    "review": {
+      "prompt": "A 2 kΩ load has 4 V across it. What power rating is the minimum among these ideal limits?",
+      "choices": [
+        "10 mW",
+        "5 mW",
+        "4 mW"
+      ],
+      "explanation": "It dissipates 16/2 = 8 mW. Only the 10 mW limit accommodates this."
+    },
+    "diagnostic": {
+      "prompt": "A source delivers 18 mW. Two loads absorb 7 mW and x. No other power flows. Find x.",
+      "choices": [
+        "11 mW",
+        "25 mW",
+        "−11 mW"
+      ],
+      "explanation": "Set −18 + 7 + x = 0 to obtain 11 mW."
+    }
+  },
+  {
+    "id": "ee-divider",
+    "title": "Voltage division",
+    "objective": "Derive the two-resistor voltage ratio and check when it applies.",
+    "prerequisites": [
+      "ee-loop",
+      "ee-resistor",
+      "ee-node"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "10.2 Resistors in Series and Parallel – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/resistors-in-series-and-parallel/"
+    },
+    "definitions": [
+      {
+        "term": "Series connection",
+        "meaning": "Two components sharing a node with no other current path, so their through currents agree."
+      },
+      {
+        "term": "Voltage divider",
+        "meaning": "A top resistor R₁ from a source Vₛ to a tap and a lower R₂ from the tap to the zero reference."
+      }
+    ],
+    "introduction": "The tap is useful because two resistances can set a precise fraction of a voltage. That fraction assumes the measuring device draws no current.",
+    "explanation": [
+      "At an unloaded tap, current balance gives the same i in both resistors. Summing changes around the loop gives Vₛ − iR₁ − iR₂ = 0. Thus the series resistance is R₁ + R₂.",
+      "The output relative to zero is iR₂ = VₛR₂/(R₁ + R₂). Check the endpoints. A short lower arm gives zero output and a short upper arm gives the supply."
+    ],
+    "example": {
+      "prompt": "A 9 V source feeds 2 kΩ above a tap and 4 kΩ below. Predict the unloaded output.",
+      "steps": [
+        "The total is 6 kΩ. The common current is 9/6 = 1.5 mA.",
+        "The lower drop is 1.5·4 = 6 V. The top drops 3 V, balancing the supply."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Find the unloaded tap for 12 V with 3 kΩ above and 1 kΩ below.",
+        "choices": [
+          "3 V",
+          "9 V",
+          "4 V"
+        ],
+        "explanation": "The lower fraction is 1/(3 + 1), giving a quarter of 12 V."
+      },
+      {
+        "prompt": "A 10 V divider needs 8 V at the tap. The upper resistor is 1 kΩ. Find the lower resistance.",
+        "choices": [
+          "4 kΩ",
+          "0.25 kΩ",
+          "8 kΩ"
+        ],
+        "explanation": "Both arms carry the same current. The drops are 2 and 8 V, so the lower resistance is four times the upper."
+      },
+      {
+        "prompt": "Both unloaded divider resistances double at fixed supply. What happens to the tap voltage?",
+        "choices": [
+          "Unchanged",
+          "Doubles",
+          "Halves"
+        ],
+        "explanation": "The common scale factor cancels from the ratio. Current halves."
+      }
+    ],
+    "review": {
+      "prompt": "Two series resistors drop 2 V and 6 V at 1 mA. Find their total resistance.",
+      "choices": [
+        "8 kΩ",
+        "4 kΩ",
+        "2 kΩ"
+      ],
+      "explanation": "Add the drops to get 8 V and divide by the common 1 mA."
+    },
+    "diagnostic": {
+      "prompt": "An unloaded 5 V divider has equal resistors. Find the lower drop.",
+      "choices": [
+        "2.5 V",
+        "5 V",
+        "0 V"
+      ],
+      "explanation": "Equal drops add to 5 V, so each is 2.5 V."
+    }
+  },
+  {
+    "id": "ee-parallel",
+    "title": "Parallel branches",
+    "objective": "Reduce parallel branches and predict how the input current splits.",
+    "prerequisites": [
+      "ee-node",
+      "ee-resistor"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "10.2 Resistors in Series and Parallel – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/resistors-in-series-and-parallel/"
+    },
+    "definitions": [
+      {
+        "term": "Parallel connection",
+        "meaning": "Two elements are parallel when both endpoints coincide, even if they look far apart on the schematic."
+      },
+      {
+        "term": "Conductance",
+        "meaning": "The reciprocal G = 1/R of resistance. Its unit is the siemens (S)."
+      }
+    ],
+    "introduction": "Two loads connected to the same supply see the same voltage. The lower resistance takes more current.",
+    "explanation": [
+      "The shared drop v drives v/R₁ and v/R₂. Sum these at the node and factor out v. Matching i = v/Rₑ gives 1/Rₑ = 1/R₁ + 1/R₂.",
+      "Write R₁ ∥ R₂ = R₁R₂/(R₁ + R₂). For two finite positive resistances the result is below the smaller. A branch gets the fraction of total conductance it supplies."
+    ],
+    "example": {
+      "prompt": "A 6 kΩ and a 3 kΩ branch together receive 6 mA. Find the current through 3 kΩ.",
+      "steps": [
+        "Their equivalent is 18/9 = 2 kΩ, so the drop is 12 V.",
+        "The 3 kΩ branch takes 4 mA, leaving 2 mA for the other branch."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Find 4 kΩ ∥ 12 kΩ.",
+        "choices": [
+          "3 kΩ",
+          "8 kΩ",
+          "16 kΩ"
+        ],
+        "explanation": "Multiply and divide by the sum, 48/16 = 3 kΩ."
+      },
+      {
+        "prompt": "A 2 Ω and a 6 Ω parallel pair takes 8 A total. How much goes through 6 Ω?",
+        "choices": [
+          "2 A",
+          "6 A",
+          "4 A"
+        ],
+        "explanation": "Conductances are in the ratio 3 to 1. The larger resistance takes one quarter of 8 A."
+      },
+      {
+        "prompt": "At a fixed voltage another positive resistance is placed in parallel. What happens to total current for positive voltage?",
+        "choices": [
+          "It increases",
+          "It decreases",
+          "It is unchanged"
+        ],
+        "explanation": "The new conductance adds a positive term v/R without changing earlier branch currents."
+      }
+    ],
+    "review": {
+      "prompt": "Three identical 9 kΩ branches share both endpoints. Find the equivalent.",
+      "choices": [
+        "3 kΩ",
+        "27 kΩ",
+        "4.5 kΩ"
+      ],
+      "explanation": "Conductances sum to 3/9 per kilohm. Invert for 3 kΩ."
+    },
+    "diagnostic": {
+      "prompt": "Two parallel resistors have 6 V across them and carry 2 and 1 mA. Find their equivalent.",
+      "choices": [
+        "2 kΩ",
+        "3 kΩ",
+        "6 kΩ"
+      ],
+      "explanation": "Total current is 3 mA, so 6 V divided by 3 mA gives 2 kΩ."
+    }
+  },
+  {
+    "id": "ee-load",
+    "title": "Loading a divider",
+    "objective": "Predict measurement error caused by a finite input resistance.",
+    "prerequisites": [
+      "ee-parallel",
+      "ee-divider"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "10.2 Resistors in Series and Parallel – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/resistors-in-series-and-parallel/"
+    },
+    "definitions": [
+      {
+        "term": "Loading",
+        "meaning": "Change in circuit behaviour caused by attaching a device that draws current."
+      },
+      {
+        "term": "Relative droop",
+        "meaning": "The unloaded voltage minus the loaded voltage, divided by the positive unloaded voltage."
+      }
+    ],
+    "introduction": "A meter can be accurate about the voltage present while it is connected and still perturb the quantity you wanted.",
+    "explanation": [
+      "Model the meter as resistance Rₗ between the tap and reference. It shares the lower resistor’s endpoints. Reduce that pair to B = R₂ ∥ Rₗ before computing Vout = VₛB/(R₁ + B).",
+      "For positive resistors and supply the shunt reduces the lower equivalent and therefore the output. Check the unloaded limit by letting Rₗ grow without bound."
+    ],
+    "example": {
+      "prompt": "A 6 V supply drives equal 4 kΩ arms. Attach a 4 kΩ meter. What is the droop?",
+      "steps": [
+        "Initially the tap is 3 V. With the meter, the lower arm becomes 2 kΩ, giving 6·2/6 = 2 V.",
+        "The lost volt is one third of the original 3 V, a 33.3% droop."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A 10 V divider has 2 kΩ above and 6 kΩ below. Attach 3 kΩ across the lower arm. Find the output.",
+        "choices": [
+          "5 V",
+          "7.5 V",
+          "2.5 V"
+        ],
+        "explanation": "The lower equivalent is 6 ∥ 3 = 2 kΩ. The effective arms are equal."
+      },
+      {
+        "prompt": "A meter reduces a 4 V tap to 3.6 V. Find relative droop.",
+        "choices": [
+          "10%",
+          "11.1%",
+          "90%"
+        ],
+        "explanation": "The loss 0.4 V is divided by the original 4 V."
+      },
+      {
+        "prompt": "At a fixed positive divider, which meter perturbs the reading least?",
+        "choices": [
+          "1 MΩ",
+          "100 kΩ",
+          "10 kΩ"
+        ],
+        "explanation": "One megohm is 1000 kΩ. The largest input resistance draws the least current and leaves the lower equivalent closest to its original value."
+      }
+    ],
+    "review": {
+      "prompt": "A 9 V source drives 1 kΩ above and 4 kΩ below a tap. Add a 4 kΩ input to ground. Predict the tap.",
+      "choices": [
+        "6 V",
+        "7.2 V",
+        "3 V"
+      ],
+      "explanation": "The lower pair becomes 2 kΩ, so the fraction is 2/3."
+    },
+    "diagnostic": {
+      "prompt": "An input bridges the lower arm of a positive divider. As input resistance approaches zero, where does the tap tend?",
+      "choices": [
+        "Zero volts",
+        "Supply voltage",
+        "Its unloaded value"
+      ],
+      "explanation": "The shunt tends to a short to reference. The effective lower resistance goes to zero."
+    }
+  },
+  {
+    "id": "ee-nodal",
+    "title": "Nodal analysis",
+    "objective": "Construct and solve coupled node equations for a two-node resistive network.",
+    "prerequisites": [
+      "ee-resistor",
+      "ee-node",
+      "eng-linear"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "10.3 Kirchhoff’s Rules – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/kirchhoffs-rules/"
+    },
+    "definitions": [
+      {
+        "term": "Reference node",
+        "meaning": "The node assigned zero potential. Every other node voltage is measured relative to it."
+      },
+      {
+        "term": "Nodal analysis",
+        "meaning": "Writing a current balance at each unknown node using its potential differences to adjacent nodes."
+      }
+    ],
+    "introduction": "A resistor between two unknown nodes couples their readings. Guessing which way the current actually flows adds unnecessary work.",
+    "explanation": [
+      "At node a write (a − b)/R for the outgoing branch to b. Equate the sum of outgoing resistor currents to the independent current injected. Repeat at b with the opposite drop.",
+      "Solve the two rows together. Substitute the result back into both balances. With volts and kilohms each term is in milliamperes. The method assumes ideal current injections and known reference potentials here."
+    ],
+    "example": {
+      "prompt": "Nodes a,b each have 1 kΩ to ground and share a 1 kΩ link. Inject 3 mA at a only. Find both voltages.",
+      "steps": [
+        "At a, a + (a − b) = 3. At b, b + (b − a) = 0, so a = 2b.",
+        "Insert into 2a − b = 3 to get b = 1 V and a = 2 V. The 1 mA link supplies b’s return path."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Node x has 2 kΩ to ground and 1 kΩ to y. Inject 3 mA at x. Which row uses volts and milliamperes?",
+        "choices": [
+          "x/2 + x − y = 3",
+          "2x + y = 3",
+          "x/2 + y − x = 3"
+        ],
+        "explanation": "The outgoing terms are x/2 to ground and x − y to the neighbor. Both use x first."
+      },
+      {
+        "prompt": "For node equations 2a − b = 6 and 2b − a = 0 find a.",
+        "choices": [
+          "4 V",
+          "2 V",
+          "3 V"
+        ],
+        "explanation": "The second row gives a = 2b. Then 3b = 6 and a = 4 V."
+      },
+      {
+        "prompt": "A 2 kΩ branch links a = 3 V to b = 7 V. What term appears in the outgoing sum at a?",
+        "choices": [
+          "−2 mA",
+          "+2 mA",
+          "+5 mA"
+        ],
+        "explanation": "Use (3 − 7)/2 = −2 mA. The actual flow enters a."
+      }
+    ],
+    "review": {
+      "prompt": "Check the residual 3a − b − 4 in mA at a = 2 V, b = 1 V.",
+      "choices": [
+        "+1 mA",
+        "0 mA",
+        "−1 mA"
+      ],
+      "explanation": "Evaluate 6 − 1 − 4 = 1. The proposed voltages fail that balance."
+    },
+    "diagnostic": {
+      "prompt": "Node b has 1 kΩ to ground and 1 kΩ to a with zero injection. For a = 8 V find b.",
+      "choices": [
+        "4 V",
+        "8 V",
+        "0 V"
+      ],
+      "explanation": "The b row is b + b − 8 = 0. Solve for b = 4 V."
+    },
+    "project": {
+      "label": "Problem sets and lab notebook",
+      "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/engineering/README.md"
+    }
+  }
+]

@@ -1,0 +1,424 @@
+[
+  {
+    "id": "ee-impedance",
+    "title": "Complex impedance",
+    "objective": "Construct element impedances from their time-domain laws and compare phases.",
+    "prerequisites": [
+      "em-coil",
+      "em-cap",
+      "eng-harmonic",
+      "ee-resistor"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "15.2 Simple AC Circuits – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/simple-ac-circuits/"
+    },
+    "definitions": [
+      {
+        "term": "Impedance",
+        "meaning": "Complex ratio Z = V/I of voltage and current phasors in sinusoidal steady state. Its unit is the ohm."
+      },
+      {
+        "term": "Reactance",
+        "meaning": "The signed imaginary component X of Z = R + jX, expressed in ohms."
+      }
+    ],
+    "introduction": "A capacitor and a coil can have equal opposition in magnitude while reversing the order in which the current and voltage peak.",
+    "explanation": [
+      "With passive reference directions, V = RI gives Zᴿ = R. For a winding V = jωLI gives Zᴸ = jωL. For a capacitor I = jωCV gives Zᶜ = 1/(jωC) = −j/(ωC).",
+      "For positive frequency the coil voltage leads current by a quarter turn and capacitor voltage lags by a quarter turn. This describes the steady oscillation. Initial switching transients require a separate calculation."
+    ],
+    "example": {
+      "prompt": "A 0.25 F capacitor at ω = 2 rad/s has voltage phasor 4. Find its current.",
+      "steps": [
+        "Compute Zᶜ = −j/(2·0.25) = −2j Ω.",
+        "Divide 4 by −2j to get 2j A. The current leads the voltage."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A 0.2 H coil operates at 10 rad/s. What is its impedance?",
+        "choices": [
+          "2j Ω",
+          "−2j Ω",
+          "0.02j Ω"
+        ],
+        "explanation": "The inductive factor jωL equals j·10·0.2."
+      },
+      {
+        "prompt": "For C = 0.5 F and ω = 4 rad/s, find Zᶜ.",
+        "choices": [
+          "−0.5j Ω",
+          "+0.5j Ω",
+          "−2j Ω"
+        ],
+        "explanation": "The reciprocal of 2j is −0.5j. The negative imaginary sign indicates capacitance."
+      },
+      {
+        "prompt": "An element has Z = 3j Ω and current phasor 2j A. Find V.",
+        "choices": [
+          "−6 V",
+          "6 V",
+          "6j V"
+        ],
+        "explanation": "Multiply Z by I and reduce j² to −1."
+      }
+    ],
+    "review": {
+      "prompt": "A capacitor operates at twice its former nonzero frequency. What happens to impedance magnitude?",
+      "choices": [
+        "It halves",
+        "It doubles",
+        "It is unchanged"
+      ],
+      "explanation": "Magnitude is 1/(ωC). Doubling ω halves that reciprocal."
+    },
+    "diagnostic": {
+      "prompt": "At 3 rad/s a 2 H coil has voltage phasor 12 V. Find I.",
+      "choices": [
+        "−2j A",
+        "2j A",
+        "72j A"
+      ],
+      "explanation": "Divide 12 by 6j. The current lags the voltage by π/2."
+    }
+  },
+  {
+    "id": "ee-series-ac",
+    "title": "Series resonance",
+    "objective": "Predict the resonance condition, current maximum and off-resonance behaviour of a series circuit.",
+    "prerequisites": [
+      "ee-impedance",
+      "ee-loop",
+      "ee-node"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "15.5 Resonance in an AC Circuit – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/resonance-in-an-ac-circuit/"
+    },
+    "definitions": [
+      {
+        "term": "Series resonance",
+        "meaning": "Frequency at which the positive inductive reactance cancels the negative capacitive reactance in a series RLC circuit."
+      }
+    ],
+    "introduction": "An AC generator can drive a large current even when each reactive component has a large voltage across it. The two drops can oppose one another.",
+    "explanation": [
+      "In a single path the current phasor is common. Add voltage drops and factor out I to obtain Z = R + j(ωL − 1/(ωC)). Its magnitude is √(R² + X²), with X the net reactance.",
+      "For fixed source amplitude and R > 0, current peaks at X = 0. Solve ω²LC = 1 for ω₀ = 1/√(LC). Below resonance the impedance is capacitive. Above it the impedance is inductive."
+    ],
+    "example": {
+      "prompt": "For R = 3 Ω, L = 2 H and C = 0.5 F, find the peak current from a 12 V peak source at resonance.",
+      "steps": [
+        "The product LC = 1 s², so ω₀ = 1 rad/s. The two reactances are +2 and −2 Ω.",
+        "Only 3 Ω remains. The current amplitude is 12/3 = 4 A."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Find ω₀ for L = 0.25 H and C = 1 F.",
+        "choices": [
+          "2 rad/s",
+          "4 rad/s",
+          "0.5 rad/s"
+        ],
+        "explanation": "The square root of LC is 0.5 s. Invert it."
+      },
+      {
+        "prompt": "A series impedance has R = 3 Ω, inductive reactance 7 Ω and capacitive reactance −3 Ω. Find its magnitude.",
+        "choices": [
+          "5 Ω",
+          "7 Ω",
+          "13 Ω"
+        ],
+        "explanation": "The net reactance is 4 Ω. Compute √(3² + 4²) = 5 Ω."
+      },
+      {
+        "prompt": "A drive frequency is below series resonance. What is the sign of X?",
+        "choices": [
+          "Negative",
+          "Zero",
+          "Positive"
+        ],
+        "explanation": "The reciprocal capacitive term then exceeds the inductive term in magnitude."
+      }
+    ],
+    "review": {
+      "prompt": "A series RLC load resonates at 8 rad/s. Quadruple L alone. Find its new resonance.",
+      "choices": [
+        "4 rad/s",
+        "2 rad/s",
+        "16 rad/s"
+      ],
+      "explanation": "The product LC quadruples so its square root doubles. The reciprocal frequency halves."
+    },
+    "diagnostic": {
+      "prompt": "A 6 Ω total resistance remains at series resonance under a 9 V peak source. Find peak current.",
+      "choices": [
+        "1.5 A",
+        "3 A",
+        "0.67 A"
+      ],
+      "explanation": "The imaginary terms cancel, so divide 9 by 6 for 1.5 A."
+    }
+  },
+  {
+    "id": "ee-real-power",
+    "title": "Real and apparent power",
+    "objective": "Calculate mean power from RMS values while retaining the phase information.",
+    "prerequisites": [
+      "ee-impedance",
+      "ee-power"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "15.4 Power in an AC Circuit – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/power-in-an-ac-circuit/"
+    },
+    "definitions": [
+      {
+        "term": "Root mean square",
+        "meaning": "RMS amplitude is the square root of the mean of the squared waveform. For a pure sinusoid divide peak amplitude by √2."
+      },
+      {
+        "term": "Power factor",
+        "meaning": "Mean power divided by the product of RMS voltage and RMS current for nonzero amplitudes."
+      },
+      {
+        "term": "Apparent power",
+        "meaning": "The product of RMS voltage and RMS current, in volt-amperes (VA)."
+      }
+    ],
+    "introduction": "The wires carry the full current even when part of the energy returns to the source during each cycle.",
+    "explanation": [
+      "Multiply two cosines with phase separation φ. The identity 2 cos a cos b = cos(a − b) + cos(a + b) separates a constant term and a double-frequency term that averages to zero.",
+      "Thus P = Vᵣₘₛ Iᵣₘₛ cos φ. For Z = R + jX, cos φ = R/√(R² + X²). Equivalently P = Iᵣₘₛ² R. A purely reactive element absorbs zero mean power in periodic steady state."
+    ],
+    "example": {
+      "prompt": "A load Z = 3 + 4j Ω draws 2 A RMS. Find apparent and real power.",
+      "steps": [
+        "The magnitude is 5 Ω, so the RMS voltage is 10 V and apparent power is 20 VA.",
+        "The power factor is 3/5. Mean power is 12 W, also 2²·3 W."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A 10 V RMS source supplies 3 A RMS at power factor 0.5. Find P.",
+        "choices": [
+          "15 W",
+          "30 W",
+          "60 W"
+        ],
+        "explanation": "The apparent power is 30 VA. Half is converted to real power."
+      },
+      {
+        "prompt": "A sinusoidal current has peak 4 A in a 2 Ω resistor. Find mean power.",
+        "choices": [
+          "16 W",
+          "32 W",
+          "8 W"
+        ],
+        "explanation": "The squared RMS current is 4²/2 = 8 A². Multiply by 2 Ω."
+      },
+      {
+        "prompt": "A lossless capacitor has nonzero sinusoidal voltage and current. What mean power is absorbed?",
+        "choices": [
+          "0 W",
+          "The full apparent power",
+          "Half the apparent power"
+        ],
+        "explanation": "The phase separation is π/2. Its cosine is zero."
+      }
+    ],
+    "review": {
+      "prompt": "An impedance is 4 − 3j Ω. Determine the power factor.",
+      "choices": [
+        "0.8",
+        "0.6",
+        "−0.8"
+      ],
+      "explanation": "The magnitude is 5 Ω. The real part divided by magnitude gives 4/5."
+    },
+    "diagnostic": {
+      "prompt": "A sinusoidal load takes 12 W from 8 V RMS at 3 A RMS. Find the power factor.",
+      "choices": [
+        "0.5",
+        "2",
+        "0.25"
+      ],
+      "explanation": "Apparent power is 24 VA. The power factor is 12/24."
+    }
+  },
+  {
+    "id": "ee-filter",
+    "title": "Low-pass response",
+    "objective": "Derive a single-pole low-pass transfer function and connect bandwidth to step settling.",
+    "prerequisites": [
+      "ee-rc",
+      "ee-impedance"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Passive Low Pass Filter Circuit - A Passive RC Filter Tutorial",
+      "url": "https://www.electronics-tutorials.ws/filter/filter_2.html"
+    },
+    "definitions": [
+      {
+        "term": "Transfer function",
+        "meaning": "Here the ratio H of output to input phasor at each angular frequency."
+      },
+      {
+        "term": "Cutoff frequency",
+        "meaning": "For this low-pass network, the frequency where the voltage gain magnitude drops to 1/√2 of its low-frequency value."
+      }
+    ],
+    "introduction": "Suppressing interference by increasing a shunt capacitor has a time-domain cost. The same product controls both experiments.",
+    "explanation": [
+      "Use the equivalent driving voltage Vₜ and resistance Rₜ seen by C. The capacitor impedance divides the source, so H = Vout/Vₜ = Zᶜ/(Rₜ + Zᶜ) = 1/(1 + jωτ), with τ = RₜC.",
+      "The magnitude is 1/√(1 + (ωτ)²). The cutoff is ωc = 1/τ or fc = 1/(2πτ) Hz. At cutoff the phase is −45°. If measuring relative to the original supply, include the resistive divider gain as well."
+    ],
+    "example": {
+      "prompt": "Take τ = 2 ms and ω = 500 rad/s. Find the gain and the time to cover 90% of a step.",
+      "steps": [
+        "The product ωτ is 1, so the output magnitude is about 0.707 of the driving magnitude.",
+        "The step takes 2.303τ ≈ 4.61 ms. Doubling C would halve the cutoff and double this time."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For τ = 5 ms, find the angular cutoff.",
+        "choices": [
+          "200 rad/s",
+          "5 rad/s",
+          "0.2 rad/s"
+        ],
+        "explanation": "Invert 0.005 seconds to obtain 200 radians per second."
+      },
+      {
+        "prompt": "At ωτ = 3, what is the voltage magnitude ratio relative to the port source?",
+        "choices": [
+          "1/√10",
+          "1/3",
+          "1/4"
+        ],
+        "explanation": "The denominator magnitude is √(1² + 3²) = √10."
+      },
+      {
+        "prompt": "A divider has DC gain 0.6. At cutoff what is gain magnitude measured from the original supply?",
+        "choices": [
+          "0.6/√2",
+          "1/√2",
+          "0.3"
+        ],
+        "explanation": "Apply the cutoff factor to the divider gain, giving about 0.424."
+      }
+    ],
+    "review": {
+      "prompt": "A first-order sensor needs twice its present cutoff without changing resistance. What should happen to C?",
+      "choices": [
+        "Halve it",
+        "Double it",
+        "Quadruple it"
+      ],
+      "explanation": "Cutoff is inversely proportional to RₜC. Halving C doubles the cutoff."
+    },
+    "diagnostic": {
+      "prompt": "A filter has ωc = 100 rad/s. Estimate its 90% step time with ln 10 ≈ 2.3.",
+      "choices": [
+        "23 ms",
+        "10 ms",
+        "230 ms"
+      ],
+      "explanation": "The time constant is 10 ms. Reaching 90% takes about 2.3 times that value."
+    }
+  },
+  {
+    "id": "ee-design",
+    "title": "Sensor design margins",
+    "objective": "Check a loaded input against independent DC, source-current and dynamic limits.",
+    "prerequisites": [
+      "ee-filter",
+      "ee-power"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "10.5 RC Circuits – University Physics Volume 2",
+      "url": "https://pressbooks.online.ucf.edu/osuniversityphysics2/chapter/rc-circuits/"
+    },
+    "definitions": [
+      {
+        "term": "Design margin",
+        "meaning": "Distance between the predicted value and a specified limit, with positive sign on the acceptable side."
+      },
+      {
+        "term": "Worst case",
+        "meaning": "The allowed combination of component or load values that is least favourable for a given requirement."
+      }
+    ],
+    "introduction": "The best nominal voltage can belong to a failing design. Attaching the real input shifts the DC gain and the effective resistance at the same time.",
+    "explanation": [
+      "Reduce the permanent load in parallel with the lower arm. Compute the steady current and tap voltage, then short the source to get the resistance seen by C. Calculate both 90% time and attenuation at the specified ripple frequency.",
+      "For fixed positive resistors, larger load resistance raises the steady tap and effective resistance while lowering source current. Test both ends of a load interval. For each upper bound subtract the prediction from the bound. A negative margin rejects the design."
+    ],
+    "example": {
+      "prompt": "A 6 V supply drives a 2 kΩ top and 4 kΩ bottom, with a 4 kΩ load and 100 µF capacitor in parallel below. Require at most 2 mA and 90% within 0.20 s.",
+      "steps": [
+        "The lower equivalent is 2 kΩ. The tap reaches 3 V and the supply delivers 1.5 mA. The current margin is +0.5 mA.",
+        "The capacitor sees 1 kΩ, so τ = 0.10 s. The 90% time is 0.2303 s. The timing margin is negative despite the acceptable current."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A 5 V network draws 0.4 mA at steady state. The supply power limit is 1.8 mW. Find the margin.",
+        "choices": [
+          "−0.2 mW",
+          "+0.2 mW",
+          "+1.4 mW"
+        ],
+        "explanation": "Supply power is 5·0.4 = 2 mW. Subtract this from 1.8 mW."
+      },
+      {
+        "prompt": "A load ranges from 10 to 30 kΩ across the lower arm. Which end gives the smallest steady tap for positive resistors and supply?",
+        "choices": [
+          "10 kΩ",
+          "30 kΩ",
+          "Both equal"
+        ],
+        "explanation": "The 10 kΩ load gives the smallest lower equivalent and therefore the lowest fraction."
+      },
+      {
+        "prompt": "A candidate has τ = 0.4 s. Require 90% by 1.0 s and gain at ω = 10 rad/s below 0.3 relative to the port. Use ln 10 ≈ 2.3.",
+        "choices": [
+          "Both pass",
+          "Only timing passes",
+          "Only gain passes"
+        ],
+        "explanation": "The time is 0.92 s. Gain is 1/√17 ≈ 0.243. Both meet the limits."
+      }
+    ],
+    "review": {
+      "prompt": "A filter reaches the required DC level but settles too slowly. Which change speeds it up without changing ideal DC loading?",
+      "choices": [
+        "Decrease C",
+        "Increase C",
+        "Decrease the input resistance"
+      ],
+      "explanation": "A smaller capacitor reduces τ but draws zero current at constant voltage. Changing the load shifts the final value."
+    },
+    "diagnostic": {
+      "prompt": "A 4 V source drives 2 kΩ above a tap and two parallel 4 kΩ branches below. Does steady source current exceed 1.1 mA?",
+      "choices": [
+        "No, it is 1 mA",
+        "Yes, it is 2 mA",
+        "Yes, it is 1.5 mA"
+      ],
+      "explanation": "The bottom becomes 2 kΩ. Four volts across 4 kΩ draws 1 mA, leaving 0.1 mA margin."
+    },
+    "project": {
+      "label": "Problem sets and lab notebook",
+      "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/engineering/README.md"
+    }
+  }
+]
