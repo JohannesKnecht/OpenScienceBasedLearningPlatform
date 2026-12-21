@@ -8,11 +8,14 @@ import { useLearningProgress } from '../lib/progress'
 
 const route = useRoute()
 const router = useRouter()
-const { touchLesson, completeAssessment, isLessonUnlocked, nextRecommendedAction } = useLearningProgress()
+const { touchLesson, completeAssessment, isLessonUnlocked, nextRecommendedAction } =
+  useLearningProgress()
 
 const lessonId = computed(() => route.params.lessonSlug as string)
 const lesson = computed(() => getLesson(lessonId.value))
-const assessment = computed(() => (lesson.value ? getAssessment(lesson.value.assessmentId) : undefined))
+const assessment = computed(() =>
+  lesson.value ? getAssessment(lesson.value.assessmentId) : undefined,
+)
 const nextLessonRoute = computed(() => {
   const recommendation = nextRecommendedAction.value
   return recommendation.type === 'lesson' ? recommendation.route : null
@@ -46,7 +49,7 @@ function handleComplete(result: AssessmentRunResult): void {
 </script>
 
 <template>
-  <main v-if="lesson && assessment" class="practice-layout">
+  <article v-if="lesson && assessment" class="practice-layout">
     <section class="practice-main">
       <article class="practice-card">
         <div class="practice-card__header">
@@ -77,7 +80,7 @@ function handleComplete(result: AssessmentRunResult): void {
           <p v-if="lastResult.passed">
             Lesson check passed. Skill mastery and review scheduling have been updated locally.
           </p>
-          <p v-else>The learner model recorded this attempt. Review the explanations and try again.</p>
+          <p v-else>Read the feedback above and try again.</p>
           <RouterLink
             v-if="lastResult.passed && nextLessonRoute"
             class="practice-card__button practice-card__button--primary"
@@ -85,22 +88,31 @@ function handleComplete(result: AssessmentRunResult): void {
           >
             Open recommended lesson
           </RouterLink>
+          <RouterLink
+            v-else-if="lastResult.passed"
+            class="practice-card__button practice-card__button--primary"
+            to="/learn"
+            >Continue learning →</RouterLink
+          >
         </div>
 
         <footer class="practice-card__footer">
-          <RouterLink class="practice-card__button practice-card__button--secondary" :to="`/learn/${lesson.id}`">
+          <RouterLink
+            class="practice-card__button practice-card__button--secondary"
+            :to="`/learn/${lesson.id}`"
+          >
             Back to lesson
           </RouterLink>
         </footer>
       </article>
     </section>
-  </main>
+  </article>
 </template>
 
 <style scoped>
 .practice-layout {
   display: grid;
-  max-width: 900px;
+  max-width: 700px;
   margin: 0 auto;
   gap: 1rem;
 }
@@ -108,8 +120,8 @@ function handleComplete(result: AssessmentRunResult): void {
 .practice-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 0.45rem;
-  padding: 1.5rem;
+  border-radius: var(--radius-card);
+  padding: clamp(16px, 3vw, 25px);
   box-shadow: var(--shadow-soft);
   display: grid;
   gap: 1.2rem;
@@ -149,7 +161,7 @@ function handleComplete(result: AssessmentRunResult): void {
   gap: 0.65rem;
   padding: 1rem;
   border: 1px solid var(--color-border);
-  border-radius: 0.35rem;
+  border-radius: 9px;
   background: var(--color-surface-subtle);
 }
 
@@ -171,7 +183,7 @@ function handleComplete(result: AssessmentRunResult): void {
   text-decoration: none;
   min-height: 2.85rem;
   padding: 0.75rem 1rem;
-  border-radius: 0.35rem;
+  border-radius: 9px;
   font-size: 0.98rem;
   font-weight: 800;
   cursor: pointer;

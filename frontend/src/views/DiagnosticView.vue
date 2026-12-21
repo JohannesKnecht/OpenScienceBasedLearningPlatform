@@ -41,7 +41,9 @@ function handleComplete(result: AssessmentRunResult): void {
           <p>{{ assessment.description }}</p>
         </div>
 
-        <button v-if="!lastResult" class="diagnostic-card__button" type="button" @click="skip">Skip for now</button>
+        <button v-if="!lastResult" class="diagnostic-card__button" type="button" @click="skip">
+          Skip for now
+        </button>
 
         <AssessmentRunner
           :assessment="assessment"
@@ -51,9 +53,13 @@ function handleComplete(result: AssessmentRunResult): void {
         />
 
         <div v-if="lastResult" class="diagnostic-card__result">
-          <strong>{{ lastResult.correctCount }}/{{ lastResult.totalCount }} diagnostic items correct</strong>
+          <strong
+            >{{ lastResult.correctCount }}/{{ lastResult.totalCount }} diagnostic items
+            correct</strong
+          >
           <p>
-            The local learner model now uses these results to recommend the next unlocked lesson or review.
+            The local learner model now uses these results to recommend the next unlocked lesson or
+            review.
           </p>
           <RouterLink class="diagnostic-card__button" :to="nextRecommendedAction.route">
             Continue with recommendation
@@ -72,8 +78,8 @@ function handleComplete(result: AssessmentRunResult): void {
 .diagnostic-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 0.45rem;
-  padding: 1.5rem;
+  border-radius: var(--radius-card);
+  padding: clamp(16px, 3vw, 25px);
   box-shadow: var(--shadow-soft);
   display: grid;
   gap: 1.2rem;
@@ -108,7 +114,7 @@ function handleComplete(result: AssessmentRunResult): void {
   text-decoration: none;
   min-height: 2.85rem;
   padding: 0.75rem 1rem;
-  border-radius: 0.35rem;
+  border-radius: 9px;
   background: var(--color-accent);
   color: white;
   font-weight: 800;

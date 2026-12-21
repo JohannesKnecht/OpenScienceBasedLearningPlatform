@@ -1,308 +1,340 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
+import AcademyShell from '../components/AcademyShell.vue'
 import LessonGraphCanvas from '../components/LessonGraphCanvas.vue'
-import LessonPreviewCard from '../components/LessonPreviewCard.vue'
-import { getLesson, getLessonGraphNode, getLessonPrerequisites, lessonGraphEdges, lessonGraphNodes } from '../content'
+import {
+  allCourses,
+  getLesson,
+  getLessonGraphPathLessonIds,
+  getLessonModule,
+  getOrderedCourseLessons,
+  lessonGraphEdges,
+  lessonGraphNodes,
+} from '../content'
 import { useLearningProgress } from '../lib/progress'
 
-type NodeStatus = 'locked' | 'ready' | 'learning' | 'mastered' | 'review' | 'current'
+const route = useRoute()
+const { getLessonState, isLessonUnlocked, isTargetLesson, setTargetLesson, removeTargetLesson } =
+  useLearningProgress()
+const courseId = ref('')
+const lessonId = ref('')
+const query = ref('')
 
-const {
-  dueReviewSkillIds,
-  getLessonState,
-  isSkillMastered,
-  nextRecommendedAction,
-  targetLessonIds,
-  isTargetLesson,
-  setTargetLesson,
-  removeTargetLesson,
-} = useLearningProgress()
-const selectedLessonId = ref<string | null>(null)
+watch(
+  () => route.query,
+  ({ course, lesson }) => {
+    const validLesson = typeof lesson === 'string' ? getLesson(lesson) : undefined
+    const lessonCourse = validLesson ? getLessonModule(validLesson.id)?.courseId : undefined
+    courseId.value =
+      lessonCourse ?? allCourses.find((item) => item.id === course)?.id ?? allCourses[0]?.id ?? ''
+    lessonId.value = validLesson?.id ?? getOrderedCourseLessons(courseId.value)[0]?.id ?? ''
+    query.value = ''
+  },
+  { immediate: true },
+)
 
-const recommendedLessonId = computed(() => {
-  const route = nextRecommendedAction.value.route
-  const segments = route.split('/')
-  return route.startsWith('/learn/') ? segments[segments.length - 1] : null
-})
-
-const reviewLessonIds = computed(() => {
-  const reviewLessons = new Set<string>()
-
-  dueReviewSkillIds.value.forEach((skillId) => {
-    lessonGraphNodes.forEach((node) => {
-      const lesson = getLesson(node.lessonId)
-      if (lesson?.skillIds.includes(skillId)) {
-        reviewLessons.add(node.lessonId)
-      }
-    })
-  })
-
-  return reviewLessons
-})
-
-const statuses = computed<Record<string, NodeStatus>>(() =>
-  Object.fromEntries(
-    lessonGraphNodes.map((node) => {
-      const lessonState = getLessonState(node.lessonId)
-
-      if (recommendedLessonId.value === node.lessonId) {
-        return [node.lessonId, 'current']
-      }
-
-      if (reviewLessonIds.value.has(node.lessonId)) {
-        return [node.lessonId, 'review']
-      }
-
-      return [node.lessonId, lessonState]
-    }),
+const lessons = computed(() => getOrderedCourseLessons(courseId.value))
+const visibleLessons = computed(() =>
+  lessons.value.filter((lesson) =>
+    lesson.title.toLowerCase().includes(query.value.trim().toLowerCase()),
   ),
 )
-
-const previewLessonId = computed(() => selectedLessonId.value ?? recommendedLessonId.value ?? lessonGraphNodes[0]?.lessonId ?? null)
-const selectedLesson = computed(() => (previewLessonId.value ? getLesson(previewLessonId.value) : undefined))
-const selectedNode = computed(() => (selectedLesson.value ? getLessonGraphNode(selectedLesson.value.id) : undefined))
-const selectedStatus = computed<NodeStatus>(() => {
-  if (!selectedLesson.value) {
-    return 'locked'
-  }
-
-  return statuses.value[selectedLesson.value.id] ?? getLessonState(selectedLesson.value.id)
-})
-const selectedStatusLabel = computed(() => {
-  const labels: Record<NodeStatus, string> = {
-    locked: 'Locked',
-    ready: 'Ready',
-    learning: 'In progress',
-    mastered: 'Mastered',
-    review: 'Review due',
-    current: 'Recommended',
-  }
-
-  return labels[selectedStatus.value]
-})
-const selectedMissingPrerequisites = computed(() =>
-  selectedLesson.value
-    ? getLessonPrerequisites(selectedLesson.value.id).filter((skill) => !isSkillMastered(skill.id))
-    : [],
+const selected = computed(() => getLesson(lessonId.value))
+const statuses = computed(() =>
+  Object.fromEntries(
+    lessonGraphNodes.map((node) => [node.lessonId, getLessonState(node.lessonId)]),
+  ),
 )
-const canOpenSelectedLesson = computed(
-  () => selectedLesson.value !== undefined && selectedStatus.value !== 'locked',
-)
-const selectedIsTarget = computed(() => (selectedLesson.value ? isTargetLesson(selectedLesson.value.id) : false))
-
-function previewLesson(lessonId: string): void {
-  selectedLessonId.value = lessonId
+const statusLabels = {
+  locked: 'Locked',
+  ready: 'Ready to learn',
+  learning: 'In progress',
+  mastered: 'Mastered',
 }
+const path = computed(() =>
+  getLessonGraphPathLessonIds([lessonId.value]).flatMap((id) => {
+    const lesson = getLesson(id)
+    return lesson ? [lesson] : []
+  }),
+)
+const nextPrerequisite = computed(() =>
+  path.value.find(
+    (lesson) =>
+      lesson.id !== lessonId.value && ['ready', 'learning'].includes(getLessonState(lesson.id)),
+  ),
+)
+const graphNodes = computed(() => {
+  const ids = new Set(lessons.value.flatMap((lesson) => getLessonGraphPathLessonIds([lesson.id])))
+  return lessonGraphNodes.filter((node) => ids.has(node.lessonId))
+})
+const graphEdges = computed(() => {
+  const ids = new Set(graphNodes.value.map((node) => node.lessonId))
+  return lessonGraphEdges.filter((edge) => ids.has(edge.fromLessonId) && ids.has(edge.toLessonId))
+})
+const showMap = ref(false)
 
-function toggleSelectedTarget(): void {
-  const lesson = selectedLesson.value
-  if (!lesson) {
-    return
-  }
-
-  if (selectedIsTarget.value) {
-    removeTargetLesson(lesson.id)
-    return
-  }
-
-  setTargetLesson(lesson.id)
+function changeCourse(): void {
+  lessonId.value = lessons.value[0]?.id ?? ''
+  query.value = ''
 }
 </script>
 
 <template>
-  <section class="graph-page" aria-label="All lessons, one map">
-    <div class="graph-page__caption">
-      <p>Graph</p>
-      <h1>All lessons, one map</h1>
+  <AcademyShell
+    eyebrow="Curriculum"
+    title="Knowledge graph"
+    subtitle="Choose a lesson to see what you need to know first."
+  >
+    <div class="graph-scope panel">
+      <label for="course-focus">Course</label>
+      <select id="course-focus" v-model="courseId" @change="changeCourse">
+        <option v-for="course in allCourses" :key="course.id" :value="course.id">
+          {{ course.title }}
+        </option>
+      </select>
     </div>
 
-    <LessonGraphCanvas
-      :nodes="lessonGraphNodes"
-      :edges="lessonGraphEdges"
-      :statuses="statuses"
-      :target-lesson-ids="targetLessonIds"
-      @select="previewLesson"
-    />
+    <div class="graph-layout">
+      <section class="panel lesson-index" aria-label="Course lessons">
+        <h2>Lessons</h2>
+        <input
+          v-model="query"
+          type="search"
+          aria-label="Find a lesson"
+          placeholder="Find a lesson"
+        />
+        <p v-if="!visibleLessons.length" class="muted">No matching lessons.</p>
+        <button
+          v-for="lesson in visibleLessons"
+          :key="lesson.id"
+          type="button"
+          class="index-node"
+          :aria-pressed="lessonId === lesson.id"
+          @click="lessonId = lesson.id"
+        >
+          <strong>{{ lesson.title }}</strong>
+          <small>{{ statusLabels[getLessonState(lesson.id)] }}</small>
+        </button>
+      </section>
 
-    <div class="graph-page__legend">
-      <span class="is-current">Current</span>
-      <span class="is-review">Review due</span>
-      <span class="is-target">Target</span>
-      <span class="is-ready">Ready</span>
-      <span class="is-mastered">Mastered</span>
-      <span class="is-locked">Locked</span>
+      <section v-if="selected" class="panel path-panel" aria-labelledby="selected-lesson">
+        <div>
+          <p class="eyebrow">
+            {{ statusLabels[getLessonState(selected.id)] }} · {{ selected.estimatedMinutes }} min
+          </p>
+          <h2 id="selected-lesson">{{ selected.title }}</h2>
+          <p class="muted">{{ selected.summary }}</p>
+        </div>
+        <div class="path-actions">
+          <RouterLink
+            v-if="isLessonUnlocked(selected.id)"
+            class="ui-button primary"
+            :to="`/learn/${selected.id}`"
+            >Open lesson →</RouterLink
+          >
+          <RouterLink
+            v-else-if="nextPrerequisite"
+            class="ui-button primary"
+            :to="`/learn/${nextPrerequisite.id}`"
+            >Start prerequisite →</RouterLink
+          >
+          <button
+            v-if="isTargetLesson(selected.id)"
+            class="ui-button"
+            type="button"
+            @click="removeTargetLesson(selected.id)"
+          >
+            Remove goal
+          </button>
+          <button v-else class="ui-button" type="button" @click="setTargetLesson(selected.id)">
+            Set as goal
+          </button>
+        </div>
+        <details class="path-detail" :key="selected.id" :open="!isLessonUnlocked(selected.id)">
+          <summary>
+            Learning path <span v-if="path.length > 1">· {{ path.length - 1 }} prerequisites</span>
+          </summary>
+          <ol class="path-steps">
+            <li v-for="(step, index) in path" :key="step.id">
+              <span class="step-badge" aria-hidden="true">{{
+                getLessonState(step.id) === 'mastered' ? '✓' : index + 1
+              }}</span>
+              <button
+                type="button"
+                :aria-pressed="step.id === selected.id"
+                @click="lessonId = step.id"
+              >
+                {{ step.title }}
+              </button>
+              <small>{{ statusLabels[getLessonState(step.id)] }}</small>
+            </li>
+          </ol>
+        </details>
+      </section>
     </div>
 
-    <LessonPreviewCard
-      v-if="selectedLesson"
-      class="graph-page__preview"
-      :lesson="selectedLesson"
-      :status-label="selectedStatusLabel"
-      :status-tone="selectedStatus"
-      :node-level="selectedNode?.level"
-      :is-target="selectedIsTarget"
-      :missing-prerequisites="selectedMissingPrerequisites"
-      :can-open="canOpenSelectedLesson"
-      :open-route="`/learn/${selectedLesson.id}`"
-      show-target-action
-      :target-action-label="selectedIsTarget ? 'Remove target' : 'Set as target'"
-      @toggle-target="toggleSelectedTarget"
-    />
-  </section>
+    <section class="panel graph-map">
+      <button
+        type="button"
+        class="ui-button"
+        :aria-expanded="showMap"
+        aria-controls="course-map"
+        @click="showMap = !showMap"
+      >
+        {{ showMap ? 'Hide' : 'Show' }} full course map
+      </button>
+      <div v-if="showMap" id="course-map" class="map-surface">
+        <LessonGraphCanvas
+          :key="courseId"
+          :nodes="graphNodes"
+          :edges="graphEdges"
+          :statuses="statuses"
+          :target-lesson-ids="
+            graphNodes.filter((node) => isTargetLesson(node.lessonId)).map((node) => node.lessonId)
+          "
+          @select="lessonId = $event"
+        />
+      </div>
+    </section>
+  </AcademyShell>
 </template>
 
 <style scoped>
-.graph-page {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
-  background: #f8f8f6;
-}
-
-.graph-page__legend {
-  position: fixed;
-  bottom: 1rem;
-  left: 1rem;
-  z-index: 25;
+.graph-scope,
+.path-actions {
   display: flex;
-  gap: 0.6rem;
   flex-wrap: wrap;
-  max-width: min(38rem, calc(100vw - 2rem));
-  padding: 0.55rem;
+  align-items: center;
+  gap: 10px;
+}
+.graph-scope {
+  padding: 10px 15px;
+}
+.graph-scope label {
+  font-weight: 650;
+}
+.graph-scope select,
+.lesson-index input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 10px;
   border: 1px solid var(--color-border);
-  border-radius: 0.9rem;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-}
-
-.graph-page__legend span {
-  border-radius: 0.35rem;
-  padding: 0.45rem 0.8rem;
-  font-size: 0.88rem;
-  font-weight: 800;
-}
-
-.graph-page__caption {
-  position: fixed;
-  top: 5.35rem;
-  left: 1rem;
-  z-index: 25;
-  display: grid;
-  gap: 0.1rem;
-  max-width: min(22rem, calc(100vw - 2rem));
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.9rem;
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(12px);
-}
-
-.graph-page__caption p {
-  color: var(--color-accent);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-
-.graph-page__caption h1 {
+  border-radius: 8px;
+  background: white;
   color: var(--color-heading);
-  font-size: 1rem;
-  line-height: 1.1;
 }
-
-.is-current {
-  background: #cadcff;
-  color: #0f2c78;
+.graph-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 30%) minmax(0, 1fr);
+  align-items: start;
+  gap: 15px;
 }
-
-.is-review {
-  background: #fff1cf;
-  color: #8a5b12;
+.lesson-index,
+.path-panel,
+.graph-map {
+  padding: clamp(13px, 2.5vw, 23px);
+  min-width: 0;
 }
-
-.is-target {
-  background: #fff3a8;
-  color: #5f4b00;
+.lesson-index {
+  display: grid;
+  gap: 6px;
 }
-
-.is-ready {
-  background: #dfeafc;
-  color: #1c3f8a;
+.lesson-index h2 {
+  font-size: 17px;
 }
-
-.is-mastered {
-  background: #dbf3e7;
-  color: #0b6d3b;
+.lesson-index input {
+  width: 100%;
+  margin: 4px 0 7px;
 }
-
-.is-locked {
-  background: #f2f4f8;
-  color: #9099ac;
+.index-node {
+  display: grid;
+  gap: 1px;
+  min-height: 44px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  text-align: left;
+  padding: 7px 9px;
+  color: var(--color-heading);
 }
-
-.graph-page__preview {
-  position: fixed;
-  top: 5.35rem;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 30;
-  width: min(24rem, calc(100vw - 2rem));
-  overflow: auto;
-  box-shadow: 0 18px 48px rgba(25, 24, 54, 0.14);
+.index-node:hover,
+.index-node[aria-pressed='true'] {
+  background: var(--color-surface-strong);
 }
-
-.graph-page :deep(.graph-canvas),
-.graph-page :deep(.graph-canvas__viewport) {
-  width: 100vw;
-  height: 100vh;
-  min-height: 100vh;
+.index-node[aria-pressed='true'] {
+  border-color: var(--color-border);
+  color: var(--color-accent-strong);
 }
-
-.graph-page :deep(.graph-canvas__viewport) {
-  border: 0;
-  border-radius: 0;
+.index-node small,
+.path-steps small,
+.path-detail summary span {
+  color: var(--color-text-soft);
+  font-size: 12px;
 }
-
-.graph-page :deep(.graph-canvas__toolbar) {
-  top: 10rem;
-  left: 1rem;
+.path-panel {
+  display: grid;
+  gap: 17px;
 }
-
-@media (max-width: 980px) {
-  .graph-page__preview {
-    top: auto;
-    right: 1rem;
-    bottom: 1rem;
-    left: 1rem;
-    width: auto;
-    max-height: 42vh;
+.path-panel h2 {
+  font-size: clamp(23px, 3.2vw, 33px);
+  margin: 6px 0 8px;
+}
+.path-detail {
+  border-top: 1px solid var(--color-border);
+  padding-top: 13px;
+}
+.path-detail summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.path-steps {
+  display: grid;
+  gap: 5px;
+  list-style: none;
+  padding: 12px 0 0;
+}
+.path-steps li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+}
+.step-badge {
+  display: inline-grid;
+  place-content: center;
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  background: var(--color-surface-strong);
+  color: var(--color-accent-strong);
+  font-size: 12px;
+}
+.path-steps button {
+  border: none;
+  padding: 9px 3px;
+  background: none;
+  text-align: left;
+  color: var(--color-accent-strong);
+  font-weight: 650;
+  text-decoration: underline;
+}
+.map-surface {
+  position: relative;
+  margin-top: 14px;
+  height: min(60vh, 550px);
+  min-height: 280px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+@media (max-width: 700px) {
+  .graph-layout {
+    grid-template-columns: 1fr;
   }
-
-  .graph-page__legend {
-    right: 1rem;
-  }
-
-  .graph-page :deep(.graph-canvas__toolbar) {
-    top: 9.4rem;
-  }
-}
-
-@media (max-width: 640px) {
-  .graph-page__caption {
-    display: none;
-  }
-
-  .graph-page :deep(.graph-canvas__toolbar) {
-    top: auto;
-    bottom: 7rem;
-    left: 1rem;
-    right: 1rem;
-  }
-
-  .graph-page__legend {
-    display: none;
+  .lesson-index {
+    max-height: 240px;
+    overflow-y: auto;
   }
 }
 </style>

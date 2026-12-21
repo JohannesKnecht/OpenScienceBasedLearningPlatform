@@ -46,9 +46,11 @@ function evaluateItem(item: AssessmentItem, answer: string): boolean {
   return normalize(answer) === item.correctOrder.map(normalize).join(' | ')
 }
 
+const hasAnswer = computed(() => Object.values(answers.value).some((answer) => answer.trim()))
 const correctCount = computed(() => Object.values(feedback.value).filter(Boolean).length)
 
 function submitAssessment(): void {
+  if (!hasAnswer.value) return
   const nextFeedback: Record<string, boolean> = {}
   const itemResults: AssessmentRunResult['itemResults'] = []
 
@@ -66,7 +68,8 @@ function submitAssessment(): void {
   submitted.value = true
 
   emit('complete', {
-    passed: Object.values(nextFeedback).filter(Boolean).length >= props.assessment.passRule.minCorrect,
+    passed:
+      Object.values(nextFeedback).filter(Boolean).length >= props.assessment.passRule.minCorrect,
     correctCount: Object.values(nextFeedback).filter(Boolean).length,
     totalCount: props.assessment.items.length,
     itemResults,
@@ -76,11 +79,14 @@ function submitAssessment(): void {
 
 <template>
   <section class="assessment-runner">
-    <article v-for="item in assessment.items" :key="item.id" class="assessment-runner__item">
-      <div class="assessment-runner__head">
-        <h2>Question:</h2>
-      </div>
-
+    <fieldset
+      v-for="(item, index) in assessment.items"
+      :key="item.id"
+      class="assessment-runner__item"
+    >
+      <legend class="assessment-runner__legend">
+        {{ assessment.items.length > 1 ? `Question ${index + 1}` : 'Quick check' }}
+      </legend>
       <p class="assessment-runner__question">{{ item.prompt }}</p>
 
       <div v-if="item.type === 'multiple-choice'" class="assessment-runner__options">
@@ -101,16 +107,22 @@ function submitAssessment(): void {
 
       <div
         v-if="submitted"
+        role="status"
         class="assessment-runner__feedback"
         :class="feedback[item.id] ? 'is-correct' : 'is-wrong'"
       >
-        <strong>Solution:</strong>
+        <strong>{{ feedback[item.id] ? 'Correct!' : 'Not quite' }}</strong>
         <p>{{ item.explanation }}</p>
       </div>
-    </article>
+    </fieldset>
 
     <footer class="assessment-runner__footer">
-      <button type="button" class="assessment-runner__button" @click="submitAssessment">
+      <button
+        type="button"
+        class="assessment-runner__button"
+        :disabled="!hasAnswer"
+        @click="submitAssessment"
+      >
         {{ submitLabel ?? 'Submit assessment' }}
       </button>
       <p v-if="submitted" class="assessment-runner__score">
@@ -129,20 +141,38 @@ function submitAssessment(): void {
 .assessment-runner__item {
   display: grid;
   gap: 0.85rem;
-  padding: 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.35rem;
-  background: var(--color-surface-subtle);
+  min-width: 0;
+  padding: 0 0 8px;
+  border: 0;
 }
 
-.assessment-runner__head h2 {
-  color: var(--color-heading);
-  font-size: 1.05rem;
-  font-weight: 800;
+.assessment-runner__legend {
+  padding: 0 0 4px;
+  color: var(--color-accent);
+  font-size: 11px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-weight: 720;
 }
 
 .assessment-runner__question {
-  color: var(--color-text-soft);
+  color: var(--color-heading);
+  font-weight: 650;
+}
+.assessment-runner__option:has(:checked) {
+  border-color: var(--color-accent);
+  background: var(--color-surface-strong);
+}
+.assessment-runner__option input {
+  flex: none;
+  accent-color: var(--color-accent);
+}
+.assessment-runner__option {
+  cursor: pointer;
+}
+.assessment-runner__button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .assessment-runner__options,
@@ -157,7 +187,7 @@ function submitAssessment(): void {
   align-items: center;
   background: white;
   border: 1px solid var(--color-border);
-  border-radius: 0.35rem;
+  border-radius: 9px;
   min-height: 2.85rem;
   padding: 0.75rem 0.9rem;
 }
@@ -165,7 +195,7 @@ function submitAssessment(): void {
 .assessment-runner input[type='text'] {
   width: 100%;
   border: 1px solid var(--color-border);
-  border-radius: 0.35rem;
+  border-radius: 9px;
   min-height: 2.85rem;
   padding: 0.85rem 1rem;
   font: inherit;
@@ -173,7 +203,7 @@ function submitAssessment(): void {
 }
 
 .assessment-runner__feedback {
-  border-radius: 0.35rem;
+  border-radius: 9px;
   padding: 0.9rem 1rem;
   display: grid;
   gap: 0.35rem;
@@ -198,7 +228,7 @@ function submitAssessment(): void {
 
 .assessment-runner__button {
   border: 0;
-  border-radius: 0.35rem;
+  border-radius: 9px;
   min-height: 2.85rem;
   padding: 0.75rem 1rem;
   background: var(--color-accent);

@@ -41,12 +41,18 @@ const laidOutNodes = computed(() => {
   })
 
   const sortedLevels = [...nodesByLevel.keys()].sort((left, right) => left - right)
-  const maxColumns = Math.max(...sortedLevels.map((level) => nodesByLevel.get(level)?.length ?? 0), 1)
+  const maxColumns = Math.max(
+    ...sortedLevels.map((level) => nodesByLevel.get(level)?.length ?? 0),
+    1,
+  )
 
   return props.nodes.map((node) => {
-    const levelNodes = [...(nodesByLevel.get(node.level) ?? [])].sort((left, right) => left.order - right.order)
+    const levelNodes = [...(nodesByLevel.get(node.level) ?? [])].sort(
+      (left, right) => left.order - right.order,
+    )
     const columnIndex = levelNodes.findIndex((candidate) => candidate.lessonId === node.lessonId)
-    const centeredStartX = graphPadding + ((maxColumns - levelNodes.length) * (nodeWidth + columnGap)) / 2
+    const centeredStartX =
+      graphPadding + ((maxColumns - levelNodes.length) * (nodeWidth + columnGap)) / 2
     const columnX = centeredStartX + columnIndex * (nodeWidth + columnGap)
     const rowY = graphPadding + node.level * (nodeHeight + rowGap)
 
@@ -205,8 +211,8 @@ function selectLesson(lessonId: string): void {
 <template>
   <section class="graph-canvas">
     <div class="graph-canvas__toolbar">
-      <button type="button" @click="zoomBy(zoomButtonStep)">+</button>
-      <button type="button" @click="zoomBy(-zoomButtonStep)">-</button>
+      <button type="button" @click="zoomBy(zoomButtonStep)" aria-label="Zoom in">+</button>
+      <button type="button" @click="zoomBy(-zoomButtonStep)" aria-label="Zoom out">−</button>
       <button type="button" @click="resetView">Reset</button>
       <p>Scroll to zoom. Drag to pan. Tap a lesson to preview.</p>
     </div>
@@ -221,7 +227,7 @@ function selectLesson(lessonId: string): void {
       @pointerleave="handlePointerUp"
     >
       <div class="graph-canvas__stage" :style="stageStyle">
-        <svg :width="graphWidth" :height="graphHeight" role="img" aria-label="Lesson graph">
+        <svg :width="graphWidth" :height="graphHeight" role="group" aria-label="Lesson graph">
           <path
             v-for="edge in edges"
             :key="edge.id"
@@ -237,10 +243,19 @@ function selectLesson(lessonId: string): void {
               `graph-canvas__node--${statuses[node.lessonId] ?? 'locked'}`,
               { 'graph-canvas__node--target': props.targetLessonIds?.includes(node.lessonId) },
             ]"
+            role="button"
+            tabindex="0"
+            :aria-label="node.title"
+            @keydown.enter.prevent="selectLesson(node.lessonId)"
+            @keydown.space.prevent="selectLesson(node.lessonId)"
             @click.stop="selectLesson(node.lessonId)"
           >
             <rect :x="node.x" :y="node.y" :width="node.width" :height="node.height" rx="7" />
-            <text :x="node.x + node.width / 2" :y="node.y + node.height / 2 + 5" text-anchor="middle">
+            <text
+              :x="node.x + node.width / 2"
+              :y="node.y + node.height / 2 + 5"
+              text-anchor="middle"
+            >
               {{ node.title }}
             </text>
           </g>

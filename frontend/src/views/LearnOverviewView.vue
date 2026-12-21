@@ -2,416 +2,501 @@
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import AcademyShell from '../components/AcademyShell.vue'
-import LessonPreviewCard from '../components/LessonPreviewCard.vue'
-import ProgressPanel from '../components/ProgressPanel.vue'
-import { allLessons, getLesson, getLessonGraphNode, getLessonPrerequisites, getReviewAssessmentForSkill, getSkill } from '../content'
+import AssessmentRunner from '../components/AssessmentRunner.vue'
+import type { AssessmentRunResult } from '../content/model'
+import {
+  allCourses,
+  allSkills,
+  getAssessment,
+  getLesson,
+  getOrderedCourseLessons,
+  getSkill,
+} from '../content'
 import { useLearningProgress } from '../lib/progress'
 
-const progress = useLearningProgress()
-const diagnosticCompleted = computed(() => progress.progressState.diagnosticCompleted)
 const {
-  getLessonState,
   dueReviewSkillIds,
   nextRecommendedAction,
   targetLessons,
   targetPathLessons,
   targetPathCompletedLessonCount,
   targetPathTotalLessonCount,
-  isSkillMastered,
-  isLessonUnlocked,
-  isTargetLesson,
-  setTargetLesson,
+  masteredSkillCount,
+  getLessonState,
   removeTargetLesson,
-} = progress
-const previewLessonId = ref<string | null>(null)
+  resetProgress,
+  skipDiagnostic,
+  completeAssessment,
+} = useLearningProgress()
+const confirmReset = ref(false)
+const quickResult = ref<AssessmentRunResult | null>(null)
+const firstDemoLesson = allCourses[0] ? getOrderedCourseLessons(allCourses[0].id)[0] : undefined
+const quickAssessment = firstDemoLesson ? getAssessment(firstDemoLesson.assessmentId) : undefined
+const showQuickStart = computed(
+  () =>
+    quickResult.value ||
+    (masteredSkillCount.value === 0 &&
+      !dueReviewSkillIds.value.length &&
+      !targetLessons.value.length),
+)
 
-interface ReviewCard {
-  skillId: string
-  title: string
-  subtitle: string
-  route: string
+function checkQuickStart(result: AssessmentRunResult): void {
+  if (!quickAssessment) return
+  quickResult.value = result
+  completeAssessment(quickAssessment.id, result)
 }
 
-const recommendedLesson = computed(() => {
-  const recommendation = nextRecommendedAction.value
-  if (recommendation.type !== 'lesson') {
-    return null
-  }
-
-  const segments = recommendation.route.split('/')
-  const lessonId = segments[segments.length - 1]
-  return lessonId ? getLesson(lessonId) ?? null : null
-})
-
-const pathPreviewLessons = computed(() => targetPathLessons.value.slice(0, 5))
-const selectedPreviewLesson = computed(() => (previewLessonId.value ? getLesson(previewLessonId.value) : null))
-const selectedPreviewNode = computed(() =>
-  selectedPreviewLesson.value ? getLessonGraphNode(selectedPreviewLesson.value.id) : undefined,
+const courses = computed(() =>
+  allCourses.map((course) => {
+    const lessons = getOrderedCourseLessons(course.id)
+    return {
+      ...course,
+      total: lessons.length,
+      mastered: lessons.filter((lesson) => getLessonState(lesson.id) === 'mastered').length,
+    }
+  }),
 )
-const selectedPreviewStatus = computed(() =>
-  selectedPreviewLesson.value ? getLessonState(selectedPreviewLesson.value.id) : 'locked',
-)
-const selectedPreviewStatusLabel = computed(() => {
+const next = computed(() => {
+  const action = nextRecommendedAction.value
+  const isReady = (id: string) => ['ready', 'learning'].includes(getLessonState(id))
+  const lesson =
+    action.type === 'diagnostic'
+      ? targetPathLessons.value.find((item) => isReady(item.id))
+      : action.type === 'target'
+        ? allCourses
+            .flatMap((course) => getOrderedCourseLessons(course.id))
+            .find((item) => isReady(item.id))
+        : undefined
+  if (lesson)
+    return {
+      title: lesson.title,
+      description: lesson.summary,
+      route: `/learn/${lesson.id}`,
+      label: masteredSkillCount.value ? 'Continue learning' : 'Start lesson',
+      skipPlacement: action.type === 'diagnostic',
+    }
   const labels = {
-    locked: 'Locked',
-    ready: 'Ready',
-    learning: 'In progress',
-    mastered: 'Mastered',
+    target: 'Explore lessons',
+    diagnostic: 'Check my starting point',
+    lesson: 'Open lesson',
+    review: 'Start review',
+    complete: 'Explore the graph',
   }
-
-  return labels[selectedPreviewStatus.value]
+  return { ...action, label: labels[action.type], skipPlacement: false }
 })
-const selectedPreviewMissingPrerequisites = computed(() =>
-  selectedPreviewLesson.value
-    ? getLessonPrerequisites(selectedPreviewLesson.value.id).filter((skill) => !isSkillMastered(skill.id))
-    : [],
-)
-const selectedPreviewIsTarget = computed(() =>
-  selectedPreviewLesson.value ? isTargetLesson(selectedPreviewLesson.value.id) : false,
-)
 
-function previewLesson(lessonId: string): void {
-  previewLessonId.value = lessonId
+function reset(): void {
+  resetProgress()
+  quickResult.value = null
+  confirmReset.value = false
 }
-
-function togglePreviewTarget(): void {
-  const lesson = selectedPreviewLesson.value
-  if (!lesson) {
-    return
-  }
-
-  if (selectedPreviewIsTarget.value) {
-    removeTargetLesson(lesson.id)
-    return
-  }
-
-  setTargetLesson(lesson.id)
-}
-
-const reviewCards = computed<ReviewCard[]>(() =>
-  dueReviewSkillIds.value
-    .map((skillId) => {
-      const skill = getSkill(skillId)
-      const assessment = getReviewAssessmentForSkill(skillId)
-      const lesson = allLessons.find((candidate) => candidate.skillIds.includes(skillId))
-
-      return skill && assessment && lesson
-        ? {
-            skillId,
-            title: skill.title,
-            subtitle: lesson.title,
-            route: `/review/${skillId}`,
-          }
-        : null
-    })
-    .filter((review): review is ReviewCard => review !== null),
-)
-
-const recentLessons = computed(() =>
-  [...allLessons]
-    .filter((lesson) => getLessonState(lesson.id) === 'mastered')
-    .slice(-3)
-    .reverse(),
-)
 </script>
 
 <template>
   <AcademyShell
-    eyebrow="Learn"
-    intro="An open, science-based learning platform that guides you through structured courses one lesson at a time. Complete lessons to master skills, revisit material through spaced-repetition reviews, and use the knowledge graph to see how topics connect and chart your own path through the curriculum."
-    title="Work toward target lessons"
-    subtitle="Pick lesson nodes from the graph, then clear the recommended prerequisites until those targets are reachable."
+    eyebrow="Learning workspace"
+    title="Learn"
+    subtitle="See what’s due, pick up a lesson or find a new goal in the graph."
   >
-    <section class="learn-layout">
-      <ProgressPanel />
-
-      <div class="learn-feed">
-        <div class="learn-feed__header">
-          <p>Today</p>
-          <h2>Target queue</h2>
+    <article
+      v-if="showQuickStart && firstDemoLesson && quickAssessment"
+      class="quick-start panel"
+      aria-labelledby="quick-start"
+    >
+      <div class="quick-intro">
+        <div>
+          <p class="eyebrow">Try a mini-lesson · about 1 min</p>
+          <h2 id="quick-start">{{ firstDemoLesson.title }}</h2>
+          <p>
+            Spin a chair without moving it across the floor. The chair changes which way it faces.
+            That turn is a <strong>rotation</strong>. The imaginary line it turns around is its
+            <strong>axis</strong>.
+          </p>
         </div>
+        <svg
+          v-if="firstDemoLesson.id === 'rotation'"
+          class="rotation-example"
+          viewBox="0 0 124 124"
+          role="img"
+          aria-labelledby="rotation-image"
+        >
+          <title id="rotation-image">
+            View from above: the chair turns, but the dot at its axis stays still.
+          </title>
+          <circle cx="62" cy="62" r="52" fill="#eaf0e6" />
+          <circle cx="62" cy="62" r="42" stroke="#91aa96" stroke-dasharray="3 5" fill="none" />
+          <path d="M92 34l9 1-1 9" stroke="#35644c" stroke-width="2" fill="none" />
+          <g class="chair">
+            <rect
+              x="42"
+              y="46"
+              width="40"
+              height="36"
+              rx="8"
+              fill="#fdfcf9"
+              stroke="#35644c"
+              stroke-width="2.5"
+            />
+            <rect x="39" y="36" width="46" height="14" rx="6" fill="#35644c" />
+          </g>
+          <circle cx="62" cy="62" r="4" fill="#243d2f" />
+        </svg>
+      </div>
+      <AssessmentRunner
+        :assessment="quickAssessment"
+        submit-label="Check answer"
+        @complete="checkQuickStart"
+      />
+      <RouterLink
+        v-if="quickResult?.passed"
+        class="ui-button primary quick-continue"
+        :to="next.route"
+        >Continue to
+        {{ getLesson(next.route.split('/').pop() ?? '')?.title ?? 'the next lesson' }} →</RouterLink
+      >
+    </article>
+    <article v-else class="hero" aria-labelledby="next-up">
+      <div>
+        <p class="eyebrow">Next up</p>
+        <h2 id="next-up">{{ next.title }}</h2>
+        <p class="muted">{{ next.description }}</p>
+      </div>
+      <div class="hero-actions">
+        <RouterLink
+          class="ui-button primary"
+          :to="next.route"
+          @click="next.skipPlacement && skipDiagnostic()"
+          >{{ next.label }} <span aria-hidden="true">→</span></RouterLink
+        >
+      </div>
+    </article>
 
-        <article v-if="targetLessons.length === 0" class="task-card task-card--primary">
-          <div>
-            <p class="task-card__eyebrow">Target nodes</p>
-            <h2>Choose one or more lesson targets</h2>
-            <p>The graph will turn selected lesson nodes into a prerequisite path.</p>
-          </div>
-          <span class="task-card__xp">Required</span>
-          <RouterLink class="task-card__button" to="/graph">Pick targets</RouterLink>
-        </article>
+    <section
+      v-if="!showQuickStart || quickResult?.passed"
+      class="summary"
+      aria-label="Learning progress"
+    >
+      <article class="panel stat">
+        <p class="muted">Skills mastered</p>
+        <p class="stat-number">
+          {{ masteredSkillCount }}<span> / {{ allSkills.length }}</span>
+        </p>
+        <p class="muted">Across both demo courses</p>
+      </article>
+      <article class="panel stat">
+        <p class="muted">Reviews due</p>
+        <p class="stat-number">{{ dueReviewSkillIds.length }}</p>
+        <RouterLink to="/review">View reviews →</RouterLink>
+      </article>
+      <article class="panel stat">
+        <p class="muted">Goal path</p>
+        <p class="stat-number">
+          {{ targetPathCompletedLessonCount }}<span> / {{ targetPathTotalLessonCount }}</span>
+        </p>
+        <p class="muted">
+          {{ targetLessons.length ? 'Required lessons mastered' : 'No goal selected yet' }}
+        </p>
+      </article>
+    </section>
 
-        <article v-else class="target-card">
-          <div class="target-card__head">
-            <div>
-              <p class="task-card__eyebrow">Selected targets</p>
-              <h2>{{ targetPathCompletedLessonCount }}/{{ targetPathTotalLessonCount }} path nodes mastered</h2>
+    <section v-if="!showQuickStart || quickResult?.passed" class="dashboard-grid">
+      <div>
+        <div class="section-head">
+          <h2>Courses</h2>
+          <span class="muted">Science demo</span>
+        </div>
+        <div class="panel">
+          <article v-for="course in courses" :key="course.id" class="dashboard-row course-row">
+            <div class="course-info">
+              <h3>{{ course.title }}</h3>
+              <p class="muted">{{ course.mastered }} of {{ course.total }} lessons mastered</p>
+              <progress
+                :value="course.mastered"
+                :max="course.total"
+                :aria-label="`${course.title} progress`"
+              />
             </div>
-            <RouterLink class="task-card__button task-card__button--subtle" to="/graph">Edit targets</RouterLink>
+            <RouterLink class="ui-button" :to="{ name: 'graph', query: { course: course.id } }"
+              >View path →</RouterLink
+            >
+          </article>
+        </div>
+      </div>
+      <div>
+        <div class="section-head">
+          <h2>Study queue</h2>
+          <RouterLink to="/graph">Edit goals</RouterLink>
+        </div>
+        <div class="panel">
+          <div
+            v-if="!targetLessons.length && !dueReviewSkillIds.length"
+            class="dashboard-row muted"
+          >
+            No reviews or goals yet. Choose a goal in the graph to build a learning path.
           </div>
-          <div class="target-card__list">
-            <button v-for="lesson in targetLessons" :key="lesson.id" type="button" @click="previewLesson(lesson.id)">
-              {{ lesson.title }}
+          <div v-for="skillId in dueReviewSkillIds" :key="skillId" class="dashboard-row">
+            <div>
+              <p class="eyebrow">Review due</p>
+              <strong>{{ getSkill(skillId)?.title }}</strong>
+            </div>
+            <RouterLink class="ui-button" :to="`/review/${skillId}`">Review</RouterLink>
+          </div>
+          <div v-for="lesson in targetLessons" :key="lesson.id" class="dashboard-row">
+            <div>
+              <p class="eyebrow">Goal</p>
+              <RouterLink :to="{ name: 'graph', query: { lesson: lesson.id } }">{{
+                lesson.title
+              }}</RouterLink>
+            </div>
+            <button
+              type="button"
+              class="ui-button"
+              :aria-label="`Remove goal: ${lesson.title}`"
+              @click="removeTargetLesson(lesson.id)"
+            >
+              Remove
             </button>
           </div>
-          <div class="target-card__path" v-if="pathPreviewLessons.length > 0">
-            <button v-for="lesson in pathPreviewLessons" :key="lesson.id" type="button" @click="previewLesson(lesson.id)">
-              {{ lesson.title }}
-            </button>
-          </div>
-        </article>
-
-        <LessonPreviewCard
-          v-if="selectedPreviewLesson"
-          :lesson="selectedPreviewLesson"
-          :status-label="selectedPreviewStatusLabel"
-          :status-tone="selectedPreviewStatus"
-          :node-level="selectedPreviewNode?.level"
-          :is-target="selectedPreviewIsTarget"
-          :missing-prerequisites="selectedPreviewMissingPrerequisites"
-          :can-open="isLessonUnlocked(selectedPreviewLesson.id)"
-          :open-route="`/learn/${selectedPreviewLesson.id}`"
-          show-target-action
-          :target-action-label="selectedPreviewIsTarget ? 'Remove target' : 'Set as target'"
-          @toggle-target="togglePreviewTarget"
-        />
-
-        <article v-if="!diagnosticCompleted" class="task-card task-card--primary">
-          <div>
-            <p class="task-card__eyebrow">Diagnostic</p>
-            <h2>Run the entry diagnostic</h2>
-            <p>Start here so the learner state can unlock lessons from the graph instead of forcing a rigid order.</p>
-          </div>
-          <span class="task-card__xp">Placement</span>
-          <RouterLink class="task-card__button" to="/diagnostic">Start diagnostic</RouterLink>
-        </article>
-
-        <article v-for="review in reviewCards" :key="review.skillId" class="task-card">
-          <div>
-            <p class="task-card__eyebrow">Review</p>
-            <h2>{{ review.title }}</h2>
-            <p>{{ review.subtitle }}</p>
-          </div>
-          <span class="task-card__xp">Due</span>
-          <RouterLink class="task-card__button task-card__button--subtle" :to="review.route">Open review</RouterLink>
-        </article>
-
-        <article v-if="recommendedLesson" class="task-card task-card--lesson">
-          <div>
-            <p class="task-card__eyebrow">Next path node</p>
-            <h2>{{ recommendedLesson.title }}</h2>
-            <p>{{ recommendedLesson.summary }}</p>
-            <small>{{ getLessonState(recommendedLesson.id) }}</small>
-          </div>
-          <span class="task-card__xp">{{ recommendedLesson.estimatedMinutes }} min</span>
-          <div class="task-card__actions">
-            <button class="task-card__button task-card__button--subtle" type="button" @click="previewLesson(recommendedLesson.id)">
-              Preview
-            </button>
-            <RouterLink class="task-card__button" :to="`/learn/${recommendedLesson.id}`">
-              Open lesson
-            </RouterLink>
-          </div>
-        </article>
-
-        <article v-if="recentLessons.length > 0" class="history-card">
-          <p class="task-card__eyebrow">Recently mastered</p>
-          <div v-for="lesson in recentLessons" :key="lesson.id" class="history-card__item">
-            <strong>{{ lesson.title }}</strong>
-            <span>Mastered lesson node</span>
-          </div>
-        </article>
+        </div>
       </div>
     </section>
+    <footer class="dashboard-footer">
+      <details>
+        <summary>More options</summary>
+        <p class="muted">No account. Progress is saved in this browser.</p>
+        <RouterLink to="/diagnostic">Optional placement check</RouterLink>
+      </details>
+      <button v-if="!confirmReset" class="reset-button" type="button" @click="confirmReset = true">
+        Reset progress…
+      </button>
+      <div v-else class="reset-confirm" role="group" aria-label="Confirm reset">
+        <p>Delete all progress saved in this browser?</p>
+        <button type="button" class="ui-button" @click="confirmReset = false">Cancel</button>
+        <button type="button" class="ui-button" @click="reset">Delete progress</button>
+      </div>
+    </footer>
   </AcademyShell>
 </template>
 
 <style scoped>
-.learn-layout {
+.quick-start {
+  padding: clamp(17px, 3vw, 29px);
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.1rem;
-  align-items: start;
+  gap: 16px;
+  max-width: 760px;
 }
-
-.learn-feed {
+.quick-start h2 {
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 630;
+  margin: 6px 0;
+}
+.quick-start p {
+  max-width: 64ch;
+}
+.quick-intro {
   display: grid;
-  gap: 0.9rem;
-}
-
-.learn-feed__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.learn-feed__header p {
-  color: var(--color-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-
-.learn-feed__header h2 {
-  color: var(--color-heading);
-  font-size: 1.25rem;
-  font-weight: 800;
-}
-
-.task-card,
-.history-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 0.4rem;
-  padding: 1.25rem;
-  box-shadow: var(--shadow-soft);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) clamp(58px, 13vw, 105px);
   align-items: center;
-  gap: 1.1rem;
+  gap: 12px;
 }
-
-.task-card--primary {
-  border-color: rgba(20, 120, 201, 0.36);
-  background: #fbfdff;
+.rotation-example {
+  width: 100%;
+  height: auto;
 }
-
-.task-card--lesson {
-  border-left: 0.35rem solid var(--color-accent);
+.chair {
+  transform-origin: 50% 50%;
+  animation: chair-turn 2.8s ease-in-out 1 both;
 }
-
-.task-card__eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.76rem;
-  color: var(--color-accent);
-  font-weight: 800;
-  margin-bottom: 0.2rem;
+@keyframes chair-turn {
+  0%,
+  19% {
+    transform: rotate(0deg);
+  }
+  75%,
+  100% {
+    transform: rotate(100deg);
+  }
 }
-
-.task-card h2,
-.history-card strong {
-  color: var(--color-heading);
-  font-weight: 800;
-  line-height: 1.2;
+@media (prefers-reduced-motion: reduce) {
+  .chair {
+    animation: none;
+    transform: rotate(35deg);
+  }
 }
-
-.task-card p,
-.task-card small,
-.history-card span {
-  color: var(--color-text-soft);
+.quick-continue {
+  justify-self: start;
 }
-
-.task-card__xp {
-  color: var(--color-text-soft);
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.task-card__button {
-  border: 1px solid var(--color-accent);
-  text-decoration: none;
-  background: var(--color-accent);
-  color: white;
-  min-height: 2.8rem;
-  padding: 0.72rem 1rem;
-  border-radius: 0.35rem;
-  white-space: nowrap;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.task-card__button--subtle {
-  background: white;
-  color: var(--color-heading);
-  border: 1px solid var(--color-border);
-}
-
-.task-card__actions {
-  display: flex;
-  gap: 0.55rem;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.history-card {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.75rem;
-}
-
-.target-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: 0.4rem;
-  padding: 1.25rem;
-  display: grid;
-  gap: 1rem;
-}
-
-.target-card__head {
+.hero {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  align-items: start;
+  align-items: center;
+  gap: 20px;
+  padding: clamp(20px, 3vw, 32px);
+  background: #e7eee2;
+  border: 1px solid #dce5d8;
+  border-radius: var(--radius-card);
 }
-
-.target-card h2 {
-  color: var(--color-heading);
-  font-weight: 800;
-  line-height: 1.2;
+.hero h2 {
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 620;
+  margin: 8px 0;
 }
-
-.target-card__list,
-.target-card__path {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+.hero p {
+  max-width: 62ch;
 }
-
-.target-card__list button,
-.target-card__path button {
-  color: var(--color-heading);
-  border: 1px solid var(--color-border);
-  border-radius: 0.35rem;
-  background: white;
-  padding: 0.4rem 0.6rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.target-card__path button {
-  color: var(--color-text-soft);
-  background: var(--color-surface-subtle);
-  font-size: 0.9rem;
-}
-
-.history-card__item {
+.hero-actions {
+  flex: none;
   display: grid;
-  gap: 0.15rem;
+  justify-items: center;
+  gap: 8px;
 }
-
-@media (max-width: 1080px) {
-  .task-card {
-    grid-template-columns: minmax(0, 1fr) auto;
+.summary,
+.dashboard-grid {
+  display: grid;
+  gap: 14px;
+}
+.summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.dashboard-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.stat {
+  padding: clamp(12px, 2.2vw, 21px);
+  font-size: 13px;
+}
+.stat-number {
+  color: var(--color-heading);
+  font-weight: 620;
+  font-size: 31px;
+  letter-spacing: -0.05em;
+}
+.stat-number span {
+  font-size: 16px;
+  color: var(--color-text-muted);
+}
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+.section-head h2,
+.dashboard-row h3 {
+  font-size: 17px;
+}
+.section-head > :not(h2) {
+  font-size: 13px;
+}
+.dashboard-row {
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.dashboard-row + .dashboard-row {
+  border-top: 1px solid var(--color-border);
+}
+.course-info {
+  flex: 1;
+  min-width: 0;
+}
+.course-info p {
+  margin: 3px 0;
+  font-size: 13px;
+}
+.course-info progress {
+  height: 8px;
+  width: min(100%, 210px);
+  accent-color: var(--color-accent);
+}
+.dashboard-footer,
+.reset-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.dashboard-footer {
+  justify-content: space-between;
+  font-size: 13px;
+}
+.reset-button {
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  color: var(--color-text-soft);
+}
+@media (max-width: 1000px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
   }
-
-  .task-card__button {
+}
+@media (max-width: 580px) {
+  .quick-start {
+    padding: clamp(17px, 3vw, 29px);
+    display: grid;
+    gap: 16px;
+    max-width: 760px;
+  }
+  .quick-start h2 {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 630;
+    margin: 6px 0;
+  }
+  .quick-start p {
+    max-width: 64ch;
+  }
+  .quick-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(58px, 13vw, 105px);
+    align-items: center;
+    gap: 12px;
+  }
+  .rotation-example {
+    width: 100%;
+    height: auto;
+  }
+  .chair {
+    transform-origin: 50% 50%;
+    animation: chair-turn 2.8s ease-in-out 1 both;
+  }
+  @keyframes chair-turn {
+    0%,
+    19% {
+      transform: rotate(0deg);
+    }
+    75%,
+    100% {
+      transform: rotate(100deg);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chair {
+      animation: none;
+      transform: rotate(35deg);
+    }
+  }
+  .quick-continue {
     justify-self: start;
   }
-
-  .task-card__actions {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
+  .hero {
+    display: grid;
   }
-}
-
-@media (max-width: 620px) {
-  .task-card {
-    grid-template-columns: 1fr;
-    align-items: start;
+  .hero-actions {
+    justify-items: start;
+  }
+  .summary {
+    gap: 7px;
+  }
+  .stat {
+    font-size: 12px;
+  }
+  .stat-number {
+    font-size: 26px;
   }
 }
 </style>

@@ -1,9 +1,9 @@
 """Generate the original public demo curriculum (no private or third-party course content)."""
 
 import json
-from pathlib import Path
 import argparse
-
+import json
+from pathlib import Path
 # id, title, prerequisite ids, Wikipedia background, lesson, worked example + solution,
 # then three independent multiple-choice items (lesson check, review, diagnostic).
 ROWS = [

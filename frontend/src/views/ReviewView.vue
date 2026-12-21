@@ -9,13 +9,24 @@ import { useLearningProgress } from '../lib/progress'
 
 const route = useRoute()
 const router = useRouter()
-const { completeAssessment, dueReviewSkillIds, nextRecommendedAction, postponeReview } = useLearningProgress()
+const { completeAssessment, dueReviewSkillIds, nextRecommendedAction, postponeReview } =
+  useLearningProgress()
 const lastResult = ref<AssessmentRunResult | null>(null)
 
 const finishedSkillId = ref<string | null>(null)
-const activeSkillId = computed(() => (route.params.skillId as string | undefined) ?? finishedSkillId.value ?? dueReviewSkillIds.value[0] ?? null)
-const activeSkill = computed(() => (activeSkillId.value ? getSkill(activeSkillId.value) : undefined))
-const activeReview = computed(() => (activeSkillId.value ? getReviewForSkill(activeSkillId.value) : undefined))
+const activeSkillId = computed(
+  () =>
+    (route.params.skillId as string | undefined) ??
+    finishedSkillId.value ??
+    dueReviewSkillIds.value[0] ??
+    null,
+)
+const activeSkill = computed(() =>
+  activeSkillId.value ? getSkill(activeSkillId.value) : undefined,
+)
+const activeReview = computed(() =>
+  activeSkillId.value ? getReviewForSkill(activeSkillId.value) : undefined,
+)
 const activeAssessment = computed(() =>
   activeSkillId.value ? getReviewAssessmentForSkill(activeSkillId.value) : undefined,
 )
@@ -51,7 +62,14 @@ function postpone(): void {
           <p class="review-card__meta">Review template: {{ activeReview.title }}</p>
         </div>
 
-        <button v-if="!lastResult && activeSkillId && dueReviewSkillIds.includes(activeSkillId)" class="review-card__button" type="button" @click="postpone">Postpone until tomorrow</button>
+        <button
+          v-if="!lastResult && activeSkillId && dueReviewSkillIds.includes(activeSkillId)"
+          class="review-card__button"
+          type="button"
+          @click="postpone"
+        >
+          Postpone until tomorrow
+        </button>
 
         <AssessmentRunner
           :assessment="activeAssessment"
@@ -61,9 +79,12 @@ function postpone(): void {
         />
 
         <div v-if="lastResult" class="review-card__result">
-          <strong>{{ lastResult.correctCount }}/{{ lastResult.totalCount }} review items correct</strong>
+          <strong
+            >{{ lastResult.correctCount }}/{{ lastResult.totalCount }} review items correct</strong
+          >
           <p>
-            Passing this review pushes the due date forward. Failing it moves the skill back into active learning.
+            Passing this review pushes the due date forward. Failing it moves the skill back into
+            active learning.
           </p>
         </div>
       </article>
@@ -88,8 +109,8 @@ function postpone(): void {
 .review-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 0.45rem;
-  padding: 1.5rem;
+  border-radius: var(--radius-card);
+  padding: clamp(16px, 3vw, 25px);
   box-shadow: var(--shadow-soft);
   display: grid;
   gap: 1.2rem;
@@ -128,7 +149,7 @@ function postpone(): void {
   text-decoration: none;
   min-height: 2.85rem;
   padding: 0.75rem 1rem;
-  border-radius: 0.35rem;
+  border-radius: 9px;
   background: var(--color-accent);
   color: white;
   font-weight: 800;
