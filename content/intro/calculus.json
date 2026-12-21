@@ -1,0 +1,830 @@
+[
+  {
+    "id": "calc-secant",
+    "title": "The slope between two points",
+    "shortTitle": "Secant slopes",
+    "objective": "Calculate and interpret the slope between two graph points, including a move to the left.",
+    "prerequisites": [],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 2.1 A Preview of Calculus",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/2-1-a-preview-of-calculus"
+    },
+    "definitions": [
+      {
+        "term": "Function",
+        "meaning": "A function f assigns exactly one output f(x) to each allowed input x.",
+        "question": "How many outputs can a function give one allowed input?",
+        "answer": "Exactly one."
+      },
+      {
+        "term": "Secant line",
+        "meaning": "A secant line joins two points on a graph with different input values.",
+        "question": "What determines the secant line of a graph between two distinct inputs?",
+        "answer": "The two corresponding graph points."
+      },
+      {
+        "term": "Secant slope",
+        "meaning": "The secant slope is the change in output divided by the corresponding change in input.",
+        "question": "What is the secant slope of f between distinct inputs a and b?",
+        "answer": "(f(b) − f(a))/(b − a)."
+      }
+    ],
+    "introduction": "A curve passes through two points at exactly the same height. Must the entire curve between them be flat?",
+    "explanation": [
+      "Think of f(x) as the height of the graph above the horizontal axis, with negative heights below it. The point at input x has coordinates (x, f(x)). For f(x) = x², the points at −1 and 1 both have height 1, but the middle point has height 0.",
+      "Subtract the starting height from the ending height. Then subtract the starting input from the ending input in the same order. Dividing gives the average change in height per unit of horizontal change. Matching heights give slope zero even when the curve dips.",
+      "Write a for the starting input and h for the signed horizontal move. The ending input is a + h. The slope is (f(a + h) − f(a))/h for h ≠ 0. Reversing the endpoints flips both signs and leaves the slope unchanged."
+    ],
+    "example": {
+      "prompt": "For f(x) = x² − 1, find the secant slope from x = 3 back to x = 1.",
+      "steps": [
+        "At x = 3 the height is 9 − 1 = 8. At x = 1 it is 1 − 1 = 0.",
+        "The height change is 0 − 8 = −8. Moving left gives an input change of 1 − 3 = −2.",
+        "The ratio (−8)/(−2) is 4. Reading the same line from left to right, the height rises four units per unit of input."
+      ],
+      "trace": [
+        {
+          "instruction": "Evaluate the heights in travel order",
+          "label": "Starting and ending heights",
+          "result": "8 and 0",
+          "alternative": "9 and 1"
+        },
+        {
+          "instruction": "Keep the same order in both differences",
+          "label": "Height change and input change",
+          "result": "−8 and −2",
+          "alternative": "−8 and +2"
+        },
+        {
+          "instruction": "Divide the signed changes",
+          "label": "Secant slope",
+          "result": "4",
+          "alternative": "−4"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A graph contains (−2, 5) and (1, −1). What is the secant slope between them?",
+        "choices": [
+          "−2",
+          "2",
+          "−6"
+        ],
+        "explanation": "The height changes by −1 − 5 = −6 while the input changes by 1 − (−2) = 3. Divide to get −2."
+      },
+      {
+        "prompt": "A secant starts at (1, 4) and has slope 3. What is the height at its other endpoint x = 5?",
+        "choices": [
+          "16",
+          "12",
+          "19"
+        ],
+        "explanation": "A horizontal change of 4 gives a rise of 3 × 4 = 12. Add the starting height 4."
+      },
+      {
+        "prompt": "For f(x) = x², which distinct inputs give a horizontal secant?",
+        "choices": [
+          "−3 and 3",
+          "0 and 3",
+          "−3 and −1"
+        ],
+        "explanation": "The inputs −3 and 3 both give height 9. Their difference in height is zero."
+      }
+    ],
+    "review": {
+      "prompt": "For f(x) = 2x + 5, a nonzero step h takes x from a to a + h. Which expression is the height change?",
+      "choices": [
+        "2h",
+        "2h + 5",
+        "2a + 2h"
+      ],
+      "explanation": "Subtract 2a + 5 from 2a + 2h + 5. The common terms cancel."
+    },
+    "diagnostic": {
+      "prompt": "A secant’s endpoints are exchanged. What happens to its slope?",
+      "choices": [
+        "It stays the same.",
+        "It changes sign unless zero.",
+        "It becomes zero."
+      ],
+      "explanation": "Both the height change and input change switch signs. Their ratio stays fixed."
+    }
+  },
+  {
+    "id": "calc-limit",
+    "title": "How close is close enough?",
+    "shortTitle": "Limits and error",
+    "objective": "Prove a proposed limit by turning a required output accuracy into a sufficient input distance.",
+    "prerequisites": [
+      "calc-secant"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 2.5 The Precise Definition of a Limit",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/2-5-the-precise-definition-of-a-limit"
+    },
+    "definitions": [
+      {
+        "term": "Absolute value",
+        "meaning": "The absolute value |u| is the distance from u to zero on the number line.",
+        "question": "What expression gives the distance between two real numbers x and a?",
+        "answer": "|x − a|."
+      },
+      {
+        "term": "Limit",
+        "meaning": "The limit of f at a is L if nearby inputs distinct from a force outputs arbitrarily close to L.",
+        "question": "Which input is excluded when testing the limit of f as x approaches a?",
+        "answer": "x = a."
+      },
+      {
+        "term": "Tolerance",
+        "meaning": "An output tolerance ε is a positive bound on the allowed distance from a proposed limit L.",
+        "question": "Which strict inequality expresses output error smaller than a tolerance ε around L?",
+        "answer": "|f(x) − L| < ε."
+      },
+      {
+        "term": "Input radius",
+        "meaning": "The input radius δ sets the distance around a within which the output guarantee must hold.",
+        "question": "In a limit proof, what must be chosen first, the output tolerance or the input radius?",
+        "answer": "The output tolerance."
+      }
+    ],
+    "introduction": "A table of nearby values can suggest an answer. How could you guarantee it even for an accuracy that someone picks after seeing the table?",
+    "explanation": [
+      "Write lim (x → a) f(x) = L to say that f approaches L as x approaches a. We take inputs on both sides unless a direction is specified. We only test allowed inputs. The value at a itself may be missing.",
+      "The precise claim is this. For every ε > 0, choose a δ > 0 so that every x with 0 < |x − a| < δ satisfies |f(x) − L| < ε. The same δ must work for all those x. A finite list of samples cannot check every input.",
+      "Work backwards from the error. For f(x) = 3x near 2, the output error is |3x − 6| = 3|x − 2|. Choosing δ = ε/3 guarantees an error below ε. A smaller positive radius works too.",
+      "Nearby formulas can be simpler than the original. For x ≠ 2, the secant slope (x² − 4)/(x − 2) equals x + 2. Its distance from 4 is |x − 2|, so its limit is 4 even though the original fraction is undefined at 2."
+    ],
+    "example": {
+      "prompt": "Prove that f(x) = 7 − 2x approaches 1 as x approaches 3. Then choose a radius for error below 0.02.",
+      "steps": [
+        "The error is |6 − 2x|. Factoring out −2 gives 2|x − 3| because a distance is nonnegative.",
+        "If 0 < |x − 3| < ε/2, then 2|x − 3| < ε. This handles every allowed nearby input.",
+        "Half of 0.02 is 0.01. Every input strictly within that distance gives the required accuracy."
+      ],
+      "trace": [
+        {
+          "instruction": "Express the error as an input distance",
+          "label": "|f(x) − 1|",
+          "result": "2|x − 3|",
+          "alternative": "2|x + 3|"
+        },
+        {
+          "instruction": "Work backwards from any ε > 0",
+          "label": "A sufficient δ",
+          "result": "ε/2",
+          "alternative": "2ε"
+        },
+        {
+          "instruction": "Use the requested error",
+          "label": "Radius for ε = 0.02",
+          "result": "0.01",
+          "alternative": "0.04"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What is the limit of (x² − 25)/(x − 5) as x approaches 5?",
+        "choices": [
+          "10",
+          "0",
+          "No limit exists."
+        ],
+        "explanation": "For x ≠ 5 the fraction simplifies to x + 5. Its distance from 10 is |x − 5|."
+      },
+      {
+        "prompt": "If |f(x) − 9| = 4|x − 2|, which is the largest listed radius guaranteeing error below 0.12 for all real x strictly inside it?",
+        "choices": [
+          "0.03",
+          "0.12",
+          "0.48"
+        ],
+        "explanation": "Divide 0.12 by four. A larger radius admits x = 2.03, where the error is exactly 0.12."
+      },
+      {
+        "prompt": "A function equals 7 everywhere except at x = 1, where it equals −4. What is its limit at 1?",
+        "choices": [
+          "7",
+          "−4",
+          "3"
+        ],
+        "explanation": "Every nearby input distinct from 1 gives exactly 7. The isolated value at 1 plays no role."
+      }
+    ],
+    "review": {
+      "prompt": "A proposed limit is checked at the nearest 100 inputs in a spreadsheet. What remains to prove?",
+      "choices": [
+        "A guarantee for every sufficiently close input except the centre, at any requested accuracy",
+        "Agreement at the centre only",
+        "Agreement at one additional input"
+      ],
+      "explanation": "A limit controls every sufficiently close allowed input other than the centre, for every positive tolerance. A finite sample leaves gaps."
+    },
+    "diagnostic": {
+      "prompt": "As x approaches −1, which number does 5x + 2 approach?",
+      "choices": [
+        "−3",
+        "7",
+        "−5"
+      ],
+      "explanation": "The distance from −3 is |5x + 5| = 5|x + 1|. It becomes arbitrarily small."
+    }
+  },
+  {
+    "id": "calc-continuity",
+    "title": "Joining the two sides",
+    "shortTitle": "Continuity",
+    "objective": "Test a join using both approaching values and the actual height, then determine whether a single edit can repair it.",
+    "prerequisites": [
+      "calc-limit"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 2.4 Continuity",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/2-4-continuity"
+    },
+    "definitions": [
+      {
+        "term": "One-sided limit",
+        "meaning": "A one-sided limit restricts the nearby inputs to just one side of the point.",
+        "question": "Which inputs are used for the left-hand limit at a?",
+        "answer": "Inputs x < a approaching a."
+      },
+      {
+        "term": "Continuity",
+        "meaning": "A function is continuous at an interior point a when its limit there exists and equals f(a).",
+        "question": "If the two-sided limit at a equals L, what value makes f continuous there?",
+        "answer": "f(a) = L."
+      },
+      {
+        "term": "Removable discontinuity",
+        "meaning": "A removable discontinuity occurs when a finite limit exists but the function value is missing or different.",
+        "question": "What type of discontinuity can be fixed by changing only the value at the point?",
+        "answer": "A removable discontinuity."
+      }
+    ],
+    "introduction": "Two pieces of a graph may aim at the same spot even if the point actually drawn there is somewhere else.",
+    "explanation": [
+      "For a left-hand limit use x < a, written x → a⁻. For a right-hand limit use x > a, written x → a⁺. A finite two-sided limit exists exactly when both sides approach the same finite value. Given an accuracy, the smaller of the two radii then works on both sides.",
+      "For a polynomial such as x² + 3x, substitution gives the approaching value. This follows because nearby sums and products approach the sums and products of their limits. A ratio works the same way when its denominator approaches a nonzero number.",
+      "At a join, first use the formula on each open side separately. Then read f(a) from the rule that includes equality. If the two approaching heights disagree, no choice of that single height can remove the jump."
+    ],
+    "example": {
+      "prompt": "A function equals 2x + 1 for x < 2, equals 7 − x for x > 2 and has f(2) = 9. Can one edit make it continuous?",
+      "steps": [
+        "The left formula approaches 2 × 2 + 1 = 5. The isolated value at 2 has not entered the calculation.",
+        "The right formula approaches 7 − 2 = 5. Both sides therefore give the same limit.",
+        "The marked height 9 differs from the limit. Moving only that point to height 5 repairs the graph."
+      ],
+      "trace": [
+        {
+          "instruction": "Approach from the left",
+          "label": "Left-hand limit",
+          "result": "5",
+          "alternative": "9"
+        },
+        {
+          "instruction": "Approach from the right",
+          "label": "Right-hand limit",
+          "result": "5",
+          "alternative": "−1"
+        },
+        {
+          "instruction": "Compare the point with the limit",
+          "label": "Required edit",
+          "result": "Set f(2) = 5",
+          "alternative": "Keep f(2) = 9"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For x < 0 take f(x) = x + 1. For x ≥ 0 take f(x) = 2 − x. What is the left-hand limit at 0?",
+        "choices": [
+          "1",
+          "2",
+          "0"
+        ],
+        "explanation": "Only negative inputs enter the left-hand limit, so use x + 1 near zero."
+      },
+      {
+        "prompt": "A graph approaches −2 from the left and 3 from the right at x = 1. Which value at 1 gives continuity?",
+        "choices": [
+          "No such value",
+          "−2",
+          "3"
+        ],
+        "explanation": "The two sides have different limits. Moving a single point cannot change either side."
+      },
+      {
+        "prompt": "The formula (x² − 1)/(x + 1) is missing a value at −1. Which height removes the gap?",
+        "choices": [
+          "−2",
+          "0",
+          "2"
+        ],
+        "explanation": "Away from −1 the expression is x − 1. Both sides approach −2, the required height."
+      }
+    ],
+    "review": {
+      "prompt": "For x ≤ 3 set f(x) = 4. For x > 3 set f(x) = mx − 2. Find m for continuity at 3.",
+      "choices": [
+        "2",
+        "4",
+        "6"
+      ],
+      "explanation": "The right-hand limit 3m − 2 must match 4. Solve 3m = 6."
+    },
+    "diagnostic": {
+      "prompt": "Both sides of a graph approach 8 at x = 2, but f(2) is undefined. Which description fits?",
+      "choices": [
+        "A removable discontinuity",
+        "A jump between the two sides",
+        "Continuity at 2"
+      ],
+      "explanation": "The finite limit exists. Assigning f(2) = 8 would make the function continuous there."
+    }
+  },
+  {
+    "id": "calc-derivative",
+    "title": "From two points to one slope",
+    "shortTitle": "Derivative definition",
+    "objective": "Build and simplify a difference quotient to prove a derivative at a point.",
+    "prerequisites": [
+      "calc-limit"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 3.1 Defining the Derivative",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative"
+    },
+    "definitions": [
+      {
+        "term": "Difference quotient",
+        "meaning": "The difference quotient (f(a + h) − f(a))/h is the secant slope for a nonzero step h.",
+        "question": "What is the numerator of the difference quotient for a step h starting at a?",
+        "answer": "f(a + h) − f(a)."
+      },
+      {
+        "term": "Derivative",
+        "meaning": "The derivative f′(a) is the finite limit of the difference quotient as h approaches zero.",
+        "question": "Which limit defines f′(a) at an interior point?",
+        "answer": "The limit of (f(a + h) − f(a))/h as h → 0."
+      },
+      {
+        "term": "Tangent line",
+        "meaning": "At a point with finite derivative, the tangent line passes through (a, f(a)) with slope f′(a).",
+        "question": "Which slope determines the tangent line at a point with a finite derivative?",
+        "answer": "f′(a)."
+      }
+    ],
+    "introduction": "Two points define a secant. If you slide one point towards the other, what slope does the line approach?",
+    "explanation": [
+      "Fix the point (a, f(a)) and move the second input to a + h. Form the quotient with h still nonzero. The derivative, read “f prime at a”, exists if both positive and negative steps give the same finite limiting slope.",
+      "For f(x) = x², the height change is (a + h)² − a² = 2ah + h². Divide by h to get 2a + h. Its distance from 2a is |h|, which tends to zero. The derivative is therefore 2a.",
+      "A vertical shift adds the same constant to both heights and cancels in the subtraction. The tangent line still needs the actual height. Its equation is y = f(a) + f′(a)(x − a)."
+    ],
+    "example": {
+      "prompt": "Use the definition to find the tangent line to f(x) = x² − 3x at x = 2.",
+      "steps": [
+        "At x = 2 the value is 4 − 6 = −2. The moving height is f(2 + h) = −2 + h + h².",
+        "Subtracting −2 leaves h + h². The factor h cancels against the denominator.",
+        "The limiting slope is 1. The line through (2, −2) is y = −2 + (x − 2) = x − 4."
+      ],
+      "trace": [
+        {
+          "instruction": "Fix the starting point",
+          "label": "f(2)",
+          "result": "−2",
+          "alternative": "2"
+        },
+        {
+          "instruction": "Subtract f(2), then divide by h ≠ 0",
+          "label": "Difference quotient",
+          "result": "1 + h",
+          "alternative": "h + h²"
+        },
+        {
+          "instruction": "Let h approach zero and anchor the line",
+          "label": "Tangent equation",
+          "result": "y = x − 4",
+          "alternative": "y = x − 2"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For f(x) = 3x², what is the difference quotient at a = 1 before taking the limit?",
+        "choices": [
+          "6 + 3h",
+          "6",
+          "3h"
+        ],
+        "explanation": "The change is 3(1 + h)² − 3 = 6h + 3h². Divide by h without dropping the remaining term."
+      },
+      {
+        "prompt": "For every sufficiently small nonzero h the difference quotient at a is 5 − 2h. Find f′(a).",
+        "choices": [
+          "5",
+          "−2",
+          "0"
+        ],
+        "explanation": "The distance from 5 is 2|h|, which tends to zero as h shrinks."
+      },
+      {
+        "prompt": "A tangent has slope −2 and touches the graph at (3, 5). Where does that line meet the vertical axis?",
+        "choices": [
+          "(0, 11)",
+          "(0, −1)",
+          "(0, 5)"
+        ],
+        "explanation": "Set x = 0 in y = 5 − 2(x − 3). The height is 5 + 6 = 11."
+      }
+    ],
+    "review": {
+      "prompt": "A function satisfies f(4 + h) = 7 − 3h + 2h² for all h near zero, including zero. What is f′(4)?",
+      "choices": [
+        "−3",
+        "7",
+        "2"
+      ],
+      "explanation": "The value f(4) is 7. Subtract it, divide by h and take the limit of −3 + 2h."
+    },
+    "diagnostic": {
+      "prompt": "A student sets h = 0 in (f(a + h) − f(a))/h before simplifying. What does that substitution produce?",
+      "choices": [
+        "An undefined quotient",
+        "A zero slope",
+        "The derivative by definition"
+      ],
+      "explanation": "It produces 0/0. Work with nonzero steps first and then take a limit."
+    }
+  },
+  {
+    "id": "calc-differentiability",
+    "title": "Does a smooth join exist?",
+    "shortTitle": "Differentiability",
+    "objective": "Decide whether a join admits a derivative and justify why matching heights alone cannot settle the question.",
+    "prerequisites": [
+      "calc-derivative",
+      "calc-continuity"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 3.2 The Derivative as a Function",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/3-2-the-derivative-as-a-function"
+    },
+    "definitions": [
+      {
+        "term": "One-sided derivative",
+        "meaning": "A one-sided derivative is the limit of the difference quotient using steps of one sign.",
+        "question": "Which steps enter the right-hand derivative at a?",
+        "answer": "Positive steps h approaching zero."
+      },
+      {
+        "term": "Differentiability",
+        "meaning": "Differentiability at an interior point requires a single finite derivative there.",
+        "question": "What must the two one-sided derivatives do for differentiability at an interior point?",
+        "answer": "Exist as equal finite numbers."
+      },
+      {
+        "term": "Corner",
+        "meaning": "A corner is a continuous join with unequal finite slopes from the two sides.",
+        "question": "What prevents a continuous graph from having a derivative at a corner?",
+        "answer": "Its one-sided slopes differ."
+      }
+    ],
+    "introduction": "A pencil can follow a V without leaving the page. At the tip, though, which direction should its tangent take?",
+    "explanation": [
+      "A derivative forces continuity. For h ≠ 0, the change in height equals h times the difference quotient. If the quotient tends to a finite number, the product tends to zero. Thus f(a + h) approaches f(a).",
+      "The converse fails. At zero, f(x) = |x| is continuous. Its difference quotient |h|/h equals −1 for negative h and +1 for positive h. The two sides of the V approach different slopes.",
+      "For a join, check heights first. If they match, compute each one-sided quotient using the same actual height at the join. A different formula on each side need not produce a corner."
+    ],
+    "example": {
+      "prompt": "Take f(x) = x² for x ≤ 1 and f(x) = 1 + m(x − 1) for x > 1. Which m gives a derivative at 1?",
+      "steps": [
+        "The left tends to 1 and f(1) = 1. The right tends to 1 because m multiplies a term tending to zero.",
+        "For negative h the quotient is ((1 + h)² − 1)/h = 2 + h. It approaches 2.",
+        "For positive h the quotient is (1 + mh − 1)/h = m. The two derivatives agree only at m = 2."
+      ],
+      "trace": [
+        {
+          "instruction": "Test the heights",
+          "label": "Approaching values",
+          "result": "Both 1 for every m",
+          "alternative": "Equal only for m = 1"
+        },
+        {
+          "instruction": "Approach with h < 0",
+          "label": "Left-hand derivative",
+          "result": "2",
+          "alternative": "1"
+        },
+        {
+          "instruction": "Match the positive steps",
+          "label": "Required m",
+          "result": "2",
+          "alternative": "0"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Let f(x) = |2x| near zero. What are its left-hand and right-hand derivatives at zero, in that order?",
+        "choices": [
+          "−2 and 2",
+          "2 and 2",
+          "−1 and 1"
+        ],
+        "explanation": "For h < 0, |2h|/h = −2. For h > 0, the quotient is 2."
+      },
+      {
+        "prompt": "A graph has a jump at x = 4. What follows about a finite derivative there?",
+        "choices": [
+          "It cannot exist.",
+          "It must be zero.",
+          "It equals the slope on the right."
+        ],
+        "explanation": "A finite derivative forces continuity. The jump contradicts that condition."
+      },
+      {
+        "prompt": "Let f(x) = x² for x < 0 and f(x) = 0 otherwise. What is f′(0)?",
+        "choices": [
+          "0",
+          "1",
+          "It does not exist."
+        ],
+        "explanation": "With f(0) = 0, the left quotient is h and the right quotient is zero. Both limits are zero."
+      }
+    ],
+    "review": {
+      "prompt": "At a join, both formulas approach 6 and both lines have slope 3. The actual value is 7. What prevents differentiability?",
+      "choices": [
+        "The marked point breaks continuity.",
+        "The two slopes differ.",
+        "A positive slope is impossible at a join."
+      ],
+      "explanation": "Approaching heights of 6 cannot match the marked value 7. The difference quotients must use that marked point."
+    },
+    "diagnostic": {
+      "prompt": "Which property is guaranteed at an interior point where a finite derivative exists?",
+      "choices": [
+        "Continuity",
+        "A horizontal tangent",
+        "A positive function value"
+      ],
+      "explanation": "A finite limiting slope multiplied by a shrinking step gives a height change tending to zero."
+    }
+  },
+  {
+    "id": "calc-integral",
+    "title": "What do finer rectangles measure?",
+    "shortTitle": "Definite integrals",
+    "objective": "Construct a signed rectangle sum and justify what happens as every interval gets shorter.",
+    "prerequisites": [
+      "calc-continuity"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 5.2 The Definite Integral",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/5-2-the-definite-integral"
+    },
+    "definitions": [
+      {
+        "term": "Partition",
+        "meaning": "A partition divides an interval into adjacent pieces that overlap only at shared endpoints.",
+        "question": "How can you partition an interval of length L into n equal pieces?",
+        "answer": "Place division points L/n apart."
+      },
+      {
+        "term": "Sample point",
+        "meaning": "A sample point is an input chosen in a partition piece to set its rectangle’s height.",
+        "question": "For a right endpoint sum, where is the sample point in each piece?",
+        "answer": "At its right endpoint."
+      },
+      {
+        "term": "Riemann sum",
+        "meaning": "A Riemann sum adds the signed rectangle contributions from all pieces of a partition.",
+        "question": "What does a piece of width Δx sampled at c contribute to a Riemann sum of f?",
+        "answer": "f(c) × Δx."
+      },
+      {
+        "term": "Definite integral",
+        "meaning": "A definite integral is the common limit of Riemann sums as the largest piece width tends to zero.",
+        "question": "Which width must tend to zero to refine a partition for the definite integral?",
+        "answer": "The widest piece’s width."
+      }
+    ],
+    "introduction": "One drawing has a narrow region above the axis and a wider region below it. A rectangle count can tell you which contribution wins.",
+    "explanation": [
+      "For a < b, write [a, b] for all inputs from a to b including both ends. Split this interval into pieces. In each piece choose a sample point c and use f(c) as the height. Multiply by the positive width Δx. A sample below the horizontal axis contributes a negative number.",
+      "Add these contributions. The notation ∫ₐᵇ f(x) dx stands for the value approached if every choice of sample points and partitions gives the same limit as the widest piece shrinks. A function for which this limit exists is called integrable. A rectangle paired with its chosen sample point is also called a tagged rectangle.",
+      "Continuous functions on a closed interval always have this integral. Geometrically it adds areas above the axis and subtracts areas below. Split the integral at a crossing to use ordinary areas. A triangle contributes half its base times its height, with the sign set by the side of the axis.",
+      "Integrals over adjacent intervals add. For a ≤ b ≤ c, integrate from a to b and from b to c, then add to get the integral from a to c. Reversing the bounds reverses the sign. Equal bounds give zero.",
+      "Changing the height at one point by a fixed amount D can affect at most two neighbouring rectangles in a sum. If their widths are at most w, the sum changes by at most 2w|D|. This tends to zero, so a change at just one point leaves the integral unchanged."
+    ],
+    "example": {
+      "prompt": "For f(x) = x − 1 on [0, 3], compare a right endpoint sum with three equal pieces to the exact integral.",
+      "steps": [
+        "The width is (3 − 0)/3 = 1. The pieces end at 1, 2 and 3.",
+        "The heights are 0, 1 and 2. Each width is 1, so the sum is 0 + 1 + 2 = 3.",
+        "A triangle of area 0.5 lies below the axis. The larger one above has area 2 × 2/2 = 2. The signed result is 2 − 0.5 = 1.5."
+      ],
+      "trace": [
+        {
+          "instruction": "Mark the right ends of the pieces",
+          "label": "Sample points",
+          "result": "1, 2, 3",
+          "alternative": "0, 1, 2"
+        },
+        {
+          "instruction": "Add signed heights times width",
+          "label": "Rectangle sum",
+          "result": "3",
+          "alternative": "6"
+        },
+        {
+          "instruction": "Split the graph at x = 1",
+          "label": "Exact signed area",
+          "result": "1.5",
+          "alternative": "2.5"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "On [0, 4], take two equal pieces and sample f(x) = x² at each midpoint. What is the sum?",
+        "choices": [
+          "20",
+          "10",
+          "40"
+        ],
+        "explanation": "The midpoints are 1 and 3. Their heights are 1 and 9, each across a width of 2. The sum is 2(1 + 9) = 20."
+      },
+      {
+        "prompt": "A graph has area 6 above the axis and area 9 below it between a and b, where a < b. Find the integral from b to a.",
+        "choices": [
+          "3",
+          "−3",
+          "15"
+        ],
+        "explanation": "The forward integral is 6 − 9 = −3. Reversing the bounds changes the sign."
+      },
+      {
+        "prompt": "A sequence of partitions keeps [0, 1] intact while splitting [1, 2] ever more finely. What blocks the usual refinement guarantee?",
+        "choices": [
+          "The largest width stays at least 1.",
+          "The number of rectangles increases.",
+          "The pieces have different widths."
+        ],
+        "explanation": "The number of pieces alone does not force the largest width to approach zero. Unequal widths are allowed."
+      }
+    ],
+    "review": {
+      "prompt": "A function is 4 throughout [1, 3] except at x = 2 where it is −100. What is its integral from 1 to 3?",
+      "choices": [
+        "8",
+        "−96",
+        "4"
+      ],
+      "explanation": "The constant function contributes 4 × 2 = 8. The effect of one exceptional point goes to zero with the largest width."
+    },
+    "diagnostic": {
+      "prompt": "A rectangle has width 0.5 and sampled height −6. What is its signed contribution?",
+      "choices": [
+        "−3",
+        "3",
+        "−12"
+      ],
+      "explanation": "Multiply the positive width by the negative height. The contribution lies below the axis."
+    }
+  },
+  {
+    "id": "calc-fundamental",
+    "title": "Why area has a slope",
+    "shortTitle": "Fundamental theorem",
+    "objective": "Relate the local height of a continuous graph to the derivative of its accumulated area and evaluate an integral by endpoint values.",
+    "prerequisites": [
+      "calc-integral",
+      "calc-differentiability"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 5.3 The Fundamental Theorem of Calculus",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus"
+    },
+    "definitions": [
+      {
+        "term": "Accumulation function",
+        "meaning": "An accumulation function A(x) records the signed integral from a fixed starting point a to x.",
+        "question": "What is A(a) when A(x) = ∫ₐˣ f(t) dt?",
+        "answer": "Zero."
+      },
+      {
+        "term": "Antiderivative",
+        "meaning": "An antiderivative F of f satisfies F′(x) = f(x) throughout the interval.",
+        "question": "Which operation verifies that a proposed F is an antiderivative of f?",
+        "answer": "Differentiate F and compare the result with f."
+      },
+      {
+        "term": "Fundamental theorem of calculus",
+        "meaning": "For continuous f, the fundamental theorem links the derivative of accumulated area to the current height f(x).",
+        "question": "For continuous f and interior x, what is the derivative of A(x) = ∫ₐˣ f(t) dt?",
+        "answer": "A′(x) = f(x)."
+      },
+      {
+        "term": "Endpoint evaluation",
+        "meaning": "For continuous f with antiderivative F, the integral from a to b is F(b) − F(a).",
+        "question": "For continuous f with antiderivative F, which endpoint difference equals ∫ₐᵇ f(t) dt?",
+        "answer": "F(b) − F(a)."
+      }
+    ],
+    "introduction": "The height of a curve is zero at one input. Must the area accumulated so far also be zero? The answer depends on the earlier part of the curve.",
+    "explanation": [
+      "In A(x) = ∫ₐˣ f(t) dt the letter t runs through the interval. The upper endpoint x controls how much of the graph is included. For a small nonzero h, the change A(x + h) − A(x) equals the integral from x to x + h.",
+      "Divide by h. The quotient is the average height over that short interval. For h < 0 both the integral and h reverse signs compared with measuring left to right. Thus the average still lies between the lowest and highest heights on the interval.",
+      "If f is continuous at x, sufficiently close heights differ from f(x) by less than any requested positive tolerance. Their average does too, from both sides. The quotient therefore approaches f(x). This proves A′(x) = f(x) at interior points of continuity for an integrable f.",
+      "The other part of the theorem gives a way to calculate. For continuous f, choose an antiderivative F. Then ∫ₐᵇ f(t) dt = F(b) − F(a). Adding a constant to F has no effect because that constant cancels.",
+      "For a line f(t) = mt + b, try F(t) = mt²/2 + bt. Its difference quotient is mt + mh/2 + b, which approaches mt + b. This verifies the formula directly. If a height jumps at a point, compare the two one-sided averages before claiming an area slope there."
+    ],
+    "example": {
+      "prompt": "Let A(x) = ∫₁ˣ (2t − 4) dt. Find the value and slope of A at x = 3.",
+      "steps": [
+        "The quotient for t² approaches 2t. Subtracting 4t contributes −4 to the slope, giving 2t − 4.",
+        "At 3 the antiderivative is 9 − 12 = −3. At 1 it is 1 − 4 = −3. The difference is zero.",
+        "The height 2t − 4 is continuous. At t = 3 it equals 2. The accumulated area is zero there but its slope is positive."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose a function whose derivative gives the height",
+          "label": "Antiderivative",
+          "result": "t² − 4t",
+          "alternative": "t² − 4"
+        },
+        {
+          "instruction": "Subtract the starting value from the ending value",
+          "label": "A(3)",
+          "result": "0",
+          "alternative": "−3"
+        },
+        {
+          "instruction": "Use the current height",
+          "label": "A′(3)",
+          "result": "2",
+          "alternative": "0"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Let G(x) = ∫₂ˣ (t² + 1) dt. What is G′(−2)?",
+        "choices": [
+          "5",
+          "−5",
+          "0"
+        ],
+        "explanation": "The integrand, meaning the function inside the integral, is continuous. Its height at −2 is 4 + 1 = 5, even though the endpoint lies left of 2."
+      },
+      {
+        "prompt": "A continuous f has antiderivative F with F(1) = −3 and F(4) = 8. Find the integral of f from 1 to 4.",
+        "choices": [
+          "11",
+          "5",
+          "−11"
+        ],
+        "explanation": "Subtract the lower endpoint value from the upper one. This gives 8 − (−3) = 11."
+      },
+      {
+        "prompt": "A(x) = ∫₀ˣ f(t) dt, where f(t) = 1 for t < 0 and f(t) = 4 for t ≥ 0. What is A′(0)?",
+        "choices": [
+          "It does not exist.",
+          "4",
+          "2.5"
+        ],
+        "explanation": "The average height from the left is 1 and from the right is 4. Their disagreement rules out a derivative."
+      }
+    ],
+    "review": {
+      "prompt": "For continuous f, let B(x) be the integral from x to 5 of f(t). If f(2) = −6, find B′(2).",
+      "choices": [
+        "6",
+        "−6",
+        "0"
+      ],
+      "explanation": "Reversing the bounds writes B as the negative of an accumulation function. The derivative is −f(2) = 6."
+    },
+    "diagnostic": {
+      "prompt": "An antiderivative F is replaced by F + 9 when computing a definite integral with fixed endpoints. How much does the result change?",
+      "choices": [
+        "0",
+        "9",
+        "18"
+      ],
+      "explanation": "Both endpoint values increase by 9. Their difference stays the same."
+    }
+  }
+]

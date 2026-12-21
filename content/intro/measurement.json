@@ -1,0 +1,742 @@
+[
+  {
+    "id": "measure-scale",
+    "title": "Reading a scale",
+    "objective": "Express a length or area in a new unit without changing its size.",
+    "prerequisites": [],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "NIST · Metric (SI) Prefixes",
+      "url": "https://www.nist.gov/pml/owm/metric-si-prefixes"
+    },
+    "definitions": [
+      {
+        "term": "Unit",
+        "meaning": "A unit is a chosen quantity used as a standard for measuring quantities of the same kind.",
+        "question": "What does the unit in a measured length specify?",
+        "answer": "The standard length used for comparison."
+      },
+      {
+        "term": "Metric prefix",
+        "meaning": "A metric prefix scales a unit by a power of ten.",
+        "question": "What fraction of a unit does the prefix milli represent?",
+        "answer": "One thousandth."
+      },
+      {
+        "term": "Conversion factor",
+        "meaning": "A conversion factor is a ratio of two equal quantities written in different units.",
+        "question": "What value does a conversion factor represent when its units are included?",
+        "answer": "Exactly one."
+      }
+    ],
+    "introduction": "A map lists a trail marker as 0.4 m wide. A replacement label is 400 mm wide. Which one takes more space across the sign?",
+    "explanation": [
+      "A metre (m) contains 100 centimetres (cm) or 1000 millimetres (mm). A centimetre therefore spans 10 mm. The sign and the replacement have the same width. Smaller units require a larger count. The same prefixes work for seconds (s), so 1 s = 1000 milliseconds (ms).",
+      "Keep units in the calculation. Multiplying 12 cm by (10 mm)/(1 cm) cancels cm and leaves 120 mm. For an area, each of two lengths changes unit. A square 1 cm on each side covers 10 rows of 10 square millimetres, or 100 mm²."
+    ],
+    "example": {
+      "prompt": "A narrow panel measures 0.3 m by 40 mm. What area does it cover in cm²?",
+      "steps": [
+        "Multiply 0.3 m by 100 cm per metre. Divide 40 mm by 10 mm per centimetre. The sides measure 30 cm and 4 cm.",
+        "The product is 30 × 4 = 120. Multiplying cm by cm gives cm², so the area is 120 cm²."
+      ],
+      "trace": [
+        {
+          "instruction": "Convert both lengths to centimetres",
+          "label": "Panel sides",
+          "result": "30 cm and 4 cm",
+          "alternative": "30 cm and 400 cm"
+        },
+        {
+          "instruction": "Multiply the lengths with their units",
+          "label": "Area",
+          "result": "120 cm²",
+          "alternative": "120 cm"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A display reports 75 ms. How many seconds elapsed?",
+        "choices": [
+          "0.075 s",
+          "0.75 s",
+          "75,000 s"
+        ],
+        "explanation": "A millisecond is 1/1000 of a second. Divide 75 by 1000 to obtain 0.075 s."
+      },
+      {
+        "prompt": "Which label describes the longest strip?",
+        "choices": [
+          "0.09 m",
+          "85 mm",
+          "8 cm"
+        ],
+        "explanation": "In millimetres the lengths are 90, 85 and 80. The strip marked 0.09 m is longest."
+      },
+      {
+        "prompt": "A tile covers 500 mm². What is its area in cm²?",
+        "choices": [
+          "5 cm²",
+          "50 cm²",
+          "0.5 cm²"
+        ],
+        "explanation": "Each cm² contains 100 mm², so 500 mm² covers five such squares."
+      }
+    ],
+    "review": {
+      "prompt": "What factor converts a number of square metres to a number of square centimetres?",
+      "choices": [
+        "10,000",
+        "100",
+        "1000"
+      ],
+      "explanation": "Each metre contributes 100 centimetres. Two factors of 100 give 10,000."
+    },
+    "diagnostic": {
+      "prompt": "A 1 m rail is cut into 25 mm pieces with no loss. How many pieces result?",
+      "choices": [
+        "40",
+        "4",
+        "400"
+      ],
+      "explanation": "One metre gives 1000 mm. Dividing by 25 mm per piece gives 40 pieces."
+    }
+  },
+  {
+    "id": "measure-center",
+    "title": "Which value is typical?",
+    "objective": "Compare the sample mean with the median when units differ or a reading is extreme.",
+    "prerequisites": [
+      "measure-scale"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "NIST/SEMATECH · Measures of Location",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda351.htm"
+    },
+    "definitions": [
+      {
+        "term": "Sample",
+        "meaning": "A sample is a collection of observations used to study a larger group or a repeatable process.",
+        "question": "What is a sample in a study of a larger group?",
+        "answer": "The observations collected from that group."
+      },
+      {
+        "term": "Sample mean",
+        "meaning": "The sample mean is the sum of all observed values divided by their count.",
+        "question": "What divisor turns the sum of n observations into their sample mean?",
+        "answer": "n"
+      },
+      {
+        "term": "Median",
+        "meaning": "The median is the central value of ordered observations, averaging the two central values for an even count.",
+        "question": "How do you find the median of an even number of ordered readings?",
+        "answer": "Average the two central values."
+      },
+      {
+        "term": "Independent readings",
+        "meaning": "A set of readings is independent if knowing any subset gives no information about the others.",
+        "question": "What makes duplicate copies of a reading dependent observations?",
+        "answer": "Every copy shares the original random fluctuation."
+      }
+    ],
+    "introduction": "Four timing records include one long pause. A typical wait and the total time spent waiting answer different questions.",
+    "explanation": [
+      "Convert every reading to the same unit before adding or sorting. For a time series in seconds, a mean also has units of seconds. Write n for the number of readings and x̄ for their mean. The identity n × x̄ = total lets you reconstruct a sum or combine groups of different sizes.",
+      "An extreme reading can move the mean by a large amount while leaving the median fixed. Investigate it before deciding whether it belongs. Neither summary repairs a sample taken only at unusually quiet times.",
+      "Repeat observations can be independent when the measured quantity stays fixed and each fluctuation arises afresh. Copying one observation several times adds no new evidence."
+    ],
+    "example": {
+      "prompt": "Waits are 30 ms, 0.04 s, 20 ms and 110 ms. Compare the median and mean in milliseconds.",
+      "steps": [
+        "Converting 0.04 s gives 40 ms. In order the readings are 20, 30, 40, 110. The central pair gives a median of 35 ms.",
+        "The sum is 200 ms. Dividing by four gives 50 ms. The longest wait raises the mean above the median."
+      ],
+      "trace": [
+        {
+          "instruction": "Use milliseconds and sort the readings",
+          "label": "Central pair",
+          "result": "30 and 40",
+          "alternative": "20 and 110"
+        },
+        {
+          "instruction": "Include every wait in the total",
+          "label": "Mean",
+          "result": "50 ms",
+          "alternative": "35 ms"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Lengths are 1 cm, 7 mm and 4 mm. What is the median?",
+        "choices": [
+          "7 mm",
+          "4 mm",
+          "10 mm"
+        ],
+        "explanation": "In order the lengths are 4, 7 and 10 mm. The middle one is 7 mm."
+      },
+      {
+        "prompt": "Two batches of 2 and 8 readings have means of 5 s and 10 s respectively. What is the combined mean?",
+        "choices": [
+          "9 s",
+          "7.5 s",
+          "15 s"
+        ],
+        "explanation": "The totals are 10 s and 80 s. Divide 90 s by all ten readings. Giving the batches equal weight would overcount the smaller one."
+      },
+      {
+        "prompt": "A list changes from 2, 4, 9 to 2, 4, 90. Which summary stays fixed?",
+        "choices": [
+          "The median only",
+          "The mean only",
+          "Both summaries"
+        ],
+        "explanation": "The central value stays at 4. The sum rises by 81, shifting the mean by 27."
+      }
+    ],
+    "review": {
+      "prompt": "Three readings average 14 mm. Two are 10 and 18 mm. What is the third?",
+      "choices": [
+        "14 mm",
+        "28 mm",
+        "42 mm"
+      ],
+      "explanation": "The total must be 3 × 14 = 42 mm. Subtract 28 mm to recover the missing 14 mm."
+    },
+    "diagnostic": {
+      "prompt": "A log contains 9, 1, 5 and 3 seconds. Which value splits the ordered records at the centre using the median rule?",
+      "choices": [
+        "4 s",
+        "3 s",
+        "4.5 s"
+      ],
+      "explanation": "Sorting gives 1, 3, 5, 9. Averaging the central two gives 4 s. The mean is 4.5 s."
+    }
+  },
+  {
+    "id": "measure-spread",
+    "title": "How far apart are readings?",
+    "objective": "Find the sample standard deviation and predict how shifts and changes of unit affect it.",
+    "prerequisites": [
+      "measure-center"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "NIST/SEMATECH · Measures of Scale",
+      "url": "https://www.itl.nist.gov/div898/handbook/eda/section3/eda356.htm"
+    },
+    "definitions": [
+      {
+        "term": "Deviation",
+        "meaning": "A deviation from the sample mean is one observation minus that mean.",
+        "question": "What is the sum of all deviations from the unrounded sample mean?",
+        "answer": "Zero."
+      },
+      {
+        "term": "Sample variance",
+        "meaning": "The sample variance s² is the sum of squared deviations from the sample mean divided by n − 1.",
+        "question": "Which divisor gives the usual sample variance from n squared deviations about the sample mean?",
+        "answer": "n − 1 for n ≥ 2."
+      },
+      {
+        "term": "Sample standard deviation",
+        "meaning": "The sample standard deviation s is the nonnegative square root of the sample variance.",
+        "question": "Which units does the sample standard deviation have?",
+        "answer": "The same units as the observations."
+      }
+    ],
+    "introduction": "Two clocks both average 10 s. One gives 9, 10, 11 s and the other 7, 10, 13 s. Which clock scatters more?",
+    "explanation": [
+      "Subtracting the mean centres each list on zero. Signed deviations always sum to zero because n times the mean equals the original total. Squaring prevents opposite deviations from cancelling and gives more weight to large departures.",
+      "Once n − 1 deviations are fixed, the last must balance their sum. For independent observations from one stable process, division by n − 1 corrects the tendency of squared distances from a fitted mean to underestimate the process variance. A single reading cannot estimate this spread.",
+      "Take the square root to return to the original unit. Adding a constant to all values also shifts their mean, leaving deviations unchanged. Multiplying by a factor multiplies s by the absolute value of that factor."
+    ],
+    "example": {
+      "prompt": "For readings of 7, 10 and 13 s, find the sample variance and standard deviation.",
+      "steps": [
+        "The deviations are −3, 0 and +3 s. Their squares sum to 9 + 0 + 9 = 18 s². Adding before squaring would erase the spread.",
+        "Divide 18 by 3 − 1 to get 9 s². Its square root is 3 s. For the other clock the same calculation gives 1 s."
+      ],
+      "trace": [
+        {
+          "instruction": "Subtract the mean of 10 s and square each result",
+          "label": "Sum of squares",
+          "result": "18 s²",
+          "alternative": "0 s²"
+        },
+        {
+          "instruction": "Use the sample divisor and return to seconds",
+          "label": "Standard deviation",
+          "result": "3 s",
+          "alternative": "√6 s"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Five lengths have squared deviations from their mean totalling 36 mm². What is s?",
+        "choices": [
+          "3 mm",
+          "9 mm",
+          "6 mm"
+        ],
+        "explanation": "The sample variance is 36/4 = 9 mm². Its square root is 3 mm."
+      },
+      {
+        "prompt": "A constant 6 s is subtracted from every time. The original sample standard deviation is 2 s. What is the new one?",
+        "choices": [
+          "2 s",
+          "8 s",
+          "4 s"
+        ],
+        "explanation": "The mean also falls by 6 s. Every difference from the mean stays fixed."
+      },
+      {
+        "prompt": "Only one distance is available. What can be said about its sample variance?",
+        "choices": [
+          "It is undefined",
+          "It equals zero",
+          "It equals the squared distance"
+        ],
+        "explanation": "The divisor n − 1 is zero. One value offers no comparison between readings."
+      }
+    ],
+    "review": {
+      "prompt": "A set of widths has s = 0.4 cm. What is its sample variance in mm²?",
+      "choices": [
+        "16 mm²",
+        "1.6 mm²",
+        "4 mm²"
+      ],
+      "explanation": "First convert 0.4 cm to 4 mm. Then square 4 to get 16 mm²."
+    },
+    "diagnostic": {
+      "prompt": "Which list has the smallest sample standard deviation?",
+      "choices": [
+        "8, 8, 8",
+        "0, 1, 2",
+        "−2, 0, 2"
+      ],
+      "explanation": "Only the constant list has every deviation equal to zero. A mean near zero says nothing about spread."
+    }
+  },
+  {
+    "id": "measure-bias",
+    "title": "A steady reading can be wrong",
+    "objective": "Use repeated comparisons with a reference to estimate a signed bias and test a constant correction.",
+    "prerequisites": [
+      "measure-center"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "NIST/SEMATECH · Analysis of bias",
+      "url": "https://www.itl.nist.gov/div898/handbook/mpc/section4/mpc45.htm"
+    },
+    "definitions": [
+      {
+        "term": "Reference value",
+        "meaning": "A reference value is an accepted value used as the basis for a comparison.",
+        "question": "What is the role of a reference value when checking a meter?",
+        "answer": "It supplies a comparison with a known value."
+      },
+      {
+        "term": "Random error",
+        "meaning": "Random error is the part of a reading’s error that varies unpredictably across repeats.",
+        "question": "Which component of measurement error fluctuates unpredictably between repeated readings?",
+        "answer": "Random error."
+      },
+      {
+        "term": "Measurement bias",
+        "meaning": "Measurement bias is the systematic difference between the long-run mean reading and the reference value.",
+        "question": "How do you estimate signed measurement bias from repeated readings of a known reference?",
+        "answer": "Subtract the reference from the sample mean."
+      }
+    ],
+    "introduction": "A scale displays the same mass every time. That consistency would survive a pointer permanently displaced by one mark.",
+    "explanation": [
+      "Take the reference as exact here. Write each reading as reference + bias + random error. Under stable conditions, independent random errors tend to average toward zero as the count grows. A persistent shift remains even with very many readings.",
+      "Subtract the estimated bias to correct a new reading only where the same shift applies. A single reference checks one point. Test a second known value before extending a correction across a range. With noisy comparisons, a small discrepancy alone may reflect chance."
+    ],
+    "example": {
+      "prompt": "An exact 40 mm reference gives readings of 41, 43 and 42 mm. A part reads 68 mm. Estimate its length assuming a constant shift.",
+      "steps": [
+        "The mean is 42 mm. Relative to 40 mm the gauge reads high by 2 mm. The small variations around 42 mm are separate from that shift.",
+        "Subtract 2 mm from 68 mm. This gives 66 mm if the shift carries over. One comparison cannot establish that condition."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare the mean with the reference",
+          "label": "Estimated bias",
+          "result": "+2 mm",
+          "alternative": "−2 mm"
+        },
+        {
+          "instruction": "Undo the estimated shift on the part",
+          "label": "Corrected estimate",
+          "result": "66 mm",
+          "alternative": "70 mm"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "An exact 1 s interval is displayed as 990 ms on average. What is the estimated signed bias?",
+        "choices": [
+          "−10 ms",
+          "+10 ms",
+          "−9 ms"
+        ],
+        "explanation": "Convert 1 s to 1000 ms. Reading minus reference gives 990 − 1000 = −10 ms."
+      },
+      {
+        "prompt": "A balance reads 3 g too low throughout its range. Which mass corresponds to an indication of 47 g?",
+        "choices": [
+          "50 g",
+          "44 g",
+          "47 g"
+        ],
+        "explanation": "The bias is −3 g. Subtracting a negative number adds 3 g."
+      },
+      {
+        "prompt": "The exact long-run mean errors at two settings are +1 mm and +4 mm. What follows?",
+        "choices": [
+          "One constant correction cannot fix both",
+          "Subtracting 2.5 mm fixes both",
+          "More repeats erase both errors"
+        ],
+        "explanation": "The corrections required are −1 and −4 mm. Their average would leave opposite residual errors."
+      }
+    ],
+    "review": {
+      "prompt": "A clock loses exactly 4 ms on each timed event. Which effect persists when 100 results are averaged?",
+      "choices": [
+        "A 4 ms shortfall",
+        "A 0.04 ms shortfall",
+        "No shortfall"
+      ],
+      "explanation": "The total shortfall is 400 ms. Dividing by 100 leaves the full 4 ms per event."
+    },
+    "diagnostic": {
+      "prompt": "A device gives identical readings for a stable but unknown length. What evidence would directly check bias at that length?",
+      "choices": [
+        "Compare with a reliable reference",
+        "Record extra decimal places",
+        "Repeat the same display reading"
+      ],
+      "explanation": "A trusted comparison can reveal a steady shift. Repeating the same unknown input only shows consistency."
+    }
+  },
+  {
+    "id": "measure-precision",
+    "title": "How much does averaging help?",
+    "objective": "Estimate the random standard error of a mean and plan enough independent readings for a precision target.",
+    "prerequisites": [
+      "measure-spread"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "NIST · Evaluating uncertainty components, Type A",
+      "url": "https://physics.nist.gov/cuu/Uncertainty/typea.html"
+    },
+    "definitions": [
+      {
+        "term": "Standard error",
+        "meaning": "The standard error of a mean is the standard deviation of means from repeated samples of the same size.",
+        "question": "How do you estimate the standard error of a mean from n independent readings of one stable process?",
+        "answer": "Divide the sample standard deviation by √n for n ≥ 2."
+      }
+    ],
+    "introduction": "An event timer jitters by a few milliseconds. How many fresh events would halve the random uncertainty in the average?",
+    "explanation": [
+      "Imagine recording many lists of n independent times with the same underlying average and finite spread. Each list gives a slightly different mean. The spread among those means answers a different question from the spread among individual events.",
+      "For a process, variance is the long-run average squared deviation from its true mean. Independent fluctuations centred on zero have a product that averages to zero. In (a + b)² = a² + 2ab + b², this removes the middle term on average. A sum of n such readings therefore has n times the variance of one. Dividing by n to get the mean divides variance by n². Taking the square root leaves a factor of 1/√n.",
+      "Use s/√n as an estimate for n ≥ 2. Quadrupling n halves the predicted standard error if the process stays stable. A new sample can give a different s. This estimate gives neither a guaranteed limit nor protection against a persistent shift."
+    ],
+    "example": {
+      "prompt": "Nine independent timings from one process have s = 6 ms. How many timings in total would give a predicted standard error of 1 ms at that spread?",
+      "steps": [
+        "The square root of nine is three. The estimated standard error is 6/3 = 2 ms. Dividing by nine would shrink the spread too much.",
+        "For 6/√n = 1, the square root must be 6. Squaring gives 36 timings in total, so 27 more are needed."
+      ],
+      "trace": [
+        {
+          "instruction": "Distinguish a single timing from the mean of nine",
+          "label": "Current estimated standard error",
+          "result": "2 ms",
+          "alternative": "0.67 ms"
+        },
+        {
+          "instruction": "Find the total count needed to halve that standard error",
+          "label": "Total timings",
+          "result": "36",
+          "alternative": "18"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A stable process gives 25 independent lengths with s = 15 mm. Estimate the standard error of the mean.",
+        "choices": [
+          "3 mm",
+          "0.6 mm",
+          "15 mm"
+        ],
+        "explanation": "Divide the spread of single readings by √25 = 5. The estimated standard error is 3 mm."
+      },
+      {
+        "prompt": "Each of four independent readings is saved in five identical files. What count belongs in the formula for the standard error of their mean?",
+        "choices": [
+          "4",
+          "20",
+          "5"
+        ],
+        "explanation": "The copies change storage but add no observations. Use the four distinct readings and their original spread."
+      },
+      {
+        "prompt": "Under stable independent errors, how must the total count change to reduce the predicted standard error to one third?",
+        "choices": [
+          "Multiply by 9",
+          "Multiply by 3",
+          "Divide by 3"
+        ],
+        "explanation": "Tripling the square root of the count requires nine times the count."
+      }
+    ],
+    "review": {
+      "prompt": "Sixteen independent timings have estimated standard error 0.5 s for their mean. Recover the sample standard deviation.",
+      "choices": [
+        "2 s",
+        "8 s",
+        "0.125 s"
+      ],
+      "explanation": "Undo division by √16 by multiplying 0.5 s by four."
+    },
+    "diagnostic": {
+      "prompt": "Which quantity changes predictably when the number of independent repeats grows under identical conditions?",
+      "choices": [
+        "Random spread of the mean",
+        "Spread of one reading",
+        "A fixed instrument shift"
+      ],
+      "explanation": "Averaging more independent observations narrows the spread of their mean. The mechanism behind a single reading is unchanged."
+    }
+  },
+  {
+    "id": "measure-calibrate",
+    "title": "Calibrating a scale",
+    "objective": "Infer a linear instrument response from two reference points and check a third.",
+    "prerequisites": [
+      "measure-bias"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "NIST/SEMATECH · Models for instrument calibration",
+      "url": "https://www.itl.nist.gov/div898/handbook/mpc/section3/mpc361.htm"
+    },
+    "definitions": [
+      {
+        "term": "Calibration",
+        "meaning": "Calibration relates an instrument’s indications to known reference values.",
+        "question": "What does calibration relate to known reference values?",
+        "answer": "The instrument’s readings."
+      },
+      {
+        "term": "Gain",
+        "meaning": "The gain g of a linear instrument is the change in displayed value per unit change in input.",
+        "question": "How do two distinct reference inputs determine the gain of a linear instrument?",
+        "answer": "Divide the display change by the input change."
+      },
+      {
+        "term": "Offset",
+        "meaning": "The offset b is the reading predicted at zero input.",
+        "question": "What does the offset represent in a linear instrument model?",
+        "answer": "The predicted reading at zero input."
+      }
+    ],
+    "introduction": "A gauge reads 2 when empty. Removing those two marks corrects its zero. What if the spacing between marks is wrong too?",
+    "explanation": [
+      "Write y = b + gx for input x and display y. The offset b shifts all readings by the same amount. Gain g is the slope of the response line. It determines how far apart the readings are. A display in the same units as its input has no systematic error in this model when g = 1 and b = 0.",
+      "Use two distinct reference inputs with exact or well-estimated mean readings. Subtract the equations to remove b, then divide by the input difference to get g. Recover b = y − gx. For nonzero gain, invert the relation as x = (y − b)/g.",
+      "Two distinct inputs determine a line. Another reference can test whether that line is plausible. With noisy measurements, compare discrepancies with the observed spread. Stay inside the checked range."
+    ],
+    "example": {
+      "prompt": "A ruler sensor reports 11 marks at 2 cm and 23 marks at 6 cm. Estimate the length at 20 marks under a linear model.",
+      "steps": [
+        "The display changes by 12 marks over 4 cm. The gain is 12/4 = 3 marks per cm. Dividing a raw reading by its input would ignore a possible offset.",
+        "At 2 cm the length contributes 6 marks, leaving 11 − 6 = 5 marks of offset. Remove 5 from 20 and divide by 3. The estimate is 5 cm."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare changes between the reference points",
+          "label": "Gain",
+          "result": "3 marks per cm",
+          "alternative": "4 marks per cm"
+        },
+        {
+          "instruction": "Recover the offset and invert the display",
+          "label": "Length",
+          "result": "5 cm",
+          "alternative": "6.67 cm"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A gauge reports 4 marks at 0 mm and 19 marks at 5 mm. What display does the linear model predict at 3 mm?",
+        "choices": [
+          "13 marks",
+          "9 marks",
+          "15 marks"
+        ],
+        "explanation": "The gain is (19 − 4)/5 = 3 marks per mm. Add the offset to obtain 4 + 3 × 3 = 13."
+      },
+      {
+        "prompt": "Two references at the same input give many repeats. What remains undetermined for a model with unknown gain and offset?",
+        "choices": [
+          "The slope across inputs",
+          "The number of readings",
+          "The mean display at that input"
+        ],
+        "explanation": "Repeated readings estimate the response at one point. Many slopes can pass through that point."
+      },
+      {
+        "prompt": "A linear calibration predicts 17 ticks at 5 s. The exact mean there is 20 ticks. What does that establish?",
+        "choices": [
+          "The model fails at this point",
+          "The true time must be 20 s",
+          "Averaging more will restore 17 ticks"
+        ],
+        "explanation": "An exact mean 3 ticks above prediction contradicts the rule at that point. Display ticks and seconds are different units."
+      }
+    ],
+    "review": {
+      "prompt": "A distance sensor loses 6 counts for every 2 mm increase. What gain describes this response?",
+      "choices": [
+        "−3 counts per mm",
+        "+3 counts per mm",
+        "−12 counts per mm"
+      ],
+      "explanation": "Display change is negative while input change is positive. The ratio is −6/2 = −3 counts per mm."
+    },
+    "diagnostic": {
+      "prompt": "For length x in mm a display follows y = 7 + 4x. What length gives 35 marks?",
+      "choices": [
+        "7 mm",
+        "8.75 mm",
+        "10.5 mm"
+      ],
+      "explanation": "Remove the 7 marks present at zero. Divide the remaining 28 by 4 marks per mm."
+    }
+  },
+  {
+    "id": "measure-combine",
+    "title": "When uncertainties cancel",
+    "objective": "Estimate uncertainty in a difference after separating shared shifts from independent reading errors.",
+    "prerequisites": [
+      "measure-calibrate",
+      "measure-precision"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "NIST · Combining uncertainty components",
+      "url": "https://physics.nist.gov/cuu/Uncertainty/combination.html"
+    },
+    "definitions": [
+      {
+        "term": "Standard uncertainty",
+        "meaning": "Standard uncertainty expresses uncertainty in a result as an estimated standard deviation.",
+        "question": "What measure of spread does a standard uncertainty represent?",
+        "answer": "An estimated standard deviation."
+      },
+      {
+        "term": "Shared offset",
+        "meaning": "A shared offset adds exactly the same unknown amount to several readings.",
+        "question": "What happens to an identical additive offset when two readings are subtracted?",
+        "answer": "It cancels exactly."
+      },
+      {
+        "term": "Combined standard uncertainty",
+        "meaning": "Combined standard uncertainty expresses the spread of a result due to several input uncertainties.",
+        "question": "How do you combine independent standard uncertainties u and v for a difference?",
+        "answer": "Take √(u² + v²)."
+      }
+    ],
+    "introduction": "Two readings from one gauge may both be too high. A difference can still be precise if the extra amount is identical.",
+    "explanation": [
+      "For independent errors, combine variances. Squaring a difference gives (a − b)² = a² − 2ab + b². For independent errors centred on zero, the product averages to zero. Therefore both a sum and a difference have standard uncertainty √(u² + v²) when their independent components have standard uncertainties u and v in the same unit.",
+      "First write out shared contributions. If both observations contain exactly the same shift b, then (y₂ + b) − (y₁ + b) = y₂ − y₁. Including b independently twice would count a contribution that has disappeared. If the instrument is reset between observations, check that assumption again.",
+      "A known nonzero gain g converts a display difference into an input difference by division by g. Divide the corresponding standard uncertainty by the magnitude of g. Uncertain gain would need additional analysis."
+    ],
+    "example": {
+      "prompt": "One gauge has an unchanged unknown offset and exact gain 2 marks per mm. Independent groups of four readings each have s = 6 and 8 marks. Estimate the standard uncertainty in the length difference.",
+      "steps": [
+        "The offset cancels in the difference. Divide each sample standard deviation by √4 to get independent contributions of 3 and 4 marks.",
+        "The display difference has estimated uncertainty √(3² + 4²) = 5 marks. Divide by the gain of 2 marks per mm to get 2.5 mm. Subtracting the uncertainties would assume cancellation."
+      ],
+      "trace": [
+        {
+          "instruction": "Find each mean’s standard error after identifying the common term",
+          "label": "Contributions in marks",
+          "result": "3 and 4",
+          "alternative": "6 and 8"
+        },
+        {
+          "instruction": "Combine the independent terms and convert units",
+          "label": "Standard uncertainty",
+          "result": "2.5 mm",
+          "alternative": "0.5 mm"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Two independent distance estimates have standard uncertainties 5 and 12 mm. What is the standard uncertainty of their sum?",
+        "choices": [
+          "13 mm",
+          "17 mm",
+          "7 mm"
+        ],
+        "explanation": "Add 25 and 144 in mm². The square root of 169 is 13 mm."
+      },
+      {
+        "prompt": "A fixed unknown shift affects two exact display readings equally. Which result is independent of that shift?",
+        "choices": [
+          "Their difference",
+          "Their sum",
+          "Their average"
+        ],
+        "explanation": "Subtraction removes the identical term. Addition doubles it and averaging leaves one copy."
+      },
+      {
+        "prompt": "Two independently reset timers have independent offset uncertainties of 2 ms each. Ignoring other errors, what standard uncertainty survives in their difference?",
+        "choices": [
+          "2√2 ms",
+          "0 ms",
+          "4 ms"
+        ],
+        "explanation": "The resets are independent. Add the variances 4 + 4 = 8 ms² and take the square root."
+      }
+    ],
+    "review": {
+      "prompt": "An instrument has exact gain −5 marks per cm. A display change has standard uncertainty 15 marks. Give the uncertainty in the length change.",
+      "choices": [
+        "3 cm",
+        "−3 cm",
+        "75 cm"
+      ],
+      "explanation": "A negative gain reverses direction. Spread remains nonnegative and scales by 1/5."
+    },
+    "diagnostic": {
+      "prompt": "Two independent errors contribute to a difference with total standard uncertainty 10 g. One contributes 6 g. What is the other standard uncertainty?",
+      "choices": [
+        "8 g",
+        "4 g",
+        "16 g"
+      ],
+      "explanation": "Subtract variances to isolate the missing one. The result is 100 − 36 = 64 g², giving 8 g."
+    }
+  }
+]

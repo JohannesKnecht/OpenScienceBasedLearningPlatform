@@ -12,23 +12,42 @@
     "definitions": [
       {
         "term": "Linear system",
-        "meaning": "A collection of equations in the same unknowns with constant coefficients and no products between unknowns."
+        "meaning": "In a linear system, each equation sets a sum of constant multiples of unknowns equal to a constant.",
+        "question": "What form can each equation in a linear system with unknowns x and y take?",
+        "answer": "ax + by = c, with constants a, b and c."
       },
       {
         "term": "Elimination",
-        "meaning": "Adding a multiple of one equation to another so an unknown cancels."
+        "meaning": "Elimination combines equations so that the coefficients of one unknown cancel.",
+        "question": "How do you eliminate y from two linear equations whose y coefficients are equal and opposite?",
+        "answer": "Add the equations."
       }
     ],
     "introduction": "Two instruments report different combinations of the same signals. Can you recover both inputs?",
     "explanation": [
-      "Align coefficients of one unknown, multiplying every term on both sides by the same nonzero factor. Subtract the matching rows. Solve the surviving equation and substitute back.",
-      "If both variables cancel, 0 = 0 leaves a redundant row and 0 = a nonzero number signals a contradiction. Test any candidate in both original equations."
+      "In two unknowns x and y, each equation can be written as ax + by = c with constants a, b and c. A pair of numbers solves the system only if it satisfies both relationships. In x + y = 4, the coefficients of x and y are both 1.",
+      "Line up the unknowns. Multiply a whole equation by a nonzero factor if needed. Add the rows for opposite coefficients, or subtract them for matching coefficients. Solve for the remaining unknown and substitute back.",
+      "If both unknowns disappear, inspect the constants. The statement 0 = 0 leaves a redundant row. A claim such as 0 = 2 signals a contradiction. Test any candidate in both original equations."
     ],
     "example": {
       "prompt": "Find x and y if 2x − y = 5 and x + y = 4.",
       "steps": [
-        "Add the equations to cancel y. Then 3x = 9 gives x = 3.",
-        "Substitute in the sum to get y = 1. Check 2·3 − 1 = 5."
+        "The y terms have opposite signs. Adding the rows gives 2x + x = 5 + 4, so x = 3. Subtraction would leave a y term.",
+        "The second equation reads 3 + y = 4. Subtract 3 to get y = 1. Check both rows with 2·3 − 1 = 5 and 3 + 1 = 4."
+      ],
+      "trace": [
+        {
+          "instruction": "Cancel y",
+          "label": "Equation for x",
+          "result": "3x = 9",
+          "alternative": "x = 1"
+        },
+        {
+          "instruction": "Substitute into the sum",
+          "label": "Value of y",
+          "result": "1",
+          "alternative": "7"
+        }
       ]
     },
     "practice": [
@@ -48,7 +67,7 @@
           "3",
           "−2"
         ],
-        "explanation": "Subtract to get 2u = 6, hence u = 3. Then 3 − v = 1."
+        "explanation": "Subtract the second row to get 2u = 6. This gives u = 3. In the second row, 3 − v = 1 gives v = 2. Check 3·3 − 2 = 7."
       },
       {
         "prompt": "What happens with a + b = 3 and 2a + 2b = 7?",
@@ -92,27 +111,47 @@
     "definitions": [
       {
         "term": "Vector",
-        "meaning": "A quantity with components along specified axes."
+        "meaning": "A nonzero spatial vector represents a quantity with both magnitude and direction.",
+        "question": "What information does a nonzero displacement vector convey?",
+        "answer": "Straight-line distance and direction from start to finish."
       },
       {
         "term": "Unit vector",
-        "meaning": "A direction vector of length one."
+        "meaning": "A unit vector has length one.",
+        "question": "What length must a vector have to serve as a unit vector?",
+        "answer": "1"
       },
       {
         "term": "Dot product",
-        "meaning": "The scalar sum of products of corresponding components."
+        "meaning": "The dot product of real vectors is the sum of products of matching Cartesian components.",
+        "question": "How do you form the dot product of two real vectors in Cartesian coordinates?",
+        "answer": "Multiply matching components and add the products."
       }
     ],
     "introduction": "A force sensor responds along its own axis. Rotating the sensor changes the reading even if the force stays fixed.",
     "explanation": [
-      "For a = (x,y) and b = (u,v), a · b = xu + yv. For nonzero vectors this also equals the product of their lengths times the cosine of their included angle.",
-      "Divide a direction b by its length √(u² + v²) before projecting. The result a · (b/length) is negative for an opposing component and zero for a perpendicular one."
+      "A vector can be written as components along specified axes. For a = (x,y) and b = (u,v), a · b = xu + yv. For nonzero vectors this also equals the product of their lengths times the cosine of their included angle.",
+      "Divide a nonzero direction b by its length √(u² + v²) before projecting. The result a · (b/length) is negative for an opposing component and zero for a perpendicular one. A zero direction has no axis to project onto."
     ],
     "example": {
       "prompt": "Project (4,−2) along (3,4).",
       "steps": [
-        "The direction has length 5, so use (3/5,4/5).",
-        "The signed projection is 12/5 − 8/5 = 0.8."
+        "The length is √(3² + 4²) = 5. Dividing by 5 leaves the direction unchanged and gives unit length.",
+        "Take the dot product 4·(3/5) + (−2)·(4/5) = 4/5. Using (3,4) directly would multiply the reading by five."
+      ],
+      "trace": [
+        {
+          "instruction": "Keep the direction, set length to one",
+          "label": "Unit vector",
+          "result": "(3/5, 4/5)",
+          "alternative": "(3/7, 4/7)"
+        },
+        {
+          "instruction": "Project onto this axis",
+          "label": "Signed component",
+          "result": "0.8",
+          "alternative": "4"
+        }
       ]
     },
     "practice": [
@@ -132,7 +171,7 @@
           "−14",
           "7"
         ],
-        "explanation": "The direction becomes (0,−1) after normalization. Only the negative vertical component contributes."
+        "explanation": "The direction becomes (0,−1) after normalization. The reading is 5·0 + 7·(−1) = −7. The raw dot product −14 would also scale the answer by the length of the direction vector."
       },
       {
         "prompt": "Which vector is perpendicular to (1,2)?",
@@ -167,7 +206,9 @@
     "id": "eng-rate",
     "title": "Instantaneous rates",
     "objective": "Differentiate a quadratic time trace and interpret the sign and units of its slope.",
-    "prerequisites": [],
+    "prerequisites": [
+      "calc-derivative"
+    ],
     "estimatedMinutes": 8,
     "source": {
       "label": "Derivative -- from Wolfram MathWorld",
@@ -176,19 +217,36 @@
     "definitions": [
       {
         "term": "Derivative",
-        "meaning": "The limiting ratio of the change in output to a shrinking change in input, written dy/dt."
+        "meaning": "The derivative dy/dt measures the instantaneous rate of change of y with time.",
+        "question": "What does the derivative dy/dt measure for a signal y(t)?",
+        "answer": "The instantaneous rate of change of y."
       }
     ],
     "introduction": "An average over a whole recording can hide a reversal halfway through. A local slope resolves the direction at a particular instant.",
     "explanation": [
-      "For y = at² + bt + c, subtract y(t) from y(t+h) and divide by h. The result is 2at + ah + b. Let h approach zero to obtain 2at + b.",
-      "More generally, a power tⁿ contributes n tⁿ⁻¹ for positive integer n. Constants vanish. A second derivative differentiates the slope again. Each time differentiation divides the original unit by seconds."
+      "Over a time interval h, the average slope is (y(t+h) − y(t))/h. For y = at² + bt + c the difference in the numerator is 2ath + ah² + bh.",
+      "Divide by h while h is nonzero. The result is 2at + ah + b. Let h approach zero to obtain 2at + b. Inserting zero before cancellation would give 0/0.",
+      "More generally, a power tⁿ contributes n tⁿ⁻¹ for positive integer n. Constants vanish. A second derivative differentiates the slope again. If t is in seconds, each derivative divides the previous unit by seconds."
     ],
     "example": {
       "prompt": "A trace in metres is y = 3t² − 8t + 2 with t in seconds. Find the slope at t = 1.",
       "steps": [
-        "The slope function is 6t − 8.",
-        "At one second it is −2 m/s. The trace is falling even though its curvature is positive."
+        "The quadratic term contributes 6t and the linear term contributes −8. A fixed offset of 2 drops out because its change is zero.",
+        "At one second, 6·1 − 8 = −2 m/s. The trace is falling. Evaluating the original trace would give the position −3 m."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the slope function",
+          "label": "Expression for dy/dt",
+          "result": "6t − 8",
+          "alternative": "6t − 6"
+        },
+        {
+          "instruction": "Evaluate at one second",
+          "label": "Signed rate",
+          "result": "−2 m/s",
+          "alternative": "−3 m/s"
+        }
       ]
     },
     "practice": [
@@ -244,7 +302,8 @@
     "title": "Signed accumulation",
     "objective": "Recover a net change by integrating a constant or linear rate with the correct bounds.",
     "prerequisites": [
-      "eng-rate"
+      "eng-rate",
+      "calc-fundamental"
     ],
     "estimatedMinutes": 8,
     "source": {
@@ -254,23 +313,41 @@
     "definitions": [
       {
         "term": "Definite integral",
-        "meaning": "The limit of signed strip areas over an interval, written ∫ₐᵇ f(t) dt."
+        "meaning": "The definite integral measures signed area, counting regions below the horizontal axis as negative.",
+        "question": "What geometric quantity does a definite integral measure from left to right for a continuous function?",
+        "answer": "Signed area between the graph and the horizontal axis."
       },
       {
         "term": "Antiderivative",
-        "meaning": "A function whose derivative gives the integrand."
+        "meaning": "An antiderivative of f is a function F whose derivative equals f throughout an interval.",
+        "question": "What condition makes F an antiderivative of f on an interval?",
+        "answer": "F′ = f throughout the interval."
       }
     ],
     "introduction": "A bidirectional flow counter has lost its total. Its rate history still contains the net change, including the periods of reverse flow.",
     "explanation": [
-      "Partition time into short pieces. Rate times duration estimates the change in each. For continuous rates, summing and shrinking those pieces gives an integral.",
-      "For a rate at + b use F(t) = at²/2 + bt. Check by differentiation. Subtract F(start) from F(end) and add the initial quantity only if the question asks for the final value."
+      "A prime denotes a derivative, so F′ = f means that differentiating F gives f. Write the definite integral from a to b as ∫ₐᵇ f(t) dt. Partition time into short pieces. Rate times duration estimates the change in each. For continuous rates, summing and shrinking those pieces gives an integral.",
+      "For a rate at + b use F(t) = at²/2 + bt. Check by differentiation. Subtract F(start) from F(end) to get the change. To recover the final quantity add the initial amount exactly once."
     ],
     "example": {
       "prompt": "A tank holds 8 L. Its net inflow is 2t − 3 L/s from t = 0 to 2 s. How much remains?",
       "steps": [
-        "Differentiate F = t² − 3t to confirm the stated rate.",
-        "F(2) − F(0) = −2 L. The final amount is 8 − 2 = 6 L."
+        "Differentiate F = t² − 3t to verify the rate. F(2) − F(0) = 4 − 6 = −2 L. The tank loses liquid overall.",
+        "Start with 8 L and add the signed change. This gives 8 + (−2) = 6 L. Subtracting a negative change would describe a gain."
+      ],
+      "trace": [
+        {
+          "instruction": "Integrate the flow over the interval",
+          "label": "Net change",
+          "result": "−2 L",
+          "alternative": "+2 L"
+        },
+        {
+          "instruction": "Combine with the initial amount",
+          "label": "Final volume",
+          "result": "6 L",
+          "alternative": "10 L"
+        }
       ]
     },
     "practice": [
@@ -336,27 +413,55 @@
     "definitions": [
       {
         "term": "Exponential",
-        "meaning": "The function exp(x) = eˣ whose derivative equals itself, where e ≈ 2.718."
+        "meaning": "The natural exponential function exp(x) raises the constant e to the power x.",
+        "question": "What is the derivative of exp(x) with respect to x?",
+        "answer": "The function itself, exp(x)."
       },
       {
         "term": "Time constant",
-        "meaning": "Positive duration τ over which a decaying deviation falls to 1/e of its size."
+        "meaning": "The time constant τ is the time for exponential decay to leave 1/e of the initial amount.",
+        "question": "What remains after time t if an initial deviation A decays exponentially with time constant τ?",
+        "answer": "A exp(−t/τ)"
       },
       {
         "term": "Natural logarithm",
-        "meaning": "The inverse of exp, written ln."
+        "meaning": "The natural logarithm ln(u) is the power to which e must be raised to obtain positive u.",
+        "question": "What equation defines x as the natural logarithm of a positive number u?",
+        "answer": "eˣ = u"
       }
     ],
     "introduction": "A controller removes a fixed fraction of the remaining error per unit time. The closer the output gets to its target, the slower it moves.",
     "explanation": [
-      "For τ dy/dt + y = B with constant B, subtract equilibrium B. The error z = y − B then satisfies dz/dt = −z/τ. Since d exp(at)/dt = a exp(at), the solution matching y(0) is B + (y(0) − B) exp(−t/τ).",
-      "Check the initial value and substitute the rate into the equation. For a nonzero initial error, a remaining fraction r between 0 and 1 takes −τ ln r. In particular ln 10 ≈ 2.303."
+      "The natural exponential is exp(x) = eˣ with e ≈ 2.718. In τ dy/dt + y = B, let τ be positive and B constant. At a steady reading the slope vanishes, so the equilibrium is B. Track the deviation z = y − B. It obeys dz/dt = −z/τ.",
+      "Since d exp(at)/dt = a exp(at), the solution matching y(0) is B + (y(0) − B) exp(−t/τ). The exponent is unitless because t and τ have the same unit. After one time constant, 1/e of the initial deviation remains.",
+      "For nonzero initial deviation, the fraction remaining is r = exp(−t/τ). Taking logarithms gives t = −τ ln(r) for 0 < r < 1. To cover 90% of a step, use the 10% remaining. That takes τ ln(10) ≈ 2.303τ."
     ],
     "example": {
       "prompt": "Solve 2 dy/dt + y = 9 for y(0) = 3 and find y(2).",
       "steps": [
-        "Use B = 9 and τ = 2. The initial deviation is −6, so y = 9 − 6 exp(−t/2).",
-        "At t = 2 the deviation is −6/e ≈ −2.21. Thus y ≈ 6.79."
+        "With zero slope the equation reduces to y = 9. The prescribed value 3 is the starting reading.",
+        "The deviation is initially 3 − 9 = −6. With τ = 2, the expression 9 − 6 exp(−t/2) starts at 3 and rises toward 9.",
+        "One time constant leaves a deviation of −6/e ≈ −2.21. Add that deviation to 9, giving about 6.79."
+      ],
+      "trace": [
+        {
+          "instruction": "Set the rate to zero",
+          "label": "Equilibrium",
+          "result": "9",
+          "alternative": "3"
+        },
+        {
+          "instruction": "Match the initial condition",
+          "label": "Response",
+          "result": "9 − 6 exp(−t/2)",
+          "alternative": "9 + 6 exp(−t/2)"
+        },
+        {
+          "instruction": "Evaluate at t = 2",
+          "label": "Reading",
+          "result": "6.79",
+          "alternative": "2.21"
+        }
       ]
     },
     "practice": [
@@ -420,27 +525,47 @@
     "definitions": [
       {
         "term": "Imaginary unit",
-        "meaning": "The engineering symbol j satisfies j² = −1."
+        "meaning": "The imaginary unit satisfies j² = −1.",
+        "question": "What is the square of the imaginary unit j in engineering notation?",
+        "answer": "−1"
       },
       {
         "term": "Complex number",
-        "meaning": "An ordered pair written z = a + jb with real components a and b."
+        "meaning": "A complex number has the form a + jb, where a and b are real numbers.",
+        "question": "How do you write a complex number in rectangular form using j?",
+        "answer": "a + jb, with real a and b."
       },
       {
         "term": "Conjugate",
-        "meaning": "The reflection a − jb of a + jb."
+        "meaning": "The complex conjugate reverses the sign of the imaginary part and preserves the real part.",
+        "question": "What is the complex conjugate of a + jb for real a and b?",
+        "answer": "a − jb"
       }
     ],
     "introduction": "Add perpendicular signal components one coordinate at a time. Multiplication also encodes a rotation, so treating the two entries as independent scale factors fails.",
     "explanation": [
-      "Distribute products, replace j² with −1 and collect real and imaginary parts. The magnitude is √(a² + b²). Multiplication by j maps (a,b) to (−b,a).",
+      "Mathematics often writes i for the imaginary unit. Engineering uses j to distinguish it from the symbol i for current. Distribute products, replace j² with −1 and collect real and imaginary parts. The magnitude is √(a² + b²). Multiplication by j maps (a,b) to (−b,a). The conjugate of a + jb is a − jb.",
       "A number times its conjugate gives a² + b². Divide by any nonzero z by multiplying numerator and denominator by that conjugate."
     ],
     "example": {
       "prompt": "Write 10/(1 + 2j) in rectangular form.",
       "steps": [
-        "Multiply top and bottom by 1 − 2j. The denominator becomes 1 + 4 = 5.",
-        "Divide 10 − 20j by 5 to obtain 2 − 4j. Multiplying back by 1 + 2j gives 10."
+        "Use 1 − 2j. In (1 + 2j)(1 − 2j), the mixed terms cancel and 1 − 4j² = 1 + 4 = 5.",
+        "Divide 10 − 20j by 5. Multiplying 2 − 4j by the original denominator gives 2 − 8j² = 10."
+      ],
+      "trace": [
+        {
+          "instruction": "Multiply both parts by the conjugate",
+          "label": "New denominator",
+          "result": "5",
+          "alternative": "−3"
+        },
+        {
+          "instruction": "Scale the new numerator",
+          "label": "Quotient",
+          "result": "2 − 4j",
+          "alternative": "2 + 4j"
+        }
       ]
     },
     "practice": [
@@ -506,23 +631,41 @@
     "definitions": [
       {
         "term": "Angular frequency",
-        "meaning": "Phase advance ω in radians per second. A cycle is 2π radians, so ω = 2πf for f cycles per second (Hz)."
+        "meaning": "Angular frequency ω measures the rate of phase change in radians per second.",
+        "question": "What does angular frequency ω measure for a sinusoid?",
+        "answer": "Phase change in radians per second."
       },
       {
         "term": "Phasor",
-        "meaning": "A complex amplitude X such that the signal is the real part of X exp(jωt). We use peak amplitude unless specified."
+        "meaning": "A peak phasor is a complex number encoding a sinusoid’s peak amplitude and initial phase.",
+        "question": "How do you recover the signal at time t from a peak phasor X and angular frequency ω?",
+        "answer": "Take the real part of X exp(jωt)."
       }
     ],
     "introduction": "Two periodic measurements can peak at different instants. Tracking their relative angle avoids comparing values at an arbitrary time.",
     "explanation": [
-      "Euler’s identity exp(jθ) = cos θ + j sin θ makes A cos(ωt + φ) correspond to A exp(jφ). A delay d replaces t by t − d and subtracts ωd from the angle.",
-      "The period T is 1/f. A quarter-cycle lead multiplies the phasor by j, a quarter-cycle delay by −j. Only combine phasors that share a frequency and amplitude convention."
+      "Frequency f counts cycles per second in hertz (Hz). Each cycle covers 2π radians, so ω = 2πf. Use peak amplitudes unless specified. Euler’s formula exp(jθ) = cos θ + j sin θ makes A cos(ωt + φ) correspond to A exp(jφ). A delay d replaces t by t − d and subtracts ωd from the angle. A full cycle lasts T = 1/f and covers 2π radians or 360°. Recover the signal at time t by taking the real part of X exp(jωt) for peak phasor X.",
+      "A quarter-cycle lead multiplies the phasor by j. A quarter-cycle delay multiplies it by −j. Only combine phasors that share a frequency and amplitude convention."
     ],
     "example": {
       "prompt": "A signal 3 cos(4πt) is delayed by 1/8 s. Find its new phasor.",
       "steps": [
-        "The delay angle is 4π/8 = π/2. The original phasor is 3.",
-        "Multiply by exp(−jπ/2) = −j, obtaining −3j. The delayed signal starts at zero."
+        "Write the new angle as 4π(t − 1/8). Relative to the original 4πt, the phase decreases by π/2.",
+        "The original phasor is 3. Multiply by exp(−jπ/2) = −j, obtaining −3j. The delayed signal starts at zero and rises toward its peak."
+      ],
+      "trace": [
+        {
+          "instruction": "Translate the delay to phase",
+          "label": "Signed shift",
+          "result": "−π/2",
+          "alternative": "+π/2"
+        },
+        {
+          "instruction": "Rotate the initial amplitude",
+          "label": "Phasor",
+          "result": "−3j",
+          "alternative": "+3j"
+        }
       ]
     },
     "practice": [
@@ -589,19 +732,35 @@
     "definitions": [
       {
         "term": "Harmonic component",
-        "meaning": "A single sinusoidal contribution to a signal at a fixed frequency."
+        "meaning": "A harmonic component of a periodic signal is a sinusoid at an integer multiple of its fundamental frequency.",
+        "question": "Which positive frequencies can occur as harmonics of a periodic signal with fundamental frequency f?",
+        "answer": "Positive integer multiples of f."
       }
     ],
     "introduction": "Computing rates directly on periodic traces changes both their height and phase. A single operator captures both changes.",
     "explanation": [
-      "For constant X, differentiation of X exp(jωt) brings down jω. Taking the real part gives the physical rate. Two differentiations therefore multiply by −ω².",
+      "If the shortest repeat time is T, the fundamental frequency is 1/T. For constant X, differentiation of X exp(jωt) brings down jω. Taking the real part gives the physical rate. Two differentiations therefore multiply by −ω².",
       "For the oscillating part of an antiderivative divide by jω. This cannot recover a constant offset, and the division fails at ω = 0. These rules describe steady sinusoids."
     ],
     "example": {
-      "prompt": "A displacement has peak phasor 2 − j at ω = 3 rad/s. Find the phasor of its rate.",
+      "prompt": "A displacement has peak phasor (2 − j) m at ω = 3 rad/s. Find the phasor of its rate in m/s.",
       "steps": [
-        "Multiply by 3j to get 6j − 3j² = 3 + 6j.",
-        "Its magnitude is three times the initial magnitude and the phase advances by a quarter turn."
+        "The signal contains exp(3jt). Differentiating it brings down 3j, increasing the magnitude threefold and advancing the phase by a quarter turn.",
+        "Distribute 3j over 2 − j. This gives 6j − 3j² = 3 + 6j. The real part is positive because j² = −1."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose the rate multiplier",
+          "label": "Factor",
+          "result": "3j",
+          "alternative": "−3j"
+        },
+        {
+          "instruction": "Apply to both components",
+          "label": "Rate phasor",
+          "result": "3 + 6j",
+          "alternative": "−3 + 6j"
+        }
       ]
     },
     "practice": [
@@ -634,13 +793,13 @@
       }
     ],
     "review": {
-      "prompt": "At ω = 5 rad/s, differentiate the phasor −2j once.",
+      "prompt": "A sinusoid has phasor −2j at ω = 5 rad/s. What is the phasor of its time derivative?",
       "choices": [
         "10",
         "−10",
         "−10j"
       ],
-      "explanation": "The product of 5j and −2j is −10j² = 10."
+      "explanation": "The phasor −2j is constant. Differentiating the factor exp(jωt) multiplies the signal’s phasor by 5j, giving −10j² = 10."
     },
     "diagnostic": {
       "prompt": "A sinusoid has amplitude 2 at ω = 4 rad/s. What amplitude does its derivative have?",

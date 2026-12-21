@@ -1,0 +1,932 @@
+[
+  {
+    "id": "disc-statements",
+    "title": "Statements and truth values",
+    "objective": "Evaluate a compound claim and identify the exact cases that make it false.",
+    "prerequisites": [],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Oscar Levin · Propositional Logic (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_propositional.html"
+    },
+    "definitions": [
+      {
+        "term": "Statement",
+        "meaning": "A claim with a definite truth value, either true or false.",
+        "question": "What makes a sentence a mathematical statement?",
+        "answer": "It has a definite truth value."
+      },
+      {
+        "term": "Negation",
+        "meaning": "The negation ¬P reverses the truth value of P.",
+        "question": "When is the negation ¬P true?",
+        "answer": "When P is false."
+      },
+      {
+        "term": "Conjunction",
+        "meaning": "P ∧ Q means that both statements hold.",
+        "question": "When is P ∧ Q true?",
+        "answer": "Only when both P and Q are true."
+      },
+      {
+        "term": "Inclusive disjunction",
+        "meaning": "P ∨ Q allows either statement to hold, including both together.",
+        "question": "How many of P and Q must hold for P ∨ Q to be true?",
+        "answer": "At least one."
+      },
+      {
+        "term": "Truth table",
+        "meaning": "A table showing a result for each possible combination of input truth values.",
+        "question": "What does each row in a truth table represent?",
+        "answer": "One possible combination of input truth values and its result."
+      }
+    ],
+    "introduction": "A lab door opens for a staff badge or a guest pass. What happens when someone carries both?",
+    "explanation": [
+      "“The door is open now” can be true or false even before you look. “Open the door” is a command and has no truth value. Letters such as P and Q stand for statements.",
+      "Read ¬ as “not”, ∧ as “and” and ∨ as “or”. The usual mathematical “or” includes the case where both are true. To demand exactly one, also rule out both together.",
+      "With two statements the possible rows are true/true, true/false, false/true and false/false. A truth table checks all four. Two rules agree in every case only if their results match in every row.",
+      "Negate the whole claim by finding what makes it fail. For P ∨ Q to fail, both must be false. Thus ¬(P ∨ Q) says exactly what (¬P) ∧ (¬Q) says."
+    ],
+    "example": {
+      "prompt": "A warning uses (H ∨ S) ∧ ¬M. H means high heat, S means smoke and M means maintenance. All three are true. Is the warning on?",
+      "steps": [
+        "Heat and smoke are both present. Inclusive “or” still succeeds when both inputs hold.",
+        "Maintenance is active, so its negation is false.",
+        "The final “and” needs both parts. Maintenance prevents the warning even with both hazards present."
+      ],
+      "trace": [
+        {
+          "instruction": "Evaluate the parentheses",
+          "label": "H ∨ S",
+          "result": "True",
+          "alternative": "False"
+        },
+        {
+          "instruction": "Reverse the maintenance flag",
+          "label": "¬M",
+          "result": "False",
+          "alternative": "True"
+        },
+        {
+          "instruction": "Combine the two results",
+          "label": "Warning",
+          "result": "Off",
+          "alternative": "On"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which sentence has a truth value?",
+        "choices": [
+          "Nine is smaller than four.",
+          "Measure the distance.",
+          "Is the route clear?"
+        ],
+        "explanation": "A false claim still has a truth value. A command or a question makes no claim."
+      },
+      {
+        "prompt": "P is false and Q is true. Which expression is true?",
+        "choices": [
+          "¬P ∧ Q",
+          "¬(P ∨ Q)",
+          "P ∧ ¬Q"
+        ],
+        "explanation": "Negating P gives true, so the first conjunction has two true parts. The disjunction P ∨ Q is true before negation."
+      },
+      {
+        "prompt": "Each valve is open or closed. A report says both valves are closed. Which observation is exactly its negation?",
+        "choices": [
+          "At least one valve is open",
+          "Both valves are open",
+          "Exactly one valve is open"
+        ],
+        "explanation": "One open valve already defeats the claim. Two open valves also defeat it."
+      }
+    ],
+    "review": {
+      "prompt": "In a truth table for P and Q, how many rows satisfy (P ∨ Q) ∧ ¬(P ∧ Q)?",
+      "choices": [
+        "2",
+        "1",
+        "3"
+      ],
+      "explanation": "The two rows with one true input pass. Both true violates the second part and both false violates the first."
+    },
+    "diagnostic": {
+      "prompt": "Which inputs distinguish P ∨ Q from “exactly one of P and Q”?",
+      "choices": [
+        "P true, Q true",
+        "P true, Q false",
+        "P false, Q false"
+      ],
+      "explanation": "Only two true inputs separate the rules. Both rules accept one and reject zero."
+    }
+  },
+  {
+    "id": "disc-sets",
+    "title": "Membership and sets",
+    "objective": "Use membership tests to distinguish inclusion, overlap and difference.",
+    "prerequisites": [
+      "disc-statements"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Oscar Levin · Sets (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_intro-sets.html"
+    },
+    "definitions": [
+      {
+        "term": "Set",
+        "meaning": "A collection of distinct objects called elements.",
+        "question": "How does repeating an element affect a set?",
+        "answer": "It leaves the set unchanged."
+      },
+      {
+        "term": "Membership",
+        "meaning": "The statement x ∈ A says that x is an element of A.",
+        "question": "What does x ∈ A assert?",
+        "answer": "The object x belongs to A."
+      },
+      {
+        "term": "Empty set",
+        "meaning": "The empty set ∅ has no elements.",
+        "question": "How many elements does ∅ contain?",
+        "answer": "Zero."
+      },
+      {
+        "term": "Subset",
+        "meaning": "A ⊆ B means every element of A belongs to B.",
+        "question": "What is required for A ⊆ B?",
+        "answer": "Every element of A must belong to B."
+      },
+      {
+        "term": "Union",
+        "meaning": "A ∪ B contains the elements in A or B, including those in both.",
+        "question": "When does an element belong to A ∪ B?",
+        "answer": "When it belongs to at least one of the two sets."
+      },
+      {
+        "term": "Intersection",
+        "meaning": "A ∩ B contains exactly the elements in both A and B.",
+        "question": "Which elements belong to A ∩ B?",
+        "answer": "Those belonging to both sets."
+      },
+      {
+        "term": "Set difference",
+        "meaning": "A ∖ B contains the elements of A that are absent from B.",
+        "question": "Which elements survive the set difference A ∖ B?",
+        "answer": "Those in A but outside B."
+      },
+      {
+        "term": "Cardinality",
+        "meaning": "The cardinality |A| of a finite set A counts its distinct elements.",
+        "question": "What does |A| count for a finite set A?",
+        "answer": "The distinct elements of A."
+      }
+    ],
+    "introduction": "Two microscopes report the same specimen. How many distinct specimens were seen, and which belong to only one report?",
+    "explanation": [
+      "Braces group the elements. The sets {a,b,a} and {b,a} are equal because their elements match. Write x ∉ A when x does not belong to A.",
+      "Test one proposed element at a time. Membership in a union uses “or”. Membership in an intersection uses “and”. For a difference, require membership in the left set and negate membership in the right.",
+      "A subset test compares collections. With A = {2,5}, the number 2 belongs to A, while the collection {2} is a subset of A. A set is a subset of itself. The empty set is a subset of every set because it has no element that can fail the test."
+    ],
+    "example": {
+      "prompt": "Microscope A records {r,s,r,t} and B records {s,t,u}. Determine the common specimens and how many distinct specimens appear on just one machine.",
+      "steps": [
+        "The label r refers to one specimen even though it appears twice. A contains r, s and t.",
+        "Only s and t occur in both. The labels r and u each occur on one machine.",
+        "The union is {r,s,t,u}. Removing {s,t} leaves {r,u}, so two specimens remain."
+      ],
+      "trace": [
+        {
+          "instruction": "Remove duplicate observations from A",
+          "label": "|A|",
+          "result": "3",
+          "alternative": "4"
+        },
+        {
+          "instruction": "Check each label for membership in both reports",
+          "label": "A ∩ B",
+          "result": "{s,t}",
+          "alternative": "{r,u}"
+        },
+        {
+          "instruction": "Remove the overlap from the union",
+          "label": "Number on exactly one machine",
+          "result": "2",
+          "alternative": "3"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Let A = {1,3,7}. Which expression is true?",
+        "choices": [
+          "{1,7} ⊆ A",
+          "{1,7} ∈ A",
+          "{1,5} ⊆ A"
+        ],
+        "explanation": "Both 1 and 7 belong to A. Its listed elements are numbers. The collection {1,7} is a subset, while {1,5} contains a missing element."
+      },
+      {
+        "prompt": "For X = {b,d} and Y = {a,b}, which set equals Y ∖ X?",
+        "choices": [
+          "{a}",
+          "{d}",
+          "{b}"
+        ],
+        "explanation": "Begin with Y. Removing b because it also occurs in X leaves a. Reversing the difference would leave d."
+      },
+      {
+        "prompt": "A drawer holds one envelope. The envelope is empty. If the contents are represented by {∅}, what is the cardinality?",
+        "choices": [
+          "1",
+          "0",
+          "2"
+        ],
+        "explanation": "The outer braces enclose one element, the empty set. Its own size is zero."
+      }
+    ],
+    "review": {
+      "prompt": "A = {a,c} and B = {b,c}. Which set of labels belongs to A ∪ B but lies outside A ∩ B?",
+      "choices": [
+        "{a,b}",
+        "{c}",
+        "{a,b,c}"
+      ],
+      "explanation": "The union contains all three labels. Remove c, the only common label."
+    },
+    "diagnostic": {
+      "prompt": "Which claim holds for every set S, even when S is empty?",
+      "choices": [
+        "∅ ⊆ S",
+        "∅ ∈ S",
+        "S ∩ ∅ = S"
+      ],
+      "explanation": "There is no element of ∅ missing from S. The empty set has no members itself, and intersecting any set with it gives ∅."
+    }
+  },
+  {
+    "id": "disc-implication",
+    "title": "Implication and its converse",
+    "objective": "Test whether a case breaks an if–then rule and identify a logically equivalent replacement.",
+    "prerequisites": [
+      "disc-statements"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Oscar Levin · Mathematical Statements (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_intro-statements.html"
+    },
+    "definitions": [
+      {
+        "term": "Implication",
+        "meaning": "The implication P → Q says that if P holds, then Q must hold.",
+        "question": "When is the implication P → Q false?",
+        "answer": "When P is true and Q is false."
+      },
+      {
+        "term": "Premise",
+        "meaning": "In P → Q the premise P is the starting condition.",
+        "question": "Which part of P → Q is the premise?",
+        "answer": "P, the starting condition."
+      },
+      {
+        "term": "Conclusion",
+        "meaning": "In P → Q the conclusion Q is what the premise requires.",
+        "question": "Which part of P → Q is the conclusion?",
+        "answer": "Q, the required result."
+      },
+      {
+        "term": "Converse",
+        "meaning": "The converse reverses the direction of an implication.",
+        "question": "What is the converse of P → Q?",
+        "answer": "Q → P."
+      },
+      {
+        "term": "Contrapositive",
+        "meaning": "The contrapositive reverses the implication and negates both statements.",
+        "question": "What is the contrapositive of P → Q?",
+        "answer": "¬Q → ¬P."
+      },
+      {
+        "term": "Logical equivalence",
+        "meaning": "Two rules are logically equivalent when their truth values agree for all inputs.",
+        "question": "Which truth table rows must match for logical equivalence?",
+        "answer": "All of them."
+      }
+    ],
+    "introduction": "A ticket promises a refund if a train is cancelled. Does receiving a refund tell you that the train was cancelled?",
+    "explanation": [
+      "Divide cases by the premise. If P is true, the rule requires Q. If P is false, this rule makes no demand on Q. The only violation has P true and Q false. Thus P → Q has the same truth values as ¬P ∨ Q.",
+      "A refund after an ordinary delay leaves the promise intact. The converse, “if refunded, then cancelled”, would forbid it. Exchanging the conditions can change what a rule means.",
+      "Read the original promise backwards with both facts negated. If there is no refund, the train cannot have been cancelled without breaking the promise. The contrapositive fails on exactly the original violating case, so it is logically equivalent to the original."
+    ],
+    "example": {
+      "prompt": "Test “If a sample is frozen, its label is blue.” The observed sample is blue and unfrozen. Write F for frozen and B for blue.",
+      "steps": [
+        "F is false. The rule only requires a blue label for frozen samples.",
+        "The blue sample is unfrozen. That is the violating case for the converse.",
+        "The original fails precisely when a frozen sample lacks a blue label. The rule ¬B → ¬F fails in the same case."
+      ],
+      "trace": [
+        {
+          "instruction": "Inspect the original starting condition",
+          "label": "Truth of F → B",
+          "result": "True",
+          "alternative": "False"
+        },
+        {
+          "instruction": "Reverse the direction",
+          "label": "Truth of B → F",
+          "result": "False",
+          "alternative": "True"
+        },
+        {
+          "instruction": "Reverse and negate both facts",
+          "label": "Expression equivalent to F → B",
+          "result": "¬B → ¬F",
+          "alternative": "¬F → ¬B"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A safety rule says “If a door is open, a bell sounds.” Which observation violates it?",
+        "choices": [
+          "Open door, silent bell",
+          "Closed door, sounding bell",
+          "Closed door, silent bell"
+        ],
+        "explanation": "The rule requires a bell only for an open door. Silence with an open door violates that requirement."
+      },
+      {
+        "prompt": "Which formula has exactly the same truth values as P → Q?",
+        "choices": [
+          "¬P ∨ Q",
+          "P ∨ ¬Q",
+          "P ∧ ¬Q"
+        ],
+        "explanation": "The expression ¬P ∨ Q fails only if P holds and Q fails. The conjunction P ∧ ¬Q instead describes the violation itself."
+      },
+      {
+        "prompt": "Consider “If an order is urgent, it travels by air.” Which sentence is its converse?",
+        "choices": [
+          "If it travels by air, it is urgent.",
+          "If it does not travel by air, it is not urgent.",
+          "If it is not urgent, it travels by air."
+        ],
+        "explanation": "The converse exchanges premise and conclusion without negating either one."
+      }
+    ],
+    "review": {
+      "prompt": "If P → Q is true and Q is false, what follows about P?",
+      "choices": [
+        "P is false",
+        "P is true",
+        "Either value is possible"
+      ],
+      "explanation": "A true P with false Q would break the implication. This is the contrapositive in action."
+    },
+    "diagnostic": {
+      "prompt": "Which condition describes the negation of the entire rule A → B?",
+      "choices": [
+        "A ∧ ¬B",
+        "¬A → ¬B",
+        "¬A ∨ B"
+      ],
+      "explanation": "Negating the whole implication requires its one failing case. Negating the two letters in place gives a different rule."
+    }
+  },
+  {
+    "id": "disc-quantifiers",
+    "title": "Quantifiers and witnesses",
+    "objective": "Translate “every” and “some” into precise claims and test whether a single choice must work for all cases.",
+    "prerequisites": [
+      "disc-sets",
+      "disc-implication"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "Oscar Levin · Mathematical Statements (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_intro-statements.html"
+    },
+    "definitions": [
+      {
+        "term": "Domain",
+        "meaning": "The collection of allowed values for a variable.",
+        "question": "What is the domain of a quantified variable?",
+        "answer": "The collection of values it may take."
+      },
+      {
+        "term": "Predicate",
+        "meaning": "A condition P(x) that becomes a statement once x is specified.",
+        "question": "What does assigning an allowed value to x produce from a predicate P(x)?",
+        "answer": "A statement with a truth value."
+      },
+      {
+        "term": "Universal quantifier",
+        "meaning": "The symbol ∀ asserts that a condition holds for every allowed value.",
+        "question": "What does ∀x P(x) assert?",
+        "answer": "P holds for every x in the domain."
+      },
+      {
+        "term": "Existential quantifier",
+        "meaning": "The symbol ∃ asserts that at least one allowed value meets a condition.",
+        "question": "How many values must satisfy P to make ∃x P(x) true?",
+        "answer": "At least one."
+      },
+      {
+        "term": "Witness",
+        "meaning": "A witness is an allowed value that makes the required condition true.",
+        "question": "What does a witness establish for an existence claim?",
+        "answer": "That at least one allowed value works."
+      },
+      {
+        "term": "Quantifier order",
+        "meaning": "In ∀x ∃y, the choice of y may depend on x.",
+        "question": "In ∃y ∀x R(x,y), what must be fixed before considering all x?",
+        "answer": "One value of y."
+      },
+      {
+        "term": "Universal negation",
+        "meaning": "Denial of a universal claim requires one case in which its condition fails.",
+        "question": "How do you negate ∀x P(x) without changing the domain?",
+        "answer": "∃x ¬P(x)."
+      }
+    ],
+    "introduction": "Every workshop may have a free seat somewhere. Does that mean one seat number is free at every workshop?",
+    "explanation": [
+      "Read ∀x ∈ D as “for every x in D” and ∃x ∈ D as “there exists an x in D”. With D = {2,3}, the predicate x > 2 holds for x = 3. That one witness establishes existence. The failing value 2 rules out the universal claim.",
+      "A predicate can take two inputs. If R(x,y) means y is a free seat in workshop x, read ∀x ∃y R(x,y) from left to right. Learn x first, then supply a suitable y. For ∃y ∀x R(x,y), supply one y that works even when x changes.",
+      "To negate a claim, swap ∀ with ∃ and negate what follows. Repeat at each quantifier. Denying ∀x (P(x) → Q(x)) gives ∃x (P(x) ∧ ¬Q(x)), because those are the conditions for the implication to fail.",
+      "An empty domain supplies no witness. Existence therefore fails. A universal claim over that domain holds because no member violates it."
+    ],
+    "example": {
+      "prompt": "Let x and y both range over {1,2,3}. Compare ∀x ∃y (x + y = 4) and ∃y ∀x (x + y = 4).",
+      "steps": [
+        "The equation gives y = 4 − 1 = 3, which belongs to the domain.",
+        "For x = 2 choose y = 2, and for x = 3 choose y = 1. Each x has a suitable partner.",
+        "The first and last x require different partners. No fixed y works for both."
+      ],
+      "trace": [
+        {
+          "instruction": "Start with x = 1",
+          "label": "Required y",
+          "result": "3",
+          "alternative": "1"
+        },
+        {
+          "instruction": "Check whether a choice is possible for every x",
+          "label": "Truth of ∀x ∃y",
+          "result": "True",
+          "alternative": "False"
+        },
+        {
+          "instruction": "Try choosing y before seeing x",
+          "label": "Truth of ∃y ∀x",
+          "result": "False",
+          "alternative": "True"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For x ∈ {−2,1,3}, which number is a witness for ∃x (x² = 4)?",
+        "choices": [
+          "−2",
+          "2",
+          "1"
+        ],
+        "explanation": "Both signs of 2 square to 4, but only −2 belongs to the stated domain."
+      },
+      {
+        "prompt": "A claim says every registered bike has a light. What is its exact negation?",
+        "choices": [
+          "Some registered bike has no light",
+          "No registered bike has a light",
+          "Some unregistered bike has a light"
+        ],
+        "explanation": "One registered bike lacking a light defeats the universal implication. Other registered bikes may still have lights."
+      },
+      {
+        "prompt": "One tutor must be able to teach every course. Let R(t,c) mean tutor t can teach course c. Which formula captures the requirement?",
+        "choices": [
+          "∃t ∀c R(t,c)",
+          "∀c ∃t R(t,c)",
+          "∀t ∃c R(t,c)"
+        ],
+        "explanation": "Choose one tutor first. That same tutor must work for all courses. Choosing the course first would allow the tutor to vary."
+      }
+    ],
+    "review": {
+      "prompt": "There are no submitted reports. Which sentence is true?",
+      "choices": [
+        "Every submitted report is signed",
+        "Some submitted report is unsigned",
+        "Some submitted report is signed"
+      ],
+      "explanation": "No submitted report violates the universal statement. Neither claim of existence has a witness."
+    },
+    "diagnostic": {
+      "prompt": "What is the negation of ∀x ∃y R(x,y)?",
+      "choices": [
+        "∃x ∀y ¬R(x,y)",
+        "∀x ∃y ¬R(x,y)",
+        "∃x ∃y ¬R(x,y)"
+      ],
+      "explanation": "A failure needs one x for which every possible y fails. A single unsuccessful pair would leave other partners available."
+    }
+  },
+  {
+    "id": "disc-proof",
+    "title": "Proof and counterexample",
+    "objective": "Choose a direct argument or its contrapositive and test a proposed universal claim against an explicit failure.",
+    "prerequisites": [
+      "disc-quantifiers"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Oscar Levin · Proofs (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_logic-proofs.html"
+    },
+    "definitions": [
+      {
+        "term": "Proof",
+        "meaning": "An argument establishing a claim from assumptions and justified deductions.",
+        "question": "What must a proof of a universal statement establish?",
+        "answer": "The claim holds for every allowed case."
+      },
+      {
+        "term": "Counterexample",
+        "meaning": "An allowed case that makes a universal claim false.",
+        "question": "What must a counterexample to ∀x (P(x) → Q(x)) satisfy?",
+        "answer": "P(x) is true and Q(x) is false."
+      },
+      {
+        "term": "Direct proof",
+        "meaning": "A direct proof of an implication starts with its premise and derives its conclusion.",
+        "question": "In a direct proof of P → Q, what do you assume initially?",
+        "answer": "That P holds."
+      },
+      {
+        "term": "Proof by contraposition",
+        "meaning": "This method establishes an implication by proving its contrapositive.",
+        "question": "Which implication must you prove to establish P → Q by contraposition?",
+        "answer": "¬Q → ¬P."
+      },
+      {
+        "term": "Even integer",
+        "meaning": "An integer of the form 2r for some integer r.",
+        "question": "How do you write an arbitrary even integer using an integer r?",
+        "answer": "2r."
+      },
+      {
+        "term": "Odd integer",
+        "meaning": "An integer of the form 2r + 1 for some integer r.",
+        "question": "How do you write an arbitrary odd integer using an integer r?",
+        "answer": "2r + 1."
+      }
+    ],
+    "introduction": "A program tested a rule on the first thousand positive integers. What would settle the rule for negative integers and every larger input?",
+    "explanation": [
+      "For a universal claim, start with an arbitrary member of the domain. You may use the stated assumptions about it. Choosing a convenient value proves only that case. One counterexample, however, disproves the whole claim.",
+      "Every integer is either even or odd. Group consecutive integers as 2r and 2r + 1, letting r range over all integers. This includes zero and negatives. Products, sums and differences of integers are integers.",
+      "To show directly that two odd numbers have an even sum, write them as 2r + 1 and 2s + 1. Their sum is 2(r + s + 1). The factor in parentheses is an integer. Reusing r for both numbers would quietly assume the numbers were equal.",
+      "For a claim with a difficult premise, try its contrapositive. If the goal is that an integer must be odd, assume it is even and derive the negation of the original premise."
+    ],
+    "example": {
+      "prompt": "Prove that for every integer n, if 5n + 2 is odd then n is odd.",
+      "steps": [
+        "Negate the original conclusion first. It remains to show that under this assumption the original premise is false.",
+        "Only the term 5n changes when we substitute. The constant stays 2.",
+        "The expression is 2(5r + 1). Thus even n forces an even result. By contraposition the original implication follows."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose the contrapositive",
+          "label": "Starting assumption",
+          "result": "n is even",
+          "alternative": "5n + 2 is even"
+        },
+        {
+          "instruction": "Substitute n = 2r with integer r",
+          "label": "Expression for 5n + 2",
+          "result": "10r + 2",
+          "alternative": "10r + 1"
+        },
+        {
+          "instruction": "Exhibit the required integer factor",
+          "label": "Integer doubled to obtain 5n + 2",
+          "result": "5r + 1",
+          "alternative": "5r + 2"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Two integers a and b are even but may differ. Which substitution keeps every allowed pair?",
+        "choices": [
+          "a = 2r, b = 2s with arbitrary integers r,s",
+          "a = 2r, b = 2r with the same r",
+          "a = 2r, b = 2r + 2 with the same r"
+        ],
+        "explanation": "Separate integers allow unrelated even numbers. The other choices force equality or a fixed difference."
+      },
+      {
+        "prompt": "Which integer disproves “If n² is at least 9, then n is at least 3”?",
+        "choices": [
+          "−4",
+          "2",
+          "3"
+        ],
+        "explanation": "For −4 the square is 16 but −4 is smaller than 3. The value 2 misses the premise and 3 satisfies the conclusion."
+      },
+      {
+        "prompt": "To prove that an even n² forces an even integer n, which argument proves the contrapositive?",
+        "choices": [
+          "Square 2r + 1 to obtain 2(2r² + 2r) + 1",
+          "Square 2r to obtain 4r²",
+          "Check that 1, 3 and 5 have odd squares"
+        ],
+        "explanation": "The first argument proves every odd integer has odd square. Squaring 2r proves the converse, and three checks cannot cover the integers."
+      }
+    ],
+    "review": {
+      "prompt": "For odd integers a = 2r + 1 and b = 2s + 1, which expression gives their difference in explicitly even form?",
+      "choices": [
+        "2(r − s)",
+        "2(r − s) + 1",
+        "2(r − s + 1)"
+      ],
+      "explanation": "Subtracting cancels both constant terms. The difference r − s is an integer."
+    },
+    "diagnostic": {
+      "prompt": "A claim about all integers survives every test from −100 to 100. What has been established?",
+      "choices": [
+        "The claim holds on the tested interval",
+        "The claim holds for all integers",
+        "The claim must fail outside that interval"
+      ],
+      "explanation": "The tests decide each checked case. Values outside the interval still need a general argument or further evidence."
+    }
+  },
+  {
+    "id": "disc-counting",
+    "title": "Counting without duplication",
+    "objective": "Choose between adding cases and multiplying stages, then correct for overlap or repeated descriptions.",
+    "prerequisites": [
+      "disc-sets"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "Oscar Levin · Additive and Multiplicative Principles (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_counting-addmult.html"
+    },
+    "definitions": [
+      {
+        "term": "Disjoint sets",
+        "meaning": "Disjoint sets have no shared element.",
+        "question": "What is the intersection of two disjoint sets?",
+        "answer": "The empty set."
+      },
+      {
+        "term": "Sum rule",
+        "meaning": "For disjoint cases, the total number of outcomes is the sum of their sizes.",
+        "question": "When may you add counts of alternative cases without counting anything twice?",
+        "answer": "When the cases are disjoint."
+      },
+      {
+        "term": "Product rule",
+        "meaning": "If each of m first choices permits n second choices, there are mn ordered outcomes.",
+        "question": "Each of m first choices allows n second choices. How many different ordered pairs result?",
+        "answer": "m·n."
+      },
+      {
+        "term": "Inclusion–exclusion",
+        "meaning": "Counting a union of two finite sets requires subtracting their overlap once from the sum.",
+        "question": "How do you calculate |A ∪ B| from the sizes of finite sets A, B and their intersection?",
+        "answer": "|A| + |B| − |A ∩ B|."
+      },
+      {
+        "term": "Division rule",
+        "meaning": "When each outcome has exactly r descriptions with r positive, divide the description count by r.",
+        "question": "When can you divide a description count by two to recover the outcome count?",
+        "answer": "When every outcome has exactly two descriptions."
+      }
+    ],
+    "introduction": "A research group can choose a lead and a deputy or send two equal delegates. The same people are available. Should the counts match?",
+    "explanation": [
+      "First define one outcome. A lead followed by a deputy gives an ordered pair. With five people, each first choice leaves four others, giving 5·4 = 20 pairs. The second options may change with the first choice, provided their number stays the same.",
+      "For two equal delegates each pair of people appears in both orders. Divide 20 by two to get ten groups. This correction works because the two people differ and every group appears equally often.",
+      "For alternatives, separate cases before adding. If A and B overlap, adding their sizes counts shared outcomes twice. Removing one copy of their intersection leaves every outcome counted once.",
+      "For a sequence of stages, multiply the number of options at each stage. If each of n positions allows two symbols freely, the total is 2^n, meaning n factors of two. When the number of options varies with earlier choices, split into cases first."
+    ],
+    "example": {
+      "prompt": "A badge has two different letters chosen from A, B, C and D. Count badges that start with A or end with D, including those meeting both conditions.",
+      "steps": [
+        "The second letter cannot repeat A. The options are B, C and D.",
+        "There are three badges ending in D. Exactly one of them, AD, starts with A.",
+        "The two counts of three include AD twice. Subtract its extra copy to obtain 3 + 3 − 1 = 5."
+      ],
+      "trace": [
+        {
+          "instruction": "Count badges that start with A",
+          "label": "Choices for the second letter",
+          "result": "3",
+          "alternative": "4"
+        },
+        {
+          "instruction": "Inspect badges ending with D",
+          "label": "Badges satisfying both conditions",
+          "result": "1",
+          "alternative": "0"
+        },
+        {
+          "instruction": "Combine the two counts",
+          "label": "Distinct accepted badges",
+          "result": "5",
+          "alternative": "6"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A survey receives 14 morning replies and 9 evening replies from distinct people within each period. Four people replied in both. How many people replied?",
+        "choices": [
+          "19",
+          "23",
+          "15"
+        ],
+        "explanation": "Adding gives 23 appearances. Each of the four returning people contributed one extra appearance, so subtract four once."
+      },
+      {
+        "prompt": "Five sites can send a sample to any site except themselves. How many different ordered sender–receiver pairs exist?",
+        "choices": [
+          "20",
+          "10",
+          "25"
+        ],
+        "explanation": "Each of five senders has four possible receivers. Reversing the direction gives a different shipment."
+      },
+      {
+        "prompt": "A lab picks two distinct samples from six for a joint test. The order is irrelevant. How many pairs are possible?",
+        "choices": [
+          "15",
+          "30",
+          "18"
+        ],
+        "explanation": "There are 6·5 ordered selections. Each unordered pair has exactly two orders, so 30/2 = 15."
+      }
+    ],
+    "review": {
+      "prompt": "A kit is either a red case with one of two sensors or a blue case with one of five sensors. How many different kits can be made?",
+      "choices": [
+        "7",
+        "10",
+        "14"
+      ],
+      "explanation": "A kit has one case colour. The cases cannot overlap and the available sensor counts differ, so add 2 + 5."
+    },
+    "diagnostic": {
+      "prompt": "A sequence of four symbols uses A, B or C. Equal neighbours are forbidden. How many sequences are possible?",
+      "choices": [
+        "24",
+        "81",
+        "12"
+      ],
+      "explanation": "Choose any of three symbols first. Each next position excludes only the immediately preceding symbol, leaving two choices each time. The product is 3·2·2·2."
+    }
+  },
+  {
+    "id": "disc-induction",
+    "title": "Mathematical induction",
+    "objective": "Prove a formula for a recursively counted family and diagnose a missing starting case or a circular step.",
+    "prerequisites": [
+      "disc-proof",
+      "disc-counting"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Oscar Levin · Induction (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_seq-induction.html"
+    },
+    "definitions": [
+      {
+        "term": "Recurrence",
+        "meaning": "A recurrence expresses a term of a sequence using earlier terms.",
+        "question": "What does a recurrence tell you about a sequence?",
+        "answer": "How to obtain a term from earlier terms."
+      },
+      {
+        "term": "Mathematical induction",
+        "meaning": "Induction establishes a starting case and shows that truth passes to the next integer.",
+        "question": "What lets mathematical induction extend a proof from a starting integer to every larger integer?",
+        "answer": "A valid step from each case to its successor."
+      },
+      {
+        "term": "Base case",
+        "meaning": "The base case verifies the claim at the first required index.",
+        "question": "Where must the base case start for a claim covering all integers n ≥ 3?",
+        "answer": "At n = 3."
+      },
+      {
+        "term": "Induction hypothesis",
+        "meaning": "The induction hypothesis temporarily assumes the claim at an arbitrary allowed index k.",
+        "question": "What do you assume when proving the step P(k) → P(k + 1)?",
+        "answer": "P(k) for an arbitrary allowed k."
+      },
+      {
+        "term": "Inductive step",
+        "meaning": "The inductive step derives the next case from the induction hypothesis.",
+        "question": "Which claim must you derive from P(k) in a one-step induction?",
+        "answer": "P(k + 1)."
+      }
+    ],
+    "introduction": "A recorder adds one switch per model. The number of usable settings changes each time. How could a finite argument establish a formula for every future model?",
+    "explanation": [
+      "A sequence lists values in order. Write aₙ for the value at position n, called its index. A recurrence needs starting data. For example, aₙ₊₁ = 2aₙ doubles each term but cannot tell us whether the sequence starts at one or five.",
+      "Let P(n) be the proposed formula at n. Verify the smallest required n separately. Then take an arbitrary k in range, assume P(k), and derive P(k + 1). A valid implication for each k carries the verified first case forward as far as needed.",
+      "A step alone can transfer a false starting formula. A base case alone says nothing about the next index. A jump from k to k + 2 needs starting cases for both even and odd indices.",
+      "For counting problems, first justify the recurrence. Split the larger objects into disjoint cases and count how many extensions each smaller object admits. During the proof, substitute the assumed formula only for the earlier count.",
+      "In plain text, 2^(k+1) means raising 2 to the power k + 1. Increasing this exponent by one doubles the result. The same change to the exponent of (−1) reverses its sign."
+    ],
+    "example": {
+      "prompt": "Each of n switches is on or off. A usable setting has at least one switch on. Let Uₙ count usable settings. Prove Uₙ = 2^n − 1 for n ≥ 1 by induction.",
+      "steps": [
+        "Only the on position is usable. The formula gives 2^1 − 1 = 1.",
+        "Each usable setting has two extensions. The single all-off setting has one usable extension, with its new switch on. These cases are disjoint.",
+        "The recurrence gives 2(2^k − 1) + 1 = 2^(k+1) − 1. This proves the next case. The verified start and the step cover every n ≥ 1."
+      ],
+      "trace": [
+        {
+          "instruction": "Check the first model directly",
+          "label": "U₁",
+          "result": "1",
+          "alternative": "2"
+        },
+        {
+          "instruction": "Extend a setting by one switch",
+          "label": "Recurrence for Uₖ₊₁",
+          "result": "2Uₖ + 1",
+          "alternative": "2Uₖ"
+        },
+        {
+          "instruction": "Assume Uₖ = 2^k − 1 for an arbitrary k ≥ 1",
+          "label": "Result of substitution",
+          "result": "2^(k+1) − 1",
+          "alternative": "2^(k+1) + 1"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A particular proof establishes P(4) and P(k) → P(k + 2) for every integer k ≥ 4. Which indices does this justify?",
+        "choices": [
+          "All even indices from 4 onward",
+          "All indices from 4 onward",
+          "Only the indices 4 and 6"
+        ],
+        "explanation": "Repeated jumps of two from 4 reach every later even index. The odd indices would need their own start."
+      },
+      {
+        "prompt": "Suppose aₖ₊₁ = 3aₖ + 2. In an induction proof of aₙ = 3^n − 1, which line uses the induction hypothesis correctly?",
+        "choices": [
+          "aₖ₊₁ = 3(3^k − 1) + 2",
+          "aₖ₊₁ = 3(3^(k+1) − 1) + 2",
+          "aₖ₊₁ = 3·3^k − 1 + 2"
+        ],
+        "explanation": "Substitute only for aₖ. The factor three multiplies the entire expression 3^k − 1, so simplification yields 3^(k+1) − 1."
+      },
+      {
+        "prompt": "A sequence starts at b₀ = 4 and follows bₙ₊₁ = bₙ + 3. The proposal bₙ = 3n + 1 passes the inductive step. What blocks the proof?",
+        "choices": [
+          "The formula fails at zero",
+          "The recurrence is missing",
+          "Induction cannot start at zero"
+        ],
+        "explanation": "The proposed formula gives 1 at zero. Adding three preserves the original error. The correct formula starts from 4 and gives 3n + 4."
+      }
+    ],
+    "review": {
+      "prompt": "A proof of P(k + 1) begins by assuming P(k + 1), then rewrites it until it matches the goal. What is wrong?",
+      "choices": [
+        "The proof assumes the case it must establish",
+        "The proof needs a larger starting index",
+        "The proof should verify only one numerical example"
+      ],
+      "explanation": "Assuming the desired next case proves nothing about what follows from P(k). Begin with the earlier case and use justified deductions."
+    },
+    "diagnostic": {
+      "prompt": "Every permitted sequence of symbols has exactly three distinct extensions by one symbol. Removing the last symbol from any permitted longer sequence leaves a permitted sequence. With two permitted sequences of length one, which formula counts those of length n ≥ 1?",
+      "choices": [
+        "2·3^(n−1)",
+        "2·3^n",
+        "3·2^(n−1)"
+      ],
+      "explanation": "Every longer sequence comes from exactly one shorter sequence, so the count triples. Length n needs n − 1 extensions of the starting count of two."
+    }
+  }
+]

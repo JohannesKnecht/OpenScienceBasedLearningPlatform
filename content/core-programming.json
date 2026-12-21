@@ -13,29 +13,55 @@
     "definitions": [
       {
         "term": "Parameter",
-        "meaning": "A name written in the function definition to receive a value."
+        "meaning": "A name in the function header that receives a value at each call.",
+        "question": "Which name is the parameter in Python’s `def wrap(text):`?",
+        "answer": "`text`"
       },
       {
         "term": "Argument",
-        "meaning": "A value supplied by a caller."
+        "meaning": "A value the caller supplies to a function.",
+        "question": "What role does \"hi\" play in the Python call wrap(\"hi\")?",
+        "answer": "An argument."
       },
       {
         "term": "Keyword argument",
-        "meaning": "An argument written with its parameter name, such as copies=2."
+        "meaning": "An argument that identifies its parameter by name.",
+        "question": "How does Python match copies=2 to the right parameter in a function call?",
+        "answer": "By parameter name."
       }
     ],
-    "introduction": "A receipt function can receive a price and a count. Swapping them can silently give the wrong result.",
+    "introduction": "A receipt shows how many tickets you bought and what each costs. Swapping the two numbers can leave the same total but print the wrong ticket count.",
     "explanation": [
       "In a definition like def receipt(price, copies):, the two names inside parentheses are parameters. In receipt(7, 2), 7 and 2 are the arguments.",
       "When a call supplies arguments by position, match them left to right with the parameter names. For a keyword argument such as copies=2, match it by name instead. The = in this call names the destination; it is not assigning a variable in the caller.",
       "Read the parameter bindings before evaluating the function body. Keyword arguments can appear in a different order from the definition."
     ],
     "example": {
-      "prompt": "For def badge(name, role):, trace badge(role=\"guide\", name=\"Ana\").",
+      "prompt": "A ticket machine charges twice the number of zones plus the number of bags. Compare three calls.\ndef price(zones, bags):\n    return 2 * zones + bags",
       "steps": [
-        "Find both parameters in the definition: name and role.",
-        "The first argument names role, so role receives \"guide\".",
-        "The other argument names name, so name receives \"Ana\". The order in the call does not swap them."
+        "Neither argument has a label. The first value, 3, goes to zones. The second value, 1, goes to bags.",
+        "The numbers appear in the same order as before, but their labels now control the match. The first value goes to bags and the second to zones.",
+        "This call binds zones to 4 and bags to 1. The doubled charge applies to zones, giving 2 × 4 + 1 = 9. Reading the arguments by position would give 2 × 1 + 4 = 6."
+      ],
+      "trace": [
+        {
+          "instruction": "price(3, 1)",
+          "label": "Value of zones",
+          "result": "3",
+          "alternative": "1"
+        },
+        {
+          "instruction": "price(bags=3, zones=1)",
+          "label": "Value of zones",
+          "result": "1",
+          "alternative": "3"
+        },
+        {
+          "instruction": "price(bags=1, zones=4)",
+          "label": "Price returned",
+          "result": "9",
+          "alternative": "6"
+        }
       ]
     },
     "practice": [
@@ -58,13 +84,13 @@
         "explanation": "Both arguments are named. city receives \"Oslo\"; the earlier route argument does not fill city."
       },
       {
-        "prompt": "For def seat(row, number):, you want row=2 and number=5. Which call passes those bindings?",
+        "prompt": "A function starts with def seat(row, number):. Which call supplies row 2 and seat number 5?",
         "choices": [
           "seat(2, 5)",
           "seat(5, 2)",
-          "seat(row=5, number=2)"
+          "seat(row=2, number=2)"
         ],
-        "explanation": "The first positional argument binds row to 2; the second binds number to 5."
+        "explanation": "The first positional argument goes to row, and the second goes to number. A keyword can also supply a value, but it must name the correct number."
       }
     ],
     "review": {
@@ -101,29 +127,54 @@
     "definitions": [
       {
         "term": "Method",
-        "meaning": "An operation attached to an object, called with a dot followed by the method name."
+        "meaning": "An operation attached to a value and called using a dot.",
+        "question": "Which name identifies the method in the Python call players.append(\"Kai\")?",
+        "answer": "append"
       },
       {
         "term": "Append",
-        "meaning": "Add one item after the current last item."
+        "meaning": "Appending adds one item at the end of a list.",
+        "question": "Which position does a new item occupy when you append it to a Python list?",
+        "answer": "The last position."
       },
       {
         "term": "In-place update",
-        "meaning": "A change to the existing list rather than creation of a new list."
+        "meaning": "The existing list itself changes.",
+        "question": "What happens to the original Python list during an in-place update?"
       }
     ],
     "introduction": "Imagine a team roster: arriving players go at the end, but a corrected name should replace a position without making the roster longer.",
     "explanation": [
-      "Call players.append(\"Kai\") to add the new item at the end. append changes the list. Do not assign its return value back to players; it does not return the updated list.",
+      "Use `players.append(\"Kai\")` as its own instruction. It changes the existing list. Assigning the result of that instruction back to players would lose your name for the list.",
       "Use players[index] = value to replace an item at an existing index. In Python the first index is 0; replacing index 0 changes the first item without changing the length.",
       "Trace an update by writing the list just before it and asking whether this line adds a position or replaces one."
     ],
     "example": {
-      "prompt": "Trace players = [\"Mia\", \"Bo\"]; players.append(\"Kai\"); players[1] = \"Bea\". Semicolons separate the instructions here.",
+      "prompt": "A team starts with players = [\"Mia\", \"Bo\"]. What happens to the roster after each update?",
       "steps": [
-        "Initially the two items are Mia, then Bo.",
-        "append adds Kai at the end, leaving Mia and Bo in their old positions.",
-        "Index 1 is the second position, so replace Bo with Bea. The list is now [\"Mia\", \"Bea\", \"Kai\"]."
+        "Appending gives [\"Mia\", \"Bo\", \"Kai\"]. There are three players, but their indices start at zero, so the new player has index 2.",
+        "Index 1 selects the second player. Replacement leaves the length unchanged and the roster becomes [\"Mia\", \"Bea\", \"Kai\"].",
+        "Read index 2 first to get Kai. Only position 0 is updated. The instruction does not swap positions, so Kai now appears twice."
+      ],
+      "trace": [
+        {
+          "instruction": "players.append(\"Kai\")",
+          "label": "Index of Kai",
+          "result": "2",
+          "alternative": "3"
+        },
+        {
+          "instruction": "players[1] = \"Bea\"",
+          "label": "Player replaced",
+          "result": "Bo",
+          "alternative": "Mia"
+        },
+        {
+          "instruction": "players[0] = players[2]",
+          "label": "New roster",
+          "result": "[\"Kai\", \"Bea\", \"Kai\"]",
+          "alternative": "[\"Kai\", \"Bea\", \"Mia\"]"
+        }
       ]
     },
     "practice": [
@@ -191,11 +242,15 @@
     "definitions": [
       {
         "term": "Alias",
-        "meaning": "A second name for the same object, such as second = first when first is a list."
+        "meaning": "An alias is another name for the same object.",
+        "question": "What does it mean for two Python names to be aliases for a list?",
+        "answer": "Both names refer to the same list."
       },
       {
         "term": "Shallow copy",
-        "meaning": "A new outer list with the same items. Copying an outer list does not copy any objects inside it."
+        "meaning": "A new outer list that shares the original item objects.",
+        "question": "What does a shallow copy of a Python list share with the original?",
+        "answer": "The item objects."
       }
     ],
     "introduction": "You want to change tomorrow's packing list without editing today's.",
@@ -205,11 +260,38 @@
       "Reassigning one name changes its binding, not any list it named before."
     ],
     "example": {
-      "prompt": "What is saved after these lines?\nplan = [8, 9]\nsaved = plan[:]\nplan[0] = 3",
+      "prompt": "A team keeps one backup and one more name for today’s plan. Begin with plan = [8, 9].",
       "steps": [
-        "The first line creates [8, 9].",
-        "The full slice creates a separate outer list with the same two numbers.",
-        "Replacing plan[0] changes plan to [3, 9]; saved still names [8, 9]."
+        "Assignment adds one more name for the existing list.",
+        "The full slice creates a separate list with the same two numbers.",
+        "The name shared reaches the same list as plan. Replacing the first item is visible through either name.",
+        "The copy keeps 8 as its first item. The lists would still share any objects stored inside them, so changing an inner list would be a different case."
+      ],
+      "trace": [
+        {
+          "instruction": "shared = plan",
+          "label": "Number of lists",
+          "result": "1",
+          "alternative": "2"
+        },
+        {
+          "instruction": "saved = plan[:]",
+          "label": "Number of lists",
+          "result": "2",
+          "alternative": "3"
+        },
+        {
+          "instruction": "shared[0] = 3",
+          "label": "Value of plan",
+          "result": "[3, 9]",
+          "alternative": "[8, 9]"
+        },
+        {
+          "instruction": "Read saved[0]",
+          "label": "Saved number",
+          "result": "8",
+          "alternative": "3"
+        }
       ]
     },
     "practice": [
@@ -251,13 +333,13 @@
       "explanation": "There is one shared list. Replacing its item through handles is visible through spare."
     },
     "diagnostic": {
-      "prompt": "Which initial assignment lets b.append(3) leave the flat list a alone?",
+      "prompt": "After a = [5] and b = a, which statement leaves a unchanged while making b a two-item list?",
       "choices": [
-        "b = a[:]",
-        "b = a",
-        "a = b"
+        "b = [5, 6]",
+        "b.append(6)",
+        "a.append(6)"
       ],
-      "explanation": "The full slice creates a second list for b; assignment of an existing list does not copy it."
+      "explanation": "Assigning a fresh list to b leaves the original list under a. Either append call changes their shared list."
     }
   },
   {
@@ -276,24 +358,48 @@
     "definitions": [
       {
         "term": "Key membership",
-        "meaning": "key in mapping asks whether the dictionary contains that key, regardless of what value it has."
+        "meaning": "A test of whether a dictionary contains a given key.",
+        "question": "What does key in stock test when stock is a Python dictionary?",
+        "answer": "Whether stock contains the key."
       },
       {
         "term": "Guarded lookup",
-        "meaning": "Accessing mapping[key] only after checking that the key exists."
+        "meaning": "A lookup performed only after checking that the key exists.",
+        "question": "What should you check before reading stock[key] if the Python dictionary might lack that key?",
+        "answer": "Check that key in stock is true."
       }
     ],
     "introduction": "An inventory may have a listed item with zero stock, or it may never have listed that item.",
     "explanation": [
-      "For a dictionary, in searches its keys. A zero value still belongs to a present key.",
+      "For a dictionary, the expression `key in mapping` searches its keys. A zero value still belongs to a present key.",
       "Branch on key in mapping before evaluating mapping[key] if the key may be absent. An absent key takes the fallback branch without attempting the lookup."
     ],
     "example": {
-      "prompt": "What does note hold?\nstock = {\"tape\": 0}\nif \"tape\" in stock:\n    note = stock[\"tape\"]\nelse:\n    note = \"unknown\"",
+      "prompt": "An inventory contains stock = {\"tape\": 0}. Treat a missing item differently from an empty shelf.\nif item in stock:\n    note = stock[item]\nelse:\n    note = \"unknown\"",
       "steps": [
-        "The key tape is in stock, so the condition is True.",
-        "The if branch reads the value for tape, which is 0.",
-        "The else branch is skipped. note holds the number 0, not the text unknown."
+        "The number 0 is a stored value. The membership test checks the keys, and the only key here is \"tape\".",
+        "The key exists. Python takes the first branch and stores its value, even though no tape is left.",
+        "The condition is false, so Python skips the lookup of \"glue\". The fallback assigns \"unknown\" and avoids a missing-key error."
+      ],
+      "trace": [
+        {
+          "instruction": "Check 0 in stock",
+          "label": "Test result",
+          "result": "False",
+          "alternative": "True"
+        },
+        {
+          "instruction": "Run the code with item = \"tape\"",
+          "label": "Value of note",
+          "result": "0",
+          "alternative": "\"unknown\""
+        },
+        {
+          "instruction": "Run again with item = \"glue\"",
+          "label": "Outcome",
+          "result": "note becomes \"unknown\"",
+          "alternative": "A missing-key error"
+        }
       ]
     },
     "practice": [
@@ -349,7 +455,6 @@
     "title": "Repeat while a condition holds",
     "objective": "Trace a small while loop and identify what makes it stop.",
     "prerequisites": [
-      "expressions",
       "conditionals"
     ],
     "source": {
@@ -359,11 +464,15 @@
     "definitions": [
       {
         "term": "While loop",
-        "meaning": "A block Python repeats as long as its condition is true."
+        "meaning": "A loop that repeats while its condition is true.",
+        "question": "What determines whether a Python while loop starts another pass?",
+        "answer": "The condition must be true."
       },
       {
         "term": "Loop update",
-        "meaning": "A change made by the loop body, often the change that eventually makes the condition false."
+        "meaning": "A change to a value inside the loop body.",
+        "question": "How can an update inside a while loop stop it?",
+        "answer": "It can make the condition false."
       }
     ],
     "introduction": "Sometimes you know the stopping condition but not how many steps you will take. A while loop checks before each step.",
@@ -373,11 +482,31 @@
       "For a short trace, track the current value at each check. Do not execute the body on the first false check."
     ],
     "example": {
-      "prompt": "Start at x = 0. While x < 3, add 1 to x. What is x when the loop stops?",
+      "prompt": "Predict the first failed test and the final value.\nx = 1\nwhile x < 5:\n    x = x + 3",
       "steps": [
-        "At x = 0, the condition 0 < 3 is true. Run the body once, making x = 1.",
-        "The checks at 1 and 2 are also true, so the body increases x first to 2 and then to 3.",
-        "At x = 3, 3 < 3 is false. Do not run the body again. The final value is 3."
+        "The initial test succeeds. Add 3 to the starting value of 1.",
+        "Four is still below 5, so add the full 3. The loop can pass the threshold without landing exactly on it.",
+        "The comparison 7 < 5 gives False. Python skips the body, leaving x at 7."
+      ],
+      "trace": [
+        {
+          "instruction": "Test and run the first pass",
+          "label": "Value of x",
+          "result": "4",
+          "alternative": "1"
+        },
+        {
+          "instruction": "Check the condition again",
+          "label": "Value of x",
+          "result": "7",
+          "alternative": "5"
+        },
+        {
+          "instruction": "Evaluate the next test",
+          "label": "Final value of x",
+          "result": "7",
+          "alternative": "10"
+        }
       ]
     },
     "practice": [
@@ -431,11 +560,10 @@
   },
   {
     "id": "looping-collections",
-    "title": "Count matching items in a list",
-    "objective": "Trace a loop that updates a count only when an item matches.",
+    "title": "Build a counting loop",
+    "objective": "Build a counting loop that accepts exactly the matching entries and keeps an accurate running count.",
     "prerequisites": [
-      "loops",
-      "conditionals"
+      "tracing"
     ],
     "source": {
       "label": "Python Tutorial",
@@ -444,36 +572,60 @@
     "definitions": [
       {
         "term": "Accumulator",
-        "meaning": "A variable that keeps a running result between loop iterations."
+        "meaning": "A variable holding the running result across loop iterations.",
+        "question": "What does total track if it starts at zero and repeats total = total + price for each item?",
+        "answer": "The sum of prices processed so far."
       },
       {
         "term": "Loop body",
-        "meaning": "The indented lines run for each item in a for loop."
+        "meaning": "The block of instructions that runs for each pass through a loop.",
+        "question": "Which lines form the body of a Python for loop?",
+        "answer": "The indented lines under the for statement."
       }
     ],
-    "introduction": "Instead of counting boxes manually, let the program inspect one reading at a time.",
+    "introduction": "A sensor reports several readings. You want to count the readings that reach a threshold. A trace can help you tell whether the loop actually counts them.",
     "explanation": [
-      "Set count = 0 before the loop. Each iteration binds the loop variable to the next item in the list.",
-      "Inside the loop, check the current item with if. Add 1 to count only if the check is true. When the check is false, count keeps its old value.",
-      "Read the final count after the indented loop body ends. An empty list skips the body and leaves the count at 0."
+      "Start count at zero before the loop. A count of zero is correct before any readings arrive, including when the list is empty.",
+      "After each pass, count must equal the number of matches among the readings processed so far. Put the update inside the matching branch. Add 1 for a match, regardless of the reading’s size.",
+      "Test a reading equal to the threshold, a repeated match and a nonmatch after a match. The last case can expose a counter that resets inside the loop."
     ],
     "example": {
-      "prompt": "Count values at least 5 in [3, 5, 7]. The count starts at 0 and increases by 1 for a matching value.",
+      "prompt": "Count values at least 5 in [3, 5, 7].\ncount = 0\nfor value in [3, 5, 7]:\n    if value >= 5:\n        count = count + 1",
       "steps": [
-        "3 >= 5 is false, so count stays 0.",
-        "5 >= 5 is true, so count becomes 1.",
-        "7 >= 5 is true, so count becomes 2. That is the final count."
+        "Three is below 5, so the count stays at zero.",
+        "Equality counts as a match. The counter increases once.",
+        "The counter increases by one for the match. Adding the reading itself would measure a different quantity."
+      ],
+      "trace": [
+        {
+          "instruction": "Process 3",
+          "label": "Count",
+          "result": "0",
+          "alternative": "1"
+        },
+        {
+          "instruction": "Process 5",
+          "label": "Count",
+          "result": "1",
+          "alternative": "0"
+        },
+        {
+          "instruction": "Process 7",
+          "label": "Count",
+          "result": "2",
+          "alternative": "8"
+        }
       ]
     },
     "practice": [
       {
-        "prompt": "count starts at 0. A loop over [1, 4, 4] adds 1 whenever value == 4. What is the final count?",
+        "prompt": "A loop should count every 4 in [4, 4, 1]. It sets count = 0 at the start of each pass, then adds 1 if the item is 4. Where should the initialization go?",
         "choices": [
-          "2",
-          "1",
-          "8"
+          "Once before the loop",
+          "After each match",
+          "Once after the loop"
         ],
-        "explanation": "The first item does not match. Both later items match, and each contributes 1, not 4."
+        "explanation": "Resetting the count on each pass discards earlier matches. Starting at zero once before the loop lets the last nonmatch preserve the two successful counts."
       },
       {
         "prompt": "The count of words equal to \"yes\" is already 2. The next word is \"no\". What is the count after that iteration?",
@@ -504,13 +656,13 @@
       }
     ],
     "review": {
-      "prompt": "Count values greater than 3 in [4, 3, 6], starting from 0. What is the final count?",
+      "prompt": "A counter starts at zero. A loop over [6, 2, 8] should count entries above 5. It returns 14. Which line inside the matching branch explains the error?",
       "choices": [
-        "2",
-        "3",
-        "10"
+        "count = count + value",
+        "count = count + 1",
+        "count = 1"
       ],
-      "explanation": "4 and 6 pass the strict comparison, while 3 does not. Each match adds 1."
+      "explanation": "The two matches are 6 and 8. Adding the values gives 14, whereas adding 1 twice gives the desired count of 2."
     },
     "diagnostic": {
       "prompt": "count is 1. The next value is 5, and the program counts values >= 5. What does count become?",
@@ -533,7 +685,7 @@
     "objective": "Choose when to keep the value from input as text and when to convert it with int.",
     "prerequisites": [
       "strings",
-      "expressions"
+      "functions"
     ],
     "source": {
       "label": "Python Tutorial",
@@ -542,15 +694,21 @@
     "definitions": [
       {
         "term": "Built-in function",
-        "meaning": "A function Python makes available without an import."
+        "meaning": "A function Python provides automatically when a program starts.",
+        "question": "What makes input a built-in function in Python?",
+        "answer": "Python provides it automatically."
       },
       {
         "term": "Conversion",
-        "meaning": "Producing a value of one type from a value of another type."
+        "meaning": "Producing a value of one type from another type.",
+        "question": "What changes when Python converts the text \"12\" to a number?",
+        "answer": "The type of the value."
       },
       {
         "term": "Integer",
-        "meaning": "A whole number, such as -2, 0, or 17."
+        "meaning": "A whole number, which can be negative, zero or positive.",
+        "question": "What kind of value does Python produce with int(\"-7\")?",
+        "answer": "The integer −7."
       }
     ],
     "introduction": "The keyboard gives your program characters. It cannot infer whether a user entered a quantity or a label that happens to contain digits.",
@@ -560,11 +718,31 @@
       "Keep text as text when its exact characters matter, such as a label with leading zeros."
     ],
     "example": {
-      "prompt": "The user types 8. You want to add 3 and display 11. Which values does the program use?",
+      "prompt": "A person types 08 and presses Enter. Predict what happens when the program needs to add three.",
       "steps": [
-        "raw = input() receives the string \"8\".",
-        "amount = int(raw) produces the integer 8.",
-        "print(amount + 3) adds integers and displays 11."
+        "The call to input returns the two characters the person typed, including the leading zero. The assignment stores this result under raw.",
+        "The conversion interprets the digits as a decimal whole number.",
+        "Both operands are now integers, so Python adds them numerically. Joining text would give a different result."
+      ],
+      "trace": [
+        {
+          "instruction": "raw = input()",
+          "label": "Value of raw",
+          "result": "\"08\"",
+          "alternative": "8"
+        },
+        {
+          "instruction": "amount = int(raw)",
+          "label": "Value of amount",
+          "result": "8",
+          "alternative": "\"08\""
+        },
+        {
+          "instruction": "print(amount + 3)",
+          "label": "Number displayed",
+          "result": "11",
+          "alternative": "083"
+        }
       ]
     },
     "practice": [
@@ -631,15 +809,19 @@
     "definitions": [
       {
         "term": "Exception",
-        "meaning": "A problem signaled while Python is running an instruction."
+        "meaning": "A signal that interrupts the normal flow of instructions.",
+        "question": "What is an exception in Python?"
       },
       {
         "term": "ValueError",
-        "meaning": "The exception int raises when given text that does not represent an integer."
+        "meaning": "An exception for an unacceptable value of the right type.",
+        "question": "Which exception does Python raise when int receives the string \"many\"?",
+        "answer": "ValueError."
       },
       {
         "term": "Handler",
-        "meaning": "The indented code under a matching except clause."
+        "meaning": "The indented block under the matching except clause.",
+        "question": "Which code handles an exception caught by a Python except clause?"
       }
     ],
     "introduction": "A quantity form should show a useful message when someone types “many”, not stop the program in the middle of its work.",
@@ -649,11 +831,31 @@
       "Keep unrelated code outside try when practical, so an unrelated error is not mistaken for bad input. A name assigned by the failed conversion does not receive a new value."
     ],
     "example": {
-      "prompt": "Trace this program for raw = \"four\": try:\n    number = int(raw)\n    print(number)\nexcept ValueError:\n    print(\"Use digits\").",
+      "prompt": "Suppose number already holds 7. What happens when new text cannot be converted?\ntry:\n    number = int(\"four\")\n    print(number)\nexcept ValueError:\n    print(\"Use digits\")",
       "steps": [
-        "The conversion starts on the first line inside try.",
-        "\"four\" cannot be converted by int, so a ValueError is signaled before number receives a value.",
-        "print(number) is skipped and the matching handler displays Use digits."
+        "The conversion raises ValueError before it can assign a replacement. The previous 7 survives.",
+        "Python leaves the try block immediately and goes to the matching handler.",
+        "Only the handler printed anything. The earlier value is still available, but the print inside try never ran."
+      ],
+      "trace": [
+        {
+          "instruction": "Attempt the assignment",
+          "label": "Value of number",
+          "result": "7",
+          "alternative": "4"
+        },
+        {
+          "instruction": "Follow the exception",
+          "label": "Next instruction",
+          "result": "print(\"Use digits\")",
+          "alternative": "print(number)"
+        },
+        {
+          "instruction": "Finish the handler",
+          "label": "Output",
+          "result": "Use digits",
+          "alternative": "7 followed by Use digits"
+        }
       ]
     },
     "practice": [
@@ -723,15 +925,19 @@
     "definitions": [
       {
         "term": "Module",
-        "meaning": "A unit of Python code containing names that other code can use."
+        "meaning": "A unit of Python code providing names other code can use.",
+        "question": "What is a Python module such as math?"
       },
       {
         "term": "Import",
-        "meaning": "Make a module or one of its names available in the current code."
+        "meaning": "An instruction that makes a module or selected names available.",
+        "question": "What does a Python import statement make available?",
+        "answer": "A module or selected names from it."
       },
       {
         "term": "Standard library",
-        "meaning": "Modules supplied with Python; for example, math."
+        "meaning": "The modules distributed with Python itself.",
+        "question": "Which modules belong to the Python standard library?"
       }
     ],
     "introduction": "You should not have to implement square roots yourself just to calculate a distance.",
@@ -741,11 +947,31 @@
       "Read the import, decide which name it introduces, and then choose a call using that name."
     ],
     "example": {
-      "prompt": "You have only written import math. Which call computes the square root of 16?",
+      "prompt": "A module named fares defines a function day(n) that returns 3 * n. Each program starts with no other imports. How can it call the function?",
       "steps": [
-        "import math makes the module name math available.",
-        "Select its sqrt function with math.sqrt, then supply 16.",
-        "math.sqrt(16) evaluates to 4.0, the positive number that squares to 16."
+        "The import introduces the name fares. Use a dot to find the function inside that module and pass it 2.",
+        "This import makes day available directly. The name fares is absent in program B, even though it appears in the import statement.",
+        "Both names are available in the third program. Both calls reach the same function, so the sum is 3 × 2 + 3 × 3 = 15."
+      ],
+      "trace": [
+        {
+          "instruction": "Program A runs import fares",
+          "label": "Call for two days",
+          "result": "fares.day(2)",
+          "alternative": "day(2)"
+        },
+        {
+          "instruction": "Program B runs from fares import day",
+          "label": "Call for two days",
+          "result": "day(2)",
+          "alternative": "fares.day(2)"
+        },
+        {
+          "instruction": "Program C runs both imports, then adds day(2) + fares.day(3)",
+          "label": "Value of the sum",
+          "result": "15",
+          "alternative": "An import error"
+        }
       ]
     },
     "practice": [
@@ -803,7 +1029,7 @@
     "objective": "Predict what read returns and when a text file is closed.",
     "prerequisites": [
       "strings",
-      "functions"
+      "parameters"
     ],
     "source": {
       "label": "Python Tutorial",
@@ -812,29 +1038,55 @@
     "definitions": [
       {
         "term": "File path",
-        "meaning": "The name or location by which the program finds a file."
+        "meaning": "A name identifying a file’s location.",
+        "question": "How does a program specify where to find a file?",
+        "answer": "By its file path."
       },
       {
         "term": "Text encoding",
-        "meaning": "A rule for representing characters as bytes; UTF-8 is one common rule."
+        "meaning": "A rule for representing characters as units of data called bytes.",
+        "question": "What does a text encoding specify for a file?",
+        "answer": "How characters map to bytes."
       },
       {
         "term": "File object",
-        "meaning": "A value used to work with an open file."
+        "meaning": "A value used to work with an open file.",
+        "question": "What does Python return when open successfully opens a file?",
+        "answer": "A file object."
       }
     ],
     "introduction": "Typing every value again is inconvenient. A file can hold text between program runs.",
     "explanation": [
-      "with open(\"note.txt\", encoding=\"utf-8\") as file: opens a file to read text. The indented instructions inside with can use the file object named file.",
-      "file.read() returns a string containing the remaining text, including newline characters. An assignment such as text = file.read() saves that string for later.",
-      "When execution leaves the with block, Python closes the file. The string already stored in text remains available outside the block."
+      "A byte is a unit of stored data. UTF-8 is a common way to encode text as bytes. Use `with open(\"note.txt\", \"r\", encoding=\"utf-8\") as file:` to open an existing text file for reading. The mode \"r\" means read and is the default if the mode is omitted. The keyword argument encoding selects the text encoding.",
+      "Within the indented block, `file.read()` asks the file object for all the text it has left. A call attached to a value with a dot is a method call. The result here is a string in which `\\n` represents a single newline character.",
+      "Reading moves the current position through the file. A second read at the end gives an empty string. Leaving the block closes the file, but a string already assigned to a name stays available."
     ],
     "example": {
-      "prompt": "note.txt contains the word hello followed by a newline. Inside with open(...), you run text = file.read(). What can you use after with ends?",
+      "prompt": "The file note.txt contains hello followed by a newline. Predict each result.\nwith open(\"note.txt\", \"r\", encoding=\"utf-8\") as file:\n    text = file.read()\n    rest = file.read()\nprint(text)",
       "steps": [
-        "While the file is open, read returns \"hello\\n\", where \\n represents one newline.",
-        "The assignment saves that text under the name text.",
-        "Leaving with closes the file. You can still print or inspect text without reopening it."
+        "The first read includes the newline at the end of the file.",
+        "The first read consumed all remaining text. Read does not start over.",
+        "The file closes when execution leaves the block. The independent string stored under text is still available."
+      ],
+      "trace": [
+        {
+          "instruction": "Read into text",
+          "label": "Saved string",
+          "result": "\"hello\\n\"",
+          "alternative": "\"hello\""
+        },
+        {
+          "instruction": "Read again into rest",
+          "label": "Second string",
+          "result": "\"\"",
+          "alternative": "\"hello\\n\""
+        },
+        {
+          "instruction": "Leave the block and print text",
+          "label": "Can it display hello",
+          "result": "Yes",
+          "alternative": "No"
+        }
       ]
     },
     "practice": [
@@ -897,7 +1149,7 @@
     "objective": "Predict the list returned by readlines and choose how to process one record.",
     "prerequisites": [
       "text-files",
-      "lists"
+      "loops"
     ],
     "source": {
       "label": "Python 3.12 Tutorial",
@@ -906,29 +1158,55 @@
     "definitions": [
       {
         "term": "Record",
-        "meaning": "One unit of input; in this example, a physical text line is a separate record."
+        "meaning": "One unit of input processed together.",
+        "question": "In a file that stores one shift per line, what do we call a single shift’s data?",
+        "answer": "A record."
       },
       {
         "term": "readlines()",
-        "meaning": "A method that reads the remaining file into a list of strings, retaining line endings if present."
+        "meaning": "Returns the remaining lines as a list, including any line endings.",
+        "question": "What does file.readlines() return on a Python text file?",
+        "answer": "A list of the remaining lines."
       },
       {
         "term": "Blank line",
-        "meaning": "A line containing no other characters; readlines still represents its line ending."
+        "meaning": "A line containing only its line ending.",
+        "question": "What remains in a blank line read from a Python text file?",
+        "answer": "Only the line ending."
       }
     ],
     "introduction": "A text file holds one volunteer shift per line, including an occasional blank line.",
     "explanation": [
       "file.readlines() returns a list. A newline belongs to the line that ends with it. If the file's last line lacks a newline, that last string does too.",
-      "Choose read() for one string containing the whole remaining file, or readlines() for a list of separate line strings.",
+      "Use `file.read()` for one string or `file.readlines()` for a list. A loop such as `for line in file:` processes the remaining lines one at a time without building that list first.",
       "A physical blank line is a record. If you mean to ignore it, the program must make that decision; reading does not silently drop it."
     ],
     "example": {
-      "prompt": "settings.txt contains A, a newline, a blank line, then B with no final newline. What does file.readlines() return on a freshly opened file?",
+      "prompt": "A freshly opened file contains A, then a blank line, then B with no final newline. The symbol \\n represents one newline.",
       "steps": [
-        "The first element is \"A\\n\" because that line terminates with a newline.",
-        "The blank line adds a second element, \"\\n\".",
-        "The last element is \"B\". No ending newline was present to retain."
+        "The first line ends with a newline. Another newline forms a separate blank line. The final B is a third line even without a newline.",
+        "Index 1 selects the blank line. Its only character is the newline, so the string is not empty.",
+        "The file stops after B. Python keeps existing line endings without adding new ones, so the complete list is [\"A\\n\", \"\\n\", \"B\"]."
+      ],
+      "trace": [
+        {
+          "instruction": "rows = file.readlines()",
+          "label": "Number of entries in rows",
+          "result": "3",
+          "alternative": "2"
+        },
+        {
+          "instruction": "Read rows[1]",
+          "label": "String at index 1",
+          "result": "\"\\n\"",
+          "alternative": "\"\""
+        },
+        {
+          "instruction": "Read rows[2]",
+          "label": "Last string",
+          "result": "\"B\"",
+          "alternative": "\"B\\n\""
+        }
       ]
     },
     "practice": [
@@ -994,15 +1272,21 @@
     "definitions": [
       {
         "term": "Write mode (w)",
-        "meaning": "Open a file for writing; if it already exists, opening it clears its old contents."
+        "meaning": "Opening for writing clears the file’s previous contents.",
+        "question": "What happens to existing contents when Python opens a file in mode \"w\"?",
+        "answer": "They are cleared immediately."
       },
       {
         "term": "Append mode (a)",
-        "meaning": "Open a file to add new text at the end, preserving the old contents."
+        "meaning": "New text goes after the existing contents.",
+        "question": "Which part of a file receives new text in Python mode \"a\"?",
+        "answer": "The end of the file."
       },
       {
         "term": "write(text)",
-        "meaning": "Write the provided string as-is. It does not append a newline for you."
+        "meaning": "Writes the supplied text without adding a newline.",
+        "question": "How can you end a line with Python’s write(text)?",
+        "answer": "Include the newline in the string."
       }
     ],
     "introduction": "You want a summary file to show the latest run and a log file to retain earlier runs.",
@@ -1011,11 +1295,31 @@
       "Include a newline such as \\n in the string when you need one; write adds only the characters you supply."
     ],
     "example": {
-      "prompt": "A log already contains \"go\\n\". What will it contain after opening in append mode and writing \"stop\\n\"?",
+      "prompt": "A log starts with the text \"go\" and no newline. Predict its contents after each separate operation. Close the file after each write. The symbol \\n represents one newline.",
       "steps": [
-        "Append mode preserves the existing prefix, go followed by one newline.",
-        "write adds stop and the newline explicitly included in the argument.",
-        "The file now contains \"go\\nstop\\n\"."
+        "Appending starts at the end of the existing text. Neither the old text nor the new text includes a newline, so up follows go immediately.",
+        "The newline is the first character in the supplied text. It separates the two lines and leaves the second line without an ending newline.",
+        "Opening in write mode clears both previous lines before writing. The new text explicitly ends with one newline."
+      ],
+      "trace": [
+        {
+          "instruction": "Open in \"a\" mode and write \"up\"",
+          "label": "File contents",
+          "result": "\"goup\"",
+          "alternative": "\"go\\nup\""
+        },
+        {
+          "instruction": "Open in \"a\" mode and write \"\\nstop\"",
+          "label": "File contents",
+          "result": "\"goup\\nstop\"",
+          "alternative": "\"goupstop\\n\""
+        },
+        {
+          "instruction": "Open in \"w\" mode and write \"ok\\n\"",
+          "label": "File contents",
+          "result": "\"ok\\n\"",
+          "alternative": "\"goup\\nstopok\\n\""
+        }
       ]
     },
     "practice": [
@@ -1082,11 +1386,14 @@
     "definitions": [
       {
         "term": "Function boundary",
-        "meaning": "The division of responsibility between a function and its caller."
+        "meaning": "The division of responsibility between a function and its caller.",
+        "question": "A terminal and a web page share a price calculation. Where should each format its price?",
+        "answer": "In the caller that displays it."
       },
       {
         "term": "Function contract",
-        "meaning": "What the function accepts and returns, and any effects it intentionally has."
+        "meaning": "The behavior a function promises for inputs meeting its conditions.",
+        "question": "What can a caller rely on in a function contract?"
       }
     ],
     "introduction": "A time-tracking tool needs both a terminal report and a web display. The calculation should be reusable.",
@@ -1096,11 +1403,31 @@
       "One coherent responsibility does not mean one line of code. It means the work belongs together and produces a meaningful result."
     ],
     "example": {
-      "prompt": "A terminal bill and a web badge both need a final price. What should the shared function receive and return?",
+      "prompt": "A terminal shows a bill, while a web app needs the same amount to add a delivery fee. Both call amount = total(8, 3). Compare two possible bodies for def total(base, extra):",
       "steps": [
-        "Both displays need the same calculation, so pass it the base price and extra charge as parameters.",
-        "Return the final price instead of printing it or adding display text.",
-        "Each caller can display the returned number in its own way. A test can check the number directly."
+        "The terminal shows 11, but the function reaches its end without a return. The web app gets None and cannot add a fee to it.",
+        "The function sends 11 to the caller, which stores it in amount. No instruction displays it. The terminal can now choose how to show the price.",
+        "Only the web app adds delivery. Its due is 13, while total(8, 3) still returns 11 to the terminal. The shared calculation is independent of the display and delivery rules."
+      ],
+      "trace": [
+        {
+          "instruction": "Version A uses print(base + extra) only",
+          "label": "Value stored in amount",
+          "result": "None",
+          "alternative": "11"
+        },
+        {
+          "instruction": "Version B uses return base + extra only",
+          "label": "What the call displays",
+          "result": "Nothing",
+          "alternative": "11"
+        },
+        {
+          "instruction": "Keep B. The web app adds 2 for delivery. The terminal calls total(8, 3) again.",
+          "label": "Amount the terminal receives",
+          "result": "11",
+          "alternative": "13"
+        }
       ]
     },
     "practice": [
@@ -1160,7 +1487,8 @@
       "exceptions",
       "decompose-functions",
       "looping-collections",
-      "dictionaries"
+      "dictionaries",
+      "list-updates"
     ],
     "source": {
       "label": "Python Tutorial",
@@ -1169,27 +1497,57 @@
     "definitions": [
       {
         "term": "Acceptance example",
-        "meaning": "A concrete input and expected output you use to check whether the program meets its specification."
+        "meaning": "A concrete input paired with the output the requirements specify.",
+        "question": "What makes a sample input useful as an acceptance example?",
+        "answer": "Pair it with the required output."
       },
       {
         "term": "Summary",
-        "meaning": "A report of the result, here total study minutes, number of valid entries, and number rejected."
+        "meaning": "A report combining individual entries into overall results.",
+        "question": "What is a summary of a study log?"
       }
     ],
     "introduction": "Your study log stores one whole-number duration per line. Build a program that sums valid durations and reports invalid lines without losing the valid entries.",
     "explanation": [
-      "Create a UTF-8 text file minutes.txt with one entry per line: 12, then bad, then 5, then -3. Each duration must be a nonnegative integer. The program must produce total=17, valid=2, rejected=2. A zero is valid, and an empty file should give all zeros.",
-      "Write summarize(lines). Receive a list of strings as a parameter. Loop over the list and attempt int(line) for each line. Count a failed conversion or a negative number as rejected. Add valid durations to a running total and count those entries.",
-      "Return a dictionary with total, valid, and rejected. Then write code to open the file, read its lines, call summarize, and display the three results. The reference uses file.readlines() inside with; this returns a list of strings, one per line.",
-      "Optional editor work: try the acceptance examples before looking at the reference. The questions below check specific decisions. They cannot tell whether you implemented the full program correctly."
+      "Try four lines containing 12, bad, 5 and -3. Each duration must be a nonnegative integer. Expect 17 total minutes, two valid entries and two rejections. An empty file should give all zeros.",
+      "Write `parse_duration(line)`. Use int on the text. Return None if the conversion raises ValueError or the number is negative. Otherwise return the number, including zero.",
+      "In `summarize(lines)`, pass each line to the parser. Test `duration is None` to distinguish a rejected entry from a real zero. Count each rejection. Append every accepted number to a list.",
+      "Let `summarize_clean(durations)` count and add the accepted numbers, then return a dictionary with total, valid and rejected. Start its rejection count at zero. In summarize, update that dictionary with the actual rejection count.",
+      "Finally, open the file, pass its lines to summarize and display the three results. Check that valid plus rejected equals the number of input lines. Try the linked project to test your own implementation."
     ],
     "example": {
-      "prompt": "Trace summarize for the three strings \"4\", \"oops\", and \"6\", using the rules above.",
+      "prompt": "The file contains four lines in order. Follow the cumulative results as each line is processed.",
       "steps": [
-        "Start with total=0, valid=0, rejected=0.",
-        "Convert \"4\" to 4. It is not negative, so total=4 and valid=1.",
-        "Conversion of \"oops\" raises ValueError. Count one rejection; total stays 4.",
-        "Convert \"6\" to 6 and add it. Return total=10, valid=2 and rejected=1."
+        "The parser returns 4. This represents one entry lasting four minutes.",
+        "Integer conversion fails. Count one rejection and keep processing.",
+        "Zero minutes is valid. The count of accepted lines rises while the total stays the same.",
+        "The accepted list is [4, 0, 6]. Its sum is 10. Three valid entries and one rejection account for all four lines."
+      ],
+      "trace": [
+        {
+          "instruction": "Read \"4\"",
+          "label": "Minutes / valid / rejected",
+          "result": "4 / 1 / 0",
+          "alternative": "4 / 4 / 0"
+        },
+        {
+          "instruction": "Read \"oops\"",
+          "label": "Minutes / valid / rejected",
+          "result": "4 / 1 / 1",
+          "alternative": "4 / 1 / 0"
+        },
+        {
+          "instruction": "Read \"0\"",
+          "label": "Minutes / valid / rejected",
+          "result": "4 / 2 / 1",
+          "alternative": "4 / 1 / 2"
+        },
+        {
+          "instruction": "Read \"6\"",
+          "label": "Minutes / valid / rejected",
+          "result": "10 / 3 / 1",
+          "alternative": "10 / 2 / 1"
+        }
       ]
     },
     "practice": [

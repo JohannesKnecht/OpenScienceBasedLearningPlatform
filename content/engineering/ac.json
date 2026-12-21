@@ -17,23 +17,42 @@
     "definitions": [
       {
         "term": "Impedance",
-        "meaning": "Complex ratio Z = V/I of voltage and current phasors in sinusoidal steady state. Its unit is the ohm."
+        "question": "In sinusoidal steady state, how do you calculate impedance Z from voltage phasor V and nonzero current phasor I using passive references?",
+        "meaning": "Impedance is the voltage phasor divided by the current phasor in sinusoidal steady state.",
+        "answer": "Z = V/I."
       },
       {
         "term": "Reactance",
-        "meaning": "The signed imaginary component X of Z = R + jX, expressed in ohms."
+        "question": "Which part of complex impedance gives the reactance of a circuit?",
+        "meaning": "Reactance is the signed imaginary part of impedance.",
+        "answer": "The imaginary part."
       }
     ],
     "introduction": "A capacitor and a coil can have equal opposition in magnitude while reversing the order in which the current and voltage peak.",
     "explanation": [
+      "Write impedance in ohms as Z = R + jX, where R is the real part and X is the reactance. Use the same reference for each alternating current (AC) signal. Represent each by its peak phasor. The ratio V/I cancels the shared oscillation. The magnitude of this ratio sets the voltage amplitude per ampere.",
       "With passive reference directions, V = RI gives Zᴿ = R. For a winding V = jωLI gives Zᴸ = jωL. For a capacitor I = jωCV gives Zᶜ = 1/(jωC) = −j/(ωC).",
       "For positive frequency the coil voltage leads current by a quarter turn and capacitor voltage lags by a quarter turn. This describes the steady oscillation. Initial switching transients require a separate calculation."
     ],
     "example": {
-      "prompt": "A 0.25 F capacitor at ω = 2 rad/s has voltage phasor 4. Find its current.",
+      "prompt": "A 0.25 F capacitor at ω = 2 rad/s has peak voltage phasor 4 V. Find its current phasor.",
       "steps": [
-        "Compute Zᶜ = −j/(2·0.25) = −2j Ω.",
-        "Divide 4 by −2j to get 2j A. The current leads the voltage."
+        "The reciprocal of j is −j. Use Zᶜ = −j/(2·0.25) = −2j Ω. A positive imaginary impedance would indicate inductive behaviour.",
+        "Divide 4 V by −2j Ω to get 2j A. The current leads the voltage. Check that (−2j)(2j) = 4."
+      ],
+      "trace": [
+        {
+          "instruction": "Convert the capacitor law to impedance",
+          "label": "Impedance",
+          "result": "−2j Ω",
+          "alternative": "+2j Ω"
+        },
+        {
+          "instruction": "Use the applied voltage",
+          "label": "Current phasor",
+          "result": "2j A",
+          "alternative": "−2j A"
+        }
       ]
     },
     "practice": [
@@ -101,19 +120,35 @@
     "definitions": [
       {
         "term": "Series resonance",
-        "meaning": "Frequency at which the positive inductive reactance cancels the negative capacitive reactance in a series RLC circuit."
+        "question": "What happens to the inductive and capacitive reactances at series resonance in an ideal RLC circuit?",
+        "meaning": "Series resonance occurs when inductive and capacitive reactances cancel in a series circuit.",
+        "answer": "The reactances cancel."
       }
     ],
     "introduction": "An AC generator can drive a large current even when each reactive component has a large voltage across it. The two drops can oppose one another.",
     "explanation": [
-      "In a single path the current phasor is common. Add voltage drops and factor out I to obtain Z = R + j(ωL − 1/(ωC)). Its magnitude is √(R² + X²), with X the net reactance.",
+      "Connect a resistor R, an inductor L and a capacitor C in series. In a single path the current phasor is common. Add voltage drops and factor out I to obtain Z = R + j(ωL − 1/(ωC)). Its magnitude is √(R² + X²), with X the net reactance.",
       "For fixed source amplitude and R > 0, current peaks at X = 0. Solve ω²LC = 1 for ω₀ = 1/√(LC). Below resonance the impedance is capacitive. Above it the impedance is inductive."
     ],
     "example": {
       "prompt": "For R = 3 Ω, L = 2 H and C = 0.5 F, find the peak current from a 12 V peak source at resonance.",
       "steps": [
-        "The product LC = 1 s², so ω₀ = 1 rad/s. The two reactances are +2 and −2 Ω.",
-        "Only 3 Ω remains. The current amplitude is 12/3 = 4 A."
+        "The product LC = 1 s², so ω₀ = 1 rad/s. Here the two reactances are +2 and −2 Ω.",
+        "Add the signed reactances before taking the magnitude. They cancel, leaving 3 Ω. The current amplitude is 12 V / 3 Ω = 4 A."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the cancelling frequency",
+          "label": "Angular frequency",
+          "result": "1 rad/s",
+          "alternative": "2 rad/s"
+        },
+        {
+          "instruction": "Combine the series drops",
+          "label": "Peak current",
+          "result": "4 A",
+          "alternative": "12/7 A"
+        }
       ]
     },
     "practice": [
@@ -180,32 +215,52 @@
     "definitions": [
       {
         "term": "Root mean square",
-        "meaning": "RMS amplitude is the square root of the mean of the squared waveform. For a pure sinusoid divide peak amplitude by √2."
+        "question": "Which AC voltage value gives the same mean heating as a DC voltage of that size in a fixed resistor?",
+        "meaning": "RMS is the square root of the mean squared signal value over one period.",
+        "answer": "The RMS voltage."
       },
       {
         "term": "Power factor",
-        "meaning": "Mean power divided by the product of RMS voltage and RMS current for nonzero amplitudes."
+        "question": "How do you calculate single-phase power factor given mean power P and nonzero RMS voltage Vᵣₘₛ and current Iᵣₘₛ?",
+        "meaning": "Single-phase power factor is mean power divided by the product of RMS voltage and RMS current.",
+        "answer": "P / (Vᵣₘₛ × Iᵣₘₛ)."
       },
       {
         "term": "Apparent power",
-        "meaning": "The product of RMS voltage and RMS current, in volt-amperes (VA)."
+        "question": "How do you calculate apparent power for a single-phase load from its RMS values?",
+        "meaning": "Single-phase apparent power is the product of RMS voltage and RMS current.",
+        "answer": "Multiply RMS voltage by RMS current."
       }
     ],
     "introduction": "The wires carry the full current even when part of the energy returns to the source during each cycle.",
     "explanation": [
-      "Multiply two cosines with phase separation φ. The identity 2 cos a cos b = cos(a − b) + cos(a + b) separates a constant term and a double-frequency term that averages to zero.",
+      "For a pure sinusoid the mean square is half the squared peak, so the RMS value is the peak divided by √2. Measure apparent power in volt-amperes (VA). Multiply two cosines with phase separation φ. The identity 2 cos a cos b = cos(a − b) + cos(a + b) separates a constant term and a double-frequency term that averages to zero.",
       "Thus P = Vᵣₘₛ Iᵣₘₛ cos φ. For Z = R + jX, cos φ = R/√(R² + X²). Equivalently P = Iᵣₘₛ² R. A purely reactive element absorbs zero mean power in periodic steady state."
     ],
     "example": {
       "prompt": "A load Z = 3 + 4j Ω draws 2 A RMS. Find apparent and real power.",
       "steps": [
-        "The magnitude is 5 Ω, so the RMS voltage is 10 V and apparent power is 20 VA.",
-        "The power factor is 3/5. Mean power is 12 W, also 2²·3 W."
+        "The magnitude is √(3² + 4²) = 5 Ω. With 2 A RMS the voltage is 10 V RMS. Their product is 20 VA.",
+        "The power factor is the real part divided by magnitude, or 3/5. Multiply 20 VA by 3/5 to get 12 W. Check independently with 2²·3 W."
+      ],
+      "trace": [
+        {
+          "instruction": "Use the impedance magnitude and RMS current",
+          "label": "Apparent power",
+          "result": "20 VA",
+          "alternative": "12 VA"
+        },
+        {
+          "instruction": "Include the phase difference",
+          "label": "Mean power",
+          "result": "12 W",
+          "alternative": "16 W"
+        }
       ]
     },
     "practice": [
       {
-        "prompt": "A 10 V RMS source supplies 3 A RMS at power factor 0.5. Find P.",
+        "prompt": "A sinusoidal source delivers 10 V RMS and 3 A RMS to a load with power factor 0.5. Find the mean power absorbed by the load.",
         "choices": [
           "15 W",
           "30 W",
@@ -267,23 +322,48 @@
     "definitions": [
       {
         "term": "Transfer function",
-        "meaning": "Here the ratio H of output to input phasor at each angular frequency."
+        "question": "In sinusoidal steady state, which phasor ratio gives a linear filter’s voltage transfer function for a nonzero input?",
+        "meaning": "In sinusoidal steady state, the voltage transfer function is the output-to-input voltage phasor ratio.",
+        "answer": "Output voltage phasor divided by input voltage phasor."
       },
       {
         "term": "Cutoff frequency",
-        "meaning": "For this low-pass network, the frequency where the voltage gain magnitude drops to 1/√2 of its low-frequency value."
+        "question": "At the cutoff frequency of a first-order low-pass filter, what fraction of the DC voltage gain magnitude remains?",
+        "meaning": "A first-order low-pass filter reaches cutoff when its gain magnitude falls to 1/√2 of its DC value.",
+        "answer": "1/√2."
       }
     ],
     "introduction": "Suppressing interference by increasing a shunt capacitor has a time-domain cost. The same product controls both experiments.",
     "explanation": [
-      "Use the equivalent driving voltage Vₜ and resistance Rₜ seen by C. The capacitor impedance divides the source, so H = Vout/Vₜ = Zᶜ/(Rₜ + Zᶜ) = 1/(1 + jωτ), with τ = RₜC.",
+      "The voltage gain magnitude is the output amplitude divided by the input amplitude. Use the equivalent driving voltage Vₜ and resistance Rₜ seen by C. Current I passes through Rₜ and then C. The input is I(Rₜ + Zᶜ) and output is IZᶜ. Dividing gives H = Vout/Vₜ = 1/(1 + jωτ), with τ = RₜC.",
       "The magnitude is 1/√(1 + (ωτ)²). The cutoff is ωc = 1/τ or fc = 1/(2πτ) Hz. At cutoff the phase is −45°. If measuring relative to the original supply, include the resistive divider gain as well."
     ],
     "example": {
-      "prompt": "Take τ = 2 ms and ω = 500 rad/s. Find the gain and the time to cover 90% of a step.",
+      "prompt": "Take τ = 2 ms and ω = 500 rad/s. Find the voltage gain magnitude from the equivalent source and the time to cover 90% of a step.",
       "steps": [
-        "The product ωτ is 1, so the output magnitude is about 0.707 of the driving magnitude.",
-        "The step takes 2.303τ ≈ 4.61 ms. Doubling C would halve the cutoff and double this time."
+        "Write 2 ms as 0.002 s, then multiply by 500 rad/s. The product is one, placing this signal at the cutoff.",
+        "The denominator 1 + j has magnitude √2. Its reciprocal gives a voltage ratio of about 0.707. Squaring the ratio would give 1/2.",
+        "Ten percent of the step remains after ln(10) time constants. Thus t ≈ 2.303·2 ms = 4.61 ms. Doubling C would halve the cutoff and double this time."
+      ],
+      "trace": [
+        {
+          "instruction": "Combine angular frequency and time constant",
+          "label": "Product ωτ",
+          "result": "1",
+          "alternative": "1000"
+        },
+        {
+          "instruction": "Find the magnitude of the ratio",
+          "label": "Gain magnitude",
+          "result": "1/√2",
+          "alternative": "1/2"
+        },
+        {
+          "instruction": "Return to the time domain",
+          "label": "90% step time",
+          "result": "4.61 ms",
+          "alternative": "2 ms"
+        }
       ]
     },
     "practice": [
@@ -350,23 +430,49 @@
     "definitions": [
       {
         "term": "Design margin",
-        "meaning": "Distance between the predicted value and a specified limit, with positive sign on the acceptable side."
+        "question": "How do you calculate the signed design margin for an upper limit?",
+        "meaning": "Design margin is the signed distance to a limit, positive within the allowed range.",
+        "answer": "Subtract the prediction from the upper limit."
       },
       {
         "term": "Worst case",
-        "meaning": "The allowed combination of component or load values that is least favourable for a given requirement."
+        "question": "Which allowed combination of component values is the worst case for a given design requirement?",
+        "meaning": "The worst case is the allowed combination with the smallest margin for a requirement.",
+        "answer": "The combination with the smallest signed margin."
       }
     ],
     "introduction": "The best nominal voltage can belong to a failing design. Attaching the real input shifts the DC gain and the effective resistance at the same time.",
     "explanation": [
-      "Reduce the permanent load in parallel with the lower arm. Compute the steady current and tap voltage, then short the source to get the resistance seen by C. Calculate both 90% time and attenuation at the specified ripple frequency.",
-      "For fixed positive resistors, larger load resistance raises the steady tap and effective resistance while lowering source current. Test both ends of a load interval. For each upper bound subtract the prediction from the bound. A negative margin rejects the design."
+      "A positive margin means the design is within the limit. For a lower limit subtract the limit from the prediction. Reduce the permanent load in parallel with the lower arm. Compute the steady current and tap voltage. Set the ideal supply to zero in the circuit model to get the resistance seen by C. Calculate both the 90% time and the gain at the specified ripple frequency.",
+      "For fixed positive resistors, larger load resistance raises the steady tap and effective resistance while lowering source current. Test both ends of a load interval. For each upper bound subtract the prediction from the bound. A negative margin rejects the design.",
+      "A DC current limit applies after settling. An initially uncharged capacitor starts at zero volts and can temporarily draw much more. Check the starting current separately if the limit applies at every instant."
     ],
     "example": {
-      "prompt": "A 6 V supply drives a 2 kΩ top and 4 kΩ bottom, with a 4 kΩ load and 100 µF capacitor in parallel below. Require at most 2 mA and 90% within 0.20 s.",
+      "prompt": "A 6 V step drives a 2 kΩ top and 4 kΩ bottom resistor. A 4 kΩ load and uncharged 100 µF capacitor sit across the bottom resistor. Can this design draw at most 2 mA in steady state and reach 90% of its final voltage within 0.20 s?",
       "steps": [
-        "The lower equivalent is 2 kΩ. The tap reaches 3 V and the supply delivers 1.5 mA. The current margin is +0.5 mA.",
-        "The capacitor sees 1 kΩ, so τ = 0.10 s. The 90% time is 0.2303 s. The timing margin is negative despite the acceptable current."
+        "The lower equivalent is 4 ∥ 4 = 2 kΩ. The tap settles at 3 V. The steady source current is 6 V / 4 kΩ = 1.5 mA, leaving +0.5 mA margin. At switch-on the current is 3 mA, a different condition.",
+        "Set the source to zero in the model. The capacitor sees the upper 2 kΩ in parallel with the lower equivalent of 2 kΩ. Multiply 1 kΩ by 100 µF to get 0.10 s.",
+        "The 90% time is 2.303·0.10 s = 0.2303 s. Subtract it from 0.20 s. The negative margin rejects the design despite its acceptable steady current."
+      ],
+      "trace": [
+        {
+          "instruction": "Reduce the permanent load and check DC current",
+          "label": "Steady current",
+          "result": "1.5 mA",
+          "alternative": "3 mA"
+        },
+        {
+          "instruction": "Find the resistance seen by C and multiply by C",
+          "label": "Time constant",
+          "result": "0.10 s",
+          "alternative": "0.40 s"
+        },
+        {
+          "instruction": "Compare the 90% time with the deadline",
+          "label": "Timing margin",
+          "result": "−30.3 ms",
+          "alternative": "+100 ms"
+        }
       ]
     },
     "practice": [

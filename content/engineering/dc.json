@@ -15,23 +15,41 @@
     "definitions": [
       {
         "term": "Ideal resistor",
-        "meaning": "A two-terminal element with constant positive resistance R in ohms (Ω), where 1 Ω = 1 V/A."
+        "question": "In the ideal resistor model, what happens to resistance as the current changes?",
+        "meaning": "An ideal resistor has a constant positive resistance R, the voltage drop per ampere.",
+        "answer": "Resistance stays constant."
       },
       {
         "term": "Passive sign convention",
-        "meaning": "Choose the current arrow to enter the terminal marked positive for the voltage measurement."
+        "question": "Under the passive sign convention, which terminal does the current arrow enter?",
+        "meaning": "The reference current arrow enters the terminal marked positive for voltage.",
+        "answer": "The terminal marked positive."
       }
     ],
     "introduction": "A simulator shows a negative branch current. Before changing the circuit, compare the arrow with the terminal voltages.",
     "explanation": [
-      "For a resistor between A and B label the drop V_A − V_B and draw the arrow from A to B. The constitutive law is V_A − V_B = Ri. Reversing the arrow alone reverses the computed sign.",
-      "One kilohm (kΩ) is 1000 Ω, so volts divided by kilohms give milliamperes. A negative result means actual conventional flow opposes your arrow. Constant R is a model assumption."
+      "Measure resistance R in ohms (Ω). One ohm equals one volt per ampere. A resistor connects terminals A and B. Label the voltage drop V_A − V_B and draw the current arrow from A to B. Ohm’s law then reads V_A − V_B = Ri. Reversing the arrow alone reverses the reading. One kilohm (kΩ) is 1000 Ω, so volts divided by kilohms give milliamperes.",
+      "A negative result means actual conventional flow opposes your arrow. Constant R is a model assumption."
     ],
     "example": {
       "prompt": "For a 3 kΩ resistor A is at −1 V and B at 5 V. Predict i from A to B.",
       "steps": [
-        "The drop is −1 − 5 = −6 V. Divide by 3 kΩ.",
-        "The indicated current is −2 mA. The physical current runs from B toward A."
+        "Use the potential at the tail minus the potential at the tip. This gives −1 − 5 = −6 V.",
+        "Divide by 3 kΩ. The kilohm in the denominator introduces a factor of one thousandth. The answer is −2 mA, meaning current runs from B toward A."
+      ],
+      "trace": [
+        {
+          "instruction": "Follow the chosen arrow from A to B",
+          "label": "Signed voltage drop",
+          "result": "−6 V",
+          "alternative": "+6 V"
+        },
+        {
+          "instruction": "Solve for current in that direction",
+          "label": "Signed current",
+          "result": "−2 mA",
+          "alternative": "−2 A"
+        }
       ]
     },
     "practice": [
@@ -97,23 +115,41 @@
     "definitions": [
       {
         "term": "Circuit node",
-        "meaning": "All points connected by uninterrupted ideal wire. A junction is a node where several branches meet."
+        "question": "What connection puts two points on a schematic in the same circuit node?",
+        "meaning": "A circuit node consists of all points joined by uninterrupted ideal wire.",
+        "answer": "An uninterrupted path of ideal wire."
       },
       {
         "term": "Kirchhoff’s current law",
-        "meaning": "At an ideal node with negligible charge storage, the signed sum of currents entering the node is zero."
+        "question": "What condition lets Kirchhoff’s current law equate the total current entering a node with the total leaving?",
+        "meaning": "At a node where no charge accumulates, total incoming current equals total outgoing current.",
+        "answer": "No net charge accumulates."
       }
     ],
     "introduction": "A schematic can be redrawn without changing which wires meet. Decide the connections before attaching meaning to the arrows.",
     "explanation": [
-      "Surround the junction with a tiny closed surface. The incoming rate minus the outgoing rate equals dQ/dt inside. In the lumped circuit model all storage belongs to explicit components, leaving zero accumulation at the ideal node.",
+      "A junction is a node where several branches meet. Surround the junction with a tiny closed surface. The incoming rate minus the outgoing rate equals dQ/dt inside. In the lumped circuit model all storage belongs to explicit components, leaving zero accumulation at the ideal node.",
       "Use a plus sign for entering arrows and minus for leaving. A negative answer reverses an assumed arrow. Count a branch only once, regardless of bends in its wire."
     ],
     "example": {
       "prompt": "A wire carries 2 mA in. Other arrows carry 5 mA out and x mA out. Solve for x.",
       "steps": [
-        "The balance is 2 − 5 − x = 0.",
-        "Thus x = −3 mA. Reversing this arrow gives 2 + 3 entering and 5 leaving."
+        "Both the 5 mA arrow and the unknown arrow point outward. Each gets a minus sign. No charge accumulates in the ideal junction.",
+        "The result x = −3 mA means 3 mA enters opposite the arrow. Check that 2 + 3 mA enter and 5 mA leave."
+      ],
+      "trace": [
+        {
+          "instruction": "Sum currents into the node",
+          "label": "Balance in mA",
+          "result": "2 − 5 − x = 0",
+          "alternative": "2 − 5 + x = 0"
+        },
+        {
+          "instruction": "Solve for the indicated current",
+          "label": "Reading of x",
+          "result": "−3 mA",
+          "alternative": "+3 mA"
+        }
       ]
     },
     "practice": [
@@ -179,19 +215,35 @@
     "definitions": [
       {
         "term": "Kirchhoff’s voltage law",
-        "meaning": "In a lumped circuit without external induction, the signed changes in potential along a closed route sum to zero. A lumped model assigns electrical effects to individual parts linked by ideal wires."
+        "question": "In a lumped circuit, how should Kirchhoff’s voltage law handle a voltage induced around a closed loop?",
+        "meaning": "Around a closed loop, the signed voltage changes, including any induced voltage, sum to zero.",
+        "answer": "Include the induced voltage in the signed sum."
       }
     ],
     "introduction": "Walking around a loop returns you to the potential where you began. A voltage source can contribute either a rise or a drop depending on your direction.",
     "explanation": [
-      "Crossing from a marked minus terminal to plus adds the labelled value. Going from plus to minus subtracts it. Consecutive endpoint differences telescope, leaving zero on return.",
-      "Include source changes along with component drops. Reversing the whole traversal multiplies every term by −1. If a changing external magnetic field drives the loop, include its induced emf in the model."
+      "A lumped model assigns electrical effects to individual parts linked by ideal wires. First consider a loop with no induced voltage. Crossing from a marked minus terminal to plus adds the labelled value. Going from plus to minus subtracts it. Consecutive endpoint differences telescope, leaving zero on return.",
+      "Reversing the whole traversal multiplies every term by −1. A changing magnetic field threading the loop can drive a voltage around it. In that case include the induced voltage as another source in the model."
     ],
     "example": {
       "prompt": "A clockwise traversal rises 10 V, crosses a 2 V source from plus to minus and then a drop u. Find u.",
       "steps": [
-        "The changes are +10, −2 and −u.",
-        "Set 10 − 2 − u = 0, so u = 8 V. Reverse traversal gives −10 + 2 + 8 = 0."
+        "The 10 V rise counts positively. Traversing the other source from plus to minus contributes −2 V.",
+        "The loop closes when 10 − 2 − u = 0, so u = 8 V. The signed change for this drop is −8 V. Reversing the walk gives −10 + 2 + 8 = 0."
+      ],
+      "trace": [
+        {
+          "instruction": "Count both supply crossings",
+          "label": "Combined source change",
+          "result": "+8 V",
+          "alternative": "+12 V"
+        },
+        {
+          "instruction": "Return to the starting potential",
+          "label": "Drop u",
+          "result": "8 V",
+          "alternative": "−8 V"
+        }
       ]
     },
     "practice": [
@@ -257,23 +309,41 @@
     "definitions": [
       {
         "term": "Electrical power",
-        "meaning": "Energy transferred per unit time. One watt (W) is one joule per second."
+        "question": "What rate does electrical power measure?",
+        "meaning": "Electrical power is the rate of electrical energy transfer.",
+        "answer": "Energy transferred per unit time."
       },
       {
         "term": "Dissipation",
-        "meaning": "Conversion of electrical energy into thermal energy in a resistive element."
+        "question": "What energy conversion occurs during dissipation in a resistor?",
+        "meaning": "A resistor converts electrical energy into thermal energy.",
+        "answer": "Electrical energy becomes thermal energy."
       }
     ],
     "introduction": "A supply reading and a load reading may have opposite signs even though the same current passes through both.",
     "explanation": [
-      "Under the passive sign convention the entering charge dQ brings energy v dQ. Divide by dt to get absorbed p = vi. Negative p indicates delivery. Multiply a constant power by duration to get energy.",
-      "For an ideal resistor substitute v = Ri to obtain p = i²R = v²/R. It cannot deliver sustained power. Volts times milliamperes give milliwatts. Sum signed powers to check a closed model."
+      "One watt (W) is one joule per second. Under the passive sign convention the entering charge dQ brings energy v dQ. Divide by dt to get absorbed p = vi. Negative p indicates delivery. Multiply a constant power by duration to get energy.",
+      "For an ideal resistor substitute v = Ri to obtain p = i²R = v²/R. For positive R its absorbed power is always nonnegative. Volts times milliamperes give milliwatts. Sum signed powers to check a closed model."
     ],
     "example": {
       "prompt": "A 6 V source drives a 3 kΩ resistor. Find both absorbed powers.",
       "steps": [
-        "The load current is 2 mA, so it absorbs 12 mW.",
-        "Current leaves the positive supply terminal. Its entering current is −2 mA, giving −12 mW. The sum vanishes."
+        "The current is 6 V / 3 kΩ = 2 mA. Multiply the current by 6 V to find the absorbed power of 12 mW.",
+        "Current leaves the positive supply terminal. Its entering current is −2 mA, giving −12 mW. The sum of both absorbed powers is zero."
+      ],
+      "trace": [
+        {
+          "instruction": "Determine the current and load power",
+          "label": "Resistor absorption",
+          "result": "+12 mW",
+          "alternative": "+2 mW"
+        },
+        {
+          "instruction": "Use the entering current of the supply",
+          "label": "Source absorption",
+          "result": "−12 mW",
+          "alternative": "+12 mW"
+        }
       ]
     },
     "practice": [
@@ -306,7 +376,7 @@
       }
     ],
     "review": {
-      "prompt": "A 2 kΩ load has 4 V across it. What power rating is the minimum among these ideal limits?",
+      "prompt": "A 2 kΩ load has 4 V across it. Ignoring safety margins, which listed power rating is sufficient?",
       "choices": [
         "10 mW",
         "5 mW",
@@ -341,23 +411,41 @@
     "definitions": [
       {
         "term": "Series connection",
-        "meaning": "Two components sharing a node with no other current path, so their through currents agree."
+        "question": "What condition at the shared node makes two components a series connection?",
+        "meaning": "Two components are in series when their shared node has no other current path.",
+        "answer": "No other current path at that node."
       },
       {
         "term": "Voltage divider",
-        "meaning": "A top resistor R₁ from a source Vₛ to a tap and a lower R₂ from the tap to the zero reference."
+        "question": "Where is the output tap in a two-resistor voltage divider?",
+        "meaning": "A resistive voltage divider takes its output from a tap between two series resistors.",
+        "answer": "Between the two series resistors."
       }
     ],
     "introduction": "The tap is useful because two resistances can set a precise fraction of a voltage. That fraction assumes the measuring device draws no current.",
     "explanation": [
-      "At an unloaded tap, current balance gives the same i in both resistors. Summing changes around the loop gives Vₛ − iR₁ − iR₂ = 0. Thus the series resistance is R₁ + R₂.",
+      "Call the supply voltage Vₛ. Connect R₁ from the supply to the tap and R₂ from the tap to zero volts. At an unloaded tap, current balance gives the same i in both resistors. Summing changes around the loop gives Vₛ − iR₁ − iR₂ = 0. Thus the series resistance is R₁ + R₂.",
       "The output relative to zero is iR₂ = VₛR₂/(R₁ + R₂). Check the endpoints. A short lower arm gives zero output and a short upper arm gives the supply."
     ],
     "example": {
       "prompt": "A 9 V source feeds 2 kΩ above a tap and 4 kΩ below. Predict the unloaded output.",
       "steps": [
-        "The total is 6 kΩ. The common current is 9/6 = 1.5 mA.",
-        "The lower drop is 1.5·4 = 6 V. The top drops 3 V, balancing the supply."
+        "There is no other path out of the tap. Both arms carry the same current through 6 kΩ total, giving 9 V / 6 kΩ = 1.5 mA.",
+        "The lower drop is 1.5 mA × 4 kΩ = 6 V. The upper arm drops the remaining 3 V. Measuring across that arm would report a different voltage."
+      ],
+      "trace": [
+        {
+          "instruction": "Use the unloaded series path",
+          "label": "Common current",
+          "result": "1.5 mA",
+          "alternative": "2.25 mA"
+        },
+        {
+          "instruction": "Measure from the tap to reference",
+          "label": "Output voltage",
+          "result": "6 V",
+          "alternative": "3 V"
+        }
       ]
     },
     "practice": [
@@ -424,23 +512,41 @@
     "definitions": [
       {
         "term": "Parallel connection",
-        "meaning": "Two elements are parallel when both endpoints coincide, even if they look far apart on the schematic."
+        "question": "Which nodes must two components share to form a parallel connection?",
+        "meaning": "Components in parallel connect across the same two nodes.",
+        "answer": "The same two nodes."
       },
       {
         "term": "Conductance",
-        "meaning": "The reciprocal G = 1/R of resistance. Its unit is the siemens (S)."
+        "question": "How do you calculate conductance G from a positive resistance R?",
+        "meaning": "Conductance is the reciprocal of resistance, G = 1/R.",
+        "answer": "G = 1/R."
       }
     ],
     "introduction": "Two loads connected to the same supply see the same voltage. The lower resistance takes more current.",
     "explanation": [
-      "The shared drop v drives v/R₁ and v/R₂. Sum these at the node and factor out v. Matching i = v/Rₑ gives 1/Rₑ = 1/R₁ + 1/R₂.",
+      "Measure conductance in siemens (S). The shared drop v drives v/R₁ and v/R₂. Sum these at the node and factor out v. Matching i = v/Rₑ gives 1/Rₑ = 1/R₁ + 1/R₂.",
       "Write R₁ ∥ R₂ = R₁R₂/(R₁ + R₂). For two finite positive resistances the result is below the smaller. A branch gets the fraction of total conductance it supplies."
     ],
     "example": {
       "prompt": "A 6 kΩ and a 3 kΩ branch together receive 6 mA. Find the current through 3 kΩ.",
       "steps": [
-        "Their equivalent is 18/9 = 2 kΩ, so the drop is 12 V.",
-        "The 3 kΩ branch takes 4 mA, leaving 2 mA for the other branch."
+        "The branches share both endpoints. Their conductances add, so the resistance is 6·3/(6 + 3) = 2 kΩ, below the smaller branch resistance.",
+        "The common voltage is 6 mA × 2 kΩ = 12 V. The 3 kΩ branch takes 4 mA, leaving 2 mA for the branch with twice the resistance."
+      ],
+      "trace": [
+        {
+          "instruction": "Reduce both branches",
+          "label": "Equivalent resistance",
+          "result": "2 kΩ",
+          "alternative": "9 kΩ"
+        },
+        {
+          "instruction": "Use the common voltage",
+          "label": "Current through 3 kΩ",
+          "result": "4 mA",
+          "alternative": "2 mA"
+        }
       ]
     },
     "practice": [
@@ -507,11 +613,15 @@
     "definitions": [
       {
         "term": "Loading",
-        "meaning": "Change in circuit behaviour caused by attaching a device that draws current."
+        "question": "Why does a voltmeter with finite input resistance load a resistive divider with a positive tap voltage?",
+        "meaning": "Loading occurs when a connected device draws current and changes the circuit’s behaviour.",
+        "answer": "The meter draws current, reducing the tap voltage."
       },
       {
         "term": "Relative droop",
-        "meaning": "The unloaded voltage minus the loaded voltage, divided by the positive unloaded voltage."
+        "question": "For a positive unloaded voltage, how do you calculate relative droop after connecting a load?",
+        "meaning": "Relative droop is the voltage decrease under load divided by the positive unloaded voltage.",
+        "answer": "Divide the voltage decrease by the unloaded voltage."
       }
     ],
     "introduction": "A meter can be accurate about the voltage present while it is connected and still perturb the quantity you wanted.",
@@ -522,8 +632,29 @@
     "example": {
       "prompt": "A 6 V supply drives equal 4 kΩ arms. Attach a 4 kΩ meter. What is the droop?",
       "steps": [
-        "Initially the tap is 3 V. With the meter, the lower arm becomes 2 kΩ, giving 6·2/6 = 2 V.",
-        "The lost volt is one third of the original 3 V, a 33.3% droop."
+        "The meter and the lower arm share both terminals. The two equal 4 kΩ resistances in parallel give 2 kΩ.",
+        "With equal arms, the unloaded tap reads 3 V. The meter reduces the lower arm, giving 6·2/(4 + 2) = 2 V.",
+        "The loss of 1 V is one third of the original 3 V. Dividing by the new reading would use a different reference."
+      ],
+      "trace": [
+        {
+          "instruction": "Connect the meter across the lower arm",
+          "label": "Lower equivalent",
+          "result": "2 kΩ",
+          "alternative": "8 kΩ"
+        },
+        {
+          "instruction": "Compare the tap readings",
+          "label": "Loaded voltage",
+          "result": "2 V",
+          "alternative": "3 V"
+        },
+        {
+          "instruction": "Express the loss relative to the original",
+          "label": "Relative droop",
+          "result": "33.3%",
+          "alternative": "50%"
+        }
       ]
     },
     "practice": [
@@ -543,7 +674,7 @@
           "11.1%",
           "90%"
         ],
-        "explanation": "The loss 0.4 V is divided by the original 4 V."
+        "explanation": "The loss is 4 − 3.6 = 0.4 V. Divide by the original 4 V to obtain 10%. The value 90% measures how much remains."
       },
       {
         "prompt": "At a fixed positive divider, which meter perturbs the reading least?",
@@ -591,23 +722,48 @@
     "definitions": [
       {
         "term": "Reference node",
-        "meaning": "The node assigned zero potential. Every other node voltage is measured relative to it."
+        "question": "What potential do you assign to the reference node in a circuit?",
+        "meaning": "The reference node sets zero potential for all node voltage measurements.",
+        "answer": "0 V."
       },
       {
         "term": "Nodal analysis",
-        "meaning": "Writing a current balance at each unknown node using its potential differences to adjacent nodes."
+        "question": "How does nodal analysis turn unknown node voltages into equations in a resistor network?",
+        "meaning": "Nodal analysis expresses current balances in terms of unknown node voltages.",
+        "answer": "Write each current balance using node voltages."
       }
     ],
     "introduction": "A resistor between two unknown nodes couples their readings. Guessing which way the current actually flows adds unnecessary work.",
     "explanation": [
-      "At node a write (a − b)/R for the outgoing branch to b. Equate the sum of outgoing resistor currents to the independent current injected. Repeat at b with the opposite drop.",
-      "Solve the two rows together. Substitute the result back into both balances. With volts and kilohms each term is in milliamperes. The method assumes ideal current injections and known reference potentials here."
+      "Measure each node voltage relative to the reference node. At node a write (a − b)/R for the outgoing branch to b. Equate the sum of outgoing resistor currents to the independent current injected. Repeat at b with the opposite drop.",
+      "Solve both rows together. Substitute into each balance. With volts and kilohms each term is in milliamperes. The difference between the outgoing sum and the injected current is the residual. A nonzero residual means the proposed voltages fail that balance."
     ],
     "example": {
       "prompt": "Nodes a,b each have 1 kΩ to ground and share a 1 kΩ link. Inject 3 mA at a only. Find both voltages.",
       "steps": [
-        "At a, a + (a − b) = 3. At b, b + (b − a) = 0, so a = 2b.",
-        "Insert into 2a − b = 3 to get b = 1 V and a = 2 V. The 1 mA link supplies b’s return path."
+        "Nothing is injected at b. In volts and milliamperes, b + (b − a) = 0. This forces a = 2b.",
+        "At a, the outgoing sum a + (a − b) equals 3. Replace a by 2b to get 4b − b = 3. Thus b = 1 V.",
+        "Use a = 2b to find 2 V. Of the 3 mA injected, 2 mA returns directly to ground and 1 mA crosses the link to supply the return path at b."
+      ],
+      "trace": [
+        {
+          "instruction": "Write the balance at b",
+          "label": "Relation between the voltages",
+          "result": "a = 2b",
+          "alternative": "b = 2a"
+        },
+        {
+          "instruction": "Use the injection at a",
+          "label": "Voltage at b",
+          "result": "1 V",
+          "alternative": "1.5 V"
+        },
+        {
+          "instruction": "Recover the other voltage and check the link",
+          "label": "Voltage at a",
+          "result": "2 V",
+          "alternative": "3 V"
+        }
       ]
     },
     "practice": [

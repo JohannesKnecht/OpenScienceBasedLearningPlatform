@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   chooseFlashcards as choose,
+  definitionCards,
   flashcardStorageKey,
   goodFlashcardInterval,
   rateFlashcard as rate,
@@ -13,6 +14,7 @@ import {
   type Flashcard,
 } from '../flashcardEngine'
 import { flashcards } from '../flashcards'
+import { allLessons } from '../../content'
 
 const chooseFlashcards = (
   state: FlashcardSchedule,
@@ -35,6 +37,28 @@ const readFlashcardSchedule = (storage: Pick<Storage, 'getItem'>) => read(storag
 const day = 86_400_000
 
 describe('standalone flashcard scheduling', () => {
+  it('asks one authored question and retains existing progress keys', () => {
+    const lesson = allLessons.find((item) => item.id === 'program')!
+    expect(definitionCards([lesson])[0]).toMatchObject({
+      id: 'definition:program:Computer',
+      front: 'What is a computer?',
+      back: lesson.definitions[0]!.answer ?? lesson.definitions[0]!.meaning,
+    })
+    expect(definitionCards([lesson])[0]!.back).not.toMatch(/phone/i)
+    const definitions = [
+      {
+        term: 'Sensor',
+        meaning: 'It detects a quantity. A thermometer senses temperature.',
+        question: 'What does a sensor detect?',
+        answer: 'A physical quantity.',
+      },
+      { term: 'Switch', meaning: 'A device that opens or closes a circuit.' },
+    ]
+    const cards = definitionCards([{ ...lesson, definitions }])
+    expect(cards[0]!.back).toBe('A physical quantity.')
+    expect(cards[1]!.back).toBe(definitions[1]!.meaning)
+    expect(cards[1]!.front).toContain('Switch')
+  })
   it('filters cards by kind without creating a separate copy of their progress', () => {
     const queue = chooseFlashcards({}, 'theorem', 0)
     expect(queue.size).toBeGreaterThan(20)

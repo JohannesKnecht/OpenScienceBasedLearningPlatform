@@ -3,17 +3,26 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { dirname, resolve, sep } from 'node:path'
 
 const root = resolve('../content')
-const manifest = JSON.parse(await readFile(resolve(root, 'workspace.json'), 'utf8'))
+function bankPath(name) {
+  const path = resolve(root, name)
+  if (!path.startsWith(root + sep) || !name.endsWith('.json')) throw Error('Invalid public bank')
+  return path
+}
+const manifest = JSON.parse(await readFile(bankPath('workspace.json'), 'utf8'))
 const files = [
   'workspace.json',
   manifest.flashcards,
   manifest.applications,
+  manifest.challenges,
   manifest.warmup.file,
   ...manifest.courses.flatMap((course) => course.modules.map((unit) => unit.file)),
 ]
-for (const name of new Set(files)) {
-  const path = resolve(root, name)
-  if (!path.startsWith(root + sep) || !name.endsWith('.json')) throw Error('Invalid public bank')
+if (manifest.challenges) {
+  const plans = JSON.parse(await readFile(bankPath(manifest.challenges), 'utf8'))
+  for (const plan of Object.values(plans)) files.push(plan.glossary)
+}
+for (const name of new Set(files.filter(Boolean))) {
+  const path = bankPath(name)
   const target = resolve('dist-framework/content', name)
   await mkdir(dirname(target), { recursive: true })
   await writeFile(target, await readFile(path))

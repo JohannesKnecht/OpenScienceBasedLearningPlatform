@@ -7,11 +7,11 @@
     "explanation": "CLEAR removes both earlier dots. The last DOT leaves exactly one."
   },
   "input-output": {
-    "prompt": "A lift display shows the floor two levels above the floor you enter. It shows 9. What input did it receive?",
+    "prompt": "A lift controller takes a floor number as input, adds 2 and displays the result. The display reads 9. What number did the controller receive?",
     "acceptedAnswers": [
       "7"
     ],
-    "explanation": "Work backwards from the output. Subtract the two levels to get 7."
+    "explanation": "Undo the addition to recover the input. Starting on floor 7 and going up two floors gives 9."
   },
   "first-print": {
     "prompt": "What is the last number shown?\nprint(8 + 1)\nprint(1 + 4)",
@@ -28,25 +28,25 @@
     "explanation": "The name must stand for 7 because 7 + 5 gives the displayed 12."
   },
   "assignment": {
-    "prompt": "What does this display?\ncups = 6\nreserved = cups\ncups = cups + 3\nprint(reserved + cups)",
+    "prompt": "What number appears on the screen?\ncups = 6\nreserved = cups\ncups = cups + 3\nprint(reserved + cups)",
     "acceptedAnswers": [
       "15"
     ],
-    "explanation": "Reserved still names 6. Cups now names 9. The last line adds both numbers."
+    "explanation": "When Python reads `reserved = cups`, both names refer to 6. Only `cups` changes to 9, so the last line adds 6 and 9."
   },
   "value-types": {
-    "prompt": "In Python, what is the type name of the value stored by room = \"42\"? Enter the Python type name.",
+    "prompt": "After these two assignments, what is the Python type name of the value in `room`?\nroom = 42\nroom = \"42\"",
     "acceptedAnswers": [
       "str"
     ],
-    "explanation": "The quotes make this a string, so the Python type is str."
+    "explanation": "The second assignment replaces the integer with quoted text. Python calls the type of this new value `str`."
   },
   "expressions": {
-    "prompt": "A van seats 6. After filling as many vans as possible, how many of 47 people still need seats? Give the result of the appropriate Python remainder calculation.",
+    "prompt": "A van seats six. A group of 47 people fills as many vans as possible. What number does Python produce for the number of people left over?\n47 % 6",
     "acceptedAnswers": [
       "5"
     ],
-    "explanation": "47 % 6 is 5. Seven full vans take 42 people."
+    "explanation": "Seven full vans take 42 people. The remainder is 47 − 42 = 5, so `47 % 6` gives 5."
   },
   "comparisons": {
     "prompt": "A parcel must weigh strictly less than 10 kg. Enter the Python comparison operator that completes weight ___ 10.",
@@ -56,18 +56,18 @@
     "explanation": "A value of exactly 10 must fail, so use < without an equals sign."
   },
   "booleans": {
-    "prompt": "A booking is valid if paid and not cancelled. Both paid and cancelled are True. Type the Boolean result.",
+    "prompt": "What Python Boolean value does this display?\npaid = True\ncancelled = True\nprint(paid and not cancelled)",
     "acceptedAnswers": [
       "False"
     ],
-    "explanation": "Negating cancelled gives False. Both parts of an and must be true."
+    "explanation": "The expression `not cancelled` is False. An `and` expression with these two Boolean inputs is true only when both inputs are true."
   },
   "conditionals": {
-    "prompt": "A program prints 1 if rain is true, otherwise 2. Then it always prints 3. If rain is false, which digit appears first?",
+    "prompt": "What is the final value of `fee`?\ntrips = 3\nif trips > 3:\n    fee = 5\nelif trips > 1:\n    fee = 8\nelse:\n    fee = 12\nfee = fee + 2",
     "acceptedAnswers": [
-      "2"
+      "10"
     ],
-    "explanation": "The otherwise branch runs first. The unconditional 3 appears later."
+    "explanation": "Three fails the first test and passes the second. The selected branch sets `fee` to 8. The final unindented line adds 2, giving 10."
   },
   "compound-branches": {
     "prompt": "A gate admits a member OR a guest with a pass. A non-member is a guest but has no pass. Enter True or False for admission.",
@@ -84,32 +84,32 @@
     "explanation": "String concatenation keeps the leading zero. No arithmetic occurs."
   },
   "lists": {
-    "prompt": "A robot must visit the third stop in stops = [\"A\",\"D\",\"C\",\"B\"]. Which integer goes inside stops[...]?",
+    "prompt": "A robot must visit the third stop in `stops = [\"A\", \"D\", \"C\", \"B\"]`. Which nonnegative index goes inside `stops[...]`?",
     "acceptedAnswers": [
       "2"
     ],
-    "explanation": "Positions count from zero, so the third stop has index 2."
+    "explanation": "Starting from the left, A has index 0, D has index 1 and C has index 2."
   },
   "list-slices": {
-    "prompt": "A trace starts at index 0. What exclusive stop index extracts exactly four entries starting at index 3 from a ten-entry list?",
+    "prompt": "A list named `trace` has ten entries. Which nonnegative integer replaces the question mark in `trace[3:?]` to select exactly four entries?",
     "acceptedAnswers": [
       "7"
     ],
-    "explanation": "Positions 3 through 6 are included. The stop is one beyond 6."
+    "explanation": "The selected indices are 3, 4, 5 and 6. The stop is excluded, so `trace[3:7]` gives those four entries."
   },
   "dictionaries": {
-    "prompt": "A lookup table is {\"A\": 9, \"C\": 4}. Which key retrieves the smaller number? Enter the letter only.",
+    "prompt": "What number appears after this update?\nstock = {\"s\": 9, \"m\": 4}\nstock[\"s\"] = stock[\"m\"]\nprint(stock[\"s\"])",
     "acceptedAnswers": [
-      "C"
+      "4"
     ],
-    "explanation": "The value 4 is smaller than 9 and is stored under C."
+    "explanation": "The lookup on the right reads 4. Python replaces the old value 9 at key \"s\" with 4."
   },
   "loops": {
-    "prompt": "Start with total = 2. For each n in [1,3,2], run total = total + n. What number remains?",
+    "prompt": "What is the final value of `total`?\ntotal = 2\nfor n in [1, 3, 2]:\n    total = total + n",
     "acceptedAnswers": [
       "8"
     ],
-    "explanation": "The running values are 3, 6 and 8."
+    "explanation": "Start at 2, add 1 to get 3, then add 3 to get 6. The last pass adds 2 to reach 8."
   },
   "range-loops": {
     "prompt": "A dash is drawn once for each i in range(3, 11). How many dashes are drawn?",
@@ -119,11 +119,11 @@
     "explanation": "The values start at 3 and end at 10. There are 11 − 3 = 8 passes."
   },
   "functions": {
-    "prompt": "A function displays one dot each time it is called. Its definition appears once. A loop calls it twice per pass for three passes. How many dots appear?",
+    "prompt": "What number does this program display?\ndef triple(number):\n    return 3 * number\nprint(triple(2) + triple(4))",
     "acceptedAnswers": [
-      "6"
+      "18"
     ],
-    "explanation": "The definition itself draws nothing. Three pairs of calls draw six dots."
+    "explanation": "The definition prepares the function. The calls return 6 and 12. Python adds those values and displays 18."
   },
   "return-values": {
     "prompt": "A function prints 9 and then returns 2. After n = f(), which number is stored under n?",
@@ -140,18 +140,18 @@
     "explanation": "The first update gives 3. Adding the second input, 3, raises the total to 6."
   },
   "parameters": {
-    "prompt": "For def cost(count, price), the call cost(price=6, count=4) is made. Which number reaches the first parameter?",
+    "prompt": "What number does `cost(price=6, count=4)` return?\ndef cost(count, price):\n    return count * price + count",
     "acceptedAnswers": [
-      "4"
+      "28"
     ],
-    "explanation": "The first parameter is count. Keywords bind by name regardless of order."
+    "explanation": "The keywords bind `count` to 4 and `price` to 6, even though the call names price first. The expression gives 4 × 6 + 4 = 28."
   },
   "list-updates": {
-    "prompt": "The initial list is [3, 5]. Replace its last entry with 8 and then append 2. How many entries are present?",
+    "prompt": "What is the final value of `items[1]`?\nitems = [3, 5]\nitems[1] = 8\nitems.append(2)",
     "acceptedAnswers": [
-      "3"
+      "8"
     ],
-    "explanation": "Replacement keeps length two. Appending adds one position."
+    "explanation": "The replacement changes the list to [3, 8]. Appending 2 creates a new last entry and leaves index 1 unchanged."
   },
   "list-aliases": {
     "prompt": "What number is displayed?\na = [2]\nb = a\nc = b[:]\na[0] = 7\nprint(b[0] + c[0])",
@@ -189,32 +189,32 @@
     "explanation": "Decimal conversion gives 8. Numeric addition then gives 10."
   },
   "exceptions": {
-    "prompt": "What exception name should a Python handler catch when int(\"unknown\") cannot interpret the text?",
+    "prompt": "What number appears on the screen?\ncount = 6\ntry:\n    count = int(\"unknown\")\n    count = 9\nexcept ValueError:\n    count = count + 1\nprint(count)",
     "acceptedAnswers": [
-      "ValueError"
+      "7"
     ],
-    "explanation": "A string is an acceptable input type, but this string is not a valid integer representation."
+    "explanation": "The conversion raises `ValueError` before an assignment can take place. Python skips the rest of the try block. The handler adds 1 to the original 6."
   },
   "modules": {
-    "prompt": "After import math, what single expression calls the module’s square-root function sqrt on 81?",
+    "prompt": "Only `import math` has run. Which name replaces the question mark so that `?.sqrt(81)` calls the square-root function?",
     "acceptedAnswers": [
-      "math.sqrt(81)"
+      "math"
     ],
-    "explanation": "The module name qualifies the function. Parentheses supply the argument."
+    "explanation": "The import binds the name `math`. The dot selects `sqrt` from that module, giving `math.sqrt(81)`."
   },
   "text-files": {
-    "prompt": "A report must only read an existing text file. Which single-letter Python mode opens it for reading without truncation?",
+    "prompt": "The file holds the word wet with no newline. What word appears?\nwith open(\"rain.txt\", encoding=\"utf-8\") as file:\n    report = file.read()\nprint(report)",
     "acceptedAnswers": [
-      "r"
+      "wet"
     ],
-    "explanation": "Use r to read. Opening with w would truncate an existing file."
+    "explanation": "The read produces the string \"wet\". Leaving the block closes the file, but the variable `report` still holds the string. Printing it displays wet."
   },
   "file-lines": {
-    "prompt": "A text file contains a line with A, one blank line, then a line with B and no final newline. How many iterations does for line in file perform?",
+    "prompt": "A freshly opened text file contains A on the first line, two blank lines and B on the last line, with no newline after B. How many entries does `file.readlines()` return?",
     "acceptedAnswers": [
-      "3"
+      "4"
     ],
-    "explanation": "The blank line counts and the unterminated last line is also yielded."
+    "explanation": "The first line and each of the two blank lines produce separate strings. The last B also counts even without a newline, giving four entries."
   },
   "write-text": {
     "prompt": "An existing log contains earlier records. Which single-letter mode writes new records at the end without discarding the old ones?",
@@ -224,18 +224,18 @@
     "explanation": "Append mode a preserves existing contents and writes at the end."
   },
   "decompose-functions": {
-    "prompt": "A reader returns text, a parser converts text to numbers and a writer saves results. Which component should reject malformed numeric strings? Type reader, parser or writer.",
+    "prompt": "A shared function subtracts a fee. One app displays the result and another saves it. Which Python keyword lets the function hand the result back to either caller?",
     "acceptedAnswers": [
-      "parser"
+      "return"
     ],
-    "explanation": "The parser owns conversion and can be tested independently of reading and saving."
+    "explanation": "Use `return gross - fee` in a function with parameters `gross` and `fee`. Both apps can use the number and decide how to present or store it."
   },
   "capstone-python": {
-    "prompt": "A study log accepts one positive integer per line and skips invalid lines. It contains 12, blank, -4, x, 8 on separate lines. How many minutes should the report show?",
+    "prompt": "A study log accepts each nonnegative integer as one valid entry. How many valid entries does the report count for these six lines, including the blank line?\n12\n\n-4\nx\n0\n8",
     "acceptedAnswers": [
-      "20"
+      "3"
     ],
-    "explanation": "Only 12 and 8 are valid positive integers. Count each once."
+    "explanation": "The blank line and x fail integer conversion. The negative duration is rejected. The remaining entries are 12, 0 and 8. Zero adds no minutes but still counts as a valid entry."
   },
   "cs-bits": {
     "prompt": "A sensor encodes 100 distinct readings and one error code. Find the minimum fixed bit width.",
@@ -245,11 +245,11 @@
     "explanation": "Six bits give only 64 codes. Seven give 128, covering all 101 states."
   },
   "cs-logic": {
-    "prompt": "How many of the four Boolean pairs make (A OR B) and (A AND B) produce different results?",
+    "prompt": "The rules `A or B` and `A and B` disagree for some Boolean pairs. Fix A to True. Which value of B makes this pair a counterexample to equivalence?",
     "acceptedAnswers": [
-      "2"
+      "False"
     ],
-    "explanation": "They disagree exactly when one input is true and the other false. Either input can be the true one."
+    "explanation": "With A true, the first rule is already true. B must be False to make the second rule false. A single disagreement disproves equivalence."
   },
   "cs-proof": {
     "prompt": "At a loop head the running sum covers exactly the first i entries of [4,2,7,9]. Its value is 13. Find i.",
@@ -266,11 +266,11 @@
     "explanation": "Seven halvings leave one item. The subsequent 128 visits bring the total to 135."
   },
   "cs-search": {
-    "prompt": "Departure times in minutes are [3,5,5,9,12]. At minute 6, which zero-based index gives the first departure you can catch?",
+    "prompt": "Departure times in minutes are [3, 5, 5, 5, 9, 12]. Arriving at minute 5 lets you catch any departure at or after 5. What is the first qualifying zero-based index?",
     "acceptedAnswers": [
-      "3"
+      "1"
     ],
-    "explanation": "Three departures are too early. The time 9 occupies index 3."
+    "explanation": "Index 0 is too early and indices 1, 2 and 3 all qualify. When a midpoint equals 5, keep that candidate and continue checking smaller indices for an earlier match."
   },
   "cs-queue": {
     "prompt": "A printer serves jobs in order. Jobs A, B and C arrive, two finish, D arrives, then one finishes. Which job is next? Enter its letter.",
@@ -287,11 +287,11 @@
     "explanation": "B must go to D, then E, then A. From A one more link reaches C."
   },
   "reproduce-bug": {
-    "prompt": "A fare should be €2 per trip. The machine always adds €1 to the final bill for any positive number of trips. What smallest positive trip count reproduces the defect?",
+    "prompt": "A ticket costs €2. A machine charges €4 for one ticket and €6 for two. To report the smallest positive failing input, what observed charge in euros should you record?",
     "acceptedAnswers": [
-      "1"
+      "4"
     ],
-    "explanation": "One trip is enough. Expect €2 and observe €3."
+    "explanation": "One ticket reproduces the defect. Record an expected price of €2 and an observed price of €4. The extra ticket is unnecessary."
   },
   "unit-tests": {
     "prompt": "A fee is €3 for each full hour plus €2 once per booking. Which expected integer result belongs in a unit test for four full hours?",
@@ -322,32 +322,32 @@
     "explanation": "The fix and its test share one purpose. The logo is unrelated."
   },
   "regression-tests": {
-    "prompt": "A discount used to fail only at exactly 50 units. For the most direct regression test, what quantity should you enter?",
+    "prompt": "Seats cost €2 each with €3 off for five or more. The old code only discounted orders above five. What price in euros should a test expect for the failing order size?",
     "acceptedAnswers": [
-      "50"
+      "7"
     ],
-    "explanation": "Use the original triggering value so removing the fix causes the test to fail."
+    "explanation": "Exactly five seats trigger the old bug. The correct bill is 5 × €2 − €3 = €7. The old code charged €10, so this test will detect the same mistake if it returns."
   },
   "eng-linear": {
-    "prompt": "Two branch currents sum to 12 mA. The first exceeds twice the second by 3 mA. Find the first in mA.",
+    "prompt": "Two parcels together weigh 12 kg. The first weighs 3 kg more than twice the second. Find the first mass in kg.",
     "acceptedAnswers": [
       "9"
     ],
-    "explanation": "Subtracting the second relation from the sum gives three times the second current equal to 9 mA. The first is 12 − 3."
+    "explanation": "Let x and y be the masses in kg. Subtract x − 2y = 3 from x + y = 12 to get 3y = 9. Then y = 3 and x = 9. Check that 9 = 2 × 3 + 3."
   },
   "eng-dot": {
-    "prompt": "A velocity (5, −10) m/s is measured along unit direction (0.6, 0.8). Find the signed reading in m/s.",
+    "prompt": "A vector has components (5, −10). What is its signed scalar projection onto the unit vector (0.6, 0.8)?",
     "acceptedAnswers": [
       "-5"
     ],
-    "explanation": "The scalar projection is 5 × 0.6 − 10 × 0.8 = −5. The negative sign indicates motion against the chosen direction."
+    "explanation": "Take the dot product. The sum 5 × 0.6 − 10 × 0.8 gives −5. The component points against the chosen direction."
   },
   "eng-rate": {
-    "prompt": "Charge follows Q(t) = 2t³ − 3t coulombs with t in seconds. Find the instantaneous rate in C/s at t = 2.",
+    "prompt": "The amount of water in a tank is V(t) = 2t³ − 3t + 20 litres, with t in seconds. Find the instantaneous rate in L/s at t = 2.",
     "acceptedAnswers": [
       "21"
     ],
-    "explanation": "Differentiating gives 6t² − 3. At 2 seconds this gives 24 − 3 = 21."
+    "explanation": "Differentiate each term to get 6t² − 3. At 2 seconds this gives 24 − 3 = 21 L/s. The positive rate means the tank is filling."
   },
   "eng-area": {
     "prompt": "A pump delivers 5 L/s for 3 seconds, then drains 2 L/s for 4 seconds. Find the net change in litres.",
@@ -364,32 +364,32 @@
     "explanation": "The gap to equilibrium halves from 80 to 40. Another minute leaves a gap of 20 above 10."
   },
   "eng-complex": {
-    "prompt": "A complex gain is (3 + 4i)/(1 + i). What is its imaginary part? Give a decimal.",
+    "prompt": "A complex ratio is (3 + 4j)/(1 + j), with j² = −1. What is its imaginary part? Give a decimal.",
     "acceptedAnswers": [
       "0.5"
     ],
-    "explanation": "Multiplying by the conjugate gives (7 + i)/2. The imaginary coefficient is 0.5."
+    "explanation": "Multiply numerator and denominator by 1 − j. This gives (7 + j)/2. The imaginary part is the real coefficient of j, which is 0.5."
   },
   "eng-phase": {
-    "prompt": "A signal of period 8 ms reaches a peak 1 ms after a reference peak. Give the magnitude of the phase lag in degrees.",
+    "prompt": "Two sinusoids share a period of 8 ms. One peaks 1 ms after the corresponding peak of the other. Find the magnitude of the smaller phase difference in degrees.",
     "acceptedAnswers": [
       "45"
     ],
-    "explanation": "One eighth of a cycle is 360° divided by 8."
+    "explanation": "The shift is one eighth of a cycle. Multiply 1/8 by 360° to get 45°."
   },
   "eng-harmonic": {
-    "prompt": "At a particular instant x = 3 for a pure sinusoid of angular frequency 4 rad/s with no offset. What is its second derivative at that instant?",
+    "prompt": "A displacement x(t) is a pure sinusoid with zero offset and angular frequency 4 rad/s. At the instant x = 3 cm, what is the second derivative in cm/s²?",
     "acceptedAnswers": [
       "-48"
     ],
-    "explanation": "Twice differentiating gives x″ = −ω²x. Substitute −16 × 3."
+    "explanation": "Two differentiations multiply the complex amplitude by (4j)² = −16. Thus x″ = −16x and the instantaneous result is −48 cm/s²."
   },
   "ap-motion": {
-    "prompt": "A cart starts at 2 m/s and its velocity rises linearly to 8 m/s in 3 seconds. Find the displacement in metres.",
+    "prompt": "The position of a cart in metres is x(t) = 20 + 2t − t², with time in seconds. Find its signed velocity at t = 3 s in m/s.",
     "acceptedAnswers": [
-      "15"
+      "-4"
     ],
-    "explanation": "The mean velocity on this linear segment is 5 m/s. Multiply by 3 seconds."
+    "explanation": "Differentiate position to get v(t) = 2 − 2t. Substitution gives −4 m/s. The position is still positive, but the cart moves toward smaller x."
   },
   "ap-force": {
     "prompt": "A 4 kg cart accelerates right at 3 m/s² despite a 5 N force to the left. What rightward applied force in N is required if those are the only horizontal forces?",
@@ -427,18 +427,18 @@
     "explanation": "At critical damping b = 2√(mk) = 2√36 = 12."
   },
   "em-field": {
-    "prompt": "A charge of −2 µC experiences a rightward force of 6 mN. Take right as positive. Find the signed electric field in N/C.",
+    "prompt": "A test charge of −2 µC experiences an electric force of 6 mN to the right. Take right as positive. Find the signed electric field in N/C.",
     "acceptedAnswers": [
       "-3000"
     ],
-    "explanation": "Divide the signed force by the negative charge. The field points left."
+    "explanation": "Divide the force by the signed charge. The ratio (6 × 10⁻³)/(−2 × 10⁻⁶) gives −3000 N/C. The field points opposite to the force on a negative charge."
   },
   "em-voltage": {
-    "prompt": "A positive charge of 3 C loses 12 J of electric potential energy. What is final minus initial potential in volts?",
+    "prompt": "A charge of +3 C loses 12 J of electric potential energy in a static field. Find the final potential minus the initial potential in volts.",
     "acceptedAnswers": [
       "-4"
     ],
-    "explanation": "The change in potential is −12 J divided by 3 C."
+    "explanation": "The potential energy change is −12 J. Divide by the signed charge +3 C to obtain −4 V."
   },
   "em-current": {
     "prompt": "A contact carries 3 mA forward for 6 ms and 2 mA backward for 4 ms. Find net forward charge in µC.",
@@ -448,25 +448,25 @@
     "explanation": "Multiplying mA by ms gives µC. Subtract the reverse contribution from 18 to obtain 10."
   },
   "em-cap": {
-    "prompt": "A 5 µF capacitor starts at 1 V. A constant 2 mA enters its positive terminal for 10 ms. What is its final voltage in V?",
+    "prompt": "An ideal 5 µF capacitor starts at 1 V. A constant 2 mA enters its positive terminal for 10 ms. What is its final voltage in V?",
     "acceptedAnswers": [
       "5"
     ],
-    "explanation": "20 µC raises the voltage by 4 V. Add the initial 1 V."
+    "explanation": "The charge added is 2 mA × 10 ms = 20 µC. Divide by 5 µF to get a rise of 4 V. Adding the initial 1 V gives 5 V."
   },
   "em-flux": {
-    "prompt": "Flux per turn falls linearly from 8 to 2 mWb over 30 ms in a 40-turn coil. With the positive orientation set by the flux normal, what is the signed induced emf in V?",
+    "prompt": "In a 40-turn coil, signed flux per turn falls linearly from 8 mWb to 2 mWb in 30 ms. Pair winding direction and flux normal by the right-hand rule. Find the signed induced emf in V.",
     "acceptedAnswers": [
       "8"
     ],
-    "explanation": "The signed flux rate is −0.2 Wb/s. Multiply by −40 to obtain +8 V."
+    "explanation": "The signed rate per turn is (2 − 8) mWb / 30 ms = −0.2 Wb/s. Faraday’s law gives −40 × (−0.2) = +8 V."
   },
   "em-coil": {
-    "prompt": "Current entering the positive terminal of a 20 mH inductor falls linearly from 4 A to 1 A in 10 ms. Find the signed voltage in V.",
+    "prompt": "Current entering the positive reference terminal of an ideal 20 mH inductor falls linearly from 4 A to 1 A in 10 ms. Find the signed voltage in V.",
     "acceptedAnswers": [
       "-6"
     ],
-    "explanation": "The slope is −300 A/s. Multiply by 0.020 H."
+    "explanation": "With the given references, v = L di/dt. The slope is (1 − 4)/0.010 = −300 A/s. Multiplying by 0.020 H gives −6 V."
   },
   "em-storage": {
     "prompt": "An ideal 2 mH inductor carries 3 A. How much energy in mJ could it transfer to an initially empty capacitor with no losses?",
@@ -483,11 +483,11 @@
     "explanation": "The resistance is 500 Ω. Divide 4 V by 500 Ω to obtain 8 mA."
   },
   "ee-node": {
-    "prompt": "A node receives 12 mA. Two outgoing branches carry 7 and 9 mA. Reference the remaining current outward. Find its signed value in mA.",
+    "prompt": "A node has four branches and stores no charge. One branch supplies 12 mA. Two carry 7 and 9 mA away. Reference the fourth current outward. Find its signed value in mA.",
     "acceptedAnswers": [
       "-4"
     ],
-    "explanation": "The outgoing sum is 16 + i. Setting it equal to 12 gives i = −4 mA, an inward flow."
+    "explanation": "With currents in mA, balance gives 12 = 7 + 9 + i. Thus i = −4 mA, so this branch actually brings 4 mA into the node."
   },
   "ee-loop": {
     "prompt": "A loop has a 15 V rise, a 4 V opposing source and a 3 V resistor drop. What remaining drop in volts balances the loop?",
@@ -525,11 +525,11 @@
     "explanation": "The meter halves the lower resistance to 1.5 kΩ. The new ratio is 1.5/4.5."
   },
   "ee-nodal": {
-    "prompt": "A node connects through equal 1 kΩ resistors to 9 V, 3 V and ground. No other branches exist. Find its voltage in V.",
+    "prompt": "A node connects through equal 1 kΩ resistors to points at 9 V, 3 V and ground. There are no other branches. Find the node voltage in V.",
     "acceptedAnswers": [
       "4"
     ],
-    "explanation": "Zero net current means 3V − 9 − 3 = 0. With equal conductances the node is at the average potential."
+    "explanation": "Write x for the node voltage in volts. In mA, the outgoing currents are x − 9, x − 3 and x. Their sum must vanish, giving 3x = 12 and x = 4."
   },
   "ee-port": {
     "prompt": "A linear source has 12 V open circuit and delivers 8 V into 4 Ω. Find its series resistance in Ω.",
@@ -539,11 +539,11 @@
     "explanation": "Load current is 2 A. A 4 V internal drop at 2 A implies 2 Ω."
   },
   "ee-rc": {
-    "prompt": "A 5 V step drives a 2 kΩ resistor followed by 2 kΩ to ground. A 100 µF capacitor parallels the lower resistor. Find the time constant in ms.",
+    "prompt": "An ideal 5 V step drives a 2 kΩ resistor followed by 2 kΩ to ground. A 100 µF capacitor is in parallel with the lower resistor. Find the time constant in ms.",
     "acceptedAnswers": [
       "100"
     ],
-    "explanation": "Suppress the source. Both resistors now appear in parallel, giving 1 kΩ. Multiply by 100 µF."
+    "explanation": "Replace the ideal voltage source with a short circuit to find the resistance seen by the capacitor. The two 2 kΩ resistors are now in parallel, giving 1 kΩ. The product 1 kΩ × 100 µF is 100 ms."
   },
   "ee-rl": {
     "prompt": "A 60 mH ideal coil discharges through 3 Ω in series with 2 Ω. Find the decay time constant in ms.",
@@ -560,18 +560,18 @@
     "explanation": "Set R/(2L) equal to 1/√(LC). Then R = 2√(L/C) = 20 Ω."
   },
   "ee-impedance": {
-    "prompt": "A series network has impedance 6 − 8j Ω. With 20 V RMS applied, find the RMS current magnitude in A.",
+    "prompt": "A network has impedance (6 − 8j) Ω at the applied frequency. A sinusoidal voltage with peak amplitude 20 V drives it. Find the peak current in A in steady state.",
     "acceptedAnswers": [
       "2"
     ],
-    "explanation": "The impedance magnitude is √(36+64) = 10 Ω. Divide the RMS voltage by 10 Ω."
+    "explanation": "The impedance magnitude is √(6² + 8²) = 10 Ω. Divide the peak voltage of 20 V by 10 Ω to obtain a peak current of 2 A."
   },
   "ee-series-ac": {
-    "prompt": "A series circuit resonates at 600 Hz. Only the capacitance is multiplied by nine. Find the new resonance in Hz.",
+    "prompt": "A series RLC circuit resonates at 600 Hz. Only the capacitance changes, increasing to nine times its original value. Find the new resonant frequency in Hz.",
     "acceptedAnswers": [
       "200"
     ],
-    "explanation": "Frequency is proportional to the inverse square root of capacitance. It falls by a factor of three."
+    "explanation": "The resonant frequency varies as 1/√(LC). Multiplying C by nine triples the denominator, so 600 Hz becomes 200 Hz."
   },
   "ee-real-power": {
     "prompt": "A single-phase sinusoidal load takes 5 A RMS from 120 V RMS at power factor 0.8. Find the real power in W.",
@@ -588,10 +588,422 @@
     "explanation": "The gain at cutoff is 0.5/√2. Multiplying by the input peak gives 1 V."
   },
   "ee-design": {
-    "prompt": "A sensor requires τ between 0.80 and 0.95 s inclusive. The nominal value is 0.90 s and the only tolerance is ±10% on C. By how many milliseconds does the worst case exceed the upper limit?",
+    "prompt": "An RC sensor with τ = RC requires τ between 0.80 s and 0.95 s inclusive. Nominal τ is 0.90 s and only C varies by ±10%. By how many milliseconds does the worst case exceed the upper limit?",
     "acceptedAnswers": [
       "40"
     ],
     "explanation": "The largest time constant is 0.99 s. The excess over 0.95 s is 0.04 s, or 40 ms."
+  },
+  "chem-atom": {
+    "prompt": "One isotope has 15 protons and 16 neutrons. Another isotope of the same element has mass number 33. How many neutrons does the second have?",
+    "acceptedAnswers": [
+      "18"
+    ],
+    "explanation": "Both have 15 protons. The second has 33 − 15 = 18 neutrons."
+  },
+  "chem-ion": {
+    "prompt": "An ion of mass number 35 has 18 neutrons. It carries charge −1 in units of e. How many electrons belong to it?",
+    "acceptedAnswers": [
+      "18"
+    ],
+    "explanation": "The nucleus contains 35 − 18 = 17 protons. One extra electron gives 18 electrons."
+  },
+  "chem-formula": {
+    "prompt": "A neutral solid has the simplest formula X₃Y₂. Each X ion has charge +2 in units of e. What signed charge does one Y ion carry in those units?",
+    "acceptedAnswers": [
+      "-3"
+    ],
+    "explanation": "The X ions contribute +6. Two Y ions must total −6, so each carries −3."
+  },
+  "chem-balance": {
+    "prompt": "In the smallest positive whole-number balance of Fe + O₂ → Fe₂O₃, what coefficient goes before Fe?",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "Six O atoms require three O₂ and two Fe₂O₃. Two copies of Fe₂O₃ need four Fe atoms."
+  },
+  "chem-mole": {
+    "prompt": "There are 2 mol of Al₂O₃ formula units in a model. Count both kinds of ions together. How many mol of individual ions are represented?",
+    "acceptedAnswers": [
+      "10"
+    ],
+    "explanation": "Each unit represents two aluminium ions and three oxygen ions. Multiply 2 mol by five."
+  },
+  "chem-mass": {
+    "prompt": "A record gives 34 g for 2 mol of NH₃ molecules. Use H = 1 g/mol. What atomic molar mass for N, in g/mol, is implied?",
+    "acceptedAnswers": [
+      "14"
+    ],
+    "explanation": "Each mole of NH₃ weighs 34/2 = 17 g. The three H contribute 3 g, leaving 14 g for one mole of N atoms."
+  },
+  "chem-ratio": {
+    "prompt": "A model uses 4 Al + 3 O₂ → 2 Al₂O₃. Start with 216 g Al and 144 g O₂. Use Al = 27 and O₂ = 32 g/mol. If the reaction goes to completion, how many grams of Al remain?",
+    "acceptedAnswers": [
+      "54"
+    ],
+    "explanation": "The starting amounts are 8 mol Al and 4.5 mol O₂. Oxygen allows only 4.5/3 = 1.5 groups. These use 6 mol Al, leaving 2 mol or 54 g."
+  },
+  "bio-cell": {
+    "prompt": "A route starts in the fluid outside two animal cells. It passes completely through the first, returns to the fluid, then ends inside the second. How many cell membrane crossings occur?",
+    "acceptedAnswers": [
+      "3",
+      "three"
+    ],
+    "explanation": "Entering and leaving the first cell accounts for two crossings. Entering the second adds one."
+  },
+  "bio-tissue": {
+    "prompt": "A description groups only the cells and surrounding material in a single protective lining. Give the one-word biological level between a cell and an organ.",
+    "acceptedAnswers": [
+      "tissue",
+      "a tissue",
+      "tissues"
+    ],
+    "explanation": "The lining is one organized group with a shared role. An organ would bring multiple tissues together."
+  },
+  "bio-membrane": {
+    "prompt": "A freely diffusing substance starts at 5 particles per unit of liquid inside a cell. Outside are 18 particles in 3 units. Give the initial net direction as inward or outward.",
+    "acceptedAnswers": [
+      "inward",
+      "inwards",
+      "in",
+      "into the cell",
+      "inside"
+    ],
+    "explanation": "Outside has 18 ÷ 3 = 6 particles per unit, above the 5 inside. Net movement is inward."
+  },
+  "bio-geometry": {
+    "prompt": "A cube model has edge length 2. Liquid touches exactly four full faces. Give the exposed area per unit volume as a number.",
+    "acceptedAnswers": [
+      "2",
+      "2.0"
+    ],
+    "explanation": "Each face covers 2 × 2 = 4 square units. Four faces expose 16. The volume is 2 × 2 × 2 = 8, so the ratio is 16 ÷ 8 = 2."
+  },
+  "bio-exchange": {
+    "prompt": "Three identical folds each expose two faces of area 4. The concentration gap is 3, thickness 2 and material factor 1. Give the total steady diffusion rate as a number in model units per minute.",
+    "acceptedAnswers": [
+      "36",
+      "36.0"
+    ],
+    "explanation": "Six faces expose 6 × 4 = 24 area units. The rate is 24 × 3 ÷ 2 = 36 units per minute."
+  },
+  "bio-systems": {
+    "prompt": "A model fish needs at least 16 oxygen units per minute. Gill and muscle capacities are each 20 but blood carries at most 12. By how many units per minute must blood capacity increase at minimum?",
+    "acceptedAnswers": [
+      "4",
+      "4.0",
+      "four"
+    ],
+    "explanation": "The other stages can pass 16. Blood capacity alone falls short by 16 − 12 = 4 units per minute."
+  },
+  "bio-homeostasis": {
+    "prompt": "In a model animal, a rise in internal temperature triggers a response that increases heat loss. Give the sign of the feedback as positive or negative.",
+    "acceptedAnswers": [
+      "negative",
+      "negative feedback",
+      "negative feedback loop"
+    ],
+    "explanation": "The heat loss tends to lower temperature, opposing the rise that triggered it."
+  },
+  "med-pulse": {
+    "prompt": "A heart beats 48 times in 40 seconds. Each beat produces one pulse wave. An artery trace misses two waves and adds none during that interval. What pulse rate does the trace show per minute?",
+    "acceptedAnswers": [
+      "69"
+    ],
+    "explanation": "Only 46 waves appear. Scaling the observed count to one minute gives 46 × 60 / 40 = 69."
+  },
+  "med-output": {
+    "prompt": "The left ventricle delivers 1.8 L during a 20-second window containing 24 beats. Find the mean stroke volume in mL.",
+    "acceptedAnswers": [
+      "75"
+    ],
+    "explanation": "The volume and beat count refer to the same window. Divide 1,800 mL by 24 beats to obtain 75 mL per beat."
+  },
+  "med-flow": {
+    "prompt": "A model averages 80 bpm and 75 mL per beat. The body circuit has mean pressures of 100 mmHg in and 10 mmHg out. Find resistance in mmHg per L/min.",
+    "acceptedAnswers": [
+      "15"
+    ],
+    "explanation": "The output is 80 × 75 = 6,000 mL/min or 6 L/min. Divide the 90 mmHg pressure drop by 6 L/min to get 15."
+  },
+  "med-regulation": {
+    "prompt": "Mean inlet pressure drops from 100 to 76 mmHg. After a response it reads 94 mmHg. What percentage of the original drop has been reversed? Enter a number without the percent sign.",
+    "acceptedAnswers": [
+      "75"
+    ],
+    "explanation": "The original drop was 24 mmHg. The recovery was 18 mmHg. The fraction restored is 18/24, or 75%."
+  },
+  "med-groups": {
+    "prompt": "A copied register contains 45 marked entries, exactly 15% of the copy. How many unmarked entries does the copy contain?",
+    "acceptedAnswers": [
+      "255"
+    ],
+    "explanation": "If 45 is 15% of the whole, the total is 45 / 0.15 = 300. Removing the 45 marked entries leaves 255."
+  },
+  "med-accuracy": {
+    "prompt": "A register contains 900 entries and 20% have a feature. In the group without it, specificity is 95%. How many false positives are there?",
+    "acceptedAnswers": [
+      "36"
+    ],
+    "explanation": "There are 900 × 0.80 = 720 entries without the feature. Their false alarm share is 5%, giving 720 × 0.05 = 36."
+  },
+  "med-prediction": {
+    "prompt": "A screen flags 120 recordings. PPV is 65%. How many flagged recordings lack the reference feature?",
+    "acceptedAnswers": [
+      "42"
+    ],
+    "explanation": "The 65% correct share gives 78 true positives. Subtract from 120 flags to obtain 42 false positives."
+  },
+  "measure-scale": {
+    "prompt": "A surface covers 0.016 m². Give its area in cm² as a number.",
+    "acceptedAnswers": [
+      "160"
+    ],
+    "explanation": "Both length factors change by 100. Multiply 0.016 by 10,000 to obtain 160 cm²."
+  },
+  "measure-center": {
+    "prompt": "One delay of 50 ms joins four delays with mean 0.025 s. Give the new mean in ms as a number.",
+    "acceptedAnswers": [
+      "30"
+    ],
+    "explanation": "The four delays total 4 × 25 = 100 ms. Add 50 and divide the result by five."
+  },
+  "measure-spread": {
+    "prompt": "Three distances are 11, 17 and 23 mm. Give the sample standard deviation in mm as a number.",
+    "acceptedAnswers": [
+      "6"
+    ],
+    "explanation": "The mean is 17. Squaring the deviations gives 36 + 0 + 36 = 72. Divide by two and take the square root."
+  },
+  "measure-bias": {
+    "prompt": "An exact 250 g reference gives 246, 248 and 247 g. Assuming constant bias, correct a display of 312 g. Enter grams as a number.",
+    "acceptedAnswers": [
+      "315"
+    ],
+    "explanation": "The average 247 g is 3 g low. Add 3 g to the new reading."
+  },
+  "measure-precision": {
+    "prompt": "Independent readings of a fixed length have estimated spread s = 5 mm. Holding this estimate fixed, how many readings in total give a predicted standard error no greater than 1.5 mm? Enter the smallest whole count.",
+    "acceptedAnswers": [
+      "12"
+    ],
+    "explanation": "Require n ≥ (5/1.5)² = 100/9. Eleven falls short, so round up to twelve."
+  },
+  "measure-calibrate": {
+    "prompt": "A linear display gives 10 marks at 1 cm and 26 marks at 5 cm. A new reading is 18 marks. Enter the length in cm as a number.",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "The gain is 16/4 = 4 marks per cm. The offset is 10 − 4 = 6 marks. Then (18 − 6)/4 = 3 cm."
+  },
+  "measure-combine": {
+    "prompt": "Two independent groups of nine readings of separate lengths have sample standard deviations 18 and 24 marks. Gain is exactly 5 marks per cm and the offset is shared. Enter the estimated standard uncertainty of the length difference in cm as a number.",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "The mean errors have estimated spreads 6 and 8 marks. The shared offset cancels. Combine to get √(36 + 64) = 10 marks and divide by 5 marks per cm."
+  },
+  "calc-secant": {
+    "prompt": "For f(x) = x², one endpoint has x = 2 and the other has x = b with b ≠ 2. The secant slope is 9. Find b.",
+    "acceptedAnswers": [
+      "7"
+    ],
+    "explanation": "Factor b² − 4 as (b − 2)(b + 2). The slope is b + 2 = 9, so b = 7."
+  },
+  "calc-limit": {
+    "prompt": "For f(x) = 8 − 5x, find the largest radius δ such that 0 < |x − 1| < δ guarantees |f(x) − 3| < 2. Give a decimal.",
+    "acceptedAnswers": [
+      "0.4"
+    ],
+    "explanation": "The error is 5|x − 1|. A radius of 2/5 works. Any larger radius includes x = 1.4, where the error equals 2."
+  },
+  "calc-continuity": {
+    "prompt": "A function equals x² + k for x < 2 and 3x + 5 for x ≥ 2. Find the value of k that makes the join continuous.",
+    "acceptedAnswers": [
+      "7"
+    ],
+    "explanation": "At two the left approaches 4 + k. The right approaches 11 and gives that value at two. Thus k = 7."
+  },
+  "calc-derivative": {
+    "prompt": "A graph has f(1) = 5. Its tangent there also passes through (4, −7). What is f′(1)?",
+    "acceptedAnswers": [
+      "-4"
+    ],
+    "explanation": "The tangent slope is (−7 − 5)/(4 − 1) = −12/3 = −4."
+  },
+  "calc-differentiability": {
+    "prompt": "For x < 0 let f(x) = 5x + x². For x ≥ 0 let f(x) = kx − x². What k gives a derivative at zero?",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "Both pieces meet at zero. The quotients are 5 + h on the left and k − h on the right, so k = 5."
+  },
+  "calc-integral": {
+    "prompt": "A partition of [0, 5] has cuts at 1 and 3. Use the left endpoint of each piece to estimate the integral of f(x) = 2x − 1. Give the signed sum.",
+    "acceptedAnswers": [
+      "11"
+    ],
+    "explanation": "The widths are 1, 2, 2. The heights are −1, 1, 5. Their products sum to −1 + 2 + 10 = 11."
+  },
+  "calc-fundamental": {
+    "prompt": "For continuous f, A(x) = ∫₁ˣ f(t) dt. Suppose A(x) = x² − 3x + 2. What is f(4)?",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "The theorem gives f(x) = A′(x) = 2x − 3. At x = 4 this is 8 − 3 = 5."
+  },
+  "la-combinations": {
+    "prompt": "A cursor starts with a horizontal coordinate of 7. It moves by 4(−1, 2) − 2(3, 0). Give the final horizontal coordinate.",
+    "acceptedAnswers": [
+      "-3",
+      "−3"
+    ],
+    "explanation": "The horizontal change is 4(−1) − 2(3) = −10. Adding it to 7 gives −3."
+  },
+  "la-span": {
+    "prompt": "The target (12, h) lies in the span of (2, 3) and (−4, −6). Find h.",
+    "acceptedAnswers": [
+      "18"
+    ],
+    "explanation": "Both arrows are multiples of (2, 3). Setting the first entry to 12 requires the total multiple to be 6. The second entry is 6 × 3 = 18."
+  },
+  "la-independence": {
+    "prompt": "Two moves satisfy 2u + v = (0, 0). Rewrite 5u + 3v with weight 1 on u by subtracting twice that relation. What is the new weight on v?",
+    "acceptedAnswers": [
+      "1"
+    ],
+    "explanation": "Subtract 2(2u + v) to obtain u + v. Both expressions produce the same vector."
+  },
+  "la-maps": {
+    "prompt": "For T(x, y) = (x + cy, y), T(0, 1) = (−4, 1). If T is linear, what is the first entry of T(2, 3)?",
+    "acceptedAnswers": [
+      "-10",
+      "−10"
+    ],
+    "explanation": "The test gives c = −4. Use 2 + 3(−4) = −10."
+  },
+  "la-columns": {
+    "prompt": "A linear map sends (1, 0) to (1, 2) and (2, 3) to (8, 19). What is the lower entry of its second column?",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "The lower entry of the first column contributes 2 × 2 = 4. The remaining 19 − 4 = 15 is three times the unknown entry, giving 5."
+  },
+  "la-kernel": {
+    "prompt": "A linear encoder has kernel consisting of all (3t, −t) for real t. It records (4, 2) and (x, −1) identically. Find x.",
+    "acceptedAnswers": [
+      "13"
+    ],
+    "explanation": "The change in the second coordinate is −3, so −t = −3 and t = 3. Add 3t = 9 to 4, giving 13."
+  },
+  "la-inverse": {
+    "prompt": "For which number c does the encoder T(x, y) = (3x − y, cx + 2y) fail to have an inverse?",
+    "acceptedAnswers": [
+      "-6",
+      "−6"
+    ],
+    "explanation": "Add twice the first output to the second. The result is (c + 6)x. At c = −6 the second output equals −2 times the first. Otherwise recover x by division and then y from the first output."
+  },
+  "disc-statements": {
+    "prompt": "A lock opens when (A ∧ B) ∨ C is true. Each letter can independently be true or false. How many different truth table rows open the lock?",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "With C true, all four combinations of A and B work. With C false, only the row with A and B both true works."
+  },
+  "disc-sets": {
+    "prompt": "For A = {1,2,4,8}, B = {1,3,8} and C = {2,3}, give the cardinality of (A ∪ B) ∖ C.",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "The union is {1,2,3,4,8}. Removing 2 and 3 leaves {1,4,8}."
+  },
+  "disc-implication": {
+    "prompt": "For independently varying P and Q, how many rows of their truth table make P → Q and Q → P agree?",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "Both are true when the two inputs match. In either mixed row one implication fails and the other holds."
+  },
+  "disc-quantifiers": {
+    "prompt": "For x and y in {0,1,2,3}, how many choices of x make ∀y (x + y ≥ 2) true?",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "The smallest possible y is 0. Passing that case requires x ≥ 2 and also guarantees success for larger y. The choices are 2 and 3."
+  },
+  "disc-proof": {
+    "prompt": "Find the least positive integer n that disproves “If n is even then n² is at least 10”.",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "The first positive integer is odd, so it cannot violate the implication. At 2 the square is 4, below 10."
+  },
+  "disc-counting": {
+    "prompt": "Seven lockers are available. Two different students each get one locker and cannot share. Exactly one student must get locker 1. How many assignments meet the rule?",
+    "acceptedAnswers": [
+      "12"
+    ],
+    "explanation": "There are two choices for who receives locker 1. The other student has six remaining choices. Every assignment determines one such pair, so the count is 2·6 = 12."
+  },
+  "disc-induction": {
+    "prompt": "A₀ = 2 and Aₙ₊₁ = 4Aₙ + 3. Find the constant c in Aₙ = c·4^n − 1. Enter only c.",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "At zero, 2 = c − 1 gives c = 3. For arbitrary k, substituting the proposed formula gives 4(3·4^k − 1) + 3 = 3·4^(k+1) − 1, verifying the inductive step."
+  },
+  "anat-position": {
+    "prompt": "On an unmirrored front drawing, a dot is on the viewer’s left. A second dot is closer to the midline on that side. Give the subject’s side for the second dot, left or right.",
+    "acceptedAnswers": [
+      "right"
+    ],
+    "explanation": "The front view reverses the viewer’s left and right relative to the subject. Moving toward the midline without crossing it keeps the second dot on the subject’s right."
+  },
+  "anat-planes": {
+    "prompt": "A drawing contains one side of the body in profile. The section separates left from right exactly along the midline. Give the most specific plane name.",
+    "acceptedAnswers": [
+      "midsagittal",
+      "midsagittal plane",
+      "median",
+      "median plane",
+      "mid-sagittal",
+      "mid-sagittal plane"
+    ],
+    "explanation": "The profile indicates a sagittal section. Passing along the midline makes it midsagittal, also called the median plane."
+  },
+  "anat-thorax": {
+    "prompt": "In a front view, a label points between the lungs but outside the heart’s sac. Which central chest compartment contains the label?",
+    "acceptedAnswers": [
+      "mediastinum",
+      "the mediastinum"
+    ],
+    "explanation": "The mediastinum includes the heart’s sac and other structures between the lung compartments. A point outside the sac can still be within this central compartment."
+  },
+  "anat-chambers": {
+    "prompt": "Blood enters the receiving chamber on the left of the heart and passes into the next chamber on that side. Name this second chamber.",
+    "acceptedAnswers": [
+      "left ventricle",
+      "the left ventricle"
+    ],
+    "explanation": "The left atrium receives the blood. It supplies the left ventricle, which pumps blood out toward the body."
+  },
+  "anat-circuits": {
+    "prompt": "A diagram omits the chamber between the pulmonary veins and the left ventricle. Supply the missing chamber’s full name.",
+    "acceptedAnswers": [
+      "left atrium",
+      "the left atrium"
+    ],
+    "explanation": "Pulmonary veins return from the lungs to the left atrium. This receiving chamber feeds the left ventricle."
+  },
+  "anat-valves": {
+    "prompt": "The left ventricle is at 82 pressure units, the aorta at 76 and the left atrium at 9. Which of the two left-sided valves opens in the one-way flap model?",
+    "acceptedAnswers": [
+      "aortic",
+      "aortic valve",
+      "the aortic valve",
+      "aortic semilunar valve"
+    ],
+    "explanation": "The left ventricle has higher pressure than the aorta, opening the aortic valve. Its pressure also exceeds that in the atrium, keeping the mitral valve closed."
   }
 }

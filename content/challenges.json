@@ -1,0 +1,1036 @@
+{
+  "computer-science": {
+    "entry": "Reading short instructions and whole-number arithmetic. No previous programming experience.",
+    "glossary": "cs-concepts.json",
+    "challenges": [
+      {
+        "title": "Keep a robot inside its lane",
+        "task": "A robot starts at 1 on a lane numbered 0 to 4. For each of the moves [2, 2, -3, -1], accept the move only if the new position stays on the lane. Trace the positions after each attempt. Write a Python loop that prints the attempt number, starting at 1, and the position. Which test would catch a mistaken strict lower bound?",
+        "targets": {
+          "compound-branches": [
+            "comparisons"
+          ],
+          "range-loops": [
+            "lists"
+          ],
+          "tracing": [
+            "conditionals"
+          ]
+        },
+        "checks": [
+          "The positions after attempts 1 to 4 are 3, 3, 0, 0. Reject an invalid move without changing the saved position.",
+          "One implementation visits i in range(len(moves)), computes candidate = position + moves[i], updates only when candidate >= 0 and candidate <= 4, then prints i + 1 and position outside the condition.",
+          "From 3 a move of −3 must reach 0. Using 0 < candidate incorrectly leaves the robot at 3. Check the upper endpoint separately."
+        ]
+      },
+      {
+        "title": "Repair a changing snapshot",
+        "task": "A timetable stores routes = {'A': [8, 12]}. A program saves before = routes['A'] and appends 17 to the list in routes. Predict before. Write a function that adds a departure and returns a snapshot of the previous times. Create the route if it was missing. What would change if a time were itself a list?",
+        "targets": {
+          "list-aliases": [
+            "list-updates",
+            "list-slices"
+          ],
+          "key-membership": [
+            "dictionaries"
+          ],
+          "parameters": [
+            "functions"
+          ],
+          "return-values": [
+            "functions"
+          ]
+        },
+        "checks": [
+          "Both names reach the same list, so before reads [8, 12, 17]. The assignment copied a reference.",
+          "If the key is absent, create an empty list for it. Take before = routes[key][:] before appending. The first call for a new key should return an empty list.",
+          "A slice copies only the outer list. Mutating a nested time through one copy will still affect the other. Test this separately from appending a new entry."
+        ]
+      },
+      {
+        "title": "Audit a station log",
+        "task": "A text file contains one passenger count per line. Its four lines are 3, a blank line, −2 (written -2), and 0. Write a Python module that reports the sum of valid nonnegative counts and the one-based line numbers of rejected rows to a separate file. Import the counting function into a test without writing a report. What happens if every line is rejected?",
+        "targets": {
+          "capstone-python": [
+            "exceptions",
+            "file-lines",
+            "decompose-functions"
+          ],
+          "modules": [
+            "functions"
+          ],
+          "write-text": [
+            "text-files"
+          ]
+        },
+        "checks": [
+          "Expect a total of 3 and rejected lines 2 and 3. Zero is valid. Increment the line number even for malformed input.",
+          "Separate counting from file access. Catch ValueError around integer conversion, then reject negative values explicitly. Importing runs top-level statements. Have the calling script invoke the report writer.",
+          "For entirely invalid input return zero and all rejected line numbers. Test empty input too. It has the same total and an empty rejection list."
+        ]
+      },
+      {
+        "title": "Find a route under two cost models",
+        "task": "A shuttle serves five stops. Encode them using the shortest possible equal-length bit strings and reject unused codes even when a rider has a pass. A ride requires a valid code and either a ticket or a pass. Directed rides are A→B, A→C, B→D, C→D and D→E. Trace a queue search from A, visiting B before C. Then add A→E. If that ride takes 12 minutes and all others take 3 minutes, which route wins by rides and which by time?",
+        "targets": {
+          "cs-bits": [],
+          "cs-logic": [
+            "booleans"
+          ],
+          "cs-bfs": [
+            "cs-queue",
+            "cs-cost"
+          ]
+        },
+        "checks": [
+          "Use three bits. Five of eight codes are assigned. Test valid AND (ticket OR pass) with an unused code and a valid pass.",
+          "Mark each stop when enqueuing it. Before adding the direct ride, the queue after expanding each stop is [B,C], [C,D], [D], [E], []. Discovering D twice must not enqueue it twice.",
+          "The direct ride wins by ride count. Either three-ride route takes 9 minutes, faster than 12. A queue ordered by hop count cannot certify a minimum time when edge costs differ."
+        ]
+      },
+      {
+        "title": "Catch a search regression",
+        "task": "A function should return the first zero-based index with value at least x in a nondecreasing list, or its length. A change moves the lower bound right when the middle value equals x. Find the smallest failing test. Repair the algorithm, justify its stopping rule, and propose two focused commits that let a reviewer reproduce the fault.",
+        "targets": {
+          "cs-search": [
+            "cs-proof",
+            "cs-cost"
+          ],
+          "boundary-cases": [
+            "unit-tests"
+          ],
+          "small-commits": [
+            "version-control"
+          ],
+          "regression-tests": [
+            "reproduce-bug"
+          ]
+        },
+        "checks": [
+          "For [4] and x = 4 the faulty search returns 1 instead of 0. Test the empty list, repeated matches and an absent value beyond the end.",
+          "Maintain a half-open search interval. Entries before lo fail and those at or beyond hi qualify. Start with lo = 0 and hi = len(a). While lo < hi, take mid = (lo + hi) // 2. Set lo = mid + 1 if a[mid] < x, otherwise set hi = mid. Return lo.",
+          "Each step shrinks the gap by at least half, up to rounding. A logarithmic number of comparisons suffices. Record the failing test first, then the minimal fix and a passing run."
+        ]
+      },
+      {
+        "title": "The rover that must revisit a room",
+        "task": "A rover starts in room 0 with its lamp off. Each move follows one directed edge. Entering room 2 flips the lamp. The rover can enter room 3 only with its lamp on. The map has edges 0 → 1, 1 → 2, 2 → 1 and 1 → 3. A breadth-first search marks each room on first discovery and refuses to enqueue it again. It reports room 3 unreachable. The initial queue contains 0 and `d = {0: 0}`.",
+        "targets": {
+          "cs-bits": [],
+          "cs-bfs": [
+            "cs-queue",
+            "cs-cost",
+            "key-membership"
+          ],
+          "loops": [
+            "lists"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Find a shortest legal route to room 3. Which necessary move does the planner discard, and why?",
+            "solution": "Take 0 → 1 → 2 → 1 → 3. On the first visit to 1 the lamp is off. Entering 2 turns it on, but the planner rejects 2 → 1 because room 1 is marked. Four moves are necessary because only room 2 switches the lamp and its only exit leads back to 1."
+          },
+          {
+            "prompt": "For five rooms numbered 0 through 4, how many bits must a fixed-width code for room and lamp use? Prove your minimum.",
+            "solution": "Use 2r + b, with b = 0 for off and 1 for on. Each room has a distinct even code and the following odd code. Ten possible pairs require four bits because three bits provide only eight codes and four provide sixteen."
+          },
+          {
+            "prompt": "Expand dequeued code s = 2r + b (room r, lamp bit b) in Python using outgoing lists `edges`, distances `d` and `q.append`.",
+            "solution": "`//` gives the quotient and `%` the remainder.\n\nr = s // 2\nb = s % 2\nfor v in edges[r]:\n    if v != 3 or b == 1:\n        new = b\n        if v == 2:\n            new = 1 - b\n        t = 2 * v + new\n        if t not in d:\n            d[t] = d[s] + 1\n            q.append(t)"
+          },
+          {
+            "prompt": "For any map with V rooms and E edges, justify shortest distances, termination and worst-case time and extra space. Assume constant-time queue and dictionary operations.",
+            "solution": "Room and lamp determine all legal moves. The queue processes distances in order because each expansion appends successors one step farther behind the current layer. A shorter route would have discovered the state earlier. Marking on insertion limits expansions to 2V and edge checks to 2E, ensuring termination. Fully reachable maps attain worst-case time Θ(V + E) and extra space Θ(V)."
+          }
+        ]
+      }
+    ]
+  },
+  "engineering-math": {
+    "entry": "School algebra, basic trigonometry, and SI prefixes.",
+    "glossary": "engineering/concepts.json",
+    "challenges": [
+      {
+        "title": "Recover a hidden vector",
+        "task": "Two channels report x + y = 7 and 2x − y = 2. Recover the vector and its signed projection onto the unit direction (−4/5, 3/5). An engineer replaces the second channel with 2x + 2y = 14. Which quantity can still be recovered uniquely?",
+        "targets": {
+          "eng-linear": [],
+          "eng-dot": []
+        },
+        "checks": [
+          "Add the original equations to obtain 3x = 9. The vector (3, 4) satisfies both.",
+          "The signed projection is −12/5 + 12/5 = 0. The direction is perpendicular to the recovered vector.",
+          "The replacement constrains only the sum. Both (3, 4) and (7, 0) satisfy it but their projections differ. Neither component nor the requested projection is unique."
+        ]
+      },
+      {
+        "title": "Separate drift from oscillation",
+        "task": "A reading in volts follows v(t) = 4 exp(−t/2) + 3 cos(2t) for time in seconds. Write the oscillation using the real part of a complex exponential. Predict the initial slope and the signed area of each term over the first full oscillation. Would doubling the angular frequency double that area?",
+        "targets": {
+          "eng-harmonic": [
+            "eng-complex",
+            "eng-area"
+          ],
+          "eng-decay": [
+            "eng-rate"
+          ]
+        },
+        "checks": [
+          "The oscillation is the real part of 3 exp(j2t). Its period is π seconds. Differentiating gives −6 sin(2t), zero initially.",
+          "The exponential contributes −2 V/s initially. Its area over the first period is 8(1 − exp(−π/2)) V·s. The sinusoid integrates to zero over a full period.",
+          "At double angular frequency the period halves. The sinusoid still integrates to zero. The exponential now contributes 8(1 − exp(−π/4)) V·s."
+        ]
+      },
+      {
+        "title": "When two sensor readings tell you only one thing",
+        "task": "A sensor produces v(t) = A exp(−λt) + B sin(πt/3) volts for t ≥ 0. Use numerical values in seconds and volts, with λ = ln 2. The amplitudes A and B are unknown real numbers. A recorder reports M(d), the signed integral of v from d to d + 3, in V·s. Windows may overlap. Exact readings are M(0) = 11 and M(3) = −2. A separate check gives M(6) = 25/8.",
+        "targets": {
+          "eng-linear": [],
+          "eng-decay": [
+            "eng-rate"
+          ],
+          "eng-harmonic": [
+            "eng-phase",
+            "eng-area"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Let P and Q be the exponential and sinusoidal contributions to M(0). Derive both and M(d), integrating the sinusoid by phasor.",
+            "solution": "Divide the sine’s peak phasor −jB by jπ/3 to get −3B/π. An antiderivative is −A exp(−λt)/λ − (3B/π) cos(πt/3). Across three seconds the exponential falls to one eighth and the cosine reverses sign. Subtracting endpoint values gives P = 7A/(8λ), Q = 6B/π and M(d) = P exp(−λd) + Q cos(πd/3)."
+          },
+          {
+            "prompt": "Recover A and B using only the first two readings. Show why the result is unique and test the separate check.",
+            "solution": "P + Q = 11 and P/8 − Q = −2 give 9P/8 = 9. Thus P = 8 and Q = 3 uniquely. Both scale factors are nonzero, so A = 64 ln(2)/7 V and B = π/2 V. The predicted M(6) = 8/64 + 3 = 25/8 V·s agrees."
+          },
+          {
+            "prompt": "Keep only M(0) and one delayed reading M(d). Prove an exact condition for unique recovery. Exhibit two indistinguishable signals at d = 1.",
+            "solution": "Write r = exp(−λd) and c = cos(πd/3). Subtraction gives M(d) − rM(0) = (c − r)Q. If c ≠ r, this fixes Q and then P. Otherwise the delayed reading merely repeats a scaled sum. At d = 1 both factors are 1/2. The pairs (P,Q) = (8,3) and (11,0) both give 11 and 11/2 V·s."
+          },
+          {
+            "prompt": "With M(0) exact and delayed error at most 0.09 V·s, bound the worst B error sharply at d = 3 and near d = 1.",
+            "solution": "For g(d) = cos(πd/3) − exp(−λd) ≠ 0, delayed error ε shifts Q by ε/g(d). The sharp B error bound is 0.09π/(6|g(d)|) V, attained at |ε| = 0.09. At d = 3 this is π/75 V. Since g(1) = 0 but g′(1) = −π√3/6 + λ/2 < 0, nearby nonzero gaps approach zero. The bound diverges."
+          }
+        ]
+      }
+    ]
+  },
+  "physics-1": {
+    "entry": "SI units, school algebra and the mathematics on each prerequisite path.",
+    "glossary": "engineering/concepts.json",
+    "challenges": [
+      {
+        "title": "Test a motion sensor against energy",
+        "task": "A 2 kg cart moves along x(t) = 3t − t²/2 in SI units for 0 to 4 seconds. Infer the net force. A sensor reports 5 m travelled. Can that agree with the trace? Use work and kinetic energy to check your model, then explain which distance belongs in the work calculation.",
+        "targets": {
+          "ap-energy": [
+            "ap-motion",
+            "ap-work",
+            "ap-force"
+          ]
+        },
+        "checks": [
+          "The velocity is 3 − t and acceleration is −1 m/s². The net force is −2 N. Velocity changes sign at 3 s.",
+          "The cart moves out 4.5 m and back 0.5 m. The 5 m report can be correct even though displacement is 4 m.",
+          "The constant force does −8 J of work on the signed displacement. Kinetic energy falls from 9 J to 1 J, confirming the result. Using 5 m would incorrectly predict −10 J."
+        ]
+      },
+      {
+        "title": "Choose a damper for a scale",
+        "task": "A scale has an effective mass of 0.25 kg and stiffness of 16 N/m. It starts at rest 2 cm above equilibrium. Linear dampers of 2, 4 and 8 N·s/m are available. Choose the fastest non-oscillating return to equilibrium. Derive the initial acceleration and explain why it cannot distinguish the three dampers.",
+        "targets": {
+          "ap-damping": [
+            "ap-spring",
+            "ap-force"
+          ]
+        },
+        "checks": [
+          "With upward displacement positive, use 0.25x″ + bx′ + 16x = 0. At release x′ = 0, so acceleration is −1.28 m/s² for all three choices.",
+          "Critical damping is 2√(mk) = 4 N·s/m. The repeated root is −8 per second. The response from rest is 0.02(1 + 8t) exp(−8t) m.",
+          "The 2 N·s/m damper oscillates. At 8 N·s/m the slow root is about −2.14 per second. The critical choice avoids overshoot and settles faster."
+        ]
+      },
+      {
+        "title": "Can you trust the cart’s speed sensor?",
+        "task": "A 2 kg cart runs on a level track. Its only horizontal forces come from a spring, relaxed at x = 0, and a brake. Right is positive. Two calibration runs at x = +0.10 m give these exact readings. Moving right at 0.20 m/s, the acceleration is −0.60 m/s². Moving left at the same speed, it is −0.20 m/s². Assume a linear spring and viscous braking for the first three questions.",
+        "targets": {
+          "ap-force": [
+            "ap-motion"
+          ],
+          "ap-damping": [
+            "ap-spring",
+            "eng-decay"
+          ],
+          "ap-energy": [
+            "ap-work",
+            "ap-force"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Write the signed force balance. Infer the spring stiffness and brake coefficient. Why does averaging the two accelerations isolate the spring?",
+            "solution": "ma = −kx − bv. Reversing v flips the brake force while the spring force stays fixed. The mean acceleration is −0.40 m/s², so −0.10k = −0.80 N and k = 8 N/m. Moving right, the brake supplies −1.20 − (−0.80) = −0.40 N. Thus b = 0.40/0.20 = 2 N·s/m."
+          },
+          {
+            "prompt": "Will the cart oscillate after release from rest away from equilibrium? Find the mass that would give critical damping with this hardware.",
+            "solution": "For ms² + bs + k = 0 the discriminant is b² − 4mk = 4 − 64 = −60 in SI units. The complex roots have negative real part, so the cart oscillates with decreasing amplitude. Critical damping requires b² = 4mk, giving m = b²/(4k) = 0.125 kg."
+          },
+          {
+            "prompt": "The original cart starts from rest at +0.20 m. Its sensor reports 0.40 m/s at the first equilibrium crossing. Prove or disprove that reading.",
+            "solution": "Spring work is ∫(−kx) dx from 0.20 m to 0, giving 0.16 J. The reported kinetic energy is also ½ × 2 × 0.40² = 0.16 J. Yet brake work is ∫(−bv)v dt = −b∫v² dt, strictly negative since the cart moves. The crossing speed must be below 0.40 m/s. Check the sensor or the model."
+          },
+          {
+            "prompt": "Could a brake force −c|v|v fit both calibration runs? Keep the spring fixed. Design one more measurement and predict both models’ readings.",
+            "solution": "At either calibration velocity the brake force has magnitude 0.40 N. Choosing c = 0.40/0.20² = 10 kg/m gives both correct signs. Test at x = +0.10 m and v = +0.40 m/s. Linear drag predicts a = (−0.80 − 0.80)/2 = −0.80 m/s². Quadratic drag predicts (−0.80 − 1.60)/2 = −1.20 m/s². Reversing direction alone missed this difference."
+          }
+        ]
+      }
+    ]
+  },
+  "physics-2": {
+    "entry": "SI units, algebra and the mechanics and mathematics on each prerequisite path.",
+    "glossary": "engineering/concepts.json",
+    "challenges": [
+      {
+        "title": "Check a capacitor measurement",
+        "task": "Model two large parallel plates 2 mm apart as a 5 nF capacitor (n means 10⁻⁹). A constant 10 µA enters the initially uncharged positive plate for 3 ms. Predict the final voltage, uniform field magnitude and stored energy. Could the voltage have jumped to its final value at the start of the pulse?",
+        "targets": {
+          "em-cap": [
+            "em-voltage",
+            "em-current"
+          ],
+          "em-field": [
+            "ap-force"
+          ],
+          "em-storage": [
+            "em-cap"
+          ]
+        },
+        "checks": [
+          "The charge is 30 nC. Dividing by 5 nF gives 6 V. The constant current produces a ramp, so an instantaneous jump would require an impulse of current.",
+          "Neglecting edge effects, the field magnitude is 6 V / 0.002 m = 3000 V/m. It points from the positive plate toward the negative one.",
+          "The stored energy is ½CV² = 90 nJ. The average voltage during the ramp is 3 V, giving the same energy when multiplied by the charge delivered."
+        ]
+      },
+      {
+        "title": "Reconcile a coil’s voltage signs",
+        "task": "A 50 mH ideal coil carries 0.4 A into its positive reference terminal. Current falls linearly to zero in 2 ms. Measure voltage from the current entry terminal to the other terminal, so the absorbed power is vi. Compare this voltage with the induced emf around the winding for positive flux linkage Li. Find the energy released and check it using average power.",
+        "targets": {
+          "em-coil": [
+            "em-flux",
+            "em-current"
+          ],
+          "em-storage": [
+            "em-coil"
+          ]
+        },
+        "checks": [
+          "The slope is −200 A/s. Terminal voltage is L di/dt = −10 V. The induced emf is −d(Li)/dt = +10 V with the given orientation.",
+          "The initial energy is ½Li² = 4 mJ and the final energy is zero. The coil supplies the difference.",
+          "Voltage is constant during the ramp and mean current is 0.2 A. The absorbed power averages −2 W, yielding −4 mJ over the pulse."
+        ]
+      },
+      {
+        "title": "Two capacitors, one misleading voltage reading",
+        "task": "Two ideal capacitors share a bottom wire. Their top plates start at +12 V (C₁ = 2 µF) and −3 V (C₂ = 4 µF) relative to it. A switch connects the tops through a 1.2 mH coil, initially carrying no current. Count current from plate 1 to 2. The top plates exchange charge only with each other. The only energy loss is heating in the coil wire. With any positive resistance, assume current eventually vanishes and the voltages settle together.",
+        "targets": {
+          "em-storage": [
+            "em-cap",
+            "em-coil"
+          ],
+          "em-cap": [
+            "em-voltage",
+            "em-current"
+          ],
+          "em-coil": [
+            "em-flux",
+            "em-current",
+            "em-voltage"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Find the signed charge on each top plate just after closing the switch. Why can’t the voltages equalize instantly?",
+            "solution": "The finite voltage across the coil leaves its current initially zero. A finite current transfers no charge in zero time, so each capacitor retains its initial voltage. From Q = CV the top charges are 2 × 12 = +24 µC and 4 × (−3) = −12 µC."
+          },
+          {
+            "prompt": "With positive resistance, find the settled voltage and the net charge transferred through the coil, including its direction.",
+            "solution": "The top plates together retain 24 − 12 = 12 µC. At equal voltage V their combined charge is (C₁ + C₂)V. Thus V = 12 µC / 6 µF = 2 V. Plate 1 ends with 4 µC, so 20 µC passed from 1 to 2. Plate 2 gained exactly that amount."
+          },
+          {
+            "prompt": "For arbitrary initial voltages V₁ and V₂, derive the total heat released as a multiple of (V₁ − V₂)². Evaluate it here.",
+            "solution": "Charge conservation gives V = (C₁V₁ + C₂V₂)/(C₁ + C₂). The coil starts and ends with zero energy. Twice the heat is C₁V₁² + C₂V₂² − (C₁ + C₂)V². Substitute V and expand the square to obtain heat C₁C₂(V₁ − V₂)²/[2(C₁ + C₂)]. Here the electric energy falls from 162 µJ to 12 µJ, releasing 150 µJ."
+          },
+          {
+            "prompt": "Now set resistance exactly to zero. Find the current when the voltages first agree. Does that reading mean the system has settled?",
+            "solution": "At equality both plates again read 2 V. The missing 150 µJ now resides in the coil, so ½Li² = 150 µJ and i = +0.50 A. The higher initial voltage drove current from 1 to 2. This current keeps transferring charge, carrying the voltages past equality. Even tiny positive resistance eventually releases heat. Zero resistance never does."
+          }
+        ]
+      }
+    ]
+  },
+  "electrical-engineering": {
+    "entry": "School algebra, SI prefixes and the linked mathematics and physics skills. Use ideal component models throughout.",
+    "glossary": "engineering/concepts.json",
+    "challenges": [
+      {
+        "title": "Find a meter’s loading error",
+        "task": "A 12 V ideal source drives node A through 2 kΩ. Node A connects to node B through 2 kΩ. Node B connects to ground through 4 kΩ. A 4 kΩ voltmeter is placed from B to ground. Write the two node equations and find both readings relative to ground. Check by replacing the unloaded network at B by its equivalent source.",
+        "targets": {
+          "ee-nodal": [
+            "eng-linear",
+            "ee-node"
+          ],
+          "ee-port": [
+            "ee-load",
+            "ee-divider",
+            "ee-parallel"
+          ]
+        },
+        "checks": [
+          "In volts and kΩ, use (A − 12)/2 + (A − B)/2 = 0 and (B − A)/2 + B/4 + B/4 = 0. Thus 2A − B = 12 and 2B = A.",
+          "A is 8 V and B is 4 V. Each 4 kΩ branch draws 1 mA, matching the 2 mA supplied.",
+          "Before the meter is connected the output is 6 V. Setting the ideal source to zero on the schematic, two 4 kΩ paths in parallel give 2 kΩ. The 4 kΩ meter therefore reads 4 V, one third below the unloaded voltage."
+        ]
+      },
+      {
+        "title": "Diagnose an oscillating discharge",
+        "task": "A 10 µF capacitor charged to 10 V discharges through a series 100 mH coil and a 100 Ω resistor. Initial current is zero. Classify the response, calculate initial energy and choose a resistor for critical damping. What happens to the energy if the capacitor is bypassed in a separate experiment and only an initially energised coil discharges through 100 Ω?",
+        "targets": {
+          "ee-ringing": [
+            "ap-damping",
+            "em-storage",
+            "ee-rl"
+          ]
+        },
+        "checks": [
+          "The undamped angular frequency is 1000 rad/s and R/(2L) = 500 per second. The response is underdamped with damped angular frequency about 866 rad/s.",
+          "Initial energy is ½CV² = 0.5 mJ. The resistor dissipates it as the fields exchange energy. Critical resistance is 2√(L/C) = 200 Ω.",
+          "In the separate RL circuit the current time constant is L/R = 1 ms. The energy scales with current squared, so its time constant is 0.5 ms. There is no oscillation."
+        ]
+      },
+      {
+        "title": "Check a power claim at resonance",
+        "task": "A 10 V RMS sinusoidal source drives 20 Ω, 0.1 H and 10 µF in series. A colleague predicts 5 W at both 1000 and 2000 rad/s because only the resistor dissipates power. Decide using impedance, RMS current and real power. Give the direction of the phase shift in each case.",
+        "targets": {
+          "ee-series-ac": [
+            "ee-impedance",
+            "ee-loop"
+          ],
+          "ee-real-power": [
+            "ee-power",
+            "ee-impedance"
+          ]
+        },
+        "checks": [
+          "At 1000 rad/s the reactances cancel. The 20 Ω impedance is real, current is 0.5 A in phase, and power is 5 W.",
+          "At 2000 rad/s the reactances are 200 Ω and −50 Ω. The impedance is 20 + j150 Ω. Current lags voltage and its magnitude is 10/√22900 A.",
+          "Real power is I²R = 2000/22900 W, about 0.0873 W. The ideal reactive elements change the current even though their mean absorbed power is zero."
+        ]
+      },
+      {
+        "title": "Choose a sensor input under load",
+        "task": "A 5 V step feeds a divider with a 10 kΩ upper resistor. The output drives a 30 kΩ load in parallel with a lower resistor and a capacitor. Choose the lower resistor for a final 3 V and the capacitor for a 0.90 s time constant. Compute steady supply power and the ratio of output to input amplitude at 2 Hz. Test a 2.2 s deadline for 90% response. Predict the consequence of doubling the load resistance before trying the sensor lab.",
+        "targets": {
+          "ee-design": [
+            "ee-filter",
+            "ee-rc",
+            "ee-power",
+            "eng-decay"
+          ]
+        },
+        "checks": [
+          "The lower branch must be 15 kΩ including the load. Choose 30 kΩ for the lower resistor. The steady supply current is 0.2 mA, so the supply delivers 1 mW.",
+          "The capacitor sees 10 kΩ in parallel with 15 kΩ, or 6 kΩ. Choose 150 µF. At 2 Hz the gain is 0.6/√(1 + (4π × 0.90)²) ≈ 0.0528. The 90% time is 0.90 ln(10) ≈ 2.07 s, inside the deadline.",
+          "With a 60 kΩ load, the lower branch is 20 kΩ. The final voltage rises to 3.33 V and the resistance seen by the capacitor rises to 6.67 kΩ. The time constant grows to 1 s. The response now misses the deadline."
+        ]
+      },
+      {
+        "title": "Can every heater deliver 4 W?",
+        "task": "An ideal 10 V RMS sinusoidal source at ω = 1000 rad/s drives a heater resistor R, an ideal coil and an ideal capacitor in series. In steady state every unit must deliver at least 4 W of mean power to R. Inductance ranges from 10 to 30 mH and capacitance varies by ±20% around C₀. All combinations are possible. The prototype specifies R = 10 Ω and C₀ = 50 µF.",
+        "targets": {
+          "ee-series-ac": [
+            "ee-impedance",
+            "ee-loop"
+          ],
+          "ee-real-power": [
+            "ee-impedance",
+            "ee-power"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Derive mean heater power for arbitrary R, L and C. Evaluate it for the prototype at L = 20 mH and C = C₀.",
+            "solution": "With net reactance X = ωL − 1/(ωC), the impedance is R + jX. The RMS current is 10/√(R² + X²), so P = 100R/(R² + X²) in SI units. At the stated values both reactance magnitudes are 20 Ω. They cancel, giving 1 A RMS and 10 W."
+          },
+          {
+            "prompt": "Let x = 1/(ωC₀). Derive the extreme net reactances in terms of x. Which prototype unit delivers the least power, and how much?",
+            "solution": "X increases with both L and C. In ohms its extremes are 10 − x/0.8 and 30 − x/1.2. For the prototype x = 20 Ω, giving −15 Ω and +13⅓ Ω. Power falls as |X| grows. The unit with L = 10 mH and C = 40 µF delivers only 1000/325 ≈ 3.08 W."
+          },
+          {
+            "prompt": "Choose C₀ to minimise the largest |X|. Prove whether any fixed positive R and C₀ can guarantee 4 W across production.",
+            "solution": "The largest |X| is max(x/0.8 − 10, 30 − x/1.2). One term rises and the other falls, so their intersection minimises the maximum. At x = 19.2 Ω, C₀ ≈ 52.08 µF and the maximum is 14 Ω. Thus minimum power cannot exceed 100R/(R² + 196) ≤ 100/28 ≈ 3.57 W, since (R − 14)² ≥ 0. No design qualifies."
+          },
+          {
+            "prompt": "Only capacitor tolerance tightens to ±10%. Find every R for which some C₀ guarantees 4 W. Give one exact C₀ covering that entire range.",
+            "solution": "Balancing x/0.9 − 10 = 30 − x/1.1 gives x = 19.8 Ω, hence C₀ = 5000/99 µF. The smallest possible maximum |X| is now 12 Ω. This choice maximises minimum power for every positive R. Therefore 100R ≥ 4(R² + 144) is necessary and sufficient. Factoring gives (R − 9)(R − 16) ≤ 0, so exactly 9 Ω ≤ R ≤ 16 Ω qualifies."
+          }
+        ]
+      }
+    ]
+  },
+  "chemistry": {
+    "entry": "Use signed numbers, decimals, fractions and simple ratios. No prior chemistry is assumed. All reactions are paper models with stated assumptions.",
+    "glossary": "intro/chemistry-concepts.json",
+    "challenges": [
+      {
+        "title": "Repair a mineral label",
+        "task": "A mineral model uses only two kinds of ions. Each aluminium ion has 13 protons and 10 electrons. Each oxygen ion has 8 protons and 10 electrons. The label reads Al₃O₂. Check its net charge, repair the formula using the smallest whole numbers and decide how many oxygen ions belong with 18 aluminium ions.",
+        "targets": {
+          "chem-formula": [
+            "chem-atom",
+            "chem-ion"
+          ]
+        },
+        "checks": [
+          "Aluminium carries 13 − 10 = +3 and oxygen carries 8 − 10 = −2 in units of e. The proposed counts give 3(+3) + 2(−2) = +5.",
+          "The smallest positive charge total divisible by both 3 and 2 is 6. Two aluminium ions balance three oxygen ions, giving Al₂O₃.",
+          "Eighteen aluminium ions make nine groups of two. The oxygen count must be 9 × 3 = 27. Check that +54 and −54 cancel."
+        ]
+      },
+      {
+        "title": "Which oxygen count is larger?",
+        "task": "A catalogue compares 36 g of H₂O with 44 g of CO₂. It awards the higher oxygen atom count to the heavier sample. Check that decision using amounts in mol, then compare the masses of oxygen alone. Use H = 1, C = 12 and O = 16 g/mol.",
+        "targets": {
+          "chem-mass": [
+            "chem-mole",
+            "chem-formula"
+          ]
+        },
+        "checks": [
+          "H₂O has molar mass 2 × 1 + 16 = 18 g/mol. Its 36 g sample contains 2 mol of molecules, each with one oxygen atom.",
+          "CO₂ has molar mass 12 + 2 × 16 = 44 g/mol. Its 44 g sample contains 1 mol of molecules, each with two oxygen atoms.",
+          "Both samples contain 2 mol of oxygen atoms, weighing 2 × 16 = 32 g. The difference in sample masses comes from the other elements."
+        ]
+      },
+      {
+        "title": "Can you recover the missing inventory?",
+        "task": "A computer model starts with only magnesium atoms, Mg, and oxygen molecules, O₂. Its only product is a neutral solid containing Mg²⁺ and O²⁻ ions. The reaction continues until at least one reactant runs out. Nothing enters or leaves. The record shows 136 g of starting material and 120 g of product. Use exact model values Mg = 24 and O = 16 g/mol.",
+        "targets": {
+          "chem-ratio": [
+            "chem-mass",
+            "chem-balance",
+            "chem-formula",
+            "chem-ion"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Derive the simplest formula for the solid and balance the reaction using the smallest whole coefficients.",
+            "solution": "One Mg²⁺ balances one O²⁻, giving MgO. The two oxygen atoms in one O₂ require two units of MgO and hence two magnesium atoms. The equation is 2 Mg + O₂ → 2 MgO."
+          },
+          {
+            "prompt": "What masses of magnesium and oxygen entered the recorded product? Check their sum.",
+            "solution": "Each mole of MgO has mass 24 + 16 = 40 g. The product contains 120/40 = 3 mol of MgO. This required 3 mol of Mg and 1.5 mol of O₂, so the masses were 72 g and 48 g. Together they account for all 120 g."
+          },
+          {
+            "prompt": "Find every possible pair of starting masses. Explain why your list is complete.",
+            "solution": "There are 136 − 120 = 16 g left over. At least one reactant ran out, so only one can remain. All 16 g were either magnesium or oxygen. The starting masses (Mg, O₂) were therefore (88 g, 48 g) or (72 g, 64 g). Each pair supplies exactly the recorded product."
+          },
+          {
+            "prompt": "A second record says that removing 8 g of oxygen from the starting inventory would leave the product mass unchanged. Which inventory fits?",
+            "solution": "The 64 g oxygen inventory would still have 56 g, more than the required 48 g. The 48 g inventory would have only 40 g, or 1.25 mol of O₂, enough for 2.5 mol of MgO weighing 100 g. Only 72 g of magnesium with 64 g of oxygen fits."
+          }
+        ]
+      }
+    ]
+  },
+  "biology": {
+    "entry": "Whole-number arithmetic, simple fractions and decimals. Start without prior biology. Explore animal exchange and feedback with idealized models.",
+    "glossary": "intro/biology-concepts.json",
+    "challenges": [
+      {
+        "title": "Which faces reach the water?",
+        "task": "Eight cube-shaped cells of edge 1 form a solid cube of edge 2. Water touches only the outside. A dissolved substance passes through each cell membrane by simple diffusion. Its concentration is 6 in the water and 2 inside each cell. Compare the exposed area per unit volume with eight separated cells. Would opening water-filled gaps between every face reverse the direction of net movement?",
+        "targets": {
+          "bio-geometry": [
+            "bio-cell"
+          ],
+          "bio-membrane": [
+            "bio-cell"
+          ]
+        },
+        "checks": [
+          "The solid cube exposes 6 × 2 × 2 = 24 square units for 8 cubic units. Its ratio is 3. Faces where two cells touch do not meet the water.",
+          "Eight separate cells expose 8 × 6 = 48 square units for the same volume. The ratio doubles to 6. The gaps restore this exposure if water reaches every face.",
+          "In both arrangements the concentration is higher in the water. Net movement is inward wherever water touches a cell. Opening gaps changes the available area while the initial direction stays the same."
+        ]
+      },
+      {
+        "title": "Heat on a cold walk",
+        "task": "A walker loses 14 heat units each minute and produces 10. As internal temperature drops, groups of muscle cells contract during shivering, adding 3 units per minute. Heat loss stays fixed. Name the level formed by those groups of cells, classify the feedback and predict the temperature trend. How much more heat production would hold temperature steady?",
+        "targets": {
+          "bio-homeostasis": [
+            "bio-tissue"
+          ]
+        },
+        "checks": [
+          "The contracting cells act together as muscle tissue. An organ includes other tissues too. The walker’s internal temperature is the quantity being defended.",
+          "Shivering increases heat production in response to cooling. Its effect opposes the change, so the feedback is negative even if temperature keeps falling.",
+          "Production reaches 10 + 3 = 13 units per minute. The walker still loses 1 more unit per minute than they produce. One additional unit per minute would hold temperature steady but would not recover lost heat."
+        ]
+      },
+      {
+        "title": "A fish with a shrinking oxygen reserve",
+        "task": "In a model fish, six gill folds each expose two faces of area 1. Barrier thickness is 3. Gill transfer capacity equals area × dissolved oxygen concentration gap ÷ thickness in model units per minute. Blood can carry 10 units per minute to the muscles. They use 9. Delivery reaches the lower capacity. A falling oxygen reserve triggers faster water flow, raising the gap from 2 to 3. Only delivery and muscle use affect the reserve.",
+        "targets": {
+          "bio-systems": [
+            "bio-exchange",
+            "bio-tissue"
+          ],
+          "bio-homeostasis": [
+            "bio-tissue"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Trace oxygen from water to muscle. Which parts of the trip require diffusion and which rely on moving blood?",
+            "solution": "Oxygen diffuses from water across the gill surface into nearby blood. The heart drives blood along vessels to muscle capillaries. Oxygen then diffuses through their walls and the surrounding fluid into muscle cells. Circulation connects two short diffusion paths."
+          },
+          {
+            "prompt": "At the original gap, identify the limiting stage and calculate how the reserve changes over four minutes of constant swimming.",
+            "solution": "Six folds expose 6 × 2 × 1 = 12 area units. The gills can transfer 12 × 2 ÷ 3 = 8 units per minute. Blood could carry 10, so the gills limit delivery to 8. Use exceeds delivery by 1 per minute. The reserve falls by 4 units."
+          },
+          {
+            "prompt": "Does faster water flow provide negative feedback? Find the new limiting stage and the time to restore a four-unit loss at this setting.",
+            "solution": "The larger gap raises gill capacity to 12 × 3 ÷ 3 = 12. Blood now limits delivery to 10. The reserve gains 10 − 9 = 1 unit per minute and recovers four units in four minutes. The response opposes the fall, so this is negative feedback."
+          },
+          {
+            "prompt": "At the larger gap, only whole folds can contribute. How many must be active to prevent further loss? Could wider folds support use of 11?",
+            "solution": "Each active fold can supply 2 × 3 ÷ 3 = 2 units per minute. Four folds supply only 8. Five can supply 10, enough to cover 9. Widening folds alone can never sustain use of 11 because the blood still carries at most 10 per minute."
+          }
+        ]
+      }
+    ]
+  },
+  "medicine": {
+    "entry": "School arithmetic with fractions, percentages and units. Follow the linked biology lesson for feedback. All records and models are fictional. This course covers physiology and evidence, without clinical decisions.",
+    "glossary": "intro/medicine-concepts.json",
+    "challenges": [
+      {
+        "title": "An unexpected pressure reading",
+        "task": "In a steady model, each beat makes one pulse. A 15-second strip shows 18 waves. Stroke volume is 75 mL, inlet pressure is 96 mmHg and return pressure is 6 mmHg. A disturbance then lowers the inlet reading to 78 mmHg. Predict the immediate sensor response and find the flow that would restore the original pressure if resistance and return pressure stayed fixed.",
+        "targets": {
+          "med-regulation": [
+            "bio-homeostasis",
+            "med-flow",
+            "med-output",
+            "med-pulse"
+          ]
+        },
+        "checks": [
+          "The strip implies 72 bpm. At 75 mL per beat the output is 5,400 mL/min or 5.4 L/min. The starting pressure drop is 90 mmHg.",
+          "Lower arterial pressure reduces stretch. The baroreceptors send fewer signals per second. A faster heart at fixed stroke volume would oppose the pressure fall.",
+          "The original resistance is 90/5.4 mmHg per L/min. Restoring the same pressure drop at that resistance requires the original 5.4 L/min. If the reflex also narrows vessels, the required flow changes."
+        ]
+      },
+      {
+        "title": "Audit a perfect-looking archive",
+        "task": "A fictional screen flags 30 of 300 records. The reference standard finds the feature in 24 of those flags. The remaining 270 records have no reference labels. Determine which measure of accuracy is known. Construct two possible sets of missing labels that give different sensitivities.",
+        "targets": {
+          "med-prediction": [
+            "med-accuracy",
+            "med-groups"
+          ]
+        },
+        "checks": [
+          "All 30 flags have been checked, so PPV is fixed at 24/30 = 80%. Six flags are false positives.",
+          "If all 270 unflagged records lack the feature, the screen detects all 24 cases. Sensitivity is 100%.",
+          "If 24 of the unflagged records have the feature, only 24 of 48 cases were detected. Sensitivity is 50%. The same flag data support both answers. Specificity and prevalence also depend on the missing labels."
+        ]
+      },
+      {
+        "title": "Can a pulse count screen for low flow?",
+        "task": "In a simulated archive, a reference label marks cardiac output below 4 L/min. A quick rule flags fewer than 70 pulses per minute. Assume one wave per beat. Calculate both rates over the same recording interval. Every record has known reference status. Archive A has 1,000 records, 100 marked. The rule flags 90 marked and 45 unmarked records. These invented cutoffs apply only to this model.",
+        "targets": {
+          "med-output": [
+            "med-pulse"
+          ],
+          "med-prediction": [
+            "med-accuracy",
+            "med-groups"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "One record has 16 waves in 15 seconds and a stroke volume of 75 mL. Classify its screening result against the reference.",
+            "solution": "The rate is 16 × 4 = 64 bpm, so the rule flags the record. Cardiac output is 64 × 75 = 4,800 mL/min or 4.8 L/min. The reference feature is absent. This is a false positive."
+          },
+          {
+            "prompt": "Reconstruct all four counts in A and calculate sensitivity, specificity and the fraction of correct flags.",
+            "solution": "Of 100 marked records, 90 are flagged and 10 missed. Of 900 unmarked records, 45 are flagged and 855 correctly unflagged. Sensitivity is 90/100 = 90%. Specificity is 855/900 = 95%. PPV is 90/(90 + 45) = 2/3."
+          },
+          {
+            "prompt": "Archive B contains 2,000 records with 2% prevalence. Assume unchanged sensitivity and specificity. Is a majority of flags still correct?",
+            "solution": "Of 40 marked records, 36 are flagged. Of 1,960 unmarked records, 5% or 98 are flagged. Only 36 of the 134 flags are correct, about 27%. The larger unmarked group supplies enough false positives to reverse the majority."
+          },
+          {
+            "prompt": "Can one rule using only pulse rate classify every possible record in this model without error? Prove your answer with two possible records.",
+            "solution": "Give both records a rate of 80 bpm. With 40 mL per beat the output is 3.2 L/min. With 60 mL per beat it is 4.8 L/min. The reference labels differ. Any fixed rule based only on that rate must give the same answer for both, so at least one answer fails."
+          }
+        ]
+      }
+    ]
+  },
+  "measurement": {
+    "entry": "School arithmetic with signed decimals, squares, square roots and simple equations. All data are fictional. The course covers linear instruments and uncertainty estimates, without probability intervals or clinical decisions.",
+    "glossary": "intro/measurement-concepts.json",
+    "challenges": [
+      {
+        "title": "Can two labels describe the same window?",
+        "task": "A drawing gives a rectangular window as 30 mm by 2 cm. A parts list says 6 cm². Three independent drawings of its long side report 3 cm, 30 mm and 0.039 m. Check the area label, compare two summaries of the three lengths and explain what you would verify before accepting a size.",
+        "targets": {
+          "measure-center": [
+            "measure-scale"
+          ]
+        },
+        "checks": [
+          "Convert 30 mm to 3 cm. The area is 3 × 2 = 6 cm², or 600 mm². The two labels agree.",
+          "The lengths are 30, 30 and 39 mm. The median is 30 mm and the mean is 33 mm. The largest value pulls the mean up by 3 mm.",
+          "Check whether the drawings concern the same revision and whether any length includes a frame. Agreement between two values cannot prove the third is wrong."
+        ]
+      },
+      {
+        "title": "Audit a copied timing log",
+        "task": "A timer records 198, 200 and 202 ms for an exact 195 ms reference. The three errors vary independently around a constant shift. Software repeats each row three times. Estimate the shift and the random standard error of the original mean. Does averaging all nine entries improve the estimate? Propose a check for a constant shift.",
+        "targets": {
+          "measure-precision": [
+            "measure-spread"
+          ],
+          "measure-bias": [
+            "measure-center"
+          ]
+        },
+        "checks": [
+          "The mean is 200 ms, so the estimated shift is +5 ms. The squared deviations sum to 8 ms². Dividing by 2 gives s² = 4 ms², so the estimated standard error is 2/√3 ≈ 1.15 ms.",
+          "Copying every row equally leaves the mean unchanged. There are still only three independent readings. Treating copies as fresh observations would understate uncertainty.",
+          "Compare fresh repeats at a second known duration. A reliably different shift challenges the constant correction. Check the random scatter before judging a difference."
+        ]
+      },
+      {
+        "title": "Can a gauge resolve a change in length?",
+        "task": "A gauge displays 8 and 48 divisions at exact lengths of 0 and 20 mm. Assume an exact linear response in this range. Later its zero shifts by an unknown constant shared by two sets of readings. Before adjustment the display gives 22, 24, 24, 26 divisions. After adjustment it gives 28, 30, 30, 32. Each length is stable during its set. Random reading errors are independent with the same spread and zero mean.",
+        "targets": {
+          "measure-combine": [
+            "measure-calibrate",
+            "measure-precision"
+          ],
+          "measure-spread": [
+            "measure-center"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Recover the gain. Estimate the length change and explain why these readings alone cannot identify the original length exactly.",
+            "solution": "The gain is (48 − 8)/20 = 2 divisions per mm. The display means are 24 and 30. Subtracting cancels both the original 8 divisions and the shared shift, giving a change of (30 − 24)/2 = +3 mm. Different starting lengths can be offset by different zero shifts."
+          },
+          {
+            "prompt": "From each set, estimate the sample standard deviation in divisions and the random standard error of the mean length in millimetres.",
+            "solution": "Both sets have deviations −2, 0, 0 and +2 divisions. Each gives sample variance 8/3 and s = √(8/3) divisions. Divide by √4 for the mean and by 2 divisions per mm for length. Each estimated standard error is √(1/6) mm, about 0.408 mm."
+          },
+          {
+            "prompt": "Estimate the change’s standard uncertainty. Assuming unchanged spread, how many fresh readings per set bring it to at most 0.50 mm with equal counts?",
+            "solution": "Independent random variances add in the difference. The current estimate is √(1/6 + 1/6) = √(1/3) mm. With n readings each, the squared uncertainty in mm² is 2 × (8/3)/(4n) = 4/(3n). Requiring 4/(3n) ≤ 1/4 gives n ≥ 16/3, hence at least six per set."
+          },
+          {
+            "prompt": "Instead use two independent resets, each adding independent standard uncertainty of 0.50 mm constant within its set. Can enough repeats meet the target?",
+            "solution": "The resets no longer cancel. Their combined variance alone is 2 × 0.50² = 0.50 mm². Even with negligible reading noise, the standard uncertainty is at least √0.50 ≈ 0.707 mm. Repeating readings under those same two resets cannot reach 0.50 mm."
+          }
+        ]
+      }
+    ]
+  },
+  "calculus": {
+    "entry": "Use real numbers, fractions, inequalities, graph coordinates, expanding and factoring quadratics, and areas of triangles and rectangles. No earlier calculus is assumed.",
+    "glossary": "intro/calculus-concepts.json",
+    "challenges": [
+      {
+        "title": "How small must the input error be?",
+        "task": "A graphing tool draws g(x) = (x² − 9)/(x − 3) for x ≠ 3, with a separate value k at x = 3. Choose k for continuity. For any tolerance ε > 0, find the largest δ such that 0 < |x − 3| < δ guarantees |g(x) − 6| < ε. Prove that no larger radius works.",
+        "targets": {
+          "calc-continuity": [
+            "calc-limit"
+          ]
+        },
+        "checks": [
+          "Away from 3, factor x² − 9 = (x − 3)(x + 3). The graph agrees with x + 3 on both sides. Its limit is 6, so continuity requires k = 6.",
+          "For x ≠ 3, the output error |x + 3 − 6| equals the input distance |x − 3|. Taking δ = ε works because the input inequality is strict.",
+          "For any larger δ, choose x = 3 + ε. Its distance from 3 is less than δ, but its output error equals ε. This violates the strict output bound."
+        ]
+      },
+      {
+        "title": "Can a factor erase a corner?",
+        "task": "The function g(x) = |x − 2| has a corner at 2. A student claims that multiplying it by any straight line must leave the corner in place. Investigate f(x) = (x + c)|x − 2|. Determine every real c for which f has a derivative at 2 and find that derivative.",
+        "targets": {
+          "calc-differentiability": [
+            "calc-derivative",
+            "calc-continuity",
+            "calc-secant"
+          ]
+        },
+        "checks": [
+          "For any fixed c, both sides approach (2 + c) × 0 = 0, which matches f(2). The join is continuous.",
+          "For h ≠ 0, the slope from 2 to 2 + h is (2 + c + h)|h|/h. For h < 0 it tends to −(2 + c). For h > 0 it tends to 2 + c.",
+          "Equality requires 2 + c = 0. Only c = −2 works, and then both slopes approach zero. This single case disproves the claim."
+        ]
+      },
+      {
+        "title": "Can one misplaced point change an entire graph?",
+        "task": "A graph on [0, 3] follows f(t) = 2t + 1 for t < 1 and f(t) = 5 − 2t for t > 1. Its value f(1) = k is any fixed real number. A second graph records A(x) = ∫₀ˣ f(t) dt. Decide which features of the graphs depend on k. Justify each claim.",
+        "targets": {
+          "calc-fundamental": [
+            "calc-integral",
+            "calc-derivative",
+            "calc-continuity"
+          ],
+          "calc-differentiability": [
+            "calc-derivative",
+            "calc-continuity"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "For which values of k is f continuous at 1? Can any choice make f differentiable there?",
+            "solution": "Both formulas approach 3, so continuity requires and is guaranteed by k = 3. At that value, the left difference quotient is 2 and the right one is −2. The slopes disagree. Every other k breaks continuity, so no k gives a derivative."
+          },
+          {
+            "prompt": "Prove that changing k leaves every A(x) unchanged. Use tagged rectangles and let w denote the largest rectangle width.",
+            "solution": "Compare the sums with k and with 3 using identical rectangles and sample points. At most two intervals touch 1, so changing the height there alters the sum by at most 2w|k − 3|. This tends to zero as w shrinks. The continuous version has an integral, so both versions have that same limit."
+          },
+          {
+            "prompt": "Use the derivative definition to find A′(1) for every k. When is it equal to f(1)?",
+            "solution": "Use the unchanged area with k = 3. For small h > 0, the area change is 3h − h². For h < 0 it is 3h + h², reversing the bounds on the left. Dividing by h gives 3 − h and 3 + h. Both approach 3, so A′(1) = 3 for every k and equals f(1) only for k = 3."
+          },
+          {
+            "prompt": "Determine every x in [0, 3] for which A(x) = 4. Explain why no solutions are missing.",
+            "solution": "On [0, 1], A(x) = x² + x ≤ 2. For 1 ≤ x ≤ 3 set u = x − 1. Starting with A(1) = 2 and integrating 3 − 2u gives A(x) = 2 + 3u − u². Setting this equal to 4 yields (u − 1)(u − 2) = 0. Both roots fit, giving exactly x = 2 and x = 3."
+          }
+        ]
+      }
+    ]
+  },
+  "linear-algebra": {
+    "entry": "School algebra with real numbers, ordered pairs and function notation. Use the linked lesson on coupled equations. This unit works in the plane with exact arithmetic.",
+    "glossary": "intro/linear-algebra-concepts.json",
+    "challenges": [
+      {
+        "title": "Which way can a boat move?",
+        "task": "A boat has two motors. Running each alone for one second moves the boat by (2, 1) m or (1, 2) m. Displacements add and scale with running time. Find times to move (5, 4) m. An engineer says any displacement in the span is feasible. Test the claim for (3, 0) m if neither motor can run backwards.",
+        "targets": {
+          "la-span": [
+            "eng-linear",
+            "la-combinations"
+          ],
+          "la-independence": [
+            "la-span"
+          ]
+        },
+        "checks": [
+          "For times a and b in seconds, solve 2a + b = 5 and a + 2b = 4. Subtract the second equation from twice the first to get 3a = 6. Thus a = 2 and b = 1.",
+          "For (3, 0) the equations give 2a + b = 3 and a + 2b = 0. The solution a = 2, b = −1 places the target in the span.",
+          "The motors point in independent directions. Cancelling both coordinates forces both times to zero, so no second solution exists. A negative time would require reverse thrust. The target is infeasible."
+        ]
+      },
+      {
+        "title": "How much does a calibration prove?",
+        "task": "A graphics tool sends (1, 0) to (2, 1) and (0, 1) to (−1, 3). Predict the output for (2, 2) assuming a linear map. A developer proposes the rule F(x, y) = (2x − y + xy, x + 3y). Can it pass both calibration tests? Design one test to reject linearity for this rule.",
+        "targets": {
+          "la-columns": [
+            "la-maps",
+            "la-span"
+          ]
+        },
+        "checks": [
+          "The two measured outputs are the columns for the linear prediction. Taking twice each column and adding gives (4, 2) + (−2, 6) = (2, 8).",
+          "The added term xy vanishes on both test inputs, so the proposed rule passes both. Even the zero input gives zero.",
+          "Use (1, 1). The predicted sum of columns is (1, 4), but F(1, 1) = (2, 4). This single failure of addition disproves linearity."
+        ]
+      },
+      {
+        "title": "Recover a missing animation frame",
+        "task": "An animation stores a real displacement (x, y) as two numbers (p, q). The encoder is linear. A step (1, 0) produces (1, 2), and (0, 1) produces (2, 4). One record reads (3, 6), another (3, 7). The team can redesign the second stored number but must keep the first. All arithmetic is exact.",
+        "targets": {
+          "la-columns": [
+            "la-maps",
+            "la-span"
+          ],
+          "la-kernel": [
+            "la-columns"
+          ],
+          "la-inverse": [
+            "la-independence",
+            "la-kernel",
+            "eng-linear"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Derive the encoding rule. Describe exactly which records are possible. Which record is certainly damaged?",
+            "solution": "Each input is x times the first step plus y times the second. Its record is x(1, 2) + y(2, 4) = (x + 2y, 2x + 4y). Every record satisfies q = 2p. Conversely (p, 0) produces (p, 2p) for any p. The record (3, 7) violates the condition."
+          },
+          {
+            "prompt": "Find every displacement producing (3, 6). Identify the null space and use it to rule out any exact decoder.",
+            "solution": "Let y = t. Then x = 3 − 2t, so every solution is (3, 0) + t(−2, 1) for real t. Setting p = 0 gives the null space of all t(−2, 1). Both (3, 0) and (1, 1) yield (3, 6). A decoder receiving that one record cannot return both originals."
+          },
+          {
+            "prompt": "Replace q by r = ax + by for fixed real a and b. Prove a necessary and sufficient condition for exact decoding. Give the inverse.",
+            "solution": "Subtract ap from r to get (b − 2a)y. If b ≠ 2a, then y = (r − ap)/(b − 2a) and x = p − 2y solve both equations uniquely for any record. If b = 2a, then r = ap repeats the first reading. The previous collision survives."
+          },
+          {
+            "prompt": "A designer instead saves x² + y² alongside p. Does this determine every displacement? Give a collision or a proof of uniqueness.",
+            "solution": "The opposite displacements (−2, 1) and (2, −1) both give p = 0. Each has x² + y² = 5. Their identical records disprove uniqueness. This rule is nonlinear, so a criterion for two linear readings alone would not settle it."
+          }
+        ]
+      }
+    ]
+  },
+  "discrete": {
+    "entry": "Integer arithmetic, elementary algebra and powers with whole-number exponents. No programming or prior formal logic required.",
+    "glossary": "intro/discrete-concepts.json",
+    "challenges": [
+      {
+        "title": "Who can run every instrument?",
+        "task": "A laboratory has three instruments A, B and C. Lea can run A and B, Omar can run B and C, and Jin can run A. A manager claims that if every instrument has a trained operator, then one operator can run every instrument. Test the claim using these records. What is the minimum number of operators needed to cover the lab?",
+        "targets": {
+          "disc-quantifiers": [
+            "disc-sets",
+            "disc-implication"
+          ]
+        },
+        "checks": [
+          "Let R(x,y) mean operator y can run instrument x. The records satisfy ∀x ∃y R(x,y). Lea covers A and B, and Omar covers C.",
+          "The conclusion ∃y ∀x R(x,y) fails. Lea lacks C, Omar lacks A and Jin lacks B. True premise and false conclusion refute the claim.",
+          "No single operator covers all three. Lea and Omar together cover {A,B,C}, so the minimum is two."
+        ]
+      },
+      {
+        "title": "Count each review panel once",
+        "task": "A journal has n available reviewers, where n ≥ 2. A panel consists of two different people with equal roles. Derive a formula for the number of panels and prove that its value is always an integer. With eight reviewers, two particular people cannot serve together. How many panels remain?",
+        "targets": {
+          "disc-counting": [
+            "disc-sets"
+          ],
+          "disc-proof": [
+            "disc-quantifiers"
+          ]
+        },
+        "checks": [
+          "Choosing a first reviewer gives n options. Each leaves n − 1 options for the second, so there are n(n − 1) ordered choices.",
+          "Every panel appears twice because interchanging its members leaves the panel unchanged. Its count is n(n − 1)/2.",
+          "If n is even, write n = 2r and the formula gives r(n − 1). If n is odd, n = 2r + 1 and the count is nr. Both are integers.",
+          "With eight reviewers, 8·7/2 = 28 panels exist before the restriction. Exactly one panel contains both specified people, leaving 27."
+        ]
+      },
+      {
+        "title": "The circular label audit",
+        "task": "A label has n numbered positions, n ≥ 1. Fill each with A, B or C. Consecutive positions must differ. Let Wₙ be the set of valid labels before closing the strip into a ring. Let Tₙ count these labels and Fₙ count those whose first and last symbols agree. Closing the ring rejects exactly the Fₙ labels. Position 1 remains marked, so rotations can give distinct labels.",
+        "targets": {
+          "disc-induction": [
+            "disc-counting",
+            "disc-proof"
+          ],
+          "disc-quantifiers": [
+            "disc-implication",
+            "disc-sets"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "For fixed n ≥ 1, every valid strip can be extended by one symbol. Is there one symbol that extends every valid strip? Express both claims with quantifiers and justify their truth values.",
+            "solution": "Let E(w,s) say appending symbol s to w keeps it valid. For labels in Wₙ and symbols in {A,B,C}, ∀w ∃s E(w,s) is true because two symbols differ from the last one. But ∃s ∀w E(w,s) is false. For any proposed s, build a strip ending in s by alternating it with another letter, working backwards. Appending s then repeats the final letter."
+          },
+          {
+            "prompt": "Count all valid strips of length n. Derive F₁ and a rule for Fₙ₊₁ in terms of Tₙ and Fₙ, explaining which prefixes contribute.",
+            "solution": "There are three choices first and two for each later position, so Tₙ = 3·2^(n−1). All three single symbols start and end alike, so F₁ = 3. A strip can finish with its first symbol in the next position exactly when its current last symbol differs from its first. Each such prefix allows one closing symbol. Thus Fₙ₊₁ = Tₙ − Fₙ."
+          },
+          {
+            "prompt": "Prove by induction that Fₙ = 2^(n−1) + 2·(−1)^(n−1) for every n ≥ 1.",
+            "solution": "At n = 1 the expression is 1 + 2 = 3. Assume the formula for an arbitrary k ≥ 1. Substituting it gives Fₖ₊₁ = 3·2^(k−1) − [2^(k−1) + 2·(−1)^(k−1)] = 2^k + 2·(−1)^k. This is the formula at k + 1, so it holds from 1 onward."
+          },
+          {
+            "prompt": "A supplier promises 128 different closed labels of length seven, assuming exactly one third of strips fail. Decide whether the promise is feasible and whether the one-third assumption ever holds exactly.",
+            "solution": "There are 3·64 = 192 strips. Of these 64 + 2 = 66 fail, leaving 126 closed labels, two short. In general Tₙ/3 = 2^(n−1), whereas Fₙ differs from this by either +2 or −2. The assumed fraction is never exact."
+          }
+        ]
+      }
+    ]
+  },
+  "anatomy": {
+    "entry": "No prior anatomy or physiology. Use left and right, compare numbers and follow arrows. Diagrams describe typical adult anatomy.",
+    "glossary": "intro/anatomy-concepts.json",
+    "challenges": [
+      {
+        "title": "Reconstruct two views of one chest",
+        "task": "A transverse drawing viewed from the feet has the front at the top. X lies between the layers of the lung covering on page left. Y lies on the sac around the heart. Redraw the same section from the head with the front still at the top. Predict how the two labels change.",
+        "targets": {
+          "anat-thorax": [
+            "anat-planes",
+            "anat-position"
+          ]
+        },
+        "checks": [
+          "X lies in the subject’s right pleural cavity. It moves to page right in the head-end view because left and right on the page reverse.",
+          "Y remains on the pericardium within the mediastinum. Its exact position on the page depends on which point of the sac was marked. A point on the midline would stay on it.",
+          "The two views sample the same height. A change of viewing direction cannot move either label into another compartment."
+        ]
+      },
+      {
+        "title": "Repair the circulation route",
+        "task": "A model proposes this route from the body back toward it. Body veins → right atrium → right ventricle → left ventricle → lungs → left atrium → aorta. Repair the sequence. Identify the partition and the missing pumping step that expose the errors. Mark where blood gains oxygen.",
+        "targets": {
+          "anat-circuits": [
+            "anat-chambers"
+          ]
+        },
+        "checks": [
+          "The interventricular septum blocks a direct path from the right ventricle to the left ventricle. The left ventricle supplies the body. The route to the lungs starts at the right ventricle and follows the pulmonary trunk and pulmonary arteries.",
+          "Blood gains oxygen in tiny lung vessels. The return through a pulmonary vein enters the left atrium.",
+          "The left atrium cannot send blood straight into the aorta. Insert the left ventricle between them. The repaired route uses each ventricle once."
+        ]
+      },
+      {
+        "title": "Can you trust this heart animation?",
+        "task": "An unmirrored transverse chest section is viewed from the feet, front at the top. A star sits in the lung on page left. A linked animation tracks a marker from that lung back to the heart. Chamber X receives it, then chamber Y pumps it into vessel Z. Two frames show pressures in X, Y, Z in the same units. Frame A reads 9, 40, 78. Frame B reads 9, 92, 78.",
+        "targets": {
+          "anat-valves": [
+            "anat-chambers",
+            "anat-circuits"
+          ],
+          "anat-thorax": [
+            "anat-position",
+            "anat-planes"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Identify the starred lung. The caption puts the heart inside that lung’s pleural cavity. Which compartment and covering belong in the correction?",
+            "solution": "Page left corresponds to the subject’s right lung. The heart lies in the mediastinum between the two lungs. The pericardium surrounds it. The right pleural cavity is the narrow gap between the layers around the right lung."
+          },
+          {
+            "prompt": "Trace the marker to Z, naming its return vessel, X, Y and Z. Explain why the return vessel carries oxygen-rich blood.",
+            "solution": "The marker follows a right pulmonary vein into the left atrium X, then the left ventricle Y and the aorta Z. The lung supplied oxygen before the blood entered the vein. The vein’s name describes its route toward the heart."
+          },
+          {
+            "prompt": "Name the two valves bordering Y. Determine both states in frame A and decide whether the volume in Y can increase.",
+            "solution": "The mitral valve lies between X and Y. The aortic valve leads from Y to Z. Since 40 exceeds 9, the mitral valve is closed. Since 40 is below 78, the aortic valve is also closed. Neither entry nor exit occurs, so the volume stays fixed."
+          },
+          {
+            "prompt": "In frame B the animator draws two arrows leaving Y, one toward X and one toward Z. Defend or reject each using pressure and anatomy.",
+            "solution": "Pressure falls from 92 toward both neighbours, but only one route permits that direction. The mitral valve blocks reverse flow toward X. The aortic valve opens because 92 exceeds 78 and the permitted direction is toward Z. Keep only the arrow into the aorta."
+          }
+        ]
+      }
+    ]
+  }
+}

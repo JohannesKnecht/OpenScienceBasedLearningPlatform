@@ -1,0 +1,758 @@
+[
+  {
+    "id": "med-pulse",
+    "title": "What a pulse can tell you",
+    "shortTitle": "Pulse and rate",
+    "objective": "Estimate a beat rate from a timed record and identify when a pulse count could disagree with it.",
+    "prerequisites": [],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "OpenStax Anatomy and Physiology 2e, 20.2 Blood Flow, Blood Pressure, and Resistance",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance"
+    },
+    "definitions": [
+      {
+        "term": "Artery",
+        "meaning": "A blood vessel that carries blood away from the heart.",
+        "question": "Which way does blood move in an artery relative to the heart?",
+        "answer": "Away from the heart."
+      },
+      {
+        "term": "Arterial pulse",
+        "meaning": "A wave of expansion and recoil in an artery after the heart pumps.",
+        "question": "What physical change makes up an arterial pulse?",
+        "answer": "The artery expands and recoils."
+      },
+      {
+        "term": "Heart rate",
+        "meaning": "The number of heartbeats per unit time.",
+        "question": "What does a heart rate expressed in beats per minute count?",
+        "answer": "Heartbeats in one minute."
+      }
+    ],
+    "introduction": "A playback shows a heart pumping. A second line records waves in an artery. Can counting the waves tell us how often the heart beat?",
+    "explanation": [
+      "The heart pushes blood into arteries. Each push can briefly widen an artery. Its wall then springs back. A recording of that wave tracks a change in the wall. It does not follow one parcel of blood around the body.",
+      "Count events in a fixed time window. Divide by the duration in seconds, then multiply by 60 seconds per minute. This gives an average rate in beats per minute (bpm) if every beat produces one recorded pulse.",
+      "A weak wave might leave no visible mark. Extra marks can also come from motion in a recording. State the one-to-one assumption before using the wave count to estimate the heart rate. A short sample need not describe the following minute."
+    ],
+    "example": {
+      "prompt": "A 20-second recording contains 23 pulse marks. A synchronized view of the heart shows 24 beats over exactly the same interval. Compare the rates.",
+      "steps": [
+        "A minute contains three 20-second windows. Scaling 23 marks by three gives a pulse rate of 69 per minute.",
+        "The direct record gives 24 × 3 = 72 bpm. One beat lacked a matching mark in the observed window. Scaling makes the rate difference three per minute."
+      ],
+      "trace": [
+        {
+          "instruction": "Scale the wave count to 60 seconds",
+          "label": "Pulse marks per minute",
+          "result": "69",
+          "alternative": "23"
+        },
+        {
+          "instruction": "Scale the direct beat count",
+          "label": "Heart rate",
+          "result": "72 bpm",
+          "alternative": "69 bpm"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Assume each heartbeat leaves one pulse mark. A 15-second window has 19 marks. What is the estimated heart rate?",
+        "choices": [
+          "76 bpm",
+          "19 bpm",
+          "57 bpm"
+        ],
+        "explanation": "A minute is four times the window length. Multiply the count by four to obtain 76 beats per minute."
+      },
+      {
+        "prompt": "An animation marks a vessel carrying blood from the heart toward the lungs. What makes it an artery?",
+        "choices": [
+          "Flow away from the heart",
+          "Flow toward the heart",
+          "The size of its pulse"
+        ],
+        "explanation": "Direction relative to the heart defines an artery. The destination and size of each pulse do not change that definition."
+      },
+      {
+        "prompt": "A recording captures 36 real pulse waves in half a minute. Some waves may be missing, but there are no extra marks. Assume at most one wave per beat. What follows?",
+        "choices": [
+          "Heart rate averaged at least 72 bpm",
+          "Heart rate averaged exactly 72 bpm",
+          "Heart rate averaged at most 36 bpm"
+        ],
+        "explanation": "Each visible wave needs its own beat. At least 36 beats occurred in 30 seconds. Missed waves could raise that lower bound."
+      }
+    ],
+    "review": {
+      "prompt": "Two 30-second heart recordings show 31 and 39 beats. What was the average rate over the combined minute?",
+      "choices": [
+        "70 bpm",
+        "35 bpm",
+        "140 bpm"
+      ],
+      "explanation": "Add the counts and the durations. There are 70 beats in 60 seconds, so no additional doubling is needed."
+    },
+    "diagnostic": {
+      "prompt": "An artery widens briefly after a beat. What does the passing wave show directly?",
+      "choices": [
+        "A change in the vessel wall",
+        "The distance one blood cell travelled",
+        "The total amount of blood pumped"
+      ],
+      "explanation": "A pulse records expansion and recoil. Neither the path of a particular cell nor a pumped volume follows from the wave count."
+    }
+  },
+  {
+    "id": "med-output",
+    "title": "From beats to blood volume",
+    "shortTitle": "Cardiac output",
+    "objective": "Use beats and volume per beat to compare how much blood one side of the heart pumps per minute.",
+    "prerequisites": [
+      "med-pulse",
+      "anat-circuits"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "OpenStax Anatomy and Physiology 2e, 19.4 Cardiac Physiology",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology"
+    },
+    "definitions": [
+      {
+        "term": "Ventricle",
+        "meaning": "One of the heart’s two lower pumping chambers.",
+        "question": "What is the name for a lower pumping chamber of the heart?",
+        "answer": "A ventricle."
+      },
+      {
+        "term": "Stroke volume",
+        "meaning": "The volume of blood one ventricle ejects in one beat.",
+        "question": "What quantity describes the blood ejected by one ventricle per beat?",
+        "answer": "Stroke volume."
+      },
+      {
+        "term": "Cardiac output",
+        "meaning": "The volume of blood pumped by one ventricle per minute.",
+        "question": "How do you find cardiac output from heart rate and mean stroke volume?",
+        "answer": "Multiply heart rate by mean stroke volume."
+      }
+    ],
+    "introduction": "A faster heartbeat seems to promise more blood each minute. What if each beat pushes out less?",
+    "explanation": [
+      "Follow the left ventricle, which pumps blood to the body. The right ventricle sends blood to the lungs. The same blood passes through both sides in turn. Adding their outputs would count the same trip twice.",
+      "Multiply beats per minute by millilitres per beat. The beat units cancel, leaving millilitres per minute (mL/min). Divide by 1,000 to convert millilitres to litres (L). If beat sizes differ, use their mean over the same interval.",
+      "For the reverse problem, express the output in mL/min and divide by beats per minute. A rate alone cannot fix the volume of each beat."
+    ],
+    "example": {
+      "prompt": "Record A shows 60 bpm with 80 mL per beat. Record B shows 80 bpm with 55 mL per beat. Which left ventricle pumps more per minute?",
+      "steps": [
+        "The left side pumps 4,800 mL in a minute. Dividing by 1,000 gives 4.8 L/min.",
+        "B delivers 4,400 mL/min or 4.4 L/min. The extra beats do not make up for the smaller volume with each beat."
+      ],
+      "trace": [
+        {
+          "instruction": "Multiply 60 by 80 and convert to litres",
+          "label": "Output in A",
+          "result": "4.8 L/min",
+          "alternative": "48 L/min"
+        },
+        {
+          "instruction": "Compare 80 × 55 mL/min with record A",
+          "label": "Larger output",
+          "result": "Record A",
+          "alternative": "Record B"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A one-minute record shows 75 beats and a mean stroke volume of 64 mL. Find the cardiac output.",
+        "choices": [
+          "4.8 L/min",
+          "0.48 L/min",
+          "9.6 L/min"
+        ],
+        "explanation": "Each minute 75 × 64 = 4,800 mL leave one ventricle. Adding the other side would double count."
+      },
+      {
+        "prompt": "At 90 bpm the left ventricle ejects 5.4 L in one minute. What is its mean stroke volume?",
+        "choices": [
+          "60 mL",
+          "6 mL",
+          "486 mL"
+        ],
+        "explanation": "Convert 5.4 L to 5,400 mL, then divide the minute’s volume by the 90 beats."
+      },
+      {
+        "prompt": "In a model, heart rate doubles while mean stroke volume halves. How does cardiac output change?",
+        "choices": [
+          "It stays the same",
+          "It doubles",
+          "It halves"
+        ],
+        "explanation": "The factors multiply. Twice as many beats, each moving half the blood, leave the same total volume each minute."
+      }
+    ],
+    "review": {
+      "prompt": "Each ventricle pumps 5 L/min in a steady circulation. How much blood reaches the body from the left ventricle in two minutes?",
+      "choices": [
+        "10 L",
+        "20 L",
+        "5 L"
+      ],
+      "explanation": "Only the left side sends blood into the body circuit. Over two minutes it delivers 2 × 5 L."
+    },
+    "diagnostic": {
+      "prompt": "A report supplies a heart rate and asks for cardiac output. Which missing value completes the calculation?",
+      "choices": [
+        "Mean volume ejected per beat",
+        "Number of minutes in an hour",
+        "Direction of flow in an artery"
+      ],
+      "explanation": "A rate counts beats. Multiplication by the mean volume per beat turns this into a volume per minute."
+    }
+  },
+  {
+    "id": "med-flow",
+    "title": "What drives flow through the body?",
+    "shortTitle": "Pressure and flow",
+    "objective": "Infer the resistance of the body’s vessels from a pressure difference and average cardiac output.",
+    "prerequisites": [
+      "med-output"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "OpenStax Anatomy and Physiology 2e, 20.2 Blood Flow, Blood Pressure, and Resistance",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-2-blood-flow-blood-pressure-and-resistance"
+    },
+    "definitions": [
+      {
+        "term": "Blood pressure",
+        "meaning": "The force per unit area that blood exerts on a vessel wall.",
+        "question": "What physical quantity does blood pressure measure at a vessel wall?",
+        "answer": "Force per unit area."
+      },
+      {
+        "term": "Pressure drop",
+        "meaning": "Upstream pressure minus downstream pressure along a chosen flow path.",
+        "question": "How do you find the pressure drop along a blood vessel?",
+        "answer": "Subtract outlet pressure from inlet pressure."
+      },
+      {
+        "term": "Vascular resistance",
+        "meaning": "The pressure drop required per unit of average blood flow.",
+        "question": "How do you infer vascular resistance from a pressure drop and steady blood flow?",
+        "answer": "Divide the pressure drop by the flow."
+      }
+    ],
+    "introduction": "Two circulation models have equal pressure where blood enters. One carries twice as much blood per minute. What else can differ?",
+    "explanation": [
+      "Blood flow here means volume passing a point per unit time. Average over many beats. If the body’s vessels store no extra blood over that time, the total flow through them equals the left ventricle’s cardiac output.",
+      "Use the mean pressure where blood enters the body’s vessels and where it returns to the heart. Measure both in millimetres of mercury (mmHg), a pressure unit. Subtract the second from the first. A shared rise in both readings leaves this driving difference unchanged.",
+      "For steady average flow use pressure drop = flow × resistance. With flow in L/min, resistance has units of mmHg per L/min. At fixed pressure drop, greater resistance means less flow. Narrowing small vessels generally increases resistance. This model does not describe the pulse within a beat."
+    ],
+    "example": {
+      "prompt": "A steady model has an inlet at 96 mmHg and a return at 6 mmHg. The left ventricle delivers 5 L/min. Find the resistance of the body circuit.",
+      "steps": [
+        "Both ends matter. Subtracting the return pressure gives 96 − 6 = 90 mmHg.",
+        "Divide 90 mmHg by 5 L/min. Multiplying the resulting 18 by the flow recovers the original pressure drop."
+      ],
+      "trace": [
+        {
+          "instruction": "Account for pressure at the return",
+          "label": "Driving pressure drop",
+          "result": "90 mmHg",
+          "alternative": "96 mmHg"
+        },
+        {
+          "instruction": "Use total body flow of 5 L/min",
+          "label": "Resistance in mmHg per L/min",
+          "result": "18",
+          "alternative": "450"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "An inlet rises from 80 to 90 mmHg while the outlet rises from 5 to 15 mmHg. If resistance is unchanged, what happens to steady flow?",
+        "choices": [
+          "It stays constant",
+          "It rises",
+          "It falls"
+        ],
+        "explanation": "Each pressure difference is 75 mmHg. With the same resistance the flow must be unchanged."
+      },
+      {
+        "prompt": "The pressure drop is 84 mmHg and resistance is 21 mmHg per L/min. What volume crosses the circuit in one minute?",
+        "choices": [
+          "4 L",
+          "63 L",
+          "1,764 L"
+        ],
+        "explanation": "Flow = pressure drop divided by resistance. The result is 4 L/min, so 4 L pass in a minute."
+      },
+      {
+        "prompt": "An unchanged pressure drop drives 3 L/min instead of 6 L/min. What happened to resistance?",
+        "choices": [
+          "It doubled",
+          "It halved",
+          "It did not change"
+        ],
+        "explanation": "Resistance equals the fixed pressure drop divided by flow. Halving that denominator doubles the result."
+      }
+    ],
+    "review": {
+      "prompt": "A steady body circuit receives 4.5 L/min at a resistance of 20 mmHg per L/min. Return pressure is 4 mmHg. Find inlet pressure.",
+      "choices": [
+        "94 mmHg",
+        "90 mmHg",
+        "86 mmHg"
+      ],
+      "explanation": "The drop is 4.5 × 20 = 90 mmHg. Add back the 4 mmHg at the return to recover the inlet pressure."
+    },
+    "diagnostic": {
+      "prompt": "A model gives only the average pressure where blood enters a vessel and the flow. What further reading is needed to infer its resistance?",
+      "choices": [
+        "Average outlet pressure",
+        "Heart rate",
+        "Number of beats recorded"
+      ],
+      "explanation": "To compute the driving difference, subtract the outlet reading from the inlet reading. Then divide by flow."
+    }
+  },
+  {
+    "id": "med-regulation",
+    "title": "Trace a pressure correction",
+    "shortTitle": "Pressure reflex",
+    "objective": "Trace the short-term response to a pressure change and distinguish opposition from complete recovery.",
+    "prerequisites": [
+      "med-flow",
+      "bio-homeostasis"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "OpenStax Anatomy and Physiology 2e, 20.4 Homeostatic Regulation of the Vascular System",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/20-4-homeostatic-regulation-of-the-vascular-system"
+    },
+    "definitions": [
+      {
+        "term": "Baroreceptor",
+        "meaning": "A sensory ending that responds to stretch in a vessel wall.",
+        "question": "What physical change does an arterial baroreceptor sense?",
+        "answer": "Stretch of the arterial wall."
+      },
+      {
+        "term": "Baroreflex",
+        "meaning": "A rapid feedback response that opposes a change in arterial blood pressure.",
+        "question": "Which rapid reflex uses artery wall stretch to help stabilize blood pressure?",
+        "answer": "The baroreflex."
+      }
+    ],
+    "introduction": "A simulation shows arterial pressure dropping. Seconds later the signals leaving stretch sensors slow down, yet the heart speeds up. Can both changes be part of the same correction?",
+    "explanation": [
+      "Use homeostasis to separate the disturbance from the response. In negative feedback the response tends to oppose the original change. Here the regulated quantity is arterial blood pressure. More stretch normally increases the number of signals a baroreceptor sends each second.",
+      "If pressure falls, less stretch means fewer signals to the brain. The brain can respond by speeding the heart and narrowing small vessels. With stroke volume fixed, a faster heart raises cardiac output. Narrower vessels raise resistance. Both tend to raise pressure if return pressure stays fixed.",
+      "A rise in pressure usually sends this short-term response the other way. Think in terms of a tendency. Other changes can keep pressure away from its starting value, and the reflex alone does not explain long-term regulation."
+    ],
+    "example": {
+      "prompt": "An inlet pressure starts at 90 mmHg. A disturbance lowers it to 70 mmHg. The reflex then brings it to 82 mmHg. Return pressure stays fixed. Interpret the sensor signal and correction.",
+      "steps": [
+        "Lower pressure stretches the same artery less, so its baroreceptors send fewer signals per second.",
+        "The initial fall was 20 mmHg. The response restored 12 mmHg, leaving an 8 mmHg gap. The correction opposed the fall even though it was incomplete."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare arterial stretch at 70 and 90 mmHg",
+          "label": "Change in sensor signals per second",
+          "result": "Fewer signals",
+          "alternative": "More signals"
+        },
+        {
+          "instruction": "Compare 82 with both earlier readings",
+          "label": "Effect of the response",
+          "result": "Partial correction",
+          "alternative": "Complete correction"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Pressure rises briefly in an artery with unchanged wall properties. What should its baroreceptors do first?",
+        "choices": [
+          "Send signals more frequently",
+          "Send signals less frequently",
+          "Stop sending signals entirely"
+        ],
+        "explanation": "The higher pressure stretches the wall more. That raises signal frequency before the correcting response."
+      },
+      {
+        "prompt": "A model holds output and return pressure fixed. Which response would oppose an increase in inlet pressure?",
+        "choices": [
+          "Widening small vessels",
+          "Narrowing small vessels",
+          "Increasing vascular resistance"
+        ],
+        "explanation": "Wider vessels lower resistance. At fixed flow the pressure drop falls, so inlet pressure falls too."
+      },
+      {
+        "prompt": "A pressure fall triggers a faster heart. Stroke volume, resistance and return pressure remain fixed. What links the faster heart to recovery?",
+        "choices": [
+          "More blood pumped per minute",
+          "Less blood pumped per minute",
+          "A smaller pressure drop"
+        ],
+        "explanation": "The same stroke volume delivered more often raises flow. At fixed resistance this raises the pressure drop and therefore the inlet pressure."
+      }
+    ],
+    "review": {
+      "prompt": "A simulation starts at 85 mmHg. A disturbance raises pressure to 101 mmHg. Which later value shows correction toward the start without reaching or crossing it?",
+      "choices": [
+        "92 mmHg",
+        "103 mmHg",
+        "84 mmHg"
+      ],
+      "explanation": "A partial return without crossing must lie between 85 and 101. Only 92 does."
+    },
+    "diagnostic": {
+      "prompt": "After a pressure fall, sensor signals slow and small vessels narrow. Are the two observations compatible with short-term negative feedback?",
+      "choices": [
+        "Yes, narrowing tends to raise pressure",
+        "No, fewer signals always mean wider vessels",
+        "No, narrowing lowers resistance"
+      ],
+      "explanation": "The sensor reports the disturbance. Narrowing is a correcting response that increases resistance, helping to raise pressure."
+    }
+  },
+  {
+    "id": "med-groups",
+    "title": "Count the right group",
+    "shortTitle": "Base rates",
+    "objective": "Reconstruct the size of a group with a feature and calculate its share of a whole collection.",
+    "prerequisites": [],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Oregon State University, Foundations of Epidemiology, Measures of Disease Frequency",
+      "url": "https://open.oregonstate.education/epidemiology/chapter/measures-of-disease-frequency/"
+    },
+    "definitions": [
+      {
+        "term": "Prevalence",
+        "meaning": "The proportion of a defined group with a given feature at the specified time.",
+        "question": "Which people count toward the total group size when measuring prevalence?",
+        "answer": "Everyone in the group at the specified time."
+      },
+      {
+        "term": "Natural frequency",
+        "meaning": "A count of matching cases within a stated group.",
+        "question": "How do you express a percentage as a natural frequency for a given group?",
+        "answer": "Multiply the group size by the percentage divided by 100."
+      }
+    ],
+    "introduction": "An archive has 40 marked records from one collection and 15 from another. In which collection is the mark more common? The counts alone leave that question open.",
+    "explanation": [
+      "Use fictional records, one per person at a fixed time, with the feature status known for everyone. Write a proportion as a fraction. The top number counts those with the feature. The bottom number, called the denominator, counts the whole group including those without it.",
+      "A percentage means a share per hundred. Multiply a fraction by 100 to get its percentage. Reverse the calculation by dividing the percentage by 100 and multiplying by group size. The count outside the feature group is the total minus the count inside it.",
+      "Prevalence is a base rate for that group at that time. A deliberately selected archive can have a different base rate from the population it came from. When combining separate groups, add counts before dividing."
+    ],
+    "example": {
+      "prompt": "Archive A has 40 marked records out of 800. B has 15 out of 100. Which has the higher prevalence, and by what factor?",
+      "steps": [
+        "Divide 40 by 800. The result is 0.05, or 5 per hundred.",
+        "B has 15 per hundred. Its share is three times A’s. Dividing 15 by 40 would compare counts from differently sized groups."
+      ],
+      "trace": [
+        {
+          "instruction": "Compute the share marked in A",
+          "label": "Prevalence in A",
+          "result": "5%",
+          "alternative": "40%"
+        },
+        {
+          "instruction": "Compare B’s share with A’s",
+          "label": "Ratio of prevalence in B to A",
+          "result": "3",
+          "alternative": "0.375"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In a set of 600 records, 12% have a fictional feature. How many records have it?",
+        "choices": [
+          "72",
+          "50",
+          "528"
+        ],
+        "explanation": "Twelve per hundred means 600 × 12/100 = 72. Subtracting from 600 would instead count the others."
+      },
+      {
+        "prompt": "A register lists 35 entries with a mark and 105 without. What is the prevalence of the mark in the register?",
+        "choices": [
+          "25%",
+          "33.3%",
+          "75%"
+        ],
+        "explanation": "There are 140 entries in total. The fraction 35/140 equals one quarter. Dividing by 105 would exclude the marked group from the denominator."
+      },
+      {
+        "prompt": "An editor deliberately selects 50 marked and 50 unmarked records from a much larger archive. Which conclusion is justified?",
+        "choices": [
+          "Half the selected records are marked",
+          "Half the full archive is marked",
+          "Exactly 50 records in the archive are marked"
+        ],
+        "explanation": "The selection rule fixes the share in the edited set. It gives no count of the marked records left behind."
+      }
+    ],
+    "review": {
+      "prompt": "Two nonoverlapping groups contain 8 marked records out of 20 and 12 out of 80. What proportion is marked after pooling?",
+      "choices": [
+        "20%",
+        "27.5%",
+        "55%"
+      ],
+      "explanation": "The pooled group has 8 + 12 = 20 marked records among 100. A simple mean of the percentages gives the smaller group too much weight."
+    },
+    "diagnostic": {
+      "prompt": "A feature occurs in 1 of every 25 entries in a complete register. What percentage of entries lack it?",
+      "choices": [
+        "96%",
+        "4%",
+        "24%"
+      ],
+      "explanation": "The remaining 24 of 25 entries lack the feature. Multiplying 24/25 by 100 gives 96%."
+    }
+  },
+  {
+    "id": "med-accuracy",
+    "title": "Audit a screening flag",
+    "shortTitle": "Screening accuracy",
+    "objective": "Reconstruct correct and incorrect screening counts within each reference group.",
+    "prerequisites": [
+      "med-groups"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Oregon State University, Foundations of Epidemiology, Screening and Diagnostic Testing",
+      "url": "https://open.oregonstate.education/epidemiology/chapter/screening-and-diagnostic-testing/"
+    },
+    "definitions": [
+      {
+        "term": "Reference standard",
+        "meaning": "The comparison method used to establish whether a feature is present.",
+        "question": "What supplies the comparison labels when checking a screening rule?",
+        "answer": "A reference standard."
+      },
+      {
+        "term": "False positive",
+        "meaning": "A positive result for a record that lacks the feature.",
+        "question": "What makes a positive screening result a false positive?",
+        "answer": "The reference standard says the feature is absent."
+      },
+      {
+        "term": "False negative",
+        "meaning": "A negative result for a record that has the feature.",
+        "question": "What is a negative screening result called when the feature is present?",
+        "answer": "A false negative."
+      },
+      {
+        "term": "Sensitivity",
+        "meaning": "The share of records with the feature that screen positive.",
+        "question": "Which reference group is the denominator for sensitivity?",
+        "answer": "All records with the feature."
+      },
+      {
+        "term": "Specificity",
+        "meaning": "The share of records without the feature that screen negative.",
+        "question": "Which result counts as correct when calculating specificity?",
+        "answer": "A negative result in a record without the feature."
+      }
+    ],
+    "introduction": "A quick screening rule flags records for a second look. A separate, complete set of labels tells us whether each fictional record really contains the feature. How often does the rule get each group right?",
+    "explanation": [
+      "Assume the reference standard is correct and available for every record in these exercises. The rule has two possible results. Positive means flagged and negative means unflagged. The flag is a prediction, so it can disagree with the reference.",
+      "Start with records that have the feature. Their flagged records are true positives. The rest are false negatives. Sensitivity equals true positives divided by all records with the feature.",
+      "Now start with records that lack the feature. Unflagged records here are true negatives. Divide that count by all records without the feature for specificity. The remainder of this group are false positives. Check that the four counts sum to the archive size."
+    ],
+    "example": {
+      "prompt": "Among 250 records, 20% have the feature. Sensitivity is 80% and specificity is 95%. How many records are missed and how many receive a false alarm?",
+      "steps": [
+        "One fifth of 250 is 50. That leaves 200 without the feature. Calculate each error rate inside its own group.",
+        "The rule catches 80% of 50, or 40. The remaining 10 are false negatives.",
+        "Of these 200, 95% or 190 are correctly unflagged. Subtract 190 from 200 to find 10 false positives."
+      ],
+      "trace": [
+        {
+          "instruction": "Separate the archive by reference status",
+          "label": "Records with the feature",
+          "result": "50",
+          "alternative": "200"
+        },
+        {
+          "instruction": "Look at the 50 feature records",
+          "label": "Missed records",
+          "result": "10",
+          "alternative": "40"
+        },
+        {
+          "instruction": "Look at the 200 other records",
+          "label": "False alarms",
+          "result": "10",
+          "alternative": "190"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A reference check finds 36 true positives and 4 false negatives. What is the sensitivity?",
+        "choices": [
+          "90%",
+          "10%",
+          "80%"
+        ],
+        "explanation": "All 40 records have the feature. The screen catches 36 of those 40, giving 90%."
+      },
+      {
+        "prompt": "Of 500 entries without a feature, 15 are flagged. Find specificity.",
+        "choices": [
+          "97%",
+          "3%",
+          "85%"
+        ],
+        "explanation": "The screen leaves 485 of the 500 correctly unflagged. Specificity is 485/500, or 97%."
+      },
+      {
+        "prompt": "A revised rule flags six previously unflagged records without the feature. All other results stay the same. Which measure falls?",
+        "choices": [
+          "Specificity only",
+          "Sensitivity only",
+          "Both sensitivity and specificity"
+        ],
+        "explanation": "The six new false positives reduce the share correctly unflagged among unmarked records. Results in the marked group stay fixed."
+      }
+    ],
+    "review": {
+      "prompt": "The reference lists 60 cases with a feature. A screen flags 70 records in total, of which 16 lack the feature. How many cases are missed?",
+      "choices": [
+        "6",
+        "10",
+        "16"
+      ],
+      "explanation": "Of the 70 flags, 54 are correct. The reference contains 60 actual cases, so 6 of these are unflagged."
+    },
+    "diagnostic": {
+      "prompt": "A screening rule flags every recording in a set containing both reference groups. What are its sensitivity and specificity?",
+      "choices": [
+        "100% and 0%",
+        "100% and 100%",
+        "0% and 100%"
+      ],
+      "explanation": "Every record with the feature is detected. No record without it is correctly left unflagged."
+    }
+  },
+  {
+    "id": "med-prediction",
+    "title": "What a positive screen means",
+    "shortTitle": "Predictive value",
+    "objective": "Compute the share of flags that are correct and explain how a change in prevalence can alter that share.",
+    "prerequisites": [
+      "med-accuracy"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "Oregon State University, Foundations of Epidemiology, Screening and Diagnostic Testing",
+      "url": "https://open.oregonstate.education/epidemiology/chapter/screening-and-diagnostic-testing/"
+    },
+    "definitions": [
+      {
+        "term": "Positive predictive value",
+        "meaning": "The fraction of all positive results that are true positives.",
+        "question": "Which records form the denominator for positive predictive value?",
+        "answer": "All records that screen positive."
+      }
+    ],
+    "introduction": "A screening rule catches nine out of ten records with a feature. A report claims that nine out of ten flags must therefore be correct. Which group did the report quietly change?",
+    "explanation": [
+      "Sensitivity starts from records with the feature and asks how many are flagged. Positive predictive value (PPV) starts from flagged records and asks how many have the feature. Both fractions use true positives on top, but their denominators differ.",
+      "Count true positives using the group with the feature. Count false positives using the group without it. Add those counts for the total flags. Divide true positives by that total. If nothing is flagged, the fraction has a zero denominator and PPV is undefined.",
+      "For a comparison, assume sensitivity and specificity stay fixed across groups. A rarer feature can mean many more opportunities for false alarms per true flag. In real archives, check that the rule performs similarly before making that assumption."
+    ],
+    "example": {
+      "prompt": "An archive holds 1,000 records. Exactly 20 have a fictional feature. A rule has 90% sensitivity and 95% specificity. Do most of its flags identify the feature correctly?",
+      "steps": [
+        "Multiplying 20 by 0.90 gives 18 correct flags. The two missed records do not enter the flagged group.",
+        "Specificity of 95% leaves 5% of the 980 without the feature incorrectly flagged. That gives 49 false alarms.",
+        "There are 18 + 49 = 67 positive results. Only 18 are true, about 27%. False flags outnumber true ones even though the rule catches most records with the feature."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply sensitivity to the 20 records with the feature",
+          "label": "True positives",
+          "result": "18",
+          "alternative": "900"
+        },
+        {
+          "instruction": "Apply the false alarm share to the other 980",
+          "label": "False positives",
+          "result": "49",
+          "alternative": "50"
+        },
+        {
+          "instruction": "Use all flags as the denominator",
+          "label": "Correct fraction of flags",
+          "result": "18/67",
+          "alternative": "18/20"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "There are 24 true positives, 6 false positives and 16 false negatives. What is the positive predictive value?",
+        "choices": [
+          "80%",
+          "60%",
+          "40%"
+        ],
+        "explanation": "Among the 30 flags, 24 are correct. The 16 missed records are unflagged and do not enter the denominator."
+      },
+      {
+        "prompt": "A rule detects every marked record in a collection. Exactly 12 of its 48 flags are false. Which pair gives sensitivity and PPV?",
+        "choices": [
+          "100% and 75%",
+          "75% and 100%",
+          "100% and 25%"
+        ],
+        "explanation": "No marked record is missed, so sensitivity is 100%. Only 36 of 48 flags are correct, so PPV is 75%."
+      },
+      {
+        "prompt": "A report shows no positive screens at all. Which statement about PPV follows?",
+        "choices": [
+          "It is undefined",
+          "It equals zero",
+          "It equals one"
+        ],
+        "explanation": "There is no flagged group to inspect. The fraction would divide zero by zero, which has no defined value."
+      }
+    ],
+    "review": {
+      "prompt": "Two equally large archives both contain marked and unmarked records. Sensitivity is 80% and specificity is 90% in each. Where is PPV higher?",
+      "choices": [
+        "Where the mark is more common",
+        "Where the mark is rarer",
+        "It must be equal in both"
+      ],
+      "explanation": "More marked records give more correct flags while fewer unmarked records give fewer false alarms. Together these raise the correct share of all flags."
+    },
+    "diagnostic": {
+      "prompt": "A reviewer inspects only records that received a positive screen and obtains a reference label for each one. Which measure can be calculated directly?",
+      "choices": [
+        "Positive predictive value",
+        "Sensitivity",
+        "Specificity"
+      ],
+      "explanation": "All flags and their reference labels are known. Measuring sensitivity or specificity would also require information about unflagged records."
+    }
+  }
+]

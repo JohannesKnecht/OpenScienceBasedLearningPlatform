@@ -1,0 +1,829 @@
+[
+  {
+    "id": "chem-atom",
+    "title": "What identifies an atom?",
+    "shortTitle": "Atomic identity",
+    "objective": "Use the counts inside an atom to identify its element and distinguish atoms of different mass numbers.",
+    "prerequisites": [],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "OpenStax Chemistry 2e · 2.3 Atomic Structure and Symbolism",
+      "url": "https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism"
+    },
+    "definitions": [
+      {
+        "term": "Atom",
+        "meaning": "An atom is a tiny unit of matter with a dense centre called its nucleus.",
+        "question": "What is the dense centre of an atom called?",
+        "answer": "The nucleus."
+      },
+      {
+        "term": "Proton",
+        "meaning": "A proton is a particle in the nucleus with one unit of positive charge.",
+        "question": "Which particle in an atomic nucleus carries one positive charge unit?",
+        "answer": "A proton."
+      },
+      {
+        "term": "Neutron",
+        "meaning": "A neutron is a particle in the nucleus with zero charge.",
+        "question": "Which particle in an atomic nucleus has zero charge?",
+        "answer": "A neutron."
+      },
+      {
+        "term": "Element symbol",
+        "meaning": "An element symbol is a short label for a family of atoms with the same proton count.",
+        "question": "Which letter of an element symbol must be capitalised?",
+        "answer": "Only the first letter."
+      },
+      {
+        "term": "Atomic number",
+        "meaning": "The atomic number counts the protons in one nucleus.",
+        "question": "What does the atomic number count?",
+        "answer": "Protons in one nucleus."
+      },
+      {
+        "term": "Mass number",
+        "meaning": "The mass number counts protons and neutrons together in one nucleus.",
+        "question": "How do you calculate an atom’s mass number from its nucleus?",
+        "answer": "Add the proton and neutron counts."
+      },
+      {
+        "term": "Isotope",
+        "meaning": "Isotopes are forms of one element with different numbers of neutrons.",
+        "question": "What differs between two isotopes of the same element?",
+        "answer": "Their neutron counts."
+      }
+    ],
+    "introduction": "Two museum labels both say carbon. One says 12 and the other 13. Could both be right?",
+    "explanation": [
+      "Picture a nucleus as two kinds of counters. Mark each proton +1 for its positive charge. Mark each neutron 0 for its zero charge. Both count towards the mass number. The mass number counts particles, so it has no mass unit.",
+      "A family of atoms with the same number of protons is a chemical element. Its symbol starts with a capital letter. If a second letter follows, it is lowercase. All carbon atoms, written C, have six protons. Six neutrons alongside them give carbon-12. Seven neutrons give carbon-13. The number after the name is the mass number.",
+      "To recover a missing neutron count, subtract the atomic number from the mass number. Equal mass numbers alone cannot identify an element because different pairs of counts can give the same total."
+    ],
+    "example": {
+      "prompt": "Element key: boron has 5 protons and carbon has 6. A nucleus has mass number 11 and 6 neutrons. Identify the atom.",
+      "steps": [
+        "The eleven particles include six neutrons, leaving 11 − 6 = 5 protons.",
+        "Five protons identify boron. The mass number stays 11, so this is boron-11."
+      ],
+      "trace": [
+        {
+          "instruction": "Separate the two counts",
+          "label": "Protons",
+          "result": "5",
+          "alternative": "6"
+        },
+        {
+          "instruction": "Read the element key",
+          "label": "Atom",
+          "result": "Boron-11",
+          "alternative": "Carbon-11"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A chlorine atom has 17 protons and 20 neutrons. What is its mass number?",
+        "choices": [
+          "37",
+          "17",
+          "3"
+        ],
+        "explanation": "Count both kinds of particles in the nucleus. The total is 17 + 20 = 37."
+      },
+      {
+        "prompt": "A nucleus contains 8 protons and 8 neutrons. Which pair (protons, neutrons) gives a different isotope of that element?",
+        "choices": [
+          "(8, 10)",
+          "(10, 8)",
+          "(7, 9)"
+        ],
+        "explanation": "Keep all eight protons and change only the neutron count. A total of sixteen alone does not preserve the element."
+      },
+      {
+        "prompt": "A record lists atomic number 12 and mass number 11. What is wrong?",
+        "choices": [
+          "The implied neutron count is negative.",
+          "The mass number must be even.",
+          "The atomic number must exceed the mass number."
+        ],
+        "explanation": "The record would need 11 − 12 = −1 neutrons. A particle count cannot be negative."
+      }
+    ],
+    "review": {
+      "prompt": "Two nuclei both have mass number 14. One has 6 protons and the other has 7. What follows?",
+      "choices": [
+        "They belong to different elements.",
+        "They are isotopes of one element.",
+        "They have the same neutron count."
+      ],
+      "explanation": "Their proton counts differ, so their elements differ. They contain eight and seven neutrons respectively."
+    },
+    "diagnostic": {
+      "prompt": "Which neutron count belongs to an atom with atomic number 9 and mass number 19?",
+      "choices": [
+        "10",
+        "9",
+        "28"
+      ],
+      "explanation": "Subtract the nine protons from the nineteen particles in the nucleus."
+    }
+  },
+  {
+    "id": "chem-ion",
+    "title": "Why atoms become charged",
+    "shortTitle": "Ions and charge",
+    "objective": "Find a particle’s signed charge or electron count and predict what changes when it gains an electron.",
+    "prerequisites": [
+      "chem-atom"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "OpenStax Chemistry 2e · 2.3 Atomic Structure and Symbolism",
+      "url": "https://openstax.org/books/chemistry-2e/pages/2-3-atomic-structure-and-symbolism"
+    },
+    "definitions": [
+      {
+        "term": "Electric charge",
+        "meaning": "Electric charge is a signed property of matter. One proton carries +e, where e is the elementary charge.",
+        "question": "In units of the elementary charge e, what charge does one proton carry?",
+        "answer": "+1."
+      },
+      {
+        "term": "Electron",
+        "meaning": "An electron is a particle outside the atomic nucleus with charge −e.",
+        "question": "What charge does one electron carry in units of e?",
+        "answer": "−1."
+      },
+      {
+        "term": "Ion",
+        "meaning": "An ion is an atom or group of atoms with nonzero total electric charge.",
+        "question": "What distinguishes an ion from a neutral particle?",
+        "answer": "A nonzero total charge."
+      },
+      {
+        "term": "Net charge",
+        "meaning": "Net charge is the sum of all positive and negative charges on a particle.",
+        "question": "How do proton and electron counts give the net charge in units of e?",
+        "answer": "Subtract electrons from protons."
+      }
+    ],
+    "introduction": "A sodium atom can lose one tiny particle and still be sodium. The sign beside its symbol records the imbalance.",
+    "explanation": [
+      "Count each proton as +1, each electron as −1 and each neutron as zero, in units of e. A neutral atom has equal numbers of protons and electrons. Its total is zero.",
+      "In ordinary chemical changes, the nucleus stays intact. Losing an electron removes a negative contribution, raising the charge by one unit. Gaining an electron lowers it by one unit. The element stays the same.",
+      "Write a charge high on the right of a symbol. Na⁺ means sodium with charge +1. O²⁻ means oxygen with charge −2. A missing number next to a charge sign means one."
+    ],
+    "example": {
+      "prompt": "A particle has 12 protons, 12 neutrons and 10 electrons. It gains one electron. Find its charge in units of e before and after the change.",
+      "steps": [
+        "Twelve positive units and ten negative units leave +2. The neutrons add nothing.",
+        "There are now eleven electrons. The charge is 12 − 11 = +1."
+      ],
+      "trace": [
+        {
+          "instruction": "Add the signed contributions",
+          "label": "Initial charge",
+          "result": "+2",
+          "alternative": "−2"
+        },
+        {
+          "instruction": "Update the electron count",
+          "label": "Final charge",
+          "result": "+1",
+          "alternative": "+3"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "An ion has 9 protons and 10 electrons. What charge belongs beside its symbol?",
+        "choices": [
+          "−1",
+          "+1",
+          "0"
+        ],
+        "explanation": "Nine positive charges cancel nine of the ten negative charges, leaving one negative unit."
+      },
+      {
+        "prompt": "A calcium ion Ca²⁺ has 20 protons. How many electrons does it have?",
+        "choices": [
+          "18",
+          "22",
+          "20"
+        ],
+        "explanation": "Two positive units remain, so the electron count is two lower than the proton count."
+      },
+      {
+        "prompt": "A neutral atom loses three electrons without a change to its nucleus. What stays the same?",
+        "choices": [
+          "Its atomic number",
+          "Its charge",
+          "Its electron count"
+        ],
+        "explanation": "The number of protons fixes the atomic number. Losing electrons changes the charge and the electron count."
+      }
+    ],
+    "review": {
+      "prompt": "Two particles each have 10 electrons. Their nuclei contain 8 and 11 protons respectively. Which pair of charges fits, in units of e?",
+      "choices": [
+        "−2 and +1",
+        "+2 and −1",
+        "0 and 0"
+      ],
+      "explanation": "Subtract ten from each proton count. Equal electron counts alone do not ensure equal charges."
+    },
+    "diagnostic": {
+      "prompt": "Which event changes an ion’s charge from −1 to zero?",
+      "choices": [
+        "Losing one electron",
+        "Gaining one electron",
+        "Losing one neutron"
+      ],
+      "explanation": "Removing one negative charge raises the total by one. Neutrons contribute zero."
+    }
+  },
+  {
+    "id": "chem-formula",
+    "title": "Reading a chemical formula",
+    "shortTitle": "Chemical formulas",
+    "objective": "Count atoms in a formula and find the smallest neutral ratio of two kinds of ions.",
+    "prerequisites": [
+      "chem-ion"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "OpenStax Chemistry 2e · 2.6 Ionic and Molecular Compounds",
+      "url": "https://openstax.org/books/chemistry-2e/pages/2-6-molecular-and-ionic-compounds"
+    },
+    "definitions": [
+      {
+        "term": "Chemical formula",
+        "meaning": "A chemical formula uses element symbols and counts to describe a substance’s composition.",
+        "question": "What do the different symbols in a chemical formula identify?",
+        "answer": "The elements present."
+      },
+      {
+        "term": "Subscript",
+        "meaning": "A subscript is a small lower number that counts copies of the symbol or group before it.",
+        "question": "In a chemical formula, what count is implied when an element symbol has no subscript?",
+        "answer": "One."
+      },
+      {
+        "term": "Molecule",
+        "meaning": "A molecule is a distinct, electrically neutral group of two or more atoms held together.",
+        "question": "What kind of unit do the atoms of one molecule form?",
+        "answer": "A distinct, electrically neutral group."
+      },
+      {
+        "term": "Formula unit",
+        "meaning": "For a solid made of individual ions, a formula unit describes the simplest neutral group of ions.",
+        "question": "For a simple solid built from two kinds of individual ions, what ratio does one formula unit give?",
+        "answer": "The smallest whole-number ratio that balances the charges."
+      }
+    ],
+    "introduction": "Which number in CaCl₂ says there are two chlorine atoms? Why does that number sit low while the 2 in Ca²⁺ sits high?",
+    "explanation": [
+      "Read each capital letter with any lowercase letter that follows. Ca stands for calcium and Cl for chlorine. The low ₂ in CaCl₂ applies only to Cl. A missing low number means one. The raised ²⁺ on Ca²⁺ instead describes the charge on one calcium ion.",
+      "In a molecule such as water, H₂O counts two hydrogen atoms and one oxygen atom joined together. Ionic solids are extended arrangements of oppositely charged ions. Their formulas record proportions. A formula unit need not be a separate molecule.",
+      "To build a neutral formula from individual ions, find the smallest positive total that both charge sizes can reach. Divide that total by each charge size to get the counts. Write the positive ion first and omit the charge signs in the neutral formula."
+    ],
+    "example": {
+      "prompt": "Magnesium ions Mg²⁺ and nitrogen ions N³⁻ form a neutral solid. Find its simplest formula.",
+      "steps": [
+        "Count by twos to get 2, 4, 6. Count by threes to get 3, 6. The first match is 6.",
+        "Three magnesium ions supply +6. Two nitrogen ions supply −6.",
+        "Write the counts low beside the symbols. The two totals cancel, giving Mg₃N₂."
+      ],
+      "trace": [
+        {
+          "instruction": "Match positive and negative charge sizes",
+          "label": "Units on each side",
+          "result": "6",
+          "alternative": "5"
+        },
+        {
+          "instruction": "Divide by each ion’s charge size",
+          "label": "Counts of Mg and N",
+          "result": "3 and 2",
+          "alternative": "2 and 3"
+        },
+        {
+          "instruction": "Write the neutral formula",
+          "label": "Formula unit",
+          "result": "Mg₃N₂",
+          "alternative": "Mg₂N₃"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "How many atoms in total make up a molecule of C₂H₆O?",
+        "choices": [
+          "9",
+          "8",
+          "3"
+        ],
+        "explanation": "There are two carbon atoms, six hydrogen atoms and one oxygen atom. The missing subscript on O contributes one."
+      },
+      {
+        "prompt": "Which is the simplest neutral formula from Na⁺ and O²⁻ ions?",
+        "choices": [
+          "Na₂O",
+          "NaO₂",
+          "Na₂O₂"
+        ],
+        "explanation": "Two Na⁺ ions supply +2 and one O²⁻ supplies −2. Adding a second oxygen ion would leave a negative total."
+      },
+      {
+        "prompt": "A solid has formula CaF₂. Each F ion has charge −1. What is the calcium ion’s charge in units of e?",
+        "choices": [
+          "+2",
+          "+1",
+          "−2"
+        ],
+        "explanation": "Two negative ions contribute −2. The single calcium ion must contribute +2 to make zero."
+      }
+    ],
+    "review": {
+      "prompt": "A model contains 12 Al³⁺ ions. How many Cl⁻ ions would make the model neutral?",
+      "choices": [
+        "36",
+        "4",
+        "12"
+      ],
+      "explanation": "Each aluminium ion contributes +3. Twelve give +36, requiring 36 singly negative ions."
+    },
+    "diagnostic": {
+      "prompt": "What does the raised 2− mean in S²⁻?",
+      "choices": [
+        "One sulfur ion carries two negative charge units.",
+        "Two sulfur atoms share one negative charge.",
+        "Two sulfur ions each carry one negative charge."
+      ],
+      "explanation": "The raised number describes the charge on one particle. A lower number would count atoms."
+    }
+  },
+  {
+    "id": "chem-balance",
+    "title": "Balancing a reaction",
+    "shortTitle": "Atom conservation",
+    "objective": "Choose the smallest whole coefficients that preserve every element across a chemical equation.",
+    "prerequisites": [
+      "chem-formula"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "OpenStax Chemistry 2e · 4.1 Writing and Balancing Chemical Equations",
+      "url": "https://openstax.org/books/chemistry-2e/pages/4-1-writing-and-balancing-chemical-equations"
+    },
+    "definitions": [
+      {
+        "term": "Chemical reaction",
+        "meaning": "An ordinary chemical reaction rearranges atoms into different substances while preserving each type of atom.",
+        "question": "Which atom counts must an ordinary chemical reaction preserve?",
+        "answer": "The count of each element."
+      },
+      {
+        "term": "Reactant",
+        "meaning": "A reactant is a starting substance consumed in a chemical reaction.",
+        "question": "On which side of a right-pointing reaction arrow do reactants appear?",
+        "answer": "The left."
+      },
+      {
+        "term": "Product",
+        "meaning": "A product is a substance formed in a chemical reaction.",
+        "question": "What role does a substance on the right of a right-pointing reaction arrow play?",
+        "answer": "It is a product."
+      },
+      {
+        "term": "Coefficient",
+        "meaning": "A coefficient in front of a formula multiplies every atom count in that formula.",
+        "question": "Which counts in a chemical formula does a coefficient multiply?",
+        "answer": "Every atom count in the formula."
+      },
+      {
+        "term": "Balanced equation",
+        "meaning": "An equation for neutral substances is balanced when each element has the same atom count on both sides.",
+        "question": "When is an equation between neutral substances balanced?",
+        "answer": "Every element has equal counts on both sides."
+      }
+    ],
+    "introduction": "A drawing shows two oxygen atoms before a change and just one afterwards. Before accepting the drawing, account for the missing atom.",
+    "explanation": [
+      "Read A + B → C as “A and B form C”. The plus separates substances. The arrow separates reactants from products. We consider only ordinary reactions written with neutral substances.",
+      "A large number before a formula counts whole copies. For instance, 3 H₂O contains six H atoms and three O atoms. An omitted coefficient means one. Changing H₂O to H₂O₂ would change the substance itself.",
+      "Make a row for each element. Multiply each subscript by its coefficient, then add all contributions on that side. Adjust only coefficients until every row agrees. Divide out any factor shared by all coefficients for the smallest whole-number version."
+    ],
+    "example": {
+      "prompt": "Balance N₂ + H₂ → NH₃ with the smallest positive whole coefficients.",
+      "steps": [
+        "The left has two N atoms. Each NH₃ has one, so two copies of NH₃ are needed.",
+        "Both copies contain three H atoms. Together they need 2 × 3 = 6.",
+        "Three H₂ supply six H atoms. N₂ + 3 H₂ → 2 NH₃ has two N and six H atoms on each side."
+      ],
+      "trace": [
+        {
+          "instruction": "Match nitrogen first",
+          "label": "NH₃ copies",
+          "result": "2",
+          "alternative": "1"
+        },
+        {
+          "instruction": "Count the hydrogen now required",
+          "label": "H atoms on the right",
+          "result": "6",
+          "alternative": "3"
+        },
+        {
+          "instruction": "Group those atoms into pairs",
+          "label": "H₂ copies",
+          "result": "3",
+          "alternative": "6"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "How many oxygen atoms are written on the side 2 CO₂ + 3 H₂O?",
+        "choices": [
+          "7",
+          "5",
+          "10"
+        ],
+        "explanation": "Two copies of CO₂ contribute 2 × 2 = 4 oxygen atoms and the water contributes 3 × 1 = 3. Add them."
+      },
+      {
+        "prompt": "Which coefficient on O₂ balances 4 Al + □ O₂ → 2 Al₂O₃?",
+        "choices": [
+          "3",
+          "6",
+          "2"
+        ],
+        "explanation": "Two copies of Al₂O₃ contain six O atoms. Each O₂ provides two. Four Al atoms are already accounted for."
+      },
+      {
+        "prompt": "A proposed equation is H₂ + O₂ → H₂O. Which edit balances the equation while preserving the identities of the substances?",
+        "choices": [
+          "Double H₂ and H₂O.",
+          "Change H₂O to H₂O₂.",
+          "Double only O₂."
+        ],
+        "explanation": "Two water molecules have four H and two O atoms. They require two H₂ and one O₂. H₂O₂ would be a different product."
+      }
+    ],
+    "review": {
+      "prompt": "A record reads 2 Na + 2 Cl₂ → 2 NaCl. Which count is inconsistent?",
+      "choices": [
+        "Chlorine, with four atoms on the left and two on the right",
+        "Sodium, with four atoms on the right",
+        "Neither element"
+      ],
+      "explanation": "The left side has 2 × 2 chlorine atoms. Two NaCl contain only two. Sodium already balances."
+    },
+    "diagnostic": {
+      "prompt": "Which is the smallest whole-number balance for C + O₂ → CO?",
+      "choices": [
+        "2 C + O₂ → 2 CO",
+        "C + O₂ → CO",
+        "4 C + 2 O₂ → 4 CO"
+      ],
+      "explanation": "Two CO use both O atoms and require two C atoms. The larger balanced equation doubles every required count."
+    }
+  },
+  {
+    "id": "chem-mole",
+    "title": "Counting by the mole",
+    "shortTitle": "The mole",
+    "objective": "Convert between specified particle counts and amounts in mol, keeping track of which particles are counted.",
+    "prerequisites": [
+      "chem-formula"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "NIST · SI units for amount of substance",
+      "url": "https://www.nist.gov/pml/owm/si-units-amount-substance"
+    },
+    "definitions": [
+      {
+        "term": "Mole",
+        "meaning": "One mole (mol) represents exactly 6.02214076 × 10²³ of the objects being counted.",
+        "question": "How many specified particles are in exactly one mole?",
+        "answer": "6.02214076 × 10²³."
+      },
+      {
+        "term": "Avogadro constant",
+        "meaning": "The Avogadro constant Nₐ gives the number of specified particles per mole.",
+        "question": "How do you convert an amount n in mol to a particle count using the Avogadro constant Nₐ?",
+        "answer": "Multiply n by Nₐ."
+      }
+    ],
+    "introduction": "A dozen pairs of gloves is twelve pairs but twenty-four gloves. One mole of oxygen molecules also gives two answers, depending on what you count.",
+    "explanation": [
+      "Write the thing counted after mol. In 1 mol of O₂ molecules there are 2 mol of O atoms. Each molecule contains two atoms and the same multiplier applies even when the group is enormous.",
+      "The notation 10²³ means a 1 followed by 23 zeros. For estimates here, use 6 × 10²³ particles per mol when instructed. Half that number is 3 × 10²³. Keep the factor 10²³ as a single block when dividing two such counts.",
+      "Write n for an amount in mol and N for a count. Each mole contributes the same number of particles, so N = n × Nₐ and n = N/Nₐ. For an ionic solid, specify formula units or individual ions."
+    ],
+    "example": {
+      "prompt": "A record lists 3 × 10²³ formula units of CaCl₂. Using 6 × 10²³ units per mol, find the amount of chloride ions in mol.",
+      "steps": [
+        "Divide 3 × 10²³ by 6 × 10²³ per mol. The shared power of ten cancels, leaving 3/6 = 0.5 mol.",
+        "Each formula unit contains two chloride ions, so the count in mol is twice as large. Half a mole of pairs gives one mole of ions."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare the count with one mole",
+          "label": "CaCl₂ amount",
+          "result": "0.5 mol",
+          "alternative": "2 mol"
+        },
+        {
+          "instruction": "Read the Cl subscript",
+          "label": "Cl⁻ amount",
+          "result": "1 mol",
+          "alternative": "0.25 mol"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "How many mol of hydrogen atoms are in 1.5 mol of H₂O molecules?",
+        "choices": [
+          "3 mol",
+          "1.5 mol",
+          "4.5 mol"
+        ],
+        "explanation": "Each H₂O contains two H atoms. Multiply 1.5 by two, counting only hydrogen."
+      },
+      {
+        "prompt": "Use 6 × 10²³ particles per mol. What approximate count of neon atoms corresponds to 0.25 mol of neon atoms?",
+        "choices": [
+          "1.5 × 10²³",
+          "2.4 × 10²³",
+          "6.25 × 10²³"
+        ],
+        "explanation": "One quarter of six is 1.5. The common factor of 10²³ stays in the count."
+      },
+      {
+        "prompt": "Which sample contains exactly as many molecules as 1 mol of CO₂ molecules?",
+        "choices": [
+          "1 mol of H₂O molecules",
+          "2 mol of O₂ molecules",
+          "0.5 mol of N₂ molecules"
+        ],
+        "explanation": "One mole counts the same number of specified objects regardless of the number of atoms inside each."
+      }
+    ],
+    "review": {
+      "prompt": "A sample has 6 mol of oxygen atoms, all in CO₂. How many mol of CO₂ molecules are present?",
+      "choices": [
+        "3 mol",
+        "6 mol",
+        "12 mol"
+      ],
+      "explanation": "Divide the oxygen amount by two because each CO₂ molecule contains two O atoms."
+    },
+    "diagnostic": {
+      "prompt": "A record gives 9 × 10²³ individual ions. About how many mol of ions is this at 6 × 10²³ per mol?",
+      "choices": [
+        "1.5 mol",
+        "3 mol",
+        "0.67 mol"
+      ],
+      "explanation": "The identical powers of ten cancel, leaving 9/6 = 1.5 mol."
+    }
+  },
+  {
+    "id": "chem-mass",
+    "title": "From a formula to a mass",
+    "shortTitle": "Molar mass",
+    "objective": "Calculate a molar mass from a formula and convert between grams and moles of a named substance.",
+    "prerequisites": [
+      "chem-mole"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "OpenStax Chemistry 2e · 3.1 Formula Mass and the Mole Concept",
+      "url": "https://openstax.org/books/chemistry-2e/pages/3-1-formula-mass-and-the-mole-concept"
+    },
+    "definitions": [
+      {
+        "term": "Molar mass",
+        "meaning": "Molar mass M is the mass per mole of a specified substance, often in grams per mole (g/mol).",
+        "question": "How do you calculate molar mass M from sample mass m and amount n greater than zero?",
+        "answer": "M = m/n."
+      },
+      {
+        "term": "Mass from amount",
+        "meaning": "For a pure substance, the mass m equals the amount n multiplied by its molar mass M.",
+        "question": "What mass in grams corresponds to n mol of a pure substance with molar mass M in g/mol?",
+        "answer": "m = nM."
+      }
+    ],
+    "introduction": "A label says 1 mol of carbon atoms. Another says 1 mol of oxygen molecules. The two counts agree. Do the masses?",
+    "explanation": [
+      "A gram (g) measures mass. A mole counts specified particles. Here we use g/mol for the mass in grams of one mole. One mole of carbon atoms has a mass of about 12 g. With 16 g per mole of O atoms, a mole of O₂ molecules weighs about 32 g. The same count can give very different masses.",
+      "Use the rounded values supplied with each problem. For each symbol, multiply its given atomic molar mass by the number of atoms in one molecule or formula unit. Add the contributions to get the molar mass of the substance.",
+      "Multiply mol by g/mol to get g. To go back from a measured mass, divide by the mass of one mole. A sample lighter than one mole of that substance should give an amount below 1 mol."
+    ],
+    "example": {
+      "prompt": "A 40 g portion of SO₃ contains only that substance. Find its amount in mol using S = 32 and O = 16 g/mol.",
+      "steps": [
+        "One mole of SO₃ contains three moles of O atoms. They contribute 3 × 16 = 48 g per mole of SO₃.",
+        "A single S contributes 32 g/mol. Adding 48 gives 80 g/mol.",
+        "Divide 40 g by 80 g/mol. This is half the mass of one mole, so the sample contains 0.5 mol."
+      ],
+      "trace": [
+        {
+          "instruction": "Count three oxygen atoms per molecule",
+          "label": "Oxygen contribution",
+          "result": "48 g/mol",
+          "alternative": "16 g/mol"
+        },
+        {
+          "instruction": "Include sulfur",
+          "label": "SO₃ molar mass",
+          "result": "80 g/mol",
+          "alternative": "64 g/mol"
+        },
+        {
+          "instruction": "Compare the sample with one mole",
+          "label": "SO₃ amount",
+          "result": "0.5 mol",
+          "alternative": "2 mol"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "With Na = 23 and O = 16 g/mol, what is the molar mass of Na₂O?",
+        "choices": [
+          "62 g/mol",
+          "39 g/mol",
+          "78 g/mol"
+        ],
+        "explanation": "Two Na contribute 46 g/mol and one O contributes 16 g/mol. The ₂ applies only to Na."
+      },
+      {
+        "prompt": "A pure substance has molar mass 28 g/mol. What is the mass of 0.25 mol?",
+        "choices": [
+          "7 g",
+          "112 g",
+          "28 g"
+        ],
+        "explanation": "A quarter of a mole has a quarter of the mass of one mole. Multiply 28 by 0.25."
+      },
+      {
+        "prompt": "A 90 g sample contains 2 mol of one substance. Which molar mass fits the label?",
+        "choices": [
+          "45 g/mol",
+          "180 g/mol",
+          "88 g/mol"
+        ],
+        "explanation": "Split 90 g into two equal portions. Each mole accounts for 45 g."
+      }
+    ],
+    "review": {
+      "prompt": "A sample has 24 g of O₂ and no other substance. Use O = 16 g/mol. How much O₂ is present?",
+      "choices": [
+        "0.75 mol",
+        "1.5 mol",
+        "0.375 mol"
+      ],
+      "explanation": "One mole of O₂ weighs 32 g. Dividing 24 by 32 gives 0.75 mol of molecules."
+    },
+    "diagnostic": {
+      "prompt": "Two pure samples each weigh 60 g. Their molar masses are 20 and 30 g/mol respectively. Which contains more moles?",
+      "choices": [
+        "The first sample",
+        "The second sample",
+        "They contain equal amounts."
+      ],
+      "explanation": "The first has 60/20 = 3 mol, while the second has 60/30 = 2 mol."
+    }
+  },
+  {
+    "id": "chem-ratio",
+    "title": "Which reactant runs out first?",
+    "shortTitle": "Reaction limits",
+    "objective": "Use a balanced equation and starting masses to predict the largest possible product mass and the amount left over.",
+    "prerequisites": [
+      "chem-balance",
+      "chem-mass"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "OpenStax Chemistry 2e · 4.4 Reaction Yields",
+      "url": "https://openstax.org/books/chemistry-2e/pages/4-4-reaction-yields"
+    },
+    "definitions": [
+      {
+        "term": "Mole ratio",
+        "meaning": "A mole ratio compares amounts consumed or formed according to the coefficients of a balanced equation.",
+        "question": "Where do you read the mole ratio for two substances in a balanced reaction?",
+        "answer": "From their coefficients."
+      },
+      {
+        "term": "Limiting reactant",
+        "meaning": "A limiting reactant runs out when the reaction has formed the maximum possible product.",
+        "question": "How do you identify a limiting reactant from starting amounts in mol and a balanced equation?",
+        "answer": "Divide each starting amount by its coefficient and choose the smallest result."
+      },
+      {
+        "term": "Theoretical yield",
+        "meaning": "The theoretical yield is the greatest amount of a specified product allowed by the starting quantities and reaction equation.",
+        "question": "What does theoretical yield tell you about the amount of a specified product?",
+        "answer": "The maximum amount the reaction can produce."
+      }
+    ],
+    "introduction": "A model starts with more of the first reactant than the second, measured in mol. Can the first still run out sooner?",
+    "explanation": [
+      "Think of a balanced equation as one group of changes. In 2 CO + O₂ → 2 CO₂, one group uses 2 mol of CO and 1 mol of O₂ to form 2 mol of CO₂. The coefficients compare amounts in mol. A mole of each substance can have a different mass.",
+      "Convert each starting mass to mol. Divide each amount by its own coefficient to find how many groups it can supply, including fractional groups. The smallest result sets the limit. A tie means the tied reactants run out together.",
+      "Multiply the limiting number of groups by each coefficient to find amounts used or produced. Subtract the amounts used from the starting amounts. Convert to grams if needed. For a closed model, product mass plus all leftover mass equals the starting mass.",
+      "These predictions assume the stated reaction alone continues until a reactant runs out. An actual reaction that stops early can give less than the theoretical yield."
+    ],
+    "example": {
+      "prompt": "Model 2 CO + O₂ → 2 CO₂ to completion. Start with 84 g CO and 64 g O₂. Use molar masses CO = 28, O₂ = 32 and CO₂ = 44 g/mol. Find the product and leftover masses.",
+      "steps": [
+        "Divide by each molar mass. CO supplies 84/28 = 3 mol. O₂ supplies 64/32 = 2 mol.",
+        "CO supplies 3/2 = 1.5 groups. O₂ supplies 2/1 = 2 groups. CO runs out despite its larger starting amount.",
+        "The model forms 2 × 1.5 = 3 mol of CO₂. This weighs 3 × 44 = 132 g.",
+        "Only 1.5 mol of O₂ are used. The remaining 0.5 mol weighs 16 g. Check 132 + 16 = 84 + 64."
+      ],
+      "trace": [
+        {
+          "instruction": "Convert both masses to mol",
+          "label": "CO and O₂ amounts",
+          "result": "3 mol and 2 mol",
+          "alternative": "2 mol and 3 mol"
+        },
+        {
+          "instruction": "Allow for the required ratio",
+          "label": "Reactant used up first",
+          "result": "CO",
+          "alternative": "O₂"
+        },
+        {
+          "instruction": "Use the smaller number of groups",
+          "label": "Mass of CO₂",
+          "result": "132 g",
+          "alternative": "176 g"
+        },
+        {
+          "instruction": "Account for the remaining oxygen",
+          "label": "Leftover O₂",
+          "result": "16 g",
+          "alternative": "32 g"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In N₂ + 3 H₂ → 2 NH₃, how many mol of H₂ are consumed when 4 mol of NH₃ form?",
+        "choices": [
+          "6 mol",
+          "12 mol",
+          "2 mol"
+        ],
+        "explanation": "Every two moles of NH₃ require three moles of H₂. Four moles of NH₃ require twice that amount."
+      },
+      {
+        "prompt": "A complete model reaction 2 H₂ + O₂ → 2 H₂O starts with 4 mol H₂ and 2 mol O₂. What remains of the reactants?",
+        "choices": [
+          "Neither reactant remains.",
+          "2 mol H₂ remain.",
+          "1 mol O₂ remains."
+        ],
+        "explanation": "The available amounts give 4/2 = 2 and 2/1 = 2 groups. Both reactants run out together."
+      },
+      {
+        "prompt": "In 2 Na + Cl₂ → 2 NaCl, a model starts with 46 g Na and 142 g Cl₂. Use Na = 23 and Cl₂ = 71 g/mol. What maximum amount of NaCl can form?",
+        "choices": [
+          "2 mol",
+          "4 mol",
+          "1 mol"
+        ],
+        "explanation": "Each starting amount is 2 mol. Na supplies one group and Cl₂ supplies two. One group produces 2 mol of NaCl."
+      }
+    ],
+    "review": {
+      "prompt": "A model uses only C + O₂ → CO₂. It starts with 3 mol C and 2 mol O₂. After completion, which single addition could make more CO₂ possible?",
+      "choices": [
+        "More O₂",
+        "More C",
+        "More CO₂"
+      ],
+      "explanation": "The ratio is one to one. Oxygen runs out with 1 mol C left, so more O₂ is needed."
+    },
+    "diagnostic": {
+      "prompt": "In 2 H₂ + O₂ → 2 H₂O, 1 mol of O₂ is available and H₂ is plentiful. What is the maximum water mass at 18 g/mol?",
+      "choices": [
+        "36 g",
+        "18 g",
+        "9 g"
+      ],
+      "explanation": "One mole of O₂ supports two moles of water. Multiply 2 mol by 18 g/mol."
+    }
+  }
+]

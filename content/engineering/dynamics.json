@@ -14,23 +14,48 @@
     "definitions": [
       {
         "term": "Thévenin equivalent",
-        "meaning": "A voltage source Vₜ in series with a resistance Rₜ reproducing a linear port’s voltage versus load current."
+        "question": "What circuit forms the Thévenin equivalent of a linear two-terminal network with finite positive output resistance?",
+        "meaning": "A voltage source in series with a resistance reproduces a linear network’s terminal behaviour.",
+        "answer": "An ideal voltage source in series with a resistor."
       },
       {
         "term": "Open circuit",
-        "meaning": "A disconnected port, so external current is zero."
+        "question": "What current flows through an ideal open circuit between two terminals?",
+        "meaning": "An open circuit is a break in a conducting path that prevents current flow.",
+        "answer": "0 A."
       }
     ],
     "introduction": "An instrument input may change repeatedly. One equation for the driving network lets you predict every reading without redrawing the entire circuit.",
     "explanation": [
-      "For a divider delivering current i to an external load, (Vₛ − v)/R₁ = v/R₂ + i. Collect v to obtain v = VₛR₂/(R₁ + R₂) − i(R₁ ∥ R₂).",
-      "The first term is the unloaded tap Vₜ. The coefficient Rₜ is the resistance seen looking back with the ideal voltage source replaced by a short. Keep permanent loads in the network. The shortcut here assumes only resistors and independent voltage sources."
+      "The two terminals where a load connects form the output port. Write Vₜ for the equivalent source voltage and Rₜ for the series resistance. For a divider delivering current i to an external load, (Vₛ − v)/R₁ = v/R₂ + i. Collect v to obtain v = VₛR₂/(R₁ + R₂) − i(R₁ ∥ R₂).",
+      "The first term is the unloaded tap Vₜ. To find Rₜ in this model, set the independent voltage source to 0 V on the schematic. Its terminals then have equal potential, so draw a wire in its place and keep all permanent loads. Never connect a wire across a live supply."
     ],
     "example": {
       "prompt": "A 12 V ideal source drives a 6 kΩ top and 3 kΩ lower arm. Find the port law and the voltage at 1 mA load.",
       "steps": [
-        "The open voltage is 12·3/9 = 4 V. The resistance is 6 ∥ 3 = 2 kΩ.",
-        "Use v = 4 V − (2 kΩ)i. At 1 mA the port gives 2 V."
+        "The lower arm receives the fraction 3/(6 + 3) of 12 V. Its 4 V drop gives the open-port voltage.",
+        "Both arms now run from the tap to the same reference. Reduce them in parallel to get 6 ∥ 3 = 2 kΩ.",
+        "The port law is v = 4 V − (2 kΩ)i. At 1 mA the internal drop is 2 V, leaving 2 V at the port."
+      ],
+      "trace": [
+        {
+          "instruction": "First leave the port open",
+          "label": "Equivalent voltage",
+          "result": "4 V",
+          "alternative": "8 V"
+        },
+        {
+          "instruction": "Set the ideal source to zero in the model",
+          "label": "Equivalent resistance",
+          "result": "2 kΩ",
+          "alternative": "9 kΩ"
+        },
+        {
+          "instruction": "Account for delivered current",
+          "label": "Voltage at 1 mA",
+          "result": "2 V",
+          "alternative": "6 V"
+        }
       ]
     },
     "practice": [
@@ -41,7 +66,7 @@
           "5 V and 16 kΩ",
           "2.5 V and 16 kΩ"
         ],
-        "explanation": "The open tap is half the source. With the source shorted, the two 8 kΩ arms appear in parallel."
+        "explanation": "The open tap is half the source voltage. Setting the supply to zero on the schematic leaves two 8 kΩ arms in parallel, equivalent to 4 kΩ."
       },
       {
         "prompt": "A linear port reads 6 V unloaded and 5 V while supplying 0.5 mA. Find Rₜ.",
@@ -53,13 +78,13 @@
         "explanation": "The drop from open circuit is 1 V. Divide by the load current of 0.5 mA."
       },
       {
-        "prompt": "A capacitor will replace an external load. The top, bottom and permanent input are each 9 kΩ. Find the resistance seen by the capacitor.",
+        "prompt": "A divider has 9 kΩ from an ideal supply to its tap and two permanent 9 kΩ paths from that tap to ground. What resistance does an external load see looking into the tap?",
         "choices": [
           "3 kΩ",
           "4.5 kΩ",
           "13.5 kΩ"
         ],
-        "explanation": "Short the ideal supply. All three 9 kΩ paths now connect the port to reference in parallel."
+        "explanation": "In the circuit model set the voltage source to zero. The top arm and both permanent branches now connect the tap to reference in parallel. Three equal 9 kΩ paths give 3 kΩ."
       }
     ],
     "review": {
@@ -98,23 +123,48 @@
     "definitions": [
       {
         "term": "Step response",
-        "meaning": "The time trace after an abrupt change from one constant excitation to another."
+        "question": "What does a circuit’s step response show when the input jumps between two constant values?",
+        "meaning": "A step response traces the output after an input jumps between constant values.",
+        "answer": "The output over time."
       },
       {
         "term": "Settling band",
-        "meaning": "An allowed remaining error around the final output, expressed here as a fraction of the full step."
+        "question": "What range of output values forms a settling band after a step?",
+        "meaning": "The settling band contains all outputs within the allowed error of the final value.",
+        "answer": "Values within the allowed error of the final output."
       }
     ],
-    "introduction": "A sensor has the correct DC reading yet reports stale data just after switching. The finite source resistance limits how quickly its storage can change.",
+    "introduction": "A sensor reports the correct reading under a steady supply (DC) yet reports stale data just after switching. The finite source resistance limits how quickly its storage can change.",
     "explanation": [
-      "After switching, find the equivalent source seen by the capacitor alone. Current balance gives (Vₜ − v)/Rₜ = C dv/dt. Rearrange to RₜC dv/dt + v = Vₜ. Voltage starts at v₀, its value just before switching.",
+      "Express the allowed error as a fraction of the full output change. After switching, find the equivalent source seen by the capacitor alone. Current balance gives (Vₜ − v)/Rₜ = C dv/dt. Rearrange to RₜC dv/dt + v = Vₜ. Voltage starts at v₀, its value just before switching.",
       "Set τ = RₜC. Then v(t) = Vₜ + (v₀ − Vₜ) exp(−t/τ). At τ the remaining error fraction is 1/e ≈ 0.368. For 90% of a nonzero step use 2.303τ. One kΩ times one µF gives one millisecond."
     ],
     "example": {
-      "prompt": "A 6 V step feeds two 4 kΩ divider arms with a 100 µF capacitor across the bottom arm, initially at 1 V. Find v at one time constant.",
+      "prompt": "A 100 µF capacitor, precharged to 1 V, connects across the bottom arm of a 6 V divider with two 4 kΩ resistors. Find its voltage one time constant later.",
       "steps": [
-        "The final value is 3 V and the capacitor sees 2 kΩ. The time constant is 200 ms.",
-        "At 200 ms the deviation is −2/e V. The output is about 2.26 V, between the starting and final values."
+        "The equal divider arms give a final voltage of 3 V. With the ideal supply set to zero in the model, both arms connect the capacitor to ground, giving 4 ∥ 4 = 2 kΩ.",
+        "One kilohm times one microfarad is one millisecond. Thus 2 kΩ times 100 µF is 200 ms.",
+        "The initial deviation from 3 V is 1 − 3 = −2 V. At 200 ms the deviation is −2/e V. The reading is 3 − 2/e ≈ 2.26 V. Using zero as the start would give 1.90 V."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the final voltage and driving resistance",
+          "label": "Resistance seen by C",
+          "result": "2 kΩ",
+          "alternative": "8 kΩ"
+        },
+        {
+          "instruction": "Multiply the driving resistance by C",
+          "label": "Time constant",
+          "result": "200 ms",
+          "alternative": "200 s"
+        },
+        {
+          "instruction": "Apply the remaining error fraction",
+          "label": "Voltage at one time constant",
+          "result": "2.26 V",
+          "alternative": "1.90 V"
+        }
       ]
     },
     "practice": [
@@ -183,23 +233,41 @@
     "definitions": [
       {
         "term": "Free response",
-        "meaning": "Evolution driven by initial storage with independent sources removed."
+        "question": "In a loop containing only a fixed resistor and an ideal coil of fixed inductance, what initial value determines the free response?",
+        "meaning": "A free response describes how a circuit evolves from its initial state with independent sources off.",
+        "answer": "The initial coil current."
       },
       {
         "term": "RL loop",
-        "meaning": "A series path through resistance R and inductance L."
+        "question": "What path does current follow in a simple series RL loop?",
+        "meaning": "A series RL loop connects a resistor and an inductor in one closed path.",
+        "answer": "One closed path through the resistor and inductor."
       }
     ],
     "introduction": "A switch disconnects the source while preserving a resistive return path. The current continues in its original direction, even as the winding reverses voltage.",
     "explanation": [
-      "Sum passive drops in the direction of current. L di/dt + Ri = 0. Divide by R to identify τ = L/R and i(t) = i₀ exp(−t/τ). The coil drop is −Ri(t).",
+      "The coil acts as an ideal inductor of inductance L. The return path has resistance R. The initial state is the coil current i₀ just before switching. Sum passive drops in the direction of current. L di/dt + Ri = 0. Divide by R to identify τ = L/R and i(t) = i₀ exp(−t/τ). The coil drop is −Ri(t).",
       "Increasing R shortens the decay but increases the initial voltage magnitude. A disconnected coil with no return path is outside this model."
     ],
     "example": {
       "prompt": "A 0.4 H coil at 2 A is switched into a 10 Ω loop. Find τ and the initial coil drop.",
       "steps": [
-        "The ratio L/R is 0.04 s. The current immediately after switching remains 2 A.",
-        "The resistor drop is 20 V. The winding drop must be −20 V to close the loop."
+        "Divide the loop equation by R to read off τ = L/R. With 0.4 H and 10 Ω this gives 0.04 s.",
+        "The coil still carries 2 A just after switching. The resistor drops 20 V. The passive coil drop must be −20 V to close the loop without an external source."
+      ],
+      "trace": [
+        {
+          "instruction": "Match the free response equation",
+          "label": "Time constant",
+          "result": "0.04 s",
+          "alternative": "4 s"
+        },
+        {
+          "instruction": "Use continuity and the loop balance",
+          "label": "Initial coil drop",
+          "result": "−20 V",
+          "alternative": "+20 V"
+        }
       ]
     },
     "practice": [
@@ -213,7 +281,7 @@
         "explanation": "Divide 0.3 by 6 to obtain 0.05 s."
       },
       {
-        "prompt": "A coil starts at 3 A in a 4 Ω return loop. Find the initial passive coil voltage.",
+        "prompt": "An ideal coil starts at 3 A in a 4 Ω return loop with no supply. Find the initial passive coil voltage.",
         "choices": [
           "−12 V",
           "+12 V",
@@ -241,7 +309,7 @@
       "explanation": "Insert t/τ = 2 into the exponential decay."
     },
     "diagnostic": {
-      "prompt": "A closed loop has L = 2 H, R = 3 Ω and i = 4 A. Find di/dt.",
+      "prompt": "A source-free series loop has L = 2 H, R = 3 Ω and i = 4 A. Find di/dt.",
       "choices": [
         "−6 A/s",
         "+6 A/s",
@@ -257,7 +325,8 @@
     "prerequisites": [
       "ap-damping",
       "em-storage",
-      "ee-rl"
+      "ee-rl",
+      "ee-power"
     ],
     "estimatedMinutes": 8,
     "source": {
@@ -267,23 +336,50 @@
     "definitions": [
       {
         "term": "Series RLC loop",
-        "meaning": "A single current path through R, L and C."
+        "question": "How do currents through R, L and C compare in a single series loop?",
+        "meaning": "A resistor, inductor and capacitor share one closed current path.",
+        "answer": "Equal at each instant for one loop direction."
       },
       {
         "term": "Critical resistance",
-        "meaning": "The series resistance separating oscillatory and nonoscillatory free response."
+        "question": "As resistance rises in a series RLC loop, what happens to the free response at the critical resistance?",
+        "meaning": "Critical resistance separates oscillatory and nonoscillatory free responses in a series RLC loop.",
+        "answer": "The response becomes nonoscillatory."
       }
     ],
     "introduction": "A charged capacitor can transfer its energy to a winding and back. A resistor removes energy each cycle. This mirrors a damped support.",
     "explanation": [
-      "Start from the free RL loop equation and insert the capacitor drop q/C. For signed plate charge q take i = q′ into its positive terminal. This gives Lq″ + Rq′ + q/C = 0. Compare with m x″ + b x′ + kx = 0. Here L replaces m, R replaces b and 1/C replaces k.",
-      "Hence Rcrit = 2√(L/C). Below this value the free response rings. Above it there are two real decay rates. Check energy by multiplying the equation by i. The derivative of Li²/2 + q²/(2C) equals −Ri²."
+      "Use R for resistance, L for inductance and C for capacitance. Start from the free RL loop equation and insert the capacitor drop q/C. For signed plate charge q take i = q′ into its positive terminal.",
+      "This gives Lq″ + Rq′ + q/C = 0. Compare with m x″ + b x′ + kx = 0. Here L replaces m, R replaces b and 1/C replaces k. Hence Rcrit = 2√(L/C).",
+      "For positive R below the critical value the free response rings. At the boundary the two roots coincide. Above it there are two real decay rates.",
+      "The resistor dissipates i²R at every instant. With no source the energy must come from the fields. Multiply the loop equation by i = q′ to check that the rate of change of Li²/2 + q²/(2C) is −Ri²."
     ],
     "example": {
       "prompt": "An unforced loop has L = 1 H, C = 0.25 F and R = 3 Ω. At i = 2 A classify its motion and find the storage rate.",
       "steps": [
-        "The boundary is 2√(1/0.25) = 4 Ω, so this is underdamped.",
-        "The combined storage changes at −3·2² = −12 W regardless of the charge at that instant."
+        "Use 2√(L/C) = 2√(1/0.25) = 4 Ω. Increasing capacitance would lower this boundary.",
+        "The actual resistance is 3 Ω, below 4 Ω. The circuit rings as it loses energy.",
+        "The resistor dissipates 3·2² = 12 W. No external source replenishes this loss. The fields lose energy at 12 joules per second."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the resistance boundary",
+          "label": "Critical resistance",
+          "result": "4 Ω",
+          "alternative": "1 Ω"
+        },
+        {
+          "instruction": "Compare the actual resistance",
+          "label": "Regime",
+          "result": "Underdamped",
+          "alternative": "Overdamped"
+        },
+        {
+          "instruction": "Balance field energy against heating",
+          "label": "Rate of change of storage",
+          "result": "−12 W",
+          "alternative": "+12 W"
+        }
       ]
     },
     "practice": [

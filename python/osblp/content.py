@@ -226,6 +226,10 @@ def validate_course(rows, *, minimum_practice=3, require_question_ids=False):
                     continue
                 check.text(definition, "term", where)
                 check.text(definition, "meaning", where)
+                if "question" in definition or "answer" in definition:
+                    check.text(definition, "question", where)
+                if "answer" in definition:
+                    check.text(definition, "answer", where)
                 if _text(definition.get("term")):
                     term = _canonical_text(definition["term"]).strip().casefold()
                     if term in terms:

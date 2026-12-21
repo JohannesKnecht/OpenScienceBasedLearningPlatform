@@ -2,9 +2,11 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from .content import validate_course, validate_flashcards
+from .graph import prerequisite_closure
 
 
 def item(key, kind, question, index):
@@ -41,6 +43,71 @@ def normalize_prompt(prompt):
     return " ".join(prompt.casefold().split())
 
 
+def _challenges(bank, courses, banks, questions):
+    """Check declared dependencies against the actual, possibly cross-course, graph."""
+    if not isinstance(bank, dict) or set(bank) - {course["id"] for course in courses}:
+        raise ValueError("Challenge bank must be keyed by known course IDs")
+    graph = {row["id"]: row["prerequisites"] for rows in banks.values() for row in rows}
+    ancestors = prerequisite_closure(graph)
+    result = {}
+    for course in courses:
+        cid = course["id"]
+        if cid not in bank:
+            continue
+        owned = {row["id"] for module in course["modules"] for row in banks[module["file"]]}
+        spec = bank[cid]
+        if (not isinstance(spec, dict) or not isinstance(spec.get("challenges"), list)
+                or not spec["challenges"] or not isinstance(spec.get("entry"), str)
+                or not spec["entry"].strip()):
+            raise ValueError(f"{cid}: provide entry assumptions and transfer challenges")
+        result[cid] = []
+        titles = set()
+        for i, task in enumerate(spec["challenges"], 1):
+            where = f"{cid} challenge {i}"
+            if (not isinstance(task, dict)
+                    or not all(isinstance(task.get(k), str) and task[k].strip() for k in ("title", "task"))
+                    or not isinstance(task.get("targets"), dict) or not task["targets"]):
+                raise ValueError(f"{where}: provide a task, targets and worked checks")
+            if "parts" in task:
+                parts = task["parts"]
+                if ("checks" in task or not isinstance(parts, list) or len(parts) < 3
+                        or i != len(spec["challenges"])):
+                    raise ValueError(f"{where}: put one final problem last with at least three parts")
+                for part in parts:
+                    if not isinstance(part, dict) or not all(
+                        isinstance(part.get(k), str) and part[k].strip() for k in ("prompt", "solution")
+                    ):
+                        raise ValueError(f"{where}: each part needs a prompt and a worked solution")
+                    cue = normalize_prompt(part["prompt"])
+                    if cue in questions:
+                        raise ValueError(f"{where}: repeated final problem part")
+                    questions.add(cue)
+            elif (not isinstance(task.get("checks"), list) or len(task["checks"]) < 2
+                  or not all(isinstance(c, str) and c.strip() for c in task["checks"])):
+                raise ValueError(f"{where}: provide at least two worked checks")
+            title = normalize_prompt(task["title"])
+            if title in titles:
+                raise ValueError(f"{where}: duplicate challenge title")
+            titles.add(title)
+            prompt = normalize_prompt(task["task"])
+            if prompt in questions:
+                raise ValueError(f"{where}: transfer task repeats an existing prompt")
+            questions.add(prompt)
+            for skill, required in task["targets"].items():
+                if (skill not in owned or not isinstance(required, list)
+                        or not all(isinstance(parent, str) for parent in required)):
+                    raise ValueError(f"{where}: invalid target {skill} or prerequisites")
+                missing = set(required) - ancestors[skill]
+                if missing:
+                    raise ValueError(f"{where}: {skill} no longer builds on {sorted(missing)}")
+            result[cid].append(dict(title=task["title"], task=task["task"],
+                                    targets=list(task["targets"]), checks=task.get("checks", [])))
+            if "parts" in task:
+                result[cid][-1]["parts"] = [{"prompt": p["prompt"], "solution": p["solution"]}
+                                            for p in task["parts"]]
+    return result
+
+
 def compile_workspace(manifest, read):
     """Compile a workspace manifest using a host-provided JSON reader."""
     if manifest.get("schemaVersion") != 1:
@@ -64,6 +131,25 @@ def compile_workspace(manifest, read):
         "courses": [], "modules": [], "lessons": [], "skills": [], "assessments": [], "reviews": [],
         "xp": {"events": {"diagnosticComplete": 10, "lessonComplete": 10, "skillMastery": 5, "reviewSuccess": 4}},
     }
+    # Semester tracks are curated views. A shared course keeps its identity,
+    # skill edges and progress regardless of the programme it is viewed in.
+    fields = manifest.get("fields", [])
+    if not isinstance(fields, list):
+        raise ValueError("fields must be an array of semester plans")
+    track_ids = {track_id}
+    for field in fields:
+        if not isinstance(field, dict) or not all(isinstance(field.get(k), str) and field[k].strip()
+                                                 for k in ("id", "title", "description")):
+            raise ValueError("Each field needs an ID, title and description")
+        group = field.get("courseIds")
+        if (field["id"] in track_ids or not isinstance(group, list) or not group
+                or any(c not in course_ids for c in group) or len(set(group)) != len(group)):
+            raise ValueError(f"{field['id']}: duplicate field or invalid semester course list")
+        track_ids.add(field["id"])
+        result["tracks"].append({
+            "id": field["id"], "title": field["title"], "description": field["description"],
+            "tagline": "First semester", "courseIds": group, "tags": ["first-semester"],
+        })
     diagnostics = []
     seen = set()
     authored = [row for c in courses for m in c["modules"] for row in banks[m["file"]]]
@@ -87,11 +173,18 @@ def compile_workspace(manifest, read):
         )
     prompts = {normalize_prompt(question["prompt"]) for row in authored
                for question in [*row["practice"], row["review"], row["diagnostic"]]}
+    prompts.update(normalize_prompt(row["example"]["prompt"]) for row in authored)
+    tasks = {}
+    if manifest.get("challenges"):
+        challenges = read(manifest["challenges"])
+        tasks = _challenges(challenges, courses, banks, prompts)
     for course in courses:
         course_id, course_title, description, modules = (
             course["id"], course["title"], course["description"], course["modules"],
         )
         result["courses"].append({
+            **({"challenges": tasks[course_id], "entry": challenges[course_id]["entry"]}
+               if course_id in tasks else {}),
             "id": course_id, "trackId": track_id, "title": course_title, "tagline": description,
             "description": description, "moduleIds": [m["id"] for m in modules],
             "entryAssessmentId": placement_id, "dailyXpGoal": 20, "weeklyStudyDays": 5,
@@ -128,7 +221,7 @@ def compile_workspace(manifest, read):
                     "definitions": row["definitions"],
                     "sections": [
                         {"id": f"{key}-intro", "title": "Introduction", "body": [row["introduction"]]},
-                        {"id": f"{key}-lesson", "title": "Knowledge Point", "body": row["explanation"]},
+                        {"id": f"{key}-lesson", "title": "How it works", "body": row["explanation"]},
                     ],
                     "workedExamples": [{"id": f"{key}-example", **row["example"]}],
                     "assessmentId": check_id,
@@ -161,9 +254,11 @@ def compile_workspace(manifest, read):
                     or len(task.get("explanation", "").strip()) < 12):
                 raise ValueError(f"{key}: invalid or repeated application task")
             prompts.add(prompt)
+            numeric = all(re.fullmatch(r"-?(0|[1-9][0-9]*)(\.[0-9]+)?", v) for v in answers)
             by_skill[key]["application"] = {
                 "id": f"{key}-application", "skillId": key, "type": "text",
-                "prompt": task["prompt"], "placeholder": "Enter your answer",
+                "prompt": task["prompt"],
+                "placeholder": "Number only, without units" if numeric else "Enter your answer",
                 "acceptedAnswers": answers, "explanation": task["explanation"],
             }
 

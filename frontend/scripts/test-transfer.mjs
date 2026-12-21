@@ -20,16 +20,192 @@ async function device(width) {
   return page
 }
 async function checkWidth(page) {
-  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  const width = page.viewportSize().width
+  const content = await page.evaluate(() => document.documentElement.scrollWidth)
+  assert(
+    content <= width,
+    `${page.url().split('#')[0]} is ${content}px wide on a ${width}px screen`,
+  )
+}
+async function openTab(page, name) {
+  const tab = page.getByRole('navigation').getByRole('link', { name, exact: true })
+  await tab.click()
+  await page.waitForURL(`**/#/${name.toLowerCase()}`)
+  assert.equal(await tab.getAttribute('aria-current'), 'page')
+  await checkWidth(page)
+}
+async function checkPlan(page, ratings) {
+  await page.getByRole('link', { name: 'Start Learning Session' }).waitFor()
+  assert.equal(await page.getByRole('region', { name: 'Available courses' }).count(), 0)
+  assert.equal(await page.getByRole('button', { name: /^Set goal/ }).count(), 0)
+  const days = page.getByRole('group', { name: 'Choose a day for details' }).getByRole('button')
+  assert.equal(await days.count(), 7)
+  assert.match(
+    await days.last().getAttribute('aria-label'),
+    new RegExp(`, ${ratings} card ratings?, 0 answers$`),
+  )
+  await checkWidth(page)
+}
+async function checkDialogWidth(dialog) {
+  // Modal overflow is independent of the page's scroll width.
+  const fits = await dialog.evaluate((el) => {
+    const box = el.getBoundingClientRect()
+    return box.left >= 0 && box.right <= innerWidth && el.scrollWidth <= el.clientWidth
+  })
+  assert(fits, 'The dialog must fit the screen without horizontal scrolling')
+}
+async function checkGraphTargets(scope) {
+  const map = scope.getByRole('group', { name: 'Complete knowledge graph' })
+  const issue = await map.evaluate(async (el) => {
+    await document.fonts.ready
+    const bounds = el.getBoundingClientRect()
+    const targets = Array.from(el.querySelectorAll('button'), (button) => ({
+      name: button.getAttribute('aria-label'),
+      cropped: [...button.querySelectorAll('.compact-name')].some(
+        (text) => text.scrollHeight > text.clientHeight + 1,
+      ),
+      box: button.getBoundingClientRect(),
+    })).sort((a, b) => a.box.top - b.box.top)
+    if (!targets.length) return 'Empty graph'
+    for (const [i, { name, box, cropped }] of targets.entries()) {
+      if (cropped) return `Clipped label: ${name}`
+      if (box.left < bounds.left || box.right > bounds.right) return `Clipped lesson: ${name}`
+      for (let j = i + 1; j < targets.length && targets[j].box.top < box.bottom; j++) {
+        const other = targets[j]
+        if (other.box.left < box.right && box.left < other.box.right)
+          return `Overlapping lessons: ${name} and ${other.name}`
+      }
+    }
+    return null
+  })
+  assert.equal(issue, null)
+}
+async function checkNarrowScreen() {
+  const page = await device(320)
+  await page.goto(url)
+  await openTab(page, 'Courses')
+  const semester = page.getByRole('region', { name: 'First semester' })
+  const biology = page.getByRole('article', { name: 'Introduction to Biology' })
+  await biology.waitFor()
+  await semester.getByRole('link', { name: 'Electrical Engineering', exact: true }).tap()
+  await page.waitForURL('**/#/courses?field=field-ee')
+  const course = page.getByRole('article', { name: 'Electrical Engineering I', exact: true })
+  await course.waitFor()
+  await biology.waitFor({ state: 'detached' })
+  await semester.getByRole('button', { name: 'Set semester goal' }).tap()
+  const plan = semester.getByRole('link', { name: /Open study plan/ })
+  await plan.waitFor()
+  await page.reload()
+  await plan.waitFor()
+  await checkWidth(page)
+
+  const finalProblem = course.getByRole('button', { name: /^Final problem in / })
+  await finalProblem.tap()
+  const exam = page.getByRole('dialog')
+  const score = exam.getByLabel('Self-assessment')
+  assert.equal(await score.innerText(), '0 / 4')
+  assert.equal(await exam.getByRole('button', { name: /^Show solution for part/ }).count(), 4)
+  assert.equal(await exam.getByRole('checkbox').count(), 0)
+  for (const part of [1, 4]) {
+    await exam.getByRole('button', { name: `Show solution for part ${part}` }).tap()
+    await exam.getByRole('checkbox', { name: `My reasoning was correct for part ${part}` }).check()
+  }
+  assert.equal(await score.innerText(), '2 / 4')
+  await checkDialogWidth(exam)
+  await exam.getByRole('button', { name: 'Close', exact: true }).tap()
+  await exam.waitFor({ state: 'hidden' })
+  await finalProblem.tap()
+  assert.equal(await score.innerText(), '0 / 4')
+  assert.equal(await exam.getByRole('checkbox').count(), 0)
+  await page.keyboard.press('Escape')
+  await exam.waitFor({ state: 'hidden' })
+
+  await course.getByRole('link', { name: /^Graph for / }).tap()
+  await page.waitForURL('**/#/graph?course=electrical-engineering')
+  await checkGraphTargets(page)
+  const expand = page.getByRole('button', { name: 'Expand graph' })
+  await expand.tap()
+  const graph = page.getByRole('dialog', { name: 'Expanded knowledge graph' })
+  await graph.getByRole('button', { name: 'Exit full screen' }).waitFor()
+  await checkGraphTargets(graph)
+  const strip = graph.getByRole('slider', { name: 'Scroll through the lesson map' })
+  const whole = graph.getByRole('group', { name: 'Complete knowledge graph' })
+  await strip.tap({ position: { x: 2, y: 12 } })
+  assert.equal(await whole.evaluate((element) => element.scrollTop), 0)
+  await strip.press('End')
+  assert(await whole.evaluate((element) => element.scrollTop > 0))
+  await graph.getByRole('button', { name: 'Centre selected lesson' }).tap()
+  const current = whole.getByRole('button', { name: /^Resistor conventions,/ })
+  await current.focus()
+  await current.press('ArrowDown')
+  assert.equal(await current.evaluate((el) => document.activeElement === el), false)
+  assert.equal(await current.getAttribute('aria-pressed'), 'true')
+  await graph.getByRole('button', { name: 'Connections', exact: true }).tap()
+  const map = page.getByRole('group', { name: 'Direct lesson connections' })
+  await map.getByRole('button', { name: /^Potential difference,/ }).tap()
+  await graph.getByRole('button', { name: 'Zoom in' }).tap()
+  await checkDialogWidth(graph)
+  await graph.getByRole('button', { name: 'Reset zoom' }).tap()
+  await checkDialogWidth(graph)
+  await page.keyboard.press('Escape')
+  await graph.waitFor({ state: 'hidden' })
+  await expand.waitFor()
+  assert.equal(
+    await page.getByRole('combobox', { name: 'Course focus' }).inputValue(),
+    'electrical-engineering',
+  )
+  await map.getByRole('button', { name: /^Potential difference,/, pressed: true }).waitFor()
+  const selected = new URL(page.url()).hash
+  assert.match(selected, /lesson=em-/)
+  await page.goBack()
+  await map.getByRole('button', { name: /^Resistor conventions,/, pressed: true }).waitFor()
+  await page.goForward()
+  await map.getByRole('button', { name: /^Potential difference,/, pressed: true }).waitFor()
+  assert.equal(new URL(page.url()).hash, selected)
+  await checkWidth(page)
+  await page.close()
 }
 const cards = (page) => page.evaluate(() => localStorage.getItem('osblp.flashcards.schedule.v1'))
 try {
+  await checkNarrowScreen()
   const phone = await device(390)
   await phone.goto(url)
+  await checkPlan(phone, 0)
+  await openTab(phone, 'Courses')
+  await phone.getByRole('button', { name: 'Set goal, Engineering Mathematics' }).click()
+  await phone.getByRole('link', { name: 'Start learning', exact: true }).waitFor()
+  await openTab(phone, 'Graph')
+  await phone.getByRole('heading', { name: 'Knowledge graph' }).waitFor()
+  await phone.getByRole('combobox', { name: 'Course focus' }).selectOption('electrical-engineering')
+  await phone.getByRole('heading', { name: 'Resistor conventions' }).waitFor()
+  await phone.getByRole('button', { name: 'Connections', exact: true }).click()
+  const map = phone.getByRole('group', { name: 'Direct lesson connections' })
+  await map.getByRole('button', { name: /^Potential difference,/ }).click()
+  await phone.getByRole('button', { name: 'Path', exact: true }).click()
+  const path = phone.getByRole('group', { name: 'Prerequisite path' })
+  await path.getByRole('button', { name: /^Electric field,/ }).waitFor({ state: 'attached' })
+  assert.equal(await path.getByRole('button', { name: /^Resistor conventions,/ }).count(), 0)
+  await checkWidth(phone)
+  await openTab(phone, 'Learn')
+  // Engineering Mathematics starts with a shared calculus prerequisite.
+  await phone.getByRole('heading', { name: 'The slope between two points' }).waitFor()
+  await checkPlan(phone, 0)
+  await openTab(phone, 'Courses')
+  await phone
+    .getByRole('button', { name: 'Current goal, Engineering Mathematics', pressed: true })
+    .waitFor()
+  await phone.getByRole('button', { name: 'Clear goal' }).click()
+  await openTab(phone, 'Learn')
   await phone.getByText('Start Learning Session').click()
   await phone.getByText('Reveal answer').click()
   await phone.getByText('Good', { exact: true }).click()
   await phone.getByText('Run ON').first().waitFor()
+  await openTab(phone, 'Learn')
+  await checkPlan(phone, 1)
+  await phone.getByRole('button', { name: 'Previous seven days' }).click()
+  await checkPlan(phone, 0)
+  await phone.getByRole('button', { name: 'Next seven days' }).click()
+  await checkPlan(phone, 1)
   await phone.getByText('Local · Backup').click()
   await checkWidth(phone)
   const downloading = phone.waitForEvent('download')
@@ -62,12 +238,13 @@ try {
       receiver.getByText('Replace local progress').click(),
     ])
     assert.deepEqual(JSON.parse(await cards(receiver)), JSON.parse(await cards(phone)))
+    await checkPlan(receiver, 1)
     await receiver.getByText('Start Learning Session').click()
     await receiver.getByText('Run ON').first().waitFor()
   }
   assert.deepEqual(errors, [])
   console.log(
-    'Mobile backup, invalid file, private link, restore confirmation and daily card limits passed.',
+    'Navigation, semester and course goals, final problems, mobile graph, seven-day activity, mobile backup, file and link restores and daily card limits passed.',
   )
 } finally {
   await browser.close()
