@@ -4,6 +4,8 @@
 
 *Note: This is an open project. I built it from the ground up for schools and universities. Teachers, students and institutions are welcome to use it in their classes and courses.*
 
+*I generated the learning materials with large language models (LLMs). I took care to avoid copyright infringement, but I cannot guarantee that every item respects third-party rights. The material may also contain errors. Please check it before using it in class.*
+
 **Can you use an idea a few days later, when the example is gone and the problem looks different?**
 
 Choose one or more courses in the [course catalog](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses). The [knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph) shows which ideas you need first. The platform gives you practice with each one and brings it back later in a different form.
