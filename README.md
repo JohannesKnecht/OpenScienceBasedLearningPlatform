@@ -42,6 +42,8 @@ These findings inform the design. The effectiveness of this particular graph, as
 
 The [Python tools](python/) check for missing links, circular dependencies and selected terms or mathematical symbols used without a prerequisite. The optional English and German NLP tools flag vocabulary for review. Authors decide whether a term needs an earlier lesson, a local explanation or an explicit background assumption. Those authoring checks run before the platform is built.
 
+**Start from a topic.** The [course authoring pipeline](docs/topic-to-course.md) uses Wikipedia to discover references, then checks the original draft with an independent learning graph and local NLP. See the electrical engineering pilot for a testable example.
+
 ## What you can learn
 
 **Programming Basics** is a practical introduction to Python 3 for a first-time
