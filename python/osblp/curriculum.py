@@ -68,6 +68,19 @@ def compile_workspace(manifest, read):
     seen = set()
     authored = [row for c in courses for m in c["modules"] for row in banks[m["file"]]]
     validate_course(authored)
+    for row in authored:
+        example = row["example"]
+        if "trace" not in example:
+            continue
+        trace = example["trace"]
+        if not isinstance(trace, list) or not trace or len(trace) != len(example["steps"]):
+            raise ValueError(f"{row['id']}: provide one trace per worked step")
+        for frame in trace:
+            if (not isinstance(frame, dict)
+                    or any(not isinstance(frame.get(key), str) or not frame[key].strip()
+                           for key in ("instruction", "label", "result", "alternative"))
+                    or frame["result"].strip() == frame["alternative"].strip()):
+                raise ValueError(f"{row['id']}: invalid trace choices")
     if manifest.get("flashcards"):
         validate_flashcards(
             read(manifest["flashcards"]), prerequisite_ids=[row["id"] for row in authored],

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExampleTrace from '../components/ExampleTrace.vue'
 import { computed, watchEffect } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import StudyText from '../components/StudyText.vue'
@@ -91,7 +92,8 @@ watchEffect(() => {
       >
         <p class="eyebrow">Worked example</p>
         <h2><StudyText :text="example.prompt" /></h2>
-        <ol class="worked-steps">
+        <ExampleTrace v-if="example.trace?.length" :example="example" />
+        <ol v-else class="worked-steps">
           <li v-for="(step, index) in example.steps" :key="index"><StudyText :text="step" /></li>
         </ol>
       </section>

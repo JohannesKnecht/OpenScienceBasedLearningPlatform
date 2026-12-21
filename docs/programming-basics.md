@@ -1,5 +1,7 @@
 # Introduction to Computer Science · Python programming modules
 
+Start with a lamp and two instructions. Then trace input and output, display a number, name it and update it. No programming experience is assumed.
+
 **Audience:** a first-time Python learner who can read ordinary arithmetic.
 **Goal:** write a small, tested Python program that reads data and produces a
 useful result even when some inputs are invalid. This is a practical introduction,

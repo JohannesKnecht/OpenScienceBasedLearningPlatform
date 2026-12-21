@@ -14,6 +14,7 @@ export type {
 export {
   browserFlashcardPersistence,
   chooseFlashcards,
+  definitionCards,
   goodFlashcardInterval,
   rateFlashcard,
   flashcardKinds,

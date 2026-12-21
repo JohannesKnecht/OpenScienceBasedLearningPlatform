@@ -1,3 +1,4 @@
+import type { Lesson } from '../content/model'
 import { fsrs, createEmptyCard, Rating, type Card } from 'ts-fsrs'
 export type CardKind = 'translation' | 'definition' | 'theorem'
 export type CardFilter = 'all' | CardKind
@@ -224,4 +225,23 @@ export function browserFlashcardPersistence(
       return () => window.removeEventListener('storage', onStorage)
     },
   }
+}
+
+export function definitionCards(lessons: readonly Lesson[]): Flashcard[] {
+  const flashcards: Flashcard[] = []
+  for (const lesson of lessons) {
+    const source = lesson.metadata.source
+    if (!source) continue
+    const common = { source, prerequisites: lesson.skillIds, preview: true }
+    for (const { term, meaning } of lesson.definitions) {
+      flashcards.push({
+        ...common,
+        id: 'definition:' + lesson.id + ':' + term,
+        kind: 'definition',
+        front: lesson.title + ' · What does “' + term + '” mean?',
+        back: meaning,
+      })
+    }
+  }
+  return flashcards
 }

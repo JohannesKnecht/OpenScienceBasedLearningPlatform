@@ -45,3 +45,16 @@ card to `content/flashcards.json` with a stable ID, one focused question,
 a concise answer, a checked source and the required skill IDs. State assumptions
 in the question. Ask what holds, when it holds or where it breaks. Avoid giving
 away the answer in the prompt. Check the first card before publishing a course.
+
+## Starting from zero
+
+Identify the first unfamiliar action, demonstrate it and ask for one prediction.
+In the first computer science session a lamp responds to a command before a
+learner has to read any Python. The next steps distinguish input and output,
+display a result, give a number a name and finally update it. Keep a stable
+lesson ID when preserving an existing assessed skill.
+
+For an interactive example, add an optional `trace` array to `example`.
+Each worked step has an instruction, a label, a result and a plausible
+alternative. The learner predicts each result and receives the corresponding
+worked explanation. Predictions are guided practice and award no mastery.

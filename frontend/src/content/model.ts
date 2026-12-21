@@ -28,6 +28,7 @@ export type AssessmentItem =
     }
 
 export interface WorkedExample {
+  trace?: { instruction: string; label: string; result: string; alternative: string }[]
   id: string
   prompt: string
   steps: string[]

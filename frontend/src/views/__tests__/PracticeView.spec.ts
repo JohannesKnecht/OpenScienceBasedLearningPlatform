@@ -13,7 +13,7 @@ async function open() {
       { path: '/learn/:lessonSlug?', name: 'learn', component: { template: '<div />' } },
     ],
   })
-  await router.push('/practice/programming-basics/assignment')
+  await router.push('/practice/programming-basics/program')
   await router.isReady()
   return mount(PracticeView, { global: { plugins: [router, publicTestPlugin] } })
 }
@@ -24,7 +24,7 @@ describe('unaided practice', () => {
   })
   it('breaks a streak on a mistake, then accepts two different correct answers', async () => {
     const wrapper = await open()
-    const bank = getAssessment('assignment-check')!
+    const bank = getAssessment('program-check')!
     async function answer(turn: number, correct: boolean) {
       const item = bank.items[turn % bank.items.length]!
       if (item.type !== 'multiple-choice') throw new Error('test requires A/B/C')
@@ -40,7 +40,7 @@ describe('unaided practice', () => {
     const next = () => wrapper.get('.practice-actions button').trigger('click')
     await answer(0, true)
     expect(wrapper.text()).toContain('1 of 2 correct in a row')
-    expect(useLearningProgress().isSkillMastered('assignment')).toBe(false)
+    expect(useLearningProgress().isSkillMastered('program')).toBe(false)
     await next()
     await answer(1, false)
     expect(wrapper.text()).toContain('0 of 2 correct in a row')
@@ -49,7 +49,7 @@ describe('unaided practice', () => {
     await next()
     await answer(3, true)
     expect(wrapper.text()).toContain('Practice complete')
-    expect(useLearningProgress().isSkillMastered('assignment')).toBe(true)
+    expect(useLearningProgress().isSkillMastered('program')).toBe(true)
     wrapper.unmount()
   })
 })

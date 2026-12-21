@@ -164,7 +164,7 @@ describe('unified graph', () => {
     }
     map.element.getBoundingClientRect = () => rect
     const n = view.findAll('.graph-node').length
-    expect(view.get('.compact-name').text()).toBe('Variables')
+    expect(view.get('.compact-name').text()).toBe('What is a program?')
     expect(stage.attributes('style')).toContain('scale(1)')
     const touch = (x: number) => ({ clientX: x, clientY: 180 })
     await map.trigger('touchstart', { touches: [touch(140), touch(220)] })

@@ -110,26 +110,33 @@ describe('guided learning', () => {
     await click('Good')
     expect(Object.values(cardSnapshot())[0]?.memory?.reps).toBe(1)
     expect(el.textContent).toContain('Step 1 of 5')
-    expect(el.textContent).toContain('Python reads the old value first')
-    await answer('5')
-    expect(workspace.progress.isSkillMastered('assignment')).toBe(false)
+    expect(el.textContent).toContain('What is a program?')
+    await click('Run ON')
+    expect(el.querySelector('output')?.textContent).toContain('Lit')
+    await answer('The program')
+    expect(workspace.progress.isSkillMastered('program')).toBe(false)
     await click('Continue the lesson')
     expect(el.textContent).toContain('Worked example')
+    await click('Dark')
+    expect(el.textContent).toContain('The result is Lit.')
+    await click('Next step')
+    await click('Dark')
+    expect(el.textContent).toContain('Correct.')
     await click('Start practice')
-    expect(router.currentRoute.value.path).toBe('/practice/assignment')
-    const bank = workspace.catalog.getAssessment('assignment-check')!
+    expect(router.currentRoute.value.path).toBe('/practice/program')
+    const bank = workspace.catalog.getAssessment('program-check')!
     await answer(correct(bank.items[0]!))
     await click('Next question')
     await answer(correct(bank.items[1]!))
     await click('Continue learning')
     expect(el.textContent).toContain('Step 2 of 5')
     expect(Object.keys(cardSnapshot())).toHaveLength(1)
-    expect(router.currentRoute.value.path).toBe('/learn/value-types')
+    expect(router.currentRoute.value.path).toBe('/learn/input-output')
   })
 
   it('offers an overdue review as the next exercise, not on a separate page', async () => {
     const { el, workspace, click, answer, router } = await open('/learn')
-    const bank = workspace.catalog.getAssessment('assignment-check')!
+    const bank = workspace.catalog.getAssessment('program-check')!
     workspace.progress.completeAssessment(bank.id, {
       passed: true,
       correctCount: 2,
@@ -138,18 +145,18 @@ describe('guided learning', () => {
         .slice(0, 2)
         .map((item) => ({ itemId: item.id, skillId: item.skillId, correct: true })),
     })
-    workspace.progress.progressState.skillProgress.assignment!.reviewDueAt =
+    workspace.progress.progressState.skillProgress.program!.reviewDueAt =
       '2020-01-01T00:00:00.000Z'
     expect(el.querySelector('.inline-review')).toBeNull()
     await click('Start Learning Session')
     await click('Reveal answer')
     await click('Easy')
     expect(el.querySelector('.inline-review')).not.toBeNull()
-    const question = workspace.catalog.getReviewAssessmentForSkill('assignment')!.items[0]!
+    const question = workspace.catalog.getReviewAssessmentForSkill('program')!.items[0]!
     await answer(correct(question))
     await click('Continue')
     expect(el.querySelector('.inline-review')).toBeNull()
-    expect(router.currentRoute.value.path).toBe('/learn/value-types')
+    expect(router.currentRoute.value.path).toBe('/learn/input-output')
   })
 
   it('selects content as a goal from the shared graph and does not jump into a lesson', async () => {

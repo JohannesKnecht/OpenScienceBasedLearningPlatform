@@ -8,9 +8,12 @@ export default defineConfig({
     copyPublicDir: false,
     outDir: 'dist-framework',
     lib: {
-      entry: fileURLToPath(new URL('./src/framework.ts', import.meta.url)),
+      entry: {
+        framework: fileURLToPath(new URL('./src/framework.ts', import.meta.url)),
+        subjects: fileURLToPath(new URL('./src/subjects.ts', import.meta.url)),
+      },
       formats: ['es'],
-      fileName: 'framework',
+      fileName: (_, name) => name + '.js',
       cssFileName: 'workspace',
     },
     rolldownOptions: {

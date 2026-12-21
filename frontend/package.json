@@ -1,6 +1,6 @@
 {
   "name": "@osblp/workspace",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,7 +17,7 @@
     "format": "prettier --write --experimental-cli src/",
     "check": "run-s content:check build test:unit:run",
     "content:check": "python3 ../scripts/build-curriculum.py --check",
-    "build:framework": "vite build --config vite.framework.config.ts && vue-tsc --project tsconfig.framework.json",
+    "build:framework": "vite build --config vite.framework.config.ts && vue-tsc --project tsconfig.framework.json && node scripts/pack-content.mjs",
     "test:consumer": "node scripts/test-consumer.mjs"
   },
   "devDependencies": {
@@ -63,6 +63,11 @@
       "types": "./dist-framework/types/framework.d.ts",
       "import": "./dist-framework/framework.js"
     },
+    "./subjects": {
+      "types": "./dist-framework/types/subjects.d.ts",
+      "import": "./dist-framework/subjects.js"
+    },
+    "./content/*": "./dist-framework/content/*",
     "./workspace.css": "./dist-framework/workspace.css"
   },
   "sideEffects": [

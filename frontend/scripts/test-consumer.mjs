@@ -60,6 +60,10 @@ for (const name of ['window', 'document', 'location', 'history', 'Element', 'SVG
   Object.defineProperty(globalThis, name, { value: name === 'window' ? window : window[name], configurable: true })
 }
 window.scrollTo = () => {}
+const {ProgrammingIntro,SensorLab}=await import('@osblp/workspace/subjects')
+assert.ok(ProgrammingIntro && SensorLab)
+const manifest = JSON.parse(readFileSync(new URL(import.meta.resolve('@osblp/workspace/content/workspace.json')), 'utf8'))
+for(const course of manifest.courses)for(const unit of course.modules) assert.ok(JSON.parse(readFileSync(new URL(import.meta.resolve('@osblp/workspace/content/'+unit.file)), 'utf8')).length)
 const { createLearningApp, createLearningWorkspace } = await import('@osblp/workspace')
 const { createMemoryHistory } = await import('vue-router')
 const css = readFileSync(new URL(import.meta.resolve('@osblp/workspace/workspace.css')), 'utf8')

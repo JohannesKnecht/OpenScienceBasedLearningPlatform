@@ -33,6 +33,8 @@ describe('useLearningProgress', () => {
     expect(p.masteredSkillCount.value).toBe(0)
     p.completeAssessment('expressions-check', proof('expressions'))
     expect(p.isSkillMastered('expressions')).toBe(false)
+    for (const id of ['program', 'input-output', 'first-print', 'name-value'])
+      p.completeAssessment(id + '-check', proof(id))
     const single = result('assignment-check-item', 'assignment', true)
     p.completeAssessment('assignment-check', single)
     p.completeAssessment('assignment-check', {
@@ -41,7 +43,8 @@ describe('useLearningProgress', () => {
     })
     expect(p.isSkillMastered('assignment')).toBe(false)
     expect(p.isLessonUnlocked('expressions')).toBe(false)
-    p.completeAssessment('assignment-check', proof('assignment'))
+    for (const id of ['program', 'input-output', 'first-print', 'name-value', 'assignment'])
+      p.completeAssessment(id + '-check', proof(id))
     expect(p.isLessonUnlocked('value-types')).toBe(true)
     expect(p.isLessonUnlocked('expressions')).toBe(false)
     p.completeAssessment('value-types-check', proof('value-types'))
@@ -50,7 +53,8 @@ describe('useLearningProgress', () => {
 
   it('diagnostic credits only direct answers and does not undo known material', () => {
     const p = useLearningProgress()
-    p.completeAssessment('assignment-check', proof('assignment'))
+    for (const id of ['program', 'input-output', 'first-print', 'name-value', 'assignment'])
+      p.completeAssessment(id + '-check', proof(id))
     p.completeAssessment('programming-placement', {
       passed: true,
       totalCount: 2,
@@ -68,7 +72,8 @@ describe('useLearningProgress', () => {
 
   it('keeps failed reviews due and permits postponing without changing mastery', () => {
     const p = useLearningProgress()
-    p.completeAssessment('assignment-check', proof('assignment'))
+    for (const id of ['program', 'input-output', 'first-print', 'name-value', 'assignment'])
+      p.completeAssessment(id + '-check', proof(id))
     p.completeAssessment(
       'assignment-review-check',
       result('assignment-review-item', 'assignment', false),
@@ -84,7 +89,8 @@ describe('useLearningProgress', () => {
     const p = useLearningProgress()
     p.setTargetLesson('functions')
     p.skipDiagnostic()
-    p.completeAssessment('assignment-check', proof('assignment'))
+    for (const id of ['program', 'input-output', 'first-print', 'name-value', 'assignment'])
+      p.completeAssessment(id + '-check', proof(id))
     vi.resetModules()
     const { useLearningProgress: reloadProgress } = await import('../../__tests__/publicHarness')
     const restored = reloadProgress()

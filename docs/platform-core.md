@@ -3,8 +3,16 @@
 OSBLP owns the guided workspace, lesson and card scheduling, the knowledge graph,
 the curriculum compiler and the content-quality gates. An external deployment
 owns **content, branding, learners and storage**. None of those need an OSBLP
-source change. The public website uses the same workspace API; Python courses
-and experimental card decks are not included in the JavaScript framework package.
+source change. The public website uses the same workspace API.
+
+From 0.1.3 the package also ships optional source banks. Resolve
+`@osblp/workspace/content/workspace.json` and stage the referenced files in a
+temporary directory to combine them with private modules before compilation.
+Import `ProgrammingIntro` and `SensorLab` from `@osblp/workspace/subjects`
+when including their courses. Call `definitionCards(curriculum.lessons)`
+to build the preview deck alongside the authored cards. Keep access checks
+and private material in the host. The default framework import remains independent
+of these subjects.
 
 ## Run an external workspace
 

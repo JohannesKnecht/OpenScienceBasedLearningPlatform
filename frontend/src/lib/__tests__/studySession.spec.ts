@@ -25,7 +25,7 @@ describe('guided session planner', () => {
             kind: 'translation',
             front: 'In scope?',
             back: 'In scope',
-            prerequisites: ['assignment'],
+            prerequisites: ['program'],
             source: { label: 'Reference', url: 'https://example.com' },
           },
         ],
@@ -38,9 +38,9 @@ describe('guided session planner', () => {
     w.progress.setLearningGoal(['expressions'])
     expect(selectStudyStep(w, {}, 0)).toMatchObject({
       kind: 'lesson',
-      lesson: { id: 'assignment' },
+      lesson: { id: 'program' },
     })
-    const bank = w.catalog.getAssessment('assignment-check')!
+    const bank = w.catalog.getAssessment('program-check')!
     w.progress.completeAssessment(bank.id, {
       passed: true,
       correctCount: 2,
@@ -54,7 +54,7 @@ describe('guided session planner', () => {
     expect(selectStudyStep(w, {}, 0)).toMatchObject({ kind: 'card', card: { id: 'in-scope' } })
     expect(selectStudyStep(w, {}, 0, true)).toMatchObject({
       kind: 'lesson',
-      lesson: { id: 'value-types' },
+      lesson: { id: 'input-output' },
     })
   })
 
@@ -78,7 +78,7 @@ describe('guided session planner', () => {
     expect(next).toMatchObject({ kind: 'card', newCard: true, card: { kind: 'definition' } })
     if (next.kind !== 'card') throw Error('Missing daily card')
     schedule = rateFlashcard(schedule, next.card.id, 'good', now, flashcards)
-    w.progress.setLearningGoal(['assignment'])
+    w.progress.setLearningGoal(['program'])
     w.session.stop()
     expect(selectStudyStep(w, JSON.parse(JSON.stringify(schedule)), now + 5000)).toMatchObject({
       kind: 'lesson',
@@ -91,9 +91,9 @@ describe('guided session planner', () => {
     w.session.start()
     for (let n = 0; n < 8; n++) w.session.complete()
     expect(w.session.state.completed).toBe(5)
-    w.progress.setLearningGoal(['assignment'])
+    w.progress.setLearningGoal(['program'])
     w.session.stop()
     expect(w.session.state.completed).toBe(0)
-    expect(w.progress.targetLessonIds.value).toEqual(['assignment'])
+    expect(w.progress.targetLessonIds.value).toEqual(['program'])
   })
 })
