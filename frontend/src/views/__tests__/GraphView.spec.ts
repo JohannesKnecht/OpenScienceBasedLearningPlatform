@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import GraphView from '../GraphView.vue'
 import {
   allCourses,
@@ -112,6 +112,41 @@ describe('unified graph', () => {
     view.unmount()
   })
 
+  it('reflows a phone viewport into two columns without losing lessons', async () => {
+    let resize!: (width: number) => void
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: (entries: { contentRect: { width: number } }[]) => void) {
+          resize = (width) => callback([{ contentRect: { width } }])
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    try {
+      const view = await open('/graph')
+      const rowSize = () => {
+        const rows = new Map<string, number>()
+        for (const node of view.findAll('.graph-node')) {
+          const y = (node.element as HTMLElement).style.top
+          rows.set(y, (rows.get(y) ?? 0) + 1)
+        }
+        return Math.max(...rows.values())
+      }
+      resize(352)
+      await view.vm.$nextTick()
+      expect(rowSize()).toBe(2)
+      expect(view.findAll('.graph-node')).toHaveLength(lessonGraphNodes.length)
+      resize(680)
+      await view.vm.$nextTick()
+      expect(rowSize()).toBe(4)
+      view.unmount()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('starts fitted with visible titles, supports touch pinch and resets without dropping nodes', async () => {
     const view = await open('/graph')
     const map = view.get('.map-overview')
@@ -143,7 +178,7 @@ describe('unified graph', () => {
     await map.trigger('touchmove', { touches: [touch(210)] })
     expect(stage.attributes('style')).not.toBe(before)
     await map.trigger('touchend', { touches: [] })
-    await view.get('button[aria-label="Fit whole graph"]').trigger('click')
+    await view.get('button[aria-label="Reset zoom"]').trigger('click')
     expect(stage.attributes('style')).toContain('scale(1)')
     expect(view.findAll('.graph-node')).toHaveLength(n)
     view.unmount()
