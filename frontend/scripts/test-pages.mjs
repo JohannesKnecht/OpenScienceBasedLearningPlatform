@@ -50,6 +50,29 @@ async function checkBrowser(engine, width) {
     assert.equal(await page.locator('.reader h1').innerText(), title)
     await page.locator('.reader .topic-title').first().waitFor()
   }
+  // WebKit caps history writes at 100 per 10 seconds. Each Vue navigation
+  // writes twice. Keep independent scenarios in fresh contexts with a maximum
+  // of 32 navigations. Every click must succeed on its first attempt.
+  async function checkCatalog(exercise) {
+    // Simulate deployment removing the current assets after the catalog has opened.
+    const page = await tab()
+    await page.goto(site + '#/courses')
+    await page.locator('.subject').first().waitFor()
+    const before = await page.evaluate(() => JSON.stringify(localStorage))
+    const lateAssets = []
+    await page.route(/\.(js|css)($|\?)/, (route) => {
+      lateAssets.push(route.request().url())
+      return route.abort()
+    })
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text())
+    })
+    await exercise(page)
+    assert.deepEqual(lateAssets, [])
+    assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
+    await page.close()
+    assert.deepEqual(errors, [])
+  }
   try {
     // Serve each earlier catalog document with only files from the proposed Pages artifact.
     for (const html of oldDocuments) {
@@ -64,50 +87,50 @@ async function checkBrowser(engine, width) {
       await old.close()
     }
 
-    // Simulate deployment removing the current assets after the catalog has opened.
-    const page = await tab()
-    await page.goto(site + '#/courses')
-    await page.locator('.subject').first().waitFor()
-    const before = await page.evaluate(() => JSON.stringify(localStorage))
-    const lateAssets = []
-    await page.route(/\.(js|css)($|\?)/, (route) => {
-      lateAssets.push(route.request().url())
-      return route.abort()
+    for (let start = 0; start < curriculum.courses.length; start += 16) {
+      await checkCatalog(async (page) => {
+        for (const [i, course] of curriculum.courses.slice(start, start + 16).entries()) {
+          await browse(page, course.id, i % 2 === 1)
+          await press(page.getByRole('link', { name: '← Courses', exact: true }))
+          await page.waitForURL(site + '#/courses')
+        }
+      })
+    }
+    await checkCatalog(async (page) => {
+      const field = page.getByRole('link', { name: 'Computer Science', exact: true })
+      await press(field)
+      await page.waitForURL(site + '#/courses?field=field-cs')
+      await browse(page, 'computer-science', true)
+      await page.goBack()
+      await page.waitForURL(site + '#/courses?field=field-cs')
+      for (const name of ['Graph', 'How it works', 'Backup', 'Learn', 'Courses']) {
+        await press(page.locator('.workspace-nav').getByRole('link', { name, exact: true }))
+        await page.waitForURL(
+          site + '#/' + (name === 'How it works' ? 'method' : name.toLowerCase()),
+        )
+      }
     })
-    for (const [i, course] of curriculum.courses.entries()) {
-      await browse(page, course.id, i % 2 === 1)
-      await press(page.getByRole('link', { name: '← Courses', exact: true }))
-      await page.waitForURL(site + '#/courses')
-    }
-    const field = page.getByRole('link', { name: 'Computer Science', exact: true })
-    await press(field)
-    await page.waitForURL(site + '#/courses?field=field-cs')
-    await browse(page, 'computer-science', true)
-    await page.goBack()
-    await page.waitForURL(site + '#/courses?field=field-cs')
-    for (const name of ['Graph', 'How it works', 'Backup', 'Learn', 'Courses']) {
-      await press(page.locator('.workspace-nav').getByRole('link', { name, exact: true }))
-      await page.waitForURL(site + '#/' + (name === 'How it works' ? 'method' : name.toLowerCase()))
-    }
     const fields = curriculum.tracks.filter((track) => track.tags.includes('first-semester'))
     assert.equal(fields.length, 13)
-    for (const field of fields) {
-      await press(page.locator('a[data-field="' + field.id + '"]'))
-      await page.waitForURL(site + '#/courses?field=' + field.id)
-      await browse(
-        page,
-        await page.locator('a.subject[data-course]').first().getAttribute('data-course'),
-      )
-      await press(page.getByRole('link', { name: '← Courses', exact: true }))
-      await page.waitForURL(site + '#/courses?field=' + field.id)
-      await press(page.getByRole('link', { name: 'All fields', exact: true }))
-      await page.waitForURL(site + '#/courses')
+    for (let start = 0; start < fields.length; start += 8) {
+      await checkCatalog(async (page) => {
+        for (const field of fields.slice(start, start + 8)) {
+          await press(page.locator('a[data-field="' + field.id + '"]'))
+          await page.waitForURL(site + '#/courses?field=' + field.id)
+          assert.deepEqual(
+            await page
+              .locator('a.subject[data-course]')
+              .evaluateAll((links) => links.map((link) => link.dataset.course)),
+            field.courseIds,
+          )
+          await browse(page, field.courseIds[0], true)
+          await press(page.getByRole('link', { name: '← Courses', exact: true }))
+          await page.waitForURL(site + '#/courses?field=' + field.id)
+          await press(page.getByRole('link', { name: 'All fields', exact: true }))
+          await page.waitForURL(site + '#/courses')
+        }
+      })
     }
-    assert.deepEqual(lateAssets, [])
-    assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
-    await page.close()
-    assert.deepEqual(errors, [])
-
     // A cached index can still point at an expired entry script on a fresh visit.
     const stale = await tab()
     const entry = /\/assets\/index-[\w-]+\.js$/
