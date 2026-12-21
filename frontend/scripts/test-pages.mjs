@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { chromium, webkit } from 'playwright-core'
+import { preview } from 'vite'
+import { retainPreviousBuilds } from './prepare-pages.mjs'
+
+const oldDocuments = retainPreviousBuilds()
+const base = '/OpenScienceBasedLearningPlatform/'
+const server = await preview({ base, preview: { host: '127.0.0.1', port: 4177, strictPort: true } })
+const site = 'http://127.0.0.1:4177' + base
+const curriculum = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
+
+async function checkBrowser(engine, width) {
+  const mobile = width < 600
+  const browser = await engine.launch({
+    executablePath:
+      engine === chromium
+        ? process.env.CHROME_BIN || '/usr/bin/google-chrome'
+        : engine.executablePath(),
+  })
+  const errors = []
+  async function tab() {
+    const page = await browser.newPage({
+      viewport: { width, height: 844 },
+      isMobile: mobile,
+      hasTouch: mobile,
+    })
+    page.setDefaultTimeout(10000)
+    page.on('pageerror', (err) => errors.push(err.message))
+    page.on('response', (r) => {
+      if (r.status() >= 400) errors.push(r.url())
+    })
+    return page
+  }
+  async function press(locator) {
+    await locator.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    if (mobile) await locator.tap()
+    else await locator.click()
+  }
+  async function browse(page, id, arrow = false) {
+    const link = page.locator('a.subject[data-course="' + id + '"]')
+    const title = await link.locator('h2').innerText()
+    const expected = await link.evaluate((el) => el.href)
+    const target = link.locator(arrow ? '.browse span' : '.browse')
+    assert.match(await link.locator('.browse').innerText(), /Browse contents/)
+    await press(target)
+    await page.waitForURL(expected)
+    assert.equal(new URL(expected).hash.split('?')[0], '#/courses/' + id)
+    await page.getByRole('navigation', { name: 'Course contents' }).waitFor()
+    assert.equal(await page.locator('.reader h1').innerText(), title)
+    await page.locator('.reader .topic-title').first().waitFor()
+  }
+  try {
+    // Serve each earlier catalog document with only files from the proposed Pages artifact.
+    for (const html of oldDocuments) {
+      const old = await tab()
+      await old.route(site, (route) => route.fulfill({ contentType: 'text/html', body: html }), {
+        times: 1,
+      })
+      await old.goto(site + '#/courses')
+      const script = await old.locator('script[type=module]').getAttribute('src')
+      assert(script && html.includes(script), 'Expected to boot the previous release')
+      await browse(old, 'computer-science')
+      await old.close()
+    }
+
+    // Simulate deployment removing the current assets after the catalog has opened.
+    const page = await tab()
+    await page.goto(site + '#/courses')
+    await page.locator('.subject').first().waitFor()
+    const before = await page.evaluate(() => JSON.stringify(localStorage))
+    const lateAssets = []
+    await page.route(/\.(js|css)($|\?)/, (route) => {
+      lateAssets.push(route.request().url())
+      return route.abort()
+    })
+    for (const [i, course] of curriculum.courses.entries()) {
+      await browse(page, course.id, i % 2 === 1)
+      await press(page.getByRole('link', { name: '← Courses', exact: true }))
+      await page.waitForURL(site + '#/courses')
+    }
+    const field = page.getByRole('link', { name: 'Computer Science', exact: true })
+    await press(field)
+    await page.waitForURL(site + '#/courses?field=field-cs')
+    await browse(page, 'computer-science', true)
+    await page.goBack()
+    await page.waitForURL(site + '#/courses?field=field-cs')
+    for (const name of ['Graph', 'Backup', 'Learn', 'Courses']) {
+      await press(page.locator('.workspace-nav').getByRole('link', { name, exact: true }))
+      await page.waitForURL(site + '#/' + name.toLowerCase())
+    }
+    assert.deepEqual(lateAssets, [])
+    assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
+    await page.close()
+    assert.deepEqual(errors, [])
+
+    // A cached index can still point at an expired entry script on a fresh visit.
+    const stale = await tab()
+    const entry = /\/assets\/index-[\w-]+\.js$/
+    let attempts = 0
+    await stale.route(entry, (route) => (++attempts === 1 ? route.abort() : route.continue()))
+    const hash = '#/courses/computer-science?view=flashcards'
+    await stale.goto(site + hash, { waitUntil: 'commit' })
+    await stale
+      .locator('.reader a[aria-current="page"]')
+      .filter({ hasText: 'Flashcards' })
+      .waitFor()
+    assert.equal(new URL(stale.url()).hash, hash)
+    assert.equal(attempts, 2)
+    await stale.close()
+    const offline = await tab()
+    let failures = 0
+    await offline.route(entry, (route) => {
+      failures++
+      return route.abort()
+    })
+    await offline.goto(site + '#/courses', { waitUntil: 'commit' })
+    await offline.getByRole('button', { name: 'try again' }).waitFor()
+    assert.equal(failures, 2)
+    await offline.close()
+    assert.deepEqual(errors, [])
+    console.log(
+      engine.name(),
+      width,
+      'passed',
+      curriculum.courses.length,
+      'courses, old tabs, simulated deployment and stale entry recovery',
+    )
+  } finally {
+    await browser.close()
+  }
+}
+try {
+  await Promise.all([checkBrowser(chromium, 1366), checkBrowser(webkit, 390)])
+} finally {
+  await server.close()
+}

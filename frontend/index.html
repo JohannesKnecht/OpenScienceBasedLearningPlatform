@@ -2,11 +2,34 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/svg+xml" href="/src/assets/osblp.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Open Science Based Learning Platform</title>
+    <script>
+      // A cached Pages document can outlive its entry script or stylesheet.
+      // Retry the document once with a fresh cache key, preserving the route.
+      window.addEventListener('error', function (event) {
+        const node = event.target
+        if (!(node instanceof HTMLScriptElement || (node instanceof HTMLLinkElement && node.rel === 'stylesheet'))) return
+        const url = new URL(location.href)
+        if (!url.searchParams.has('refresh')) {
+          url.searchParams.set('refresh', Date.now())
+          location.replace(url.href)
+        } else {
+          document.addEventListener('DOMContentLoaded', showRetry, { once: true })
+          if (document.readyState !== 'loading') showRetry()
+        }
+        function showRetry() {
+          document.getElementById('retry').hidden = false
+        }
+      }, true)
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/src/assets/osblp.svg">
   </head>
   <body>
+    <p id="retry" role="alert" hidden>
+      The app could not finish loading. Check your connection and
+      <button onclick="location.reload()">try again</button>.
+    </p>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

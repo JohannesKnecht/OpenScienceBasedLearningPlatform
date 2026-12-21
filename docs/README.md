@@ -66,12 +66,15 @@ cd frontend
 npm audit --audit-level=high
 npm run check
 npm run test:browser
+./node_modules/.bin/playwright-core install --with-deps webkit
+npm run test:pages
 npm run build:framework
 npm run test:consumer
 ```
 
 - `npm run check` checks curriculum freshness, runs Oxlint and ESLint, type-checks, builds and runs the unit tests.
 - The browser suite uses the production build and a local Chrome executable. Set `CHROME_BIN` if yours is outside `/usr/bin/google-chrome`, for example `CHROME_BIN=/usr/bin/chromium npm run test:browser`.
+- The Pages suite clicks **Browse contents** for every course in desktop Chromium and mobile WebKit under the production subpath. It removes access to further scripts and styles after loading the catalog to simulate a deployment. It also checks a cached entry document and an interrupted download. Run this against a fresh production build before pushing.
 - The consumer test installs the packed workspace into a temporary project and checks isolation between learners.
 - [Dependabot](../.github/dependabot.yml) checks weekly for updates. The npm overrides for the test dependency `js-beautify` keep its transitive glob and editorconfig packages patched. Recheck them when upgrading the test tools.
 
@@ -94,3 +97,9 @@ The [integration contracts](platform-core.md) describe the workspace API, option
 [GitHub Actions](../.github/workflows/pages.yml) checks pushes and pull requests. After the checks pass on a push to `main`, Pages publishes the checked static build. A new workspace version also produces a GitHub prerelease with a Python wheel and npm archive. Existing release assets are left intact.
 
 The OSBLP [mark](../frontend/src/assets/osblp.svg), [map](../frontend/src/components/JourneyArt.vue), [skill symbols](../frontend/src/components/SkillSymbol.vue) and [subject illustrations](../frontend/src/components/SubjectArt.vue) are project SVGs. Plus Jakarta Sans is self-hosted under the [SIL Open Font License](../frontend/public/Plus-Jakarta-Sans-LICENSE.txt). See the [third-party notices](../frontend/public/THIRD-PARTY-NOTICES.txt) and the bundled license report in `frontend/dist/licenses.md`.
+
+### Keeping open tabs working across releases
+
+A Pages deployment replaces all files. The public Vite build ships all routes in the initial script and stylesheet. Each open tab can keep using its own version. If a cached document points to a missing entry file, it retries once with a fresh URL and preserves the requested route.
+
+During the transition, the [Pages test](../frontend/scripts/test-pages.mjs) also prepares the publication directory with assets from the last three split builds while those revisions are among the eight most recent commits. The [compatibility step](../frontend/scripts/prepare-pages.mjs) checks each entry filename against its published hash and tests the old documents against the new directory. Remove this step once the three revisions leave the window. An old tab that already failed to import a missing module may need one reload. Keep browser storage intact.
