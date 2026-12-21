@@ -1,49 +1,46 @@
-# Use OSBLP as a dependency, not as a fork
+# Use OSBLP in another application
 
-OSBLP owns the guided workspace, lesson and card scheduling, the knowledge graph,
-the curriculum compiler and the content-quality gates. An external deployment
-owns **content, branding, learners and storage**. None of those need an OSBLP
-source change. The public website uses the same workspace API.
+The [public website](../frontend/src/public/options.ts) and external apps use the same workspace API. OSBLP provides the study session, graph, review scheduling and content compiler. Your application supplies course data, branding and storage. It can add authentication and database synchronization.
 
-From 0.1.3 the package also ships optional source banks. Resolve
-`@osblp/workspace/content/workspace.json` and stage the referenced files in a
-temporary directory to combine them with private modules before compilation.
-Import `ProgrammingIntro` and `SensorLab` from `@osblp/workspace/subjects`
-when including their courses. Call `definitionCards(curriculum.lessons)`
-to build the preview deck alongside the authored cards. Keep access checks
-and private material in the host. The default framework import remains independent
-of these subjects.
+## Install version 0.2.0
 
-## Run an external workspace
-
-1. Install the workspace and Python tools from the pinned [GitHub release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases).
-   npm and pip fetch the packages directly; no manual download, GitHub token or source copy is required.
-2. Put your own manifest, lesson banks and card banks in your own repository.
-   [The school example](../examples/school) illustrates a completely independent course.
-3. Build your curriculum during CI. This checks prerequisites across courses and
-   the structure of the original teaching records before generating browser JSON.
+The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.2.0** with the Python compiler **0.3.0**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.1.1/osblp_core-0.2.1-py3-none-any.whl"
-python -m osblp.curriculum content/workspace.json --out curriculum.json
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.1.1/osblp-workspace-0.1.1.tgz"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.2.0/osblp_core-0.3.0-py3-none-any.whl"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.2.0/osblp-workspace-0.2.0.tgz"
 ```
+
+## Mount an independent course
+
+Use the [school example](../examples/school/) as a starting point. Put its `content/` directory in your application and compile it before building the frontend.
+
+```sh
+python -m osblp.curriculum content/workspace.json --out curriculum.json
+```
+
+This example uses browser storage for a single learner. Place the entry point alongside `curriculum.json` and mount it into an element with ID `app`.
 
 ```ts
 import {
   browserFlashcardPersistence,
   browserLearningPersistence,
   createLearningApp,
+  definitionCards,
   type CurriculumDocument,
   type Flashcard,
 } from '@osblp/workspace'
 import '@osblp/workspace/workspace.css'
-import curriculum from './curriculum.json'
+import documentData from './curriculum.json'
 import bank from './content/flashcards.json'
 
-const cards = bank.cards as Flashcard[]
+const curriculum = documentData as CurriculumDocument
+const cards: Flashcard[] = [
+  ...(bank.cards as Flashcard[]),
+  ...definitionCards(curriculum.lessons),
+]
 const { app } = createLearningApp({
-  curriculum: curriculum as CurriculumDocument,
+  curriculum,
   learning: browserLearningPersistence(() => localStorage, 'north-school.lessons.v1'),
   flashcards: {
     cards,
@@ -54,39 +51,27 @@ const { app } = createLearningApp({
 app.mount('#app')
 ```
 
-This is a full-page Vue workspace, with Vue and Vue Router as peer dependencies.
-Node 24 builds it; the static app can be hosted on its own domain or path with
-hash routing. An integrator can also use the exported catalog, scheduler and
-card helpers headlessly. CSS is a separate import. A host that omits the
-`flashcards` option still runs lessons and retrieval reviews; it can keep its
-card reviews entirely in Anki.
+The workspace uses hash routes. The host can omit `flashcards` and still use lessons and delayed skill checks. For an independent Anki deck, see the [Python exporter](../python/README.md#export-to-anki).
 
-## Private deployments and schools
+## Extend the public courses
 
-- **Your application provides a learner-scoped adapter.** Hydrate the selected
-  learner's cache before mounting. Unmount and create a fresh workspace on
-  account changes. Never reuse a browser storage key across tenants or learners.
-- **Snapshot operations are not server receipts.** If adapters enqueue changes,
-  the host owns conflict resolution, receipts, versioning and retries. Do not
-  copy or reinterpret existing FSRS history as OSBLP's local FSRS snapshot.
-- **Anki uses the Python authoring/export package**, not the JavaScript UI. Use
-  a stable deck UUID for a new JSON bank; keep existing Markdown note IDs and
-  review history unchanged. Legacy reviewed source snapshots remain supported
-  for offline installations but are not the preferred integration.
-- **Schools can deploy their own subjects** without OSBLP's sample curriculum or
-  a vendor database. This package is not a school LMS: class rosters, staff
-  permissions, student accounts, administration and reporting need a host
-  integration. Do not publish private courses or learner records into a public
-  static bundle. Browser questions contain their answer keys; use a different
-  assessment service for high-stakes grading.
+1. Resolve `@osblp/workspace/content/workspace.json` in your build and stage its containing directory in a temporary location. The package includes the referenced lesson banks, cards, applications, challenges and glossaries.
+2. Add your own modules to the staged manifest. Reuse an existing skill by listing its ID in `prerequisites`. Put new skills after their dependencies and keep IDs unique. Merge authored cards, applications and challenges into their respective banks before compiling.
+3. Compile the combined manifest. Use the staged card bank and the compiled lessons to build the deck as above. Keep lesson IDs, definition terms and authored card IDs stable to preserve schedules.
+4. For the public warm-up and electrical lab, import `ProgrammingIntro` and `SensorLab` from `@osblp/workspace/subjects`. Set `warmupIntro: ProgrammingIntro` and `workshops: { 'electrical-engineering': SensorLab }` in the workspace options.
 
-Validation checks graph closure, cycles, missing and redundant prerequisites,
-required lesson structure, practice variation and separate review prompts,
-card kinds and source URL format. It does not certify the factual correctness
-or teaching quality of a lesson; a knowledgeable author still needs to review it.
+The [content model](content-model.md) distinguishes source records from generated fields. Version 0.2.0 reads authored definition questions and optional short answers. Older external definitions with just `term` and `meaning` still work. A multipart challenge provides `parts` in source. The browser receives those parts alongside an empty `checks` array. The graph supplies a fallback symbol for new lesson IDs.
 
-Package releases start at 0.x. Release assets are immutable by convention:
-bump the workspace package version for a new paired release and update its
-Python version independently when the Python API changes. The CI consumer test
-unpacks the actual workspace package into a different directory and provides a
-different curriculum, with deliberately separate learner adapters.
+## Connect private storage
+
+Provide a [learning adapter](../frontend/src/lib/learningEngine.ts) and, when using cards, a [flashcard adapter](../frontend/src/lib/flashcardEngine.ts). Load the selected learner’s snapshots before mounting. Keep cache keys separate for each learner and tenant. Unmount the app and create a fresh workspace on account changes.
+
+The host owns access checks, server acknowledgements, retry policy and conflict resolution. A successful local save only confirms the adapter accepted a snapshot. Preserve existing Anki schedules separately from the browser’s FSRS state.
+
+Keep private data and teaching material out of public static assets. Browser tasks contain solutions, including the worked parts of final challenges. Use a separate assessment service for high-stakes grading.
+
+## Verify an upgrade
+
+Run the [compiler and course checks](README.md#build-and-check-a-course) against the combined banks. Verify existing snapshots with your adapters and test switching between learners. The [consumer test](../frontend/scripts/test-consumer.mjs) demonstrates an isolated workspace using the packed distribution.
+
+For maintainers, a new workspace version creates a paired prerelease on a successful push to `main`. Update the compiler version when its API changes. Published assets are left intact.

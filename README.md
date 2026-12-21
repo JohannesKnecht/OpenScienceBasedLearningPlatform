@@ -1,121 +1,121 @@
-# OpenScienceBasedLearningPlatform
+# <img src="frontend/src/assets/osblp.svg" width="38" alt=""> Open Science Based Learning Platform
 
-A reusable learning platform that connects **knowledge graphs, mastery learning, active recall and spaced repetition**. Courses cover programming, computer science, mathematics, physics and electrical engineering. The same approach can support any subject where new ideas build on earlier ones.
+**Can you use an idea a few days later, when the example is gone and the problem looks different?**
 
-[Open OSBLP](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/) · [Integrate OSBLP](docs/platform-core.md)
+OSBLP is a free learning platform for the sciences, engineering and medicine. You choose a goal. The platform works out which ideas you need first, gives you practice with each one, and brings it back later in a different form.
 
-## Back up or move progress
+**[Start learning](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn)** · [Browse courses](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses) · [Explore the knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph)
 
-Open **Local · Backup**. Download the JSON file and open it on another device, or create a private transfer link. A short link also gets a QR code. Scan it with the receiving device. Check the date, XP and card count before replacing local progress. Download the receiving device’s old state first if you need to keep it. Close other learning tabs before restoring.
+No account required. Progress stays in your browser. Use **Local · Backup** to move it to another device.
 
-Backups include goals, assessment progress, recent practice history and card schedules. An unfinished screen is temporary. Transfers are manual snapshots with no automatic merging. The link carries compressed, unencrypted data in the URL fragment. The fragment stays out of HTTP requests. Anyone with the link can read it, including tools that sync browser history or clipboard data. Prefer the file for large histories.
+## Try a lesson in 30 seconds
 
-## Dependency checks
+The first computer science lesson starts with a lamp. Run `ON` and it lights up. Run `OFF` and it goes dark. **The instruction is what you give the machine. The light is the result you observe.**
 
-Use Node 24 and run `npm ci && npm audit && npm run check` in frontend. From the repository root run `uv sync --locked --project python` and `uv audit --locked --project python`. The optional NLP research environment is separate. Dependabot checks for updates weekly. The test-only js-beautify overrides keep its glob and editorconfig dependencies patched.
+Now try the same idea on a different machine. A stamp machine starts with a blank page. `STAMP` adds a star. `CLEAR` erases the entire page.
 
-## Build a course from a topic
+> The machine runs `STAMP → CLEAR → STAMP → STAMP`. How many stars are on the page? What changes if you move `CLEAR` to the end?
 
-Use the [course authoring guide](docs/topic-to-course.md) to turn a topic into a research brief, prerequisite graph, original lessons, retrieval tasks and a graded project. The Python tools support Wikipedia discovery, terminology checks and blind answer review. Learners need only a browser. Progress stays on their device.
+<details>
+<summary>Check your prediction</summary>
 
-Explore the English first-year pilot in [Learn](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn). Select **Electrical Engineering I → Set goal** to include its prerequisites. Engineering Mathematics, Physics I and Physics II are also available separately.
+The page goes from blank to ★, back to blank, then to ★ and finally ★★. **Two stars remain.** Moving `CLEAR` to the end leaves the page blank.
 
-[Sensor simulation](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/lab/electrical-engineering) · [Problem sheets and scoring](examples/engineering/README.md) · [Lesson sources](content/engineering)
+Both programs use the same four instructions. Changing their order changes the result. You have just traced a program without needing to know any Python syntax.
 
-## Why this helps you learn
+</details>
 
-Two questions guide the design. **What am I ready to learn next?** And **what can I still remember weeks later?** The knowledge graph helps answer the first. Short assessments and scheduled reviews help answer the second.
+## How a study session works
 
-### Find the missing prerequisite
+Open **Learn** and select **Start Learning Session**. The first three activities depend on what is due. They leave room for up to five lesson completions per session.
 
-Imagine learning to calculate a weighted average. You understand how to multiply each value by its weight, yet the final division feels arbitrary. The missing idea may be how a fraction expresses a share of a whole. A graph makes that connection visible.
+| When | What you do | What the platform learns |
+| --- | --- | --- |
+| **Due cards** | Recall the answer before revealing it. Rate how hard it was to remember. | The rating sets the next review date for that card. Overdue cards from every course come first, oldest first. |
+| **One new card** | Meet a definition or rule from your learning path. | The first rating uses the day's new-card slot. Changing goals or starting another session keeps that limit. |
+| **Skill reviews** | Solve an earlier problem from memory. On a later review, type an answer without choices. | A correct answer lengthens the interval. A miss returns the skill to *Learning*. Retry now or revisit it tomorrow. |
+| **New lessons** | Study one idea, predict the next step of a worked example, then solve problems on your own. | Two different practice questions answered correctly in a row mark the skill *Mastered*. A mistake resets the run. |
+
+A card asks **“What is a computer?”** Its entire answer is **“A machine that follows steps to process information.”** The lamp experiment belongs in the lesson. The stamp machine asks you to apply the idea in a new setting. Keeping these separate makes it clear what you are rating.
+
+**Remembering a definition and applying it are separate achievements.** Giving a card an *Easy* rating cannot unlock a lesson. A hint can help you understand a worked example, but the practice questions still ask you to solve a problem independently.
+
+The first skill review comes two days after mastery. Flashcards follow their own schedule using the [Free Spaced Repetition Scheduler (FSRS)](https://github.com/open-spaced-repetition/ts-fsrs). The app previews the next interval for each rating.
+
+## Why the learning path crosses courses
+
+Imagine you want to design a sensor input. The output voltage looks right on paper, but connecting a meter changes it. Why?
+
+A meter draws current. To predict its effect, you need to understand both how a voltage divider works and what happens when two branches share a voltage. Later, adding a capacitor brings in ideas from physics and calculus.
 
 ```mermaid
-graph LR
-    A[Fractions] --> B[Weights as shares]
-    B --> D[Weighted average]
-    C[Multiplication] --> D
-    E[Addition] --> D
+flowchart TD
+    A[Voltage division] --> C[Loading a divider]
+    B[Parallel branches] --> C
+    C --> D[Equivalent source]
+    D --> G[RC step response]
+    E[Physics · Capacitor continuity] --> G
+    F[Math · Exponential relaxation] --> G
 ```
 
-In this illustrative graph, each arrow points from a prerequisite to a skill that uses it. If addition and multiplication are already familiar, you can focus on the branch that explains the denominator. Dividing by the sum of the weights turns each weight into its share of the total.
+These arrows are actual prerequisite links in [Electrical Engineering I](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?course=electrical-engineering&lesson=ee-rc). Choose **Connections** to inspect what a skill depends on and where you will use it next. Setting a goal includes its prerequisites, even when they belong to another subject.
 
-### How a study session works
+**Map** shows the whole catalog. Drag the miniature map below it to travel between courses. **Path** isolates all the skills leading to your selection. Use the arrow keys to explore, then press Enter to inspect a lesson. On a phone, expand the map and pinch to zoom. Copy the address to share a lesson, or use Back to retrace your steps.
 
-1. **Pick a topic, then start.** The Graph view lets a learner choose a goal, not an exercise format.
-2. **Follow one sequence.** Clear all due cards across courses, oldest first. Then introduce one eligible card from the current goal per local calendar day. The first rating uses the daily slot across sessions and goals in this browser. Skill reviews follow. Daily recall does not consume any of the five regular learning steps.
-3. **Learn and recall.** Lessons introduce a Knowledge Point, show a worked example, and check independent application. For vocabulary, definitions and theorems, recall a short answer before revealing and rating it.
-4. **Return after a delay.** Skill reviews and cards are scheduled separately under the hood. A card rating never counts as lesson mastery.
+## How the NLP prerequisite check works
 
-The [card scheduler](frontend/src/lib/flashcardEngine.ts) uses [FSRS](https://github.com/open-spaced-repetition/ts-fsrs). Choose Again for a miss, Hard for difficult but successful recall, Good for normal recall or Easy for effortless recall. Each button previews the interval. Existing due dates remain valid until the next rating initializes FSRS memory. A mastery label records assessment evidence and can change with later evidence.
+Suppose a circuit problem asks for the voltage **one time constant later**. The circuit might be simple, but where did the learner encounter a *time constant*?
 
-**Recall and application** on Learn separates guided predictions, practice, delayed checks and short written applications. The public app keeps up to 2,000 response records in this browser without storing free-text answers. Skills alternate between a review question and a delayed problem with no answer choices. Use the project rubrics to assess reasoning beyond short answers.
+1. **Find the definition.** The [glossary](content/engineering/concepts.json) links the term to a specific definition in *Exponential relaxation*, a maths lesson. Each glossary entry can include aliases.
+2. **Follow the arrows backwards.** For each lesson, the checker collects the concepts taught by its direct and indirect prerequisites, including lessons in other courses. It adds declared entry knowledge and processes local definitions in reading order. An unrelated lesson elsewhere in the catalogue cannot supply the term.
+3. **Read the actual questions.** The checker searches explanations, worked steps, answer options, feedback and written questions as well as definitions. For a transfer challenge, it uses only the paths to that challenge’s target skills.
+4. **Investigate gaps.** In a [test copy](python/test_course_quality.py), removing the arrow from *Exponential relaxation* to *RC step response* flags “time constant” in the example and the written question. An author can restore a necessary prerequisite, explain the idea on the spot or rewrite the question.
 
-### What the research supports
+Every build checks whole terms and aliases. An optional local [spaCy](https://spacy.io/) pass also compares word forms, so *time constants* can match *time constant*. Ambiguous names go to a reviewer. The checker cannot infer a missing mathematical technique from a formula alone, and it never adds arrows automatically. [See how to run the check and review a course](docs/course-quality.md).
 
-- **Retrieval practice.** In [Roediger and Karpicke (2006)](https://pubmed.ncbi.nlm.nih.gov/16507066/), students who practiced recalling passages retained more on delayed tests than students who spent the same study period rereading them. This motivates asking learners to retrieve an idea before revisiting the explanation.
-- **Distributed practice.** [Cepeda and colleagues (2006)](https://pubmed.ncbi.nlm.nih.gov/16719566/) reviewed experiments on spacing study sessions. The most useful gap depended in part on how long learners needed to remember the material. This motivates bringing earlier skills back across sessions.
+## What could a first semester look like?
 
-These findings inform the design. The effectiveness of this particular graph, assessment format and review schedule still needs to be evaluated with learners.
+Choose a field in **Courses** to see a suggested plan. Set the plan as a goal, or pick an individual course or skill. A student who finishes Calculus I in a physics plan keeps that progress when switching to engineering.
 
-### How authors can check a learning path
-
-The [Python tools](python/) check for missing links, circular dependencies and selected terms or mathematical symbols used without a prerequisite. The optional English and German NLP tools flag vocabulary for review. Authors decide whether a term needs an earlier lesson, a local explanation or an explicit background assumption. Those authoring checks run before the platform is built.
-
-**Start from a topic.** The [course authoring pipeline](docs/topic-to-course.md) starts with a broad field. Wikipedia leads to references for factual checks; that research determines the scope. OSBLP authors create the learning graph and teaching materials independently, then check the draft with local NLP. See the electrical engineering pilot for a testable example.
-
-## What you can learn
-
-**[Introduction to Computer Science](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?course=computer-science)** starts with [Python programming](docs/programming-basics.md) and a [study-time log](examples/task-log/). The next modules cover representation, logic, proofs, running time, search, queues, graph traversal, debugging, testing and Git. Apply these skills in the [campus transit lab](examples/transit/README.md).
-
-Select **Start Learning Session** and follow the next activity. Full lessons teach and show
-a worked example before unaided practice. Two different correct answers in a row finish the
-Knowledge Point. Definitions can preview the next lesson. Rule cards follow mastery. No account or editor is needed for the app exercises. To write and run the capstone, use
-Python 3 from a terminal; the project brief gives test cases and a reference solution.
-
-Progress is saved in this browser. Public lessons are original and link to
-background references; no private course content is included.
-
-## Put your own learning app on OSBLP
-
-Public courses and browser storage are defaults, not restrictions. OSBLP owns
-the prerequisite, authoring, course and flashcard logic. Private deployments
-can supply more content, an account-scoped store or an Anki adapter without
-copying private data into this repo. See the [integration contracts](docs/platform-core.md).
-
-## Repository map
-
-| Path | Purpose |
+| Field | Courses in the plan |
 | --- | --- |
-| [`frontend/`](frontend/) | Browser platform: lessons, skill graph, assessment and local progress |
-| [`python/`](python/) | Standalone prerequisite audits and learning-content utilities |
-| [`content/`](content/) | Authored courses, definitions, examples and question banks |
-| [`scripts/build-curriculum.py`](scripts/build-curriculum.py) | Validates and compiles the authored courses |
-| [`docs/`](docs/) | Content schema and curriculum workflow |
+| [Computer Science](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-cs) | Introduction to Computer Science, Discrete Mathematics, Linear Algebra I, Calculus I |
+| [Mathematics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-math) | Discrete Mathematics, Calculus I, Linear Algebra I |
+| [Physics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-physics) | Calculus I, Mechanics, Measurement and Statistics, Fields |
+| [Electrical Engineering](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-ee) | Calculus I, Engineering Mathematics, Fields, Electrical Engineering I, Measurement and Statistics |
+| [Chemistry](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-chem) | Introduction to Chemistry, Measurement and Statistics, Calculus I |
+| [Biology](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-bio) | Introduction to Biology, Introduction to Chemistry, Measurement and Statistics |
+| [Medicine](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-med) | Introduction to Biology, Human Anatomy I, Introduction to Chemistry, Introduction to Medicine, Measurement and Statistics |
 
-## Run locally
+These pilot courses cover selected introductory university topics. Each plan is a starting point for exploration. Degree requirements vary by institution. Medicine uses fictional records for reasoning about circulation and screening.
 
-Use Node.js 24 and Python 3.12:
+## From practice to independent work
 
-```sh
-cd frontend
-npm ci
-npm run dev
-```
+In **Courses**, choose **Try a challenge**. Make a prediction, work through the problem on paper or in code, then reveal the worked checks. The **Final problem** combines several skills. Reveal one solution at a time and score your reasoning. This self-assessment leaves your mastery record unchanged.
 
-Run `npm run check` in `frontend/` to check the generated curriculum, type-check, build and run the frontend tests. To regenerate the curriculum after edits, run `npm run content:generate`.
+For example, the prototype in Electrical Engineering I delivers 10 W to a heater. Can a different choice of components guarantee at least 4 W in **every** unit that leaves the factory?
 
-The compiled curriculum lives at `frontend/src/content/curriculum.json`. To edit it, start from the banks in `content/` and see the [curriculum workflow](docs/curriculum-workflow.md).
+<details>
+<summary>Why a successful prototype can still fail</summary>
 
-## Reuse the Python tools
+Component tolerances can move the circuit away from resonance. Even the best choice of nominal capacitance leaves a worst-case reactance magnitude of 14 Ω. With a 10 V RMS supply, the guaranteed power is at most `100R / (R² + 196)` watts for a resistance of `R` ohms. Since `(R − 14)² ≥ 0`, that expression cannot exceed `100 / 28 ≈ 3.57 W`. Changing the resistor alone cannot meet the specification. The last part asks which designs work if the capacitor tolerance tightens.
 
-```sh
-python -m pip install ./python
-python -m unittest discover -s python
-```
+</details>
 
-The [Python core](python/) owns prerequisite validation, authoring checks and Anki note rendering. Its consumers supply their own content and storage.
+For a longer investigation, [build a campus route planner](examples/transit/README.md), [test a design in the sensor lab](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/lab/electrical-engineering) or use the [engineering problem sheets](examples/engineering/README.md) to check assumptions, derivations, units and independent verification.
 
-## Publishing
+## How to read your progress
 
-GitHub Actions checks pushes and pull requests. A successful push to `main` builds and publishes the checked static frontend to GitHub Pages. No separate deployment branches, backend, or infrastructure services are required.
+**Learning activity** shows how many cards you rated and questions you answered on each day. Select a bar for the breakdown. **Recall and application** shows how often you answered correctly without a hint or an immediate retry. A busy day and successful recall after a delay answer different questions.
+
+## What the evidence supports
+
+[Roediger and Karpicke (2006)](https://pubmed.ncbi.nlm.nih.gov/16507066/) found that students who practised retrieving passages remembered more on delayed tests than students who reread them. [Cepeda and colleagues (2006)](https://pubmed.ncbi.nlm.nih.gov/16719566/) found that the benefit of spacing study sessions depends partly on how long learners need to retain the material.
+
+These findings motivate retrieval practice and spaced review. The daily card limit, mastery threshold and exact sequence are design choices. Their effects in OSBLP still need to be evaluated with learners.
+
+## Technical details
+
+The browser app runs on GitHub Pages. A Python toolkit builds the shared knowledge graph and checks course content before publication.
+
+**[Read the technical README](docs/README.md)** for setup, tests, course authoring, content checks, backups and integration.

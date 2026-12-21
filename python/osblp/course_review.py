@@ -4,8 +4,10 @@ This offline command checks completeness and staleness of review records, not
 whether the reviewer is correct, independent, or a subject-matter expert.
 """
 import argparse
+from decimal import Decimal
 import json
 from pathlib import Path
+import re
 from urllib.parse import urlsplit
 
 from .curriculum import compile_workspace
@@ -18,8 +20,8 @@ def _load_under(root, name):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def review_course(manifest_path, course_id, review):
-    """Raise on stale or incomplete edge, source, answer and practical-work review."""
+def load_courses(manifest_path, course_id=None):
+    """Load one validated snapshot including cross-course prerequisites and written tasks."""
     path = Path(manifest_path).resolve()
     root = path.parent
     banks = {}
@@ -31,10 +33,55 @@ def review_course(manifest_path, course_id, review):
 
     manifest = read(path.name)
     compile_workspace(manifest, read)
-    target = next((course for course in manifest["courses"] if course["id"] == course_id), None)
-    if target is None:
+    applications = read(manifest["applications"]) if manifest.get("applications") else {}
+    courses = {}
+    for course in manifest["courses"]:
+        rows = []
+        for module in course["modules"]:
+            for lesson in read(module["file"]):
+                row = dict(lesson)
+                # Only the manifest's application bank supplies a written review.
+                row.pop("application", None)
+                if row["id"] in applications:
+                    task = applications[row["id"]]
+                    row["application"] = {key: task[key] for key in ("prompt", "acceptedAnswers", "explanation")}
+                rows.append(row)
+        courses[course["id"]] = rows
+    if course_id is not None and course_id not in courses:
         raise ValueError(f"Unknown course: {course_id}")
-    rows = {lesson["id"]: lesson for module in target["modules"] for lesson in read(module["file"])}
+    return courses
+
+
+def lesson_items(row):
+    items = {f"practice:{i}": item for i, item in enumerate(row["practice"], start=1)}
+    items.update(review=row["review"], diagnostic=row["diagnostic"])
+    if "application" in row:
+        items["application"] = row["application"]
+    return items
+
+
+def agrees(question, answer):
+    """Keep exact choice text, and allow the learner's short-answer formats."""
+    if "choices" in question:
+        return answer == question["choices"][0]
+    if not isinstance(answer, str) or not answer.strip():
+        return False
+    value = re.sub("^−", "-", answer.strip().lower())
+    for expected in question["acceptedAnswers"]:
+        if value == expected.strip().lower():
+            return True
+        # A leading zero in an authored code (e.g. 037) is meaningful.
+        if (re.fullmatch(r"-?(0|[1-9][0-9]*)(\.[0-9]+)?", expected)
+                and re.fullmatch(r"[+-]?[0-9]+([.,][0-9]+)?", value)
+                and Decimal(expected) == Decimal(value.replace(",", "."))):
+            return True
+    return False
+
+
+def review_course(manifest_path, course_id, review):
+    """Raise on stale or incomplete edge, source, answer and practical-work review."""
+    courses = load_courses(manifest_path, course_id)
+    rows = {lesson["id"]: lesson for lesson in courses[course_id]}
     if not isinstance(review, dict) or review.get("course") != course_id:
         raise ValueError("Review must name the course it covers")
     entries = review.get("lessons", {})
@@ -56,22 +103,20 @@ def review_course(manifest_path, course_id, review):
         if host == "wikipedia.org" or host.endswith(".wikipedia.org"):
             raise ValueError(f"{lesson_id}: verify against a direct reference, not Wikipedia")
         require_text(source.get("checked"), f"{lesson_id}.source.checked")
-        questions = {
-            **{f"practice:{i}": item for i, item in enumerate(row["practice"], start=1)},
-            "review": row["review"], "diagnostic": row["diagnostic"],
-        }
+        questions = lesson_items(row)
         check = entry.get("items", {})
         if not isinstance(check, dict) or set(check) != set(questions):
-            raise ValueError(f"{lesson_id}: review all current practice, review and diagnostic items")
+            raise ValueError(f"{lesson_id}: review all current practice, review, diagnostic and application items")
         witnesses = {"example": row["example"]["prompt"],
                      **{key: item["prompt"] for key, item in questions.items()}}
         for name, question in questions.items():
             item = check[name]
             if not isinstance(item, dict) or item.get("prompt") != question["prompt"]:
                 raise ValueError(f"{lesson_id}.{name}: prompt changed or not reviewed")
-            if item.get("choices") != question["choices"] or item.get("explanation") != question["explanation"]:
-                raise ValueError(f"{lesson_id}.{name}: choices or feedback changed; recheck the question")
-            if item.get("solvedAnswer") != question["choices"][0]:
+            key = "acceptedAnswers" if name == "application" else "choices"
+            if item.get(key) != question[key] or item.get("explanation") != question["explanation"]:
+                raise ValueError(f"{lesson_id}.{name}: {key} or feedback changed. Recheck the question.")
+            if not agrees(question, item.get("solvedAnswer")):
                 raise ValueError(f"{lesson_id}.{name}: independently solved answer disagrees")
             require_text(item.get("reason"), f"{lesson_id}.{name}.reason")
         edges = entry.get("prerequisites", {})
@@ -96,7 +141,7 @@ def review_course(manifest_path, course_id, review):
         raise ValueError("Practical assignment must name distinct course skills")
     return {"course": course_id, "reviewedLessons": len(rows),
             "reviewedEdges": sum(len(row["prerequisites"]) for row in rows.values()),
-            "reviewedItems": sum(len(row["practice"]) + 2 for row in rows.values())}
+            "reviewedItems": sum(len(lesson_items(row)) for row in rows.values())}
 
 
 def main():

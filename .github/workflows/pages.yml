@@ -33,6 +33,11 @@ jobs:
       - run: uv sync --locked --project python
       - run: uv audit --locked --project python
       - run: echo "$PWD/python/.venv/bin" >> "$GITHUB_PATH"
+      - name: Check prerequisite paths, challenges and retrieval coverage
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m osblp.course_quality content/workspace.json --strict --markdown | tee -a "$GITHUB_STEP_SUMMARY"
       - run: python -m unittest discover -s python
       - run: python -m unittest discover -s examples
       - run: npm ci

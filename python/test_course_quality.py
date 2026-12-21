@@ -1,0 +1,142 @@
+"""The production quality policy should catch plausible changes to a valid bank."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from osblp.course_quality import audit_workspace, markdown, recall_flags
+from osblp.curriculum import compile_workspace
+from osblp.course_review import load_courses
+from osblp.course_term_audit import audit_course_terms
+
+
+ROOT = Path(__file__).resolve().parents[1] / "content"
+
+
+class CourseQuality(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        for src in ROOT.rglob("*.json"):
+            path = self.root / src.relative_to(ROOT)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(src.read_bytes())
+        self.path = self.root / "workspace.json"
+
+    def read(self, name):
+        return json.loads((self.root / name).read_text(encoding="utf-8"))
+
+    def write(self, name, data):
+        (self.root / name).write_text(json.dumps(data), encoding="utf-8")
+
+    def test_recall_separates_the_fact_from_the_example(self):
+        definition = {"term": "Sensor", "question": "What does a sensor detect?",
+                      "meaning": "A physical quantity. A thermometer senses temperature."}
+        rows = [{"id": "devices", "definitions": [definition]}]
+        self.assertIn("one answer", next(recall_flags(rows, []))["check"])
+        definition["answer"] = "A physical quantity."
+        self.assertEqual(list(recall_flags(rows, [])), [])
+        card = {"kind": "definition", "id": "device", "front": definition["question"],
+                "back": "A physical quantity, for example temperature."}
+        issues = list(recall_flags(rows, [card]))
+        self.assertIn("one answer", issues[0]["check"])
+        self.assertIn("repeated", issues[1]["check"])
+        definition["question"] = "What does a sensor detect and how does it work?"
+        self.assertIn("one question", next(recall_flags(rows, []))["check"])
+
+    def test_final_problems_require_distinct_parts_with_reasoning(self):
+        plans = self.read("challenges.json")
+        for spec in plans.values():
+            self.assertGreaterEqual(len(spec["challenges"][-1]["parts"]), 4)
+        parts = plans["engineering-math"]["challenges"][-1]["parts"]
+        parts[0]["solution"] = ""
+        self.write("challenges.json", plans)
+        with self.assertRaisesRegex(ValueError, "worked solution"):
+            compile_workspace(self.read("workspace.json"), self.read)
+        parts[0] = parts[1]
+        self.write("challenges.json", plans)
+        with self.assertRaisesRegex(ValueError, "repeated final problem"):
+            compile_workspace(self.read("workspace.json"), self.read)
+
+    def test_fields_reuse_courses_without_copying_lessons(self):
+        manifest = self.read("workspace.json")
+        doc = compile_workspace(manifest, self.read)
+        plans = [track for track in doc["tracks"] if "first-semester" in track["tags"]]
+        self.assertEqual(len(plans), len(manifest["fields"]))
+        self.assertGreater(sum("calculus" in p["courseIds"] for p in plans), 1)
+        self.assertEqual({cid for p in plans for cid in p["courseIds"]},
+                         {c["id"] for c in doc["courses"]})
+        manifest["fields"][0]["courseIds"].append("unknown")
+        with self.assertRaisesRegex(ValueError, "semester course list"):
+            compile_workspace(manifest, self.read)
+
+    def test_graph_impact_crosses_course_boundaries(self):
+        report = audit_workspace(self.path)
+        self.assertEqual(report["flags"], [])
+        self.assertIn("ee-rc", report["impact"]["eng-decay"]["neededBy"])
+        self.assertIn("electrical-engineering/Choose a sensor input under load",
+                      report["impact"]["eng-decay"]["tasks"])
+        self.assertIn("Skills on task paths", "\n".join(markdown(report)))
+        for summary in report["courses"].values():
+            self.assertEqual(summary["lessons"], summary["onTaskPaths"])
+            self.assertEqual(summary["lessons"], summary["written"])
+
+    def test_missing_ancestor_in_valid_acyclic_graph(self):
+        rows = self.read("engineering/dynamics.json")
+        next(r for r in rows if r["id"] == "ee-rc")["prerequisites"].remove("eng-decay")
+        self.write("engineering/dynamics.json", rows)
+        with self.assertRaisesRegex(ValueError, "ee-design no longer builds on.*eng-decay"):
+            compile_workspace(self.read("workspace.json"), self.read)
+
+    def test_time_constant_requires_a_reachable_definition(self):
+        # Exercise the lexical pass in isolation. The complete compiler also
+        # rejects the broken transfer path before a normal audit would run.
+        courses = load_courses(self.path)
+        cid = "electrical-engineering"
+        lesson = next(x for x in courses[cid] if x["id"] == "ee-rc")
+        lesson["prerequisites"].remove("eng-decay")
+        report = audit_course_terms(courses, cid, self.read("engineering/concepts.json"))
+        fields = {hit["field"] for hit in report["candidates"]
+                  if hit["lesson"] == "ee-rc" and hit["term"].lower() == "time constant"}
+        self.assertTrue({"example", "application.prompt"} <= fields)
+
+    def test_task_uses_concept_outside_its_own_path(self):
+        plans = self.read("challenges.json")
+        task = plans["engineering-math"]["challenges"][0]
+        task["task"] += " Apply the passive sign convention."
+        self.write("challenges.json", plans)
+        flags = audit_workspace(self.path)["flags"]
+        self.assertTrue(any(f.get("term") == "passive sign convention"
+                            and f["challenge"] == task["title"] for f in flags))
+
+    def test_structural_gaps_survive_basic_compilation_but_fail_quality(self):
+        tasks = self.read("application.json")
+        del tasks["program"]
+        self.write("application.json", tasks)
+        plans = self.read("challenges.json")
+        plans["electrical-engineering"]["challenges"].pop(-2)
+        self.write("challenges.json", plans)
+        lessons = self.read("foundations.json")
+        del lessons[0]["example"]["trace"]
+        self.write("foundations.json", lessons)
+        flags = audit_workspace(self.path)["flags"]
+        self.assertIn({"lesson": "program", "check": "missing written application"}, flags)
+        self.assertTrue(any("ee-design" in f.get("lessons", []) for f in flags))
+        self.assertTrue(any("no guided prediction" in f.get("check", "") for f in flags))
+
+    def test_duplicate_exercise_and_invalid_targets(self):
+        plans = self.read("challenges.json")
+        task = plans["computer-science"]["challenges"][0]
+        for field, value, message in [
+            ("targets", {"ee-filter": []}, "invalid target"),
+            ("checks", ["Yes"], "worked checks"),
+            ("task", self.read("foundations.json")[0]["example"]["prompt"], "repeats"),
+        ]:
+            with self.subTest(field=field):
+                before = task[field]
+                task[field] = value
+                self.write("challenges.json", plans)
+                with self.assertRaisesRegex(ValueError, message):
+                    compile_workspace(self.read("workspace.json"), self.read)
+                task[field] = before

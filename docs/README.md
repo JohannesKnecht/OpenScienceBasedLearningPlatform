@@ -1,0 +1,96 @@
+# OSBLP technical README
+
+[How learning works](../README.md) · [Author a course](topic-to-course.md) · [Use OSBLP in another app](platform-core.md)
+
+## Run locally
+
+Use Node.js 24, Python 3.12 and [uv](https://docs.astral.sh/uv/) with `uv audit` support. CI uses uv 0.13.9. Start in the repository root. The following commands use a POSIX shell.
+
+```sh
+uv sync --locked --project python
+. python/.venv/bin/activate
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the URL Vite prints. The Vue and TypeScript app runs entirely in the browser. The public build uses hash routes and relative assets so it also works under a GitHub Pages project path.
+
+## Repository map
+
+| Location | Responsibility |
+| --- | --- |
+| [Browser workspace](../frontend/src/) | Learn, Courses, Graph, worked examples and assessments |
+| [Skill symbols](../frontend/src/components/SkillSymbol.vue) | SVG paths keyed by lesson ID. New IDs use a book symbol until an illustration is available. |
+| [Study selection](../frontend/src/lib/studySession.ts) | The same eligibility rules drive the daily plan and the next step |
+| [Flashcards](../frontend/src/lib/flashcardEngine.ts) and [skills](../frontend/src/lib/learningEngine.ts) | FSRS ratings and a separate assessment-based review schedule |
+| [Workspace manifest](../content/workspace.json) | Public course order, lesson banks, flashcards, written applications and challenges |
+| [Compiler](../scripts/build-curriculum.py) | Builds the [generated browser curriculum](../frontend/src/content/curriculum.json) from source |
+| [Python package](../python/) | Prerequisite analysis, course checks, research tools and Anki rendering |
+| [Examples](../examples/) | [Study log](../examples/task-log/), [campus transit](../examples/transit/), [engineering](../examples/engineering/) and [external workspace](../examples/school/) |
+
+## Build and check a course
+
+Start with the [topic-to-course workflow](topic-to-course.md). It covers Wikipedia discovery, direct reference checks, scope, teaching order, worked reasoning, misconceptions, blind review and projects. See the [source guide](source-guide.md) for reuse constraints. Write original lessons and diagrams. Keep private material, learner data, research drafts and blind submissions out of public assets.
+
+Edit the [source banks](../content/) and follow the [curriculum workflow](curriculum-workflow.md) and [schema](content-model.md). The [quality guide](course-quality.md) documents how to write an end task, test its prerequisite path, review unfamiliar terminology and assess a change across subjects.
+
+Run these from the root with the Python environment active.
+
+```sh
+python -m osblp.course_quality content/workspace.json --strict --markdown
+python -m osblp.course_quality content/workspace.json --impact ee-divider
+npm --prefix frontend run content:generate
+```
+
+Commit the generated curriculum with the source changes. CI runs the strict audit with exact glossary matching and checks that the generated document is current. The [Python README](../python/README.md) covers standalone use.
+
+Two checks are optional and run locally.
+
+- [Match inflected words with spaCy](course-quality.md#3-investigate-language-and-exercise-flags) in a separate research environment.
+- [Check for wording overlap](source-guide.md#optional-offline-wording-check) with a permitted plain-text reference. Keep reference files, reports and private inputs outside the repository. CI never needs your reference material.
+
+```sh
+python -m osblp.course_overlap content --reference /outside/reference.txt --min-words 8
+```
+
+## Tests and dependency checks
+
+From the repository root with the same environment active, run the checks in build order.
+
+```sh
+uv audit --locked --project python
+python -m unittest discover -s python
+python -m unittest discover -s examples
+cd frontend
+npm audit --audit-level=high
+npm run check
+npm run test:browser
+npm run build:framework
+npm run test:consumer
+```
+
+- `npm run check` checks curriculum freshness, runs Oxlint and ESLint, type-checks, builds and runs the unit tests.
+- The browser suite uses the production build and a local Chrome executable. Set `CHROME_BIN` if yours is outside `/usr/bin/google-chrome`, for example `CHROME_BIN=/usr/bin/chromium npm run test:browser`.
+- The consumer test installs the packed workspace into a temporary project and checks isolation between learners.
+- [Dependabot](../.github/dependabot.yml) checks weekly for updates. The npm overrides for the test dependency `js-beautify` keep its transitive glob and editorconfig packages patched. Recheck them when upgrading the test tools.
+
+## Progress, privacy and backups
+
+The public app keeps progress in local storage on the current origin and browser profile. Clearing site data removes it. No learner account or progress API is required. Daily card limits use the device's local calendar. The activity chart counts ratings and answer attempts, including retries. The app retains up to 90 days of daily totals. Older backups can reconstruct activity from timestamped answers, with no invented card-rating history.
+
+The [recall panel](../frontend/src/components/RecallEvidence.vue) uses up to 2,000 recent responses. It excludes self-rated cards, guided predictions with hints and repeats of the same item within 24 hours. Delayed checks and written applications additionally require a day since the previous assessment of that skill. The response log stores outcomes and timing without the learner's free-text answers.
+
+1. Open **Local · Backup** on the sending device. Download the JSON file or create a link. Short enough links also get a QR code.
+2. On the receiving device, close other learning tabs. Import the file, open the link or scan the code. Review the date and counts, then download the current progress if you want a rollback copy.
+3. Confirm **Replace local progress** to restore goals, assessments, recent history and card schedules. Transfers replace a snapshot. They do not merge changes or resume an unfinished screen.
+
+The [transfer format](../frontend/src/public/transfer.ts) puts compressed, unencrypted data in the URL fragment. Browsers omit that fragment from HTTP requests. Anyone with the file or link can read the data, including tools that sync browser history or clipboard contents. Prefer a file for larger histories.
+
+## Reuse and publishing
+
+The [integration contracts](platform-core.md) describe the workspace API, optional subject banks and storage adapters. Hosts own authentication, access control, synchronization and conflict handling. Use the [versioned distributions](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) for a separate app. The public repository contains no private learners or course extensions.
+
+[GitHub Actions](../.github/workflows/pages.yml) checks pushes and pull requests. After the checks pass on a push to `main`, Pages publishes the checked static build. A new workspace version also produces a GitHub prerelease with a Python wheel and npm archive. Existing release assets are left intact.
+
+The OSBLP [mark](../frontend/src/assets/osblp.svg), [map](../frontend/src/components/JourneyArt.vue), [skill symbols](../frontend/src/components/SkillSymbol.vue) and [subject illustrations](../frontend/src/components/SubjectArt.vue) are project SVGs. Plus Jakarta Sans is self-hosted under the [SIL Open Font License](../frontend/public/Plus-Jakarta-Sans-LICENSE.txt). See the [third-party notices](../frontend/public/THIRD-PARTY-NOTICES.txt) and the bundled license report in `frontend/dist/licenses.md`.

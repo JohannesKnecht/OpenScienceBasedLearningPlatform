@@ -11,8 +11,8 @@ from pathlib import Path
 import random
 import re
 
-from .course_review import _load_under
-from .course_term_audit import audit_terms
+from .course_review import agrees, lesson_items, load_courses
+from .course_term_audit import audit_course_terms
 from .curriculum import compile_file
 from .language import load_nlp
 from .wiki_research import discover, WikiResearchError
@@ -40,15 +40,24 @@ def brief(topic, research, *, audience, catalog=None):
             "operation needed here. Name a downstream task that fails without each prerequisite.",
             "Write one bank at a time using docs/curriculum-workflow.md. Define symbols and terms in order. "
             "Derive a rule, give its valid range, then solve a fresh case step by step.",
+            "Write one recall question per definition. Put the conditions on the front. Keep the answer "
+            "to one fact. Separate examples and explanations from the card. Test the first step as a beginner.",
             "Ask one self-contained question per item. Vary direction, representation and boundary case. "
             "Make wrong choices diagnose different errors. Explain the solution after the attempt.",
-            "Reserve new retrieval and placement prompts. Check transfer with graded problems and a "
+            "Reserve new retrieval and placement prompts. Write a delayed short-answer application "
+            "for each skill with accepted answers and worked feedback. Check transfer with graded problems and a "
             "practical task whose outcome can be checked independently of quiz scores.",
+            "Use docs/course-quality.md to specify independent transfer challenges with anchor "
+            "skills, a glossary, entry assumptions and worked checks. Write one prediction and a "
+            "plausible misconception per worked step. Run osblp.course_quality with --strict.",
+            "For public courses, link existing course IDs in suitable first-semester fields. Provide at "
+            "least two transfer tasks and a four-part final with separately checkable solutions. Test "
+            "assumptions, derivation, a limiting case and a generalization. Solve the final independently.",
             "Run the compiler and terminology audit, then give a separate solver only the blind packet. "
             "Repair disagreements and obtain subject review before claiming validation.",
         ],
-        "deliverables": ["claim ledger", "workspace.json and module banks", "concepts.json",
-                         "edge witnesses", "tested assignments and rubric", "limitations"],
+        "deliverables": ["claim ledger", "workspace.json and module banks", "application bank", "concepts.json",
+                         "challenges.json", "edge witnesses", "tested assignments and rubric", "limitations"],
         "existingSkills": [{"id": l["id"], "objective": l["objective"]}
                            for l in (catalog or {}).get("lessons", [])],
         "leads": leads, "warnings": research.get("warnings", []),
@@ -56,21 +65,13 @@ def brief(topic, research, *, audience, catalog=None):
 
 
 def rows_for(path, course_id):
-    path = Path(path).resolve()
-    compile_file(path)
-    manifest = _load_under(path.parent, path.name)
-    for course in manifest["courses"]:
-        if course["id"] == course_id:
-            return [row for m in course["modules"] for row in _load_under(path.parent, m["file"])]
-    raise ValueError(f"Unknown course: {course_id}")
+    return load_courses(path, course_id)[course_id]
 
 
 def questions(rows):
     for row in rows:
-        for i, item in enumerate(row["practice"], 1):
-            yield f"{row['id']}/practice:{i}", item
-        for kind in ("review", "diagnostic"):
-            yield f"{row['id']}/{kind}", row[kind]
+        for kind, item in lesson_items(row).items():
+            yield f"{row['id']}/{kind}", item
 
 
 def prompt_shape(text):
@@ -79,8 +80,15 @@ def prompt_shape(text):
 
 
 def audit(path, course, concepts, nlp=None):
-    report = audit_terms(path, course, concepts, nlp=nlp)
-    rows = rows_for(path, course)
+    return audit_loaded(load_courses(path, course), course, concepts, nlp)
+
+
+def audit_loaded(courses, course, concepts, nlp=None):
+    """Audit the same validated snapshot used for other course quality checks."""
+    if course not in courses:
+        raise ValueError(f"Unknown course: {course}")
+    report = audit_course_terms(courses, course, concepts, nlp=nlp)
+    rows = courses[course]
     flags = []
     for row in rows:
         seen = [("example", prompt_shape(row["example"]["prompt"]))]
@@ -92,7 +100,8 @@ def audit(path, course, concepts, nlp=None):
             seen.append((key, shape))
             if len(q["prompt"].split()) > 60:
                 flags.append({"item": key, "check": "split long task"})
-            if any(other in choice.casefold() for choice in q["choices"] for other in ("all of the above", "none of the above")):
+            if any(other in choice.casefold() for choice in q.get("choices", [])
+                   for other in ("all of the above", "none of the above")):
                 flags.append({"item": key, "check": "position-dependent answer"})
     return {**report, "reviewFlags": flags, "lessonCount": len(rows),
             "itemCount": sum(1 for _ in questions(rows))}
@@ -107,16 +116,29 @@ def challenge(rows):
     items = []
     rng = random.SystemRandom()
     for key, q in questions(rows):
-        choices = q["choices"].copy()
-        rng.shuffle(choices)
-        items.append({"id": key, "prompt": q["prompt"], "choices": choices,
-                      "answer": "", "reason": "", "ambiguous": None})
+        item = {"id": key, "prompt": q["prompt"], "answer": "", "reason": "", "ambiguous": None}
+        if "choices" in q:
+            item["choices"] = q["choices"].copy()
+            rng.shuffle(item["choices"])
+        items.append(item)
     rng.shuffle(items)
     return {
-        "instruction": "Solve each item without the author key. Enter the exact choice text, "
-                       "independent reasoning and a boolean ambiguous flag. Flag missing assumptions.",
+        "instruction": "Solve each item without the author key. Enter the exact choice text when choices "
+                       "are given. Otherwise write a short answer. Include independent reasoning and "
+                       "a boolean ambiguous flag. Flag missing assumptions.",
         "revision": fingerprint(rows), "items": items,
     }
+
+
+def solutions(rows):
+    """Keep author answers out of the packet used by a blind reviewer."""
+    items = []
+    for key, q in questions(rows):
+        answers = [q["choices"][0]] if "choices" in q else q["acceptedAnswers"]
+        items.append({"id": key, "prompt": q["prompt"], "acceptedAnswers": answers,
+                      "explanation": q["explanation"]})
+    return {"instruction": "Author key. Keep separate from the blind packet.",
+            "revision": fingerprint(rows), "items": items}
 
 
 def verify(rows, packet):
@@ -129,8 +151,9 @@ def verify(rows, packet):
         if key in checked or key not in expected:
             raise ValueError(f"Duplicate or unknown item: {key}")
         q = expected[key]
-        if (entry["prompt"] != q["prompt"] or sorted(entry["choices"]) != sorted(q["choices"])
-                or entry.get("ambiguous") is not False or entry.get("answer") != q["choices"][0]
+        if (entry.get("prompt") != q["prompt"] or ("choices" in entry) != ("choices" in q)
+                or sorted(entry.get("choices", [])) != sorted(q.get("choices", []))
+                or entry.get("ambiguous") is not False or not agrees(q, entry.get("answer"))
                 or not isinstance(entry.get("reason"), str) or not entry["reason"].strip()):
             raise ValueError(f"{key}: incomplete, ambiguous, changed or disagrees with author")
         checked.add(key)
@@ -148,7 +171,7 @@ def main():
     b.add_argument("--language", default="en")
     b.add_argument("--research", type=Path)
     b.add_argument("--workspace", type=Path)
-    for name in ("audit", "challenge", "verify"):
+    for name in ("audit", "challenge", "solutions", "verify"):
         sub = commands.add_parser(name)
         sub.add_argument("workspace", type=Path)
         sub.add_argument("course")
@@ -170,8 +193,10 @@ def main():
                            load_nlp(args.spacy) if args.spacy else None)
         else:
             rows = rows_for(args.workspace, args.course)
-            result = (challenge(rows) if args.command == "challenge"
-                      else verify(rows, json.loads(args.packet.read_text(encoding="utf-8"))))
+            if args.command == "verify":
+                result = verify(rows, json.loads(args.packet.read_text(encoding="utf-8")))
+            else:
+                result = challenge(rows) if args.command == "challenge" else solutions(rows)
     except (ValueError, KeyError, TypeError, OSError, ImportError, WikiResearchError) as exc:
         parser.exit(1, f"Course studio: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))

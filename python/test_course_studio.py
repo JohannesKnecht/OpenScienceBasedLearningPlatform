@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 
 from osblp.course_studio import audit, brief, challenge, prompt_shape, verify
+from osblp.course_review import agrees
 
 
 class StudioTest(unittest.TestCase):
@@ -17,6 +18,13 @@ class StudioTest(unittest.TestCase):
 
     def test_variants(self):
         self.assertEqual(prompt_shape("Find x at 11.2 V"), prompt_shape("Find x at 5 V"))
+
+    def test_written_answer_formats(self):
+        self.assertTrue(agrees({"acceptedAnswers": ["-5"]}, " −5,0 "))
+        self.assertTrue(agrees({"acceptedAnswers": ["str", "string"]}, "String"))
+        for response in ("37", "37.0", "037.0", "", None, 37):
+            with self.subTest(response=response):
+                self.assertFalse(agrees({"acceptedAnswers": ["037"]}, response))
 
     def test_blind_packet(self):
         item = dict(prompt="Which is even?", choices=["2", "3"], explanation="hidden")
@@ -47,4 +55,4 @@ class StudioTest(unittest.TestCase):
                 report = audit(content / "workspace.json", course, concepts)
                 self.assertEqual(report["candidates"], [])
                 self.assertEqual(report["reviewFlags"], [])
-                self.assertGreaterEqual(report["itemCount"], 5 * report["lessonCount"])
+                self.assertGreaterEqual(report["itemCount"], 6 * report["lessonCount"])

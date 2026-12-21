@@ -2,15 +2,13 @@
 
 Start with a lamp and two instructions. Then trace input and output, display a number, name it and update it. No programming experience is assumed.
 
-**Audience:** a first-time Python learner who can read ordinary arithmetic.
-**Goal:** write a small, tested Python program that reads data and produces a
-useful result even when some inputs are invalid. This is a practical introduction,
-not a complete computer science or Python-language curriculum.
+These modules are part of **Introduction to Computer Science**. You only need ordinary arithmetic to start. Your first project is a tested Python program that totals study time while handling invalid entries. A later project uses search and graphs to plan a trip across campus.
 
 [Open the computer science graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?course=computer-science)
-· [Open the implementation workshop](../examples/task-log/)
+· [Build a study log](../examples/task-log/)
+· [Plan campus routes](../examples/transit/)
 
-## A graph, not a required playlist
+## Choose a learning goal
 
 Each node teaches one skill. An arrow goes from the skill used to the skill
 that uses it. Direct dependencies are shown separately from the whole learning
@@ -25,19 +23,19 @@ Choose a goal in the graph and let OSBLP choose the next eligible step.
 | Split the work into functions | Separate one line of interpretation from whole-input processing. Give each function a contract, return a result instead of printing it, and test it separately. |
 | Handle unexpected input | Distinguish zero from a failed conversion. Count rejected rows without stopping early. |
 | Deliver a useful program | Read a real text file and print a summary. Run the program on new data and check the result against your own prediction. |
-| Make a change safely (companion course) | Reproduce a bug, add a boundary or regression test and keep the fix in a focused Git commit. |
+| Test, debug and change code | Reproduce a bug, add a boundary or regression test and keep the fix in a focused Git commit. |
 
 ## How to tell you have finished
 
 In-app checks tell you whether you can apply a specific idea on an independent
-question without the notes. For the practical course, also finish all four
+question without the notes. For the study log, finish all four
 workshop checkpoints without looking at the solution first. Then independently
 design a file that tests an empty case, a zero case, one invalid line and one
 ordinary case. Predict the output, run the program and explain anything that
-surprises you. The web app does not equate clicking the correct option with
-writing or testing a program.
+surprises you. The app tracks answers inside lessons. Run your own program and tests separately.
+
+For the campus transit lab, explain why a route with the fewest rides can take longer. Use the lab rubric to check your code, proof and cost analysis.
 
 Course examples, explanations, practice questions and tests are original.
 The [Python Tutorial](https://docs.python.org/3.12/tutorial/) and
-[CS50P syllabus](https://cs50.harvard.edu/python/syllabus/) are scope and
-technical references, not sources of copied course material.
+[CS50P syllabus](https://cs50.harvard.edu/python/syllabus/) are references for Python behavior and scope.
