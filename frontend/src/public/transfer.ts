@@ -49,6 +49,9 @@ const schema = z.strictObject({
     lastActiveDate: z.iso.date().nullable(),
     lastLessonId: id.nullable(),
     targetLessonIds: z.array(id),
+    selectedModules: z.array(id).optional(),
+    completedModules: z.array(id).optional(),
+    lastStudyFormat: z.enum(['lesson', 'module']).optional(),
     diagnosticCompleted: flag,
     diagnosticSkipped: flag,
     skillProgress: z.record(

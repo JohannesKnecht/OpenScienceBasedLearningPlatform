@@ -28,11 +28,42 @@ async function checkWidth(page) {
   )
 }
 async function openTab(page, name) {
-  const tab = page.getByRole('navigation').getByRole('link', { name, exact: true })
+  const tab = page
+    .getByRole('navigation', { name: 'Primary navigation' })
+    .getByRole('link', { name, exact: true })
   await tab.click()
   await page.waitForURL(`**/#/${name.toLowerCase()}`)
   assert.equal(await tab.getAttribute('aria-current'), 'page')
   await checkWidth(page)
+}
+async function checkBackupTab(page) {
+  const nav = page.getByRole('navigation', { name: 'Primary navigation' })
+  assert.deepEqual(
+    await nav
+      .getByRole('link')
+      .allTextContents()
+      .then((items) => items.map((s) => s.trim())),
+    ['Learn', 'Courses', 'Graph', 'Backup'],
+  )
+  assert.equal(await page.getByRole('button', { name: /local.*backup/i }).count(), 0)
+  await openTab(page, 'Backup')
+  await page.getByRole('heading', { name: 'Backup & transfer' }).waitFor()
+  assert.equal(await page.getByRole('dialog').count(), 0)
+  const visible = await nav.evaluate(async (element) => {
+    await document.fonts.ready
+    const links = Array.from(element.querySelectorAll('a'))
+    return links.every((link) => {
+      const { left, right, top, bottom } = link.getBoundingClientRect()
+      return (
+        left >= 0 &&
+        right <= innerWidth &&
+        top >= 0 &&
+        bottom <= innerHeight &&
+        link.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2))
+      )
+    })
+  })
+  assert(visible, 'All tabs must be inside the viewport and tappable')
 }
 async function checkPlan(page, ratings) {
   await page.getByRole('link', { name: 'Start Learning Session' }).waitFor()
@@ -79,6 +110,30 @@ async function checkGraphTargets(scope) {
     return null
   })
   assert.equal(issue, null)
+}
+async function checkModule() {
+  const page = await device(320)
+  await page.goto(url + '#/courses?field=field-ee')
+  await page.getByText('University modules', { exact: true }).click()
+  await page.getByRole('button', { name: 'Add module, Network Theory II' }).click()
+  await checkWidth(page)
+  await page.reload()
+  await page.getByRole('button', { name: 'Remove from plan, Network Theory II' }).waitFor()
+  await openTab(page, 'Learn')
+  await page.getByRole('link', { name: 'Start Learning Session' }).click()
+  await page.getByRole('button', { name: 'Reveal answer' }).click()
+  await page.getByRole('button', { name: /^Easy/ }).click()
+  await page.waitForURL('**/#/courses/module/ee-two-port?session=active')
+  const reveal = page.getByRole('button', { name: 'Show worked solution' })
+  assert(await reveal.isDisabled())
+  await page.getByLabel('Your prediction').fill('Divide input voltage by input current.')
+  await reveal.click()
+  await page.getByRole('heading', { name: 'Worked solution' }).waitFor()
+  await checkWidth(page)
+  await page.getByRole('button', { name: 'Mark as studied & continue' }).click()
+  await page.getByRole('heading', { name: 'Session complete' }).waitFor()
+  assert.deepEqual(Object.keys(JSON.parse(await cards(page))), ['module:ee-two-port:1'])
+  await page.close()
 }
 async function checkNarrowScreen() {
   const page = await device(320)
@@ -173,6 +228,7 @@ async function checkNarrowScreen() {
 }
 const cards = (page) => page.evaluate(() => localStorage.getItem('osblp.flashcards.schedule.v1'))
 try {
+  await checkModule()
   await checkNarrowScreen()
   const phone = await device(390)
   await phone.goto(url)
@@ -216,13 +272,13 @@ try {
   await checkPlan(phone, 0)
   await phone.getByRole('button', { name: 'Next seven days' }).click()
   await checkPlan(phone, 1)
-  await phone.getByText('Local · Backup').click()
-  await checkWidth(phone)
+  await checkBackupTab(phone)
   const downloading = phone.waitForEvent('download')
   await phone.getByText('Download backup file').click()
   const file = await readFile(await (await downloading).path())
   await phone.getByText('Create link & QR code').click()
-  await phone.locator('dialog img').waitFor()
+  await phone.getByRole('img', { name: 'Scan to open your progress on another device' }).waitFor()
+  await checkWidth(phone)
   const link = await phone.getByLabel('Transfer link').inputValue()
   assert(link.startsWith(url + '#transfer='))
   assert(await cards(phone))
@@ -230,7 +286,7 @@ try {
     const receiver = await device(method === 'file' ? 320 : 1280)
     await receiver.goto(method === 'link' ? link : url)
     if (method === 'file') {
-      await receiver.getByText('Local · Backup').click()
+      await checkBackupTab(receiver)
       const upload = (buffer) =>
         receiver
           .locator('input[type=file]')
@@ -238,9 +294,13 @@ try {
       await upload(Buffer.from('{}'))
       await receiver.getByText(/Invalid or oversized/).waitFor()
       await upload(file)
+      await receiver.getByRole('button', { name: 'Cancel' }).tap()
+      assert.equal(await cards(receiver), null)
+      await upload(file)
     }
     await receiver.getByText('Restore progress?').waitFor()
-    assert(!receiver.url().includes('transfer='))
+    assert.equal(new URL(receiver.url()).hash, '#/backup')
+    assert.equal(await receiver.getByRole('dialog').count(), 0)
     assert.equal(await cards(receiver), null)
     await checkWidth(receiver)
     await Promise.all([
@@ -249,12 +309,21 @@ try {
     ])
     assert.deepEqual(JSON.parse(await cards(receiver)), JSON.parse(await cards(phone)))
     await checkPlan(receiver, 1)
+    assert.equal(new URL(receiver.url()).hash, '#/learn')
     await receiver.getByText('Start Learning Session').click()
     await receiver.getByText('Run ON').first().waitFor()
   }
+  const invalid = await device(320)
+  await invalid.goto(url + '#transfer=invalid!')
+  await invalid.getByRole('status').filter({ hasText: 'Invalid transfer link' }).waitFor()
+  assert.equal(new URL(invalid.url()).hash, '#/backup')
+  await openTab(invalid, 'Learn')
+  await checkBackupTab(invalid)
+  assert.equal(await invalid.getByText(/Invalid transfer link/).count(), 0)
+  await invalid.close()
   assert.deepEqual(errors, [])
   console.log(
-    'Navigation, multiple courses across fields, final problems, mobile graph, seven-day activity, mobile backup, file and link restores and daily card limits passed.',
+    'Navigation, university module self-check, multiple courses across fields, final problems, mobile graph, seven-day activity, mobile backup, file and link restores and daily card limits passed.',
   )
 } finally {
   await browser.close()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 
 import { useLearningWorkspace } from './lib/workspace'
 
@@ -36,7 +36,7 @@ const destinations = [
     to: '/courses',
     title: 'Courses',
     icon: 'M3 4h5v16H3zM8 4h5v16H8zM14 5l4-1 4 15-4 1zM4 8h3m2 8h3',
-    names: ['courses'],
+    names: ['courses', 'module'],
   },
   {
     to: '/graph',
@@ -45,6 +45,20 @@ const destinations = [
     names: ['graph'],
   },
 ]
+if (useRouter().hasRoute('backup')) {
+  destinations.push({
+    to: '/backup',
+    title: 'Backup',
+    icon: 'M12 3v12m-5-5 5 5 5-5M4 13v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6',
+    names: ['backup'],
+  })
+}
+const topbarTitle = computed(() => {
+  if (activePage.value === 'graph') return 'Knowledge graph'
+  if (activePage.value === 'backup') return 'Your progress'
+  if (activePage.value === 'courses' || activePage.value === 'module') return 'Course library'
+  return 'Learning workspace'
+})
 </script>
 
 <template>
@@ -98,13 +112,7 @@ const destinations = [
         <RouterLink class="mobile-brand" to="/learn"
           ><img class="brand-mark" src="./assets/osblp.svg" alt="" />{{ shortName }}</RouterLink
         >
-        <span class="desktop-topbar">{{
-          activePage === 'graph'
-            ? 'Knowledge graph'
-            : activePage === 'courses'
-              ? 'Course library'
-              : 'Learning workspace'
-        }}</span>
+        <span class="desktop-topbar">{{ topbarTitle }}</span>
         <component :is="progressControl" v-if="progressControl" />
         <span v-else-if="progressLabel" class="local-pill"
           ><i aria-hidden="true"></i> {{ progressLabel }}</span

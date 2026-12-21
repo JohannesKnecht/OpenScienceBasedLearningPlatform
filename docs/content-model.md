@@ -31,6 +31,17 @@ The optional `fields` array groups existing courses into suggested plans. Each e
 
 The compiler places the full catalog in `tracks[0]` and each `fields[i]` in `tracks[i + 1]` with the tag `first-semester`. Courses retain their original `trackId`. The [field picker](../frontend/src/components/FieldPicker.vue) uses each plan’s `courseIds` to show the selected courses. Adding courses combines their prerequisite paths across the catalog. Shared skills keep the same progress.
 
+## Short university modules
+
+The optional `programs` mapping associates a field ID with one JSON bank, such as [electrical engineering](../content/programs/ee.json). The compiler adds `fieldId` to each record and collects them in `degreeModules`. A short module introduces a single idea. To turn it into an assessed course, follow the [topic workflow](topic-to-course.md).
+
+1. Give the module a unique `id`, a descriptive `title` and an integer `semester`. Use 2–10, or up to 12 in medicine. List at least one foundation course or earlier module from the same field in `requires`. Foundation courses may come from any field.
+2. Check the facts against the article in `source`. Write an original `lesson` that states assumptions, explains the model and works a small example. Use a new situation for `task` and verify the reasoning in `solution` independently.
+3. In `cards`, provide at least four distinct question and answer pairs. Ask about one fact in at most 24 words. Keep the answer to 18 words or fewer. Keep the order stable when editing. The position in the array determines each schedule ID, starting with `module:<id>:1`.
+4. Run the [quality checks](course-quality.md). The optional language pass compares complete module questions, explanations, tasks and solutions after lemmatization. The prerequisite glossary check applies to assessed lessons. Review module concept coverage and factual accuracy separately.
+
+The session prioritizes earlier modules within a selection. Learners can enter an advanced topic directly. A completed self-check counts as an answer in the activity chart. It updates neither skill mastery nor XP. Its four cards continue on their own schedules. Removing a module stops new introductions from it while preserving due reviews.
+
 ## Compiled document
 
 The compiler emits `schemaVersion: "1.1"`. See [the TypeScript types](../frontend/src/content/model.ts) for the full contract.

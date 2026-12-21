@@ -1,9 +1,41 @@
 import { describe, it, expect, vi } from 'vitest'
 import { createMemoryHistory } from 'vue-router'
 import { createLearningRouter } from '../index'
+import { createLearningApp } from '../../workspaceApp'
+import { publicOptions } from '../../public/options'
 const router = createLearningRouter(createMemoryHistory())
 
 describe('router', () => {
+  it('only registers the Backup tab for workspaces that supply a backup view', () => {
+    const local = createLearningApp(publicOptions, createMemoryHistory())
+    expect(local.router.resolve('/backup').name).toBe('backup')
+    const host = createLearningApp(
+      { ...publicOptions, progress: { control: { template: '<button>Sync</button>' } } },
+      createMemoryHistory(),
+    )
+    expect(host.router.hasRoute('backup')).toBe(false)
+  })
+
+  it('retains the active session only when the module belongs to that session', async () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    try {
+      const { router, workspace } = createLearningApp(publicOptions, createMemoryHistory())
+      const module = { name: 'module', params: { id: 'cs-structures' } }
+      expect(router.resolve(module).path).toBe('/courses/module/cs-structures')
+      workspace.session.start()
+      workspace.session.complete()
+      await router.push({ ...module, query: { session: 'active' } })
+      expect(workspace.session.state.active).toBe(true)
+      expect(workspace.session.state.completed).toBe(1)
+      await router.push(module)
+      expect(workspace.session.state.active).toBe(false)
+      workspace.session.start()
+      await router.push('/backup')
+      expect(workspace.session.state.active).toBe(false)
+    } finally {
+      scroll.mockRestore()
+    }
+  })
   it('opens the course catalog separately from the study queue', () => {
     expect(router.resolve({ name: 'courses' }).path).toBe('/courses')
     expect(router.resolve('/courses').name).toBe('courses')

@@ -4,13 +4,13 @@
 
 *Note: This is an open project. I built it from the ground up for schools and universities. Teachers, students and institutions are welcome to use it in their classes and courses.*
 
-*I generated the learning materials with large language models (LLMs). I took care to avoid copyright infringement, but I cannot guarantee that the materials are free of copyright issues or that they are factually correct. Please check it before using it in class.*
+*I generated the learning materials with large language models (LLMs). I took care to avoid copyright infringement, but I cannot guarantee that the materials are free of copyright issues or that they are factually correct. Please review them before using them in class.*
 
 **Can you use an idea a few days later, when the example is gone and the problem looks different?**
 
 Choose one or more courses in the [course catalog](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses). The [knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph) shows which ideas you need first. The platform gives you practice with each one and brings it back later in a different form.
 
-No account required. Progress stays in your browser. Use **Local · Backup** to move it to another device.
+No account required. Progress stays in your browser. Open the **[Backup tab](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/backup)** to download a file, create a transfer link or scan a QR code on another device. Anyone with the file or link can read your progress.
 
 ## Try a lesson in 30 seconds
 
@@ -83,11 +83,11 @@ Suppose a circuit problem asks for the voltage **one time constant later**. The 
 
 Every build checks whole terms and aliases. An optional local [spaCy](https://spacy.io/) pass also compares word forms, so *time constants* can match *time constant*. Ambiguous names go to a reviewer. The checker cannot infer a missing mathematical technique from a formula alone, and it never adds arrows automatically. [See how to run the check and review a course](docs/course-quality.md).
 
-## What could a first semester look like?
+## What can I study?
 
-Choose a field in **Courses** to see a suggested plan. Add individual courses from any combination of fields. A student who finishes Calculus I in a physics plan keeps that progress when switching to engineering.
+Choose a field in **Courses** to browse the 13 foundation courses. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
 
-| Field | Courses in the plan |
+| Field | Foundation courses |
 | --- | --- |
 | [Computer Science](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-cs) | Introduction to Computer Science, Discrete Mathematics, Linear Algebra I, Calculus I |
 | [Mathematics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-math) | Discrete Mathematics, Calculus I, Linear Algebra I |
@@ -97,7 +97,13 @@ Choose a field in **Courses** to see a suggested plan. Add individual courses fr
 | [Biology](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-bio) | Introduction to Biology, Introduction to Chemistry, Measurement and Statistics |
 | [Medicine](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-med) | Introduction to Biology, Human Anatomy I, Introduction to Chemistry, Introduction to Medicine, Measurement and Statistics |
 
-These pilot courses cover selected introductory university topics. Each plan is a starting point for exploration. Degree requirements vary by institution. Medicine uses fictional records for reasoning about circulation and screening.
+### Beyond the foundations
+
+Open **University modules** in a field to explore 195 short introductions to later topics. Six fields have bachelor’s and master’s stages. Medicine follows preclinical, clinical and practical-year themes with fictional cases. Semester numbers suggest an order. You choose individual topics and can mix them with foundation courses.
+
+Try [Network Theory II](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/ee-two-port). Work out what a source sees through a two-port network. Write your prediction before revealing the solution, then check the result using a different calculation. Adding the module to your plan puts its four recall cards into the daily rotation. Marking it as studied records the self-check without awarding skill mastery.
+
+These are pilot materials. A short module explores one idea from a larger subject. The collection covers selected topics and cannot replace a degree program, supervised practice or clinical training.
 
 ## From practice to independent work
 

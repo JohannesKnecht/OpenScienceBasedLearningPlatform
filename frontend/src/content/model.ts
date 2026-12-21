@@ -146,7 +146,21 @@ export interface Review {
   initialIntervalDays: number
 }
 
+export interface DegreeModule {
+  id: string
+  fieldId: string
+  title: string
+  semester: number
+  requires: string[]
+  source: string
+  lesson: string
+  cards: [question: string, answer: string][]
+  task: string
+  solution: string
+}
+
 export interface CurriculumDocument {
+  degreeModules?: DegreeModule[]
   schemaVersion: string
   metadata: {
     projectName: string

@@ -43,6 +43,9 @@ export interface LearningProgress {
   lastActiveDate: string | null
   lastLessonId: string | null
   targetLessonIds: string[]
+  selectedModules?: string[]
+  completedModules?: string[]
+  lastStudyFormat?: 'module' | 'lesson'
   diagnosticCompleted: boolean
   diagnosticSkipped: boolean
   skillProgress: Record<string, SkillProgress>
@@ -126,6 +129,12 @@ export function createLearningProgress(
     }
   }
 
+  const modules = new Map(catalog.curriculum.degreeModules?.map((unit) => [unit.id, unit]))
+
+  function knownModules(ids?: string[]) {
+    return Array.isArray(ids) ? [...new Set(ids.filter((id) => modules.has(id)))] : []
+  }
+
   function loadProgress(): LearningProgress {
     const stored = persistence.load()
     if (!stored) return structuredClone(defaultProgress)
@@ -141,6 +150,8 @@ export function createLearningProgress(
     return {
       ...structuredClone(defaultProgress),
       ...parsed,
+      selectedModules: knownModules(parsed.selectedModules),
+      completedModules: knownModules(parsed.completedModules),
       dailyActivity: parsed.dailyActivity ?? fromEvidence(parsed.evidence ?? [], Date.now()),
       targetLessonIds: parsed.targetLessonIds?.filter((id) => getLesson(id)) ?? [],
       skillProgress: parsed.skillProgress ?? {},
@@ -473,7 +484,31 @@ export function createLearningProgress(
     persist()
   }
 
+  const selectedModules = computed(() =>
+    (progressState.selectedModules ?? []).flatMap((id) => modules.get(id) ?? []),
+  )
+
+  function toggleModule(id: string) {
+    if (!modules.has(id)) return
+    const selected = new Set(progressState.selectedModules)
+    if (selected.has(id)) selected.delete(id)
+    else selected.add(id)
+    progressState.selectedModules = [...selected]
+    persist()
+  }
+
+  function completeModule(id: string) {
+    if (!modules.has(id) || progressState.completedModules?.includes(id)) return
+    ;(progressState.completedModules ??= []).push(id)
+    progressState.lastStudyFormat = 'module'
+    const at = Date.now()
+    countActivity((progressState.dailyActivity ??= {}), at, 'answers')
+    markActiveDay(at)
+    persist()
+  }
+
   function clearTargetLessons(): void {
+    progressState.selectedModules = []
     progressState.targetLessonIds = []
     persist()
   }
@@ -590,6 +625,7 @@ export function createLearningProgress(
           addXp(xpConfig.events.lessonComplete)
         }
 
+        progressState.lastStudyFormat = 'lesson'
         if (assessment.lessonId) rotateAfter(assessment.lessonId)
         assessment.skillIds.forEach((skillId) => {
           markSkillMastered(skillId)
@@ -651,6 +687,9 @@ export function createLearningProgress(
     progressState.lastActiveDate = null
     progressState.lastLessonId = null
     progressState.targetLessonIds = []
+    progressState.selectedModules = []
+    progressState.completedModules = []
+    delete progressState.lastStudyFormat
     progressState.diagnosticCompleted = false
     progressState.diagnosticSkipped = false
     progressState.skillProgress = {}
@@ -680,6 +719,9 @@ export function createLearningProgress(
     setLearningGoal,
     toggleSelection,
     selectedPaths,
+    selectedModules,
+    toggleModule,
+    completeModule,
     removeTargetLesson,
     clearTargetLessons,
     isTargetLesson,

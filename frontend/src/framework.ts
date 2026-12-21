@@ -15,6 +15,7 @@ export {
   browserFlashcardPersistence,
   chooseFlashcards,
   definitionCards,
+  degreeCards,
   goodFlashcardInterval,
   rateFlashcard,
   flashcardKinds,

@@ -1,4 +1,4 @@
-import type { Lesson } from '../content/model'
+import type { DegreeModule, Lesson } from '../content/model'
 import { fsrs, createEmptyCard, Rating, type Card } from 'ts-fsrs'
 export type CardKind = 'translation' | 'definition' | 'theorem'
 export type CardFilter = 'all' | CardKind
@@ -11,6 +11,7 @@ export type Flashcard = {
   back: string
   prerequisites: string[]
   preview?: boolean
+  moduleId?: string
   source: { label: string; url: string }
 }
 
@@ -225,6 +226,21 @@ export function browserFlashcardPersistence(
       return () => window.removeEventListener('storage', onStorage)
     },
   }
+}
+
+// Positions in each authored module are stable IDs for exported schedules.
+export function degreeCards(modules: readonly DegreeModule[]): Flashcard[] {
+  return modules.flatMap((unit) =>
+    unit.cards.map(([front, back], index): Flashcard => ({
+      id: 'module:' + unit.id + ':' + (index + 1),
+      moduleId: unit.id,
+      kind: 'theorem',
+      front,
+      back,
+      prerequisites: [],
+      source: { label: 'Wikipedia · ' + unit.title, url: unit.source },
+    })),
+  )
 }
 
 export function definitionCards(lessons: readonly Lesson[]): Flashcard[] {

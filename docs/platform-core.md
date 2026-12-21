@@ -27,6 +27,7 @@ import {
   browserLearningPersistence,
   createLearningApp,
   definitionCards,
+  degreeCards,
   type CurriculumDocument,
   type Flashcard,
 } from '@osblp/workspace'
@@ -38,6 +39,7 @@ const curriculum = documentData as CurriculumDocument
 const cards: Flashcard[] = [
   ...(bank.cards as Flashcard[]),
   ...definitionCards(curriculum.lessons),
+  ...degreeCards(curriculum.degreeModules ?? []),
 ]
 const { app } = createLearningApp({
   curriculum,
@@ -55,7 +57,7 @@ The workspace uses hash routes. The host can omit `flashcards` and still use les
 
 ## Extend the public courses
 
-1. Resolve `@osblp/workspace/content/workspace.json` in your build and stage its containing directory in a temporary location. The package includes the referenced lesson banks, cards, applications, challenges and glossaries.
+1. Resolve `@osblp/workspace/content/workspace.json` in your build and stage its containing directory in a temporary location. The package includes the referenced lesson banks, cards, applications, challenges, glossaries and university modules.
 2. Add your own modules to the staged manifest. Reuse an existing skill by listing its ID in `prerequisites`. Put new skills after their dependencies and keep IDs unique. Merge authored cards, applications and challenges into their respective banks before compiling.
 3. Compile the combined manifest. Use the staged card bank and the compiled lessons to build the deck as above. Keep lesson IDs, definition terms and authored card IDs stable to preserve schedules.
 4. For the public warm-up and electrical lab, import `ProgrammingIntro` and `SensorLab` from `@osblp/workspace/subjects`. Set `warmupIntro: ProgrammingIntro` and `workshops: { 'electrical-engineering': SensorLab }` in the workspace options.
@@ -69,6 +71,8 @@ Provide a [learning adapter](../frontend/src/lib/learningEngine.ts) and, when us
 The host owns access checks, server acknowledgements, retry policy and conflict resolution. A successful local save only confirms the adapter accepted a snapshot. Preserve existing Anki schedules separately from the browser’s FSRS state.
 
 Keep private data and teaching material out of public static assets. Browser tasks contain solutions, including the worked parts of final challenges. Use a separate assessment service for high-stakes grading.
+
+Hosts can provide a `progress.backupView` component to enable a fourth navigation tab at `#/backup`. Hosts that manage synchronization themselves can retain their own `progress.control`. Preserve the optional `selectedModules`, `completedModules` and `lastStudyFormat` properties when persisting progress. Use the same combined deck for loading and rating cards.
 
 ## Verify an upgrade
 

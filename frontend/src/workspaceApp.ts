@@ -15,6 +15,9 @@ export function createLearningApp(
 ) {
   const workspace = createLearningWorkspace(options)
   const router = createLearningRouter(history)
+  if (options.progress?.backupView) {
+    router.addRoute({ name: 'backup', path: '/backup', component: options.progress.backupView })
+  }
   for (const [id, component] of Object.entries(options.workshops ?? {})) {
     if (!workspace.catalog.getCourse(id)) throw new Error(`Unknown workshop course: ${id}`)
     router.addRoute({
@@ -34,8 +37,9 @@ export function createLearningApp(
     if (
       to.meta.workshop ||
       to.name === 'courses' ||
+      to.name === 'backup' ||
       to.name === 'graph' ||
-      (to.name === 'learn' && to.query.session !== 'active')
+      ((to.name === 'learn' || to.name === 'module') && to.query.session !== 'active')
     ) {
       workspace.session.stop()
     }

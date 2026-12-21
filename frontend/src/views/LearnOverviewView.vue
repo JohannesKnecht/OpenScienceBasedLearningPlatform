@@ -72,6 +72,15 @@ async function advance() {
     if (next.kind === 'review') session.select('Review')
     if (next.kind === 'card') session.select(next.newCard ? 'Daily card' : 'Card review')
     if (next.kind === 'lesson') session.select(next.warmup ? 'Warm-up' : 'Lesson', next.lesson.id)
+    if (next.kind === 'module') {
+      session.select('Module')
+      await router.replace({
+        name: 'module',
+        params: { id: next.module.id },
+        query: { session: 'active' },
+      })
+      return
+    }
     if (next.kind === 'lesson' && !next.warmup) {
       await router.replace({ name: 'lesson', params: { lessonSlug: next.lesson.id } })
       return
@@ -139,9 +148,12 @@ function reset() {
     <article v-if="!step" class="hero learn-start">
       <div>
         <JourneyArt class="journey" />
-        <p class="eyebrow">{{ today.nextLesson ? 'Next lesson' : 'Review' }}</p>
+        <p class="eyebrow">
+          {{ today.nextModule ? 'Next module' : today.nextLesson ? 'Next lesson' : 'Review' }}
+        </p>
         <h2>
           {{
+            today.nextModule?.title ??
             today.nextLesson?.title ??
             (today.due.length || today.reviews.length || today.newCard
               ? 'Keep your skills fresh'
@@ -210,7 +222,7 @@ function reset() {
           {{ session.state.completed === 1 ? 'step' : 'steps' }} completed.
         </p>
         <p v-if="session.state.completed < session.limit" class="muted">
-          No more exercises are due for this goal.
+          You’ve finished today’s activities for this plan.
         </p>
         <RouterLink class="ui-button primary" to="/learn">Done</RouterLink>
       </article>

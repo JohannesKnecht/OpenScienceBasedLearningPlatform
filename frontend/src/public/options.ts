@@ -16,7 +16,7 @@ export const publicOptions: LearningWorkspaceOptions = {
     projectUrl: 'https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform',
   },
   progress: {
-    control: BackupControl,
+    backupView: BackupControl,
     label: 'Local progress',
     description: 'No account. Progress is saved in this browser.',
   },

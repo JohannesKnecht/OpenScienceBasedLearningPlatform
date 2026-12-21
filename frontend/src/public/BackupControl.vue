@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { nextTick, onMounted, ref } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
-import { incoming } from './incoming'
+import { takeIncoming } from './incoming'
 import type { Backup } from './transfer'
 
 const { progress, deck } = useLearningWorkspace()
-const modal = ref<HTMLDialogElement>()
+const title = ref<HTMLHeadingElement>()
+const shareResult = ref<HTMLElement>()
+const linkInput = ref<HTMLInputElement>()
+const openFile = ref<HTMLButtonElement>()
 const fileInput = ref<HTMLInputElement>()
 const preview = ref<Backup>()
 const notice = ref('')
@@ -33,12 +36,8 @@ function snapshot() {
     cards: deck?.persistence.load() ?? {},
   })
 }
-function open() {
-  notice.value = link.value = qr.value = ''
-  preview.value = undefined
-  modal.value?.showModal()
-}
 async function run(action: () => Promise<void>, failure: string) {
+  if (busy.value) return
   busy.value = true
   notice.value = ''
   try {
@@ -49,13 +48,35 @@ async function run(action: () => Promise<void>, failure: string) {
     busy.value = false
   }
 }
+
+function hideLink() {
+  link.value = qr.value = notice.value = ''
+}
+
+async function review(data: Backup) {
+  hideLink()
+  preview.value = data
+  await nextTick()
+  title.value?.focus({ preventScroll: true })
+  window.scrollTo({ top: 0 })
+}
+
+async function cancel() {
+  preview.value = undefined
+  notice.value = ''
+  await nextTick()
+  openFile.value?.focus()
+}
+
 onMounted(() => {
-  if (!incoming) return
-  open()
+  const incoming = takeIncoming()
+  if (incoming === undefined) return
   run(async () => {
-    preview.value = await (await import('./transfer')).decode(incoming)
+    const { decode } = await import('./transfer')
+    await review(await decode(incoming))
   }, 'Invalid transfer link. Try the backup file.')
 })
+
 function download() {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([snapshot()], { type: 'application/json' }))
@@ -63,6 +84,7 @@ function download() {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }
+
 function share() {
   run(async () => {
     const { encode } = await import('./transfer')
@@ -72,156 +94,283 @@ function share() {
     if (link.value.length < 1200) {
       qr.value = await (await import('qrcode')).toDataURL(link.value, { width: 640, margin: 4 })
     } else notice.value = 'Too much data for a QR code. Copy the full link or use a file.'
+    await nextTick()
+    shareResult.value?.focus({ preventScroll: true })
+    shareResult.value?.scrollIntoView({ block: 'nearest' })
   }, 'Link unavailable or too large. Download a file instead.')
 }
-function copy() {
-  run(async () => {
+
+async function copy() {
+  try {
     await navigator.clipboard.writeText(link.value)
     notice.value = 'Link copied.'
-  }, 'Select and copy the link manually.')
+  } catch {
+    linkInput.value?.select()
+    notice.value = 'Select and copy the link manually.'
+  }
 }
+
 function load(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   input.value = ''
   if (!file) return
+  hideLink()
   run(async () => {
     const { maxBytes, parseBackup } = await import('./transfer')
     if (file.size > maxBytes) throw Error()
-    preview.value = parseBackup(await file.text())
+    await review(parseBackup(await file.text()))
   }, 'Invalid or oversized OSBLP file. Your progress is unchanged.')
 }
+
 function apply() {
   run(async () => {
     if (!preview.value) return
     const { restore } = await import('./transfer')
     restore(preview.value, localStorage)
+    history.replaceState(null, '', location.pathname + '#/learn')
     location.reload()
   }, 'Could not save. Check available browser storage.')
 }
 </script>
+
 <template>
-  <button class="local-pill" type="button" @click="open"><i></i>Local · Backup</button>
-  <Teleport to="body">
-    <dialog ref="modal" aria-labelledby="backup-title" @cancel="busy && $event.preventDefault()">
-      <header>
-        <span>ON THIS DEVICE</span
-        ><button aria-label="Close" :disabled="busy" @click="modal?.close()">✕</button>
-      </header>
-      <h2 id="backup-title">{{ preview ? 'Restore progress?' : 'Backup & transfer' }}</h2>
-      <p>
-        Here · {{ progress.progressState.xp }} XP · {{ progress.masteredSkillCount.value }} skills
-        mastered
+  <article class="backup-page">
+    <header>
+      <h1 ref="title" tabindex="-1" class="page-title">
+        {{ preview ? 'Restore progress?' : 'Backup & transfer' }}
+      </h1>
+      <p class="muted" v-if="!preview">
+        Your progress lives in this browser. Save a copy or move it to another device.
       </p>
-      <template v-if="preview">
-        <section>
-          <strong>{{ new Date(preview.created).toLocaleString() }}</strong>
-          <p>
-            {{ preview.learning.xp }} XP · {{ Object.keys(preview.cards).length }} cards ·
-            {{ preview.learning.evidence?.length ?? 0 }} attempts logged
-          </p>
-        </section>
+    </header>
+
+    <section class="device" aria-labelledby="device-title">
+      <svg aria-hidden="true" viewBox="0 0 32 32" width="32" height="32">
+        <rect x="3" y="5" width="26" height="19" rx="3" />
+        <path d="M3 11h26M8 8h.1m3 0h.1M16 24v4m-5 0h10m-9-11 3 3 5-6" />
+      </svg>
+      <div>
+        <h2 id="device-title">This browser</h2>
         <p>
-          This replaces learning history, goals and review schedules in this browser. Close other
-          learning tabs first. Save a copy below to undo it later.
+          {{ progress.progressState.xp }} XP · {{ progress.masteredSkillCount.value }} skills
+          mastered
         </p>
-        <button :disabled="busy" @click="download">Download current progress</button>
-        <button class="primary" :disabled="busy" @click="apply">Replace local progress</button>
-      </template>
-      <template v-else>
+      </div>
+    </section>
+
+    <section v-if="preview" class="panel restore" aria-labelledby="incoming-title">
+      <p class="eyebrow">Incoming backup</p>
+      <h2 id="incoming-title">{{ new Date(preview.created).toLocaleString() }}</h2>
+      <p>
+        {{ preview.learning.xp }} XP · {{ Object.keys(preview.cards).length }} cards ·
+        {{ preview.learning.evidence?.length ?? 0 }} attempts logged
+      </p>
+      <p>
+        Restoring replaces the learning history, goals and review schedules in this browser. Close
+        other learning tabs first. Download the current progress if you want to keep it.
+      </p>
+      <button class="ui-button" type="button" :disabled="busy" @click="download">
+        Download current progress
+      </button>
+      <div class="restore-actions">
+        <button class="ui-button" type="button" :disabled="busy" @click="cancel">Cancel</button>
+        <button class="ui-button primary" type="button" :disabled="busy" @click="apply">
+          Replace local progress
+        </button>
+      </div>
+    </section>
+
+    <div v-else class="methods">
+      <section class="panel" aria-labelledby="file-title">
+        <h2 id="file-title">
+          <span class="icon">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+              <path
+                d="M5 6V4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6zm9-4v5h5m-7 3v8m-3-3 3 3 3-3"
+              />
+            </svg>
+          </span>
+          Backup file
+        </h2>
         <p>
-          Move your lessons, cards and review dates to another device. No account or upload needed.
+          Save your lessons, goals and review dates in a JSON file. Open a file to preview it before
+          restoring.
         </p>
-        <button class="primary" @click="download">Download backup file</button>
-        <button :disabled="busy" @click="fileInput?.click()">Open backup file</button>
+        <button class="ui-button primary" type="button" :disabled="busy" @click="download">
+          Download backup file
+        </button>
+        <button
+          ref="openFile"
+          class="ui-button"
+          type="button"
+          :disabled="busy"
+          @click="fileInput?.click()"
+        >
+          Open backup file
+        </button>
         <input ref="fileInput" hidden type="file" accept=".json,application/json" @change="load" />
-        <hr />
+      </section>
+      <section class="panel transfer" aria-labelledby="transfer-title">
+        <h2 id="transfer-title">
+          <span class="icon">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+              <path
+                d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m-7 2v2h3m4-7h-.1M21 21h-.1"
+              />
+            </svg>
+          </span>
+          Device transfer
+        </h2>
         <p>
-          Anyone with the file or link can read your history. Keep it private. Links can appear in
-          browser history.
+          Scan the QR code or open the link on your other device to transfer a copy of your
+          progress.
         </p>
-        <button v-if="!link" :disabled="busy" @click="share">Create link &amp; QR code</button>
-        <template v-else>
+        <button v-if="!link" class="ui-button" type="button" :disabled="busy" @click="share">
+          Create link &amp; QR code
+        </button>
+        <div v-else ref="shareResult" tabindex="-1" class="share-result">
           <img v-if="qr" :src="qr" alt="Scan to open your progress on another device" />
           <input
+            ref="linkInput"
             aria-label="Transfer link"
             readonly
             :value="link"
-            @focus="($event.target as HTMLInputElement).select()"
+            @focus="linkInput?.select()"
           />
-          <button :disabled="busy" @click="copy">Copy link</button>
-        </template>
-      </template>
-      <p role="status">{{ busy ? 'Working…' : notice }}</p>
-    </dialog>
-  </Teleport>
+          <div class="link-actions">
+            <button type="button" class="ui-button primary" :disabled="busy" @click="copy">
+              Copy link
+            </button>
+            <button type="button" class="ui-button" :disabled="busy" @click="hideLink">
+              Hide link
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <p role="status" :class="{ notice: busy || notice }">{{ busy ? 'Working…' : notice }}</p>
+    <p v-if="!preview" class="privacy muted">
+      <strong>Keep backups private.</strong> Anyone with the file or link can read your history.
+      Links can appear in browser history. No account or upload is required.
+    </p>
+  </article>
 </template>
+
 <style scoped>
-button {
-  cursor: pointer;
-  background: white;
+.backup-page {
+  display: grid;
+  gap: 18px;
+  max-width: 860px;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
 }
-.local-pill {
-  min-height: 44px;
-  font-size: 13px;
+.backup-page,
+.backup-page > *,
+.methods > *,
+.share-result {
+  min-width: 0;
 }
-dialog {
-  margin: auto;
-  padding: 24px;
-  width: min(430px, 94vw);
-  max-height: 90dvh;
-  border: 1px solid #d6dfd8;
-  border-radius: 22px;
-  color: #18392e;
-  box-shadow: 0 12px 60px #102f2633;
-}
-dialog::backdrop {
-  background: #102e275c;
-}
-header {
+.device {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  font-weight: 700;
+  gap: 14px;
+  padding: 14px 20px;
+  color: #15533e;
+  background: #e2f5eb;
+  border-radius: 16px;
 }
-dialog button,
-input:not([hidden]),
-section {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #d1ded7;
-  border-radius: 12px;
-  margin: 5px 0;
-  color: inherit;
-  font-weight: 600;
+svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
-dialog header button {
-  width: 44px;
-  margin: 0;
-}
-dialog button:hover,
-section {
-  background: #eef4ee;
-}
-dialog .primary,
-dialog .primary:hover {
-  color: white;
-  background: #235c47;
-}
-p {
+.device h2 {
   font-size: 15px;
-  line-height: 1.55;
-  margin: 12px 0;
+  color: inherit;
 }
-hr {
-  border: 0;
-  border-top: 1px solid #d1ded7;
-  margin: 16px 0;
+.device p {
+  margin-top: 3px;
+  font-size: 14px;
 }
-img {
-  width: 100%;
+.methods {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.panel,
+.share-result {
+  display: grid;
+  gap: 12px;
+}
+.panel {
+  padding: clamp(16px, 3vw, 26px);
+}
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #e8e4ff;
+  color: #4a3d92;
+}
+.transfer .icon {
+  background: #ffebcc;
+  color: #804608;
+}
+.panel p:not(.eyebrow) {
+  color: var(--color-text-soft);
+}
+.share-result img {
   display: block;
+  width: 100%;
+  max-width: 340px;
+  justify-self: center;
+}
+.share-result input {
+  width: 100%;
+  min-width: 0;
+  border-radius: 12px;
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid var(--color-border);
+}
+.restore-actions,
+.link-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.restore-actions {
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+.restore-actions button,
+.link-actions button {
+  flex: 1 1 auto;
+}
+.notice {
+  padding: 12px 16px;
+  background: var(--color-surface-subtle);
+  border-radius: 12px;
+}
+[role='status']:empty {
+  margin-block: -9px;
+}
+.privacy {
+  font-size: 14px;
 }
 </style>

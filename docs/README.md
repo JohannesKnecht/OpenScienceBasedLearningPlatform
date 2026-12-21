@@ -81,9 +81,9 @@ The public app keeps progress in local storage on the current origin and browser
 
 The [recall panel](../frontend/src/components/RecallEvidence.vue) uses up to 2,000 recent responses. It excludes self-rated cards, guided predictions with hints and repeats of the same item within 24 hours. Delayed checks and written applications additionally require a day since the previous assessment of that skill. The response log stores outcomes and timing without the learner's free-text answers.
 
-1. Open **Local · Backup** on the sending device. Download the JSON file or create a link. Short enough links also get a QR code.
+1. Open the **Backup** tab on the sending device. Download the JSON file or create a link. Short enough links also get a QR code.
 2. On the receiving device, close other learning tabs. Import the file, open the link or scan the code. Review the date and counts, then download the current progress if you want a rollback copy.
-3. Confirm **Replace local progress** to restore goals, assessments, recent history and card schedules. Transfers replace a snapshot. They do not merge changes or resume an unfinished screen.
+3. Confirm **Replace local progress** to restore course selections, studied modules, assessments, recent history and card schedules. Transfers replace a snapshot. They do not merge changes or resume an unfinished screen.
 
 The [transfer format](../frontend/src/public/transfer.ts) puts compressed, unencrypted data in the URL fragment. Browsers omit that fragment from HTTP requests. Anyone with the file or link can read the data, including tools that sync browser history or clipboard contents. Prefer a file for larger histories.
 

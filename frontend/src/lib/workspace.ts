@@ -13,7 +13,13 @@ export interface LearningWorkspaceOptions {
     persistence: FlashcardPersistence
   }
   branding?: { shortName?: string; projectUrl?: string }
-  progress?: { control?: Component; label?: string; description?: string; allowReset?: boolean }
+  progress?: {
+    control?: Component
+    backupView?: Component
+    label?: string
+    description?: string
+    allowReset?: boolean
+  }
   warmupIntro?: Component
   courseAliases?: Record<string, string>
   workshops?: Record<string, Component>
