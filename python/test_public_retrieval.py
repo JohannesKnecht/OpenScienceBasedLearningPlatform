@@ -24,6 +24,21 @@ class PublicRetrievalTests(unittest.TestCase):
                     target_language=card.get("targetLanguage"),
                 )
 
+    def test_every_lesson_has_a_distinct_fact_to_retrieve_after_mastery(self):
+        bank = json.loads((CONTENT / "flashcards.json").read_text(encoding="utf-8"))
+        cards = {card["id"]: card for card in bank["cards"]}
+        manifest = json.loads((CONTENT / "workspace.json").read_text(encoding="utf-8"))
+        for course in manifest["courses"]:
+            for module in course["modules"]:
+                rows = json.loads((CONTENT / module["file"]).read_text(encoding="utf-8"))
+                for lesson in rows:
+                    uid = lesson["id"]
+                    with self.subTest(lesson=uid):
+                        fact = cards[f"fact-{uid}"]
+                        self.assertEqual(fact["prerequisites"], [uid])
+                        self.assertEqual(fact["kind"], "theorem")
+                        self.assertNotIn(fact["front"], {d["question"] for d in lesson["definitions"]})
+
     def test_written_answer_keys_fit_a_single_line(self):
         for skill, task in self.tasks.items():
             with self.subTest(skill=skill):
