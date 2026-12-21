@@ -30,6 +30,18 @@ async function open(path: string) {
 describe('unified graph', () => {
   beforeEach(() => useLearningProgress().resetProgress())
 
+  it('groups both computing courses with their own lessons and cross-subject inputs', async () => {
+    const view = await open('/graph')
+    const landmarks = view.findAll('.landmark[data-lane="cs"]').map((item) => item.text())
+    for (const title of ['Machine Learning', 'Artificial Intelligence']) {
+      expect(landmarks.some((text) => text.includes(title))).toBe(true)
+    }
+    expect(getLessonGraphPathLessonIds(['ai-astar'])).toContain('cs-bfs')
+    expect(getLessonGraphPathLessonIds(['ml-descent'])).toContain('calc-derivative')
+    expect(getLessonGraphPathLessonIds(['ml-descent'])).not.toContain('ai-astar')
+    view.unmount()
+  })
+
   it('keeps the same nodes, coordinates and edges when course focus changes', async () => {
     const view = await open('/graph')
     const group = view.get('select[aria-label="Course focus"]')

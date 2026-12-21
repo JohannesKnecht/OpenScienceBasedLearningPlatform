@@ -1,0 +1,1470 @@
+[
+  {
+    "id": "ai-agent",
+    "title": "Percepts, actions and goals",
+    "shortTitle": "Percepts and actions",
+    "objective": "Distinguish what a controller observes, what it can do and what would count as success.",
+    "prerequisites": [],
+    "estimatedMinutes": 7,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 2.1 Agents and Environments",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch2.S1.html"
+    },
+    "definitions": [
+      {
+        "term": "Agent",
+        "meaning": "A system that uses observations to choose how to act in its surroundings.",
+        "question": "What makes a system an agent in a simple decision model?",
+        "answer": "It uses observations to choose how to act."
+      },
+      {
+        "term": "Percept",
+        "meaning": "Information an agent receives from its surroundings at one moment.",
+        "question": "What is the name for the input an agent receives at a single moment?",
+        "answer": "A percept."
+      },
+      {
+        "term": "Action",
+        "meaning": "A choice the agent can carry out, including deliberately waiting.",
+        "question": "What is an action in an agent model?",
+        "answer": "A choice the agent can carry out."
+      },
+      {
+        "term": "Goal",
+        "meaning": "A condition the agent aims to bring about.",
+        "question": "What does a goal specify for an agent?",
+        "answer": "A condition the agent aims to achieve."
+      }
+    ],
+    "introduction": "One problem in artificial intelligence is choosing what to do from limited observations. A greenhouse window opens when the room gets too warm. Which part can its controller actually choose, the temperature reading or the window command?",
+    "explanation": [
+      "Draw a boundary around the controller. A thermometer sends a reading in. The controller sends a command out. The air and the window both belong to the world outside that boundary.",
+      "Start with a simple rule. If the reading is above 24 degrees, request that the window open. Otherwise wait. A reading of exactly 24 leads to waiting.",
+      "The goal might be to keep the air at or below 24 degrees. A jammed window can defeat the command. Even a working window can let hot air in. Check success against the temperature the room reaches.",
+      "Two rooms can give the same reading while one window is stuck. With only that reading, the controller cannot tell these situations apart. A second sensor could report whether the window moved."
+    ],
+    "example": {
+      "prompt": "A cabinet should stay dry. When the sensor reports damp air, the controller starts a fan. The next reading still says damp. Identify the input, the chosen response and whether the reading confirms success.",
+      "steps": [
+        "The sensor reports damp air before the controller does anything.",
+        "The controller can start the fan. Drying depends on what happens afterwards.",
+        "A second damp reading gives no confirmation that the cabinet has dried. The command alone cannot certify success."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the first message entering the controller",
+          "label": "First percept",
+          "result": "Damp air",
+          "alternative": "Start the fan"
+        },
+        {
+          "instruction": "Apply the rule to that message",
+          "label": "Action",
+          "result": "Start the fan",
+          "alternative": "Make the cabinet dry"
+        },
+        {
+          "instruction": "Compare the next reading with the goal",
+          "label": "Success confirmed?",
+          "result": "No",
+          "alternative": "Yes"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A streetlight reads a brightness sensor and can change its power. Which item is a percept?",
+        "choices": [
+          "A reading of 12 units",
+          "Increase the power",
+          "Keep the path visible"
+        ],
+        "explanation": "The 12-unit reading enters the controller. Increasing power is a command, and visibility is the desired result."
+      },
+      {
+        "prompt": "A freezer controller can switch a pump on or off. Which statement specifies a goal?",
+        "choices": [
+          "Keep the contents frozen",
+          "Turn on the pump",
+          "The door sensor reads open"
+        ],
+        "explanation": "Frozen contents describe success. The pump command is one way to pursue it, and the door reading reports an observation."
+      },
+      {
+        "prompt": "A gate controller raises the gate only when a scale reads more than 6 kg. It waits otherwise. What does it do at exactly 6 kg?",
+        "choices": [
+          "Wait",
+          "Raise the gate",
+          "Reset the scale"
+        ],
+        "explanation": "Exactly 6 kg falls outside the range that triggers raising. The waiting rule applies."
+      }
+    ],
+    "review": {
+      "prompt": "Two tanks show the same water level. Both inlets were commanded to open, but one is jammed shut. Which extra percept would identify the jammed inlet?",
+      "choices": [
+        "A sensor report of each inlet’s actual position",
+        "A copy of each tank’s level reading",
+        "A command to open both inlets"
+      ],
+      "explanation": "Position readings can reveal which inlet remains shut when commanded open. Duplicate levels add no evidence about motion."
+    },
+    "diagnostic": {
+      "prompt": "A sorter sends a box left to reach the red bin. A jam diverts the box into the blue bin. Which description separates its action from the outcome?",
+      "choices": [
+        "It sent the box left and missed the red bin",
+        "It chose the blue bin and reached it",
+        "It chose to clear the jam and missed the red bin"
+      ],
+      "explanation": "The sorter chose the left command. The jam changed where the box ended up."
+    }
+  },
+  {
+    "id": "ai-state",
+    "title": "States and transitions",
+    "shortTitle": "State models",
+    "objective": "Choose the facts a planner must retain and predict whether a legal move reaches its goal.",
+    "prerequisites": [
+      "ai-agent",
+      "disc-statements"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 3.2 State Spaces",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch3.S2.html"
+    },
+    "definitions": [
+      {
+        "term": "State",
+        "meaning": "A description that retains the facts needed to predict how a task can continue.",
+        "question": "When must a planner distinguish two histories in its state description?",
+        "answer": "When they permit different futures or give different goal results."
+      },
+      {
+        "term": "Legal action",
+        "meaning": "An action permitted by the rules in a particular state.",
+        "question": "What makes an action legal in a given state?",
+        "answer": "The rules permit it in that state."
+      },
+      {
+        "term": "Transition model",
+        "meaning": "A rule predicting the next state for each legal action in a deterministic task.",
+        "question": "What does a deterministic transition model return for a state and a legal action?",
+        "answer": "One next state."
+      },
+      {
+        "term": "Goal test",
+        "meaning": "A true or false statement that checks whether a state meets the goal.",
+        "question": "What does a true goal test tell a planner?",
+        "answer": "The current state meets the goal."
+      }
+    ],
+    "introduction": "An exhibit has a lamp and a shutter. The display is dark whenever the shutter is closed. Can a planner predict what opening the shutter will reveal from “dark” alone?",
+    "explanation": [
+      "Compare two possible histories. In one, the lamp was switched on behind the shutter. In the other it was switched off. Opening gives different results, even though the same darkness was visible beforehand.",
+      "Record a pair in a fixed order, lamp setting first and shutter position second. From (on, closed), opening gives (on, open). From (off, closed), the same command gives (off, open). A pair names one state.",
+      "A deterministic model gives one successor, meaning the state after the move. Check the rules first. If opening is legal only with the shutter closed, a second opening has no legal successor.",
+      "Test visibility with the conjunction “lamp on and shutter open”. Both parts must hold. Start from the given initial state, apply each legal move, then test the resulting state. This predicts a real outcome only as well as the model describes the device."
+    ],
+    "example": {
+      "prompt": "A press records (guard, stamp). It starts at (open, raised). Closing the guard changes only the guard. Lowering the stamp requires a closed guard and a raised stamp. Success requires a closed guard and a lowered stamp. Try closing and then lowering.",
+      "steps": [
+        "Closing changes the guard and leaves the stamp raised.",
+        "The first command established a closed guard. The stamp is still raised.",
+        "The pair is now (closed, lowered). Both required statements hold."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply the first command",
+          "label": "State after closing",
+          "result": "(closed, raised)",
+          "alternative": "(closed, lowered)"
+        },
+        {
+          "instruction": "Check both conditions for lowering",
+          "label": "Legal now?",
+          "result": "Yes",
+          "alternative": "No"
+        },
+        {
+          "instruction": "Lower the stamp and evaluate the conjunction",
+          "label": "Goal test",
+          "result": "True",
+          "alternative": "False"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Two dark displays have closed shutters. Only one lamp is on. Which stored description predicts visibility after opening either shutter?",
+        "choices": [
+          "Lamp setting and shutter position",
+          "Current visibility and shutter position",
+          "Shutter position alone"
+        ],
+        "explanation": "Both start dark and closed. Only the lamp setting distinguishes what will happen on opening."
+      },
+      {
+        "prompt": "A mixer records (lid, speed) and permits opening only at zero speed. At (closed, 2), what does the model allow for the command to open?",
+        "choices": [
+          "No legal transition",
+          "A move to (open, 2)",
+          "A move to (open, 0)"
+        ],
+        "explanation": "The required zero speed is missing. The command includes no instruction to stop the mixer."
+      },
+      {
+        "prompt": "A target requires both switches on. A move flips only the right switch. From which state will one such move reach the target, listing left first?",
+        "choices": [
+          "(on, off)",
+          "(off, on)",
+          "(on, on)"
+        ],
+        "explanation": "The left switch must already be on. The right switch must start off so the flip turns it on."
+      }
+    ],
+    "review": {
+      "prompt": "A vault opens on the second successive correct code. Its display reads “locked” both initially and after one correct code. What extra fact lets a planner predict the next correct entry?",
+      "choices": [
+        "Whether the previous entry was correct",
+        "Whether the display still reads locked",
+        "Whether the next entry will be correct"
+      ],
+      "explanation": "The next code is specified. The previous entry decides whether the new code completes a pair."
+    },
+    "diagnostic": {
+      "prompt": "A station records (clamp, wheel). Success requires a shut clamp and a still wheel. Stopping changes only the wheel. From (open, turning), what follows a stop?",
+      "choices": [
+        "(open, still), goal false",
+        "(shut, still), goal true",
+        "(open, still), goal true"
+      ],
+      "explanation": "Stopping gives a still wheel. The clamp remains open, so the conjunction fails."
+    }
+  },
+  {
+    "id": "ai-frontier",
+    "title": "Search frontiers and repeated states",
+    "shortTitle": "Search frontiers",
+    "objective": "Update a breadth-first frontier while rejecting repeated states without losing a shortest plan.",
+    "prerequisites": [
+      "ai-state",
+      "cs-bfs"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 3.4 A Generic Searching Algorithm",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch3.S4.html"
+    },
+    "definitions": [
+      {
+        "term": "Frontier",
+        "meaning": "The candidate paths waiting for the search to select one for processing.",
+        "question": "Which candidate paths belong to a search frontier?",
+        "answer": "Those still waiting to be selected for processing."
+      },
+      {
+        "term": "Expansion",
+        "meaning": "Extending a selected path by one legal action in every allowed way.",
+        "question": "How far does a single expansion extend a selected search path?",
+        "answer": "By one legal action per extension."
+      },
+      {
+        "term": "Duplicate state",
+        "meaning": "A state already reached by another path, even if that path still awaits processing.",
+        "question": "What must two search paths share to count as reaching a duplicate state?",
+        "answer": "The same complete end state."
+      }
+    ],
+    "introduction": "A gallery technician can put on gloves and switch on a lamp in either order. If both orders lead to the same working conditions, must a planner explore the rest of the job twice?",
+    "explanation": [
+      "Make each complete state a vertex. Draw a directed edge for each legal transition. Suppose each move costs one step and the task asks for one shortest plan. Start the frontier with the initial state, already marked as discovered.",
+      "Use a first-in, first-out queue. Remove its front entry and test for success. Otherwise generate the successors, recording each new state immediately and adding it at the back. A record of which state and move first led there lets you reconstruct the plan.",
+      "All shorter paths get their turn before longer ones. Once a state is discovered, a later arrival takes at least as many steps. Any continuation available to the later path also works for the first one. This justifies dropping duplicates even while they wait.",
+      "If putting on gloves leaves a pigment on the switch, the two orders might differ in a way that matters. Include any such difference in the state. If you need every shortest plan, retain all equally short ways into a state."
+    ],
+    "example": {
+      "prompt": "A repair needs a lamp on and gloves on. Start with both off. At each step you can switch on the lamp if off or put on gloves if absent. Generate lamp before gloves. Trace breadth-first search, writing L for lamp only, G for gloves only and B for both.",
+      "steps": [
+        "Both one-step states are new. The lamp action is listed first.",
+        "The two-step path joins behind G, which was waiting already. Record B immediately.",
+        "The second path also ends at B. The first record already gives a two-step plan, so discard this arrival.",
+        "The first record for B came from L. Reverse the backward chain to recover the retained plan."
+      ],
+      "trace": [
+        {
+          "instruction": "Expand the initial state in the given order",
+          "label": "Queue from the front",
+          "result": "L, G",
+          "alternative": "G, L"
+        },
+        {
+          "instruction": "Expand L by adding gloves",
+          "label": "Queue from the front",
+          "result": "G, B",
+          "alternative": "B, G"
+        },
+        {
+          "instruction": "Expand G by turning on the lamp",
+          "label": "Queue from the front",
+          "result": "B",
+          "alternative": "B, B"
+        },
+        {
+          "instruction": "Remove B and follow its first-record links back to the start",
+          "label": "Plan in forward order",
+          "result": "Lamp, then gloves",
+          "alternative": "Gloves, then lamp"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A breadth-first queue contains R then T. Expanding R yields S then T. Only S is new. What is the updated queue from the front?",
+        "choices": [
+          "T, S",
+          "S, T",
+          "T, S, T"
+        ],
+        "explanation": "T keeps its place. S joins behind it. The second arrival at T produces no entry."
+      },
+      {
+        "prompt": "A robot returns to the same bay with a charged battery. It arrived earlier with an empty battery. Only a charged robot can leave. May a planner discard this arrival using the bay alone?",
+        "choices": [
+          "No, the available moves differ",
+          "Yes, the bay already appeared",
+          "Yes, the return used more moves"
+        ],
+        "explanation": "A location alone merges two different futures. The charged arrival is a new complete state."
+      },
+      {
+        "prompt": "In a unit-step search for one shortest plan, two paths first reach the same complete state in four moves each. Why can either path be dropped?",
+        "choices": [
+          "Both allow the same continuations at equal total length",
+          "Four moves must already reach the goal",
+          "Every later move must return to the start"
+        ],
+        "explanation": "Append any successful continuation to either four-step path. The resulting plans have equal length."
+      }
+    ],
+    "review": {
+      "prompt": "A breadth-first search marks complete states when discovered. The last waiting state has only previously discovered successors. No goal has been found. What happens after expansion?",
+      "choices": [
+        "The frontier empties and the search fails",
+        "The initial state is inserted again",
+        "The search reports a zero-step plan"
+      ],
+      "explanation": "There are no new states to queue. Every reachable candidate has now been checked."
+    },
+    "diagnostic": {
+      "prompt": "Two equal-length paths first reach the same state through different moves. A planner must report every shortest plan. Which record preserves both possibilities?",
+      "choices": [
+        "Both incoming moves and their predecessor states",
+        "Only the predecessor seen first",
+        "Only the number of moves so far"
+      ],
+      "explanation": "If this state leads to a shortest solution, each equally short prefix can complete it. Both links are needed to reconstruct them."
+    }
+  },
+  {
+    "id": "ai-ucs",
+    "title": "Uniform-cost search",
+    "shortTitle": "Uniform-cost search",
+    "objective": "Trace a cheapest-path search through a cost improvement and identify when a goal cost is final.",
+    "prerequisites": [
+      "ai-frontier"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 3.5.4 Lowest-Cost-First Search",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch3.S5.html"
+    },
+    "definitions": [
+      {
+        "term": "Path cost",
+        "meaning": "The sum of the costs of the steps taken along a path.",
+        "question": "How do you compute an additive path cost?",
+        "answer": "Sum the individual step costs."
+      },
+      {
+        "term": "Priority queue",
+        "meaning": "A collection that removes an entry with the smallest priority number first in this search.",
+        "question": "Which entry leaves a minimum priority queue first?",
+        "answer": "An entry with the smallest priority number."
+      },
+      {
+        "term": "Uniform-cost search",
+        "meaning": "A search that selects a frontier path with the lowest cost accumulated so far.",
+        "question": "What determines the next path selected by uniform-cost search?",
+        "answer": "Its accumulated cost must be smallest on the frontier."
+      }
+    ],
+    "introduction": "A radio can reach a receiver with one strong transmission or two weak ones. The one-hop route is shorter in steps. Which route uses less energy?",
+    "explanation": [
+      "Assume a finite graph with nonnegative edge costs. Write $g$ for a path’s accumulated cost. The start costs zero. For a path ending at a relay with $g=3$ joules, adding a transmission costing 2 joules gives $g=5$ joules.",
+      "Keep the smallest cost found for each state. When a cheaper path arrives, replace the waiting path and its predecessor. Skip equal or worse costs, including returns along zero-cost cycles. If an old queue entry survives the replacement, ignore it when removed.",
+      "Test for a goal when removing a current minimum from the queue. Discovery alone leaves room for a cheaper alternative. Suppose a cheaper route to the selected state existed. Its first unprocessed state would have a waiting cost at most that cheaper total, since every remaining step costs at least zero. That contradicts selecting the current minimum.",
+      "A negative edge breaks the argument. A prefix costing 8 could still produce a total of 2 after a credit of 6. The stopping rule depends on nonnegative steps."
+    ],
+    "example": {
+      "prompt": "A transmitter reaches receiver R directly for 11 joules or relay A for 4. A reaches R for 3 or relay B for 1. B reaches R for 1. These are all the links. Find the cheapest route.",
+      "steps": [
+        "R is a goal, but the queue still has a cheaper prefix through A.",
+        "Add the 4 already spent. The path to R now costs 7, improving on 11.",
+        "Reaching B cost 5. One more joule improves R again and changes its predecessor to B.",
+        "R now leaves at 6 joules. Tracing its links back through B and A recovers the cheapest route."
+      ],
+      "trace": [
+        {
+          "instruction": "Expand the transmitter and select the cheapest entry",
+          "label": "First removal after the start",
+          "result": "A at 4",
+          "alternative": "R at 11"
+        },
+        {
+          "instruction": "Extend the path through A",
+          "label": "Waiting costs in joules",
+          "result": "B at 5, R at 7",
+          "alternative": "B at 1, R at 3"
+        },
+        {
+          "instruction": "Remove B and try the link to R",
+          "label": "Best waiting cost for R",
+          "result": "6 joules",
+          "alternative": "7 joules"
+        },
+        {
+          "instruction": "Remove the current minimum and retrace the route",
+          "label": "Relays in forward order",
+          "result": "A then B",
+          "alternative": "A alone"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A priority queue contains paths to P costing 8 and Q costing 5. A new path to P costs 4. Which current entry does uniform-cost search select next?",
+        "choices": [
+          "P at 4",
+          "Q at 5",
+          "P at 8"
+        ],
+        "explanation": "Replace the cost 8 by 4, then compare the two remaining costs."
+      },
+      {
+        "prompt": "A goal is discovered at cost 9. An unprocessed path costs 6 and can reach that goal in one more edge. Which edge cost would strictly improve the goal?",
+        "choices": [
+          "2",
+          "3",
+          "4"
+        ],
+        "explanation": "The added cost must be less than 3. Adding 2 gives 8, while adding 3 only ties."
+      },
+      {
+        "prompt": "A search retains only strict cost improvements. A zero-cost loop returns to a state already reached for 5, starting from that same cost. What happens?",
+        "choices": [
+          "The return is discarded",
+          "The return is recorded at 0",
+          "The return replaces the earlier path at 5"
+        ],
+        "explanation": "The total stays at 5. Requiring a strict decrease prevents endless equal-cost returns."
+      }
+    ],
+    "review": {
+      "prompt": "A direct goal costs 4. Another path reaches X for 6, then takes an edge costing $-5$ to that goal. What does stopping at the first goal removal miss?",
+      "choices": [
+        "A route costing 1",
+        "A route costing 4",
+        "A route costing 11"
+      ],
+      "explanation": "The direct goal leaves before X. The negative step then makes $6-5=1$ possible, violating the cost assumption."
+    },
+    "diagnostic": {
+      "prompt": "A route to H costs 10 in one step. The only other route costs 3, 2 and 4 over three steps. What cost does uniform-cost search certify when it removes H?",
+      "choices": [
+        "9",
+        "10",
+        "3"
+      ],
+      "explanation": "The other route has prefixes costing 3 and 5, both selected before 10. Its full cost of 9 replaces the direct route."
+    }
+  },
+  {
+    "id": "ai-heuristic",
+    "title": "Admissible heuristics",
+    "shortTitle": "Admissibility",
+    "objective": "Prove a remaining-cost estimate is safe by relaxing a constraint, or refute it with one route.",
+    "prerequisites": [
+      "ai-ucs"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 3.6 Informed (Heuristic) Search",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch3.S6.html"
+    },
+    "definitions": [
+      {
+        "term": "Heuristic",
+        "meaning": "A quick estimate of the cheapest remaining cost from a state to a goal.",
+        "question": "What does a cost heuristic estimate at a search state?",
+        "answer": "The minimum remaining cost from that state to a goal."
+      },
+      {
+        "term": "Admissibility",
+        "meaning": "A heuristic is admissible if it never exceeds the true minimum remaining cost.",
+        "question": "What upper limit must an admissible estimate respect at every state?",
+        "answer": "The least possible remaining cost to a goal."
+      },
+      {
+        "term": "Relaxation",
+        "meaning": "A simpler problem that preserves every original solution at the same or lower cost.",
+        "question": "Why can the minimum cost of a relaxation serve as a lower bound?",
+        "answer": "Every original solution remains available at no greater cost."
+      }
+    ],
+    "introduction": "A cutting head moves across a sheet in horizontal or vertical steps. Several squares are blocked. Can an estimate that ignores all the blocks still help plan the cut?",
+    "explanation": [
+      "Use the same units for the cost spent and the cost left. Write $h(s)$ for the estimate at state $s$ and $h^*(s)$ for the true minimum remaining cost. We use nonnegative estimates. Admissibility requires $0 \\le h(s) \\le h^*(s)$ everywhere, so each goal gets zero.",
+      "Suppose one step costs one unit and changes exactly one coordinate by one square. Without blocks the exact cost is the horizontal gap plus the vertical gap. Every step closes at most one unit of gap, and moving straight along each axis attains that sum.",
+      "Removing blocks keeps every legal route available, so the simpler minimum cannot exceed the real one. A new diagonal move costing one would change the argument by allowing a single step to close two gaps.",
+      "A single feasible route cheaper than an estimate disproves admissibility. A longer route alone proves little because another route might be cheaper. If two estimates are admissible, even their larger value stays below or equal to the true minimum. Adding them can count the same work twice."
+    ],
+    "example": {
+      "prompt": "A head must move 4 squares east and 3 north. Only horizontal and vertical unit steps are legal. Obstacles force some detours. An operator has verified a 9-step route. Assess the obstacle-free estimate and a proposed estimate of 10.",
+      "steps": [
+        "Each of the four eastward steps and three northward steps costs one. They cannot overlap.",
+        "The relaxed problem supplies a floor of 7. A feasible route at 9 supplies a ceiling of 9.",
+        "Even the verified route is cheaper than 10. No exact solution is needed to reject that estimate."
+      ],
+      "trace": [
+        {
+          "instruction": "Remove the obstacles while keeping the allowed moves",
+          "label": "Relaxed minimum",
+          "result": "7",
+          "alternative": "4"
+        },
+        {
+          "instruction": "Use the verified route as a bound on the real minimum",
+          "label": "Possible range",
+          "result": "7 through 9",
+          "alternative": "9 or more"
+        },
+        {
+          "instruction": "Check the proposed estimate against the ceiling",
+          "label": "Can 10 be admissible here?",
+          "result": "No",
+          "alternative": "Yes"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A grid permits unit-cost diagonal moves. The goal is one square east and one north, with a clear diagonal. What happens to the sum-of-gaps estimate?",
+        "choices": [
+          "It overestimates by 1",
+          "It is exact",
+          "It underestimates by 1"
+        ],
+        "explanation": "The gaps sum to 2. A single diagonal move reaches the goal for 1."
+      },
+      {
+        "prompt": "At a goal with zero remaining cost, which nonnegative estimate is admissible?",
+        "choices": [
+          "0",
+          "1",
+          "The positive cost already spent"
+        ],
+        "explanation": "A goal needs no further actions, so zero is the only nonnegative lower bound."
+      },
+      {
+        "prompt": "Two admissible estimates at a state are 6 and 8. Which is the largest lower bound guaranteed by these facts alone?",
+        "choices": [
+          "8",
+          "14",
+          "6"
+        ],
+        "explanation": "The minimum must be at least 8. It could equal 8 if both estimates cover some of the same work."
+      }
+    ],
+    "review": {
+      "prompt": "An estimate of 12 is compared with one known route costing 15. What can this route establish about the estimate?",
+      "choices": [
+        "Its safety remains undecided",
+        "It must be admissible at this state",
+        "It must overestimate at this state"
+      ],
+      "explanation": "A 15-cost route permits a minimum of 15, but also one of 9. The estimate is safe in only the first case."
+    },
+    "diagnostic": {
+      "prompt": "A planner estimates time by removing all waiting requirements and finding the new minimum. Other rules and travel times stay fixed. Why is that estimate safe?",
+      "choices": [
+        "Every original schedule is still feasible",
+        "Every route now takes the same time",
+        "Waiting must have been avoidable originally"
+      ],
+      "explanation": "Removing a restriction can add faster schedules. It cannot remove a previously feasible one or increase its cost."
+    }
+  },
+  {
+    "id": "ai-astar",
+    "title": "A* and consistency",
+    "shortTitle": "A* search",
+    "objective": "Trace A* priorities, test an edge for consistency and repair an improved path to an expanded state.",
+    "prerequisites": [
+      "ai-heuristic"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 3.7.2 Multiple-Path Pruning",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch3.S7.html"
+    },
+    "definitions": [
+      {
+        "term": "A* priority",
+        "meaning": "The accumulated cost of a path plus the estimated remaining cost from its end state.",
+        "question": "What two costs form a path’s A* priority?",
+        "answer": "The cost already incurred and the estimated cost remaining."
+      },
+      {
+        "term": "Consistency",
+        "meaning": "Along each directed edge the heuristic may drop by at most the cost of the edge.",
+        "question": "How far may a consistent heuristic fall across a directed edge?",
+        "answer": "By at most the edge cost."
+      },
+      {
+        "term": "Reopening",
+        "meaning": "Putting a previously expanded state back on the frontier after finding a cheaper path to it.",
+        "question": "Which discovery can trigger reopening an expanded state in A*?",
+        "answer": "A path to it with a lower accumulated cost."
+      }
+    ],
+    "introduction": "Suppose an estimate favors a route that reaches a junction for 5 minutes. Later another route reaches it for 3. Can the planner safely ignore the improvement?",
+    "explanation": [
+      "Read A* as “A star”. Give each waiting path priority $f=g+h$, the cost so far plus the estimate from its last state. Select the smallest $f$. A zero heuristic gives uniform-cost search. Always compare arrivals at the same state by their actual cost $g$.",
+      "For an edge from $u$ to $v$ costing $c$, consistency requires $h(u) \\le c+h(v)$. The change in priority along the edge is $c+h(v)-h(u)$. Consistency makes it nonnegative. Summing these changes along a route cancels the intermediate estimates.",
+      "With zero estimates at goals, adding the edge inequalities along any route bounds its starting estimate by its cost. This proves admissibility. Now treat the change in priority as a new edge cost. A path’s new total is its old cost plus the final estimate minus the initial estimate. All paths to a fixed state get the same adjustment. Uniform-cost search with these nonnegative edge costs therefore expands each state first at its cheapest arrival.",
+      "With an admissible but inconsistent estimate, reopen on every strict improvement. In a finite graph with nonnegative costs, stop when a current goal is removed. If a cheaper solution remained, some waiting prefix on an optimal route would have $f$ at most that cheaper cost. Reopening preserves this possibility when a better prefix is found."
+    ],
+    "example": {
+      "prompt": "From S go to J for 5 or K for 2. K reaches J for 1. J reaches goal G for 4. These are all the edges. Estimates at S, J, K and G are 0, 0, 5 and 0. Trace A* with reopening.",
+      "steps": [
+        "J has priority $5+0=5$. K has priority $2+5=7$. Expanding J puts G on the frontier at cost 9.",
+        "K really is 5 from G, so its estimate is admissible. Yet the estimate drops by 5 on a step costing 1. Consistency compares the two estimates.",
+        "The route through K costs $2+1=3$. Keeping J closed at 5 would lose the improvement.",
+        "The final edge adds 4 to the improved cost 3. Without reopening, the first route costing 9 would survive."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare the two priorities after expanding S",
+          "label": "First state expanded after S",
+          "result": "J",
+          "alternative": "K"
+        },
+        {
+          "instruction": "Inspect the edge from K to J",
+          "label": "Consistency test",
+          "result": "The drop is too large",
+          "alternative": "The edge satisfies consistency"
+        },
+        {
+          "instruction": "Select K before G and extend to J",
+          "label": "New arrival at J",
+          "result": "Reopen at 3",
+          "alternative": "Discard because J was expanded"
+        },
+        {
+          "instruction": "Expand J again and remove the improved goal",
+          "label": "Returned cost",
+          "result": "7",
+          "alternative": "9"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "An A* frontier has P with cost so far 2 and estimate 8, Q with 5 and 3, and R with 9 and 0. Which is selected?",
+        "choices": [
+          "Q",
+          "P",
+          "R"
+        ],
+        "explanation": "The priorities are 10, 8 and 9 respectively. Q has the minimum despite having neither the smallest spent cost nor the smallest estimate."
+      },
+      {
+        "prompt": "A directed edge costs 3 and its destination has estimate 4. What is the largest source estimate consistent with this edge?",
+        "choices": [
+          "7",
+          "4",
+          "1"
+        ],
+        "explanation": "The estimate may fall by 3. Starting at 7 and ending at 4 uses the entire allowance."
+      },
+      {
+        "prompt": "A* reaches a goal at cost 13 while another path waits at priority 11. Estimates are admissible and goals have estimate zero. Which action preserves the guarantee of optimality?",
+        "choices": [
+          "Process the waiting path before accepting the goal",
+          "Accept the goal on discovery",
+          "Discard the path because it is unfinished"
+        ],
+        "explanation": "The path with priority 11 could still finish below 13. A goal is accepted on minimum removal."
+      }
+    ],
+    "review": {
+      "prompt": "An edge costs 2. The heuristic drops from 9 to 5 across it. How does A* priority change along that path?",
+      "choices": [
+        "It falls by 2",
+        "It rises by 2",
+        "It falls by 4"
+      ],
+      "explanation": "The spent cost increases by 2 while the estimate falls by 4. The net decrease of 2 exposes inconsistency."
+    },
+    "diagnostic": {
+      "prompt": "A* expanded X at cost 6. A later path reaches X for 4. Both can finish by the same edge costing 3. With admissible estimates, what can keeping X closed lose?",
+      "choices": [
+        "A solution costing 7 instead of 9",
+        "A solution costing 3 instead of 6",
+        "Only a tie at 9"
+      ],
+      "explanation": "The improved prefix gives $4+3=7$. An expansion only at 6 gave $6+3=9$. Admissibility alone allows this reversal."
+    }
+  },
+  {
+    "id": "ai-minimax",
+    "title": "Minimax game trees",
+    "shortTitle": "Minimax",
+    "objective": "Work backwards from terminal payoffs to choose a move against an opponent who minimizes your score.",
+    "prerequisites": [
+      "ai-state"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 14.3.1 Adversarial Games",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch14.S3.html"
+    },
+    "definitions": [
+      {
+        "term": "Game tree",
+        "meaning": "A branching record of legal moves from a starting position, with a branch for each possible move.",
+        "question": "What does one branch leaving a position in a game tree represent?",
+        "answer": "One legal move."
+      },
+      {
+        "term": "Terminal payoff",
+        "meaning": "The score for a designated player when play ends.",
+        "question": "When is a terminal payoff assigned in a game tree?",
+        "answer": "When play reaches an ending position."
+      },
+      {
+        "term": "Minimax value",
+        "meaning": "The best score the maximizing player can guarantee against a minimizing opponent in a finite deterministic game.",
+        "question": "In a two-player minimax tree, how does the minimizing player combine the scores of possible replies?",
+        "answer": "Take the lowest score for the maximizing player."
+      }
+    ],
+    "introduction": "In a tile game you choose a row. Your opponent sees your choice and leaves you one tile from that row. Is the row with the biggest prize the best choice?",
+    "explanation": [
+      "Assume play always ends, both players see every move and chance plays no role. In a zero-sum game one player’s gain is the other’s loss. Call the player seeking a high score MAX and the opponent MIN. Keep every score in MAX’s units.",
+      "Start at the root, the initial position. Each position records whose turn it is. Follow each legal move to its resulting position, called a child. A position where play ends is a leaf. Attach its payoff there.",
+      "Work from the leaves towards the root. At MIN’s turn copy the smallest child value up to the position. At MAX’s turn copy the largest. Each value now accounts for the best response at every later turn.",
+      "A row with scores 2 and 20 gives MIN a reply that holds MAX to 2. A random opponent might frequently leave 20. Minimax answers a question about a guarantee, which can differ from a prediction of typical play."
+    ],
+    "example": {
+      "prompt": "MAX chooses a row. MIN then chooses which pair in that row survives. MAX takes one tile from that pair. Red offers (2, 8) and (3, 5). Blue offers (6, 7) and (1, 6). Which row guarantees more?",
+      "steps": [
+        "MAX can always take the larger tile in the surviving pair.",
+        "MIN leaves the pair from which MAX can take only 5 at best.",
+        "The larger tiles are 7 and 6. MIN can hold MAX to 6.",
+        "Blue guarantees 6 against Red’s 5. The tile worth 8 is avoidable by MIN."
+      ],
+      "trace": [
+        {
+          "instruction": "Let MAX choose a tile from each Red pair",
+          "label": "Red pair values",
+          "result": "8 and 5",
+          "alternative": "2 and 3"
+        },
+        {
+          "instruction": "Give MIN the choice between those Red pairs",
+          "label": "Red guarantee",
+          "result": "5",
+          "alternative": "8"
+        },
+        {
+          "instruction": "Solve the two Blue pairs and then MIN’s reply",
+          "label": "Blue guarantee",
+          "result": "6",
+          "alternative": "7"
+        },
+        {
+          "instruction": "Return to the first move",
+          "label": "Best row",
+          "result": "Blue",
+          "alternative": "Red"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "MIN must choose one terminal payoff for MAX from $-4$, 1 and $-2$. What value returns to the parent?",
+        "choices": [
+          "$-4$",
+          "$-2$",
+          "1"
+        ],
+        "explanation": "MIN seeks the smallest number on MAX’s scale. A larger loss for MAX means a better result for MIN."
+      },
+      {
+        "prompt": "MAX chooses A or B, then MIN selects a score. A offers 1 or 12 and B offers 4 or 5. What can MAX guarantee?",
+        "choices": [
+          "4",
+          "12",
+          "5"
+        ],
+        "explanation": "MIN can reduce A to 1 and B to 4. MAX takes the larger guarantee."
+      },
+      {
+        "prompt": "A MIN position has one child worth 7 and one child of unknown value. What must be true of the unknown value for the position to be worth exactly 5?",
+        "choices": [
+          "It equals 5",
+          "It equals 7",
+          "It exceeds 7"
+        ],
+        "explanation": "The smaller of 7 and the unknown must be 5. Only an unknown value of 5 achieves that."
+      }
+    ],
+    "review": {
+      "prompt": "MAX can end immediately for 3 or pass to MIN. MIN can end for 2 or let MAX choose between 6 and 9. Which first move maximizes the guarantee?",
+      "choices": [
+        "End for 3",
+        "Pass for a guaranteed 9",
+        "Pass for a guaranteed 6"
+      ],
+      "explanation": "The last MAX turn would give 9, so MIN ends for 2. Taking 3 immediately beats that reply."
+    },
+    "diagnostic": {
+      "prompt": "MAX chooses between two rows. MIN picks the final score in that row. One row offers 5 or 5 and the other 5 or 50. Which is a minimax choice?",
+      "choices": [
+        "Either row",
+        "Only the row with 50",
+        "Only the row with two fives"
+      ],
+      "explanation": "MIN can hold either row to 5. The possible 50 changes the upside without changing the guarantee."
+    }
+  },
+  {
+    "id": "ai-pruning",
+    "title": "Alpha-beta pruning",
+    "shortTitle": "Alpha-beta pruning",
+    "objective": "Use inherited bounds to decide which replies can be skipped while preserving the minimax value.",
+    "prerequisites": [
+      "ai-minimax"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 14.3.1 Adversarial Games",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch14.S3.html"
+    },
+    "definitions": [
+      {
+        "term": "Alpha bound",
+        "meaning": "A lower bound from a score MAX can already secure by another choice along the current line of play.",
+        "question": "In alpha-beta search, whose available lower bound does alpha track?",
+        "answer": "The maximizing player’s lower bound."
+      },
+      {
+        "term": "Beta bound",
+        "meaning": "An upper bound from a score MIN can already enforce by another choice along the current line of play.",
+        "question": "In alpha-beta search, whose available upper bound does beta track?",
+        "answer": "The minimizing player’s upper bound."
+      },
+      {
+        "term": "Cutoff",
+        "meaning": "Stopping exploration of remaining children once their values cannot change the root’s minimax value.",
+        "question": "When can alpha-beta search cut off remaining children if only the root value matters?",
+        "answer": "When alpha is at least beta."
+      }
+    ],
+    "introduction": "MAX already has a move guaranteeing 7. On a different move MIN can reply with 4. Is there any reason to inspect MIN’s other replies just to decide the root value?",
+    "explanation": [
+      "Explore one branch fully before starting the next. Pass down two numbers, alpha $\\alpha$ and beta $\\beta$. Begin with no limits, written $-\\infty$ and $+\\infty$. Each child inherits the current limits of its parent.",
+      "At MAX, use a better child score to raise alpha. At MIN, use a lower child score to lower beta. Keep these changes local to the branch. On returning, the parent uses the result to update its own limit.",
+      "Stop examining siblings when $\\alpha \\ge \\beta$. At a MIN position, one reply worth 4 makes the final minimum at most 4. More replies could only lower that minimum. MAX can already secure 7 elsewhere, so this branch cannot improve that decision.",
+      "A cutoff can give only a bound on a skipped subtree’s value. Equality is enough to preserve the root score, but pruning ties can hide other equally good moves. Trying promising moves early often exposes more cutoffs."
+    ],
+    "example": {
+      "prompt": "MAX chooses A, B or C in that search order. MIN’s replies, inspected from left to right, give A (8, 6), B (4, 1, 9) and C (7, 10). Which leaves must the search read to get the root score?",
+      "steps": [
+        "MIN chooses 6 in A, establishing a guarantee of 6 for MAX.",
+        "A reply worth 4 makes B worth at most 4. With alpha at 6, skip 1 and 9. This does not establish that B is worth exactly 4.",
+        "The first reply in C exceeds 6. A second reply below 6 could still spoil C. The bound from B belongs only to B.",
+        "C returns the smaller of 7 and 10. MAX takes 7 after reading two leaves in A, one in B and two in C."
+      ],
+      "trace": [
+        {
+          "instruction": "Finish A and update the root",
+          "label": "Alpha after A",
+          "result": "6",
+          "alternative": "8"
+        },
+        {
+          "instruction": "Inspect the first reply in B",
+          "label": "Remaining replies to inspect in B",
+          "result": "None",
+          "alternative": "Both"
+        },
+        {
+          "instruction": "Start C with the root’s current alpha and inspect 7",
+          "label": "Read the reply worth 10?",
+          "result": "Yes",
+          "alternative": "No"
+        },
+        {
+          "instruction": "Finish C and compare the guarantees",
+          "label": "Root score",
+          "result": "7",
+          "alternative": "10"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A MIN position inherits alpha 5. Its first reply scores 5. Only the root score matters. What may the search do?",
+        "choices": [
+          "Cut off the other replies",
+          "Raise alpha to 6",
+          "Treat 5 as the exact minimum"
+        ],
+        "explanation": "The current upper bound equals alpha. Extra replies might lower this branch but cannot improve the root value."
+      },
+      {
+        "prompt": "A MAX position inherits beta 9. Its first child scores 11. What follows?",
+        "choices": [
+          "Skip the remaining children",
+          "Lower beta to 8",
+          "Search until a score below 9 appears"
+        ],
+        "explanation": "MAX can secure at least 11 here. MIN already has an option holding MAX to 9, so more children cannot help this branch win selection."
+      },
+      {
+        "prompt": "A MIN node inherits alpha 6 and has replies worth 3, 8 and 9. Which first reply allows a cutoff after just one leaf?",
+        "choices": [
+          "3",
+          "8",
+          "9"
+        ],
+        "explanation": "Only 3 brings the upper bound down to or below 6. The larger replies leave open a better branch for MAX."
+      }
+    ],
+    "review": {
+      "prompt": "An alpha-beta search cuts off a MIN node after seeing a single payoff of 2. What is known about the exact value of that node?",
+      "choices": [
+        "It is at most 2",
+        "It is exactly 2",
+        "It is at least 2"
+      ],
+      "explanation": "Unseen children could lower the minimum. The observed payoff supplies only an upper bound."
+    },
+    "diagnostic": {
+      "prompt": "MAX first completes a branch worth 4. The next MIN branch lists 8, 3 and 1 in that order. How many leaves of this second branch are inspected with alpha-beta pruning?",
+      "choices": [
+        "2",
+        "1",
+        "3"
+      ],
+      "explanation": "The 8 still permits an improvement over 4. The 3 rules it out, so the final 1 is skipped."
+    }
+  },
+  {
+    "id": "ai-conditional",
+    "title": "Conditional probability",
+    "shortTitle": "Conditional probability",
+    "objective": "Select the correct reference group to calculate a conditional probability and detect undefined cases.",
+    "prerequisites": [
+      "disc-counting"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 9.1.2 Conditional Probability",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch9.S1.html"
+    },
+    "definitions": [
+      {
+        "term": "Event",
+        "meaning": "A set of possible outcomes of an uncertain process.",
+        "question": "In a probability model, what is an event?",
+        "answer": "A set of possible outcomes."
+      },
+      {
+        "term": "Joint probability",
+        "meaning": "The probability that all specified events occur together.",
+        "question": "Which outcomes count towards the joint probability of two events?",
+        "answer": "Those belonging to both events."
+      },
+      {
+        "term": "Conditional probability",
+        "meaning": "The probability of an event after restricting attention to a given event of positive probability.",
+        "question": "Which event supplies the denominator in a conditional probability?",
+        "answer": "The event given as the condition."
+      }
+    ],
+    "introduction": "A camera flags 20 of 100 parts. Six flagged parts have scratches. What fraction of the flagged parts have scratches, and how does that differ from the fraction of all parts that are both flagged and scratched?",
+    "explanation": [
+      "A probability is a number from 0 to 1. The entire set of outcomes has probability 1. For equally likely outcomes, divide the number in the event by the total number. With unequal chances, add the probabilities of the distinct outcomes in the event.",
+      "Write $P(A)$ for the probability of event $A$. The overlap $A \\cap B$ contains the outcomes in both events. Each counts once. In the camera batch a uniformly selected part has probability $6/100$ of being both flagged and scratched.",
+      "Read $P(A \\mid B)$ as “probability of A given B”. Restrict the group to B and rescale its probability to one. For $P(B)>0$ this gives $P(A \\mid B)=P(A \\cap B)/P(B)$. Only 20 parts qualify as flagged, so the scratch rate among them is $6/20$.",
+      "Multiplying back gives $P(A \\cap B)=P(A \\mid B)P(B)$. Reversing the condition changes the reference group. If no outcomes qualify, the ratio has a zero denominator and supplies no conditional probability."
+    ],
+    "example": {
+      "prompt": "Pick one of 50 recorded signals uniformly. Twelve were faint, 15 were delayed and 6 were both. Find the joint probability and each direction of conditioning.",
+      "steps": [
+        "Six signals lie in the overlap. Joint probability uses all 50 as its denominator.",
+        "Of the 12 faint signals, 6 were delayed. Exactly half qualify.",
+        "Six of the 15 delayed signals were faint. The overlap is unchanged, but the new fraction is two fifths."
+      ],
+      "trace": [
+        {
+          "instruction": "Count signals satisfying both descriptions",
+          "label": "Joint probability",
+          "result": "$6/50$",
+          "alternative": "$27/50$"
+        },
+        {
+          "instruction": "Restrict attention to faint signals",
+          "label": "Probability of delay given faintness",
+          "result": "$6/12$",
+          "alternative": "$6/15$"
+        },
+        {
+          "instruction": "Now restrict attention to delayed signals",
+          "label": "Probability of faintness given delay",
+          "result": "$6/15$",
+          "alternative": "$6/12$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A random log entry comes from 80 equally likely entries. Of the 24 marked urgent, 9 were resolved. What is the probability of resolution given urgency?",
+        "choices": [
+          "$9/24$",
+          "$9/80$",
+          "$24/80$"
+        ],
+        "explanation": "The condition leaves 24 entries in the group. Nine of those were resolved."
+      },
+      {
+        "prompt": "A packet has probability 0.4 of arriving late. Among late packets 0.3 are damaged. What is the probability a packet is both late and damaged?",
+        "choices": [
+          "0.12",
+          "0.7",
+          "0.3"
+        ],
+        "explanation": "Take 0.3 of the probability 0.4 assigned to late packets. The product is 0.12."
+      },
+      {
+        "prompt": "A model gives a red signal probability zero. What does the conditional probability ratio give for a fault given red?",
+        "choices": [
+          "Undefined",
+          "0",
+          "1"
+        ],
+        "explanation": "The denominator is zero. No proportion within the empty group can be formed by division."
+      }
+    ],
+    "review": {
+      "prompt": "A uniformly chosen record comes from a set of 30. Of those, 18 are signed, 10 are encrypted and 6 are both. Given that it is signed, how likely is it to be unencrypted?",
+      "choices": [
+        "$12/18$",
+        "$12/30$",
+        "$4/10$"
+      ],
+      "explanation": "Of the 18 signed records, remove the 6 encrypted ones. The remaining 12 are signed only. The given condition restricts the denominator to 18."
+    },
+    "diagnostic": {
+      "prompt": "Two events overlap with probability 0.15. The first has probability 0.3 and the second 0.5. What is the probability of the first given the second?",
+      "choices": [
+        "0.3",
+        "0.5",
+        "0.15"
+      ],
+      "explanation": "Divide the overlap by the second event’s probability. The ratio $0.15/0.5$ equals 0.3."
+    }
+  },
+  {
+    "id": "ai-bayes",
+    "title": "Updating beliefs with Bayes’ rule",
+    "shortTitle": "Bayes’ rule",
+    "objective": "Use the frequency of a hidden condition and the signal rates under each possibility to update its probability.",
+    "prerequisites": [
+      "ai-conditional"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 9.1.2 Conditional Probability",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch9.S1.html"
+    },
+    "definitions": [
+      {
+        "term": "Prior",
+        "meaning": "The probability assigned to a hypothesis before incorporating the new observation.",
+        "question": "Which probability describes belief in a hypothesis before new evidence arrives?",
+        "answer": "The prior."
+      },
+      {
+        "term": "Likelihood",
+        "meaning": "For a fixed observation, the probability of that observation under a proposed hypothesis in a discrete model.",
+        "question": "Which probability gives the likelihood of a hypothesis for a discrete observation?",
+        "answer": "The probability of the observation given the hypothesis."
+      },
+      {
+        "term": "Evidence probability",
+        "meaning": "The total probability of observing the evidence across all possible underlying cases.",
+        "question": "How do you compute an observation’s probability from cases that cover every possibility without overlap?",
+        "answer": "Sum the joint probabilities of the observation with each case."
+      },
+      {
+        "term": "Posterior",
+        "meaning": "The probability assigned to a hypothesis after conditioning on the evidence.",
+        "question": "Which probability gives the posterior for a hypothesis?",
+        "answer": "The probability of the hypothesis given the evidence."
+      }
+    ],
+    "introduction": "A crack detector catches nine out of ten cracked tiles. A tile triggers an alert. Does that mean its chance of being cracked is nine in ten?",
+    "explanation": [
+      "A hypothesis is a possible explanation. Let $H$ be a hypothesis such as “the tile is cracked” and $E$ the observed alert. Imagine 1,000 tiles. If 1% have cracks, there are only 10 cracked tiles available to trigger alerts. Even a small false alert rate among the other 990 can matter.",
+      "The two cases $H$ and its opposite $\\neg H$ cover everything without overlap. Multiply the probability of each case by its own alert rate. This gives two joint probabilities. Add them to obtain $P(E)$.",
+      "The overlap of cracks and alerts can be computed in either order. Equating those products and dividing by $P(E)>0$ yields Bayes’ rule, $P(H \\mid E)=P(E \\mid H)P(H)/P(E)$. The numerator counts the true alerts as a share of all cases. Division makes the reference group all alerts.",
+      "For another observation, use the updated probabilities and rates appropriate after the first observation. Repeating the very same report gives no fresh evidence. Treating copies as independent measurements can exaggerate confidence."
+    ],
+    "example": {
+      "prompt": "In a batch of 1,000 tiles, 10 are cracked. The detector flags 90% of cracked tiles and 10% of intact tiles. Choose one flagged tile uniformly. What is the probability of a crack?",
+      "steps": [
+        "The cracked group contains 10 tiles. Nine tenths of that group gives 9.",
+        "The intact group has 990 tiles. A tenth of 990 is 99.",
+        "There are 108 alerts, of which 9 come from cracked tiles. The large intact group supplies most alerts despite its lower alert rate."
+      ],
+      "trace": [
+        {
+          "instruction": "Count flagged tiles in the cracked group",
+          "label": "True alerts",
+          "result": "9",
+          "alternative": "90"
+        },
+        {
+          "instruction": "Apply the other alert rate to the remaining tiles",
+          "label": "False alerts",
+          "result": "99",
+          "alternative": "100"
+        },
+        {
+          "instruction": "Restrict the sample to all flagged tiles",
+          "label": "Probability of a crack",
+          "result": "$9/108=1/12$",
+          "alternative": "$9/10$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A machine fails on 20% of runs. A signal occurs on half the failures and one eighth of successful runs. Given the signal, how likely is failure?",
+        "choices": [
+          "50%",
+          "20%",
+          "80%"
+        ],
+        "explanation": "Out of 100 representative runs, 10 failing and 10 successful runs produce the signal. Half the signals accompany failure."
+      },
+      {
+        "prompt": "A hidden switch is on with probability 0.3. A pulse occurs with probability 0.6 under either setting. What is the probability of on after a pulse?",
+        "choices": [
+          "0.3",
+          "0.6",
+          "0.18"
+        ],
+        "explanation": "The joint probability is $0.3 \\times 0.6=0.18$. Dividing by the pulse probability 0.6 returns 0.3. Both settings explain pulses equally well."
+      },
+      {
+        "prompt": "A filter flags 4 out of 5 faulty records. Which extra information allows the fault probability given a flag to be calculated?",
+        "choices": [
+          "The fault frequency and flag rate among sound records",
+          "Only the total number of records",
+          "Only the miss rate among faulty records"
+        ],
+        "explanation": "The given rate tells how faults yield flags. The two missing rates determine how many flagged records come from each group."
+      }
+    ],
+    "review": {
+      "prompt": "Three equally likely sources emit a beep with probabilities 0.1, 0.3 and 0.6 respectively. A beep occurs. What is the probability it came from the second source?",
+      "choices": [
+        "0.3",
+        "0.1",
+        "One third"
+      ],
+      "explanation": "The joint weights are each rate divided by 3. Their sum is one third. The second weight, 0.1, divided by one third gives 0.3."
+    },
+    "diagnostic": {
+      "prompt": "An alert raises the probability of a leak from 0.1 to 0.4. The same alert is displayed again by a mirror screen that always copies the first. What is the revised probability?",
+      "choices": [
+        "0.4",
+        "0.8",
+        "0.1"
+      ],
+      "explanation": "Once the first alert is known, the copy is certain with or without a leak. The copy leaves the updated probability unchanged."
+    }
+  },
+  {
+    "id": "ai-utility",
+    "title": "Expected utility",
+    "shortTitle": "Expected utility",
+    "objective": "Choose an action by weighting its outcome scores by their probabilities and locate a decision threshold.",
+    "prerequisites": [
+      "ai-agent",
+      "ai-conditional"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 12.2 One-Off Decisions",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch12.S2.html"
+    },
+    "definitions": [
+      {
+        "term": "Utility",
+        "meaning": "A numerical score expressing preference for an outcome on a scale suitable for decisions under uncertainty.",
+        "question": "What does a utility score represent in a decision under uncertainty?",
+        "answer": "The decision maker’s preference for an outcome on a numerical scale."
+      },
+      {
+        "term": "Expected utility",
+        "meaning": "The probability-weighted mean of the possible outcome utilities for an action.",
+        "question": "What supplies each outcome’s weight in the expected utility of an action?",
+        "answer": "Its probability under that action."
+      },
+      {
+        "term": "Optimal action",
+        "meaning": "An available action with the highest expected utility under the current information.",
+        "question": "Under the expected utility rule, what makes an available action optimal?",
+        "answer": "It attains the largest expected utility."
+      }
+    ],
+    "introduction": "An orchard controller can start a heater tonight. Running it always costs a little. Leaving it off saves energy but risks a heavy frost loss. How likely must frost be to justify heating?",
+    "explanation": [
+      "Specify the outcomes the agent cares about. Assign utility points so larger values mean better outcomes. A loss can have negative utility. The scale must describe tradeoffs under risk. Ranking outcomes first, second and third alone gives no size for the gaps.",
+      "For a fixed action, multiply each possible utility by its probability and add the contributions. Include all distinct cases once. Their probabilities must sum to 1. Compare the totals across actions, using the information available when the decision is made.",
+      "If a loss of 30 points occurs with probability $p$ and otherwise the score is zero, the expected utility is $-30p$. A sure loss of 6 points ties it when $30p=6$, or $p=0.2$. Above that probability the sure loss is preferable.",
+      "An expected score need never occur in one trial. An action can be optimal given the evidence and still turn out badly. If an observation changes the probabilities, calculate again using the new conditional probabilities."
+    ],
+    "example": {
+      "prompt": "A heater prevents all frost damage for a fixed cost of 8 utility points. Without heating, frost costs 40 points and a mild night costs nothing. The chance of frost tonight is 30%. Decide whether to heat and find the tie probability.",
+      "steps": [
+        "The cost applies every night the heater runs. Both weather cases give the same utility of negative 8.",
+        "Only frost causes damage, so the total is $0.3(-40)+0.7(0)=-12$.",
+        "A loss of 8 points is preferable to an expected loss of 12. Heating improves expected utility by 4.",
+        "Set $40p=8$. Dividing both sides by 40 gives $p=0.2$. Below that chance the energy saving outweighs the risk."
+      ],
+      "trace": [
+        {
+          "instruction": "Score heating in both weather cases",
+          "label": "Expected utility of heating",
+          "result": "$-8$",
+          "alternative": "$-2.4$"
+        },
+        {
+          "instruction": "Weight the outcomes of leaving the heater off",
+          "label": "Expected utility without heat",
+          "result": "$-12$",
+          "alternative": "$-28$"
+        },
+        {
+          "instruction": "Compare the two totals",
+          "label": "Best action tonight",
+          "result": "Heat",
+          "alternative": "Leave off"
+        },
+        {
+          "instruction": "Vary the probability of frost until the decision ties",
+          "label": "Tie probability",
+          "result": "20%",
+          "alternative": "30%"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A sensor can send now for 4 utility points or wait for a 50% chance of 12 points and otherwise lose 2 points. Which action has higher expected utility?",
+        "choices": [
+          "Wait",
+          "Send now",
+          "They tie"
+        ],
+        "explanation": "Waiting gives $0.5(12)+0.5(-2)=5$, one point more than sending now."
+      },
+      {
+        "prompt": "A gamble gives utility 15 on success and 0 otherwise. A safe action gives utility 6. At what success probability do they tie?",
+        "choices": [
+          "0.4",
+          "0.6",
+          "0.9"
+        ],
+        "explanation": "Equating $15p$ with 6 gives $p=6/15=0.4$."
+      },
+      {
+        "prompt": "Two actions have expected utilities $-3$ and $-7$. Only these actions are available. Which choice maximizes expected utility?",
+        "choices": [
+          "The action worth $-3$",
+          "The action worth $-7$",
+          "Neither, since both are negative"
+        ],
+        "explanation": "The larger score is negative 3. The decision rule compares available actions even when every option entails a loss."
+      }
+    ],
+    "review": {
+      "prompt": "A job pays 10 utility points with probability 0.8 and zero otherwise. Starting it always costs 3 utility points. What is its expected utility after that cost?",
+      "choices": [
+        "5",
+        "5.6",
+        "8"
+      ],
+      "explanation": "The expected gross score is 8. The fixed cost applies even on failure, so subtract all 3 points."
+    },
+    "diagnostic": {
+      "prompt": "An agent takes an action yielding either 0 or 20 utility points with equal probability. Which statement about its expected utility is correct?",
+      "choices": [
+        "It is 10 even though no outcome pays 10",
+        "It must be one of the two possible scores",
+        "It is 20 because that score is attainable"
+      ],
+      "explanation": "Half of zero plus half of 20 gives 10. The probability-weighted mean can lie between the possible scores."
+    }
+  },
+  {
+    "id": "ai-information",
+    "title": "The value of information",
+    "shortTitle": "Value of information",
+    "objective": "Price a signal before seeing it by comparing the best contingent plan with the best uninformed action.",
+    "prerequisites": [
+      "ai-bayes",
+      "ai-utility"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Poole & Mackworth · Artificial Intelligence, 3rd ed. · 12.4 The Value of Information and Control",
+      "url": "https://artint.info/3e/html/ArtInt3e.Ch12.S4.html"
+    },
+    "definitions": [
+      {
+        "term": "Contingent plan",
+        "meaning": "A rule that specifies which action to take for each possible observation.",
+        "question": "What does a contingent plan assign to each possible observation?",
+        "answer": "An action."
+      },
+      {
+        "term": "Value of information",
+        "meaning": "The gain in optimal expected utility from seeing a signal before acting, before any fee.",
+        "question": "Which baseline is subtracted when calculating the value of a signal?",
+        "answer": "The best expected utility available without the signal."
+      },
+      {
+        "term": "Perfect information",
+        "meaning": "An observation that reveals the uncertain quantity of interest without error before the decision.",
+        "question": "What uncertainty remains about a quantity after receiving perfect information about it?",
+        "answer": "None."
+      }
+    ],
+    "introduction": "A forecast can change whether an orchard runs its heater. Before seeing any report, how much is access to that forecast worth?",
+    "explanation": [
+      "First choose the best fixed action under current probabilities. Record its expected utility. This is what the agent can already achieve for free.",
+      "For each possible signal with positive probability, update beliefs and choose the best action for that signal. Average these optimized scores using the probabilities of the signals themselves. The result is the expected utility of following the contingent plan.",
+      "Subtract the best fixed score to get the value of information. An optional signal that changes no costs or available actions cannot have negative value before fees. The agent can always ignore it. If one fixed action stays optimal for every signal, the gain is zero.",
+      "Perfect information about the underlying outcome gives an upper limit for signals that only provide clues about it. With a fixed fee measured in utility points, subtract that fee once to find the net gain. A report arriving after an irreversible choice cannot improve that choice."
+    ],
+    "example": {
+      "prompt": "Frost occurs on 1 night in 4. Heating always costs 6 points and prevents damage. Without heat, frost costs 20 points and mild weather costs zero. An advance warning occurs on 80% of frosty nights and 20% of mild nights. What is the most the controller should pay for this forecast in utility points?",
+      "steps": [
+        "Leaving heat off gives $0.25(-20)=-5$. Heating always gives $-6$, so the best fixed choice is off.",
+        "Warnings cover 20 of the 25 frosty nights and 15 of the 75 mild nights. Of the 35 warned nights, 20 have frost.",
+        "Without heat the average warned loss is $20(20/35)>6$. The 65 quiet nights include 5 frosts, giving $20(5/65)<6$.",
+        "Across 100 nights the controller pays $35(6)=210$ for heat and $5(20)=100$ for missed frosts. The total loss averages 3.1 points per night.",
+        "The improvement is $-3.1-(-5)=1.9$. A fee of 1.9 exactly uses up the gain. Comparing with heating every night would overstate the value."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare the two fixed actions before seeing a report",
+          "label": "Best expected utility without the report",
+          "result": "$-5$",
+          "alternative": "$-6$"
+        },
+        {
+          "instruction": "Use 100 representative nights to count warnings",
+          "label": "Frost probability given a warning",
+          "result": "$20/35$",
+          "alternative": "$20/25$"
+        },
+        {
+          "instruction": "Compare the conditional loss without heat to 6 in each group",
+          "label": "Best plan",
+          "result": "Heat only on warning",
+          "alternative": "Heat on every night"
+        },
+        {
+          "instruction": "Average the costs of following this plan",
+          "label": "Expected utility with a free forecast",
+          "result": "$-3.1$",
+          "alternative": "$-2.1$"
+        },
+        {
+          "instruction": "Compare with the best fixed action",
+          "label": "Break-even fee per night",
+          "result": "1.9 points",
+          "alternative": "2.9 points"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A free signal changes the probability of damage, but sheltering remains optimal for every report and without a report. What is the signal worth for this decision?",
+        "choices": [
+          "0 utility points",
+          "The expected damage",
+          "The cost of sheltering"
+        ],
+        "explanation": "The same fixed choice already achieves every conditional optimum. The signal cannot improve the plan."
+      },
+      {
+        "prompt": "Red occurs with probability 0.2 and blue with 0.8. The best conditional utility is 15 after red and 5 after blue. The best fixed action is worth 6. What is the signal worth before fees?",
+        "choices": [
+          "1 point",
+          "7 points",
+          "4 points"
+        ],
+        "explanation": "The optimized mean is $0.2(15)+0.8(5)=7$. Subtracting the fixed score of 6 leaves 1."
+      },
+      {
+        "prompt": "A signal increases the best expected utility from 8 to 11 before fees. Access costs 4 utility points. What is the net gain from buying it?",
+        "choices": [
+          "$-1$ point",
+          "3 points",
+          "7 points"
+        ],
+        "explanation": "The improvement is 3. The fee consumes 4, leaving a net loss of 1 point relative to declining."
+      }
+    ],
+    "review": {
+      "prompt": "A fair hidden coin is heads or tails. A correct guess earns 10 utility points and a wrong guess earns zero. How much is perfect information before guessing worth?",
+      "choices": [
+        "5 points",
+        "10 points",
+        "0 points"
+      ],
+      "explanation": "A fixed guess already averages 5. Knowing the face ensures 10. The gain is the difference of 5."
+    },
+    "diagnostic": {
+      "prompt": "A machine can lock in 4 utility points or choose a risky job worth 12 in good conditions and zero otherwise. Good conditions occur one quarter of the time. What is perfect advance information worth?",
+      "choices": [
+        "2 points",
+        "6 points",
+        "3 points"
+      ],
+      "explanation": "The risky job averages 3, so take 4 without information. With information choose 12 in good conditions and 4 otherwise. The new average is 6, a gain of 2."
+    }
+  }
+]

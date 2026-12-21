@@ -290,6 +290,7 @@ function reveal(node: HTMLElement, el: HTMLElement, force: boolean) {
 watch([() => props.selectedId, columns, mode], () => revealSelection(), { flush: 'post' })
 onMounted(() => {
   if (viewport.value && typeof ResizeObserver !== 'undefined') {
+    let firstMeasurement = true
     observer = new ResizeObserver(([entry]) => {
       if (!entry) return
       navigatorBar.value?.update()
@@ -310,11 +311,12 @@ onMounted(() => {
       }
       nextTick(() => {
         navigatorBar.value?.update()
-        revealSelection()
+        // The estimated lane width can leave one branch clipped on a phone.
+        revealSelection(firstMeasurement)
+        firstMeasurement = false
       })
     })
     observer.observe(viewport.value)
-    revealSelection()
   }
   for (const name of ['gesturestart', 'gesturechange', 'gestureend'])
     viewport.value?.addEventListener(name, stopBrowserGesture, { passive: false })
@@ -857,6 +859,18 @@ onUnmounted(() => {
 .graph-node[data-subject='computer-science'] {
   --ink: #534997;
   --paper: #e6e2fc;
+}
+.graph-node[data-subject='machine-learning'] {
+  --ink: #075865;
+  --paper: #cff3f1;
+}
+.graph-node[data-subject='artificial-intelligence'] {
+  --ink: #944016;
+  --paper: #ffe4cf;
+}
+.graph-node[data-subject='school-math'] {
+  --ink: #744605;
+  --paper: #fff1be;
 }
 .graph-node[data-subject='calculus'] {
   --ink: #5944aa;

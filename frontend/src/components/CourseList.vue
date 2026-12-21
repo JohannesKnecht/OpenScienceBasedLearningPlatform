@@ -274,6 +274,15 @@ progress::-moz-progress-bar {
 .subject[data-course='computer-science'] {
   background: #e8e4ff;
 }
+.subject[data-course='machine-learning'] {
+  background: #cff3f1;
+}
+.subject[data-course='artificial-intelligence'] {
+  background: #ffe4cf;
+}
+.subject[data-course='school-math'] {
+  background: #fff1be;
+}
 .subject[data-course='chemistry'],
 .subject[data-course='engineering-math'] {
   background: #ffebcc;

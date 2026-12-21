@@ -1278,5 +1278,182 @@
         ]
       }
     ]
+  },
+  "machine-learning": {
+    "entry": "Start with school arithmetic, fractions, powers, inequalities and basic algebra. The linked lessons cover vectors, sample spread and derivatives. No programming is required. Work with small labeled datasets, one-weight regression and two-class decisions.",
+    "glossary": "intro/ml-concepts.json",
+    "challenges": [
+      {
+        "title": "Can one unlabeled tone change a prediction?",
+        "task": "A tuner uses frequency in hertz and duration in seconds. Its training set contains flute tones $(310,5)$ and $(210,9)$ and reed tones $(340,14)$ and $(340,20)$. Classify $(300,12)$ by its single nearest neighbor, first in raw coordinates and then after standardization.\n\nA later recording $(300,30)$ slips into the calculation of both sample standard deviations and means. Only the original four tones can vote. Can this change the answer even though the tuner never sees the new label? Demonstrate the effect and explain how to prevent it.",
+        "targets": {
+          "ml-scale": [
+            "ml-neighbors",
+            "ml-split",
+            "measure-spread"
+          ]
+        },
+        "checks": [
+          "In the order given, the raw squared distances are $149$, $8109$, $1604$ and $1664$. The closest tone is the first flute. A difference of one hertz counts as much here as a difference of one second.",
+          "The training means are $300$ and $12$. The sums of squared deviations are $11400$ and $126$. Divide by $3$ to obtain the squared sample standard deviations $3800$ and $42$.",
+          "Subtracting the same mean from both values leaves their difference unchanged. For differences $a$ in frequency and $b$ in duration, compare $$\\frac{a^2}{3800}+\\frac{b^2}{42}.$$ The four results round to $1.193$, $2.346$, $0.516$ and $1.945$. The first reed wins.",
+          "With the extra tone the means become $300$ and $15.6$. The new squared spreads are $2850$ and $96.3$. Now the squared distances round to $0.544$, $2.936$, $0.603$ and $1.226$. The first flute wins again.",
+          "The long tone makes a duration difference count less. This is data leakage through the features alone. Fit the scale on the training set and keep it fixed when new recordings arrive."
+        ]
+      },
+      {
+        "title": "Which fitting rule changed when the file doubled?",
+        "task": "A feeder predicts grams dispensed from the motor time in seconds using $\\hat y=wx$. Its training pairs are $(1,2)$ and $(3,6)$. Two programs both add $5w^2$ to the fitting objective. One uses the mean of the squared errors and one uses their sum.\n\nA file import writes each pair twice. After refitting, one program reports $w=1$ and the other reports $w=1.6$. Identify each program and recover both original fits. How should the program using a sum set its penalty to match the one using a mean for any file of $n$ rows?",
+        "targets": {
+          "ml-penalty": [
+            "ml-descent",
+            "ml-loss",
+            "ml-linear"
+          ]
+        },
+        "checks": [
+          "The squared errors are $(w-2)^2$ and $9(w-2)^2$. Duplicating both rows leaves their mean at $5(w-2)^2$. Add the ridge penalty and complete the square. $$5(w-2)^2+5w^2=10(w-1)^2+10.$$ The mean gives $w=1$ on both files.",
+          "For the sum, write the objective as $a(w-2)^2+5w^2$. Its gradient is $2a(w-2)+10w$. The coefficient of $w^2$ is positive, so the unique minimum occurs at $$w=\\frac{2a}{a+5}.$$",
+          "The original sum has $a=10$, giving $w=\\frac{4}{3}$. Duplication gives $a=20$ and $w=1.6$. Each error now counts twice while the penalty still counts once.",
+          "For $n>0$, multiply the entire mean objective by $n$. This preserves every minimizer and gives a sum with penalty $5nw^2$. On the doubled file, $20w^2$ restores the fit $w=1$."
+        ]
+      },
+      {
+        "title": "When should the calibration stop?",
+        "task": "A belt sensor predicts the change in load from a signed voltage change using $\\hat y=wx$. The training pairs are $(1,3)$, $(2,3)$ and $(-1,-3)$. Starting at $w_0=0$, a program takes gradient steps on the full mean squared error with a fixed learning rate. Its first update gives $w_1=3$.\n\nRecover the rate. A separate validation pair is $(2,3.2)$. Which step, among all steps including the start, minimizes the validation error squared? Prove no later step wins, even if training improves.\n\nA new sensor reports every input multiplied by $10$. Still starting at zero, change only the learning rate to recover every old prediction. State how to check the selected model on fresh data.",
+        "targets": {
+          "ml-validation": [
+            "ml-split",
+            "ml-descent",
+            "ml-loss"
+          ]
+        },
+        "checks": [
+          "Average the three squared errors. $$L(w)=2w^2-8w+9=2(w-2)^2+1.$$ The gradient at zero is $-8$. A first step of $3$ requires a learning rate $\\eta=\\frac{3}{8}$.",
+          "Each step subtracts $\\frac{3}{8}\\cdot4(w-2)$ from $w$. Thus $$w_{k+1}-2=-\\tfrac12(w_k-2).$$ Every step halves the distance to $2$ and flips its sign. The excess training loss $L-1$ falls by a factor of four.",
+          "The first three weights are $0$, $3$ and $1.5$. On the validation pair they predict $0$, $6$ and $3$. Step $2$ gives the smallest squared error so far, $(3-3.2)^2=0.04$.",
+          "From step $3$ onward the distance to $2$ is at most $0.25$. Every such prediction is at least $3.5$. The squared error is at least $0.09$, so step $2$ wins over the entire run.",
+          "At the matching weight $w/10$, the new predictions coincide with the old ones. Each gradient term $2x(wx-y)$ grows by a factor of $10$. The weight update must shrink by $10$, so use $$\\eta'=\\frac{\\eta}{100}=\\frac{3}{800}.$$ Starting at zero, this preserves the matching weights after every step.",
+          "Fix the step count and the input units before evaluating once on an untouched test set. Using the same validation pair to choose and report the best step can give an optimistic estimate."
+        ]
+      },
+      {
+        "title": "Which tiles should the inspector flag?",
+        "task": "A camera gives each tile a high, medium or low crack score. Flagged tiles go to an inspector. Missing a crack costs $4$ units. Flagging a sound tile costs $1$. Correct decisions cost zero.\n\nIn validation, the counts in high, medium, low order are $(12,7,1)$ for cracked tiles and $(1,7,12)$ for sound tiles. Treat each row's proportions as exact within its class on future runs. The fraction $p$ of tiles with cracks can be anywhere in $[0.10,0.30]$.\n\nRule $H$ flags high scores. Rule $M$ flags high and medium scores. The factory wants to minimize the largest possible expected cost per tile.",
+        "targets": {
+          "ml-threshold": [
+            "ml-rates",
+            "ml-counts",
+            "ml-validation",
+            "ml-split"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "The camera saved several frames per tile. The factory expects entirely new kiln runs. Design a split to compare rules and test the chosen policy. Specify what counts as one prediction. Why could a random split of frames exaggerate performance?",
+            "solution": "Reserve whole runs for training, validation and testing. If predicting later runs, keep the latest runs for testing. Fix a rule such as using the first frame of each tile. Fit on training runs, choose the policy on validation runs and assess it once on untouched test runs. Count each tile once. A frame split can put near copies of one tile on both sides, or reward recognizing a run's lighting."
+          },
+          {
+            "prompt": "Derive the expected costs of $H$ and $M$ from the two rows. Where do they tie? Compare their worst costs with those of always flagging and never flagging.",
+            "solution": "Rule $H$ misses $8$ of $20$ cracks and flags $1$ of $20$ sound tiles. Thus $$C_H=4p\\frac{8}{20}+(1-p)\\frac{1}{20}$$ equals $0.05+1.55p$. Rule $M$ misses $1$ crack and flags $8$ sound tiles per respective group of $20$, giving $C_M=0.40-0.20p$. They tie at $p=0.20$. Each cost is linear. The largest cost for $H$ is $0.515$ at $0.30$, and for $M$ it is $0.38$ at $0.10$. Always flagging costs $1-p$ and never flagging costs $4p$, with maxima $0.90$ and $1.20$. Choose $M$ among fixed thresholds."
+          },
+          {
+            "prompt": "A manager proposes choosing between $H$ and $M$ by accuracy. Use a batch of $200$ tiles with $60$ cracks and the stated proportions to test whether higher accuracy implies lower cost.",
+            "solution": "Among $60$ cracks and $140$ sound tiles, $H$ misses $24$ and raises $7$ false alarms. Its accuracy is $\\frac{169}{200}$ and its total cost is $4\\cdot24+7=103$. Rule $M$ misses $3$ and raises $56$ false alarms. Its accuracy is $\\frac{141}{200}$ and its cost is $4\\cdot3+56=68$. The more accurate rule costs more because each miss counts four times as much as a false alarm."
+          },
+          {
+            "prompt": "Now allow any rule that flags with a fixed probability for each score. High and low scores can still receive definite decisions. Find a rule with the same expected cost for every allowed $p$. Prove that no randomized rule using only the score can have a smaller worst cost. Try bounding all rules at $p=0.20$.",
+            "solution": "Flag high, pass low and flag a fraction $q$ of medium scores at random. Relative to $H$, this avoids a miss for a fraction $7q/20$ of cracks and adds a false alarm for the same fraction of sound tiles. The cost is $$C_H+\\frac{7q}{20}(1-5p).$$ Set the coefficient of $p$ to zero. This gives $q=\\frac{31}{35}$ and constant cost $0.36$. To prove optimality, take $100$ tiles at $p=0.20$. For high scores, flagging all costs $4$ and passing all costs $48$. For medium scores the two costs are both $28$. For low scores they are $48$ and $4$. Randomizing within a score averages its two costs, so the total is at least $4+28+4=36$. Every rule must face this possible prevalence. Our rule attains the bound everywhere."
+          }
+        ]
+      }
+    ]
+  },
+  "artificial-intelligence": {
+    "entry": "Use fractions, signed numbers and simple linear inequalities. The linked lessons supply counting, logic and graph traversal. This introduction covers finite search, two-player games and decisions under uncertainty. It assumes no prior AI or probability and leaves machine learning for later.",
+    "glossary": "intro/ai-concepts.json",
+    "challenges": [
+      {
+        "title": "When is the cheaper ticket a mistake?",
+        "task": "A journey planner starts at $R$ with one unused pass. A direct train to $M$ costs $8$ credits and accepts no pass. The only other route runs through $C$. The fares on $R\\to C$ and $C\\to M$ are $5$ and $9$ credits. Spending the pass on one leg reduces its fare to $2$ or $1$ respectively.\n\nThe planner keeps only the cheapest arrival at each station. What does it return? Repair its state description and trace uniform-cost search. Give a sufficient cost condition for safely discarding an arrival without the pass.",
+        "targets": {
+          "ai-ucs": [
+            "ai-state",
+            "ai-frontier",
+            "cs-bfs"
+          ]
+        },
+        "checks": [
+          "The planner keeps the $2$-credit arrival at $C$ and discards the $5$-credit arrival. The pass is spent, so continuing costs a total of $2+9=11$. The planner chooses the direct train for $8$ credits.",
+          "Use $(s,b)$, where $s$ is the station and $b=1$ means the pass remains. Paying full fare preserves $b$. Spending the pass requires $b=1$ and sets it to $0$. Either value at $M$ satisfies the goal.",
+          "From $(R,1)$ the frontier holds $(C,0)$ at $2$, $(C,1)$ at $5$ and $(M,1)$ at $8$. The first expansion at $C$ adds $(M,0)$ at $11$. The second improves that entry to $5+1=6$. Removing it next gives the cheapest trip.",
+          "At the same station, an unused pass and an equal or lower cost justify discarding the spent arrival. Every remaining trip available without the pass can be taken at the same fares by leaving the pass unused."
+        ]
+      },
+      {
+        "title": "Can pruning hide a tie?",
+        "task": "MAX chooses a row. MIN sees it and selects one of its three scores for MAX. The rows in search order are $A=(8,6,9)$, $B=(5,12,10)$ and $C=(6,11,x)$, where $x$ is any real score.\n\nTrace alpha-beta search from left to right with no initial bounds. Allow a cutoff on equality. Which scores does it read? Give the root value and one optimal move. Can this trace identify all ties? Prove that no reordering lets ordinary alpha-beta read fewer scores to find the value.",
+        "targets": {
+          "ai-pruning": [
+            "ai-minimax",
+            "ai-state"
+          ]
+        },
+        "checks": [
+          "Read $8,6,9$ in $A$. MIN can hold MAX to $6$, so MAX can secure $6$ by choosing $A$. This sets $\\alpha=6$ at the root.",
+          "The first score in $B$ gives $\\beta=5$. The first in $C$ gives $\\beta=6$. Each satisfies $\\beta\\le\\alpha$, so skip the last two replies in each row. Five readings establish the root value $6$ and the optimal move $A$.",
+          "The bound on $C$ permits a tie. With $x=4$ the row is worth $4$, while with $x=8$ it is worth $6$. Both produce the same trace. To list all optimal moves here, check the remaining replies in $C$.",
+          "Whichever row comes first, MIN must read all three scores because MAX has no lower bound yet. Each other row needs at least one reading to bound its minimum. The trace attains the lower bound of $3+1+1=5$."
+        ]
+      },
+      {
+        "title": "When must A* reopen a state?",
+        "task": "A print shop needs to switch its press from setup $S$ to setup $G$. The only allowed changes, labelled with their duration in minutes, are $S\\xrightarrow{4}A$, $S\\xrightarrow{1}B$, $B\\xrightarrow{1}A$ and $A\\xrightarrow{4}G$. The heuristic is zero except for $h(B)=k$ minutes, with $k\\ge0$.\n\nThe shop’s A* planner updates a setup on the frontier if a cheaper path appears. Once it expands a setup, it ignores later arrivals. It breaks ties in favour of $A$ and stops when it removes $G$.\n\nFind the admissible and consistent ranges of $k$. For exactly which admissible values does the planner return a slower sequence? Trace the repair by reopening at $k=4$. Keeping $k=4$, what changes to $h(A)$ alone would restore consistency?",
+        "targets": {
+          "ai-astar": [
+            "ai-heuristic",
+            "ai-ucs",
+            "ai-frontier"
+          ]
+        },
+        "checks": [
+          "The two complete trips take $4+4=8$ and $1+1+4=6$ minutes. From $B$ the remaining cost is $1+4=5$, so admissibility requires and allows $0\\le k\\le5$.",
+          "Only $B\\to A$ can violate consistency. It requires $k\\le1+h(A)=1$, giving $0\\le k\\le1$.",
+          "After $S$, the priorities are $f(A)=4$ and $f(B)=1+k$. If $k<3$, expanding $B$ first improves the cost at $A$ to $2$, giving $6$ at $G$. For $3\\le k\\le5$, the tie rule or a lower priority number selects $A$ first. The planner ignores the later improvement and returns $8$ minutes. Even some inconsistent estimates work on this graph.",
+          "With $k=4$, remove $S,A,B$ in that order. The new path to $A$ costs $2$ instead of $4$. Reopen $A$ and expand it again to reduce the cost at $G$ from $8$ to $6$. Remove $G$ next.",
+          "On $B\\to A$, require $4\\le1+h(A)$. On $A\\to G$, require $h(A)\\le4$. Both changes from $S$ satisfy consistency automatically. Thus every value in $3\\le h(A)\\le4$ minutes works."
+        ]
+      },
+      {
+        "title": "Should a telescope buy a sky report?",
+        "task": "A telescope must choose one exposure. A survey earns $2$ points in any sky. A deep exposure earns $14$ points in clear sky and $-6$ in haze. The controller maximizes expected points. It learns the true sky only after committing. Its prior probability of clear sky is $p=\\frac14$.\n\nBefore choosing, it may pay $\\frac12$ point for one report. The report says bright with probability $\\frac34$ in clear sky and $\\frac14$ in haze. Otherwise it says dim. The report cannot change the sky.",
+        "targets": {
+          "ai-information": [
+            "ai-utility",
+            "ai-bayes",
+            "ai-conditional",
+            "disc-counting"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Sketch the decisions in time order. If the current probability of clear sky is $q$, when should the controller choose a deep exposure? Predict the choice without a report and explain which report could change it.",
+            "solution": "First decide whether to pay. If the controller pays, it sees bright or dim before choosing an exposure. In either case it learns the true sky only after committing. Deep earns $$14q-6(1-q)=20q-6$$ in expectation. This beats $2$ when $q>\\frac25$ and ties at $\\frac25$. At $\\frac14$ choose the survey. Only bright favours clear sky and could raise the probability past the threshold."
+          },
+          {
+            "prompt": "Find the probability of clear sky after each report. Choose an exposure for each, then compare the best expected scores with and without buying. What price makes buying and skipping equally good?",
+            "solution": "Imagine $16$ nights in the given proportions. Of $4$ clear nights, $3$ are bright. Of $12$ hazy nights, $3$ are bright. The clear fractions are $\\frac36=\\frac12$ after bright and $\\frac1{10}$ after dim. Deep then averages $4$ and $-4$ respectively. Choose deep on bright and survey on dim. Before the fee this earns $$\\frac6{16}\\cdot4+\\frac{10}{16}\\cdot2=\\frac{11}4.$$ Paying leaves $\\frac94$ points. Without a report, deep averages $-1$ and survey earns $2$. Buy at the quoted price. The break-even fee is $\\frac{11}4-2=\\frac34$ point."
+          },
+          {
+            "prompt": "On another night $p=\\frac1{10}$. Two free displays both say bright. A fair coin, independent of the sky and first report, makes the second display either copy the first or use a fresh report with the stated rates for that sky. Does treating both reports as fresh change the decision? Show the two calculations.",
+            "solution": "Let $r$ be the bright rate for a given sky. Two fresh reports would both be bright with probability $r^2$. The clear and hazy likelihoods would be $\\frac9{16}$ and $\\frac1{16}$. Weight the two likelihoods by the prior probabilities, in the ratio $1$ to $9$. The clear probability would be $\\frac9{9+9}=\\frac12$, favouring deep at $4$ points. With copying, the chance of two bright readings is $$\\frac12r+\\frac12r^2.$$ This gives $\\frac{21}{32}$ and $\\frac5{32}$. Now the clear probability is $\\frac{21}{21+45}=\\frac7{22}$. Deep averages $\\frac4{11}$ point, so choose the survey."
+          },
+          {
+            "prompt": "Return to one report at the original price. Find every prior $0\\le p\\le1$ for which buying strictly improves the expected score. Prove that no other use of the report extends your range, and check its endpoints.",
+            "solution": "Plans that always choose the same exposure lose the fee. Consider deep on bright and survey on dim. Before paying, this averages $11$ in clear sky and $0$ in haze. Reversing the choices averages $5$ in clear sky and $-4$ in haze, worse in both. Fixed exposures earn $2$ or $20p-6$ without payment. Buying helps exactly when $$11p-\\frac12>2$$ and $$11p-\\frac12>20p-6.$$ Together these give $$\\boxed{\\frac5{22}<p<\\frac{11}{18}}.$$ At $\\frac5{22}$ the paid plan ties the survey at $2$. At $\\frac{11}{18}$ it ties deep at $\\frac{56}9$. Randomly mixing plans only averages their scores."
+          }
+        ]
+      }
+    ]
   }
 }

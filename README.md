@@ -89,11 +89,11 @@ Open a course title to explore all its lessons, flashcards, exercises and worked
 
 ## What can I study?
 
-Choose a field in **Courses** to browse the 13 foundation courses. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
+Choose a field in **Courses** to browse the 15 foundation courses. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
 
 | Field | Foundation courses |
 | --- | --- |
-| [Computer Science](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-cs) | Introduction to Computer Science, Discrete Mathematics, Linear Algebra I, Calculus I |
+| [Computer Science](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-cs) | Introduction to Computer Science, Discrete Mathematics, Linear Algebra I, Calculus I, Machine Learning, Artificial Intelligence |
 | [Mathematics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-math) | Discrete Mathematics, Calculus I, Linear Algebra I |
 | [Physics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-physics) | Calculus I, Mechanics, Measurement and Statistics, Fields |
 | [Electrical Engineering](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-ee) | Calculus I, Engineering Mathematics, Fields, Electrical Engineering I, Measurement and Statistics |
@@ -101,6 +101,12 @@ Choose a field in **Courses** to browse the 13 foundation courses. Pick any comb
 | [Chemistry](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-chem) | Introduction to Chemistry, Measurement and Statistics, Calculus I |
 | [Biology](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-bio) | Introduction to Biology, Introduction to Chemistry, Measurement and Statistics |
 | [Medicine](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-med) | Introduction to Biology, Human Anatomy I, Introduction to Chemistry, Introduction to Medicine, Measurement and Statistics |
+
+### Two ways to study intelligent systems
+
+In [Machine Learning](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/machine-learning), predict a value from observations, fit a model and test it on unfamiliar data. In the [owl call lab](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/lab/machine-learning), only four of 24 recordings contain an owl call. Change the detection threshold. Which setting would you use if missing a call cost eight times as much as checking a false alarm?
+
+In [Artificial Intelligence](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/artificial-intelligence), plan a journey with a single-use ticket, find a move against a careful opponent and decide how much a telescope operator should pay for a weather forecast.
 
 ### Beyond the foundations
 

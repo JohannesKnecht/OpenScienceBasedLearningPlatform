@@ -61,6 +61,71 @@ const paths = new Map(
     'small-commits': 'M2 12h6m8 0h6M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM12 3v2m0 14v2',
     'regression-tests': 'M4 10a8 8 0 1 1 0 5M4 5v5h5M9 13l2 2 5-6',
 
+    // Machine learning
+    'ml-examples': 'M3 4h11v16H3ZM3 9h11M3 14h11M8.5 4v16M17 12h5m-3-3 3 3-3 3',
+    'ml-split': 'M2 5h11v14H2ZM2 10h11M2 14h11M17 5h5v14h-5ZM17 10h5m-5 4h5',
+    'ml-neighbors':
+      'M2 13a8 8 0 1 0 16 0 8 8 0 1 0-16 0M8 13h4m-2-2v4M6 10h.5m6.5-1h.5M7 17h.5M20 4h.5M21 19h.5',
+    'ml-scale': 'M3 3v18m18-18v18M6 8h12m-3-3 3 3-3 3M6 16h12m-9-3-3 3 3 3',
+    'ml-linear': 'M3 3v18h18M6 17 21 5M7 11h.5m5-5h.5m0 10h.5m5-5h.5',
+    'ml-loss': 'M3 21 21 8M9 4h10v10H9ZM7 4a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+    'ml-descent': 'M2 4q10 33 20 0M7 4l5 8m-5-1 5 1 1-5',
+    'ml-penalty': 'M9 10V4h6v6M2 15h6m-3-3 3 3-3 3m17-3h-6m3-3-3 3 3 3M12 12v8M6 21h12',
+    'ml-validation': 'M3 8h5m-5 5h4m-4 5h4M10 5h11v15H10ZM13 12l2 2 3-4',
+    'ml-counts': 'M3 3h18v18H3zM12 3v18M3 12h18M6 15l3 3m0-3-3 3M15 6l3 3m0-3-3 3',
+    'ml-rates': 'M3 21 21 3M3 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+    'ml-threshold': 'M12 3v18M2 13h7m6-4h7m-3.5-3.5v7M2 18h7m6 0h7',
+
+    // Artificial intelligence
+    'ai-agent': 'M12 3v4M3 11q0-4 4-4h10q4 0 4 4v5q0 4-4 4H7q-4 0-4-4ZM8 12v2m8-2v2M10 3h4',
+    'ai-state':
+      'M2 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0M6 6q6-6 12 0m-4 0h4V2M18 18q-6 6-12 0m4 0H6v4',
+    'ai-frontier': 'M12 3v5M4 13V8h16v5m-8-5v5M2 16h4v4H2ZM10 16h4v4h-4ZM18 16h4v4h-4Z',
+    'ai-ucs': 'M4 4h12a4 4 0 0 1 0 8H8a4 4 0 0 0 0 8h12m-3-3 3 3-3 3M5 2v4m5-4v4',
+    'ai-heuristic': 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M7 17l3-7 7-3-3 7ZM10 10l4 4',
+    'ai-astar': 'M2 20 8 4l6 16M5 14h6M18 3v10m-4-8 8 6m-8 0 8-6',
+    'ai-minimax': 'M12 2l5 7H7ZM12 9l-6 6m6-6 6 6M2 15h8l-4 7ZM14 15h8l-4 7Z',
+    'ai-pruning': 'M12 3v5M5 18V8h14v4M2 18h6M16 15l6 6m0-6-6 6',
+    'ai-conditional':
+      'M2 18V6h3a3 3 0 0 1 0 6H2M12 3v18M16 6h3a3 3 0 0 1 0 6h-3V6Zm0 6v6h3a3 3 0 0 0 0-6',
+    'ai-bayes': 'M3 18v-6m4 6V7m10 11v-4m4 4V3M10 10h6m-3-3 3 3-3 3M2 21h20',
+    'ai-utility': 'M4 7h16M12 3v14m-5 4 5-4 5 4M5 7l-3 7h6ZM19 7l-3 7h6Z',
+    'ai-information': 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v.5M10 11h2v6m-2 0h4',
+
+    // School mathematics
+    'school-counting': 'M4 5v14m5-14v14m5-14v14m5-14v14M2 16 22 8',
+    'school-place': 'M2 20h20M5 4v16m7-16v16m7-16v16M3 16h4M10 16h4m-4-4h4M17 16h4m-4-4h4m-4-4h4',
+    'school-addition': 'M3 12h18M12 3v18',
+    'school-subtraction': 'M3 12h18',
+    'school-multiplication': 'M5 5l14 14m0-14L5 19',
+    'school-division':
+      'M3 12h18M11 5a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 19a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+    'school-fractions': 'M12 3a9 9 0 1 0 9 9h-9ZM15 2v7h7q-1-6-7-7Z',
+    'school-equivalent': 'M2 5h6v14H2ZM2 12h6M16 5h6v14h-6ZM16 12h6M19 5v14M10.5 10h3m-3 4h3',
+    'school-decimals': 'M2 9a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0ZM13 19h.5M17 8l3-3v14m-2 0h4',
+    'school-perimeter': 'M3 6h18v12H3ZM7 3h10M7 21h10M1 10v4m22-4v4',
+    'school-signs': 'M2 13h20M12 10v6M4 11v4m16-4v4M3 6h4m10 0h4m-2-2v4',
+    'school-fraction-sums': 'M3 5h5v14H3ZM3 12h5M10 12h4m-2-2v4M16 5h5v14h-5ZM16 12h5',
+    'school-fraction-products': 'M3 3h18v18H3zM3 12h18M9 3v18m6-18v18M6 6v3m6-3v3',
+    'school-ratio': 'M3 7h6v10H3ZM15 3h6v18h-6ZM12 10v.2m0 4v.2',
+    'school-percent':
+      'M4 20 20 4M3 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M15 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+    'school-variable': 'M3 4h18v16H3ZM9 9l6 6m0-6-6 6',
+    'school-distribute': 'M3 12h4q4 0 4-4t4-4h6m-3-2 3 2-3 3M7 12q4 0 4 4t4 4h6m-3-3 3 3-3 2',
+    'school-equation': 'M2 9l6 6m0-6-6 6m8-5h4m-4 4h4M17 7h5v10h-5Z',
+    'school-coordinates': 'M2 15h20M8 3v18M12 6h1m5 5v.5M16 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+    'school-line': 'M3 3v18h18M6 17 20 3M10 13h7V6',
+    'school-powers': 'M3 10l9 10m0-10-9 10M15 5q0-2 3-2 4 0 2 3l-5 5h6',
+    'school-roots': 'M2 12h4l4 8 4-16h8',
+    'school-pythagoras': 'M3 3v18h18ZM3 16h5v5M7 7l2-2m3 7 2-2m3 7 2-2',
+    'school-similarity': 'M2 5h7v7ZM9 21V10l12 11Z',
+    'school-trig': 'M2 19h19V4ZM10 19q0-3-2-5m9 5v-4h4',
+    'school-quadratic': 'M2 5q10 33 20 0M2 14h20M12 3v4m0 4v4',
+    'school-exponential': 'M3 3v18h18M6 17q11 0 13-14',
+    'school-log': 'M3 12h18M6 3v18M8 20Q8 6 21 4',
+    'school-probability': 'M3 3h18v18H3ZM7 7h.5m9 0h.5M7 17h.5m9 0h.5M12 12h.5',
+    'school-slope': 'M2 20Q13 20 17 3M5 21 21 5M11 15a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+
     // Engineering mathematics
     'eng-linear': 'M3 3v18h18M6 6l13 11M6 17 20 4',
     'eng-dot': 'M3 20h18M3 20 17 5m-6 0h6v6M17 14v1m0 3v2',

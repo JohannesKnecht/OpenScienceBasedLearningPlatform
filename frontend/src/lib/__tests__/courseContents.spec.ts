@@ -25,7 +25,15 @@ describe('open course contents', () => {
   it('covers every public lesson, assessment and course card without touching progress', () => {
     const { workspace, learning, persistence } = create()
     const before = JSON.stringify(workspace.progress.progressState)
-    expect(curriculum.courses).toHaveLength(13)
+    expect(curriculum.courses).toHaveLength(15)
+    for (const id of ['machine-learning', 'artificial-intelligence']) {
+      const topics = courseContents(workspace, id)
+      expect(topics).toHaveLength(12)
+      for (const row of topics) {
+        expect(row.questions).toHaveLength(6)
+        expect(row.cards.length).toBeGreaterThanOrEqual(3)
+      }
+    }
     const rows = curriculum.courses.flatMap((course) => {
       const contents = courseContents(workspace, course.id)
       const lessonIds = course.moduleIds.flatMap((id) => workspace.catalog.getModule(id)!.lessonIds)

@@ -1005,5 +1005,173 @@
       "aortic semilunar valve"
     ],
     "explanation": "The left ventricle has higher pressure than the aorta, opening the aortic valve. Its pressure also exceeds that in the atrium, keeping the mitral valve closed."
+  },
+  "ml-examples": {
+    "prompt": "A greenhouse records light, air temperature and soil moisture at dawn to predict the evening water use of each plant. How many input features are specified?",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "Light, temperature and moisture are available at prediction time. Evening water use is the target."
+  },
+  "ml-split": {
+    "prompt": "A shop predicts Friday sales on Thursday evening. It has four Thursday readings and two Friday receipts. How many of those six inputs would leak future information?",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "Neither Friday receipt exists on Thursday evening. Using either would let the predictor see part of the future."
+  },
+  "ml-neighbors": {
+    "prompt": "Five samples, in order of increasing distance, carry labels B, A, B, A, A. What is the smallest odd neighborhood size for which A wins?",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "B leads at one and at three neighbors. Taking all five gives A three votes against two."
+  },
+  "ml-scale": {
+    "prompt": "A speed of 58 has standardized value 2. The training mean was 46. What training standard deviation was used?",
+    "acceptedAnswers": [
+      "6"
+    ],
+    "explanation": "The speed is 12 above the mean. Two standard deviations span 12, so one spans 6."
+  },
+  "ml-linear": {
+    "prompt": "A two-input predictor has weights $3$ and $-2$. On input $(4,5)$ it predicts $9$. Find the intercept.",
+    "acceptedAnswers": [
+      "7"
+    ],
+    "explanation": "The weighted sum is $3(4)-2(5)=2$. The remaining $9-2=7$ comes from the intercept."
+  },
+  "ml-loss": {
+    "prompt": "A model has mean squared error $5$ across four cases. Three squared errors are $1$, $4$ and $6$. What is the absolute error on the fourth case?",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "The squared errors total $4(5)=20$. The missing square is $20-11=9$, so the absolute error is $3$."
+  },
+  "ml-descent": {
+    "prompt": "One gradient step moves a weight from $-1$ to $0.5$. The learning rate is $0.25$. What was the derivative at the starting weight?",
+    "acceptedAnswers": [
+      "-6"
+    ],
+    "explanation": "The change equals minus the learning rate times the derivative. Solve $1.5=-0.25g$ to get $g=-6$."
+  },
+  "ml-penalty": {
+    "prompt": "At $w=3$ the data loss derivative is $-12$. For what value of $\\lambda$ will a step on data loss plus $\\lambda w^2$ leave the weight unchanged?",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "The total derivative must vanish. Solving $-12+6\\lambda=0$ gives $\\lambda=2$."
+  },
+  "ml-validation": {
+    "prompt": "Three fits use penalties 0, 1 and 2. Their training losses are 3, 5 and 7. Their validation losses are 12, 8 and 9 respectively. Select the penalty by validation loss.",
+    "acceptedAnswers": [
+      "1"
+    ],
+    "explanation": "The smallest validation loss is 8 at penalty 1. Selecting the best training score would pick 0."
+  },
+  "ml-counts": {
+    "prompt": "A system flags 23 bags. Inspection confirms 18 of them should be flagged. Three additional bags were missed. How many flags were false alarms?",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "Of the 23 flags, 18 were correct. The 3 misses are outside the flagged set, so the false alarms number $23-18=5$."
+  },
+  "ml-rates": {
+    "prompt": "A detector found 24 true positives. Its recall is 80%. How many actual positives did it miss?",
+    "acceptedAnswers": [
+      "6"
+    ],
+    "explanation": "The 24 hits are four fifths of all actual positives. There were $24/0.8=30$ positives, leaving 6 misses."
+  },
+  "ml-threshold": {
+    "prompt": "A higher threshold removes eight false alarms but causes three extra misses. A false alarm costs 2 credits and a miss costs 7. By how many credits does the total cost rise?",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "Extra misses cost $3(7)=21$. Avoiding false alarms saves $8(2)=16$. The net increase is $21-16=5$."
+  },
+  "ai-agent": {
+    "prompt": "A robot can turn left or right. It receives one of two signals, light or dark. How many deterministic rules map each current signal to a turn?",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "Each signal needs one choice. The two choices for light combine with either choice for dark, giving $2\\times2=4$ rules."
+  },
+  "ai-state": {
+    "prompt": "A six-room puzzle tracks the current room and whether each of two lamps is on. Every combination can occur. How many states are possible?",
+    "acceptedAnswers": [
+      "24"
+    ],
+    "explanation": "Each room has $2\\times2=4$ lamp settings. All six rooms permit every setting, for 24 states."
+  },
+  "ai-frontier": {
+    "prompt": "A breadth-first queue contains A, B and C. Remove A and discover B, D, D, E in that order. B is already queued. D and E are new. With no duplicate entries, how many states remain queued?",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "B and C stay. D and E each enter once. The queue becomes B, C, D, E."
+  },
+  "ai-ucs": {
+    "prompt": "Uniform-cost search has routes to P, Q and a goal costing 3, 4 and 11. Expanding P offers a goal edge of cost 6. Q then offers a goal edge of cost 3. No other edges exist. What cost wins?",
+    "acceptedAnswers": [
+      "7"
+    ],
+    "explanation": "The goal first improves to $3+6=9$. Q still costs less than 9, so it is expanded and improves the goal to $4+3=7$."
+  },
+  "ai-heuristic": {
+    "prompt": "A state has only two routes to a goal. One costs $3+5$ and the other costs $4+1+2$. What is the largest admissible estimate there?",
+    "acceptedAnswers": [
+      "7"
+    ],
+    "explanation": "The cheapest completion costs $7$. Any estimate above that would overestimate this completion."
+  },
+  "ai-astar": {
+    "prompt": "Two frontier states in A* have $(g,h)$ pairs $(4,6)$ and $(7,1)$. By how much does the smaller priority beat the larger one?",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "Priorities are $g+h$. They are 10 and 8, a difference of 2. The second state goes first."
+  },
+  "ai-minimax": {
+    "prompt": "MAX chooses one of three rows and MIN then chooses a score in that row. The rows are $(9,-1)$, $(4,3)$ and $(2,8)$. What payoff can MAX guarantee?",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "MIN can reduce the rows to $-1$, $3$ and $2$. MAX secures the largest of those minima by picking the second row."
+  },
+  "ai-pruning": {
+    "prompt": "MAX already guarantees 5. At a new MIN child, payoffs appear in order 8, 4, 9, 6, 2. With an immediate cutoff when allowed, how many payoffs can be skipped?",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "The first reply still allows a value above 5. The second caps it at 4. None of the three remaining replies can raise that cap."
+  },
+  "ai-conditional": {
+    "prompt": "Of 100 deliveries, 40 traveled by rail. Ten of those arrived late. There were 20 late deliveries overall. What percentage of late deliveries used rail? Enter the number before the percent sign.",
+    "acceptedAnswers": [
+      "50"
+    ],
+    "explanation": "Conditioning on lateness leaves 20 deliveries. Ten used rail, giving $10/20=0.5$ or 50%."
+  },
+  "ai-bayes": {
+    "prompt": "One quarter of parcels are fragile. A mark appears on 90% of fragile parcels and 10% of the others. What percentage of marked parcels are fragile? Enter the number before the percent sign.",
+    "acceptedAnswers": [
+      "75"
+    ],
+    "explanation": "In a representative group of 40, expect 9 marked fragile parcels and 3 other marked parcels. The fraction is $9/(9+3)=0.75$."
+  },
+  "ai-utility": {
+    "prompt": "An action gives utility 14 with probability 0.25 and utility 2 otherwise. Which certain utility would make an expected-utility agent indifferent?",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "The weighted average is $0.25(14)+0.75(2)=5$. Receiving utility 5 for sure has that same value."
+  },
+  "ai-information": {
+    "prompt": "The best fixed decision earns 12 on average. After a free signal, the best conditional actions earn 20 or 8 with respective probabilities 0.6 and 0.4. What is the value of the signal?",
+    "acceptedAnswers": [
+      "3.2"
+    ],
+    "explanation": "The conditional strategy earns $0.6(20)+0.4(8)=15.2$ on average. Subtract the original 12 to obtain 3.2."
   }
 }

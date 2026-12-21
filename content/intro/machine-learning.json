@@ -1,0 +1,1416 @@
+[
+  {
+    "id": "ml-examples",
+    "title": "Build a prediction example",
+    "shortTitle": "Examples",
+    "objective": "Separate the inputs available for one prediction from the outcome to be learned.",
+    "prerequisites": [],
+    "estimatedMinutes": 7,
+    "source": {
+      "label": "Google · Machine Learning Glossary, supervised learning",
+      "url": "https://developers.google.com/machine-learning/glossary#supervised-learning"
+    },
+    "definitions": [
+      {
+        "term": "Feature",
+        "meaning": "A feature is an input used to make a prediction.",
+        "question": "What is a feature in a prediction task?",
+        "answer": "An input to the prediction."
+      },
+      {
+        "term": "Label",
+        "meaning": "A label is the recorded outcome that a prediction aims to match.",
+        "question": "What does the label record for a prediction task?",
+        "answer": "The outcome we want to predict."
+      },
+      {
+        "term": "Labeled example",
+        "meaning": "A labeled example pairs the features of one case with its observed label.",
+        "question": "What must accompany a case’s features to make a labeled example?",
+        "answer": "The observed outcome for that case."
+      },
+      {
+        "term": "Supervised learning",
+        "meaning": "Supervised learning uses labeled examples to build a rule for predicting labels on new cases.",
+        "question": "What kind of examples does supervised learning use?",
+        "answer": "Examples with known outcomes."
+      }
+    ],
+    "introduction": "At noon a bakery has 16 rolls left. At closing time it has 3. Which number could help the baker make a forecast at noon?",
+    "explanation": [
+      "Start with one decision and a time. At noon the baker knows the count of 16. The closing count of 3 becomes available later. Both belong to the same day. One row of a table can store this pair as a labeled example.",
+      "A model is a rule that turns features into a prediction. A supervised learning method uses rows from earlier days to choose that rule. To use it today, supply today’s inputs. To check its prediction, wait for the actual outcome.",
+      "Choose what one row represents before counting rows. If each day needs a single closing forecast, three shelves in one bakery still give one case per day. A different question, such as a forecast for each shelf, changes the unit of observation."
+    ],
+    "example": {
+      "prompt": "At the start of each class a tutor forecasts how many questions students will submit by the end. On Monday 18 students attended and asked 7 questions. On Tuesday 20 attended and asked 4. Build Tuesday’s example.",
+      "steps": [
+        "Each forecast concerns the whole meeting. The two meetings give two rows, even if the same students attend both.",
+        "The tutor can count students at the start. Tuesday’s attendance is 20.",
+        "Tuesday’s 4 questions go with its 20 students. Pairing 7 with 20 would attach Monday’s outcome to Tuesday’s input."
+      ],
+      "trace": [
+        {
+          "instruction": "Identify the case that needs one forecast",
+          "label": "One row",
+          "result": "One class meeting",
+          "alternative": "One student"
+        },
+        {
+          "instruction": "Choose the input available at the start on Tuesday",
+          "label": "Tuesday’s feature",
+          "result": "20 students",
+          "alternative": "4 questions"
+        },
+        {
+          "instruction": "Match the outcome to the same meeting",
+          "label": "Tuesday’s label",
+          "result": "4 questions",
+          "alternative": "7 questions"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A garden records each pot’s seed count and the number of sprouts a week later. At planting, what is the label for a forecast of the sprout count?",
+        "choices": [
+          "Number of sprouts after a week",
+          "Number of seeds planted",
+          "Number of pots in the garden"
+        ],
+        "explanation": "The forecast concerns sprouts in that pot after one week. The seed count is already known when planting."
+      },
+      {
+        "prompt": "A shop needs one forecast per store per day. Five stores each provide complete records for six days. How many labeled examples are there?",
+        "choices": [
+          "30",
+          "6",
+          "5"
+        ],
+        "explanation": "A row represents one store on one day. Each of five stores supplies six rows."
+      },
+      {
+        "prompt": "A reader predicts a book’s return date from its checkout date. Which record can be used as a labeled example?",
+        "choices": [
+          "A checkout paired with its actual return date",
+          "A checkout paired with its due date only",
+          "A checkout paired with a guessed return date"
+        ],
+        "explanation": "The due date is a plan and a guess is a prediction. The date the book came back supplies the observed outcome."
+      }
+    ],
+    "review": {
+      "prompt": "A ferry uses the tide at departure to predict trip time. After the trip, which pair belongs in one row?",
+      "choices": [
+        "Departure tide and that trip’s duration",
+        "Arrival tide and that trip’s duration",
+        "Departure tide and the next trip’s duration"
+      ],
+      "explanation": "Use the tide at the specified departure and the outcome of that same voyage."
+    },
+    "diagnostic": {
+      "prompt": "A farm has morning photos for 12 plots. Eight of these plots also have measured harvest totals. How many complete examples pair a photo with a harvest total?",
+      "choices": [
+        "8",
+        "12",
+        "20"
+      ],
+      "explanation": "Each complete row requires both records for one plot. Four photos still lack outcomes."
+    }
+  },
+  {
+    "id": "ml-split",
+    "title": "Keep future information out",
+    "shortTitle": "Data leakage",
+    "objective": "Design a data split that matches when predictions are made and which cases will be new.",
+    "prerequisites": [
+      "ml-examples"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "scikit-learn · Common pitfalls, data leakage",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html#data-leakage"
+    },
+    "definitions": [
+      {
+        "term": "Training set",
+        "meaning": "The training set contains the examples used to fit a model, meaning to learn its rule.",
+        "question": "Which examples form a model’s training set?",
+        "answer": "The examples used to fit the model."
+      },
+      {
+        "term": "Held-out data",
+        "meaning": "Held-out data are cases set aside from fitting so that predictions can be checked on them.",
+        "question": "Why keep some labeled cases out of model fitting?",
+        "answer": "To check predictions on cases excluded from fitting."
+      },
+      {
+        "term": "Data leakage",
+        "meaning": "Data leakage occurs when building or assessing a model uses information that should be unavailable at that stage.",
+        "question": "What is the use of unavailable future information to build a prediction called?",
+        "answer": "Data leakage."
+      }
+    ],
+    "introduction": "A repair shop claims it can predict delays at drop-off. Its best clue is the number of calls made to the customer during the repair. When could the shop first know that number?",
+    "explanation": [
+      "Rehearse the prediction as it will happen. Features must be available by the stated time. The completed call count belongs to the future, even if every old repair record contains it.",
+      "Next decide what will be new. For future repairs, fit on earlier cases with outcomes already known and check on later ones. For unfamiliar customers, keep every record from a given customer on the same side of the split. A random split of visits can put the same person on both sides.",
+      "Include preparation in the split. If a rule replaces a missing reading with an average learned from data, calculate that average on the training set alone. Apply the saved value unchanged to held-out cases. Even hidden labels cannot protect against every form of leakage."
+    ],
+    "example": {
+      "prompt": "A clinic wants to predict recovery at the first visit of a new patient. Its archive holds many visits per person, including final discharge notes. How should the clinic rehearse this task?",
+      "steps": [
+        "At the first visit the initial symptoms are known. The discharge note may already reveal the recovery outcome.",
+        "A later visit by a person whose earlier visit was used for fitting cannot stand in for an unseen patient.",
+        "Save the average from the fitting group. Including held-out ages would let those patients influence the rule under assessment."
+      ],
+      "trace": [
+        {
+          "instruction": "Pin down the last usable information",
+          "label": "Feature at prediction time",
+          "result": "Symptom count at first visit",
+          "alternative": "Symptom count at discharge"
+        },
+        {
+          "instruction": "Separate the people used for fitting from those used for checking",
+          "label": "Split by",
+          "result": "Patient",
+          "alternative": "Visit"
+        },
+        {
+          "instruction": "Decide which cases set the replacement for missing ages",
+          "label": "Source of the average",
+          "result": "Patients used for fitting",
+          "alternative": "All patients in the archive"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A noon forecast predicts whether a parcel will arrive by sunset. Which input is usable at noon?",
+        "choices": [
+          "Distance traveled by 11 a.m.",
+          "Last scan before sunset, taken at 5 p.m.",
+          "Actual delivery time"
+        ],
+        "explanation": "The 11 a.m. record is available by noon. Both later records require looking ahead."
+      },
+      {
+        "prompt": "A model must recognize faults in machines it has never encountered. Each machine has 40 readings. Which split directly tests that goal?",
+        "choices": [
+          "Reserve entire machines",
+          "Reserve every fourth reading per machine",
+          "Reserve the final reading of every machine"
+        ],
+        "explanation": "Keeping all 40 readings together prevents a model from recognizing a familiar machine during the check."
+      },
+      {
+        "prompt": "A forecaster has completed monthly records for January through June and must predict July. Which rehearsal preserves the direction of time?",
+        "choices": [
+          "Fit on January through May and check June",
+          "Fit on February through June and check January",
+          "Fit on odd months and check even months"
+        ],
+        "explanation": "June comes after all fitting months in the first plan. The other plans use later information for at least one earlier forecast."
+      }
+    ],
+    "review": {
+      "prompt": "A missing temperature is replaced by the average across all records before cases are split. What repair preserves an independent check?",
+      "choices": [
+        "Split first and reuse the fitting group’s average",
+        "Hide outcomes before averaging all temperatures",
+        "Use a different average for each group"
+      ],
+      "explanation": "The replacement is part of the learned rule. Held-out temperatures must have no influence on how that rule is built."
+    },
+    "diagnostic": {
+      "prompt": "An exam predictor uses attendance and a rank computed from final exam marks. At registration both past attendance and course choice are known. Which input leaks the outcome?",
+      "choices": [
+        "Final rank",
+        "Past attendance",
+        "Course choice"
+      ],
+      "explanation": "Rank uses the very marks being predicted. It becomes available only after the exam."
+    }
+  },
+  {
+    "id": "ml-neighbors",
+    "title": "Vote with nearby examples",
+    "shortTitle": "Neighbor votes",
+    "objective": "Predict a category by ranking two-feature examples and taking a vote among the nearest ones.",
+    "prerequisites": [
+      "ml-examples",
+      "la-combinations"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "scikit-learn · Nearest neighbors classification",
+      "url": "https://scikit-learn.org/stable/modules/neighbors.html#nearest-neighbors-classification"
+    },
+    "definitions": [
+      {
+        "term": "Classification",
+        "meaning": "Classification predicts which category a case belongs to.",
+        "question": "What kind of output does a classification task predict?",
+        "answer": "A category."
+      },
+      {
+        "term": "Squared distance",
+        "meaning": "The squared Euclidean distance between two points is the sum of their squared coordinate differences.",
+        "question": "How do you compute squared Euclidean distance from coordinate differences?",
+        "answer": "Square each difference and add the squares."
+      },
+      {
+        "term": "Nearest-neighbor vote",
+        "meaning": "A nearest-neighbor vote gives one vote to the label of each of the $k$ closest stored examples.",
+        "question": "What does $k$ count in a nearest-neighbor vote?",
+        "answer": "The nearby examples that get to vote."
+      }
+    ],
+    "introduction": "Two microphones record the same short sound. Each produces a number from 0 to 10 for loudness. Can the pair help distinguish a knock from a clap?",
+    "explanation": [
+      "Represent a new sound by a vector $q=(q_1,q_2)$ and a stored sound by $x=(x_1,x_2)$. Subtract the vectors to find the changes along the two axes. By the right triangle rule the squared distance is $d^2=(x_1-q_1)^2+(x_2-q_2)^2$. Taking square roots preserves order, so rank the squares directly.",
+      "Choose a positive whole number $k$ no larger than the number of stored cases. For two categories, the category with more votes among the closest $k$ wins. This rule assumes that closeness in these features tends to accompany similar labels.",
+      "An odd $k$ prevents a tied vote between two categories. Two cases can still be equally close at the last available place. Settle that tie by a rule fixed in advance, such as taking the earlier stored row."
+    ],
+    "example": {
+      "prompt": "Classify a recording at $(3,2)$ using three neighbors. In order, the stored sounds are a knock at $(4,2)$, a clap at $(3,4)$, a knock at $(6,5)$ and a clap at $(2,1)$.",
+      "steps": [
+        "Subtract 3 from each first coordinate and 2 from each second coordinate. The last point is lower on both axes.",
+        "The third row contributes $3^2+3^2=18$. The fourth contributes $(-1)^2+(-1)^2=2$.",
+        "Rows 1, 4 and 2 vote in that order. The closest sound is a knock, but the two claps win the vote."
+      ],
+      "trace": [
+        {
+          "instruction": "Subtract the new point from the four stored points",
+          "label": "Difference vectors in row order",
+          "result": "$(1,0),(0,2),(3,3),(-1,-1)$",
+          "alternative": "$(1,0),(0,2),(3,3),(-1,1)$"
+        },
+        {
+          "instruction": "Square the entries and add within each row",
+          "label": "Squared distances in row order",
+          "result": "$1,4,18,2$",
+          "alternative": "$1,4,6,2$"
+        },
+        {
+          "instruction": "Select the three smallest distances and count labels",
+          "label": "Winning sound",
+          "result": "Clap",
+          "alternative": "Knock"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A new case is at $(2,3)$. Red is at $(4,2)$ and blue at $(2,6)$. What is the nearest squared distance?",
+        "choices": [
+          "5",
+          "3",
+          "9"
+        ],
+        "explanation": "Red gives $2^2+(-1)^2=5$. Blue gives $0^2+3^2=9$. The smaller square is 5."
+      },
+      {
+        "prompt": "For a new case the five labels in increasing distance order are A, B, B, A, A. What happens when $k$ rises from 1 to 3?",
+        "choices": [
+          "A changes to B",
+          "A stays A",
+          "B changes to A"
+        ],
+        "explanation": "The closest case alone votes A. The next two votes give B a majority among three."
+      },
+      {
+        "prompt": "With one neighbor, equally close examples have different labels. What must be specified to make the answer reproducible?",
+        "choices": [
+          "How to choose between equal distances",
+          "How to take a square root",
+          "How to count votes for three neighbors"
+        ],
+        "explanation": "Both distances stay equal after taking roots. Only one example may vote, so the selection rule must break the tie."
+      }
+    ],
+    "review": {
+      "prompt": "A point moves from $(1,4)$ to $(4,0)$. Which number can rank its distance from the start without taking a root?",
+      "choices": [
+        "25",
+        "7",
+        "1"
+      ],
+      "explanation": "The changes are 3 and $-4$. Their squared sum is $9+16=25$. Adding changes directly would let directions cancel."
+    },
+    "diagnostic": {
+      "prompt": "A query is at 6 on a line. Stored points are A at 1, B at 5, A at 8 and A at 10. What is the three-neighbor result?",
+      "choices": [
+        "A by two votes to one",
+        "B by two votes to one",
+        "A by three votes to zero"
+      ],
+      "explanation": "The distances are 5, 1, 2 and 4. The closest three are B, A and A."
+    }
+  },
+  {
+    "id": "ml-scale",
+    "title": "Put features on comparable scales",
+    "shortTitle": "Scaling",
+    "objective": "Use training statistics to standardize a new case and explain a change in its nearest neighbor.",
+    "prerequisites": [
+      "ml-neighbors",
+      "ml-split",
+      "measure-spread"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "SciPy · Standard scores with a chosen degrees-of-freedom correction",
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.zscore.html"
+    },
+    "definitions": [
+      {
+        "term": "Standardization",
+        "meaning": "Standardization centers a feature at its training mean and expresses differences in units of its training standard deviation.",
+        "question": "Which cases supply the mean for standardizing a feature before a held-out check?",
+        "answer": "The training cases alone."
+      },
+      {
+        "term": "Standardized value",
+        "meaning": "A standardized value counts signed standard deviations from the mean used for centering.",
+        "question": "What does a standardized value of $-2$ mean?",
+        "answer": "Two standard deviations below the centering mean."
+      }
+    ],
+    "introduction": "A sorting machine compares objects by length and mass. Recording length in millimeters makes a one-centimeter gap count as ten units. Could this change which object gets the deciding vote?",
+    "explanation": [
+      "A gap ten times as large contributes a hundred times as much to squared distance. To put the features on comparable scales, learn a separate mean $\\bar x$ and sample standard deviation $s$ for each feature from the training set. Here the variance divisor is $n-1$ for $n$ training cases.",
+      "For $s>0$, use $z=(x-\\bar x)/s$ for every case, including new ones. A unit change multiplying all readings by the same positive factor also scales the mean and $s$ by that factor. It cancels in $z$.",
+      "When comparing two points, their common mean cancels. Divide each coordinate gap by its own $s$ before squaring. A constant training feature has $s=0$, so exclude it from this distance calculation. Equalizing spreads alone cannot tell us which measurements are useful."
+    ],
+    "example": {
+      "prompt": "Training lengths are 10, 20 and 30 mm. Training masses have mean 5 g and sample standard deviation 1 g. A new item measures 30 mm and 4 g. Find its standardized coordinates.",
+      "steps": [
+        "The mean is 20 mm. The three deviations are $-10$, 0 and 10 mm. Dividing $100+0+100$ by $3-1$ gives 100 mm².",
+        "The length spread is 10 mm. The new value is $(30-20)/10=1$ spread above the mean.",
+        "The mass coordinate is $(4-5)/1=-1$. The item lies above the length mean and below the mass mean."
+      ],
+      "trace": [
+        {
+          "instruction": "Center the lengths and divide the sum of squares by the sample variance divisor",
+          "label": "Length variance",
+          "result": "$100$ mm²",
+          "alternative": "$200$ mm²"
+        },
+        {
+          "instruction": "Use the square root of that variance to scale the new length",
+          "label": "Length coordinate",
+          "result": "$1$",
+          "alternative": "$0.1$"
+        },
+        {
+          "instruction": "Center and scale the mass using its own statistics",
+          "label": "Standardized pair",
+          "result": "$(1,-1)$",
+          "alternative": "$(1,1)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Training values have mean 14 and sample standard deviation 3. A held-out value of 8 arrives. Which coordinate goes into the distance calculation?",
+        "choices": [
+          "$-2$",
+          "$2$",
+          "$-6$"
+        ],
+        "explanation": "Using the saved training values gives $(8-14)/3=-2$. The minus sign records the direction."
+      },
+      {
+        "prompt": "From a query, A has coordinate gaps $(6,0)$ and B has gaps $(0,2)$. Training spreads are $(6,1)$. Which case is nearer after standardization?",
+        "choices": [
+          "A",
+          "B",
+          "They tie"
+        ],
+        "explanation": "A contributes $(6/6)^2=1$ and B contributes $(2/1)^2=4$. Before scaling, B had the smaller raw distance."
+      },
+      {
+        "prompt": "A training feature equals 9 for every case. What prevents applying the usual standardization formula?",
+        "choices": [
+          "The spread is zero",
+          "The mean is positive",
+          "The values are whole numbers"
+        ],
+        "explanation": "Every deviation vanishes. Division by the resulting zero standard deviation is undefined, so omit this feature from the distance."
+      }
+    ],
+    "review": {
+      "prompt": "All lengths, including the training lengths, are converted from meters to centimeters. How do their standardized values change after recomputing the training statistics?",
+      "choices": [
+        "They stay the same",
+        "They multiply by 100",
+        "They divide by 100"
+      ],
+      "explanation": "The centered readings and the sample standard deviation both multiply by 100. Their ratios are unchanged."
+    },
+    "diagnostic": {
+      "prompt": "A stored training mean is 40 and the sample standard deviation is 8. Which reading has standardized value 1.5?",
+      "choices": [
+        "52",
+        "28",
+        "60"
+      ],
+      "explanation": "Undo the scaling by multiplying 1.5 by 8. Add the mean to recover $40+12=52$."
+    }
+  },
+  {
+    "id": "ml-linear",
+    "title": "Predict with a weighted sum",
+    "shortTitle": "Linear predictions",
+    "objective": "Compute a numerical prediction and isolate the effect of changing one input while the others stay fixed.",
+    "prerequisites": [
+      "ml-examples",
+      "eng-dot"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "scikit-learn · Linear models, ordinary least squares",
+      "url": "https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares"
+    },
+    "definitions": [
+      {
+        "term": "Regression",
+        "meaning": "Regression predicts a numerical quantity whose differences have meaning.",
+        "question": "What kind of outcome does regression predict?",
+        "answer": "A numerical quantity."
+      },
+      {
+        "term": "Weight",
+        "meaning": "A weight multiplies the corresponding feature in a weighted sum.",
+        "question": "In a weighted sum, what multiplies each feature value?",
+        "answer": "Its corresponding weight."
+      },
+      {
+        "term": "Intercept",
+        "meaning": "The intercept is the predicted value when every input feature equals zero.",
+        "question": "Which prediction equals the intercept of a linear model?",
+        "answer": "The prediction at all-zero inputs."
+      },
+      {
+        "term": "Linear predictor",
+        "meaning": "A linear predictor adds an intercept to a weighted sum of feature values.",
+        "question": "What is added to a weighted sum of features to complete a linear prediction?",
+        "answer": "The intercept."
+      }
+    ],
+    "introduction": "A print shop needs time to start a job even before it prints a page. How can one rule describe both the setup time and the work that grows with page count?",
+    "explanation": [
+      "Write $y$ for a measured time and $\\hat y$ for the prediction, read “y hat.” A rule with one input $x$ has the form $\\hat y=b+wx$, with intercept $b$ and weight $w$. If time is measured in seconds and $x$ counts pages, $w$ has units of seconds per page.",
+      "With two inputs, form the dot product of the weight vector $w=(w_1,w_2)$ and the feature vector $x=(x_1,x_2)$. Then $\\hat y=b+w\\cdot x=b+w_1x_1+w_2x_2$. Keep features in the same order as their weights.",
+      "Increasing one input by one unit changes the prediction by its weight when all other inputs stay fixed. A negative weight lowers the prediction. This describes the rule. A relationship in past data alone cannot show that changing the input causes the outcome to change."
+    ],
+    "example": {
+      "prompt": "A printer predicts seconds from counts of plain pages and color pages, in that order. Its weights are $(2,5)$ seconds per page and setup takes 12 seconds. Predict the time for 8 plain and 3 color pages, then replace one plain page with a color page.",
+      "steps": [
+        "The dot product is $2(8)+5(3)=16+15=31$. Swapping the two counts would charge the color rate for eight pages.",
+        "Setup happens once for the job. The predicted time is $12+31=43$ seconds.",
+        "The feature change is $(-1,1)$. Its dot product with the weights is $-2+5=3$ seconds, giving 46 seconds."
+      ],
+      "trace": [
+        {
+          "instruction": "Pair the page counts with their rates",
+          "label": "Printing time before setup",
+          "result": "31 seconds",
+          "alternative": "46 seconds"
+        },
+        {
+          "instruction": "Include the fixed cost in time",
+          "label": "Initial prediction",
+          "result": "43 seconds",
+          "alternative": "31 seconds"
+        },
+        {
+          "instruction": "Subtract one plain page and add one color page",
+          "label": "Revised prediction",
+          "result": "46 seconds",
+          "alternative": "48 seconds"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A route model predicts minutes as $7+3x_1+2x_2$. What does it predict at $(4,1)$?",
+        "choices": [
+          "21 minutes",
+          "18 minutes",
+          "14 minutes"
+        ],
+        "explanation": "The matching products are 12 and 2. Add the intercept of 7 to get 21 minutes."
+      },
+      {
+        "prompt": "A rule with one feature predicts 17 at $x=3$ and has weight 4. What is its intercept?",
+        "choices": [
+          "5",
+          "13",
+          "29"
+        ],
+        "explanation": "At 3 the feature contributes $4(3)=12$. The fixed part must supply $17-12=5$."
+      },
+      {
+        "prompt": "A forecast has weights $(3,-2)$. What is the change if the first input rises by 2 and the second by 3?",
+        "choices": [
+          "0",
+          "12",
+          "1"
+        ],
+        "explanation": "The changes contribute $3(2)=6$ and $-2(3)=-6$. The intercept cancels between predictions."
+      }
+    ],
+    "review": {
+      "prompt": "A linear rule predicts 8 for zero input and 20 for input 4. What prediction does it make at 5?",
+      "choices": [
+        "23",
+        "25",
+        "28"
+      ],
+      "explanation": "The change of 12 across four units gives a weight of 3. Increasing the input from 4 to 5 adds 3."
+    },
+    "diagnostic": {
+      "prompt": "A prediction with feature order (hours, stops) has weights $(6,-1)$ and intercept 9. Which expression evaluates it for 2 hours and 5 stops?",
+      "choices": [
+        "$9+6(2)-5$",
+        "$9+6(5)-2$",
+        "$6(2)-5$"
+      ],
+      "explanation": "The first weight multiplies hours and the second multiplies stops. The fixed term is added once."
+    }
+  },
+  {
+    "id": "ml-loss",
+    "title": "Measure squared errors",
+    "shortTitle": "Squared errors",
+    "objective": "Compare a linear predictor with a constant prediction by averaging squared errors on the same cases.",
+    "prerequisites": [
+      "ml-linear",
+      "measure-center"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "scikit-learn · Model evaluation, mean squared error",
+      "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#mean-squared-error"
+    },
+    "definitions": [
+      {
+        "term": "Prediction error",
+        "meaning": "Here the signed prediction error is the prediction minus the observed value.",
+        "question": "With error defined as prediction minus observation, which sign indicates an overestimate?",
+        "answer": "Positive."
+      },
+      {
+        "term": "Mean squared error",
+        "meaning": "Mean squared error (MSE) is the arithmetic mean of the squared prediction errors.",
+        "question": "Which quantity do you average to compute mean squared error?",
+        "answer": "The individual squared prediction errors."
+      },
+      {
+        "term": "Constant baseline",
+        "meaning": "A constant baseline is a comparison rule that predicts the same number for every case.",
+        "question": "How does a constant baseline respond to a change in features?",
+        "answer": "It keeps the same prediction."
+      }
+    ],
+    "introduction": "Two arrival forecasts miss by three minutes each. One is early and the other late. Their average signed error is zero. Would the passengers call both forecasts exact?",
+    "explanation": [
+      "A loss is a numerical measure of how badly a prediction misses. For case $i$ let $e_i=\\hat y_i-y_i$. For $n$ cases, $\\mathrm{MSE}=(e_1^2+\\cdots+e_n^2)/n$. Squaring before averaging prevents cancellation. Doubling a miss makes its contribution four times as large. Errors in minutes give MSE in minutes squared.",
+      "For a constant prediction $c$, let $\\bar y$ be the sample mean of the observed labels. Write $c-y_i=(c-\\bar y)+(\\bar y-y_i)$. Squaring gives a cross term $2(c-\\bar y)(\\bar y-y_i)$. The cross terms sum to zero because the deviations sum to zero.",
+      "Thus $\\mathrm{MSE}(c)=\\mathrm{MSE}(\\bar y)+(c-\\bar y)^2$. The mean is the best constant for these cases. To check a rule on new cases, keep the baseline learned from the earlier cases fixed."
+    ],
+    "example": {
+      "prompt": "A shuttle takes 5, 6 and 10 minutes on trips with 1, 2 and 3 stops. Compare the rule $\\hat y=2+2x$ for $x$ stops with a fixed forecast of 7 minutes.",
+      "steps": [
+        "The predictions are 4, 6 and 8. Subtract the observations in the same order to get $4-5$, $6-6$ and $8-10$.",
+        "The squared errors are 1, 0 and 4. Their mean is $5/3$. Squaring the average error would hide differences between trips.",
+        "The fixed forecast has errors 2, 1 and $-3$, so its MSE is $14/3$. The rule using stops has lower loss on these three trips."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply the rule, then subtract each observed time",
+          "label": "Signed errors in minutes",
+          "result": "$-1,0,-2$",
+          "alternative": "$1,0,2$"
+        },
+        {
+          "instruction": "Square each error before averaging",
+          "label": "Rule MSE in minutes squared",
+          "result": "$5/3$",
+          "alternative": "$1$"
+        },
+        {
+          "instruction": "Compare the two losses on the same trips",
+          "label": "Smaller MSE",
+          "result": "Stop-based rule",
+          "alternative": "Fixed forecast"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Observed labels are 2 and 8. Which constant prediction minimizes mean squared error on these two cases?",
+        "choices": [
+          "5",
+          "2",
+          "6"
+        ],
+        "explanation": "The label mean is $(2+8)/2=5$. Moving a constant away from 5 adds the square of that move to its MSE."
+      },
+      {
+        "prompt": "A rule makes errors $-4$ and $4$ on two cases. What is its MSE?",
+        "choices": [
+          "16",
+          "0",
+          "32"
+        ],
+        "explanation": "Both squares equal 16. Divide the total of 32 by two cases."
+      },
+      {
+        "prompt": "Two forecasts have error lists A $(0,6)$ and B $(3,3)$. Which has lower MSE?",
+        "choices": [
+          "B",
+          "A",
+          "They tie"
+        ],
+        "explanation": "A averages 0 and 36 to give 18. B averages 9 and 9 to give 9. Concentrating the misses on one case costs more here."
+      }
+    ],
+    "review": {
+      "prompt": "A model predicts 10 and 6 for labels 8 and 5. What is its mean squared error?",
+      "choices": [
+        "2.5",
+        "1.5",
+        "5"
+      ],
+      "explanation": "The two errors are 2 and 1. Their squares total 5, so the mean is $5/2$."
+    },
+    "diagnostic": {
+      "prompt": "A predictor makes errors of 1, 2 and an unknown amount. Its MSE is 7. What is the magnitude of the third error?",
+      "choices": [
+        "4",
+        "2",
+        "16"
+      ],
+      "explanation": "The squares must total $3(7)=21$. Subtract 1 and 4. The remaining square is 16, so the miss has size 4."
+    }
+  },
+  {
+    "id": "ml-descent",
+    "title": "Take a gradient step",
+    "shortTitle": "Gradient descent",
+    "objective": "Derive one update for a single weight and check whether it reduces the loss.",
+    "prerequisites": [
+      "ml-loss",
+      "calc-derivative"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Google · Linear regression, gradient descent",
+      "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent"
+    },
+    "definitions": [
+      {
+        "term": "Gradient",
+        "meaning": "For a differentiable loss with one adjustable weight, the gradient is the derivative with respect to that weight.",
+        "question": "What is the gradient of a differentiable loss with just one adjustable weight?",
+        "answer": "The derivative of the loss with respect to the weight."
+      },
+      {
+        "term": "Learning rate",
+        "meaning": "The learning rate is the positive factor that scales the gradient in a descent step.",
+        "question": "Which quantity scales the gradient to set the size of a descent step?",
+        "answer": "The learning rate."
+      },
+      {
+        "term": "Gradient descent",
+        "meaning": "Gradient descent repeatedly subtracts the learning rate times the current gradient from the current weight.",
+        "question": "In one dimension, which way does a gradient descent step move when the derivative is negative?",
+        "answer": "Toward larger weight values."
+      }
+    ],
+    "introduction": "A lamp model predicts brightness from a single dial setting. Its predictions are too low at positive settings. Can we tell how far to raise its weight?",
+    "explanation": [
+      "Let $L(w)$ be the mean squared error for $\\hat y=wx$ with a fixed zero intercept. For one case write $e=wx-y$. Changing $w$ by $h$ changes the error to $e+hx$. The difference quotient for the squared error is $((e+hx)^2-e^2)/h=2xe+hx^2$ for $h\\ne0$.",
+      "As $h$ tends to zero the last term vanishes. Average the resulting $2x(wx-y)$ over the cases to get $L'(w)$. Each case contributes its error multiplied by twice its input. Even a large miss at $x=0$ gives no push to this weight.",
+      "A positive derivative means a small move to the left reduces loss. With learning rate $\\eta$ the update is $w_{\\mathrm{new}}=w-\\eta L'(w)$. Recompute the slope after every step. A large step can carry the weight past the minimum and raise the loss.",
+      "For $L(w)=(w-a)^2$ the gradient is $2(w-a)$. After one update the signed gap from the minimum becomes $w_{\\mathrm{new}}-a=(1-2\\eta)(w-a)$. Every nonzero gap shrinks in magnitude exactly when $0<\\eta<1$ for this particular curve."
+    ],
+    "example": {
+      "prompt": "Fit $\\hat y=wx$ to a brightness reading of 6 at dial setting 2. Start at $w=1$ and use $\\eta=0.1$. What happens to the squared error after one step?",
+      "steps": [
+        "The prediction is $1(2)=2$, giving error $2-6=-4$. Multiply by twice the input to obtain $2(2)(-4)=-16$.",
+        "The step adds 1.6 because the slope is negative. The new weight is $1-0.1(-16)=2.6$.",
+        "The new prediction is 5.2. The squared error falls from 16 to $(5.2-6)^2=0.64$."
+      ],
+      "trace": [
+        {
+          "instruction": "Compute the error and its contribution to the derivative",
+          "label": "Derivative at the start",
+          "result": "$-16$",
+          "alternative": "$-8$"
+        },
+        {
+          "instruction": "Subtract the scaled derivative",
+          "label": "Updated weight",
+          "result": "$2.6$",
+          "alternative": "$-0.6$"
+        },
+        {
+          "instruction": "Recompute the prediction and square the remaining error",
+          "label": "New loss",
+          "result": "$0.64$",
+          "alternative": "$0.8$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $\\hat y=wx$ at $w=2$, the cases $(x,y)$ are $(1,1)$ and $(2,6)$. What is the gradient of their MSE?",
+        "choices": [
+          "$-3$",
+          "$-6$",
+          "$-1$"
+        ],
+        "explanation": "The errors are 1 and $-2$. Their slope contributions are $2(1)(1)=2$ and $2(2)(-2)=-8$. The mean is $-3$."
+      },
+      {
+        "prompt": "A weight is 3, the loss derivative is 4 and the learning rate is 0.25. Which weight comes next?",
+        "choices": [
+          "2",
+          "4",
+          "1"
+        ],
+        "explanation": "The scaled gradient is $0.25(4)=1$. Subtract it from 3 to obtain 2."
+      },
+      {
+        "prompt": "For $L(w)=(w-2)^2$, start at 4 and use a learning rate of 1. How does one step affect the loss?",
+        "choices": [
+          "It stays at 4",
+          "It falls to 0",
+          "It rises to 16"
+        ],
+        "explanation": "The slope is 4, so the step lands at 0. Both 4 and 0 are two units from the minimum."
+      }
+    ],
+    "review": {
+      "prompt": "A zero-intercept rule $\\hat y=wx$ misses a label of 5 at $x=0$. What derivative does this case contribute before averaging squared-error gradients?",
+      "choices": [
+        "0",
+        "$-10$",
+        "25"
+      ],
+      "explanation": "The squared error stays 25 for every weight because $wx=0$. Its derivative is zero."
+    },
+    "diagnostic": {
+      "prompt": "The current weight is $-1$. A descent step with rate 0.2 brings it to 0. Which derivative produced this change?",
+      "choices": [
+        "$-5$",
+        "5",
+        "$-0.2$"
+      ],
+      "explanation": "The update satisfies $0=-1-0.2L'(w)$. The scaled derivative must be $-1$, giving $L'(w)=-5$."
+    }
+  },
+  {
+    "id": "ml-penalty",
+    "title": "Shrink a fitted weight",
+    "shortTitle": "Ridge penalty",
+    "objective": "Find the weight minimizing squared error plus a ridge penalty and quantify the tradeoff.",
+    "prerequisites": [
+      "ml-descent"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "scikit-learn · Linear models, ridge regression",
+      "url": "https://scikit-learn.org/stable/modules/linear_model.html#ridge-regression-and-classification"
+    },
+    "definitions": [
+      {
+        "term": "Regularization",
+        "meaning": "Regularization restricts a model or adds a cost for complexity to limit how closely it can follow noisy observations.",
+        "question": "Why might a fitting rule impose a cost on model complexity?",
+        "answer": "To limit how closely the model follows noise."
+      },
+      {
+        "term": "Ridge penalty",
+        "meaning": "A ridge penalty adds a nonnegative multiple of the sum of squared weights to the fitting criterion.",
+        "question": "What function of the weights does a ridge penalty scale?",
+        "answer": "The sum of their squares."
+      },
+      {
+        "term": "Penalty strength",
+        "meaning": "The penalty strength $\\lambda$ sets the contribution of the penalty relative to the data loss.",
+        "question": "Which ridge penalty strength restores the unpenalized loss?",
+        "answer": "$\\lambda=0$."
+      }
+    ],
+    "introduction": "A sensor gives a single reading at a small input. A line through the origin can hit that reading exactly. A tiny change in the reading could then demand a large change in slope. How much should one observation control the slope?",
+    "explanation": [
+      "Use one weight and fix the intercept at zero. Minimize the combined quantity $J(w)=L(w)+\\lambda w^2$, where $L$ is the mean squared error and $\\lambda\\ge0$. This convention uses a mean. For a sum of $n$ squared errors, multiply the penalty by $n$ to keep the same minimizer.",
+      "The added term contributes $2\\lambda w$ to the derivative. Its contribution to a descent step points toward zero for either sign of the weight. A larger penalty can reduce sensitivity to noisy labels, but excessive shrinkage can erase a useful effect.",
+      "Suppose $L(w)=A(w-a)^2+C$ with $A>0$ and constant $C$. Then $J'(w)=2A(w-a)+2\\lambda w$. Solving $J'(w)=0$ gives $w_*=Aa/(A+\\lambda)$. This is a minimum because the derivative is negative below that value and positive above it.",
+      "Shrinking a weight depends on its units. Rescaling an input changes how much weight it takes to produce the same prediction. Keep units fixed when comparing penalty strengths."
+    ],
+    "example": {
+      "prompt": "A model has data loss $L(w)=2(w-6)^2$. Add a penalty $w^2$. Find the best weight and compare the combined cost there with the cost at the exact fit.",
+      "steps": [
+        "The slope of the data term is $4(w-6)$. The slope of the penalty is $2w$.",
+        "The derivative is $6w-24$. It vanishes at 4 and increases with $w$, so the minimum is at 4.",
+        "At 4 the data loss is 8 and the penalty is 16. At 6 the data loss vanishes but the penalty reaches 36. A worse fit to the observations gives the lower combined cost."
+      ],
+      "trace": [
+        {
+          "instruction": "Differentiate both terms",
+          "label": "Combined derivative",
+          "result": "$4(w-6)+2w$",
+          "alternative": "$4(w-6)+w$"
+        },
+        {
+          "instruction": "Find where the slope changes from negative to positive",
+          "label": "Minimizing weight",
+          "result": "4",
+          "alternative": "6"
+        },
+        {
+          "instruction": "Include the penalty at each candidate",
+          "label": "Combined costs at 4 and 6",
+          "result": "24 and 36",
+          "alternative": "8 and 0"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $J(w)=(w+8)^2+3w^2$, which weight minimizes the combined cost?",
+        "choices": [
+          "$-2$",
+          "$2$",
+          "$-8$"
+        ],
+        "explanation": "Set $2(w+8)+6w=0$. The solution is $-2$ and the derivative increases through zero."
+      },
+      {
+        "prompt": "At $w=-3$ the data loss is 5. With ridge strength 2, what is the combined cost?",
+        "choices": [
+          "23",
+          "11",
+          "$-13$"
+        ],
+        "explanation": "The penalty is $2(-3)^2=18$. Adding the data loss gives 23."
+      },
+      {
+        "prompt": "For $L(w)=(w-9)^2$, which penalty strength makes the best weight 3?",
+        "choices": [
+          "2",
+          "3",
+          "6"
+        ],
+        "explanation": "The best weight satisfies $3=9/(1+\\lambda)$. Hence $1+\\lambda=3$ and $\\lambda=2$."
+      }
+    ],
+    "review": {
+      "prompt": "A ridge fit has $w=-2$ and $\\lambda=3$. What does the penalty alone add to the derivative?",
+      "choices": [
+        "$-12$",
+        "12",
+        "$-6$"
+      ],
+      "explanation": "Differentiate $3w^2$ to obtain $6w$. Its value is $-12$, so subtracting this contribution pushes a negative weight upward."
+    },
+    "diagnostic": {
+      "prompt": "A fit minimizes mean squared error plus $0.5w^2$ for 10 cases. If the squared errors are summed instead, which penalty keeps the optimum unchanged?",
+      "choices": [
+        "$5w^2$",
+        "$0.5w^2$",
+        "$0.05w^2$"
+      ],
+      "explanation": "Multiply the entire criterion by 10. The mean becomes a sum and the penalty becomes $10(0.5w^2)=5w^2$."
+    }
+  },
+  {
+    "id": "ml-validation",
+    "title": "Choose a model before testing",
+    "shortTitle": "Model selection",
+    "objective": "Select a penalty strength on validation data and preserve a separate test for the chosen procedure.",
+    "prerequisites": [
+      "ml-split",
+      "ml-penalty"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "scikit-learn · Cross-validation, evaluating estimator performance",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html"
+    },
+    "definitions": [
+      {
+        "term": "Hyperparameter",
+        "meaning": "A hyperparameter is a setting supplied to the fitting method, such as a penalty strength.",
+        "question": "In ridge regression, which setting determines how strongly large weights are discouraged?",
+        "answer": "The penalty strength."
+      },
+      {
+        "term": "Validation set",
+        "meaning": "A validation set holds cases used to compare candidate settings after fitting on the training set.",
+        "question": "Which set should guide the choice among fitted candidates before a final test?",
+        "answer": "The validation set."
+      },
+      {
+        "term": "Test set",
+        "meaning": "A test set holds cases reserved for a final check after the prediction procedure is fixed.",
+        "question": "When should a test set first influence the reported evaluation of a model?",
+        "answer": "After all model choices have been fixed."
+      },
+      {
+        "term": "Overfitting",
+        "meaning": "Overfitting occurs when a rule follows accidental details in the examples used to build it and performs worse on fresh cases as a result.",
+        "question": "What happens to performance on fresh cases when a model overfits accidental details?",
+        "answer": "It deteriorates."
+      }
+    ],
+    "introduction": "A team fits twenty models and reports the smallest error it saw on a reserve of 30 cases. Would the winning model usually do as well on the next 30?",
+    "explanation": [
+      "Even equally capable models can score differently by chance. Selecting the smallest observed error favors models that happened to do well on the reserve. That reserve now guides a decision, so its winning score can be optimistic.",
+      "Before fitting, separate training, validation and test cases in a way that matches future use. Fit a separate model on the training set for each candidate penalty strength. Compare their predictions on the same validation cases using the same loss. For predicting numerical outcomes under squared loss, compare validation MSE alone. The penalty helps fit the weights.",
+      "Fix the whole procedure, including feature preparation and settings. Assess it on the untouched test set. Repeatedly adjusting settings in response to test results turns those cases into another source of selection. A fresh final check then requires new cases.",
+      "Lower training error together with higher validation error can signal overfitting. A single small comparison is uncertain. A change in the kind of cases between groups can also produce a gap."
+    ],
+    "example": {
+      "prompt": "Three ridge fits use penalty strengths 0, 1 and 4. In that order their training MSEs are 2, 3 and 5, and their validation MSEs are 9, 4 and 6. Which model should be tested for lowest expected squared error?",
+      "steps": [
+        "The unpenalized model has the smallest training error, 2. That tells us how closely it matches the cases that shaped it.",
+        "The lowest validation MSE is 4, belonging to strength 1. Its increase in training error accompanies a drop in validation error.",
+        "The value 4 helped select the strength. Fix that choice and measure the selected model’s MSE on separate test cases."
+      ],
+      "trace": [
+        {
+          "instruction": "Inspect the training results alone",
+          "label": "Best match to the fitting cases",
+          "result": "$\\lambda=0$",
+          "alternative": "$\\lambda=1$"
+        },
+        {
+          "instruction": "Use the validation results to make the choice",
+          "label": "Selected strength",
+          "result": "$\\lambda=1$",
+          "alternative": "$\\lambda=4$"
+        },
+        {
+          "instruction": "Plan the final estimate",
+          "label": "Cases for the final estimate",
+          "result": "Untouched test cases",
+          "alternative": "The validation cases again"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A ridge fit learns $w=7$ using a prespecified strength $\\lambda=2$. Which quantity was supplied as a hyperparameter?",
+        "choices": [
+          "2",
+          "7",
+          "49"
+        ],
+        "explanation": "The method received the strength 2 before fitting. It learned the weight 7, whose square is 49."
+      },
+      {
+        "prompt": "Two candidates have validation MSEs 5 and 4. The second has a penalty contribution of 3 during fitting. Which model wins under validation MSE?",
+        "choices": [
+          "The second",
+          "The first",
+          "They tie"
+        ],
+        "explanation": "Compare 5 with 4. Adding the penalty to 4 would change the stated selection rule."
+      },
+      {
+        "prompt": "A team adjusts its model after each look at test errors. What would restore a fresh final assessment?",
+        "choices": [
+          "Fix the revised procedure and collect independent cases",
+          "Choose the lowest test error so far",
+          "Shuffle the same test cases and score again"
+        ],
+        "explanation": "The old cases influenced the choices, even after shuffling. Independent new cases can evaluate the fixed procedure."
+      }
+    ],
+    "review": {
+      "prompt": "Reducing a penalty cuts training MSE from 6 to 2 while validation MSE rises from 7 to 11. What concern does this raise?",
+      "choices": [
+        "Overfitting to the training cases",
+        "Failure to improve the training fit",
+        "Identical performance across the two groups"
+      ],
+      "explanation": "Closer agreement with the fitting cases came with poorer validation predictions. This pattern is consistent with following noise."
+    },
+    "diagnostic": {
+      "prompt": "A team fits models on January data, picks a setting on February data and reports performance on untouched March data. Which month served for validation?",
+      "choices": [
+        "February",
+        "January",
+        "March"
+      ],
+      "explanation": "February guided selection. January provided the fitting cases and March supplied the final check."
+    }
+  },
+  {
+    "id": "ml-counts",
+    "title": "Count classification mistakes",
+    "shortTitle": "Error counts",
+    "objective": "Reconstruct all four counts in a two-category classification table from outcomes and alerts.",
+    "prerequisites": [
+      "ml-neighbors"
+    ],
+    "estimatedMinutes": 9,
+    "source": {
+      "label": "scikit-learn · Confusion matrix",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html"
+    },
+    "definitions": [
+      {
+        "term": "Positive class",
+        "meaning": "The positive class is the category designated as the event of interest in a two-category problem.",
+        "question": "What does the positive class represent in a two-category prediction?",
+        "answer": "The event chosen for detection."
+      },
+      {
+        "term": "False positive",
+        "meaning": "A false positive is a positive prediction for a case that is actually negative.",
+        "question": "What was the actual class in a false positive?",
+        "answer": "Negative."
+      },
+      {
+        "term": "False negative",
+        "meaning": "A false negative is a negative prediction for a case that is actually positive.",
+        "question": "What did a classifier predict in a false negative?",
+        "answer": "Negative."
+      },
+      {
+        "term": "Confusion matrix",
+        "meaning": "A confusion matrix counts cases by the combination of actual class and predicted class.",
+        "question": "Which two properties determine a case’s cell in a confusion matrix?",
+        "answer": "Its actual class and its predicted class."
+      }
+    ],
+    "introduction": "A microphone triggers an alert when nearby recordings vote for a bird call. Rangers check the audio. Some alerts came from squeaky gates, and some quiet birds went unheard. How many calls did the detector miss?",
+    "explanation": [
+      "Call an actual bird sound positive and all other sounds negative. An alert is a predicted positive. A silent detector predicts negative. Write the actual classes as rows and the predictions as columns, marking positive first on both axes.",
+      "In the actual positive row, an alert is a true positive (TP) and silence a false negative (FN). In the actual negative row, an alert is a false positive (FP) and silence a true negative (TN). The second word always names the prediction.",
+      "Every clip occupies exactly one cell. Add across a row to count actual cases of that class, or down a column to count predictions of that class. All four cells must sum to the number of clips."
+    ],
+    "example": {
+      "prompt": "Rangers check 50 clips. Twelve contain bird calls. The detector issues 15 alerts, of which 9 are genuine. Recover the four counts.",
+      "steps": [
+        "Nine alerts correspond to real calls. The remaining $15-9=6$ are false alarms.",
+        "The detector caught 9 calls out of 12. It stayed silent for $12-9=3$ calls.",
+        "There are $50-12=38$ clips without calls. Six caused alerts, leaving 32 true negatives. The check is $9+6+3+32=50$."
+      ],
+      "trace": [
+        {
+          "instruction": "Separate the 15 alerts by what actually happened",
+          "label": "True and false positives",
+          "result": "9 and 6",
+          "alternative": "9 and 3"
+        },
+        {
+          "instruction": "Account for the 12 real calls",
+          "label": "False negatives",
+          "result": "3",
+          "alternative": "6"
+        },
+        {
+          "instruction": "Find the silent clips without calls",
+          "label": "True negatives",
+          "result": "32",
+          "alternative": "35"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A gate detector labels a delivery as absent even though a parcel arrived. With arrival positive, which count rises?",
+        "choices": [
+          "False negatives",
+          "False positives",
+          "True negatives"
+        ],
+        "explanation": "The event occurred but the prediction was negative. That missed delivery is a false negative."
+      },
+      {
+        "prompt": "Among 30 alerts, 8 are false alarms. There were 25 actual events. How many events were missed?",
+        "choices": [
+          "3",
+          "5",
+          "8"
+        ],
+        "explanation": "Subtract the 8 false alarms from 30 alerts to get 22 true positives. The remaining $25-22=3$ events were missed."
+      },
+      {
+        "prompt": "A classifier has 6 true positives, 4 false positives, 2 false negatives and 18 true negatives. How many cases did it predict as negative?",
+        "choices": [
+          "20",
+          "22",
+          "10"
+        ],
+        "explanation": "Both kinds of negative prediction belong in the same column. Add $2+18=20$."
+      }
+    ],
+    "review": {
+      "prompt": "A defect detector flags 14 items correctly and misses 5 defects. It also flags 3 good items. How many items actually have defects?",
+      "choices": [
+        "19",
+        "17",
+        "22"
+      ],
+      "explanation": "The actual defect row contains the 14 detections and 5 misses. The 3 good items belong in the other row."
+    },
+    "diagnostic": {
+      "prompt": "Forty recordings contain no speech. A detector remains silent on 31 of them. With speech positive, how many false positives occur in this group?",
+      "choices": [
+        "9",
+        "31",
+        "40"
+      ],
+      "explanation": "All 40 cases are actual negatives. Subtract the 31 correct negative predictions to obtain 9 false alerts."
+    }
+  },
+  {
+    "id": "ml-rates",
+    "title": "Check precision and recall",
+    "shortTitle": "Precision and recall",
+    "objective": "Choose the correct denominator for a classification rate and expose failures hidden by high accuracy.",
+    "prerequisites": [
+      "ml-counts"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "scikit-learn · Classification metrics, precision and recall",
+      "url": "https://scikit-learn.org/stable/modules/model_evaluation.html#precision-recall-f-measure-metrics"
+    },
+    "definitions": [
+      {
+        "term": "Accuracy",
+        "meaning": "Accuracy is the fraction of all cases classified correctly.",
+        "question": "Which cases count as successes for classification accuracy?",
+        "answer": "True positives and true negatives."
+      },
+      {
+        "term": "Precision",
+        "meaning": "Precision is the fraction of positive predictions that correspond to actual positives.",
+        "question": "Which group forms the denominator of precision in binary classification?",
+        "answer": "All predicted positives."
+      },
+      {
+        "term": "Recall",
+        "meaning": "Recall is the fraction of actual positives that the rule detects.",
+        "question": "Which group forms the denominator of recall in binary classification?",
+        "answer": "All actual positives."
+      },
+      {
+        "term": "False positive rate",
+        "meaning": "The false positive rate is the fraction of actual negatives that trigger a positive prediction.",
+        "question": "Among which cases is the false positive rate calculated?",
+        "answer": "All actual negatives."
+      }
+    ],
+    "introduction": "A detector watches 1,000 windows of sound. Ten contain the rare call that matters. A broken detector never alerts. It gets 990 cases right. How could a score of 99% hide a complete failure?",
+    "explanation": [
+      "First say which cases belong in the denominator. With $N$ cases, accuracy is $(\\mathrm{TP}+\\mathrm{TN})/N$. When one class is much larger, a rule that always chooses that class can have high accuracy while missing every member of the smaller class.",
+      "For someone checking alerts, precision is $\\mathrm{TP}/(\\mathrm{TP}+\\mathrm{FP})$. For someone trying to find every event, recall is $\\mathrm{TP}/(\\mathrm{TP}+\\mathrm{FN})$. Among actual negatives the false positive rate is $\\mathrm{FP}/(\\mathrm{FP}+\\mathrm{TN})$. The fraction of alerts that are false uses a different denominator.",
+      "The broken detector has recall zero. Its precision is undefined because no alerts were issued. Whenever the denominator is zero, report the missing group explicitly. A numerical convention can conceal which cases were absent."
+    ],
+    "example": {
+      "prompt": "Out of 200 sound clips, 20 contain calls. A working detector finds 15 of those and also alerts on 9 clips without calls. What fractions describe the reliability of an alert, detection of calls and false alarms among other sounds?",
+      "steps": [
+        "The detector raises $15+9=24$ alerts. Of these, 15 are genuine, giving precision $15/24=62.5\\%$.",
+        "There are 20 calls, including five misses. Recall is $15/20=75\\%$.",
+        "There are $200-20=180$ actual negatives. Nine false alerts give $9/180=5\\%$. Dividing by 24 would describe the mix of alerts."
+      ],
+      "trace": [
+        {
+          "instruction": "Start with every alert",
+          "label": "Precision",
+          "result": "$15/24$",
+          "alternative": "$15/20$"
+        },
+        {
+          "instruction": "Start with every actual call",
+          "label": "Recall",
+          "result": "$15/20$",
+          "alternative": "$15/24$"
+        },
+        {
+          "instruction": "Start with every clip without a call",
+          "label": "False positive rate",
+          "result": "$9/180$",
+          "alternative": "$9/24$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A detector finds 12 of 16 real events and makes 8 false alarms. Which fraction of its alerts are genuine?",
+        "choices": [
+          "$12/20$",
+          "$12/16$",
+          "$8/20$"
+        ],
+        "explanation": "The alert group contains 12 correct detections and 8 false alarms. Precision is $12/(12+8)=60\\%$."
+      },
+      {
+        "prompt": "A device always reports negative on 1,000 cases containing 2 positives. What are its accuracy and recall?",
+        "choices": [
+          "99.8% and 0%",
+          "99.8% and 100%",
+          "0.2% and 0%"
+        ],
+        "explanation": "It gets the 998 negatives right and misses both positives. Accuracy is $998/1000$ while recall is $0/2$."
+      },
+      {
+        "prompt": "A check includes actual positives and actual negatives but the model never predicts positive. Which rate has a zero denominator?",
+        "choices": [
+          "Precision",
+          "Recall",
+          "False positive rate"
+        ],
+        "explanation": "There are no predicted positives, so precision requires division by zero. Both actual classes are present."
+      }
+    ],
+    "review": {
+      "prompt": "A monitor has recall 0.8 and detects 32 true events. How many events did it miss?",
+      "choices": [
+        "8",
+        "6",
+        "40"
+      ],
+      "explanation": "The actual event count is $32/0.8=40$. Subtract the 32 detections to find 8 misses."
+    },
+    "diagnostic": {
+      "prompt": "A check contains 90 actual negatives and 10 actual positives. A model raises 14 alerts, of which 5 are correct. What is its false positive rate?",
+      "choices": [
+        "10%",
+        "9%",
+        "50%"
+      ],
+      "explanation": "There are $14-5=9$ false alerts among 90 negatives, giving $9/90=10\\%$."
+    }
+  },
+  {
+    "id": "ml-threshold",
+    "title": "Set a decision threshold",
+    "shortTitle": "Decision thresholds",
+    "objective": "Select a score cutoff by comparing expected mistake costs at the intended event frequency.",
+    "prerequisites": [
+      "ml-rates",
+      "ml-validation"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "scikit-learn · Tuning a decision threshold for cost-sensitive learning",
+      "url": "https://scikit-learn.org/stable/auto_examples/model_selection/plot_cost_sensitive_learning.html"
+    },
+    "definitions": [
+      {
+        "term": "Decision threshold",
+        "meaning": "A decision threshold is a cutoff that turns a numerical score into a class prediction. Here a score at or above the cutoff gives a positive prediction.",
+        "question": "Under a score-at-least rule, which class is predicted at the decision threshold itself?",
+        "answer": "Positive."
+      },
+      {
+        "term": "Prevalence",
+        "meaning": "Prevalence is the fraction of cases in the population of interest that are actually positive.",
+        "question": "What does the prevalence of an event measure?",
+        "answer": "The share of actual positives in the population."
+      },
+      {
+        "term": "Expected cost",
+        "meaning": "Expected cost per case is the sum of each possible cost multiplied by the probability of incurring it.",
+        "question": "How is each possible cost weighted when computing expected cost?",
+        "answer": "By the probability of incurring it."
+      }
+    ],
+    "introduction": "A parcel scanner gives every bag a score. A higher score means more reason to inspect. Lowering the alert threshold catches more hazards but also sends more safe bags for inspection. Which cutoff is worth using?",
+    "explanation": [
+      "A score can simply count positive votes from nearby cases. Predict positive when the score is at least the threshold. On fixed cases a lower threshold keeps every old alert and may add new ones. Neither recall nor the false positive rate can fall. Precision can move either way.",
+      "Suppose correct decisions have zero cost. Let $p$ be prevalence, $R$ recall and $F$ the false positive rate. Out of a large group, the fraction missed is $p(1-R)$. The fraction falsely flagged is $(1-p)F$. These are fractions of all cases.",
+      "With a cost $m$ for each miss and $f$ for each false alert, the expected cost per case is $C=mp(1-R)+f(1-p)F$. Estimate rates on validation cases, choose the cutoff with the smallest cost for the intended population and fix it before testing.",
+      "If prevalence changes, reusing $R$ and $F$ assumes that the fraction scoring above the cutoff within each actual class stays stable. Changes in equipment or case mix can break that assumption. Check class-specific rates on fresh labeled cases."
+    ],
+    "example": {
+      "prompt": "A scanner faces 10 hazards per 100 bags. A miss costs 20 units and a false alert costs 2. Validation suggests a low cutoff catches 90% of hazards and flags 20% of safe bags. A high cutoff catches 70% and flags 10%. Which cutoff has lower expected cost?",
+      "steps": [
+        "Missing 10% of 10 hazards gives one miss. Flagging 20% of 90 safe bags gives 18 false alerts.",
+        "A 70% detection rate leaves 30% undetected. That gives three misses and $0.10(90)=9$ false alerts.",
+        "The low cutoff costs $20(1)+2(18)=56$ per 100 bags. The high cutoff costs $20(3)+2(9)=78$. Two extra detections save 40 units at the price of 18 units in additional false alarms."
+      ],
+      "trace": [
+        {
+          "instruction": "Use 10 hazards and 90 safe bags to predict the errors at the low cutoff",
+          "label": "Misses and false alerts per 100",
+          "result": "1 and 18",
+          "alternative": "1 and 20"
+        },
+        {
+          "instruction": "Apply the high cutoff rates to the same groups",
+          "label": "Misses and false alerts per 100",
+          "result": "3 and 9",
+          "alternative": "7 and 9"
+        },
+        {
+          "instruction": "Price both types of error and divide by 100",
+          "label": "Lower cost per bag",
+          "result": "Low cutoff, 0.56 units",
+          "alternative": "High cutoff, 0.78 units"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A rule predicts positive for scores at least 0.6. Four cases score 0.4, 0.6, 0.6 and 0.9. How many alerts occur?",
+        "choices": [
+          "3",
+          "1",
+          "2"
+        ],
+        "explanation": "Both scores equal to 0.6 qualify along with 0.9. Only 0.4 falls below the threshold."
+      },
+      {
+        "prompt": "Lowering a threshold prevents 3 misses and adds 12 false alerts. Each false alert costs 2 units. At what cost per miss do the thresholds tie?",
+        "choices": [
+          "8 units",
+          "4 units",
+          "24 units"
+        ],
+        "explanation": "The extra alerts cost 24 units. The three prevented misses must save 24 units in total, so each costs 8."
+      },
+      {
+        "prompt": "A model has recall 0.8 and a false positive rate of 0.1. At a new site 5% of 2,000 cases are positive. If both rates hold, how many false alerts are expected?",
+        "choices": [
+          "190",
+          "200",
+          "20"
+        ],
+        "explanation": "The site has 1,900 negatives. A tenth of these gives 190 false alerts. The 20 missed positives belong to a different group."
+      }
+    ],
+    "review": {
+      "prompt": "On a fixed set containing both classes, an alert requires a score at least as large as the cutoff. Which change is impossible when only the cutoff rises?",
+      "choices": [
+        "Recall increases",
+        "Precision decreases",
+        "The false positive rate stays unchanged"
+      ],
+      "explanation": "Raising the cutoff can only remove alerts. It can remove genuine alerts alone, lowering precision while leaving false alarms unchanged. It cannot find a new positive."
+    },
+    "diagnostic": {
+      "prompt": "An event has prevalence 0.2. Recall is 0.75 and the false positive rate is 0.1. A miss costs 10 units and a false alert costs 5. Correct calls cost zero. What is the expected cost per case?",
+      "choices": [
+        "0.9 units",
+        "1.0 unit",
+        "2.9 units"
+      ],
+      "explanation": "The miss fraction is $0.2(0.25)=0.05$ and the false alert fraction is $0.8(0.1)=0.08$. Their costs add to $10(0.05)+5(0.08)=0.9$."
+    }
+  }
+]

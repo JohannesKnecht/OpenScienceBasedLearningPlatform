@@ -15,11 +15,15 @@ type Lane = { id: string; title: string; courses: string[] }
 // Each course has one visual home, even when many semester plans reuse it.
 // Custom courses still get a column without requiring any OSBLP metadata.
 const subjects: Lane[] = [
-  { id: 'cs', title: 'Computer Science', courses: ['computer-science'] },
+  {
+    id: 'cs',
+    title: 'Computer Science',
+    courses: ['computer-science', 'machine-learning', 'artificial-intelligence'],
+  },
   {
     id: 'math',
     title: 'Mathematics',
-    courses: ['calculus', 'engineering-math', 'linear-algebra', 'discrete'],
+    courses: ['school-math', 'calculus', 'engineering-math', 'linear-algebra', 'discrete'],
   },
   { id: 'physics', title: 'Physics', courses: ['physics-1', 'physics-2', 'measurement'] },
   { id: 'ee', title: 'Electrical Engineering', courses: ['electrical-engineering'] },

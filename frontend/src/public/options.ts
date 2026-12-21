@@ -1,5 +1,6 @@
 import BackupControl from './BackupControl.vue'
 import SensorLab from './SensorLab.vue'
+import ThresholdLab from './ThresholdLab.vue'
 import { publicCatalog } from '../content'
 import { flashcards } from '../lib/flashcards'
 import { browserFlashcardPersistence } from '../lib/flashcardEngine'
@@ -24,6 +25,6 @@ export const publicOptions: LearningWorkspaceOptions = {
     'programming-basics': 'computer-science',
     'software-basics': 'computer-science',
   },
-  workshops: { 'electrical-engineering': SensorLab },
+  workshops: { 'electrical-engineering': SensorLab, 'machine-learning': ThresholdLab },
   warmupIntro: ProgrammingIntro,
 }

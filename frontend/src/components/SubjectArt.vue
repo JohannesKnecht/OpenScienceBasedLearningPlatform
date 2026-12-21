@@ -23,6 +23,29 @@ defineProps<{ subject: string }>()
       />
       <path d="m85 57 29 13-13 4-5 14z" fill="#ffca59" />
     </g>
+    <g v-else-if="subject === 'machine-learning'">
+      <rect x="14" y="13" width="100" height="74" rx="10" fill="#48bbb6" />
+      <rect x="10" y="9" width="100" height="74" rx="10" fill="#fbffff" />
+      <path d="M35 10v72m25-72v72m25-72v72M11 33h98M11 58h98" stroke="#d3ecec" stroke-width="2" />
+      <path d="M20 74 100 18" stroke="#067f89" stroke-width="4.5" />
+      <g fill="#ff866c">
+        <circle cx="25" cy="46" r="7" />
+        <circle cx="43" cy="27" r="7" />
+        <circle cx="64" cy="21" r="7" />
+      </g>
+      <path d="M49 61h13v13H49ZM72 49h13v13H72ZM88 33h13v13H88Z" fill="#ffce55" />
+    </g>
+    <g v-else-if="subject === 'artificial-intelligence'" transform="rotate(-7 62 52)">
+      <path d="M62 27V12" stroke-width="4" />
+      <circle cx="62" cy="10" r="7" fill="#ff786b" />
+      <rect x="9" y="42" width="106" height="25" rx="7" fill="#ffac46" />
+      <rect x="20" y="26" width="84" height="60" rx="21" fill="#f3a043" />
+      <rect x="20" y="23" width="84" height="58" rx="21" fill="#fff6da" />
+      <rect x="29" y="33" width="66" height="39" rx="16" fill="#263353" />
+      <path d="M45 47v7m34-7v7" stroke="#87f3de" stroke-width="7" />
+      <path d="M57 57q5 6 10 0" stroke="#fff6da" stroke-width="3" />
+      <path d="M18 29 9 23m18-3-4-10m83 19 9-6m-18-3 4-10" stroke-width="3.5" />
+    </g>
     <g v-else-if="subject === 'mechanical-engineering'">
       <g transform="translate(49 51) rotate(12)">
         <path
@@ -47,6 +70,18 @@ defineProps<{ subject: string }>()
         fill="#ffcc5e"
       />
       <circle cx="64" cy="68" r="3" fill="white" />
+    </g>
+    <g v-else-if="subject === 'school-math'">
+      <path d="M12 9v76h88ZM28 43v26h30Z" fill="#ffcc58" fill-rule="evenodd" />
+      <path d="M12 27h6m-6 10h4m-4 10h6m-6 10h4m-4 10h6M29 85v-6m10 6v-4m10 4v-6m10 6v-4m10 4v-6" />
+      <g transform="translate(57 66) rotate(44)">
+        <path d="M-9-67v49L0 0l9-18v-49Z" fill="#ffedd9" />
+        <path d="M-9-67H9v49H-9Z" fill="#56c9bd" />
+        <path d="M-2-63v41" stroke="white" stroke-width="3" />
+        <path d="M-9-67v-7q0-5 5-5h8q5 0 5 5v7Z" fill="#ff7c72" />
+        <path d="M-9-67H9v6H-9Z" fill="white" />
+        <path d="M-3-6h6L0 0Z" fill="#1b3035" />
+      </g>
     </g>
     <g v-else-if="subject === 'engineering-math'">
       <path d="M29 79V10m-9 10 9-10 9 10M10 69h103l-9-9m9 9-9 9" />
