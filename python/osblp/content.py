@@ -205,6 +205,10 @@ def validate_course(rows, *, minimum_practice=3, require_question_ids=False):
         check.source(row, location)
         if "project" in row and not _valid_source(row["project"]):
             check.add("source", f"{location}.project", "Expected a label and a valid HTTPS URL.")
+        if "shortTitle" in row:
+            short_title = row["shortTitle"]
+            if not _text(short_title) or len(short_title.strip()) > 24 or "\n" in short_title:
+                check.add("graph-label", f"{location}.shortTitle", "Use a short, single-line graph label (at most 24 characters).")
         minutes = row.get("estimatedMinutes", 5)
         if type(minutes) is not int or minutes < 1:
             check.add("duration", f"{location}.estimatedMinutes", "Expected a positive whole number.")

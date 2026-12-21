@@ -81,6 +81,95 @@
         "6"
       ],
       "explanation": "The second line replaces the old level of 1 with 5. The third reads 5."
+    },
+    "shortTitle": "Variables"
+  },
+  {
+    "id": "value-types",
+    "title": "Recognize the type of a value",
+    "shortTitle": "Value types",
+    "objective": "Identify the type of a value after reassignment.",
+    "prerequisites": [
+      "assignment"
+    ],
+    "source": {
+      "label": "Python 3.12 Tutorial",
+      "url": "https://docs.python.org/3.12/tutorial/introduction.html"
+    },
+    "definitions": [
+      {
+        "term": "Type",
+        "meaning": "The kind of value; it determines which operations make sense."
+      },
+      {
+        "term": "Literal",
+        "meaning": "Source code directly representing a value, such as 8 or \"8\"."
+      },
+      {
+        "term": "int, float, str, bool",
+        "meaning": "Whole number, decimal-style number, text, and True/False respectively."
+      }
+    ],
+    "introduction": "A label showing 08 and a count of 8 can look alike on a screen, but they serve different purposes.",
+    "explanation": [
+      "Read the right-hand value first. Quotes give text; bare 8 is a whole number; bare 8.0 is a float; unquoted True or False is Boolean.",
+      "A name can be rebound to a value of a different type. Look at its current value, not what the name held earlier.",
+      "Adding quotes does not convert an existing variable: \"count\" is text containing the word count, not the value named count."
+    ],
+    "example": {
+      "prompt": "What is the type of code at the end?\ncode = 8\ncode = \"08\"",
+      "steps": [
+        "The first assignment binds code to an integer, 8.",
+        "The second uses quotes; its value is the two characters 0 and 8.",
+        "The second assignment replaces the binding. The final type of code is str."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "After reading level = 5.0, what is the type of level?",
+        "choices": [
+          "float",
+          "int",
+          "str"
+        ],
+        "explanation": "5.0 is an unquoted decimal-style number, so it is a float even though the fractional part is zero."
+      },
+      {
+        "prompt": "What type does flag have after flag = \"False\"?",
+        "choices": [
+          "str",
+          "bool",
+          "int"
+        ],
+        "explanation": "Quotes make False text. Only the unquoted False is a Boolean."
+      },
+      {
+        "prompt": "What type does seats have after seats = \"3\" then seats = 3?",
+        "choices": [
+          "int",
+          "str",
+          "float"
+        ],
+        "explanation": "The last binding is to the bare whole number 3. The earlier str value does not fix a type on the name."
+      }
+    ],
+    "review": {
+      "prompt": "After key = 2 and printed = \"key\", what is printed bound to?",
+      "choices": [
+        "The text key",
+        "The number 2",
+        "The text 2"
+      ],
+      "explanation": "The quotes enclose the three letters k, e, y. Python does not read the value of key inside an ordinary quoted literal."
+    },
+    "diagnostic": {
+      "prompt": "Which assignment gives a Boolean value?",
+      "choices": [
+        "active = True",
+        "active = \"True\"",
+        "active = 1"
+      ],
+      "explanation": "Unquoted True is Boolean. The quoted form is text, and 1 is an integer."
     }
   },
   {
@@ -88,7 +177,7 @@
     "title": "Evaluate numeric expressions",
     "objective": "Evaluate short expressions using arithmetic operators and grouping.",
     "prerequisites": [
-      "assignment"
+      "value-types"
     ],
     "source": {
       "label": "Python Tutorial · An Informal Introduction",
@@ -171,7 +260,8 @@
         "9"
       ],
       "explanation": "Replace packs with 3. Multiplication gives 6 and the final addition gives 10."
-    }
+    },
+    "shortTitle": "Expressions"
   },
   {
     "id": "comparisons",
@@ -257,7 +347,8 @@
         "left == right"
       ],
       "explanation": "2 is less than 6. Reversing the relation or testing equality would give False."
-    }
+    },
+    "shortTitle": "Comparisons"
   },
   {
     "id": "booleans",
@@ -343,7 +434,8 @@
         "(seats > 0) and reserved"
       ],
       "explanation": "Both requirements must hold, so use and, and flip reserved to test for no reservation. Here 2 > 0 is True and not False is True."
-    }
+    },
+    "shortTitle": "Boolean logic"
   },
   {
     "id": "conditionals",
@@ -429,6 +521,91 @@
         "0"
       ],
       "explanation": "0 > 0 is False, so the else block assigns 2."
+    },
+    "shortTitle": "If / else"
+  },
+  {
+    "id": "compound-branches",
+    "title": "Use compound conditions in branches",
+    "shortTitle": "Compound if",
+    "objective": "Choose a branch when a rule depends on two Boolean facts.",
+    "prerequisites": [
+      "booleans",
+      "conditionals"
+    ],
+    "source": {
+      "label": "Python 3.12 Tutorial",
+      "url": "https://docs.python.org/3.12/tutorial/controlflow.html#if-statements"
+    },
+    "definitions": [
+      {
+        "term": "Compound condition",
+        "meaning": "A condition formed by combining other conditions with and, or, or not."
+      },
+      {
+        "term": "Guard",
+        "meaning": "A test that decides whether the following branch may run."
+      }
+    ],
+    "introduction": "The workshop lets a person in only if they have a pass and the room is open.",
+    "explanation": [
+      "Translate the rule first: both facts must hold for and; at least one must hold for or.",
+      "Evaluate each named fact and then the whole condition. Use that single True or False to choose the if or else branch."
+    ],
+    "example": {
+      "prompt": "What is action when has_pass = True and room_open = False?\nif has_pass and room_open:\n    action = \"enter\"\nelse:\n    action = \"wait\"",
+      "steps": [
+        "The pass is present, so the first fact is True.",
+        "The room is closed, so True and False is False.",
+        "The else branch stores the text wait."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A parcel is sent if paid and packed. paid is False and packed is True. Which branch runs?",
+        "choices": [
+          "The else branch",
+          "The send branch",
+          "Both branches"
+        ],
+        "explanation": "The two Boolean facts combine to False. The if branch is skipped and its else runs."
+      },
+      {
+        "prompt": "A notice appears if late or canceled. late is True and canceled is True. Does it appear?",
+        "choices": [
+          "Yes, the if branch runs",
+          "No, exactly one fact must be true",
+          "No, the else branch runs"
+        ],
+        "explanation": "or needs at least one true fact. It is still true when both facts are true."
+      },
+      {
+        "prompt": "Print Ready only when stock is positive and the till is open. Which condition fits?",
+        "choices": [
+          "stock > 0 and till_open",
+          "stock > 0 or till_open",
+          "stock >= 0 and till_open"
+        ],
+        "explanation": "The first condition requires both positive stock and an open till. The alternatives admit one missing requirement or zero stock."
+      }
+    ],
+    "review": {
+      "prompt": "A notice runs if not online and alerts_enabled. online is False; alerts_enabled is True. Does the notice run?",
+      "choices": [
+        "Yes",
+        "No, not online is False",
+        "No, alerts_enabled is False"
+      ],
+      "explanation": "not False yields True; alerts_enabled is True as given, so both sides of and are true."
+    },
+    "diagnostic": {
+      "prompt": "Which condition applies a discount if either has_coupon or is_member can qualify someone?",
+      "choices": [
+        "has_coupon or is_member",
+        "has_coupon and is_member",
+        "not has_coupon and is_member"
+      ],
+      "explanation": "or accepts a coupon alone, membership alone, or both."
     }
   },
   {
@@ -436,7 +613,7 @@
     "title": "Read and combine strings",
     "objective": "Predict text results using quotes, character positions, concatenation and len.",
     "prerequisites": [
-      "assignment"
+      "value-types"
     ],
     "source": {
       "label": "Python Tutorial · An Informal Introduction",
@@ -520,7 +697,8 @@
         "'day ' + ' one'"
       ],
       "explanation": "The first operand supplies one trailing space and the second contributes no leading space."
-    }
+    },
+    "shortTitle": "Strings"
   },
   {
     "id": "lists",
@@ -609,6 +787,91 @@
         "It returns 10"
       ],
       "explanation": "The only nonnegative indices are 0 and 1. There is no item at index 2."
+    },
+    "shortTitle": "Lists"
+  },
+  {
+    "id": "list-slices",
+    "title": "Select part of a list with a slice",
+    "shortTitle": "List slices",
+    "objective": "Predict a list slice that includes its start and excludes its stop.",
+    "prerequisites": [
+      "lists"
+    ],
+    "source": {
+      "label": "Python 3.12 Tutorial",
+      "url": "https://docs.python.org/3.12/tutorial/introduction.html#lists"
+    },
+    "definitions": [
+      {
+        "term": "Slice",
+        "meaning": "A selection of consecutive items, written items[start:stop]."
+      },
+      {
+        "term": "Stopping index",
+        "meaning": "The first position not included. It may be one position beyond the last item."
+      }
+    ],
+    "introduction": "You need seats 1 and 2 from a row of four indexed seats.",
+    "explanation": [
+      "The left index is included; the right index is excluded. Read the selected positions in order.",
+      "An omitted start means the beginning. An omitted stop means the end. With both omitted, items[:] selects every item and creates a new list.",
+      "If the bounds are equal, nothing lies between them and the result is an empty list."
+    ],
+    "example": {
+      "prompt": "What is stops[1:3] when stops = [\"Cove\", \"Dale\", \"Elm\", \"Fen\"]?",
+      "steps": [
+        "The slice starts at index 1, which holds Dale.",
+        "Read index 2 next, which holds Elm.",
+        "Stop before index 3. The result is [\"Dale\", \"Elm\"]."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "If routes = [\"N\", \"S\", \"W\"], what is routes[:2]?",
+        "choices": [
+          "[\"N\", \"S\"]",
+          "[\"N\", \"S\", \"W\"]",
+          "[\"W\"]"
+        ],
+        "explanation": "An omitted start means index 0. Take positions 0 and 1, not position 2."
+      },
+      {
+        "prompt": "If clips = [7, 8, 9], what is clips[1:1]?",
+        "choices": [
+          "[]",
+          "[8]",
+          "[7, 8]"
+        ],
+        "explanation": "The start and excluded end are the same. No item is included."
+      },
+      {
+        "prompt": "Select just the last two values from samples = [4, 5, 6, 7] without negative indices.",
+        "choices": [
+          "samples[2:]",
+          "samples[2:3]",
+          "samples[:2]"
+        ],
+        "explanation": "Start at index 2 and leave the stop unspecified to reach the end. This selects 6 and 7."
+      }
+    ],
+    "review": {
+      "prompt": "If tones = [2, 4, 8, 16], what is tones[0:3]?",
+      "choices": [
+        "[2, 4, 8]",
+        "[2, 4, 8, 16]",
+        "[4, 8]"
+      ],
+      "explanation": "Read positions 0, 1 and 2, then stop before position 3."
+    },
+    "diagnostic": {
+      "prompt": "If jobs = [10, 20, 30], what is jobs[1:2]?",
+      "choices": [
+        "[20]",
+        "20",
+        "[20, 30]"
+      ],
+      "explanation": "A slice starts at index 1 and stops before 2. A slice gives a list, even when it contains only one item."
     }
   },
   {
@@ -699,6 +962,11 @@
         "It raises KeyError"
       ],
       "explanation": "This is assignment, not a plain lookup. The new key red is added without deleting the distinct key blue."
+    },
+    "shortTitle": "Dictionaries",
+    "project": {
+      "label": "Project: build a report with three named values",
+      "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/task-log/README.md#1-count-clean-entries"
     }
   },
   {
@@ -790,6 +1058,94 @@
         "3"
       ],
       "explanation": "The body runs twice, taking count from 1 to 3. The unindented final line runs once, making it 5."
+    },
+    "shortTitle": "For loops",
+    "project": {
+      "label": "Project: see how loops count clean entries",
+      "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/task-log/README.md#1-count-clean-entries"
+    }
+  },
+  {
+    "id": "range-loops",
+    "title": "Trace a counted loop using range",
+    "shortTitle": "Counted loops",
+    "objective": "Identify which counter values a loop receives, including an empty range.",
+    "prerequisites": [
+      "loops"
+    ],
+    "source": {
+      "label": "Python 3.12 Tutorial",
+      "url": "https://docs.python.org/3.12/tutorial/controlflow.html#the-range-function"
+    },
+    "definitions": [
+      {
+        "term": "range(stop)",
+        "meaning": "Supplies whole numbers beginning at zero and stopping before stop."
+      },
+      {
+        "term": "range(start, stop)",
+        "meaning": "Supplies values from start, stopping before stop; omitted step is one."
+      }
+    ],
+    "introduction": "A labeling machine needs each numbered label from 2 through 4.",
+    "explanation": [
+      "Unlike a list literal, range describes counter values without listing them individually.",
+      "Write the first value, advance by one, and stop before the second bound. If start is not below stop, there are no iterations with the default step."
+    ],
+    "example": {
+      "prompt": "Which values of tag reach the loop body?\nfor tag in range(2, 5):\n    print(tag)",
+      "steps": [
+        "The first value is the explicit start, 2.",
+        "Then 3 and 4 enter the body.",
+        "5 is the stop value and is excluded, so the printed values are 2, 3 and 4."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What values does k take in for k in range(3)?",
+        "choices": [
+          "0, 1, 2",
+          "1, 2, 3",
+          "0, 1, 2, 3"
+        ],
+        "explanation": "With one bound the start defaults to zero. The excluded stop is 3."
+      },
+      {
+        "prompt": "How many iterations occur in for i in range(4, 4)?",
+        "choices": [
+          "0",
+          "1",
+          "4"
+        ],
+        "explanation": "The proposed first value is already the excluded stop, so the body never runs."
+      },
+      {
+        "prompt": "Which loop header gives labels 5, 6 and 7?",
+        "choices": [
+          "for label in range(5, 8):",
+          "for label in range(5, 7):",
+          "for label in range(8):"
+        ],
+        "explanation": "Begin with 5 and use the exclusive stop 8, one greater than the last label you want."
+      }
+    ],
+    "review": {
+      "prompt": "What is the last counter value in range(8, 11)?",
+      "choices": [
+        "10",
+        "11",
+        "8"
+      ],
+      "explanation": "The values are 8, 9 and 10; the stop 11 is excluded."
+    },
+    "diagnostic": {
+      "prompt": "How many times does the body run for i in range(2, 5)?",
+      "choices": [
+        "3",
+        "5",
+        "4"
+      ],
+      "explanation": "The body receives the three values 2, 3 and 4."
     }
   },
   {
@@ -880,7 +1236,8 @@
         "Neither line calls fee"
       ],
       "explanation": "The def line defines fee. Evaluating fee(2) on the final line calls it and runs its body with n = 2."
-    }
+    },
+    "shortTitle": "Functions"
   },
   {
     "id": "return-values",
@@ -966,6 +1323,11 @@
         "9"
       ],
       "explanation": "return 8 ends the call before print(9) can execute. The returned 8 is only assigned to value."
+    },
+    "shortTitle": "Return values",
+    "project": {
+      "label": "Project: return a summary from your function",
+      "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/task-log/README.md#1-count-clean-entries"
     }
   },
   {
@@ -1049,6 +1411,7 @@
         "Third"
       ],
       "explanation": "9 fails n < 4. The second value 3 passes and triggers the first increment."
-    }
+    },
+    "shortTitle": "Trace code"
   }
 ]

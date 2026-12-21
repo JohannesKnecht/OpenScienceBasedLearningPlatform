@@ -1,0 +1,37 @@
+"""Curriculum contracts for the public Python and software-development graph."""
+from pathlib import Path
+import unittest
+
+from osblp.curriculum import compile_file
+from osblp.graph import prerequisite_closure, redundant_prerequisites
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PublicCourseGraph(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.workspace = compile_file(ROOT / "content" / "workspace.json")
+        cls.graph = {s["id"]: s["prerequisiteSkillIds"] for s in cls.workspace["skills"]}
+        cls.ancestors = prerequisite_closure(cls.graph)
+
+    def test_examples_need_prior_skills_not_just_topical_neighbors(self):
+        self.assertIn("value-types", self.ancestors["input-conversion"])
+        self.assertEqual(set(self.graph["list-aliases"]), {"list-slices", "list-updates"})
+        self.assertEqual(set(self.graph["key-membership"]), {"dictionaries", "conditionals"})
+        self.assertNotIn("loops", self.ancestors["while-loops"])
+        self.assertEqual(redundant_prerequisites(self.graph, ancestors=self.ancestors), {})
+
+    def test_capstone_follows_real_file_accounting_and_design_skills(self):
+        self.assertLessEqual(
+            {"file-lines", "exceptions", "decompose-functions", "looping-collections", "dictionaries"},
+            self.ancestors["capstone-python"],
+        )
+        self.assertIn("text-files", self.ancestors["capstone-python"])
+        self.assertIn("return-values", self.ancestors["capstone-python"])
+
+    def test_software_course_reuses_python_prerequisites(self):
+        self.assertIn("functions", self.ancestors["unit-tests"])
+        self.assertIn("conditionals", self.ancestors["boundary-cases"])
+        self.assertIn("reproduce-bug", self.ancestors["regression-tests"])
+        self.assertIn("unit-tests", self.ancestors["regression-tests"])

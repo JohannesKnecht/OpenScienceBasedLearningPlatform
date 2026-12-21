@@ -13,11 +13,19 @@ small enough to explain and practice on a phone.
   explanation closed. Two consecutive correct answers to different items
   complete the Knowledge Point; the initial warm-up is not evidence.
 - Author separate, retrieval-first review and placement items. Do not reveal
-  the rule, the answer or the worked example before the question. Reviews
-  can be deferred without blocking new lessons.
+  the rule, the answer or the worked example before the question. Due
+  reviews are scheduled inside the guided session.
 - Use prerequisite edges for skills genuinely needed to solve the task. Do
   not add a direct edge where an indirect path already enforces it. The
   courses are views of one graph; shared prerequisite nodes are not copied.
+  Use an optional `shortTitle` for a recognizable mobile label without losing
+  the full learning objective. A preceding topic is not automatically a
+  prerequisite: check that its skill is actually used in the worked example,
+  a practice item or the required implementation.
+- A `project` link points to an original implementation assignment rather
+  than a second multiple-choice check. Provide a concrete spec, tests that
+  distinguish correct and incorrect behavior, and an independently reviewable
+  solution. Local lab completion is not inferred from in-app quiz mastery.
 - Teach from original examples and link to background sources. Inspect
   published examples, exact choices, explanations and prerequisites together
   before treating them as suitable. Automated checks catch structural defects;

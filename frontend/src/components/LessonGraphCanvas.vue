@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import type { LessonGraphEdge, LessonGraphNode } from '../content'
+import type { LessonGraphEdge, LessonGraphNode } from '../content/catalog'
 import {
   FIT,
   MAX_ZOOM,
@@ -22,35 +22,6 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ select: [id: string] }>()
 
-const shortTitles: Record<string, string> = {
-  assignment: 'Variables',
-  expressions: 'Expressions',
-  comparisons: 'Comparisons',
-  booleans: 'Boolean logic',
-  conditionals: 'If / else',
-  strings: 'Strings',
-  lists: 'Lists',
-  dictionaries: 'Dictionaries',
-  loops: 'For loops',
-  functions: 'Functions',
-  'return-values': 'Return values',
-  tracing: 'Trace code',
-  parameters: 'Parameters',
-  'list-updates': 'Edit lists',
-  'while-loops': 'While loops',
-  'looping-collections': 'Count matches',
-  'input-conversion': 'Input and types',
-  exceptions: 'Handle errors',
-  modules: 'Imports',
-  'text-files': 'Text files',
-  'capstone-python': 'Python project',
-  'reproduce-bug': 'Reproduce a bug',
-  'unit-tests': 'Unit tests',
-  'boundary-cases': 'Boundary tests',
-  'version-control': 'Git basics',
-  'small-commits': 'Focused commits',
-  'regression-tests': 'Regression tests',
-}
 const rows = computed(() => {
   const levels = new Map<number, LessonGraphNode[]>()
   for (const n of props.nodes) {
@@ -337,7 +308,7 @@ onUnmounted(() => {
           :aria-label="`${node.title}, ${labels[statuses[node.lessonId] ?? 'locked']}${targetIds.includes(node.lessonId) ? ', goal' : ''}`"
           @click="pick(node.lessonId, $event)"
         >
-          <span class="compact-name">{{ shortTitles[node.lessonId] ?? node.title }}</span>
+          <span class="compact-name">{{ node.shortTitle ?? node.title }}</span>
           <span class="full-name">{{ node.title }}</span>
         </button>
       </div>

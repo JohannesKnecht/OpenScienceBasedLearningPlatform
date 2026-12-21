@@ -42,6 +42,9 @@ describe('useLearningProgress', () => {
     expect(p.isSkillMastered('assignment')).toBe(false)
     expect(p.isLessonUnlocked('expressions')).toBe(false)
     p.completeAssessment('assignment-check', proof('assignment'))
+    expect(p.isLessonUnlocked('value-types')).toBe(true)
+    expect(p.isLessonUnlocked('expressions')).toBe(false)
+    p.completeAssessment('value-types-check', proof('value-types'))
     expect(p.isLessonUnlocked('expressions')).toBe(true)
   })
 
@@ -88,7 +91,35 @@ describe('useLearningProgress', () => {
     expect(restored.isSkillMastered('assignment')).toBe(true)
     expect(restored.progressState.targetLessonIds).toEqual(['functions'])
     expect(restored.progressState.diagnosticSkipped).toBe(true)
-    expect(restored.nextRecommendedAction.value.route).toBe('/learn/expressions')
+    expect(restored.nextRecommendedAction.value.route).toBe('/learn/value-types')
+  })
+
+  it('keeps previously earned expressions mastery without crediting its new prerequisite', async () => {
+    const known = {
+      state: 'mastered',
+      masteryCount: 1,
+      masteryAchievedAt: '2026-10-28T10:00:00.000Z',
+      reviewDueAt: '2027-10-28T10:00:00.000Z',
+      reviewCount: 3,
+      lastAssessedAt: '2026-10-28T10:00:00.000Z',
+    }
+    window.localStorage.setItem(
+      'osblp.learning.progress.v1',
+      JSON.stringify({
+        skillProgress: { assignment: known, expressions: known },
+        targetLessonIds: ['functions'],
+        diagnosticSkipped: true,
+      }),
+    )
+    vi.resetModules()
+    const { useLearningProgress: reloadProgress } = await import('../../__tests__/publicHarness')
+    const restored = reloadProgress()
+
+    expect(restored.isSkillMastered('expressions')).toBe(true)
+    expect(restored.getLessonState('expressions')).toBe('mastered')
+    expect(restored.progressState.skillProgress.expressions).toEqual(known)
+    expect(restored.isSkillMastered('value-types')).toBe(false)
+    expect(restored.getLessonState('value-types')).toBe('ready')
   })
 
   it('permits a fresh learner to reach every lesson and the capstone through real gates', () => {

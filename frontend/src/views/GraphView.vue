@@ -8,6 +8,7 @@ const { catalog } = useLearningWorkspace()
 const {
   allCourses,
   getLesson,
+  getLessonGraphPredecessors,
   getLessonGraphPathLessonIds,
   getLessonModule,
   getOrderedCourseLessons,
@@ -80,6 +81,10 @@ const path = computed(() =>
     const lesson = getLesson(id)
     return lesson ? [lesson] : []
   }),
+)
+const directPrerequisites = computed(() => getLessonGraphPredecessors(lessonId.value))
+const dependentNodes = computed(() =>
+  lessonGraphNodes.filter((node) => node.prerequisiteLessonIds.includes(lessonId.value)),
 )
 function changeCourse(id: string): void {
   courseId.value = id
@@ -164,9 +169,33 @@ function changeCourse(id: string): void {
             >Clear goal</RouterLink
           >
         </div>
+        <div class="dependency-summary">
+          <div>
+            <h3>Direct prerequisites</h3>
+            <p v-if="!directPrerequisites.length" class="muted">No earlier skills required.</p>
+            <ul v-else class="dependency-list" aria-label="Direct prerequisites">
+              <li v-for="node in directPrerequisites" :key="node.lessonId">
+                <button type="button" class="dependency-node" @click="lessonId = node.lessonId">
+                  {{ node.shortTitle ?? node.title }}
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div v-if="dependentNodes.length">
+            <h3>Used directly by</h3>
+            <ul class="dependency-list" aria-label="Lessons using this skill directly">
+              <li v-for="node in dependentNodes" :key="node.lessonId">
+                <button type="button" class="dependency-node" @click="lessonId = node.lessonId">
+                  {{ node.shortTitle ?? node.title }}
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
         <details class="path-detail" :key="selected.id" :open="!isLessonUnlocked(selected.id)">
           <summary>
-            Learning path <span v-if="path.length > 1">· {{ path.length - 1 }} prerequisites</span>
+            Full learning path
+            <span v-if="path.length > 1">· {{ path.length - 1 }} earlier skills</span>
           </summary>
           <ol class="path-steps">
             <li v-for="(step, index) in path" :key="step.id">
@@ -326,6 +355,37 @@ function changeCourse(id: string): void {
 .path-panel h2 {
   font-size: clamp(23px, 3.2vw, 33px);
   margin: 6px 0 8px;
+}
+.dependency-summary {
+  display: grid;
+  gap: 0.75rem;
+}
+.dependency-summary h3 {
+  margin: 0 0 0.25rem;
+  font-size: 0.94rem;
+}
+.dependency-summary p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.dependency-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0;
+  margin: 0;
+}
+.dependency-node {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--color-accent-strong);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface-strong);
+  padding: 0.3rem 0.6rem;
+  min-height: 2.5rem;
+  cursor: pointer;
 }
 .path-detail {
   border-top: 1px solid var(--color-border);

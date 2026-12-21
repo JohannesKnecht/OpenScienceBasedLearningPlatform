@@ -26,6 +26,7 @@ export type {
   FlashcardSchedule,
   FlashcardPersistence,
 } from './lib/flashcardEngine'
+export { createLearningWorkspace } from './lib/workspace'
 export type { LearningWorkspace, LearningWorkspaceOptions } from './lib/workspace'
 
 export { selectStudyStep } from './lib/studySession'

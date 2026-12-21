@@ -60,11 +60,13 @@ for (const name of ['window', 'document', 'location', 'history', 'Element', 'SVG
   Object.defineProperty(globalThis, name, { value: name === 'window' ? window : window[name], configurable: true })
 }
 window.scrollTo = () => {}
-const { createLearningApp } = await import('@osblp/workspace')
+const { createLearningApp, createLearningWorkspace } = await import('@osblp/workspace')
 const { createMemoryHistory } = await import('vue-router')
 const css = readFileSync(new URL(import.meta.resolve('@osblp/workspace/workspace.css')), 'utf8')
 assert.ok(css.includes('.workspace'))
 const base = JSON.parse(readFileSync(new URL('./curriculum.json', import.meta.url), 'utf8'))
+const headless = createLearningWorkspace({ curriculum: base, learning: { load: () => null, save: () => {} } })
+assert.equal(headless.catalog.allLessons[0].id, 'rain-gauge')
 const recorded = {}
 for (const learner of ['one', 'two']) {
   const b = structuredClone(base)

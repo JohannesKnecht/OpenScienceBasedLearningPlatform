@@ -45,11 +45,10 @@ The [Python tools](python/) check for missing links, circular dependencies and s
 ## What you can learn
 
 **Programming Basics** is a practical introduction to Python 3 for a first-time
-programmer. It starts with reading short expressions and tracing code, then
-covers conditionals, loops, strings, lists, dictionaries, functions, input
-conversion, exceptions, imports, and reading text files. Finish by building
-and checking a real [study-time log program](examples/task-log/). This is an
-introductory course, not a survey of objects, libraries or deployment.
+programmer. See the [course goals and completion criteria](docs/programming-basics.md).
+Start by reading and tracing code and finish by writing a real
+[study-time log program](examples/task-log/) in four progressively tested checkpoints.
+This is an introductory course, not a survey of objects, libraries or deployment.
 
 **Software Development Basics** adds reproducing a bug, checking functions,
 testing boundaries, keeping regression tests, and making focused local Git

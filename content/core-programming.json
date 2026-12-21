@@ -84,7 +84,8 @@
         "score has no value"
       ],
       "explanation": "score is the second parameter; 8 is the second positional argument."
-    }
+    },
+    "shortTitle": "Parameters"
   },
   {
     "id": "list-updates",
@@ -171,6 +172,176 @@
         "notes[1] = \"B\""
       ],
       "explanation": "append creates a new position at the end. Only index 0 already exists."
+    },
+    "shortTitle": "Edit lists"
+  },
+  {
+    "id": "list-aliases",
+    "title": "Distinguish a shared list from a copy",
+    "shortTitle": "Aliases & copies",
+    "objective": "Predict whether updating one list name affects another.",
+    "prerequisites": [
+      "list-updates",
+      "list-slices"
+    ],
+    "source": {
+      "label": "Python 3.12 Tutorial",
+      "url": "https://docs.python.org/3.12/tutorial/introduction.html#lists"
+    },
+    "definitions": [
+      {
+        "term": "Alias",
+        "meaning": "A second name for the same object, such as second = first when first is a list."
+      },
+      {
+        "term": "Shallow copy",
+        "meaning": "A new outer list with the same items. Copying an outer list does not copy any objects inside it."
+      }
+    ],
+    "introduction": "You want to change tomorrow's packing list without editing today's.",
+    "explanation": [
+      "Assignment of an existing list, such as second = first, binds both names to the same list. Replacing an item or appending through either name changes that list.",
+      "A full slice first[:] creates a new outer list. These exercises use flat lists of numbers or text, so replacing or appending items to one list leaves the other list unchanged.",
+      "Reassigning one name changes its binding, not any list it named before."
+    ],
+    "example": {
+      "prompt": "What is saved after these lines?\nplan = [8, 9]\nsaved = plan[:]\nplan[0] = 3",
+      "steps": [
+        "The first line creates [8, 9].",
+        "The full slice creates a separate outer list with the same two numbers.",
+        "Replacing plan[0] changes plan to [3, 9]; saved still names [8, 9]."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "After a = [1], b = a, and b.append(2), what is a?",
+        "choices": [
+          "[1, 2]",
+          "[1]",
+          "[2]"
+        ],
+        "explanation": "a and b name the same list. Appending through b adds 2 to the shared list."
+      },
+      {
+        "prompt": "After a = [1], b = a[:], and b[0] = 9, what is a?",
+        "choices": [
+          "[1]",
+          "[9]",
+          "[1, 9]"
+        ],
+        "explanation": "The slice made a new outer list. The replacement affects b only."
+      },
+      {
+        "prompt": "After a = [7], b = a, then b = [0], what is a?",
+        "choices": [
+          "[7]",
+          "[0]",
+          "[7, 0]"
+        ],
+        "explanation": "The last assignment points b at a different list. It does not modify the original list a still names."
+      }
+    ],
+    "review": {
+      "prompt": "After handles = [4], spare = handles, then handles[0] = 6, what is spare?",
+      "choices": [
+        "[6]",
+        "[4]",
+        "[4, 6]"
+      ],
+      "explanation": "There is one shared list. Replacing its item through handles is visible through spare."
+    },
+    "diagnostic": {
+      "prompt": "Which initial assignment lets b.append(3) leave the flat list a alone?",
+      "choices": [
+        "b = a[:]",
+        "b = a",
+        "a = b"
+      ],
+      "explanation": "The full slice creates a second list for b; assignment of an existing list does not copy it."
+    }
+  },
+  {
+    "id": "key-membership",
+    "title": "Check whether a dictionary key exists",
+    "shortTitle": "Key membership",
+    "objective": "Guard a dictionary lookup without confusing keys with values.",
+    "prerequisites": [
+      "dictionaries",
+      "conditionals"
+    ],
+    "source": {
+      "label": "Python 3.12 Tutorial",
+      "url": "https://docs.python.org/3.12/tutorial/datastructures.html#dictionaries"
+    },
+    "definitions": [
+      {
+        "term": "Key membership",
+        "meaning": "key in mapping asks whether the dictionary contains that key, regardless of what value it has."
+      },
+      {
+        "term": "Guarded lookup",
+        "meaning": "Accessing mapping[key] only after checking that the key exists."
+      }
+    ],
+    "introduction": "An inventory may have a listed item with zero stock, or it may never have listed that item.",
+    "explanation": [
+      "For a dictionary, in searches its keys. A zero value still belongs to a present key.",
+      "Branch on key in mapping before evaluating mapping[key] if the key may be absent. An absent key takes the fallback branch without attempting the lookup."
+    ],
+    "example": {
+      "prompt": "What does note hold?\nstock = {\"tape\": 0}\nif \"tape\" in stock:\n    note = stock[\"tape\"]\nelse:\n    note = \"unknown\"",
+      "steps": [
+        "The key tape is in stock, so the condition is True.",
+        "The if branch reads the value for tape, which is 0.",
+        "The else branch is skipped. note holds the number 0, not the text unknown."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "If stock = {\"pen\": 3}, what is \"pencil\" in stock?",
+        "choices": [
+          "False",
+          "True",
+          "KeyError"
+        ],
+        "explanation": "Membership checks for the key without retrieving a value. pencil is absent; the expression safely returns False."
+      },
+      {
+        "prompt": "If ids = {\"east\": 4}, what is 4 in ids?",
+        "choices": [
+          "False",
+          "True",
+          "4"
+        ],
+        "explanation": "The only key is east. The value 4 is not also a key, so membership returns False."
+      },
+      {
+        "prompt": "What condition lets you safely read prices[item] only when item exists?",
+        "choices": [
+          "item in prices",
+          "prices[item] in prices",
+          "item in prices[item]"
+        ],
+        "explanation": "The first expression checks the key itself before any lookup can fail."
+      }
+    ],
+    "review": {
+      "prompt": "If status = {\"paid\": False}, what is \"paid\" in status?",
+      "choices": [
+        "True",
+        "False",
+        "KeyError"
+      ],
+      "explanation": "The key paid exists even though its associated value is False."
+    },
+    "diagnostic": {
+      "prompt": "If scores = {}, which expression safely tests whether an ID key exists?",
+      "choices": [
+        "player in scores",
+        "scores[player]",
+        "scores in player"
+      ],
+      "explanation": "Membership checks the key on an empty dictionary; direct indexing would raise KeyError."
     }
   },
   {
@@ -178,7 +349,7 @@
     "title": "Repeat while a condition holds",
     "objective": "Trace a small while loop and identify what makes it stop.",
     "prerequisites": [
-      "loops",
+      "expressions",
       "conditionals"
     ],
     "source": {
@@ -255,7 +426,8 @@
         "2"
       ],
       "explanation": "The <= comparison includes 3, so the updates produce 2, 3 and 4. The condition first becomes false at 4."
-    }
+    },
+    "shortTitle": "While loops"
   },
   {
     "id": "looping-collections",
@@ -348,6 +520,11 @@
         "6"
       ],
       "explanation": "5 meets the boundary exactly. The counting instruction increments by 1."
+    },
+    "shortTitle": "Count matches",
+    "project": {
+      "label": "Project: process the entire log one line at a time",
+      "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/task-log/README.md#3-handle-the-whole-list"
     }
   },
   {
@@ -436,7 +613,8 @@
         "\"6\""
       ],
       "explanation": "Both operands are strings. + joins them rather than performing addition."
-    }
+    },
+    "shortTitle": "Input and types"
   },
   {
     "id": "exceptions",
@@ -524,6 +702,11 @@
         "It replaces the last try instruction"
       ],
       "explanation": "A matching exception must be raised for the handler to run."
+    },
+    "shortTitle": "Handle errors",
+    "project": {
+      "label": "Project: reject an invalid line without crashing",
+      "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/task-log/README.md#2-parse-one-line"
     }
   },
   {
@@ -611,7 +794,8 @@
         "from"
       ],
       "explanation": "This import brings the chosen function name sqrt into the current code."
-    }
+    },
+    "shortTitle": "Imports"
   },
   {
     "id": "text-files",
@@ -699,6 +883,272 @@
         "file.read"
       ],
       "explanation": "The parentheses call the read method, producing the contents."
+    },
+    "shortTitle": "Text files",
+    "project": {
+      "label": "Project: run your program on a real file",
+      "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/task-log/README.md#4-read-a-real-file"
+    }
+  },
+  {
+    "id": "file-lines",
+    "title": "Read one text record per line",
+    "shortTitle": "Text file lines",
+    "objective": "Predict the list returned by readlines and choose how to process one record.",
+    "prerequisites": [
+      "text-files",
+      "lists"
+    ],
+    "source": {
+      "label": "Python 3.12 Tutorial",
+      "url": "https://docs.python.org/3.12/tutorial/inputoutput.html#methods-of-file-objects"
+    },
+    "definitions": [
+      {
+        "term": "Record",
+        "meaning": "One unit of input; in this example, a physical text line is a separate record."
+      },
+      {
+        "term": "readlines()",
+        "meaning": "A method that reads the remaining file into a list of strings, retaining line endings if present."
+      },
+      {
+        "term": "Blank line",
+        "meaning": "A line containing no other characters; readlines still represents its line ending."
+      }
+    ],
+    "introduction": "A text file holds one volunteer shift per line, including an occasional blank line.",
+    "explanation": [
+      "file.readlines() returns a list. A newline belongs to the line that ends with it. If the file's last line lacks a newline, that last string does too.",
+      "Choose read() for one string containing the whole remaining file, or readlines() for a list of separate line strings.",
+      "A physical blank line is a record. If you mean to ignore it, the program must make that decision; reading does not silently drop it."
+    ],
+    "example": {
+      "prompt": "settings.txt contains A, a newline, a blank line, then B with no final newline. What does file.readlines() return on a freshly opened file?",
+      "steps": [
+        "The first element is \"A\\n\" because that line terminates with a newline.",
+        "The blank line adds a second element, \"\\n\".",
+        "The last element is \"B\". No ending newline was present to retain."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "The entire file contains go followed by a newline. What does file.readlines() return?",
+        "choices": [
+          "[\"go\\n\"]",
+          "[\"go\", \"\"]",
+          "\"go\\n\""
+        ],
+        "explanation": "There is one terminated line. readlines returns a one-element list containing its text and ending."
+      },
+      {
+        "prompt": "A file contains X, a newline, then Y without a final newline. After lines = file.readlines(), what is lines[1]?",
+        "choices": [
+          "\"Y\"",
+          "\"Y\\n\"",
+          "[\"Y\"]"
+        ],
+        "explanation": "Index 1 selects the second string. Its line had no trailing newline, so the string is Y."
+      },
+      {
+        "prompt": "A freshly opened file is empty. What does file.readlines() return?",
+        "choices": [
+          "[]",
+          "[\"\"]",
+          "\"\""
+        ],
+        "explanation": "There are zero records, so readlines returns an empty list rather than an empty string or a one-element list."
+      }
+    ],
+    "review": {
+      "prompt": "Which call returns a list with one string per remaining line?",
+      "choices": [
+        "file.readlines()",
+        "file.read()",
+        "file.read"
+      ],
+      "explanation": "readlines reads into a list. read produces one string; file.read alone does not call the method."
+    },
+    "diagnostic": {
+      "prompt": "A file contains only a single newline character. How many records does readlines return?",
+      "choices": [
+        "1",
+        "0",
+        "2"
+      ],
+      "explanation": "A newline alone constitutes one blank line. The method returns a list whose only element is that newline."
+    }
+  },
+  {
+    "id": "write-text",
+    "title": "Choose whether to replace or append file text",
+    "shortTitle": "Write text files",
+    "objective": "Select the correct text-write mode and predict one write.",
+    "prerequisites": [
+      "text-files"
+    ],
+    "source": {
+      "label": "Python 3.12 Tutorial",
+      "url": "https://docs.python.org/3.12/tutorial/inputoutput.html#reading-and-writing-files"
+    },
+    "definitions": [
+      {
+        "term": "Write mode (w)",
+        "meaning": "Open a file for writing; if it already exists, opening it clears its old contents."
+      },
+      {
+        "term": "Append mode (a)",
+        "meaning": "Open a file to add new text at the end, preserving the old contents."
+      },
+      {
+        "term": "write(text)",
+        "meaning": "Write the provided string as-is. It does not append a newline for you."
+      }
+    ],
+    "introduction": "You want a summary file to show the latest run and a log file to retain earlier runs.",
+    "explanation": [
+      "Choose w to replace a text file and a to keep existing text and add to it. Use with to close the file after the write.",
+      "Include a newline such as \\n in the string when you need one; write adds only the characters you supply."
+    ],
+    "example": {
+      "prompt": "A log already contains \"go\\n\". What will it contain after opening in append mode and writing \"stop\\n\"?",
+      "steps": [
+        "Append mode preserves the existing prefix, go followed by one newline.",
+        "write adds stop and the newline explicitly included in the argument.",
+        "The file now contains \"go\\nstop\\n\"."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A report must contain only the latest result. Which open mode should replace the existing contents?",
+        "choices": [
+          "\"w\"",
+          "\"a\"",
+          "\"r\""
+        ],
+        "explanation": "w clears the old contents when opening the file. a preserves them, and r opens for reading."
+      },
+      {
+        "prompt": "An empty file is open for writing. After file.write(\"A\") and file.write(\"B\"), what is in it?",
+        "choices": [
+          "\"AB\"",
+          "\"A\\nB\"",
+          "\"B\""
+        ],
+        "explanation": "The two calls write consecutively. Neither includes a newline, and the second does not reopen or clear the file."
+      },
+      {
+        "prompt": "A file contains \"one\" with no ending newline. Append \"two\\n\". What is the result?",
+        "choices": [
+          "\"onetwo\\n\"",
+          "\"one\\ntwo\\n\"",
+          "\"two\\n\""
+        ],
+        "explanation": "Append starts directly after one. The argument adds two and its ending newline, but no separator before two."
+      }
+    ],
+    "review": {
+      "prompt": "You need a new line in a text report open for writing. Which call includes the line ending?",
+      "choices": [
+        "file.write(\"Ready\\n\")",
+        "file.write(\"Ready\")",
+        "file.write(\"\\tReady\")"
+      ],
+      "explanation": "The escape \\n is a newline. The plain string has no line ending, and \\t is a tab."
+    },
+    "diagnostic": {
+      "prompt": "Which mode preserves previous entries in a text journal?",
+      "choices": [
+        "\"a\"",
+        "\"w\"",
+        "\"r\""
+      ],
+      "explanation": "a keeps the old prefix and permits writes at the end."
+    }
+  },
+  {
+    "id": "decompose-functions",
+    "title": "Choose a useful boundary between functions",
+    "shortTitle": "Function design",
+    "objective": "Separate reusable computation from input or display and specify the data a function returns.",
+    "prerequisites": [
+      "parameters",
+      "return-values"
+    ],
+    "source": {
+      "label": "Python 3.12 Tutorial",
+      "url": "https://docs.python.org/3.12/tutorial/controlflow.html#defining-functions"
+    },
+    "definitions": [
+      {
+        "term": "Function boundary",
+        "meaning": "The division of responsibility between a function and its caller."
+      },
+      {
+        "term": "Function contract",
+        "meaning": "What the function accepts and returns, and any effects it intentionally has."
+      }
+    ],
+    "introduction": "A time-tracking tool needs both a terminal report and a web display. The calculation should be reusable.",
+    "explanation": [
+      "Identify the value that another part of the program needs. Make the calculation take inputs as parameters and return the result rather than printing it.",
+      "Keep reading and displaying in the caller when they are not necessary for the calculation. Now a test can call the calculation with small, explicit inputs.",
+      "One coherent responsibility does not mean one line of code. It means the work belongs together and produces a meaningful result."
+    ],
+    "example": {
+      "prompt": "A terminal bill and a web badge both need a final price. What should the shared function receive and return?",
+      "steps": [
+        "Both displays need the same calculation, so pass it the base price and extra charge as parameters.",
+        "Return the final price instead of printing it or adding display text.",
+        "Each caller can display the returned number in its own way. A test can check the number directly."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Both a text view and a web view need the count of open requests. Which function contract is reusable?",
+        "choices": [
+          "Take requests, return the count",
+          "Take no input, print the count",
+          "Take the web page, print the count"
+        ],
+        "explanation": "Passing requests makes the input explicit; returning the count lets either caller choose its output."
+      },
+      {
+        "prompt": "You want to test total_minutes without creating a real file. Which split helps?",
+        "choices": [
+          "Read the file outside and pass the values into total_minutes",
+          "Open the file inside total_minutes and make the tests create the same file",
+          "Print minutes inside total_minutes instead of returning them"
+        ],
+        "explanation": "Passing values means the test can call the function with a small list, without depending on the file system."
+      },
+      {
+        "prompt": "duration(hours, minutes) returns 75 for (1, 15). The caller must display '75 min'. Where should the label be added?",
+        "choices": [
+          "In the caller after receiving 75",
+          "Inside duration by replacing its numeric return",
+          "In the original arguments before calling duration"
+        ],
+        "explanation": "The function's contract returns a number. The caller adds the label for this display without changing that contract."
+      }
+    ],
+    "review": {
+      "prompt": "A command-line app reads a shop receipt and calculates tax. Which change makes the tax function usable for a web form?",
+      "choices": [
+        "Pass the amount as input and return the tax",
+        "Require the web form to copy the terminal text",
+        "Make the tax function print instead of return"
+      ],
+      "explanation": "Both inputs can be reduced to the same amount. Returning the tax leaves display and input formats outside computation."
+    },
+    "diagnostic": {
+      "prompt": "Which contract can be tested without recording what appears on screen?",
+      "choices": [
+        "sum_sizes(sizes) returns the total",
+        "sum_sizes prints the total without returning it",
+        "sum_sizes displays the prompt but does not calculate"
+      ],
+      "explanation": "A returned value is directly available to the test. Capturing printed output is unnecessary."
     }
   },
   {
@@ -706,11 +1156,10 @@
     "title": "Capstone: Build a study-time summary",
     "objective": "Break a small file-processing program into parsing and reporting, then check one outcome at a time.",
     "prerequisites": [
-      "text-files",
+      "file-lines",
       "exceptions",
-      "parameters",
+      "decompose-functions",
       "looping-collections",
-      "return-values",
       "dictionaries"
     ],
     "source": {
@@ -792,8 +1241,9 @@
     },
     "estimatedMinutes": 8,
     "project": {
-      "label": "Open the project brief and reference code",
+      "label": "Build the study-log project and run its checks",
       "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/tree/main/examples/task-log"
-    }
+    },
+    "shortTitle": "Python project"
   }
 ]

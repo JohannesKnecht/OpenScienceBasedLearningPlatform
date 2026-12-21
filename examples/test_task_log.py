@@ -29,3 +29,35 @@ class ProjectAcceptanceTests(unittest.TestCase):
             (pathlib.Path(work) / "minutes.txt").write_text("12\nbad\n5\n-3\n", encoding="utf-8")
             output = subprocess.check_output([sys.executable, SCRIPT], cwd=work, text=True)
         self.assertEqual(output.splitlines(), ["total = 17", "valid = 2", "rejected = 2"])
+
+    def test_published_checkpoints_through_the_checker(self):
+        checker = SCRIPT.with_name("check.py")
+        for stage in ("totals", "parse", "lines", "file"):
+            with self.subTest(stage=stage):
+                output = subprocess.check_output(
+                    [sys.executable, checker, stage, "--file", SCRIPT], text=True,
+                )
+                self.assertIn(f"{stage}: all supplied examples pass.", output)
+
+    def test_checker_rejects_a_parser_that_discards_zero(self):
+        checker = SCRIPT.with_name("check.py")
+        with tempfile.TemporaryDirectory() as work:
+            faulty = pathlib.Path(work) / "faulty.py"
+            faulty.write_text(
+                "def parse_duration(line):\n"
+                "    return int(line) or None\n",
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                [sys.executable, checker, "parse", "--file", faulty],
+                capture_output=True, text=True,
+            )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("wanted int, got NoneType", result.stderr)
+
+    def test_distributed_sample_matches_the_workbook(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = pathlib.Path(work) / "minutes.txt"
+            path.write_bytes(SCRIPT.with_name("sample-minutes.txt").read_bytes())
+            output = subprocess.check_output([sys.executable, SCRIPT], cwd=work, text=True)
+        self.assertEqual(output.splitlines(), ["total = 17", "valid = 3", "rejected = 2"])

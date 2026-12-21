@@ -90,6 +90,7 @@ export interface Lesson {
   id: string
   moduleId: string
   title: string
+  shortTitle?: string
   summary: string
   objective: string
   estimatedMinutes: number

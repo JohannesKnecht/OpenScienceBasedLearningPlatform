@@ -121,6 +121,8 @@ def compile_workspace(manifest, read):
                     "assessmentId": check_id,
                     "metadata": {"author": "OSBLP", "status": "introductory", "source": row["source"]},
                 })
+                if "shortTitle" in row:
+                    result["lessons"][-1]["shortTitle"] = row["shortTitle"]
                 if "project" in row:
                     result["lessons"][-1]["metadata"]["project"] = row["project"]
                 result["assessments"].extend([

@@ -14,6 +14,7 @@ export interface LessonGraphNode {
   lessonId: string
   moduleId: string
   title: string
+  shortTitle?: string
   prerequisiteLessonIds: string[]
   level: number
   order: number
@@ -217,6 +218,7 @@ export function createCurriculumCatalog(curriculum: CurriculumDocument) {
       lessonId: lesson.id,
       moduleId: lesson.moduleId,
       title: lesson.title,
+      ...(lesson.shortTitle ? { shortTitle: lesson.shortTitle } : {}),
       prerequisiteLessonIds: prerequisiteLessonIdsByLesson.get(lesson.id) ?? [],
       level: getLevel(lesson.id),
       order: index,

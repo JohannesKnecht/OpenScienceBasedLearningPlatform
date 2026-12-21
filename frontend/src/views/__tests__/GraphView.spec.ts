@@ -5,6 +5,7 @@ import GraphView from '../GraphView.vue'
 import {
   allCourses,
   getLessonGraphPathLessonIds,
+  getLessonGraphPredecessors,
   getOrderedCourseLessons,
   lessonGraphEdges,
   lessonGraphNodes,
@@ -91,6 +92,23 @@ describe('unified graph', () => {
     await candidate.trigger('click')
     expect(candidate.attributes('aria-pressed')).toBe('true')
     expect(view.get('#selected-lesson').text()).toBe(selected?.title)
+    view.unmount()
+  })
+
+  it('exposes direct inputs separately from the whole prerequisite path', async () => {
+    const view = await open('/graph?lesson=capstone-python')
+    const inputs = getLessonGraphPredecessors('capstone-python')
+    const path = getLessonGraphPathLessonIds(['capstone-python'])
+    expect(inputs.length).toBeGreaterThan(1)
+    expect(path.length - 1).toBeGreaterThan(inputs.length)
+    const buttons = view.get('[aria-label="Direct prerequisites"]').findAll('button')
+    expect(buttons.map((button) => button.text())).toEqual(
+      inputs.map((input) => input.shortTitle ?? input.title),
+    )
+    expect(view.get('.path-detail summary').text()).toContain('Full learning path')
+    expect(view.findAll('.path-steps li')).toHaveLength(path.length)
+    await buttons[0]!.trigger('click')
+    expect(view.get('#selected-lesson').text()).toBe(inputs[0]!.title)
     view.unmount()
   })
 

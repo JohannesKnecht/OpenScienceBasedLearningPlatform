@@ -115,7 +115,7 @@ describe('guided learning', () => {
     await click('Good')
     expect(cardSnapshot()['en-de-assignment']?.streak).toBe(1)
     expect(el.textContent).toContain('Step 3 of 5')
-    expect(router.currentRoute.value.path).toBe('/learn/expressions')
+    expect(router.currentRoute.value.path).toBe('/learn/value-types')
   })
 
   it('offers an overdue review as the next exercise, not on a separate page', async () => {

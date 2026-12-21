@@ -52,7 +52,7 @@ describe('guided session planner', () => {
     expect(selectStudyStep(w, {}, 0)).toMatchObject({ kind: 'card', card: { id: 'in-scope' } })
     expect(selectStudyStep(w, {}, 0, true)).toMatchObject({
       kind: 'lesson',
-      lesson: { id: 'expressions' },
+      lesson: { id: 'value-types' },
     })
   })
 

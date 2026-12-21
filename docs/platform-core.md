@@ -16,9 +16,9 @@ and experimental card decks are not included in the JavaScript framework package
    the structure of the original teaching records before generating browser JSON.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.1.0/osblp_core-0.2.0-py3-none-any.whl"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.1.1/osblp_core-0.2.1-py3-none-any.whl"
 python -m osblp.curriculum content/workspace.json --out curriculum.json
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.1.0/osblp-workspace-0.1.0.tgz"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.1.1/osblp-workspace-0.1.1.tgz"
 ```
 
 ```ts
