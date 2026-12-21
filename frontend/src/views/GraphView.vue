@@ -98,7 +98,7 @@ function changeCourse(id: string): void {
     <header class="graph-heading">
       <div>
         <h1 class="page-title">Knowledge graph</h1>
-        <p class="muted">Tap a dot to see the lesson and its path.</p>
+        <p class="muted">Tap a lesson to see its prerequisites.</p>
       </div>
       <span class="graph-count">{{ lessonGraphNodes.length }} lessons</span>
     </header>

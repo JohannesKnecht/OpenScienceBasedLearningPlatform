@@ -93,4 +93,41 @@ describe('unified graph', () => {
     expect(view.get('#selected-lesson').text()).toBe(selected?.title)
     view.unmount()
   })
+
+  it('starts fitted with visible titles, supports touch pinch and resets without dropping nodes', async () => {
+    const view = await open('/graph')
+    const map = view.get('.map-overview')
+    const stage = view.get('.map-stage')
+    const rect = {
+      x: 0,
+      y: 0,
+      left: 0,
+      top: 0,
+      right: 360,
+      bottom: 360,
+      width: 360,
+      height: 360,
+      toJSON: () => ({}),
+    }
+    map.element.getBoundingClientRect = () => rect
+    const n = view.findAll('.graph-node').length
+    expect(view.get('.compact-name').text()).toBe('Variables')
+    expect(stage.attributes('style')).toContain('scale(1)')
+    const touch = (x: number) => ({ clientX: x, clientY: 180 })
+    await map.trigger('touchstart', { touches: [touch(140), touch(220)] })
+    await map.trigger('touchmove', { touches: [touch(100), touch(260)] })
+    expect(stage.attributes('style')).toContain('scale(2)')
+    expect(stage.classes()).toContain('show-full-titles')
+    expect(view.findAll('.graph-node')).toHaveLength(n)
+    await map.trigger('touchend', { touches: [] })
+    const before = stage.attributes('style')
+    await map.trigger('touchstart', { touches: [touch(180)] })
+    await map.trigger('touchmove', { touches: [touch(210)] })
+    expect(stage.attributes('style')).not.toBe(before)
+    await map.trigger('touchend', { touches: [] })
+    await view.get('button[aria-label="Fit whole graph"]').trigger('click')
+    expect(stage.attributes('style')).toContain('scale(1)')
+    expect(view.findAll('.graph-node')).toHaveLength(n)
+    view.unmount()
+  })
 })
