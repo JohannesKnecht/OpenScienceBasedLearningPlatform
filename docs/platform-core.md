@@ -8,17 +8,17 @@ and experimental card decks are not included in the JavaScript framework package
 
 ## Run an external workspace
 
-1. Download the matching workspace tarball and Python wheel from [OSBLP releases](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases).
-   Pin exact file versions in your deployment. Do not copy source modules.
+1. Install the workspace and Python tools from the pinned [GitHub release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases).
+   npm and pip fetch the packages directly; no manual download, GitHub token or source copy is required.
 2. Put your own manifest, lesson banks and card banks in your own repository.
    [The school example](../examples/school) illustrates a completely independent course.
 3. Build your curriculum during CI. This checks prerequisites across courses and
    the structure of the original teaching records before generating browser JSON.
 
 ```sh
-python -m pip install ./osblp_core-0.2.0-py3-none-any.whl
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.1.0/osblp_core-0.2.0-py3-none-any.whl"
 python -m osblp.curriculum content/workspace.json --out curriculum.json
-npm install ./osblp-workspace-0.1.0.tgz
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.1.0/osblp-workspace-0.1.0.tgz"
 ```
 
 ```ts
