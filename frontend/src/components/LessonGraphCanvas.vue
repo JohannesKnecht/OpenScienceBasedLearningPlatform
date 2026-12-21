@@ -5,14 +5,7 @@ import GraphNavigator from './GraphNavigator.vue'
 import SkillSymbol from './SkillSymbol.vue'
 import SubjectArt from './SubjectArt.vue'
 import type { LessonGraphEdge, LessonGraphNode } from '../content/catalog'
-import {
-  FIT,
-  MAX_ZOOM,
-  keepOnScreen,
-  zoomBetween,
-  type Point,
-  type View,
-} from '../lib/graphViewport'
+import { FIT, MAX_ZOOM, zoomBetween, type Point, type View } from '../lib/graphViewport'
 
 type Status = 'locked' | 'ready' | 'learning' | 'mastered'
 const props = defineProps<{
@@ -48,9 +41,10 @@ const labels: Record<Status, string> = {
 const viewport = ref<HTMLElement>()
 const navigatorBar = ref<InstanceType<typeof GraphNavigator>>()
 const view = ref<View>({ ...FIT })
-type Gesture = { scroll: number; start: View; origin: Point; distance: number } | null
+type Gesture = { left: number; scroll: number; start: View; origin: Point; distance: number } | null
 let pinch: Gesture = null
-let drag: { scroll: number; origin: Point; start: View; active: boolean } | null = null
+let drag: { left: number; scroll: number; origin: Point; start: View; active: boolean } | null =
+  null
 let suppressUntil = 0
 
 function frame(): DOMRect | undefined {
@@ -77,12 +71,14 @@ function applyZoom(
   to: Point,
   box: DOMRect,
   scroll: number,
+  left: number,
 ) {
   const next = zoomBetween(start, scale, from, to, box)
-  view.value = { ...next, y: 0 }
+  view.value = { ...next, x: 0, y: 0 }
   const top = ((scroll + from.y) * next.scale) / start.scale - to.y
   nextTick(() => {
-    if (viewport.value) viewport.value.scrollTop = top
+    if (viewport.value)
+      viewport.value.scrollTo?.({ top, left: ((left + from.x) * next.scale) / start.scale - to.x })
   })
 }
 function zoomBy(factor: number, x?: number, y?: number): void {
@@ -97,6 +93,7 @@ function zoomBy(factor: number, x?: number, y?: number): void {
     centre,
     box,
     viewport.value?.scrollTop ?? 0,
+    viewport.value?.scrollLeft ?? 0,
   )
 }
 function fit(): void {
@@ -112,27 +109,33 @@ function touchStart(e: TouchEvent): void {
   const next = pair(e.touches, box)
   if (next) {
     if (e.cancelable) e.preventDefault()
-    pinch = { scroll: viewport.value?.scrollTop ?? 0, ...next, start: { ...view.value } }
+    pinch = {
+      left: viewport.value?.scrollLeft ?? 0,
+      scroll: viewport.value?.scrollTop ?? 0,
+      ...next,
+      start: { ...view.value },
+    }
     drag = null
     return
   }
   const only = e.touches[0]
   if (only && view.value.scale > 1)
     drag = {
+      left: viewport.value?.scrollLeft ?? 0,
       scroll: viewport.value?.scrollTop ?? 0,
       origin: point(only.clientX, only.clientY, box),
       start: { ...view.value },
       active: false,
     }
 }
-function moveDrag(p: Point, box: DOMRect): boolean {
+function moveDrag(p: Point): boolean {
   if (!drag) return false
   const dx = p.x - drag.origin.x,
     dy = p.y - drag.origin.y
   if (!drag.active && Math.hypot(dx, dy) < 6) return false
   drag.active = true
   if (viewport.value) viewport.value.scrollTop = drag.scroll - dy
-  view.value = keepOnScreen({ scale: drag.start.scale, x: drag.start.x + dx, y: 0 }, box)
+  if (viewport.value) viewport.value.scrollLeft = drag.left - dx
   return true
 }
 function touchMove(e: TouchEvent): void {
@@ -142,7 +145,12 @@ function touchMove(e: TouchEvent): void {
   if (current) {
     if (e.cancelable) e.preventDefault()
     if (!pinch || !pinch.distance) {
-      pinch = { scroll: viewport.value?.scrollTop ?? 0, ...current, start: { ...view.value } }
+      pinch = {
+        left: viewport.value?.scrollLeft ?? 0,
+        scroll: viewport.value?.scrollTop ?? 0,
+        ...current,
+        start: { ...view.value },
+      }
       return
     }
     applyZoom(
@@ -152,13 +160,13 @@ function touchMove(e: TouchEvent): void {
       current.origin,
       box,
       pinch.scroll,
+      pinch.left,
     )
     suppressUntil = Date.now() + 360
     return
   }
   const only = e.touches[0]
-  if (only && moveDrag(point(only.clientX, only.clientY, box), box) && e.cancelable)
-    e.preventDefault()
+  if (only && moveDrag(point(only.clientX, only.clientY, box)) && e.cancelable) e.preventDefault()
 }
 function gestureEnd(): void {
   if (pinch || drag?.active) suppressUntil = Date.now() + 360
@@ -176,10 +184,11 @@ function wheel(e: WheelEvent): void {
   zoomBy(Math.exp(-e.deltaY * 0.006), e.clientX, e.clientY)
 }
 function mouseDown(e: PointerEvent): void {
-  if (e.pointerType === 'touch' || e.button !== 0 || view.value.scale <= 1) return
+  if (e.pointerType === 'touch' || e.button !== 0) return
   const box = frame()
   if (box)
     drag = {
+      left: viewport.value?.scrollLeft ?? 0,
       scroll: viewport.value?.scrollTop ?? 0,
       origin: point(e.clientX, e.clientY, box),
       start: { ...view.value },
@@ -189,7 +198,7 @@ function mouseDown(e: PointerEvent): void {
 function mouseMove(e: PointerEvent): void {
   if (e.pointerType === 'touch') return
   const box = frame()
-  if (box && moveDrag(point(e.clientX, e.clientY, box), box)) {
+  if (box && moveDrag(point(e.clientX, e.clientY, box))) {
     viewport.value?.setPointerCapture?.(e.pointerId)
     e.preventDefault()
   }
@@ -235,7 +244,26 @@ function locate() {
   fit()
   nextTick(() => revealSelection(true))
 }
-defineExpose({ locate })
+function showMap() {
+  changeMode('Map')
+  nextTick(locate)
+}
+defineExpose({ locate, showMap })
+
+const laneCount = computed(() => graph.value.lanes.length || 1)
+const laneWidth = ref(328)
+function jumpToLane(lane: number) {
+  const el = viewport.value
+  if (!el) return
+  const w = el.scrollWidth / laneCount.value
+  el.scrollTo({
+    left: Math.max(0, lane * w - (el.clientWidth > w * 1.5 ? 10 : (el.clientWidth - w) / 2)),
+    top: 0,
+    behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      ? 'instant'
+      : 'smooth',
+  })
+}
 
 function revealSelection(force = false) {
   const el = viewport.value
@@ -246,11 +274,16 @@ function revealSelection(force = false) {
 function reveal(node: HTMLElement, el: HTMLElement, force: boolean) {
   const rect = node.getBoundingClientRect()
   const box = el.getBoundingClientRect()
-  if (rect.left < box.left || rect.right > box.right)
-    view.value = keepOnScreen(
-      { ...view.value, x: view.value.x + box.left + (box.width - rect.width) / 2 - rect.left },
-      box,
-    )
+  if (force || rect.left < box.left || rect.right > box.right) {
+    // At 1x centre the subject, so both sibling branches remain visible.
+    const lane = graph.value.layout.find((n) => n.lessonId === node.dataset.lessonId)?.lane ?? 0
+    if (laneCount.value > 1 && view.value.scale === 1) {
+      const w = el.scrollWidth / laneCount.value
+      el.scrollLeft = (lane + 0.5) * w - el.clientWidth / 2
+    } else {
+      el.scrollLeft += rect.left - box.left - (box.width - rect.width) / 2
+    }
+  }
   if (force || rect.top < box.top || rect.bottom > box.bottom)
     el.scrollTop += rect.top - box.top - (box.height - rect.height) / 2
 }
@@ -260,11 +293,25 @@ onMounted(() => {
     observer = new ResizeObserver(([entry]) => {
       if (!entry) return
       navigatorBar.value?.update()
-      const count = graphColumns(entry.contentRect.width)
+      const width = entry.contentRect.width
+      if (width <= 0) return
+      laneWidth.value = Math.max(
+        282,
+        Math.min(
+          364,
+          width < 600
+            ? Math.round(width * 0.93)
+            : Math.round(width / Math.max(2, Math.floor(width / 310))),
+        ),
+      )
+      const count = graphColumns(width)
       if (count !== columns.value) {
-        view.value = { ...FIT }
         columns.value = count
       }
+      nextTick(() => {
+        navigatorBar.value?.update()
+        revealSelection()
+      })
     })
     observer.observe(viewport.value)
     revealSelection()
@@ -291,6 +338,23 @@ onUnmounted(() => {
           @click="changeMode(name)"
         >
           {{ name }}
+        </button>
+      </div>
+      <div
+        v-if="graph.lanes.length > 1"
+        class="subjects"
+        role="group"
+        aria-label="Jump to a subject"
+      >
+        <button
+          type="button"
+          v-for="(lane, i) in graph.lanes"
+          :key="lane.id"
+          :data-lane="lane.id"
+          @click="jumpToLane(i)"
+          :title="lane.title"
+        >
+          <i></i>{{ lane.title }}
         </button>
       </div>
       <div class="zoom-controls" role="group" aria-label="Graph zoom">
@@ -327,7 +391,11 @@ onUnmounted(() => {
             : 'Complete knowledge graph'
       "
       :class="{ 'is-zoomed': view.scale > 1.01 }"
-      :style="{ '--graph-height': graph.height / 100 }"
+      :style="{
+        '--graph-height': graph.height / 100,
+        '--board-width': laneCount > 1 ? laneCount * laneWidth + 'px' : '100%',
+        '--lanes': laneCount,
+      }"
       @touchstart="touchStart"
       @touchmove="touchMove"
       @touchend="gestureEnd"
@@ -344,9 +412,12 @@ onUnmounted(() => {
         :class="{ 'show-full-titles': view.scale >= 1.22 }"
         :style="{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }"
       >
+        <div v-if="graph.lanes.length > 1" class="columns" aria-hidden="true">
+          <div v-for="lane in graph.lanes" :key="lane.id" :data-lane="lane.id" class="column"></div>
+        </div>
         <svg
           class="map-arrows"
-          :viewBox="`0 0 1000 ${graph.height}`"
+          :viewBox="`0 0 ${graph.width} ${graph.height}`"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
@@ -359,6 +430,7 @@ onUnmounted(() => {
               'on-path': edge.highlighted,
               'context-edge': edge.context,
               long: edge.long,
+              cross: edge.cross,
             }"
             vector-effect="non-scaling-stroke"
           />
@@ -369,13 +441,17 @@ onUnmounted(() => {
         </svg>
         <div
           v-for="section in graph.headings"
-          :key="section.y"
+          :key="section.x + '-' + section.y"
           class="section-label"
           :class="{ landmark: section.course }"
-          :style="{ top: `${(100 * section.y) / graph.height}%` }"
+          :data-lane="graph.lanes[Math.floor((section.x * laneCount) / 100)]?.id"
+          :style="{ top: `${(100 * section.y) / graph.height}%`, left: section.x + '%' }"
         >
           <SubjectArt v-if="section.course" :subject="section.course" />
           <span>
+            <span class="subject-title" v-if="laneCount > 1 && section.y < 50">{{
+              graph.lanes[Math.floor((section.x * laneCount) / 100)]?.title
+            }}</span>
             {{ section.title }}
             <small v-if="section.course"
               >{{ section.ids.filter((id) => statuses[id] === 'mastered').length }} /
@@ -470,9 +546,98 @@ onUnmounted(() => {
 
 <style scoped>
 .graph-frame {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
 }
+[data-lane] {
+  --tint: #237765;
+}
+[data-lane='cs'] {
+  --tint: #6650bc;
+}
+[data-lane='math'] {
+  --tint: #a44214;
+}
+[data-lane='physics'] {
+  --tint: #2564a7;
+}
+[data-lane='ee'] {
+  --tint: #90600e;
+}
+[data-lane='chem'] {
+  --tint: #b3322d;
+}
+[data-lane='bio'] {
+  --tint: #277547;
+}
+[data-lane='med'] {
+  --tint: #a92d59;
+}
+.columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+}
+.column {
+  flex: 1;
+  border-right: 1px dashed color-mix(in srgb, var(--tint) 20%, transparent);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--tint) 8%, transparent),
+    color-mix(in srgb, var(--tint) 2%, transparent) 48rem
+  );
+}
+.column:last-child {
+  border: 0;
+}
+.subject-title {
+  display: block;
+  color: var(--tint);
+  font-size: 10px;
+  line-height: 1.55;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+.subjects {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+  overflow-x: auto;
+  gap: 0;
+  scrollbar-width: thin;
+}
+.zoom-row .subjects button {
+  display: flex;
+  font-size: 12px;
+  gap: 6px;
+  align-items: center;
+  padding-inline: 4px;
+  white-space: nowrap;
+}
+@container (max-width: 1150px) {
+  .zoom-row .subjects button {
+    font-size: 11px;
+    gap: 4px;
+  }
+}
+.subjects i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+@container (max-width: 1020px) {
+  .subjects {
+    display: none;
+  }
+}
+
 .zoom-row,
 .map-mode,
 .zoom-controls {
@@ -483,7 +648,7 @@ onUnmounted(() => {
   padding: 9px 12px;
   justify-content: space-between;
   gap: 4px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 .map-mode {
   padding: 3px;
@@ -523,7 +688,8 @@ onUnmounted(() => {
   position: relative;
   width: 100%;
   min-width: 0;
-  height: clamp(240px, calc(var(--graph-height) * 8.5rem), min(45svh, 560px));
+  flex: 1;
+  min-height: 0;
   background-color: #f7faf4;
   background-image:
     url(../assets/contours.svg), radial-gradient(ellipse at 92% 10%, #f8f7dfb0, transparent 50%),
@@ -533,10 +699,11 @@ onUnmounted(() => {
     cover,
     cover;
   border-block: 1px solid #e3ebe5;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  cursor: grab;
   overflow-anchor: none;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
   scrollbar-color: #aac3b6 transparent;
   scrollbar-width: thin;
 }
@@ -546,7 +713,9 @@ onUnmounted(() => {
 }
 .map-stage {
   position: absolute;
-  inset: 0 0 auto;
+  top: 0;
+  left: 0;
+  width: max(100%, var(--board-width));
   height: calc(var(--graph-height) * 8.5rem);
   transform-origin: 0 0;
   user-select: none;
@@ -570,6 +739,9 @@ onUnmounted(() => {
   stroke: #c5d6cd;
   stroke-width: 1px;
   stroke-dasharray: 3 3;
+}
+.map-arrows > path.cross:not(.on-path) {
+  opacity: 0;
 }
 .map-arrows > path.on-path {
   stroke: #78b296;
@@ -609,8 +781,17 @@ onUnmounted(() => {
   box-shadow: 0 4px 12px #19433609;
   text-align: left;
   font-size: 0.92rem;
-  max-width: 90%;
+  max-width: calc(94% / var(--lanes));
   line-height: 1.28;
+}
+.landmark[data-lane] {
+  font-size: 0.8rem;
+  padding: 8px 13px;
+  gap: 10px;
+  border-top: 3px solid color-mix(in srgb, var(--tint) 78%, white);
+}
+.landmark[data-lane] svg {
+  width: 2.8rem;
 }
 .landmark svg {
   width: 3.75rem;
@@ -637,6 +818,15 @@ onUnmounted(() => {
     font-size: 0.79rem;
     padding: 8px 13px;
     gap: 9px;
+  }
+  .landmark[data-lane] {
+    font-size: 0.8rem;
+    padding: 8px 13px;
+    gap: 10px;
+    border-top: 3px solid color-mix(in srgb, var(--tint) 78%, white);
+  }
+  .landmark[data-lane] svg {
+    width: 2.8rem;
   }
   .landmark svg {
     width: 2.8rem;
@@ -812,9 +1002,17 @@ onUnmounted(() => {
   display: -webkit-box;
   font-size: 0.92em;
 }
-@media (min-width: 1001px) {
-  .map-overview {
-    height: clamp(240px, calc(var(--graph-height) * 8.5rem), min(60svh, 740px));
+@container (max-width: 420px) {
+  .zoom-row {
+    padding: 3px 6px;
+  }
+  .zoom-row button {
+    padding-inline: 6px;
+    font-size: 12px;
+    min-height: 36px;
+  }
+  .zoom-controls button {
+    min-width: 30px;
   }
 }
 @media (max-width: 490px) {

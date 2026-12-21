@@ -19,6 +19,8 @@ const {
 const route = useRoute()
 const router = useRouter()
 const panel = ref<HTMLElement>()
+const inspecting = ref(false)
+const map = ref<HTMLElement>()
 const { getLessonState, isLessonUnlocked, isTargetLesson, setLearningGoal } = useLearningProgress()
 const courseId = ref('')
 const lessonId = ref('')
@@ -53,11 +55,19 @@ function dismissFinder(event: Event) {
 onMounted(() => {
   document.addEventListener('pointerdown', dismissFinder)
   document.addEventListener('focusin', dismissFinder)
+  document.addEventListener('keydown', escapeDetails)
 })
 onUnmounted(() => {
   document.removeEventListener('pointerdown', dismissFinder)
   document.removeEventListener('focusin', dismissFinder)
+  document.removeEventListener('keydown', escapeDetails)
 })
+function escapeDetails(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.defaultPrevented || expanded.value || !inspecting.value)
+    return
+  event.preventDefault()
+  closePanel()
+}
 function escapeFinder(e: KeyboardEvent) {
   if (!finder.value?.open) return
   e.preventDefault()
@@ -72,7 +82,27 @@ function closeFinder() {
 // prerequisites without modifying the learner's goal or leaving the map.
 function inspect(id: string) {
   lessonId.value = id
+  inspecting.value = true
   void router.push({ name: 'graph', query: { course: courseId.value || undefined, lesson: id } })
+}
+// Closing details keeps the current node in view. Back and Forward should
+// still restore the lesson (or the course start) from their own URL.
+let closingDetails = false
+async function closePanel() {
+  inspecting.value = false
+  if (panel.value?.contains(document.activeElement)) {
+    map.value?.querySelector<HTMLElement>('[data-lesson-id][aria-pressed="true"]')?.focus({
+      preventScroll: true,
+    })
+  }
+  if (route.query.lesson) {
+    closingDetails = true
+    try {
+      await router.replace({ name: 'graph', query: { course: courseId.value || undefined } })
+    } finally {
+      closingDetails = false
+    }
+  }
 }
 function chooseResult(id: string) {
   inspect(id)
@@ -113,10 +143,14 @@ const targetIds = computed(() =>
 watch(
   () => route.query,
   ({ course, lesson }) => {
-    courseId.value = allCourses.find((item) => item.id === course)?.id ?? ''
+    const nextCourse = allCourses.find((item) => item.id === course)?.id ?? ''
+    if (courseId.value !== nextCourse) canvas.value?.showMap()
+    courseId.value = nextCourse
     const validLesson = typeof lesson === 'string' ? getLesson(lesson) : undefined
-    lessonId.value =
-      validLesson?.id ?? (courseId.value ? firstLesson() : (targetIds.value[0] ?? firstLesson()))
+    inspecting.value = !!validLesson
+    if (!closingDetails || validLesson)
+      lessonId.value =
+        validLesson?.id ?? (courseId.value ? firstLesson() : (targetIds.value[0] ?? firstLesson()))
     query.value = ''
   },
   { immediate: true },
@@ -126,10 +160,13 @@ function firstLesson(): string {
   return courseLessons.value[0]?.id ?? lessonGraphNodes[0]?.lessonId ?? ''
 }
 
-watch(lessonId, () => {
-  if (panel.value) panel.value.scrollTop = 0
-  if (expanded.value && overlay.value) overlay.value.scrollTop = 0
-})
+watch(
+  [lessonId, inspecting],
+  () => {
+    if (panel.value) panel.value.scrollTop = 0
+  },
+  { flush: 'post' },
+)
 const statuses = computed(() =>
   Object.fromEntries(
     lessonGraphNodes.map((node) => [node.lessonId, getLessonState(node.lessonId)]),
@@ -156,7 +193,10 @@ const dependentNodes = computed(() =>
 )
 function changeCourse(id: string): void {
   courseId.value = id
-  inspect(firstLesson())
+  inspecting.value = false
+  lessonId.value = id ? firstLesson() : (targetIds.value[0] ?? firstLesson())
+  canvas.value?.showMap()
+  void router.push({ name: 'graph', query: { course: id || undefined } })
   nextTick(() => canvas.value?.locate())
   query.value = ''
 }
@@ -173,7 +213,7 @@ function changeCourse(id: string): void {
     <div class="graph-page" :class="{ expanded }">
       <header class="graph-heading">
         <div>
-          <h1 class="page-title">Knowledge graph</h1>
+          <h1 class="page-title" aria-label="Knowledge graph"><span>Knowledge </span>graph</h1>
           <p class="muted" aria-live="polite">{{ filterSummary }}</p>
         </div>
         <label class="graph-scope">
@@ -289,8 +329,8 @@ function changeCourse(id: string): void {
           </svg>
         </button>
       </header>
-      <div class="graph-layout">
-        <section class="graph-map panel" aria-label="Shared lesson map">
+      <div class="graph-layout" :class="{ inspecting }">
+        <section ref="map" class="graph-map panel" aria-label="Shared lesson map">
           <LessonGraphCanvas
             ref="canvas"
             :nodes="lessonGraphNodes"
@@ -337,42 +377,51 @@ function changeCourse(id: string): void {
 
         <aside
           ref="panel"
-          v-if="selected"
+          v-if="selected && inspecting"
           class="panel path-panel"
           aria-labelledby="selected-lesson"
           tabindex="-1"
         >
-          <div aria-live="polite">
-            <div class="status-line">
-              <span class="time"
-                ><svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v5l3 2" /></svg
-                >{{ selected.estimatedMinutes }} min</span
+          <div class="status-line">
+            <span class="status" :class="getLessonState(selected.id)">{{
+              statusLabels[getLessonState(selected.id)]
+            }}</span>
+            <span class="time"
+              ><svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
               >
-              <span class="status" :class="getLessonState(selected.id)">{{
-                statusLabels[getLessonState(selected.id)]
-              }}</span>
-            </div>
-            <h2 id="selected-lesson">{{ selected.title }}</h2>
-            <p v-if="selectedCourseName" class="selected-course muted">{{ selectedCourseName }}</p>
-            <p class="muted">{{ selected.summary }}</p>
-          </div>
-          <div v-if="path.length > 1" class="path-progress">
-            <label for="path-progress"
-              >Mastered on this path <strong>{{ masteredSteps }} / {{ path.length }}</strong></label
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v5l3 2" /></svg
+              >{{ selected.estimatedMinutes }} min</span
             >
-            <progress id="path-progress" :max="path.length" :value="masteredSteps" />
+            <button
+              type="button"
+              class="dismiss"
+              aria-label="Close lesson details"
+              @click="closePanel"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
           </div>
+          <h2 id="selected-lesson" aria-live="polite">{{ selected.title }}</h2>
           <div class="path-actions">
             <RouterLink
               class="ui-button primary"
@@ -387,14 +436,24 @@ function changeCourse(id: string): void {
               @click="setLearningGoal([])"
               >Clear goal</RouterLink
             >
+            <RouterLink
+              v-if="courseId && courseLessons.length"
+              class="course-goal"
+              to="/learn"
+              @click="setLearningGoal(courseLessons.map((lesson) => lesson.id))"
+              >Set course as goal</RouterLink
+            >
           </div>
-          <RouterLink
-            v-if="courseId && courseLessons.length"
-            class="course-goal"
-            to="/learn"
-            @click="setLearningGoal(courseLessons.map((lesson) => lesson.id))"
-            >Set course as goal</RouterLink
-          >
+          <div>
+            <p v-if="selectedCourseName" class="selected-course muted">{{ selectedCourseName }}</p>
+            <p class="muted">{{ selected.summary }}</p>
+          </div>
+          <div v-if="path.length > 1" class="path-progress">
+            <label for="path-progress"
+              >Mastered on this path <strong>{{ masteredSteps }} / {{ path.length }}</strong></label
+            >
+            <progress id="path-progress" :max="path.length" :value="masteredSteps" />
+          </div>
           <div class="dependency-summary">
             <div>
               <h3>Direct prerequisites</h3>
@@ -448,8 +507,13 @@ function changeCourse(id: string): void {
 <style scoped>
 .graph-page {
   display: grid;
+  container-type: inline-size;
+  height: 100%;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 12px
+    max(12px, env(safe-area-inset-left));
+  gap: 10px;
 }
 .graph-heading,
 .status-line,
@@ -464,10 +528,12 @@ function changeCourse(id: string): void {
 }
 .graph-heading {
   position: relative;
+  z-index: 3;
+  padding-inline: 5px;
 }
 .graph-heading .page-title {
-  margin: 0 0 4px;
-  font-size: clamp(25px, 3vw, 34px);
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 26px);
 }
 .graph-heading p,
 .selected-course,
@@ -482,6 +548,8 @@ function changeCourse(id: string): void {
   display: flex;
   align-items: center;
   color: var(--color-accent);
+  margin-left: auto;
+  width: min(36%, 21rem);
 }
 .graph-scope svg {
   position: absolute;
@@ -508,11 +576,8 @@ function changeCourse(id: string): void {
   text-overflow: ellipsis;
 }
 
-.graph-scope {
-  margin-left: auto;
-  width: min(36%, 21rem);
-}
 .expand,
+.dismiss,
 .locate {
   border-radius: 50%;
   min-width: 44px;
@@ -523,15 +588,22 @@ function changeCourse(id: string): void {
   place-items: center;
   color: var(--color-accent-strong);
 }
+.dismiss,
 .locate {
   border: none;
   color: #205c46;
   background: transparent;
 }
-.map-legend {
-  padding-block: 0;
+.dismiss {
+  margin-left: auto;
+  margin-right: -6px;
+}
+.locate {
+  min-height: 36px;
+  min-width: 36px;
 }
 .expand:hover,
+.dismiss:hover,
 .locate:hover {
   background: #e2f5eb;
 }
@@ -539,7 +611,6 @@ function changeCourse(id: string): void {
   display: flex;
   align-items: center;
   gap: 5px;
-  order: 2;
 }
 .expanded-map {
   inset: 0;
@@ -552,31 +623,17 @@ function changeCourse(id: string): void {
   max-height: 100dvh;
   background: var(--color-background);
   color: var(--color-text);
+  overflow: hidden;
   overscroll-behavior: contain;
 }
 .expanded {
-  padding: max(14px, env(safe-area-inset-top)) 18px max(12px, env(safe-area-inset-bottom));
-}
-.expanded .graph-map {
-  position: static;
-}
-.expanded :deep(.map-overview) {
-  height: max(260px, calc(100dvh - 220px));
-}
-.expanded .graph-map:has(.navigator) :deep(.map-overview) {
-  height: max(240px, calc(100dvh - 262px));
-}
-.expanded .path-panel {
-  max-height: max(260px, calc(100dvh - 115px));
-  overflow: auto;
-}
-.expanded-map:open::backdrop {
-  background: #0b211c88;
-}
-:global(body:has(dialog.expanded-map[open])) {
-  overflow: hidden;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
 }
 .lesson-index summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  list-style: none;
   background: white;
   color: var(--color-text);
   border: 1px solid var(--color-border);
@@ -593,12 +650,6 @@ function changeCourse(id: string): void {
 .lesson-index summary:hover,
 .lesson-index[open] summary {
   background: #e2f5eb;
-}
-.lesson-index summary {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  list-style: none;
 }
 .lesson-index summary::-webkit-details-marker {
   display: none;
@@ -624,7 +675,8 @@ function changeCourse(id: string): void {
 }
 .search-results {
   overflow: auto;
-  max-height: 36svh;
+  max-height: min(45dvh, 26rem);
+  overscroll-behavior: contain;
   margin-top: 8px;
 }
 .index-node {
@@ -647,30 +699,54 @@ function changeCourse(id: string): void {
 }
 .graph-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.9fr) minmax(270px, 1fr);
-  align-items: start;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  gap: 10px;
+}
+.graph-layout.inspecting {
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 30%, 370px);
 }
 .graph-map,
 .path-panel {
+  min-height: 0;
   min-width: 0;
 }
 .graph-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
   overflow: hidden;
 }
 .path-panel {
-  display: grid;
-  gap: 16px;
-  padding: clamp(16px, 2vw, 24px);
+  --inset: clamp(14px, 1.5vw, 22px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scroll-padding-top: 56px;
+  overscroll-behavior: contain;
+  padding: 0 var(--inset) var(--inset);
   font-size: 14px;
   overflow-wrap: anywhere;
 }
+.path-panel > * {
+  flex-shrink: 0;
+}
 .path-panel h2 {
-  font-size: clamp(21px, 2vw, 26px);
-  margin: 14px 0 6px;
+  font-size: clamp(21px, 2vw, 25px);
+  margin-top: -6px;
 }
 .status-line {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: white;
+  padding-block: 5px;
   color: var(--color-text-soft);
+  justify-content: flex-start;
+  gap: 12px;
 }
 .status {
   background: #edf1f0;
@@ -690,7 +766,7 @@ function changeCourse(id: string): void {
   color: #855209;
 }
 .selected-course {
-  margin-bottom: 10px;
+  margin-bottom: 4px;
   color: var(--color-accent);
 }
 .path-progress {
@@ -723,7 +799,11 @@ function changeCourse(id: string): void {
   flex: auto;
 }
 .course-goal {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
   text-align: center;
+  text-decoration: none;
 }
 .dependency-summary {
   display: grid;
@@ -803,9 +883,9 @@ function changeCourse(id: string): void {
 }
 .map-legend {
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  padding: 0 10px;
+  gap: 5px 16px;
+  padding: 1px 6px;
+  border-top: 1px solid var(--color-border);
   font-size: 12px;
   font-weight: 600;
 }
@@ -831,95 +911,103 @@ function changeCourse(id: string): void {
 .legend-learning {
   background: #bd5b10;
 }
-@media (min-width: 1001px) {
-  .graph-map {
-    position: sticky;
-    top: 12px;
-  }
-}
-@media (max-width: 1000px) {
-  .graph-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-  .path-panel {
-    gap: 12px;
-  }
-}
-@media (max-width: 760px) {
-  .graph-page {
-    gap: 10px;
+@container (max-width: 740px) {
+  .graph-heading {
+    padding-inline: 0;
+    gap: 6px;
   }
   .graph-heading p {
-    font-size: 12px;
-  }
-  .graph-heading .page-title {
-    font-size: clamp(20px, 6vw, 26px);
-  }
-  .graph-heading {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .graph-heading > div {
-    margin-right: auto;
-  }
-  .graph-scope {
-    width: 100%;
-    order: 4;
-    margin-top: 4px;
-  }
-  .expanded .graph-heading > div {
     display: none;
-  }
-  .expanded .graph-scope {
-    flex: 1;
-    min-width: 0;
-    margin-top: 0;
-    order: 0;
-  }
-  .expanded {
-    padding-inline: 6px;
-  }
-  .expanded :deep(.map-overview) {
-    height: max(240px, calc(100dvh - 246px));
-  }
-  .expanded .graph-map:has(.navigator) :deep(.map-overview) {
-    height: max(240px, calc(100dvh - 286px));
-  }
-  .expanded .path-panel {
-    max-height: none;
-  }
-  .expanded .status-line {
-    display: none;
-  }
-  .expanded .path-panel h2 {
-    margin-top: 0;
-  }
-  .expanded .graph-layout {
-    gap: 6px;
-  }
-  .expanded .path-panel {
-    padding: 10px 15px;
-  }
-  .expanded .path-panel .selected-course {
-    margin-bottom: 14px;
-  }
-  .expanded .graph-scope select {
-    font-size: 13px;
-  }
-  .expanded .lesson-index {
-    margin-left: auto;
   }
   .lesson-index summary {
     padding: 10px;
+    min-width: 44px;
+    justify-content: center;
   }
   .lesson-index summary span {
     display: none;
   }
+  .graph-scope {
+    flex: 1;
+    max-width: 22rem;
+    min-width: 0;
+  }
+  .graph-layout.inspecting {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) min(28dvh, 232px);
+    gap: 6px;
+  }
+  .path-panel {
+    --inset: 14px;
+    gap: 10px;
+    border-radius: 20px 20px 14px 14px;
+    box-shadow: 0 -4px 16px #163b2d0b;
+    font-size: 13px;
+  }
+  .status-line {
+    padding-block: 0;
+    font-size: 12px;
+  }
+  .status {
+    padding: 3px 9px;
+  }
+  .path-panel h2 {
+    font-size: 18px;
+  }
+  .path-actions a {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
   .map-legend {
-    padding: 0 5px;
-    gap: 5px 12px;
     font-size: 11px;
+    gap: 8px;
+  }
+  .map-legend span {
+    gap: 4px;
+  }
+}
+@container (max-width: 520px) {
+  .graph-heading .page-title {
+    text-transform: capitalize;
+    font-size: 19px;
+  }
+  .graph-heading .page-title span,
+  .graph-scope svg:first-child {
+    display: none;
+  }
+  .graph-scope select {
+    padding: 6px 27px 6px 10px;
+    font-size: 13px;
+  }
+  .graph-scope svg:last-child {
+    right: 7px;
+  }
+  .map-legend {
+    padding: 0 3px;
+    font-size: clamp(10px, 3cqw, 11px);
+    gap: 6px;
+  }
+  .map-legend i {
+    width: 7px;
+    height: 7px;
+  }
+}
+@media (max-width: 760px), (max-height: 540px) {
+  .graph-page {
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+  .graph-page:not(.expanded) {
+    padding-bottom: 6px;
+  }
+}
+@media (max-height: 540px) {
+  @container (min-width: 550px) {
+    .graph-layout.inspecting {
+      grid-template-columns: minmax(0, 1fr) 260px;
+      grid-template-rows: minmax(0, 1fr);
+    }
   }
 }
 </style>

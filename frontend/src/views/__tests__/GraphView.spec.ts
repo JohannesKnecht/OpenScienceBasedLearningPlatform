@@ -190,7 +190,9 @@ describe('unified graph', () => {
       expect(rows.slice(1).every((y, i) => y - rows[i]! >= 100)).toBe(true)
       const paint = paintEdges(graph, selectedId, new Set(pathIds), null)
       for (const edge of graph.edges) {
-        expect(positions.get(edge.fromLessonId)!.y).toBeLessThan(positions.get(edge.toLessonId)!.y)
+        const source = positions.get(edge.fromLessonId)!
+        const target = positions.get(edge.toLessonId)!
+        expect(source.lane !== target.lane || source.y < target.y).toBe(true)
         expect(edge.d).not.toMatch(/NaN|Infinity|undefined/)
       }
       const incident = graph.edges.filter((edge) =>
@@ -212,11 +214,24 @@ describe('unified graph', () => {
       String(getLessonGraphPathLessonIds(['eng-decay']).length),
     )
     await view.get('select[aria-label="Course focus"]').setValue('electrical-engineering')
-    expect(view.get('#selected-lesson').text()).toBe('Resistor conventions')
+    expect(view.find('#selected-lesson').exists()).toBe(false)
+    expect(view.get('[data-lesson-id="ee-resistor"]').attributes('aria-pressed')).toBe('true')
     view.unmount()
   })
 
-  it('reflows a phone viewport into two columns without losing lessons', async () => {
+  it('opens the details only on request and keeps the selected skill after closing', async () => {
+    const view = await open('/graph')
+    expect(view.find('.path-panel').exists()).toBe(false)
+    const skill = view.get('[data-lesson-id="program"]')
+    await skill.trigger('click')
+    expect(view.get('#selected-lesson').text()).toBe('What is a program?')
+    await view.get('button[aria-label="Close lesson details"]').trigger('click')
+    expect(view.find('.path-panel').exists()).toBe(false)
+    expect(skill.attributes('aria-pressed')).toBe('true')
+    view.unmount()
+  })
+
+  it('keeps subjects side by side and up to two skills per subject row on a phone', async () => {
     let resize!: (width: number) => void
     vi.stubGlobal(
       'ResizeObserver',
@@ -230,10 +245,12 @@ describe('unified graph', () => {
     )
     try {
       const view = await open('/graph')
+      expect(view.findAll('.column')).toHaveLength(7)
       const rowSize = () => {
         const rows = new Map<string, number>()
         for (const node of view.findAll('.graph-node')) {
-          const y = (node.element as HTMLElement).style.top
+          const css = (node.element as HTMLElement).style
+          const y = css.top + '/' + Math.floor((parseFloat(css.left) * 7) / 100)
           rows.set(y, (rows.get(y) ?? 0) + 1)
         }
         return Math.max(...rows.values())
@@ -244,7 +261,7 @@ describe('unified graph', () => {
       expect(view.findAll('.graph-node')).toHaveLength(lessonGraphNodes.length)
       resize(680)
       await view.vm.$nextTick()
-      expect(rowSize()).toBe(4)
+      expect(rowSize()).toBe(2)
       view.unmount()
     } finally {
       vi.unstubAllGlobals()
@@ -277,10 +294,10 @@ describe('unified graph', () => {
     expect(stage.classes()).toContain('show-full-titles')
     expect(view.findAll('.graph-node')).toHaveLength(n)
     await map.trigger('touchend', { touches: [] })
-    const before = stage.attributes('style')
+    map.element.scrollLeft = 100
     await map.trigger('touchstart', { touches: [touch(180)] })
     await map.trigger('touchmove', { touches: [touch(210)] })
-    expect(stage.attributes('style')).not.toBe(before)
+    expect(map.element.scrollLeft).toBe(70)
     await map.trigger('touchend', { touches: [] })
     await view.get('button[aria-label="Reset zoom"]').trigger('click')
     expect(stage.attributes('style')).toContain('scale(1)')

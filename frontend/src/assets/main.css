@@ -225,12 +225,40 @@
   }
 }
 
-@media (max-width: 760px) {
-  .map-workspace .workspace-topbar {
-    display: none;
+/* The graph owns the viewport. Its board and lesson details scroll independently. */
+.workspace:has(> .map-workspace) {
+  height: 100dvh;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+.map-workspace {
+  min-height: 0;
+  min-width: 0;
+}
+.map-workspace .workspace-topbar {
+  display: none;
+}
+.map-workspace .workspace-content {
+  height: 100%;
+  max-width: none;
+  padding: 0;
+}
+@media (min-width: 761px) {
+  .workspace:has(> .map-workspace) .workspace-sidebar {
+    height: 100%;
+    overflow: auto;
   }
-  .map-workspace .workspace-content {
-    padding-top: max(14px, env(safe-area-inset-top));
+}
+@media (max-width: 760px) {
+  .workspace:has(> .map-workspace) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .workspace:has(> .map-workspace) .workspace-sidebar {
+    position: static;
+    grid-row: 2;
   }
 }
 

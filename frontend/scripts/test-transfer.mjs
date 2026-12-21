@@ -58,7 +58,7 @@ async function checkGraphTargets(scope) {
   const map = scope.getByRole('group', { name: 'Complete knowledge graph' })
   const issue = await map.evaluate(async (el) => {
     await document.fonts.ready
-    const bounds = el.getBoundingClientRect()
+    const bounds = el.querySelector('.map-stage').getBoundingClientRect()
     const targets = Array.from(el.querySelectorAll('button'), (button) => ({
       name: button.getAttribute('aria-label'),
       cropped: [...button.querySelectorAll('.compact-name')].some(
@@ -130,7 +130,7 @@ async function checkNarrowScreen() {
   await checkGraphTargets(graph)
   const strip = graph.getByRole('slider', { name: 'Scroll through the lesson map' })
   const whole = graph.getByRole('group', { name: 'Complete knowledge graph' })
-  await strip.tap({ position: { x: 2, y: 12 } })
+  await strip.tap({ position: { x: 2, y: 1 } })
   assert.equal(await whole.evaluate((element) => element.scrollTop), 0)
   await strip.press('End')
   assert(await whole.evaluate((element) => element.scrollTop > 0))
@@ -177,7 +177,11 @@ try {
   await openTab(phone, 'Graph')
   await phone.getByRole('heading', { name: 'Knowledge graph' }).waitFor()
   await phone.getByRole('combobox', { name: 'Course focus' }).selectOption('electrical-engineering')
+  assert.equal(await phone.locator('.path-panel').count(), 0)
+  await phone.getByRole('button', { name: /^Resistor conventions,/ }).tap()
   await phone.getByRole('heading', { name: 'Resistor conventions' }).waitFor()
+  await phone.getByRole('button', { name: 'Close lesson details' }).tap()
+  await phone.locator('.path-panel').waitFor({ state: 'detached' })
   await phone.getByRole('button', { name: 'Connections', exact: true }).click()
   const map = phone.getByRole('group', { name: 'Direct lesson connections' })
   await map.getByRole('button', { name: /^Potential difference,/ }).click()

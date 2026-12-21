@@ -9,7 +9,34 @@ type GraphSource = {
   pathIds: readonly string[]
 }
 type Section = { course?: string; title?: string; nodes: LessonGraphNode[] }
-type Position = { x: number; y: number }
+type Position = { x: number; y: number; lane: number }
+type Lane = { id: string; title: string; courses: string[] }
+
+// Each course has one visual home, even when many semester plans reuse it.
+// Custom courses still get a column without requiring any OSBLP metadata.
+const subjects: Lane[] = [
+  { id: 'cs', title: 'Computer Science', courses: ['computer-science'] },
+  {
+    id: 'math',
+    title: 'Mathematics',
+    courses: ['calculus', 'engineering-math', 'linear-algebra', 'discrete'],
+  },
+  { id: 'physics', title: 'Physics', courses: ['physics-1', 'physics-2', 'measurement'] },
+  { id: 'ee', title: 'Electrical Engineering', courses: ['electrical-engineering'] },
+  { id: 'chem', title: 'Chemistry', courses: ['chemistry'] },
+  { id: 'bio', title: 'Biology', courses: ['biology'] },
+  { id: 'med', title: 'Medicine', courses: ['anatomy', 'medicine'] },
+]
+function lanesFor(groups: Section[]) {
+  const active = new Set(groups.map((g) => g.course))
+  const lanes = subjects.filter((s) => s.courses.some((c) => active.has(c)))
+  for (const section of groups) {
+    const id = section.course
+    if (id && !lanes.some((l) => l.courses.includes(id)))
+      lanes.push({ id, title: section.title ?? id, courses: [id] })
+  }
+  return lanes
+}
 
 // x is a percentage of the board. y uses 100 units per lesson row.
 const rowHeight = 100
@@ -57,7 +84,7 @@ function sections(source: GraphSource, mode: GraphMode): Section[] {
       to = order.get(toLessonId)
     return from !== undefined && to !== undefined && from > to
   })
-  return backwards
+  return backwards && mode === 'Path'
     ? [{ title: path ? 'Prerequisite path' : 'All lessons', nodes: visible }]
     : [...groups.values()]
 }
@@ -86,22 +113,42 @@ function levelsFor(section: Section, mode: GraphMode, columns: number, parents: 
   return [...levels].sort(([a], [b]) => a - b).map(([, level]) => level)
 }
 
-function route(from: Position, to: Position) {
-  // The SVG spans 1000 horizontal units. Anchor connectors outside the
+function route(from: Position, to: Position, count: number) {
+  // The SVG spans 1000 horizontal units per subject. Anchor connectors outside the
   // marker and its two-line caption and use the margin for multi-row links.
-  const x = from.x * 10,
-    end = to.x * 10
+  const x = from.x * 10 * count,
+    end = to.x * 10 * count
   const bottom = from.y + 33,
     top = to.y - 40
   const middle = (bottom + top) / 2
+  if (from.lane !== to.lane) {
+    // All columns use the same row grid. Enter the gutter below the
+    // prerequisite and return from the gutter above the dependent skill.
+    const side = from.lane < to.lane ? 1 : -1
+    const rail = (from.lane + (side === 1 ? 1 : 0)) * 1000
+    const a = from.y + 50,
+      b = to.y - 50
+    const d = [`M${x} ${bottom} V${a - 10} Q${x} ${a} ${x + 24 * side} ${a}`]
+    if (a !== b) {
+      const travel = Math.sign(b - a)
+      d.push(
+        `H${rail - 24 * side} Q${rail} ${a} ${rail} ${a + 10 * travel}`,
+        `V${b - 10 * travel} Q${rail} ${b} ${rail + 24 * side} ${b}`,
+      )
+    }
+    d.push(`H${end - 24 * side} Q${end} ${b} ${end} ${top}`)
+    return { long: true, d: d.join(' ') }
+  }
   if (to.y - from.y <= rowHeight + sectionHeight) {
     return {
       long: false,
       d: `M${x} ${bottom} C${x} ${middle + 8}, ${end} ${middle - 8}, ${end} ${top}`,
     }
   }
-  const rail = x + end < 1000 ? 14 : 986
-  const bend = rail === 14 ? rail + 22 : rail - 22
+  const origin = from.lane * 1000
+  const left = x + end < 2 * origin + 1000
+  const rail = origin + (left ? 16 : 984)
+  const bend = left ? rail + 22 : rail - 22
   const d = [
     `M${x} ${bottom} V${from.y + 39}`,
     `Q${x} ${from.y + 50} ${x + (rail - x) * 0.1} ${from.y + 50}`,
@@ -115,43 +162,69 @@ function route(from: Position, to: Position) {
 /** Stable geometry. In Map mode a new focus or selection only changes the paint. */
 export function graphLayout(source: GraphSource, mode: GraphMode, columns: number) {
   const layout: (LessonGraphNode & Position)[] = []
-  const headings: { title: string; y: number; course?: string; ids: string[] }[] = []
+  const groups = sections(source, mode)
+  const lanes = mode === 'Map' ? lanesFor(groups) : []
+  const count = lanes.length || 1
+  // In each subject put the introductory course at the top. A common
+  // measurement module belongs after the core mechanics and fields courses.
+  if (lanes.length) {
+    const order = lanes.flatMap((l) => l.courses)
+    groups.sort((a, b) => order.indexOf(a.course ?? '') - order.indexOf(b.course ?? ''))
+  }
+  const heights = Array<number>(count).fill(0)
+  const headings: { title: string; x: number; y: number; course?: string; ids: string[] }[] = []
   const positions = new Map<string, Position>()
   const parents = new Set(source.edges.map((edge) => edge.fromLessonId))
-  const spacing = 100 / columns
-  let y = 0
+  const columnsPerLane = count > 1 ? 2 : columns
+  const spacing = 100 / (count * columnsPerLane)
 
-  function centre(node: LessonGraphNode) {
-    const known = node.prerequisiteLessonIds.flatMap((id) => positions.get(id)?.x ?? [])
-    return known.length ? known.reduce((a, b) => a + b, 0) / known.length : 50
+  function centre(node: LessonGraphNode, lane: number) {
+    const known = node.prerequisiteLessonIds.flatMap((id) =>
+      positions.get(id)?.lane === lane ? positions.get(id)!.x : [],
+    )
+    return known.length
+      ? known.reduce((a, b) => a + b, 0) / known.length
+      : ((lane + 0.5) * 100) / count
   }
 
-  for (const section of sections(source, mode)) {
+  for (const section of groups) {
+    const lane = Math.max(
+      0,
+      lanes.findIndex((l) => l.courses.includes(section.course ?? '')),
+    )
+    const midpoint = ((lane + 0.5) * 100) / count
+    let y = heights[lane]!
+
     if (section.title) {
-      const gap = section.course ? 74 : sectionHeight
+      const gap = count > 1 ? (y === 0 ? 78 : 100) : section.course ? 74 : sectionHeight
       headings.push({
         title: section.title,
+        x: midpoint,
         y: y + gap / 2,
         course: section.course,
         ids: section.nodes.map((n) => n.lessonId),
       })
       y += gap
     }
-    for (const level of levelsFor(section, mode, columns, parents)) {
-      const ordered = level.slice().sort((a, b) => centre(a) - centre(b) || a.order - b.order)
-      const perRow = Math.ceil(ordered.length / Math.ceil(ordered.length / columns))
+    for (const level of levelsFor(section, mode, columnsPerLane, parents)) {
+      const ordered = level
+        .slice()
+        .sort((a, b) => centre(a, lane) - centre(b, lane) || a.order - b.order)
+      const perRow = Math.ceil(ordered.length / Math.ceil(ordered.length / columnsPerLane))
       for (let start = 0; start < ordered.length; start += perRow) {
         const row = ordered.slice(start, start + perRow)
         row.forEach((node, column) => {
-          const x = 50 + (column - (row.length - 1) / 2) * spacing
-          const placed = { ...node, x, y: y + rowHeight / 2 }
+          const x = midpoint + (column - (row.length - 1) / 2) * spacing
+          const placed = { ...node, x, lane, y: y + rowHeight / 2 }
           layout.push(placed)
           positions.set(node.lessonId, placed)
         })
         y += rowHeight
       }
     }
+    heights[lane] = y
   }
+  layout.sort((a, b) => a.y - b.y || a.x - b.x)
   const edges = source.edges.flatMap((edge) => {
     const from = positions.get(edge.fromLessonId),
       to = positions.get(edge.toLessonId)
@@ -162,15 +235,17 @@ export function graphLayout(source: GraphSource, mode: GraphMode, columns: numbe
       edge.toLessonId !== source.selectedId
     )
       return []
-    return [{ ...edge, ...route(from, to) }]
+    return [{ ...edge, cross: from.lane !== to.lane, ...route(from, to, count) }]
   })
   return {
     layout,
+    lanes,
+    width: count * 1000,
     edges,
     headings,
     incoming: new Set(edges.map((edge) => edge.toLessonId)),
-    height: Math.max(rowHeight, y),
-    hitWidth: spacing * 0.96,
+    height: Math.max(rowHeight, ...heights),
+    hitWidth: spacing * 0.9,
   }
 }
 
@@ -181,12 +256,13 @@ export function paintEdges(
   focus: Set<string> | null,
 ) {
   const direct: string[] = []
-  const edges = geometry.edges.map(({ id, d, long, fromLessonId: from, toLessonId: to }) => {
+  const edges = geometry.edges.map(({ id, d, long, cross, fromLessonId: from, toLessonId: to }) => {
     if (from === selected || to === selected) direct.push(d)
     return {
       id,
       d,
       long,
+      cross,
       highlighted: path.has(from) && path.has(to),
       context: !!focus && (!focus.has(from) || !focus.has(to)),
     }
