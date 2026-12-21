@@ -2,6 +2,16 @@
 import { computed, ref } from 'vue'
 import type { WorkedExample } from '../content/model'
 const props = defineProps<{ example: WorkedExample }>()
+const emit = defineEmits<{ prediction: [step: number, correct: boolean, assisted: boolean] }>()
+const helped = ref(false)
+function onHint(event: Event) {
+  if ((event.target as HTMLDetailsElement).open) helped.value = true
+}
+function choose(choice: string) {
+  if (selected.value || !frame.value) return
+  selected.value = choice
+  emit('prediction', index.value, choice === frame.value.result, helped.value)
+}
 const index = ref(0)
 const selected = ref('')
 const frames = computed(() => props.example.trace ?? [])
@@ -14,6 +24,7 @@ const choices = computed(() => {
 function advance() {
   index.value = (index.value + 1) % frames.value.length
   selected.value = ''
+  helped.value = false
 }
 </script>
 <template>
@@ -38,7 +49,7 @@ function advance() {
             miss: selected === choice && choice !== frame.result,
           }"
           :disabled="!!selected"
-          @click="selected = choice"
+          @click="choose(choice)"
         >
           {{ choice }}
         </button>
@@ -54,7 +65,7 @@ function advance() {
           {{ index + 1 === frames.length ? 'Try again' : 'Next step →' }}
         </button>
       </template>
-      <details v-else>
+      <details v-else @toggle="onHint">
         <summary>Show this step</summary>
         {{ example.steps[index] }}
       </details>

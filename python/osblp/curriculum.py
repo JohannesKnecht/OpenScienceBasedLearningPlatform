@@ -149,6 +149,24 @@ def compile_workspace(manifest, read):
                                           "assessmentId": review_ass, "initialIntervalDays": 2})
                 diagnostics.append(item(key, "diagnostic", row["diagnostic"], i+2))
 
+    if manifest.get("applications"):
+        applications = read(manifest["applications"])
+        by_skill = {a["skillIds"][0]: a for a in result["assessments"] if a["type"] == "review"}
+        for key, task in applications.items():
+            answers = task.get("acceptedAnswers")
+            prompt = normalize_prompt(task.get("prompt", ""))
+            if (key not in by_skill or not prompt or prompt in prompts
+                    or not isinstance(answers, list) or not answers
+                    or not all(isinstance(a, str) and a.strip() for a in answers)
+                    or len(task.get("explanation", "").strip()) < 12):
+                raise ValueError(f"{key}: invalid or repeated application task")
+            prompts.add(prompt)
+            by_skill[key]["application"] = {
+                "id": f"{key}-application", "skillId": key, "type": "text",
+                "prompt": task["prompt"], "placeholder": "Enter your answer",
+                "acceptedAnswers": answers, "explanation": task["explanation"],
+            }
+
     if manifest.get("warmup"):
         target = manifest["warmup"]["skillId"]
         if target not in seen:

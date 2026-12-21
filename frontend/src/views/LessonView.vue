@@ -16,7 +16,8 @@ const {
 
 const route = useRoute()
 const router = useRouter()
-const { touchLesson, isLessonUnlocked, isSkillMastered, getLessonState } = useLearningProgress()
+const { recordEvidence, touchLesson, isLessonUnlocked, isSkillMastered, getLessonState } =
+  useLearningProgress()
 const lessonId = computed(() => String(route.params.lessonSlug))
 const lesson = computed(() => getLesson(lessonId.value))
 const course = computed(() => {
@@ -92,7 +93,18 @@ watchEffect(() => {
       >
         <p class="eyebrow">Worked example</p>
         <h2><StudyText :text="example.prompt" /></h2>
-        <ExampleTrace v-if="example.trace?.length" :example="example" />
+        <ExampleTrace
+          v-if="example.trace?.length"
+          :example="example"
+          @prediction="
+            (n, correct, helped) =>
+              recordEvidence(
+                { skillId: lesson!.skillIds[0]!, itemId: example.id + '-' + n, correct },
+                'guided',
+                helped,
+              )
+          "
+        />
         <ol v-else class="worked-steps">
           <li v-for="(step, index) in example.steps" :key="index"><StudyText :text="step" /></li>
         </ol>

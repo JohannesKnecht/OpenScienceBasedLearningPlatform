@@ -39,6 +39,8 @@ In this illustrative graph, each arrow points from a prerequisite to a skill tha
 
 The [card scheduler](frontend/src/lib/flashcardEngine.ts) uses [FSRS](https://github.com/open-spaced-repetition/ts-fsrs). Choose Again for a miss, Hard for difficult but successful recall, Good for normal recall or Easy for effortless recall. Each button previews the interval. Existing due dates remain valid until the next rating initializes FSRS memory. A mastery label records assessment evidence and can change with later evidence.
 
+**Recall and application** on Learn separates guided predictions, practice, delayed checks and short written applications. The public app keeps up to 2,000 response records in this browser without storing free-text answers. Skills alternate between a review question and a delayed problem with no answer choices. Use the project rubrics to assess reasoning beyond short answers.
+
 ### What the research supports
 
 - **Retrieval practice.** In [Roediger and Karpicke (2006)](https://pubmed.ncbi.nlm.nih.gov/16507066/), students who practiced recalling passages retained more on delayed tests than students who spent the same study period rereading them. This motivates asking learners to retrieve an idea before revisiting the explanation.

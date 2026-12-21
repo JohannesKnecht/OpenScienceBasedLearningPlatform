@@ -9,18 +9,26 @@ const { getReviewAssessmentForSkill, getSkill } = catalog
 
 const props = defineProps<{ skillId: string; dueCount: number }>()
 const emit = defineEmits<{ next: [] }>()
-const { completeAssessment } = useLearningProgress()
+const { completeAssessment, progressState, postponeReview } = useLearningProgress()
 const skill = computed(() => getSkill(props.skillId))
-const assessment = computed(() => getReviewAssessmentForSkill(props.skillId))
+// Keep the same task through feedback and retries even when grading changes the schedule.
+const bank = getReviewAssessmentForSkill(props.skillId)
+const count = progressState.skillProgress[props.skillId]?.reviewCount ?? 0
+const application = bank?.application && count % 2 === 1 ? bank.application : undefined
+const assessment = application && bank ? { ...bank, items: [application] } : bank
 const result = ref<AssessmentRunResult>()
 const attempt = ref(0)
 
 function finish(value: AssessmentRunResult): void {
-  if (!assessment.value || result.value) return
+  if (!assessment || result.value) return
   result.value = value
-  completeAssessment(assessment.value.id, value)
+  completeAssessment(assessment.id, value)
 }
 
+function defer() {
+  postponeReview(props.skillId)
+  emit('next')
+}
 function tryAgain(): void {
   result.value = undefined
   attempt.value++
@@ -31,7 +39,8 @@ function tryAgain(): void {
   <article v-if="assessment && skill" class="inline-review panel" aria-labelledby="review-heading">
     <div>
       <p class="eyebrow">
-        Spaced review <span v-if="!result">· {{ dueCount }} due</span>
+        {{ application ? 'Independent application' : 'Spaced review' }}
+        <span v-if="!result">· {{ dueCount }} due</span>
       </p>
       <h2 id="review-heading">{{ skill.title }}</h2>
       <p class="muted">Try to recall the idea before reopening the lesson.</p>
@@ -50,6 +59,9 @@ function tryAgain(): void {
       <template v-else>
         <button v-if="result" type="button" class="ui-button primary" @click="tryAgain">
           Try again
+        </button>
+        <button v-if="result" type="button" class="ui-button" @click="defer">
+          Review tomorrow
         </button>
       </template>
     </div>

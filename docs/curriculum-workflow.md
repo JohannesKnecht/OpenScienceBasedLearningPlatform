@@ -58,3 +58,19 @@ For an interactive example, add an optional `trace` array to `example`.
 Each worked step has an instruction, a label, a result and a plausible
 alternative. The learner predicts each result and receives the corresponding
 worked explanation. Predictions are guided practice and award no mastery.
+
+## Delayed application
+
+Every public skill has a written task in `content/application.json`. Set the
+optional manifest field `applications` to that bank. Each skill maps to one
+prompt, a list of accepted short answers and a worked explanation. Specify
+units in the question. Require the learner to reconstruct an answer without
+options. Reserve more complex reasoning for the graded projects.
+
+The first delayed check uses the review prompt. After a successful review the
+next check switches to the written task, then alternates. A retry stays on the
+same item. The evidence display excludes immediate repeats and opened step
+hints. Each new assessment records the elapsed time since the skill was last
+assessed. A correct retry can restore the path without turning a missed first
+attempt into a success. The dashboard is descriptive. It cannot detect outside
+help or establish that a learner can transfer a skill to entirely new settings.

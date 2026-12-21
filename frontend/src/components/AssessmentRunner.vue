@@ -44,7 +44,14 @@ function evaluateItem(item: AssessmentItem, answer: string): boolean {
   }
 
   if (item.type === 'text') {
-    return item.acceptedAnswers.map(normalize).includes(normalize(answer))
+    const value = normalize(answer).replace(/^−/, '-')
+    return item.acceptedAnswers.some((expected) => {
+      if (normalize(expected) === value) return true
+      // Preserve exact codes such as 037 and case-sensitive Python names.
+      if (/^-?(0|[1-9]\d*)(\.\d+)?$/.test(expected) && /^[+-]?\d+([.,]\d+)?$/.test(value))
+        return Number(expected) === Number(value.replace(',', '.'))
+      return false
+    })
   }
 
   return normalize(answer) === item.correctOrder.map(normalize).join(' | ')

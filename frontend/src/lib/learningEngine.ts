@@ -18,7 +18,18 @@ export interface AssessmentProgress {
   lastAttemptedAt: string | null
 }
 
+export interface LearningEvidence {
+  at: number
+  skillId: string
+  itemId: string
+  kind: 'practice' | 'review' | 'application' | 'guided'
+  correct: boolean
+  elapsedMs: number | null
+  retry: boolean
+  assisted: boolean
+}
 export interface LearningProgress {
+  evidence?: LearningEvidence[]
   xp: number
   streak: number
   lastActiveDate: string | null
@@ -424,6 +435,33 @@ export function createLearningProgress(
     persist()
   }
 
+  function recordEvidence(
+    item: Pick<LearningEvidence, 'itemId' | 'skillId' | 'correct'>,
+    kind: LearningEvidence['kind'],
+    assisted = false,
+    save = true,
+  ) {
+    const history = (progressState.evidence ??= [])
+    const at = Date.now()
+    const previous = [...history].reverse().find((e) => e.itemId === item.itemId)
+    const skill = getSkillProgressRecord(item.skillId)
+    const last = skill.lastAssessedAt ? Date.parse(skill.lastAssessedAt) : null
+    const elapsedMs = last === null ? null : Math.max(0, at - last)
+    const retry = !!previous && at - previous.at < 86400000
+    history.push({
+      itemId: item.itemId,
+      skillId: item.skillId,
+      correct: item.correct,
+      kind,
+      at,
+      elapsedMs,
+      retry,
+      assisted,
+    })
+    if (history.length > 2000) history.splice(0, history.length - 2000)
+    if (save) persist()
+  }
+
   function completeAssessment(assessmentId: string, result: AssessmentRunResult): void {
     const assessment = getAssessment(assessmentId)
     if (!assessment) {
@@ -444,6 +482,16 @@ export function createLearningProgress(
       if (assessment.lessonId && !isLessonUnlocked(assessment.lessonId)) return
     }
 
+    if (assessment.type === 'review') {
+      for (const row of result.itemResults) {
+        recordEvidence(
+          row,
+          row.itemId === assessment.application?.id ? 'application' : 'review',
+          false,
+          false,
+        )
+      }
+    }
     const previous = progressState.assessmentProgress[assessmentId]
     const firstPassingAttempt = !previous?.passed && result.passed
 
@@ -541,6 +589,7 @@ export function createLearningProgress(
   }
 
   function resetProgress(): void {
+    progressState.evidence = []
     progressState.xp = 0
     progressState.streak = 0
     progressState.lastActiveDate = null
@@ -577,6 +626,7 @@ export function createLearningProgress(
     clearTargetLessons,
     isTargetLesson,
     touchLesson,
+    recordEvidence,
     completeAssessment,
     skipDiagnostic,
     postponeReview,

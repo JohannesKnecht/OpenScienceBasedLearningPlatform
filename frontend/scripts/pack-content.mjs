@@ -7,6 +7,7 @@ const manifest = JSON.parse(await readFile(resolve(root, 'workspace.json'), 'utf
 const files = [
   'workspace.json',
   manifest.flashcards,
+  manifest.applications,
   manifest.warmup.file,
   ...manifest.courses.flatMap((course) => course.modules.map((unit) => unit.file)),
 ]

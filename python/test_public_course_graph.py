@@ -35,3 +35,12 @@ class PublicCourseGraph(unittest.TestCase):
         self.assertIn("conditionals", self.ancestors["boundary-cases"])
         self.assertIn("reproduce-bug", self.ancestors["regression-tests"])
         self.assertIn("unit-tests", self.ancestors["regression-tests"])
+
+    def test_every_public_skill_has_a_distinct_written_application(self):
+        checks = [a for a in self.workspace['assessments'] if a['type'] == 'review']
+        self.assertEqual(len(checks), len(self.graph))
+        for check in checks:
+            item = check['application']
+            self.assertEqual(item['skillId'], check['skillIds'][0])
+            self.assertEqual(item['type'], 'text')
+            self.assertNotEqual(item['prompt'], check['items'][0]['prompt'])

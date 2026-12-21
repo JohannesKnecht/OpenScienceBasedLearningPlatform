@@ -110,6 +110,7 @@ export interface Lesson {
 }
 
 export interface Assessment {
+  application?: AssessmentItem
   id: string
   type: 'diagnostic' | 'lesson-check' | 'review'
   title: string

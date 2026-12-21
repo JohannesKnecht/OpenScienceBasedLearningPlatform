@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RecallEvidence from '../components/RecallEvidence.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import CourseList from '../components/CourseList.vue'
@@ -213,6 +214,7 @@ function reset() {
         <RouterLink class="ui-button primary" to="/learn">Done</RouterLink>
       </article>
     </div>
+    <RecallEvidence v-if="!step" />
     <CourseList v-if="!step" />
     <p v-if="saveFailed" class="muted" role="status">Card progress could not be saved.</p>
 

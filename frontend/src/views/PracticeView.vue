@@ -9,7 +9,7 @@ const { catalog, session } = useLearningWorkspace()
 const { getAssessment, getLesson } = catalog
 const route = useRoute()
 const router = useRouter()
-const { touchLesson, completeAssessment, isLessonUnlocked } = useLearningProgress()
+const { recordEvidence, touchLesson, completeAssessment, isLessonUnlocked } = useLearningProgress()
 const lessonId = computed(() => String(route.params.lessonSlug ?? ''))
 const lesson = computed(() => getLesson(lessonId.value))
 const assessment = computed(() =>
@@ -59,6 +59,7 @@ function handleComplete(result: AssessmentRunResult): void {
   )
     return
   const answer = result.itemResults[0]
+  recordEvidence(answer, 'practice')
   attempts.value.push(answer)
   streak.value = answer.correct ? streak.value + 1 : 0
   feedback.value = answer.correct ? 'right' : 'wrong'

@@ -145,8 +145,7 @@ describe('guided learning', () => {
         .slice(0, 2)
         .map((item) => ({ itemId: item.id, skillId: item.skillId, correct: true })),
     })
-    workspace.progress.progressState.skillProgress.program!.reviewDueAt =
-      '2020-01-01T00:00:00.000Z'
+    workspace.progress.progressState.skillProgress.program!.reviewDueAt = '2020-01-01T00:00:00.000Z'
     expect(el.querySelector('.inline-review')).toBeNull()
     await click('Start Learning Session')
     await click('Reveal answer')
@@ -192,4 +191,31 @@ it('sets an engineering goal and opens the linked lab', async () => {
   expect(workspace.progress.targetLessonIds.value).toContain('ee-divider')
   await click('Open lab')
   expect(el.querySelector('h1')?.textContent).toContain('Design a sensor input')
+})
+
+it('asks for a written answer on the second spaced check and separates the retry', async () => {
+  const { el, workspace, click } = await open('/learn')
+  const state = workspace.progress.progressState.skillProgress.program!
+  state.reviewCount = 1
+  state.lastAssessedAt = new Date(Date.now() - 3 * 86400000).toISOString()
+  state.reviewDueAt = new Date(Date.now() - 1000).toISOString()
+  await click('Start Learning Session')
+  await click('Reveal answer')
+  await click('Easy')
+  expect(el.textContent).toContain('Independent application')
+  const submit = async (answer: string) => {
+    const input = el.querySelector<HTMLInputElement>('.inline-review input[type=text]')!
+    input.value = answer
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await settle()
+    await click('Check answer')
+  }
+  await submit('3')
+  await click('Try again')
+  await submit('1')
+  expect(workspace.progress.progressState.evidence).toMatchObject([
+    { kind: 'application', correct: false, retry: false },
+    { kind: 'application', correct: true, retry: true },
+  ])
+  expect(state.reviewCount).toBe(2)
 })
