@@ -29,8 +29,8 @@ describe('unified graph', () => {
 
   it('keeps the same nodes, coordinates and edges when course focus changes', async () => {
     const view = await open('/graph')
-    const select = view.get('#course-focus')
-    const board = view.get('.map-scroll').element
+    const group = view.get('.graph-scope')
+    const board = view.get('.map-overview').element
     const nodeLayout = () =>
       view
         .findAll('.graph-node')
@@ -39,16 +39,28 @@ describe('unified graph', () => {
       view
         .findAll('.map-arrows > path')
         .map((edge) => [edge.attributes('data-edge-id'), edge.attributes('d')])
-    expect((select.element as HTMLSelectElement).value).toBe('')
+    expect(group.get('button').attributes('aria-pressed')).toBe('true')
     expect(view.findAll('.context-node')).toHaveLength(0)
     const nodes = nodeLayout()
     const edges = edgeLayout()
     expect(nodes).toHaveLength(lessonGraphNodes.length)
     expect(edges).toHaveLength(lessonGraphEdges.length)
+    expect(view.find('.map-scroll').exists()).toBe(false)
+    for (const node of view.findAll('.graph-node')) {
+      const css = (node.element as HTMLButtonElement).style
+      const x = parseFloat(css.left),
+        y = parseFloat(css.top)
+      const width = parseFloat(css.getPropertyValue('--hit-width'))
+      expect(x - width / 2).toBeGreaterThanOrEqual(-1e-8)
+      expect(x + width / 2).toBeLessThanOrEqual(100 + 1e-8)
+      expect(y).toBeGreaterThan(0)
+      expect(y).toBeLessThan(100)
+      expect(node.attributes('aria-label')).toBeTruthy()
+    }
 
     for (const course of allCourses) {
-      await select.setValue(course.id)
-      expect(view.get('.map-scroll').element).toBe(board)
+      await group.get(`button[aria-label="${course.title}"]`).trigger('click')
+      expect(view.get('.map-overview').element).toBe(board)
       expect(nodeLayout()).toEqual(nodes)
       expect(edgeLayout()).toEqual(edges)
       const focus = getLessonGraphPathLessonIds(
@@ -62,7 +74,7 @@ describe('unified graph', () => {
       ).toEqual(focus.slice().sort())
     }
 
-    await select.setValue('')
+    await group.get('button').trigger('click')
     expect(view.findAll('.context-node')).toHaveLength(0)
     view.unmount()
   })

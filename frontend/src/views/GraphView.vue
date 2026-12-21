@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import AcademyShell from '../components/AcademyShell.vue'
 import LessonGraphCanvas from '../components/LessonGraphCanvas.vue'
 import {
   allCourses,
@@ -48,7 +47,6 @@ const visibleLessons = computed(() => {
 const targetIds = computed(() =>
   lessonGraphNodes.filter((node) => isTargetLesson(node.lessonId)).map((node) => node.lessonId),
 )
-const detailPanel = ref<HTMLElement>()
 
 watch(
   () => route.query,
@@ -88,42 +86,39 @@ const nextPrerequisite = computed(() =>
       lesson.id !== lessonId.value && ['ready', 'learning'].includes(getLessonState(lesson.id)),
   ),
 )
-function changeCourse(): void {
+function changeCourse(id: string): void {
+  courseId.value = id
   if (focusIds.value && !focusIds.value.includes(lessonId.value)) lessonId.value = firstLesson()
   query.value = ''
-}
-
-function showDetails(): void {
-  detailPanel.value?.focus({ preventScroll: true })
-  detailPanel.value?.scrollIntoView({ block: 'nearest' })
 }
 </script>
 
 <template>
-  <AcademyShell
-    eyebrow="Curriculum"
-    title="Knowledge graph"
-    subtitle="One map connects every lesson. Focus a course or choose any node to explore its prerequisites."
-  >
-    <div class="graph-scope panel">
-      <label for="course-focus">Course focus</label>
-      <select id="course-focus" v-model="courseId" @change="changeCourse">
-        <option value="">All courses</option>
-        <option v-for="course in allCourses" :key="course.id" :value="course.id">
-          {{ course.title }}
-        </option>
-      </select>
-      <p class="scope-summary muted" aria-live="polite">{{ filterSummary }}</p>
+  <div class="graph-page">
+    <header class="graph-heading">
+      <div>
+        <h1 class="page-title">Knowledge graph</h1>
+        <p class="muted">Tap a dot to see the lesson and its path.</p>
+      </div>
+      <span class="graph-count">{{ lessonGraphNodes.length }} lessons</span>
+    </header>
+    <div class="graph-scope" role="group" aria-label="Course focus">
+      <button type="button" :aria-pressed="!courseId" @click="changeCourse('')">All courses</button>
+      <button
+        v-for="course in allCourses"
+        :key="course.id"
+        type="button"
+        :aria-label="course.title"
+        :aria-pressed="courseId === course.id"
+        @click="changeCourse(course.id)"
+      >
+        {{ course.id === 'programming-basics' ? 'Python' : 'Software' }}
+      </button>
+      <p class="sr-only" aria-live="polite">{{ filterSummary }}</p>
     </div>
 
     <div class="graph-layout">
-      <section class="panel graph-map" aria-label="Shared lesson map">
-        <div class="map-head">
-          <h2>Lesson map</h2>
-          <p class="muted">
-            Arrows point from a prerequisite to the lesson that uses it. Scroll the map to explore.
-          </p>
-        </div>
+      <section class="graph-map" aria-label="Shared lesson map">
         <LessonGraphCanvas
           :nodes="lessonGraphNodes"
           :edges="lessonGraphEdges"
@@ -134,17 +129,15 @@ function showDetails(): void {
           :focus-ids="focusIds"
           @select="lessonId = $event"
         />
-        <p v-if="focusIds" class="map-legend muted">
-          Highlighted lessons are in this course or required by it. Other lessons remain selectable.
+        <p class="map-legend muted">
+          <span><i class="legend-ready"></i>Ready</span>
+          <span><i class="legend-locked"></i>Locked</span>
+          <span><i class="legend-mastered"></i>Mastered</span>
         </p>
-        <button v-if="selected" type="button" class="ui-button detail-jump" @click="showDetails">
-          Details: {{ selected.title }} ↓
-        </button>
       </section>
 
       <section
         v-if="selected"
-        ref="detailPanel"
         class="panel path-panel"
         aria-labelledby="selected-lesson"
         tabindex="-1"
@@ -221,31 +214,64 @@ function showDetails(): void {
         <small>{{ statusLabels[getLessonState(lesson.id)] }}</small>
       </button>
     </details>
-  </AcademyShell>
+  </div>
 </template>
 
 <style scoped>
+.graph-page {
+  display: grid;
+  gap: 12px;
+}
+.graph-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.graph-heading .page-title {
+  margin: 0 0 4px;
+}
+.graph-heading p,
+.graph-count,
+.selected-course {
+  font-size: 13px;
+}
+.graph-count {
+  color: var(--color-text-soft);
+  flex: none;
+}
 .graph-scope,
 .path-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
-.graph-scope {
-  padding: 10px 15px;
-}
-.scope-summary,
-.selected-course {
+.graph-scope button {
+  background: white;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  min-height: 42px;
+  padding: 6px 12px;
   font-size: 13px;
-}
-.selected-course {
-  margin: 0 0 9px;
-}
-.graph-scope label {
   font-weight: 650;
 }
-.graph-scope select,
+.graph-scope button[aria-pressed='true'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: white;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.selected-course {
+  margin: 0 0 7px;
+}
 .lesson-index input {
   min-width: 0;
   min-height: 44px;
@@ -262,8 +288,7 @@ function showDetails(): void {
   gap: 15px;
 }
 .lesson-index,
-.path-panel,
-.graph-map {
+.path-panel {
   padding: clamp(13px, 2.5vw, 23px);
   min-width: 0;
 }
@@ -353,35 +378,62 @@ function showDetails(): void {
   text-decoration: underline;
 }
 .graph-map {
-  background: #fbfcf8;
-  padding-inline: clamp(5px, 2vw, 18px);
-}
-.map-head {
-  padding-inline: 8px;
-  margin-bottom: 12px;
-}
-.map-head h2 {
-  font-size: 17px;
-}
-.map-head p {
-  font-size: 13px;
+  min-width: 0;
 }
 .map-legend {
-  margin: 9px 8px 0;
-  font-size: 13px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 7px 0 0;
+  font-size: 11px;
 }
-.detail-jump {
-  display: none;
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.map-legend i {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #73937a;
+  border-radius: 50%;
+}
+.legend-ready {
+  background: #b7d4be;
+}
+.legend-locked {
+  background: #eff5ee;
+}
+.legend-mastered {
+  background: #367153;
 }
 @media (max-width: 900px) {
-  .detail-jump {
-    display: inline-flex;
-    margin: 12px 8px 0;
-    text-align: left;
-  }
-
   .graph-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .graph-page {
+    gap: 10px;
+  }
+  .graph-heading .page-title {
+    font-size: 26px;
+  }
+  .graph-heading p,
+  .graph-count {
+    font-size: 12px;
+  }
+  .path-panel {
+    gap: 10px;
+  }
+  .path-panel h2 {
+    font-size: 21px;
+    margin: 4px 0;
+  }
+  .path-panel .selected-course {
+    margin-bottom: 4px;
   }
 }
 </style>

@@ -52,7 +52,7 @@ const destinations = [
         >
       </footer>
     </aside>
-    <div class="workspace-body">
+    <div class="workspace-body" :class="{ 'map-workspace': route.name === 'graph' }">
       <header class="workspace-topbar">
         <RouterLink class="mobile-brand" to="/learn"
           ><span class="brand-mark" aria-hidden="true">o.</span>Open Learning Platform</RouterLink
