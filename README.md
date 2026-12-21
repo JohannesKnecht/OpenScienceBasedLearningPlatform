@@ -1,5 +1,13 @@
 # OpenScienceBasedLearningPlatform
 
+An open-source platform for learning computer science one skill at a time.
+
+## Why this helps you learn
+
+When a topic feels difficult, the missing piece may be several lessons back. The skill graph shows which ideas each lesson builds on, so you can trace a gap back to its source. Short checks let you practice recalling what you learned. The review queue brings earlier skills back over time, so you keep using them as you move forward.
+
+[Explore the reusable Python tools for prerequisites, terminology and flashcards.](python/)
+
 ## Frontend Deployments
 
 - [Test](https://osblptest-frontend-service-y4beno3cra-uc.a.run.app)
