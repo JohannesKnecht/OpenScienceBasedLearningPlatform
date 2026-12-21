@@ -36,7 +36,7 @@ const destinations = [
     to: '/courses',
     title: 'Courses',
     icon: 'M3 4h5v16H3zM8 4h5v16H8zM14 5l4-1 4 15-4 1zM4 8h3m2 8h3',
-    names: ['courses', 'module'],
+    names: ['courses', 'module', 'course'],
   },
   {
     to: '/graph',
@@ -56,7 +56,7 @@ if (useRouter().hasRoute('backup')) {
 const topbarTitle = computed(() => {
   if (activePage.value === 'graph') return 'Knowledge graph'
   if (activePage.value === 'backup') return 'Your progress'
-  if (activePage.value === 'courses' || activePage.value === 'module') return 'Course library'
+  if (['courses', 'course', 'module'].includes(activePage.value)) return 'Course library'
   return 'Learning workspace'
 })
 </script>

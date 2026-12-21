@@ -32,7 +32,7 @@ function changeMode(next: GraphMode) {
   mode.value = next
 }
 const labels: Record<Status, string> = {
-  locked: 'Locked',
+  locked: 'Later in plan',
   ready: 'Ready',
   learning: 'In progress',
   mastered: 'Mastered',

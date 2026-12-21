@@ -111,6 +111,34 @@ async function checkGraphTargets(scope) {
   })
   assert.equal(issue, null)
 }
+async function checkReader() {
+  const page = await device(320)
+  await page.goto(url + '#/courses')
+  await page.getByRole('link', { name: 'Electrical Engineering I', exact: true }).tap()
+  await page.getByRole('navigation', { name: 'Course contents' }).waitFor()
+  const before = await page.evaluate(() => JSON.stringify(localStorage))
+  const tabs = page.getByRole('navigation', { name: 'Course contents' })
+  for (const label of ['Lessons', 'Exercises', 'Flashcards', 'Challenges']) {
+    await tabs.getByRole('link', { name: new RegExp('^' + label) }).tap()
+    if (label !== 'Challenges') {
+      const topics = page.locator('.topic-title')
+      await topics.last().tap()
+      assert.equal(await topics.last().getAttribute('aria-expanded'), 'true')
+    }
+    if (label !== 'Lessons') await page.locator('.reader details summary').last().click()
+    await checkWidth(page)
+  }
+  assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
+  await page.goto(url + '#/graph?field=field-ee')
+  const map = page.getByRole('region', { name: 'University module map' })
+  await map.getByRole('button', { name: 'Network Theory II' }).tap()
+  await map.getByRole('link', { name: 'Open module' }).tap()
+  const reveal = page.getByRole('button', { name: 'Show worked solution' })
+  await reveal.tap()
+  await page.getByRole('heading', { name: 'Worked solution' }).waitFor()
+  assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
+  await page.close()
+}
 async function checkModule() {
   const page = await device(320)
   await page.goto(url + '#/courses?field=field-ee')
@@ -228,6 +256,7 @@ async function checkNarrowScreen() {
 }
 const cards = (page) => page.evaluate(() => localStorage.getItem('osblp.flashcards.schedule.v1'))
 try {
+  await checkReader()
   await checkModule()
   await checkNarrowScreen()
   const phone = await device(390)

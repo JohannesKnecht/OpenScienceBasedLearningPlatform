@@ -37,6 +37,7 @@ export function createLearningApp(
     if (
       to.meta.workshop ||
       to.name === 'courses' ||
+      to.name === 'course' ||
       to.name === 'backup' ||
       to.name === 'graph' ||
       ((to.name === 'learn' || to.name === 'module') && to.query.session !== 'active')
@@ -46,7 +47,16 @@ export function createLearningApp(
     if (['lesson', 'lesson-legacy', 'practice', 'practice-legacy'].includes(String(to.name))) {
       const lessonId = typeof to.params.lessonSlug === 'string' ? to.params.lessonSlug : ''
       if (!workspace.session.state.active || workspace.session.state.lessonId !== lessonId) {
-        return { name: 'graph', query: lessonId ? { lesson: lessonId } : {} }
+        const courseId = workspace.catalog.getLessonModule(lessonId)?.courseId
+        if (!courseId) return { name: 'courses' }
+        return {
+          name: 'course',
+          params: { courseId },
+          query: {
+            lesson: lessonId,
+            view: String(to.name).startsWith('practice') ? 'exercises' : undefined,
+          },
+        }
       }
       workspace.session.select(
         String(to.name).startsWith('practice') ? 'Practice' : 'Lesson',

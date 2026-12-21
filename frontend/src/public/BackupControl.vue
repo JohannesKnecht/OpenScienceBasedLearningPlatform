@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { takeIncoming } from './incoming'
 import type { Backup } from './transfer'
@@ -7,14 +7,24 @@ import type { Backup } from './transfer'
 const { progress, deck } = useLearningWorkspace()
 const title = ref<HTMLHeadingElement>()
 const shareResult = ref<HTMLElement>()
+const createLink = ref<HTMLButtonElement>()
 const linkInput = ref<HTMLInputElement>()
 const openFile = ref<HTMLButtonElement>()
 const fileInput = ref<HTMLInputElement>()
 const preview = ref<Backup>()
 const notice = ref('')
+const status = ref<HTMLElement>()
 const link = ref('')
 const qr = ref('')
 const busy = ref(false)
+
+watch(
+  notice,
+  (message) => {
+    if (message) status.value?.scrollIntoView({ block: 'nearest' })
+  },
+  { flush: 'post' },
+)
 
 function snapshot() {
   const learning = progress.progressState
@@ -49,12 +59,18 @@ async function run(action: () => Promise<void>, failure: string) {
   }
 }
 
-function hideLink() {
+function clearLink() {
   link.value = qr.value = notice.value = ''
 }
 
+async function hideLink() {
+  clearLink()
+  await nextTick()
+  createLink.value?.focus()
+}
+
 async function review(data: Backup) {
-  hideLink()
+  clearLink()
   preview.value = data
   await nextTick()
   title.value?.focus({ preventScroll: true })
@@ -115,7 +131,7 @@ function load(event: Event) {
   const file = input.files?.[0]
   input.value = ''
   if (!file) return
-  hideLink()
+  clearLink()
   run(async () => {
     const { maxBytes, parseBackup } = await import('./transfer')
     if (file.size > maxBytes) throw Error()
@@ -226,7 +242,14 @@ function apply() {
           Scan the QR code or open the link on your other device to transfer a copy of your
           progress.
         </p>
-        <button v-if="!link" class="ui-button" type="button" :disabled="busy" @click="share">
+        <button
+          v-if="!link"
+          ref="createLink"
+          class="ui-button"
+          type="button"
+          :disabled="busy"
+          @click="share"
+        >
           Create link &amp; QR code
         </button>
         <div v-else ref="shareResult" tabindex="-1" class="share-result">
@@ -250,7 +273,13 @@ function apply() {
       </section>
     </div>
 
-    <p role="status" :class="{ notice: busy || notice }">{{ busy ? 'Working…' : notice }}</p>
+    <p
+      ref="status"
+      role="status"
+      :class="{ notice: busy || notice, 'before-methods': !link && !preview }"
+    >
+      {{ busy ? 'Working…' : notice }}
+    </p>
     <p v-if="!preview" class="privacy muted">
       <strong>Keep backups private.</strong> Anyone with the file or link can read your history.
       Links can appear in browser history. No account or upload is required.
@@ -366,6 +395,9 @@ svg {
   padding: 12px 16px;
   background: var(--color-surface-subtle);
   border-radius: 12px;
+}
+.notice.before-methods {
+  grid-row: 3;
 }
 [role='status']:empty {
   margin-block: -9px;

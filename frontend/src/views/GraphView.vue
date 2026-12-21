@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import ProgramGraph from '../components/ProgramGraph.vue'
 import LessonGraphCanvas from '../components/LessonGraphCanvas.vue'
 import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
 
@@ -23,6 +24,11 @@ const inspecting = ref(false)
 const map = ref<HTMLElement>()
 const { getLessonState, isLessonUnlocked, isTargetLesson, toggleSelection } = useLearningProgress()
 const courseId = ref('')
+const modules = catalog.curriculum.degreeModules ?? []
+const fields = catalog.allTracks.filter((field) =>
+  modules.some((unit) => unit.fieldId === field.id),
+)
+const field = computed(() => fields.find((track) => track.id === route.query.field))
 const lessonId = ref('')
 const query = ref('')
 const finder = ref<HTMLDetailsElement>()
@@ -173,7 +179,7 @@ const statuses = computed(() =>
   ),
 )
 const statusLabels = {
-  locked: 'Locked',
+  locked: 'Later in plan',
   ready: 'Ready to learn',
   learning: 'In progress',
   mastered: 'Mastered',
@@ -192,6 +198,10 @@ const dependentNodes = computed(() =>
   lessonGraphNodes.filter((node) => node.prerequisiteLessonIds.includes(lessonId.value)),
 )
 function changeCourse(id: string): void {
+  if (fields.some((track) => track.id === id)) {
+    void router.push({ name: 'graph', query: { field: id } })
+    return
+  }
   courseId.value = id
   inspecting.value = false
   lessonId.value = id ? firstLesson() : (targetIds.value[0] ?? firstLesson())
@@ -214,7 +224,9 @@ function changeCourse(id: string): void {
       <header class="graph-heading">
         <div>
           <h1 class="page-title" aria-label="Knowledge graph"><span>Knowledge </span>graph</h1>
-          <p class="muted" aria-live="polite">{{ filterSummary }}</p>
+          <p class="muted" aria-live="polite">
+            {{ field ? field.title + ' · University modules' : filterSummary }}
+          </p>
         </div>
         <label class="graph-scope">
           <svg
@@ -232,13 +244,20 @@ function changeCourse(id: string): void {
           </svg>
           <select
             aria-label="Course focus"
-            :value="courseId"
+            :value="field?.id ?? courseId"
             @change="changeCourse(($event.target as HTMLSelectElement).value)"
           >
             <option value="">All courses</option>
-            <option v-for="course in allCourses" :key="course.id" :value="course.id">
-              {{ course.title }}
-            </option>
+            <optgroup v-if="fields.length" label="University modules">
+              <option v-for="track in fields" :key="track.id" :value="track.id">
+                {{ track.title }}
+              </option>
+            </optgroup>
+            <optgroup label="Foundation lessons">
+              <option v-for="course in allCourses" :key="course.id" :value="course.id">
+                {{ course.title }}
+              </option>
+            </optgroup>
           </select>
           <svg
             width="18"
@@ -255,6 +274,7 @@ function changeCourse(id: string): void {
           </svg>
         </label>
         <details
+          v-if="!field"
           class="lesson-index"
           ref="finder"
           @toggle="toggleFinder"
@@ -329,7 +349,8 @@ function changeCourse(id: string): void {
           </svg>
         </button>
       </header>
-      <div class="graph-layout" :class="{ inspecting }">
+      <ProgramGraph v-if="field" :key="field.id" :field-id="field.id" />
+      <div v-else class="graph-layout" :class="{ inspecting }">
         <section ref="map" class="graph-map panel" aria-label="Shared lesson map">
           <LessonGraphCanvas
             ref="canvas"
@@ -370,7 +391,7 @@ function changeCourse(id: string): void {
             <span v-if="Object.values(statuses).includes('learning')"
               ><i class="legend-learning"></i>In progress</span
             >
-            <span><i class="legend-locked"></i>Locked</span>
+            <span><i class="legend-locked"></i>Later</span>
             <span><i class="legend-mastered"></i>Mastered</span>
           </p>
         </section>
@@ -423,6 +444,16 @@ function changeCourse(id: string): void {
           </div>
           <h2 id="selected-lesson" aria-live="polite">{{ selected.title }}</h2>
           <div class="path-actions">
+            <RouterLink
+              v-if="getLessonModule(selected.id)?.courseId"
+              class="ui-button"
+              :to="{
+                name: 'course',
+                params: { courseId: getLessonModule(selected.id)?.courseId },
+                query: { lesson: selected.id },
+              }"
+              >Browse lesson</RouterLink
+            >
             <RouterLink
               class="ui-button primary"
               to="/learn"

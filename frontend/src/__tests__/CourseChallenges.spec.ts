@@ -44,9 +44,9 @@ async function mountChallenges(challenges: CourseChallenge[]) {
   })
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: ['graph', 'learn', 'courses'].map((name) => ({
+    routes: ['graph', 'learn', 'courses', 'course'].map((name) => ({
       name,
-      path: '/' + name,
+      path: name === 'course' ? '/courses/:courseId' : '/' + name,
       component: { template: '<div/>' },
     })),
   })

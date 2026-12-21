@@ -12,7 +12,10 @@ async function openProgram() {
   })
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ name: 'module', path: '/courses/module/:id', component: { template: '<div />' } }],
+    routes: [
+      { name: 'graph', path: '/graph', component: { template: '<div />' } },
+      { name: 'module', path: '/courses/module/:id', component: { template: '<div />' } },
+    ],
   })
   const view = mount(ProgramCourses, {
     props: { fieldId: 'field-ee' },
@@ -32,7 +35,7 @@ it('allows a later module to be previewed, added and removed independently of pr
   )!
   await view.get('input').setValue(' ' + unit.title.toUpperCase() + ' ')
   expect(view.get('h4').text()).toBe('Semester 8')
-  expect(view.get('a').attributes('href')).toBe('/courses/module/' + unit.id)
+  expect(view.get('li a').attributes('href')).toBe('/courses/module/' + unit.id)
   const toggle = view.get('li button')
   await toggle.trigger('click')
   expect(toggle.attributes('aria-pressed')).toBe('true')

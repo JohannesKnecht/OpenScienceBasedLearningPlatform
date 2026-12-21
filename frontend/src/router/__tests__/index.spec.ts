@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
 import { createMemoryHistory } from 'vue-router'
 import { createLearningRouter } from '../index'
 import { createLearningApp } from '../../workspaceApp'
@@ -33,6 +34,7 @@ describe('router', () => {
       await router.push('/backup')
       expect(workspace.session.state.active).toBe(false)
     } finally {
+      await flushPromises()
       scroll.mockRestore()
     }
   })
@@ -70,6 +72,7 @@ describe('router', () => {
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
     await router.push('/review/assignment')
     await router.isReady()
+    await flushPromises()
     scroll.mockRestore()
     expect(router.currentRoute.value.name).toBe('learn')
     expect(router.currentRoute.value.query.review).toBeUndefined()

@@ -45,6 +45,7 @@ const nextModules = computed(() => {
 })
 
 const prediction = ref('')
+const canReveal = computed(() => !inSession.value || !!prediction.value.trim())
 const revealed = ref(false)
 const continuing = ref(false)
 const answer = ref<HTMLTextAreaElement>()
@@ -62,7 +63,7 @@ watch(
 )
 
 async function reveal() {
-  if (!prediction.value.trim() || revealed.value) return
+  if (!canReveal.value || revealed.value) return
   revealed.value = true
   await nextTick()
   solution.value?.focus({ preventScroll: true })
@@ -162,23 +163,18 @@ async function finish() {
             <span class="step" aria-hidden="true">2</span> Try it yourself
           </h2>
           <p><StudyText :text="unit.task" /></p>
-          <form @submit.prevent="reveal">
+          <form v-if="!revealed || prediction.trim()" @submit.prevent="reveal">
             <label for="prediction">Your prediction</label>
             <textarea
               id="prediction"
               ref="answer"
               v-model="prediction"
               rows="3"
-              required
+              :required="inSession"
               :readonly="revealed"
-              placeholder="What do you expect, and why?"
+              :placeholder="inSession ? 'What do you expect, and why?' : 'Optional in preview'"
             />
-            <button
-              v-if="!revealed"
-              type="submit"
-              class="ui-button primary"
-              :disabled="!prediction.trim()"
-            >
+            <button v-if="!revealed" type="submit" class="ui-button primary" :disabled="!canReveal">
               Show worked solution
             </button>
           </form>
@@ -198,7 +194,9 @@ async function finish() {
               >
                 {{ inSession ? 'Mark as studied & continue' : 'Mark as studied' }}
               </button>
-              <button class="ui-button" type="button" @click="revise">Revise prediction</button>
+              <button class="ui-button" type="button" @click="revise">
+                {{ prediction.trim() ? 'Revise prediction' : 'Try a prediction' }}
+              </button>
             </div>
           </div>
         </section>
@@ -211,7 +209,7 @@ async function finish() {
           aria-labelledby="study-status"
         >
           <h2 id="study-status">Self-check complete</h2>
-          <p class="muted">Studied means you compared your answer with the worked solution.</p>
+          <p class="muted">You marked this module as studied after reviewing the solution.</p>
           <h3 v-if="nextModules.length">Build on this module</h3>
           <RouterLink
             v-for="item in nextModules"

@@ -181,10 +181,12 @@ describe('guided learning', () => {
     expect(el.textContent).toContain('Start Learning Session')
   })
 
-  it('keeps old links usable without exposing a flashcard or lesson picker', async () => {
+  it('opens old lesson and practice links in the complete course reader', async () => {
     const { router } = await open('/learn/assignment')
-    expect(router.currentRoute.value.path).toBe('/graph')
+    expect(router.currentRoute.value.path).toBe('/courses/computer-science')
     expect(router.currentRoute.value.query.lesson).toBe('assignment')
+    await router.push('/practice/assignment')
+    expect(router.currentRoute.value.query.view).toBe('exercises')
     await router.push('/learn/cards')
     expect(router.currentRoute.value.path).toBe('/learn')
     await router.push('/diagnostic')

@@ -90,6 +90,9 @@ watch(() => props.fieldId, clearFilters)
       <p class="muted">
         Open any short module for a worked example, four flashcards and a self-check.
         <template v-if="isMedicine"> All stages cover concepts only.</template>
+        <RouterLink class="module-map" :to="{ name: 'graph', query: { field: fieldId } }"
+          >See module connections →</RouterLink
+        >
       </p>
       <div class="filters">
         <input
@@ -138,6 +141,12 @@ watch(() => props.fieldId, clearFilters)
 </template>
 
 <style scoped>
+.module-map {
+  display: block;
+  width: fit-content;
+  font-weight: 700;
+  padding: 8px 0;
+}
 .program {
   --gutter: clamp(12px, 3vw, 22px);
   container-type: inline-size;

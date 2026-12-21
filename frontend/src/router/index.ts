@@ -24,6 +24,11 @@ export function createLearningRouter(history: RouterHistory) {
         component: () => import('../views/CoursesView.vue'),
       },
       {
+        path: '/courses/:courseId',
+        name: 'course',
+        component: () => import('../views/CourseView.vue'),
+      },
+      {
         path: '/courses/module/:id',
         name: 'module',
         component: () => import('../views/ModuleView.vue'),

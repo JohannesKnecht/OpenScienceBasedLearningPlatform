@@ -17,6 +17,7 @@ async function open(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
+      { path: '/courses/:courseId', name: 'course', component: { template: '<div />' } },
       { path: '/graph', name: 'graph', component: GraphView },
       { path: '/learn/:lesson?', component: { template: '<div />' } },
     ],

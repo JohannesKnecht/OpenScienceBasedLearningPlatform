@@ -58,7 +58,16 @@ async function toggleGoal(event: MouseEvent, ids: string[]) {
       class="panel"
       :class="{ active: course.active }"
     >
-      <div class="subject" :data-course="course.id">
+      <RouterLink
+        class="subject"
+        :data-course="course.id"
+        :to="{
+          name: 'course',
+          params: { courseId: course.id },
+          query: { field: $route.query.field },
+        }"
+        :aria-label="course.title"
+      >
         <SubjectArt :subject="course.id" />
         <div class="eyebrow">
           {{ course.ids.length }} {{ course.ids.length === 1 ? 'lesson' : 'lessons' }}
@@ -68,7 +77,8 @@ async function toggleGoal(event: MouseEvent, ids: string[]) {
           >
         </div>
         <h2 :id="'course-' + course.id">{{ course.title }}</h2>
-      </div>
+        <span class="browse">Browse contents <span aria-hidden="true">→</span></span>
+      </RouterLink>
       <p>{{ course.description }}</p>
       <details v-if="course.dependencies.length" class="shared">
         <summary>
@@ -234,7 +244,21 @@ progress::-moz-progress-bar {
   font-weight: 700;
   text-decoration: none;
 }
+.subject:hover .browse,
+.subject:focus-visible .browse {
+  text-decoration: underline;
+}
+.browse {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  font-size: 13px;
+  font-weight: 720;
+}
 .subject {
+  color: var(--color-heading);
+  text-decoration: none;
   margin: -20px -20px 4px;
   padding: 20px;
   min-height: 132px;
@@ -244,7 +268,7 @@ progress::-moz-progress-bar {
   flex-direction: column;
   justify-content: center;
   position: relative;
-  padding-right: 34%;
+  padding-right: 39%;
 }
 .subject[data-course='linear-algebra'],
 .subject[data-course='computer-science'] {
