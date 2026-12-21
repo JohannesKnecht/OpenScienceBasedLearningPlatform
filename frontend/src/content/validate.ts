@@ -56,6 +56,10 @@ export function validateCurriculum(document: CurriculumDocument): void {
   assertUniqueIds(document.skills, 'skill')
   assertUniqueIds(document.lessons, 'lesson')
   assertUniqueIds(document.assessments, 'assessment')
+  assertUniqueIds(
+    [document.warmup, ...document.assessments.flatMap((assessment) => assessment.items)],
+    'question',
+  )
   assertUniqueIds(document.reviews, 'review')
 
   const courseIds = new Set(document.courses.map((item) => item.id))
@@ -73,7 +77,9 @@ export function validateCurriculum(document: CurriculumDocument): void {
     assertReferences(course.moduleIds, moduleIds, 'module', `Course ${course.id}`)
 
     if (!assessmentIds.has(course.entryAssessmentId)) {
-      throw new Error(`Course ${course.id} references missing entry assessment: ${course.entryAssessmentId}`)
+      throw new Error(
+        `Course ${course.id} references missing entry assessment: ${course.entryAssessmentId}`,
+      )
     }
   })
 
@@ -101,28 +107,31 @@ export function validateCurriculum(document: CurriculumDocument): void {
       throw new Error(`Lesson ${lesson.id} references missing assessment: ${lesson.assessmentId}`)
     }
 
-    if (lesson.sections.length !== 1 || lesson.sections[0]?.title !== 'Lesson') {
-      throw new Error(`Lesson ${lesson.id} must use exactly one section titled Lesson`)
+    if (
+      !lesson.objective.trim() ||
+      !lesson.definitions.length ||
+      lesson.definitions.some(({ term, meaning }) => !term.trim() || !meaning.trim())
+    ) {
+      throw new Error(`Lesson ${lesson.id} needs an objective and introduced terms`)
     }
 
-    if (lesson.sections[0].body.length !== 1 || lesson.sections[0].body[0].trim().length === 0) {
-      throw new Error(`Lesson ${lesson.id} must have exactly one Lesson body`)
+    if (
+      lesson.sections.length !== 2 ||
+      lesson.sections.some(
+        (section) => !section.body.length || section.body.some((paragraph) => !paragraph.trim()),
+      )
+    ) {
+      throw new Error(`Lesson ${lesson.id} needs an introduction and a Knowledge Point`)
     }
 
-    if (!lesson.sections[0].body[0].includes('To solve')) {
-      throw new Error(`Lesson ${lesson.id} must teach the solving procedure needed for its question`)
-    }
-
-    if (lesson.sections[0].checkpoint) {
-      throw new Error(`Lesson ${lesson.id} must not include checkpoints in the exact lesson format`)
-    }
-
-    if (lesson.workedExamples.length !== 1) {
-      throw new Error(`Lesson ${lesson.id} must include exactly one worked example`)
-    }
-
-    if (lesson.workedExamples[0].prompt.trim().length === 0 || lesson.workedExamples[0].steps.length !== 1 || lesson.workedExamples[0].steps[0].trim().length === 0) {
-      throw new Error(`Lesson ${lesson.id} must include exactly one worked example solution`)
+    const example = lesson.workedExamples[0]
+    if (
+      lesson.workedExamples.length !== 1 ||
+      !example?.prompt.trim() ||
+      example.steps.length < 2 ||
+      example.steps.some((step) => !step.trim())
+    ) {
+      throw new Error(`Lesson ${lesson.id} needs a complete worked example`)
     }
   })
 
@@ -130,25 +139,33 @@ export function validateCurriculum(document: CurriculumDocument): void {
     assertReferences(assessment.skillIds, skillIds, 'skill', `Assessment ${assessment.id}`)
 
     if (assessment.lessonId && !lessonIds.has(assessment.lessonId)) {
-      throw new Error(`Assessment ${assessment.id} references missing lesson: ${assessment.lessonId}`)
+      throw new Error(
+        `Assessment ${assessment.id} references missing lesson: ${assessment.lessonId}`,
+      )
     }
 
     if (assessment.type === 'lesson-check') {
-      if (!assessment.lessonId || assessment.items.length !== 1) {
-        throw new Error(`Lesson check ${assessment.id} must be linked to a lesson and include exactly one question`)
+      if (
+        !assessment.lessonId ||
+        assessment.items.length < 3 ||
+        assessment.passRule.minCorrect !== 2
+      ) {
+        throw new Error(`Lesson check ${assessment.id} needs three variants and a two-answer gate`)
       }
-
-      const item = assessment.items[0]
-      if (item.type !== 'multiple-choice' || item.prompt.trim().length === 0 || item.explanation.trim().length === 0) {
-        throw new Error(`Lesson check ${assessment.id} must use a multiple-choice Question with a Solution explanation`)
-      }
-
-      if (item.options.length < 3 || !item.options.includes(item.correctAnswer)) {
-        throw new Error(`Lesson check ${assessment.id} must include at least three options and one correct answer`)
-      }
+      assertUniqueIds(assessment.items, 'assessment item')
     }
 
     assessment.items.forEach((item) => {
+      if (
+        item.type !== 'multiple-choice' ||
+        item.options.length !== 3 ||
+        new Set(item.options).size !== 3 ||
+        !item.options.includes(item.correctAnswer) ||
+        !item.prompt.trim() ||
+        !item.explanation.trim()
+      ) {
+        throw new Error(`Assessment item ${item.id} needs three distinct choices and feedback`)
+      }
       if (!skillIds.has(item.skillId)) {
         throw new Error(`Assessment item ${item.id} references missing skill: ${item.skillId}`)
       }

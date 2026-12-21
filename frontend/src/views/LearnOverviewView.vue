@@ -8,7 +8,7 @@ import type { AssessmentRunResult } from '../content/model'
 import {
   allCourses,
   allSkills,
-  getAssessment,
+  curriculum,
   getLesson,
   getOrderedCourseLessons,
   getSkill,
@@ -27,7 +27,7 @@ const {
   removeTargetLesson,
   resetProgress,
   skipDiagnostic,
-  completeAssessment,
+  progressState,
 } = useLearningProgress()
 const route = useRoute()
 const reviewSelection = ref<string | null>(null)
@@ -69,19 +69,27 @@ function hideReviews(): void {
 const confirmReset = ref(false)
 const quickResult = ref<AssessmentRunResult | null>(null)
 const firstDemoLesson = getLesson('assignment')
-const quickAssessment = firstDemoLesson ? getAssessment(firstDemoLesson.assessmentId) : undefined
+const quickAssessment = {
+  id: 'public-warmup',
+  type: 'lesson-check' as const,
+  title: 'Warm-up',
+  description: 'Try one question without creating an account.',
+  skillIds: ['assignment'],
+  items: [curriculum.warmup],
+  passRule: { minCorrect: 1 },
+  metadata: { difficulty: 1, calculatorAllowed: false },
+}
 const showQuickStart = computed(
   () =>
     quickResult.value ||
-    (masteredSkillCount.value === 0 &&
+    (!progressState.lastLessonId &&
+      masteredSkillCount.value === 0 &&
       !dueReviewSkillIds.value.length &&
       !targetLessons.value.length),
 )
 
 function checkQuickStart(result: AssessmentRunResult): void {
-  if (!quickAssessment) return
   quickResult.value = result
-  completeAssessment(quickAssessment.id, result)
 }
 
 const courses = computed(() =>
@@ -184,12 +192,12 @@ function reset(): void {
         @complete="checkQuickStart"
       />
       <RouterLink
-        v-if="quickResult?.passed"
+        v-if="quickResult"
         class="ui-button primary quick-continue"
-        :to="next.route"
-        >Continue to
-        {{ getLesson(next.route.split('/').pop() ?? '')?.title ?? 'the next lesson' }} →</RouterLink
+        to="/learn/assignment"
       >
+        Continue the lesson →
+      </RouterLink>
     </article>
     <article v-else class="hero" aria-labelledby="next-up">
       <div>

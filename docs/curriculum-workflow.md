@@ -1,8 +1,29 @@
-# Curriculum workflow
+# Curriculum authoring
 
-1. Edit the original demo rows in [the generator](../scripts/generate-demo.py).
-2. Keep the lesson, example and check aligned with the same skill. Link only prerequisites the learner actually needs. Write fresh examples and distractors. Use independent review and diagnostic items. Add a background source for each skill.
-3. Run `npm run content:generate` and then `npm run check` in `frontend/`. Commit the generated [curriculum JSON](../frontend/src/content/curriculum.json) together with the generator change.
-4. Open a pull request against `main`. GitHub Actions checks the generated content, frontend and standalone Python package.
+The sources are the public, original lesson banks in [content/](../content/).
+Do not edit the generated frontend JSON by hand. Keep each Knowledge Point
+small enough to explain and practice on a phone.
 
-Only original public demo material belongs here; private lessons and learner data remain separate.
+- State a concrete objective. Define new terms and notation before relying on
+  them. Use a short introduction, an explanation of the procedure and one
+  example solved step by step.
+- Provide at least three independent application items. Each has a
+  self-contained prompt, three neutral choices with one best answer, and
+  feedback that works through the actual question. Start practice with the
+  explanation closed. Two consecutive correct answers to different items
+  complete the Knowledge Point; the initial warm-up is not evidence.
+- Author separate, retrieval-first review and placement items. Do not reveal
+  the rule, the answer or the worked example before the question. Reviews
+  can be deferred without blocking new lessons.
+- Use prerequisite edges for skills genuinely needed to solve the task. Do
+  not add a direct edge where an indirect path already enforces it. The
+  courses are views of one graph; shared prerequisite nodes are not copied.
+- Teach from original examples and link to background sources. Inspect
+  published examples, exact choices, explanations and prerequisites together
+  before treating them as suitable. Automated checks catch structural defects;
+  they do not audit pedagogy or certify readiness for a formal course.
+
+Run `npm run content:generate` and `npm run check` in `frontend/`. Run
+`python -m unittest discover -s examples` for the capstone. Commit authored
+banks, the matching generated curriculum, and code together. Only public
+original material belongs here; private lessons and learner data remain separate.

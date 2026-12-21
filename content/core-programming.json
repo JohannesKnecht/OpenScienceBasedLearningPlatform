@@ -1,0 +1,794 @@
+[
+  {
+    "id": "parameters",
+    "title": "Match arguments to parameters",
+    "objective": "Given a call with two values, determine which value each parameter receives.",
+    "prerequisites": [
+      "functions"
+    ],
+    "source": {
+      "label": "Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions"
+    },
+    "definitions": [
+      {
+        "term": "Parameter",
+        "meaning": "A name written in the function definition to receive a value."
+      },
+      {
+        "term": "Argument",
+        "meaning": "A value supplied by a caller."
+      },
+      {
+        "term": "Keyword argument",
+        "meaning": "An argument written with its parameter name, such as copies=2."
+      }
+    ],
+    "introduction": "A receipt function can receive a price and a count. Swapping them can silently give the wrong result.",
+    "explanation": [
+      "In a definition like def receipt(price, copies):, the two names inside parentheses are parameters. In receipt(7, 2), 7 and 2 are the arguments.",
+      "When a call supplies arguments by position, match them left to right with the parameter names. For a keyword argument such as copies=2, match it by name instead. The = in this call names the destination; it is not assigning a variable in the caller.",
+      "Read the parameter bindings before evaluating the function body. Keyword arguments can appear in a different order from the definition."
+    ],
+    "example": {
+      "prompt": "For def badge(name, role):, trace badge(role=\"guide\", name=\"Ana\").",
+      "steps": [
+        "Find both parameters in the definition: name and role.",
+        "The first argument names role, so role receives \"guide\".",
+        "The other argument names name, so name receives \"Ana\". The order in the call does not swap them."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For def label(place, code):, what is code inside label(\"Jetty\", 4)?",
+        "choices": [
+          "4",
+          "\"Jetty\"",
+          "code has no value"
+        ],
+        "explanation": "The first argument binds place. The second argument is 4, so code receives 4."
+      },
+      {
+        "prompt": "For def record(city, route):, what is city inside record(route=\"B\", city=\"Oslo\")?",
+        "choices": [
+          "\"Oslo\"",
+          "\"B\"",
+          "city has no value"
+        ],
+        "explanation": "Both arguments are named. city receives \"Oslo\"; the earlier route argument does not fill city."
+      },
+      {
+        "prompt": "For def seat(row, number):, you want row=2 and number=5. Which call passes those bindings?",
+        "choices": [
+          "seat(2, 5)",
+          "seat(5, 2)",
+          "seat(row=5, number=2)"
+        ],
+        "explanation": "The first positional argument binds row to 2; the second binds number to 5."
+      }
+    ],
+    "review": {
+      "prompt": "For def ship(port, boxes):, what is boxes inside ship(boxes=6, port=\"East\")?",
+      "choices": [
+        "6",
+        "\"East\"",
+        "boxes has no value"
+      ],
+      "explanation": "The argument labeled boxes binds 6 directly to boxes."
+    },
+    "diagnostic": {
+      "prompt": "For def mark(section, score):, what does score receive in mark(\"West\", 8)?",
+      "choices": [
+        "8",
+        "\"West\"",
+        "score has no value"
+      ],
+      "explanation": "score is the second parameter; 8 is the second positional argument."
+    }
+  },
+  {
+    "id": "list-updates",
+    "title": "Append or replace a list item",
+    "objective": "Predict or choose the update that changes a list in the intended way.",
+    "prerequisites": [
+      "lists"
+    ],
+    "source": {
+      "label": "Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html#more-on-lists"
+    },
+    "definitions": [
+      {
+        "term": "Method",
+        "meaning": "An operation attached to an object, called with a dot followed by the method name."
+      },
+      {
+        "term": "Append",
+        "meaning": "Add one item after the current last item."
+      },
+      {
+        "term": "In-place update",
+        "meaning": "A change to the existing list rather than creation of a new list."
+      }
+    ],
+    "introduction": "Imagine a practice queue: arriving players go at the end, but a corrected name should replace a position without making the queue longer.",
+    "explanation": [
+      "Call queue.append(\"Kai\") to add the new item at the end. append changes the list. Do not assign its return value back to queue; it does not return the updated list.",
+      "Use queue[index] = value to replace an item at an existing index. In Python the first index is 0; replacing index 0 changes the first item without changing the length.",
+      "Trace an update by writing the list just before it and asking whether this line adds a position or replaces one."
+    ],
+    "example": {
+      "prompt": "Trace queue = [\"Mia\", \"Bo\"]; queue.append(\"Kai\"); queue[1] = \"Bea\". Semicolons separate the instructions here.",
+      "steps": [
+        "Initially the two items are Mia, then Bo.",
+        "append adds Kai at the end, leaving Mia and Bo in their old positions.",
+        "Index 1 is the second position, so replace Bo with Bea. The list is now [\"Mia\", \"Bea\", \"Kai\"]."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "queue = [\"Lea\", \"Nils\"]. After queue.append(\"Sol\"), what is queue?",
+        "choices": [
+          "[\"Lea\", \"Nils\", \"Sol\"]",
+          "[\"Sol\", \"Lea\", \"Nils\"]",
+          "[\"Lea\", \"Sol\"]"
+        ],
+        "explanation": "append inserts after the last item; neither of the existing positions changes."
+      },
+      {
+        "prompt": "colors = [\"red\", \"blue\", \"gold\"]. Which line gives [\"red\", \"green\", \"gold\"]?",
+        "choices": [
+          "colors[1] = \"green\"",
+          "colors[2] = \"green\"",
+          "colors.append(\"green\")"
+        ],
+        "explanation": "The item at index 1 is the second item. Replacing it leaves the first and third positions alone."
+      },
+      {
+        "prompt": "pins = [4]. Perform pins.append(6), then pins[0] = 8. What is pins?",
+        "choices": [
+          "[8, 6]",
+          "[4, 8]",
+          "[8, 4, 6]"
+        ],
+        "explanation": "Appending gives [4, 6]. Assignment to index 0 then replaces 4, so the list becomes [8, 6]."
+      }
+    ],
+    "review": {
+      "prompt": "numbers = [5, 8]. What does numbers[0] = 9 leave in numbers?",
+      "choices": [
+        "[9, 8]",
+        "[5, 9]",
+        "[9, 5, 8]"
+      ],
+      "explanation": "Index 0 names the first existing position; assignment replaces 5 with 9."
+    },
+    "diagnostic": {
+      "prompt": "notes = [\"A\"]. You want [\"A\", \"B\"] without replacing A. Which line works?",
+      "choices": [
+        "notes.append(\"B\")",
+        "notes[0] = \"B\"",
+        "notes[1] = \"B\""
+      ],
+      "explanation": "append creates a new position at the end. Only index 0 already exists."
+    }
+  },
+  {
+    "id": "while-loops",
+    "title": "Repeat while a condition holds",
+    "objective": "Trace a small while loop and identify what makes it stop.",
+    "prerequisites": [
+      "loops",
+      "conditionals"
+    ],
+    "source": {
+      "label": "Python tutorial: first steps",
+      "url": "https://docs.python.org/3/tutorial/introduction.html#first-steps-towards-programming"
+    },
+    "definitions": [
+      {
+        "term": "While loop",
+        "meaning": "A block Python repeats as long as its condition is true."
+      },
+      {
+        "term": "Loop update",
+        "meaning": "A change made by the loop body, often the change that eventually makes the condition false."
+      }
+    ],
+    "introduction": "Sometimes you know the stopping condition but not how many steps you will take. A while loop checks before each step.",
+    "explanation": [
+      "Python checks the condition at the top. If it is false, it skips the loop body and carries on below the loop.",
+      "If it is true, Python runs the indented body once, including any update, then checks again. If the condition never becomes false, this loop will not finish.",
+      "For a short trace, track the current value at each check. Do not execute the body on the first false check."
+    ],
+    "example": {
+      "prompt": "Start at x = 0. While x < 3, add 1 to x. What is x when the loop stops?",
+      "steps": [
+        "At x = 0, the condition 0 < 3 is true. Run the body once, making x = 1.",
+        "The checks at 1 and 2 are also true, so the body increases x first to 2 and then to 3.",
+        "At x = 3, 3 < 3 is false. Do not run the body again. The final value is 3."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Start with count = 1. While count < 5, add 2 to count. What is count when the loop stops?",
+        "choices": [
+          "5",
+          "3",
+          "7"
+        ],
+        "explanation": "The tests at 1 and 3 are true, so the updates produce 3 and then 5. The test at 5 is false, so no update to 7 occurs."
+      },
+      {
+        "prompt": "Start with n = 4. While n > 4, subtract 1 from n. How many times does the loop body run?",
+        "choices": [
+          "0",
+          "1",
+          "4"
+        ],
+        "explanation": "The first check is 4 > 4, which is false. Python checks before running the body, so the subtraction never happens."
+      },
+      {
+        "prompt": "Start with tries = 0. A loop runs while tries < 3 and repeats a message forever because tries never changes. Which update would stop it after three repeats?",
+        "choices": [
+          "Add 1 to tries inside the body",
+          "Set tries to 0 inside the body",
+          "Subtract 1 from tries inside the body"
+        ],
+        "explanation": "Increasing by 1 gives true checks at 0, 1 and 2, then a false check at 3. Resetting to zero or subtracting would keep tries below 3."
+      }
+    ],
+    "review": {
+      "prompt": "Start with left = 2. While left > 0, subtract 1. What value does left have at the first false check?",
+      "choices": [
+        "0",
+        "1",
+        "-1"
+      ],
+      "explanation": "The checks at 2 and 1 are true and each decreases left by 1. The check at 0 is false because 0 is not greater than 0."
+    },
+    "diagnostic": {
+      "prompt": "Start with y = 1. While y <= 3, add 1 to y. What is the final value?",
+      "choices": [
+        "4",
+        "3",
+        "2"
+      ],
+      "explanation": "The <= comparison includes 3, so the updates produce 2, 3 and 4. The condition first becomes false at 4."
+    }
+  },
+  {
+    "id": "looping-collections",
+    "title": "Count matching items in a list",
+    "objective": "Trace a loop that updates a count only when an item matches.",
+    "prerequisites": [
+      "loops",
+      "conditionals"
+    ],
+    "source": {
+      "label": "Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+    },
+    "definitions": [
+      {
+        "term": "Accumulator",
+        "meaning": "A variable that keeps a running result between loop iterations."
+      },
+      {
+        "term": "Loop body",
+        "meaning": "The indented lines run for each item in a for loop."
+      }
+    ],
+    "introduction": "Instead of counting boxes manually, let the program inspect one reading at a time.",
+    "explanation": [
+      "Set count = 0 before the loop. Each iteration binds the loop variable to the next item in the list.",
+      "Inside the loop, check the current item with if. Add 1 to count only if the check is true. When the check is false, count keeps its old value.",
+      "Read the final count after the indented loop body ends. An empty list skips the body and leaves the count at 0."
+    ],
+    "example": {
+      "prompt": "Count values at least 5 in [3, 5, 7]. The count starts at 0 and increases by 1 for a matching value.",
+      "steps": [
+        "3 >= 5 is false, so count stays 0.",
+        "5 >= 5 is true, so count becomes 1.",
+        "7 >= 5 is true, so count becomes 2. That is the final count."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "count starts at 0. A loop over [1, 4, 4] adds 1 whenever value == 4. What is the final count?",
+        "choices": [
+          "2",
+          "1",
+          "8"
+        ],
+        "explanation": "The first item does not match. Both later items match, and each contributes 1, not 4."
+      },
+      {
+        "prompt": "The count of words equal to \"yes\" is already 2. The next word is \"no\". What is the count after that iteration?",
+        "choices": [
+          "2",
+          "3",
+          "0"
+        ],
+        "explanation": "\"no\" does not match, so the update is skipped and the existing count remains 2."
+      },
+      {
+        "prompt": "You want to count only scores below 5. Which condition belongs above count = count + 1 in the loop?",
+        "choices": [
+          "if score < 5:",
+          "if score <= 5:",
+          "if score > 5:"
+        ],
+        "explanation": "Below 5 excludes 5 and all larger scores. The strict comparison < tests exactly that."
+      },
+      {
+        "prompt": "count starts at 0. A loop over [] adds 1 whenever a number is negative. What is the final count?",
+        "choices": [
+          "0",
+          "1",
+          "The count has no value"
+        ],
+        "explanation": "There are no items. The loop body never runs, so the value initialized before the loop remains 0."
+      }
+    ],
+    "review": {
+      "prompt": "Count values greater than 3 in [4, 3, 6], starting from 0. What is the final count?",
+      "choices": [
+        "2",
+        "3",
+        "10"
+      ],
+      "explanation": "4 and 6 pass the strict comparison, while 3 does not. Each match adds 1."
+    },
+    "diagnostic": {
+      "prompt": "count is 1. The next value is 5, and the program counts values >= 5. What does count become?",
+      "choices": [
+        "2",
+        "1",
+        "6"
+      ],
+      "explanation": "5 meets the boundary exactly. The counting instruction increments by 1."
+    }
+  },
+  {
+    "id": "input-conversion",
+    "title": "Convert text input to a whole number",
+    "objective": "Choose when to keep the value from input as text and when to convert it with int.",
+    "prerequisites": [
+      "strings",
+      "expressions"
+    ],
+    "source": {
+      "label": "Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/../library/functions.html#input"
+    },
+    "definitions": [
+      {
+        "term": "Built-in function",
+        "meaning": "A function Python makes available without an import."
+      },
+      {
+        "term": "Conversion",
+        "meaning": "Producing a value of one type from a value of another type."
+      },
+      {
+        "term": "Integer",
+        "meaning": "A whole number, such as -2, 0, or 17."
+      }
+    ],
+    "introduction": "The keyboard gives your program characters. It cannot infer whether a user entered a quantity or a label that happens to contain digits.",
+    "explanation": [
+      "The built-in input() returns a string. If the person types 12, the result is the text \"12\", not the integer 12.",
+      "Call int(text) to turn text representing a whole number into an integer. Store the converted value, then do numerical arithmetic on it. If the text does not represent a whole number, conversion fails; the next lesson shows how to handle that.",
+      "Keep text as text when its exact characters matter, such as a label with leading zeros."
+    ],
+    "example": {
+      "prompt": "The user types 8. You want to add 3 and display 11. Which values does the program use?",
+      "steps": [
+        "raw = input() receives the string \"8\".",
+        "amount = int(raw) produces the integer 8.",
+        "print(amount + 3) adds integers and displays 11."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "The user types 15. What is the value saved by raw = input()?",
+        "choices": [
+          "The string \"15\"",
+          "The integer 15",
+          "The string \"raw\""
+        ],
+        "explanation": "input returns text. The digits remain characters until explicitly converted."
+      },
+      {
+        "prompt": "raw contains \"6\". Which expression gives the number 9?",
+        "choices": [
+          "int(raw) + 3",
+          "raw + \"3\"",
+          "int(raw + \"3\")"
+        ],
+        "explanation": "The first expression converts \"6\" to integer 6 before adding 3. Joining the text first makes \"63\"."
+      },
+      {
+        "prompt": "A user enters locker code 007. You need to display the same three characters. What should you keep?",
+        "choices": [
+          "The string \"007\"",
+          "The integer 7",
+          "The integer 0"
+        ],
+        "explanation": "The two leading zeros are meaningful characters in a code. Converting to an integer would lose them."
+      }
+    ],
+    "review": {
+      "prompt": "raw contains \"11\". What is int(raw) - 2?",
+      "choices": [
+        "9",
+        "\"112\"",
+        "13"
+      ],
+      "explanation": "int gives the integer 11. Integer subtraction then produces 9."
+    },
+    "diagnostic": {
+      "prompt": "The user types 4 and you store input() in text. What does text + \"2\" give?",
+      "choices": [
+        "\"42\"",
+        "6",
+        "\"6\""
+      ],
+      "explanation": "Both operands are strings. + joins them rather than performing addition."
+    }
+  },
+  {
+    "id": "exceptions",
+    "title": "Recover from invalid number input",
+    "objective": "Trace which branch runs when int cannot convert text and ValueError is handled.",
+    "prerequisites": [
+      "input-conversion",
+      "conditionals"
+    ],
+    "source": {
+      "label": "Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/errors.html#handling-exceptions"
+    },
+    "definitions": [
+      {
+        "term": "Exception",
+        "meaning": "A problem signaled while Python is running an instruction."
+      },
+      {
+        "term": "ValueError",
+        "meaning": "The exception int raises when given text that does not represent an integer."
+      },
+      {
+        "term": "Handler",
+        "meaning": "The indented code under a matching except clause."
+      }
+    ],
+    "introduction": "A quantity form should show a useful message when someone types “many”, not stop the program in the middle of its work.",
+    "explanation": [
+      "Put the conversion in a try block. Write except ValueError: to handle text that cannot be converted to an integer.",
+      "If a line raises that exception, Python stops the rest of the try block and runs the matching handler. If no exception is raised, Python skips the handler.",
+      "Keep unrelated code outside try when practical, so a bug elsewhere is not mistaken for bad input. A name assigned by the failed conversion does not receive a new value."
+    ],
+    "example": {
+      "prompt": "Trace this program for raw = \"four\": try:\n    number = int(raw)\n    print(number)\nexcept ValueError:\n    print(\"Use digits\").",
+      "steps": [
+        "The conversion starts on the first line inside try.",
+        "\"four\" cannot be converted by int, so a ValueError is signaled before number receives a value.",
+        "print(number) is skipped and the matching handler displays Use digits."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "raw is \"9\". A try block calculates number = int(raw) and prints number; its except ValueError prints \"Invalid\". What is displayed?",
+        "choices": [
+          "9 only",
+          "Invalid only",
+          "9 and Invalid"
+        ],
+        "explanation": "The conversion succeeds, so the try block prints 9 and the handler is skipped."
+      },
+      {
+        "prompt": "A try block runs number = int(\"none\"), then print(\"Saved\"). except ValueError prints \"Bad input\". What appears?",
+        "choices": [
+          "Bad input only",
+          "Saved only",
+          "Saved and Bad input"
+        ],
+        "explanation": "ValueError interrupts the try block before its second line. Only the matching handler prints."
+      },
+      {
+        "prompt": "value was 4 before try: value = int(\"blue\"). A matching handler prints \"Invalid\" without changing value. What is value afterward?",
+        "choices": [
+          "4",
+          "\"blue\"",
+          "0"
+        ],
+        "explanation": "The failed expression never completes the assignment. The handler also leaves value unchanged."
+      }
+    ],
+    "review": {
+      "prompt": "int(\"2.5\") fails inside try. Which named handler runs when the code has both except ValueError and except FileNotFoundError?",
+      "choices": [
+        "ValueError",
+        "FileNotFoundError",
+        "Both handlers"
+      ],
+      "explanation": "The text is not an integer representation. int signals ValueError, not a file-opening error."
+    },
+    "diagnostic": {
+      "prompt": "A conversion succeeds inside try. What happens to the except ValueError block?",
+      "choices": [
+        "It is skipped",
+        "It runs after try",
+        "It replaces the last try instruction"
+      ],
+      "explanation": "A matching exception must be raised for the handler to run."
+    }
+  },
+  {
+    "id": "modules",
+    "title": "Call a function from an imported module",
+    "objective": "Match a simple import statement to the name that calls its function.",
+    "prerequisites": [
+      "functions"
+    ],
+    "source": {
+      "label": "Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/modules.html#more-on-modules"
+    },
+    "definitions": [
+      {
+        "term": "Module",
+        "meaning": "A unit of Python code containing names that other code can use."
+      },
+      {
+        "term": "Import",
+        "meaning": "Make a module or one of its names available in the current code."
+      },
+      {
+        "term": "Standard library",
+        "meaning": "Modules supplied with Python; for example, math."
+      }
+    ],
+    "introduction": "You should not have to implement square roots yourself just to calculate a distance.",
+    "explanation": [
+      "With import math, the name math refers to the module. Use a dot to select one of its names: math.sqrt(9) calls its square-root function.",
+      "With from math import sqrt, the name sqrt is available directly: sqrt(9). This statement alone does not bind the name math.",
+      "Read the import, decide which name it introduces, and then choose a call using that name."
+    ],
+    "example": {
+      "prompt": "You have only written import math. Which call computes the square root of 16?",
+      "steps": [
+        "import math makes the module name math available.",
+        "Select its sqrt function with math.sqrt, then supply 16.",
+        "math.sqrt(16) evaluates to 4.0, the positive number that squares to 16."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "You ran import math and no other import. Which call uses its square-root function?",
+        "choices": [
+          "math.sqrt(25)",
+          "sqrt(25)",
+          "math(25)"
+        ],
+        "explanation": "The bound name is math. The dot selects sqrt from inside that module."
+      },
+      {
+        "prompt": "You ran from math import sqrt and no other import. Which call works directly?",
+        "choices": [
+          "sqrt(36)",
+          "math.sqrt(36)",
+          "import.sqrt(36)"
+        ],
+        "explanation": "The statement puts sqrt directly in the current code, without binding math."
+      },
+      {
+        "prompt": "helpers.py defines format_title. In another file you write import helpers. Which call uses that function?",
+        "choices": [
+          "helpers.format_title(\"Lake\")",
+          "format_title(\"Lake\")",
+          "helpers(\"Lake\")"
+        ],
+        "explanation": "The import binds helpers. Select format_title from it with the dot, then call it."
+      }
+    ],
+    "review": {
+      "prompt": "You ran import math. Which expression computes the square root of 49?",
+      "choices": [
+        "math.sqrt(49)",
+        "sqrt(49)",
+        "math(49)"
+      ],
+      "explanation": "The import introduced the module name; the function is accessed as math.sqrt."
+    },
+    "diagnostic": {
+      "prompt": "After from math import sqrt, what new name is ready to call directly?",
+      "choices": [
+        "sqrt",
+        "math",
+        "from"
+      ],
+      "explanation": "This import brings the chosen function name sqrt into the current code."
+    }
+  },
+  {
+    "id": "text-files",
+    "title": "Read text with with open",
+    "objective": "Predict what read returns and when a text file is closed.",
+    "prerequisites": [
+      "strings",
+      "functions"
+    ],
+    "source": {
+      "label": "Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"
+    },
+    "definitions": [
+      {
+        "term": "File path",
+        "meaning": "The name or location by which the program finds a file."
+      },
+      {
+        "term": "Text encoding",
+        "meaning": "A rule for representing characters as bytes; UTF-8 is one common rule."
+      },
+      {
+        "term": "File object",
+        "meaning": "A value used to work with an open file."
+      }
+    ],
+    "introduction": "Typing every value again is inconvenient. A file can hold text between program runs.",
+    "explanation": [
+      "with open(\"note.txt\", encoding=\"utf-8\") as file: opens a file to read text. The indented instructions inside with can use the file object named file.",
+      "file.read() returns a string containing the remaining text, including newline characters. An assignment such as text = file.read() saves that string for later.",
+      "When execution leaves the with block, Python closes the file. The string already stored in text remains available outside the block."
+    ],
+    "example": {
+      "prompt": "note.txt contains the word hello followed by a newline. Inside with open(...), you run text = file.read(). What can you use after with ends?",
+      "steps": [
+        "While the file is open, read returns \"hello\\n\", where \\n represents one newline.",
+        "The assignment saves that text under the name text.",
+        "Leaving with closes the file. You can still print or inspect text without reopening it."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "color.txt contains just blue with no newline. What does file.read() return when called just after opening it for text reading?",
+        "choices": [
+          "The string \"blue\"",
+          "The filename \"color.txt\"",
+          "The number 4"
+        ],
+        "explanation": "read gets the file contents, not its name or the length of the contents."
+      },
+      {
+        "prompt": "You saved text = file.read() inside a with block. Which value can you print after leaving the block?",
+        "choices": [
+          "text",
+          "A new result from file.read()",
+          "Neither value"
+        ],
+        "explanation": "The text string still exists; the file object is closed, so another read from it does not work."
+      },
+      {
+        "prompt": "One file has A, a newline, then B. Which string represents its contents just after file.read()?",
+        "choices": [
+          "\"A\\nB\"",
+          "\"AB\"",
+          "\"A B\""
+        ],
+        "explanation": "Reading the full text leaves the newline between A and B in the returned string."
+      }
+    ],
+    "review": {
+      "prompt": "Inside with, values = file.read() returns \"5\". After with ends, what does print(values) display?",
+      "choices": [
+        "5",
+        "The file path",
+        "An error because values was closed"
+      ],
+      "explanation": "Closing affects the file object, not the already-created string values."
+    },
+    "diagnostic": {
+      "prompt": "A text file contains only \"tea\". Which method call reads it into one string after opening it as file?",
+      "choices": [
+        "file.read()",
+        "file()",
+        "file.read"
+      ],
+      "explanation": "The parentheses call the read method, producing the contents."
+    }
+  },
+  {
+    "id": "capstone-python",
+    "title": "Capstone: Build a study-time summary",
+    "objective": "Break a small file-processing program into parsing and reporting, then check one outcome at a time.",
+    "prerequisites": [
+      "text-files",
+      "exceptions",
+      "parameters",
+      "looping-collections",
+      "return-values",
+      "dictionaries"
+    ],
+    "source": {
+      "label": "Python Tutorial",
+      "url": "https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"
+    },
+    "definitions": [
+      {
+        "term": "Acceptance example",
+        "meaning": "A concrete input and expected output you use to check whether the program meets its specification."
+      },
+      {
+        "term": "Summary",
+        "meaning": "A report of the result, here total study minutes, number of valid entries, and number rejected."
+      }
+    ],
+    "introduction": "Your study log stores one whole-number duration per line. Build a program that sums valid durations and reports invalid lines without losing the valid entries.",
+    "explanation": [
+      "Create a UTF-8 text file minutes.txt with one entry per line: 12, then bad, then 5, then -3. Each duration must be a nonnegative integer. The program must produce total=17, valid=2, rejected=2. A zero is valid, and an empty file should give all zeros.",
+      "Write summarize(lines). Receive a list of strings as a parameter. Loop over the list and attempt int(line) for each line. Count a failed conversion or a negative number as rejected. Add valid durations to a running total and count those entries.",
+      "Return a dictionary with total, valid, and rejected. Then write code to open the file, read its lines, call summarize, and display the three results. The reference uses file.readlines() inside with; this returns a list of strings, one per line.",
+      "Optional editor work: try the acceptance examples before looking at the reference. The questions below check specific decisions. They cannot tell whether you implemented the full program correctly."
+    ],
+    "example": {
+      "prompt": "Trace summarize for the three strings \"4\", \"oops\", and \"6\", using the rules above.",
+      "steps": [
+        "Start with total=0, valid=0, rejected=0.",
+        "Convert \"4\" to 4. It is not negative, so total=4 and valid=1.",
+        "Conversion of \"oops\" raises ValueError. Count one rejection; total stays 4.",
+        "Convert \"6\" to 6 and add it. Return total=10, valid=2 and rejected=1."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "The current summary is total=8, valid=2, rejected=0. The next text is \"-2\". What changes?",
+        "choices": [
+          "Only rejected increases",
+          "Only valid increases",
+          "Total decreases by 2"
+        ],
+        "explanation": "The text converts to an integer, but a negative duration violates the rule. Reject it without changing total or valid."
+      },
+      {
+        "prompt": "The input has exactly two lines, \"0\" and \"7\". How many valid entries should the program report?",
+        "choices": [
+          "2",
+          "1",
+          "7"
+        ],
+        "explanation": "Both lines contain nonnegative integers. Zero is valid even though it adds nothing to total."
+      },
+      {
+        "prompt": "You want to check that invalid text does not stop handling later lines. Which input is best?",
+        "choices": [
+          "[\"4\", \"bad\", \"6\"]",
+          "[\"4\", \"6\"]",
+          "[]"
+        ],
+        "explanation": "The invalid middle entry tests failure handling, and the last entry tests that processing actually continues."
+      }
+    ],
+    "review": {
+      "prompt": "summarize receives [\"2\", \"bad\", \"3\"]. What total should it report?",
+      "choices": [
+        "5",
+        "2",
+        "0"
+      ],
+      "explanation": "Count 2 initially, reject bad, and still process the final 3. Total is 5."
+    },
+    "diagnostic": {
+      "prompt": "Which expected result checks the specification for an empty file?",
+      "choices": [
+        "total=0, valid=0, rejected=0",
+        "total=0, valid=1, rejected=0",
+        "total=0, valid=0, rejected=1"
+      ],
+      "explanation": "No line is available to count or reject. All three running values remain at their initialization values."
+    }
+  }
+]

@@ -21,26 +21,50 @@ const courseId = ref('')
 const lessonId = ref('')
 const query = ref('')
 
+const courseLessons = computed(() => getOrderedCourseLessons(courseId.value))
+const focusIds = computed(() =>
+  courseId.value
+    ? getLessonGraphPathLessonIds(courseLessons.value.map((lesson) => lesson.id))
+    : null,
+)
+const selected = computed(() => getLesson(lessonId.value))
+const selectedCourseName = computed(() => {
+  const id = selected.value && getLessonModule(selected.value.id)?.courseId
+  return allCourses.find((course) => course.id === id)?.title
+})
+const filterSummary = computed(() =>
+  focusIds.value
+    ? `${courseLessons.value.length} course lessons · ${focusIds.value.length - courseLessons.value.length} prerequisites from other courses`
+    : `${lessonGraphNodes.length} lessons across ${allCourses.length} courses`,
+)
+const visibleLessons = computed(() => {
+  const term = query.value.trim().toLowerCase()
+  const matchingIds = focusIds.value && new Set(focusIds.value)
+  return lessonGraphNodes
+    .filter((node) => !matchingIds || matchingIds.has(node.lessonId))
+    .filter((node) => node.title.toLowerCase().includes(term))
+    .map((node) => ({ id: node.lessonId, title: node.title }))
+})
+const targetIds = computed(() =>
+  lessonGraphNodes.filter((node) => isTargetLesson(node.lessonId)).map((node) => node.lessonId),
+)
+const detailPanel = ref<HTMLElement>()
+
 watch(
   () => route.query,
   ({ course, lesson }) => {
+    courseId.value = allCourses.find((item) => item.id === course)?.id ?? ''
     const validLesson = typeof lesson === 'string' ? getLesson(lesson) : undefined
-    const lessonCourse = validLesson ? getLessonModule(validLesson.id)?.courseId : undefined
-    courseId.value =
-      lessonCourse ?? allCourses.find((item) => item.id === course)?.id ?? allCourses[0]?.id ?? ''
-    lessonId.value = validLesson?.id ?? getOrderedCourseLessons(courseId.value)[0]?.id ?? ''
+    lessonId.value = validLesson?.id ?? firstLesson()
     query.value = ''
   },
   { immediate: true },
 )
 
-const lessons = computed(() => getOrderedCourseLessons(courseId.value))
-const visibleLessons = computed(() =>
-  lessons.value.filter((lesson) =>
-    lesson.title.toLowerCase().includes(query.value.trim().toLowerCase()),
-  ),
-)
-const selected = computed(() => getLesson(lessonId.value))
+function firstLesson(): string {
+  return courseLessons.value[0]?.id ?? lessonGraphNodes[0]?.lessonId ?? ''
+}
+
 const statuses = computed(() =>
   Object.fromEntries(
     lessonGraphNodes.map((node) => [node.lessonId, getLessonState(node.lessonId)]),
@@ -64,18 +88,14 @@ const nextPrerequisite = computed(() =>
       lesson.id !== lessonId.value && ['ready', 'learning'].includes(getLessonState(lesson.id)),
   ),
 )
-const graphNodes = computed(() => {
-  const ids = new Set(lessons.value.flatMap((lesson) => getLessonGraphPathLessonIds([lesson.id])))
-  return lessonGraphNodes.filter((node) => ids.has(node.lessonId))
-})
-const graphEdges = computed(() => {
-  const ids = new Set(graphNodes.value.map((node) => node.lessonId))
-  return lessonGraphEdges.filter((edge) => ids.has(edge.fromLessonId) && ids.has(edge.toLessonId))
-})
-
 function changeCourse(): void {
-  lessonId.value = lessons.value[0]?.id ?? ''
+  if (focusIds.value && !focusIds.value.includes(lessonId.value)) lessonId.value = firstLesson()
   query.value = ''
+}
+
+function showDetails(): void {
+  detailPanel.value?.focus({ preventScroll: true })
+  detailPanel.value?.scrollIntoView({ block: 'nearest' })
 }
 </script>
 
@@ -83,42 +103,58 @@ function changeCourse(): void {
   <AcademyShell
     eyebrow="Curriculum"
     title="Knowledge graph"
-    subtitle="Choose a lesson to see what you need to know first."
+    subtitle="One map connects every lesson. Focus a course or choose any node to explore its prerequisites."
   >
     <div class="graph-scope panel">
-      <label for="course-focus">Course</label>
+      <label for="course-focus">Course focus</label>
       <select id="course-focus" v-model="courseId" @change="changeCourse">
+        <option value="">All courses</option>
         <option v-for="course in allCourses" :key="course.id" :value="course.id">
           {{ course.title }}
         </option>
       </select>
+      <p class="scope-summary muted" aria-live="polite">{{ filterSummary }}</p>
     </div>
 
     <div class="graph-layout">
-      <section class="panel graph-map" aria-label="Course map">
+      <section class="panel graph-map" aria-label="Shared lesson map">
         <div class="map-head">
-          <h2>Course map</h2>
-          <p class="muted">Arrows point from a prerequisite to the lesson that uses it.</p>
+          <h2>Lesson map</h2>
+          <p class="muted">
+            Arrows point from a prerequisite to the lesson that uses it. Scroll the map to explore.
+          </p>
         </div>
         <LessonGraphCanvas
-          :nodes="graphNodes"
-          :edges="graphEdges"
+          :nodes="lessonGraphNodes"
+          :edges="lessonGraphEdges"
           :statuses="statuses"
           :selected-id="lessonId"
           :path-ids="path.map((lesson) => lesson.id)"
-          :target-ids="
-            graphNodes.filter((node) => isTargetLesson(node.lessonId)).map((node) => node.lessonId)
-          "
+          :target-ids="targetIds"
+          :focus-ids="focusIds"
           @select="lessonId = $event"
         />
+        <p v-if="focusIds" class="map-legend muted">
+          Highlighted lessons are in this course or required by it. Other lessons remain selectable.
+        </p>
+        <button v-if="selected" type="button" class="ui-button detail-jump" @click="showDetails">
+          Details: {{ selected.title }} ↓
+        </button>
       </section>
 
-      <section v-if="selected" class="panel path-panel" aria-labelledby="selected-lesson">
+      <section
+        v-if="selected"
+        ref="detailPanel"
+        class="panel path-panel"
+        aria-labelledby="selected-lesson"
+        tabindex="-1"
+      >
         <div aria-live="polite">
           <p class="eyebrow">
             {{ statusLabels[getLessonState(selected.id)] }} · {{ selected.estimatedMinutes }} min
           </p>
           <h2 id="selected-lesson">{{ selected.title }}</h2>
+          <p v-if="selectedCourseName" class="selected-course muted">{{ selectedCourseName }}</p>
           <p class="muted">{{ selected.summary }}</p>
         </div>
         <div class="path-actions">
@@ -198,6 +234,13 @@ function changeCourse(): void {
 }
 .graph-scope {
   padding: 10px 15px;
+}
+.scope-summary,
+.selected-course {
+  font-size: 13px;
+}
+.selected-course {
+  margin: 0 0 9px;
 }
 .graph-scope label {
   font-weight: 650;
@@ -323,7 +366,20 @@ function changeCourse(): void {
 .map-head p {
   font-size: 13px;
 }
+.map-legend {
+  margin: 9px 8px 0;
+  font-size: 13px;
+}
+.detail-jump {
+  display: none;
+}
 @media (max-width: 900px) {
+  .detail-jump {
+    display: inline-flex;
+    margin: 12px 8px 0;
+    text-align: left;
+  }
+
   .graph-layout {
     grid-template-columns: 1fr;
   }

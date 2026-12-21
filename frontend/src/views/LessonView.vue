@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watchEffect } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import StudyText from '../components/StudyText.vue'
 import {
   getCourse,
   getLesson,
@@ -62,9 +63,24 @@ watchEffect(() => {
       <div class="study-steps" aria-label="Lesson steps">
         <span>1 · Understand</span><span>2 · See an example</span><span>3 · Recall</span>
       </div>
-      <section v-for="section in lesson.sections" :key="section.id" class="panel study-card">
-        <p class="eyebrow">{{ section.title }}</p>
-        <p v-for="(paragraph, index) in section.body" :key="index">{{ paragraph }}</p>
+      <section v-if="lesson.sections[0]" class="panel study-card">
+        <p class="eyebrow">{{ lesson.sections[0].title }}</p>
+        <p class="objective"><strong>Goal:</strong> {{ lesson.objective }}</p>
+        <p v-for="(paragraph, index) in lesson.sections[0].body" :key="index">
+          <StudyText :text="paragraph" />
+        </p>
+      </section>
+      <section v-if="lesson.sections[1]" class="panel study-card">
+        <p class="eyebrow">{{ lesson.sections[1].title }}</p>
+        <dl class="term-list">
+          <div v-for="definition in lesson.definitions" :key="definition.term">
+            <dt>{{ definition.term }}</dt>
+            <dd><StudyText :text="definition.meaning" /></dd>
+          </div>
+        </dl>
+        <p v-for="(paragraph, index) in lesson.sections[1].body" :key="index">
+          <StudyText :text="paragraph" />
+        </p>
       </section>
       <section
         v-for="example in lesson.workedExamples"
@@ -72,11 +88,21 @@ watchEffect(() => {
         class="panel study-card study-example"
       >
         <p class="eyebrow">Worked example</p>
-        <h2>{{ example.prompt }}</h2>
-        <p v-for="(step, index) in example.steps" :key="index">{{ step }}</p>
+        <h2><StudyText :text="example.prompt" /></h2>
+        <ol class="worked-steps">
+          <li v-for="(step, index) in example.steps" :key="index"><StudyText :text="step" /></li>
+        </ol>
       </section>
       <RouterLink class="ui-button primary study-action" :to="`/practice/${lesson.id}`"
-        >Try the lesson check →</RouterLink
+        >Start practice →</RouterLink
+      >
+      <a
+        v-if="lesson.id === 'capstone-python'"
+        class="ui-button study-action"
+        href="https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/tree/main/examples/task-log"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Open the project brief and reference code ↗</a
       >
       <details v-if="lesson.metadata.source" class="study-details">
         <summary>Source &amp; background</summary>
@@ -131,6 +157,27 @@ watchEffect(() => {
 }
 .study-example {
   background: #eaf0e6;
+}
+.term-list {
+  display: grid;
+  gap: 9px;
+  margin: 3px 0 7px;
+}
+.term-list > div {
+  background: var(--color-surface-subtle);
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+.term-list dt {
+  font-weight: 680;
+}
+.term-list dd {
+  margin: 0;
+}
+.worked-steps {
+  display: grid;
+  gap: 7px;
+  padding-left: 1.4rem;
 }
 .study-details summary {
   cursor: pointer;

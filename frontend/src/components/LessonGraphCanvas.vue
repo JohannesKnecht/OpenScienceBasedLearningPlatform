@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref, useId, watch } from 'vue'
 import type { LessonGraphEdge, LessonGraphNode } from '../content'
 
 type Status = 'locked' | 'ready' | 'learning' | 'mastered'
@@ -10,6 +10,7 @@ const props = defineProps<{
   selectedId: string
   pathIds: string[]
   targetIds: string[]
+  focusIds: string[] | null
 }>()
 const emit = defineEmits<{ select: [id: string] }>()
 
@@ -24,9 +25,16 @@ const byLevel = computed(() => {
     .sort(([a], [b]) => a - b)
     .map(([, group]) => group.sort((a, b) => a.order - b.order))
 })
-const rowHeight = 99
-const nodeHeight = 68
-const gutter = 9
+const rowHeight = 100
+const nodeHeight = 70
+const gutter = 10
+const nodeSpan = 126
+const arrowId = `lesson-arrow-${useId()}`
+const board = ref<HTMLElement>()
+const focus = computed(() => (props.focusIds ? new Set(props.focusIds) : null))
+const boardWidth = computed(
+  () => Math.max(0, ...byLevel.value.map((group) => group.length)) * nodeSpan,
+)
 const layout = computed(() =>
   byLevel.value.flatMap((group, rank) =>
     group.map((node, column) => ({
@@ -53,10 +61,35 @@ const activeEdges = computed(() =>
         id: edge.id,
         d: `M ${from.x * 10} ${a} C ${from.x * 10} ${mid}, ${to.x * 10} ${mid}, ${to.x * 10} ${b - 3}`,
         highlighted: path.value.has(from.lessonId) && path.value.has(to.lessonId),
+        context: Boolean(
+          focus.value && (!focus.value.has(from.lessonId) || !focus.value.has(to.lessonId)),
+        ),
       },
     ]
   }),
 )
+function revealSelection(): void {
+  const scroller = board.value
+  const node = Array.from(scroller?.querySelectorAll<HTMLButtonElement>('.graph-node') ?? []).find(
+    (button) => button.dataset.lessonId === props.selectedId,
+  )
+  if (!scroller || !node || !scroller.clientWidth || !scroller.clientHeight) return
+  const viewport = scroller.getBoundingClientRect()
+  const bounds = node.getBoundingClientRect()
+  const margin = 6
+  const x =
+    bounds.left < viewport.left + margin
+      ? bounds.left - viewport.left - margin
+      : Math.max(0, bounds.right - viewport.right + margin)
+  const y =
+    bounds.top < viewport.top + margin
+      ? bounds.top - viewport.top - margin
+      : Math.max(0, bounds.bottom - viewport.bottom + margin)
+  if (x || y) scroller.scrollBy({ left: x, top: y })
+}
+onMounted(revealSelection)
+watch(() => props.selectedId, revealSelection, { flush: 'post' })
+
 const labels: Record<Status, string> = {
   locked: 'Locked',
   ready: 'Ready',
@@ -66,12 +99,19 @@ const labels: Record<Status, string> = {
 </script>
 
 <template>
-  <div v-if="layout.length" class="map-scroll">
+  <div
+    v-if="layout.length"
+    ref="board"
+    class="map-scroll"
+    role="region"
+    aria-label="Scrollable knowledge graph"
+    tabindex="0"
+  >
     <div
       class="map-layer"
       :style="{
         height: `${height}px`,
-        minWidth: `${Math.max(...byLevel.map((group) => group.length)) * 92}px`,
+        minWidth: `${boardWidth}px`,
       }"
       role="group"
       aria-label="Connected lessons"
@@ -84,7 +124,7 @@ const labels: Record<Status, string> = {
       >
         <defs>
           <marker
-            id="map-arrow"
+            :id="arrowId"
             viewBox="0 0 14 14"
             refX="10"
             refY="7"
@@ -99,8 +139,9 @@ const labels: Record<Status, string> = {
           v-for="edge in activeEdges"
           :key="edge.id"
           :d="edge.d"
-          :class="{ 'on-path': edge.highlighted }"
-          marker-end="url(#map-arrow)"
+          :data-edge-id="edge.id"
+          :class="{ 'on-path': edge.highlighted, 'context-edge': edge.context }"
+          :marker-end="`url(#${arrowId})`"
           vector-effect="non-scaling-stroke"
         />
       </svg>
@@ -109,19 +150,27 @@ const labels: Record<Status, string> = {
         :key="node.lessonId"
         type="button"
         class="graph-node"
+        :data-lesson-id="node.lessonId"
         :style="{
           left: `${node.x}%`,
           top: `${node.y}px`,
-          width: `min(190px, calc(${node.width}% - 10px))`,
+          width: `min(176px, calc(${node.width}% - 10px))`,
         }"
         :class="[
           `status-${statuses[node.lessonId] ?? 'locked'}`,
-          { 'on-path': path.has(node.lessonId) },
+          {
+            'on-path': path.has(node.lessonId),
+            'focus-node': focus?.has(node.lessonId),
+            'context-node': focus && !focus.has(node.lessonId),
+          },
         ]"
         :aria-pressed="node.lessonId === selectedId"
         @click="emit('select', node.lessonId)"
       >
-        <span>{{ node.title }}</span>
+        <span class="node-title">{{ node.title }}</span>
+        <span v-if="focus && !focus.has(node.lessonId)" class="sr-note"
+          >Outside focused course</span
+        >
         <small
           >{{ labels[statuses[node.lessonId] ?? 'locked']
           }}<span v-if="targetIds.includes(node.lessonId)"> · Goal</span></small
@@ -133,8 +182,15 @@ const labels: Record<Status, string> = {
 
 <style scoped>
 .map-scroll {
-  overflow-x: auto;
-  padding: 4px;
+  overflow: auto;
+  max-height: min(60vh, 590px);
+  max-height: min(60dvh, 590px);
+  overscroll-behavior-x: contain;
+  padding: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #f8faf6;
+  scrollbar-color: #9eb4a1 #f5f8f2;
 }
 .map-layer {
   position: relative;
@@ -151,6 +207,10 @@ const labels: Record<Status, string> = {
   stroke: #9eb4a1;
   stroke-width: 1.65px;
 }
+.map-arrows > path.context-edge {
+  stroke: #b6c4b8;
+  stroke-dasharray: 4 3;
+}
 .map-arrows > path.on-path {
   stroke: #35644c;
   stroke-width: 2.5px;
@@ -161,7 +221,8 @@ const labels: Record<Status, string> = {
   align-content: center;
   justify-items: center;
   gap: 2px;
-  min-height: 68px;
+  min-height: 70px;
+  height: 70px;
   transform: translateX(-50%);
   border: 1px solid #b6cbb9;
   border-radius: 12px;
@@ -173,6 +234,19 @@ const labels: Record<Status, string> = {
   line-height: 1.2;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+.sr-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.node-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .graph-node small {
   color: var(--color-text-muted);
@@ -189,9 +263,19 @@ const labels: Record<Status, string> = {
 .graph-node.status-mastered {
   background: #e2eee3;
 }
+.graph-node.context-node {
+  border-style: dashed;
+  border-color: #a4b0a5;
+  color: #526457;
+  background: #f4f6f1;
+}
+.graph-node.focus-node {
+  border-color: #6f9579;
+}
 .graph-node[aria-pressed='true'] {
   background: #29563f;
   border-color: #29563f;
+  border-style: solid;
   color: #fff;
   box-shadow: 0 2px 6px #19382826;
 }

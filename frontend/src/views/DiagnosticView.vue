@@ -1,122 +1,95 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import AcademyShell from '../components/AcademyShell.vue'
 import AssessmentRunner from '../components/AssessmentRunner.vue'
 import { primaryEntryAssessment } from '../content'
-import type { AssessmentRunResult } from '../content/model'
+import type { AssessmentItemResult, AssessmentRunResult } from '../content/model'
 import { useLearningProgress } from '../lib/progress'
 
-const assessment = primaryEntryAssessment
+const bank = primaryEntryAssessment
 const router = useRouter()
-const { completeAssessment, nextRecommendedAction, skipDiagnostic } = useLearningProgress()
-const lastResult = ref<AssessmentRunResult | null>(null)
+const { completeAssessment, skipDiagnostic } = useLearningProgress()
+const index = ref(0)
+const answers = ref<AssessmentItemResult[]>([])
+const submitted = ref(false)
+const correct = computed(() => answers.value.filter((answer) => answer.correct).length)
+const question = computed(() => {
+  const item = bank?.items[index.value]
+  return bank && item ? { ...bank, id: `placement-${item.id}`, items: [item] } : undefined
+})
 
-function skip(): void {
-  skipDiagnostic()
-  void router.push('/learn')
-}
-
-function handleComplete(result: AssessmentRunResult): void {
-  if (!assessment) {
+function finish(): void {
+  if (submitted.value || !bank) return
+  submitted.value = true
+  if (!answers.value.length) {
+    skipDiagnostic()
+    void router.replace('/learn')
     return
   }
-
-  lastResult.value = result
-  completeAssessment(assessment.id, result)
+  completeAssessment(bank.id, {
+    passed: correct.value > 0,
+    correctCount: correct.value,
+    totalCount: answers.value.length,
+    itemResults: answers.value.slice(),
+  })
+}
+function advance(result?: AssessmentRunResult): void {
+  const current = question.value?.items[0]
+  if (!bank || !current || submitted.value) return
+  const answer = result?.itemResults[0]
+  if (answer?.itemId === current.id) answers.value.push(answer)
+  index.value++
+  if (index.value >= bank.items.length) finish()
 }
 </script>
-
 <template>
   <AcademyShell
-    eyebrow="Placement"
+    eyebrow="Optional placement"
     title="Entry diagnostic"
-    subtitle="Optional: only skills you answer correctly are marked as mastered."
+    subtitle="Answer familiar questions, skip the rest, and stop whenever you like."
   >
-    <section class="diagnostic-layout">
-      <article class="diagnostic-card" v-if="assessment">
-        <div class="diagnostic-card__intro">
-          <p class="diagnostic-card__eyebrow">Assessment</p>
-          <h2>{{ assessment.title }}</h2>
-          <p>{{ assessment.description }}</p>
-        </div>
-
-        <button v-if="!lastResult" class="diagnostic-card__button" type="button" @click="skip">
-          Skip for now
-        </button>
-
+    <article v-if="bank" class="panel placement-card">
+      <template v-if="!submitted && question">
+        <p class="eyebrow">Question {{ index + 1 }} of {{ bank.items.length }}</p>
         <AssessmentRunner
-          :assessment="assessment"
-          submit-label="Run diagnostic"
-          success-label="Diagnostic score"
-          @complete="handleComplete"
+          :assessment="question"
+          submit-label="Save and continue →"
+          hide-score
+          hide-feedback
+          single-attempt
+          @complete="advance"
         />
-
-        <div v-if="lastResult" class="diagnostic-card__result">
-          <strong
-            >{{ lastResult.correctCount }}/{{ lastResult.totalCount }} diagnostic items
-            correct</strong
-          >
-          <p>
-            The local learner model now uses these results to recommend the next unlocked lesson or
-            review.
-          </p>
-          <RouterLink class="diagnostic-card__button" :to="nextRecommendedAction.route">
-            Continue with recommendation
-          </RouterLink>
-        </div>
-      </article>
-    </section>
+        <footer>
+          <button type="button" class="ui-button" @click="advance()">Skip question</button>
+          <button type="button" class="ui-button" @click="finish">
+            {{ answers.length ? 'Finish placement' : 'Back to Learn' }}
+          </button>
+        </footer>
+      </template>
+      <template v-else-if="submitted">
+        <h2>{{ correct }} of {{ answers.length }} answered correctly</h2>
+        <p class="muted">
+          Only directly correct responses count. Skipping a question does not change that skill.
+        </p>
+        <RouterLink class="ui-button primary" to="/learn">Back to Learn →</RouterLink>
+      </template>
+    </article>
   </AcademyShell>
 </template>
-
 <style scoped>
-.diagnostic-layout {
+.placement-card {
   display: grid;
+  gap: 14px;
+  max-width: 720px;
+  padding: clamp(16px, 3vw, 26px);
 }
-
-.diagnostic-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  padding: clamp(16px, 3vw, 25px);
-  box-shadow: var(--shadow-soft);
-  display: grid;
-  gap: 1.2rem;
+.placement-card footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-
-.diagnostic-card__intro,
-.diagnostic-card__result {
-  display: grid;
-  gap: 0.6rem;
-}
-
-.diagnostic-card__eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.76rem;
-  color: var(--color-accent);
-  font-weight: 800;
-}
-
-.diagnostic-card h2,
-.diagnostic-card strong {
-  color: var(--color-heading);
-  font-weight: 800;
-}
-
-.diagnostic-card p {
-  color: var(--color-text-soft);
-}
-
-.diagnostic-card__button {
+.placement-card > .ui-button {
   justify-self: start;
-  text-decoration: none;
-  min-height: 2.85rem;
-  padding: 0.75rem 1rem;
-  border-radius: 9px;
-  background: var(--color-accent);
-  color: white;
-  font-weight: 800;
 }
 </style>

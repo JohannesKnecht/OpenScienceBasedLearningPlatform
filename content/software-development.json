@@ -1,0 +1,511 @@
+[
+  {
+    "id": "reproduce-bug",
+    "title": "Reproduce a bug",
+    "objective": "Record a small repeatable case with exact inputs and a concrete expected and actual result.",
+    "prerequisites": [],
+    "source": {
+      "label": "Python Developer’s Guide: Report a bug",
+      "url": "https://devguide.python.org/triage/issue-tracker/"
+    },
+    "definitions": [
+      {
+        "term": "Bug",
+        "meaning": "A difference between what a program should do and what it actually does."
+      },
+      {
+        "term": "Reproduce",
+        "meaning": "Repeat the same steps or supply the same input and observe the failure again."
+      }
+    ],
+    "introduction": "“The app is broken” doesn't show a teammate where to start. A small repeatable example lets both of you see the same failure.",
+    "explanation": [
+      "Write down the program version or settings if they affect the result. List the actions in order and include the exact text or numbers entered.",
+      "State the expected result separately from what you actually saw. Base the expected result on a stated rule, not on how the current program behaves.",
+      "If you can repeat the failure, remove one unrelated input or action at a time. Repeat the check after each removal. Keep each step that is needed to trigger the same failure."
+    ],
+    "example": {
+      "prompt": "A café calculator charges $2 per tea and $3 per cake. A cart with two teas and one cake displays $8. How could you give someone a shorter report?",
+      "steps": [
+        "Try one tea on its own. The rule says $2, but the calculator shows $3.",
+        "Try one cake on its own. It correctly displays $3. The cake isn't needed to demonstrate the tea price bug.",
+        "Record: “Open the calculator with an empty cart. Add one tea. Expected $2 (one tea at $2); actual $3. Repeated from an empty cart.”"
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A reminder is missing only when you enter 00:00. Which report gives someone a repeatable case?",
+        "choices": [
+          "Enter 00:00 and save. Expected the new reminder; none appears.",
+          "Enter a time and save. Expected something different.",
+          "Try a usual morning time. Expected a reminder; it appears."
+        ],
+        "explanation": "Use the exact input 00:00. Report that saving should create a reminder and that none appears instead."
+      },
+      {
+        "prompt": "A count is wrong with [6, 9] and still wrong with [6] alone. Which case should you try recording first?",
+        "choices": [
+          "[6]",
+          "[6, 9]",
+          "[]"
+        ],
+        "explanation": "The single value still triggers the failure, so 9 is not needed. Nothing establishes that the empty input fails."
+      },
+      {
+        "prompt": "An app shows 11 when calculating 5 + 5. Which is the actual result?",
+        "choices": [
+          "11",
+          "10",
+          "5"
+        ],
+        "explanation": "11 is what the app showed. 10 is the expected result of adding 5 and 5."
+      }
+    ],
+    "review": {
+      "prompt": "A name field throws an error when the input is exactly one space. Which input best exposes the failure?",
+      "choices": [
+        "One space",
+        "An empty string",
+        "Two spaces"
+      ],
+      "explanation": "One space matches the failing input. An empty string has no characters, and two spaces are a different input."
+    },
+    "diagnostic": {
+      "prompt": "An app freezes when you open Settings and tap Save without editing anything. Which steps let another tester check the same behavior?",
+      "choices": [
+        "Open Settings, change nothing, and tap Save.",
+        "Open Settings, edit a setting, and tap Save.",
+        "Open Settings and immediately leave."
+      ],
+      "explanation": "Editing is not part of the observed failure. Repeating the original steps is more informative than testing a different route."
+    }
+  },
+  {
+    "id": "unit-tests",
+    "title": "Check a function with a unit test",
+    "objective": "Write one check that compares a function return value with an expected value chosen from the rule.",
+    "prerequisites": [
+      "return-values",
+      "comparisons"
+    ],
+    "source": {
+      "label": "Python: The assert statement",
+      "url": "https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement"
+    },
+    "definitions": [
+      {
+        "term": "Unit test",
+        "meaning": "A check of a small piece of code, such as a single function, independently of the rest of the application."
+      },
+      {
+        "term": "Assertion",
+        "meaning": "A condition you expect to be true. In an ordinary Python run, a false assert condition raises an AssertionError."
+      },
+      {
+        "term": "Expected value",
+        "meaning": "The result called for by the rule for the chosen input, not a result read off the code being tested."
+      }
+    ],
+    "introduction": "A function that looks right can still return the wrong number. A test provides an input and checks whether the result matches the rule.",
+    "explanation": [
+      "Choose a small function and an input. Derive the expected value from the requirement before looking at the current output.",
+      "Call the function, then use == to compare the returned value to the expected value. In these exercises, assert checks that comparison. For example, assert total(3) == 6 checks the return value, not what the function prints.",
+      "Use Python's normal run mode for these examples. Python can omit assert statements in optimized mode; never use them to enforce input checks in your application."
+    ],
+    "example": {
+      "prompt": "A savings function `bonus(days)` should add 3 points to the number of days. For 4 days, it currently returns 12. What check should you write?",
+      "steps": [
+        "Start with the intended rule: 4 days plus 3 points gives 7, so 7 is the expected value.",
+        "Write `assert bonus(4) == 7` to compare the returned result with 7.",
+        "The current 12 does not equal 7, so the assertion fails. Keep 7 in the test while you repair the function."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "`entry_cost(people)` should return $2 for each person. Which check tests 3 people?",
+        "choices": [
+          "assert entry_cost(3) == 6",
+          "assert entry_cost(3) == 3",
+          "assert entry_cost(6) == 3"
+        ],
+        "explanation": "The test needs input 3. At $2 per person, the expected result is 6."
+      },
+      {
+        "prompt": "`add_fee(10)` returns 13 right now. The fee should be 2. What expected value belongs in the test?",
+        "choices": [
+          "12",
+          "13",
+          "2"
+        ],
+        "explanation": "The rule adds the fee to the original 10, giving 12. The current result 13 is not the requirement."
+      },
+      {
+        "prompt": "`assert seats_left(8) == 2` fails; the function returned 3. What have you learned?",
+        "choices": [
+          "The return value 3 does not match the test’s expected value 2.",
+          "The program cannot be opened at all.",
+          "The expected value is now automatically changed to 3."
+        ],
+        "explanation": "The assertion compares actual 3 to expected 2. It reports a mismatch without changing either value; check the stated rule before deciding what to edit."
+      }
+    ],
+    "review": {
+      "prompt": "`remaining(start)` is supposed to take away 1. Which test checks input 7 against the requirement?",
+      "choices": [
+        "assert remaining(7) == 6",
+        "assert remaining(7) == remaining(7)",
+        "assert remaining(7) == 7"
+      ],
+      "explanation": "7 − 1 is 6. Comparing the call with itself can pass even when the function returns the wrong result."
+    },
+    "diagnostic": {
+      "prompt": "`triple(2)` should return 6 but currently returns 5. Which check alerts you to the mismatch?",
+      "choices": [
+        "assert triple(2) == 6",
+        "assert triple(2) == 5",
+        "assert triple(2) == 2"
+      ],
+      "explanation": "The computed value 5 is wrong for the requirement. Expecting 6 makes the assertion fail."
+    }
+  },
+  {
+    "id": "boundary-cases",
+    "title": "Test a rule at its boundary",
+    "objective": "Choose tests just below, exactly on, and just above an integer cutoff.",
+    "prerequisites": [
+      "unit-tests",
+      "conditionals"
+    ],
+    "source": {
+      "label": "Python tutorial: if statements",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#if-statements"
+    },
+    "definitions": [
+      {
+        "term": "Boundary",
+        "meaning": "A point where a rule is about to change its result."
+      },
+      {
+        "term": "Off-by-one error",
+        "meaning": "An error that moves a result one position or unit too early or too late, such as refusing the last allowed item."
+      }
+    ],
+    "introduction": "Code can behave correctly for ordinary inputs and still get the exact cutoff wrong.",
+    "explanation": [
+      "For integer input, find the cutoff mentioned in the rule. Test the integer immediately below it, the cutoff itself, and the integer immediately above it.",
+      "Write the expected behavior for each chosen input. Think carefully about whether the cutoff is included: “up to” includes it; “fewer than” excludes it.",
+      "The exact boundary often exposes a mix-up between strict comparisons (`<`, `>`) and inclusive comparisons (`<=`, `>=`)."
+    ],
+    "example": {
+      "prompt": "A room admits groups of up to 5 people. Which tests catch a mistake that rejects a group of exactly 5?",
+      "steps": [
+        "The cutoff is 5, so use 4, 5, and 6.",
+        "Expected: admit 4, admit 5, reject 6. “Up to 5” includes 5.",
+        "If the code uses `size < 5`, it rejects both 5 and 6. The test for 5 catches the missing equality."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Checkout accepts whole quantities from 1 through 8. Which inputs best test the upper cutoff?",
+        "choices": [
+          "7, 8, 9",
+          "1, 2, 3",
+          "6, 7, 8"
+        ],
+        "explanation": "Choose the input immediately below 8, the exact cutoff, and the input immediately above it. For this range, only 9 should be rejected."
+      },
+      {
+        "prompt": "A runner qualifies in 12 seconds or less. Which result should the test expect at exactly 12 seconds?",
+        "choices": [
+          "Qualifies",
+          "Does not qualify",
+          "Cannot be determined"
+        ],
+        "explanation": "“Or less” makes the cutoff inclusive. Exactly 12 seconds qualifies."
+      },
+      {
+        "prompt": "A badge requires more than 4 points. Which input distinguishes `points > 4` from `points >= 4`?",
+        "choices": [
+          "4 points",
+          "3 points",
+          "5 points"
+        ],
+        "explanation": "At 4, `>` is false and `>=` is true. Both comparisons agree at 3 and at 5."
+      }
+    ],
+    "review": {
+      "prompt": "A lift accepts an integer load up to 200 kg. What should happen at exactly 200 kg?",
+      "choices": [
+        "The load is accepted.",
+        "The load is rejected.",
+        "There is no defined result."
+      ],
+      "explanation": "The phrase “up to 200 kg” includes the cutoff. The nearest rejected integer load is 201 kg."
+    },
+    "diagnostic": {
+      "prompt": "A timer rings below 30 seconds remaining. Which trio best probes the change around 30?",
+      "choices": [
+        "29, 30, 31",
+        "0, 15, 25",
+        "31, 35, 40"
+      ],
+      "explanation": "29 is below the cutoff, 30 is exactly there, and 31 is just above. Only the first value should ring."
+    }
+  },
+  {
+    "id": "version-control",
+    "title": "Save selected changes with Git",
+    "objective": "Distinguish a saved edit, a staged file version and a commit in a local repository.",
+    "prerequisites": [],
+    "source": {
+      "label": "Pro Git: Recording Changes to the Repository",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository.html"
+    },
+    "definitions": [
+      {
+        "term": "Repository",
+        "meaning": "A project's collection of versions and related Git metadata."
+      },
+      {
+        "term": "Working tree",
+        "meaning": "The files you are editing now."
+      },
+      {
+        "term": "Staging area",
+        "meaning": "The prepared versions of files that the next plain commit will record."
+      },
+      {
+        "term": "Commit",
+        "meaning": "A recorded project snapshot with a message, saved to the repository history."
+      }
+    ],
+    "introduction": "Saving in an editor updates a file. Git records a version you can inspect later only when you commit.",
+    "explanation": [
+      "For the examples below, assume Git is already set up in the project folder. Use `git status` from the terminal to see what is changed, what is staged, and which new files Git is not yet tracking.",
+      "Use `git add <file>` to stage the current version of a file. Replace `<file>` with its actual path. Staging does not keep watching the file; a later edit must be staged again if you want to include it.",
+      "Use `git commit -m \"message\"` to commit the staged snapshot with a short message. This records changes locally; it does not send anything to a shared server."
+    ],
+    "example": {
+      "prompt": "You already saved notes.txt, and guide.txt has a separate unfinished edit. How do you record only the updated notes?",
+      "steps": [
+        "Run `git status` so you can check what is staged. Assume neither file is staged yet.",
+        "Run `git add notes.txt`, then check `git status` again: notes.txt should be staged; guide.txt should only be listed as changed.",
+        "Run `git commit -m \"Update trip notes\"`. The staged notes change is recorded; the unstaged guide edit stays in the working tree."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "You save a file but run neither `git add` nor `git commit`. Which state changes?",
+        "choices": [
+          "The working tree only.",
+          "The latest commit only.",
+          "Both the latest commit and the staging area."
+        ],
+        "explanation": "Saving updates the file you are editing. Neither the staged snapshot nor the commit changes on its own."
+      },
+      {
+        "prompt": "You stage menu.txt with “Soup”, then edit it again to say “Pasta”. You commit without staging again. Which text is committed?",
+        "choices": [
+          "Soup",
+          "Pasta",
+          "Both Soup and Pasta appear in the same file."
+        ],
+        "explanation": "The commit uses the staged copy from the time of `git add`. The later Pasta edit stays in your working tree."
+      },
+      {
+        "prompt": "Only plan.txt is staged; todo.txt has an unstaged edit. Which file's new version is recorded by `git commit -m \"Update plan\"`?",
+        "choices": [
+          "plan.txt only",
+          "todo.txt only",
+          "Both new versions"
+        ],
+        "explanation": "A plain commit records staged versions. It does not include unrelated edits merely because they exist in the working tree."
+      }
+    ],
+    "review": {
+      "prompt": "You staged budget.txt before making its final edit. What puts that last edit into the next commit?",
+      "choices": [
+        "Run `git add budget.txt` again before committing.",
+        "Run `git status` again, then commit.",
+        "Run the commit without staging it again."
+      ],
+      "explanation": "Re-running `git add` updates the staged copy; `git status` only reports state."
+    },
+    "diagnostic": {
+      "prompt": "A teammate needs an identifiable point in history before changing the project. Which action creates that local checkpoint?",
+      "choices": [
+        "Commit the staged snapshot.",
+        "Save the open editor tabs.",
+        "Show the file list."
+      ],
+      "explanation": "A commit creates an entry in version history. Neither saving nor listing files creates one."
+    }
+  },
+  {
+    "id": "small-commits",
+    "title": "Keep each Git commit focused",
+    "objective": "Group changes by purpose, then inspect exactly what a commit will include.",
+    "prerequisites": [
+      "version-control"
+    ],
+    "source": {
+      "label": "Pro Git: Recording Changes to the Repository",
+      "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository.html"
+    },
+    "definitions": [
+      {
+        "term": "Diff",
+        "meaning": "A view that compares two file versions and shows differences, rather than a full copy of either version."
+      },
+      {
+        "term": "Focused commit",
+        "meaning": "A commit whose changes can be explained as one intended outcome."
+      }
+    ],
+    "introduction": "One commit can change several files and still be easy to understand. The question is whether those changes belong to one purpose.",
+    "explanation": [
+      "Group the code, tests, and notes that are needed for a single outcome. Separate unrelated changes, even when they are small. A test for a specific fix usually belongs with that fix.",
+      "Before committing, use `git diff --staged` to see the staged snapshot compared with the last commit. Plain `git diff` shows unstaged tracked edits instead; it does not show added lines of new untracked files.",
+      "If a file was staged by mistake, `git restore --staged <file>` removes its staged changes without deleting your working edit, in a repository with an existing commit. Recheck the staged diff and use a message that states the purpose."
+    ],
+    "example": {
+      "prompt": "You fixed a tip total in bill.py, added a matching test in test_bill.py, and renamed an unrelated heading in help.md. How should you commit?",
+      "steps": [
+        "Stage bill.py and test_bill.py together: both help ship the same fix.",
+        "Inspect `git diff --staged`. If help.md was staged accidentally, unstage it with `git restore --staged help.md`.",
+        "Commit the two staged files as “Fix tip total for zero guests”. Later stage and commit the unrelated heading edit on its own."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "You correct a rounding function and add a test for that exact bug. Which split is easiest to review?",
+        "choices": [
+          "Record the fix and its matching test together.",
+          "Always put every file in a separate commit.",
+          "Group the fix with an unrelated color change."
+        ],
+        "explanation": "The fix and test explain and verify the same behavior change. File boundaries are not a reason to separate them."
+      },
+      {
+        "prompt": "You want to inspect exactly what is staged before committing. Which command do you choose?",
+        "choices": [
+          "git diff --staged",
+          "git diff",
+          "git add ."
+        ],
+        "explanation": "The staged diff compares the next commit’s prepared snapshot to the previous commit. `git diff` instead shows unstaged edits."
+      },
+      {
+        "prompt": "You accidentally staged icon.svg. You want to keep your edit but leave it out of the next commit. Which command does that in a repository with an existing commit?",
+        "choices": [
+          "git restore --staged icon.svg",
+          "git add icon.svg",
+          "git commit -m \"Keep it out\""
+        ],
+        "explanation": "`--staged` updates the staging area only. Adding stages the file again, and committing would include it."
+      }
+    ],
+    "review": {
+      "prompt": "A commit changes password field spacing and fixes an unrelated typo in an invoice. What improves the history?",
+      "choices": [
+        "Split the two purposes into separate commits.",
+        "Group the edits because they are small.",
+        "Choose an even shorter message but keep them together."
+      ],
+      "explanation": "The edits affect unrelated behaviors. Splitting them lets a reader understand and, if needed, undo either change independently."
+    },
+    "diagnostic": {
+      "prompt": "Which message tells a teammate the intended behavior change?",
+      "choices": [
+        "Show zero for an empty cart",
+        "Edit two files",
+        "Changes from today"
+      ],
+      "explanation": "The first message says what now happens and when. A file count or date does not describe the purpose."
+    }
+  },
+  {
+    "id": "regression-tests",
+    "title": "Keep a fixed bug from returning",
+    "objective": "Turn a small repeatable failure into a test that checks the corrected behavior.",
+    "prerequisites": [
+      "reproduce-bug",
+      "unit-tests"
+    ],
+    "source": {
+      "label": "Python: unittest",
+      "url": "https://docs.python.org/3/library/unittest.html"
+    },
+    "definitions": [
+      {
+        "term": "Regression",
+        "meaning": "Previously working behavior that breaks after a change."
+      },
+      {
+        "term": "Regression test",
+        "meaning": "A check kept to detect if a particular past failure returns."
+      }
+    ],
+    "introduction": "Sometimes a fix looks successful today, then another change quietly brings the bug back. A targeted test can catch the return.",
+    "explanation": [
+      "Start with the small reproducing input. Write an assertion for the expected correct behavior for that input. Do not copy the current wrong output into the test.",
+      "When practical, run the test with the old implementation first. It should fail for the reason described in the bug report, not because the test is broken.",
+      "Apply the fix, run the test again, and keep it. The check is useful after the fix because a later change can reintroduce the old failure."
+    ],
+    "example": {
+      "prompt": "`total([])` raises an error, but an empty cart should cost zero. How do you create a useful regression test?",
+      "steps": [
+        "Use the smallest reproducing input, `[]`, and write `assert total([]) == 0`.",
+        "Run it on the old code. The function raises the empty-cart error before it can return a value.",
+        "Fix the function, then repeat the same test. It now returns 0 and the test passes. Keep the test with the fix."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A basket function returned 2 instead of 4 for exactly two $2 items. Which check targets the bug?",
+        "choices": [
+          "Use [2, 2] and expect 4.",
+          "Use [2, 2] and expect 2.",
+          "Use [8] and expect 8."
+        ],
+        "explanation": "The original failure used two items costing 2 each. Expect 4 from that input so the old wrong result 2 cannot pass."
+      },
+      {
+        "prompt": "The new test already passes with the old unchanged code. What do you check next?",
+        "choices": [
+          "Whether the test uses the same failing input and exercises the affected function.",
+          "Whether to erase every other test.",
+          "Whether to reverse the expected and actual values at random."
+        ],
+        "explanation": "A test that passes before the fix may not reach the bug or may use the wrong input. Verify the reproducing case before relying on it."
+      },
+      {
+        "prompt": "Your test failed on the old code and passes with the fix. What does keeping it achieve?",
+        "choices": [
+          "It can detect that specific behavior breaking again.",
+          "It proves no other input will ever fail.",
+          "It saves the project automatically to Git."
+        ],
+        "explanation": "It checks one named behavior. Other inputs need their own evidence, and a test has no effect on Git history."
+      }
+    ],
+    "review": {
+      "prompt": "A program once crashed for a blank title. It should now display `Untitled`. Which check should stay in the suite?",
+      "choices": [
+        "Supply a blank title and expect `Untitled`.",
+        "Supply `Report` and expect `Untitled`.",
+        "Supply a blank title and expect a crash."
+      ],
+      "explanation": "The blank input caused the original failure. Expect the intended corrected result `Untitled`, not the old crash."
+    },
+    "diagnostic": {
+      "prompt": "A fix stops a divide-by-zero failure for 0 guests and should return 0. What evidence best checks this specific fix?",
+      "choices": [
+        "Run the same zero-guest check on the old and fixed code, expecting 0.",
+        "Run only a normal three-guest case.",
+        "Read the commit message without running anything."
+      ],
+      "explanation": "The zero-guest input reaches the original failure. A test expecting 0 can fail before the fix and pass after it."
+    }
+  }
+]

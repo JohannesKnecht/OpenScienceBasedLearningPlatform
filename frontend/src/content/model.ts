@@ -95,6 +95,7 @@ export interface Lesson {
   estimatedMinutes: number
   skillIds: string[]
   prerequisiteSkillIds: string[]
+  definitions: { term: string; meaning: string }[]
   sections: LessonSection[]
   workedExamples: WorkedExample[]
   assessmentId: string
@@ -138,6 +139,7 @@ export interface CurriculumDocument {
     defaultLocale: string
     contributionModel: string
   }
+  warmup: AssessmentItem
   tracks: Track[]
   courses: Course[]
   modules: Module[]

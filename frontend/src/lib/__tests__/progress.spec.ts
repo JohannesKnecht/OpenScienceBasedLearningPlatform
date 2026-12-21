@@ -1,12 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { allLessons, getAssessment } from '../../content'
 import { useLearningProgress } from '../progress'
 
-function result(assessment: string, skill: string, correct: boolean) {
+function proof(id: string) {
+  const bank = getAssessment(`${id}-check`)!
+  return {
+    passed: true,
+    correctCount: 2,
+    totalCount: 2,
+    itemResults: bank.items
+      .slice(0, 2)
+      .map((item) => ({ itemId: item.id, skillId: item.skillId, correct: true })),
+  }
+}
+function result(itemId: string, skillId: string, correct: boolean) {
   return {
     passed: correct,
     correctCount: Number(correct),
     totalCount: 1,
-    itemResults: [{ itemId: assessment, skillId: skill, correct }],
+    itemResults: [{ itemId, skillId, correct }],
   }
 }
 
@@ -16,31 +28,44 @@ describe('useLearningProgress', () => {
     useLearningProgress().resetProgress()
   })
 
-  it('starts fresh and unlocks a lesson only after its prerequisites', () => {
+  it('requires two different correct unaided items and respects prerequisites', () => {
     const p = useLearningProgress()
-    expect(p.progressState.xp).toBe(0)
     expect(p.masteredSkillCount.value).toBe(0)
-    expect(p.isLessonUnlocked('unit-tests')).toBe(false)
-    p.completeAssessment('functions-check', result('functions-check-item', 'functions', true))
-    expect(p.isLessonUnlocked('unit-tests')).toBe(false)
-    p.completeAssessment('comparisons-check', result('comparisons-check-item', 'comparisons', true))
-    expect(p.isLessonUnlocked('unit-tests')).toBe(true)
+    p.completeAssessment('expressions-check', proof('expressions'))
+    expect(p.isSkillMastered('expressions')).toBe(false)
+    const single = result('assignment-check-item', 'assignment', true)
+    p.completeAssessment('assignment-check', single)
+    p.completeAssessment('assignment-check', {
+      ...single,
+      itemResults: [...single.itemResults, ...single.itemResults],
+    })
+    expect(p.isSkillMastered('assignment')).toBe(false)
+    expect(p.isLessonUnlocked('expressions')).toBe(false)
+    p.completeAssessment('assignment-check', proof('assignment'))
+    expect(p.isLessonUnlocked('expressions')).toBe(true)
   })
 
-  it('does not silently mark untested prerequisites as mastered in the diagnostic', () => {
+  it('diagnostic credits only direct answers and does not undo known material', () => {
     const p = useLearningProgress()
-    p.completeAssessment(
-      'demo-diagnostic',
-      result('unit-tests-diagnostic-item', 'unit-tests', true),
-    )
+    p.completeAssessment('assignment-check', proof('assignment'))
+    p.completeAssessment('demo-diagnostic', {
+      passed: true,
+      totalCount: 2,
+      correctCount: 1,
+      itemResults: [
+        { itemId: 'assignment-diagnostic-item', skillId: 'assignment', correct: false },
+        { itemId: 'unit-tests-diagnostic-item', skillId: 'unit-tests', correct: true },
+      ],
+    })
+    expect(p.isSkillMastered('assignment')).toBe(true)
     expect(p.isSkillMastered('unit-tests')).toBe(true)
-    expect(p.isSkillMastered('functions')).toBe(false)
+    expect(p.isSkillMastered('return-values')).toBe(false)
     expect(p.isSkillMastered('comparisons')).toBe(false)
   })
 
   it('keeps failed reviews due and permits postponing without changing mastery', () => {
     const p = useLearningProgress()
-    p.completeAssessment('assignment-check', result('assignment-check-item', 'assignment', true))
+    p.completeAssessment('assignment-check', proof('assignment'))
     p.completeAssessment(
       'assignment-review-check',
       result('assignment-review-item', 'assignment', false),
@@ -56,7 +81,7 @@ describe('useLearningProgress', () => {
     const p = useLearningProgress()
     p.setTargetLesson('functions')
     p.skipDiagnostic()
-    p.completeAssessment('assignment-check', result('assignment-check-item', 'assignment', true))
+    p.completeAssessment('assignment-check', proof('assignment'))
     vi.resetModules()
     const { useLearningProgress: reloadProgress } = await import('../progress')
     const restored = reloadProgress()
@@ -64,5 +89,15 @@ describe('useLearningProgress', () => {
     expect(restored.progressState.targetLessonIds).toEqual(['functions'])
     expect(restored.progressState.diagnosticSkipped).toBe(true)
     expect(restored.nextRecommendedAction.value.route).toBe('/learn/expressions')
+  })
+
+  it('permits a fresh learner to reach every lesson and the capstone through real gates', () => {
+    const p = useLearningProgress()
+    for (const lesson of allLessons) {
+      expect(p.isLessonUnlocked(lesson.id), lesson.id).toBe(true)
+      p.completeAssessment(lesson.assessmentId, proof(lesson.id))
+      expect(p.isSkillMastered(lesson.id), lesson.id).toBe(true)
+    }
+    expect(p.isSkillMastered('capstone-python')).toBe(true)
   })
 })

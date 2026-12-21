@@ -1,0 +1,1054 @@
+[
+  {
+    "id": "assignment",
+    "title": "Variables and assignment",
+    "objective": "Trace names after a short sequence of assignments.",
+    "prerequisites": [],
+    "source": {
+      "label": "Python Tutorial · An Informal Introduction",
+      "url": "https://docs.python.org/3/tutorial/introduction.html#numbers"
+    },
+    "definitions": [
+      {
+        "term": "Value",
+        "meaning": "A piece of data a program can use."
+      },
+      {
+        "term": "Variable",
+        "meaning": "A name bound to a value."
+      },
+      {
+        "term": "Assignment (=)",
+        "meaning": "Evaluate the right side, then bind the name on the left to that result."
+      }
+    ],
+    "introduction": "Keep a score and, separately, remember what it was at the start.",
+    "explanation": [
+      "Read any names on the right at their current values before writing to the left. Then continue to the next line.",
+      "After backup = score, backup names the current number. Reassigning score later does not change backup. Assigning a value does not display it."
+    ],
+    "example": {
+      "prompt": "What are tickets and original afterward?\ntickets = 3\noriginal = tickets\ntickets = tickets + 2",
+      "steps": [
+        "The first line binds tickets to 3.",
+        "The second reads tickets and binds original to 3.",
+        "The third adds 2 to the current tickets and rebinds it to 5. Original stays 3."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "After coins = 4 followed by coins = coins + 2, what is coins?",
+        "choices": [
+          "6",
+          "4",
+          "2"
+        ],
+        "explanation": "Read the old coins as 4, add 2, and assign the resulting 6 back to coins."
+      },
+      {
+        "prompt": "After steps = 8, saved = steps, then steps = 9, what is saved?",
+        "choices": [
+          "8",
+          "9",
+          "17"
+        ],
+        "explanation": "The middle line reads 8. The last line rebinds steps only, so saved keeps 8."
+      },
+      {
+        "prompt": "After a = 2, b = 6, then a = b, which pair is (a, b)?",
+        "choices": [
+          "(6, 6)",
+          "(6, 2)",
+          "(2, 6)"
+        ],
+        "explanation": "The final line reads b as 6 and writes a; b is unchanged."
+      }
+    ],
+    "review": {
+      "prompt": "Start with balance = 10. Run balance = balance - 3 twice. What is balance at the end?",
+      "choices": [
+        "4",
+        "7",
+        "10"
+      ],
+      "explanation": "The first update leaves 7; the second uses that 7 and leaves 4."
+    },
+    "diagnostic": {
+      "prompt": "After level = 1, level = 5, then target = level, what is target?",
+      "choices": [
+        "5",
+        "1",
+        "6"
+      ],
+      "explanation": "The second line replaces the old level of 1 with 5. The third reads 5."
+    }
+  },
+  {
+    "id": "expressions",
+    "title": "Evaluate numeric expressions",
+    "objective": "Evaluate short expressions using arithmetic operators and grouping.",
+    "prerequisites": [
+      "assignment"
+    ],
+    "source": {
+      "label": "Python Tutorial · An Informal Introduction",
+      "url": "https://docs.python.org/3/tutorial/introduction.html#numbers"
+    },
+    "definitions": [
+      {
+        "term": "Expression",
+        "meaning": "Code that produces a value."
+      },
+      {
+        "term": "Operator",
+        "meaning": "A symbol that acts on values."
+      },
+      {
+        "term": "Integer",
+        "meaning": "A whole number, such as 4 or -2."
+      },
+      {
+        "term": "Float",
+        "meaning": "Python's usual representation of numbers with a fractional part; 2.0 is a float even though its value is a whole number."
+      }
+    ],
+    "introduction": "A booking script calculates a total from a ticket price, a count and a fee.",
+    "explanation": [
+      "Here + adds, - subtracts, * multiplies, / divides, and % gives the remainder for nonnegative integers divided by a positive integer. For example, 7 % 4 gives 3.",
+      "Look up names first. Evaluate parentheses, then *, / and % before + and -. At the same level, work left to right. In Python / produces a float: 8 / 4 gives 2.0."
+    ],
+    "example": {
+      "prompt": "With seats = 4, evaluate 2 * (seats + 1) - 3.",
+      "steps": [
+        "Look up seats as 4 and evaluate the grouped 4 + 1 as 5.",
+        "Multiply 2 by 5 to get 10.",
+        "Subtract 3 to get 7."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What is 8 - 2 * 3?",
+        "choices": [
+          "2",
+          "18",
+          "6"
+        ],
+        "explanation": "Multiplication has priority: 2 * 3 is 6. Then 8 - 6 is 2."
+      },
+      {
+        "prompt": "Which expression adds 3 and 2 first, then multiplies the result by 4?",
+        "choices": [
+          "(3 + 2) * 4",
+          "3 + 2 * 4",
+          "(4 * 3) + 2"
+        ],
+        "explanation": "Parentheses make 3 + 2 happen first. It evaluates to 5 * 4, or 20."
+      },
+      {
+        "prompt": "What is the Python value of 10 / 5?",
+        "choices": [
+          "2.0",
+          "2",
+          "0.5"
+        ],
+        "explanation": "10 divided by 5 gives two. / returns a float even for this exact quotient, so the result is 2.0."
+      }
+    ],
+    "review": {
+      "prompt": "What is the value of 11 % 4?",
+      "choices": [
+        "3",
+        "2",
+        "0"
+      ],
+      "explanation": "Two full groups of 4 consume 8 of the 11. The remainder is 11 - 8 = 3."
+    },
+    "diagnostic": {
+      "prompt": "With packs = 3, what value does packs * 2 + 4 produce?",
+      "choices": [
+        "10",
+        "18",
+        "9"
+      ],
+      "explanation": "Replace packs with 3. Multiplication gives 6 and the final addition gives 10."
+    }
+  },
+  {
+    "id": "comparisons",
+    "title": "Compare two values",
+    "objective": "Evaluate equality and ordering tests, including at a threshold.",
+    "prerequisites": [
+      "assignment"
+    ],
+    "source": {
+      "label": "Python Tutorial · More Control Flow Tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#if-statements"
+    },
+    "definitions": [
+      {
+        "term": "Comparison",
+        "meaning": "A test of a relation between two values."
+      },
+      {
+        "term": "Boolean",
+        "meaning": "A value that is either True or False."
+      },
+      {
+        "term": "Comparison signs",
+        "meaning": "== means equal, != means different, < and > exclude equality, and <= and >= include it."
+      }
+    ],
+    "introduction": "A ticket may be booked only if available seats meet the requested count.",
+    "explanation": [
+      "Read the values on both sides, then check whether the relation matches them. The result is a Boolean, not a difference.",
+      "At an exact threshold, distinguish strict comparisons from inclusive ones. Use == to test equality; a single = assigns."
+    ],
+    "example": {
+      "prompt": "With spaces = 4 and needed = 4, evaluate spaces >= needed.",
+      "steps": [
+        "Read both names: there are 4 spaces and 4 are needed.",
+        "The operator >= accepts either a greater value or the same value.",
+        "The values are equal, so the result is True."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Given minutes = 15, which test is True?",
+        "choices": [
+          "minutes <= 15",
+          "minutes < 15",
+          "minutes != 15"
+        ],
+        "explanation": "15 equals 15. The <= relation includes equality; < and != both exclude it."
+      },
+      {
+        "prompt": "Given apples = 3 and pears = 5, what does apples != pears produce?",
+        "choices": [
+          "True",
+          "False",
+          "2"
+        ],
+        "explanation": "3 and 5 differ, so != produces True. A comparison does not subtract."
+      },
+      {
+        "prompt": "Which expression tests whether age and limit have the same value?",
+        "choices": [
+          "age == limit",
+          "age = limit",
+          "age != limit"
+        ],
+        "explanation": "== compares without changing a name. = assigns, and != tests the opposite relation."
+      }
+    ],
+    "review": {
+      "prompt": "With speed = 30, which test is False?",
+      "choices": [
+        "speed > 30",
+        "speed >= 30",
+        "speed == 30"
+      ],
+      "explanation": "At exactly 30, equality holds, but speed is not greater than 30."
+    },
+    "diagnostic": {
+      "prompt": "If left = 2 and right = 6, which test is True?",
+      "choices": [
+        "left < right",
+        "right <= left",
+        "left == right"
+      ],
+      "explanation": "2 is less than 6. Reversing the relation or testing equality would give False."
+    }
+  },
+  {
+    "id": "booleans",
+    "title": "Combine Boolean conditions",
+    "objective": "Predict a short condition using and, or, or not.",
+    "prerequisites": [
+      "comparisons"
+    ],
+    "source": {
+      "label": "Python Tutorial · Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html#more-on-conditions"
+    },
+    "definitions": [
+      {
+        "term": "and",
+        "meaning": "With Boolean inputs, True exactly when both are True."
+      },
+      {
+        "term": "or",
+        "meaning": "With Boolean inputs, True when at least one is True, including when both are."
+      },
+      {
+        "term": "not",
+        "meaning": "Reverse a Boolean, so True becomes False and False becomes True."
+      }
+    ],
+    "introduction": "A shop can require both an open counter and an item in stock; either of two separate discounts might be enough to qualify.",
+    "explanation": [
+      "Evaluate comparisons first. For and, ask if both inputs are True. For or, look for at least one True input. For not, flip the one input.",
+      "Use parentheses to make grouping explicit when mixing conditions. This lesson uses Boolean inputs only."
+    ],
+    "example": {
+      "prompt": "With seats = 2 and paid = False, evaluate (seats > 0) and paid.",
+      "steps": [
+        "2 > 0 is True.",
+        "The named value paid is False.",
+        "True and False gives False. Having a seat by itself is not enough."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which expression is True?",
+        "choices": [
+          "(3 == 3) or (8 < 2)",
+          "(3 == 3) and (8 < 2)",
+          "(3 != 3) or (8 < 2)"
+        ],
+        "explanation": "3 == 3 is True and 8 < 2 is False. The first or needs only one True input. The and is missing a True input, and the final or has two False inputs."
+      },
+      {
+        "prompt": "Given open_now = False, which expression gives True?",
+        "choices": [
+          "not open_now",
+          "open_now and not open_now",
+          "open_now or open_now"
+        ],
+        "explanation": "not reverses False to True. The and still has a False input, and both inputs to or are False."
+      },
+      {
+        "prompt": "A pass is valid only if both paid and active are True. Which expression implements that rule?",
+        "choices": [
+          "paid and active",
+          "paid or active",
+          "not (paid and active)"
+        ],
+        "explanation": "and requires both. or accepts just one, and not would reverse the intended condition."
+      }
+    ],
+    "review": {
+      "prompt": "Which expression is True when paid = True and free_trial = True?",
+      "choices": [
+        "paid or free_trial",
+        "paid and not free_trial",
+        "not (paid and free_trial)"
+      ],
+      "explanation": "or is True when either or both inputs are True. The second choice combines True and False. The third flips the True result of paid and free_trial to False."
+    },
+    "diagnostic": {
+      "prompt": "With seats = 2 and reserved = False, which rule permits booking only when there is a seat and it is not reserved?",
+      "choices": [
+        "(seats > 0) and not reserved",
+        "(seats > 0) or not reserved",
+        "(seats > 0) and reserved"
+      ],
+      "explanation": "Both requirements must hold, so use and, and flip reserved to test for no reservation. Here 2 > 0 is True and not False is True."
+    }
+  },
+  {
+    "id": "conditionals",
+    "title": "Choose an if branch",
+    "objective": "Trace which indented block runs for a given input.",
+    "prerequisites": [
+      "comparisons"
+    ],
+    "source": {
+      "label": "Python Tutorial · More Control Flow Tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#if-statements"
+    },
+    "definitions": [
+      {
+        "term": "Condition",
+        "meaning": "A test that determines whether a block runs."
+      },
+      {
+        "term": "Block",
+        "meaning": "Statements grouped by the same extra indentation after a header ending in a colon."
+      },
+      {
+        "term": "Branch",
+        "meaning": "One alternative in an if/elif/else choice."
+      }
+    ],
+    "introduction": "A program can choose different instructions at, below or above a threshold.",
+    "explanation": [
+      "Python checks if first. If it is False, it tests any elif conditions in order and runs only the first matching block.",
+      "An optional else runs only when no earlier test passes. Execution then continues at the first line not indented with the branches."
+    ],
+    "example": {
+      "prompt": "What is label?\ncount = 6\nif count > 6:\n    label = 1\nelif count == 6:\n    label = 2\nelse:\n    label = 3",
+      "steps": [
+        "6 > 6 is False, so skip the first block.",
+        "6 == 6 is True. Assign 2 to label.",
+        "Do not run else once a branch has matched. Label is 2."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "With n = 5, what is fee afterward?\nif n >= 5:\n    fee = 2\nelse:\n    fee = 8",
+        "choices": [
+          "2",
+          "8",
+          "5"
+        ],
+        "explanation": "5 >= 5 includes equality, so only the if branch assigns a value, 2."
+      },
+      {
+        "prompt": "What is x at the end?\nx = 3\nif x < 2:\n    x = 1",
+        "choices": [
+          "3",
+          "1",
+          "2"
+        ],
+        "explanation": "3 < 2 is False. No else runs and x remains 3."
+      },
+      {
+        "prompt": "What is code afterward?\nn = 6\nif n > 3:\n    code = 1\nelif n > 5:\n    code = 2\nelse:\n    code = 3",
+        "choices": [
+          "1",
+          "2",
+          "3"
+        ],
+        "explanation": "6 > 3 is already True, giving 1. Python does not proceed to the elif even though 6 > 5 is also True."
+      }
+    ],
+    "review": {
+      "prompt": "What is total at the end?\ntotal = 4\nif total < 3:\n    total = 0\ntotal = total + 1",
+      "choices": [
+        "5",
+        "4",
+        "1"
+      ],
+      "explanation": "4 < 3 is False. The last line is not indented so it still runs and makes total 5."
+    },
+    "diagnostic": {
+      "prompt": "With stock = 0, what is action afterward?\nif stock > 0:\n    action = 1\nelse:\n    action = 2",
+      "choices": [
+        "2",
+        "1",
+        "0"
+      ],
+      "explanation": "0 > 0 is False, so the else block assigns 2."
+    }
+  },
+  {
+    "id": "strings",
+    "title": "Read and combine strings",
+    "objective": "Predict text results using quotes, character positions, concatenation and len.",
+    "prerequisites": [
+      "assignment"
+    ],
+    "source": {
+      "label": "Python Tutorial · An Informal Introduction",
+      "url": "https://docs.python.org/3/tutorial/introduction.html#text"
+    },
+    "definitions": [
+      {
+        "term": "String",
+        "meaning": "An ordered piece of text. Quotes in code mark its beginning and end."
+      },
+      {
+        "term": "Character",
+        "meaning": "One item of text in these examples, such as a letter, digit or space."
+      },
+      {
+        "term": "Index",
+        "meaning": "A position in text. Python numbers these positions from 0."
+      },
+      {
+        "term": "Concatenation",
+        "meaning": "Joining strings end to end using +."
+      }
+    ],
+    "introduction": "Screen labels are data, and text follows different rules from numbers.",
+    "explanation": [
+      "Quotes are delimiters, not part of the stored string. '7' is text containing one digit, not the number 7.",
+      "Use text[index] to retrieve one character. len(text) counts the characters, including spaces, in these examples.",
+      "Joining strings with + adds no spaces automatically; supply a space where you want one."
+    ],
+    "example": {
+      "prompt": "With left = 'Go' and right = ' now', what do left + right and (left + right)[2] produce?",
+      "steps": [
+        "Join the operands exactly as written. The second begins with a space, yielding 'Go now'.",
+        "Count from zero: G at 0, o at 1 and the space at 2.",
+        "Thus index 2 retrieves ' ', a single space."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What does 'room'[1] produce?",
+        "choices": [
+          "'o'",
+          "'r'",
+          "'m'"
+        ],
+        "explanation": "Index 0 holds r and index 1 holds the first o."
+      },
+      {
+        "prompt": "What does '4' + '2' produce?",
+        "choices": [
+          "'42'",
+          "6",
+          "'4 2'"
+        ],
+        "explanation": "Both operands are strings. + joins them without arithmetic and without inserting a space."
+      },
+      {
+        "prompt": "What does len('A B') produce?",
+        "choices": [
+          "3",
+          "2",
+          "5"
+        ],
+        "explanation": "The text contains A, one space and B. The quote marks are not stored characters."
+      }
+    ],
+    "review": {
+      "prompt": "Given tag = 'red' + '!', what does tag[3] produce?",
+      "choices": [
+        "'!'",
+        "'d'",
+        "'r'"
+      ],
+      "explanation": "The value is 'red!'. Positions 0, 1 and 2 hold r, e and d, and position 3 holds !."
+    },
+    "diagnostic": {
+      "prompt": "Which expression produces the string 'day one' exactly?",
+      "choices": [
+        "'day ' + 'one'",
+        "'day' + 'one'",
+        "'day ' + ' one'"
+      ],
+      "explanation": "The first operand supplies one trailing space and the second contributes no leading space."
+    }
+  },
+  {
+    "id": "lists",
+    "title": "Read a list by position",
+    "objective": "Find an item and distinguish its zero-based index from the number of items.",
+    "prerequisites": [
+      "assignment"
+    ],
+    "source": {
+      "label": "Python Tutorial · An Informal Introduction",
+      "url": "https://docs.python.org/3/tutorial/introduction.html#lists"
+    },
+    "definitions": [
+      {
+        "term": "List",
+        "meaning": "An ordered collection of values, written here with square brackets and commas."
+      },
+      {
+        "term": "List index",
+        "meaning": "The position of an item, starting at zero. Use items[i] to access position i."
+      },
+      {
+        "term": "Length",
+        "meaning": "The number of entries, returned by len(items)."
+      },
+      {
+        "term": "IndexError",
+        "meaning": "An error raised here when a requested list position does not exist."
+      }
+    ],
+    "introduction": "A list keeps several values in order. You can ask for one value without changing the others.",
+    "explanation": [
+      "Read positions from left to right, starting with index 0. For a list of length 3, the nonnegative indices are 0, 1 and 2, not 1, 2 and 3.",
+      "Use len(items) to count the items, not to read one. An index at or above the length has no item in these examples. Python signals this with IndexError."
+    ],
+    "example": {
+      "prompt": "For bins = [2, 5, 7], what are bins[1] and len(bins)?",
+      "steps": [
+        "Label the positions 0, 1 and 2. At index 1, the list contains the second value, 5.",
+        "Count all the items: 2, 5 and 7. The length is 3, but index 3 is beyond the end."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "If jars = [3, 8, 6], what is jars[1]?",
+        "choices": [
+          "8",
+          "3",
+          "6"
+        ],
+        "explanation": "Index 0 refers to 3. The next position, index 1, refers to 8."
+      },
+      {
+        "prompt": "If names = ['Ali', 'Bea', 'Cam'], which index reads Cam?",
+        "choices": [
+          "2",
+          "3",
+          "1"
+        ],
+        "explanation": "Ali is at index 0 and Bea at index 1. Cam is third, so its index is 2."
+      },
+      {
+        "prompt": "A list parcels has 4 items. What is the last nonnegative index you can read?",
+        "choices": [
+          "3",
+          "4",
+          "5"
+        ],
+        "explanation": "Four items occupy indices 0, 1, 2 and 3. Index 4 is where a fifth item would be."
+      }
+    ],
+    "review": {
+      "prompt": "What does items[0] select from items = ['first', 'second']?",
+      "choices": [
+        "'first'",
+        "'second'",
+        "It selects nothing"
+      ],
+      "explanation": "Index 0 names the first position. That position contains 'first'."
+    },
+    "diagnostic": {
+      "prompt": "What happens when you read marks[2] from marks = [10, 20]?",
+      "choices": [
+        "It raises IndexError",
+        "It returns 20",
+        "It returns 10"
+      ],
+      "explanation": "The only nonnegative indices are 0 and 1. There is no item at index 2."
+    }
+  },
+  {
+    "id": "dictionaries",
+    "title": "Find a value by its key",
+    "objective": "Retrieve an entry and update or create a dictionary mapping.",
+    "prerequisites": [
+      "strings"
+    ],
+    "source": {
+      "label": "Python Tutorial · Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html#dictionaries"
+    },
+    "definitions": [
+      {
+        "term": "Dictionary",
+        "meaning": "A collection of key-to-value entries; braces and key: value pairs are used to write one."
+      },
+      {
+        "term": "Key",
+        "meaning": "The value used to find an entry. Our examples use strings as keys."
+      },
+      {
+        "term": "Lookup",
+        "meaning": "Getting an entry using its exact key, for example stock['mugs']."
+      },
+      {
+        "term": "KeyError",
+        "meaning": "An error raised here when a plain dictionary lookup requests a missing key."
+      }
+    ],
+    "introduction": "A stock record can answer questions by item name without needing to know which item was entered first.",
+    "explanation": [
+      "Use the key rather than a position. In these examples spelling and case matter because the keys are strings.",
+      "An assignment such as stock['cups'] = 7 replaces the value for that key if it exists, or adds an entry if it does not. A plain lookup with a missing key raises KeyError rather than guessing a default."
+    ],
+    "example": {
+      "prompt": "What does stock contain?\nstock = {'mugs': 3, 'cups': 7}\nstock['mugs'] = 4\nstock['plates'] = 2",
+      "steps": [
+        "The key 'mugs' is already present, so its value changes from 3 to 4.",
+        "The key 'plates' is new, so it gets its own entry with value 2.",
+        "The result is {'mugs': 4, 'cups': 7, 'plates': 2}."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Given sizes = {'small': 5, 'large': 9}, what is sizes['large']?",
+        "choices": [
+          "9",
+          "5",
+          "'large'"
+        ],
+        "explanation": "The key 'large' labels the entry whose value is 9; lookup returns the value rather than the label."
+      },
+      {
+        "prompt": "Given codes = {'on': 1}, what is codes after codes['on'] = 7?",
+        "choices": [
+          "{'on': 7}",
+          "{'on': 1}",
+          "{'on': 1, '7': 7}"
+        ],
+        "explanation": "The existing key 'on' is the target of the assignment. Its value is replaced, and no new key is created."
+      },
+      {
+        "prompt": "Given stock = {'pen': 2}, what happens when Python evaluates stock['paper']?",
+        "choices": [
+          "It raises KeyError",
+          "It returns 0",
+          "It returns 2"
+        ],
+        "explanation": "There is no entry whose key is 'paper'. Bracket lookup raises KeyError instead of using a default or another entry."
+      }
+    ],
+    "review": {
+      "prompt": "With points = {'A': 1, 'B': 3}, which instruction gives a new key C the same value as B?",
+      "choices": [
+        "points['C'] = points['B']",
+        "points['B'] = points['C']",
+        "points['C'] = 'B'"
+      ],
+      "explanation": "Read the right side first: the value for B is 3. Then bind key C to 3, leaving B unchanged."
+    },
+    "diagnostic": {
+      "prompt": "Given colours = {'blue': 4}, what happens after colours['red'] = 6?",
+      "choices": [
+        "It adds red and preserves blue",
+        "It renames blue to red",
+        "It raises KeyError"
+      ],
+      "explanation": "This is assignment, not a plain lookup. The new key red is added without deleting the distinct key blue."
+    }
+  },
+  {
+    "id": "loops",
+    "title": "Trace a for loop",
+    "objective": "Track the loop variable and a running value through a short list.",
+    "prerequisites": [
+      "lists",
+      "expressions"
+    ],
+    "source": {
+      "label": "Python Tutorial · More Control Flow Tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+    },
+    "definitions": [
+      {
+        "term": "Loop",
+        "meaning": "A block that can run more than once."
+      },
+      {
+        "term": "Iteration",
+        "meaning": "One pass through the loop body."
+      },
+      {
+        "term": "Loop variable",
+        "meaning": "The name assigned to the current item before that pass."
+      },
+      {
+        "term": "Accumulator",
+        "meaning": "A variable that carries a running result from one iteration to the next."
+      }
+    ],
+    "introduction": "One body of code can process several orders without copying the instructions for each one.",
+    "explanation": [
+      "In for item in items:, read the items from left to right. Assign the current item to the loop variable, then run all indented lines in order.",
+      "Track a running value after every pass. A statement inside the loop repeats, while a later unindented statement runs once. An empty list gives the loop nothing to process."
+    ],
+    "example": {
+      "prompt": "What is total at the end?\ntotal = 1\nfor item in [2, 4]:\n    total = total + item",
+      "steps": [
+        "Before the loop, total is 1.",
+        "On the first pass item is 2. Total becomes 1 + 2 = 3.",
+        "On the second pass item is 4, so the carried total becomes 3 + 4 = 7. The list is exhausted."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What is total afterward?\ntotal = 0\nfor value in [3, 5]:\n    total = total + value",
+        "choices": [
+          "8",
+          "5",
+          "3"
+        ],
+        "explanation": "The first pass raises total from 0 to 3. The second adds 5 to that 3, giving 8."
+      },
+      {
+        "prompt": "What is count afterward?\ncount = 6\nfor item in []:\n    count = count + 1",
+        "choices": [
+          "6",
+          "7",
+          "0"
+        ],
+        "explanation": "The empty list gives the loop nothing to process. The body never runs, so count stays 6."
+      },
+      {
+        "prompt": "What is total afterward?\ntotal = 0\nfor item in [2, 9, 9]:\n    total = total + 1",
+        "choices": [
+          "3",
+          "11",
+          "20"
+        ],
+        "explanation": "The loop visits three positions, including both 9s. The body adds 1 per visit and never adds the item's value."
+      }
+    ],
+    "review": {
+      "prompt": "What is result afterward?\nresult = 2\nfor x in [3, 4]:\n    result = result * x",
+      "choices": [
+        "24",
+        "12",
+        "9"
+      ],
+      "explanation": "The first pass multiplies 2 by 3 to get 6. The second multiplies the carried result 6 by 4 to get 24."
+    },
+    "diagnostic": {
+      "prompt": "What is count after this code?\ncount = 1\nfor x in [7, 7]:\n    count = count + 1\ncount = count + 2",
+      "choices": [
+        "5",
+        "7",
+        "3"
+      ],
+      "explanation": "The body runs twice, taking count from 1 to 3. The unindented final line runs once, making it 5."
+    }
+  },
+  {
+    "id": "functions",
+    "title": "Call a function",
+    "objective": "Distinguish a function definition from a call and calculate the value returned by a call.",
+    "prerequisites": [
+      "expressions"
+    ],
+    "source": {
+      "label": "Python Tutorial · More Control Flow Tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+    },
+    "definitions": [
+      {
+        "term": "Function",
+        "meaning": "A named reusable block of code."
+      },
+      {
+        "term": "Parameter",
+        "meaning": "A name in the function header that receives an input when called."
+      },
+      {
+        "term": "Argument",
+        "meaning": "A value supplied at the place that calls the function."
+      },
+      {
+        "term": "Return",
+        "meaning": "Send a result back to the place that called it."
+      }
+    ],
+    "introduction": "Instead of repeating a price calculation everywhere, give the calculation a name and call it with different inputs.",
+    "explanation": [
+      "A header such as def price(n): defines a function. Its indented body does not run until the function is called.",
+      "For price(4), bind the argument 4 to the parameter n for this call. Run the body and use the returned value where the call appeared."
+    ],
+    "example": {
+      "prompt": "What value is assigned to bill?\ndef tickets(seats):\n    return seats * 3\nbill = tickets(4)",
+      "steps": [
+        "Reading the definition makes tickets available; its body begins running only at tickets(4).",
+        "In that call seats receives 4.",
+        "The return expression yields 4 * 3 = 12. The call produces 12, assigned to bill."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What does add_one(5) return?\ndef add_one(n):\n    return n + 1",
+        "choices": [
+          "6",
+          "5",
+          "1"
+        ],
+        "explanation": "The call binds n to 5 and returns 5 + 1 = 6."
+      },
+      {
+        "prompt": "What value does fixed(9) return?\ndef fixed(n):\n    return 3",
+        "choices": [
+          "3",
+          "9",
+          "12"
+        ],
+        "explanation": "The call binds n to 9, but the return expression is the literal 3 and does not use n."
+      },
+      {
+        "prompt": "After this code, what is value?\ndef bump(n):\n    return n + 2\nvalue = 4",
+        "choices": [
+          "4",
+          "6",
+          "2"
+        ],
+        "explanation": "Defining bump does not call it. The only assignment to value gives it the number 4."
+      }
+    ],
+    "review": {
+      "prompt": "What value is stored?\ndef twice(n):\n    return n * 2\nsize = 3 + twice(4)",
+      "choices": [
+        "11",
+        "14",
+        "8"
+      ],
+      "explanation": "twice(4) returns 8. Use 8 in the surrounding expression: 3 + 8 is 11."
+    },
+    "diagnostic": {
+      "prompt": "Which line actually runs the body?\ndef fee(n):\n    return n + 4\nprice = fee(2)",
+      "choices": [
+        "price = fee(2)",
+        "def fee(n):",
+        "Neither line calls fee"
+      ],
+      "explanation": "The def line defines fee. Evaluating fee(2) on the final line calls it and runs its body with n = 2."
+    }
+  },
+  {
+    "id": "return-values",
+    "title": "Distinguish return from printing",
+    "objective": "Predict whether a function call displays a value or yields a reusable result.",
+    "prerequisites": [
+      "functions"
+    ],
+    "source": {
+      "label": "Python Tutorial · More Control Flow Tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+    },
+    "definitions": [
+      {
+        "term": "print(value)",
+        "meaning": "A built-in function that displays a representation of a value. Its own result is None."
+      },
+      {
+        "term": "None",
+        "meaning": "A special Python value that can indicate that there is no useful result."
+      },
+      {
+        "term": "Early return",
+        "meaning": "A return statement also ends the current function call immediately."
+      }
+    ],
+    "introduction": "A calculation can return a value for other code to use, show it to a person, or do both.",
+    "explanation": [
+      "Follow print calls to see output. Follow the return actually reached to see what the caller receives. One does not imply the other.",
+      "An executed return ends the call. If execution reaches the end without a return, the call produces None."
+    ],
+    "example": {
+      "prompt": "What does this display, and what is saved in result?\ndef tag(n):\n    print(n)\n    return n + 1\nresult = tag(4)",
+      "steps": [
+        "The call binds n to 4. print(n) displays 4.",
+        "The next line returns 4 + 1 = 5 and ends the call.",
+        "The assignment stores 5. The displayed value and returned value differ."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What is saved in result?\ndef display(n):\n    print(n)\nresult = display(9)",
+        "choices": [
+          "None",
+          "9",
+          "0"
+        ],
+        "explanation": "The function displays 9, then reaches its end without returning a result. The call therefore produces None."
+      },
+      {
+        "prompt": "Does this call display a number when run as a script?\ndef next_id(n):\n    return n + 1\nkey = next_id(2)",
+        "choices": [
+          "No",
+          "Yes, 2",
+          "Yes, 3"
+        ],
+        "explanation": "The call returns 3 and the assignment stores it. There is no print call to display it."
+      },
+      {
+        "prompt": "What is the returned value?\ndef start():\n    return 3\n    return 7\nresult = start()",
+        "choices": [
+          "3",
+          "7",
+          "None"
+        ],
+        "explanation": "Execution exits start at return 3. The second return is unreachable during this call."
+      }
+    ],
+    "review": {
+      "prompt": "What is saved in out?\ndef write(n):\n    print(n + 1)\nout = write(2)",
+      "choices": [
+        "None",
+        "3",
+        "2"
+      ],
+      "explanation": "The function displays 3 but never returns that value. Reaching the end supplies None to out."
+    },
+    "diagnostic": {
+      "prompt": "What is displayed when these lines run as a script?\ndef label():\n    return 8\n    print(9)\nvalue = label()",
+      "choices": [
+        "Nothing",
+        "8",
+        "9"
+      ],
+      "explanation": "return 8 ends the call before print(9) can execute. The returned 8 is only assigned to value."
+    }
+  },
+  {
+    "id": "tracing",
+    "title": "Trace a loop with a condition",
+    "objective": "Trace a running count and find the first unexpected update.",
+    "prerequisites": [
+      "loops",
+      "conditionals"
+    ],
+    "source": {
+      "label": "Python Tutorial · More Control Flow Tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#for-statements"
+    },
+    "definitions": [
+      {
+        "term": "Trace",
+        "meaning": "A line-by-line record of the values that actually occur when code runs."
+      },
+      {
+        "term": "State",
+        "meaning": "The current values of the names relevant to the task."
+      }
+    ],
+    "introduction": "When two pieces of logic interact, predicting what you wish the code would do is not the same as tracing what it does.",
+    "explanation": [
+      "Start with exact inputs and initial values. For each pass, record the current item, the condition result, and how the body changes the state if that condition passes.",
+      "If investigating a discrepancy, compare actual with expected row by row. The first different update narrows down which test or assignment needs inspection."
+    ],
+    "example": {
+      "prompt": "What is count at the end?\ncount = 0\nfor n in [2, 5, 4]:\n    if n > 3:\n        count = count + 1",
+      "steps": [
+        "For n = 2 the condition is False, so count stays 0.",
+        "For n = 5 the condition is True, so count becomes 1.",
+        "For n = 4 the condition is True again, making the final count 2."
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What is total afterward?\ntotal = 0\nfor n in [1, 4, 3]:\n    if n >= 3:\n        total = total + n",
+        "choices": [
+          "7",
+          "4",
+          "8"
+        ],
+        "explanation": "1 fails the test. The next two values pass, so total becomes 4 then 4 + 3 = 7."
+      },
+      {
+        "prompt": "The intended count includes values at least 5. The actual code adds 1 only when n > 5. For inputs [5, 7], where do the actual and expected counts first differ?",
+        "choices": [
+          "At 5",
+          "At 7",
+          "They never differ"
+        ],
+        "explanation": "5 should count, but 5 > 5 is False. The actual count stays unchanged while the expected count increases."
+      },
+      {
+        "prompt": "What is count after the second pass?\ncount = 1\nfor n in [2, 4, 1]:\n    if n < 3:\n        count = count + 1",
+        "choices": [
+          "2",
+          "1",
+          "3"
+        ],
+        "explanation": "2 passes the condition and raises count to 2. The second item, 4, fails the condition, leaving 2 after that pass."
+      }
+    ],
+    "review": {
+      "prompt": "What is total afterward?\ntotal = 1\nfor n in [3, 2]:\n    if n < 3:\n        total = total + n",
+      "choices": [
+        "3",
+        "6",
+        "4"
+      ],
+      "explanation": "3 fails the strict test, so total stays 1. Then 2 passes and gives 1 + 2 = 3."
+    },
+    "diagnostic": {
+      "prompt": "On which pass is count first incremented?\ncount = 0\nfor n in [9, 3, 2]:\n    if n < 4:\n        count = count + 1",
+      "choices": [
+        "Second",
+        "First",
+        "Third"
+      ],
+      "explanation": "9 fails n < 4. The second value 3 passes and triggers the first increment."
+    }
+  }
+]

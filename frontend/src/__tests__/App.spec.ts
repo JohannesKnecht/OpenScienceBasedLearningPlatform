@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import App from '../App.vue'
 import { useLearningProgress } from '../lib/progress'
+import { getAssessment, getLesson } from '../content'
 import DiagnosticView from '../views/DiagnosticView.vue'
 import GraphView from '../views/GraphView.vue'
 import LearnOverviewView from '../views/LearnOverviewView.vue'
@@ -32,7 +33,7 @@ describe('public demo workspace', () => {
     useLearningProgress().resetProgress()
   })
 
-  it('starts on a programming lesson and records a correct answer without setup', async () => {
+  it('starts on a programming warm-up without counting it as mastery', async () => {
     const { wrapper, router } = await open('/')
     expect(router.currentRoute.value.path).toBe('/learn')
     expect(
@@ -42,18 +43,18 @@ describe('public demo workspace', () => {
         .map((link) => link.get('span:last-child').text()),
     ).toEqual(['Learn', 'Graph'])
     expect(wrapper.text()).toContain('Python reads the old value first')
-    expect(wrapper.text()).toContain('coins = 4')
-    await wrapper.get('input[value="6"]').setValue(true)
+    expect(wrapper.text()).toContain('seats = 3')
+    await wrapper.get('input[value="5"]').setValue(true)
     await wrapper.get('.assessment-runner__button').trigger('click')
     expect(wrapper.text()).toContain('Correct!')
-    expect(useLearningProgress().isSkillMastered('assignment')).toBe(true)
-    expect(wrapper.get('.quick-continue').attributes('href')).toBe('/learn/expressions')
+    expect(useLearningProgress().isSkillMastered('assignment')).toBe(false)
+    expect(wrapper.get('.quick-continue').attributes('href')).toBe('/learn/assignment')
     wrapper.unmount()
   })
 
   it('does not award mastery for a wrong answer', async () => {
     const { wrapper } = await open('/learn')
-    await wrapper.get('input[value="4"]').setValue(true)
+    await wrapper.get('input[value="3"]').setValue(true)
     await wrapper.get('.assessment-runner__button').trigger('click')
     expect(wrapper.text()).toContain('Not quite')
     expect(useLearningProgress().isSkillMastered('assignment')).toBe(false)
@@ -65,10 +66,10 @@ describe('public demo workspace', () => {
     expect(wrapper.findAll('.map-arrows > path').length).toBeGreaterThan(0)
     const testNode = wrapper
       .findAll('.graph-node')
-      .find((node) => node.text().includes('Write a unit test'))
+      .find((node) => node.attributes('data-lesson-id') === 'unit-tests')
     expect(testNode).toBeDefined()
     await testNode?.trigger('click')
-    expect(wrapper.get('#selected-lesson').text()).toBe('Write a unit test')
+    expect(wrapper.get('#selected-lesson').text()).toBe(getLesson('unit-tests')?.title)
     expect(wrapper.text()).toContain('Start prerequisite')
     expect(wrapper.findAll('.map-arrows > path.on-path').length).toBeGreaterThan(0)
     const goal = wrapper.findAll('button').find((button) => button.text() === 'Set as goal')
@@ -81,22 +82,24 @@ describe('public demo workspace', () => {
     const progress = useLearningProgress()
     progress.completeAssessment('assignment-check', {
       passed: true,
-      correctCount: 1,
-      totalCount: 1,
-      itemResults: [{ itemId: 'assignment-check-item', skillId: 'assignment', correct: true }],
+      correctCount: 2,
+      totalCount: 2,
+      itemResults: getAssessment('assignment-check')!
+        .items.slice(0, 2)
+        .map((item) => ({ itemId: item.id, skillId: item.skillId, correct: true })),
     })
     progress.progressState.skillProgress.assignment!.reviewDueAt = '2020-01-01T00:00:00.000Z'
     const { wrapper, router } = await open('/learn')
     const review = wrapper.get('.inline-review')
     expect(review.text()).toContain('Spaced review')
-    await review.get('input[value="7"]').setValue(true)
+    await review.get('input[value="4"]').setValue(true)
     await review.get('.assessment-runner__button').trigger('click')
     expect(review.text()).toContain('Correct!')
     expect(router.currentRoute.value.path).toBe('/learn')
     expect(progress.dueReviewSkillIds.value).not.toContain('assignment')
     await review.get('.review-actions button').trigger('click')
     expect(wrapper.find('.inline-review').exists()).toBe(false)
-    expect(wrapper.text()).toContain('Expressions produce values')
+    expect(wrapper.text()).toContain('Evaluate numeric expressions')
     wrapper.unmount()
   })
 
@@ -105,7 +108,7 @@ describe('public demo workspace', () => {
     expect(wrapper.text()).toContain('Worked example')
     await router.push('/practice/assignment')
     await flushPromises()
-    expect(wrapper.text()).toContain('Check lesson')
+    expect(wrapper.text()).toContain('Unaided practice')
     await router.push('/diagnostic')
     await flushPromises()
     expect(wrapper.text()).toContain('Entry diagnostic')

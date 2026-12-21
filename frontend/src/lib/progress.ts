@@ -412,6 +412,20 @@ export function useLearningProgress() {
       return
     }
 
+    if (assessment.type === 'lesson-check') {
+      const required = assessment.passRule.minCorrect
+      const proof = result.itemResults.slice(-required)
+      const known = new Map(assessment.items.map((item) => [item.id, item.skillId]))
+      if (
+        result.passed &&
+        (proof.length !== required ||
+          new Set(proof.map((item) => item.itemId)).size !== required ||
+          !proof.every((item) => item.correct && known.get(item.itemId) === item.skillId))
+      )
+        return
+      if (assessment.lessonId && !isLessonUnlocked(assessment.lessonId)) return
+    }
+
     const previous = progressState.assessmentProgress[assessmentId]
     const firstPassingAttempt = !previous?.passed && result.passed
 
@@ -433,9 +447,7 @@ export function useLearningProgress() {
 
       result.itemResults.forEach((itemResult) => {
         if (itemResult.correct) {
-          markSkillMastered(itemResult.skillId)
-        } else {
-          markSkillLearning(itemResult.skillId)
+          if (!isSkillMastered(itemResult.skillId)) markSkillMastered(itemResult.skillId)
         }
       })
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import StudyText from './StudyText.vue'
 import type { Assessment, AssessmentItem, AssessmentRunResult } from '../content/model'
 
 const props = defineProps<{
@@ -7,6 +8,8 @@ const props = defineProps<{
   submitLabel?: string
   successLabel?: string
   singleAttempt?: boolean
+  hideScore?: boolean
+  hideFeedback?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -88,7 +91,7 @@ function submitAssessment(): void {
       <legend class="assessment-runner__legend">
         {{ assessment.items.length > 1 ? `Question ${index + 1}` : 'Quick check' }}
       </legend>
-      <p class="assessment-runner__question">{{ item.prompt }}</p>
+      <p class="assessment-runner__question"><StudyText :text="item.prompt" /></p>
 
       <div v-if="item.type === 'multiple-choice'" class="assessment-runner__options">
         <label v-for="option in item.options" :key="option" class="assessment-runner__option">
@@ -99,7 +102,7 @@ function submitAssessment(): void {
             :value="option"
             :disabled="singleAttempt && submitted"
           />
-          <span>{{ option }}</span>
+          <span><StudyText :text="option" /></span>
         </label>
       </div>
 
@@ -113,13 +116,13 @@ function submitAssessment(): void {
       </div>
 
       <div
-        v-if="submitted"
+        v-if="submitted && !hideFeedback"
         role="status"
         class="assessment-runner__feedback"
         :class="feedback[item.id] ? 'is-correct' : 'is-wrong'"
       >
         <strong>{{ feedback[item.id] ? 'Correct!' : 'Not quite' }}</strong>
-        <p>{{ item.explanation }}</p>
+        <p><StudyText :text="item.explanation" /></p>
       </div>
     </fieldset>
 
@@ -132,7 +135,7 @@ function submitAssessment(): void {
       >
         {{ submitLabel ?? 'Submit assessment' }}
       </button>
-      <p v-if="submitted" class="assessment-runner__score">
+      <p v-if="submitted && !hideScore" class="assessment-runner__score">
         {{ successLabel ?? 'Current score' }}: {{ correctCount }}/{{ assessment.items.length }}
       </p>
     </footer>
