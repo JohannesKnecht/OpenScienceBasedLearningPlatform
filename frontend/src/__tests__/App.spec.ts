@@ -8,7 +8,6 @@ import GraphView from '../views/GraphView.vue'
 import LearnOverviewView from '../views/LearnOverviewView.vue'
 import LessonView from '../views/LessonView.vue'
 import PracticeView from '../views/PracticeView.vue'
-import ReviewView from '../views/ReviewView.vue'
 
 async function open(path: string) {
   const router = createRouter({
@@ -18,7 +17,6 @@ async function open(path: string) {
       { path: '/learn', name: 'learn', component: LearnOverviewView },
       { path: '/graph', name: 'graph', component: GraphView },
       { path: '/diagnostic', name: 'diagnostic', component: DiagnosticView },
-      { path: '/review/:skillId?', name: 'review', component: ReviewView },
       { path: '/learn/:lessonSlug', name: 'lesson', component: LessonView },
       { path: '/practice/:lessonSlug', name: 'practice', component: PracticeView },
     ],
@@ -34,48 +32,78 @@ describe('public demo workspace', () => {
     useLearningProgress().resetProgress()
   })
 
-  it('starts on a real lesson and records a correct answer without setup', async () => {
+  it('starts on a programming lesson and records a correct answer without setup', async () => {
     const { wrapper, router } = await open('/')
     expect(router.currentRoute.value.path).toBe('/learn')
-    expect(wrapper.text()).toContain('The imaginary line it turns around')
-    expect(wrapper.text()).toContain('A skating top spins')
-    const question = wrapper.get('fieldset')
-    expect(question.find('input[value="Rotation"]').exists()).toBe(true)
-    await question.get('input[value="Rotation"]').setValue(true)
+    expect(
+      wrapper
+        .get('nav')
+        .findAll('a')
+        .map((link) => link.get('span:last-child').text()),
+    ).toEqual(['Learn', 'Graph'])
+    expect(wrapper.text()).toContain('Python reads the old value first')
+    expect(wrapper.text()).toContain('coins = 4')
+    await wrapper.get('input[value="6"]').setValue(true)
     await wrapper.get('.assessment-runner__button').trigger('click')
     expect(wrapper.text()).toContain('Correct!')
-    expect(useLearningProgress().isSkillMastered('rotation')).toBe(true)
-    expect(wrapper.get('.quick-continue').attributes('href')).toBe('/learn/orbit')
+    expect(useLearningProgress().isSkillMastered('assignment')).toBe(true)
+    expect(wrapper.get('.quick-continue').attributes('href')).toBe('/learn/expressions')
     wrapper.unmount()
   })
 
   it('does not award mastery for a wrong answer', async () => {
     const { wrapper } = await open('/learn')
-    await wrapper.get('input[value="Straight-line motion"]').setValue(true)
+    await wrapper.get('input[value="4"]').setValue(true)
     await wrapper.get('.assessment-runner__button').trigger('click')
     expect(wrapper.text()).toContain('Not quite')
-    expect(useLearningProgress().isSkillMastered('rotation')).toBe(false)
+    expect(useLearningProgress().isSkillMastered('assignment')).toBe(false)
     wrapper.unmount()
   })
 
-  it('can filter the graph and choose a goal without starting an assessment', async () => {
-    const { wrapper } = await open('/graph?course=earth-sky')
-    const filter = wrapper.get('input[type="search"]')
-    await filter.setValue('condensation')
-    expect(wrapper.findAll('.index-node').length).toBeGreaterThan(0)
-    await wrapper.get('.index-node').trigger('click')
-    expect(wrapper.get('#selected-lesson').text().toLowerCase()).toContain('condensation')
+  it('shows linked nodes by default and lets a learner choose a goal from the graph', async () => {
+    const { wrapper } = await open('/graph?course=software-basics')
+    expect(wrapper.findAll('.map-arrows > path').length).toBeGreaterThan(0)
+    const testNode = wrapper
+      .findAll('.graph-node')
+      .find((node) => node.text().includes('Write a unit test'))
+    expect(testNode).toBeDefined()
+    await testNode?.trigger('click')
+    expect(wrapper.get('#selected-lesson').text()).toBe('Write a unit test')
+    expect(wrapper.text()).toContain('Start prerequisite')
+    expect(wrapper.findAll('.map-arrows > path.on-path').length).toBeGreaterThan(0)
     const goal = wrapper.findAll('button').find((button) => button.text() === 'Set as goal')
-    expect(goal).toBeDefined()
     await goal?.trigger('click')
     expect(wrapper.text()).toContain('Remove goal')
     wrapper.unmount()
   })
 
-  it('keeps the assessment and optional placement independently accessible', async () => {
-    const { wrapper, router } = await open('/learn/rotation')
+  it('checks a due review directly in Learn without changing route', async () => {
+    const progress = useLearningProgress()
+    progress.completeAssessment('assignment-check', {
+      passed: true,
+      correctCount: 1,
+      totalCount: 1,
+      itemResults: [{ itemId: 'assignment-check-item', skillId: 'assignment', correct: true }],
+    })
+    progress.progressState.skillProgress.assignment!.reviewDueAt = '2020-01-01T00:00:00.000Z'
+    const { wrapper, router } = await open('/learn')
+    const review = wrapper.get('.inline-review')
+    expect(review.text()).toContain('Spaced review')
+    await review.get('input[value="7"]').setValue(true)
+    await review.get('.assessment-runner__button').trigger('click')
+    expect(review.text()).toContain('Correct!')
+    expect(router.currentRoute.value.path).toBe('/learn')
+    expect(progress.dueReviewSkillIds.value).not.toContain('assignment')
+    await review.get('.review-actions button').trigger('click')
+    expect(wrapper.find('.inline-review').exists()).toBe(false)
+    expect(wrapper.text()).toContain('Expressions produce values')
+    wrapper.unmount()
+  })
+
+  it('keeps individual lessons and optional placement independently accessible', async () => {
+    const { wrapper, router } = await open('/learn/assignment')
     expect(wrapper.text()).toContain('Worked example')
-    await router.push('/practice/rotation')
+    await router.push('/practice/assignment')
     await flushPromises()
     expect(wrapper.text()).toContain('Check lesson')
     await router.push('/diagnostic')

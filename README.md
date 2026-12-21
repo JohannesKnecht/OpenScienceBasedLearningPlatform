@@ -1,6 +1,6 @@
 # OpenScienceBasedLearningPlatform
 
-An open-source learning platform that connects **knowledge graphs, mastery learning, active recall and spaced repetition**. The public demo covers Astronomy and Earth & Sky. The same approach can support any subject where new ideas build on earlier ones.
+An open-source learning platform that connects **knowledge graphs, mastery learning, active recall and spaced repetition**. The public demo covers Python programming and basic software development. The same approach can support any subject where new ideas build on earlier ones.
 
 [Try the public demo](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/)
 
@@ -44,9 +44,9 @@ The [Python tools](python/) check for missing links, circular dependencies and s
 
 ## What is in the demo?
 
-Two short English courses, **Astronomy** and **Earth & Sky**, with six skills each. Lessons include original worked examples and assessments, with Wikipedia links for background. The sample courses are intentionally small. No material from private courses is included.
+Two short English courses, **Programming Basics** and **Software Development Basics**, with six skills each. Lessons include original worked examples and assessments, with Wikipedia links for background. The sample courses are intentionally small. No material from private courses is included.
 
-Choose a target in the graph and follow its prerequisites, take or skip the placement check, then come back for reviews. You can postpone due reviews until tomorrow. Progress is stored only in your current browser, with no account, server or sync.
+Start an example on Learn in seconds. The Graph view shows connected lessons and lets you choose a goal. Due reviews appear directly on Learn, where they can also be postponed until tomorrow. The optional placement check is under More options. Progress is stored only in your current browser, with no account, server or sync.
 
 ## Repository map
 

@@ -72,7 +72,6 @@ const graphEdges = computed(() => {
   const ids = new Set(graphNodes.value.map((node) => node.lessonId))
   return lessonGraphEdges.filter((edge) => ids.has(edge.fromLessonId) && ids.has(edge.toLessonId))
 })
-const showMap = ref(false)
 
 function changeCourse(): void {
   lessonId.value = lessons.value[0]?.id ?? ''
@@ -96,30 +95,26 @@ function changeCourse(): void {
     </div>
 
     <div class="graph-layout">
-      <section class="panel lesson-index" aria-label="Course lessons">
-        <h2>Lessons</h2>
-        <input
-          v-model="query"
-          type="search"
-          aria-label="Find a lesson"
-          placeholder="Find a lesson"
+      <section class="panel graph-map" aria-label="Course map">
+        <div class="map-head">
+          <h2>Course map</h2>
+          <p class="muted">Arrows point from a prerequisite to the lesson that uses it.</p>
+        </div>
+        <LessonGraphCanvas
+          :nodes="graphNodes"
+          :edges="graphEdges"
+          :statuses="statuses"
+          :selected-id="lessonId"
+          :path-ids="path.map((lesson) => lesson.id)"
+          :target-ids="
+            graphNodes.filter((node) => isTargetLesson(node.lessonId)).map((node) => node.lessonId)
+          "
+          @select="lessonId = $event"
         />
-        <p v-if="!visibleLessons.length" class="muted">No matching lessons.</p>
-        <button
-          v-for="lesson in visibleLessons"
-          :key="lesson.id"
-          type="button"
-          class="index-node"
-          :aria-pressed="lessonId === lesson.id"
-          @click="lessonId = lesson.id"
-        >
-          <strong>{{ lesson.title }}</strong>
-          <small>{{ statusLabels[getLessonState(lesson.id)] }}</small>
-        </button>
       </section>
 
       <section v-if="selected" class="panel path-panel" aria-labelledby="selected-lesson">
-        <div>
+        <div aria-live="polite">
           <p class="eyebrow">
             {{ statusLabels[getLessonState(selected.id)] }} · {{ selected.estimatedMinutes }} min
           </p>
@@ -174,29 +169,22 @@ function changeCourse(): void {
       </section>
     </div>
 
-    <section class="panel graph-map">
+    <details class="panel lesson-index" aria-label="Course lessons">
+      <summary>Find a lesson by name</summary>
+      <input v-model="query" type="search" aria-label="Find a lesson" placeholder="Find a lesson" />
+      <p v-if="!visibleLessons.length" class="muted">No matching lessons.</p>
       <button
+        v-for="lesson in visibleLessons"
+        :key="lesson.id"
         type="button"
-        class="ui-button"
-        :aria-expanded="showMap"
-        aria-controls="course-map"
-        @click="showMap = !showMap"
+        class="index-node"
+        :aria-pressed="lessonId === lesson.id"
+        @click="lessonId = lesson.id"
       >
-        {{ showMap ? 'Hide' : 'Show' }} full course map
+        <strong>{{ lesson.title }}</strong>
+        <small>{{ statusLabels[getLessonState(lesson.id)] }}</small>
       </button>
-      <div v-if="showMap" id="course-map" class="map-surface">
-        <LessonGraphCanvas
-          :key="courseId"
-          :nodes="graphNodes"
-          :edges="graphEdges"
-          :statuses="statuses"
-          :target-lesson-ids="
-            graphNodes.filter((node) => isTargetLesson(node.lessonId)).map((node) => node.lessonId)
-          "
-          @select="lessonId = $event"
-        />
-      </div>
-    </section>
+    </details>
   </AcademyShell>
 </template>
 
@@ -226,7 +214,7 @@ function changeCourse(): void {
 }
 .graph-layout {
   display: grid;
-  grid-template-columns: minmax(200px, 30%) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.65fr) minmax(205px, 1fr);
   align-items: start;
   gap: 15px;
 }
@@ -240,8 +228,10 @@ function changeCourse(): void {
   display: grid;
   gap: 6px;
 }
-.lesson-index h2 {
+.lesson-index summary {
   font-size: 17px;
+  font-weight: 650;
+  cursor: pointer;
 }
 .lesson-index input {
   width: 100%;
@@ -319,22 +309,23 @@ function changeCourse(): void {
   font-weight: 650;
   text-decoration: underline;
 }
-.map-surface {
-  position: relative;
-  margin-top: 14px;
-  height: min(60vh, 550px);
-  min-height: 280px;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+.graph-map {
+  background: #fbfcf8;
+  padding-inline: clamp(5px, 2vw, 18px);
 }
-@media (max-width: 700px) {
+.map-head {
+  padding-inline: 8px;
+  margin-bottom: 12px;
+}
+.map-head h2 {
+  font-size: 17px;
+}
+.map-head p {
+  font-size: 13px;
+}
+@media (max-width: 900px) {
   .graph-layout {
     grid-template-columns: 1fr;
-  }
-  .lesson-index {
-    max-height: 240px;
-    overflow-y: auto;
   }
 }
 </style>

@@ -23,7 +23,7 @@ describe('PracticeView', () => {
       ],
     })
 
-    await router.push('/practice/astronomy-basics/rotation')
+    await router.push('/practice/programming-basics/assignment')
     await router.isReady()
 
     const wrapper = mount(PracticeView, {
@@ -43,8 +43,8 @@ describe('PracticeView', () => {
     await wrapper.get('button').trigger('click')
 
     const { progressState, isSkillMastered, getLessonState } = useLearningProgress()
-    expect(isSkillMastered('rotation')).toBe(true)
-    expect(getLessonState('rotation')).toBe('mastered')
+    expect(isSkillMastered('assignment')).toBe(true)
+    expect(getLessonState('assignment')).toBe('mastered')
     expect(progressState.xp).toBeGreaterThan(0)
     expect(wrapper.text()).toContain('Lesson check passed')
   })

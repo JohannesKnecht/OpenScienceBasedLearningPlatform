@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { computed, nextTick, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import AcademyShell from '../components/AcademyShell.vue'
 import AssessmentRunner from '../components/AssessmentRunner.vue'
+import InlineReview from '../components/InlineReview.vue'
 import type { AssessmentRunResult } from '../content/model'
 import {
   allCourses,
@@ -28,9 +29,46 @@ const {
   skipDiagnostic,
   completeAssessment,
 } = useLearningProgress()
+const route = useRoute()
+const reviewSelection = ref<string | null>(null)
+const reviewsHidden = ref(false)
+const reviewRegion = ref<HTMLElement>()
+const reviewSkillId = computed(() =>
+  reviewsHidden.value ? null : (reviewSelection.value ?? dueReviewSkillIds.value[0] ?? null),
+)
+watch(
+  () => route.query.review,
+  (id) => {
+    if (typeof id === 'string' && dueReviewSkillIds.value.includes(id)) reviewSelection.value = id
+  },
+  { immediate: true },
+)
+watch(
+  reviewSkillId,
+  (id) => {
+    if (id && !reviewSelection.value) reviewSelection.value = id
+  },
+  { immediate: true },
+)
+
+async function openReview(id?: string): Promise<void> {
+  reviewSelection.value = id ?? dueReviewSkillIds.value[0] ?? null
+  reviewsHidden.value = false
+  await nextTick()
+  reviewRegion.value?.focus()
+}
+function nextReview(): void {
+  reviewSelection.value = dueReviewSkillIds.value[0] ?? null
+  reviewsHidden.value = false
+}
+function hideReviews(): void {
+  reviewsHidden.value = true
+  reviewSelection.value = null
+}
+
 const confirmReset = ref(false)
 const quickResult = ref<AssessmentRunResult | null>(null)
-const firstDemoLesson = allCourses[0] ? getOrderedCourseLessons(allCourses[0].id)[0] : undefined
+const firstDemoLesson = getLesson('assignment')
 const quickAssessment = firstDemoLesson ? getAssessment(firstDemoLesson.assessmentId) : undefined
 const showQuickStart = computed(
   () =>
@@ -62,11 +100,13 @@ const next = computed(() => {
   const lesson =
     action.type === 'diagnostic'
       ? targetPathLessons.value.find((item) => isReady(item.id))
-      : action.type === 'target'
-        ? allCourses
-            .flatMap((course) => getOrderedCourseLessons(course.id))
-            .find((item) => isReady(item.id))
-        : undefined
+      : action.type === 'review' && targetLessons.value.length
+        ? targetPathLessons.value.find((item) => isReady(item.id))
+        : action.type === 'target' || action.type === 'review'
+          ? allCourses
+              .flatMap((course) => getOrderedCourseLessons(course.id))
+              .find((item) => isReady(item.id))
+          : undefined
   if (lesson)
     return {
       title: lesson.title,
@@ -75,11 +115,18 @@ const next = computed(() => {
       label: masteredSkillCount.value ? 'Continue learning' : 'Start lesson',
       skipPlacement: action.type === 'diagnostic',
     }
+  if (action.type === 'review')
+    return {
+      title: 'Choose a new goal',
+      description: 'Find the next skill in the graph.',
+      route: '/graph',
+      label: 'Open graph',
+      skipPlacement: false,
+    }
   const labels = {
     target: 'Explore lessons',
     diagnostic: 'Check my starting point',
     lesson: 'Open lesson',
-    review: 'Start review',
     complete: 'Explore the graph',
   }
   return { ...action, label: labels[action.type], skipPlacement: false }
@@ -88,6 +135,8 @@ const next = computed(() => {
 function reset(): void {
   resetProgress()
   quickResult.value = null
+  reviewSelection.value = null
+  reviewsHidden.value = false
   confirmReset.value = false
 }
 </script>
@@ -98,8 +147,17 @@ function reset(): void {
     title="Learn"
     subtitle="See what’s due, pick up a lesson or find a new goal in the graph."
   >
+    <div v-if="reviewSkillId" ref="reviewRegion" tabindex="-1">
+      <InlineReview
+        :key="reviewSkillId"
+        :skill-id="reviewSkillId"
+        :due-count="dueReviewSkillIds.length"
+        @next="nextReview"
+        @later="hideReviews"
+      />
+    </div>
     <article
-      v-if="showQuickStart && firstDemoLesson && quickAssessment"
+      v-else-if="showQuickStart && firstDemoLesson && quickAssessment"
       class="quick-start panel"
       aria-labelledby="quick-start"
     >
@@ -108,39 +166,17 @@ function reset(): void {
           <p class="eyebrow">Try a mini-lesson · about 1 min</p>
           <h2 id="quick-start">{{ firstDemoLesson.title }}</h2>
           <p>
-            Spin a chair without moving it across the floor. The chair changes which way it faces.
-            That turn is a <strong>rotation</strong>. The imaginary line it turns around is its
-            <strong>axis</strong>.
+            <code>points = 2</code> gives a value the name <strong>points</strong>. In
+            <code>points = points + 1</code>, Python reads the old value first, adds 1, and stores
+            the result back under the same name.
           </p>
         </div>
-        <svg
-          v-if="firstDemoLesson.id === 'rotation'"
-          class="rotation-example"
-          viewBox="0 0 124 124"
-          role="img"
-          aria-labelledby="rotation-image"
-        >
-          <title id="rotation-image">
-            View from above: the chair turns, but the dot at its axis stays still.
-          </title>
-          <circle cx="62" cy="62" r="52" fill="#eaf0e6" />
-          <circle cx="62" cy="62" r="42" stroke="#91aa96" stroke-dasharray="3 5" fill="none" />
-          <path d="M92 34l9 1-1 9" stroke="#35644c" stroke-width="2" fill="none" />
-          <g class="chair">
-            <rect
-              x="42"
-              y="46"
-              width="40"
-              height="36"
-              rx="8"
-              fill="#fdfcf9"
-              stroke="#35644c"
-              stroke-width="2.5"
-            />
-            <rect x="39" y="36" width="46" height="14" rx="6" fill="#35644c" />
-          </g>
-          <circle cx="62" cy="62" r="4" fill="#243d2f" />
-        </svg>
+        <figure class="value-trace" aria-label="The old value is 2. Add 1 to get the new value 3.">
+          <code>points</code>
+          <div aria-hidden="true">
+            <span>2</span><span class="trace-arrow">→</span><span class="trace-result">3</span>
+          </div>
+        </figure>
       </div>
       <AssessmentRunner
         :assessment="quickAssessment"
@@ -186,7 +222,15 @@ function reset(): void {
       <article class="panel stat">
         <p class="muted">Reviews due</p>
         <p class="stat-number">{{ dueReviewSkillIds.length }}</p>
-        <RouterLink to="/review">View reviews →</RouterLink>
+        <button
+          v-if="dueReviewSkillIds.length"
+          class="text-action"
+          type="button"
+          @click="openReview()"
+        >
+          Go to review ↑
+        </button>
+        <p v-else class="muted">You’re caught up</p>
       </article>
       <article class="panel stat">
         <p class="muted">Goal path</p>
@@ -203,7 +247,7 @@ function reset(): void {
       <div>
         <div class="section-head">
           <h2>Courses</h2>
-          <span class="muted">Science demo</span>
+          <span class="muted">Programming demo</span>
         </div>
         <div class="panel">
           <article v-for="course in courses" :key="course.id" class="dashboard-row course-row">
@@ -239,7 +283,7 @@ function reset(): void {
               <p class="eyebrow">Review due</p>
               <strong>{{ getSkill(skillId)?.title }}</strong>
             </div>
-            <RouterLink class="ui-button" :to="`/review/${skillId}`">Review</RouterLink>
+            <button type="button" class="ui-button" @click="openReview(skillId)">Review ↑</button>
           </div>
           <div v-for="lesson in targetLessons" :key="lesson.id" class="dashboard-row">
             <div>
@@ -299,29 +343,55 @@ function reset(): void {
   align-items: center;
   gap: 12px;
 }
-.rotation-example {
-  width: 100%;
-  height: auto;
+.value-trace {
+  display: grid;
+  gap: 5px;
+  place-content: center;
+  background: var(--color-surface-strong);
+  border-radius: 12px;
+  text-align: center;
+  padding: 8px 4px;
+  color: var(--color-accent-strong);
 }
-.chair {
-  transform-origin: 50% 50%;
-  animation: chair-turn 2.8s ease-in-out 1 both;
+.value-trace div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: clamp(15px, 4vw, 26px);
+  font-weight: 680;
 }
-@keyframes chair-turn {
+.trace-arrow {
+  color: var(--color-text-muted);
+}
+.trace-result {
+  animation: trace-value 1.15s ease-out both;
+}
+@keyframes trace-value {
   0%,
-  19% {
-    transform: rotate(0deg);
+  40% {
+    opacity: 0.35;
+    transform: translateX(-4px);
   }
-  75%,
   100% {
-    transform: rotate(100deg);
+    opacity: 1;
+    transform: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .chair {
+  .trace-result {
     animation: none;
-    transform: rotate(35deg);
   }
+}
+.quick-intro p code {
+  color: var(--color-accent-strong);
+}
+.text-action {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--color-accent);
+  text-decoration: underline;
 }
 .quick-continue {
   justify-self: start;
@@ -436,53 +506,6 @@ function reset(): void {
   }
 }
 @media (max-width: 580px) {
-  .quick-start {
-    padding: clamp(17px, 3vw, 29px);
-    display: grid;
-    gap: 16px;
-    max-width: 760px;
-  }
-  .quick-start h2 {
-    font-size: clamp(24px, 3vw, 34px);
-    font-weight: 630;
-    margin: 6px 0;
-  }
-  .quick-start p {
-    max-width: 64ch;
-  }
-  .quick-intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(58px, 13vw, 105px);
-    align-items: center;
-    gap: 12px;
-  }
-  .rotation-example {
-    width: 100%;
-    height: auto;
-  }
-  .chair {
-    transform-origin: 50% 50%;
-    animation: chair-turn 2.8s ease-in-out 1 both;
-  }
-  @keyframes chair-turn {
-    0%,
-    19% {
-      transform: rotate(0deg);
-    }
-    75%,
-    100% {
-      transform: rotate(100deg);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .chair {
-      animation: none;
-      transform: rotate(35deg);
-    }
-  }
-  .quick-continue {
-    justify-self: start;
-  }
   .hero {
     display: grid;
   }

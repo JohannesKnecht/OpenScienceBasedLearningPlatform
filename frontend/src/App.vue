@@ -10,7 +10,6 @@ const destinations = [
     names: ['learn', 'lesson', 'lesson-legacy', 'practice', 'practice-legacy', 'diagnostic'],
   },
   { to: '/graph', title: 'Graph', icon: '◇', names: ['graph'] },
-  { to: '/review', title: 'Review', icon: '↻', names: ['review'] },
 ]
 </script>
 
@@ -46,7 +45,7 @@ const destinations = [
         </RouterLink>
       </nav>
       <footer class="sidebar-footer">
-        <strong>Science demo</strong>
+        <strong>Programming demo</strong>
         <span>Your progress stays in this browser.</span>
         <a href="https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform"
           >View project on GitHub ↗</a

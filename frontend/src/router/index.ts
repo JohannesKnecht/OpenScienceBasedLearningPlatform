@@ -2,7 +2,6 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import DiagnosticView from '../views/DiagnosticView.vue'
 import GraphView from '../views/GraphView.vue'
 import LearnOverviewView from '../views/LearnOverviewView.vue'
-import ReviewView from '../views/ReviewView.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -28,8 +27,10 @@ const router = createRouter({
     },
     {
       path: '/review/:skillId?',
-      name: 'review',
-      component: ReviewView,
+      redirect: (route) => ({
+        name: 'learn',
+        query: typeof route.params.skillId === 'string' ? { review: route.params.skillId } : {},
+      }),
     },
     {
       path: '/learn/:lessonSlug',

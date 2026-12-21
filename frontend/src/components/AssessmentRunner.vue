@@ -6,6 +6,7 @@ const props = defineProps<{
   assessment: Assessment
   submitLabel?: string
   successLabel?: string
+  singleAttempt?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -50,7 +51,7 @@ const hasAnswer = computed(() => Object.values(answers.value).some((answer) => a
 const correctCount = computed(() => Object.values(feedback.value).filter(Boolean).length)
 
 function submitAssessment(): void {
-  if (!hasAnswer.value) return
+  if (!hasAnswer.value || (props.singleAttempt && submitted.value)) return
   const nextFeedback: Record<string, boolean> = {}
   const itemResults: AssessmentRunResult['itemResults'] = []
 
@@ -91,7 +92,13 @@ function submitAssessment(): void {
 
       <div v-if="item.type === 'multiple-choice'" class="assessment-runner__options">
         <label v-for="option in item.options" :key="option" class="assessment-runner__option">
-          <input v-model="answers[item.id]" type="radio" :name="item.id" :value="option" />
+          <input
+            v-model="answers[item.id]"
+            type="radio"
+            :name="item.id"
+            :value="option"
+            :disabled="singleAttempt && submitted"
+          />
           <span>{{ option }}</span>
         </label>
       </div>
@@ -120,7 +127,7 @@ function submitAssessment(): void {
       <button
         type="button"
         class="assessment-runner__button"
-        :disabled="!hasAnswer"
+        :disabled="!hasAnswer || (singleAttempt && submitted)"
         @click="submitAssessment"
       >
         {{ submitLabel ?? 'Submit assessment' }}

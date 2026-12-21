@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import router from '../index'
 
 describe('router', () => {
@@ -26,9 +26,13 @@ describe('router', () => {
     expect(route?.name).toBe('diagnostic')
   })
 
-  it('has a review route at /review/:skillId?', () => {
-    const route = router.getRoutes().find((item) => item.path === '/review/:skillId?')
-    expect(route?.name).toBe('review')
+  it('redirects an old review link to Learn, not a separate page', async () => {
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    await router.push('/review/assignment')
+    await router.isReady()
+    scroll.mockRestore()
+    expect(router.currentRoute.value.name).toBe('learn')
+    expect(router.currentRoute.value.query.review).toBe('assignment')
   })
 
   it('has a lesson route with params', () => {
@@ -49,7 +53,9 @@ describe('router', () => {
   })
 
   it('keeps legacy practice routes with module params', () => {
-    const route = router.getRoutes().find((item) => item.path === '/practice/:moduleSlug/:lessonSlug')
+    const route = router
+      .getRoutes()
+      .find((item) => item.path === '/practice/:moduleSlug/:lessonSlug')
     expect(route?.name).toBe('practice-legacy')
   })
 })

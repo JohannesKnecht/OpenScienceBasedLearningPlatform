@@ -41,7 +41,7 @@ export interface LearningProgress {
   assessmentProgress: Record<string, AssessmentProgress>
 }
 
-const STORAGE_KEY = 'osblp-science-demo-progress-v1'
+const STORAGE_KEY = 'osblp-software-demo-progress-v1'
 
 const defaultProgress: LearningProgress = {
   xp: 0,
@@ -179,7 +179,6 @@ function markSkillMastered(skillId: string): void {
   if (!wasMastered) {
     addXp(xpConfig.events.skillMastery)
   }
-
 }
 
 function markSkillLearning(skillId: string): void {
@@ -236,7 +235,9 @@ initializeSkillRecords()
 
 export function useLearningProgress() {
   const entryAssessment = primaryEntryAssessment
-  const targetLessonIds = computed(() => progressState.targetLessonIds.filter((lessonId) => getLesson(lessonId)))
+  const targetLessonIds = computed(() =>
+    progressState.targetLessonIds.filter((lessonId) => getLesson(lessonId)),
+  )
   const targetLessons = computed(() =>
     targetLessonIds.value
       .map((lessonId) => getLesson(lessonId))
@@ -249,7 +250,9 @@ export function useLearningProgress() {
       .filter((lesson): lesson is NonNullable<typeof lesson> => lesson !== undefined),
   )
 
-  const masteredSkillCount = computed(() => allSkills.filter((skill) => isSkillMastered(skill.id)).length)
+  const masteredSkillCount = computed(
+    () => allSkills.filter((skill) => isSkillMastered(skill.id)).length,
+  )
 
   const completedLessonCount = computed(
     () => allLessons.filter((lesson) => getLessonState(lesson.id) === 'mastered').length,
@@ -260,7 +263,8 @@ export function useLearningProgress() {
   )
 
   const targetPathCompletedLessonCount = computed(
-    () => targetPathLessons.value.filter((lesson) => getLessonState(lesson.id) === 'mastered').length,
+    () =>
+      targetPathLessons.value.filter((lesson) => getLessonState(lesson.id) === 'mastered').length,
   )
 
   const targetPathTotalLessonCount = computed(() => targetPathLessons.value.length)
@@ -283,9 +287,7 @@ export function useLearningProgress() {
   })
 
   const dueReviewAssessments = computed(() =>
-    dueReviewSkillIds.value
-      .map((skillId) => getReviewAssessmentForSkill(skillId))
-      .filter(Boolean),
+    dueReviewSkillIds.value.map((skillId) => getReviewAssessmentForSkill(skillId)).filter(Boolean),
   )
 
   const continueLesson = computed(() => {
@@ -293,7 +295,9 @@ export function useLearningProgress() {
       return getLesson(progressState.lastLessonId) ?? null
     }
 
-    return allLessons.find((lesson) => getLessonState(lesson.id) === 'ready') ?? allLessons[0] ?? null
+    return (
+      allLessons.find((lesson) => getLessonState(lesson.id) === 'ready') ?? allLessons[0] ?? null
+    )
   })
 
   const nextRecommendedAction = computed(() => {
@@ -302,7 +306,7 @@ export function useLearningProgress() {
         type: 'review' as const,
         title: 'Review is due',
         description: `${dueReviewAssessments.value.length} skill review${dueReviewAssessments.value.length === 1 ? '' : 's'} are ready.`,
-        route: '/review',
+        route: '/learn',
       }
     }
 
@@ -310,7 +314,8 @@ export function useLearningProgress() {
       return {
         type: 'target' as const,
         title: 'Choose target lessons',
-        description: 'Pick one or more lesson nodes from the graph so the system can build a path toward them.',
+        description:
+          'Pick one or more lesson nodes from the graph so the system can build a path toward them.',
         route: '/graph',
       }
     }
@@ -342,7 +347,8 @@ export function useLearningProgress() {
       return {
         type: 'complete' as const,
         title: 'Target path completed',
-        description: 'All lessons required for the selected target nodes are mastered. Pick another target to continue.',
+        description:
+          'All lessons required for the selected target nodes are mastered. Pick another target to continue.',
         route: '/graph',
       }
     }
@@ -364,7 +370,8 @@ export function useLearningProgress() {
     return {
       type: 'complete' as const,
       title: 'All available lessons completed',
-      description: 'Keep reviews clear to retain the mastered skills, or add more lesson nodes to the curriculum.',
+      description:
+        'Keep reviews clear to retain the mastered skills, or add more lesson nodes to the curriculum.',
       route: '/learn',
     }
   })
@@ -379,7 +386,9 @@ export function useLearningProgress() {
   }
 
   function removeTargetLesson(lessonId: string): void {
-    progressState.targetLessonIds = progressState.targetLessonIds.filter((targetLessonId) => targetLessonId !== lessonId)
+    progressState.targetLessonIds = progressState.targetLessonIds.filter(
+      (targetLessonId) => targetLessonId !== lessonId,
+    )
     persist()
   }
 
