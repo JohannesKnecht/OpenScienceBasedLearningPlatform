@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { graphColumns, graphLayout, paintEdges, type GraphMode } from '../lib/graphLayout'
+import GraphNavigator from './GraphNavigator.vue'
+import SkillSymbol from './SkillSymbol.vue'
+import SubjectArt from './SubjectArt.vue'
 import type { LessonGraphEdge, LessonGraphNode } from '../content/catalog'
 import {
   FIT,
@@ -12,6 +16,7 @@ import {
 
 type Status = 'locked' | 'ready' | 'learning' | 'mastered'
 const props = defineProps<{
+  courseByModule: Map<string, { id: string; title: string }>
   nodes: LessonGraphNode[]
   edges: LessonGraphEdge[]
   statuses: Record<string, Status>
@@ -23,66 +28,16 @@ const props = defineProps<{
 const emit = defineEmits<{ select: [id: string] }>()
 
 const columns = ref(4)
-const spacing = computed(() => 100 / columns.value)
-const rows = computed(() => {
-  const levels = new Map<number, LessonGraphNode[]>()
-  for (const n of props.nodes) {
-    const row = levels.get(n.level) ?? []
-    row.push(n)
-    levels.set(n.level, row)
-  }
-  const lines: LessonGraphNode[][] = []
-  const parentX = new Map<string, number>()
-  for (const [, group] of [...levels.entries()].sort(([a], [b]) => a - b)) {
-    const centre = (n: LessonGraphNode) => {
-      const known = n.prerequisiteLessonIds.flatMap((id) =>
-        parentX.has(id) ? [parentX.get(id)!] : [],
-      )
-      return known.length ? known.reduce((a, b) => a + b, 0) / known.length : 50
-    }
-    const ordered = group.slice().sort((a, b) => centre(a) - centre(b) || a.order - b.order)
-    const rowCount = Math.ceil(ordered.length / columns.value)
-    const perRow = Math.ceil(ordered.length / rowCount)
-    for (let from = 0; from < ordered.length; from += perRow) {
-      const row = ordered.slice(from, from + perRow)
-      row.forEach((n, i) =>
-        parentX.set(n.lessonId, 50 + (i - (row.length - 1) / 2) * spacing.value),
-      )
-      lines.push(row)
-    }
-  }
-  return lines
-})
-const height = computed(() => Math.max(1, rows.value.length) * 100)
-const layout = computed(() =>
-  rows.value.flatMap((row, i) =>
-    row.map((node, column) => ({
-      ...node,
-      x: 50 + (column - (row.length - 1) / 2) * spacing.value,
-      y: i * 100 + 50,
-    })),
-  ),
-)
-const positions = computed(() => new Map(layout.value.map((node) => [node.lessonId, node])))
+const mode = ref<GraphMode>('Map')
 const path = computed(() => new Set(props.pathIds))
 const focus = computed(() => (props.focusIds ? new Set(props.focusIds) : null))
-const edges = computed(() =>
-  props.edges.flatMap((edge) => {
-    const from = positions.value.get(edge.fromLessonId),
-      to = positions.value.get(edge.toLessonId)
-    if (!from || !to) return []
-    const middle = (from.y + to.y) / 2
-    return [
-      {
-        id: edge.id,
-        d: `M ${from.x * 10} ${from.y} C ${from.x * 10} ${middle}, ${to.x * 10} ${middle}, ${to.x * 10} ${to.y}`,
-        highlighted: path.value.has(from.lessonId) && path.value.has(to.lessonId),
-        context:
-          !!focus.value && (!focus.value.has(from.lessonId) || !focus.value.has(to.lessonId)),
-      },
-    ]
-  }),
-)
+const graph = computed(() => graphLayout(props, mode.value, columns.value))
+const lines = computed(() => paintEdges(graph.value, props.selectedId, path.value, focus.value))
+function changeMode(next: GraphMode) {
+  if (mode.value === next) return
+  view.value = { ...FIT }
+  mode.value = next
+}
 const labels: Record<Status, string> = {
   locked: 'Locked',
   ready: 'Ready',
@@ -91,6 +46,7 @@ const labels: Record<Status, string> = {
 }
 
 const viewport = ref<HTMLElement>()
+const navigatorBar = ref<InstanceType<typeof GraphNavigator>>()
 const view = ref<View>({ ...FIT })
 type Gesture = { scroll: number; start: View; origin: Point; distance: number } | null
 let pinch: Gesture = null
@@ -242,11 +198,52 @@ function pick(id: string, e: MouseEvent): void {
   if (e.detail !== 0 && Date.now() < suppressUntil) return
   emit('select', id)
 }
+// The whole map occupies a single tab stop. Arrows move focus in its spatial
+// layout. Enter or Space inspects the focused lesson without trapping Tab.
+function navigate(e: KeyboardEvent, id: string) {
+  if (e.altKey || e.ctrlKey || e.metaKey) return
+  const nodes = graph.value.layout
+  const current = nodes.find((n) => n.lessonId === id)
+  if (!current) return
+  const vertical = e.key === 'ArrowUp' || e.key === 'ArrowDown'
+  const horizontal = e.key === 'ArrowLeft' || e.key === 'ArrowRight'
+  const direction = e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 1
+  let next
+  if (vertical || horizontal) {
+    const candidates = nodes.filter((n) =>
+      vertical
+        ? (n.y - current.y) * direction > 0
+        : n.y === current.y && (n.x - current.x) * direction > 0,
+    )
+    next = candidates.sort(
+      (a, b) =>
+        Math.abs(a.y - current.y) - Math.abs(b.y - current.y) ||
+        Math.abs(a.x - current.x) - Math.abs(b.x - current.x),
+    )[0]
+  } else if (e.key === 'Home') next = nodes[0]
+  else if (e.key === 'End') next = nodes[nodes.length - 1]
+  else return
+  e.preventDefault()
+  const el = viewport.value
+  if (!el || !next) return
+  const target = el.querySelectorAll<HTMLButtonElement>('.graph-node')[nodes.indexOf(next)]
+  target?.focus({ preventScroll: true })
+  if (target) reveal(target, el, false)
+}
 let observer: ResizeObserver | undefined
-function revealSelection() {
+function locate() {
+  fit()
+  nextTick(() => revealSelection(true))
+}
+defineExpose({ locate })
+
+function revealSelection(force = false) {
   const el = viewport.value
   const node = el?.querySelector<HTMLElement>('.graph-node[aria-pressed="true"]')
   if (!el || !node) return
+  reveal(node, el, force || mode.value !== 'Map')
+}
+function reveal(node: HTMLElement, el: HTMLElement, force: boolean) {
   const rect = node.getBoundingClientRect()
   const box = el.getBoundingClientRect()
   if (rect.left < box.left || rect.right > box.right)
@@ -254,15 +251,16 @@ function revealSelection() {
       { ...view.value, x: view.value.x + box.left + (box.width - rect.width) / 2 - rect.left },
       box,
     )
-  if (rect.top < box.top || rect.bottom > box.bottom)
+  if (force || rect.top < box.top || rect.bottom > box.bottom)
     el.scrollTop += rect.top - box.top - (box.height - rect.height) / 2
 }
-watch([() => props.selectedId, columns], revealSelection, { flush: 'post' })
+watch([() => props.selectedId, columns, mode], () => revealSelection(), { flush: 'post' })
 onMounted(() => {
   if (viewport.value && typeof ResizeObserver !== 'undefined') {
     observer = new ResizeObserver(([entry]) => {
       if (!entry) return
-      const count = Math.max(1, Math.min(4, Math.floor(entry.contentRect.width / 134)))
+      navigatorBar.value?.update()
+      const count = graphColumns(entry.contentRect.width)
       if (count !== columns.value) {
         view.value = { ...FIT }
         columns.value = count
@@ -282,9 +280,19 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="layout.length" class="graph-frame">
+  <div v-if="graph.layout.length" class="graph-frame">
     <div class="zoom-row">
-      <span class="zoom-hint">Scroll for more · Pinch to zoom</span>
+      <div class="map-mode" role="group" aria-label="Map view">
+        <button
+          v-for="name in ['Map', 'Connections', 'Path'] as const"
+          :key="name"
+          type="button"
+          :aria-pressed="mode === name"
+          @click="changeMode(name)"
+        >
+          {{ name }}
+        </button>
+      </div>
       <div class="zoom-controls" role="group" aria-label="Graph zoom">
         <button
           type="button"
@@ -311,9 +319,15 @@ onUnmounted(() => {
       ref="viewport"
       class="map-overview"
       role="group"
-      aria-label="Complete knowledge graph"
+      :aria-label="
+        mode === 'Connections'
+          ? 'Direct lesson connections'
+          : mode === 'Path'
+            ? 'Prerequisite path'
+            : 'Complete knowledge graph'
+      "
       :class="{ 'is-zoomed': view.scale > 1.01 }"
-      :style="{ '--graph-rows': rows.length }"
+      :style="{ '--graph-height': graph.height / 100 }"
       @touchstart="touchStart"
       @touchmove="touchMove"
       @touchend="gestureEnd"
@@ -332,29 +346,54 @@ onUnmounted(() => {
       >
         <svg
           class="map-arrows"
-          :viewBox="`0 0 1000 ${height}`"
+          :viewBox="`0 0 1000 ${graph.height}`"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
           <path
-            v-for="edge in edges"
+            v-for="edge in lines.edges"
             :key="edge.id"
             :d="edge.d"
             :data-edge-id="edge.id"
-            :class="{ 'on-path': edge.highlighted, 'context-edge': edge.context }"
+            :class="{
+              'on-path': edge.highlighted,
+              'context-edge': edge.context,
+              long: edge.long,
+            }"
             vector-effect="non-scaling-stroke"
           />
+          <!-- Shared rails must not draw pale dashes over the current selection. -->
+          <g v-if="lines.direct" class="selected-lines">
+            <path :d="lines.direct" vector-effect="non-scaling-stroke" />
+          </g>
         </svg>
+        <div
+          v-for="section in graph.headings"
+          :key="section.y"
+          class="section-label"
+          :class="{ landmark: section.course }"
+          :style="{ top: `${(100 * section.y) / graph.height}%` }"
+        >
+          <SubjectArt v-if="section.course" :subject="section.course" />
+          <span>
+            {{ section.title }}
+            <small v-if="section.course"
+              >{{ section.ids.filter((id) => statuses[id] === 'mastered').length }} /
+              {{ section.ids.length }} mastered</small
+            >
+          </span>
+        </div>
         <button
-          v-for="node in layout"
+          v-for="node in graph.layout"
           :key="node.lessonId"
           type="button"
           class="graph-node"
           :data-lesson-id="node.lessonId"
+          :data-subject="courseByModule.get(node.moduleId)?.id"
           :style="{
             left: `${node.x}%`,
-            top: `${(100 * node.y) / height}%`,
-            '--hit-width': spacing * 0.88 + '%',
+            top: `${(100 * node.y) / graph.height}%`,
+            '--hit-width': graph.hitWidth + '%',
           }"
           :class="[
             `status-${statuses[node.lessonId] ?? 'locked'}`,
@@ -367,64 +406,139 @@ onUnmounted(() => {
           ]"
           :aria-pressed="node.lessonId === selectedId"
           :aria-label="`${node.title}, ${labels[statuses[node.lessonId] ?? 'locked']}${targetIds.includes(node.lessonId) ? ', goal' : ''}`"
+          :tabindex="node.lessonId === selectedId ? 0 : -1"
+          @keydown="navigate($event, node.lessonId)"
           @click="pick(node.lessonId, $event)"
         >
+          <span class="marker" aria-hidden="true">
+            <svg
+              v-if="graph.incoming.has(node.lessonId)"
+              class="arrow-tip"
+              width="12"
+              height="8"
+              viewBox="0 0 12 8"
+            >
+              <path
+                d="M1 1L6 6 11 1"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                fill="none"
+              />
+            </svg>
+            <SkillSymbol :id="node.lessonId" />
+            <svg
+              class="badge"
+              viewBox="0 0 18 18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path v-if="targetIds.includes(node.lessonId)" d="M5 14V4h8l-2 3 2 3H5" />
+              <path v-else-if="statuses[node.lessonId] === 'mastered'" d="m4 9 3 3 7-7" />
+              <path
+                v-else-if="statuses[node.lessonId] === 'ready'"
+                fill="currentColor"
+                d="M7 5l6 4-6 4z"
+              />
+              <path
+                v-else-if="statuses[node.lessonId] === 'learning'"
+                d="M9 4a5 5 0 1 1-5 5m5-4v4l3 2"
+              />
+              <path v-else d="M5 8h8v6H5zm1.5 0V6a2.5 2.5 0 0 1 5 0v2" />
+            </svg>
+          </span>
           <span class="compact-name">{{ node.shortTitle ?? node.title }}</span>
           <span class="full-name">{{ node.title }}</span>
         </button>
       </div>
     </div>
+    <GraphNavigator
+      v-if="mode !== 'Connections' && graph.height > 550 && viewport"
+      ref="navigatorBar"
+      :viewport="viewport"
+      :scale="view.scale"
+      :selected-id="selectedId"
+      :graph="graph"
+      :path="path"
+      :statuses="statuses"
+    />
   </div>
 </template>
 
 <style scoped>
 .graph-frame {
   display: grid;
-  gap: 4px;
   min-width: 0;
 }
-.zoom-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-.zoom-hint {
-  font-size: 12px;
-  color: var(--color-text-soft);
-}
+.zoom-row,
+.map-mode,
 .zoom-controls {
   display: flex;
+  align-items: center;
+}
+.zoom-row {
+  padding: 9px 12px;
+  justify-content: space-between;
   gap: 4px;
+  flex-wrap: wrap;
+}
+.map-mode {
+  padding: 3px;
+  border-radius: 13px;
+  background: #edf3ee;
+}
+.zoom-row button {
+  min-height: 40px;
+  padding: 4px 11px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-accent-strong);
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+}
+.zoom-row button:hover:not(:disabled) {
+  background: #e2f5eb;
+}
+.zoom-row button[aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 5px #143f3320;
 }
 .zoom-controls button {
-  min-width: 38px;
-  min-height: 40px;
-  padding: 3px 7px;
-  color: var(--color-accent-strong);
-  background: white;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 690;
-  cursor: pointer;
+  min-width: 40px;
+  font-size: 18px;
+}
+.zoom-controls button:last-child {
+  font-size: 13px;
+  padding: 0 6px;
 }
 .zoom-controls button:disabled {
-  opacity: 0.48;
+  opacity: 0.42;
   cursor: default;
 }
 .map-overview {
   position: relative;
   width: 100%;
   min-width: 0;
-  height: clamp(310px, calc(var(--graph-rows) * 2.65rem), 52svh);
-  border: 1px solid #dfe9df;
-  border-radius: 15px;
-  background: #f7faf6;
+  height: clamp(240px, calc(var(--graph-height) * 8.5rem), min(45svh, 560px));
+  background-color: #f7faf4;
+  background-image:
+    url(../assets/contours.svg), radial-gradient(ellipse at 92% 10%, #f8f7dfb0, transparent 50%),
+    radial-gradient(ellipse at 5% 85%, #def1ed, transparent 55%);
+  background-size:
+    100% auto,
+    cover,
+    cover;
+  border-block: 1px solid #e3ebe5;
   overflow-x: hidden;
   overflow-y: auto;
   overflow-anchor: none;
   touch-action: pan-y;
+  scrollbar-color: #aac3b6 transparent;
+  scrollbar-width: thin;
 }
 .map-overview.is-zoomed {
   touch-action: none;
@@ -433,7 +547,7 @@ onUnmounted(() => {
 .map-stage {
   position: absolute;
   inset: 0 0 auto;
-  height: max(100%, calc(var(--graph-rows) * 4.75rem));
+  height: calc(var(--graph-height) * 8.5rem);
   transform-origin: 0 0;
   user-select: none;
 }
@@ -444,75 +558,251 @@ onUnmounted(() => {
   height: 100%;
   pointer-events: none;
 }
-.map-arrows > path {
+.map-arrows path {
   fill: none;
-  stroke: #a0b6a4;
-  stroke-width: 1.05px;
+  stroke: #8daba0;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
+.map-arrows > path.long,
 .map-arrows > path.context-edge {
-  stroke: #cfd9cf;
-  stroke-dasharray: 2 3;
+  stroke: #c5d6cd;
+  stroke-width: 1px;
+  stroke-dasharray: 3 3;
 }
 .map-arrows > path.on-path {
-  stroke: #377253;
-  stroke-width: 1.9px;
+  stroke: #78b296;
+  stroke-width: 1.8px;
+  stroke-dasharray: none;
 }
-.graph-node {
+.map-arrows .selected-lines path {
+  stroke: #17644e;
+  stroke-width: 2.6px;
+  stroke-dasharray: none;
+}
+
+.section-label {
   position: absolute;
-  display: grid;
-  place-items: center;
+  left: 50%;
   transform: translate(-50%, -50%);
-  width: min(172px, var(--hit-width));
-  height: 3.25rem;
-  padding: 2px 3px;
-  border: 1px solid #92ae96;
-  border-radius: 7px;
-  background: #fff;
-  color: #233b2c;
+  background: #edf3e6;
+  padding: 5px 13px;
+  border-radius: 30px;
+  width: max-content;
+  max-width: 94%;
   text-align: center;
-  font-size: 0.8125rem;
-  line-height: 1.15;
-  font-weight: 680;
-  overflow-wrap: anywhere;
-  cursor: pointer;
+  line-height: 1.16;
+  font-size: 0.73rem;
+  font-weight: 750;
+  color: #426256;
 }
-.graph-node.status-ready,
-.graph-node.status-learning {
-  background: #e4f0e2;
-  border-color: #81a089;
+.landmark {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 10px 22px 10px 14px;
+  border: 1px solid #dae7db;
+  background: #ffffffee;
+  color: #193e35;
+  border-radius: 21px;
+  box-shadow: 0 4px 12px #19433609;
+  text-align: left;
+  font-size: 0.92rem;
+  max-width: 90%;
+  line-height: 1.28;
 }
-.graph-node.status-mastered {
-  background: #d0e7d5;
-  border-color: #528361;
+.landmark svg {
+  width: 3.75rem;
+  flex: none;
 }
-.graph-node.context-node {
-  border-style: dashed;
-  border-color: #bacabb;
-  background: #f2f6f0;
-  color: #627366;
+.landmark small {
+  display: block;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: #537064;
+  margin-top: 3px;
 }
-.graph-node.is-goal {
-  outline: 1.5px dashed #52745c;
-  outline-offset: 2px;
+.arrow-tip {
+  position: absolute;
+  top: -0.93rem;
+  left: calc(50% - 6px);
+  color: #89a59a;
 }
-.graph-node:hover,
-.graph-node[aria-pressed='true'] {
-  z-index: 1;
-  background: #29563f;
-  border-color: #29563f;
-  color: white;
+.on-path .arrow-tip {
+  color: #398366;
 }
-@media (min-width: 1000px) {
-  .map-overview {
-    height: min(calc(var(--graph-rows) * 3.75rem), 64svh);
+@media (max-width: 480px) {
+  .landmark {
+    font-size: 0.79rem;
+    padding: 8px 13px;
+    gap: 9px;
+  }
+  .landmark svg {
+    width: 2.8rem;
   }
 }
-.graph-node span {
+.graph-node {
+  --ink: #075b48;
+  --paper: #d3f4dc;
+  --state: #6a7d75;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  transform: translate(-50%, -50%);
+  width: min(185px, var(--hit-width));
+  height: 5.5rem;
+  padding: 0;
+  background: transparent;
+  color: #344944;
+  border: none;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 0.81rem;
+  line-height: 1.24;
+  font-weight: 660;
+  overflow-wrap: anywhere;
+}
+.graph-node[data-subject='computer-science'] {
+  --ink: #534997;
+  --paper: #e6e2fc;
+}
+.graph-node[data-subject='calculus'] {
+  --ink: #5944aa;
+  --paper: #eae5ff;
+}
+.graph-node[data-subject='discrete'] {
+  --ink: #066073;
+  --paper: #c9eff5;
+}
+.graph-node[data-subject='linear-algebra'] {
+  --ink: #175799;
+  --paper: #deedff;
+}
+.graph-node[data-subject='chemistry'] {
+  --ink: #a44016;
+  --paper: #ffe3cb;
+}
+.graph-node[data-subject='biology'] {
+  --ink: #35622b;
+  --paper: #d7f2be;
+}
+.graph-node[data-subject='medicine'] {
+  --ink: #9d2147;
+  --paper: #ffdce3;
+}
+.graph-node[data-subject='anatomy'] {
+  --ink: #9b3b34;
+  --paper: #ffe5df;
+}
+.graph-node[data-subject='measurement'] {
+  --ink: #185b58;
+  --paper: #c9eee4;
+}
+.graph-node[data-subject='engineering-math'] {
+  --ink: #9f471c;
+  --paper: #ffead8;
+}
+.graph-node[data-subject='physics-1'] {
+  --ink: #245b96;
+  --paper: #daeefe;
+}
+.graph-node[data-subject='physics-2'] {
+  --ink: #9a3459;
+  --paper: #ffe0e8;
+}
+.graph-node[data-subject='electrical-engineering'] {
+  --ink: #825516;
+  --paper: #ffefb6;
+}
+.marker {
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid #fff;
+  box-shadow:
+    0 0 0 1px #b6ccc2,
+    0 3px 4px #26453417;
+  margin-bottom: 0.48rem;
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
+}
+.badge {
+  position: absolute;
+  right: -0.35rem;
+  bottom: -0.2rem;
+  width: 1.24rem;
+  height: 1.24rem;
+  border-radius: 50%;
+  color: white;
+  background: var(--state);
+  border: 1.5px solid white;
+}
+.status-ready {
+  --state: #16834b;
+}
+.status-learning {
+  --state: #bd5b10;
+}
+.status-mastered {
+  --state: #075541;
+}
+.is-goal .badge {
+  background: #c85e14;
+}
+.graph-node.status-mastered .marker {
+  box-shadow: 0 0 0 2px #075541;
+}
+.graph-node.context-node:not(.on-path) .marker {
+  background: #f3f5f2;
+  color: #536462;
+  box-shadow: 0 0 0 1px #ccd7d3;
+}
+.graph-node.on-path:not([aria-pressed='true']) .marker {
+  box-shadow: 0 0 0 2px #67ab92;
+}
+.graph-node[aria-pressed='true'] {
+  z-index: 1;
+  color: #0a4738;
+  font-weight: 800;
+}
+.graph-node:focus-visible {
+  outline: 2px solid #24684c;
+  outline-offset: 0;
+}
+.graph-node[aria-pressed='true'] .marker {
+  background: #104d40;
+  color: #dcffa6;
+  border-color: #104d40;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #388a70,
+    0 5px 13px #3165503d;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .graph-node:hover .marker {
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 3px #348166,
+      0 5px 10px #0e4b3428;
+  }
+}
+.compact-name,
+.full-name {
+  max-width: 100%;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  max-width: 100%;
+  text-wrap: balance;
 }
 .graph-node .full-name,
 .show-full-titles .compact-name {
@@ -520,6 +810,38 @@ onUnmounted(() => {
 }
 .show-full-titles .full-name {
   display: -webkit-box;
-  font-size: 0.88em;
+  font-size: 0.92em;
+}
+@media (min-width: 1001px) {
+  .map-overview {
+    height: clamp(240px, calc(var(--graph-height) * 8.5rem), min(60svh, 740px));
+  }
+}
+@media (max-width: 490px) {
+  .zoom-row {
+    padding: 7px;
+  }
+  .zoom-row button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .zoom-controls button {
+    min-width: 32px;
+    font-size: 17px;
+  }
+}
+@media (max-width: 350px) {
+  .zoom-row {
+    padding: 6px 3px;
+  }
+  .zoom-row button {
+    padding-inline: 4px;
+  }
+  .zoom-controls button {
+    min-width: 29px;
+  }
+  .graph-node {
+    font-size: 0.77rem;
+  }
 }
 </style>

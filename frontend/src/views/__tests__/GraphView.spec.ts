@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import GraphView from '../GraphView.vue'
+import { graphColumns, graphLayout, paintEdges } from '../../lib/graphLayout'
 import {
   allCourses,
   getLessonGraphPathLessonIds,
@@ -30,7 +31,7 @@ describe('unified graph', () => {
 
   it('keeps the same nodes, coordinates and edges when course focus changes', async () => {
     const view = await open('/graph')
-    const group = view.get('.graph-scope')
+    const group = view.get('select[aria-label="Course focus"]')
     const board = view.get('.map-overview').element
     const nodeLayout = () =>
       view
@@ -40,7 +41,7 @@ describe('unified graph', () => {
       view
         .findAll('.map-arrows > path')
         .map((edge) => [edge.attributes('data-edge-id'), edge.attributes('d')])
-    expect(group.get('button').attributes('aria-pressed')).toBe('true')
+    expect((group.element as HTMLSelectElement).value).toBe('')
     expect(view.findAll('.context-node')).toHaveLength(0)
     const nodes = nodeLayout()
     const edges = edgeLayout()
@@ -60,7 +61,7 @@ describe('unified graph', () => {
     }
 
     for (const course of allCourses) {
-      await group.get(`button[aria-label="${course.title}"]`).trigger('click')
+      await group.setValue(course.id)
       expect(view.get('.map-overview').element).toBe(board)
       expect(nodeLayout()).toEqual(nodes)
       expect(edgeLayout()).toEqual(edges)
@@ -75,7 +76,7 @@ describe('unified graph', () => {
       ).toEqual(focus.slice().sort())
     }
 
-    await group.get('button').trigger('click')
+    await group.setValue('')
     expect(view.findAll('.context-node')).toHaveLength(0)
     view.unmount()
   })
@@ -109,6 +110,109 @@ describe('unified graph', () => {
     expect(view.findAll('.path-steps li')).toHaveLength(path.length)
     await buttons[0]!.trigger('click')
     expect(view.get('#selected-lesson').text()).toBe(inputs[0]!.title)
+    view.unmount()
+  })
+
+  it('isolates direct connections, follows a dependency and restores the complete map', async () => {
+    const view = await open('/graph?lesson=ee-divider')
+    const [map, connections] = view.findAll('.map-mode button')
+    await connections!.trigger('click')
+    const directEdges = lessonGraphEdges.filter(
+      (e) => e.fromLessonId === 'ee-divider' || e.toLessonId === 'ee-divider',
+    )
+    expect(view.findAll('.map-arrows > path').map((e) => e.attributes('data-edge-id'))).toEqual(
+      directEdges.map((e) => e.id),
+    )
+    expect(view.findAll('.graph-node')).toHaveLength(directEdges.length + 1)
+    await view.get('[data-lesson-id="ee-resistor"]').trigger('click')
+    expect(view.get('#selected-lesson').text()).toBe('Resistor conventions')
+    expect(view.find('[data-lesson-id="ee-loop"]').exists()).toBe(false)
+    await map!.trigger('click')
+    expect(view.findAll('.graph-node')).toHaveLength(lessonGraphNodes.length)
+    expect(view.get('[data-lesson-id="ee-resistor"]').attributes('aria-pressed')).toBe('true')
+    view.unmount()
+  })
+
+  it('shows only the upstream path across subjects and recalculates it when stepping back', async () => {
+    const view = await open('/graph?course=electrical-engineering&lesson=ee-rc')
+    const pathButton = view.findAll('.map-mode button').find((button) => button.text() === 'Path')!
+    await pathButton.trigger('click')
+    const ids = () =>
+      view
+        .findAll('.graph-node')
+        .map((node) => node.attributes('data-lesson-id'))
+        .sort()
+    expect(ids()).toEqual(getLessonGraphPathLessonIds(['ee-rc']).sort())
+    expect(ids()).toContain('eng-decay')
+    expect(ids()).toContain('ap-work')
+    expect(ids()).toContain('em-cap')
+    expect(ids()).not.toContain('ee-filter')
+    expect(view.get('.map-overview').attributes('aria-label')).toBe('Prerequisite path')
+    await view.get('[data-lesson-id="eng-decay"]').trigger('click')
+    const upstream = getLessonGraphPathLessonIds(['eng-decay'])
+    expect(ids()).toEqual(upstream.slice().sort())
+    expect(ids()).toContain('eng-rate')
+    expect(ids()).not.toContain('ee-rc')
+    const links = lessonGraphEdges.filter(
+      (e) => upstream.includes(e.fromLessonId) && upstream.includes(e.toLessonId),
+    )
+    expect(view.findAll('.map-arrows > path')).toHaveLength(links.length)
+    expect(view.get('.map-arrows > :last-child').classes()).toContain('selected-lines')
+    view.unmount()
+  })
+
+  it.each([248, 282, 352, 390, 430])('keeps graph markers separated on a %i px board', (width) => {
+    const selectedId = 'ee-resistor'
+    const pathIds = getLessonGraphPathLessonIds([selectedId])
+    const courseByModule = new Map(
+      allCourses.flatMap((course) => course.moduleIds.map((id) => [id, course] as const)),
+    )
+    const source = {
+      nodes: lessonGraphNodes,
+      edges: lessonGraphEdges,
+      courseByModule,
+      selectedId,
+      pathIds,
+    }
+    for (const mode of ['Map', 'Connections', 'Path'] as const) {
+      const graph = graphLayout(source, mode, graphColumns(width))
+      const half = graph.hitWidth / 2
+      const previous = new Map<number, number>()
+      const positions = new Map(graph.layout.map((node) => [node.lessonId, node]))
+      for (const node of graph.layout) {
+        expect(node.x - half).toBeGreaterThanOrEqual(previous.get(node.y) ?? 0)
+        expect(node.x + half).toBeLessThanOrEqual(100)
+        expect(node.y).toBeGreaterThanOrEqual(50)
+        expect(node.y + 50).toBeLessThanOrEqual(graph.height)
+        previous.set(node.y, node.x + half)
+      }
+      const rows = [...previous.keys()]
+      expect(rows.slice(1).every((y, i) => y - rows[i]! >= 100)).toBe(true)
+      const paint = paintEdges(graph, selectedId, new Set(pathIds), null)
+      for (const edge of graph.edges) {
+        expect(positions.get(edge.fromLessonId)!.y).toBeLessThan(positions.get(edge.toLessonId)!.y)
+        expect(edge.d).not.toMatch(/NaN|Infinity|undefined/)
+      }
+      const incident = graph.edges.filter((edge) =>
+        [edge.fromLessonId, edge.toLessonId].includes(selectedId),
+      )
+      expect(paint.direct).toEqual(incident.map((edge) => edge.d).join(' '))
+    }
+  })
+
+  it('searches a course and its prerequisites and updates path progress', async () => {
+    const view = await open('/graph?course=electrical-engineering')
+    const search = view.get('input[type="search"]')
+    await search.setValue('program')
+    expect(view.findAll('.index-node')).toHaveLength(0)
+    await search.setValue('Exponential relaxation')
+    await search.trigger('keydown.enter')
+    expect(view.get('[data-lesson-id="eng-decay"]').attributes('aria-pressed')).toBe('true')
+    expect(view.get('#path-progress').attributes('max')).toBe(
+      String(getLessonGraphPathLessonIds(['eng-decay']).length),
+    )
+    await view.get('select[aria-label="Course focus"]').setValue('electrical-engineering')
+    expect(view.get('#selected-lesson').text()).toBe('Resistor conventions')
     view.unmount()
   })
 

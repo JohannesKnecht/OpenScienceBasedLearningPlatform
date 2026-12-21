@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import LessonGraphCanvas from '../components/LessonGraphCanvas.vue'
 import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
 
@@ -17,11 +17,68 @@ const {
 } = catalog
 
 const route = useRoute()
+const router = useRouter()
+const panel = ref<HTMLElement>()
 const { getLessonState, isLessonUnlocked, isTargetLesson, setLearningGoal } = useLearningProgress()
 const courseId = ref('')
 const lessonId = ref('')
 const query = ref('')
+const finder = ref<HTMLDetailsElement>()
+const search = ref<HTMLInputElement>()
+const overlay = ref<HTMLDialogElement>()
+const expanded = ref(false)
+const canvas = ref<InstanceType<typeof LessonGraphCanvas>>()
+async function expandMap() {
+  expanded.value = true
+  await nextTick()
+  overlay.value?.showModal()
+  canvas.value?.locate()
+}
+function restoreMap() {
+  expanded.value = false
+  nextTick(() => canvas.value?.locate())
+}
+const courseByModule = new Map(
+  allCourses.flatMap((course) => course.moduleIds.map((module) => [module, course] as const)),
+)
 
+function toggleFinder() {
+  if (finder.value?.open) search.value?.focus()
+  else query.value = ''
+}
+function dismissFinder(event: Event) {
+  if (finder.value?.open && event.target instanceof Node && !finder.value.contains(event.target))
+    finder.value.open = false
+}
+onMounted(() => {
+  document.addEventListener('pointerdown', dismissFinder)
+  document.addEventListener('focusin', dismissFinder)
+})
+onUnmounted(() => {
+  document.removeEventListener('pointerdown', dismissFinder)
+  document.removeEventListener('focusin', dismissFinder)
+})
+function escapeFinder(e: KeyboardEvent) {
+  if (!finder.value?.open) return
+  e.preventDefault()
+  closeFinder()
+}
+function closeFinder() {
+  if (!finder.value) return
+  finder.value.open = false
+  finder.value.querySelector('summary')?.focus()
+}
+// Keep the selected skill linkable. Browser Back retraces a chain of
+// prerequisites without modifying the learner's goal or leaving the map.
+function inspect(id: string) {
+  lessonId.value = id
+  void router.push({ name: 'graph', query: { course: courseId.value || undefined, lesson: id } })
+}
+function chooseResult(id: string) {
+  inspect(id)
+  nextTick(() => canvas.value?.locate())
+  closeFinder()
+}
 const courseLessons = computed(() => getOrderedCourseLessons(courseId.value))
 const focusIds = computed(() =>
   courseId.value
@@ -35,7 +92,10 @@ const selectedCourseName = computed(() => {
 })
 const filterSummary = computed(() =>
   focusIds.value
-    ? `${courseLessons.value.length} course lessons · ${focusIds.value.length - courseLessons.value.length} prerequisites from other courses`
+    ? `${courseLessons.value.length} lessons` +
+      (focusIds.value.length > courseLessons.value.length
+        ? ` · ${focusIds.value.length - courseLessons.value.length} shared prerequisites`
+        : '')
     : `${lessonGraphNodes.length} lessons across ${allCourses.length} courses`,
 )
 const visibleLessons = computed(() => {
@@ -55,7 +115,8 @@ watch(
   ({ course, lesson }) => {
     courseId.value = allCourses.find((item) => item.id === course)?.id ?? ''
     const validLesson = typeof lesson === 'string' ? getLesson(lesson) : undefined
-    lessonId.value = validLesson?.id ?? firstLesson()
+    lessonId.value =
+      validLesson?.id ?? (courseId.value ? firstLesson() : (targetIds.value[0] ?? firstLesson()))
     query.value = ''
   },
   { immediate: true },
@@ -65,6 +126,10 @@ function firstLesson(): string {
   return courseLessons.value[0]?.id ?? lessonGraphNodes[0]?.lessonId ?? ''
 }
 
+watch(lessonId, () => {
+  if (panel.value) panel.value.scrollTop = 0
+  if (expanded.value && overlay.value) overlay.value.scrollTop = 0
+})
 const statuses = computed(() =>
   Object.fromEntries(
     lessonGraphNodes.map((node) => [node.lessonId, getLessonState(node.lessonId)]),
@@ -82,407 +147,779 @@ const path = computed(() =>
     return lesson ? [lesson] : []
   }),
 )
+const masteredSteps = computed(
+  () => path.value.filter((step) => getLessonState(step.id) === 'mastered').length,
+)
 const directPrerequisites = computed(() => getLessonGraphPredecessors(lessonId.value))
 const dependentNodes = computed(() =>
   lessonGraphNodes.filter((node) => node.prerequisiteLessonIds.includes(lessonId.value)),
 )
 function changeCourse(id: string): void {
   courseId.value = id
-  if (focusIds.value && !focusIds.value.includes(lessonId.value)) lessonId.value = firstLesson()
+  inspect(firstLesson())
+  nextTick(() => canvas.value?.locate())
   query.value = ''
 }
 </script>
 
 <template>
-  <div class="graph-page">
-    <header class="graph-heading">
-      <div>
-        <h1 class="page-title">Knowledge graph</h1>
-        <p class="muted">Tap a lesson to see its prerequisites.</p>
-      </div>
-      <span class="graph-count">{{ lessonGraphNodes.length }} lessons</span>
-    </header>
-    <div class="graph-scope" role="group" aria-label="Course focus">
-      <button type="button" :aria-pressed="!courseId" @click="changeCourse('')">All courses</button>
-      <button
-        v-for="course in allCourses"
-        :key="course.id"
-        type="button"
-        :aria-label="course.title"
-        :aria-pressed="courseId === course.id"
-        @click="changeCourse(course.id)"
-      >
-        {{ course.title }}
-      </button>
-      <RouterLink
-        v-if="courseId && courseLessons.length"
-        class="ui-button"
-        to="/learn"
-        @click="setLearningGoal(courseLessons.map((lesson) => lesson.id))"
-        >Set course as goal</RouterLink
-      >
-      <p class="sr-only" aria-live="polite">{{ filterSummary }}</p>
-    </div>
-
-    <div class="graph-layout">
-      <section class="graph-map" aria-label="Shared lesson map">
-        <LessonGraphCanvas
-          :nodes="lessonGraphNodes"
-          :edges="lessonGraphEdges"
-          :statuses="statuses"
-          :selected-id="lessonId"
-          :path-ids="path.map((lesson) => lesson.id)"
-          :target-ids="targetIds"
-          :focus-ids="focusIds"
-          @select="lessonId = $event"
-        />
-        <p class="map-legend muted">
-          <span><i class="legend-ready"></i>Ready</span>
-          <span><i class="legend-locked"></i>Locked</span>
-          <span><i class="legend-mastered"></i>Mastered</span>
-        </p>
-      </section>
-
-      <section
-        v-if="selected"
-        class="panel path-panel"
-        aria-labelledby="selected-lesson"
-        tabindex="-1"
-      >
-        <div aria-live="polite">
-          <p class="eyebrow">
-            {{ statusLabels[getLessonState(selected.id)] }} · {{ selected.estimatedMinutes }} min
-          </p>
-          <h2 id="selected-lesson">{{ selected.title }}</h2>
-          <p v-if="selectedCourseName" class="selected-course muted">{{ selectedCourseName }}</p>
-          <p class="muted">{{ selected.summary }}</p>
+  <dialog
+    ref="overlay"
+    class="expanded-map"
+    aria-label="Expanded knowledge graph"
+    @close="restoreMap"
+  ></dialog>
+  <Teleport :to="overlay ?? 'body'" :disabled="!expanded">
+    <div class="graph-page" :class="{ expanded }">
+      <header class="graph-heading">
+        <div>
+          <h1 class="page-title">Knowledge graph</h1>
+          <p class="muted" aria-live="polite">{{ filterSummary }}</p>
         </div>
-        <div class="path-actions">
-          <RouterLink class="ui-button primary" to="/learn" @click="setLearningGoal([selected.id])"
-            >Set as goal</RouterLink
+        <label class="graph-scope">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-          <RouterLink
-            v-if="isTargetLesson(selected.id)"
-            class="ui-button"
-            to="/learn"
-            @click="setLearningGoal([])"
-            >Clear goal</RouterLink
+            <path d="M3 7l9-4 9 4-9 4zm0 5 9 4 9-4M3 17l9 4 9-4" />
+          </svg>
+          <select
+            aria-label="Course focus"
+            :value="courseId"
+            @change="changeCourse(($event.target as HTMLSelectElement).value)"
           >
-        </div>
-        <div class="dependency-summary">
-          <div>
-            <h3>Direct prerequisites</h3>
-            <p v-if="!directPrerequisites.length" class="muted">No earlier skills required.</p>
-            <ul v-else class="dependency-list" aria-label="Direct prerequisites">
-              <li v-for="node in directPrerequisites" :key="node.lessonId">
-                <button type="button" class="dependency-node" @click="lessonId = node.lessonId">
-                  {{ node.shortTitle ?? node.title }}
-                </button>
-              </li>
-            </ul>
-          </div>
-          <div v-if="dependentNodes.length">
-            <h3>Used directly by</h3>
-            <ul class="dependency-list" aria-label="Lessons using this skill directly">
-              <li v-for="node in dependentNodes" :key="node.lessonId">
-                <button type="button" class="dependency-node" @click="lessonId = node.lessonId">
-                  {{ node.shortTitle ?? node.title }}
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <details class="path-detail" :key="selected.id" :open="!isLessonUnlocked(selected.id)">
-          <summary>
-            Full learning path
-            <span v-if="path.length > 1">· {{ path.length - 1 }} earlier skills</span>
+            <option value="">All courses</option>
+            <option v-for="course in allCourses" :key="course.id" :value="course.id">
+              {{ course.title }}
+            </option>
+          </select>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m5 8 5 5 5-5" />
+          </svg>
+        </label>
+        <details
+          class="lesson-index"
+          ref="finder"
+          @toggle="toggleFinder"
+          @keydown.esc="escapeFinder"
+        >
+          <summary aria-label="Find a lesson">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="M15 15l6 6" />
+            </svg>
+            <span>Search</span>
           </summary>
-          <ol class="path-steps">
-            <li v-for="(step, index) in path" :key="step.id">
-              <span class="step-badge" aria-hidden="true">{{
-                getLessonState(step.id) === 'mastered' ? '✓' : index + 1
-              }}</span>
+          <div class="search-panel panel">
+            <input
+              ref="search"
+              v-model="query"
+              type="search"
+              aria-label="Search lesson titles"
+              placeholder="Find a lesson"
+              @keydown.enter.prevent="visibleLessons[0] && chooseResult(visibleLessons[0].id)"
+            />
+            <div class="search-results">
+              <p v-if="!visibleLessons.length" class="muted">No matching lessons.</p>
               <button
+                v-for="lesson in visibleLessons"
+                :key="lesson.id"
                 type="button"
-                :aria-pressed="step.id === selected.id"
-                @click="lessonId = step.id"
+                class="index-node"
+                :aria-pressed="lessonId === lesson.id"
+                @click="chooseResult(lesson.id)"
               >
-                {{ step.title }}
+                <strong>{{ lesson.title }}</strong>
+                <small>{{ statusLabels[getLessonState(lesson.id)] }}</small>
               </button>
-              <small>{{ statusLabels[getLessonState(step.id)] }}</small>
-            </li>
-          </ol>
+            </div>
+          </div>
         </details>
-      </section>
-    </div>
+        <button
+          class="expand"
+          type="button"
+          :aria-label="expanded ? 'Exit full screen' : 'Expand graph'"
+          :title="expanded ? 'Exit full screen' : 'Expand graph'"
+          @click="expanded ? overlay?.close() : expandMap()"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path
+              :d="
+                expanded
+                  ? 'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6'
+                  : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6'
+              "
+            />
+          </svg>
+        </button>
+      </header>
+      <div class="graph-layout">
+        <section class="graph-map panel" aria-label="Shared lesson map">
+          <LessonGraphCanvas
+            ref="canvas"
+            :nodes="lessonGraphNodes"
+            :course-by-module="courseByModule"
+            :edges="lessonGraphEdges"
+            :statuses="statuses"
+            :selected-id="lessonId"
+            :path-ids="path.map((lesson) => lesson.id)"
+            :target-ids="targetIds"
+            :focus-ids="focusIds"
+            @select="inspect"
+          />
+          <p class="map-legend muted">
+            <button
+              type="button"
+              class="locate"
+              aria-label="Centre selected lesson"
+              @click="canvas?.locate()"
+              title="Centre selected lesson"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="7" />
+                <path d="M12 2v5m0 10v5M2 12h5m10 0h5" />
+                <circle cx="12" cy="12" r="1" />
+              </svg>
+            </button>
+            <span><i class="legend-ready"></i>Ready</span>
+            <span v-if="Object.values(statuses).includes('learning')"
+              ><i class="legend-learning"></i>In progress</span
+            >
+            <span><i class="legend-locked"></i>Locked</span>
+            <span><i class="legend-mastered"></i>Mastered</span>
+          </p>
+        </section>
 
-    <details class="panel lesson-index" aria-label="Course lessons">
-      <summary>Find a lesson by name</summary>
-      <input v-model="query" type="search" aria-label="Find a lesson" placeholder="Find a lesson" />
-      <p v-if="!visibleLessons.length" class="muted">No matching lessons.</p>
-      <button
-        v-for="lesson in visibleLessons"
-        :key="lesson.id"
-        type="button"
-        class="index-node"
-        :aria-pressed="lessonId === lesson.id"
-        @click="lessonId = lesson.id"
-      >
-        <strong>{{ lesson.title }}</strong>
-        <small>{{ statusLabels[getLessonState(lesson.id)] }}</small>
-      </button>
-    </details>
-  </div>
+        <aside
+          ref="panel"
+          v-if="selected"
+          class="panel path-panel"
+          aria-labelledby="selected-lesson"
+          tabindex="-1"
+        >
+          <div aria-live="polite">
+            <div class="status-line">
+              <span class="time"
+                ><svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" /></svg
+                >{{ selected.estimatedMinutes }} min</span
+              >
+              <span class="status" :class="getLessonState(selected.id)">{{
+                statusLabels[getLessonState(selected.id)]
+              }}</span>
+            </div>
+            <h2 id="selected-lesson">{{ selected.title }}</h2>
+            <p v-if="selectedCourseName" class="selected-course muted">{{ selectedCourseName }}</p>
+            <p class="muted">{{ selected.summary }}</p>
+          </div>
+          <div v-if="path.length > 1" class="path-progress">
+            <label for="path-progress"
+              >Mastered on this path <strong>{{ masteredSteps }} / {{ path.length }}</strong></label
+            >
+            <progress id="path-progress" :max="path.length" :value="masteredSteps" />
+          </div>
+          <div class="path-actions">
+            <RouterLink
+              class="ui-button primary"
+              to="/learn"
+              @click="setLearningGoal([selected.id])"
+              >Set as goal</RouterLink
+            >
+            <RouterLink
+              v-if="isTargetLesson(selected.id)"
+              class="ui-button"
+              to="/learn"
+              @click="setLearningGoal([])"
+              >Clear goal</RouterLink
+            >
+          </div>
+          <RouterLink
+            v-if="courseId && courseLessons.length"
+            class="course-goal"
+            to="/learn"
+            @click="setLearningGoal(courseLessons.map((lesson) => lesson.id))"
+            >Set course as goal</RouterLink
+          >
+          <div class="dependency-summary">
+            <div>
+              <h3>Direct prerequisites</h3>
+              <p v-if="!directPrerequisites.length" class="muted">No earlier skills required.</p>
+              <ul v-else class="dependency-list" aria-label="Direct prerequisites">
+                <li v-for="node in directPrerequisites" :key="node.lessonId">
+                  <button type="button" class="dependency-node" @click="inspect(node.lessonId)">
+                    {{ node.shortTitle ?? node.title }}
+                  </button>
+                </li>
+              </ul>
+            </div>
+            <div v-if="dependentNodes.length">
+              <h3>Used directly by</h3>
+              <ul class="dependency-list" aria-label="Lessons using this skill directly">
+                <li v-for="node in dependentNodes" :key="node.lessonId">
+                  <button type="button" class="dependency-node" @click="inspect(node.lessonId)">
+                    {{ node.shortTitle ?? node.title }}
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <details class="path-detail" :key="selected.id" :open="!isLessonUnlocked(selected.id)">
+            <summary>
+              Full learning path
+              <span v-if="path.length > 1">· {{ path.length - 1 }} earlier skills</span>
+            </summary>
+            <ol class="path-steps">
+              <li v-for="(step, index) in path" :key="step.id">
+                <span class="step-badge" aria-hidden="true">{{
+                  getLessonState(step.id) === 'mastered' ? '✓' : index + 1
+                }}</span>
+                <button
+                  type="button"
+                  :aria-pressed="step.id === selected.id"
+                  @click="inspect(step.id)"
+                >
+                  {{ step.title }}
+                </button>
+                <small>{{ statusLabels[getLessonState(step.id)] }}</small>
+              </li>
+            </ol>
+          </details>
+        </aside>
+      </div>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>
 .graph-page {
   display: grid;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
-.graph-heading {
+.graph-heading,
+.status-line,
+.path-actions,
+.path-progress label,
+.index-node,
+.map-legend {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
+.graph-heading {
+  position: relative;
+}
 .graph-heading .page-title {
   margin: 0 0 4px;
+  font-size: clamp(25px, 3vw, 34px);
 }
 .graph-heading p,
-.graph-count,
-.selected-course {
+.selected-course,
+.status-line,
+.path-progress,
+.course-goal {
   font-size: 13px;
+  font-weight: 600;
 }
-.graph-count {
-  color: var(--color-text-soft);
-  flex: none;
-}
-.graph-scope,
-.path-actions {
+.graph-scope {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  color: var(--color-accent);
 }
-.graph-scope button {
+.graph-scope svg {
+  position: absolute;
+  pointer-events: none;
+}
+.graph-scope svg:first-child {
+  left: 14px;
+}
+.graph-scope svg:last-child {
+  right: 14px;
+}
+.graph-scope select {
+  width: 100%;
+  min-width: 0;
+  appearance: none;
+  color: var(--color-accent-strong);
+  background: white;
+  border-radius: 14px;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  font-size: 14px;
+  font-weight: 650;
+  padding: 8px 40px;
+  text-overflow: ellipsis;
+}
+
+.graph-scope {
+  margin-left: auto;
+  width: min(36%, 21rem);
+}
+.expand,
+.locate {
+  border-radius: 50%;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  background: white;
+  display: grid;
+  place-items: center;
+  color: var(--color-accent-strong);
+}
+.locate {
+  border: none;
+  color: #205c46;
+  background: transparent;
+}
+.map-legend {
+  padding-block: 0;
+}
+.expand:hover,
+.locate:hover {
+  background: #e2f5eb;
+}
+.time {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  order: 2;
+}
+.expanded-map {
+  inset: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: 100dvh;
+  background: var(--color-background);
+  color: var(--color-text);
+  overscroll-behavior: contain;
+}
+.expanded {
+  padding: max(14px, env(safe-area-inset-top)) 18px max(12px, env(safe-area-inset-bottom));
+}
+.expanded .graph-map {
+  position: static;
+}
+.expanded :deep(.map-overview) {
+  height: max(260px, calc(100dvh - 220px));
+}
+.expanded .graph-map:has(.navigator) :deep(.map-overview) {
+  height: max(240px, calc(100dvh - 262px));
+}
+.expanded .path-panel {
+  max-height: max(260px, calc(100dvh - 115px));
+  overflow: auto;
+}
+.expanded-map:open::backdrop {
+  background: #0b211c88;
+}
+:global(body:has(dialog.expanded-map[open])) {
+  overflow: hidden;
+}
+.lesson-index summary {
   background: white;
   color: var(--color-text);
   border: 1px solid var(--color-border);
-  border-radius: 20px;
-  min-height: 42px;
-  padding: 6px 12px;
+  border-radius: 24px;
+  min-height: 44px;
+  padding: 8px 15px;
   font-size: 13px;
   font-weight: 650;
+  flex: none;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.graph-scope button[aria-pressed='true'] {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: white;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.selected-course {
-  margin: 0 0 7px;
-}
-.lesson-index input {
-  min-width: 0;
-  min-height: 44px;
-  padding: 7px 10px;
-  border: 1px solid var(--color-border);
-  border-radius: 8px;
-  background: white;
-  color: var(--color-heading);
-}
-.graph-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(205px, 1fr);
-  align-items: start;
-  gap: 15px;
-}
-.lesson-index,
-.path-panel {
-  padding: clamp(13px, 2.5vw, 23px);
-  min-width: 0;
-}
-.lesson-index {
-  display: grid;
-  gap: 6px;
+
+.lesson-index summary:hover,
+.lesson-index[open] summary {
+  background: #e2f5eb;
 }
 .lesson-index summary {
-  font-size: 17px;
-  font-weight: 650;
-  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  list-style: none;
+}
+.lesson-index summary::-webkit-details-marker {
+  display: none;
+}
+.search-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(100%, 27rem);
+  padding: 12px;
+  z-index: 5;
+  box-shadow: 0 10px 38px #12382c25;
 }
 .lesson-index input {
   width: 100%;
-  margin: 4px 0 7px;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: white;
+  color: var(--color-heading);
+  font-size: 16px;
+}
+.search-results {
+  overflow: auto;
+  max-height: 36svh;
+  margin-top: 8px;
 }
 .index-node {
-  display: grid;
-  gap: 1px;
+  width: 100%;
+  padding: 10px;
   min-height: 44px;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 8px;
   text-align: left;
-  padding: 7px 9px;
+  background: none;
+  border: 0;
+  border-radius: 10px;
   color: var(--color-heading);
+  font-size: 14px;
+}
+.index-node small {
+  flex: none;
 }
 .index-node:hover,
 .index-node[aria-pressed='true'] {
-  background: var(--color-surface-strong);
+  background: #e2f5eb;
 }
-.index-node[aria-pressed='true'] {
-  border-color: var(--color-border);
-  color: var(--color-accent-strong);
+.graph-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(270px, 1fr);
+  align-items: start;
+  gap: 18px;
 }
-.index-node small,
-.path-steps small,
-.path-detail summary span {
-  color: var(--color-text-soft);
-  font-size: 12px;
+.graph-map,
+.path-panel {
+  min-width: 0;
+}
+.graph-map {
+  overflow: hidden;
 }
 .path-panel {
   display: grid;
-  gap: 17px;
+  gap: 16px;
+  padding: clamp(16px, 2vw, 24px);
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 .path-panel h2 {
-  font-size: clamp(23px, 3.2vw, 33px);
-  margin: 6px 0 8px;
+  font-size: clamp(21px, 2vw, 26px);
+  margin: 14px 0 6px;
+}
+.status-line {
+  color: var(--color-text-soft);
+}
+.status {
+  background: #edf1f0;
+  color: #45565a;
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 750;
+}
+.status.ready,
+.status.mastered {
+  background: #d9f4e3;
+  color: #0b6445;
+}
+.status.learning {
+  background: #ffefcd;
+  color: #855209;
+}
+.selected-course {
+  margin-bottom: 10px;
+  color: var(--color-accent);
+}
+.path-progress {
+  display: grid;
+  gap: 6px;
+  color: var(--color-text-soft);
+}
+.path-progress progress {
+  width: 100%;
+  height: 7px;
+  appearance: none;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e6eee6;
+}
+.path-progress progress::-webkit-progress-bar {
+  background: transparent;
+}
+.path-progress progress::-webkit-progress-value {
+  background: var(--color-accent);
+}
+.path-progress progress::-moz-progress-bar {
+  background: var(--color-accent);
+}
+.path-actions {
+  flex-wrap: wrap;
+}
+.path-actions a {
+  flex: auto;
+}
+.course-goal {
+  text-align: center;
 }
 .dependency-summary {
   display: grid;
-  gap: 0.75rem;
+  gap: 16px;
 }
-.dependency-summary h3 {
-  margin: 0 0 0.25rem;
-  font-size: 0.94rem;
+.dependency-summary,
+.path-detail {
+  border-top: 1px solid var(--color-border);
+  padding-top: 15px;
 }
-.dependency-summary p {
-  margin: 0;
-  font-size: 0.9rem;
+.dependency-summary h3,
+.path-detail summary {
+  font-size: 14px;
+  font-weight: 750;
+  margin: 0 0 7px;
 }
 .dependency-list {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 6px;
   padding: 0;
-  margin: 0;
 }
 .dependency-node {
-  font: inherit;
-  font-size: 0.85rem;
-  color: var(--color-accent-strong);
-  border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
-  background: var(--color-surface-strong);
-  padding: 0.3rem 0.6rem;
-  min-height: 2.5rem;
-  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #164f42;
+  border: 1px solid #d6e8df;
+  border-radius: 10px;
+  background: #eff8f3;
+  padding: 6px 11px;
+  min-height: 40px;
 }
-.path-detail {
-  border-top: 1px solid var(--color-border);
-  padding-top: 13px;
+.dependency-node:hover,
+.path-steps button:hover {
+  background: #d8f6df;
 }
 .path-detail summary {
   cursor: pointer;
-  font-weight: 650;
 }
 .path-steps {
   display: grid;
-  gap: 5px;
   list-style: none;
-  padding: 12px 0 0;
+  padding: 6px 0 0;
 }
 .path-steps li {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 26px minmax(0, 1fr);
+  column-gap: 9px;
   align-items: center;
-  gap: 9px;
+  padding: 6px 0;
 }
 .step-badge {
-  display: inline-grid;
+  display: grid;
+  grid-row: span 2;
   place-content: center;
   border-radius: 50%;
-  width: 28px;
-  height: 28px;
-  background: var(--color-surface-strong);
-  color: var(--color-accent-strong);
+  width: 26px;
+  height: 26px;
+  background: #e6f3eb;
+  color: #215843;
   font-size: 12px;
 }
 .path-steps button {
-  border: none;
-  padding: 9px 3px;
+  border: 0;
   background: none;
   text-align: left;
   color: var(--color-accent-strong);
   font-weight: 650;
+  padding: 0;
+}
+.path-steps button[aria-pressed='true'] {
   text-decoration: underline;
 }
-.graph-map {
-  min-width: 0;
+.path-steps small {
+  color: var(--color-text-soft);
 }
 .map-legend {
-  display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 12px;
-  margin: 7px 0 0;
-  font-size: 11px;
+  gap: 6px 14px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
 }
 .map-legend span {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 .map-legend i {
-  width: 8px;
-  height: 8px;
-  border: 1px solid #73937a;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
 }
 .legend-ready {
-  background: #b7d4be;
+  background: #16834b;
 }
 .legend-locked {
-  background: #eff5ee;
+  background: #6a7d75;
 }
 .legend-mastered {
-  background: #367153;
+  background: #17644e;
 }
-@media (max-width: 900px) {
+.legend-learning {
+  background: #bd5b10;
+}
+@media (min-width: 1001px) {
+  .graph-map {
+    position: sticky;
+    top: 12px;
+  }
+}
+@media (max-width: 1000px) {
   .graph-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    gap: 12px;
+  }
+  .path-panel {
+    gap: 12px;
   }
 }
 @media (max-width: 760px) {
   .graph-page {
     gap: 10px;
   }
-  .graph-heading .page-title {
-    font-size: 26px;
-  }
-  .graph-heading p,
-  .graph-count {
+  .graph-heading p {
     font-size: 12px;
   }
-  .path-panel {
-    gap: 10px;
+  .graph-heading .page-title {
+    font-size: clamp(20px, 6vw, 26px);
   }
-  .path-panel h2 {
-    font-size: 21px;
-    margin: 4px 0;
+  .graph-heading {
+    flex-wrap: wrap;
+    gap: 6px;
   }
-  .path-panel .selected-course {
-    margin-bottom: 4px;
+  .graph-heading > div {
+    margin-right: auto;
+  }
+  .graph-scope {
+    width: 100%;
+    order: 4;
+    margin-top: 4px;
+  }
+  .expanded .graph-heading > div {
+    display: none;
+  }
+  .expanded .graph-scope {
+    flex: 1;
+    min-width: 0;
+    margin-top: 0;
+    order: 0;
+  }
+  .expanded {
+    padding-inline: 6px;
+  }
+  .expanded :deep(.map-overview) {
+    height: max(240px, calc(100dvh - 246px));
+  }
+  .expanded .graph-map:has(.navigator) :deep(.map-overview) {
+    height: max(240px, calc(100dvh - 286px));
+  }
+  .expanded .path-panel {
+    max-height: none;
+  }
+  .expanded .status-line {
+    display: none;
+  }
+  .expanded .path-panel h2 {
+    margin-top: 0;
+  }
+  .expanded .graph-layout {
+    gap: 6px;
+  }
+  .expanded .path-panel {
+    padding: 10px 15px;
+  }
+  .expanded .path-panel .selected-course {
+    margin-bottom: 14px;
+  }
+  .expanded .graph-scope select {
+    font-size: 13px;
+  }
+  .expanded .lesson-index {
+    margin-left: auto;
+  }
+  .lesson-index summary {
+    padding: 10px;
+  }
+  .lesson-index summary span {
+    display: none;
+  }
+  .map-legend {
+    padding: 0 5px;
+    gap: 5px 12px;
+    font-size: 11px;
   }
 }
 </style>
