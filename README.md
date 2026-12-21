@@ -1,10 +1,12 @@
 # <img src="frontend/src/assets/osblp.svg" width="38" alt=""> Open Science Based Learning Platform
 
+**[Open the learning platform](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn)** and start a free study session in your browser.
+
+*Note: This is an open project. We built it from the ground up for schools and universities. Teachers, students and institutions are welcome to use it in their classes and courses.*
+
 **Can you use an idea a few days later, when the example is gone and the problem looks different?**
 
-OSBLP is a free learning platform for the sciences, engineering and medicine. You choose a goal. The platform works out which ideas you need first, gives you practice with each one, and brings it back later in a different form.
-
-**[Start learning](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn)** · [Browse courses](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses) · [Explore the knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph)
+Choose a goal in the [course catalog](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses). The [knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph) shows which ideas you need first. The platform gives you practice with each one and brings it back later in a different form.
 
 No account required. Progress stays in your browser. Use **Local · Backup** to move it to another device.
 
