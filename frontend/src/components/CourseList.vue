@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SubjectArt from './SubjectArt.vue'
 import { computed } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
 
@@ -40,13 +41,16 @@ const courses = computed(() =>
         class="panel"
         :class="{ active: course.active }"
       >
-        <div class="eyebrow">
-          {{ course.ids.length }} lessons
-          <span v-if="course.ids.length !== course.path.length"
-            >· {{ course.path.length - course.ids.length }} prerequisites</span
-          >
+        <div class="subject" :data-course="course.id">
+          <SubjectArt :subject="course.id" />
+          <div class="eyebrow">
+            {{ course.ids.length }} lessons
+            <span v-if="course.ids.length !== course.path.length"
+              >· {{ course.path.length - course.ids.length }} prerequisites</span
+            >
+          </div>
+          <h3>{{ course.title }}</h3>
         </div>
-        <h3>{{ course.title }}</h3>
         <p>{{ course.description }}</p>
         <details v-if="course.modules.length > 1">
           <summary>{{ course.modules.length }} modules</summary>
@@ -139,7 +143,20 @@ progress {
   flex: 1;
   min-width: 0;
   height: 7px;
-  accent-color: var(--color-accent);
+  appearance: none;
+  border: none;
+  background: #e6eee6;
+  border-radius: 8px;
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {
+  background: transparent;
+}
+progress::-webkit-progress-value {
+  background: var(--color-accent);
+}
+progress::-moz-progress-bar {
+  background: var(--color-accent);
 }
 .links {
   flex-wrap: wrap;
@@ -147,5 +164,56 @@ progress {
 }
 .links a {
   padding: 10px 0;
+}
+.subject {
+  margin: -20px -20px 4px;
+  padding: 20px;
+  min-height: 132px;
+  border-radius: 19px 19px 0 0;
+  background: #d6f5df;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  padding-right: 34%;
+}
+.subject[data-course='computer-science'] {
+  background: #e8e4ff;
+}
+.subject[data-course='engineering-math'] {
+  background: #ffebcc;
+}
+.subject[data-course='physics-1'] {
+  background: #dceeff;
+}
+.subject[data-course='physics-2'] {
+  background: #ffe0e8;
+}
+.subject svg {
+  width: 30%;
+  position: absolute;
+  right: 4%;
+}
+.subject h3 {
+  margin-top: 7px;
+  letter-spacing: -0.03em;
+  font-size: 20px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.subject .eyebrow {
+  color: #384750;
+  letter-spacing: 0.07em;
+}
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.links a {
+  font-weight: 700;
+  text-decoration: none;
+}
+.links a:hover {
+  text-decoration: underline;
 }
 </style>

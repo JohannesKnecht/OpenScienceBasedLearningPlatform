@@ -28,10 +28,15 @@ const destinations = [
   {
     to: '/learn',
     title: 'Learn',
-    icon: '⌂',
+    icon: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
     names: ['learn', 'lesson', 'lesson-legacy', 'practice', 'practice-legacy'],
   },
-  { to: '/graph', title: 'Graph', icon: '◇', names: ['graph'] },
+  {
+    to: '/graph',
+    title: 'Graph',
+    icon: 'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M2 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M16 18a3 3 0 1 0 6 0 3 3 0 1 0-6 0M10 7l-4 8m8-8 4 8M8 18h8',
+    names: ['graph'],
+  },
 ]
 </script>
 
@@ -61,7 +66,17 @@ const destinations = [
           :class="{ 'is-active': item.names.includes(String(route.name)) }"
           :aria-current="item.names.includes(String(route.name)) ? 'page' : undefined"
         >
-          <span class="nav-glyph" aria-hidden="true">{{ item.icon }}</span>
+          <svg
+            aria-hidden="true"
+            class="nav-glyph"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linejoin="round"
+          >
+            <path :d="item.icon" />
+          </svg>
           <span>{{ item.title }}</span>
         </RouterLink>
       </nav>
@@ -76,7 +91,9 @@ const destinations = [
         <RouterLink class="mobile-brand" to="/learn"
           ><span class="brand-mark" aria-hidden="true">o.</span>{{ shortName }}</RouterLink
         >
-        <span class="desktop-topbar">{{ projectName }}</span>
+        <span class="desktop-topbar">{{
+          route.name === 'graph' ? 'Knowledge graph' : 'Learning workspace'
+        }}</span>
         <component :is="progressControl" v-if="progressControl" />
         <span v-else-if="progressLabel" class="local-pill"
           ><i aria-hidden="true"></i> {{ progressLabel }}</span

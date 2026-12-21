@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import JourneyArt from '../components/JourneyArt.vue'
 import RecallEvidence from '../components/RecallEvidence.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -147,20 +148,29 @@ function reset() {
 
 <template>
   <AcademyShell
-    eyebrow="Learning workspace"
-    title="Learn"
-    subtitle="One path through lessons, practice, and spaced recall."
+    :title="step ? 'Study session' : 'Today’s plan'"
+    :class="{ studying: step }"
+    subtitle=""
   >
     <article v-if="!step" class="hero learn-start">
       <div>
+        <JourneyArt class="journey" />
         <p class="eyebrow">Learning goal</p>
         <h2>{{ scope }}</h2>
-        <p class="muted">
-          <template v-if="deck?.cards.length"
-            >Flashcards first · {{ today.due }} due ·
-            {{ today.introduced ? 'Daily card done' : '1 new per day' }}</template
-          ><template v-else>Continue your learning path.</template>
-        </p>
+        <div v-if="deck?.cards.length" class="daily" aria-label="Daily study plan">
+          <div>
+            <strong>{{ today.due }}</strong
+            >Cards due
+          </div>
+          <div>
+            <strong>{{ today.introduced ? '✓' : '0 / 1' }}</strong
+            >Daily card
+          </div>
+          <div>
+            <strong>{{ progress.reviewsDueAt(clock).length }}</strong
+            >Skill reviews
+          </div>
+        </div>
       </div>
       <RouterLink class="ui-button primary" :to="{ name: 'learn', query: { session: 'active' } }">
         Start Learning Session
@@ -248,10 +258,51 @@ function reset() {
   width: 100%;
   display: grid;
   padding: clamp(18px, 4vw, 30px);
-  background: var(--color-surface-strong);
+  color: white;
+  background: linear-gradient(115deg, #183c33, #2c5948);
   border-radius: var(--radius-card);
   gap: 1rem;
   align-items: flex-start;
+}
+.learn-start .eyebrow {
+  color: #c4e7cf;
+}
+.learn-start h2 {
+  color: white;
+  font-size: clamp(23px, 3vw, 30px);
+  margin-top: 4px;
+}
+.daily {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 20px 0 4px;
+  color: #daebdf;
+  font-size: 13px;
+}
+.daily div + div {
+  padding-left: clamp(8px, 2vw, 20px);
+  border-left: 1px solid #ffffff3b;
+}
+.daily strong {
+  display: block;
+  color: white;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+.learn-start .ui-button.primary {
+  background: #e2f5c5;
+  color: #183c33;
+  border: none;
+  min-height: 46px;
+}
+.learn-start .ui-button.primary:hover {
+  background: white;
+}
+@media (max-width: 540px) {
+  .learn-start .ui-button.primary {
+    width: 100%;
+    justify-content: center;
+  }
 }
 .study-card {
   display: grid;
@@ -274,5 +325,51 @@ function reset() {
 .learn-start .ui-button {
   justify-self: start;
   width: fit-content;
+}
+.journey {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 31%;
+}
+.learn-start {
+  position: relative;
+  overflow: hidden;
+  padding-right: 32%;
+  background: #124a3d;
+}
+.learn-start h2 {
+  font-weight: 800;
+}
+.learn-start .ui-button.primary {
+  box-shadow: 0 3px 0 #91c768;
+  background: #c9f693;
+  font-weight: 800;
+}
+.studying :deep(> header) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 620px) {
+  .learn-start {
+    padding-right: 18px;
+  }
+  .journey {
+    width: 100px;
+    bottom: auto;
+    top: 15px;
+    right: 12px;
+    border-radius: 12px;
+  }
+  .learn-start h2 {
+    max-width: calc(100% - 90px);
+    font-size: 21px;
+  }
+  .daily {
+    margin-top: 24px;
+  }
 }
 </style>

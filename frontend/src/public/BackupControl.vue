@@ -101,7 +101,7 @@ function apply() {
 }
 </script>
 <template>
-  <button class="local-pill" type="button" @click="open"><i></i>Local · Backup ↗</button>
+  <button class="local-pill" type="button" @click="open"><i></i>Local · Backup</button>
   <Teleport to="body">
     <dialog ref="modal" aria-labelledby="backup-title" @cancel="busy && $event.preventDefault()">
       <header>
@@ -162,7 +162,7 @@ button {
   background: white;
 }
 .local-pill {
-  min-height: 36px;
+  min-height: 44px;
   font-size: 13px;
 }
 dialog {
@@ -197,7 +197,7 @@ section {
   color: inherit;
   font-weight: 600;
 }
-header button {
+dialog header button {
   width: 44px;
   margin: 0;
 }

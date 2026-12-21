@@ -96,7 +96,8 @@ async function reveal() {
   overflow-wrap: anywhere;
 }
 .reveal-button {
-  width: fit-content;
+  width: 100%;
+  min-height: 52px;
 }
 .rating-buttons {
   display: grid;
@@ -118,6 +119,47 @@ async function reveal() {
 @media (max-width: 340px) {
   .rating-buttons {
     grid-template-columns: 1fr;
+  }
+}
+.flashcard {
+  border-top: 6px solid #91cfac;
+  padding: clamp(20px, 4vw, 36px);
+  gap: 24px;
+}
+.flashcard .eyebrow {
+  display: inline-flex;
+  background: #e2f5eb;
+  border-radius: 30px;
+  padding: 6px 12px;
+}
+.card-prompt {
+  margin-top: 18px;
+  font-size: clamp(21px, 4vw, 30px);
+  letter-spacing: -0.03em;
+}
+.card-back {
+  border: 0;
+  border-radius: 14px;
+  background: #f2f6f3;
+}
+.card-back h3 {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.card-back p {
+  font-size: 17px;
+}
+.card-back a {
+  font-size: 13px;
+}
+.rating-buttons button:first-child {
+  color: #923d32;
+  background: #fff2ef;
+  border-color: #f5d9d4;
+}
+@media (min-width: 570px) {
+  .rating-buttons {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 </style>

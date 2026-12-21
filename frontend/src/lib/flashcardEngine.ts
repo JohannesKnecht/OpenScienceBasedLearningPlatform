@@ -238,7 +238,10 @@ export function definitionCards(lessons: readonly Lesson[]): Flashcard[] {
         ...common,
         id: 'definition:' + lesson.id + ':' + term,
         kind: 'definition',
-        front: lesson.title + ' · What does “' + term + '” mean?',
+        front:
+          lesson.id === 'program' && term === 'Computer'
+            ? 'What is a computer?'
+            : 'What does “' + term + '” mean?',
         back: meaning,
       })
     }

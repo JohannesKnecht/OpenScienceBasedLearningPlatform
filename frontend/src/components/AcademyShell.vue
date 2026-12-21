@@ -7,7 +7,7 @@ defineProps<{ eyebrow?: string; title: string; subtitle: string }>()
     <header>
       <p v-if="eyebrow" class="eyebrow">{{ eyebrow }}</p>
       <h1 class="page-title">{{ title }}</h1>
-      <p class="muted">{{ subtitle }}</p>
+      <p v-if="subtitle" class="muted">{{ subtitle }}</p>
     </header>
     <slot />
   </div>
@@ -19,6 +19,8 @@ defineProps<{ eyebrow?: string; title: string; subtitle: string }>()
   gap: 23px;
 }
 .academy-shell > header {
-  max-width: 65ch;
+  width: 100%;
+  max-width: 46rem;
+  margin: auto;
 }
 </style>
