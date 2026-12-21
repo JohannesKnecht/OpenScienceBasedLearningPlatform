@@ -23,6 +23,31 @@ defineProps<{ subject: string }>()
       />
       <path d="m85 57 29 13-13 4-5 14z" fill="#ffca59" />
     </g>
+    <g v-else-if="subject === 'mechanical-engineering'">
+      <g transform="translate(49 51) rotate(12)">
+        <path
+          v-for="i in 8"
+          :key="i"
+          :transform="'rotate(' + 45 * i + ')'"
+          d="M-11-25l4-13H7l4 13"
+          fill="#70c8ce"
+        />
+        <circle r="30" fill="#70c8ce" stroke="none" />
+        <path
+          v-for="i in 8"
+          :key="'rim-' + i"
+          :transform="'rotate(' + 45 * i + ')'"
+          d="M10-27q2 1 3 2"
+        />
+        <circle r="18" fill="#d2f3f5" />
+        <circle r="9" fill="#fff" />
+      </g>
+      <path
+        d="M104 8a18 18 0 0 0-19 24L56 61a10 10 0 0 0 14 14l29-29a18 18 0 0 0 18-23l-11 11-11-3-3-11Z"
+        fill="#ffcc5e"
+      />
+      <circle cx="64" cy="68" r="3" fill="white" />
+    </g>
     <g v-else-if="subject === 'engineering-math'">
       <path d="M29 79V10m-9 10 9-10 9 10M10 69h103l-9-9m9 9-9 9" />
       <path d="M29 69Q51 2 82 48L95 69Z" fill="#ffd46a" stroke="none" />

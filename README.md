@@ -83,6 +83,10 @@ Suppose a circuit problem asks for the voltage **one time constant later**. The 
 
 Every build checks whole terms and aliases. An optional local [spaCy](https://spacy.io/) pass also compares word forms, so *time constants* can match *time constant*. Ambiguous names go to a reviewer. The checker cannot infer a missing mathematical technique from a formula alone, and it never adds arrows automatically. [See how to run the check and review a course](docs/course-quality.md).
 
+## Browse everything in a course
+
+Open a course title to explore all its lessons, flashcards, exercises and worked solutions. For example, [browse the Calculus I challenges](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/calculus?view=challenges) and expand any solution. No prerequisite or daily limit applies while browsing. Only a study session schedules new cards. In the [module graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph?field=field-me), select a topic to see what it builds on and where it leads.
+
 ## What can I study?
 
 Choose a field in **Courses** to browse the 13 foundation courses. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
@@ -93,13 +97,14 @@ Choose a field in **Courses** to browse the 13 foundation courses. Pick any comb
 | [Mathematics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-math) | Discrete Mathematics, Calculus I, Linear Algebra I |
 | [Physics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-physics) | Calculus I, Mechanics, Measurement and Statistics, Fields |
 | [Electrical Engineering](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-ee) | Calculus I, Engineering Mathematics, Fields, Electrical Engineering I, Measurement and Statistics |
+| [Mechanical Engineering](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-me) | Mechanics, Calculus I, Engineering Mathematics, Measurement and Statistics, Linear Algebra I, Electrical Engineering I |
 | [Chemistry](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-chem) | Introduction to Chemistry, Measurement and Statistics, Calculus I |
 | [Biology](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-bio) | Introduction to Biology, Introduction to Chemistry, Measurement and Statistics |
 | [Medicine](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-med) | Introduction to Biology, Human Anatomy I, Introduction to Chemistry, Introduction to Medicine, Measurement and Statistics |
 
 ### Beyond the foundations
 
-Open **University modules** in a field to explore 195 short introductions to later topics. Six fields have bachelor’s and master’s stages. Medicine follows preclinical, clinical and practical-year themes with fictional cases. Semester numbers suggest an order. You choose individual topics and can mix them with foundation courses.
+Open **University modules** in a field to explore 222 short introductions to later topics. Seven fields have bachelor’s and master’s stages. Medicine follows preclinical, clinical and practical-year themes with fictional cases. Semester numbers suggest an order. You choose individual topics and can mix them with foundation courses.
 
 Try [Network Theory II](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/ee-two-port). Work out what a source sees through a two-port network. Write your prediction before revealing the solution, then check the result using a different calculation. Adding the module to your plan puts its four recall cards into the daily rotation. Marking it as studied records the self-check without awarding skill mastery.
 

@@ -11,6 +11,7 @@ const illustrations: Record<string, string> = {
   'field-math': 'calculus',
   'field-ee': 'electrical-engineering',
   'field-med': 'medicine',
+  'field-me': 'mechanical-engineering',
 }
 const fields = catalog.allTracks.filter((track) => track.tags.includes('first-semester'))
 const selected = computed(() => fields.find((track) => track.id === route.query.field))

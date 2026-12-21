@@ -55,7 +55,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { JSDOM } from 'jsdom'
 
-const { window } = new JSDOM('<div id="one"></div><div id="two"></div>', { url: 'https://school.example' })
+const { window } = new JSDOM('<!doctype html><div id="one"></div><div id="two"></div>', { url: 'https://school.example' })
 for (const name of ['window', 'document', 'location', 'history', 'Element', 'SVGElement', 'HTMLElement']) {
   Object.defineProperty(globalThis, name, { value: name === 'window' ? window : window[name], configurable: true })
 }

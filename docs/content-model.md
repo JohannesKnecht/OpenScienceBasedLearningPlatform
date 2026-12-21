@@ -16,6 +16,12 @@ The manifest uses numeric `schemaVersion: 1`. The top-level `track` describes th
 
 Follow the [lesson workflow](curriculum-workflow.md) for worked examples, guided predictions and questions. Each public definition has a `term`, a standalone `meaning` and a unique `question` testing one fact. The card displays `answer` if supplied and `meaning` otherwise. Keep the lesson ID and term stable when revising the same concept.
 
+## Equations and code
+
+The browser ships with KaTeX and its fonts. Put short expressions inside single dollar signs, such as `$A(x)=x^2+x$`. Use double dollar signs for a separate line, such as `$$A(x)=\int_0^x f(t)\,dt$$`. JSON source strings need doubled backslashes. For an example, see the [Calculus I final problem](../content/challenges.json). Keep each step short enough for a phone, and explain what the symbols mean.
+
+The [text renderer](../frontend/src/components/StudyText.vue) also recognizes common equations in plain text. Put source code in backticks to preserve literal symbols. Use explicit math for ambiguous expressions. Keep machine-graded answers in the form a learner types. A KaTeX rendering error falls back to text and should be fixed in the bank. Verify the browser view after changing notation.
+
 ## First-semester plans
 
 The optional `fields` array groups existing courses into suggested plans. Each entry needs an ID distinct from the main track and other fields, a title, a description and a nonempty ordered list of existing course IDs. A course can appear once per plan and in many plans. The public tests require every course to appear in at least one plan.

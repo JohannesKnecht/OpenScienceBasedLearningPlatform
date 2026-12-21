@@ -111,6 +111,28 @@ async function checkGraphTargets(scope) {
   })
   assert.equal(issue, null)
 }
+async function checkMathLayout() {
+  const page = await device(320)
+  await page.goto(url + '#/courses?field=field-math')
+  await page.getByRole('button', { name: 'Final problem in Calculus I' }).tap()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: /Show solution for part 4/ }).tap()
+  await dialog.locator('.katex-display .katex-mathml math').first().waitFor({ state: 'attached' })
+  const stats = await dialog.evaluate(async (el) => {
+    await document.fonts.ready
+    const formulas = Array.from(el.querySelectorAll('.study-equation'))
+    return {
+      blocks: el.querySelectorAll('.katex-display').length,
+      literal: el.textContent.includes('$'),
+      overflow: formulas.some((eq) => eq.scrollWidth > eq.clientWidth + 1),
+    }
+  })
+  assert(stats.blocks >= 5, 'The integral and the final derivation must be typeset')
+  assert.equal(stats.literal, false)
+  assert.equal(stats.overflow, false)
+  await checkDialogWidth(dialog)
+  await page.close()
+}
 async function checkReader() {
   const page = await device(320)
   await page.goto(url + '#/courses')
@@ -256,6 +278,7 @@ async function checkNarrowScreen() {
 }
 const cards = (page) => page.evaluate(() => localStorage.getItem('osblp.flashcards.schedule.v1'))
 try {
+  await checkMathLayout()
   await checkReader()
   await checkModule()
   await checkNarrowScreen()

@@ -1,6 +1,6 @@
 {
   "name": "@osblp/workspace",
-  "version": "0.1.6",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,11 +11,12 @@
     "content:generate": "python3 ../scripts/build-curriculum.py",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
-    "lint": "run-s lint:*",
+    "lint": "run-s lint:oxlint lint:eslint",
+    "lint:check": "oxlint . && eslint .",
     "lint:oxlint": "oxlint . --fix",
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/",
-    "check": "run-s content:check build test:unit:run",
+    "check": "run-s content:check lint:check build test:unit:run",
     "content:check": "python3 ../scripts/build-curriculum.py --check",
     "build:framework": "vite build --config vite.framework.config.ts && vue-tsc --project tsconfig.framework.json && node scripts/pack-content.mjs",
     "test:consumer": "node scripts/test-consumer.mjs",
@@ -84,6 +85,7 @@
     "vue-router": "^5.1.0"
   },
   "dependencies": {
+    "katex": "^0.19.1",
     "ts-fsrs": "^6.0.1"
   },
   "overrides": {

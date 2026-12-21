@@ -12,7 +12,9 @@ BANK = Path(__file__).resolve().parents[1] / "content/challenges.json"
 
 
 def numbers(text, cast=float):
-    # Use ASCII digits so powers in units and subscripts in formulas stay out of the data.
+    # Ignore TeX unit names, including the 2 in \mathrm{m^2}. Unicode powers
+    # and subscripts already fall outside the ASCII digit range.
+    text = re.sub(r"\\mathrm\{[a-zA-Z/]+(?:\^[0-9]+)?\}", " ", text)
     return [cast(s) for s in re.findall(r"-?[0-9]+(?:\.[0-9]+)?", text)]
 
 
@@ -42,9 +44,9 @@ class InvestigationChecks(unittest.TestCase):
 
     def test_minimal_dispatch_trials(self):
         text, checks = self.investigation("discrete", "Identify a faulty dispatch rule")
-        self.assertIn("H ⊆ I", text)
-        self.assertIn("H ∩ I ≠ ∅", text)
-        self.assertIn("H = I and H ≠ ∅", text)
+        self.assertIn(r"$H\subseteq I$", text)
+        self.assertIn(r"$H\cap I\ne\varnothing$", text)
+        self.assertIn(r"$H = I$ and $H\ne\varnothing$", text)
 
         # Duplicating a parcel type changes no rule. Enumerate subsets of the four types.
         kinds = list(product((False, True), repeat=2))
@@ -78,9 +80,9 @@ class InvestigationChecks(unittest.TestCase):
         self.assertGreaterEqual(bound(points), reported)
         revised = bound(sorted(points + [extra]))
         self.assertLess(revised, reported)
-        self.assertIn(str(float(revised)), checks[3])
+        self.assertIn(f"={float(revised)}.$$", checks[3])
         gaps = math.ceil(slope * (end - start)**2 / (4 * tolerance))
-        self.assertIn(f"{gaps} gaps", checks[-1])
+        self.assertIn(f"${gaps}$ gaps", checks[-1])
 
     def test_clock_delays(self):
         text, checks = self.investigation("engineering-math", "Which clock delay fits the recording?")
@@ -97,13 +99,15 @@ class InvestigationChecks(unittest.TestCase):
         first, last = matches
         self.assertAlmostEqual(ratio(t3, last), math.sqrt(radicand) * (1 + 1j))
         self.assertAlmostEqual(abs(ratio(t3, first) - ratio(t3, last)), 2 * gain)
-        self.assertIn(f"selects {last} ms", checks[2])
+        self.assertIn(rf"selects ${last}\,\mathrm{{ms}}$", checks[2])
 
     def test_plotter_order_and_inverse(self):
         text, checks = self.investigation("linear-algebra", "Did the plotter reverse its two passes?")
         pairs = re.findall(r"\((-?[0-9]+), (-?[0-9]+)\)", text)
         p, q, r, s, probe, revised = [tuple(map(int, point)) for point in pairs]
-        a, b = map(int, re.search(r"a = (-?[0-9]+) and b = (-?[0-9]+)", checks[1]).groups())
+        gains = re.search(r"\$a = (-?[0-9]+)\$ and \$b = (-?[0-9]+)\$", checks[1])
+        self.assertIsNotNone(gains)
+        a, b = map(int, gains.groups())
 
         def horizontal(x, y):
             return x + a*y, y
@@ -126,9 +130,9 @@ class InvestigationChecks(unittest.TestCase):
         t0, a, t1, b, sigma, _, _, x, y, z, w = numbers(text)
         gain = (b - a) / (t1 - t0)
         estimate = (y + z - x - w) / (2 * gain)
-        self.assertIn(f"= {estimate:g} ms", checks[1])
-        self.assertIn(f"{sigma/gain:.2f} ms", checks[2])
-        self.assertIn("B, A, A, B", checks[-1])
+        self.assertIn(rf"={estimate:g}\,\mathrm{{ms}}$", checks[1])
+        self.assertIn(rf"${sigma/gain:.2f}\,\mathrm{{ms}}$", checks[2])
+        self.assertIn("$B$, $A$, $A$, $B$", checks[-1])
         # Each possible slot-specific shift cancels with the reversed order.
         for offsets in product((-1, 0, 1), repeat=4):
             def error(order):
@@ -140,31 +144,32 @@ class InvestigationChecks(unittest.TestCase):
         t0, _, t1, added, load, observed, tolerance, ten, twenty = numbers(text)
         mass = added / ((t1 / t0)**2 - 1)
         k = mass * (20 * math.pi / t0)**2
-        self.assertIn(f"{mass:.3f} kg", checks[1])
-        self.assertIn(f"{k:.1f} N/m", checks[1])
+        self.assertIn(rf"={mass:.3f}\,\mathrm{{kg}}$", checks[1])
+        self.assertIn(rf"\approx{k:.1f}\,\mathrm{{N/m}}$", checks[1])
         prediction = 10 * math.tau * math.sqrt((mass + load) / k)
         self.assertLessEqual(abs(observed - prediction), tolerance)
         self.assertAlmostEqual(ten - prediction, twenty - 2*prediction)
-        self.assertIn(f"{twenty + prediction:.2f} s", checks[-1])
+        self.assertIn(rf"${twenty + prediction:.2f}\,\mathrm{{s}}$", checks[-1])
 
     def test_magnetic_pulse(self):
         text, checks = self.investigation("physics-2", "Recover a magnetic field change from a biased meter")
+        self.assertIn(r"\mathrm{m^2}", text)
         turns, area, up, down, ms, a, b, theta, tilted, duration, observed = numbers(text)
         scale = 1000 * turns * area  # mT/ms equals T/s, display in mV
         bias = a + scale * up / ms
-        self.assertIn(f"+{bias:g} mV", checks[1])
+        self.assertIn(rf"=+{bias:g}\,\mathrm{{mV}}$", checks[1])
         self.assertAlmostEqual(bias - scale * down / ms, b)
         self.assertAlmostEqual(bias - scale * up * math.cos(math.radians(theta)) / ms, tilted)
         change = (bias - observed) * duration / scale
-        self.assertIn(f"+{change:g} mT", checks[3])
+        self.assertIn(rf"$+{change:g}\,\mathrm{{mT}}$", checks[3])
 
     def test_coil_tolerance_limits(self):
         text, checks = self.investigation("electrical-engineering", "Identify a sealed coil from two decay traces")
         _, _, t1, r1, t2, r2, _, volts, omega, amps, watts, pct, tol, ms, peak, i0 = numbers(text)
         r = (t2*r2 - t1*r1) / (t1 - t2)
         inductance = t1 * (r + r1) / 1000
-        self.assertIn(f"r = {r:g} Ω", checks[1])
-        self.assertIn(f"L = {inductance:.3f} H", checks[1])
+        self.assertIn(rf"$r={r:g}\,\Omega$", checks[1])
+        self.assertIn(rf"$L={inductance:.3f}\,\mathrm H$", checks[1])
         current = volts / complex(r, omega*inductance)
         for actual, predicted in [(amps, abs(current)), (watts, volts*current.real)]:
             self.assertLessEqual(abs(actual - predicted), pct / 100 * predicted)
@@ -172,7 +177,7 @@ class InvestigationChecks(unittest.TestCase):
         high = peak / i0 / (1 + tol/100)
         self.assertGreater(low, high)
         for limit in (low, high):
-            self.assertIn(f"{limit:.2f} Ω", checks[-1])
+            self.assertIn(rf"${limit:.2f}\,\Omega$", checks[-1])
 
     def test_chalk_mass_balance(self):
         text, checks = self.investigation("chemistry", "Can mass loss reveal the chalk content?")

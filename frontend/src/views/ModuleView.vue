@@ -24,6 +24,7 @@ const artwork: Record<string, string> = {
   'field-math': 'calculus',
   'field-ee': 'electrical-engineering',
   'field-med': 'medicine',
+  'field-me': 'mechanical-engineering',
 }
 const prerequisites = computed(() =>
   (unit.value?.requires ?? []).map((id) => {
