@@ -4,7 +4,11 @@ import type { CourseChallenge } from '../content/model'
 import { useLearningWorkspace } from '../lib/workspace'
 import StudyText from './StudyText.vue'
 
-const props = defineProps<{ courseTitle: string; challenges: CourseChallenge[] }>()
+const props = defineProps<{
+  courseTitle: string
+  challenges: CourseChallenge[]
+  units?: { id: string; title: string }[]
+}>()
 const { catalog } = useLearningWorkspace()
 const dialog = ref<HTMLDialogElement>()
 const heading = ref<HTMLHeadingElement>()
@@ -23,6 +27,7 @@ const practiceCount = computed(() => practice.value.length)
 const task = computed(() => props.challenges[index.value])
 const related = computed(() =>
   task.value?.targets.flatMap((id) => {
+    if (props.units) return []
     const lesson = catalog.getLesson(id)
     return lesson ? [lesson] : []
   }),
@@ -255,6 +260,12 @@ async function select(position: number) {
           <li v-for="(check, i) in task.checks" :key="i"><StudyText :text="check" /></li>
         </ol>
       </template>
+      <div class="related" v-if="!choosing && units && (revealed || openParts.some(Boolean))">
+        <h3>Revisit these lessons</h3>
+        <p v-for="unit in units.filter((u) => task?.targets.includes(u.id))" :key="unit.id">
+          {{ unit.title }}
+        </p>
+      </div>
       <div class="related" v-if="!choosing && related?.length">
         <h3>Related skills</h3>
         <RouterLink

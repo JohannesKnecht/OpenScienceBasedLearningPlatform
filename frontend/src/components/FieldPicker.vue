@@ -7,6 +7,9 @@ import SubjectArt, { fieldArt } from './SubjectArt.vue'
 const { catalog } = useLearningWorkspace()
 const route = useRoute()
 const fields = catalog.allTracks.filter((track) => track.tags.includes('first-semester'))
+const count = (id: string) =>
+  (catalog.curriculum.degreeModules ?? []).filter((course) => course.fieldId === id && course.units)
+    .length + catalog.getTrackCourses(id).length
 const selected = computed(() => fields.find((track) => track.id === route.query.field))
 const courses = computed(() =>
   selected.value ? catalog.getTrackCourses(selected.value.id) : catalog.allCourses,
@@ -30,13 +33,22 @@ const courses = computed(() =>
         :data-field="field.id"
       >
         <SubjectArt :subject="fieldArt(field)" />
-        <span>{{ field.title }}</span>
+        <span
+          >{{ field.title }}<small aria-hidden="true">{{ count(field.id) }} courses</small></span
+        >
       </RouterLink>
     </div>
   </section>
   <slot :courses="courses" :field="selected" />
 </template>
 <style scoped>
+small {
+  display: block;
+  font-size: 11px;
+  color: var(--color-text-soft);
+  font-weight: 540;
+  margin-top: 4px;
+}
 section {
   container-type: inline-size;
 }

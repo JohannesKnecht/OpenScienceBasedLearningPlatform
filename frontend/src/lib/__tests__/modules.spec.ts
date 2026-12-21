@@ -7,12 +7,13 @@ import { flashcards } from '../flashcards'
 import { rateFlashcard, readFlashcardSchedule } from '../flashcardEngine'
 import { type LearningProgress } from '../learningEngine'
 import { selectStudyStep, studyPlan } from '../studySession'
+import { acceptsAnswer, courseStatus } from '../programCourse'
 import { createLearningWorkspace } from '../workspace'
 
 const now = new Date(2026, 8, 29, 12).getTime()
 const tomorrow = now + 86_400_000
-const unitId = 'ee-two-port'
-const first = 'module:ee-two-port:1'
+const unitId = 'ee-estimation'
+const first = 'module:ee-estimation:1'
 const reviewed = rateFlashcard({}, first, 'easy', now, flashcards)
 
 function create(state: Partial<LearningProgress> | null = null) {
@@ -24,25 +25,47 @@ function create(state: Partial<LearningProgress> | null = null) {
 }
 
 describe('university modules', () => {
-  it('keeps new module cards opt-in and shares one daily introduction across selections', () => {
-    const w = create()
-    expect(studyPlan(w, {}, now).newCard?.front).toBe('What is a computer?')
-    w.progress.toggleModule(unitId)
-    expect(selectStudyStep(w, {}, now)).toMatchObject({ kind: 'card', card: { id: first } })
-    expect(selectStudyStep(w, reviewed, now)).toMatchObject({
-      kind: 'module',
-      module: { id: unitId },
+  it('preserves legacy case credit, rotates between fields and schedules every solved problem independently', () => {
+    const current = curriculum.degreeModules!.find((m) => m.id === 'cs-structures')!
+    const w = create({
+      completedModules: [current.id],
+      selectedModules: [current.id, 'ee-two-port'],
     })
-    w.progress.toggleSelection(['program'])
-    expect(studyPlan(w, reviewed, now).newCard).toBeUndefined()
-    expect(studyPlan(w, reviewed, tomorrow).newCard?.prerequisites).toEqual(['program'])
+    const status = () => courseStatus(current, w.progress.progressState)
+    expect(status().done).toBe(false)
+    expect(status().caseStudied).toBe(true)
+    const plan = studyPlan(w, {}, now)
+    expect(plan.fresh.map((c) => c.id)).toEqual([
+      'unit:cs-structures:stack:1',
+      'unit:cs-structures:stack:2',
+    ])
+    const unit = status().next!
+    w.progress.solveUnit(current.id, unit.id)
+    w.progress.solveUnit(current.id, unit.id)
+    expect(status().solved).toBe(1)
+    expect(studyPlan(w, {}, now).nextModule?.id).toBe('ee-two-port')
+    const key = 'cs-structures:stack'
+    const due = w.progress.progressState.unitReviews![key]!.dueAt
     w.progress.clearTargetLessons()
-    expect(w.progress.selectedModules.value).toEqual([])
-    expect(selectStudyStep(w, reviewed, reviewed[first]!.dueAt)).toMatchObject({
-      kind: 'card',
-      card: { id: first },
-      newCard: false,
-    })
+    expect(selectStudyStep(w, {}, due)).toMatchObject({ kind: 'exercise', key })
+    w.progress.reviewUnit(key, false, due)
+    expect(w.progress.progressState.unitReviews![key]!.dueAt).toBeGreaterThan(due)
+    expect(w.progress.progressState.unitReviews![key]!.memory?.reps).toBe(2)
+    expect(w.progress.progressState.unitReviews![key]!.dueAt).toBeLessThan(due + 86400000)
+    w.progress.resetProgress()
+    expect(status().solved).toBe(0)
+    expect(w.progress.progressState.unitReviews).toEqual({})
+  })
+  it('accepts equivalent phone input and preserves exact long integers', () => {
+    const task = curriculum.degreeModules!.find((m) => m.units)!.units![0]!
+    const accepts = (input: string, answer: string) =>
+      acceptsAnswer({ ...task, answers: [answer] }, input)
+    expect(accepts(' −0,50 ', '-0.5')).toBe(true)
+    expect(accepts('.4', '0.40')).toBe(true)
+    expect(accepts('1/2', '0.5')).toBe(false)
+    expect(accepts('9007199254740993', '9007199254740992')).toBe(false)
+    expect(accepts('1.5 cm', '1.5')).toBe(false)
+    expect(accepts('', '0')).toBe(false)
   })
 
   it('prioritizes selected prerequisites and alternates without awarding mastery for self-checks', () => {
@@ -74,6 +97,8 @@ describe('university modules', () => {
     const w = create()
     w.progress.toggleModule(unitId)
     w.progress.completeModule(unitId)
+    w.progress.startDailyLesson('module:' + unitId, now)
+    w.progress.solveUnit('cs-structures', 'stack')
     const snapshot = {
       format: 'osblp-1',
       created: new Date().toISOString(),
@@ -87,9 +112,12 @@ describe('university modules', () => {
       flashcards,
     )
     expect(deck).toEqual(reviewed)
+    expect(copy.progress.progressState.unitReviews).toEqual(w.progress.progressState.unitReviews)
+    expect(copy.progress.progressState.solvedUnits).toEqual(['cs-structures:stack'])
+    expect(copy.progress.progressState.dailyLesson?.key).toBe('module:' + unitId)
     expect(copy.progress.selectedModules.value.map((m) => m.id)).toEqual([unitId])
     expect(selectStudyStep(copy, deck, now).kind).toBe('done')
-    expect(studyPlan(copy, deck, tomorrow).newCard?.id).toBe('module:ee-two-port:2')
+    expect(studyPlan(copy, deck, tomorrow).newCard).toBeUndefined()
     copy.progress.resetProgress()
     expect(copy.progress.progressState.completedModules).toEqual([])
     expect(copy.progress.selectedModules.value).toEqual([])

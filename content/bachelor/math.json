@@ -1,0 +1,1992 @@
+{
+  "math-sequences": {
+    "title": "Real Analysis I: Proof, Sequences and Series",
+    "outcome": "Prove bounds and distinguish convergence of a sequence from convergence of its series.",
+    "units": [
+      {
+        "id": "negation",
+        "title": "Disproving a proposed limit",
+        "source": "https://en.wikipedia.org/wiki/Limit_of_a_sequence",
+        "lesson": "A convergence proof must meet every positive tolerance eventually. To refute a proposed limit $L$, fix one $\\varepsilon>0$ and, for every proposed cutoff $N$, find an index $n\\ge N$ with $|a_n-L|\\ge\\varepsilon$. Consider $a_n=(-1)^n$ and $L=1$. Would one negative term settle the question? An early exception could be ignored. Instead, choose an odd index beyond each cutoff. The distance is always $2$ there, so even tolerance $2$ defeats the claim.",
+        "cards": [
+          [
+            "What must stay fixed across cutoffs in a proof that a sequence misses a proposed limit?",
+            "One positive tolerance."
+          ],
+          [
+            "Which inequality witnesses failure of a strict tolerance $\\varepsilon$ for a candidate limit $L$?",
+            "$|a_n-L|\\ge\\varepsilon$."
+          ]
+        ],
+        "task": "A sequence is $7$ at positive multiples of five and $3$ elsewhere. To disprove convergence to $3$, use tolerance $4$. Enter the first violating index at or beyond $N=51$ as an integer.",
+        "answers": [
+          "55"
+        ],
+        "solution": "Only multiples of five reach distance $4$. The previous one is $50$ and the next is $55$. Multiples continue beyond every cutoff."
+      },
+      {
+        "id": "supremum",
+        "title": "Bounds without a last point",
+        "source": "https://en.wikipedia.org/wiki/Infimum_and_supremum",
+        "lesson": "An upper bound of a set dominates every member. Its smallest possible value is the supremum. Completeness guarantees one for any nonempty real set bounded above. Consider $S=\\{4-1/n:n=1,2,\\ldots\\}$. Every term falls below $4$. Could a smaller number $b$ work? Choosing an integer $n>1/(4-b)$ produces a term exceeding $b$. Thus $\\sup S=4$. A maximum would also have to belong to $S$, so none exists.",
+        "cards": [
+          [
+            "What extra condition makes the supremum of a real set its maximum?",
+            "The supremum belongs to the set."
+          ],
+          [
+            "How can you establish minimality of a proposed upper bound?",
+            "Exhibit a set member above each smaller candidate."
+          ]
+        ],
+        "task": "A design allows real widths $w>0$ with $2w+3<15$. Enter the supremum of the achievable areas $w^2$ as a number.",
+        "answers": [
+          "36"
+        ],
+        "solution": "Widths satisfy $0<w<6$, so all areas fall below $36$. Widths $6-1/n$ give areas arbitrarily close to $36$."
+      },
+      {
+        "id": "monotone",
+        "title": "Trapping a recurrence by induction",
+        "source": "https://en.wikipedia.org/wiki/Monotone_convergence_theorem",
+        "lesson": "Induction proves a claim at the first index and then carries it from $n$ to $n+1$. For $x_1=0$ and $x_{n+1}=(x_n+6)/3$, the bound $x_n\\le3$ survives each step. Now $x_{n+1}-x_n=(6-2x_n)/3\\ge0$. Every bounded increasing real sequence converges to its supremum because once it comes within a tolerance it stays there. We can now pass to the limit in the recurrence, obtaining $L=(L+6)/3$, hence $L=3$.",
+        "cards": [
+          [
+            "Which real sequence theorem turns an upper bound and nondecreasing terms into convergence?",
+            "The monotone convergence theorem."
+          ],
+          [
+            "What must the induction step establish for an indexed claim $P(n)$?",
+            "$P(n)$ implies $P(n+1)$ for every permitted $n$."
+          ]
+        ],
+        "task": "Let $x_1=1$ and $x_{n+1}=\\sqrt{12+x_n}$. Use the invariant interval $[1,4]$ and the increasing square root to find the limit. Enter one number.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The map sends $[1,4]$ into itself. Since $x_2>x_1$, monotonicity of the map propagates this inequality. The limit satisfies $(L-4)(L+3)=0$ and lies in the interval."
+      },
+      {
+        "id": "subsequences",
+        "title": "Oscillation and subsequence limits",
+        "source": "https://en.wikipedia.org/wiki/Bolzano–Weierstrass_theorem",
+        "lesson": "A subsequence selects terms at strictly increasing indices. If the original sequence converges, every subsequence inherits the same tail bound. For $a_n=(-1)^n+2/n$, even indices approach $1$ and odd indices approach $-1$. These conflicting limits prove divergence. Yet boundedness guarantees some convergent subsequence by Bolzano–Weierstrass. To see the mechanism, repeatedly halve a closed bounding interval and keep a half containing infinitely many terms. Select a later index in each shrinking interval.",
+        "cards": [
+          [
+            "What index restriction defines a subsequence?",
+            "The selected indices must increase strictly."
+          ],
+          [
+            "What does Bolzano–Weierstrass guarantee for a bounded real sequence?",
+            "At least one convergent subsequence."
+          ]
+        ],
+        "task": "Let $b_n=\\cos(n\\pi/2)+1/n$ for positive integers $n$. Enter the number of distinct limits of convergent subsequences.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Indices modulo four give cosine values $1,0,-1,0$. The correction vanishes. Every infinite subsequence contains infinitely many indices from at least one such class."
+      },
+      {
+        "id": "cauchy",
+        "title": "Controlling all later differences",
+        "source": "https://en.wikipedia.org/wiki/Cauchy_sequence",
+        "lesson": "A sequence is Cauchy if each positive tolerance eventually bounds the distance between any two tail terms. For $m>n$, suppose $|x_{n+1}-x_n|\\le 2^{-n}$. The triangle inequality sums successive movements to give $|x_m-x_n|\\le\\sum_{k=n}^{m-1}2^{-k}<2^{1-n}$. This establishes convergence over the complete real line without guessing a limit. Merely shrinking adjacent steps is weaker. The values $\\log n$ grow without bound even though $\\log(1+1/n)$ tends to zero.",
+        "cards": [
+          [
+            "Which pairs of terms must satisfy a Cauchy tolerance after its cutoff?",
+            "Every pair of terms at or beyond that cutoff."
+          ],
+          [
+            "What feature of the real line guarantees that every real Cauchy sequence has a real limit?",
+            "Completeness."
+          ]
+        ],
+        "task": "An iteration satisfies $|x_{k+1}-x_k|\\le3(1/4)^k$ for every $k\\ge1$. Enter the infinite geometric upper bound on the distance from $x_3$ to its limit as a decimal.",
+        "answers": [
+          "0.0625",
+          "1/16"
+        ],
+        "solution": "All future movement is at most $3(1/4)^3/(1-1/4)=1/16$. The same argument starting later gives a bound tending to zero."
+      },
+      {
+        "id": "series",
+        "title": "Absolute convergence and cancellation",
+        "source": "https://en.wikipedia.org/wiki/Convergence_tests",
+        "lesson": "A series $\\sum a_n$ converges when its partial sums converge. If $\\sum |a_n|$ converges, the triangle inequality controls every signed tail. For instance $|\\sin n|/n^2\\le 1/n^2$, and for $n\\ge2$ the larger terms obey $1/n^2\\le 1/(n-1)-1/n$. This last series telescopes as consecutive fractions cancel. Cancellation can also rescue a series whose absolute sum diverges. Alternating signs with decreasing magnitudes tending to zero trap the limit between consecutive partial sums.",
+        "cards": [
+          [
+            "What does absolute convergence of a real series require?",
+            "The series of term magnitudes converges."
+          ],
+          [
+            "How large can the truncation error be for an alternating series with decreasing magnitudes tending to zero?",
+            "At most the first omitted magnitude."
+          ]
+        ],
+        "task": "For $\\sum_{n=1}^{\\infty}(-1)^{n+1}/n$, enter the smallest number of terms making the first omitted magnitude at most $0.01$.",
+        "answers": [
+          "99"
+        ],
+        "solution": "After $N$ terms the next magnitude is $1/(N+1)$. The inequality requires $N+1\\ge100$, so $99$ terms suffice."
+      }
+    ]
+  },
+  "math-projection": {
+    "title": "Linear Algebra II: Operators and Orthogonality",
+    "outcome": "Choose coordinates that reveal a linear map’s rank, invariant directions and stretching factors.",
+    "units": [
+      {
+        "id": "basis",
+        "title": "Polynomial spaces and coordinates",
+        "source": "https://en.wikipedia.org/wiki/Basis_(linear_algebra)",
+        "lesson": "A real vector space allows addition and real scaling under the usual vector rules. A basis spans the space and is linearly independent. Spanning gives a representation, and independence makes the coefficients unique because subtracting two representations gives zero. For polynomials of degree at most two, take the ordered basis $(1,x,x^2)$. The coordinate vector of $1-4x^2$ is $(1,0,-4)$. Omitting the zero would obscure which term vanishes.",
+        "cards": [
+          [
+            "What two properties make a list of vectors a basis?",
+            "Linear independence and spanning the space."
+          ],
+          [
+            "How does linear independence constrain coefficients of a combination equal to zero?",
+            "Every coefficient must vanish."
+          ]
+        ],
+        "task": "In the ordered basis $(1,1+x,(1+x)^2)$, find the coefficient of $1+x$ in $x^2+5x+8$. Enter one number.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Matching the quadratic term fixes the last coefficient at $1$. Its expansion already contributes $2x$, leaving $3x$ for the middle term."
+      },
+      {
+        "id": "rank",
+        "title": "Information lost by a linear map",
+        "source": "https://en.wikipedia.org/wiki/Rank–nullity_theorem",
+        "lesson": "A linear map $T$ preserves sums and scalar multiples. Its kernel contains all inputs sent to zero. Its image contains all attainable outputs. Extend a basis of the kernel to a basis of the finite-dimensional domain. The added vectors map to a basis of the image, so kernel dimension plus image dimension equals input dimension. Differentiating polynomials of degree at most three loses constants. Input dimension $4$ and kernel dimension $1$ therefore give rank $3$.",
+        "cards": [
+          [
+            "What does the rank of a linear map measure?",
+            "The dimension of its image."
+          ],
+          [
+            "How does the kernel of a linear map characterize injectivity?",
+            "The map is injective exactly when the kernel contains only zero."
+          ]
+        ],
+        "task": "A linear sensor maps seven real inputs to five readings. Row reduction finds four pivot columns. Enter the dimension of the space of input changes invisible to the sensor.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Four pivots give rank $4$. Invisible changes form the kernel, of dimension $7-4=3$. The five output slots include a redundancy."
+      },
+      {
+        "id": "change",
+        "title": "Changing the matrix of an operator",
+        "source": "https://en.wikipedia.org/wiki/Change_of_basis",
+        "lesson": "Let $P$ have a new basis as columns in the old coordinates. Multiplying by $P$ reconstructs old coordinates from new ones. To apply an operator with old matrix $A$, convert out, apply $A$, then convert back. Its new matrix is $P^{-1}AP$. For the coordinate swap $(x,y)\\mapsto(y,x)$, use basis $(1,1),(1,-1)$. The first basis vector stays fixed and the second reverses, giving the diagonal entries $1,-1$.",
+        "cards": [
+          [
+            "What are the columns of the matrix converting new basis coordinates to old ones?",
+            "The new basis vectors expressed in old coordinates."
+          ],
+          [
+            "Which matrix represents $A$ after a basis change with new basis columns in $P$?",
+            "$P^{-1}AP$."
+          ]
+        ],
+        "task": "Take $T(x,y)=(x+2y,y)$ and ordered basis $((1,0),(1,1))$. Enter the first entry of the second column of the matrix of $T$ in this basis.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The second basis vector maps to $(3,1)=2(1,0)+(1,1)$. Its new coordinates give column two."
+      },
+      {
+        "id": "eigen",
+        "title": "Eigenvectors and repeated application",
+        "source": "https://en.wikipedia.org/wiki/Diagonalizable_matrix",
+        "lesson": "A nonzero vector $v$ satisfying $Av=\\lambda v$ is an eigenvector with eigenvalue $\\lambda$. Candidate eigenvalues solve $\\det(A-\\lambda I)=0$ because the shifted matrix must have a nontrivial kernel. An eigenvector basis gives $A=PDP^{-1}$ with diagonal $D$, hence $A^k=PD^kP^{-1}$. A repeated root alone gives no such guarantee. For $A=\\begin{pmatrix}2&1\\\\0&2\\end{pmatrix}$ the equation $(A-2I)v=0$ forces the second component to vanish, leaving just one independent eigenvector.",
+        "cards": [
+          [
+            "What condition on eigenvectors makes a square matrix diagonalizable over the chosen field?",
+            "Its eigenvectors span the coordinate space over that field."
+          ],
+          [
+            "How does $A^k$ act on an eigenvector $v$ of $A$ with eigenvalue $\\lambda$ for positive integer $k$?",
+            "It returns $\\lambda^k v$."
+          ]
+        ],
+        "task": "A matrix has eigenvectors $u=(1,1)$ and $v=(1,-1)$ with eigenvalues $2$ and $-1$ respectively. Enter the first coordinate of $A^3(2u+3v)$.",
+        "answers": [
+          "13"
+        ],
+        "solution": "The two components scale separately to $16u-3v$. Their first coordinates add to $16-3=13$."
+      },
+      {
+        "id": "gram",
+        "title": "Building an orthonormal basis",
+        "source": "https://en.wikipedia.org/wiki/Gram–Schmidt_process",
+        "lesson": "An orthonormal list has unit lengths and perpendicular pairs. Gram–Schmidt subtracts the components of each new vector along all earlier orthonormal vectors, then divides the remainder by its length. Start with $(1,0,0)$ and add $(2,3,4)$. Removing $(2,0,0)$ leaves $(0,3,4)$ of length $5$. The new unit vector is $(0,3/5,4/5)$. A zero remainder signals dependence and cannot be normalized.",
+        "cards": [
+          [
+            "What does a zero remainder in exact Gram–Schmidt tell you about the new vector?",
+            "It lies in the span of earlier vectors."
+          ],
+          [
+            "How do you normalize a nonzero Euclidean vector?",
+            "Divide each coordinate by its Euclidean length."
+          ]
+        ],
+        "task": "The first unit vector is $(0,3/5,4/5)$. Process $(2,5,0)$ next. Enter the squared length of its remainder before normalization.",
+        "answers": [
+          "20"
+        ],
+        "solution": "The component coefficient is $3$. Orthogonality splits the original squared length $29$ into $9$ along the first vector and $20$ perpendicular to it."
+      },
+      {
+        "id": "spectral",
+        "title": "Symmetric matrices and principal stretches",
+        "source": "https://en.wikipedia.org/wiki/Singular_value_decomposition",
+        "lesson": "The real spectral theorem supplies an orthonormal eigenbasis for each real symmetric matrix. For a rectangular real matrix $A$, apply it to $A^\\top A$. Since $x^\\top A^\\top Ax=\\|Ax\\|^2$, its eigenvalues are nonnegative. Their square roots give stretch factors along perpendicular input axes. The largest singular value equals the maximum output length for unit inputs. If $A^\\top A$ has diagonal entries $9,4$ and zero off-diagonal entries, the maximum stretch is $3$ along the first axis.",
+        "cards": [
+          [
+            "Which eigenbasis does the real spectral theorem guarantee for a real symmetric matrix?",
+            "An orthonormal eigenbasis."
+          ],
+          [
+            "What is the largest singular value of a real matrix $A$ in terms of $A^\\top A$?",
+            "The square root of its largest eigenvalue."
+          ]
+        ],
+        "task": "A device maps $(x,y)$ to $(3x,4x,2y)$. Over inputs with $x^2+y^2=1$, enter the maximum squared output length.",
+        "answers": [
+          "25"
+        ],
+        "solution": "Squared length is $25x^2+4y^2=4+21x^2$, at most $25$. Input $(1,0)$ attains it."
+      }
+    ]
+  },
+  "math-probability": {
+    "title": "Probability Foundations and Discrete Models",
+    "outcome": "Build a finite probability model and calculate distributions and moments for counts and waiting times.",
+    "units": [
+      {
+        "id": "counting",
+        "title": "Equally likely subsets",
+        "source": "https://en.wikipedia.org/wiki/Hypergeometric_distribution",
+        "lesson": "A uniform draw of $k$ distinct objects from $N$ gives each unordered subset probability $1/\\binom Nk$, where $\\binom Nk=N!/[k!(N-k)!]$ counts subsets. The factorial $k!$ cancels the orderings within each draw. With four red and six white beads, how often does a sample of three contain exactly two red? Choose two red and one white independently as counting operations. The probability is $\\binom42\\binom61/\\binom{10}3=36/120$. Physical draws without replacement remain dependent.",
+        "cards": [
+          [
+            "What does $\\binom Nk$ count for $N$ distinct objects?",
+            "Unordered subsets of size $k$."
+          ],
+          [
+            "Which count distribution models marked items in a uniform sample without replacement from a finite population?",
+            "The hypergeometric distribution."
+          ]
+        ],
+        "task": "A drawer holds three long and five short cables. Choose two uniformly without replacement. Enter the probability both are short as a reduced fraction.",
+        "answers": [
+          "5/14"
+        ],
+        "solution": "There are $\\binom52=10$ favorable pairs among $\\binom82=28$. Equivalently, successive short probabilities multiply to $(5/8)(4/7)$."
+      },
+      {
+        "id": "union",
+        "title": "Accounting for overlap",
+        "source": "https://en.wikipedia.org/wiki/Inclusion–exclusion_principle",
+        "lesson": "An event union $A\\cup B$ occurs when at least one of the events occurs. Adding $P(A)$ and $P(B)$ counts their overlap twice. Subtract $P(A\\cap B)$ once to repair the count. If the two chances are $0.6$ and $0.5$ with overlap $0.3$, the union has probability $0.8$. Its complement, neither event, has probability $0.2$. A claim of disjoint events here would force the union above one.",
+        "cards": [
+          [
+            "How is the probability of a two-event union corrected for overlap?",
+            "Subtract the intersection probability once from the sum."
+          ],
+          [
+            "What probability does the complement of an event $A$ have?",
+            "$1-P(A)$."
+          ]
+        ],
+        "task": "Two stations detect a passing train with respective probabilities $0.9$ and $0.7$. Neither detects it with probability $0.04$. Enter the probability both detect it as a decimal.",
+        "answers": [
+          "0.64"
+        ],
+        "solution": "At least one detects it with probability $0.96$. Rearranging inclusion–exclusion gives $0.9+0.7-0.96=0.64$."
+      },
+      {
+        "id": "indicators",
+        "title": "Random variables and expected counts",
+        "source": "https://en.wikipedia.org/wiki/Indicator_function",
+        "lesson": "A discrete random variable assigns numerical values to outcomes. Its mean $E[X]$ weights each possible value by its probability. The indicator $I_A$ equals one on event $A$ and zero elsewhere, so $E[I_A]=P(A)$. Expectations add for finite sums of bounded variables even with dependence. In a random ordering of six books each has chance $1/6$ of staying in its original slot. Summing six indicators gives one expected unchanged slot, although individual rearrangements vary.",
+        "cards": [
+          [
+            "What is the expectation of the indicator of event $A$?",
+            "$P(A)$."
+          ],
+          [
+            "What independence assumption does linearity of expectation need for a finite sum of bounded variables?",
+            "None."
+          ]
+        ],
+        "task": "In a uniform random ordering of eight distinct cards, count cards lying within the first three positions that originally occupied one of those positions. Enter the expected count as a decimal.",
+        "answers": [
+          "1.125",
+          "9/8"
+        ],
+        "solution": "For each of three original cards the probability of landing in the first three is $3/8$. The expected count is $3(3/8)=9/8$."
+      },
+      {
+        "id": "binomial",
+        "title": "Counting independent successes",
+        "source": "https://en.wikipedia.org/wiki/Binomial_distribution",
+        "lesson": "For $n$ independent trials with a common success chance $p$, the success count $X$ is binomial. Each specified pattern with $k$ successes has probability $p^k(1-p)^{n-k}$ and there are $\\binom nk$ such patterns. With four fair trials, exactly one success has probability $4/16$. The mean is $np$ by adding indicators. Independence matters for pattern probabilities. Copying one fair trial four times preserves the mean but makes one success impossible.",
+        "cards": [
+          [
+            "Which trial assumptions yield a binomial success count for fixed $n$?",
+            "Independent binary trials with a common success probability."
+          ],
+          [
+            "What probability does one specified pattern with $k$ successes have in $n$ independent trials with success probability $p$?",
+            "$p^k(1-p)^{n-k}$."
+          ]
+        ],
+        "task": "Each of five independent switches closes with probability $0.8$. Enter the probability that at least four close as a decimal.",
+        "answers": [
+          "0.73728"
+        ],
+        "solution": "Either exactly four close or all five do. Their probabilities sum to $5(0.8)^4(0.2)+(0.8)^5=0.73728$."
+      },
+      {
+        "id": "variance",
+        "title": "Dispersion and sums",
+        "source": "https://en.wikipedia.org/wiki/Variance",
+        "lesson": "Variance measures expected squared distance from the mean. Expanding the square yields $\\operatorname{Var}(X)=E[X^2]-E[X]^2$. An indicator with success chance $p$ equals its square, so its variance is $p(1-p)$. For independent variables with finite variances, centered cross products average to zero and variances add. Thus ten independent fair trials give count variance $10/4=2.5$. Scaling the count by one tenth scales its variance by one hundredth.",
+        "cards": [
+          [
+            "How can you compute variance from the first two raw moments?",
+            "Subtract the squared first moment from the second moment."
+          ],
+          [
+            "How does replacing $X$ by $aX+b$ change its finite variance for constants $a,b$?",
+            "It multiplies the variance by $a^2$."
+          ]
+        ],
+        "task": "Forty independent parts each pass inspection with probability $0.8$. Enter the variance of the fraction passing as a decimal.",
+        "answers": [
+          "0.004"
+        ],
+        "solution": "The count variance is $40(0.8)(0.2)=6.4$. Dividing the count by $40$ divides variance by $1600$, giving $0.004$."
+      },
+      {
+        "id": "waiting",
+        "title": "Waiting for the first success",
+        "source": "https://en.wikipedia.org/wiki/Geometric_distribution",
+        "lesson": "Let $T$ count independent trials up to and including the first success, with fixed chance $p>0$ per trial. Then $P(T>k)=(1-p)^k$ because the first $k$ trials must fail. After failures the process starts afresh. With $p=1/4$, even after ten failures the chance of waiting more than two further trials is $(3/4)^2$. Summing tail probabilities from $k=0$ counts each waiting time once per trial, giving $E[T]=1/p$.",
+        "cards": [
+          [
+            "What does the event $T>k$ mean when $T$ counts trials through the first success?",
+            "The first $k$ trials all fail."
+          ],
+          [
+            "What is the expected trial number of the first success for independent trials with constant chance $p>0$?",
+            "$1/p$."
+          ]
+        ],
+        "task": "A performer succeeds independently with probability $0.2$ per attempt. After six failures, enter the probability of at least one success in the next three attempts as a decimal.",
+        "answers": [
+          "0.488"
+        ],
+        "solution": "The chance of three more failures stays $0.8^3$. Its complement is $1-0.512=0.488$."
+      }
+    ]
+  },
+  "math-gradient": {
+    "title": "Multivariable Calculus and Vector Fields",
+    "outcome": "Connect local derivatives to constrained extrema, integrated work and flux.",
+    "units": [
+      {
+        "id": "jacobian",
+        "title": "Linearization along a moving path",
+        "source": "https://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant",
+        "lesson": "For a differentiable map $F$, the Jacobian matrix $J_F$ places the partial derivatives of each output in its own row. A small input displacement $h$ produces a change approximately $J_Fh$, with error small compared with $\\|h\\|$. Along a differentiable path $r(t)$ the exact velocity is $J_F(r(t))r'(t)$. If $F(x,y)=(xy,x+y)$, at $(2,3)$ the rows are $(3,2)$ and $(1,1)$. Velocity $(1,-1)$ therefore maps to $(1,0)$.",
+        "cards": [
+          [
+            "What fills row $i$ of a differentiable map’s Jacobian matrix?",
+            "The partial derivatives of output $i$ in input coordinate order."
+          ],
+          [
+            "How does the chain rule transform velocity along a path $r(t)$ through a differentiable map $F$?",
+            "Multiply $r'(t)$ by $J_F(r(t))$ on the left."
+          ]
+        ],
+        "task": "A rectangular plot has length $12$ m increasing by $0.4$ m per year and width $5$ m decreasing by $0.1$ m per year. Enter the instantaneous area change in square metres per year as a decimal.",
+        "answers": [
+          "0.8"
+        ],
+        "solution": "For $A=lw$, the derivative row is $(w,l)$. Its product with the velocity is $5(0.4)+12(-0.1)=0.8$."
+      },
+      {
+        "id": "curvature",
+        "title": "Second derivatives and saddle points",
+        "source": "https://en.wikipedia.org/wiki/Hessian_matrix",
+        "lesson": "At a stationary point the gradient vanishes. For a twice continuously differentiable function, the leading quadratic change is $\\tfrac12 h^\\top Hh$, where the Hessian $H$ collects second partial derivatives. Positive eigenvalues throughout give a strict local minimum. Mixed signs reveal a saddle because small moves can raise or lower the value. For $f=x^2+4xy+y^2$, at the origin the lines $y=x$ and $y=-x$ give $6x^2$ and $-2x^2$. Zero eigenvalues can require higher-order terms.",
+        "cards": [
+          [
+            "Which matrix describes the quadratic term in a second-order Taylor expansion?",
+            "The Hessian."
+          ],
+          [
+            "What does a Hessian with both positive and negative eigenvalues imply at a smooth stationary point?",
+            "The point is a saddle."
+          ]
+        ],
+        "task": "For $f(x,y)=3x^2+2xy+2y^2$, enter the determinant of its Hessian as an integer.",
+        "answers": [
+          "20"
+        ],
+        "solution": "The diagonal terms are $6,4$ and both mixed terms are $2$. The determinant is $24-4=20$. The positive first diagonal entry and determinant imply a minimum at the origin."
+      },
+      {
+        "id": "multipliers",
+        "title": "Extrema under a smooth constraint",
+        "source": "https://en.wikipedia.org/wiki/Lagrange_multiplier",
+        "lesson": "Along a smooth curve $g(x,y)=c$ with nonzero gradient, feasible velocities are perpendicular to $\\nabla g$. At a constrained extremum, differentiable $f$ also has zero slope along every feasible tangent, so $\\nabla f=\\lambda\\nabla g$. For the closest point on $x+y=6$ to the origin, minimize $x^2+y^2$. Then $2x=2y=\\lambda$, giving $(3,3)$. Substitution gives $2(x-3)^2+18$, which independently certifies minimality.",
+        "cards": [
+          [
+            "What condition on the constraint gradient supports the ordinary single-constraint multiplier rule?",
+            "It must be nonzero at the point."
+          ],
+          [
+            "How are the objective and constraint gradients related at a regular constrained extremum?",
+            "The objective gradient is a scalar multiple of the constraint gradient."
+          ]
+        ],
+        "task": "A rectangle has positive sides $x,y$ in metres with $x+2y=20$. Enter its largest possible area in square metres as an integer.",
+        "answers": [
+          "50"
+        ],
+        "solution": "The gradient equation $(y,x)=\\lambda(1,2)$ gives $x=2y$, hence $(10,5)$. Substitution yields $20y-2y^2=50-2(y-5)^2$."
+      },
+      {
+        "id": "area",
+        "title": "Integrating over curved regions",
+        "source": "https://en.wikipedia.org/wiki/Multiple_integral",
+        "lesson": "An iterated integral sums thin slices across a region. A triangle $0\\le y\\le x\\le2$ has area $\\int_0^2\\int_0^x 1\\,dy\\,dx=2$. For a disk, polar coordinates $x=r\\cos\\theta$, $y=r\\sin\\theta$ simplify the limits. The absolute Jacobian determinant is $r$, so the area element becomes $r\\,dr\\,d\\theta$. An angular step sweeps a longer arc farther out. Forgetting this factor would predict disk area growing linearly with radius.",
+        "cards": [
+          [
+            "What local factor converts area under a smooth invertible coordinate substitution?",
+            "The absolute determinant of the substitution’s Jacobian."
+          ],
+          [
+            "Which area element accompanies standard polar coordinates with $r\\ge0$?",
+            "$r\\,dr\\,d\\theta$."
+          ]
+        ],
+        "task": "A flat disk of radius $2$ m has surface density numerically equal to $r^2$ kilograms per square metre at radius $r$ measured in metres. Enter its mass in kilograms divided by $\\pi$.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The integral is $\\int_0^{2\\pi}\\int_0^2 r^3\\,dr\\,d\\theta=2\\pi(2^4/4)=8\\pi$ kilograms."
+      },
+      {
+        "id": "work",
+        "title": "Work and potential functions",
+        "source": "https://en.wikipedia.org/wiki/Line_integral",
+        "lesson": "Work along a path $r(t)$ in a continuous force field $F$ is $\\int F(r(t))\\cdot r'(t)\\,dt$. If $F=\\nabla\\phi$ for a scalar potential $\\phi$ on the region, the chain rule turns the integrand into the derivative of $\\phi(r(t))$. Only the endpoint difference remains. For $F=(y,x)$ take $\\phi=xy$. A path from $(1,3)$ to $(2,4)$ gives work $8-3=5$, even if it loops along the way.",
+        "cards": [
+          [
+            "How do you form the work integrand along a parameterized curve in a vector field?",
+            "Take the dot product of the field along the curve with the curve’s velocity."
+          ],
+          [
+            "What work does a continuous gradient field do around a closed piecewise smooth path in its domain?",
+            "Zero."
+          ]
+        ],
+        "task": "A force field in newtons is $F(x,y)=(2x,6y)$ for coordinates in metres. Enter the work in joules from $(2,0)$ to $(1,2)$ along a smooth path.",
+        "answers": [
+          "9"
+        ],
+        "solution": "A potential is $x^2+3y^2$. Its change is $(1+12)-4=9$ joules, independent of the path."
+      },
+      {
+        "id": "flux",
+        "title": "From local divergence to outward flow",
+        "source": "https://en.wikipedia.org/wiki/Divergence_theorem",
+        "lesson": "Divergence adds derivatives of each field component along its own coordinate. It measures net outward flux per unit volume in the small-box limit. Internal faces of neighboring boxes contribute opposite fluxes. The divergence theorem gives $\\iint_{\\partial V}F\\cdot n\\,dS=\\iiint_V\\nabla\\cdot F\\,dV$ for a continuously differentiable field on a solid with piecewise smooth boundary and outward unit normal $n$. For $F=(x,y,z)$ divergence is $3$, so a solid of volume $5$ emits net flux $15$.",
+        "cards": [
+          [
+            "How do you compute the divergence of a Cartesian vector field?",
+            "Sum each component’s partial derivative with respect to its matching coordinate."
+          ],
+          [
+            "Which orientation gives boundary flux equal to the volume integral of divergence?",
+            "The outward unit normal."
+          ]
+        ],
+        "task": "For $F=(x^2,y,-z)$ on the cube $0\\le x,y,z\\le2$, enter the net outward flux as a number.",
+        "answers": [
+          "16"
+        ],
+        "solution": "Divergence is $2x+1-1=2x$. The cross-sectional area is $4$, so flux equals $4\\int_0^2 2x\\,dx=16$."
+      }
+    ]
+  },
+  "math-symmetry": {
+    "title": "Abstract Algebra: Groups, Rings and Symmetry",
+    "outcome": "Use subgroups, quotients and structure-preserving maps to classify symmetries and polynomial arithmetic.",
+    "units": [
+      {
+        "id": "permutations",
+        "title": "Cycles and repeated moves",
+        "source": "https://en.wikipedia.org/wiki/Cycle_notation",
+        "lesson": "A permutation rearranges a set bijectively. Cycle $(a\\,b\\,c)$ sends $a$ to $b$, $b$ to $c$ and $c$ to $a$ while fixing other elements. Disjoint cycles act on separate sets, so their order of application is immaterial. The order of a permutation is the least positive repetition count restoring every element. For $(1\\,4\\,3)(2\\,5)$ the two cycles reset every three and two steps. The first joint reset is at six.",
+        "cards": [
+          [
+            "What does the order of a permutation count?",
+            "The least positive power giving the identity."
+          ],
+          [
+            "How do disjoint cycle lengths determine a finite permutation’s order?",
+            "Take their least common multiple."
+          ]
+        ],
+        "task": "Two separate rings of seats rotate one seat per cue. The first has six positions and the second eight. Enter the smallest positive number of cues restoring every seat.",
+        "answers": [
+          "24"
+        ],
+        "solution": "A reset requires divisibility by both $6$ and $8$. The least common multiple is $24$."
+      },
+      {
+        "id": "cosets",
+        "title": "Subgroups and equal-size partitions",
+        "source": "https://en.wikipedia.org/wiki/Lagrange's_theorem_(group_theory)",
+        "lesson": "A subgroup $H$ is a subset forming a group under the same operation. For $g$ in the parent group $G$, the left coset $gH=\\{gh:h\\in H\\}$ has exactly as many elements as $H$ because multiplication by $g$ is reversible. Two cosets sharing an element coincide. Thus a finite group splits evenly into cosets. Among twelve clock rotations, the four multiples of a quarter turn form a subgroup with three cosets.",
+        "cards": [
+          [
+            "What is a left coset $gH$ of a subgroup $H$?",
+            "The set of products $gh$ with $h\\in H$."
+          ],
+          [
+            "Which divisibility relation follows from Lagrange’s theorem for finite groups?",
+            "The subgroup order divides the group order."
+          ]
+        ],
+        "task": "A symmetry group has $60$ elements. A subgroup has exactly five distinct left cosets. Enter the number of subgroup elements.",
+        "answers": [
+          "12"
+        ],
+        "solution": "The five equal-size cosets partition the group. Each contains $60/5=12$ elements, including the subgroup itself as one coset."
+      },
+      {
+        "id": "orbits",
+        "title": "Counting equivalent configurations",
+        "source": "https://en.wikipedia.org/wiki/Orbit-stabilizer_theorem",
+        "lesson": "A group action assigns transformations to group elements consistently with identity and composition. The orbit of $x$ contains all reachable positions. Its stabilizer contains all elements fixing $x$. Two elements send $x$ to the same position exactly when they lie in the same left coset of the stabilizer. Hence orbit size times stabilizer size equals finite group order. A triangle’s six symmetries move one vertex to three possible vertices, leaving two symmetries that fix it.",
+        "cards": [
+          [
+            "What belongs to the stabilizer of a point in a group action?",
+            "All group elements that fix the point."
+          ],
+          [
+            "How is orbit size computed from finite group order and stabilizer size?",
+            "Divide group order by stabilizer size."
+          ]
+        ],
+        "task": "A cube has $24$ orientation-preserving rotations including identity. All eight vertices are in one orbit. Enter the number of nonidentity rotations fixing a chosen vertex.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The stabilizer has $24/8=3$ elements. Removing the identity leaves two rotations."
+      },
+      {
+        "id": "quotient",
+        "title": "Homomorphisms and kernels",
+        "source": "https://en.wikipedia.org/wiki/First_isomorphism_theorem",
+        "lesson": "A group homomorphism $\\phi$ obeys $\\phi(ab)=\\phi(a)\\phi(b)$. Its kernel $K$ consists of inputs mapping to the identity. Conjugation preserves this subgroup, since $\\phi(gkg^{-1})$ is the identity for $k\\in K$. Such a subgroup is normal, allowing cosets to multiply consistently by $(aK)(bK)=abK$. The quotient group $G/K$ corresponds bijectively to the image via $aK\\mapsto\\phi(a)$. For plane symmetries of a regular polygon, determinant groups all rotations together and all reflections together.",
+        "cards": [
+          [
+            "What condition makes a subgroup normal in a group?",
+            "Conjugating it by any group element leaves the subgroup unchanged."
+          ],
+          [
+            "Which group is isomorphic to the quotient of a group by a homomorphism’s kernel?",
+            "The image of that homomorphism."
+          ]
+        ],
+        "task": "A homomorphism from a group of order $36$ has an image of order $9$. Enter the number of inputs mapping to any one specified element of the image.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Each nonempty fiber is a kernel coset. The kernel has order $36/9=4$, so every image element has four preimages."
+      },
+      {
+        "id": "rings",
+        "title": "Evaluation, ideals and remainders",
+        "source": "https://en.wikipedia.org/wiki/Ideal_(ring_theory)",
+        "lesson": "In the polynomial ring $\\mathbb R[x]$, addition and multiplication obey the ordinary distributive laws. An ideal is an additive subgroup closed under multiplication by every ring element. The polynomials vanishing at $a$ form an ideal since sums, negatives and arbitrary polynomial multiples still vanish there. Division by $x-a$ writes $p=(x-a)q+r$ for constant $r=p(a)$. Thus this ideal consists precisely of multiples of $x-a$. Evaluating at $2$ gives remainder $5$ for $x^2+1$.",
+        "cards": [
+          [
+            "What multiplication property distinguishes an ideal inside a commutative ring’s additive subgroups?",
+            "Multiplication by any ring element keeps ideal members in the ideal."
+          ],
+          [
+            "What is the remainder on dividing $p(x)$ by $x-a$ over the reals?",
+            "$p(a)$."
+          ]
+        ],
+        "task": "Choose $c$ so $x^3-4x+c$ belongs to the ideal generated by $x+3$ in $\\mathbb R[x]$. Enter $c$ as an integer.",
+        "answers": [
+          "15"
+        ],
+        "solution": "Set $x=-3$. The polynomial must vanish, so $-27+12+c=0$, giving $c=15$."
+      },
+      {
+        "id": "extensions",
+        "title": "A field from a polynomial relation",
+        "source": "https://en.wikipedia.org/wiki/Field_extension",
+        "lesson": "A field permits division by each nonzero element. Reduce real polynomials modulo $x^2+1$ by replacing $x^2$ with $-1$. Every remainder has form $a+bx$. Multiplying by $a-bx$ gives $a^2+b^2$, positive unless both coefficients vanish. Dividing the conjugate by this number therefore supplies an inverse, constructing the complex field. A different relation can break division. With $x^2=1$, the nonzero remainders $x-1$ and $x+1$ multiply to zero.",
+        "cards": [
+          [
+            "What property of nonzero elements makes a commutative ring with $1\\ne0$ a field?",
+            "Each has a multiplicative inverse."
+          ],
+          [
+            "Which reduced product shows how to invert $a+bx$ under the relation $x^2=-1$ for real $a,b$?",
+            "$(a+bx)(a-bx)=a^2+b^2$."
+          ]
+        ],
+        "task": "Work over real coefficients with $x^2=-1$. Write the inverse of $1+2x$ as $a+bx$. Enter $b$ as a decimal.",
+        "answers": [
+          "-0.4",
+          "-2/5"
+        ],
+        "solution": "Multiply by the conjugate $1-2x$. The product reduces to $5$, so the inverse is $(1-2x)/5$."
+      }
+    ]
+  },
+  "math-bayes": {
+    "title": "Probability Models and Limit Laws",
+    "outcome": "Derive probabilities and uncertainty estimates for continuous, dependent and repeated observations.",
+    "units": [
+      {
+        "id": "density",
+        "title": "Distribution functions and densities",
+        "source": "https://en.wikipedia.org/wiki/Probability_density_function",
+        "lesson": "The cumulative distribution function $F(x)=P(X\\le x)$ collects probability up to $x$. For a variable with density $f$, it equals $\\int_{-\\infty}^x f(t)\\,dt$. Densities are nonnegative and integrate to one. For $f(t)=2t$ on $[0,1]$ and zero elsewhere, $F(x)=x^2$ within that interval. Thus $P(1/2<X\\le1)=3/4$. The density near one exceeds one because probability is area and each individual point has zero mass.",
+        "cards": [
+          [
+            "How does a cumulative distribution function give $P(a<X\\le b)$ for $a<b$?",
+            "$F(b)-F(a)$."
+          ],
+          [
+            "What integral must a probability density have over its entire support?",
+            "One."
+          ]
+        ],
+        "task": "A density equals $ct^2$ on $0\\le t\\le2$ and zero elsewhere. Enter the normalizing constant $c$ as a decimal.",
+        "answers": [
+          "0.375",
+          "3/8"
+        ],
+        "solution": "Integrating yields $c[t^3/3]_0^2=8c/3$. Setting this equal to one gives $c=3/8$."
+      },
+      {
+        "id": "transform",
+        "title": "Changing a random variable’s scale",
+        "source": "https://en.wikipedia.org/wiki/Cumulative_distribution_function",
+        "lesson": "To find the distribution of $Y=g(X)$, first translate $g(X)\\le y$ into a set of possible inputs. If $X$ is uniform on $[0,1]$ and $Y=X^2$, then $P(Y\\le y)=P(X\\le\\sqrt y)=\\sqrt y$ for $0\\le y\\le1$. Differentiation gives density $1/(2\\sqrt y)$ in the interior. Squaring compresses small inputs toward zero. For inputs of either sign include both branches of the square root.",
+        "cards": [
+          [
+            "How can you obtain the distribution function of $g(X)$ at $y$ without assuming monotonicity?",
+            "Find the probability of the entire input set satisfying $g(X)\\le y$."
+          ],
+          [
+            "Which input interval describes $X^2\\le y$ for a real variable $X$ and $y\\ge0$?",
+            "$[-\\sqrt y,\\sqrt y]$."
+          ]
+        ],
+        "task": "A point $X$ is uniform on $[-2,4]$. Enter $P(X^2\\le1)$ as a reduced fraction.",
+        "answers": [
+          "1/3"
+        ],
+        "solution": "The favorable interval $[-1,1]$ has length $2$. Divide by the total length $6$."
+      },
+      {
+        "id": "dependence",
+        "title": "Joint laws and covariance",
+        "source": "https://en.wikipedia.org/wiki/Covariance",
+        "lesson": "A joint mass function assigns probabilities to pairs. Sum across the second coordinate to get the first marginal. For finite second moments, covariance $E[XY]-E[X]E[Y]$ measures shared linear variation. Independence forces zero covariance, but the reverse fails. Let $X$ be uniform on $\\{-1,0,1\\}$ and $Y=X^2$. Symmetry gives $E[X]=E[X^3]=0$, hence covariance zero. Yet learning $Y=0$ determines $X$, revealing dependence.",
+        "cards": [
+          [
+            "How do you obtain a discrete marginal mass from a joint mass function?",
+            "Sum over all values of the other variables."
+          ],
+          [
+            "What formula expresses covariance through product and marginal expectations?",
+            "$E[XY]-E[X]E[Y]$."
+          ]
+        ],
+        "task": "The pairs $(X,Y)=(0,0),(1,0),(1,2)$ have probabilities $0.5,0.25,0.25$. Enter the covariance as a decimal.",
+        "answers": [
+          "0.25",
+          "1/4"
+        ],
+        "solution": "Only the last pair contributes to $E[XY]=0.5$. The two means are both $0.5$, leaving covariance $0.5-0.25=0.25$."
+      },
+      {
+        "id": "mixture",
+        "title": "Conditioning to split variability",
+        "source": "https://en.wikipedia.org/wiki/Law_of_total_variance",
+        "lesson": "Grouping by a discrete variable $G$ gives $E[X]=E[E[X\\mid G]]$. With finite second moments, total variance is $E[\\operatorname{Var}(X\\mid G)]+\\operatorname{Var}(E[X\\mid G])$. Subtract the group mean first and then add its deviation from the overall mean to obtain the centered variable. The cross product averages to zero because each group’s residuals have mean zero. Two equally likely machines have means $4,8$ and variances $1,3$. Within-machine variance averages $2$, and the means contribute another $4$.",
+        "cards": [
+          [
+            "How do group means combine into the overall expectation?",
+            "Weight each conditional mean by its group probability and sum."
+          ],
+          [
+            "What are the two components of the law of total variance?",
+            "The mean conditional variance and the variance of conditional means."
+          ]
+        ],
+        "task": "Three equally common batches have mean weights $9,12,15$ grams. All have within-batch variance $4$ square grams. Enter the overall variance in square grams.",
+        "answers": [
+          "10"
+        ],
+        "solution": "The overall mean is $12$. The variance of the batch means is $(9+0+9)/3=6$, giving $4+6=10$."
+      },
+      {
+        "id": "arrivals",
+        "title": "Counts and gaps in a Poisson process",
+        "source": "https://en.wikipedia.org/wiki/Poisson_point_process",
+        "lesson": "A homogeneous Poisson process has independent counts on disjoint intervals and a constant event rate $\\lambda>0$. Over duration $t$, its count has probabilities $P(N(t)=k)=e^{-\\lambda t}(\\lambda t)^k/k!$ for nonnegative integers $k$. The mean is $\\lambda t$. Waiting longer than $t$ for the first event means observing zero events, giving exponential tail $e^{-\\lambda t}$. At three arrivals per hour, half an hour without arrivals has probability $e^{-1.5}$.",
+        "cards": [
+          [
+            "What mean count corresponds to rate $\\lambda$ over length $t$ in a homogeneous Poisson process?",
+            "$\\lambda t$."
+          ],
+          [
+            "Which Poisson count event equals waiting more than $t$ for the first arrival?",
+            "Zero arrivals by time $t$."
+          ]
+        ],
+        "task": "Arrivals follow a homogeneous Poisson process at eight per hour. For a $15$-minute interval enter the ratio $P(N=2)/P(N=0)$ as a number.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The mean count is $8/4=2$. The common factor $e^{-2}$ cancels, leaving $2^2/2!=2$."
+      },
+      {
+        "id": "limits",
+        "title": "Concentration and the normal limit",
+        "source": "https://en.wikipedia.org/wiki/Central_limit_theorem",
+        "lesson": "For independent identically distributed measurements of mean $\\mu$ and positive finite variance $\\sigma^2$, the mean of $n$ observations has variance $\\sigma^2/n$. Chebyshev’s inequality bounds the probability of missing $\\mu$ by at least $d>0$ by $\\sigma^2/(nd^2)$, proving convergence in probability. The central limit theorem says $\\sqrt n(\\bar X-\\mu)/\\sigma$ approaches a standard normal distribution. With $\\sigma=6$ and $n=100$, a deviation of $1.2$ is two standard errors. Normal accuracy at a particular sample size depends on the underlying law.",
+        "cards": [
+          [
+            "How does the variance of an independent identically distributed sample mean depend on sample size $n$?",
+            "It equals the individual variance divided by $n$."
+          ],
+          [
+            "What is the limiting distribution of the standardized independent identically distributed sample mean with positive finite population variance?",
+            "The standard normal distribution."
+          ]
+        ],
+        "task": "Independent identically distributed readings have standard deviation $4$ units. Enter the smallest sample size making the Chebyshev bound at most $0.04$ for a mean error of at least $2$ units.",
+        "answers": [
+          "100"
+        ],
+        "solution": "The bound is $16/(4n)=4/n$. It is at most $0.04$ precisely for $n\\ge100$."
+      }
+    ]
+  },
+  "math-ode": {
+    "title": "Ordinary Differential Equations and Dynamical Systems",
+    "outcome": "Solve initial-value problems and diagnose stability, nonuniqueness and resonance.",
+    "units": [
+      {
+        "id": "separation",
+        "title": "Separating variables without losing solutions",
+        "source": "https://en.wikipedia.org/wiki/Separation_of_variables",
+        "lesson": "For $y'=a(t)b(y)$, divide by $b(y)$ only where it is nonzero. Integration then separates the two variables. With $y'=y^2$, integrating gives $-1/y=t+C$. If $y(0)=2$, the result is $y=2/(1-2t)$. Its interval through zero ends at $t=1/2$ because the solution grows without bound. What did division exclude? The constant solution $y=0$ satisfies the original equation and needs separate consideration.",
+        "cards": [
+          [
+            "Which solutions can division by $b(y)$ discard in a separable equation $y'=a(t)b(y)$?",
+            "Constant solutions at zeros of $b$."
+          ],
+          [
+            "What limits continuation of a real solution when its magnitude tends to infinity at finite time?",
+            "No finite continuous value can extend it through that time."
+          ]
+        ],
+        "task": "For $y'=3y^2$ with $y(0)=2$, enter the positive time of blow-up as a reduced fraction.",
+        "answers": [
+          "1/6"
+        ],
+        "solution": "Integrating gives $1/y=1/2-3t$. The right side first vanishes at $t=1/6$, where the positive solution diverges."
+      },
+      {
+        "id": "uniqueness",
+        "title": "Testing local uniqueness",
+        "source": "https://en.wikipedia.org/wiki/Picard–Lindelöf_theorem",
+        "lesson": "For $y'=f(t,y)$ with specified initial data, continuity and a local Lipschitz bound in $y$ guarantee one solution near the initial time. The bound $|f(t,u)-f(t,v)|\\le L|u-v|$ must hold throughout a neighborhood with one finite $L$. For $f=2\\sqrt{|y|}$ at zero the ratio against $v=0$ diverges. Starting at zero, a solution may wait until any $c\\ge0$, then follow $(t-c)^2$. The derivative matches zero at departure, proving nonuniqueness.",
+        "cards": [
+          [
+            "Which variable requires a uniform local Lipschitz bound in the usual Picard–Lindelöf initial-value theorem for $y'=f(t,y)$?",
+            "The dependent variable $y$."
+          ],
+          [
+            "How can you prove nonuniqueness of an initial-value problem directly?",
+            "Exhibit distinct solutions satisfying the same equation and initial data on a common interval."
+          ]
+        ],
+        "task": "For $f(t,y)=y^2$ and $-3\\le y\\le3$, use $u^2-v^2=(u-v)(u+v)$. Enter the smallest Lipschitz constant in $y$ on this strip.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The difference ratio is $|u+v|$ for distinct inputs. It never exceeds $6$ and approaches $6$ as both approach $3$."
+      },
+      {
+        "id": "linear",
+        "title": "Integrating factors for changing coefficients",
+        "source": "https://en.wikipedia.org/wiki/Integrating_factor",
+        "lesson": "In $y'+p(t)y=q(t)$ choose a positive multiplier $m$ satisfying $m'=pm$. The left side becomes $(my)'$ after multiplication, so take $m=\\exp(\\int p(t)\\,dt)$. For $t>0$, $y'+y/t=4$ has factor $t$. Integrating $(ty)'=4t$ gives $y=2t+C/t$. At $y(1)=5$ obtain $C=3$. The interval matters because the coefficient is undefined at zero.",
+        "cards": [
+          [
+            "Which differential equation makes $m$ an integrating factor for $y'+p(t)y=q(t)$?",
+            "$m'=p(t)m$."
+          ],
+          [
+            "What derivative replaces the multiplied left side of a first-order linear equation with integrating factor $m$?",
+            "$(my)'$."
+          ]
+        ],
+        "task": "On $t>0$ solve $y'+2y/t=3$ with $y(1)=5$. Enter $y(2)$ as a number.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Multiplying by $t^2$ gives $(t^2 y)'=3t^2$. Thus $y=t+C/t^2$ with $C=4$, yielding $2+4/4=3$."
+      },
+      {
+        "id": "phase",
+        "title": "Reading a one-dimensional phase line",
+        "source": "https://en.wikipedia.org/wiki/Phase_line_(mathematics)",
+        "lesson": "An autonomous equation $y'=f(y)$ has equilibria at zeros of $f$. Between consecutive zeros of a continuous $f$, its sign gives the direction of motion. In $y'=y(4-y)$, values between $0$ and $4$ increase and values above $4$ decrease. Local uniqueness prevents crossing either equilibrium. Thus every positive solution approaches $4$. A smaller positive limit below $4$ would leave the derivative bounded away from zero, contradicting convergence.",
+        "cards": [
+          [
+            "What identifies equilibria of a scalar autonomous equation $y'=f(y)$?",
+            "Zeros of $f$."
+          ],
+          [
+            "Which nearby phase line arrows indicate an attracting isolated equilibrium for a smooth scalar equation?",
+            "Both arrows point toward it."
+          ]
+        ],
+        "task": "Let $y'=(y-1)(y-5)$ and $y(0)=3$. Enter the limiting equilibrium as $t$ increases.",
+        "answers": [
+          "1"
+        ],
+        "solution": "The derivative is negative between the roots. The solution decreases and stays above $1$. A limit strictly between the roots would still have negative derivative bounded away from zero."
+      },
+      {
+        "id": "oscillator",
+        "title": "Characteristic roots and resonance",
+        "source": "https://en.wikipedia.org/wiki/Harmonic_oscillator",
+        "lesson": "For $y''+ay'+by=0$, substituting $e^{rt}$ gives the characteristic equation $r^2+ar+b=0$. Distinct real roots yield two exponentials. A repeated root gives $e^{rt}$ and $te^{rt}$. Roots $\\pm i\\omega$ yield sine and cosine at frequency $\\omega$. When undamped forcing matches this frequency, oscillations can grow. Direct differentiation shows $y=t\\sin(2t)/4$ satisfies $y''+4y=\\cos(2t)$. The extra factor $t$ captures resonance.",
+        "cards": [
+          [
+            "Which characteristic polynomial corresponds to $y''+ay'+by=0$?",
+            "$r^2+ar+b$."
+          ],
+          [
+            "What second independent solution accompanies $e^{rt}$ for a double characteristic root $r$?",
+            "$te^{rt}$."
+          ]
+        ],
+        "task": "For $y''+9y=\\cos(3t)$ try $y=Ct\\sin(3t)$. Enter the required constant $C$ as a reduced fraction.",
+        "answers": [
+          "1/6"
+        ],
+        "solution": "Two derivatives give $y''=6C\\cos(3t)-9Ct\\sin(3t)$. The sine terms cancel on adding $9y$, leaving $6C=1$."
+      },
+      {
+        "id": "systems",
+        "title": "Growth and decay in coupled systems",
+        "source": "https://en.wikipedia.org/wiki/Linear_differential_equation",
+        "lesson": "A constant matrix system $x'=Ax$ evolves along each real eigenvector $v$ with eigenvalue $\\lambda$ by $x(t)=ce^{\\lambda t}v$. Substitution verifies this directly. With an eigenvector basis, decompose the initial state and evolve the components separately. For $A=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$, $(1,1)$ grows at rate $1$ and $(1,-1)$ decays at rate $-1$. The origin is a saddle. A small growing component eventually dominates a decaying trajectory.",
+        "cards": [
+          [
+            "How does an initial eigenvector $v$ with real eigenvalue $\\lambda$ evolve under $x'=Ax$ with constant $A$?",
+            "$x(t)=e^{\\lambda t}v$."
+          ],
+          [
+            "What equilibrium type occurs at the origin of a planar linear system with eigenvalues of opposite signs?",
+            "A saddle."
+          ]
+        ],
+        "task": "For $x'=Ax$ with $A=\\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$, choose initial state $(7,b)$ so the solution tends to the origin. Enter $b$.",
+        "answers": [
+          "-7"
+        ],
+        "solution": "The growing eigenvector must have zero coefficient. The decaying line consists of multiples of $(1,-1)$, forcing $b=-7$."
+      }
+    ]
+  },
+  "math-uniform": {
+    "title": "Real Analysis II: Continuity, Integration and Function Series",
+    "outcome": "Justify limit exchanges and derive uniform bounds for approximations on intervals.",
+    "units": [
+      {
+        "id": "continuity",
+        "title": "Local and uniform control",
+        "source": "https://en.wikipedia.org/wiki/Uniform_continuity",
+        "lesson": "Continuity at $a$ means every output tolerance $\\varepsilon>0$ admits a radius $\\delta>0$ such that $|x-a|<\\delta$ implies $|f(x)-f(a)|<\\varepsilon$ within the domain. Uniform continuity uses one radius for all centers. On $[-3,3]$, factoring gives $|x^2-a^2|\\le6|x-a|$. Choose $\\delta=\\varepsilon/6$. On the real line the pairs $n,n+1/n$ approach each other while their squared values differ by more than two.",
+        "cards": [
+          [
+            "Which dependence on the center distinguishes ordinary continuity from uniform continuity?",
+            "Ordinary continuity allows the radius to depend on the center."
+          ],
+          [
+            "How can pairs of inputs disprove uniform continuity?",
+            "Their distances tend to zero while their output distances stay bounded away from zero."
+          ]
+        ],
+        "task": "For $f(x)=x^2$ on $[-5,5]$, use $|x+a|\\le10$ and output tolerance $0.3$. Enter the radius obtained by dividing the tolerance by this bound as a decimal.",
+        "answers": [
+          "0.03"
+        ],
+        "solution": "The factored difference is at most $10|x-a|$. Taking $|x-a|<0.03$ gives output difference strictly below $0.3$."
+      },
+      {
+        "id": "mvt",
+        "title": "Converting derivative bounds into error bounds",
+        "source": "https://en.wikipedia.org/wiki/Mean_value_theorem",
+        "lesson": "For $f$ continuous on $[a,b]$ and differentiable inside, the mean value theorem gives $f(b)-f(a)=f'(c)(b-a)$ for some interior $c$ when $a<b$. Subtract the secant line and the endpoints agree. An interior extremum then has horizontal tangent unless the difference is constant, when every tangent is horizontal. For $\\log x$ on $[2,5]$, $1/x\\le1/2$ converts input uncertainty $0.04$ into output uncertainty at most $0.02$.",
+        "cards": [
+          [
+            "What endpoint condition does the mean value theorem impose on a function differentiable inside a closed interval?",
+            "The function must be continuous at both endpoints."
+          ],
+          [
+            "What change bound follows from the mean value theorem when $|f'|\\le M$ between two inputs?",
+            "The absolute output change is at most $M$ times the input distance."
+          ]
+        ],
+        "task": "For $f(x)=\\sqrt x$ with both readings in $[9,25]$ and input distance at most $0.18$, use the largest derivative on the interval. Enter the resulting output bound as a decimal.",
+        "answers": [
+          "0.03"
+        ],
+        "solution": "The derivative $1/(2\\sqrt x)$ decreases and has maximum $1/6$ at $9$. The bound is $0.18/6=0.03$."
+      },
+      {
+        "id": "taylor",
+        "title": "Certifying a Taylor approximation",
+        "source": "https://en.wikipedia.org/wiki/Taylor's_theorem",
+        "lesson": "For a function with $n+1$ continuous derivatives between $a$ and $x$, the degree-$n$ Taylor polynomial uses coefficients $f^{(k)}(a)/k!$ on powers $(x-a)^k$. If $|f^{(n+1)}|\\le M$ there, the remainder magnitude is at most $M|x-a|^{n+1}/(n+1)!$. Approximating $\\sin(0.3)$ by $0.3$ uses its degree-two expansion at zero because the quadratic coefficient vanishes. The third derivative is bounded by one, so error is at most $0.0045$.",
+        "cards": [
+          [
+            "What is the coefficient of $(x-a)^k$ in a Taylor polynomial centered at $a$ of degree at least $k$?",
+            "$f^{(k)}(a)/k!$."
+          ],
+          [
+            "Which derivative controls the Lagrange remainder after a degree-$n$ Taylor expansion?",
+            "The derivative of order $n+1$."
+          ]
+        ],
+        "task": "Approximate $e^{0.2}$ by $1+0.2+0.2^2/2$. Use the third derivative bound $1.5$ on $[0,0.2]$. Enter the Taylor error bound as a decimal.",
+        "answers": [
+          "0.002"
+        ],
+        "solution": "The degree-two remainder is bounded by $1.5(0.2)^3/3!=0.002$."
+      },
+      {
+        "id": "darboux",
+        "title": "Trapping the Riemann integral",
+        "source": "https://en.wikipedia.org/wiki/Darboux_integral",
+        "lesson": "A partition cuts a closed interval into pieces. For a bounded real function, multiply each piece’s width by its infimum or supremum there to obtain lower or upper sum contributions. Riemann integrability means the gap between the two sums can be made arbitrarily small. For $f(x)=x$ on $[0,1]$ with $n$ equal pieces, each oscillation is $1/n$. The total gap is $n(1/n)^2=1/n$, which tends to zero.",
+        "cards": [
+          [
+            "How is a lower Darboux sum formed?",
+            "Sum each subinterval’s width times the function’s infimum there."
+          ],
+          [
+            "What condition on Darboux sums characterizes Riemann integrability of a bounded real function on a closed bounded interval?",
+            "Their upper and lower gap can be made arbitrarily small."
+          ]
+        ],
+        "task": "For $f(x)=3x$ on $[0,2]$ with $12$ equal subintervals, enter the upper sum minus the lower sum.",
+        "answers": [
+          "1"
+        ],
+        "solution": "Each interval has width $1/6$ and oscillation $1/2$. The total gap is $12(1/6)(1/2)=1$."
+      },
+      {
+        "id": "mtest",
+        "title": "Bounding a whole function series",
+        "source": "https://en.wikipedia.org/wiki/Weierstrass_M-test",
+        "lesson": "Suppose each term satisfies $|f_k(x)|\\le M_k$ throughout a domain, and $\\sum M_k$ converges. Then each series tail is bounded in magnitude by the same numerical tail, giving uniform convergence by the Weierstrass test. For $f_k(x)=\\cos(kx)/3^k$ starting at $k=1$, the tail after $N$ terms is at most $3^{-N}/2$. On a closed finite interval, integrating the partial sum incurs error at most this bound times interval length.",
+        "cards": [
+          [
+            "Which numerical series must converge in the Weierstrass test for bounds $|f_k(x)|\\le M_k$?",
+            "$\\sum M_k$."
+          ],
+          [
+            "What integral error follows from uniform error at most $d$ between continuous functions on $[a,b]$?",
+            "At most $(b-a)d$."
+          ]
+        ],
+        "task": "Integrate $\\sum_{k=1}^\\infty \\sin(kx)/2^k$ on $[0,3]$ using the first four terms. Enter the integral error bound from the geometric majorant as a decimal.",
+        "answers": [
+          "0.1875",
+          "3/16"
+        ],
+        "solution": "The tail of the majorant begins at $2^{-5}$ and sums to $1/16$. Multiply by interval length $3$."
+      },
+      {
+        "id": "differentiation",
+        "title": "Testing exchange of limits and derivatives",
+        "source": "https://en.wikipedia.org/wiki/Uniform_convergence",
+        "lesson": "Small function values can hide steep oscillations. For $f_n(x)=\\sin(nx)/n$, the error from zero is at most $1/n$ everywhere. Yet $f_n'(0)=1$ while the derivative of the limit is zero. A useful sufficient condition on a closed bounded interval requires continuously differentiable $f_n$, convergence at one point and uniform convergence of the derivatives. Integrating those derivatives from the chosen point recovers a limit function with the expected derivative in the interior.",
+        "cards": [
+          [
+            "What convergence of derivatives suffices with convergence at one point for continuously differentiable functions on a closed bounded interval?",
+            "Uniform convergence of the derivatives."
+          ],
+          [
+            "How does a known value at one point help recover a function from its continuous derivative?",
+            "It fixes the integration constant."
+          ]
+        ],
+        "task": "Let $g_n(x)=\\sin(n^2x)/n^2$ on $[-1,1]$ and $g$ be its uniform limit. Enter $\\lim_{n\\to\\infty}g_n'(0)-g'(0)$.",
+        "answers": [
+          "1"
+        ],
+        "solution": "The functions tend uniformly to zero, so $g'(0)=0$. But $g_n'(x)=\\cos(n^2x)$ equals $1$ at zero for every $n$."
+      }
+    ]
+  },
+  "math-numerics": {
+    "title": "Numerical Analysis and Scientific Computing",
+    "outcome": "Estimate numerical errors and compare algorithms for roots, systems, interpolation and integration.",
+    "units": [
+      {
+        "id": "roundoff",
+        "title": "Rounding and cancellation",
+        "source": "https://en.wikipedia.org/wiki/Catastrophic_cancellation",
+        "lesson": "Finite arithmetic keeps limited significant digits. If two nearly equal quantities have already been rounded, their difference can lose most reliable digits. For small $x$, evaluating $\\sqrt{1+x}-1$ may return zero when the computed root rounds to one. Multiply numerator and denominator by $\\sqrt{1+x}+1$ to obtain $x/(\\sqrt{1+x}+1)$. Now the denominator stays near two, and the original small input survives in the numerator. The algebraic identity changes the numerical behavior.",
+        "cards": [
+          [
+            "What can subtracting nearly equal rounded values do to relative error?",
+            "It can greatly magnify relative error in their difference."
+          ],
+          [
+            "Which equivalent expression avoids subtracting one from $\\sqrt{1+x}$ for small $x$?",
+            "$x/(\\sqrt{1+x}+1)$."
+          ]
+        ],
+        "task": "A system rounds each input to three significant decimal digits before subtracting. With exact inputs $10.04$ and $10.01$, enter the absolute error of the reported difference as a decimal.",
+        "answers": [
+          "0.03"
+        ],
+        "solution": "Both values round to $10.0$. The computed difference is zero and the exact difference is $0.03$."
+      },
+      {
+        "id": "conditioning",
+        "title": "Sensitivity of linear systems",
+        "source": "https://en.wikipedia.org/wiki/Condition_number",
+        "lesson": "For invertible $A$, the condition number $\\kappa(A)=\\|A\\|\\|A^{-1}\\|$ uses a chosen induced matrix norm. It bounds relative solution change per relative change in the nonzero right side of $Ax=b$. The residual $r=b-A\\hat x$ satisfies $x-\\hat x=A^{-1}r$. Thus a small residual can mask large error. The diagonal matrix with entries $1,0.001$ has Euclidean condition number $1000$. A residual of $0.001$ along the second axis means unit solution error.",
+        "cards": [
+          [
+            "What is a linear system’s residual for candidate solution $\\hat x$ in $Ax=b$?",
+            "$b-A\\hat x$."
+          ],
+          [
+            "Which matrix converts the residual $b-A\\hat x$ into solution error $x-\\hat x$ for invertible $A$?",
+            "$A^{-1}$."
+          ]
+        ],
+        "task": "A diagonal system has diagonal entries $8$ and $0.02$. Enter the Euclidean condition number, using the largest absolute diagonal entry for each matrix norm.",
+        "answers": [
+          "400"
+        ],
+        "solution": "The inverse has entries $1/8$ and $50$. The product of norms is $8(50)=400$."
+      },
+      {
+        "id": "pivoting",
+        "title": "Elimination with row exchanges",
+        "source": "https://en.wikipedia.org/wiki/Pivot_element",
+        "lesson": "Elimination removes coefficients below a pivot by subtracting multiples of its row. Partial pivoting first moves the largest available absolute entry in that column into the pivot position. This keeps multiplier magnitudes at most one. For equations $0.01x+y=1$ and $2x+y=3$, starting with the second row uses multiplier $0.005$ instead of $200$. Apply the same exchange and subtraction to the right sides to preserve the solution set.",
+        "cards": [
+          [
+            "Which pivot does partial pivoting select from the active column?",
+            "An available entry of greatest absolute value."
+          ],
+          [
+            "What bound on elimination multiplier magnitudes follows from a nonzero partial pivot?",
+            "At most one."
+          ]
+        ],
+        "task": "The augmented rows are $(2,5,11)$ and $(-8,4,12)$ with the right sides last. After partial pivoting and eliminating the first variable from the lower row, enter its new right side.",
+        "answers": [
+          "14"
+        ],
+        "solution": "Swap rows. The multiplier is $2/(-8)=-1/4$. The new lower right side is $11-(-1/4)12=14$."
+      },
+      {
+        "id": "newton",
+        "title": "Tangent iteration and failure modes",
+        "source": "https://en.wikipedia.org/wiki/Newton's_method",
+        "lesson": "Linearize a differentiable equation $f(x)=0$ at the current guess $x_k$. Solving the tangent equation gives $x_{k+1}=x_k-f(x_k)/f'(x_k)$. A sufficiently close start near a simple root of a twice continuously differentiable function gives at least quadratic local convergence. A poor start can cycle. For $f(x)=x^3-2x+2$, starting at zero gives one, and starting at one gives zero. Neither point is a root, despite the repeating pattern.",
+        "cards": [
+          [
+            "What defines a simple root of a differentiable scalar function?",
+            "The function vanishes there and its derivative is nonzero."
+          ],
+          [
+            "How does Newton’s method select its next scalar iterate?",
+            "It takes the horizontal-axis intercept of the current nonhorizontal tangent."
+          ]
+        ],
+        "task": "Use one Newton step for $x^2-7=0$ starting from $x_0=3$. Enter $x_1$ as a reduced fraction.",
+        "answers": [
+          "8/3"
+        ],
+        "solution": "At $3$ the value is $2$ and the derivative is $6$. Thus $x_1=3-2/6=8/3$."
+      },
+      {
+        "id": "interpolation",
+        "title": "Constructing polynomial interpolants",
+        "source": "https://en.wikipedia.org/wiki/Lagrange_polynomial",
+        "lesson": "Given distinct nodes $x_0,\\ldots,x_n$, create a polynomial $L_i$ equal to one at $x_i$ and zero at all other nodes. Take the product of $(x-x_j)/(x_i-x_j)$ over $j\\ne i$. Then $\\sum_i y_i L_i(x)$ matches every prescribed value $y_i$. For nodes $-1,0,1$ the middle weight is $1-x^2$. Uniqueness through degree $n$ follows because the difference of two fits would have more roots than its degree unless identically zero.",
+        "cards": [
+          [
+            "What values must the Lagrange basis polynomial $L_i$ take on its interpolation nodes?",
+            "One at node $i$ and zero at all other nodes."
+          ],
+          [
+            "How many distinct nodes with assigned values determine a unique polynomial of degree at most $n$?",
+            "$n+1$."
+          ]
+        ],
+        "task": "A quadratic interpolant takes values $0,6,0$ at $x=1,2,4$ respectively. Enter its predicted value at $x=3$.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Only the middle basis contributes. At $3$ its weight is $(3-1)(3-4)/[(2-1)(2-4)]=1$, giving $6$."
+      },
+      {
+        "id": "quadrature",
+        "title": "Approximating area by sampled values",
+        "source": "https://en.wikipedia.org/wiki/Simpson's_rule",
+        "lesson": "The trapezoidal rule integrates a line joining endpoint values. Adding a midpoint permits a quadratic fit. Integrating its three basis polynomials on $[a,b]$ gives Simpson’s estimate $(b-a)[f(a)+4f((a+b)/2)+f(b)]/6$. On $[0,2]$, $f(x)=x^3$ gives $2(0+4+8)/6=4$, the exact integral. Cubics work because the remaining centered cubic term integrates to zero by symmetry. A quartic generally leaves an error.",
+        "cards": [
+          [
+            "What relative weights does one Simpson panel assign to left endpoint, midpoint and right endpoint?",
+            "$1:4:1$."
+          ],
+          [
+            "Which polynomial degree is the highest for which one Simpson panel is always exact?",
+            "Three."
+          ]
+        ],
+        "task": "A flow is measured at $0,3,6$ seconds as $2,8,4$ litres per second. Use one Simpson panel. Enter the estimated volume in litres as an integer.",
+        "answers": [
+          "38"
+        ],
+        "solution": "The interval length is six seconds. The estimated volume is $(6/6)(2+4\\cdot8+4)=38$ litres."
+      }
+    ]
+  },
+  "math-measure": {
+    "title": "Measure Theory and Lebesgue Integration",
+    "outcome": "Construct measurable approximations and justify changing limits or the order of integration.",
+    "units": [
+      {
+        "id": "events",
+        "title": "Information and measurable functions",
+        "source": "https://en.wikipedia.org/wiki/Sigma-algebra",
+        "lesson": "A sigma-algebra contains the entire space and is closed under complements and countable unions. These rules also yield countable intersections. A real function is measurable when the input set $\\{x:f(x)\\le t\\}$ belongs to the sigma-algebra for every real $t$. If observations distinguish only the blocks $\\{a,b\\}$ and $\\{c\\}$, the measurable sets are unions of whole blocks. A measurable reading cannot assign different real values to $a$ and $b$ because some threshold would separate them.",
+        "cards": [
+          [
+            "Which closure operations define a sigma-algebra containing the whole space?",
+            "Complements and countable unions."
+          ],
+          [
+            "What threshold test establishes measurability of a real function $f$?",
+            "Every set $\\{x:f(x)\\le t\\}$ is measurable for real $t$."
+          ]
+        ],
+        "task": "Observations distinguish four nonempty disjoint blocks covering a finite sample space. Enter the number of sets in the smallest sigma-algebra containing the blocks.",
+        "answers": [
+          "16"
+        ],
+        "solution": "Every union of blocks is required, and such unions already form a sigma-algebra. Each of four blocks can be included or omitted, giving $2^4$."
+      },
+      {
+        "id": "null",
+        "title": "Negligible sets and almost everywhere equality",
+        "source": "https://en.wikipedia.org/wiki/Almost_everywhere",
+        "lesson": "A measure adds over countably many disjoint measurable sets. For ordinary length, a singleton has measure zero, so any countable set has measure zero. Two measurable functions agree almost everywhere when their disagreement set has measure zero. The indicator of rational points on $[0,1]$ is therefore zero almost everywhere and has Lebesgue integral zero. Every nontrivial interval still contains rational and irrational points, leaving a gap of one between the upper and lower Darboux sums.",
+        "cards": [
+          [
+            "What does equality almost everywhere mean for two measurable functions?",
+            "The set where they differ has measure zero."
+          ],
+          [
+            "What length does any countable set of real numbers have?",
+            "Zero."
+          ]
+        ],
+        "task": "On $[0,4]$ a function equals $7$ at rational points and $2$ elsewhere. Enter its Lebesgue integral with respect to length.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The function agrees almost everywhere with the constant $2$. Its integral is $2(4)=8$."
+      },
+      {
+        "id": "monotone",
+        "title": "Constructing the nonnegative integral",
+        "source": "https://en.wikipedia.org/wiki/Monotone_convergence_theorem",
+        "lesson": "For a nonnegative measurable function, take the supremum of integrals of nonnegative simple functions below it. The monotone convergence theorem gives a practical route. If $0\\le f_n\\uparrow f$ pointwise, then $\\int f_n\\uparrow\\int f$, allowing infinity. On $[0,1]$, rounding $x$ down to multiples of $2^{-n}$ gives increasing simple approximations. The pointwise loss is below $2^{-n}$, so the areas tend to $1/2$. Arbitrary rounding could destroy monotonicity.",
+        "cards": [
+          [
+            "How is the nonnegative Lebesgue integral defined using simple functions?",
+            "Take the supremum of integrals of nonnegative measurable simple minorants."
+          ],
+          [
+            "What pointwise order supports monotone convergence of integrals for nonnegative measurable functions?",
+            "The functions increase to the limit at every point."
+          ]
+        ],
+        "task": "On $[0,\\infty)$ take $f_n(x)=e^{-2x}$ for $x\\le n$ and zero elsewhere. Enter the limiting integral as a decimal.",
+        "answers": [
+          "0.5",
+          "1/2"
+        ],
+        "solution": "The nonnegative functions increase to $e^{-2x}$. Their integrals $(1-e^{-2n})/2$ increase to $1/2$."
+      },
+      {
+        "id": "domination",
+        "title": "Finding a common integrable bound",
+        "source": "https://en.wikipedia.org/wiki/Dominated_convergence_theorem",
+        "lesson": "Dominated convergence permits integration through an almost everywhere limit of measurable functions when one integrable function bounds all their absolute values. For $f_n(x)=x^n/\\sqrt x$ on $(0,1)$, each fixed input gives limit zero. The common bound $x^{-1/2}$ grows without bound near zero, yet its integral is $2$. Thus the integrals approach zero. Direct evaluation gives $1/(n+1/2)$. A bound depending on $n$ alone would miss the required uniform control.",
+        "cards": [
+          [
+            "What kind of majorant does dominated convergence require?",
+            "One integrable function dominating all term magnitudes almost everywhere."
+          ],
+          [
+            "How much pointwise convergence does the dominated convergence theorem require under its domination hypothesis?",
+            "Convergence almost everywhere."
+          ]
+        ],
+        "task": "On $(0,1)$ let $f_n(x)=(1-x^n)x^{-3/4}$. Use domination by $x^{-3/4}$. Enter the limit of the integrals as a number.",
+        "answers": [
+          "4"
+        ],
+        "solution": "For fixed $x$ the limit is $x^{-3/4}$. Its integral is $[4x^{1/4}]_0^1=4$, verifying domination and giving the desired limit."
+      },
+      {
+        "id": "product",
+        "title": "Interchanging integrals and sums",
+        "source": "https://en.wikipedia.org/wiki/Fubini's_theorem",
+        "lesson": "On products of sigma-finite measure spaces, Tonelli’s theorem permits either integration order for nonnegative measurable functions, even if the result is infinite. Sigma-finite means covered by countably many finite-measure sets. Fubini’s theorem permits the exchange for absolutely integrable signed functions as well. Using counting measure for one coordinate, $\\int_0^1\\sum_{n=0}^\\infty x^n\\,dx=\\sum_{n=0}^\\infty1/(n+1)=\\infty$ by Tonelli. The geometric series also sums to $1/(1-x)$ for $x<1$, confirming the divergence.",
+        "cards": [
+          [
+            "What does sigma-finite mean for a measure space?",
+            "Countably many finite-measure sets cover the space."
+          ],
+          [
+            "Which integrability condition permits Fubini’s exchange for signed measurable functions on sigma-finite products?",
+            "The integral of the absolute value must be finite."
+          ]
+        ],
+        "task": "For $0<x<1$ sum $(1-x)x^n$ over $n=0,1,\\ldots$. Enter the sum of the individual integrals over $(0,1)$.",
+        "answers": [
+          "1"
+        ],
+        "solution": "All terms are nonnegative, so Tonelli permits summing first. The geometric series gives $(1-x)/(1-x)=1$, whose integral is one."
+      },
+      {
+        "id": "norms",
+        "title": "Convergence in mean and mean square",
+        "source": "https://en.wikipedia.org/wiki/Lp_space",
+        "lesson": "For $1\\le p<\\infty$, the norm $\\|f\\|_p=(\\int |f|^p)^{1/p}$ measures aggregate size. Functions equal almost everywhere represent the same element of $L^p$ when this norm is finite. On $(0,1)$ let $f_n=\\sqrt n$ on $(0,1/n)$ and zero elsewhere. The $L^1$ norm is $1/\\sqrt n$, tending to zero. Squaring the height first gives $L^2$ norm one. A narrowing peak affects the two error criteria differently.",
+        "cards": [
+          [
+            "How is the $L^2$ norm computed for a square-integrable function?",
+            "Take the square root of the integral of its squared magnitude."
+          ],
+          [
+            "Which functions represent the same element of $L^p$?",
+            "Functions equal almost everywhere."
+          ]
+        ],
+        "task": "On $[0,1]$ a signal equals $6$ over a region of length $1/4$ and zero elsewhere. Enter its $L^2$ norm.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The integrated square is $36/4=9$. Taking its square root gives $3$."
+      }
+    ]
+  },
+  "math-complex": {
+    "title": "Complex Analysis and Contour Methods",
+    "outcome": "Test complex differentiability and evaluate contour integrals using series and residues.",
+    "units": [
+      {
+        "id": "polar",
+        "title": "Rotations, roots and arguments",
+        "source": "https://en.wikipedia.org/wiki/Complex_number",
+        "lesson": "A nonzero complex number has polar form $z=r e^{i\\theta}$, where $r=|z|$ and $e^{i\\theta}=\\cos\\theta+i\\sin\\theta$. Arguments differing by $2\\pi$ describe the same point. Multiplication multiplies lengths and adds angles, so the cube roots of $8i$ have length $2$ and angles $(\\pi/2+2k\\pi)/3$ for $k=0,1,2$. Keeping only one argument before dividing by three would discard two roots.",
+        "cards": [
+          [
+            "How do arguments combine under multiplication of nonzero complex numbers?",
+            "Add them modulo $2\\pi$."
+          ],
+          [
+            "What angular separation occurs between consecutive $n$th roots of a nonzero complex number around the circle?",
+            "$2\\pi/n$ radians."
+          ]
+        ],
+        "task": "For $z^4=-16$, enter the smallest positive argument of a solution in degrees as an integer.",
+        "answers": [
+          "45"
+        ],
+        "solution": "The angles of $-16$ are $180$ degrees plus whole turns. Dividing by four gives $45,135,225,315$ degrees in one turn."
+      },
+      {
+        "id": "cr",
+        "title": "Testing complex differentiability",
+        "source": "https://en.wikipedia.org/wiki/Cauchy–Riemann_equations",
+        "lesson": "For $f(x+iy)=u(x,y)+iv(x,y)$, a complex derivative must agree along real and imaginary increments. These two limits give $u_x+iv_x$ and $v_y-iu_y$, so $u_x=v_y$ and $u_y=-v_x$. With continuous first partial derivatives near the point these equalities suffice for complex differentiability there. For conjugation $u=x,v=-y$, the first equality fails everywhere. For $z^2$, $u=x^2-y^2$ and $v=2xy$ satisfy both.",
+        "cards": [
+          [
+            "Which two equations relate the real and imaginary parts of a complex differentiable function?",
+            "$u_x=v_y$ and $u_y=-v_x$."
+          ],
+          [
+            "What regularity near a point makes the Cauchy–Riemann equations there sufficient for differentiability?",
+            "Continuous first partial derivatives of both components."
+          ]
+        ],
+        "task": "For $u=x^2-y^2$ and $v=cxy$ with real $c$, enter the value of $c$ making $u+iv$ holomorphic on the entire plane.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The equalities require $2x=cx$ and $-2y=-cy$ for all inputs. Both give $c=2$."
+      },
+      {
+        "id": "contours",
+        "title": "Integrating along a complex path",
+        "source": "https://en.wikipedia.org/wiki/Contour_integration",
+        "lesson": "For a smooth path $z(t)$, the contour integral of $f$ is $\\int f(z(t))z'(t)\\,dt$. A primitive $F$ with $F'=f$ makes this the difference of endpoint values. Some functions have no single primitive on their whole domain. On $z(t)=2e^{it}$ for $0\\le t\\le2\\pi$, the integrand for $1/z$ becomes $i$. The integral around a closed circle is $2\\pi i$, ruling out a primitive on the punctured plane.",
+        "cards": [
+          [
+            "What factor accompanies $f(z(t))$ in a parameterized contour integral with respect to $z$?",
+            "The complex velocity $z'(t)$."
+          ],
+          [
+            "What does a nonzero closed contour integral imply about a primitive on a region containing the contour?",
+            "No single primitive exists throughout that region."
+          ]
+        ],
+        "task": "Follow $z(t)=3e^{-2it}$ for $0\\le t\\le2\\pi$. Enter the value of $\\int dz/z$ divided by $2\\pi i$ as an integer.",
+        "answers": [
+          "-2"
+        ],
+        "solution": "Here $z'(t)/z(t)=-2i$. Integration gives $-4\\pi i$, reflecting two clockwise turns."
+      },
+      {
+        "id": "laurent",
+        "title": "Expanding around a singularity",
+        "source": "https://en.wikipedia.org/wiki/Laurent_series",
+        "lesson": "A Laurent series uses integer powers of $z-a$, including negative powers, on an annulus around $a$. The annulus matters. For $|z|<1$, $1/(1-z)=1+z+z^2+\\cdots$. For $|z|>1$, divide by $-z$ first to obtain $-z^{-1}(1+z^{-1}+z^{-2}+\\cdots)$. Each expansion uses the geometric formula with ratio of magnitude below one. Near an isolated singularity a finite nonempty negative part indicates a pole.",
+        "cards": [
+          [
+            "Which powers distinguish a Laurent expansion from an ordinary Taylor expansion?",
+            "Negative integer powers of the displacement from the center."
+          ],
+          [
+            "What type of isolated singularity has a finite nonempty negative-power part in its local Laurent expansion?",
+            "A pole."
+          ]
+        ],
+        "task": "Expand $1/(z-3)$ for $|z|>3$ in powers of $1/z$. Enter the coefficient of $z^{-3}$.",
+        "answers": [
+          "9"
+        ],
+        "solution": "Write $z^{-1}/(1-3/z)$. The quadratic term inside the geometric expansion is $9/z^2$, giving $9/z^3$."
+      },
+      {
+        "id": "residues",
+        "title": "Extracting the circulating term",
+        "source": "https://en.wikipedia.org/wiki/Residue_theorem",
+        "lesson": "Integrating $(z-a)^k$ once counterclockwise around a centered circle gives zero for integer $k\\ne-1$. The coefficient of $(z-a)^{-1}$ in a local Laurent series is the residue. The residue theorem gives $2\\pi i$ times the sum of enclosed residues for a positively oriented simple closed contour enclosing isolated singularities of an otherwise holomorphic function. For a simple pole, multiply by $z-a$ and take the limit. At $z=2$, $1/[z(z-2)]$ has residue $1/2$.",
+        "cards": [
+          [
+            "Which Laurent coefficient is the residue at an isolated singularity $a$?",
+            "The coefficient of $(z-a)^{-1}$."
+          ],
+          [
+            "How can you obtain the residue of $f$ at a simple pole $a$ without a series?",
+            "Take the limit of $(z-a)f(z)$ as $z$ approaches $a$."
+          ]
+        ],
+        "task": "Integrate $(3z+2)/[z(z-1)]$ once counterclockwise around $|z|=2$. Enter the result divided by $2\\pi i$.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The poles at $0$ and $1$ are both inside. Their residues are $-2$ and $5$, summing to $3$."
+      },
+      {
+        "id": "harmonic",
+        "title": "Harmonic potentials and conjugates",
+        "source": "https://en.wikipedia.org/wiki/Harmonic_conjugate",
+        "lesson": "If $u+iv$ is holomorphic, differentiating the Cauchy–Riemann equations gives $u_{xx}+u_{yy}=v_{yx}-v_{xy}=0$. This is Laplace’s equation, and its solutions are harmonic. On a disk, a harmonic $u$ admits a conjugate $v$ determined up to an additive constant. For $u=xy$, integrate $v_y=u_x=y$ with respect to $y$, giving $v=y^2/2+C(x)$. The other equation requires $C'(x)=-x$, so $v=(y^2-x^2)/2$ works.",
+        "cards": [
+          [
+            "Which equation defines a twice continuously differentiable planar harmonic function $u$?",
+            "$u_{xx}+u_{yy}=0$."
+          ],
+          [
+            "How much freedom remains in a harmonic conjugate on a disk?",
+            "An additive real constant."
+          ]
+        ],
+        "task": "Take $u=4xy$ and choose the conjugate $v$ with $v(0,0)=0$ so $u+iv$ is holomorphic. Enter $v(1,2)$.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The equations give $v_y=4y$ and $v_x=-4x$. Integration and the origin condition give $v=2y^2-2x^2$, hence $6$."
+      }
+    ]
+  },
+  "math-contractions": {
+    "title": "Metric Spaces, Continuity and Fixed Points",
+    "outcome": "Use distance estimates to prove convergence or locate a failed hypothesis in an iteration.",
+    "units": [
+      {
+        "id": "distances",
+        "title": "Comparing metrics on the same set",
+        "source": "https://en.wikipedia.org/wiki/Metric_space",
+        "lesson": "A metric is a nonnegative symmetric distance that vanishes exactly for equal points and obeys $d(x,z)\\le d(x,y)+d(y,z)$. In the plane the maximum coordinate difference $d_\\infty$ and the sum of absolute coordinate differences $d_1$ both qualify. Between $(0,1)$ and $(3,5)$ they give $4$ and $7$. Because $d_\\infty\\le d_1\\le 2d_\\infty$, approaching a point in either metric forces convergence in the other, even though their unit balls look different.",
+        "cards": [
+          [
+            "Which inequality constrains travel through an intermediate point in a metric space?",
+            "$d(x,z)\\le d(x,y)+d(y,z)$."
+          ],
+          [
+            "How do you compute the maximum metric between finite coordinate vectors?",
+            "Take the greatest absolute coordinate difference."
+          ]
+        ],
+        "task": "In three coordinates, enter the smallest constant $C$ such that $d_1\\le C d_\\infty$ for all pairs.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Each of the three differences is bounded by the maximum. Equal nonzero differences attain ratio $3$."
+      },
+      {
+        "id": "balls",
+        "title": "Open balls and closed sets",
+        "source": "https://en.wikipedia.org/wiki/Open_set",
+        "lesson": "An open ball $B(x,r)$ contains points with distance strictly below $r$ from $x$. A set is open if each member has some such ball wholly inside. A set is closed if its complement is open, equivalently in a metric space if it contains all limits in the space of sequences from the set. In the space $[0,2]$, the set $[0,1)$ is open. The ball of radius one about zero contains only available points, all below one.",
+        "cards": [
+          [
+            "What local ball condition makes a subset of a metric space open?",
+            "Each member is the center of some positive-radius ball contained in the subset."
+          ],
+          [
+            "How does the sequential criterion identify a closed subset of a metric space?",
+            "It contains every ambient limit of sequences from the subset."
+          ]
+        ],
+        "task": "In the real line with ordinary distance, find the largest radius of an open ball centered at $3$ contained in $[1,8)$. Enter one number.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The nearer boundary is $1$, at distance $2$. Radius $2$ works because the ball is $(1,5)$. Any larger radius includes points below $1$."
+      },
+      {
+        "id": "compactness",
+        "title": "Subsequences and extrema",
+        "source": "https://en.wikipedia.org/wiki/Compact_space",
+        "lesson": "A metric space is compact exactly when every sequence has a subsequence converging within the space. In Euclidean space, closed bounded sets are compact. For a continuous bounded real function on a nonempty compact set, choose inputs whose values approach the supremum. A converging subsequence of inputs produces a point attaining it by continuity. On $(0,1)$ the function $f(x)=x$ misses its supremum because the natural maximizing sequence escapes toward an excluded endpoint.",
+        "cards": [
+          [
+            "Which sequential property characterizes compact metric spaces?",
+            "Every sequence has a subsequence converging in the space."
+          ],
+          [
+            "Which two set properties characterize compactness in finite-dimensional Euclidean space?",
+            "Closedness and boundedness."
+          ]
+        ],
+        "task": "For positive integers $n$, form the set of numbers $1/n$ in the real line. Enter the single missing limit point whose addition makes the set compact.",
+        "answers": [
+          "0"
+        ],
+        "solution": "All terms lie in $[0,1]$. Away from zero only finitely many lie above any positive threshold, so zero is the sole missing limit point."
+      },
+      {
+        "id": "complete",
+        "title": "When limits escape a subspace",
+        "source": "https://en.wikipedia.org/wiki/Complete_metric_space",
+        "lesson": "Closed subsets of complete metric spaces inherit completeness. A Cauchy sequence in the subset converges in the surrounding space, and closedness keeps its limit inside. The open interval $(0,1)$ lacks this protection. The map $T(x)=x/2$ halves distances and sends the interval into itself. Its iterates $x/2^n$ are Cauchy, yet their limit is zero. Solving $T(x)=x$ directly identifies the same missing endpoint.",
+        "cards": [
+          [
+            "Which subspace property guarantees completeness inside a complete metric space?",
+            "Closedness."
+          ],
+          [
+            "What further check is needed after finding a fixed point algebraically for a map on a restricted domain?",
+            "Verify the candidate belongs to the domain."
+          ]
+        ],
+        "task": "On $[0,4)$ the map $T(x)=x/2+2$ sends the space into itself. Enter the limit in the real line of iterates starting at zero.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The distance to $4$ halves each step. The iterates $4(1-2^{-n})$ approach the excluded endpoint."
+      },
+      {
+        "id": "functions",
+        "title": "The uniform metric on functions",
+        "source": "https://en.wikipedia.org/wiki/Uniform_norm",
+        "lesson": "For continuous real functions on $[0,1]$, take distance $\\|f-g\\|_\\infty=\\max_{0\\le x\\le1}|f(x)-g(x)|$. A Cauchy sequence in this metric gives a real Cauchy sequence at each input. Passing one index to the pointwise limit in the common tail estimate gives uniform convergence. The limit stays continuous, so this function space is complete. For $f(x)=x$ and $g(x)=x^2$, the maximum gap occurs at $1/2$ and equals $1/4$.",
+        "cards": [
+          [
+            "What does the uniform distance between continuous real functions on a compact interval measure?",
+            "Their largest absolute pointwise difference."
+          ],
+          [
+            "Which property of a uniform limit keeps it inside the space of continuous functions?",
+            "A uniform limit of continuous functions is continuous."
+          ]
+        ],
+        "task": "For $f(x)=3x$ and $g(x)=x^2$ on $[0,2]$, enter the uniform distance as a decimal.",
+        "answers": [
+          "2.25",
+          "9/4"
+        ],
+        "solution": "The gap is nonnegative and equals $9/4-(x-3/2)^2$. Its maximum is $9/4$ at $3/2$."
+      },
+      {
+        "id": "picard",
+        "title": "Iterating an integral equation",
+        "source": "https://en.wikipedia.org/wiki/Picard_iteration",
+        "lesson": "Write $y'=ay$ with $y(0)=1$ as $y(t)=1+a\\int_0^t y(s)\\,ds$. Call the right side $T(y)(t)$. On continuous functions over $[0,b]$ with $b>0$, bounding the integrand by the uniform distance gives $\\|T(y)-T(z)\\|_\\infty\\le |a|b\\|y-z\\|_\\infty$. When $|a|b<1$ each iteration shrinks discrepancies. Starting with $y_0=1$, the next two functions are $1+at$ and $1+at+a^2t^2/2$, the beginnings of the exponential series.",
+        "cards": [
+          [
+            "How does Picard iteration generate a new approximate solution of an integral equation?",
+            "Substitute the current approximation into the integral’s right side."
+          ],
+          [
+            "Which uniform Lipschitz bound follows for $T(y)(t)=1+a\\int_0^t y(s)\\,ds$ on $[0,b]$?",
+            "$|a|b$."
+          ]
+        ],
+        "task": "For $y(t)=1-3\\int_0^t y(s)\\,ds$ on $[0,0.2]$, begin at $y_0=1$. Enter the value of the second Picard iterate at $t=0.2$ as a decimal.",
+        "answers": [
+          "0.58"
+        ],
+        "solution": "The first iterate is $1-3t$. Integrating it gives the second $1-3t+9t^2/2$, equal to $1-0.6+0.18=0.58$."
+      }
+    ]
+  },
+  "math-fourier": {
+    "title": "Fourier Analysis and Spectral Methods",
+    "outcome": "Use harmonic coefficients to predict signal energy, smoothing and reconstruction errors.",
+    "units": [
+      {
+        "id": "parity",
+        "title": "Symmetry and trigonometric coefficients",
+        "source": "https://en.wikipedia.org/wiki/Fourier_series",
+        "lesson": "For a real square-integrable signal on $[-\\pi,\\pi]$, write the Fourier series as $a_0/2+\\sum_{n\\ge1}(a_n\\cos nx+b_n\\sin nx)$. Integrate the signal times the matching cosine or sine and divide by $\\pi$ for each coefficient, using $\\cos 0=1$ for $a_0$. An odd signal has zero cosine coefficients. For $f(x)=x$, integration by parts gives $b_n=(2/\\pi)\\int_0^\\pi x\\sin(nx)\\,dx=2(-1)^{n+1}/n$.",
+        "cards": [
+          [
+            "Which Fourier coefficients vanish for an odd integrable function on $[-\\pi,\\pi]$?",
+            "All cosine coefficients, including the constant term."
+          ],
+          [
+            "How is the constant term $a_0/2$ obtained on $[-\\pi,\\pi]$?",
+            "Divide the signal integral by $2\\pi$."
+          ]
+        ],
+        "task": "A periodic signal equals $4$ on $(0,\\pi)$ and zero on $(-\\pi,0)$. Enter its first sine coefficient multiplied by $\\pi$.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The integral $\\int_0^\\pi4\\sin x\\,dx=8$ gives $\\pi b_1=8$. Endpoint values do not change the integral."
+      },
+      {
+        "id": "jumps",
+        "title": "What Fourier sums recover at a jump",
+        "source": "https://en.wikipedia.org/wiki/Dirichlet_conditions",
+        "lesson": "At a jump of a piecewise smooth periodic function, symmetric Fourier partial sums converge to the average of the two one-sided limits. For a periodic ramp equal to $x$ on $(-\\pi,\\pi)$, approaching $\\pi$ from the left gives $\\pi$, and wrapping around gives $-\\pi$ on the right. The series therefore yields zero there. This also follows because every sine term vanishes at $\\pi$. Redefining the ramp at the endpoint leaves all integral coefficients unchanged.",
+        "cards": [
+          [
+            "What value do symmetric Fourier sums approach at a jump of a piecewise smooth periodic function?",
+            "The average of the two one-sided limits."
+          ],
+          [
+            "How does a change at finitely many points affect ordinary integral Fourier coefficients?",
+            "It leaves them unchanged."
+          ]
+        ],
+        "task": "Each period of a signal rises smoothly from $-3$ immediately after the boundary to $9$ immediately before the next boundary. Its assigned boundary value is $1$. Enter the Fourier series limit at a boundary.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The left and right limits are $9$ and $-3$. Their midpoint is $(9-3)/2=3$."
+      },
+      {
+        "id": "energy",
+        "title": "Accounting for mean square energy",
+        "source": "https://en.wikipedia.org/wiki/Parseval's_theorem",
+        "lesson": "Parseval’s identity equates a signal’s integrated squared magnitude with the sum of squared coefficients in a complete orthonormal basis. For real Fourier series on $[-\\pi,\\pi]$, the mean square is $(a_0/2)^2+\\tfrac12\\sum_{n\\ge1}(a_n^2+b_n^2)$. Distinct harmonics contribute independently because cross integrals vanish. For $3+4\\sin x-2\\cos(3x)$, the mean square is $9+8+2=19$. Removing the constant leaves mean square $10$.",
+        "cards": [
+          [
+            "Which basis property beyond orthonormality ensures Parseval’s equality for every signal in a Hilbert space?",
+            "Completeness of the basis."
+          ],
+          [
+            "How much mean square does a sine harmonic of amplitude $A$ contribute over a full period?",
+            "$A^2/2$."
+          ]
+        ],
+        "task": "A signal is $2+6\\cos x+2\\sin(3x)$ on $[-\\pi,\\pi]$. Retain the constant and the cosine. Enter the fraction of total mean square discarded as a reduced fraction.",
+        "answers": [
+          "1/12"
+        ],
+        "solution": "The mean square is $4+18+2=24$. The omitted sine contributes $2$, giving $2/24=1/12$."
+      },
+      {
+        "id": "transform",
+        "title": "Spectra on the real line",
+        "source": "https://en.wikipedia.org/wiki/Fourier_transform",
+        "lesson": "For an integrable signal on the real line, use $\\widehat f(\\omega)=\\int_{-\\infty}^\\infty f(t)e^{-i\\omega t}\\,dt$. Unlike a periodic series, this examines a continuous frequency variable. A pulse of height one on $[-1,1]$ and zero elsewhere transforms to $2\\sin(\\omega)/\\omega$ away from zero by integrating the exponential. At zero the defining integral gives area $2$, agreeing with the limiting value. A time shift by $s$ multiplies the transform by $e^{-i\\omega s}$.",
+        "cards": [
+          [
+            "What is the zero-frequency value of $\\widehat f(\\omega)=\\int_{\\mathbb R} f(t)e^{-i\\omega t}\\,dt$?",
+            "The integral of $f$ over the real line."
+          ],
+          [
+            "How does replacing $f(t)$ by $f(t-s)$ affect its transform under the negative-exponent convention?",
+            "It multiplies the transform by $e^{-i\\omega s}$."
+          ]
+        ],
+        "task": "For a unit-height pulse supported on $[-3,3]$, find the first positive angular frequency where its Fourier transform vanishes. Enter the frequency divided by $\\pi$ as a reduced fraction.",
+        "answers": [
+          "1/3"
+        ],
+        "solution": "Integrating the exponential gives $2\\sin(3\\omega)/\\omega$. Its first positive zero occurs at $3\\omega=\\pi$."
+      },
+      {
+        "id": "convolution",
+        "title": "Convolution and smoothing",
+        "source": "https://en.wikipedia.org/wiki/Convolution_theorem",
+        "lesson": "Convolution $(f*g)(t)=\\int_{\\mathbb R} f(t-s)g(s)\\,ds$ blends shifted copies of a signal. For integrable inputs, changing the order of integration and substituting $u=t-s$ in the Fourier transform separates the factors, giving $\\widehat{f*g}=\\widehat f\\,\\widehat g$ with the unscaled forward transform. A moving average uses a nonnegative kernel of integral one. Its zero-frequency multiplier is one, so total signal area survives. Other frequencies can be strongly attenuated.",
+        "cards": [
+          [
+            "How does convolution of integrable signals appear under an unscaled forward Fourier transform?",
+            "It becomes pointwise multiplication of the transforms."
+          ],
+          [
+            "What integral must a smoothing kernel have to preserve every integrable signal’s area?",
+            "One."
+          ]
+        ],
+        "task": "A filter has Fourier multiplier $0.6$ at a chosen frequency. An input transform there equals $5$. Enter the transform value after two successive passes as a decimal.",
+        "answers": [
+          "1.8"
+        ],
+        "solution": "Each pass multiplies that frequency by $0.6$. The result is $5(0.6)^2=1.8$."
+      },
+      {
+        "id": "poisson",
+        "title": "Reconstructing a deflection from its load",
+        "source": "https://en.wikipedia.org/wiki/Poisson's_equation",
+        "lesson": "A stretched string with fixed ends can be modeled by $-u''(x)=f(x)$ on $[0,\\pi]$ with $u(0)=u(\\pi)=0$. A sine mode meets both endpoint conditions and the negative second derivative multiplies it by $n^2$. For a finite sum of sine loads, divide each coefficient by its own $n^2$. A load $3\\sin x+8\\sin(4x)$ gives $u=3\\sin x+\\tfrac12\\sin(4x)$. Differentiating twice checks the reconstruction and explains the reduced high-frequency displacement.",
+        "cards": [
+          [
+            "Which boundary conditions do all positive integer sine modes satisfy on $[0,\\pi]$?",
+            "Zero value at both endpoints."
+          ],
+          [
+            "How does solving $-u''=f$ with zero endpoints on $[0,\\pi]$ scale the $n$th sine coefficient?",
+            "It divides the load coefficient by $n^2$."
+          ]
+        ],
+        "task": "A string satisfies $-2u''=6\\sin x+36\\sin(3x)$ on $[0,\\pi]$ with zero endpoints. Enter $u(\\pi/2)$.",
+        "answers": [
+          "1"
+        ],
+        "solution": "The solution is $3\\sin x+2\\sin(3x)$. At the midpoint the two sines are $1$ and $-1$, giving $3-2=1$."
+      }
+    ]
+  },
+  "math-estimation": {
+    "title": "Mathematical Statistics and Decision Theory",
+    "outcome": "Derive an estimator, assess information limits and distinguish coverage from testing error.",
+    "units": [
+      {
+        "id": "likelihood",
+        "title": "Optimizing a likelihood",
+        "source": "https://en.wikipedia.org/wiki/Maximum_likelihood_estimation",
+        "lesson": "For independent Bernoulli observations, a sequence with $s$ successes in $n$ trials has likelihood $L(p)=p^s(1-p)^{n-s}$ as a function of success probability $p$. Taking logs preserves the ranking of positive likelihoods. For $0<s<n$, differentiating gives $s/p-(n-s)/(1-p)$. Its zero is $s/n$ and the second derivative is negative. With no successes the maximum on $[0,1]$ is at zero, outside the range where the derivative argument applies.",
+        "cards": [
+          [
+            "What does the maximum likelihood estimator optimize for fixed data?",
+            "The likelihood over the permitted parameter values."
+          ],
+          [
+            "How is the unrestricted Bernoulli success probability estimated by maximum likelihood from independent trials?",
+            "Divide the observed success count by the trial count."
+          ]
+        ],
+        "task": "A device model allows $0.2\\le p\\le0.7$. Nine of ten independent trials succeed. Enter the constrained maximum likelihood estimate of $p$ as a decimal.",
+        "answers": [
+          "0.7"
+        ],
+        "solution": "The log likelihood increases up to $0.9$ and hence throughout the allowed interval. Its maximum there occurs at $0.7$."
+      },
+      {
+        "id": "sufficient",
+        "title": "Retaining information in a statistic",
+        "source": "https://en.wikipedia.org/wiki/Sufficient_statistic",
+        "lesson": "A statistic is sufficient for a parameter when the conditional distribution of the full data given the statistic no longer depends on that parameter. For independent Bernoulli trials with $0<p<1$, knowing the total success count makes each ordering equally likely. The count is sufficient. More generally, a joint mass of form $g_\\theta(T(x))h(x)$ factors all parameter dependence through $T$. Conditioning on $T$ cancels the shared factor $g_\\theta$.",
+        "cards": [
+          [
+            "What conditional law must be parameter-free for a statistic to be sufficient?",
+            "The distribution of the data given that statistic."
+          ],
+          [
+            "Which part of $g_\\theta(T(x))h(x)$ must be free of $\\theta$ in likelihood factorization?",
+            "$h(x)$."
+          ]
+        ],
+        "task": "Five independent trials share unknown success probability $0<p<1$. Given exactly two successes, enter the probability they occur in positions one and four as a decimal.",
+        "answers": [
+          "0.1",
+          "1/10"
+        ],
+        "solution": "Each of $\\binom52=10$ patterns has common probability $p^2(1-p)^3$ before conditioning. Conditioning assigns each probability $1/10$."
+      },
+      {
+        "id": "information",
+        "title": "Information and variance bounds",
+        "source": "https://en.wikipedia.org/wiki/Fisher_information",
+        "lesson": "The score is the derivative of the log likelihood with respect to a scalar parameter. Under regularity conditions its mean is zero, and its variance is Fisher information $I$. One Bernoulli observation $X$ has score $(X-p)/[p(1-p)]$ for $0<p<1$. Its variance is $1/[p(1-p)]$. Independent scores add, so information adds. The Cramér–Rao bound for regular unbiased estimation of the parameter gives variance at least $1/I$. The sample proportion attains this bound.",
+        "cards": [
+          [
+            "What is the scalar likelihood score?",
+            "The parameter derivative of the log likelihood."
+          ],
+          [
+            "Which variance lower bound holds for regular unbiased estimation of a scalar parameter with total Fisher information $I>0$?",
+            "$1/I$."
+          ]
+        ],
+        "task": "For $25$ independent Bernoulli trials, evaluate the Cramér–Rao variance bound for an unbiased estimator of $p$ at $p=0.4$. Enter a decimal.",
+        "answers": [
+          "0.0096"
+        ],
+        "solution": "The information is $25/[0.4(0.6)]$. Its reciprocal is $0.24/25=0.0096$."
+      },
+      {
+        "id": "consistency",
+        "title": "Consistency without exact unbiasedness",
+        "source": "https://en.wikipedia.org/wiki/Consistent_estimator",
+        "lesson": "An estimator sequence $T_n$ is consistent for $\\theta$ if $P(|T_n-\\theta|>\\varepsilon)\\to0$ for every $\\varepsilon>0$. Consider independent uniform observations on $[0,\\theta]$, $\\theta>0$. Their maximum $M_n$ generally falls below $\\theta$. Yet for $0<\\varepsilon<\\theta$, missing by more than $\\varepsilon$ requires every observation below $\\theta-\\varepsilon$. This probability is $(1-\\varepsilon/\\theta)^n$, tending to zero. A finite-sample downward bias is compatible with consistency.",
+        "cards": [
+          [
+            "What convergence defines consistency of a point estimator for a parameter?",
+            "Convergence in probability to that parameter."
+          ],
+          [
+            "How do independent observations with common distribution function $F$ determine the distribution function of their maximum?",
+            "Raise $F$ to the sample size."
+          ]
+        ],
+        "task": "Four independent observations are uniform on $[0,10]$. Enter the probability their maximum underestimates $10$ by more than $2$ as a decimal.",
+        "answers": [
+          "0.4096"
+        ],
+        "solution": "Each observation must fall below $8$, an event of probability $0.8$. Independence gives $0.8^4=0.4096$."
+      },
+      {
+        "id": "pivots",
+        "title": "Building intervals by inversion",
+        "source": "https://en.wikipedia.org/wiki/Pivotal_quantity",
+        "lesson": "A pivot combines data and an unknown parameter but has a distribution independent of that parameter. For independent normal observations with known standard deviation $\\sigma$, $Z=\\sqrt n(\\bar X-\\mu)/\\sigma$ is standard normal. The event $|Z|\\le1.96$ has probability approximately $0.95$. Solving both inequalities for $\\mu$ gives $\\bar X\\pm1.96\\sigma/\\sqrt n$. The coverage describes repeated intervals for fixed $\\mu$. Choosing endpoints after inspecting many candidate analyses can change that rate.",
+        "cards": [
+          [
+            "What makes a quantity involving data and a parameter pivotal?",
+            "Its sampling distribution is free of unknown parameters."
+          ],
+          [
+            "What does a frequentist confidence procedure’s coverage measure?",
+            "The probability that the random interval contains the fixed parameter."
+          ]
+        ],
+        "task": "A normal sample of size $64$ has mean $12$ and known population standard deviation $4$. Using critical value $1.96$, enter the lower endpoint of the two-sided mean interval as a decimal.",
+        "answers": [
+          "11.02"
+        ],
+        "solution": "The standard error is $4/8=0.5$. Subtract $1.96(0.5)=0.98$ from $12$."
+      },
+      {
+        "id": "testing",
+        "title": "Allocating a false rejection budget",
+        "source": "https://en.wikipedia.org/wiki/Neyman–Pearson_lemma",
+        "lesson": "For two fully specified discrete models $P_0,P_1$, a test has size $P_0(\\text{reject})$ and power $P_1(\\text{reject})$. The likelihood ratio $P_1(x)/P_0(x)$ measures power gained per unit of size when $P_0(x)>0$. The most powerful test spends its budget on the largest ratios first, randomizing at a boundary if necessary. An event of null mass $0.04$ and alternative mass $0.32$ has ratio eight. A rarer null event can have a smaller ratio.",
+        "cards": [
+          [
+            "What probability defines power at a specified alternative?",
+            "The rejection probability under that alternative."
+          ],
+          [
+            "How does the Neyman–Pearson rule order outcomes with positive null mass for two simple hypotheses?",
+            "By decreasing alternative-to-null likelihood ratio."
+          ]
+        ],
+        "task": "Outcomes $a,b,c$ have null probabilities $(0.1,0.2,0.7)$ and alternative probabilities $(0.3,0.6,0.1)$. Enter the maximum power at size $0.3$ as a decimal.",
+        "answers": [
+          "0.9"
+        ],
+        "solution": "Both $a$ and $b$ have ratio $3$, exceeding $1/7$ for $c$. Reject on their union, spending $0.3$ for power $0.9$."
+      }
+    ]
+  },
+  "math-undergraduate-project": {
+    "title": "Undergraduate Research Project in Numerical Modelling",
+    "outcome": "Design a grid study that separates model error, discretization error and rounding.",
+    "units": [
+      {
+        "id": "benchmark",
+        "title": "Designing an exact benchmark",
+        "source": "https://en.wikipedia.org/wiki/Method_of_manufactured_solutions",
+        "lesson": "To test an equation solver independently of its output, choose a smooth solution first. Insert it into the target equation to derive a compatible source and boundary data. For $-u''=f$ on $[0,1]$, choosing $u=x(1-x)$ gives $f=2$ and both endpoints zero. A centered second difference is exact on this quadratic, so a flawless result can hide discretization error. A quartic benchmark activates the first missing derivative and makes a stronger refinement test.",
+        "cards": [
+          [
+            "How is the source constructed in the method of manufactured solutions?",
+            "Apply the model’s differential operator to the chosen exact solution."
+          ],
+          [
+            "What limits a quadratic benchmark for a centered second difference?",
+            "That stencil differentiates quadratics exactly in exact arithmetic."
+          ]
+        ],
+        "task": "For $-u''=f$ on $[0,1]$ choose the benchmark $u=x^2(1-x)^2$. Enter $f(1/2)$.",
+        "answers": [
+          "1"
+        ],
+        "solution": "Expand $u=x^2-2x^3+x^4$. Then $f=-2+12x-12x^2$, which equals $1$ at the midpoint."
+      },
+      {
+        "id": "stencil",
+        "title": "Predicting error from symmetry",
+        "source": "https://en.wikipedia.org/wiki/Finite_difference",
+        "lesson": "The centered second difference $D_h^2u(x)=[u(x+h)-2u(x)+u(x-h)]/h^2$ estimates curvature. Adding Taylor expansions to either side cancels odd powers. With six continuous derivatives near $x$, the result is $u''(x)+h^2u^{(4)}(x)/12+O(h^4)$. The final term is bounded in magnitude by a fixed multiple of $h^4$ for small $h$. For $u=x^4$ the fourth derivative is $24$ and the error is exactly $2h^2$.",
+        "cards": [
+          [
+            "Which Taylor terms cancel when adding expansions at equal positive and negative displacements?",
+            "All odd powers of the displacement."
+          ],
+          [
+            "What is the leading correction to $u''$ in the centered second difference for sufficiently smooth $u$?",
+            "$h^2u^{(4)}/12$."
+          ]
+        ],
+        "task": "For $u(x)=3x^4+x$ with grid spacing $h=0.2$, enter the centered second difference minus the exact second derivative at zero as a decimal.",
+        "answers": [
+          "0.24"
+        ],
+        "solution": "The linear contributions cancel. The quartic gives $6h^2=6(0.04)=0.24$, while the exact second derivative at zero is zero."
+      },
+      {
+        "id": "norm",
+        "title": "Choosing a grid-independent error measure",
+        "source": "https://en.wikipedia.org/wiki/Numerical_error",
+        "lesson": "A single large error can be hidden by averaging. On a uniform grid of $m$ cells, compare maximum error $\\max_i|e_i|$ with root mean square error $\\sqrt{\\sum_i e_i^2/m}$ using one sample per cell. For one error of $2$ and all others zero, the maximum stays $2$ while the root mean square falls as $2/\\sqrt m$. Choose the criterion before refinement. Pointwise safety margins and typical area accuracy ask different questions.",
+        "cards": [
+          [
+            "Which sampled error measure detects the largest absolute discrepancy without dilution?",
+            "Maximum absolute error."
+          ],
+          [
+            "How is root mean square error normalized before taking the square root on an equally weighted grid?",
+            "Divide the sum of squared errors by the number of samples."
+          ]
+        ],
+        "task": "On $100$ equally weighted cells, four errors equal $3$ in magnitude and all others vanish. Enter root mean square error as a decimal.",
+        "answers": [
+          "0.6"
+        ],
+        "solution": "The squared errors sum to $4(9)=36$. The mean square is $0.36$ and its square root is $0.6$."
+      },
+      {
+        "id": "order",
+        "title": "Estimating order without knowing the limit",
+        "source": "https://en.wikipedia.org/wiki/Order_of_accuracy",
+        "lesson": "Suppose a computed observable has form $A(h)=L+ch^p$ with $p>0$ and $c\\ne0$. Taking differences between successive grids removes $L$. The ratio $[A(h)-A(h/2)]/[A(h/2)-A(h/4)]$ equals $2^p$. Results $17,9,7$ therefore suggest $p=2$. This uses every value to fit a model. Reserve a fourth grid to challenge the estimate, and examine whether sign changes or roundoff compromise the ratio.",
+        "cards": [
+          [
+            "What cancels when subtracting two grid estimates of the same limiting observable?",
+            "The common limiting value."
+          ],
+          [
+            "How do you recover order $p$ from the positive successive-difference ratio $R$ under pure power error and grid halving?",
+            "$p=\\log_2 R$."
+          ]
+        ],
+        "task": "Successive halvings give estimates $73,17,10$. Under a single nonzero power of spacing error, enter the estimated order as an integer.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The differences are $56$ and $7$. Their ratio $8=2^3$ gives order three."
+      },
+      {
+        "id": "noise",
+        "title": "Trading grid resolution against data errors",
+        "source": "https://en.wikipedia.org/wiki/Numerical_differentiation",
+        "lesson": "Each sampled value in $[u(x+h)-2u(x)+u(x-h)]/h^2$ may carry error at most $\\delta$. Absolute coefficients add to $4/h^2$, so measurement error contributes at most $4\\delta/h^2$. If truncation error is bounded by $Ch^2$ with $C>0$, the combined bound is smallest when $Ch^2=4\\delta/h^2$ for positive $\\delta$. The two terms have fixed product. At $C=4$ and $\\delta=0.0001$, the balancing step is $0.1$.",
+        "cards": [
+          [
+            "What worst-case data error enters a centered second difference with step $h$ and sample errors bounded by $\\delta$?",
+            "$4\\delta/h^2$."
+          ],
+          [
+            "Which two error contributions balance at the optimal positive step for the bound $Ch^2+4\\delta/h^2$ with positive constants?",
+            "The truncation and propagated sample error bounds."
+          ]
+        ],
+        "task": "For step $h>0$ the guaranteed error is $h^2+0.0016/h^2$. Enter the step minimizing that bound as a decimal.",
+        "answers": [
+          "0.2"
+        ],
+        "solution": "Equality of the two contributions requires $h^4=0.0016$. Its positive fourth root is $0.2$. Both contributions are then $0.04$."
+      },
+      {
+        "id": "validation",
+        "title": "Comparing a prediction with an independent reading",
+        "source": "https://en.wikipedia.org/wiki/Verification_and_validation",
+        "lesson": "Verification checks agreement with a mathematical model. Validation compares a model prediction with independent observations under matching conditions. Suppose a computed deflection is $4.2$ mm with guaranteed numerical error $0.1$ mm. A separate measurement gives $4.6$ mm with absolute error at most $0.2$ mm. Their possible intervals end at $4.3$ and begin at $4.4$, leaving at least $0.1$ mm unexplained. Refining the solver alone cannot bridge that gap under the stated bounds.",
+        "cards": [
+          [
+            "What question does numerical verification address?",
+            "Whether the computation solves the specified mathematical model accurately."
+          ],
+          [
+            "How can bounded errors reveal a discrepancy between a calculation and a measurement?",
+            "Their possible true-value intervals are disjoint."
+          ]
+        ],
+        "task": "A computed travel time is $12.5$ seconds with numerical error at most $0.08$ seconds. The observed time is $12.9$ seconds with error at most $0.12$ seconds. Enter the minimum unexplained difference in seconds as a decimal.",
+        "answers": [
+          "0.2",
+          "0.20"
+        ],
+        "solution": "Subtract both allowances from the observed gap. The minimum discrepancy is $0.4-0.08-0.12=0.2$ seconds."
+      }
+    ]
+  }
+}

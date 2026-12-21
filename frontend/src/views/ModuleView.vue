@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import CourseChallenges from '../components/CourseChallenges.vue'
+import UnitReader from '../components/UnitReader.vue'
+import { courseStatus, termName } from '../lib/programCourse'
 import MaterialFlashcards from '../components/MaterialFlashcards.vue'
 import StudyText from '../components/StudyText.vue'
 import SubjectArt, { fieldArt } from '../components/SubjectArt.vue'
@@ -13,15 +16,35 @@ const router = useRouter()
 const modules = catalog.curriculum.degreeModules ?? []
 const unit = computed(() => modules.find((item) => item.id === route.params.id))
 const cards = computed(() => (unit.value ? degreeCards([unit.value]) : []))
+const caseCards = computed(() => cards.value.filter((card) => card.id.startsWith('module:')))
 const field = computed(() => unit.value && catalog.getTrack(unit.value.fieldId))
 const inSession = computed(() => route.query.session === 'active')
 const showPrerequisites = globalThis.matchMedia?.('(min-width: 1050px)').matches ?? false
 const selected = computed(
   () => !!unit.value && progress.progressState.selectedModules?.includes(unit.value.id),
 )
-const studied = computed(
-  () => !!unit.value && progress.progressState.completedModules?.includes(unit.value.id),
-)
+const status = computed(() => unit.value && courseStatus(unit.value, progress.progressState))
+const studied = computed(() => status.value?.caseStudied)
+const tabs = computed(() => [
+  { id: 'lessons', label: 'Lessons', count: unit.value?.units?.length },
+  { id: 'exercises', label: 'Exercises', count: unit.value?.units?.length },
+  { id: 'flashcards', label: 'Flashcards', count: cards.value.length },
+  { id: 'case', label: 'Case study' },
+])
+const view = computed(() => {
+  if (!unit.value?.units) return 'case'
+  if (inSession.value) return status.value?.next ? 'lessons' : 'case'
+  return tabs.value.find((t) => t.id === route.query.view)?.id ?? 'lessons'
+})
+
+async function saveUnit(id: string, assisted: boolean) {
+  if (!inSession.value || continuing.value || !unit.value || status.value?.next?.id !== id) return
+  continuing.value = true
+  progress.solveUnit(unit.value.id, id, assisted)
+  session.complete()
+  await router.replace({ name: 'learn', query: { session: 'active' } })
+}
+
 const prerequisites = computed(() =>
   (unit.value?.requires ?? []).map((id) => {
     const course = catalog.getCourse(id)
@@ -96,10 +119,14 @@ async function finish() {
     </RouterLink>
     <header class="banner" :data-field="unit.fieldId">
       <div class="meta">
-        <span class="eyebrow">Semester {{ unit.semester }}</span>
-        <span v-if="studied" class="studied"><span aria-hidden="true">✓</span> Studied</span>
+        <span class="eyebrow">{{ termName(unit.fieldId, unit.semester) }}</span>
+        <span v-if="unit.units" class="studied"
+          >{{ status?.solved }} / {{ unit.units.length }} solved</span
+        >
+        <span v-if="status?.done" class="studied"><span aria-hidden="true">✓</span> Studied</span>
       </div>
       <h1 class="page-title">{{ unit.title }}</h1>
+      <p v-if="unit.outcome && !inSession" class="goal">{{ unit.outcome }}</p>
       <SubjectArt class="art" :subject="field ? fieldArt(field) : unit.fieldId" />
       <button
         v-if="!inSession"
@@ -115,7 +142,33 @@ async function finish() {
       </button>
     </header>
 
+    <nav v-if="unit.units && !inSession" class="views" aria-label="Course contents">
+      <RouterLink
+        v-for="tab in tabs"
+        :key="tab.id"
+        :to="{ name: 'module', params: { id: unit.id }, query: { view: tab.id } }"
+        :aria-current="view === tab.id ? 'page' : undefined"
+      >
+        {{ tab.label }} <span v-if="tab.count">{{ tab.count }}</span>
+      </RouterLink>
+    </nav>
+    <CourseChallenges
+      v-if="unit.challenges && !inSession"
+      :course-title="unit.title"
+      :challenges="unit.challenges"
+      :units="unit.units"
+    />
     <div class="study-grid">
+      <UnitReader
+        v-if="view !== 'case'"
+        :key="view"
+        :course="unit"
+        :view="view"
+        :active-unit="inSession ? status?.next : undefined"
+        class="reading"
+        @solved="saveUnit"
+      />
+
       <details v-if="prerequisites.length" class="panel preparation" :open="showPrerequisites">
         <summary>Prerequisites ({{ prerequisites.length }})</summary>
         <RouterLink v-for="item in prerequisites" :key="item.id" class="resource" :to="item.to">
@@ -123,10 +176,11 @@ async function finish() {
         </RouterLink>
       </details>
 
-      <div class="reading">
+      <div v-if="view === 'case'" class="reading">
         <section class="panel lesson" aria-labelledby="lesson-title">
           <h2 id="lesson-title">
-            <span class="step" aria-hidden="true">1</span> Lesson &amp; example
+            <span class="step" aria-hidden="true">1</span>
+            {{ unit.caseTitle ?? 'Lesson & example' }}
           </h2>
           <p><StudyText :text="unit.lesson" /></p>
           <details class="personal">
@@ -189,8 +243,8 @@ async function finish() {
           aria-labelledby="study-status"
         >
           <h2 id="study-status">Self-check complete</h2>
-          <p class="muted">You marked this module as studied after reviewing the solution.</p>
-          <h3 v-if="nextModules.length">Build on this module</h3>
+          <p class="muted">You marked the worked case as studied after reviewing the solution.</p>
+          <h3 v-if="nextModules.length">Continue exploring</h3>
           <RouterLink
             v-for="item in nextModules"
             :key="item.id"
@@ -206,19 +260,43 @@ async function finish() {
       </div>
 
       <MaterialFlashcards
-        v-if="!inSession || revealed"
+        v-if="view === 'case' && (!inSession || revealed)"
         class="panel recall"
         heading="h2"
-        :cards="cards"
+        :cards="caseCards"
       >
         <p class="schedule" aria-live="polite">
           {{
             selected
-              ? 'Learn schedules these cards with FSRS and introduces one new card a day across your plan.'
-              : 'Add this module to your study plan for spaced reviews in Learn.'
+              ? 'Learn schedules the cards for each day’s lesson with FSRS.'
+              : 'Add this topic to your study plan for spaced reviews in Learn.'
           }}
         </p>
       </MaterialFlashcards>
+      <aside v-if="unit.units && view !== 'case' && !inSession" class="panel recall next">
+        <h2>Study plan</h2>
+        <p>
+          {{
+            selected
+              ? 'Learn includes these lessons and flashcards in your daily rotation.'
+              : 'Add this course to study the lessons in order and schedule spaced reviews.'
+          }}
+        </p>
+        <RouterLink
+          v-if="selected"
+          class="ui-button primary"
+          :to="{ name: 'learn', query: { session: 'active' } }"
+          >Start learning</RouterLink
+        >
+        <RouterLink
+          v-for="item in nextModules"
+          :key="item.id"
+          class="resource"
+          :to="{ name: 'module', params: { id: item.id } }"
+        >
+          {{ item.title }} <span aria-hidden="true">→</span>
+        </RouterLink>
+      </aside>
     </div>
   </article>
   <section v-else class="module-page">
@@ -228,6 +306,49 @@ async function finish() {
 </template>
 
 <style scoped>
+.views {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 5px;
+  background: #e9eee7;
+  border-radius: 17px;
+  gap: 4px;
+}
+.views a {
+  text-decoration: none;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 710;
+  color: var(--color-text);
+  border-radius: 12px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.views a:hover {
+  background: #ffffff85;
+}
+.views [aria-current='page'] {
+  color: #15523d;
+  background: white;
+  box-shadow: 0 1px 5px #16392f16;
+}
+.views span {
+  font-size: 12px;
+  opacity: 0.76;
+}
+.goal,
+.next p {
+  color: #34443f;
+  line-height: 1.55;
+  font-size: 15px;
+}
+.next .ui-button {
+  margin-top: 14px;
+  text-decoration: none;
+}
 .module-page {
   --inset: clamp(18px, 2.2vw, 28px);
   display: grid;
@@ -505,6 +626,10 @@ textarea[readonly] {
     grid-row: 1;
     max-height: 50px;
   }
+  .views {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .goal,
   .page-title,
   .plan {
     grid-column: 1 / -1;

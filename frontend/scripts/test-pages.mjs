@@ -131,6 +131,71 @@ async function checkBrowser(engine, width) {
         }
       })
     }
+    const taught = curriculum.degreeModules.filter((m) => m.units)
+    for (const field of fields) {
+      const courses = taught.filter((m) => m.fieldId === field.id)
+      if (!courses.length) continue
+      await checkCatalog(async (page) => {
+        await press(page.locator('a[data-field="' + field.id + '"]'))
+        await page.locator('.program li').first().waitFor()
+        const entries = await page
+          .locator('.program li')
+          .evaluateAll((nodes) =>
+            nodes.map((el) => [el.dataset.program, el.querySelector('a').hash]),
+          )
+        for (const m of courses)
+          assert(
+            entries.some(([id, href]) => id === m.id && href === '#/courses/module/' + m.id),
+            m.id,
+          )
+        for (const course of [courses[0], courses.at(-1)]) {
+          await press(page.locator('[data-program="' + course.id + '"] .browse'))
+          await page.waitForURL(site + '#/courses/module/' + course.id)
+          assert.equal(await page.locator('h1.page-title').innerText(), course.title)
+          const units = page.locator('.chapter')
+          assert.equal(await units.count(), course.units.length)
+          await press(units.last().locator('summary').first())
+          await units.last().locator('.explanation').waitFor()
+          const tabs = page.getByRole('navigation', { name: 'Course contents' })
+          await press(tabs.getByRole('link', { name: /^Exercises/ }))
+          await press(
+            page.locator('.chapter[open]').getByRole('button', { name: 'Show worked solution' }),
+          )
+          await page.locator('.reasoning').waitFor()
+          await press(tabs.getByRole('link', { name: /^Flashcards/ }))
+          assert.equal(
+            await page.locator('.units .card').count(),
+            course.cards.length + course.units.reduce((n, u) => n + u.cards.length, 0),
+          )
+          await press(page.locator('.units .card summary').last())
+          await page.locator('.units .card .answer').last().waitFor()
+          await press(tabs.getByRole('link', { name: 'Case study' }))
+          await press(page.getByRole('button', { name: 'Show worked solution' }))
+          await page.locator('.comparison').waitFor()
+          assert(
+            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+            course.id,
+          )
+          if (course.challenges) {
+            await press(page.getByRole('button', { name: /^Final problem in / }))
+            const dialog = page.getByRole('dialog')
+            for (const part of [1, 2, 3, 4]) {
+              await press(dialog.getByRole('button', { name: 'Show solution for part ' + part }))
+            }
+            assert.equal(await dialog.getByRole('checkbox').count(), 4)
+            await press(dialog.getByRole('button', { name: 'Close', exact: true }))
+          }
+          await press(page.locator('.module-page .back'))
+          await page.waitForURL(site + '#/courses?field=' + field.id)
+        }
+      })
+    }
+    console.log(
+      engine.name(),
+      'checked',
+      taught.length,
+      'course links and first and last readers by field',
+    )
     // A cached index can still point at an expired entry script on a fresh visit.
     const stale = await tab()
     const entry = /\/assets\/index-[\w-]+\.js$/

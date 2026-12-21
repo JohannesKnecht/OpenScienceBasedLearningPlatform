@@ -1,135 +1,107 @@
-import type { DegreeModule, Lesson } from '../content/model'
-import {
-  chooseFlashcards,
-  localDay,
-  type Flashcard,
-  type FlashcardSchedule,
-} from './flashcardEngine'
+import type { CourseUnit, DegreeModule, Lesson } from '../content/model'
+import type { Flashcard, FlashcardSchedule } from './flashcardEngine'
+import { courseContents } from './courseContents'
+import { localDate } from './activity'
+import { courseStatus } from './programCourse'
 import type { LearningWorkspace } from './workspace'
 
 export type StudyStep =
   | { kind: 'review'; skillId: string }
   | { kind: 'card'; card: Flashcard; newCard: boolean }
   | { kind: 'lesson'; lesson: Lesson; warmup: boolean }
+  | { kind: 'exercise'; key: string; unit: CourseUnit }
   | { kind: 'module'; module: DegreeModule }
   | { kind: 'done' }
 
 /** The dashboard and the session use the same eligibility and ordering rules. */
-export function studyPlan(
-  { catalog, progress, deck }: LearningWorkspace,
-  cards: FlashcardSchedule,
-  now: number,
-) {
+export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule, now: number) {
+  const { catalog, progress, deck } = workspace
   const modules = progress.selectedModules.value
-  const completed = new Set(progress.progressState.completedModules)
-  const pending = new Set(modules.filter((m) => !completed.has(m.id)).map((m) => m.id))
+  const statuses = new Map(modules.map((m) => [m.id, courseStatus(m, progress.progressState)]))
+  const pending = new Set(modules.filter((m) => !statuses.get(m.id)?.done).map((m) => m.id))
   // Use prerequisite order among selected modules. A learner with prior
   // knowledge can also choose a single advanced topic directly.
-  const unit = modules.find((m) => pending.has(m.id) && m.requires.every((id) => !pending.has(id)))
+  // Rotate eligible subjects by the most recently solved exercise, also after a reload.
+  const unit = modules
+    .filter((m) => pending.has(m.id) && m.requires.every((id) => !pending.has(id)))
+    .sort((a, b) => statuses.get(a.id)!.latest - statuses.get(b.id)!.latest)[0]
   const hasGoal = progress.targetLessonIds.value.length > 0 || modules.length > 0
   const paths = progress.selectedPaths.value
   const lessons = hasGoal
     ? [...new Set(paths.flatMap((path) => path.ids))].flatMap((id) => catalog.getLesson(id) ?? [])
     : catalog.allLessons
-  const skills = new Set(lessons.flatMap((lesson) => lesson.skillIds))
   // Every scheduled recall is global, even after a goal change.
   const reviews = progress.reviewsDueAt(now).filter((id) => catalog.getReviewAssessmentForSkill(id))
   const readyLesson = lessons.find((lesson) => {
     const status = progress.getLessonState(lesson.id)
     return status === 'ready' || status === 'learning'
   })
-  const nextModule =
-    readyLesson && progress.progressState.lastStudyFormat === 'module' ? undefined : unit
-  const nextLesson = nextModule ? undefined : readyLesson
-  const introduced = Object.values(cards).some((entry) => entry?.introduced === localDay(now))
+  // The first new material opened today pins a single lesson across restarts,
+  // changes to the plan and backup transfers. Reviews never consume that slot.
+  const day = progress.progressState.dailyLesson
+  const pinned = day?.date === localDate(now) ? day.key : undefined
+  function keyFor(course: DegreeModule) {
+    const next = statuses.get(course.id)?.next
+    return next ? 'unit:' + course.id + ':' + next.id : 'module:' + course.id
+  }
+  const nextModule = pinned
+    ? modules.find((m) => pending.has(m.id) && keyFor(m) === pinned)
+    : readyLesson && progress.progressState.lastStudyFormat === 'module'
+      ? undefined
+      : unit
+  const nextLesson = pinned
+    ? lessons.find(
+        (l) =>
+          'lesson:' + l.id === pinned &&
+          ['ready', 'learning'].includes(progress.getLessonState(l.id)),
+      )
+    : nextModule
+      ? undefined
+      : readyLesson
+  const key = nextModule ? keyFor(nextModule) : nextLesson ? 'lesson:' + nextLesson.id : undefined
   const due = (deck?.cards ?? [])
     .filter((c) => cards[c.id] && cards[c.id]!.dueAt <= now)
     .sort((a, b) => cards[a.id]!.dueAt - cards[b.id]!.dueAt)
-  let newCard: Flashcard | undefined
-  if (deck && !introduced) {
-    // Precompute membership. A card can inherit scope from a prerequisite card.
-    const byId = new Map(deck.cards.map((card) => [card.id, card]))
-    const scoped = new Map<string, boolean>()
-    function sharesFocus(id: string, active = new Set<string>()): boolean {
-      if (skills.has(id)) return true
-      const cached = scoped.get(id)
-      if (cached !== undefined) return cached
-      if (active.has(id)) return false
-      active.add(id)
-      const matched = byId.get(id)?.prerequisites.some((key) => sharesFocus(key, active)) ?? false
-      active.delete(id)
-      scoped.set(id, matched)
-      return matched
-    }
-    const available = chooseFlashcards(cards, 'all', now, {
-      cards: deck.cards,
-      isSkillMastered: progress.isSkillMastered,
-      include: (c) => !c.moduleId && (!hasGoal || sharesFocus(c.id)),
-    }).due.filter((c) => !cards[c.id])
-    // Pick from the least recently introduced course. Each course can
-    // preview its next ready lesson, even if another course has a backlog.
-    function pickFrom(scope: Set<string>, next: Lesson | undefined): Flashcard | undefined {
-      const relevant = (c: Flashcard) =>
-        paths.length < 2 || c.prerequisites.some((id) => scope.has(id))
-      const queue = available.filter(relevant)
-      const preview = deck!.cards.find(
-        (c) =>
-          !c.moduleId &&
-          c.preview &&
-          !cards[c.id] &&
-          relevant(c) &&
-          c.prerequisites.every(
-            (id) => next?.skillIds.includes(id) || progress.isSkillMastered(id),
-          ) &&
-          (!hasGoal || sharesFocus(c.id)),
-      )
-      return queue.find((c) => c.kind !== 'translation') ?? preview ?? queue[0]
-    }
-    const introducedCards = deck.cards.flatMap((card) => {
-      const day = cards[card.id]?.introduced
-      if (!day) return []
-      const [year = 0, month = 0, date = 0] = day.split('-').map(Number)
-      return [{ card, day: year * 10000 + month * 100 + date }]
+  const courseId = nextLesson && catalog.getLessonModule(nextLesson.id)?.courseId
+  // Use exactly the cards shown in the reader, including indirect prerequisite cards.
+  const lessonCards = nextModule
+    ? deck?.cards.filter((card) => card.id.startsWith(key + ':'))
+    : courseId
+      ? courseContents(workspace, courseId).find((row) => row.lesson.id === nextLesson?.id)?.cards
+      : []
+  const fresh = (lessonCards ?? [])
+    .filter((card) => !cards[card.id])
+    .sort((a, b) => Number(!!b.preview) - Number(!!a.preview))
+  const newCard = fresh[0]
+  const schedule = progress.progressState.unitReviews ?? {}
+  const exercises = Object.entries(schedule)
+    .filter(([, entry]) => entry && entry.dueAt <= now)
+    .sort(([, a], [, b]) => a!.dueAt - b!.dueAt)
+    .flatMap(([key]) => {
+      const [courseId, id] = key.split(':')
+      const unit = catalog.curriculum.degreeModules
+        ?.find((c) => c.id === courseId)
+        ?.units?.find((u) => u.id === id)
+      return unit ? [{ key, unit }] : []
     })
-    function lastDay(matches: (card: Flashcard) => boolean) {
-      return introducedCards.reduce(
-        (last, c) => (matches(c.card) ? Math.max(last, c.day) : last),
-        0,
-      )
-    }
-    const choices = paths.map(({ ids }) => {
-      const path = ids.flatMap((id) => catalog.getLesson(id) ?? [])
-      const scope = new Set(path.flatMap((lesson) => lesson.skillIds))
-      const next = path.find((l) => ['ready', 'learning'].includes(progress.getLessonState(l.id)))
-      const last = lastDay((c) => c.prerequisites.some((id) => scope.has(id)))
-      return { last, card: pickFrom(scope, next) }
-    })
-    for (const m of modules) {
-      if (m.requires.some((id) => pending.has(id))) continue
-      const matches = (c: Flashcard) => c.moduleId === m.id
-      choices.push({
-        last: lastDay(matches),
-        card: deck.cards.find((c) => matches(c) && !cards[c.id]),
-      })
-    }
-    newCard = hasGoal
-      ? (choices.sort((a, b) => a.last - b.last).find((x) => x.card)?.card ?? available[0])
-      : pickFrom(skills, readyLesson)
-  }
-  return { nextLesson, nextModule, reviews, introduced, due, newCard }
+  return { nextLesson, nextModule, reviews, exercises, key, fresh, due, newCard }
 }
 
 export function selectStudyStep(
   workspace: LearningWorkspace,
   cards: FlashcardSchedule,
   now: number,
-  justStudiedNewCard = false,
 ): StudyStep {
   const { catalog, progress } = workspace
-  const { nextLesson, nextModule, reviews, due, newCard } = studyPlan(workspace, cards, now)
+  const { nextLesson, nextModule, reviews, exercises, due, newCard } = studyPlan(
+    workspace,
+    cards,
+    now,
+  )
   if (due[0]) return { kind: 'card', card: due[0], newCard: false }
-  if (newCard && !justStudiedNewCard) return { kind: 'card', card: newCard, newCard: true }
   if (reviews[0]) return { kind: 'review', skillId: reviews[0] }
+  if (exercises[0]) return { kind: 'exercise', ...exercises[0] }
+  if (newCard) return { kind: 'card', card: newCard, newCard: true }
   if (nextModule) return { kind: 'module', module: nextModule }
   if (nextLesson) {
     const warmup = catalog.curriculum.warmup

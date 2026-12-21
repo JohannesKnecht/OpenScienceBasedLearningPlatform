@@ -127,6 +127,16 @@ export function rateFlashcard(
   cards: readonly Flashcard[],
 ): FlashcardSchedule {
   if (!cards.some((card) => card.id === id)) return state
+  return scheduleRetrieval(state, id, rating, now)
+}
+
+/** Flashcards and course exercises have separate schedules and share the FSRS model. */
+export function scheduleRetrieval(
+  state: FlashcardSchedule,
+  id: string,
+  rating: CardRating,
+  now: number,
+): FlashcardSchedule {
   const previous = state[id]
   const streak = rating === 'again' ? 0 : Math.min((previous?.streak ?? 0) + 1, 5)
   const { due, last_review, ...fields } = predict(previous, rating, now)
@@ -230,16 +240,23 @@ export function browserFlashcardPersistence(
 
 // Positions in each authored module are stable IDs for exported schedules.
 export function degreeCards(modules: readonly DegreeModule[]): Flashcard[] {
-  return modules.flatMap((unit) =>
-    unit.cards.map(([front, back], index): Flashcard => ({
-      id: 'module:' + unit.id + ':' + (index + 1),
-      moduleId: unit.id,
-      kind: 'theorem',
-      front,
-      back,
-      prerequisites: [],
-    })),
-  )
+  return modules.flatMap((course) => {
+    const make = (prefix: string, pairs: DegreeModule['cards']) =>
+      pairs.map(([front, back], index): Flashcard => ({
+        id: prefix + ':' + (index + 1),
+        moduleId: course.id,
+        kind: 'theorem',
+        front,
+        back,
+        prerequisites: [],
+      }))
+    return [
+      ...(course.units ?? []).flatMap((unit) =>
+        make('unit:' + course.id + ':' + unit.id, unit.cards),
+      ),
+      ...make('module:' + course.id, course.cards),
+    ]
+  })
 }
 
 export function definitionCards(lessons: readonly Lesson[]): Flashcard[] {

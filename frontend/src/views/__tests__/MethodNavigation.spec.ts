@@ -35,10 +35,17 @@ it.each([
     expect(root.querySelector('.activity')).not.toBeNull()
     expect(root.querySelector('main .guide')).toBeNull()
 
+    expect(save).not.toHaveBeenCalled()
     await router.push('/learn?session=active')
     await flushPromises()
     expect(workspace.session.state.active).toBe(true)
     expect(root.querySelector('.session-progress')).not.toBeNull()
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dailyLesson: expect.objectContaining({ key: 'lesson:program' }),
+      }),
+    )
+    save.mockClear()
     const before = { ...workspace.session.state }
     method.click()
     await flushPromises()

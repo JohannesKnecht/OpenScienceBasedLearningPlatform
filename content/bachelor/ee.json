@@ -1,0 +1,1674 @@
+{
+  "ee-two-port": {
+    "title": "Linear Networks and Circuit Dynamics",
+    "outcome": "Reduce a coupled network to a terminal model and predict its response to a load.",
+    "units": [
+      {
+        "id": "mesh",
+        "title": "Shared branches in loop equations",
+        "source": "https://en.wikipedia.org/wiki/Mesh_analysis",
+        "lesson": "Draw clockwise loop currents in the faces of a planar network. In the common resistor the arrows oppose, so the drop seen by loop one is $R(I_1-I_2)$. With a shared $2\\,\\Omega$ and another $4\\,\\Omega$ in each loop, a $6\\,\\mathrm{V}$ rise only in loop one gives $6I_1-2I_2=6$ and $-2I_1+6I_2=0$ in SI units. Elimination gives $I_1=1.125\\,\\mathrm{A}$, leaving $0.75\\,\\mathrm{A}$ through the common branch.",
+        "cards": [
+          [
+            "How do adjacent clockwise mesh currents combine in their shared resistor?",
+            "They subtract."
+          ],
+          [
+            "What does the diagonal coefficient in a purely resistive mesh equation represent?",
+            "The sum of resistances around that mesh."
+          ]
+        ],
+        "task": "Two clockwise mesh currents in amperes satisfy $5I_1-2I_2=8$ and $-2I_1+4I_2=0$. Enter the current through the shared resistor in the direction of $I_1$, in amperes.",
+        "answers": [
+          "1"
+        ],
+        "solution": "The second equation sets $I_2=I_1/2$, so the first yields $4I_1=8$. The shared current is $2-1=1\\,\\mathrm{A}$."
+      },
+      {
+        "id": "test-source",
+        "title": "Port resistance with controlled sources",
+        "source": "https://en.wikipedia.org/wiki/Dependent_source",
+        "lesson": "What remains active when independent excitations vanish? A controlled source still responds to a test signal. Short ideal independent voltage sources and open ideal independent current sources. Apply a test voltage $v$ and calculate the current $i$ entering the port. A $10\\,\\mathrm{k}\\Omega$ resistor in parallel with a sink drawing $0.2\\,\\mathrm{mA}$ per volt takes $0.3\\,\\mathrm{mA}$ at $1\\,\\mathrm{V}$. The equivalent resistance is $v/i\\approx3.33\\,\\mathrm{k}\\Omega$. Removing the sink would triple the prediction.",
+        "cards": [
+          [
+            "Which network sources retain their control laws during a port resistance test?",
+            "Dependent sources."
+          ],
+          [
+            "How is port resistance obtained from a nonzero test current entering a deactivated linear network?",
+            "Divide the resulting port voltage by the test current."
+          ]
+        ],
+        "task": "A $2\\,\\mathrm{V}$ port test drives a $1\\,\\mathrm{k}\\Omega$ resistor and a parallel dependent source that returns $0.5\\,\\mathrm{mA}$ per volt to the port. Enter the equivalent resistance in ohms.",
+        "answers": [
+          "2000"
+        ],
+        "solution": "The resistor takes $2\\,\\mathrm{mA}$ while the source supplies $1\\,\\mathrm{mA}$. The test supplies the remaining $1\\,\\mathrm{mA}$, so $R=2/0.001=2000\\,\\Omega$."
+      },
+      {
+        "id": "matching",
+        "title": "Power delivered to a complex load",
+        "source": "https://en.wikipedia.org/wiki/Maximum_power_transfer_theorem",
+        "lesson": "A sinusoidal source has open-circuit RMS voltage $V$ and internal impedance $R_s+jX_s$, where $j^2=-1$ and $R_s>0$. A load $R+jX$ receives $P=V^2R/[(R_s+R)^2+(X_s+X)^2]$. First cancel reactance. Then $(R_s+R)^2\\ge4R_sR$ gives the maximum at $R=R_s$. For $V=8\\,\\mathrm{V}$ and $Z_s=(4+j3)\\,\\Omega$, the matched load receives $4\\,\\mathrm{W}$. Equal source dissipation makes this a poor efficiency target.",
+        "cards": [
+          [
+            "What complex load maximizes average power from a sinusoidal Thévenin source with positive resistance?",
+            "The complex conjugate of the source impedance."
+          ],
+          [
+            "What fraction of total resistive dissipation occurs in the conjugately matched load of a Thévenin circuit?",
+            "One half."
+          ]
+        ],
+        "task": "A source has $12\\,\\mathrm{V}$ open-circuit RMS voltage and internal impedance $(6-j8)\\,\\Omega$. An adjustable complex load can cancel the reactance. Enter the maximum load power in watts.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Choose $(6+j8)\\,\\Omega$. The total impedance becomes $12\\,\\Omega$ and $1\\,\\mathrm{A}$ RMS flows. Only the load's $6\\,\\Omega$ contributes to its $6\\,\\mathrm{W}$."
+      },
+      {
+        "id": "coupling",
+        "title": "Mutual inductance and polarity",
+        "source": "https://en.wikipedia.org/wiki/Mutual_inductance",
+        "lesson": "Two coils can share changing flux. A dot marks the end that rises in potential when increasing current enters the other coil's dot. With both currents referenced into dots and voltages measured from dot to undotted end, $v_2=L_2\\,di_2/dt+M\\,di_1/dt$. Mutual inductance is $M=k\\sqrt{L_1L_2}$ with coupling $0\\le k\\le1$. For $4\\,\\mathrm{mH}$, $9\\,\\mathrm{mH}$ and $k=0.5$, the mutual term contributes $3\\,\\mathrm{V}$ at $1000\\,\\mathrm{A}/s$.",
+        "cards": [
+          [
+            "How does coupling coefficient $k$ determine mutual inductance magnitude between coils $L_1,L_2$?",
+            "$M=k\\sqrt{L_1L_2}$."
+          ],
+          [
+            "Which open secondary terminal rises in potential when primary current into the dot increases?",
+            "The dotted terminal."
+          ]
+        ],
+        "task": "A primary current entering the dot falls at $400\\,\\mathrm{A}/s$. The secondary is open and $M=5\\,\\mathrm{mH}$. Enter the secondary voltage from dotted to undotted end in volts, including its sign.",
+        "answers": [
+          "-2"
+        ],
+        "solution": "An open winding carries zero current, leaving $v_2=0.005(-400)=-2\\,\\mathrm{V}$. Reversing the measurement leads would reverse the reading."
+      },
+      {
+        "id": "poles",
+        "title": "Natural modes of a loaded resonator",
+        "source": "https://en.wikipedia.org/wiki/RLC_circuit",
+        "lesson": "A source-free series circuit with inductance $L$, resistance $R$ and capacitance $C$ obeys $Lq''+Rq'+q/C=0$ for capacitor charge $q$. Substituting $q=e^{st}$ gives two roots whose sum is $-R/L$ and product $1/(LC)$. For $s^2+6s+8=0$ the modes decay as $e^{-2t}$ and $e^{-4t}$ with time in seconds. Far from switching, expect the slower mode to dominate unless the initial conditions cancel its coefficient.",
+        "cards": [
+          [
+            "What polynomial determines natural exponents for charge in a source-free series RLC circuit?",
+            "$Ls^2+Rs+1/C$."
+          ],
+          [
+            "Which real negative circuit pole dominates late decay when both distinct modes have nonzero amplitudes?",
+            "The pole nearest zero."
+          ]
+        ],
+        "task": "A simulated series network has $L=0.5\\,\\mathrm{H}$, $R=5\\,\\Omega$ and $C=0.125\\,\\mathrm{F}$. Both decay modes are excited. Enter the slower mode's time constant in seconds as a decimal.",
+        "answers": [
+          "0.5",
+          "1/2"
+        ],
+        "solution": "Divide the characteristic equation by $0.5$ to get $(s+2)(s+8)=0$. The slower exponent is $-2\\,\\mathrm{s}^{-1}$, so $\\tau=0.5\\,\\mathrm{s}$."
+      }
+    ]
+  },
+  "ee-logic": {
+    "title": "Digital Logic and Synchronous Design",
+    "outcome": "Translate logic specifications into arithmetic and sequential circuits that meet timing constraints.",
+    "units": [
+      {
+        "id": "levels",
+        "title": "Static noise margins",
+        "source": "https://en.wikipedia.org/wiki/Noise_margin",
+        "lesson": "A driver guarantees low outputs at most $V_{OL}$ and high outputs at least $V_{OH}$. Its receiver accepts lows through $V_{IL}$ and highs from $V_{IH}$. The tolerable disturbances toward the uncertain region are $V_{IL}-V_{OL}$ and $V_{OH}-V_{IH}$. A guaranteed $2.7\\,\\mathrm{V}$ high feeding a $2.0\\,\\mathrm{V}$ high threshold leaves $0.7\\,\\mathrm{V}$. A negative margin means even a quiet connection lacks a worst-case guarantee.",
+        "cards": [
+          [
+            "What is the high noise margin between a digital driver and receiver?",
+            "The minimum guaranteed output high minus the minimum accepted input high."
+          ],
+          [
+            "What does a negative static logic margin imply?",
+            "Correct recognition is not guaranteed even without added noise."
+          ]
+        ],
+        "task": "A logic interface has $V_{OL}=0.3\\,\\mathrm{V}$, $V_{IL}=0.8\\,\\mathrm{V}$, $V_{OH}=2.5\\,\\mathrm{V}$ and $V_{IH}=2.2\\,\\mathrm{V}$. Enter the smaller static margin in millivolts.",
+        "answers": [
+          "300"
+        ],
+        "solution": "The low margin is $0.5\\,\\mathrm{V}$ and the high margin is $0.3\\,\\mathrm{V}$. A high level therefore limits the common tolerance to $300\\,\\mathrm{mV}$."
+      },
+      {
+        "id": "boolean",
+        "title": "Simplification and static hazards",
+        "source": "https://en.wikipedia.org/wiki/Hazard_(logic)",
+        "lesson": "In Boolean algebra, juxtaposition means AND, $+$ means OR and a bar means inversion. Combining $AB+A\\bar B$ leaves $A$ because exactly one value of $B$ applies. Real gates introduce delay. In $AB+\\bar AC$ with $B=C=1$, changing $A$ can briefly disable both terms. Adding $BC$ holds the output high throughout that transition without changing the truth table. Extra hardware can therefore protect a valid steady-state answer.",
+        "cards": [
+          [
+            "What Boolean expression results from combining $XY$ and $X\\bar Y$ by OR?",
+            "$X$."
+          ],
+          [
+            "What is a static high hazard in combinational logic?",
+            "A brief low pulse during a transition that should keep the output high."
+          ]
+        ],
+        "task": "A two-level circuit implements $PQ+\\bar PR$. Only $P$ changes. Enter the two-letter product of uncomplemented inputs that covers the possible high hazard, in alphabetical order.",
+        "answers": [
+          "QR"
+        ],
+        "solution": "The vulnerable case has $Q=R=1$. The product $QR$ stays high independently of $P$, and whenever it is high the original function is already true."
+      },
+      {
+        "id": "arithmetic",
+        "title": "Binary addition and signed overflow",
+        "source": "https://en.wikipedia.org/wiki/Two%27s_complement",
+        "lesson": "A full adder sums two bits and an incoming carry. Its sum bit is the parity of the three bits and its carry is one if at least two are one. In $n$-bit two's complement the leading weight is $-2^{n-1}$. Thus $0111+0001=1000$ in four bits represents a wrap from $7$ to $-8$. Two positive inputs produced a negative result, signalling signed overflow despite zero carry out.",
+        "cards": [
+          [
+            "How many high inputs must a full adder have at minimum to generate a carry?",
+            "Two."
+          ],
+          [
+            "What sign pattern signals overflow when adding two fixed-width two's complement numbers?",
+            "The operands share a sign and the result has the opposite sign."
+          ]
+        ],
+        "task": "Add $1011$ and $1101$ as four-bit two's complement words and discard the carry out. Enter the signed decimal value represented by the result.",
+        "answers": [
+          "-8"
+        ],
+        "solution": "The operands are $-5$ and $-3$. Their bit sum is $11000$, leaving $1000$, the representable lower endpoint $-8$."
+      },
+      {
+        "id": "timing",
+        "title": "Setup and hold checks",
+        "source": "https://en.wikipedia.org/wiki/Flip-flop_(electronics)",
+        "lesson": "Between rising-edge registers, allow time for the launch register's clock-to-output delay, combinational logic and receiver setup. With simultaneous clocks the period must cover the maximum path delay plus setup. A $2\\,\\mathrm{ns}$ launch, $7\\,\\mathrm{ns}$ logic and $1\\,\\mathrm{ns}$ setup need $10\\,\\mathrm{ns}$. Hold concerns the same edge. If the earliest new data arrives after $0.4\\,\\mathrm{ns}$ and the receiver needs $0.6\\,\\mathrm{ns}$ of stability, a longer period alone cannot repair the violation.",
+        "cards": [
+          [
+            "Which launch-to-data path delay determines setup at simultaneous-clock registers?",
+            "The maximum delay."
+          ],
+          [
+            "Which launch-to-data path delay determines hold at simultaneous-clock registers?",
+            "The minimum delay."
+          ]
+        ],
+        "task": "With zero clock skew, maximum launch delay is $1.5\\,\\mathrm{ns}$, maximum logic delay $5\\,\\mathrm{ns}$ and setup $1.5\\,\\mathrm{ns}$. Hold passes. Enter the maximum clock frequency in megahertz.",
+        "answers": [
+          "125"
+        ],
+        "solution": "The shortest period is $8\\,\\mathrm{ns}$. Its reciprocal is $125\\,\\mathrm{MHz}$. A faster clock would expose data before setup is complete."
+      },
+      {
+        "id": "states",
+        "title": "Finite state machines and overlap",
+        "source": "https://en.wikipedia.org/wiki/Finite-state_machine",
+        "lesson": "A synchronous pattern detector stores the longest suffix that could begin a future match. To detect $101$, remember the empty prefix, $1$ or $10$. When $10$ receives $1$, emit a pulse and retain $1$. Resetting to empty loses a possible overlapping detection. This is a Mealy machine because the pulse depends on both state and current input. A Moore output instead depends only on the present state.",
+        "cards": [
+          [
+            "Which variables determine a Mealy machine's immediate output?",
+            "Its present state and current input."
+          ],
+          [
+            "What prefix should an overlapping pattern detector retain after a match?",
+            "The longest proper suffix of the match that is also a prefix."
+          ]
+        ],
+        "task": "An initially empty detector pulses on every occurrence of $101$, including overlaps. It reads $10110101$ left to right. Enter the number of pulses.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Matches end at positions $3$, $6$ and $8$. The sixth bit finishes one occurrence and starts the next."
+      }
+    ]
+  },
+  "ee-signals": {
+    "title": "Signals and Linear Systems",
+    "outcome": "Predict time and frequency responses from symmetry, impulse responses and transform models.",
+    "units": [
+      {
+        "id": "superposition",
+        "title": "Testing a system model",
+        "source": "https://en.wikipedia.org/wiki/Linear_time-invariant_system",
+        "lesson": "Linearity requires $T(ax+by)=aT(x)+bT(y)$ for arbitrary signals and scalars. Time invariance means shifting the input shifts the output equally. Test separately. For $y[n]=nx[n]$, doubling the input doubles the output and sums pass through. Yet a unit pulse at index two gives amplitude two while a pulse at index three gives amplitude three. The observation clock enters the gain. A fixed offset instead breaks linearity immediately because zero input gives nonzero output.",
+        "cards": [
+          [
+            "What algebraic identity expresses superposition for a signal operator $T$?",
+            "$T(ax+by)=aT(x)+bT(y)$."
+          ],
+          [
+            "What output must a linear signal operator give for an identically zero input?",
+            "An identically zero signal."
+          ]
+        ],
+        "task": "For $T(x)[n]=x[n-2]^2$, a pulse of amplitude $3$ reaches the output after two samples. Enter $T(2x)-2T(x)$ at that output peak as a number.",
+        "answers": [
+          "18"
+        ],
+        "solution": "Squaring the doubled pulse gives $36$, while doubling the original output gives $18$. The difference $18$ disproves linearity despite a fixed delay."
+      },
+      {
+        "id": "continuous",
+        "title": "Impulse response as an integral",
+        "source": "https://en.wikipedia.org/wiki/Impulse_response",
+        "lesson": "An initially relaxed continuous linear time-invariant system weights past inputs by its impulse response. For a causal response, $y(t)=\\int_0^\\infty h(u)x(t-u)\\,du$, where $u$ measures delay. Apply a unit step at zero to $h(u)=2e^{-2u}$ for $u\\ge0$, with times in seconds. Only delays through $t$ contribute, giving $1-e^{-2t}$ for positive time. Its initial slope is two, while its limiting height equals the response area.",
+        "cards": [
+          [
+            "How does a causal continuous linear time-invariant system's unit step response relate to its impulse response from rest?",
+            "It integrates the impulse response from zero to the observation time."
+          ],
+          [
+            "What does the delay variable in a causal convolution integral measure?",
+            "How far back the contributing input occurred."
+          ]
+        ],
+        "task": "A causal averaging system weights each of the past $4\\,\\mathrm{s}$ uniformly at $0.25$ per second. Its input jumps from zero to $12\\,\\mathrm{V}$ at zero. Enter the output voltage in volts at $1.5\\,\\mathrm{s}$.",
+        "answers": [
+          "4.5",
+          "9/2"
+        ],
+        "solution": "Only $1.5\\,\\mathrm{s}$ of the window contains the high level. Integration gives $12(1.5)/4=4.5\\,\\mathrm{V}$, below the eventual $12\\,\\mathrm{V}$."
+      },
+      {
+        "id": "series",
+        "title": "Harmonics and average power",
+        "source": "https://en.wikipedia.org/wiki/Fourier_series",
+        "lesson": "A periodic voltage can be expanded into a mean and sinusoids at integer multiples of the repetition frequency. Over a full period distinct harmonics have zero average product. Each sinusoid of peak amplitude $A$ therefore adds $A^2/2$ to the mean square independently of phase. For $v(t)=1+2\\cos(3t)+4\\sin(6t)$ volts, the mean square is $1+2+8=11\\,\\mathrm{V}^2$. The mean contributes its full square.",
+        "cards": [
+          [
+            "How do frequencies in a Fourier series relate to the fundamental repetition frequency?",
+            "They are integer multiples of it."
+          ],
+          [
+            "What mean square does a nonconstant sinusoidal voltage of peak amplitude $A$ contribute over a full period?",
+            "$A^2/2$."
+          ]
+        ],
+        "task": "A $2\\,\\Omega$ resistor sees $v(t)=2+4\\sin(10t)+2\\cos(30t)$ volts with $t$ in seconds. Enter the average power over one period in watts.",
+        "answers": [
+          "7"
+        ],
+        "solution": "Orthogonality gives a mean square voltage of $4+8+2=14\\,\\mathrm{V}^2$. Divide by $2\\,\\Omega$ to obtain $7\\,\\mathrm{W}$."
+      },
+      {
+        "id": "spectrum",
+        "title": "Time shifts and Fourier phase",
+        "source": "https://en.wikipedia.org/wiki/Fourier_transform",
+        "lesson": "Use the spectrum $X(f)=\\int_{-\\infty}^{\\infty}x(t)e^{-j2\\pi ft}\\,dt$, with $j^2=-1$ and frequency $f$ in hertz. Delaying the waveform by $d$ seconds replaces $t$ by $t-d$ in the signal. Substitution in the integral introduces a factor $e^{-j2\\pi fd}$. At $100\\,\\mathrm{Hz}$ a $2.5\\,\\mathrm{ms}$ delay contributes $-90^\\circ$. The magnitude stays fixed. Two recordings can therefore have the same magnitude spectrum yet begin at different times.",
+        "cards": [
+          [
+            "What Fourier factor represents delay $d$ under the negative-exponent convention at frequency $f$ in hertz?",
+            "$e^{-j2\\pi fd}$."
+          ],
+          [
+            "How does a pure time delay affect a signal's Fourier magnitude?",
+            "It leaves every magnitude unchanged."
+          ]
+        ],
+        "task": "A filter adds only a $4\\,\\mathrm{ms}$ delay. Using the negative-exponent Fourier convention, enter its unwrapped phase shift at $500\\,\\mathrm{Hz}$ in degrees.",
+        "answers": [
+          "-720"
+        ],
+        "solution": "The delay spans $500(0.004)=2$ cycles. Each contributes $-360^\\circ$. Wrapping to zero would hide the delay."
+      },
+      {
+        "id": "laplace",
+        "title": "Transfer functions and initial conditions",
+        "source": "https://en.wikipedia.org/wiki/Laplace_transform",
+        "lesson": "The one-sided Laplace transform converts differentiation into multiplication by complex frequency $s$ and an initial-value correction. For $y'+3y=2x$ with time in seconds, $(s+3)Y=2X+y(0^-)$ where capitals denote transforms. Only with zero initial state does $Y/X$ directly give the transfer function $2/(s+3)$. A nonzero initial value adds a decaying response even when the input is absent. The pole at $-3$ sets that decay.",
+        "cards": [
+          [
+            "What is the one-sided Laplace transform of $y'$ in terms of $Y$ and the initial value?",
+            "$sY-y(0^-)$."
+          ],
+          [
+            "Which initial condition defines a transfer function as transformed output divided by transformed input?",
+            "Zero initial state."
+          ]
+        ],
+        "task": "With time in seconds a system obeys $y'+5y=10x$ and $y(0^-)=4$. Apply a unit step with $X(s)=1/s$. Enter $Y(2)$ as a reduced fraction.",
+        "answers": [
+          "9/7"
+        ],
+        "solution": "At $s=2$, $(2+5)Y=10/2+4=9$. Hence $Y(2)=9/7$, including the initial response."
+      }
+    ]
+  },
+  "ee-analog": {
+    "title": "Semiconductor Devices and Analog Circuit Design",
+    "outcome": "Select a transistor operating point and bound an amplifier's useful signal range.",
+    "units": [
+      {
+        "id": "carriers",
+        "title": "Charge carriers and conductivity",
+        "source": "https://en.wikipedia.org/wiki/Semiconductor",
+        "lesson": "Mobile electrons and holes drift in opposite directions under an electric field. Their charges also have opposite signs, so both add to conventional current. For low fields the conductivity is $\\sigma=q(n\\mu_n+p\\mu_p)$, where $q$ is elementary charge, $n,p$ are carrier densities and $\\mu$ denotes mobility. If electron and hole contributions are $8$ and $2\\,\\mathrm{S}/m$, a field of $3\\,\\mathrm{V}/m$ produces current density $J=\\sigma E=30\\,\\mathrm{A}/m^2$. Mobility can change with temperature.",
+        "cards": [
+          [
+            "How do electron and hole contributions combine in semiconductor drift conductivity?",
+            "Their positive conductivity contributions add."
+          ],
+          [
+            "What does low-field carrier mobility measure?",
+            "Drift speed per unit electric field magnitude."
+          ]
+        ],
+        "task": "An electron-dominated bar has $n=10^{21}\\,\\mathrm{m}^{-3}$, mobility $0.1\\,\\mathrm{m}^2/(\\,\\mathrm{V}\\,\\mathrm{s})$ and $q=1.6\\times10^{-19}\\,\\mathrm{C}$. Neglect holes. Enter its drift current density in amperes per square metre at $5\\,\\mathrm{V}/m$.",
+        "answers": [
+          "80"
+        ],
+        "solution": "The conductivity is $1.6\\times10^{-19}\\times10^{21}\\times0.1=16\\,\\mathrm{S}/m$. Multiplying by the field gives $80\\,\\mathrm{A}/m^2$."
+      },
+      {
+        "id": "diode",
+        "title": "A junction near its bias point",
+        "source": "https://en.wikipedia.org/wiki/Shockley_diode_equation",
+        "lesson": "In forward conduction a junction diode can follow $I\\approx I_s e^{V/(nV_T)}$, where $I_s$ is the saturation current scale, $n$ the ideality factor and $V_T$ the thermal voltage. Differentiate at bias $I_0$ to obtain incremental resistance $r_d=nV_T/I_0$. With $n=1$, $V_T=26\\,\\mathrm{mV}$ and $I_0=2\\,\\mathrm{mA}$, a small signal sees $13\\,\\Omega$. The slope changes appreciably for voltage swings comparable to $nV_T$.",
+        "cards": [
+          [
+            "What sets a forward diode's incremental resistance at bias current $I_0$ in the exponential approximation?",
+            "$nV_T/I_0$."
+          ],
+          [
+            "How does doubling forward bias current change exponential diode incremental resistance at fixed temperature and ideality?",
+            "It halves the resistance."
+          ]
+        ],
+        "task": "A diode with $n=2$ and $V_T=25\\,\\mathrm{mV}$ carries $5\\,\\mathrm{mA}$. A small perturbation raises its voltage by $1\\,\\mathrm{mV}$. Enter the linearized current increase in microamperes.",
+        "answers": [
+          "100"
+        ],
+        "solution": "The tangent resistance is $50\\,\\mathrm{mV}/5\\,\\mathrm{mA}=10\\,\\Omega$. Dividing $1\\,\\mathrm{mV}$ by that resistance gives $0.1\\,\\mathrm{mA}=100\\,\\mu\\mathrm{A}$."
+      },
+      {
+        "id": "bjt",
+        "title": "Common-emitter gain",
+        "source": "https://en.wikipedia.org/wiki/Common_emitter",
+        "lesson": "Hold the emitter at signal ground and bias the bipolar transistor in forward active operation. An incremental base-emitter voltage $v_{be}$ produces collector current change $g_mv_{be}$ with transconductance $g_m\\approx I_C/V_T$. Extra current through collector resistance $R$ pulls the collector down, giving gain $-g_mR$ when output resistance is large. At $I_C=1\\,\\mathrm{mA}$, $V_T=25\\,\\mathrm{mV}$ and $R=2\\,\\mathrm{k}\\Omega$, gain is $-80$. A load across the output reduces the effective resistance.",
+        "cards": [
+          [
+            "What approximates bipolar transconductance at forward active collector current $I_C$?",
+            "$I_C/V_T$."
+          ],
+          [
+            "What causes inversion in a resistively loaded common-emitter amplifier?",
+            "A collector current increase raises the resistor drop and lowers the collector voltage."
+          ]
+        ],
+        "task": "A common-emitter stage has $g_m=20\\,\\mathrm{mS}$, a $3\\,\\mathrm{k}\\Omega$ collector resistor and a $6\\,\\mathrm{k}\\Omega$ signal load. Assume signal-grounded emitter and infinite transistor output resistance. Enter signed voltage gain as a number.",
+        "answers": [
+          "-40"
+        ],
+        "solution": "Both resistors terminate at signal ground, giving $3\\,\\mathrm{k}\\Omega\\parallel6\\,\\mathrm{k}\\Omega=2\\,\\mathrm{k}\\Omega$. The gain is $-0.020(2000)=-40$."
+      },
+      {
+        "id": "mosfet",
+        "title": "Bias and saturation in a MOS transistor",
+        "source": "https://en.wikipedia.org/wiki/MOSFET",
+        "lesson": "For a long-channel enhancement NMOS transistor define overdrive $V_o=V_{GS}-V_{th}$ using gate-source voltage and threshold. Above threshold, saturation requires drain-source voltage $V_{DS}\\ge V_o$. Neglecting channel length modulation, $I_D=KV_o^2/2$ there. For $K=4\\,\\mathrm{mA}/\\,\\mathrm{V}^2$ and $V_o=0.5\\,\\mathrm{V}$, expect $0.5\\,\\mathrm{mA}$. A drain resistor may pull $V_{DS}$ below $0.5\\,\\mathrm{V}$. Check the voltage after solving for current before trusting the square law.",
+        "cards": [
+          [
+            "What minimum drain-source voltage maintains long-channel NMOS saturation above threshold?",
+            "The gate overdrive $V_{GS}-V_{th}$."
+          ],
+          [
+            "How does ideal saturation current change when positive MOS gate overdrive doubles?",
+            "It quadruples."
+          ]
+        ],
+        "task": "A grounded-source NMOS has overdrive $1\\,\\mathrm{V}$ and $K=2\\,\\mathrm{mA}/\\,\\mathrm{V}^2$. A resistor connects the drain to $5\\,\\mathrm{V}$. Ignoring channel length modulation, enter the largest resistance preserving saturation in kilohms.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The saturation model gives $1\\,\\mathrm{mA}$. The resistor can drop at most $5-1=4\\,\\mathrm{V}$, placing its limit at $4\\,\\mathrm{k}\\Omega$."
+      },
+      {
+        "id": "bandwidth",
+        "title": "Feedback bandwidth and slew rate",
+        "source": "https://en.wikipedia.org/wiki/Slew_rate",
+        "lesson": "For a compensated single-pole amplifier, unity-gain frequency divided by noninverting closed-loop gain estimates small-signal bandwidth. Large swings face a second constraint. A sine of peak voltage $A$ at frequency $f$ demands maximum slope $2\\pi fA$. A $1\\,\\mathrm{MHz}$ amplifier at gain ten has about $100\\,\\mathrm{kHz}$ bandwidth. At $50\\,\\mathrm{kHz}$ and $4\\,\\mathrm{V}$ peak it needs $1.26\\,\\mathrm{V}/\\,\\mu\\mathrm{s}$. A $1\\,\\mathrm{V}/\\,\\mu\\mathrm{s}$ slew limit distorts it even inside that bandwidth.",
+        "cards": [
+          [
+            "What maximum slope does a sinusoid of peak voltage $A$ and frequency $f$ demand?",
+            "$2\\pi fA$."
+          ],
+          [
+            "How is noninverting small-signal bandwidth estimated for a dominant-pole op amp?",
+            "Divide the unity-gain frequency by the closed-loop gain."
+          ]
+        ],
+        "task": "An amplifier has adequate bandwidth and output swing, with a slew rate of $0.6\\,\\mathrm{V}/\\,\\mu\\mathrm{s}$. Enter its largest slew-limited sine amplitude at $20\\,\\mathrm{kHz}$ in peak volts, rounded to two decimal places.",
+        "answers": [
+          "4.77"
+        ],
+        "solution": "Set $2\\pi fA=600000\\,\\mathrm{V}/\\,\\mathrm{s}$. Thus $A=600000/(40000\\pi)\\,\\mathrm{V}\\approx4.77\\,\\mathrm{V}$. A peak-to-peak specification would be twice as large."
+      }
+    ]
+  },
+  "ee-sampling": {
+    "title": "Sampling, Reconstruction and Data Conversion",
+    "outcome": "Specify a conversion chain that preserves a signal band within stated error limits.",
+    "units": [
+      {
+        "id": "bandlimit",
+        "title": "Uniqueness and the band edge",
+        "source": "https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem",
+        "lesson": "Uniform sampling at $f_s$ repeats the analog spectrum at multiples of $f_s$. If the original is confined to $-B\\le f\\le B$, neighbouring copies have a gap $f_s-2B$. A $3\\,\\mathrm{kHz}$ signal band sampled at $8\\,\\mathrm{kHz}$ leaves $2\\,\\mathrm{kHz}$ between copies. At equality the edges touch. A sine at $f_s/2$ sampled from a zero crossing gives only zeros, so strict separation protects an arbitrary component at the edge.",
+        "cards": [
+          [
+            "What is the gap between adjacent sampled spectrum copies for a baseband limit $B$ and rate $f_s>2B$?",
+            "$f_s-2B$."
+          ],
+          [
+            "Which phase choice makes a sine at half the sample rate invisible to uniform sampling?",
+            "A zero crossing at the first sample."
+          ]
+        ],
+        "task": "A vibration recorder must preserve frequencies through $7\\,\\mathrm{kHz}$ and leave at least $3\\,\\mathrm{kHz}$ between adjacent spectral copies. Enter the lowest suitable sample rate in kilohertz.",
+        "answers": [
+          "17"
+        ],
+        "solution": "The first positive replica begins at $f_s-7\\,\\mathrm{kHz}$. Its lower edge must be at least $10\\,\\mathrm{kHz}$, requiring $f_s\\ge17\\,\\mathrm{kHz}$."
+      },
+      {
+        "id": "prefilter",
+        "title": "Specifying an analog rejection band",
+        "source": "https://en.wikipedia.org/wiki/Anti-aliasing_filter",
+        "lesson": "Which unwanted tones can enter the retained digital band? With desired frequencies through $B$ and sampling rate $f_s>2B$, the first unwanted interval folding into it starts at $f_s-B$. For $B=4\\,\\mathrm{kHz}$ and $f_s=12\\,\\mathrm{kHz}$, analog attenuation must meet its stopband goal by $8\\,\\mathrm{kHz}$ if later processing discards everything above $4\\,\\mathrm{kHz}$. A filter after sampling cannot distinguish an aliased tone from a genuine one at the same frequency.",
+        "cards": [
+          [
+            "What is the lower edge of the first positive alias interval for retained baseband $B$ and sampling rate $f_s>2B$?",
+            "$f_s-B$."
+          ],
+          [
+            "How can a sampler suppress unwanted analog tones before they fold into the useful band?",
+            "Apply an analog anti-aliasing filter before sampling."
+          ]
+        ],
+        "task": "A recorder samples at $30\\,\\mathrm{kHz}$ and keeps only $0$ through $11\\,\\mathrm{kHz}$. Enter the available analog transition width in kilohertz between the passband and the first unwanted interval that aliases into it.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The first alias interval starts at $30-11=19\\,\\mathrm{kHz}$. The filter can transition from $11$ to $19\\,\\mathrm{kHz}$, spanning $8\\,\\mathrm{kHz}$."
+      },
+      {
+        "id": "interpolation",
+        "title": "Reconstruction between samples",
+        "source": "https://en.wikipedia.org/wiki/Whittaker%E2%80%93Shannon_interpolation_formula",
+        "lesson": "For ideal reconstruction of a strictly band-limited signal sampled above twice its bandwidth, place a scaled sinc through each sample. With interval $T$, the contribution of sample $x[n]$ is $x[n]\\operatorname{sinc}(t/T-n)$, where $\\operatorname{sinc}(u)=\\sin(\\pi u)/(\\pi u)$ and its limit at zero is one. At any sample instant the other kernels vanish. Half an interval away a unit sample contributes $2/\\pi$. Exact interpolation generally requires samples on both sides.",
+        "cards": [
+          [
+            "What is the normalized sinc function's continuous value at zero?",
+            "One."
+          ],
+          [
+            "Which normalized sinc arguments are zeros?",
+            "All nonzero integers."
+          ]
+        ],
+        "task": "An ideal sinc reconstruction uses samples $x[0]=3$ and $x[1]=5$ volts with every other sample zero. Enter the reconstructed voltage at $T/2$ in volts rounded to two decimal places.",
+        "answers": [
+          "5.09"
+        ],
+        "solution": "Both kernels contribute $2/\\pi$ because sinc is even. Summing gives $16/\\pi\\approx5.09\\,\\mathrm{V}$. Sinc interpolation can overshoot the largest sample."
+      },
+      {
+        "id": "quantization",
+        "title": "The quantization noise model",
+        "source": "https://en.wikipedia.org/wiki/Quantization_(signal_processing)",
+        "lesson": "Round each input to its nearest available level, separated by step $q$. Away from overload the error magnitude is at most $q/2$. For a signal traversing many levels irregularly, model the error as uniform from $-q/2$ to $q/2$. Averaging its square gives $q^2/12$, hence RMS error $q/\\sqrt{12}$. At $q=6\\,\\mathrm{mV}$ this is about $1.73\\,\\mathrm{mV}$. A constant signal can instead produce a persistent offset.",
+        "cards": [
+          [
+            "What is the RMS error for uniform quantization error between $-q/2$ and $q/2$?",
+            "$q/\\sqrt{12}$."
+          ],
+          [
+            "Which quantizer condition can violate the half-step rounding error bound?",
+            "Overload beyond the available levels."
+          ]
+        ],
+        "task": "A digitizer's uniform spacing is $4\\,\\mathrm{mV}$. Assume independent uniform rounding errors without overload. Enter the error variance in squared millivolts as a reduced fraction.",
+        "answers": [
+          "4/3"
+        ],
+        "solution": "The error lies between $-2$ and $2\\,\\mathrm{mV}$. Averaging its square gives $4^2/12=4/3$ in squared millivolts."
+      },
+      {
+        "id": "jitter",
+        "title": "Timing error on steep signals",
+        "source": "https://en.wikipedia.org/wiki/Jitter",
+        "lesson": "If sampling time slips by a small amount $\\delta t$, the amplitude error is approximately $x'(t)\\delta t$. For a sine of peak $A$ at frequency $f$, the steepest point is a zero crossing with slope magnitude $2\\pi fA$. A $1\\,\\mathrm{V}$ peak sine at $1\\,\\mathrm{MHz}$ with $1\\,\\mathrm{ns}$ timing error can miss by about $6.28\\,\\mathrm{mV}$. At a crest the first-order term vanishes, leaving a smaller second-order error.",
+        "cards": [
+          [
+            "What estimates the first-order sample amplitude error from timing displacement $\\delta t$?",
+            "The instantaneous signal slope times $\\delta t$."
+          ],
+          [
+            "Which points on a sine wave are most sensitive to small sampling time errors?",
+            "The zero crossings."
+          ]
+        ],
+        "task": "A sample is taken $3\\,\\mathrm{ns}$ late while a waveform slopes downward at $2\\,\\mathrm{V}/\\,\\mu\\mathrm{s}$. Enter the signed first-order error, measured minus intended, in millivolts.",
+        "answers": [
+          "-6"
+        ],
+        "solution": "The time shift is $0.003\\,\\mu\\mathrm{s}$. Multiplying by the signed slope gives $-0.006\\,\\mathrm{V}=-6\\,\\mathrm{mV}$."
+      }
+    ]
+  },
+  "ee-lines": {
+    "title": "Electromagnetic Waves and Transmission Lines",
+    "outcome": "Predict delay, reflections and delivered power along a distributed interconnect.",
+    "units": [
+      {
+        "id": "fields",
+        "title": "Energy transport in a plane wave",
+        "source": "https://en.wikipedia.org/wiki/Wave_impedance",
+        "lesson": "In a homogeneous lossless dielectric, electric and magnetic fields of a travelling plane wave are perpendicular. Their magnitude ratio is wave impedance $\\eta=\\sqrt{\\mu/\\epsilon}$, with permeability $\\mu$ and permittivity $\\epsilon$. For sinusoidal RMS fields the average energy flux is $E_{\\rm rms}H_{\\rm rms}=E_{\\rm rms}^2/\\eta$. A medium with $\\eta=200\\,\\Omega$ carrying $20\\,\\mathrm{V}/m$ RMS transports $2\\,\\mathrm{W}/m^2$. Peak fields would require a factor of one half.",
+        "cards": [
+          [
+            "What is the field magnitude ratio $E/H$ for a uniform plane wave in a lossless dielectric?",
+            "$\\sqrt{\\mu/\\epsilon}$."
+          ],
+          [
+            "What gives the time-averaged energy flux magnitude for a travelling plane wave with in-phase sinusoidal RMS fields?",
+            "$E_{\\rm rms}H_{\\rm rms}$."
+          ]
+        ],
+        "task": "A lossless medium has wave impedance $250\\,\\Omega$. A sinusoidal plane wave has peak electric field $50\\,\\mathrm{V}/m$. Enter average energy flux in watts per square metre.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The RMS field squared is $50^2/2$. Dividing by $250\\,\\Omega$ gives $5\\,\\mathrm{W}/m^2$."
+      },
+      {
+        "id": "distributed",
+        "title": "Delay and characteristic impedance",
+        "source": "https://en.wikipedia.org/wiki/Telegrapher%27s_equations",
+        "lesson": "A long interconnect stores energy continuously along its length. For lossless per-metre inductance $L'$ and capacitance $C'$, current and voltage changes propagate at $v=1/\\sqrt{L'C'}$. Their forward-wave ratio is $Z_0=\\sqrt{L'/C'}$. With $250\\,\\mathrm{nH}/m$ and $100\\,\\mathrm{pF}/m$, the ratio gives $50\\,\\Omega$ and the speed is $2\\times10^8\\,\\mathrm{m}/s$. A metre delays a transition by $5\\,\\mathrm{ns}$. Compare this delay to rise time when deciding whether a lumped model suffices.",
+        "cards": [
+          [
+            "How do per-length inductance and capacitance determine lossless line velocity?",
+            "$v=1/\\sqrt{L'C'}$."
+          ],
+          [
+            "What is the lossless characteristic impedance in terms of per-length parameters?",
+            "$Z_0=\\sqrt{L'/C'}$."
+          ]
+        ],
+        "task": "A lossless interconnect has $L'=400\\,\\mathrm{nH}/m$ and $C'=100\\,\\mathrm{pF}/m$. Enter the one-way travel time along $3\\,\\mathrm{m}$ in nanoseconds, rounded to one decimal place.",
+        "answers": [
+          "19.0",
+          "19"
+        ],
+        "solution": "Delay per metre is $\\sqrt{400\\times10^{-9}\\times100\\times10^{-12}}\\approx6.325\\,\\mathrm{ns}/m$. Tripling gives $18.97\\,\\mathrm{ns}$, or $19.0\\,\\mathrm{ns}$."
+      },
+      {
+        "id": "launch",
+        "title": "Launching and receiving a step",
+        "source": "https://en.wikipedia.org/wiki/Time-domain_reflectometer",
+        "lesson": "Until a reflection returns, a source sees the line's characteristic impedance $Z_0$. A step of open-circuit height $V_s$ behind resistance $R_s$ therefore launches $V_sZ_0/(R_s+Z_0)$. For $V_s=4\\,\\mathrm{V}$ and $R_s=Z_0$, the launched voltage is $2\\,\\mathrm{V}$. An open end requires zero current, so the reflected voltage equals the incoming voltage there. The far end jumps to $4\\,\\mathrm{V}$ after one delay. The source learns of the open after two.",
+        "cards": [
+          [
+            "What load does a source initially see when launching a step onto a uniform unenergized line?",
+            "The characteristic impedance."
+          ],
+          [
+            "How long after launch does the first far-end reflection return to the source?",
+            "Twice the one-way travel time."
+          ]
+        ],
+        "task": "A $6\\,\\mathrm{V}$ step behind $100\\,\\Omega$ drives an initially unenergized $50\\,\\Omega$ lossless line with an open far end. Enter the first far-end voltage in volts.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The divider launches $6(50)/(100+50)=2\\,\\mathrm{V}$. The open doubles that voltage at the first arrival. Subsequent source reflections can change it."
+      },
+      {
+        "id": "standing",
+        "title": "Reflected power and standing waves",
+        "source": "https://en.wikipedia.org/wiki/Standing_wave_ratio",
+        "lesson": "A single-frequency incident wave and its reflection reinforce at some positions and oppose at others. For voltage reflection magnitude $r<1$, their combined maximum and minimum amplitudes scale as $1+r$ and $1-r$. The standing wave ratio is $(1+r)/(1-r)$. A ratio of three gives $r=0.5$. On a lossless line with real characteristic impedance the reflected power fraction is $r^2=0.25$, because power scales with squared voltage.",
+        "cards": [
+          [
+            "How is voltage standing wave ratio defined along a uniform lossless line?",
+            "Maximum voltage amplitude divided by minimum voltage amplitude."
+          ],
+          [
+            "What power fraction returns from a load with voltage reflection magnitude $r$ on a lossless line?",
+            "$r^2$."
+          ]
+        ],
+        "task": "A lossless line supplies $100\\,\\mathrm{W}$ of incident power. The voltage standing wave ratio is $1.5$. Enter net power reaching the passive load in watts.",
+        "answers": [
+          "96"
+        ],
+        "solution": "Solving $r=(1.5-1)/(1.5+1)$ gives $0.2$. Reflected power is $100(0.2)^2=4\\,\\mathrm{W}$, leaving $96\\,\\mathrm{W}$."
+      },
+      {
+        "id": "quarter-wave",
+        "title": "A frequency-selective impedance match",
+        "source": "https://en.wikipedia.org/wiki/Quarter-wave_impedance_transformer",
+        "lesson": "A lossless section one quarter wavelength long interchanges voltage and current roles. At its design frequency a resistive load $R_L$ appears as $Z_t^2/R_L$ through a section of characteristic impedance $Z_t$. To present resistance $R_0$, choose $Z_t=\\sqrt{R_0R_L}$. Matching $25\\,\\Omega$ to $100\\,\\Omega$ thus takes $50\\,\\Omega$. The section's physical length is $v/(4f)$ at wave speed $v$ and frequency $f$. Changing frequency changes its electrical length.",
+        "cards": [
+          [
+            "What resistance appears through a lossless quarter-wave line of impedance $Z_t$ terminated by resistance $R_L$?",
+            "$Z_t^2/R_L$."
+          ],
+          [
+            "What characteristic impedance matches two real resistances with a quarter-wave section?",
+            "Their geometric mean."
+          ]
+        ],
+        "task": "An $80\\,\\Omega$ lossless quarter-wave transformer presents exactly $50\\,\\Omega$ at its design frequency. Enter the terminating resistance in ohms.",
+        "answers": [
+          "128"
+        ],
+        "solution": "Invert the transformation to get $R_L=80^2/50=128\\,\\Omega$. The transformer impedance lies between the two resistances."
+      }
+    ]
+  },
+  "ee-feedback": {
+    "title": "Feedback and Control Systems",
+    "outcome": "Design a feedback loop and test its transient response, stability and tracking error.",
+    "units": [
+      {
+        "id": "tracking",
+        "title": "Step tracking and disturbances",
+        "source": "https://en.wikipedia.org/wiki/Sensitivity_(control_systems)",
+        "lesson": "In unity negative feedback the reference $r$ and output $y$ give error $e=r-y$. With loop transfer $L$ and output disturbance $d$, $y=Le+d$ in transform notation. Solving gives $e=(r-d)/(1+L)$. The sensitivity $S=1/(1+L)$ therefore controls both reference error and output disturbance transmission. For a stable loop with DC gain $L(0)=19$, a constant output disturbance of $2\\,\\mathrm{V}$ ultimately shifts the output by $0.1\\,\\mathrm{V}$.",
+        "cards": [
+          [
+            "What sensitivity function multiplies an additive output disturbance under unity negative feedback with loop transfer $L$?",
+            "$S=1/(1+L)$."
+          ],
+          [
+            "Which loop gain sets the eventual tracking error to a constant reference in a stable unity feedback system?",
+            "The DC loop gain."
+          ]
+        ],
+        "task": "A stable unity negative feedback loop must track a constant $5\\,\\mathrm{V}$ command with at most $0.1\\,\\mathrm{V}$ final error. No disturbance acts. Enter the minimum nonnegative DC loop gain as a number.",
+        "answers": [
+          "49"
+        ],
+        "solution": "The condition is $5/(1+L(0))\\le0.1$. The denominator must reach at least $50$, giving $L(0)\\ge49$."
+      },
+      {
+        "id": "damping",
+        "title": "Poles and step overshoot",
+        "source": "https://en.wikipedia.org/wiki/Damping_ratio",
+        "lesson": "Compare a second-order denominator with $s^2+2\\zeta\\omega_n s+\\omega_n^2$, where $\\omega_n$ is natural angular frequency and $\\zeta$ is damping ratio. For $0<\\zeta<1$ the poles oscillate under an envelope $e^{-\\zeta\\omega_n t}$. With a constant numerator and a step from rest, fractional overshoot is $e^{-\\pi\\zeta/\\sqrt{1-\\zeta^2}}$. A denominator $s^2+4s+16$ gives $\\omega_n=4\\,\\mathrm{rad}/s$ and $\\zeta=0.5$, hence about $16\\%$ overshoot. Zeros can alter this prediction.",
+        "cards": [
+          [
+            "What coefficient of $s$ appears in the standard monic second-order denominator with parameters $\\zeta,\\omega_n$?",
+            "$2\\zeta\\omega_n$."
+          ],
+          [
+            "What exponential envelope governs an underdamped second-order natural mode?",
+            "$e^{-\\zeta\\omega_n t}$."
+          ]
+        ],
+        "task": "With time in seconds, a closed-loop denominator is $s^2+12s+100$. Enter the damped angular frequency, the magnitude of the imaginary part of either pole, in radians per second.",
+        "answers": [
+          "8"
+        ],
+        "solution": "Complete the square to get $(s+6)^2+64$. The poles $-6\\pm8j$ give $8\\,\\mathrm{rad}/s$, below the natural frequency $10\\,\\mathrm{rad}/s$."
+      },
+      {
+        "id": "stability",
+        "title": "Gain bounds from the Routh test",
+        "source": "https://en.wikipedia.org/wiki/Routh%E2%80%93Hurwitz_stability_criterion",
+        "lesson": "A positive gain can destabilize a loop with several dynamic stages. For the real cubic $s^3+as^2+bs+c$, the Routh array's first column is $1,a,(ab-c)/a,c$ when $a\\ne0$. All entries must be positive for every root to have negative real part. For $s^3+3s^2+4s+K$ this gives $0<K<12$. At $K=12$ the factorization $(s+3)(s^2+4)$ exposes an undamped pair.",
+        "cards": [
+          [
+            "What strict inequality beyond positive coefficients ensures stability for a real cubic $s^3+as^2+bs+c$?",
+            "$ab>c$."
+          ],
+          [
+            "What happens to a positive-coefficient cubic's poles at the Routh boundary $ab=c$?",
+            "A conjugate pair lies on the imaginary axis."
+          ]
+        ],
+        "task": "A feedback design gives $s^3+5s^2+6s+(2+4K)$ with nonnegative gain $K$. Enter the gain at the upper stability boundary as a number.",
+        "answers": [
+          "7"
+        ],
+        "solution": "The boundary obeys $2+4K=5(6)=30$. Thus $K=7$ and the polynomial becomes $(s+5)(s^2+6)$. Strict stability requires less gain."
+      },
+      {
+        "id": "margin",
+        "title": "Phase margin and delay",
+        "source": "https://en.wikipedia.org/wiki/Phase_margin",
+        "lesson": "At a unity-magnitude crossover, measure how far loop phase lies above $-180^\\circ$. This phase margin quantifies tolerance to extra lag for a conventional stable negative feedback loop with one crossover. A pure delay $T$ adds phase $-\\omega T$ radians at angular frequency $\\omega$ without changing magnitude. A margin of $45^\\circ$ at $100\\,\\mathrm{rad}/s$ is exhausted by $T=(\\pi/4)/100\\approx7.85\\,\\mathrm{ms}$. Multiple crossovers need a full stability analysis.",
+        "cards": [
+          [
+            "What loop magnitude defines the crossover used to measure phase margin?",
+            "Unity."
+          ],
+          [
+            "How much phase in radians does a pure delay $T$ add at angular frequency $\\omega$?",
+            "$-\\omega T$."
+          ]
+        ],
+        "task": "A stable loop crosses unity once at $50\\,\\mathrm{Hz}$ with phase $-144^\\circ$. Enter the extra pure delay that would exhaust the phase margin in milliseconds.",
+        "answers": [
+          "2"
+        ],
+        "solution": "There are $36^\\circ$ of margin, one tenth of a cycle. The crossover period is $20\\,\\mathrm{ms}$, so the delay limit is $2\\,\\mathrm{ms}$."
+      },
+      {
+        "id": "integrator",
+        "title": "PI control and saturation",
+        "source": "https://en.wikipedia.org/wiki/Integral_windup",
+        "lesson": "A proportional-integral controller requests $u=K_pe+I$ with $\\dot I=K_ie$. For a stable unsaturated equilibrium with $K_i\\ne0$, constant $I$ requires zero tracking error. During saturation, error can keep accumulating even though the actuator cannot respond. With $K_i=2$ per second and constant unit error for three seconds, $I$ grows by six units. Conditional integration freezes accumulation when it would drive the command further into saturation, while permitting recovery.",
+        "cards": [
+          [
+            "What steady tracking error is compatible with a constant unrestricted integral state and nonzero integral gain?",
+            "Zero."
+          ],
+          [
+            "Which integral updates does conditional integration suppress during actuator saturation?",
+            "Updates that would push the command farther beyond the active limit."
+          ]
+        ],
+        "task": "A PI controller starts with integral contribution $1\\,\\mathrm{V}$. The constant error is $0.5\\,\\mathrm{V}$, integral gain $4$ per second and proportional gain $2$. After $3\\,\\mathrm{s}$ without anti-windup, enter the requested voltage before clipping in volts.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The integral contribution reaches $1+4(0.5)(3)=7\\,\\mathrm{V}$. Proportional action contributes another volt, even if the actuator's actual output is lower."
+      }
+    ]
+  },
+  "ee-transformers": {
+    "title": "Magnetic Circuits and Energy Conversion",
+    "outcome": "Connect winding and core parameters to voltage, force and energy losses.",
+    "units": [
+      {
+        "id": "magnetic-circuit",
+        "title": "Magnetomotive force and reluctance",
+        "source": "https://en.wikipedia.org/wiki/Magnetic_circuit",
+        "lesson": "In a nearly uniform magnetic path of length $\\ell$, area $A$ and constant permeability $\\mu$, reluctance is $\\mathcal R=\\ell/(\\mu A)$. A winding of $N$ turns carrying current $I$ provides magnetomotive force $NI$, giving flux $\\Phi=NI/\\mathcal R$. With $200$ turns, $0.5\\,\\mathrm{A}$ and reluctance $50000$ ampere-turns per weber, flux is $2\\,\\mathrm{mWb}$. An air gap often dominates series reluctance because its permeability is low.",
+        "cards": [
+          [
+            "What magnetomotive force does an $N$-turn winding carrying current $I$ supply?",
+            "$NI$ ampere-turns."
+          ],
+          [
+            "How do reluctances combine along a single magnetic path with negligible leakage?",
+            "They add in series."
+          ]
+        ],
+        "task": "A linear core and gap have reluctances $20000$ and $80000$ ampere-turns per weber. A $250$-turn winding must establish $3\\,\\mathrm{mWb}$ through both. Enter the required current in amperes.",
+        "answers": [
+          "1.2",
+          "6/5"
+        ],
+        "solution": "The path needs $(20000+80000)(0.003)=300$ ampere-turns. Dividing by $250$ turns gives $1.2\\,\\mathrm{A}$."
+      },
+      {
+        "id": "flux",
+        "title": "Voltage, frequency and core saturation",
+        "source": "https://en.wikipedia.org/wiki/Transformer",
+        "lesson": "Sinusoidal flux $\\Phi=\\Phi_p\\sin(2\\pi ft)$ induces peak voltage $2\\pi fN\\Phi_p$ in $N$ turns. Dividing by $\\sqrt2$ gives $V_{\\rm rms}\\approx4.44fN\\Phi_p$. Neglect winding drops. Keeping voltage fixed while halving frequency doubles peak flux. With fixed core area, flux density doubles too, potentially pushing the core beyond the range of nearly constant permeability. Maintaining the voltage-to-frequency ratio instead keeps peak flux approximately fixed.",
+        "cards": [
+          [
+            "What RMS voltage is induced in $N$ turns by sinusoidal flux of peak $\\Phi_p$ and frequency $f$?",
+            "Approximately $4.44fN\\Phi_p$."
+          ],
+          [
+            "Which voltage ratio preserves peak flux in a fixed ideal sinusoidal winding as frequency changes?",
+            "RMS voltage divided by frequency."
+          ]
+        ],
+        "task": "A simulated winding operates at $24\\,\\mathrm{V}$ RMS and $60\\,\\mathrm{Hz}$. Its peak flux must remain unchanged at $45\\,\\mathrm{Hz}$. Neglect winding drops. Enter the new RMS voltage in volts.",
+        "answers": [
+          "18"
+        ],
+        "solution": "Keep $V/f$ unchanged. Multiplying $24\\,\\mathrm{V}$ by $45/60$ gives $18\\,\\mathrm{V}$. Keeping $24\\,\\mathrm{V}$ would increase flux by one third."
+      },
+      {
+        "id": "losses",
+        "title": "Separating winding and core losses",
+        "source": "https://en.wikipedia.org/wiki/Copper_loss",
+        "lesson": "At fixed sinusoidal voltage and frequency, model core loss as constant and winding loss as $I^2R$ with resistance fixed. If fraction $x$ of rated current flows, total loss is $P_c+x^2P_w$ using core loss $P_c$ and full-current winding loss $P_w$. For $P_c=10\\,\\mathrm{W}$ and $P_w=40\\,\\mathrm{W}$, half current gives $20\\,\\mathrm{W}$ total. Temperature and core saturation can invalidate these simple scalings.",
+        "cards": [
+          [
+            "How does winding loss vary with RMS current at fixed resistance?",
+            "It scales with current squared."
+          ],
+          [
+            "What transformer loss is approximately fixed as load changes at fixed primary voltage and frequency?",
+            "Core loss."
+          ]
+        ],
+        "task": "At constant supply conditions a transformer model loses $52\\,\\mathrm{W}$ at rated current and $22\\,\\mathrm{W}$ at half current. Enter its inferred constant core loss in watts.",
+        "answers": [
+          "12"
+        ],
+        "solution": "The $30\\,\\mathrm{W}$ reduction removes three quarters of rated winding loss, so $P_w=40\\,\\mathrm{W}$. The remaining $52-40=12\\,\\mathrm{W}$ is core loss."
+      },
+      {
+        "id": "actuator",
+        "title": "Force from a changing inductance",
+        "source": "https://en.wikipedia.org/wiki/Magnetic_coenergy",
+        "lesson": "In a linear actuator whose inductance $L(x)$ depends on position $x$, magnetic coenergy is $W'=L(x)I^2/2$. Its position derivative at fixed current gives force $F=I^2(dL/dx)/2$. The supply exchanges energy as the actuator moves, so differentiating stored field energy with a minus sign at fixed current gives the wrong direction. A slope of $3\\,\\mathrm{H}/m$ at $2\\,\\mathrm{A}$ gives $6\\,\\mathrm{N}$ toward increasing inductance.",
+        "cards": [
+          [
+            "Which electrical quantity is held fixed when differentiating magnetic coenergy to find actuator force?",
+            "Winding current."
+          ],
+          [
+            "Which direction does a single linear current-driven actuator favour along its travel?",
+            "Toward increasing inductance."
+          ]
+        ],
+        "task": "A linear actuator's inductance falls from $25\\,\\mathrm{mH}$ to $17\\,\\mathrm{mH}$ as position increases by $4\\,\\mathrm{mm}$, with constant slope. At $3\\,\\mathrm{A}$, enter signed force in newtons.",
+        "answers": [
+          "-9"
+        ],
+        "solution": "The slope is $-0.008/0.004=-2\\,\\mathrm{H}/m$. Multiplying by $3^2/2$ gives $-9\\,\\mathrm{N}$, opposing increasing position."
+      },
+      {
+        "id": "rotating",
+        "title": "Electromagnetic torque and power",
+        "source": "https://en.wikipedia.org/wiki/Electric_generator",
+        "lesson": "Power crossing an ideal rotating coupling equals torque times angular speed, $P=T\\omega$. With speed $n$ in revolutions per minute, $\\omega=2\\pi n/60$. A generator driven at $600$ revolutions per minute against $5\\,\\mathrm{N}\\,m$ takes $100\\pi\\,\\mathrm{W}$ mechanically. Electrical output is smaller by friction, winding and core losses. At zero speed the shaft can support torque yet transfer no mechanical energy.",
+        "cards": [
+          [
+            "How is mechanical shaft power calculated from torque and angular speed in radians per second?",
+            "$P=T\\omega$."
+          ],
+          [
+            "What converts revolutions per minute to radians per second?",
+            "Multiplication by $2\\pi/60$."
+          ]
+        ],
+        "task": "A model generator delivers $450\\,\\mathrm{W}$ electrically while losing $50\\,\\mathrm{W}$. Its angular speed is $125\\,\\mathrm{rad}/s$. Enter required steady shaft torque magnitude in newton metres.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Mechanical input covers output plus losses, giving $500\\,\\mathrm{W}$. Dividing by $125\\,\\mathrm{rad}/s$ gives $4\\,\\mathrm{N}\\,m$."
+      }
+    ]
+  },
+  "ee-dsp": {
+    "title": "Digital Signal Processing",
+    "outcome": "Choose a spectral analysis method and design filters with predictable delay and stability.",
+    "units": [
+      {
+        "id": "dft",
+        "title": "Reading a discrete spectrum",
+        "source": "https://en.wikipedia.org/wiki/Discrete_Fourier_transform",
+        "lesson": "For $N$ samples taken at $f_s$, the discrete Fourier transform forms $X[k]=\\sum_{n=0}^{N-1}x[n]e^{-j2\\pi kn/N}$ with $j^2=-1$. Each sum tests agreement with a tone at $kf_s/N$. In a $100$-point record at $1\\,\\mathrm{kHz}$, bin seven represents $70\\,\\mathrm{Hz}$. For real data, bin $93$ carries its complex conjugate at $-70\\,\\mathrm{Hz}$ under the signed convention. Bin zero is the sum of all samples.",
+        "cards": [
+          [
+            "What is the frequency spacing of an $N$-point discrete Fourier transform at sample rate $f_s$?",
+            "$f_s/N$."
+          ],
+          [
+            "Which DFT index holds the conjugate of bin $k$ for real samples and $0<k<N$?",
+            "$N-k$."
+          ]
+        ],
+        "task": "A real $256$-sample record at $2048\\,\\mathrm{Hz}$ has a strong DFT peak at index $230$. Using signed frequencies centred on zero, enter that bin's frequency in hertz.",
+        "answers": [
+          "-208"
+        ],
+        "solution": "Bin spacing is $8\\,\\mathrm{Hz}$. Index $230$ corresponds to signed index $230-256=-26$, giving $-208\\,\\mathrm{Hz}$."
+      },
+      {
+        "id": "window",
+        "title": "Leakage and record length",
+        "source": "https://en.wikipedia.org/wiki/Window_function",
+        "lesson": "A finite transform treats the observed segment as one period. A sinusoid with a noninteger number of cycles in that segment usually spreads energy over many bins. A taper such as a Hann window reduces distant sidelobes while broadening the main lobe. A $40\\,\\mathrm{ms}$ record gives natural spacing $25\\,\\mathrm{Hz}$. Padding with zeros samples the same finite-record spectrum more densely. Separating nearby tones often requires measuring for longer.",
+        "cards": [
+          [
+            "What causes DFT leakage for a sinusoid that fails to complete an integer number of cycles?",
+            "The finite record's periodic extension generally introduces a discontinuity."
+          ],
+          [
+            "How does a Hann taper change a rectangular window's main spectral lobe?",
+            "It broadens it."
+          ]
+        ],
+        "task": "A recorder captures $600$ samples at $3000\\,\\mathrm{Hz}$ and pads to $2400$ transform points. Enter the original record's unpadded frequency spacing in hertz.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The data span $600/3000=0.2\\,\\mathrm{s}$ in the DFT period convention. Their spacing is $1/0.2=5\\,\\mathrm{Hz}$. Padding supplies a finer grid at $1.25\\,\\mathrm{Hz}$."
+      },
+      {
+        "id": "recursion",
+        "title": "Poles of a recursive filter",
+        "source": "https://en.wikipedia.org/wiki/Z-transform",
+        "lesson": "A causal smoother obeys $y[n]=ay[n-1]+bx[n]$. A delay contributes factor $z^{-1}$ in the $z$ transform from rest, giving $H(z)=b/(1-az^{-1})$. For $b\\ne0$ the impulse response is $ba^n$ at nonnegative indices. It is absolutely summable for $|a|<1$, ensuring bounded output for every bounded input. With $a=0.8$, choosing $b=0.2$ gives unit DC gain $b/(1-a)$.",
+        "cards": [
+          [
+            "What factor represents one sample of delay in the bilateral $z$ transform?",
+            "$z^{-1}$."
+          ],
+          [
+            "Which pole magnitudes ensure stability of a causal rational digital filter after cancellations?",
+            "All pole magnitudes must be less than one."
+          ]
+        ],
+        "task": "A causal recursive filter has $y[n]=-0.5y[n-1]+3x[n]$. The input has long been constant at $4$. Enter the limiting output as a number.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The pole has magnitude $0.5$, so the initial transient dies away. Setting successive outputs equal gives $1.5y=12$ and $y=8$."
+      },
+      {
+        "id": "linear-phase",
+        "title": "Symmetric weights and delay",
+        "source": "https://en.wikipedia.org/wiki/Linear_phase",
+        "lesson": "For a real finite filter with symmetric weights $h[n]=h[N-1-n]$, pairing mirrored terms in its frequency response leaves a real amplitude times $e^{-j\\omega(N-1)/2}$, where $\\omega$ is radians per sample. Away from response zeros, the negative phase slope gives group delay $(N-1)/2$ samples. Nine taps therefore delay a waveform by four samples wherever the passband amplitude is flat. An even length can give a half-sample delay.",
+        "cards": [
+          [
+            "What even symmetry gives a real length-$N$ FIR filter linear phase with centre $(N-1)/2$?",
+            "$h[n]=h[N-1-n]$."
+          ],
+          [
+            "How is digital group delay derived from unwrapped phase versus radians per sample?",
+            "Take the negative derivative with respect to angular frequency."
+          ]
+        ],
+        "task": "A symmetric $41$-tap filter runs at $8\\,\\mathrm{kHz}$. Enter its group delay in the passband in milliseconds.",
+        "answers": [
+          "2.5",
+          "5/2"
+        ],
+        "solution": "The centre index is $(41-1)/2=20$ samples. At $8000$ samples per second this equals $0.0025\\,\\mathrm{s}$."
+      },
+      {
+        "id": "fft",
+        "title": "Fast convolution and circular wrap",
+        "source": "https://en.wikipedia.org/wiki/Circular_convolution",
+        "lesson": "Multiplying equal-length DFTs and taking the inverse produces circular convolution. Index sums that reach the transform length wrap to the start, because the transform assumes repetition. Sequences of lengths $M$ and $N$ have possible linear output indices $0$ through $M+N-2$. Pad both to at least $M+N-1$ before transformation to prevent overlap. A $100$-sample block and a $21$-tap filter need at least $120$ points. A fast Fourier transform computes the same DFT efficiently.",
+        "cards": [
+          [
+            "What type of convolution results from multiplying DFTs and taking the inverse without extra padding?",
+            "Circular convolution."
+          ],
+          [
+            "What minimum transform length prevents wrap for arbitrary inputs of lengths $M$ and $N$?",
+            "$M+N-1$."
+          ]
+        ],
+        "task": "A block processor uses $512$-point transforms and a $65$-tap filter. Enter the maximum input block length in samples allowing complete linear convolution without wrap within one transform.",
+        "answers": [
+          "448"
+        ],
+        "solution": "A block of length $M$ needs $M+65-1$ output slots. Requiring at most $512$ gives $M\\le448$."
+      }
+    ]
+  },
+  "ee-converters": {
+    "title": "Power Electronics and Switching Converters",
+    "outcome": "Evaluate a converter's voltage ratio, ripple and thermal limits under a specified load.",
+    "units": [
+      {
+        "id": "rectification",
+        "title": "Rectifier conduction and smoothing",
+        "source": "https://en.wikipedia.org/wiki/Rectifier",
+        "lesson": "A full-wave bridge routes both halves of a sinusoid into the same load polarity. Two conducting diodes each drop $V_D$, so a reservoir capacitor charges near $V_p-2V_D$ for input peak $V_p$. Between peaks it supplies nearly constant current $I$. If recharge is brief, the ripple is approximately $\\Delta V=I/(2fC)$ for input frequency $f$ and capacitance $C$. At $100\\,\\mathrm{Hz}$, $20\\,\\mathrm{mA}$ and $1\\,\\mathrm{mF}$, expect about $0.1\\,\\mathrm{V}$ of ripple.",
+        "cards": [
+          [
+            "How often does an ideal full-wave rectifier receive charging peaks relative to input frequency?",
+            "Twice the input frequency."
+          ],
+          [
+            "What approximates full-wave capacitor ripple for constant current $I$, input frequency $f$ and capacitance $C$?",
+            "$I/(2fC)$."
+          ]
+        ],
+        "task": "A simulated full-wave rectifier fed at $50\\,\\mathrm{Hz}$ must supply $40\\,\\mathrm{mA}$ with at most $0.2\\,\\mathrm{V}$ ripple. Assume brief recharge. Enter the minimum capacitance in microfarads under this approximation.",
+        "answers": [
+          "2000"
+        ],
+        "solution": "Solve $C\\ge0.040/(2\\times50\\times0.2)=0.002\\,\\mathrm{F}$. This is $2000\\,\\mu\\mathrm{F}$. A longer discharge interval would need greater capacitance."
+      },
+      {
+        "id": "boost",
+        "title": "Voltage gain in continuous conduction",
+        "source": "https://en.wikipedia.org/wiki/Boost_converter",
+        "lesson": "In an ideal boost converter the switch stores energy in an inductor from input voltage $V$ for fraction $D$ of each period. During the remaining interval the inductor feeds output voltage $U$, seeing $V-U$. Periodic current requires zero net volt-seconds, so $DV+(1-D)(V-U)=0$. Thus $U=V/(1-D)$. Stepping $5\\,\\mathrm{V}$ to $10\\,\\mathrm{V}$ requires $D=0.5$. The apparent divergence near unity ignores losses and the vanishing delivery interval.",
+        "cards": [
+          [
+            "What inductor voltage acts during the delivery interval of an ideal boost converter with input $V$ and output $U$?",
+            "$V-U$."
+          ],
+          [
+            "What ideal voltage gain follows from continuous-conduction boost volt-second balance?",
+            "$1/(1-D)$."
+          ]
+        ],
+        "task": "A lossless continuous-conduction boost stage draws $3\\,\\mathrm{A}$ on average from $8\\,\\mathrm{V}$ at duty fraction $0.6$. Enter the average current supplied to the load in amperes.",
+        "answers": [
+          "1.2",
+          "6/5"
+        ],
+        "solution": "The output voltage is $8/0.4=20\\,\\mathrm{V}$. The available power is $8(3)=24\\,\\mathrm{W}$, giving $24/20=1.2\\,\\mathrm{A}$."
+      },
+      {
+        "id": "bridge",
+        "title": "Bipolar pulse width modulation",
+        "source": "https://en.wikipedia.org/wiki/H-bridge",
+        "lesson": "An ideal bridge applies either $+V$ or $-V$ to a load. Holding the positive state for fraction $D$ of one switching cycle gives average voltage $(2D-1)V$. At $D=0.25$ on a $12\\,\\mathrm{V}$ bus the average is $-6\\,\\mathrm{V}$, yet the RMS voltage across an unfiltered load is still $12\\,\\mathrm{V}$. An inductive load smooths current. The average voltage alone cannot predict heating in a resistor exposed to the full pulses.",
+        "cards": [
+          [
+            "What duty fraction gives zero mean voltage in ideal bipolar bridge modulation?",
+            "One half."
+          ],
+          [
+            "What is the RMS voltage of an ideal two-level waveform switching only between $+V$ and $-V$ for positive $V$?",
+            "$V$."
+          ]
+        ],
+        "task": "An ideal bipolar bridge uses a $20\\,\\mathrm{V}$ bus. Enter the percentage of each cycle spent in the positive state for an average output of $6\\,\\mathrm{V}$. Give the number without a percent sign.",
+        "answers": [
+          "65"
+        ],
+        "solution": "Solve $2D-1=6/20=0.3$. This gives $D=0.65$ or $65\\%$."
+      },
+      {
+        "id": "switch-loss",
+        "title": "Conduction and switching loss",
+        "source": "https://en.wikipedia.org/wiki/Power_MOSFET",
+        "lesson": "An on-state switch of resistance $R$ wastes $I_{\\rm rms}^2R$ when RMS current includes zero-current intervals. Each turn-on and turn-off also dissipates energy through overlapping voltage and current. At switching rate $f_s$ those events contribute $f_s(E_{\\rm on}+E_{\\rm off})$. A $50\\,\\mathrm{m}\\Omega$ device carrying $4\\,\\mathrm{A}$ RMS wastes $0.8\\,\\mathrm{W}$ in conduction. With $10\\,\\mu\\mathrm{J}$ per complete cycle at $100\\,\\mathrm{kHz}$, switching adds $1\\,\\mathrm{W}$. Faster operation can shrink passives while increasing loss.",
+        "cards": [
+          [
+            "Which current statistic over the full switching period determines resistive switch loss?",
+            "RMS current including off intervals."
+          ],
+          [
+            "How does switching loss vary with switching frequency at fixed energy per cycle?",
+            "It increases linearly."
+          ]
+        ],
+        "task": "A switch carries $6\\,\\mathrm{A}$ during half of every period and zero otherwise. Resistance is $0.1\\,\\Omega$. Combined switching energy is $20\\,\\mu\\mathrm{J}$ per cycle at $50\\,\\mathrm{kHz}$. Enter total mean loss in watts.",
+        "answers": [
+          "2.8",
+          "14/5"
+        ],
+        "solution": "Mean square current is $36/2=18\\,\\mathrm{A}^2$. Conduction costs $1.8\\,\\mathrm{W}$ and switching costs $20\\times10^{-6}(50000)=1\\,\\mathrm{W}$, giving $2.8\\,\\mathrm{W}$."
+      },
+      {
+        "id": "thermal",
+        "title": "A steady thermal budget",
+        "source": "https://en.wikipedia.org/wiki/Thermal_resistance",
+        "lesson": "For one dominant heat path in steady state, junction temperature is $T_j=T_a+P\\theta$, where $T_a$ is ambient temperature, $P$ loss and $\\theta$ total thermal resistance. Series resistances from junction through case and interface to ambient add. With $3\\,\\mathrm{W}$ loss and $12\\,\\mathrm{K}/\\,\\mathrm{W}$ total, temperature rises $36\\,\\mathrm{K}$. Short pulses require a transient model. The steady estimate can also change if on-resistance grows as the device warms.",
+        "cards": [
+          [
+            "How do successive thermal resistances along one heat path combine?",
+            "They add."
+          ],
+          [
+            "What temperature rise does steady dissipation $P$ produce through thermal resistance $\\theta$?",
+            "$P\\theta$."
+          ]
+        ],
+        "task": "A simulation limits junction temperature to $100^\\circ\\mathrm C$ at ambient $40^\\circ\\mathrm C$ with $5\\,\\mathrm{W}$ loss. Junction and interface together contribute $4\\,\\mathrm{K}/\\,\\mathrm{W}$. Enter the largest allowable remaining thermal resistance in kelvins per watt.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The $60\\,\\mathrm{K}$ rise permits $60/5=12\\,\\mathrm{K}/\\,\\mathrm{W}$ total. Removing the fixed $4\\,\\mathrm{K}/\\,\\mathrm{W}$ leaves a budget of $8\\,\\mathrm{K}/\\,\\mathrm{W}$."
+      }
+    ]
+  },
+  "ee-communications": {
+    "title": "Analog and Digital Communications",
+    "outcome": "Budget spectrum, power and decision errors for a noisy communication link.",
+    "units": [
+      {
+        "id": "amplitude",
+        "title": "Translation to a carrier band",
+        "source": "https://en.wikipedia.org/wiki/Amplitude_modulation",
+        "lesson": "Multiplying a message tone by a carrier sinusoid translates it. The identity $\\cos a\\cos b=[\\cos(a+b)+\\cos(a-b)]/2$ gives two sidebands. A $2\\,\\mathrm{kHz}$ tone multiplying a $100\\,\\mathrm{kHz}$ carrier creates components at $98$ and $102\\,\\mathrm{kHz}$. A real message extending from DC through $B$ therefore occupies width $2B$ under double-sideband modulation with carrier frequency above $B$. Adding a constant to the message before multiplication restores a carrier line.",
+        "cards": [
+          [
+            "Which frequencies arise when two cosine tones at $f_c>f_m>0$ are multiplied?",
+            "$f_c-f_m$ and $f_c+f_m$."
+          ],
+          [
+            "What bandwidth does double-sideband modulation require for a message spanning zero through $B$?",
+            "$2B$."
+          ]
+        ],
+        "task": "A double-sideband channel must stay between $440$ and $460\\,\\mathrm{kHz}$. Its carrier is fixed at $452\\,\\mathrm{kHz}$. Enter the largest possible baseband limit in kilohertz without any guard band.",
+        "answers": [
+          "8"
+        ],
+        "solution": "Available room below the carrier is $12\\,\\mathrm{kHz}$ and above it $8\\,\\mathrm{kHz}$. Both sidebands must fit, so the upper edge limits the message to $8\\,\\mathrm{kHz}$."
+      },
+      {
+        "id": "link",
+        "title": "Decibels and received power",
+        "source": "https://en.wikipedia.org/wiki/Link_budget",
+        "lesson": "Power gain in decibels is $10\\log_{10}(P_{\\rm out}/P_{\\rm in})$. Successive power ratios multiply, so their decibel values add. A power level in dBm uses $1\\,\\mathrm{mW}$ as its reference. A transmitter at $10\\,\\mathrm{dBm}$ followed by $4\\,\\mathrm{dB}$ gain and $40\\,\\mathrm{dB}$ loss delivers $-26\\,\\mathrm{dBm}$. If noise in the receiver band is $-60\\,\\mathrm{dBm}$, the signal-to-noise ratio is $34\\,\\mathrm{dB}$. Subtraction cancels the shared reference.",
+        "cards": [
+          [
+            "What power reference defines a level in dBm?",
+            "One milliwatt."
+          ],
+          [
+            "How is signal-to-noise ratio in decibels found from two powers in dBm?",
+            "Subtract the noise level from the signal level."
+          ]
+        ],
+        "task": "A link starts at $8\\,\\mathrm{dBm}$, gains $6\\,\\mathrm{dB}$ and loses $72\\,\\mathrm{dB}$. Required receiver signal-to-noise ratio is $15\\,\\mathrm{dB}$. Enter the highest permissible in-band noise level in dBm.",
+        "answers": [
+          "-73"
+        ],
+        "solution": "Received signal power is $8+6-72=-58\\,\\mathrm{dBm}$. Noise can reach at most $-58-15=-73\\,\\mathrm{dBm}$."
+      },
+      {
+        "id": "symbols",
+        "title": "Constellations and pulse shaping",
+        "source": "https://en.wikipedia.org/wiki/Quadrature_amplitude_modulation",
+        "lesson": "Quadrature modulation combines two orthogonal carriers, cosine and sine, whose amplitudes locate a point in a plane. Choosing one of $M=2^k$ points conveys $k$ uncoded bits per symbol. At $1000$ symbols per second, $16$ points carry $4000$ bits per second. A raised-cosine pulse with roll-off $\\alpha$ needs ideal passband width $(1+\\alpha)R_s$ at symbol rate $R_s$. Packing more points at fixed power reduces spacing and makes noise more consequential.",
+        "cards": [
+          [
+            "How many uncoded bits does one symbol from a $2^k$-point constellation represent?",
+            "$k$ bits."
+          ],
+          [
+            "What ideal passband width accompanies raised-cosine shaping with symbol rate $R_s$ and roll-off $\\alpha$?",
+            "$(1+\\alpha)R_s$."
+          ]
+        ],
+        "task": "A link carries $48000$ uncoded bits per second using $64$ equally available symbols and roll-off $0.25$. Enter the required ideal raised-cosine passband width in kilohertz.",
+        "answers": [
+          "10"
+        ],
+        "solution": "Six bits fit in each symbol. The rate is $48000/6=8000$ symbols per second, giving $1.25(8000)=10000\\,\\mathrm{Hz}$."
+      },
+      {
+        "id": "detection",
+        "title": "Matched filtering and decisions",
+        "source": "https://en.wikipedia.org/wiki/Matched_filter",
+        "lesson": "Suppose each real received vector $r$ contains either waveform $s$ or $-s$ plus independent equal-variance Gaussian noise. With equal prior probabilities, choose the closer waveform. Expanding squared distances cancels common terms and leaves the sign of the correlation $r\\cdot s$. A matched filter implements this correlation at the decision instant using reversed waveform samples. For $s=(1,-1)$ and $r=(0.2,0.5)$ the score is $-0.3$, favouring $-s$.",
+        "cards": [
+          [
+            "Which statistic decides between equally likely opposite real waveforms in white Gaussian noise?",
+            "The sign of the received vector's correlation with the positive template."
+          ],
+          [
+            "How does a matched filter order a finite real signal's template samples?",
+            "In reverse time order."
+          ]
+        ],
+        "task": "A detector compares equally likely $s=(1,2,-1)$ and $-s$ in white Gaussian noise. For $r=(-1,0.5,2)$ enter the unnormalized correlation $r\\cdot s$ as a signed number.",
+        "answers": [
+          "-2"
+        ],
+        "solution": "The score is $(-1)(1)+(0.5)(2)+(2)(-1)=-2$. The negative sign selects the opposite waveform."
+      },
+      {
+        "id": "redundancy",
+        "title": "Distance and error correction",
+        "source": "https://en.wikipedia.org/wiki/Hamming_distance",
+        "lesson": "Hamming distance counts unequal positions in equal-length words. If valid codewords are separated by at least $d$ changes, any $t$ flipped bits can be corrected by nearest-word decoding when $2t<d$. Otherwise a received word can fall within reach of two originals. Repeating each bit three times creates codewords $000$ and $111$ at distance three. Majority decoding corrects one flip while reducing the information rate to one third.",
+        "cards": [
+          [
+            "What does Hamming distance count between two equal-length codewords?",
+            "Positions containing different symbols."
+          ],
+          [
+            "What minimum distance guarantees correction of every pattern of at most $t$ bit flips?",
+            "At least $2t+1$."
+          ]
+        ],
+        "task": "A classroom communication code has minimum Hamming distance eight. Enter the greatest number of bit flips per word that nearest-word decoding always corrects.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Twice the flip count must be strictly below eight. Three passes. Four could produce a tie halfway between nearest words."
+      }
+    ]
+  },
+  "ee-grid": {
+    "title": "Three-Phase Power and Electric Grids",
+    "outcome": "Calculate balanced power flows, voltage changes and current limits in simplified grid models.",
+    "units": [
+      {
+        "id": "balanced",
+        "title": "Balanced star and delta loads",
+        "source": "https://en.wikipedia.org/wiki/Three-phase_electric_power",
+        "lesson": "Balanced phase voltages differ by $120^\\circ$. In a star connection the line voltage is a phasor difference, so its RMS magnitude is $\\sqrt3$ times phase voltage. Line current equals winding current. In delta each winding sees line voltage while line current is $\\sqrt3$ times winding current. Either connection gives total active power $P=\\sqrt3 V_L I_L\\cos\\phi$ with line magnitudes and winding power factor $\\cos\\phi$. Three $100\\,\\mathrm{V}$ star phases therefore give about $173\\,\\mathrm{V}$ between lines.",
+        "cards": [
+          [
+            "How does balanced star line voltage magnitude compare with phase voltage magnitude?",
+            "It is $\\sqrt3$ times as large."
+          ],
+          [
+            "Which phase current multiplier gives line current magnitude in a balanced delta load?",
+            "$\\sqrt3$."
+          ]
+        ],
+        "task": "A balanced star load has phase RMS voltage $120\\,\\mathrm{V}$, line RMS current $5\\,\\mathrm{A}$ and power factor $0.8$. Enter total active power in watts.",
+        "answers": [
+          "1440"
+        ],
+        "solution": "Each phase draws $120(5)(0.8)=480\\,\\mathrm{W}$. All three together draw $1440\\,\\mathrm{W}$. Using $120\\,\\mathrm{V}$ as line voltage would underestimate the result."
+      },
+      {
+        "id": "bases",
+        "title": "Per-unit normalization",
+        "source": "https://en.wikipedia.org/wiki/Per-unit_system",
+        "lesson": "A per-unit quantity divides an actual value by a chosen base of the same kind. With total three-phase apparent power base $S_b$ and line voltage base $V_b$, the current base is $S_b/(\\sqrt3V_b)$. Phase voltage divided by this current gives $Z_b=V_b^2/S_b$. At $10\\,\\mathrm{kV}$ and $5\\,\\mathrm{MVA}$ the impedance base is $20\\,\\Omega$. A $2\\,\\Omega$ series reactance is therefore $0.1$ per unit. Always identify both bases when comparing results.",
+        "cards": [
+          [
+            "Which impedance base follows from three-phase power base $S_b$ and line voltage base $V_b$?",
+            "$V_b^2/S_b$."
+          ],
+          [
+            "How is actual reactance recovered from a per-unit value?",
+            "Multiply by the impedance base."
+          ]
+        ],
+        "task": "A network model uses $20\\,\\mathrm{kV}$ line voltage and $10\\,\\mathrm{MVA}$ three-phase power bases. A branch reactance is $0.15$ per unit. Enter the phase reactance in ohms.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The impedance base is $20000^2/10^7=40\\,\\Omega$. Scaling by $0.15$ gives $6\\,\\Omega$."
+      },
+      {
+        "id": "feeder",
+        "title": "Estimating feeder voltage drop",
+        "source": "https://en.wikipedia.org/wiki/Voltage_drop",
+        "lesson": "Use receiving voltage $V$ as real phase reference. A load consuming $P+jQ$ per phase draws current $(P-jQ)/V$. Multiply by feeder impedance $R+jX$ and retain the component along $V$ to estimate magnitude drop $(RP+XQ)/V$. This approximation requires a small complex voltage change. With $V=200\\,\\mathrm{V}$, $R=0.2\\,\\Omega$, $P=2000\\,\\mathrm{W}$ and $Q=0$, expect $2\\,\\mathrm{V}$ drop. Capacitive reactive power can offset part of it.",
+        "cards": [
+          [
+            "What first-order phase voltage drop follows for receiving power $P+jQ$, phase voltage $V$ and impedance $R+jX$?",
+            "$(RP+XQ)/V$."
+          ],
+          [
+            "How does negative load reactive power affect first-order drop across positive feeder reactance?",
+            "It reduces the estimated drop."
+          ]
+        ],
+        "task": "In a per-phase model, $V=250\\,\\mathrm{V}$, $P=3000\\,\\mathrm{W}$, $Q=-1000\\,\\mathrm{var}$, $R=0.5\\,\\Omega$ and $X=0.25\\,\\Omega$. Enter the first-order magnitude drop in volts.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The resistive term contributes $1500$ and the reactive term $-250$ to the numerator in SI units. Dividing $1250$ by $250$ gives $5\\,\\mathrm{V}$."
+      },
+      {
+        "id": "flow",
+        "title": "Phase angle and transferred power",
+        "source": "https://en.wikipedia.org/wiki/Power-flow_study",
+        "lesson": "For two per-unit voltage magnitudes $V_1,V_2$ linked by reactance $X$ without resistance, real power from one to two is $P=V_1V_2\\sin\\delta/X$. Here $\\delta$ is the first voltage angle minus the second. Equal magnitudes can still transfer power. At unit voltages, $X=0.5$ and $\\delta=30^\\circ$, power is one per unit. Reversing the angle reverses transfer. Replacing sine with angle in radians works only for small separations.",
+        "cards": [
+          [
+            "Which voltage difference sets real power direction in the lossless two-bus model for small angles?",
+            "The phase angle difference."
+          ],
+          [
+            "What lossless line power follows from voltage magnitudes $V_1,V_2$, reactance $X$ and angle separation $\\delta$?",
+            "$V_1V_2\\sin\\delta/X$."
+          ]
+        ],
+        "task": "Both buses have unit voltage magnitude. On a $100\\,\\mathrm{MVA}$ base their line has reactance $0.25$ per unit. The first angle lags the second by $30^\\circ$. Enter signed real power from first to second in megawatts.",
+        "answers": [
+          "-200"
+        ],
+        "solution": "The angle difference is $-30^\\circ$, so $P=-0.5/0.25=-2$ per unit. The negative $200\\,\\mathrm{MW}$ means flow toward the first bus."
+      },
+      {
+        "id": "fault",
+        "title": "Equivalent network under a balanced fault",
+        "source": "https://en.wikipedia.org/wiki/Short_circuit",
+        "lesson": "A balanced three-phase short in a simulation preserves symmetry, so use one phase. Replace the upstream network by its open-circuit phase voltage $E$ behind equivalent impedance $Z$. With negligible fault impedance the symmetrical RMS current magnitude is $|E|/|Z|$. For $1$ per-unit voltage behind $0.2$ per-unit reactance, this gives five times base current. Source dynamics, asymmetric transients and current-limited converters can make this approximation unsuitable for instantaneous peaks.",
+        "cards": [
+          [
+            "Which voltage drives a per-phase Thévenin estimate of balanced short-circuit current?",
+            "The pre-fault open-circuit phase voltage."
+          ],
+          [
+            "What current component does a steady phasor short-circuit calculation estimate?",
+            "The symmetrical RMS component."
+          ]
+        ],
+        "task": "A classroom network model has pre-fault voltage $1$ per unit and source impedance $0.06+j0.08$ per unit. Its current base is $150\\,\\mathrm{A}$. Enter the symmetrical RMS current for an ideal balanced short in amperes.",
+        "answers": [
+          "1500"
+        ],
+        "solution": "The impedance magnitude is $\\sqrt{0.06^2+0.08^2}=0.10$. Current is $10$ per unit, corresponding to $1500\\,\\mathrm{A}$."
+      }
+    ]
+  },
+  "ee-instrumentation": {
+    "title": "Electronic Instrumentation and Measurement",
+    "outcome": "Design a calibrated sensor channel and quantify its dominant error sources.",
+    "units": [
+      {
+        "id": "bridge",
+        "title": "Resistive bridge sensitivity",
+        "source": "https://en.wikipedia.org/wiki/Wheatstone_bridge",
+        "lesson": "Two dividers share excitation $V_s$ and initially have four equal resistors $R$. Raise only the upper left resistance to $R(1+x)$. The left midpoint falls to $V_s/(2+x)$ while the right remains at $V_s/2$. For small fractional change $x$, left minus right is approximately $-V_s x/4$. A $0.4\\%$ increase with $5\\,\\mathrm{V}$ excitation gives about $-5\\,\\mathrm{mV}$. The small differential signal rides on a much larger shared voltage.",
+        "cards": [
+          [
+            "Which quantity vanishes in a balanced Wheatstone bridge under ideal unloaded measurement?",
+            "The voltage difference between its two midpoints."
+          ],
+          [
+            "How does increasing only a divider's upper resistance affect its midpoint voltage at fixed positive excitation?",
+            "It lowers the midpoint voltage."
+          ]
+        ],
+        "task": "One upper left resistor of an initially equal bridge increases by $0.2\\%$. Excitation is $8\\,\\mathrm{V}$. Enter the first-order left-minus-right bridge voltage in millivolts.",
+        "answers": [
+          "-4"
+        ],
+        "solution": "The fractional increase is $0.002$. The linearization gives $-8(0.002)/4=-0.004\\,\\mathrm{V}$, or $-4\\,\\mathrm{mV}$."
+      },
+      {
+        "id": "rejection",
+        "title": "Common-mode error in a differential channel",
+        "source": "https://en.wikipedia.org/wiki/Common-mode_rejection_ratio",
+        "lesson": "A differential amplifier ideally responds to $v_d=v_+-v_-$ while rejecting the shared level $v_c=(v_++v_-)/2$. With differential gain $A_d$ and common-mode gain $A_c$, the rejection ratio is $|A_d/A_c|$. Divide $|v_c|$ by this ratio to express unwanted output as equivalent differential input. A ratio of $10^4$ turns $2\\,\\mathrm{V}$ common mode into $200\\,\\mu\\mathrm{V}$ of apparent input. High rejection still requires operating within the input range.",
+        "cards": [
+          [
+            "What is the common-mode component of two amplifier input voltages?",
+            "Their arithmetic mean."
+          ],
+          [
+            "How is a differential amplifier's common-mode rejection ratio defined in linear units?",
+            "The magnitude of differential gain divided by common-mode gain."
+          ]
+        ],
+        "task": "A bridge produces $2.5\\,\\mathrm{V}$ of common mode. The receiver has differential gain $500$ and common-mode gain $0.01$. Enter the equivalent differential input error magnitude in microvolts.",
+        "answers": [
+          "50"
+        ],
+        "solution": "The rejection ratio is $500/0.01=50000$. Dividing $2.5\\,\\mathrm{V}$ by it gives $50\\,\\mu\\mathrm{V}$. The actual output error is larger by the differential gain."
+      },
+      {
+        "id": "calibration",
+        "title": "Two-point calibration and residuals",
+        "source": "https://en.wikipedia.org/wiki/Calibration",
+        "lesson": "Assume the channel voltage follows $v=mx+b$ for physical input $x$. Two standards determine slope $m$ from voltage change divided by input change. Substitution then gives offset $b$. Readings of $0.2\\,\\mathrm{V}$ and $2.2\\,\\mathrm{V}$ at $0$ and $10\\,\\mathrm{N}$ give $m=0.2\\,\\mathrm{V}/\\,\\mathrm{N}$ and $b=0.2\\,\\mathrm{V}$. At $5\\,\\mathrm{N}$ expect $1.2\\,\\mathrm{V}$. A third standard can expose curvature that two fitted points cannot reveal.",
+        "cards": [
+          [
+            "How does a two-point linear calibration determine sensor sensitivity?",
+            "Divide the voltage difference by the corresponding physical input difference."
+          ],
+          [
+            "What additional measurement can reveal curvature hidden by two fitted calibration endpoints?",
+            "An independent reading at an intermediate standard."
+          ]
+        ],
+        "task": "A force channel gives $0.6\\,\\mathrm{V}$ at $2\\,\\mathrm{N}$ and $2.2\\,\\mathrm{V}$ at $10\\,\\mathrm{N}$. Assume linear response. Enter the force corresponding to $1.8\\,\\mathrm{V}$ in newtons.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The slope is $(2.2-0.6)/(10-2)=0.2\\,\\mathrm{V}/\\,\\mathrm{N}$. The voltage rise of $1.2\\,\\mathrm{V}$ above the lower standard represents $6\\,\\mathrm{N}$, giving $8\\,\\mathrm{N}$."
+      },
+      {
+        "id": "noise",
+        "title": "Noise density and equivalent bandwidth",
+        "source": "https://en.wikipedia.org/wiki/Equivalent_noise_bandwidth",
+        "lesson": "White input voltage noise with one-sided amplitude density $e_n$ contributes variance $e_n^2 B_{\\rm eq}$ in a unit-gain filter of equivalent noise bandwidth $B_{\\rm eq}$. This bandwidth equals the integral of squared magnitude response over positive frequencies. With $e_n=20\\,\\mathrm{nV}/\\sqrt{\\mathrm{Hz}}$ and $B_{\\rm eq}=100\\,\\mathrm{Hz}$, RMS noise is $200\\,\\mathrm{nV}$. Cutting bandwidth by four halves RMS noise but may suppress useful transients.",
+        "cards": [
+          [
+            "How is equivalent noise bandwidth obtained for a low-pass filter with unit DC gain?",
+            "Integrate squared magnitude response over positive frequencies in hertz."
+          ],
+          [
+            "How does white RMS voltage noise scale with equivalent bandwidth?",
+            "As the square root of the bandwidth."
+          ]
+        ],
+        "task": "A sensor has white noise density $30\\,\\mathrm{nV}/\\sqrt{\\mathrm{Hz}}$ and a unit-gain filter of equivalent bandwidth $400\\,\\mathrm{Hz}$. An amplifier then gives gain $100$. Enter output RMS noise in microvolts.",
+        "answers": [
+          "60"
+        ],
+        "solution": "Filtering leaves $30\\sqrt{400}=600\\,\\mathrm{nV}$ RMS. Gain produces $60000\\,\\mathrm{nV}=60\\,\\mu\\mathrm{V}$."
+      },
+      {
+        "id": "settling",
+        "title": "Settling before digitization",
+        "source": "https://en.wikipedia.org/wiki/Sample_and_hold",
+        "lesson": "During acquisition a source resistance $R$ charges a sampling capacitor $C$. After an input step the remaining error fraction is $e^{-t/(RC)}$. For a full-span step and $N$ bits, requiring at most half a code width means $e^{-t/(RC)}\\le2^{-(N+1)}$. Thus acquisition needs at least $(N+1)RC\\ln2$. A nine-bit channel needs about $6.93$ time constants. Other channel errors still consume part of the measurement budget.",
+        "cards": [
+          [
+            "What fraction of a full-span step equals half a code width in an ideal $N$-bit channel?",
+            "$2^{-(N+1)}$."
+          ],
+          [
+            "How does doubling source resistance affect the RC acquisition time for fixed accuracy and capacitance?",
+            "It doubles the required acquisition time."
+          ]
+        ],
+        "task": "A sampling channel has $R=10\\,\\mathrm{k}\\Omega$, $C=100\\,\\mathrm{pF}$ and $11$ bits. For a full-span step enter the minimum acquisition time for half-code settling in microseconds, rounded to two decimal places.",
+        "answers": [
+          "8.32"
+        ],
+        "solution": "The time constant is $1\\,\\mu\\mathrm{s}$ and the tolerance is $2^{-12}$ of span. The required time is $12\\ln2\\,\\mu\\mathrm{s}\\approx8.32\\,\\mu\\mathrm{s}$."
+      }
+    ]
+  },
+  "ee-drives": {
+    "title": "Electric Machines and Motion Control",
+    "outcome": "Predict torque, speed and energy flow under changing drive and load conditions.",
+    "units": [
+      {
+        "id": "field-speed",
+        "title": "Rotating fields and pole pairs",
+        "source": "https://en.wikipedia.org/wiki/Synchronous_speed",
+        "lesson": "Balanced three-phase currents in spatially offset windings create a rotating field. Each mechanical revolution spans $p$ electrical cycles for $p$ pole pairs. At electrical frequency $f$ in hertz the field speed is $n_s=60f/p$ revolutions per minute. A six-pole winding has three pairs and spins its field at $1000$ revolutions per minute on $50\\,\\mathrm{Hz}$. Exchanging the phase sequence in a model reverses rotation without changing its magnitude.",
+        "cards": [
+          [
+            "How many electrical cycles correspond to a mechanical revolution in a machine with $p$ pole pairs?",
+            "$p$ cycles."
+          ],
+          [
+            "What determines the direction of a balanced three-phase stator field for fixed winding geometry?",
+            "The phase sequence."
+          ]
+        ],
+        "task": "An eight-pole synchronous motor must turn at $900$ revolutions per minute. Enter the required electrical frequency in hertz.",
+        "answers": [
+          "60"
+        ],
+        "solution": "There are four pole pairs and $900/60=15$ mechanical turns per second. Thus the supply must provide $4(15)=60\\,\\mathrm{Hz}$."
+      },
+      {
+        "id": "slip",
+        "title": "Induction motor power balance",
+        "source": "https://en.wikipedia.org/wiki/Induction_motor",
+        "lesson": "An induction rotor needs relative motion between field and conductors to induce current. Slip is $s=(n_s-n)/n_s$ for rotor speed $n$ and synchronous speed $n_s$. In the ideal motoring equivalent circuit, fraction $s$ of air-gap power heats rotor resistance and fraction $1-s$ converts to mechanical power. At $s=0.04$ and $2\\,\\mathrm{kW}$ across the gap, rotor heating is $80\\,\\mathrm{W}$. Friction reduces usable shaft power further.",
+        "cards": [
+          [
+            "What is induction motor slip at synchronous rotor speed?",
+            "Zero."
+          ],
+          [
+            "Which fraction of air-gap power becomes rotor copper loss in the ideal induction motor model?",
+            "The slip $s$."
+          ]
+        ],
+        "task": "An induction machine runs at $1440$ revolutions per minute under a field rotating at $1500$. Air-gap power is $5\\,\\mathrm{kW}$ and mechanical losses are $100\\,\\mathrm{W}$. Enter delivered shaft power in watts.",
+        "answers": [
+          "4700"
+        ],
+        "solution": "Slip is $60/1500=0.04$. Rotor heating takes $200\\,\\mathrm{W}$, so $4800\\,\\mathrm{W}$ is converted and $4700\\,\\mathrm{W}$ remains after mechanical losses."
+      },
+      {
+        "id": "inertia",
+        "title": "Gearing and acceleration",
+        "source": "https://en.wikipedia.org/wiki/Moment_of_inertia",
+        "lesson": "For a rigid shaft, net torque equals inertia times angular acceleration, $T_{\\rm net}=J\\dot\\omega$. An ideal reduction gear with speed ratio $g=\\omega_m/\\omega_L$ makes load inertia $J_L$ appear as $J_L/g^2$ at the motor. Equate kinetic energies $J_L\\omega_L^2/2$ and $J_{\\rm ref}\\omega_m^2/2$ to see why. A ratio of four makes $0.32\\,\\mathrm{kg}\\,m^2$ appear as $0.02\\,\\mathrm{kg}\\,m^2$. Add motor inertia before computing acceleration.",
+        "cards": [
+          [
+            "What load inertia is reflected to a motor through an ideal reduction with speed ratio $g=\\omega_m/\\omega_L$?",
+            "$J_L/g^2$."
+          ],
+          [
+            "How is angular acceleration found from total shaft inertia and net torque?",
+            "Divide net torque by total inertia."
+          ]
+        ],
+        "task": "An ideal reduction ratio of $5$ couples motor inertia $0.01\\,\\mathrm{kg}\\,m^2$ to load inertia $0.5\\,\\mathrm{kg}\\,m^2$. Net motor-side torque is $0.9\\,\\mathrm{N}\\,m$. Enter motor acceleration in radians per second squared.",
+        "answers": [
+          "30"
+        ],
+        "solution": "The reflected inertia is $0.5/25=0.02\\,\\mathrm{kg}\\,m^2$. Adding motor inertia gives $0.03\\,\\mathrm{kg}\\,m^2$, hence $0.9/0.03=30\\,\\mathrm{rad}/s^2$."
+      },
+      {
+        "id": "regeneration",
+        "title": "Braking and recovered energy",
+        "source": "https://en.wikipedia.org/wiki/Regenerative_braking",
+        "lesson": "Assign positive torque and angular velocity to forward motoring. When the drive commands negative torque at positive speed, shaft power $T\\omega$ is negative. A bidirectional converter and receptive energy store can recover part of the lost kinetic energy. With equivalent inertia $J=0.1\\,\\mathrm{kg}\\,m^2$ and speed dropping from $100$ to $60\\,\\mathrm{rad}/s$, the decrease is $J(100^2-60^2)/2=320\\,\\mathrm{J}$. At $75\\%$ recovery only $240\\,\\mathrm{J}$ reaches storage.",
+        "cards": [
+          [
+            "What torque and speed sign relationship indicates mechanical power entering a motor during braking?",
+            "Torque and speed have opposite signs."
+          ],
+          [
+            "Which rotational energy difference bounds recovery when only shaft inertia supplies braking energy?",
+            "$J(\\omega_i^2-\\omega_f^2)/2$."
+          ]
+        ],
+        "task": "A flywheel of inertia $0.4\\,\\mathrm{kg}\\,m^2$ slows from $50$ to $20\\,\\mathrm{rad}/s$. Storage captures $80\\%$ of its energy decrease. Enter recovered energy in joules.",
+        "answers": [
+          "336"
+        ],
+        "solution": "The available decrease is $0.2(2500-400)=420\\,\\mathrm{J}$. Multiplying by $0.8$ gives $336\\,\\mathrm{J}$."
+      },
+      {
+        "id": "envelope",
+        "title": "Current and voltage limits",
+        "source": "https://en.wikipedia.org/wiki/Field_weakening",
+        "lesson": "A drive can supply nearly constant maximum torque below base speed when current limits dominate. Above base speed, back voltage approaches converter capability. Reducing effective flux permits higher speed at reduced torque per ampere. In an ideal constant-power range, maximum torque follows $T_{\\max}=P_{\\max}/\\omega$. A $2\\,\\mathrm{kW}$ drive at $400\\,\\mathrm{rad}/s$ can then supply $5\\,\\mathrm{N}\\,m$. This approximation eventually fails as losses and other voltage constraints grow.",
+        "cards": [
+          [
+            "How does available torque scale with positive angular speed in an ideal constant-power region?",
+            "It varies inversely with speed."
+          ],
+          [
+            "What does field weakening reduce to limit back voltage at higher speeds?",
+            "Effective magnetic flux."
+          ]
+        ],
+        "task": "A drive has torque limit $12\\,\\mathrm{N}\\,m$ and mechanical power limit $1800\\,\\mathrm{W}$. At $200\\,\\mathrm{rad}/s$ enter its largest allowed motor torque in newton metres.",
+        "answers": [
+          "9"
+        ],
+        "solution": "Power permits $1800/200=9\\,\\mathrm{N}\\,m$, below the current-based limit of $12\\,\\mathrm{N}\\,m$. Both constraints must hold."
+      }
+    ]
+  },
+  "ee-project": {
+    "title": "Research Project in System Identification",
+    "outcome": "Estimate a dynamic model from measurements and challenge it with independent data.",
+    "units": [
+      {
+        "id": "excitation",
+        "title": "Designing an informative experiment",
+        "source": "https://en.wikipedia.org/wiki/System_identification",
+        "lesson": "A sensor model $y=au+b$ has gain $a$ and offset $b$. Repeating a single command $u$ can average noise but leaves infinitely many compatible pairs. Two different commands separate them. Dynamic models also need variation on relevant time scales. If both $u[n]$ and $u[n-1]$ enter the prediction, a constant sequence makes their columns identical. A changing sequence can separate the two effects if the resulting columns are linearly independent.",
+        "cards": [
+          [
+            "What prevents separate estimation of gain and offset from repeated observations at a single command?",
+            "The data constrain only one combination of gain and offset."
+          ],
+          [
+            "Which column property permits unique estimation of all coefficients in a linear regression?",
+            "Linear independence of the predictor columns."
+          ]
+        ],
+        "task": "A proposed model is $y[n]=a u[n]+b u[n-1]$. A steady test uses $u[n]=3$ throughout and gives $y[n]=15$. Enter the identifiable sum $a+b$ as a number.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Every observation reduces to $3(a+b)=15$. Hence the sum is five. Additional observations at the same constant command cannot distinguish the two gains."
+      },
+      {
+        "id": "fit",
+        "title": "Least squares with a known zero",
+        "source": "https://en.wikipedia.org/wiki/Least_squares",
+        "lesson": "Suppose calibration has removed offset and the model is $y_i=gu_i+e_i$. With precisely known inputs and independent output errors of equal variance, choose $g$ to minimize $\\sum_i(y_i-gu_i)^2$. Differentiation gives $\\hat g=\\sum_i u_iy_i/\\sum_i u_i^2$ if any input is nonzero. Pairs $(1,3)$ and $(2,5)$ give $13/5=2.6$. The fitted residual vector is perpendicular to the input vector, providing a check on the calculation.",
+        "cards": [
+          [
+            "What least-squares gain fits a line through the origin for known inputs $u_i$ and measurements $y_i$?",
+            "$\\sum_i u_i y_i/\\sum_i u_i^2$."
+          ],
+          [
+            "Which data vector must be perpendicular to the through-origin least-squares residual vector?",
+            "The vector of fitted-model inputs."
+          ]
+        ],
+        "task": "A zero-offset amplifier test applies input voltages $-2,1,2$ and records outputs $-5,3,7$ volts in order. Enter the through-origin least-squares gain as a number.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The cross-product sum is $10+3+14=27$ and the squared input sum is $9$. The gain is three. The residuals $(1,0,1)$ have zero dot product with the inputs."
+      },
+      {
+        "id": "dynamics",
+        "title": "Identifying a sampled state equation",
+        "source": "https://en.wikipedia.org/wiki/Autoregressive_model",
+        "lesson": "Consider the one-step model $y[n+1]=ay[n]+bu[n]$. A zero-command decay reveals $a$ through the ratio of successive nonzero outputs. A driven transition then reveals $b$. If output halves with zero command and rises from $2$ to $7$ under command $3$, then $a=0.5$ and $b=(7-1)/3=2$. For $|a|<1$ a constant command eventually gives $y=bu/(1-a)$. Noisy output regressors can bias this simple identification.",
+        "cards": [
+          [
+            "What does a zero-input transition identify in $y[n+1]=ay[n]+bu[n]$ when $y[n]\\ne0$?",
+            "The recurrence coefficient $a$."
+          ],
+          [
+            "What is the steady gain of $y[n+1]=ay[n]+bu[n]$ when $|a|<1$?",
+            "$b/(1-a)$."
+          ]
+        ],
+        "task": "A noiseless model $y[n+1]=ay[n]+bu[n]$ moves from $8$ to $6$ with zero command and from $4$ to $7$ with command $2$. Enter its steady gain as a number.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The decay gives $a=6/8=0.75$. The driven observation yields $b=(7-0.75(4))/2=2$. The steady gain is $2/0.25=8$."
+      },
+      {
+        "id": "validation",
+        "title": "Testing forecasts on withheld records",
+        "source": "https://en.wikipedia.org/wiki/Cross-validation_(statistics)",
+        "lesson": "Reserve a complete later run before fitting. For each withheld observation form the error $e_i=y_i-\\hat y_i$. Root mean square error $\\sqrt{\\sum_i e_i^2/N}$ retains output units and penalizes large misses. Errors of $1,-2,2\\,\\mathrm{mV}$ give $\\sqrt3\\,\\mathrm{mV}$ despite a smaller signed mean. Randomly mixing neighbouring samples between training and test can leak information through shared transients. Repeated tuning on the test also weakens its independence.",
+        "cards": [
+          [
+            "How is forecast RMSE calculated from $N$ errors $e_i$?",
+            "$\\sqrt{\\sum_i e_i^2/N}$."
+          ],
+          [
+            "What can undermine a validation split made by randomly shuffling adjacent time samples?",
+            "Shared temporal structure can leak between training and validation."
+          ]
+        ],
+        "task": "A model predicts $3,6,9,12\\,\\mathrm{V}$ in a reserved run. Observations are $3,8,7,12\\,\\mathrm{V}$. Enter validation RMSE in volts rounded to two decimal places.",
+        "answers": [
+          "1.41"
+        ],
+        "solution": "Errors are $0,2,-2,0\\,\\mathrm{V}$. Their squares average to $2\\,\\mathrm{V}^2$, giving $\\sqrt2\\,\\mathrm{V}\\approx1.41\\,\\mathrm{V}$. The zero mean alone hides the misses."
+      },
+      {
+        "id": "diagnosis",
+        "title": "Testing for a missing input delay",
+        "source": "https://en.wikipedia.org/wiki/Cross-correlation",
+        "lesson": "A low prediction error can hide a systematic timing mistake. For centred input $u$ and residual $e$, inspect lagged products $e[n]u[n-k]$ averaged over valid pairs. A persistent positive value at $k=1$ suggests the previous input still predicts the residual. With aligned pairs $(e,u_{\\rm past})=(1,2),(-1,-2)$ the mean product is two. Check repeated runs and input correlations before attributing the pattern to a specific physical delay.",
+        "cards": [
+          [
+            "Which input samples pair with current residuals in a lag-one check using $e[n]u[n-k]$?",
+            "The preceding input samples."
+          ],
+          [
+            "What does persistent nonzero correlation between model residuals and past inputs suggest?",
+            "The model leaves some input-related structure unexplained."
+          ]
+        ],
+        "task": "For three aligned observations, centred residuals are $2,-2,0\\,\\mathrm{V}$ and preceding centred input voltages are $1,-2,1\\,\\mathrm{V}$. Enter the mean lag-one product in squared volts.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The products are $2,4,0\\,\\mathrm{V}^2$. Their mean is $6/3=2\\,\\mathrm{V}^2$. This motivates testing a model with a delayed term on fresh data."
+      }
+    ]
+  }
+}

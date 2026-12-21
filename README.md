@@ -33,14 +33,14 @@ Both programs use the same four instructions. Changing their order changes the r
 
 **[Try the interactive guide](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/method)**. Predict what happens after a 20% price rise and a 20% discount. Then rate the same flashcard several times and see when the scheduler would bring it back. The demonstration leaves your learning record untouched.
 
-Open **Learn** and select **Start Learning Session**. The first three activities depend on what is due. They leave room for up to five lesson completions per session.
+Open **Learn** and select **Start Learning Session**. First clear the reviews due across your plan. Then learn one new lesson per local calendar day, including all of its new flashcards.
 
 | When | What you do | What the platform learns |
 | --- | --- | --- |
 | **Due cards** | Recall the answer before revealing it. Rate how hard it was to remember. | The rating sets the next review date for that card. Overdue cards from every course come first, oldest first. |
-| **One new card** | Meet a definition or rule from your learning path. | The first rating uses the day's new-card slot. Changing goals or starting another session keeps that limit. |
-| **Skill reviews** | Solve an earlier problem from memory. On a later review, type an answer without choices. | A correct answer lengthens the interval. A miss returns the skill to *Learning*. Retry now or revisit it tomorrow. |
-| **New lessons** | Study one idea, predict the next step of a worked example, then solve problems on your own. | Two different practice questions answered correctly in a row mark the skill *Mastered*. A mistake resets the run. |
+| **Problem reviews** | Attempt an earlier problem without the example. | A miss reveals the worked solution. Course problems have their own FSRS schedules. |
+| **New flashcards** | Learn each new fact used in today’s lesson. | Each card has its own interval. You can resume the same lesson after a reload or backup transfer. |
+| **One lesson** | Study a worked example, put it away and solve a different problem. | In a foundation lesson, two different correct answers in a row mark a skill *Mastered*. A solved course exercise and a self-checked case are recorded separately. |
 
 A card asks **“What is a computer?”** Its entire answer is **“A machine that follows steps to process information.”** The lamp experiment belongs in the lesson. The stamp machine asks you to apply the idea in a new setting. Keeping these separate makes it clear what you are rating.
 
@@ -52,7 +52,7 @@ The first skill review comes two days after mastery. Flashcards follow their own
 
 Choose **Add course** in as many fields as you like. For example, combine computer science and biology. After a successful lesson, the next course with a ready skill gets a turn. This is a form of **interleaving**. The first lesson in each course can be completely different, yet the session keeps both moving. If courses share a prerequisite, you learn it once.
 
-All due flashcards still come first. The daily limit of one new card applies across the whole plan. The scheduler favours the course that has waited longest for a new card. Removing a course preserves your answers and scheduled reviews.
+The daily lesson is shared across all courses. Returning to Learn or changing the plan preserves the day’s selection. Removing a course preserves completed work and scheduled reviews. Browse freely at any time.
 
 ## Why the learning path crosses courses
 
@@ -129,11 +129,11 @@ In [Artificial Intelligence](https://johannesknecht.github.io/OpenScienceBasedLe
 
 ### Beyond the foundations
 
-Open **University modules** in a field to explore 357 short introductions to later topics. Twelve fields have bachelor’s and master’s stages. Medicine follows preclinical, clinical and practical-year themes with fictional cases. Semester numbers suggest an order. You choose individual topics and can mix them with foundation courses.
+Choose a field to see its courses, search lesson titles and inspect prerequisite connections. The semester labels suggest an order. You can start with one topic or combine subjects. Medicine uses preclinical, clinical and practical-year themes with fictional cases.
 
-Try [Network Theory II](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/ee-two-port). Work out what a source sees through a two-port network. Write your prediction before revealing the solution, then check the result using a different calculation. Adding the module to your plan puts its four recall cards into the daily rotation. Marking it as studied records the self-check without awarding skill mastery.
+In [Data Structures](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/cs-structures), trace a queue as storage wraps, repair a hash table after deleting a key and design a dispatcher that can cancel a job by ID. Open **Lessons**, **Exercises**, **Flashcards** or **Case study** without joining the course. The original cases keep their links, progress and review histories.
 
-These are pilot materials. A short module explores one idea from a larger subject. The collection covers selected topics and cannot replace a degree program, supervised practice or clinical training.
+The catalog distinguishes multi-lesson courses from short case studies. These are pilot materials. Curriculum coverage, independent examination performance, laboratory practice and clinical training require different kinds of evidence.
 
 ## From practice to independent work
 
@@ -158,7 +158,7 @@ For a longer investigation, [build a campus route planner](examples/transit/READ
 
 [Roediger and Karpicke (2006)](https://pubmed.ncbi.nlm.nih.gov/16507066/) found that students who practised retrieving passages remembered more on delayed tests than students who reread them. [Cepeda and colleagues (2006)](https://pubmed.ncbi.nlm.nih.gov/16719566/) found that the benefit of spacing study sessions depends partly on how long learners need to retain the material.
 
-These findings motivate retrieval practice and spaced review. The daily card limit, mastery threshold and exact sequence are design choices. Their effects in OSBLP still need to be evaluated with learners.
+These findings motivate retrieval practice and spaced review. The daily lesson limit, mastery threshold and exact sequence are design choices. Their effects in OSBLP still need to be evaluated with learners.
 
 ## Technical details
 

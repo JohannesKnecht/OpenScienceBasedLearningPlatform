@@ -107,3 +107,51 @@ class Programs(unittest.TestCase):
         self.banks["a.json"][0]["cards"][1] = ["What does a rain gauge measure?", "Rainfall depth."]
         with self.assertRaisesRegex(ValueError, "repeated recall question"):
             self.compile()
+
+    def expanded(self):
+        self.manifest["bachelor"] = {"field-a": "later.json"}
+        units = [
+            {"id": f"week-{n}", "title": f"Week {n}", "source": unit()["source"],
+             "lesson": f"Week {n} had {n} mm of rainfall.", "task": f"What was the depth in week {n}?",
+             "cards": [[f"Which number identifies week {n}?", str(n)],
+                       [f"What depth was seen in week {n}?", f"{n} mm"]],
+             "answers": [str(n)], "solution": f"The measured depth is {n} mm."}
+            for n in range(1, 5)
+        ]
+        self.banks["later.json"] = {
+            "field-rates": {"title": "Rainfall analysis", "outcome": "Compare rates.", "units": units}
+        }
+        return units
+
+    def test_expanded_lessons_keep_original_cases_and_remove_sources_at_every_depth(self):
+        self.expanded()
+        module = self.compile()["degreeModules"][0]
+        self.assertEqual(module["id"], "field-rates")
+        self.assertEqual(module["caseTitle"], unit()["title"])
+        self.assertEqual(module["cards"], unit()["cards"])
+        self.assertEqual(module["title"], "Rainfall analysis")
+        public = compile_workspace(self.manifest, self.banks.__getitem__, learner=True)
+        self.assertNotIn("https://", json.dumps(public))
+        self.assertEqual(public["degreeModules"][0]["units"][0]["answers"], ["1"])
+
+    def test_rejects_repeated_content_or_missing_answer_keys(self):
+        for key, value in (("id", "week-2"), ("answers", []), ("answers", [" "]),
+                           ("lesson", "https://example.com"), ("source", "bad"),
+                           ("task", "What was the depth in week 2?"), ("cards", [])):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                self.expanded()[0][key] = value
+                self.compile()
+        self.expanded()
+        del self.banks["later.json"]["field-rates"]
+        with self.assertRaisesRegex(ValueError, "every module"):
+            self.compile()
+
+    def test_exam_targets_must_exist(self):
+        self.expanded()
+        self.manifest["programExams"] = ["exam.json"]
+        self.banks["exam.json"] = {"field-rates": [
+            {"title": "Check", "targets": ["missing"], "task": "Compute.", "checks": ["a", "b"]},
+            {}, {},
+        ]}
+        with self.assertRaisesRegex(ValueError, "invalid or repeated exam"):
+            self.compile()

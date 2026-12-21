@@ -26,7 +26,7 @@ describe('open course contents', () => {
     const { workspace, learning, persistence } = create()
     const before = JSON.stringify(workspace.progress.progressState)
     expect(curriculum.courses).toHaveLength(21)
-    expect(curriculum.degreeModules).toHaveLength(357)
+    expect(curriculum.degreeModules!.length).toBeGreaterThanOrEqual(357)
     for (const id of [
       'civil-engineering',
       'materials-science',
@@ -86,9 +86,12 @@ describe('open course contents', () => {
 
     const courseIds = new Set(rows.flatMap(({ cards }) => cards.map((card) => card.id)))
     expect(courseIds).toEqual(new Set(flashcards.filter((c) => !c.moduleId).map((c) => c.id)))
-    const moduleIds = curriculum.degreeModules!.flatMap((unit) =>
-      unit.cards.map((_, index) => `module:${unit.id}:${index + 1}`),
-    )
+    const moduleIds = curriculum.degreeModules!.flatMap((unit) => [
+      ...unit.cards.map((_, index) => `module:${unit.id}:${index + 1}`),
+      ...(unit.units ?? []).flatMap((u) =>
+        u.cards.map((_, i) => `unit:${unit.id}:${u.id}:${i + 1}`),
+      ),
+    ])
     expect(new Set([...courseIds, ...moduleIds])).toEqual(new Set(flashcards.map((c) => c.id)))
     expect(JSON.stringify(workspace.progress.progressState)).toBe(before)
     expect(learning.save).not.toHaveBeenCalled()

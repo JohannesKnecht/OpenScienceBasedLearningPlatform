@@ -22,23 +22,24 @@ const memory = z.strictObject({
   learning_steps: count.max(2),
   reps: count,
   lapses: count,
-  state: count.max(3),
+  state: z.literal([0, 1, 2, 3]),
 })
+const schedule = z.record(
+  id,
+  z.strictObject({
+    streak: count.max(5),
+    dueAt: timestamp,
+    introduced: z
+      .string()
+      .regex(/^\d{4}-\d{1,2}-\d{1,2}$/)
+      .optional(),
+    memory: memory.optional(),
+  }),
+)
 const schema = z.strictObject({
   format: z.literal('osblp-1'),
   created: z.iso.datetime(),
-  cards: z.record(
-    id,
-    z.strictObject({
-      streak: count.max(5),
-      dueAt: timestamp,
-      introduced: z
-        .string()
-        .regex(/^\d{4}-\d{1,2}-\d{1,2}$/)
-        .optional(),
-      memory: memory.optional(),
-    }),
-  ),
+  cards: schedule,
   learning: z.strictObject({
     dailyActivity: z
       .record(z.iso.date(), z.strictObject({ cards: count, answers: count }))
@@ -51,6 +52,9 @@ const schema = z.strictObject({
     targetLessonIds: z.array(id),
     selectedModules: z.array(id).optional(),
     completedModules: z.array(id).optional(),
+    solvedUnits: z.array(id).optional(),
+    unitReviews: schedule.optional(),
+    dailyLesson: z.strictObject({ date: z.iso.date(), key: id }).optional(),
     lastStudyFormat: z.enum(['lesson', 'module']).optional(),
     diagnosticCompleted: flag,
     diagnosticSkipped: flag,

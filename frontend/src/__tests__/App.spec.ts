@@ -97,7 +97,7 @@ describe('guided learning', () => {
       ).toEqual(expect.arrayContaining(['assignment', 'cs-bfs', 'unit-tests']))
     },
   )
-  it('starts with one definition, then teaches and practices without introducing a second card', async () => {
+  it('introduces all four cards for the first lesson and stops after practice', async () => {
     const { el, router, workspace, click, answer, cardSnapshot } = await open('/')
     expect(el.textContent).toContain('Start Learning Session')
     expect(el.querySelector('.assessment-runner')).toBeNull()
@@ -111,7 +111,11 @@ describe('guided learning', () => {
     await click('Good')
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 })
     expect(Object.values(cardSnapshot())[0]?.memory?.reps).toBe(1)
-    expect(el.textContent).toContain('Step 1 of 5')
+    while (el.querySelector('.flashcard')) {
+      await click('Reveal answer')
+      await click('Easy')
+    }
+    expect(el.textContent).toContain('Step 1 of 1')
     expect(el.textContent).toContain('What is a program?')
     expect(el.textContent).toContain('Run ON to light the lamp')
     expect(el.textContent).not.toContain('Run OFF')
@@ -138,9 +142,9 @@ describe('guided learning', () => {
     await click('Next question')
     await answer(correct(bank.items[1]!))
     await click('Continue learning')
-    expect(el.textContent).toContain('Step 2 of 5')
-    expect(Object.keys(cardSnapshot())).toHaveLength(1)
-    expect(router.currentRoute.value.path).toBe('/learn/input-output')
+    expect(el.textContent).toContain('Session complete')
+    expect(Object.keys(cardSnapshot())).toHaveLength(4)
+    expect(router.currentRoute.value.path).toBe('/learn')
   })
 
   it('offers an overdue review as the next exercise, not on a separate page', async () => {
@@ -157,14 +161,13 @@ describe('guided learning', () => {
     workspace.progress.progressState.skillProgress.program!.reviewDueAt = '2020-01-01T00:00:00.000Z'
     expect(el.querySelector('.inline-review')).toBeNull()
     await click('Start Learning Session')
-    await click('Reveal answer')
-    await click('Easy')
     expect(el.querySelector('.inline-review')).not.toBeNull()
     const question = workspace.catalog.getReviewAssessmentForSkill('program')!.items[0]!
     await answer(correct(question))
     await click('Continue')
     expect(el.querySelector('.inline-review')).toBeNull()
-    expect(router.currentRoute.value.path).toBe('/learn/input-output')
+    expect(el.querySelector('.flashcard')).not.toBeNull()
+    expect(router.currentRoute.value.path).toBe('/learn')
   })
 
   it('selects content as a goal from the shared graph and does not jump into a lesson', async () => {
@@ -220,7 +223,7 @@ it('previews the complete lesson deck from the graph without using a daily card'
 })
 
 it('shows module cards immediately in preview and after a prediction in a session', async () => {
-  const path = '/courses/module/ee-two-port'
+  const path = '/courses/module/ee-estimation'
   const { el, router, click, cardSnapshot, lessonSnapshot } = await open(path)
   expect(el.querySelectorAll('.cards details')).toHaveLength(4)
   el.querySelector<HTMLElement>('.cards summary')!.click()
@@ -284,8 +287,6 @@ it('asks for a written answer on the second spaced check and separates the retry
   state.lastAssessedAt = new Date(Date.now() - 3 * 86400000).toISOString()
   state.reviewDueAt = new Date(Date.now() - 1000).toISOString()
   await click('Start Learning Session')
-  await click('Reveal answer')
-  await click('Easy')
   expect(el.textContent).toContain('Independent application')
   const submit = async (answer: string) => {
     const input = el.querySelector<HTMLInputElement>('.inline-review input[type=text]')!

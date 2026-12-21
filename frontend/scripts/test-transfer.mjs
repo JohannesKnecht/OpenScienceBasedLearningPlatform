@@ -178,8 +178,9 @@ async function checkReader() {
   assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
   await page.goto(url + '#/graph?field=field-ee')
   const map = page.getByRole('region', { name: 'University module map' })
-  await map.getByRole('button', { name: 'Network Theory II' }).tap()
+  await map.getByRole('button', { name: 'Linear Networks and Circuit Dynamics' }).tap()
   await map.getByRole('link', { name: 'Open module' }).tap()
+  await page.getByRole('link', { name: 'Case study', exact: true }).tap()
   const reveal = page.getByRole('button', { name: 'Show worked solution' })
   await reveal.tap()
   await page.getByRole('heading', { name: 'Worked solution' }).waitFor()
@@ -189,25 +190,54 @@ async function checkReader() {
 async function checkModule() {
   const page = await device(320)
   await page.goto(url + '#/courses?field=field-ee')
-  await page.getByText('University modules', { exact: true }).click()
-  await page.getByRole('button', { name: 'Add module, Network Theory II' }).click()
+  await page.locator('[data-program=ee-two-port] .toggle').tap()
   await checkWidth(page)
   await page.reload()
-  await page.getByRole('button', { name: 'Remove from plan, Network Theory II' }).waitFor()
+  await page
+    .getByRole('button', { name: 'Remove from plan, Linear Networks and Circuit Dynamics' })
+    .waitFor()
   await openTab(page, 'Learn')
-  await page.getByRole('link', { name: 'Start Learning Session' }).click()
-  await page.getByRole('button', { name: 'Reveal answer' }).click()
-  await page.getByRole('button', { name: /^Easy/ }).click()
+  await page.getByRole('link', { name: 'Start Learning Session' }).tap()
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'Reveal answer' }).tap()
+    await page.getByRole('button', { name: /^Easy/ }).tap()
+    if (i === 0) await page.reload()
+  }
   await page.waitForURL('**/#/courses/module/ee-two-port?session=active')
-  const reveal = page.getByRole('button', { name: 'Show worked solution' })
-  assert(await reveal.isDisabled())
-  await page.getByLabel('Your prediction').fill('Divide input voltage by input current.')
-  await reveal.click()
+  const attempt = page.getByRole('button', { name: 'Try the problem' })
+  await attempt.waitFor()
+  assert.equal(await page.locator('.exercise').count(), 0)
+  await attempt.tap()
+  assert.equal(await page.locator('.explanation').count(), 0)
+  const input = page.getByLabel('Your answer', { exact: true })
+  const check = page.getByRole('button', { name: 'Check answer', exact: true })
+  await input.fill('1')
+  await check.tap()
+  await checkWidth(page)
+  await page.getByRole('button', { name: 'Save & continue' }).tap()
+  await page.getByRole('heading', { name: 'Session complete' }).waitFor()
+  assert.deepEqual(Object.keys(JSON.parse(await cards(page))), [
+    'unit:ee-two-port:mesh:1',
+    'unit:ee-two-port:mesh:2',
+  ])
+  await page.reload()
+  await page.getByRole('heading', { name: 'You’re caught up' }).waitFor()
+  // Bring just this problem due while keeping the real FSRS memory and current lesson.
+  await page.evaluate(() => {
+    const key = 'osblp.learning.progress.v1'
+    const state = JSON.parse(localStorage.getItem(key))
+    state.unitReviews['ee-two-port:mesh'].dueAt = Date.now() - 1
+    localStorage.setItem(key, JSON.stringify(state))
+  })
+  await page.reload()
+  await page.getByRole('heading', { name: 'Solve from memory' }).waitFor()
+  assert.equal(await page.locator('.explanation,.reasoning,.cards').count(), 0)
+  await input.fill('99')
+  await check.tap()
   await page.getByRole('heading', { name: 'Worked solution' }).waitFor()
   await checkWidth(page)
-  await page.getByRole('button', { name: 'Mark as studied & continue' }).click()
-  await page.getByRole('heading', { name: 'Session complete' }).waitFor()
-  assert.deepEqual(Object.keys(JSON.parse(await cards(page))), ['module:ee-two-port:1'])
+  await page.getByRole('button', { name: 'Continue', exact: true }).tap()
+  await page.getByRole('heading', { name: 'You’re caught up' }).waitFor()
   await page.close()
 }
 async function checkNarrowScreen() {
@@ -341,15 +371,17 @@ try {
   await phone.getByRole('button', { name: 'Clear selection' }).click()
   await openTab(phone, 'Learn')
   await phone.getByText('Start Learning Session').click()
-  await phone.getByText('Reveal answer').click()
-  await phone.getByText('Good', { exact: true }).click()
+  for (let i = 0; i < 4; i++) {
+    await phone.getByText('Reveal answer').click()
+    await phone.getByText('Good', { exact: true }).click()
+  }
   await phone.getByText('Run ON').first().waitFor()
   await openTab(phone, 'Learn')
-  await checkPlan(phone, 1)
+  await checkPlan(phone, 4)
   await phone.getByRole('button', { name: 'Previous seven days' }).click()
   await checkPlan(phone, 0)
   await phone.getByRole('button', { name: 'Next seven days' }).click()
-  await checkPlan(phone, 1)
+  await checkPlan(phone, 4)
   await checkBackupTab(phone)
   const downloading = phone.waitForEvent('download')
   await phone.getByText('Download backup file').click()
@@ -386,7 +418,7 @@ try {
       receiver.getByText('Replace local progress').click(),
     ])
     assert.deepEqual(JSON.parse(await cards(receiver)), JSON.parse(await cards(phone)))
-    await checkPlan(receiver, 1)
+    await checkPlan(receiver, 4)
     assert.equal(new URL(receiver.url()).hash, '#/learn')
     await receiver.getByText('Start Learning Session').click()
     await receiver.getByText('Run ON').first().waitFor()
@@ -401,7 +433,7 @@ try {
   await invalid.close()
   assert.deepEqual(errors, [])
   console.log(
-    'Navigation, How it works card demo, university module self-check, multiple courses across fields, final problems, mobile graph, seven-day activity, mobile backup, file and link restores and daily card limits passed.',
+    'Navigation, How it works card demo, university module self-check, multiple courses across fields, final problems, mobile graph, seven-day activity, mobile backup, file and link restores and one lesson with all its cards and closed-book problem reviews passed.',
   )
 } finally {
   await browser.close()

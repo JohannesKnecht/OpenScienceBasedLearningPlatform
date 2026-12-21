@@ -20,7 +20,9 @@ it('gives every study field its own artwork, link and course list', async () => 
     },
   })
   const tiles = view.findAll('.fields a')
-  expect(tiles.map((tile) => tile.text())).toEqual(fields.map((field) => field.title))
+  expect(tiles.map((tile) => tile.get('span').element.firstChild?.textContent?.trim())).toEqual(
+    fields.map((field) => field.title),
+  )
   const drawings = tiles.map((tile) => tile.get('svg[aria-hidden="true"] g').element.innerHTML)
   expect(new Set(drawings).size).toBe(fields.length)
   for (const field of fields) {

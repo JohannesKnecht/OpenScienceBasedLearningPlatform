@@ -1,0 +1,47 @@
+{
+  "cs-structures": [
+    {
+      "title": "The last five alarm events",
+      "targets": ["ring", "linked-list"],
+      "task": "A sensor must remember the five newest events in arrival order. Memory is allocated only at startup. After A through H arrive, show the physical array and the reading order. Give pseudocode for both operations and a test that would catch an off-by-one error after the first wrap.",
+      "checks": [
+        "Keep a five-slot array, a next-write index $w$ initially zero, and count $c$ initially zero. Store in slot $w$, set $w=(w+1)\\bmod 5$ and $c=\\min(c+1,5)$. Each arrival costs constant time regardless of history.",
+        "The array reads F, G, H, D, E in memory. The oldest slot is $(w-c+5)\\bmod 5=3$. For offsets $0$ through $c-1$ read from that slot plus the offset modulo five. The output must be D, E, F, G, H.",
+        "After E, $w=0$ but all five slots are valid. After F, the output starts with B and ends with F. Treating a zero write index as empty fails the first test. Starting one slot too far fails the second."
+      ]
+    },
+    {
+      "title": "A dictionary that forgets a key",
+      "targets": ["probing", "chaining"],
+      "task": "Use a seven-slot table with home index $k\\bmod 7$ and circular linear probing. Insert 12, 19, 26, 6 in that order. A teammate removes 19 by marking its slot empty. Trace a failed lookup for a key still present. Repair deletion and explain what must happen when an existing key is updated.",
+      "checks": [
+        "12 occupies 5, 19 occupies 6, 26 wraps to 0 and 6 occupies 1. Looking for 26 checks 5, sees a newly empty 6 and stops. It misses slot 0.",
+        "A deleted marker lets searches continue until a matching key, a never-used slot or a full cycle. A full table without a cycle bound could loop forever.",
+        "Remember the first deleted position during insertion. Continue probing to rule out an existing copy. Updating 26 must change slot 0, not create another 26 at 6. Rebuild if deleted markers accumulate."
+      ]
+    },
+    {
+      "title": "Design a cancellable dispatch queue",
+      "targets": ["heap", "chaining", "search-tree", "rotations"],
+      "task": "A dispatcher schedules jobs by deadline, breaking ties by arrival sequence. Every job has a unique ID. Support insert, peek earliest, remove earliest and cancel by ID. Deadlines can repeat, and cancellation must immediately free the job. Assume a fixed allocation for at most $N$ live jobs. Work with $n$ live jobs and constant-time comparisons.",
+      "parts": [
+        {
+          "prompt": "Choose a representation supporting constant-time peek and expected logarithmic updates. State the invariants precisely enough to check them after each operation.",
+          "solution": "Use an array min-heap ordered lexicographically by deadline and a unique increasing arrival number. Store ID to heap index in a hash table with bounded load and good dispersion. Every child has a key at least its parent's. Every live ID occurs once in each structure, and looking up the ID at heap index $i$ must give exactly $i$. The root is therefore the earliest job."
+        },
+        {
+          "prompt": "Give an algorithm for cancellation, prove which direction needs repair and derive its expected cost. Cover cancellation of the last element.",
+          "solution": "Look up the index, delete the ID, move the last entry into the hole and shrink. If the hole was last, stop. Record the moved index. When the replacement is smaller than its parent, it is smaller than the old children by the previous heap order, so sift up. Otherwise sift down, choosing the smaller child. Update both map entries on every swap. Only one path changes. At most $\\lfloor\\log_2 n\\rfloor$ swaps cost expected constant time each with the stated hashing assumptions."
+        },
+        {
+          "prompt": "Show why a downward-only repair can fail. The valid heap has breadth-first deadlines $[1,8,2,9,10,3,4]$. Cancel the job due at 9. Also identify a failure that a heap-order test alone would miss.",
+          "solution": "Moving 4 into the former slot of 9 gives a leaf below 8. It has no children, so a downward repair does nothing. Swapping with 8 gives $[1,4,2,8,10,3]$. A stale table entry for the job due at 8 could still point to the slot now holding 4, causing the next cancellation to remove the wrong job. Verify the inverse map after every swap."
+        },
+        {
+          "prompt": "Now IDs are arbitrary comparable strings with constant comparison cost. Require worst-case logarithmic updates while retaining constant peek. Give a design and explain a tempting substitution that would only give a weaker bound.",
+          "solution": "Use two balanced search trees. Index one by the unique scheduling pair and the other by ID with the pair as its value. Cache the minimum of the first tree, recomputing it on updates if necessary. A constant number of searches, insertions, deletions and left-spine traversals cost $O(\\log(n+1))$ worst case. Merely replacing the heap's index table by a tree and looking up IDs on each swap yields only an $O(\\log^2(n+1))$ bound. Direct handles could avoid those repeated searches."
+        }
+      ]
+    }
+  ]
+}

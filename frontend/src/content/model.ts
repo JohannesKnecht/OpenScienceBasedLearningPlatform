@@ -146,7 +146,22 @@ export interface Review {
   initialIntervalDays: number
 }
 
+export interface CourseUnit {
+  id: string
+  title: string
+  source?: string
+  lesson: string
+  cards: [question: string, answer: string][]
+  task: string
+  answers: string[]
+  solution: string
+}
+
 export interface DegreeModule {
+  units?: CourseUnit[]
+  challenges?: CourseChallenge[]
+  caseTitle?: string
+  outcome?: string
   id: string
   fieldId: string
   title: string

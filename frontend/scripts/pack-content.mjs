@@ -16,6 +16,8 @@ const files = [
   manifest.challenges,
   manifest.warmup?.file,
   ...Object.values(manifest.programs ?? {}),
+  ...Object.values(manifest.bachelor ?? {}),
+  ...(manifest.programExams ?? []),
   ...manifest.courses.flatMap((course) => course.modules.map((unit) => unit.file)),
 ]
 if (manifest.challenges) {

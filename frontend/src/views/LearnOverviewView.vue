@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import CourseExercise from '../components/CourseExercise.vue'
+import { courseStatus } from '../lib/programCourse'
 import JourneyArt from '../components/JourneyArt.vue'
 import RecallEvidence from '../components/RecallEvidence.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
@@ -8,7 +10,7 @@ import StudyLayout from '../components/StudyLayout.vue'
 import AssessmentRunner from '../components/AssessmentRunner.vue'
 import FlashcardPrompt from '../components/FlashcardPrompt.vue'
 import InlineReview from '../components/InlineReview.vue'
-import { localDay, ratingLabels, rateFlashcard, type CardRating } from '../lib/flashcardEngine'
+import { ratingLabels, rateFlashcard, type CardRating } from '../lib/flashcardEngine'
 import { selectStudyStep, studyPlan, type StudyStep } from '../lib/studySession'
 import { useLearningWorkspace } from '../lib/workspace'
 
@@ -63,17 +65,24 @@ async function advance() {
     if (!session.state.active && deck && !saveFailed.value) schedule.value = deck.persistence.load()
     session.start()
     warmupChecked.value = false
-    const next: StudyStep =
-      session.state.completed >= session.limit
-        ? { kind: 'done' }
-        : selectStudyStep(workspace, schedule.value, Date.now(), session.state.introducedCard)
+    clock.value = Date.now()
+    const next = selectStudyStep(workspace, schedule.value, clock.value)
+    if (
+      (next.kind === 'card' && next.newCard) ||
+      next.kind === 'module' ||
+      next.kind === 'lesson'
+    ) {
+      const key = today.value.key
+      if (key) progress.startDailyLesson(key, clock.value)
+    }
     step.value = next
     if (next.kind === 'done') session.select('Session complete')
+    if (next.kind === 'exercise') session.select('Problem review')
     if (next.kind === 'review') session.select('Review')
     if (next.kind === 'card') session.select(next.newCard ? 'Daily card' : 'Card review')
     if (next.kind === 'lesson') session.select(next.warmup ? 'Warm-up' : 'Lesson', next.lesson.id)
     if (next.kind === 'module') {
-      session.select('Module')
+      session.select(next.module.units ? 'Course lesson' : 'Case study')
       await router.replace({
         name: 'module',
         params: { id: next.module.id },
@@ -100,10 +109,7 @@ function grade(rating: CardRating) {
   clock.value = Date.now()
   const saved = deck.persistence.load()
   if (!saveFailed.value) schedule.value = saved
-  if (
-    active.newCard &&
-    Object.values(schedule.value).some((e) => e?.introduced === localDay(Date.now()))
-  ) {
+  if (active.newCard && schedule.value[active.card.id]) {
     void advance()
     return
   }
@@ -133,6 +139,11 @@ function finishReview() {
   void advance()
 }
 
+function finishExercise() {
+  if (advancing || step.value?.kind !== 'exercise') return
+  void advance()
+}
+
 function reset() {
   progress.resetProgress()
   confirmReset.value = false
@@ -149,13 +160,18 @@ function reset() {
       <div>
         <JourneyArt class="journey" />
         <p class="eyebrow">
-          {{ today.nextModule ? 'Next module' : today.nextLesson ? 'Next lesson' : 'Review' }}
+          {{
+            today.nextModule ? today.nextModule.title : today.nextLesson ? 'Next lesson' : 'Review'
+          }}
         </p>
         <h2>
           {{
-            today.nextModule?.title ??
+            (today.nextModule &&
+              (courseStatus(today.nextModule, progress.progressState).next?.title ??
+                today.nextModule.caseTitle ??
+                'Case study')) ??
             today.nextLesson?.title ??
-            (today.due.length || today.reviews.length || today.newCard
+            (today.due.length || today.exercises.length || today.reviews.length || today.newCard
               ? 'Keep your skills fresh'
               : 'You’re caught up')
           }}
@@ -166,11 +182,11 @@ function reset() {
             >Cards due
           </div>
           <div v-if="deck?.cards.length">
-            <strong>{{ today.introduced ? 'Done' : today.newCard ? '1' : '0' }}</strong
-            >Daily card
+            <strong>{{ today.fresh.length }}</strong
+            >New cards
           </div>
           <div>
-            <strong>{{ today.reviews.length }}</strong
+            <strong>{{ today.reviews.length + today.exercises.length }}</strong
             >Skill reviews
           </div>
         </div>
@@ -187,6 +203,20 @@ function reset() {
         :due-count="progress.reviewsDueAt(Date.now()).length"
         @next="finishReview"
       />
+      <section
+        v-else-if="step.kind === 'exercise'"
+        :key="step.key"
+        class="panel study-card problem-review"
+      >
+        <p class="eyebrow">Problem review</p>
+        <CourseExercise
+          :unit="step.unit"
+          active
+          review
+          @reviewed="progress.reviewUnit(step.key, $event)"
+          @next="finishExercise"
+        />
+      </section>
       <FlashcardPrompt
         v-else-if="step.kind === 'card'"
         :key="step.card.id"
@@ -222,7 +252,7 @@ function reset() {
           {{ session.state.completed === 1 ? 'step' : 'steps' }} completed.
         </p>
         <p v-if="session.state.completed < session.limit" class="muted">
-          You’ve finished today’s activities for this plan.
+          No more work is due right now. New lessons start after local midnight.
         </p>
         <RouterLink class="ui-button primary" to="/learn">Done</RouterLink>
       </article>

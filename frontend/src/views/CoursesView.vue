@@ -49,12 +49,11 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
     </header>
     <FieldPicker v-slot="{ courses, field }">
       <div v-if="field || courses.length > 1">
-        <h2>{{ field ? field.title : 'All courses' }}</h2>
-        <p class="muted">
-          Foundation courses include prerequisite lessons. Shared lessons count once.
-        </p>
+        <h2>{{ field ? field.title : 'Foundation courses' }}</h2>
+        <p class="muted" v-if="!field">Choose a field above to explore the full course sequence.</p>
       </div>
       <ProgramCourses v-if="field" :field-id="field.id" />
+      <h2 v-if="field">Foundation courses</h2>
       <CourseList :course-ids="courses.map((c) => c.id)" />
     </FieldPicker>
   </div>

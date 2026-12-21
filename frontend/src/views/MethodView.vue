@@ -5,7 +5,7 @@ import MethodArt from '../components/MethodArt.vue'
 import MethodCardDemo from '../components/MethodCardDemo.vue'
 import { useLearningWorkspace } from '../lib/workspace'
 
-const { catalog, session } = useLearningWorkspace()
+const { catalog } = useLearningWorkspace()
 const hasBackup = useRouter().hasRoute('backup')
 const sections = [
   'Daily plan',
@@ -110,25 +110,25 @@ function jump(id: string) {
               Scheduled reviews stay with you even when you change courses.
             </li>
             <li>
-              <strong>One new card.</strong> If a card is ready, its first rating uses today’s slot
-              across your whole plan. The limit resets at local midnight. Adding another course
-              keeps the same daily limit.
+              <strong>Due skills and problems.</strong> Solve problems from earlier lessons without
+              the example in view. After an error, study the solution. A missed course problem comes
+              back sooner than one you solved without help.
             </li>
             <li>
-              <strong>Due skills.</strong> Solve problems from earlier lessons. This catches cases
-              where you can still name a rule but have forgotten how to use it.
+              <strong>One new lesson.</strong> Meet every new flashcard from that lesson before
+              opening the example. Each fact gets its own review schedule. The lesson is shared
+              across your whole plan for the day, even if you switch courses or reload.
             </li>
             <li>
-              <strong>New work.</strong> Complete up to {{ session.limit }} lessons or university
-              modules per session. Card ratings and skill reviews leave all
-              {{ session.limit }} places available.
+              <strong>Worked example and practice.</strong> Follow the reasoning, put the example
+              away and try a different problem. Check the result and work through any mistakes.
             </li>
           </ol>
           <p>
-            Why just one new card? Each new fact creates future reviews. A small daily intake makes
-            that commitment predictable. It’s a design choice here. You can read as much as you like
-            in <RouterLink to="/courses">Courses</RouterLink>, including every card and solution.
-            Previewing them leaves the schedule alone.
+            A lesson can need several new facts. Learning them together lets you use them right
+            away. The next lesson becomes available at local midnight. You can read as much as you
+            like in <RouterLink to="/courses">Courses</RouterLink>, including every card and
+            solution. Previewing them leaves the schedule alone.
           </p>
         </section>
 

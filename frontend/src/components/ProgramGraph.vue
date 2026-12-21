@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { courseStatus, termName } from '../lib/programCourse'
 import { useLearningWorkspace } from '../lib/workspace'
 
 type Node = { id: string; title: string; semester: number; requires: string[] }
@@ -27,7 +28,10 @@ const levels = computed(() => {
     terms.get(item.semester)!.push(item)
   }
   return Array.from(terms, ([semester, nodes]) => ({
-    label: semester === 1 ? 'Foundations' : 'Semester ' + semester,
+    label:
+      semester === 1 && props.fieldId !== 'field-school'
+        ? 'Foundations'
+        : termName(props.fieldId, semester),
     nodes,
   }))
 })
@@ -38,7 +42,13 @@ const visible = computed<Level[]>(() => {
   if (!item) return levels.value
   return [
     { label: 'Builds on', nodes: nodes.value.filter((other) => item.requires.includes(other.id)) },
-    { label: item.semester === 1 ? 'Foundation' : 'Semester ' + item.semester, nodes: [item] },
+    {
+      label:
+        item.semester === 1 && props.fieldId !== 'field-school'
+          ? 'Foundation'
+          : termName(props.fieldId, item.semester),
+      nodes: [item],
+    },
     {
       label: 'Used directly by',
       nodes: modules.value.filter((other) => other.requires.includes(item.id)),
@@ -46,7 +56,10 @@ const visible = computed<Level[]>(() => {
   ].filter((group) => group.nodes.length)
 })
 const planned = (id: string) => progress.progressState.selectedModules?.includes(id) ?? false
-const studied = (id: string) => progress.progressState.completedModules?.includes(id) ?? false
+const studied = (id: string) => {
+  const course = modules.value.find((m) => m.id === id)
+  return course && courseStatus(course, progress.progressState).done
+}
 
 // Use the measured rows so wrapped titles and enlarged text keep the same anchors.
 function draw() {
@@ -165,7 +178,7 @@ watch(
               :data-node="node.id"
               :aria-pressed="current?.id === node.id"
               :class="{
-                foundation: node.semester === 1,
+                foundation: node.semester === 1 && fieldId !== 'field-school',
                 planned: planned(node.id),
                 studied: studied(node.id),
               }"
@@ -183,7 +196,7 @@ watch(
       <strong aria-live="polite">{{ current.title }}</strong>
       <div class="actions">
         <RouterLink
-          v-if="current.semester === 1"
+          v-if="current.semester === 1 && fieldId !== 'field-school'"
           class="ui-button primary"
           :to="{ name: 'graph', query: { course: current.id } }"
           >Open course graph</RouterLink

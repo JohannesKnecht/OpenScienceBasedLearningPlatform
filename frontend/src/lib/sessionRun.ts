@@ -1,12 +1,11 @@
 import { reactive, readonly } from 'vue'
 
-export function createSessionRun(limit = 5) {
+export function createSessionRun(limit = 1) {
   const state = reactive({
     active: false,
     completed: 0,
     label: '',
     lessonId: null as string | null,
-    introducedCard: false,
   })
 
   function stop() {
@@ -15,7 +14,6 @@ export function createSessionRun(limit = 5) {
       completed: 0,
       label: '',
       lessonId: null,
-      introducedCard: false,
     })
   }
 
@@ -33,11 +31,9 @@ export function createSessionRun(limit = 5) {
       state.label = label
       state.lessonId = lessonId
     },
-    complete(introducedCard = false) {
+    complete() {
       if (!state.active || state.completed >= limit) return
       state.completed++
-      state.introducedCard ||= introducedCard
-      if (state.lessonId) state.introducedCard = false
       state.lessonId = null
     },
   }

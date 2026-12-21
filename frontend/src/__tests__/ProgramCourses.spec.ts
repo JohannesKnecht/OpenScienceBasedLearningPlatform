@@ -21,7 +21,6 @@ async function openProgram() {
     props: { fieldId: 'field-ee' },
     global: { plugins: [router, learningWorkspacePlugin(workspace)] },
   })
-  await view.get('summary').trigger('click')
   return { view, progress: workspace.progress }
 }
 
@@ -58,8 +57,7 @@ it('clears filters on field changes and shows medical stages by year without deg
   expect(view.findAll('h3')).toHaveLength(2)
   await view.get('select').setValue('Bachelor')
   await view.setProps({ fieldId: 'field-med' })
-  expect(view.get('details').element.open).toBe(false)
-  await view.get('summary').trigger('click')
+  expect(view.get('input').element.value).toBe('')
   expect(view.findAll('h3').map((heading) => heading.text())).toEqual([
     'Preclinical',
     'Clinical studies',
@@ -71,6 +69,6 @@ it('clears filters on field changes and shows medical stages by year without deg
     'Year 6 · Semester 12',
   ])
   await view.setProps({ fieldId: 'missing' })
-  expect(view.find('details').exists()).toBe(false)
+  expect(view.find('.program').exists()).toBe(false)
   view.unmount()
 })

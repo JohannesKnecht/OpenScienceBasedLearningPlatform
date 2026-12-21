@@ -1,3 +1,4 @@
+import { scheduleRetrieval, type FlashcardSchedule } from './flashcardEngine'
 import { computed, reactive } from 'vue'
 import {
   activityWindow,
@@ -45,6 +46,9 @@ export interface LearningProgress {
   targetLessonIds: string[]
   selectedModules?: string[]
   completedModules?: string[]
+  solvedUnits?: string[]
+  unitReviews?: FlashcardSchedule
+  dailyLesson?: { date: string; key: string }
   lastStudyFormat?: 'module' | 'lesson'
   diagnosticCompleted: boolean
   diagnosticSkipped: boolean
@@ -131,6 +135,12 @@ export function createLearningProgress(
 
   const modules = new Map(catalog.curriculum.degreeModules?.map((unit) => [unit.id, unit]))
 
+  const unitKeys = new Set(
+    [...modules.values()].flatMap(
+      (course) => course.units?.map((unit) => course.id + ':' + unit.id) ?? [],
+    ),
+  )
+
   function knownModules(ids?: string[]) {
     return Array.isArray(ids) ? [...new Set(ids.filter((id) => modules.has(id)))] : []
   }
@@ -152,6 +162,9 @@ export function createLearningProgress(
       ...parsed,
       selectedModules: knownModules(parsed.selectedModules),
       completedModules: knownModules(parsed.completedModules),
+      solvedUnits: Array.isArray(parsed.solvedUnits)
+        ? [...new Set(parsed.solvedUnits.filter((key) => unitKeys.has(key)))]
+        : [],
       dailyActivity: parsed.dailyActivity ?? fromEvidence(parsed.evidence ?? [], Date.now()),
       targetLessonIds: parsed.targetLessonIds?.filter((id) => getLesson(id)) ?? [],
       skillProgress: parsed.skillProgress ?? {},
@@ -175,6 +188,13 @@ export function createLearningProgress(
 
   function recentActivity(days = 7, now = Date.now()) {
     return activityWindow(progressState.dailyActivity ?? {}, days, now)
+  }
+
+  function startDailyLesson(key: string, at = Date.now()) {
+    const date = localDate(at)
+    if (progressState.dailyLesson?.date === date) return
+    progressState.dailyLesson = { date, key }
+    persist()
   }
 
   function recordCardRating(at = Date.now()): void {
@@ -500,6 +520,32 @@ export function createLearningProgress(
   function completeModule(id: string) {
     if (!modules.has(id) || progressState.completedModules?.includes(id)) return
     ;(progressState.completedModules ??= []).push(id)
+    recordCourseActivity()
+  }
+
+  function solveUnit(courseId: string, unitId: string, assisted = false) {
+    const key = courseId + ':' + unitId
+    if (!unitKeys.has(key) || progressState.solvedUnits?.includes(key)) return
+    ;(progressState.solvedUnits ??= []).push(key)
+    progressState.unitReviews = scheduleRetrieval(
+      progressState.unitReviews ?? {},
+      key,
+      assisted ? 'again' : 'good',
+      Date.now(),
+    )
+    recordCourseActivity()
+  }
+
+  function reviewUnit(key: string, correct: boolean, at = Date.now()) {
+    const schedule = progressState.unitReviews
+    if (!unitKeys.has(key) || !schedule?.[key] || schedule[key].dueAt > at) return
+    progressState.unitReviews = scheduleRetrieval(schedule, key, correct ? 'good' : 'again', at)
+    countActivity((progressState.dailyActivity ??= {}), at, 'answers')
+    markActiveDay(at)
+    persist()
+  }
+
+  function recordCourseActivity() {
     progressState.lastStudyFormat = 'module'
     const at = Date.now()
     countActivity((progressState.dailyActivity ??= {}), at, 'answers')
@@ -689,6 +735,9 @@ export function createLearningProgress(
     progressState.targetLessonIds = []
     progressState.selectedModules = []
     progressState.completedModules = []
+    progressState.solvedUnits = []
+    progressState.unitReviews = {}
+    delete progressState.dailyLesson
     delete progressState.lastStudyFormat
     progressState.diagnosticCompleted = false
     progressState.diagnosticSkipped = false
@@ -722,11 +771,14 @@ export function createLearningProgress(
     selectedModules,
     toggleModule,
     completeModule,
+    solveUnit,
+    reviewUnit,
     removeTargetLesson,
     clearTargetLessons,
     isTargetLesson,
     touchLesson,
     recordEvidence,
+    startDailyLesson,
     recordCardRating,
     recentActivity,
     completeAssessment,

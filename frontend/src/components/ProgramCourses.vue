@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { courseStatus, termName } from '../lib/programCourse'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const props = defineProps<{ fieldId: string }>()
@@ -13,9 +14,16 @@ const modules = computed(() =>
 const query = ref('')
 const stage = ref('')
 const selected = (id: string) => progress.progressState.selectedModules?.includes(id) ?? false
-const completed = (id: string) => progress.progressState.completedModules?.includes(id) ?? false
+const results = computed(
+  () =>
+    new Map(
+      modules.value.map((course) => [course.id, courseStatus(course, progress.progressState)]),
+    ),
+)
 
 function stageTitle(semester: number) {
+  if (props.fieldId === 'field-school')
+    return semester < 6 ? 'Elementary school' : semester < 9 ? 'Middle school' : 'High school'
   if (!isMedicine.value) return semester <= 6 ? 'Bachelor' : 'Master'
   if (semester <= 4) return 'Preclinical'
   return semester <= 10 ? 'Clinical studies' : 'Practical year'
@@ -28,7 +36,12 @@ const sections = computed(() => {
   for (const item of modules.value) {
     const name = stageTitle(item.semester)
     if (stage.value && stage.value !== name) continue
-    if (!item.title.toLowerCase().includes(title)) continue
+    if (
+      ![item.title, item.caseTitle, ...(item.units ?? []).map((u) => u.title)].some((text) =>
+        text?.toLowerCase().includes(title),
+      )
+    )
+      continue
     if (!groups.has(name)) groups.set(name, new Map())
     const terms = groups.get(name)!
     if (!terms.has(item.semester)) terms.set(item.semester, [])
@@ -46,60 +59,23 @@ watch(() => props.fieldId, clearFilters)
 </script>
 
 <template>
-  <details v-if="modules.length" :key="fieldId" class="program">
-    <summary>
-      <svg
-        class="books"
-        aria-hidden="true"
-        viewBox="0 0 42 42"
-        width="42"
-        height="42"
-        fill="none"
-        stroke="#154f40"
-        stroke-width="1.8"
-        stroke-linejoin="round"
-        stroke-linecap="round"
-      >
-        <rect x="1" y="1" width="40" height="40" rx="13" fill="#dcf4df" stroke="none" />
-        <path d="M11 12h6v18h-6z" fill="#82d8ac" />
-        <path d="M17 16h6v14h-6z" fill="#fff" />
-        <path d="m23 13 5-1.5L33 29l-5 1.5Z" fill="#ffce72" />
-        <path d="M9 31h25M13 16h2m4 10h2m6-10 2-.6" />
-      </svg>
-      <span class="summary-label">
-        <strong>University modules</strong>
-        <span>{{ stages.join(' · ') }}</span>
-      </span>
-      <span class="count">{{ modules.length }}</span>
-      <svg
-        class="chevron"
-        aria-hidden="true"
-        width="18"
-        height="18"
-        viewBox="0 0 18 18"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="m4 7 5 5 5-5" />
-      </svg>
-    </summary>
+  <section v-if="modules.length" :key="fieldId" class="program" aria-label="Course sequence">
     <div class="browser">
-      <p class="muted">
-        Open any short module for a worked example, four flashcards and a self-check.
-        <template v-if="isMedicine"> All stages cover concepts only.</template>
+      <div class="guide">
+        <p class="muted">
+          Open any course or add it to your daily plan. Follow the suggested order or mix subjects.
+          <template v-if="isMedicine"> Conceptual study only.</template>
+        </p>
         <RouterLink class="module-map" :to="{ name: 'graph', query: { field: fieldId } }"
-          >See module connections →</RouterLink
+          >View connections →</RouterLink
         >
-      </p>
+      </div>
       <div class="filters">
         <input
           v-model="query"
           type="search"
-          aria-label="Search modules"
-          placeholder="Search modules"
+          aria-label="Search courses and topics"
+          placeholder="Search courses and topics"
         />
         <select v-model="stage" aria-label="Study stage">
           <option value="">All stages</option>
@@ -107,25 +83,39 @@ watch(() => props.fieldId, clearFilters)
         </select>
       </div>
       <div v-if="!sections.size" class="empty">
-        <span role="status">No modules match these filters.</span>
+        <span role="status">No courses match these filters.</span>
         <button type="button" class="ui-button" @click="clearFilters">Clear filters</button>
       </div>
       <section v-for="[name, terms] in sections" :key="name">
         <h3>{{ name }}</h3>
         <div v-for="[semester, items] in terms" :key="semester" class="term">
           <h4 class="eyebrow">
-            {{ isMedicine ? 'Year ' + Math.ceil(semester / 2) + ' · ' : '' }}Semester {{ semester }}
+            {{ termName(fieldId, semester) }}
           </h4>
           <ul>
-            <li v-for="item in items" :key="item.id">
+            <li
+              v-for="item in items"
+              :key="item.id"
+              :data-program="item.id"
+              :class="{ added: selected(item.id) }"
+            >
               <RouterLink :to="{ name: 'module', params: { id: item.id } }">
-                <span>{{ item.title }}</span>
-                <span v-if="completed(item.id)" class="complete">✓ Studied</span>
+                <strong>{{ item.title }}</strong>
+                <span v-if="item.units" class="stats">
+                  {{ item.units.length }} lessons ·
+                  {{ item.units.reduce((n, u) => n + u.cards.length, item.cards.length) }} cards
+                </span>
+                <span v-else class="stats">Case study · {{ item.cards.length }} cards</span>
+                <span class="browse">Browse contents →</span>
               </RouterLink>
+              <span v-if="results.get(item.id)?.done" class="complete">✓ Studied</span>
+              <span v-else-if="results.get(item.id)?.solved" class="complete"
+                >{{ results.get(item.id)?.solved }} solved</span
+              >
               <button
                 type="button"
                 class="toggle"
-                :aria-label="(selected(item.id) ? 'Remove module, ' : 'Add module, ') + item.title"
+                :aria-label="(selected(item.id) ? 'Remove course, ' : 'Add course, ') + item.title"
                 :aria-pressed="selected(item.id)"
                 @click="progress.toggleModule(item.id)"
               >
@@ -137,74 +127,27 @@ watch(() => props.fieldId, clearFilters)
         </div>
       </section>
     </div>
-  </details>
+  </section>
 </template>
 
 <style scoped>
-.module-map {
-  display: block;
-  width: fit-content;
-  font-weight: 700;
-  padding: 8px 0;
-}
 .program {
-  --gutter: clamp(12px, 3vw, 22px);
   container-type: inline-size;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
   color: var(--color-heading);
   font-size: 14px;
 }
-summary {
+.guide {
   display: flex;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  min-height: 66px;
-  cursor: pointer;
-  padding: 11px var(--gutter);
-  list-style: none;
-  border-radius: inherit;
+  margin-bottom: 14px;
 }
-summary::-webkit-details-marker {
-  display: none;
-}
-summary:hover {
-  background: #f1faf4;
-}
-summary svg {
-  flex: none;
-}
-.summary-label {
-  display: grid;
-  gap: 3px;
-  margin-right: auto;
-  line-height: 1.35;
-}
-.summary-label strong {
-  font-size: 16px;
-  letter-spacing: -0.02em;
-}
-.summary-label span {
-  color: var(--color-text-soft);
-  font-size: 12px;
-}
-.count {
-  padding: 2px 9px;
-  font-size: 13px;
-  color: var(--color-accent);
-  background: #e6f4eb;
-  border-radius: 1rem;
-  font-weight: 720;
-}
-.program[open] .chevron {
-  transform: rotate(180deg);
-}
-.browser {
-  padding: 0 var(--gutter) 14px;
-}
-.browser > p {
-  margin: 4px 0 14px;
+.module-map {
+  font-weight: 710;
+  text-decoration: none;
+  padding-block: 8px;
 }
 .filters,
 .empty {
@@ -251,41 +194,80 @@ h4::after {
   flex: 1;
 }
 ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 246px), 1fr));
+  gap: 12px;
   list-style: none;
   padding: 0;
+  margin-top: 10px;
 }
 li {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
-  padding: 5px 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  padding: 0 15px 13px;
+  gap: 6px;
+  position: relative;
 }
-li + li {
-  border-top: 1px solid #eef2ed;
+li:hover {
+  border-color: #81ae9c;
+}
+li.added {
+  border-color: #85bc9c;
+  background: #f6fff8;
 }
 li a {
   display: flex;
-  align-items: center;
-  gap: 5px 12px;
-  flex-wrap: wrap;
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  color: var(--color-accent-strong);
-  line-height: 1.35;
-  font-weight: 680;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  grid-column: 1/-1;
+  color: var(--color-heading);
   text-decoration: none;
+  padding-top: 16px;
+  align-self: stretch;
   overflow-wrap: anywhere;
+  line-height: 1.35;
 }
-li a:hover span:first-child {
+li a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  border-radius: 18px;
+}
+li a strong {
+  font-weight: 760;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+}
+.stats {
+  color: var(--color-text-soft);
+  font-size: 13px;
+  margin-top: auto;
+}
+.browse {
+  position: absolute;
+  bottom: 25px;
+  font-size: 13px;
+  font-weight: 720;
+  color: var(--color-accent);
+}
+li a:hover .browse {
   text-decoration: underline;
 }
 .complete {
+  font-weight: 700;
   font-size: 12px;
   color: var(--color-accent);
+  margin-bottom: 5px;
+  grid-column: 1/-1;
 }
 .toggle {
+  position: relative;
+  grid-column: 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -311,39 +293,15 @@ li a:hover span:first-child {
 .toggle[aria-pressed='true'] {
   background: #e2f5eb;
 }
-@container (min-width: 720px) {
-  ul {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 8px;
-  }
-  ul li {
-    padding: 5px 5px 5px 12px;
-    border: 1px solid var(--color-border);
-    background: #f9fbf8;
-    border-radius: 14px;
-    gap: 6px;
-  }
+@container (max-width: 300px) {
   .toggle {
-    min-width: 72px;
+    min-width: 66px;
   }
-}
-@container (max-width: 360px) {
-  summary {
-    gap: 7px;
+  .browse {
+    font-size: 12px;
   }
-  .summary-label strong {
-    font-size: 14px;
-  }
-  .summary-label span {
-    font-size: 11px;
-  }
-  .books {
-    width: 34px;
-  }
-  .toggle {
-    min-width: 76px;
+  li {
+    padding-inline: 12px;
   }
 }
 </style>

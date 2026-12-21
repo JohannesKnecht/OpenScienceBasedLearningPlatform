@@ -54,27 +54,110 @@ def _validated_cards(row, location, last_semester):
         raise ValueError(f"{location}: invalid module ID {key}")
     if type(row["semester"]) is not int or not 2 <= row["semester"] <= last_semester:
         raise ValueError(f"{key}: semester must be an integer from 2 to {last_semester}")
-    source = urlsplit(row["source"])
-    if (source.scheme != "https" or source.netloc != "en.wikipedia.org"
-            or not re.fullmatch(r"/wiki/[^/].*", source.path) or re.search(r"\s", row["source"])):
-        raise ValueError(f"{key}: source must be a Wikipedia article URL")
+    _validate_source(key, row["source"])
     parents = row["requires"]
     if (not isinstance(parents, list) or not parents or not all(map(_text, parents))
             or len(parents) != len(set(parents))):
         raise ValueError(f"{key}: requires must list distinct prerequisites")
-    if not isinstance(row["cards"], list) or len(row["cards"]) < 4:
-        raise ValueError(f"{key}: provide at least four recall cards")
-    for i, pair in enumerate(row["cards"], 1):
-        card_id = f"module:{key}:{i}"
+    yield from _cards(row["cards"], f"module:{key}", 4)
+
+
+def _validate_source(key, url):
+    source = urlsplit(url)
+    if (source.scheme != "https" or source.netloc != "en.wikipedia.org"
+            or not re.fullmatch(r"/wiki/[^/].*", source.path) or re.search(r"\s", url)):
+        raise ValueError(f"{key}: source must be a Wikipedia article URL")
+
+
+def _cards(cards, prefix, minimum):
+    if not isinstance(cards, list) or len(cards) < minimum:
+        count = "four" if minimum == 4 else "two"
+        raise ValueError(f"{prefix}: provide at least {count} recall cards")
+    for i, pair in enumerate(cards, 1):
+        card_id = f"{prefix}:{i}"
         if not isinstance(pair, list) or len(pair) != 2 or not all(map(_text, pair)):
             raise ValueError(f"{card_id}: expected a question and answer")
         yield {"id": card_id, "kind": "theorem", "front": pair[0], "back": pair[1]}
 
 
-def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lessons, cards):
+def course_cards(key, course):
+    """Validate a taught sequence. The existing module remains its closing case."""
+    if (not isinstance(course, dict) or course.keys() != {"title", "outcome", "units"}
+            or not _text(course["title"]) or not _text(course["outcome"])
+            or not isinstance(course["units"], list) or len(course["units"]) < 4):
+        raise ValueError(f"{key}: expected a title, outcome and at least four units")
+    ids = set()
+    for i, unit in enumerate(course["units"], 1):
+        if (not isinstance(unit, dict) or unit.keys() != _TEXT | {"cards", "answers"}
+                or not all(_text(unit[k]) for k in _TEXT)):
+            raise ValueError(f"{key}: invalid unit at position {i}")
+        uid = unit["id"]
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", uid) or uid in ids:
+            raise ValueError(f"{key}: invalid or duplicate unit ID {uid}")
+        ids.add(uid)
+        prefix = f"unit:{key}:{uid}"
+        _validate_source(prefix, unit["source"])
+        answers = unit["answers"]
+        if (not isinstance(answers, list) or not answers
+                or not all(_text(a) and len(a) <= 120 and "$" not in a for a in answers)):
+            raise ValueError(f"{prefix}: provide short plain-text answers")
+        yield from _cards(unit["cards"], prefix, 2)
+        visible = [course["title"], course["outcome"], *[unit[k] for k in _TEXT - {"source"}],
+                   *answers, *(side for pair in unit["cards"] for side in pair)]
+        if any(re.search(r"https?://|www\.", text, re.I) for text in visible):
+            raise ValueError(f"{prefix}: links belong in the source field only")
+
+
+def exam_tasks(course, tasks):
+    """Two applications and one independently checkable four-part final."""
+    key = course["id"]
+    known = {unit["id"] for unit in course["units"]}
+    if not isinstance(tasks, list) or len(tasks) < 3:
+        raise ValueError(f"{key}: provide two transfer tasks and a final")
+    seen = {unit["task"] for unit in course["units"]}
+    for index, task in enumerate(tasks):
+        last = index == len(tasks) - 1
+        expected = {"title", "task", "targets", "parts" if last else "checks"}
+        if (not isinstance(task, dict) or set(task) != expected or not _text(task["title"])
+                or not _text(task["task"]) or task["task"] in seen or not isinstance(task["targets"], list)
+                or not task["targets"] or not all(_text(t) and t in known for t in task["targets"])):
+            raise ValueError(f"{key}: invalid or repeated exam task {index + 1}")
+        seen.add(task["task"])
+        text = [task["title"], task["task"]]
+        if last:
+            if not isinstance(task["parts"], list) or len(task["parts"]) != 4:
+                raise ValueError(f"{key}: expected four final parts")
+            for part in task["parts"]:
+                if (not isinstance(part, dict) or set(part) != {"prompt", "solution"}
+                        or not all(map(_text, part.values())) or part["prompt"] in seen):
+                    raise ValueError(f"{key}: invalid or repeated final part")
+                seen.add(part["prompt"])
+                text.extend(part.values())
+        else:
+            if (not isinstance(task["checks"], list) or len(task["checks"]) < 2
+                    or not all(map(_text, task["checks"]))):
+                raise ValueError(f"{key}: each application needs at least two checks")
+            text.extend(task["checks"])
+        if any(re.search(r"https?://|www\.", value, re.I) for value in text):
+            raise ValueError(f"{key}: links do not belong in exam material")
+        yield {**task, "checks": task.get("checks", [])}
+
+
+def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lessons, cards, bachelor=None, exams=None):
     """Keep author order, resolving prerequisites by semester within each field."""
     if not isinstance(programs, dict):
         raise ValueError("programs must map track IDs to banks")
+    if bachelor is None:
+        bachelor = {}
+    if not isinstance(bachelor, dict) or not bachelor.keys() <= programs.keys():
+        raise ValueError("bachelor must map programme fields to course banks")
+    seen = {}
+    exam_bank = {}
+    for file in exams or []:
+        bank = read(file)
+        if not isinstance(bank, dict) or exam_bank.keys() & bank.keys():
+            raise ValueError("Invalid or duplicate programme exam")
+        exam_bank.update(bank)
     reserved = set(course_ids).union(module_ids, (row["id"] for row in lessons))
     result = []
     recall = []
@@ -84,6 +167,11 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
         rows = read(filename)
         if not isinstance(rows, list) or not rows:
             raise ValueError(f"{field}: expected a nonempty array of degree modules")
+        courses = {}
+        if field in bachelor:
+            courses = read(bachelor[field])
+            if not isinstance(courses, dict):
+                raise ValueError(f"{field}: expected a course bank indexed by module ID")
         last_semester = 12 if field == "field-med" else 10
         semesters = {}
         for i, row in enumerate(rows, 1):
@@ -93,7 +181,23 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
                 raise ValueError(f"{field}: duplicate module ID {key}")
             reserved.add(key)
             semesters[key] = row["semester"]
-            result.append({**row, "fieldId": field})
+            item = {**row, "fieldId": field}
+            if key in courses:
+                course = courses[key]
+                recall.extend(course_cards(key, course))
+                for unit in course["units"]:
+                    location = f'{key}/{unit["id"]}'
+                    for part in ("lesson", "task", "solution"):
+                        text = " ".join(unit[part].casefold().split())
+                        if (part, text) in seen:
+                            raise ValueError(f"{location}: repeated {part} from {seen[part, text]}")
+                        seen[part, text] = location
+                item.update(course, caseTitle=row["title"])
+                if key in exam_bank:
+                    item["challenges"] = list(exam_tasks(item, exam_bank.pop(key)))
+            result.append(item)
+        if field in bachelor and set(courses) != {k for k, term in semesters.items() if term <= 6}:
+            raise ValueError(f"{field}: courses must cover every module in terms 2 to 6")
         for row in rows:
             for parent in row["requires"]:
                 if parent not in course_ids and (
@@ -101,6 +205,8 @@ def compile_programs(programs, read, *, track_ids, course_ids, module_ids, lesso
                 ):
                     raise ValueError(f"{row['id']}: {parent} must be a base course or earlier module in {field}")
 
+    if exam_bank:
+        raise ValueError(f"Unknown exam courses: {sorted(exam_bank)}")
     # Compare against existing cues, leaving legacy lesson quality checks to the CLI.
     module_cards = {card["id"] for card in recall}
     for flag in recall_flags(lessons, [*cards, *recall]):

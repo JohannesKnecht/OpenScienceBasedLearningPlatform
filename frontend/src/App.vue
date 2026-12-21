@@ -22,7 +22,7 @@ const showSession = computed(
     !(route.name === 'learn' && route.query.session !== 'active'),
 )
 const recalling = computed(() =>
-  ['Daily card', 'Card review', 'Review'].includes(session.state.label),
+  ['Daily card', 'Card review', 'Review', 'Problem review'].includes(session.state.label),
 )
 const stepNumber = computed(() => Math.min(session.state.completed + 1, session.limit))
 const activePage = computed(() => (route.meta.workshop ? 'courses' : String(route.name)))

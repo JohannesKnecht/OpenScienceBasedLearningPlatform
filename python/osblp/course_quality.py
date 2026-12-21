@@ -86,6 +86,13 @@ def audit_workspace(path, *, nlp=None):
         # load_courses already compiled the banks, validating all cards in context.
         modules = [row for file in manifest["programs"].values() for row in _load_under(root, file)]
         result["degreeModules"] = len(modules)
+        expansions = {key: course for file in manifest.get("bachelor", {}).values()
+                      for key, course in _load_under(root, file).items()}
+        units = [{**unit, "id": f'{key}:{unit["id"]}'}
+                 for key, course in expansions.items() for unit in course["units"]]
+        result["taughtCourses"] = len(expansions)
+        result["courseUnits"] = len(units)
+        modules.extend(units)
         result["moduleCards"] = sum(len(row["cards"]) for row in modules)
         result["cards"] += result["moduleCards"]
         if nlp is not None:
@@ -157,7 +164,8 @@ def markdown(report):
                f"{c['predictions']} | {c['written']} | {len(c['challenges'])} |")
     yield ""
     if "degreeModules" in report:
-        yield (f"Checked {report['degreeModules']} degree modules with "
+        yield (f"Checked {report['degreeModules']} programme cases and "
+               f"{report['courseUnits']} units in {report['taughtCourses']} courses with "
                f"{report['moduleCards']} recall cards.")
     if "moduleNlp" in report:
         counts = ", ".join(f"{count} {key}" for key, count in report["moduleNlp"].items())

@@ -176,7 +176,8 @@ def compile_workspace(manifest, read, *, learner=False):
     if "programs" in manifest:
         result["degreeModules"] = compile_programs(
             manifest["programs"], read, track_ids=track_ids, course_ids=set(course_ids),
-            module_ids=module_ids, lessons=authored, cards=cards,
+            module_ids=module_ids, lessons=authored, cards=cards, bachelor=manifest.get("bachelor"),
+            exams=manifest.get("programExams"),
         )
     prompts = {normalize_prompt(question["prompt"]) for row in authored
                for question in [*row["practice"], row["review"], row["diagnostic"]]}
@@ -298,7 +299,12 @@ def learner_bundle(curriculum, cards):
         for lesson in curriculum["lessons"]
     ]
     if "degreeModules" in curriculum:
-        document["degreeModules"] = [omit(unit, "source") for unit in curriculum["degreeModules"]]
+        document["degreeModules"] = []
+        for module in curriculum["degreeModules"]:
+            item = omit(module, "source")
+            if "units" in item:
+                item["units"] = [omit(unit, "source") for unit in item["units"]]
+            document["degreeModules"].append(item)
     return {"curriculum": document, "cards": [omit(card, "source") for card in cards]}
 
 
