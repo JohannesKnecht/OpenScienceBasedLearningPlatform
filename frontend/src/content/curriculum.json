@@ -211,6 +211,23 @@
           ]
         },
         {
+          "title": "Recover missed sensor pairs",
+          "task": "Two sensors report integer times in milliseconds. Each list is sorted from earliest to latest. Equal times are separate readings. Pair one reading from each list if they differ by at most 2 ms. Use each reading at most once.\n\nA prototype scans `a` in order and takes the nearest eligible unused reading in `b`, skipping a reading if no match exists. Trace it on `a = [4, 6]` and `b = [2, 5]`.\n\nWrite `count_pairs(a, b)` to return the largest possible number of pairs in one forward pass. Prove why each choice is safe and bound the work. Test `[3, 3, 9]` against `[1, 1, 6, 11]` and handle an empty list.",
+          "targets": [
+            "cs-proof",
+            "cs-cost",
+            "compound-branches",
+            "regression-tests"
+          ],
+          "checks": [
+            "The prototype pairs 4 with 5. The remaining 2 is too early for 6, so it reports one pair. Taking (4, 2) and (6, 5) gives two pairs, the most either list permits.",
+            "Look only at the earliest unused readings x and y. If x + 2 < y, all remaining readings in the second list are too late for x. Discard x. The reverse case discards y. Otherwise pair them.\n\n`def count_pairs(a, b):`\n`    i = 0`\n`    j = 0`\n`    pairs = 0`\n`    while i < len(a) and j < len(b):`\n`        if a[i] + 2 < b[j]:`\n`            i = i + 1`\n`        elif b[j] + 2 < a[i]:`\n`            j = j + 1`\n`        else:`\n`            pairs = pairs + 1`\n`            i = i + 1`\n`            j = j + 1`\n`    return pairs`",
+            "If x and y already pair in a best solution, keep them. They cannot both be unused, since adding them would improve the count. If one is unused, replace the other’s existing pair with (x, y). For two separate pairs (x, v) and (u, y), swap to (x, y) and (u, v). Since x ≤ u and y ≤ v, we have v − u ≤ v − x ≤ 2 and u − v ≤ u − y ≤ 2. Both new pairs fit.",
+            "The loop invariant is that pairs already counted plus the best count still possible equals the original maximum. It holds initially, and each safe choice preserves it. At exit one list is exhausted. Each pass consumes at least one reading with constant work, so n readings in total need at most n passes. Split equal times as evenly as possible across both lists. A pass per pair then takes about n/2 passes, giving worst-case Θ(n).",
+            "Keep the original failure as a regression test expecting 2. The new case returns 3. Both pairs (3, 1) count, 6 expires and (9, 11) uses the inclusive limit. An empty list gives 0. Also check `[0, 8]` against `[3, 6]` for 1, which requires discarding a reading on each side."
+          ]
+        },
+        {
           "title": "The rover that must revisit a room",
           "task": "A rover starts in room 0 with its lamp off. Each move follows one directed edge. Entering room 2 flips the lamp. The rover can enter room 3 only with its lamp on. The map has edges 0 → 1, 1 → 2, 2 → 1 and 1 → 3. A breadth-first search marks each room on first discovery and refuses to enqueue it again. It reports room 3 unreachable. The initial queue contains 0 and `d = {0: 0}`.",
           "targets": [
@@ -279,6 +296,20 @@
             "For any fixed c, both sides approach (2 + c) × 0 = 0, which matches f(2). The join is continuous.",
             "For h ≠ 0, the slope from 2 to 2 + h is (2 + c + h)|h|/h. For h < 0 it tends to −(2 + c). For h > 0 it tends to 2 + c.",
             "Equality requires 2 + c = 0. Only c = −2 works, and then both slopes approach zero. This single case disproves the claim."
+          ]
+        },
+        {
+          "title": "How much area can a flat recording hide?",
+          "task": "A plotter samples a continuous curve on [0, 4]. It reads zero at 0, 1, 2, 3 and 4. Every secant slope lies between −2 and 2. Predict the right endpoint sum using these readings.\n\nA second recorder reports a signed integral of 1.8. Sketch a curve that fits or prove it impossible. A recovered reading gives f(1.5) = 0. Does your verdict change?\n\nFor a fresh recording, how few equal gaps across [0, 4] with zero at every endpoint guarantee an absolute integral value at most 0.1?",
+          "targets": [
+            "calc-integral"
+          ],
+          "checks": [
+            "Each right endpoint has height zero, so all four rectangles contribute zero. This sum uses no heights inside the gaps.",
+            "In a gap of width h, stand a distance s from the left zero. The two endpoint slopes give |f| ≤ 2s and |f| ≤ 2(h − s). The lower of these bounds forms a triangle of height h and area h²/2.",
+            "Four unit gaps allow at most 4 × ½ = 2 in either direction. Draw a peak of height 0.9 at every midpoint and join to the zeros with straight lines. Slopes stay within ±1.8 and the four areas sum to 1.8.",
+            "The new zero replaces one unit gap with two half gaps. The largest possible integral falls to 3 × ½ + 2 × ⅛ = 1.75. The two records now conflict under the slope assumption.",
+            "With n gaps, the bound is n(4/n)²/2 = 8/n. Peaks of height 4/n at every midpoint attain it. The straight pieces have slopes ±2, and any secant across pieces averages their slopes by width. Thus 80 gaps are necessary and sufficient."
           ]
         },
         {
@@ -351,6 +382,20 @@
           ]
         },
         {
+          "title": "Which clock delay fits the recording?",
+          "task": "A recorder multiplies every sinusoid by the same positive gain g and delays it by d ms, with 0 ≤ d < 48. A common clock gives exact output-to-input peak phasor ratios.\n\nAt periods 8 and 12 ms the ratios are 2j and −2 respectively. Derive every possible delay and predict each ratio at 16 ms. Then compare with the reading √2(1 + j).\n\nWhich positive periods could replace 16 ms but leave the delay ambiguous? Which would separate the two predictions farthest in the complex plane?",
+          "targets": [
+            "eng-phase"
+          ],
+          "checks": [
+            "A delay of d spans d/T cycles at period T. The ratio is g exp(−j2πd/T). Its magnitude fixes g = 2. Adding any whole number of periods leaves a ratio unchanged.",
+            "At 8 ms, +j means a quarter-cycle lead or a three-quarter-cycle delay. The possible delays are 6, 14, 22, 30, 38 and 46 ms. At 12 ms, −1 means half a cycle, giving 6, 18, 30 and 42 ms. Only 6 and 30 fit both.",
+            "At 16 ms, the two phase shifts are −3π/4 and −15π/4. The predicted ratios are −√2(1 + j) and +√2(1 + j) respectively. The recorded sign selects 30 ms.",
+            "The delays differ by 24 ms. Their ratios coincide exactly when 24/T is a whole number. Every T = 24/n ms for a positive integer n leaves the ambiguity intact.",
+            "Both predictions lie on a circle of radius 2. Their largest distance is the diameter 4, reached when the extra delay spans a half cycle plus whole cycles. Thus T = 48/(2n + 1) ms for integers n ≥ 0. The 16 ms test was optimal."
+          ]
+        },
+        {
           "title": "When two sensor readings tell you only one thing",
           "task": "A sensor produces v(t) = A exp(−λt) + B sin(πt/3) volts for t ≥ 0. Use numerical values in seconds and volts, with λ = ln 2. The amplitudes A and B are unknown real numbers. A recorder reports M(d), the signed integral of v from d to d + 3, in V·s. Windows may overlap. Exact readings are M(0) = 11 and M(3) = −2. A separate check gives M(6) = 25/8.",
           "targets": [
@@ -417,6 +462,21 @@
             "The two measured outputs are the columns for the linear prediction. Taking twice each column and adding gives (4, 2) + (−2, 6) = (2, 8).",
             "The added term xy vanishes on both test inputs, so the proposed rule passes both. Even the zero input gives zero.",
             "Use (1, 1). The predicted sum of columns is (1, 4), but F(1, 1) = (2, 4). This single failure of addition disproves linearity."
+          ]
+        },
+        {
+          "title": "Did the plotter reverse its two passes?",
+          "task": "A plotter applies two passes once each in a fixed order. H changes only x, adding a times the current y. V changes only y, adding b times the current x. Exact tests give (1, 1) → (3, −2) and (1, −1) → (−1, 0). Recover the order and gains. Predict the output for (2, 1). After an update it gives (0, −1). Test whether reversal alone explains this, then choose a new input to restore the prediction under reversal. For arbitrary gains, which probes distinguish the orders?",
+          "targets": [
+            "la-columns",
+            "la-inverse"
+          ],
+          "checks": [
+            "Each pass preserves linear combinations, so their sequence does too. Half the sum of the probe inputs is (1, 0). Half their difference is (0, 1). Apply those operations to the outputs to recover columns (1, −1) and (2, −1). The bench rule is (x + 2y, −x − y).",
+            "H then V gives (x + ay, bx + (1 + ab)y). V then H gives ((1 + ab)x + ay, bx + y). Both put a on y in the first output and b on x in the second. Thus a = 2 and b = −1. Only H then V matches both columns.",
+            "On (2, 1), H then V gives (4, 1) then (4, −3). V then H gives (2, −1) then (0, −1). Reversal fits the new result. A single matching output cannot exclude other changes.",
+            "Assuming reversal alone, undo H on (4, −3) to obtain (4 − 2(−3), −3) = (10, −3). Undo V to get (10, 7). Check forwards. V sends (10, 7) to (10, −3), then H gives (4, −3). Each step has a unique reverse.",
+            "Subtract the V-then-H output from the H-then-V output. The difference is (−abx, aby). If ab ≠ 0, every nonzero probe distinguishes the orders, since only (0, 0) lies in the kernel of this difference. If either gain is zero, one pass does nothing and no probe can distinguish them."
           ]
         },
         {
@@ -490,6 +550,21 @@
           ]
         },
         {
+          "title": "Identify a faulty dispatch rule",
+          "task": "A dispatch controller receives a finite batch of parcels. H is the set of heavy parcels and I the set of inspected parcels. Empty batches are allowed. The correct policy dispatches exactly when at least one parcel is heavy and every heavy parcel was inspected.\n\nThe controller always uses either the correct policy or one of these faulty rules.\nA. H ⊆ I\nB. H ∩ I ≠ ∅\nC. H = I and H ≠ ∅\n\nEach trial reports only dispatch or hold. Design the fewest trials that identify which of the four rules runs. Choose all trials in advance. Among shortest designs, minimize the total parcels across trials. Prove both minima and write the corrected policy with quantifiers. What changes if every trial must contain a parcel?",
+          "targets": [
+            "disc-proof",
+            "disc-counting"
+          ],
+          "checks": [
+            "Quantify over the current batch. Dispatch exactly when (∃x (x ∈ H)) ∧ (∀x (x ∈ H → x ∈ I)). A parcel outside H imposes no inspection requirement.",
+            "Run three trials. First send an empty batch. Next send two heavy parcels with only one inspected. Finally send one heavy and one light parcel, both inspected. The correct decisions are hold, hold, dispatch.",
+            "Write 1 for dispatch and 0 for hold in trial order. The correct policy gives 001. A gives 101 because the empty set is a subset of every set. B gives 011 because one inspected heavy parcel suffices. C gives 000 because the inspected light parcel prevents equality in the last trial.",
+            "A differs from the correct policy only if H is empty. B differs only when some heavy parcels are inspected and others are missed. C differs only when H is nonempty, every heavy parcel is inspected and some light parcel is inspected. These three situations are disjoint. Each needs its own trial to distinguish that fault from the correct policy.",
+            "The last two situations each require two distinct parcels. The first requires none, so four parcels suffice and fewer cannot work. If empty batches are forbidden, replace the first trial with one inspected light parcel. Its decisions are unchanged. The new minimum is three trials and five parcels."
+          ]
+        },
+        {
           "title": "The circular label audit",
           "task": "A label has n numbered positions, n ≥ 1. Fill each with A, B or C. Consecutive positions must differ. Let Wₙ be the set of valid labels before closing the strip into a ring. Let Tₙ count these labels and Fₙ count those whose first and last symbols agree. Closing the ring rejects exactly the Fₙ labels. Position 1 remains marked, so rotations can give distinct labels.",
           "targets": [
@@ -558,6 +633,21 @@
           ]
         },
         {
+          "title": "Can reversing a timer test remove drift?",
+          "task": "Two signal paths A and B have stable delays. Simultaneous exact calibration gives 10 ms → 32 ticks and 40 ms → 122 ticks. Assume linear response with fixed gain. An unknown offset changes by d ticks per slot. Independent reading errors have zero mean and standard uncertainty 0.6 ticks each. In slots 0 to 3, A, B, B, A give 38, 50, 53, 47 ticks. Predict the drift error from using the first pair. Estimate B minus A and its random uncertainty using all four. Would curved drift cancel? Design one extra run to remove any repeatable pattern.",
+          "targets": [
+            "measure-combine",
+            "measure-calibrate"
+          ],
+          "checks": [
+            "The gain is (122 − 32)/(40 − 10) = 3 ticks per ms. The first pair suggests (50 − 38)/3 = 4 ms. Its drift error is +d/3 ms. From the two A readings estimate d = (47 − 38)/3 = 3 ticks per slot, suggesting a 1 ms overestimate.",
+            "The A and B readings both have mean slot number 1.5. Their mean offsets therefore agree under linear drift, even without knowing d. The mean displays are 42.5 and 51.5 ticks. Estimate the delay difference as (51.5 − 42.5)/3 = 3 ms.",
+            "Each two-reading mean has random standard uncertainty 0.6/√2 ticks. The independent random variances add in the difference, giving √(0.6²/2 + 0.6²/2) = 0.6 ticks, or 0.20 ms. This calculation assumes the gain is exact.",
+            "Try an extra offset of t² ticks at slot t. It adds (0 + 9)/2 = 4.5 ticks to the A mean but (1 + 4)/2 = 2.5 to B. The estimated difference shifts by −2/3 ms. Equal mean times alone cannot cancel this error.",
+            "Run B, A, A, B at the same slot times. Again subtract the A mean from the B mean and divide by 3. Average both estimates. Each slot appears once with each sign, cancelling any repeated offset pattern. A different constant per run also cancels. A pattern that changes shape can leave residual error."
+          ]
+        },
+        {
           "title": "Can a gauge resolve a change in length?",
           "task": "A gauge displays 8 and 48 divisions at exact lengths of 0 and 20 mm. Assume an exact linear response in this range. Later its zero shifts by an unknown constant shared by two sets of readings. Before adjustment the display gives 22, 24, 24, 26 divisions. After adjustment it gives 28, 30, 30, 32. Each length is stable during its set. Random reading errors are independent with the same spread and zero mean.",
           "targets": [
@@ -622,6 +712,20 @@
             "With upward displacement positive, use 0.25x″ + bx′ + 16x = 0. At release x′ = 0, so acceleration is −1.28 m/s² for all three choices.",
             "Critical damping is 2√(mk) = 4 N·s/m. The repeated root is −8 per second. The response from rest is 0.02(1 + 8t) exp(−8t) m.",
             "The 2 N·s/m damper oscillates. At 8 N·s/m the slow root is about −2.14 per second. The critical choice avoids overshoot and settles faster."
+          ]
+        },
+        {
+          "title": "Find a platform’s mass by timing oscillations",
+          "task": "A horizontal spring carries a platform of mass m plus added mass M. Ignore damping. Ten full cycles after a small release take 5.00 s at M = 0 and 7.00 s at M = 0.240 kg. Treat both times as exact. Derive a straight-line test for a linear spring, recover m and stiffness k, then predict ten cycles at M = 0.390 kg. The log shows 8.01 s. Allow 0.02 s difference. At this load a larger release triggers a second timer reporting 8.14 s for ten cycles and 16.14 s for twenty. Allow a fixed delay per run. Does the period change? Propose a further test.",
+          "targets": [
+            "ap-spring"
+          ],
+          "checks": [
+            "For total mass m + M, the equation is (m + M)x″ = −kx. A sinusoid has x″ = −ω²x, so ω² = k/(m + M). Squaring the ten-cycle time D = 10 × 2π/ω gives D² = (400π²/k)(m + M). Plot D² against M.",
+            "The slope is (49 − 25)/0.240 = 100 s²/kg. At zero added mass the intercept is 25 s². Thus m = 25/100 = 0.250 kg and k = 400π²/100 ≈ 39.5 N/m.",
+            "At 0.390 kg added, D² = 100 × 0.640 = 64 s². The measured 8.01 s exceeds the prediction of 8.00 s by 0.01 s, inside the stated limit.",
+            "Let the second timer report nT + d for n cycles. Subtract its readings to cancel d. Ten extra cycles take 8.00 s, so T = 0.800 s and d = 0.14 s. The data support the same period at both amplitudes within the stated tolerance.",
+            "Two readings determine two unknowns. Test a fresh thirty-cycle run at the larger amplitude. The delay model predicts 24.14 s. Treating 8.14 s as ten exact periods without delay would predict 24.42 s and already conflicts with the twenty-cycle run."
           ]
         },
         {
@@ -693,6 +797,20 @@
             "The slope is −200 A/s. Terminal voltage is L di/dt = −10 V. The induced emf is −d(Li)/dt = +10 V with the given orientation.",
             "The initial energy is ½Li² = 4 mJ and the final energy is zero. The coil supplies the difference.",
             "Voltage is constant during the ramp and mean current is 0.2 A. The absorbed power averages −2 W, yielding −4 mJ over the pulse."
+          ]
+        },
+        {
+          "title": "Recover a magnetic field change from a biased meter",
+          "task": "A flat 200-turn coil has area 0.0020 m² per turn. Its display adds an unknown constant to the induced emf. Assume negligible current. Keep the coil still during each run. Derive the ideal emf for uniform field changes of +3 and −3 mT along the positive normal, each linear over 20 ms. The display reads −56 and +64 mV respectively. Infer the constant and check the area. A repeat of the positive ramp with the normal at 60° to the field gives −26 mV. Does that fit? Back in alignment, an irregular 40 ms pulse averages −16 mV on the display. Infer the field change and give two possible histories.",
+          "targets": [
+            "em-coil"
+          ],
+          "checks": [
+            "Flux linkage is λ = NAB for a signed normal field B. Each ramp has slope ±0.003/0.020 = ±0.15 T/s. Faraday’s law gives emf −dλ/dt, so an increase predicts −60 mV and a decrease +60 mV.",
+            "The physical contributions reverse sign. Their average vanishes, leaving a display shift of (−56 + 64)/2 = +4 mV. Half the separation is 60 mV. The inferred area per turn is 0.060/(200 × 0.15) = 0.0020 m².",
+            "Hold the coil fixed during the tilted run. The field component along the normal changes by half as much because cos 60° = 1/2. Apply this factor before adding the shift. The display should read −30 + 4 = −26 mV.",
+            "The corrected mean emf is −20 mV. Integrating gives Δλ = −(−0.020 V)(0.040 s) = 0.00080 Wb for the winding. Divide by 200 × 0.0020 m² to get ΔB = +0.0020 T, or +2 mT.",
+            "One field rises 3 mT in 20 ms then falls 1 mT in 20 ms. Another rises 1 mT in 10 ms then 1 mT over the remaining 30 ms. Both have the required net change. The mean fixes neither the peak nor the starting field."
           ]
         },
         {
@@ -790,6 +908,21 @@
           ]
         },
         {
+          "title": "Identify a sealed coil from two decay traces",
+          "task": "A sealed coil contains an ideal inductance L in series with resistance r. In a closed discharge loop with external resistor R, current falls from 0.300 A to 1/e of its starting value in 5.00 ms with 12 Ω and 2.50 ms with 32 Ω. Treat both times as exact. Test r = 0 and infer L and r. Predict current and power for the coil alone at 5.00 V RMS and 60 rad/s. Steady sinusoidal readings are 0.501 A RMS and 2.01 W. Allow 1% of each prediction. Can a ±2% resistor guarantee a time constant at most 1.50 ms and at most 18 V across itself throughout discharge from 0.300 A?",
+          "targets": [
+            "ee-rl",
+            "ee-real-power"
+          ],
+          "checks": [
+            "The loop gives L di/dt + (R + r)i = 0, so τ = L/(R + r). With r = 0 the two tests would imply L = 0.005 × 12 = 0.060 H and L = 0.0025 × 32 = 0.080 H. One constant inductance cannot fit both.",
+            "Equate the two estimates including r. From 0.005(12 + r) = 0.0025(32 + r) obtain r = 8 Ω. Substitution gives L = 0.100 H from either trace.",
+            "With the external resistor absent, Z = 8 + j6 Ω has magnitude 10 Ω. The predicted current is 0.500 A RMS and mean power is 0.500² × 8 = 2.00 W. The readings differ by 0.2% and 0.5%. Both pass. The product 5 × 0.500 = 2.50 VA is apparent power.",
+            "For any actual R the timing limit requires 0.100/(R + 8) ≤ 0.00150, hence R ≥ 176/3 Ω. The positive current decreases throughout discharge, so the largest external voltage is 0.300R at the start. This requires R ≤ 60 Ω.",
+            "For nominal resistance R₀, the slowest unit requires 0.98R₀ ≥ 176/3 Ω. The largest initial voltage requires 1.02R₀ ≤ 60 Ω. The lower limit is about 59.86 Ω and the upper about 58.82 Ω. No such rating exists, although an exact 59 Ω resistor would pass."
+          ]
+        },
+        {
           "title": "Can every heater deliver 4 W?",
           "task": "An ideal 10 V RMS sinusoidal source at ω = 1000 rad/s drives a heater resistor R, an ideal coil and an ideal capacitor in series. In steady state every unit must deliver at least 4 W of mean power to R. Inductance ranges from 10 to 30 mH and capacitance varies by ±20% around C₀. All combinations are possible. The prototype specifies R = 10 Ω and C₀ = 50 µF.",
           "targets": [
@@ -856,6 +989,20 @@
             "H₂O has molar mass 2 × 1 + 16 = 18 g/mol. Its 36 g sample contains 2 mol of molecules, each with one oxygen atom.",
             "CO₂ has molar mass 12 + 2 × 16 = 44 g/mol. Its 44 g sample contains 1 mol of molecules, each with two oxygen atoms.",
             "Both samples contain 2 mol of oxygen atoms, weighing 2 × 16 = 32 g. The difference in sample masses comes from the other elements."
+          ]
+        },
+        {
+          "title": "Can mass loss reveal the chalk content?",
+          "task": "A paper model of chalk allows CaCO₃ and an unchanged filler in any proportion. Its only reaction is CaCO₃ → CaO + CO₂. All CO₂ leaves and everything else stays. Use Ca = 40, C = 12 and O = 16 g/mol.\n\nSample A falls from 250 g to 162 g when all its CaCO₃ reacts. Predict the final mass for 375 g of the same mixture under that assumption.\n\nSample B starts at 375 g but ends at 265 g. Bound its possible starting percentage of CaCO₃ by mass. A second record shows 20 g of CaCO₃ remained. Which assumptions failed?",
+          "targets": [
+            "chem-ratio"
+          ],
+          "checks": [
+            "The equation balances one Ca, one C and three O atoms on each side. Each mole of CaCO₃ weighs 100 g and gives 56 g of CaO plus 44 g of CO₂. Only those 44 g count as lost mass.",
+            "A lost 88 g, so 2 mol or 200 g of CaCO₃ reacted. Its starting percentage was 200/250 × 100 = 80%. At that percentage, 375 g contains 300 g of CaCO₃. Complete reaction would leave 375 − 3 × 44 = 243 g.",
+            "B lost 110 g, corresponding to 2.5 mol or 250 g of CaCO₃ consumed. The original amount could be any mass from 250 to 375 g, or 66⅔% to 100%. The remaining 125 g of the original sample could be split arbitrarily between filler and unchanged CaCO₃.",
+            "Two explanations fit the mass loss alone. Starting with 250 g of CaCO₃ allows complete reaction. Starting with A’s 80% would leave 300 − 250 = 50 g of CaCO₃ unchanged.",
+            "The extra record fixes the starting CaCO₃ at 250 + 20 = 270 g, or 72%. B had a different composition and reacted only partly. Check the final mass by adding 140 g of CaO, 20 g of CaCO₃ and 105 g of filler."
           ]
         },
         {
@@ -926,6 +1073,20 @@
           ]
         },
         {
+          "title": "Two surfaces, one misleading average",
+          "task": "Two skin patches on a model animal each have area 6. Their thicknesses are 1 and 2. A dissolved substance diffuses steadily across both with material factor 1. Its concentration stays at 5 inside. Outside readings are 3 and 7, with labels missing.\n\nPredict net movement using the outside average. Test both assignments against a log showing net entry of 6 units per minute. Keep the 7 in place. Which replacement for the 3 gives zero net entry? Describe what still crosses.",
+          "targets": [
+            "bio-exchange"
+          ],
+          "checks": [
+            "The outside average is (3 + 7) ÷ 2 = 5. Using that value at both patches predicts zero net movement and fails to explain the log.",
+            "Each patch has a concentration gap of 2. The thinner one transfers 6 × 2 ÷ 1 = 12 units per minute. The thicker one transfers 6 × 2 ÷ 2 = 6.",
+            "With 7 outside the thinner patch, 12 enter there and 6 leave through the thicker patch. Swapping the labels gives 12 leaving and 6 entering. Only the first assignment fits the recorded net entry.",
+            "Keep the inward rate of 12. Each unit of gap across the thicker patch transfers 6 ÷ 2 = 3 units per minute. Outward transfer of 12 requires a gap of 4, so the outside reading must be 5 − 4 = 1.",
+            "At balance, the thinner patch still carries 12 inward each minute and the thicker patch carries 12 outward. The rates cancel across the entire surface even though neither patch is in balance on its own."
+          ]
+        },
+        {
           "title": "A fish with a shrinking oxygen reserve",
           "task": "In a model fish, six gill folds each expose two faces of area 1. Barrier thickness is 3. Gill transfer capacity equals area × dissolved oxygen concentration gap ÷ thickness in model units per minute. Blood can carry 10 units per minute to the muscles. They use 9. Delivery reaches the lower capacity. A falling oxygen reserve triggers faster water flow, raising the gap from 2 to 3. Only delivery and muscle use affect the reserve.",
           "targets": [
@@ -993,6 +1154,20 @@
           ]
         },
         {
+          "title": "Put the heartbeat back in order",
+          "task": "An animation follows the ventricle pumping toward the lungs. Each stage has one still.\n\nFilling → pressure rising with both valves shut → ejection → pressure falling with both shut.\n\nAtrial pressure stays at 5 and outlet pressure at 18 in model units. Shuffled ventricular readings are A 3, B 9, C 21 and D 14. Exclude ties. Name both valves, predict their states and list possible orders starting with filling. The log shows falling pressure at D. Which order survives? Find the range of constant outlet pressures preserving all valve states.",
+          "targets": [
+            "anat-valves"
+          ],
+          "checks": [
+            "The right ventricle sends blood to the lungs. Blood enters from the right atrium through the tricuspid valve and leaves through the pulmonary valve into the pulmonary trunk.",
+            "At A, 5 exceeds 3, so the tricuspid valve opens. The pulmonary valve stays shut because 3 is below 18. At C, 21 exceeds both neighbouring pressures. The inlet shuts and the outlet opens.",
+            "Both 9 and 14 lie between 5 and 18, closing both valves. Either still can show pressure rising or falling. A → B → C → D and A → D → C → B both fit.",
+            "D shows falling pressure with both valves closed, so it follows ejection. The sequence must be A → B → C → D.",
+            "The pulmonary valve must stay shut even at 14 and open at 21. Any constant outlet pressure strictly between 14 and 21 works. The tricuspid valve depends only on the atrial and ventricular readings."
+          ]
+        },
+        {
           "title": "Can you trust this heart animation?",
           "task": "An unmirrored transverse chest section is viewed from the feet, front at the top. A star sits in the lung on page left. A linked animation tracks a marker from that lung back to the heart. Chamber X receives it, then chamber Y pumps it into vessel Z. Two frames show pressures in X, Y, Z in the same units. Frame A reads 9, 40, 78. Frame B reads 9, 92, 78.",
           "targets": [
@@ -1057,6 +1232,20 @@
             "All 30 flags have been checked, so PPV is fixed at 24/30 = 80%. Six flags are false positives.",
             "If all 270 unflagged records lack the feature, the screen detects all 24 cases. Sensitivity is 100%.",
             "If 24 of the unflagged records have the feature, only 24 of 48 cases were detected. Sensitivity is 50%. The same flag data support both answers. Specificity and prevalence also depend on the missing labels."
+          ]
+        },
+        {
+          "title": "Which timestamp detector leads?",
+          "task": "Two programs flag timestamps on fictional pulse charts. Records known to have timestamps give these counts.\n\nA flagged 9/10 clear and 12/30 faint timestamps.\nB flagged 24/30 clear and 3/10 faint timestamps.\n\nCompare sensitivity within each group, then pool the counts. Explain any reversal. Treat group rates as fixed. Which program wins on any common mix of timestamps? Now give each 20 clear, 20 faint and 60 unstamped charts. B falsely flags 4. How many false positives can A have at most while keeping a higher positive predictive value?",
+          "targets": [
+            "med-prediction"
+          ],
+          "checks": [
+            "On clear timestamps, sensitivity is 90% for A and 80% for B. On faint ones it is 40% for A and 30% for B. A leads by ten percentage points in each group.",
+            "Pooling gives A 21/40 = 52.5% and B 27/40 = 67.5%. B received 30 clear examples out of 40 while A received just 10. The easier examples carry more weight in B’s total.",
+            "Give both programs the same number of clear timestamps and the same number of faint ones. A finds ten more per hundred in each group. Adding those gains gives ten more per hundred overall for any shared mix.",
+            "With the new mix, A correctly flags 18 + 8 = 26 timestamps. B correctly flags 16 + 6 = 22. With four false positives, B has positive predictive value 22/26.",
+            "Four false positives give A 26/30, above 22/26. Five give 26/31, below 22/26 because 26 × 26 = 676 and 22 × 31 = 682. Each extra false positive lowers A’s fraction. The maximum is four."
           ]
         },
         {

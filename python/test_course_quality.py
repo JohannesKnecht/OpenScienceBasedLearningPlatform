@@ -115,7 +115,8 @@ class CourseQuality(unittest.TestCase):
         del tasks["program"]
         self.write("application.json", tasks)
         plans = self.read("challenges.json")
-        plans["electrical-engineering"]["challenges"].pop(-2)
+        tasks = plans["electrical-engineering"]["challenges"]
+        tasks[:] = [task for task in tasks if "ee-design" not in task["targets"]]
         self.write("challenges.json", plans)
         lessons = self.read("foundations.json")
         del lessons[0]["example"]["trace"]

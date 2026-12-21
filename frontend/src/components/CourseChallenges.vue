@@ -8,15 +8,18 @@ const props = defineProps<{ courseTitle: string; challenges: CourseChallenge[] }
 const { catalog } = useLearningWorkspace()
 const dialog = ref<HTMLDialogElement>()
 const heading = ref<HTMLHeadingElement>()
+const pickerButton = ref<HTMLButtonElement>()
+const choosing = ref(false)
 const titleId = useId()
 const index = ref(-1)
 const revealed = ref(false)
 const openParts = ref<boolean[]>([])
 const earned = ref<number[]>([])
 const finalIndex = computed(() => props.challenges.findIndex((item) => item.parts?.length))
-const practiceCount = computed(() =>
-  finalIndex.value < 0 ? props.challenges.length : finalIndex.value,
+const practice = computed(() =>
+  finalIndex.value < 0 ? props.challenges : props.challenges.slice(0, finalIndex.value),
 )
+const practiceCount = computed(() => practice.value.length)
 const task = computed(() => props.challenges[index.value])
 const related = computed(() =>
   task.value?.targets.flatMap((id) => {
@@ -31,7 +34,21 @@ watch(task, () => {
   earned.value = []
 })
 
+function togglePicker() {
+  choosing.value = !choosing.value
+  revealed.value = false
+  if (dialog.value) dialog.value.scrollTop = 0
+  pickerButton.value?.focus({ preventScroll: true })
+}
+
+function cancelPicker(event: Event) {
+  if (!choosing.value) return
+  event.preventDefault()
+  togglePicker()
+}
+
 async function select(position: number) {
+  choosing.value = false
   index.value = position
   await nextTick()
   if (!dialog.value?.open) dialog.value?.showModal()
@@ -92,8 +109,9 @@ async function select(position: number) {
   </div>
   <dialog
     ref="dialog"
-    :class="{ capstone: task?.parts?.length }"
+    :class="{ capstone: task?.parts?.length, practice: !task?.parts?.length && practiceCount > 1 }"
     :aria-labelledby="titleId"
+    @cancel="cancelPicker"
     @close="index = -1"
   >
     <template v-if="task">
@@ -104,7 +122,43 @@ async function select(position: number) {
             >{{ earned.length }} / {{ task.parts.length }}</output
           >
         </template>
-        <span v-else class="eyebrow">Self-check · {{ index + 1 }} of {{ practiceCount }}</span>
+        <button
+          v-else-if="practiceCount > 1"
+          ref="pickerButton"
+          type="button"
+          class="picker-button"
+          :aria-expanded="choosing"
+          :aria-label="`Choose a challenge, self-check ${index + 1} of ${practiceCount}`"
+          @click="togglePicker"
+        >
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          >
+            <path d="M2 4h1m3 0h10M2 9h1m3 0h10M2 14h1m3 0h10" />
+          </svg>
+          Self-check · {{ index + 1 }} of {{ practiceCount }}
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m3 6 5 5 5-5" />
+          </svg>
+        </button>
+        <span v-else class="eyebrow">Self-check · 1 of 1</span>
         <button
           type="button"
           class="ui-button close"
@@ -124,9 +178,23 @@ async function select(position: number) {
           </svg>
         </button>
       </header>
-      <h2 tabindex="-1" ref="heading" :id="titleId">{{ task.title }}</h2>
-      <p class="task"><StudyText :text="task.task" /></p>
-      <template v-if="task.parts?.length">
+      <h2 tabindex="-1" ref="heading" :id="titleId">
+        {{ choosing ? 'Choose a challenge' : task.title }}
+      </h2>
+      <p v-if="!choosing" class="task"><StudyText :text="task.task" /></p>
+      <ul v-if="choosing" class="picker-list" aria-label="Practice challenges">
+        <li v-for="(item, position) in practice" :key="position">
+          <button
+            type="button"
+            :aria-current="position === index ? 'true' : undefined"
+            @click="select(position)"
+          >
+            <span>{{ position + 1 }}</span>
+            <StudyText :text="item.title" />
+          </button>
+        </li>
+      </ul>
+      <template v-else-if="task.parts?.length">
         <p class="tip muted">
           Solve each part before checking your reasoning. This self-check is ungraded and resets on
           close.
@@ -187,7 +255,7 @@ async function select(position: number) {
           <li v-for="(check, i) in task.checks" :key="i"><StudyText :text="check" /></li>
         </ol>
       </template>
-      <div class="related" v-if="related?.length">
+      <div class="related" v-if="!choosing && related?.length">
         <h3>Related skills</h3>
         <RouterLink
           v-for="lesson in related"
@@ -201,7 +269,7 @@ async function select(position: number) {
       <footer v-if="task.parts?.length">
         <button type="button" class="ui-button" @click="dialog?.close()">Close</button>
       </footer>
-      <footer v-else-if="practiceCount > 1">
+      <footer v-else-if="!choosing && practiceCount > 1">
         <button type="button" class="ui-button" :disabled="index === 0" @click="select(index - 1)">
           Previous
         </button>
@@ -294,6 +362,9 @@ dialog {
 dialog::backdrop {
   background: #102e2766;
 }
+:global(body:has(dialog.practice[open])) {
+  overflow: hidden;
+}
 header,
 footer {
   display: flex;
@@ -308,9 +379,13 @@ footer {
 }
 dialog.capstone {
   width: min(41rem, 94vw);
+}
+dialog.capstone,
+dialog.practice {
   padding-top: 0;
   scroll-padding-top: 78px;
 }
+.practice header,
 .capstone header {
   position: sticky;
   top: 0;
@@ -322,6 +397,75 @@ dialog.capstone {
 }
 .capstone header .eyebrow {
   color: #774807;
+}
+.practice header {
+  flex-wrap: nowrap;
+}
+.practice .close {
+  flex: none;
+}
+.picker-button,
+.picker-list button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  text-align: left;
+  background: transparent;
+  color: var(--color-heading);
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.picker-button {
+  background: #e2f5eb;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: var(--color-accent);
+}
+@media (max-width: 360px) {
+  .picker-button {
+    font-size: 13px;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+}
+.picker-button[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.picker-button:hover {
+  background: #d3efdf;
+}
+.picker-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+}
+.picker-list button {
+  width: 100%;
+  padding: 11px 12px;
+  background: var(--color-surface-subtle);
+}
+.picker-list button > span:first-child {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: 13px;
+}
+.picker-list button:hover,
+.picker-list button[aria-current] {
+  background: #e2f5eb;
+}
+.picker-list button[aria-current] > span:first-child {
+  background: var(--color-accent);
+  color: white;
 }
 output {
   margin-right: auto;

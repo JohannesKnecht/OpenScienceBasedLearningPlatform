@@ -100,6 +100,7 @@ it('separates the final problem from practice and reveals only requested solutio
   await dialog.get('footer .primary').trigger('click')
   await view.get('.final-link').trigger('click')
   expect(dialog.get('h2').text()).toBe(exam.title)
+  expect(dialog.find('.picker-button').exists()).toBe(false)
   expect(dialog.text()).toContain('ungraded')
   expect(dialog.findAll('section')).toHaveLength(4)
   expect(dialog.find('input').exists()).toBe(false)
@@ -122,6 +123,74 @@ it('separates the final problem from practice and reveals only requested solutio
   expect(dialog.find('code').exists()).toBe(false)
   expect(dialog.text()).toContain('A wire could be loose.')
   expect(save).not.toHaveBeenCalled()
+  view.unmount()
+})
+
+it('jumps to any practice title without exposing checks or the final problem', async () => {
+  const investigations = Array.from({ length: 13 }, (_, index) => ({
+    title: `Investigation ${index + 1}`,
+    task: `Investigate case ${index + 1}.`,
+    checks: [`Solution to case ${index + 1}.`],
+    targets: ['first-print'],
+  }))
+  const { view, dialog, element, save } = await mountChallenges([
+    ...practice,
+    ...investigations,
+    exam,
+  ])
+  await view.get('.challenge-link').trigger('click')
+  await dialog.get('.reveal').trigger('click')
+  const picker = dialog.get('.picker-button')
+  expect(picker.attributes('aria-expanded')).toBe('false')
+  await picker.trigger('click')
+  expect(picker.attributes('aria-expanded')).toBe('true')
+  const choices = dialog.findAll('.picker-list button')
+  expect(choices).toHaveLength(15)
+  expect(choices[0]!.attributes('aria-current')).toBe('true')
+  expect(dialog.text()).not.toContain(exam.title)
+  expect(dialog.text()).not.toContain('The last instruction')
+  expect(dialog.text()).not.toContain('Investigate case')
+  expect(dialog.text()).not.toContain('Solution to case')
+  expect(dialog.find('footer').exists()).toBe(false)
+
+  element.scrollTop = 500
+  await choices[14]!.trigger('click')
+  expect(element.scrollTop).toBe(0)
+  expect(picker.attributes('aria-expanded')).toBe('false')
+  expect(dialog.get('h2').text()).toBe('Investigation 13')
+  expect(dialog.get('.task').text()).toBe('Investigate case 13.')
+  expect(dialog.get('.reveal').attributes('aria-expanded')).toBe('false')
+  expect(dialog.get('footer .primary').text()).toBe('Close')
+  await picker.trigger('click')
+  expect(dialog.get('.picker-list [aria-current]').text()).toContain('Investigation 13')
+  await dialog.get('.picker-list button').trigger('click')
+  expect(dialog.get('h2').text()).toBe(practice[0]!.title)
+  expect(dialog.text()).not.toContain('The last instruction')
+  expect(save).not.toHaveBeenCalled()
+  view.unmount()
+})
+
+it('dismisses the picker on cancel and keeps the existing challenge open', async () => {
+  const { view, dialog, element } = await mountChallenges(practice)
+  await view.get('.challenge-link').trigger('click')
+  await dialog.get('.picker-button').trigger('click')
+  const cancel = new Event('cancel', { cancelable: true })
+  element.dispatchEvent(cancel)
+  expect(cancel.defaultPrevented).toBe(true)
+  await view.vm.$nextTick()
+  expect(dialog.get('h2').text()).toBe(practice[0]!.title)
+  expect(dialog.find('.picker-list').exists()).toBe(false)
+  expect(element.open).toBe(true)
+  expect(element.dispatchEvent(new Event('cancel', { cancelable: true }))).toBe(true)
+  view.unmount()
+})
+
+it('omits the picker if only one practice challenge exists', async () => {
+  const { view, dialog } = await mountChallenges([practice[0]!, exam])
+  await view.get('.challenge-link').trigger('click')
+  expect(dialog.text()).toContain('Self-check · 1 of 1')
+  expect(dialog.find('.picker-button').exists()).toBe(false)
+  expect(dialog.find('footer').exists()).toBe(false)
   view.unmount()
 })
 
