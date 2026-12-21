@@ -2,16 +2,16 @@
 
 The [public website](../frontend/src/public/options.ts) and external apps use the same workspace API. OSBLP provides the study session, graph, review scheduling and content compiler. Your application supplies course data, branding and storage. It can add authentication and database synchronization.
 
-## Install version 0.4.2
+## Install version 0.4.3
 
-The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.4.2** with the Python compiler **0.4.2**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
+The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.4.3** with the Python compiler **0.4.3**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.2/osblp_core-0.4.2-py3-none-any.whl"
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.2/osblp-workspace-0.4.2.tgz"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.3/osblp_core-0.4.3-py3-none-any.whl"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.3/osblp-workspace-0.4.3.tgz"
 ```
 
-The 0.4.2 release adds school grades and supports teaching dependencies that cross between courses in both directions. The combined lesson graph must be acyclic. The compiler emits lessons in prerequisite order while the course reader retains the authored section order. The optional `grades` mapping on `field-school` assigns each shared course an integer from 0 (kindergarten) through 12. When extending a program that already declares `semesters`, assign a term to each new course in its `courseIds` array. The compiler checks the complete plan. Older manifests without this field remain valid.
+Version 0.4.3 expands the Machine Learning and Artificial Intelligence courses. Lessons in two courses can depend on one another’s earlier material. The combined lesson graph must be acyclic. The compiler emits lessons in prerequisite order while the course reader retains the authored section order. The optional `grades` mapping on `field-school` assigns each shared course an integer from 0 (kindergarten) through 12. When extending a program that already declares `semesters`, assign a term to each new course in its `courseIds` array. The compiler checks the complete plan. Older manifests without this field remain valid.
 
 ## Mount an independent course
 

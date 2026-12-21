@@ -1,0 +1,1006 @@
+[
+  {
+    "id": "ai-domains",
+    "title": "A schedule as a constraint problem",
+    "shortTitle": "Constraint models",
+    "objective": "Build a finite model of allowed choices and distinguish a locally legal choice from a full solution.",
+    "prerequisites": [
+      "ai-state",
+      "disc-counting"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Constraint satisfaction problem",
+      "url": "https://en.wikipedia.org/wiki/Constraint_satisfaction_problem"
+    },
+    "definitions": [
+      {
+        "term": "Decision variable",
+        "meaning": "A named choice whose value the solver, the procedure looking for an answer, must determine.",
+        "question": "What does one decision variable stand for?",
+        "answer": "One choice to be made."
+      },
+      {
+        "term": "Finite domain",
+        "meaning": "The finite set of values available to one variable before checking its relationships to other choices.",
+        "question": "What does a variable’s finite domain list?",
+        "answer": "Its possible values."
+      },
+      {
+        "term": "Constraint",
+        "meaning": "A rule specifying allowed combinations of values for a group of variables.",
+        "question": "What does a constraint rule out?",
+        "answer": "Combinations of values that break its rule."
+      },
+      {
+        "term": "Scope",
+        "meaning": "The set of variables mentioned by a constraint.",
+        "question": "Which variables belong to a constraint’s scope?",
+        "answer": "Exactly the variables the rule relates."
+      },
+      {
+        "term": "Partial assignment",
+        "meaning": "A choice of values for some variables, leaving others undecided.",
+        "question": "When can a rule be tested directly on a partial assignment?",
+        "answer": "When all variables in its scope have values."
+      },
+      {
+        "term": "Constraint satisfaction problem",
+        "meaning": "A collection of variables with domains and constraints, often abbreviated CSP.",
+        "question": "What counts as a solution of a finite CSP?",
+        "answer": "A value in each domain satisfying every constraint."
+      }
+    ],
+    "introduction": "Three talks need rooms. The clocks and rooms are fixed, but many schedules give exactly the same experience. How can we search for any valid schedule without ranking all of them?",
+    "explanation": [
+      "Give each talk a variable. Let $A$ and $B$ be the rooms of two talks at noon. Each has domain $\\{1,2\\}$, meaning either room is possible. A later talk $C$ needs equipment found only in room 2. Its domain is the one-element set $\\{2\\}$.",
+      "Two talks at noon cannot share. Write $A\\ne B$, read “A differs from B”. Its scope is $\\{A,B\\}$. Reusing a room later is allowed. Requiring all three rooms to differ would silently change the problem.",
+      "Before checking rules, the product rule counts $2\\times2\\times1=4$ complete choices. Testing the one rule leaves two solutions, $(1,2,2)$ and $(2,1,2)$ in the order $A,B,C$. A solver may stop at either one when the question asks only for a valid schedule.",
+      "Reject a partial assignment as soon as it breaks a rule whose choices are all fixed. Filling the remaining slots cannot repair that rule. A partial assignment with no such violation may still have no way to finish."
+    ],
+    "example": {
+      "prompt": "A printer runs one job per time slot. Jobs A and B may each use slot 1 or 2. Job C may use 2 or 3. No two jobs may share a slot. Is choosing C in slot 2 safe?",
+      "steps": [
+        "Each of the three jobs has two options. The product counts eight choices, including clashes.",
+        "Each other job must avoid 2. Both would need the only remaining slot, so a legal choice for C alone cannot be completed.",
+        "A can take either 1 or 2. B must take the other. The failed choice of C rules out all other schedules."
+      ],
+      "trace": [
+        {
+          "instruction": "Count the complete choices before enforcing the sharing rule.",
+          "label": "raw choices",
+          "result": "8",
+          "alternative": "6"
+        },
+        {
+          "instruction": "Reserve slot 2 for C. Find the slots left for A and B.",
+          "label": "available to both",
+          "result": "Only 1",
+          "alternative": "1 and 2"
+        },
+        {
+          "instruction": "Move C to slot 3. Assign A and B the remaining slots.",
+          "label": "valid schedules",
+          "result": "2",
+          "alternative": "4"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Three variables have domains of sizes 2, 3 and 4. How many complete assignments are there before enforcing any rules?",
+        "choices": [
+          "24",
+          "9",
+          "12"
+        ],
+        "explanation": "Each of two first choices admits three second choices and four third choices before any combination is removed."
+      },
+      {
+        "prompt": "Which assignment breaks $P<Q$ but keeps $Q\\ne R$?",
+        "choices": [
+          "$(P,Q,R)=(2,2,1)$",
+          "$(1,2,2)$",
+          "$(1,3,2)$"
+        ],
+        "explanation": "Equal first entries violate strict order. The middle and last entries must still differ."
+      },
+      {
+        "prompt": "A and B use different colours from red and blue. C must match B. Which constraint was accidentally added if a solver returns no solutions?",
+        "choices": [
+          "C must differ from B.",
+          "C must differ from A.",
+          "A may use blue."
+        ],
+        "explanation": "Requiring both equality and difference for the same pair rules out every choice. C differing from A already follows."
+      }
+    ],
+    "review": {
+      "prompt": "Four jobs require distinct slots. Three can each use only slot 1 or 2. The fourth can use 3 or 4. How many schedules work?",
+      "choices": [
+        "None",
+        "Two",
+        "Four"
+      ],
+      "explanation": "Three jobs compete for two places. Changing the fourth job cannot create another place for them."
+    },
+    "diagnostic": {
+      "prompt": "A rule says $X+Y=Z$. The solver has $X=2$ and $Z=5$, while $Y$ ranges over $\\{2,3\\}$. Which choice completes the rule?",
+      "choices": [
+        "$Y=3$",
+        "$Y=2$",
+        "Both values"
+      ],
+      "explanation": "Only 3 added to 2 reaches the required 5."
+    }
+  },
+  {
+    "id": "ai-support",
+    "title": "Which choices still have support?",
+    "shortTitle": "Arc consistency",
+    "objective": "Revise both directions of a two-variable rule and identify when local checks miss a global conflict.",
+    "prerequisites": [
+      "ai-domains"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Arc consistency",
+      "url": "https://en.wikipedia.org/wiki/Arc_consistency"
+    },
+    "definitions": [
+      {
+        "term": "Binary constraint",
+        "meaning": "A constraint relating two variables.",
+        "question": "How many variables does a binary constraint relate?",
+        "answer": "Two."
+      },
+      {
+        "term": "Support value",
+        "meaning": "For a chosen value of one variable, a value in the other variable’s current domain that satisfies their rule together.",
+        "question": "What must a support value satisfy?",
+        "answer": "The binary rule together with the proposed value."
+      },
+      {
+        "term": "Directed arc",
+        "meaning": "An ordered pair of linked variables. An arc from X to Y asks which values of X have support in Y.",
+        "question": "Which domain can shrink while revising the arc from X to Y?",
+        "answer": "The domain of X."
+      },
+      {
+        "term": "Arc consistency",
+        "meaning": "For each two-variable rule, every remaining value on either side has support on the other side.",
+        "question": "What local guarantee does arc consistency give a remaining value?",
+        "answer": "It has support for each binary rule that mentions its variable."
+      }
+    ],
+    "introduction": "Three tasks must finish in order. Even before picking a time for any task, can we cross out times that cannot possibly work?",
+    "explanation": [
+      "Two variables joined by a binary constraint are neighbours. For $X<Y$, suppose $X$ can be 1, 2 or 3 and $Y$ can be 2 or 3. Revise $X\\to Y$ by asking for a larger $Y$ for each $X$. A choice of 3 fails. The value 2 stays because 3 supports it. A single supporting partner is enough.",
+      "For $Y\\to X$ keep the same inequality. Test each $Y$ against a smaller $X$. The arrow tells you which list to edit. It does not reverse the rule. Both 2 and 3 survive because 1 works with either.",
+      "When a list shrinks, revisit rules using that list for support. Stop when a full pass removes nothing. Each actual removal shortens a finite list, so this process ends. A removed value belonged to no solution among the previous choices because its required partner was missing.",
+      "An empty domain proves failure. Nonempty lists can still hide a conflict. Three variables taking two colours with each pair different pass every arc check. Each colour has the other colour as a partner, yet the three variables cannot all differ."
+    ],
+    "example": {
+      "prompt": "A, B and C each start with 1, 2 or 3. The rules are A less than B and B less than C. Revise A toward B first and B toward C next. Then finish all checks.",
+      "steps": [
+        "The choice A equal to 2 has support in B equal to 3 at this point. Only 3 lacks a larger B.",
+        "B equal to 3 loses support. That was the last supporting partner for A equal to 2, so the first check must run again.",
+        "A now needs to be 1. B needs a smaller A and a larger C, leaving only 2. Only C equal to 3 supports that B and has a smaller partner."
+      ],
+      "trace": [
+        {
+          "instruction": "Cross out values of A with no larger B.",
+          "label": "A after the first check",
+          "result": "1 and 2",
+          "alternative": "Only 1"
+        },
+        {
+          "instruction": "Look for a larger C for each B.",
+          "label": "B after checking C",
+          "result": "1 and 2",
+          "alternative": "2 and 3"
+        },
+        {
+          "instruction": "Redo both rules in both directions until no list changes.",
+          "label": "remaining triple",
+          "result": "(1, 2, 3)",
+          "alternative": "(1, 1, 2)"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $X+Y=6$, $X$ has $\\{1,2,4\\}$ and $Y$ has $\\{1,2,3\\}$. Which X survives a check against Y?",
+        "choices": [
+          "Only 4",
+          "Only 2",
+          "2 and 4"
+        ],
+        "explanation": "The required partners of 1, 2 and 4 are 5, 4 and 2. Only the last partner occurs in Y."
+      },
+      {
+        "prompt": "For $P<Q$, $P$ has $\\{2,4\\}$ and $Q$ has $\\{1,3,5\\}$. Revise Q toward P. What remains for Q?",
+        "choices": [
+          "3 and 5",
+          "Only 5",
+          "1 and 3"
+        ],
+        "explanation": "Both 3 and 5 have a smaller P, namely 2. No P is smaller than 1."
+      },
+      {
+        "prompt": "The only partner for a value of A has just vanished from B. Which check can now remove that A value?",
+        "choices": [
+          "A toward B",
+          "B toward A",
+          "A check of two unrelated variables"
+        ],
+        "explanation": "To remove a value of A, revise the list of A against the newly reduced partner list."
+      }
+    ],
+    "review": {
+      "prompt": "Four variables form a loop. Each neighbour pair must differ and each variable has red and blue. One more rule makes the first and third variables differ. What do complete arc checks find?",
+      "choices": [
+        "All colours survive but no solution exists.",
+        "A domain necessarily empties.",
+        "Every surviving colour extends to a solution."
+      ],
+      "explanation": "The first three variables form a triangle of differences. Each separate rule allows the other colour, but two colours cannot fill the triangle."
+    },
+    "diagnostic": {
+      "prompt": "After revising every arc, one domain is empty. What follows if every removal lacked a required partner?",
+      "choices": [
+        "There is no complete solution.",
+        "Only the order of checks failed.",
+        "A solution might skip that variable."
+      ],
+      "explanation": "Every variable needs a value. Removing only impossible values cannot destroy a genuine solution."
+    }
+  },
+  {
+    "id": "ai-backtrack",
+    "title": "Undo a failed branch without losing solutions",
+    "shortTitle": "Backtracking",
+    "objective": "Trace backtracking with forward checking and restore only the choices removed below a decision.",
+    "prerequisites": [
+      "ai-support"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Backtracking",
+      "url": "https://en.wikipedia.org/wiki/Backtracking"
+    },
+    "definitions": [
+      {
+        "term": "Search branch",
+        "meaning": "The assignments reached by fixing one choice and extending it.",
+        "question": "What choice do all assignments below one search branch share?",
+        "answer": "The decision that started that branch."
+      },
+      {
+        "term": "Backtracking",
+        "meaning": "Search that extends one partial assignment until it succeeds or fails, then returns to try alternatives.",
+        "question": "Where does backtracking resume after a failed choice?",
+        "answer": "At the latest decision with an untried alternative."
+      },
+      {
+        "term": "Forward checking",
+        "meaning": "After assigning a variable, remove incompatible values from directly linked unassigned variables.",
+        "question": "Which variables does forward checking inspect after a decision?",
+        "answer": "Unassigned neighbours of the chosen variable."
+      },
+      {
+        "term": "Trail",
+        "meaning": "A record of which values were removed and at which decision, used to undo local changes.",
+        "question": "What must a search trail record for each removal?",
+        "answer": "The removed choice and the decision responsible."
+      }
+    ],
+    "introduction": "A search tries a red badge first. The choice leaves no legal badge for the last person. If the solver keeps the shortened lists when trying blue, can it miss a valid solution?",
+    "explanation": [
+      "A branch begins by fixing one variable. Check the rules it shares with already fixed variables. Then use forward checking on its unassigned neighbours. If any list becomes empty, this branch cannot finish. If all variables have values, test every rule before accepting.",
+      "Unlike repeatedly revising every arc, forward checking can leave a conflict between two unassigned neighbours untouched. It waits until one is chosen. Looking ahead less can save work on easy branches and postpone failure on hard ones.",
+      "Before each decision, mark a place on the trail. Record each value you actually remove. On failure undo removals back to that mark, then unset the decision. Earlier decisions still apply, so restoring every original domain would also be a mistake.",
+      "On finite lists, trying every remaining option eventually ends. A genuine solution has a matching choice at each step. Forward checking cannot remove that choice while the earlier decisions still match the solution. Correct restoration keeps it available on return."
+    ],
+    "example": {
+      "prompt": "A and B each allow 1 or 2. C allows 1 or 3. Require A equal to B, B different from C and A less than C. Try A equal to 1, then choose B. Next try A equal to 2 to find another solution.",
+      "steps": [
+        "Equality forces B to 1. Strict order removes 1 from C. The last rule permits 1 and 3, giving a first solution.",
+        "Both reductions came from the first A decision. Failing to restore 2 for B would wrongly make the next branch impossible.",
+        "The restored 2 now matches A. C still has to be larger, so the valid second assignment is 2, 2, 3."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply the two rules touching A after the first choice.",
+          "label": "B and C lists",
+          "result": "B only 1, C only 3",
+          "alternative": "B only 1, C only 1"
+        },
+        {
+          "instruction": "Return to the point just before choosing A.",
+          "label": "values restored",
+          "result": "2 for B and 1 for C",
+          "alternative": "Only 1 for C"
+        },
+        {
+          "instruction": "Choose A equal to 2 and check all rules again.",
+          "label": "other solution",
+          "result": "(2, 2, 3)",
+          "alternative": "No other solution"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A choice forces two neighbours to red. The neighbours must differ. What can forward checking alone report before either neighbour is assigned?",
+        "choices": [
+          "Both lists still contain red.",
+          "Both lists must already be empty.",
+          "The assignment is a solution."
+        ],
+        "explanation": "The neighbours’ mutual rule has no assigned end yet. Revising that rule as an arc would expose the failure sooner."
+      },
+      {
+        "prompt": "An early choice removes blue from X. A later one removes green from X. Only the later choice is undone. What returns?",
+        "choices": [
+          "Green alone",
+          "Blue and green",
+          "Blue alone"
+        ],
+        "explanation": "The earlier restriction remains in force until the search returns past it."
+      },
+      {
+        "prompt": "A valid complete assignment is found. The request asks for every solution. What must the search do next?",
+        "choices": [
+          "Return to untried alternatives.",
+          "Stop at this assignment.",
+          "Permanently remove every used value."
+        ],
+        "explanation": "Other solutions may share many values. Resume at the latest decision with unexplored choices."
+      }
+    ],
+    "review": {
+      "prompt": "P, Q and R allow 1 or 2. P equals Q, Q equals R and P differs from R. After P is set to 1, when does ordinary forward checking first force an empty list?",
+      "choices": [
+        "After either Q or R is assigned",
+        "Immediately after assigning P",
+        "Only after recording a solution"
+      ],
+      "explanation": "P leaves Q only 1 and R only 2. Assigning either forces the other to match and removes its only remaining value."
+    },
+    "diagnostic": {
+      "prompt": "A solver tries every value but never restores a neighbour’s deleted choices on return. Which guarantee is lost?",
+      "choices": [
+        "Finding a solution whenever one exists",
+        "Termination on finite lists",
+        "Checking a proposed full assignment"
+      ],
+      "explanation": "A value impossible under one decision may be necessary under a later alternative. The lists only shrink, so the finite search can still stop."
+    }
+  },
+  {
+    "id": "ai-order",
+    "title": "Choose the next variable and value",
+    "shortTitle": "Search order",
+    "objective": "Rank variables by remaining choices and values by the options they remove, then test the limits of each rule.",
+    "prerequisites": [
+      "ai-backtrack"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Look-ahead (backtracking)",
+      "url": "https://en.wikipedia.org/wiki/Look-ahead_(backtracking)"
+    },
+    "definitions": [
+      {
+        "term": "Minimum remaining values",
+        "meaning": "A variable order that chooses an unassigned variable with the fewest options still available, abbreviated MRV.",
+        "question": "Which domain size does MRV use to rank a variable?",
+        "answer": "Its current remaining size."
+      },
+      {
+        "term": "Degree tie-break",
+        "meaning": "Among equally restricted variables, choose one linked to the most other unassigned variables.",
+        "question": "Which neighbours count in the degree tie-break?",
+        "answer": "Distinct unassigned neighbours."
+      },
+      {
+        "term": "Least constraining value",
+        "meaning": "A value that rules out the fewest options in neighbouring domains under the chosen check.",
+        "question": "What does the least constraining value rule try to minimise here?",
+        "answer": "The number of immediate neighbour options removed."
+      }
+    ],
+    "introduction": "If a timetable has one very crowded hour, which class should get a room first? Once that class is chosen, which room should the solver try?",
+    "explanation": [
+      "Separate two questions. Choosing a variable decides where the next split in the search happens. A variable with only one option cannot start many branches. If that option fails, the whole current branch fails immediately. Recount options after each decision.",
+      "For equal counts, prefer the variable touching more unassigned neighbours. Checking it now may expose more conflicts. Count neighbours once each even if several rules link the same pair.",
+      "Choosing a value decides which branch comes first. Temporarily try each value, count the distinct neighbour choices that forward checking removes, then undo the trial. A smaller count leaves more choices nearby. It can still hide a conflict farther away.",
+      "These ordering rules change the work before an answer. They do not prove an assignment impossible. Keeping every alternative for later preserves the set of solutions."
+    ],
+    "example": {
+      "prompt": "Jobs P, Q, R and S have available times P {1, 2}, Q {1, 3}, R {1, 3, 4} and S {1, 2, 4}. P must differ from Q, R and S. Q must differ from R. Use MRV, then the degree tie-break, then the least constraining value.",
+      "steps": [
+        "Both have two options. The other jobs have three each.",
+        "P touches Q, R and S. Q touches P and R. The larger count is three.",
+        "The value 1 disappears from all three neighbouring lists. The value 2 disappears only from S. Trying 2 costs one choice rather than three."
+      ],
+      "trace": [
+        {
+          "instruction": "Count current options before inspecting neighbours.",
+          "label": "fewest options",
+          "result": "P and Q",
+          "alternative": "P alone"
+        },
+        {
+          "instruction": "Count distinct unassigned neighbours for the tied jobs.",
+          "label": "chosen variable",
+          "result": "P",
+          "alternative": "Q"
+        },
+        {
+          "instruction": "Compare the immediate removals for P equal to 1 and P equal to 2.",
+          "label": "first value",
+          "result": "2",
+          "alternative": "1"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "X began with eight values and has one left. Y began with two and still has two. Which comes first by MRV?",
+        "choices": [
+          "X",
+          "Y",
+          "They tie."
+        ],
+        "explanation": "The initial sizes have no role once the lists have changed."
+      },
+      {
+        "prompt": "A and B tie on remaining choices. A touches two fixed and one free variable. B touches two free variables. Who wins the degree tie-break?",
+        "choices": [
+          "B",
+          "A",
+          "They tie."
+        ],
+        "explanation": "Only links to distinct unassigned variables are counted. The scores are one and two."
+      },
+      {
+        "prompt": "A proposed value removes the same neighbour choice under two rules and one different choice under a third. What is its removal score?",
+        "choices": [
+          "2",
+          "3",
+          "1"
+        ],
+        "explanation": "Count the distinct values removed, each together with the variable whose list it left."
+      }
+    ],
+    "review": {
+      "prompt": "A has options red and blue. It must differ from B with blue or green and C with blue or red. Which value for A leaves the most neighbour choices?",
+      "choices": [
+        "Red",
+        "Blue",
+        "They tie."
+      ],
+      "explanation": "Red removes one choice from C. Blue removes one from each, leaving fewer options in total."
+    },
+    "diagnostic": {
+      "prompt": "A solver discards every value except the one with the fewest immediate removals. Why can it miss the only solution?",
+      "choices": [
+        "The favoured branch can fail later.",
+        "Few removals prove the branch impossible.",
+        "Every value has the same next state."
+      ],
+      "explanation": "Immediate counts do not test all future combinations. A different first choice can be essential."
+    }
+  },
+  {
+    "id": "ai-rules",
+    "title": "What does a rule really imply?",
+    "shortTitle": "Facts and rules",
+    "objective": "Apply definite rules to known facts and use a possible interpretation to disprove an unsupported conclusion.",
+    "prerequisites": [
+      "ai-state",
+      "disc-implication",
+      "disc-sets"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Horn clause",
+      "url": "https://en.wikipedia.org/wiki/Horn_clause"
+    },
+    "definitions": [
+      {
+        "term": "Atom",
+        "meaning": "A single named statement treated as a whole, such as Ready. An atom may be true or false.",
+        "question": "What does a single atom represent in a rule?",
+        "answer": "One statement with a truth value."
+      },
+      {
+        "term": "Given fact",
+        "meaning": "An atom supplied as true at the start of reasoning.",
+        "question": "What truth value is required of every given fact?",
+        "answer": "True."
+      },
+      {
+        "term": "Definite rule",
+        "meaning": "An implication with a conjunction of zero or more atoms as its premise and one atom as its conclusion. A rule with no conditions supplies a fact.",
+        "question": "How many atoms may a definite rule conclude at once?",
+        "answer": "One."
+      },
+      {
+        "term": "Interpretation",
+        "meaning": "A choice of true or false for every atom. An interpretation satisfying every fact and rule is a model of them.",
+        "question": "When is an interpretation a model of a collection of facts and rules?",
+        "answer": "When all the facts and rules are true in it."
+      },
+      {
+        "term": "Entailment",
+        "meaning": "A claim follows by entailment when it is true in every model of the given information.",
+        "question": "What single example refutes an entailment claim?",
+        "answer": "A model in which the claimed conclusion is false."
+      },
+      {
+        "term": "Rule body",
+        "meaning": "The conditions on the left of the arrow that must all hold before the rule applies.",
+        "question": "Which part of a rule lists the conditions to check?",
+        "answer": "The body."
+      },
+      {
+        "term": "Rule head",
+        "meaning": "The conclusion on the right of a rule arrow.",
+        "question": "What does the head of a definite rule state?",
+        "answer": "The single conclusion."
+      }
+    ],
+    "introduction": "A park notice says that a valid ticket and an open gate guarantee entry. You saw someone enter. Must the person have had a valid ticket?",
+    "explanation": [
+      "Write $T$ for a valid ticket, $G$ for an open gate and $E$ for entry. The rule is $(T\\land G)\\to E$. Read it as “if both T and G, then E”. The left side is called the body of the rule. The single conclusion is its head.",
+      "An inference obtains a conclusion by applying a rule to facts. When both $T$ and $G$ are established, any model must also make $E$ true. Otherwise the rule itself would be false. Having just one condition is insufficient.",
+      "Seeing $E$ does not force $T$. To show why, make $E$ and $G$ true and $T$ false. This is a model of the observation and the rule. The rule gives one sufficient route to entry and never says that route is necessary.",
+      "Keep unknown separate from false. If some models support a claim and others reject it, neither side follows from the information. Treating every unlisted fact as false would add an extra assumption."
+    ],
+    "example": {
+      "prompt": "A display lights (L) if a button is pressed (B) and power is available (P). A test flag (F) also guarantees L. The only facts are P and F. Is B required?",
+      "steps": [
+        "Every permitted interpretation has F true. It must therefore have L true, even without any button evidence.",
+        "With B false its body is false, so it imposes no further condition. The second rule is satisfied because L is true.",
+        "Both interpretations satisfy both rules and all facts. The button may or may not have been pressed."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply the rule with F alone in its body.",
+          "label": "forced conclusion",
+          "result": "L",
+          "alternative": "B"
+        },
+        {
+          "instruction": "Keep P, F and L true. Set B false.",
+          "label": "first rule satisfied?",
+          "result": "Yes",
+          "alternative": "No"
+        },
+        {
+          "instruction": "Try the same interpretation with B true.",
+          "label": "status of B",
+          "result": "Undetermined",
+          "alternative": "Forced false"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Facts $A,C$. Rules $(A\\land B)\\to D$ and $C\\to B$. What becomes available first from a rule?",
+        "choices": [
+          "B",
+          "D",
+          "Neither"
+        ],
+        "explanation": "C alone meets the second rule. Only after adding B can the first body be met."
+      },
+      {
+        "prompt": "Which assignment violates $(X\\land Y)\\to Z$?",
+        "choices": [
+          "X and Y true, Z false",
+          "X true, Y and Z false",
+          "Only Z true"
+        ],
+        "explanation": "An implication fails exactly when its entire premise is true and its conclusion is false."
+      },
+      {
+        "prompt": "Given $R\\to S$ and the fact S, which interpretation refutes the claim that R must be true?",
+        "choices": [
+          "R false and S true",
+          "R true and S true",
+          "R true and S false"
+        ],
+        "explanation": "Setting R false and S true satisfies S and the rule while making R false. Setting S false violates the given fact."
+      }
+    ],
+    "review": {
+      "prompt": "Facts $D,E$. Rules $D\\to F$, $(E\\land F)\\to H$ and $K\\to H$. Which statement follows?",
+      "choices": [
+        "H must be true.",
+        "K must be true.",
+        "F can be false."
+      ],
+      "explanation": "D forces F. E and F force H. K can remain false because H alone cannot establish K."
+    },
+    "diagnostic": {
+      "prompt": "With $P\\to Q$ as the only rule and no facts, what can be said of Q?",
+      "choices": [
+        "Both truth values are possible.",
+        "Q must be false.",
+        "Q must be true."
+      ],
+      "explanation": "With P false the rule holds for either value of Q. No supplied fact excludes either model."
+    }
+  },
+  {
+    "id": "ai-closure",
+    "title": "When can a rule engine stop?",
+    "shortTitle": "Rule closure",
+    "objective": "Compute the least model of a finite definite rule system and explain why unsupported cycles do no work.",
+    "prerequisites": [
+      "ai-rules"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Forward chaining",
+      "url": "https://en.wikipedia.org/wiki/Forward_chaining"
+    },
+    "definitions": [
+      {
+        "term": "Forward chaining",
+        "meaning": "Begin with given facts. Add a rule’s head whenever every atom in its body is present.",
+        "question": "What condition lets forward chaining add a rule’s head?",
+        "answer": "Every atom of its body is already present."
+      },
+      {
+        "term": "Fixed point",
+        "meaning": "A collection of facts that a complete round of rule applications leaves unchanged.",
+        "question": "How can a full round of forward chaining certify a fixed point?",
+        "answer": "It adds no new fact."
+      },
+      {
+        "term": "Closure",
+        "meaning": "The facts present after starting from the given facts and applying all available definite rules until nothing new follows.",
+        "question": "Which facts make up the closure of a definite rule system?",
+        "answer": "The starting facts and all atoms obtained by forward chaining."
+      },
+      {
+        "term": "Least model",
+        "meaning": "A model whose true atoms are contained among the true atoms of every other model.",
+        "question": "How do a least model’s true atoms compare with those of every other model?",
+        "answer": "Its true atoms form a subset of every model’s true atoms."
+      }
+    ],
+    "introduction": "Two signs point to each other. A says to trust B, and B says to trust A. If neither is initially trusted, can following those directions create support?",
+    "explanation": [
+      "Use a round to mean testing every rule against the facts available at its start, then adding all new heads together. With $A\\to B$ and $B\\to A$ and no facts, nothing starts. Giving A as a fact changes the answer. B follows in the first round.",
+      "Facts only accumulate. With a finite list of atoms, each changing round adds at least one previously missing atom. A round with no changes ends the process. Immediate use of new heads within a pass can change the number of passes. Checking every enabled rule until no new fact remains gives the same final set.",
+      "Why trust the result? Every model contains the starting facts. If it contains everything from an earlier round, it must contain the heads whose bodies were true then. So every addition holds in every model.",
+      "Now set exactly the atoms in the closure true. The facts hold. Every rule with a true body has its head included, since a further round changes nothing. This gives a model, and the previous argument makes it least. A missing atom is false in that model, proving it is not entailed. Other models may still make it true."
+    ],
+    "example": {
+      "prompt": "Start with A. Use $A\\to B$, $A\\to C$, $(B\\land C)\\to D$, $D\\to B$, $E\\to F$ and $F\\to E$. Which facts appear in each round?",
+      "steps": [
+        "Only the two single-A bodies hold at the start. D has to wait for the results of this round.",
+        "The pair B and C now holds. Neither member of the E and F cycle has outside support.",
+        "D points back to B but B was already present. The closure contains exactly A, B, C and D."
+      ],
+      "trace": [
+        {
+          "instruction": "Read the bodies against the initial set only.",
+          "label": "first additions",
+          "result": "B and C",
+          "alternative": "B, C and D"
+        },
+        {
+          "instruction": "Start the next round with A, B and C.",
+          "label": "new head",
+          "result": "D",
+          "alternative": "E"
+        },
+        {
+          "instruction": "Check all the rules again.",
+          "label": "new facts in round three",
+          "result": "None",
+          "alternative": "B"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Facts $P,Q$. Rules $(P\\land Q)\\to R$ and $R\\to S$. How many changing rounds use only facts from the previous round?",
+        "choices": [
+          "2",
+          "1",
+          "3"
+        ],
+        "explanation": "R appears at the end of one round and S at the end of the next. The final unchanged check is not a changing round."
+      },
+      {
+        "prompt": "Rules $X\\to Y$, $Y\\to X$ and $Z\\to Y$. Which single given fact forces all three atoms?",
+        "choices": [
+          "Z",
+          "X",
+          "Y"
+        ],
+        "explanation": "Z starts Y, which starts X. Neither X nor Y can supply Z."
+      },
+      {
+        "prompt": "A finite system names nine atoms, four already given. What is the largest possible number of changing rounds?",
+        "choices": [
+          "5",
+          "9",
+          "4"
+        ],
+        "explanation": "Only five distinct additions are possible. A chain requiring one new atom per round reaches that bound."
+      }
+    ],
+    "review": {
+      "prompt": "Start with T under $T\\to U$, $(U\\land V)\\to W$ and $W\\to V$. Which statement about V follows?",
+      "choices": [
+        "V is absent from the least model but can be true in another model.",
+        "V must be false in every model.",
+        "V follows in the third round."
+      ],
+      "explanation": "Only U can be added. The all-true interpretation also satisfies these positive rules and includes V."
+    },
+    "diagnostic": {
+      "prompt": "A rule produces a head already in the current fact set. Why should this alone never trigger another round?",
+      "choices": [
+        "No fact changed.",
+        "The rule has become false.",
+        "The head must be removed."
+      ],
+      "explanation": "Repeated justification of an existing fact makes no new rule body true."
+    }
+  },
+  {
+    "id": "ai-effects",
+    "title": "Which facts survive a move?",
+    "shortTitle": "Action effects",
+    "objective": "Apply preconditions and add and delete lists to a complete state, then diagnose a missing effect.",
+    "prerequisites": [
+      "ai-closure"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "STRIPS",
+      "url": "https://en.wikipedia.org/wiki/STRIPS"
+    },
+    "definitions": [
+      {
+        "term": "Closed-world assumption",
+        "meaning": "The modelling choice that an atom omitted from a state is false there.",
+        "question": "What does the closed-world assumption say about an unlisted atom?",
+        "answer": "It is false in that state."
+      },
+      {
+        "term": "Precondition",
+        "meaning": "A fact required before an action may start. All listed preconditions must be true together.",
+        "question": "When are an action’s preconditions checked?",
+        "answer": "In the state before the action."
+      },
+      {
+        "term": "Add list",
+        "meaning": "A set of atoms made true by an action.",
+        "question": "What happens to facts on an action’s add list?",
+        "answer": "They become true in the next state."
+      },
+      {
+        "term": "Delete list",
+        "meaning": "A set of atoms made false by an action. Here the add and delete lists must be disjoint, meaning they share no atom.",
+        "question": "Which current facts disappear when an action runs?",
+        "answer": "The facts on its delete list."
+      },
+      {
+        "term": "Frame assumption",
+        "meaning": "In this model every fact untouched by the action keeps its previous truth value.",
+        "question": "What does the frame assumption preserve?",
+        "answer": "The truth values of all untouched atoms."
+      }
+    ],
+    "introduction": "A robot moves a sample from the shelf to a tray. If a program adds “on tray” and leaves “on shelf” alone, where does the program think the sample is?",
+    "explanation": [
+      "Deduction tells us what follows about one situation. Acting can change that situation. Use a complete description of each situation here. An omitted fact is false by the closed-world assumption. This extra choice would be unsafe in a record that merely reports a few observations.",
+      "Let $S$ be the set of true atoms. An action has a required set $P$, a delete list $D$ and an add list $A$. Check $P\\subseteq S$, meaning every requirement holds. If the check fails there is no legal next state for this action.",
+      "For a legal move, write $S'=(S\\setminus D)\\cup A$. Read $S'$ as the next state. Remove the facts in D, then include those in A. An action can require a fact and consume it. A requirement alone does not consume anything.",
+      "Suppose a single sample is always in exactly one place. This is an invariant, a property that must remain true after every legal move. Leaving the old location in the new state breaks it. A valid action description needs to say what stops being true."
+    ],
+    "example": {
+      "prompt": "A parcel starts labelled and on the desk. A hand is empty. Picking up needs the parcel on the desk and the hand empty. It deletes both requirements and adds held. Posting needs held and labelled, deletes held and adds sent and hand empty. Trace both actions.",
+      "steps": [
+        "Both requirements hold. Neither list mentions the label, so it remains on the parcel.",
+        "Held came from the first move and labelled survived it. Both conditions are available at the same time.",
+        "The label was required but never consumed. Hand empty returns explicitly. The desk fact stays false."
+      ],
+      "trace": [
+        {
+          "instruction": "Check the pick-up requirements and apply its changes.",
+          "label": "facts after pick-up",
+          "result": "Held and labelled",
+          "alternative": "Held only"
+        },
+        {
+          "instruction": "Test posting using that new state.",
+          "label": "posting allowed?",
+          "result": "Yes",
+          "alternative": "No"
+        },
+        {
+          "instruction": "Remove held and add both new facts.",
+          "label": "final facts",
+          "result": "Sent, hand empty, labelled",
+          "alternative": "Sent and hand empty"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "The only true fact is ready. A move requires charged and adds charged. Is it legal?",
+        "choices": [
+          "No",
+          "Yes, it supplies the missing fact.",
+          "Yes, ready replaces charged."
+        ],
+        "explanation": "The new fact would appear too late. All requirements must hold before the move."
+      },
+      {
+        "prompt": "The state contains A, B and C. An action requires A, deletes B and adds D. Which set follows?",
+        "choices": [
+          "A, C, D",
+          "C, D",
+          "A, B, C, D"
+        ],
+        "explanation": "Only B is removed. Requiring A does not delete it."
+      },
+      {
+        "prompt": "A move from room 1 to room 2 adds room 2 without deleting room 1. Which test exposes the fault?",
+        "choices": [
+          "Exactly one location is true.",
+          "The destination is true.",
+          "The start was legal."
+        ],
+        "explanation": "The destination is indeed true. Counting both locations reveals that the model copied the traveller."
+      }
+    ],
+    "review": {
+      "prompt": "Opening a sealed case needs a key and sealed. It deletes sealed and adds open. Which extra change models a key that may be used just once?",
+      "choices": [
+        "Delete the key fact.",
+        "Require the key twice.",
+        "Add the key fact."
+      ],
+      "explanation": "A repeated requirement still only checks availability. A consumed key must be absent in the successor."
+    },
+    "diagnostic": {
+      "prompt": "A list of true facts is known to be incomplete. What assumption would turn an unreported sensor reading into an unjustified negative?",
+      "choices": [
+        "Every unlisted atom is false.",
+        "Every explicitly true fact is true.",
+        "Rules can have several conditions."
+      ],
+      "explanation": "A missing report can leave the reading unknown. Closed-world reasoning requires a more complete model."
+    }
+  },
+  {
+    "id": "ai-plan-search",
+    "title": "Can these goals hold at the same time?",
+    "shortTitle": "Plan search",
+    "objective": "Find a shortest action sequence and test whether a simplified problem can certify failure.",
+    "prerequisites": [
+      "ai-effects",
+      "ai-frontier"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Automated planning and scheduling",
+      "url": "https://en.wikipedia.org/wiki/Automated_planning_and_scheduling"
+    },
+    "definitions": [
+      {
+        "term": "Sequential plan",
+        "meaning": "An ordered list of actions, each legal when reached, whose final state satisfies every goal condition.",
+        "question": "At what point must all goals of a sequential plan hold together?",
+        "answer": "In the final state."
+      },
+      {
+        "term": "Search depth",
+        "meaning": "The number of actions used from the start to reach a search entry.",
+        "question": "What does one increase in search depth count?",
+        "answer": "One additional action."
+      },
+      {
+        "term": "Delete relaxation",
+        "meaning": "A simplified task that ignores every delete list but keeps all positive requirements, additions and goals.",
+        "question": "Which part of each action disappears in a delete relaxation?",
+        "answer": "Its delete list."
+      }
+    ],
+    "introduction": "A station has one spare battery. Lighting the signal consumes the battery. Sending a report consumes it too. Both goals can be reached separately. Can a planner get both?",
+    "explanation": [
+      "Represent each reachable set of true facts as a state. Begin at depth zero with the start. At each state try every action with all its requirements present. Store the action and preceding state when you first reach a new set, so that you can reconstruct the route.",
+      "Breadth-first search finishes all shorter depths first. With one step per action this gives a plan with the fewest actions. Two visits to the same full state have the same possible futures. Record each set once. A finite list of atoms has only finitely many subsets, so exhausting the reachable sets proves failure for this model.",
+      "Ignore deletes for a quick test. A requirement here always asks for the presence of a fact, never its absence. After any real plan’s first move, the simplified state contains every fact the real state has. This remains true at each step. No required fact is lost and the same additions occur.",
+      "Consequently, a missing goal after closing the simplified rules proves that the real task cannot reach it. Success in the simpler task may be misleading. A battery left on the list after use could appear to power two jobs. A requirement that a fact be absent would also break the argument. If there is a real plan, the shortest simplified plan cannot be longer. Its length is a lower bound, a number the real minimum cannot fall below."
+    ],
+    "example": {
+      "prompt": "Start with one battery B. Signal needs B, consumes B and adds S. Report needs B, consumes B and adds R. Recharge needs S and adds B without changing S. Find a shortest plan for both S and R.",
+      "steps": [
+        "Either first job consumes the battery. Recharge initially lacks S. The state containing only R has no legal continuation.",
+        "Recharge is now legal. The missing B had blocked Report. No two-step state yet contains both goals.",
+        "Report consumes B and leaves S untouched, yielding S and R. Ignoring deletes would have allowed both jobs in two steps, hiding the need to recharge."
+      ],
+      "trace": [
+        {
+          "instruction": "List the new states at depth one.",
+          "label": "reachable sets",
+          "result": "{S} and {R}",
+          "alternative": "{S, B} and {R, B}"
+        },
+        {
+          "instruction": "Expand the state containing just S.",
+          "label": "new set at depth two",
+          "result": "{S, B}",
+          "alternative": "{S, R}"
+        },
+        {
+          "instruction": "Apply Report and check both goals.",
+          "label": "shortest length",
+          "result": "3",
+          "alternative": "2"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A plan makes X true, then makes Y true while deleting X. The goal needs both. What does the last state establish?",
+        "choices": [
+          "The plan fails.",
+          "The plan succeeds because both appeared.",
+          "The first move must have been illegal."
+        ],
+        "explanation": "Only Y remains true. A history of separate successes does not satisfy the final conjunction."
+      },
+      {
+        "prompt": "A search first reaches the same complete fact set by two routes of lengths two and four. All actions cost one step. Which route suffices?",
+        "choices": [
+          "Keep the two-step route.",
+          "Keep the four-step route.",
+          "Keep both because their last moves differ."
+        ],
+        "explanation": "The possible continuations depend only on the fact set. Any moves that work after the longer route also work after the shorter one."
+      },
+      {
+        "prompt": "All requirements are positive. Even with deletes ignored, repeated additions never produce G. What follows?",
+        "choices": [
+          "No real plan reaches G.",
+          "A longer real plan may reach G.",
+          "The real task reaches G immediately."
+        ],
+        "explanation": "Each real sequence can be replayed in the simplified task while retaining at least its facts."
+      }
+    ],
+    "review": {
+      "prompt": "The facts initially contain one token. Two actions each need and consume that token, adding different permanent goals. No action restores it. Which result is correct?",
+      "choices": [
+        "Only the delete relaxation reaches both.",
+        "Both tasks reach both.",
+        "Neither task reaches both."
+      ],
+      "explanation": "Ignoring deletion makes the token reusable. In the actual task either first action blocks the other."
+    },
+    "diagnostic": {
+      "prompt": "A move is legal only when a light is off. A simpler model ignores the deletion of the light-on fact. What part of the positive-requirement argument fails?",
+      "choices": [
+        "Keeping extra facts can now block an action.",
+        "Extra facts always enable this action.",
+        "A plan may never revisit a state."
+      ],
+      "explanation": "The light-on fact being retained prevents the required absence. Even if the simpler state contains every real fact, it can block a legal move."
+    }
+  }
+]

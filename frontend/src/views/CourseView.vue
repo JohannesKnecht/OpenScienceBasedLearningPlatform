@@ -42,6 +42,7 @@ const visible = computed(() => {
     if (mode.value === 'flashcards' && !r.cards.length) return false
     if (mode.value === 'exercises' && !r.questions.length) return false
     if (!term) return true
+    if (catalog.getModule(r.lesson.moduleId)?.title.toLowerCase().includes(term)) return true
     if (r.lesson.title.toLowerCase().includes(term)) return true
     const text =
       mode.value === 'flashcards'

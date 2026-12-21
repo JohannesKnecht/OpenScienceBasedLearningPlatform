@@ -1,0 +1,928 @@
+[
+  {
+    "id": "ml-token",
+    "title": "From characters to model inputs",
+    "shortTitle": "Tokens and IDs",
+    "objective": "Apply ordered pair merges, count positions and check whether an encoding can be reversed.",
+    "prerequisites": [
+      "ml-backprop"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Byte-pair encoding",
+      "url": "https://en.wikipedia.org/wiki/Byte-pair_encoding"
+    },
+    "definitions": [
+      {
+        "term": "Token",
+        "meaning": "One item in the sequence a text model receives. It can stand for a character, a word fragment or a whole word.",
+        "question": "What determines whether a word occupies one model position or several?",
+        "answer": "How it is split into tokens."
+      },
+      {
+        "term": "Vocabulary",
+        "meaning": "The finite list of distinct tokens available to a model.",
+        "question": "What does the size of a vocabulary count?",
+        "answer": "Distinct available tokens."
+      },
+      {
+        "term": "Token ID",
+        "meaning": "A whole number such as 0 or 7 that identifies an entry in a particular vocabulary.",
+        "question": "What does a token ID identify?",
+        "answer": "One vocabulary entry."
+      },
+      {
+        "term": "Tokenizer",
+        "meaning": "The procedure that converts input text into a sequence of tokens and their IDs.",
+        "question": "What must stay consistent when new text is encoded for a trained model?",
+        "answer": "The tokenizer rules and the mapping from tokens to IDs."
+      },
+      {
+        "term": "Pair merge",
+        "meaning": "A rule replacing two adjacent tokens with a single token representing their combined text.",
+        "question": "How many positions does one application of a pair merge to one occurrence remove?",
+        "answer": "One."
+      },
+      {
+        "term": "Token sequence",
+        "meaning": "A list of tokens in the order they occur, including every repeated occurrence.",
+        "question": "What does the length of a token sequence count?",
+        "answer": "Every occurrence, including repeats."
+      }
+    ],
+    "introduction": "One parcel label says sand and another says sandal. Could the model reuse the first part of the second name without storing every possible word?",
+    "explanation": [
+      "Begin with a small alphabet of characters, the individual written signs. A vocabulary gives each one an ID. Add entries for common groups. A token can occur many times in one sequence. The vocabulary needs just one entry for it. A space can have an entry too, so word boundaries need not vanish.",
+      "One way to build a vocabulary is to count neighbouring pairs in training text, merge a frequent pair and count again. In byte-pair encoding the initial units can be bytes, small numbers used to store text. We use single letters here so each step is visible. Learn the rules on training data before evaluating on held-out text.",
+      "For our examples apply each listed rule in order. Within a rule scan from left to right, using each current position at most once. Once two items have merged, their internal letters cannot participate separately in a later rule. The list order can therefore matter even when the final vocabulary is fixed.",
+      "To recover the text, read off the piece for each ID and join the pieces in order. This works here because every original character is represented. If a tokenizer replaces several different unseen characters with the same unknown marker, that replacement loses information."
+    ],
+    "example": {
+      "prompt": "Use the input BANANA. The IDs for B, A, N, AN and ANA are 0, 1, 2, 3 and 4. First merge A followed by N into AN. Then merge AN followed by A into ANA. Find the final IDs and check the text.",
+      "steps": [
+        "Count character positions from zero. B is at 0. The two A and N pairs occupy positions 1 and 2, then 3 and 4. The final A stands alone at 5.",
+        "The first AN is followed by another AN. Only the second AN has a separate A next to it. Splitting a previous merge would change the rule.",
+        "B maps to 0, AN to 3 and ANA to 4. Joining those pieces recovers BANANA. Three positions now represent six characters."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply the first rule to every separate occurrence.",
+          "label": "After the first pass",
+          "result": "B, AN, AN, A",
+          "alternative": "B, AN, A, N, A"
+        },
+        {
+          "instruction": "Look for a complete AN item immediately followed by an A item.",
+          "label": "After the second pass",
+          "result": "B, AN, ANA",
+          "alternative": "B, ANA, N, A"
+        },
+        {
+          "instruction": "Translate each remaining token once.",
+          "label": "IDs in order",
+          "result": "0, 3, 4",
+          "alternative": "0, 4, 3"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "The only rule merges A followed by A into AA. Scan AAA from the left with no overlap. What remains?",
+        "choices": [
+          "AA, A",
+          "AA, AA",
+          "A, AA"
+        ],
+        "explanation": "The first application consumes the first two positions. Only one A is left for the rest of the scan."
+      },
+      {
+        "prompt": "A vocabulary lists B, E and BE. The model receives BE, BE, E. How many different IDs occur in that input?",
+        "choices": [
+          "2",
+          "3",
+          "5"
+        ],
+        "explanation": "BE appears twice but reuses one ID. E contributes the other ID. The unused entry B does not appear."
+      },
+      {
+        "prompt": "A system turns both X and Y into the same unknown token. What cannot be recovered from that ID alone?",
+        "choices": [
+          "Which of X or Y occurred",
+          "How many positions this token occupies",
+          "Which vocabulary entry the ID selects"
+        ],
+        "explanation": "Two different pieces of text give the same code. There is no way to tell them apart from that code alone."
+      }
+    ],
+    "review": {
+      "prompt": "Start with ABC. Both AB and BC are vocabulary entries. The rules merge B with C before trying A with B. What remains?",
+      "choices": [
+        "A, BC",
+        "AB, C",
+        "AB, BC"
+      ],
+      "explanation": "The first merge consumes B. There is no separate B left beside A when the next rule runs."
+    },
+    "diagnostic": {
+      "prompt": "Two models both receive the number 17. What would establish that it represents the same text in both models?",
+      "choices": [
+        "Both vocabularies map 17 to the same piece",
+        "The models use equally many IDs",
+        "Both inputs have 17 positions"
+      ],
+      "explanation": "A number names a local entry. Vocabulary size and input length do not determine the contents of that entry."
+    }
+  },
+  {
+    "id": "ml-embedding",
+    "title": "Look up vectors and trace shared updates",
+    "shortTitle": "Embedding lookup",
+    "objective": "Look up token vectors by row and combine gradient contributions from repeated IDs.",
+    "prerequisites": [
+      "ml-token",
+      "la-columns"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Word embedding",
+      "url": "https://en.wikipedia.org/wiki/Word_embedding"
+    },
+    "definitions": [
+      {
+        "term": "Embedding",
+        "meaning": "A learned vector, an ordered list of numbers used as a model input for an item such as a token.",
+        "question": "Which numerical representation does a token embedding give the model?",
+        "answer": "A learned vector."
+      },
+      {
+        "term": "Embedding table",
+        "meaning": "A matrix with one trainable row for each vocabulary entry. Its columns store the coordinates of the vectors.",
+        "question": "What determines the number of rows in a token embedding table?",
+        "answer": "The vocabulary size."
+      },
+      {
+        "term": "Embedding width",
+        "meaning": "The number of coordinates in one embedding vector.",
+        "question": "Which dimension of an embedding table is its width?",
+        "answer": "The number of columns."
+      },
+      {
+        "term": "Row lookup",
+        "meaning": "Selecting the table row whose index, the row label, is the requested token ID.",
+        "question": "How many rows does a single token ID select in an ordinary embedding lookup?",
+        "answer": "One."
+      }
+    ],
+    "introduction": "The token river has ID 8 in one model and ID 800 in another. Does the second number make the model treat river as a hundred times larger?",
+    "explanation": [
+      "An ID is an address. Let $E$ be the embedding table and write $E[i]$ for the row labelled $i$. Use labels starting at zero. In a vocabulary of size $m$ the final row has label $m-1$. There is no arithmetic relationship between the ID and the numbers stored in its row.",
+      "If each row has $d$ coordinates, the table contains $m d$ learned numbers. For a sequence of length $n$, stacking the selected rows in order gives an input matrix with $n$ rows and $d$ columns. Repeated IDs contribute repeated rows to that input, with no extra learned parameters.",
+      "During backpropagation each use of a row can supply a gradient, one loss derivative for each coordinate. All uses share the same parameters. For a loss that sums the contributions, add these gradients coordinate by coordinate before taking a step. An unused row receives zero gradient through this lookup.",
+      "Two codes can be exchanged without changing the model input if their vocabulary assignments and table rows are exchanged together. Changing just the assignments sends the model to different vectors."
+    ],
+    "example": {
+      "prompt": "Rows 0, 1 and 2 of a table are $(2,0)$, $(1,3)$ and $(-1,4)$. The IDs are 2, 0, 2. For a summed loss the gradients arriving at these three positions are $(2,-1)$, $(0,5)$ and $(-1,3)$. Find the updated row 2 after one gradient descent step of size 0.5.",
+      "steps": [
+        "Use the token ID at each position as the address. Both outer positions request row 2, regardless of their location in the sequence.",
+        "Count from zero and add the contributions from positions 0 and 2. Their first coordinates sum to 1 and the second to 2. The middle contribution goes to row 0.",
+        "Subtract half of $(1,2)$ from $(-1,4)$. The new numbers are stored once and will be returned at every later lookup of ID 2."
+      ],
+      "trace": [
+        {
+          "instruction": "Look up the three input positions.",
+          "label": "First and third input rows",
+          "result": "Both $(-1,4)$",
+          "alternative": "First $(2,0)$ and third $(-1,4)$"
+        },
+        {
+          "instruction": "Collect only the gradients that reach row 2.",
+          "label": "Shared gradient",
+          "result": "$(1,2)$",
+          "alternative": "$(1,7)$"
+        },
+        {
+          "instruction": "Apply one step to the shared parameters.",
+          "label": "New row 2",
+          "result": "$(-1.5,3)$",
+          "alternative": "$(-0.5,5)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A vocabulary has 30 entries and each embedding has width 4. How many trainable numbers are in the table?",
+        "choices": [
+          "120",
+          "34",
+          "30"
+        ],
+        "explanation": "Each of 30 rows has four independent coordinates, giving $30(4)=120$."
+      },
+      {
+        "prompt": "A length 7 sequence contains only two distinct token IDs. Embeddings have width 5. What is the shape of the stacked input?",
+        "choices": [
+          "7 rows and 5 columns",
+          "2 rows and 5 columns",
+          "5 rows and 7 columns"
+        ],
+        "explanation": "The input keeps a row for every position. Repeated IDs reuse the same parameters at different positions."
+      },
+      {
+        "prompt": "A summed loss sends gradients $(1,4)$ and $(-1,2)$ to two uses of the same row. Which gradient reaches that row?",
+        "choices": [
+          "$(0,6)$",
+          "$(0,3)$",
+          "$(-1,2)$"
+        ],
+        "explanation": "The first coordinates cancel and the second coordinates add. Averaging would change the specified summed loss."
+      }
+    ],
+    "review": {
+      "prompt": "A table has 8 rows labelled from zero. Which requested ID is invalid?",
+      "choices": [
+        "8",
+        "7",
+        "0"
+      ],
+      "explanation": "The labels run from 0 through 7. A request for 8 would require a ninth row."
+    },
+    "diagnostic": {
+      "prompt": "A vocabulary swaps the IDs for red and blue. Which edit preserves the vectors each word gets?",
+      "choices": [
+        "Swap those two table rows as well",
+        "Double both vectors",
+        "Leave the table unchanged"
+      ],
+      "explanation": "Each word now points at the other address. Moving its original vector into that address preserves the lookup."
+    }
+  },
+  {
+    "id": "ml-position",
+    "title": "Give repeated tokens a place in the sequence",
+    "shortTitle": "Position information",
+    "objective": "Test an order-blind calculation and add position information without confusing sequence length with embedding width.",
+    "prerequisites": [
+      "ml-embedding"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Transformer (deep learning)",
+      "url": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    },
+    "definitions": [
+      {
+        "term": "Position index",
+        "meaning": "A number naming a token’s place in the token sequence. Here the first position is numbered zero.",
+        "question": "Which number identifies where an occurrence sits in a sequence?",
+        "answer": "Its position index."
+      },
+      {
+        "term": "Positional encoding",
+        "meaning": "Numerical information supplied to let a model use the order or distance between positions.",
+        "question": "What information does a positional encoding supply beyond token identity?",
+        "answer": "Where tokens occur relative to a sequence or each other."
+      },
+      {
+        "term": "Absolute position embedding",
+        "meaning": "A vector selected by a position’s own index, often added to the token vector at that index.",
+        "question": "What selects a row in a learned absolute position table?",
+        "answer": "The position index."
+      },
+      {
+        "term": "Permutation invariance",
+        "meaning": "A property of a calculation whose output stays unchanged when the input rows are rearranged.",
+        "question": "How does a permutation-invariant calculation respond to a reordering of its input rows?",
+        "answer": "Its output stays the same."
+      }
+    ],
+    "introduction": "The commands “move then stop” and “stop then move” use the same pieces. A model adds their token vectors and gets exactly the same total. Could adding position vectors before that sum fix the problem?",
+    "explanation": [
+      "The input matrix already has rows in order. A later operation can discard that order. A permutation is a rearrangement. Adding the rows is invariant to permutation because changing the order of addition cannot change the sum.",
+      "One way to mark positions is to keep another table $P$. For a token with ID $t_i$ at index $i$, form $x_i=E[t_i]+P[i]$. Both vectors must have the same width so each coordinate can be added. If a token repeats, its token row stays fixed while its position row changes.",
+      "There is a trap. Adding all the $x_i$ immediately still gives the sum of all the token vectors plus the sum of all the position vectors. Reversing the tokens at fixed positions changes neither total. Information can be available in individual rows yet disappear in the final calculation.",
+      "To make the pairing matter, try a curved rule on each marked row before adding. Squaring a single coordinate gives $(e+p)^2=e^2+2ep+p^2$. The middle term depends on which token coordinate $e$ meets which position coordinate $p$. This example uses a square to expose the effect, without claiming every model must use a square."
+    ],
+    "example": {
+      "prompt": "Use one coordinate. Token A has value 1, token B has value 3. Position rows 0 and 1 are 0 and 2. Compare AB with BA, first by summing marked rows, then by summing their squares.",
+      "steps": [
+        "The first row receives zero and the second receives two, giving $1+0=1$ and $3+2=5$.",
+        "B is now first so it gets zero. A is second so it gets two. Both rows become 3.",
+        "Both orders contain token total four and position total two. The totals alone cannot identify the order.",
+        "For AB use $1^2+5^2=26$. For BA use $3^2+3^2=18$. Squaring after the sum would lose the distinction."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply the position numbers to AB.",
+          "label": "Marked rows for AB",
+          "result": "1 and 5",
+          "alternative": "1 and 3"
+        },
+        {
+          "instruction": "Reverse the tokens while leaving the position table fixed.",
+          "label": "Marked rows for BA",
+          "result": "3 and 3",
+          "alternative": "5 and 1"
+        },
+        {
+          "instruction": "Add the marked rows in each order.",
+          "label": "Ordinary sums",
+          "result": "Both 6",
+          "alternative": "6 and 8"
+        },
+        {
+          "instruction": "Square each row before adding.",
+          "label": "Squared sums for AB and BA",
+          "result": "26 and 18",
+          "alternative": "36 and 36"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A token occurs at positions 0 and 3. What differs in the two lookups when adding learned absolute position embeddings?",
+        "choices": [
+          "The position row requested",
+          "The token ID",
+          "The token table size"
+        ],
+        "explanation": "The token is identical, so both lookups use the same token row. The position indices request different position rows."
+      },
+      {
+        "prompt": "Token vectors have width 8. Which position vector can be added coordinate by coordinate without changing the width?",
+        "choices": [
+          "A vector of width 8",
+          "A vector of width 9",
+          "A vector as long as the vocabulary"
+        ],
+        "explanation": "Every coordinate needs exactly one partner. The number of vocabulary entries does not set that width."
+      },
+      {
+        "prompt": "A learned position table contains rows 0 through 5. What happens when a seventh token is read without extending the table?",
+        "choices": [
+          "Position 6 has no row",
+          "Position 5 must be reused automatically",
+          "The token vocabulary gains an entry"
+        ],
+        "explanation": "Position labels begin at zero, so a seventh position requests index 6. Reusing an existing row would require an explicit rule."
+      }
+    ],
+    "review": {
+      "prompt": "A network adds fixed position vectors to token vectors and immediately averages all the rows. Which change must leave this average unchanged?",
+      "choices": [
+        "Swapping two tokens at fixed length",
+        "Doubling one nonzero token row only",
+        "Adding 1 to every coordinate of every position row"
+      ],
+      "explanation": "Swapping preserves both sums and the row count. The other changes alter at least one coordinate of the average."
+    },
+    "diagnostic": {
+      "prompt": "Two sequences contain the same token counts in different orders. What must be the same before any position information is added?",
+      "choices": [
+        "The sum of their token vectors",
+        "Their first row",
+        "Every row in order"
+      ],
+      "explanation": "Each token contributes the same vector the same number of times. The arrangement can still differ by row."
+    }
+  },
+  {
+    "id": "ml-qkv",
+    "title": "Separate what to match from what to read",
+    "shortTitle": "Queries, keys and values",
+    "objective": "Map input rows into three roles and trace which row supplies each part of a pairwise score.",
+    "prerequisites": [
+      "ml-position"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Attention (machine learning)",
+      "url": "https://en.wikipedia.org/wiki/Attention_(machine_learning)"
+    },
+    "definitions": [
+      {
+        "term": "Self-attention",
+        "meaning": "A way to update each sequence position by mixing information from that same sequence according to how well the input rows match. This forms a building block of the Transformer, a neural network that uses these updates to process sequences.",
+        "question": "What makes an attention operation self-attention?",
+        "answer": "The reading positions and the source positions come from the same sequence."
+      },
+      {
+        "term": "Attention query",
+        "meaning": "A vector made from the position being updated to score which sources are relevant.",
+        "question": "Which position supplies the query for an output row?",
+        "answer": "The position being updated."
+      },
+      {
+        "term": "Attention key",
+        "meaning": "A vector made from a source position to be compared with the query.",
+        "question": "What part of a source is compared with the query?",
+        "answer": "Its key vector."
+      },
+      {
+        "term": "Attention value",
+        "meaning": "The source vector that contributes information to the output once a mixing weight is assigned.",
+        "question": "Which source vector is mixed into the output after scoring?",
+        "answer": "The value vector."
+      },
+      {
+        "term": "Attention score",
+        "meaning": "A number measuring how well a reading position matches a source. Here the raw score is their query and key dot product.",
+        "question": "Which two vectors enter a raw dot-product attention score?",
+        "answer": "The reader’s query and the source’s key."
+      }
+    ],
+    "introduction": "In “the courier put the box down because it was heavy”, one position may need a clue from another. How can the model score a possible source without tying the information it reads to the numbers used for matching?",
+    "explanation": [
+      "Use one row $x_i$ for the input at position $i$. Make three different vectors from it. The query $q_i$ represents what the reader seeks. The key $k_i$ describes how that position can be found. The value $v_i$ is the information to carry forward. These names describe numerical roles, not words that must be understood literally.",
+      "Each role can use a separate learned linear map. With row vectors, write $q_i=x_i W_Q$, where $W_Q$ is a matrix of weights. Each output coordinate is the dot product of $x_i$ with one column of that matrix. The key and value use their own matrices. The same three maps are reused at every position.",
+      "For reader $i$ and source $j$, the raw score is $q_i\\cdot k_j$. Multiply matching coordinates and add. Queries and keys need equal width for this operation. The value can have a different width because it does not enter the dot product. The output will use that value width.",
+      "Arrange scores with readers down the rows and sources across the columns. Swapping the reader and source usually changes the score because their roles use different maps. A score can be negative and is not yet a probability."
+    ],
+    "example": {
+      "prompt": "Two input rows are $x_0=(2,1)$ and $x_1=(1,3)$. For an input $(a,b)$ use query $(a,b)$, key $(a,2b-a)$ and one-coordinate value $a+b$. Find the scores in both directions. Check whether a change to the value rule affects those scores.",
+      "steps": [
+        "For row 0 the second key coordinate is $2(1)-2=0$. For row 1 it is $2(3)-1=5$. The query map leaves the original rows unchanged.",
+        "Use $q_0=(2,1)$ and $k_1=(1,5)$. Their dot product is $2(1)+1(5)=7$.",
+        "Now $q_1=(1,3)$ meets $k_0=(2,0)$. Their dot product is $1(2)+3(0)=2$. The same pair can give two different scores.",
+        "The source value changes from 4 to negative 2. Both the query and key are unchanged, so the match score remains seven."
+      ],
+      "trace": [
+        {
+          "instruction": "Map the rows into keys.",
+          "label": "Keys at 0 and 1",
+          "result": "$(2,0)$ and $(1,5)$",
+          "alternative": "$(2,1)$ and $(1,3)$"
+        },
+        {
+          "instruction": "Read from position 0 using position 1 as source.",
+          "label": "Raw score from 0 to 1",
+          "result": "7",
+          "alternative": "2"
+        },
+        {
+          "instruction": "Swap the roles of the positions.",
+          "label": "Raw score from 1 to 0",
+          "result": "2",
+          "alternative": "7"
+        },
+        {
+          "instruction": "Change only the value rule to $a-b$.",
+          "label": "New score from 0 to 1",
+          "result": "7",
+          "alternative": "$-2$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A query has width 3 and each value has width 5. What width must a key have for the dot product?",
+        "choices": [
+          "3",
+          "5",
+          "8"
+        ],
+        "explanation": "The dot product pairs the three query coordinates with three key coordinates. Value coordinates are used later."
+      },
+      {
+        "prompt": "A score table uses readers as rows. Which vectors determine entry in row 2, column 0?",
+        "choices": [
+          "Query 2 and key 0",
+          "Query 0 and key 2",
+          "Key 2 and value 0"
+        ],
+        "explanation": "The row fixes the query. The column picks the source whose key is compared with it."
+      },
+      {
+        "prompt": "A query $(1,-2)$ meets a key $(3,2)$. What is the raw score?",
+        "choices": [
+          "$-1$",
+          "7",
+          "1"
+        ],
+        "explanation": "Multiply coordinates in order and sum. The second product is negative four, giving $3-4=-1$."
+      }
+    ],
+    "review": {
+      "prompt": "A sequence has four readers and four sources. Each query is compared with every key. How many raw scores are produced?",
+      "choices": [
+        "16",
+        "8",
+        "4"
+      ],
+      "explanation": "There are four scores in each of four rows. A position also scores itself here."
+    },
+    "diagnostic": {
+      "prompt": "A source has key $(0,1)$ and value $(9,9)$. The reader query is $(3,2)$. What is their raw matching score?",
+      "choices": [
+        "2",
+        "45",
+        "9"
+      ],
+      "explanation": "The dot product with the key is $3(0)+2(1)=2$. The value plays no role in this match."
+    }
+  },
+  {
+    "id": "ml-softmax",
+    "title": "Turn a row of scores into stable weights",
+    "shortTitle": "Stable softmax",
+    "objective": "Compute exact weights from log scores and keep the result unchanged while avoiding excessively large exponentials.",
+    "prerequisites": [
+      "ml-qkv"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Softmax function",
+      "url": "https://en.wikipedia.org/wiki/Softmax_function"
+    },
+    "definitions": [
+      {
+        "term": "Exponential weight",
+        "meaning": "The positive number $e^z$ formed from a finite score $z$, with $e$ the base of natural logarithms.",
+        "question": "What sign does an exponential weight have for a finite input score?",
+        "answer": "Positive."
+      },
+      {
+        "term": "Softmax",
+        "meaning": "A rule turning each score into a weight by dividing its exponential by the sum of all exponentials in the same row.",
+        "question": "What does a softmax row sum to?",
+        "answer": "One."
+      },
+      {
+        "term": "Normalization",
+        "meaning": "Rescaling nonnegative numbers by their positive total to obtain shares summing to one.",
+        "question": "What common divisor turns positive numbers into shares of their total?",
+        "answer": "Their sum."
+      },
+      {
+        "term": "Overflow",
+        "meaning": "A calculation exceeds the largest finite number a computer can store in its chosen number format.",
+        "question": "Which part of a direct softmax calculation can overflow for a very large score?",
+        "answer": "Raising $e$ to that score."
+      },
+      {
+        "term": "Shift invariance of softmax",
+        "meaning": "Adding the same number to every score in a row leaves all its softmax weights unchanged.",
+        "question": "Which change to a score row preserves every softmax weight?",
+        "answer": "Adding a common constant to all scores."
+      }
+    ],
+    "introduction": "A model gives one source a score of 1000 and another 1000 plus the natural logarithm of 3. Evaluating the exponentials directly may exceed the computer’s range. Can the relative preference still be calculated exactly?",
+    "explanation": [
+      "Let $z_j$ be the score of source $j$ for one reader. Softmax gives $w_j=e^{z_j}/\\sum_k e^{z_k}$. The symbol $\\sum_k$ means add the terms for all sources $k$ in that row. Negative scores are allowed because their exponentials remain positive. No finite score gets an exact zero weight in real arithmetic.",
+      "To compare two weights, divide one by the other. The common denominator cancels, leaving $w_i/w_j=e^{z_i-z_j}$. A gap of $\\ln 3$ means the higher-scored source gets three times the weight, regardless of the other sources. Those other sources can still change the individual shares.",
+      "Subtract the row maximum $m$ from every score before exponentiating. Since $e^{z_j-m}=e^{z_j}e^{-m}$, the same factor appears above and below the fraction and cancels. All shifted scores are at most zero. At least one becomes zero, contributing $e^0=1$, and no exponential exceeds one.",
+      "With limited computer precision a very small positive exponential may round to zero. Subtracting the maximum keeps at least one contribution at one for a nonempty row of finite numbers. It avoids the large positive exponentials that would otherwise spoil the whole row."
+    ],
+    "example": {
+      "prompt": "Scores are $1000$, $1000+\\ln 2$ and $1000+\\ln 4$. Find the stable softmax weights without evaluating $e^{1000}$. Verify the last-to-first ratio.",
+      "steps": [
+        "The maximum is $1000+\\ln 4$. The middle difference is $\\ln 2-\\ln 4=\\ln(1/2)=-\\ln 2$. Subtracting 1000 alone would preserve the weights but leave a positive maximum.",
+        "A minus sign in the exponent takes a reciprocal. The contribution for zero is one. Their total is $7/4$.",
+        "Dividing by $7/4$ multiplies every entry by $4/7$. The resulting shares add to one.",
+        "The ratio $(4/7)/(1/7)=4$ agrees with the score gap $\\ln 4$. An individual share and a ratio of two shares answer different questions."
+      ],
+      "trace": [
+        {
+          "instruction": "Subtract the largest score in the row.",
+          "label": "Shifted scores",
+          "result": "$-\\ln 4,-\\ln 2,0$",
+          "alternative": "$0,\\ln 2,\\ln 4$"
+        },
+        {
+          "instruction": "Exponentiate the smaller numbers.",
+          "label": "Positive contributions",
+          "result": "$1/4,1/2,1$",
+          "alternative": "$-4,-2,1$"
+        },
+        {
+          "instruction": "Divide each contribution by that total.",
+          "label": "Softmax row",
+          "result": "$(1/7,2/7,4/7)$",
+          "alternative": "$(1/4,1/2,1)$"
+        },
+        {
+          "instruction": "Compare the endpoints.",
+          "label": "Last weight divided by first",
+          "result": "4",
+          "alternative": "$4/7$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A row has scores $0,\\ln 3$. What is the second softmax weight?",
+        "choices": [
+          "$3/4$",
+          "$1/3$",
+          "$1/2$"
+        ],
+        "explanation": "The exponentials are 1 and 3. The second source gets three parts out of a total of four."
+      },
+      {
+        "prompt": "Three finite scores all equal $-900$. What weights does stable softmax give?",
+        "choices": [
+          "One third each",
+          "All zero",
+          "One each"
+        ],
+        "explanation": "Subtracting the common maximum gives three zeros. Their exponentials are three ones, which become equal shares."
+      },
+      {
+        "prompt": "Two scores differ by $\\ln 5$. A third source is added while those two scores stay fixed. What happens to the larger-to-smaller weight ratio for the original pair?",
+        "choices": [
+          "It stays 5",
+          "It falls to 1",
+          "It becomes the weight of the third source"
+        ],
+        "explanation": "The new denominator is common to both shares. Their ratio depends only on the gap between the two original scores."
+      }
+    ],
+    "review": {
+      "prompt": "A row has scores $-1000$ and $-1000+\\ln 4$. What is the first softmax weight?",
+      "choices": [
+        "0.2",
+        "0.25",
+        "0.8"
+      ],
+      "explanation": "After subtracting the maximum the contributions are $1/4$ and 1. The first share is $(1/4)/(5/4)=1/5$."
+    },
+    "diagnostic": {
+      "prompt": "A row with unequal scores is multiplied by two. How does the ratio of the highest to the lowest softmax weight change?",
+      "choices": [
+        "It is squared",
+        "It stays constant",
+        "It is always doubled"
+      ],
+      "explanation": "The score gap doubles. If the old gap was $d$, the new ratio is $e^{2d}=(e^d)^2$. Only adding a common shift preserves the gap."
+    }
+  },
+  {
+    "id": "ml-attention",
+    "title": "Compute a scaled attention output by hand",
+    "shortTitle": "Scaled attention",
+    "objective": "Carry one reader from dot products through scaling and softmax to a weighted vector and verify its dimensions.",
+    "prerequisites": [
+      "ml-softmax"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Attention (machine learning)",
+      "url": "https://en.wikipedia.org/wiki/Attention_(machine_learning)"
+    },
+    "definitions": [
+      {
+        "term": "Key width",
+        "meaning": "The common number of coordinates in each query and key, denoted $d_k$.",
+        "question": "Which vector width sets the scale in dot-product attention?",
+        "answer": "The shared width of the queries and keys."
+      },
+      {
+        "term": "Scaled dot-product attention",
+        "meaning": "Compute query and key dot products, divide by the square root of the key width, apply softmax to each row and mix the source values.",
+        "question": "Which operation comes immediately before softmax in ordinary scaled dot-product attention?",
+        "answer": "Divide the raw scores by the square root of the key width."
+      },
+      {
+        "term": "Attention weight",
+        "meaning": "A source’s share for one reader after softmax over the scaled scores.",
+        "question": "Across which positions do the attention weights for one reader sum to one?",
+        "answer": "Across the source positions available to that reader."
+      },
+      {
+        "term": "Context vector",
+        "meaning": "The sum of source value vectors multiplied by their attention weights for a particular reader.",
+        "question": "Which width determines the number of coordinates in a context vector?",
+        "answer": "The width of a source value vector."
+      }
+    ],
+    "introduction": "Two sources offer different numerical messages. One matches the reader three times as strongly after weighting. What, exactly, is carried into the next part of the network?",
+    "explanation": [
+      "For reader $i$ and source $j$, the scaled score is $z_{ij}=(q_i\\cdot k_j)/\\sqrt{d_k}$. Softmax acts across $j$ for each fixed $i$. Use $w_{ij}$ for the weight it gives to source $j$ in row $i$. Dividing all scores by the same number changes the gaps, so it can change the weights.",
+      "Why a square root? Imagine each coordinate product takes values 1 and negative 1 equally often. Suppose these choices are independent, so each sign gives no information about the others. The square of their sum contains one square per term plus products of different terms. Each square is one. Products of distinct terms average to zero because their signs are independent. The average square of the raw score is therefore $d_k$. Dividing by $\\sqrt{d_k}$ brings that average square back to one in this model.",
+      "A large raw gap can put almost all the weight on one source and make small changes have little effect. The scaling helps control typical gaps as width grows. Actual learned coordinates need not have the independence or size assumed in the calculation.",
+      "For each source multiply every coordinate of its value $v_j$ by its share. Add those vectors to get $c_i=\\sum_j w_{ij}v_j$. Each output coordinate lies between the smallest and largest corresponding source coordinates because the shares are nonnegative and total one."
+    ],
+    "example": {
+      "prompt": "A reader has query $(1,0,0,0)$. Its two keys are $(0,1,0,0)$ and $(2\\ln 3,0,0,0)$. Their respective value vectors are $(8,0)$ and $(0,4)$. Compute the context vector and compare the weight ratio with and without scaling.",
+      "steps": [
+        "Only the first query coordinate is nonzero. It picks out each first key coordinate, giving zero and twice the natural logarithm of three.",
+        "The width is four and its square root is two. Divide the raw scores by two. Neither the number of sources nor the value width sets this factor.",
+        "The scaled contributions are 1 and 3. Without scaling the second contribution would be $e^{2\\ln 3}=9$, so the ratio would be nine instead of three.",
+        "One quarter of $(8,0)$ contributes $(2,0)$. Three quarters of $(0,4)$ contributes $(0,3)$. Adding them gives a two-coordinate result."
+      ],
+      "trace": [
+        {
+          "instruction": "Take the two dot products.",
+          "label": "Raw scores",
+          "result": "$0,2\\ln 3$",
+          "alternative": "$1,2\\ln 3$"
+        },
+        {
+          "instruction": "Use the common key width.",
+          "label": "Scaled scores",
+          "result": "$0,\\ln 3$",
+          "alternative": "$0,(\\ln 3)/2$"
+        },
+        {
+          "instruction": "Normalize the exponentials.",
+          "label": "Weights in source order",
+          "result": "$1/4,3/4$",
+          "alternative": "$1/10,9/10$"
+        },
+        {
+          "instruction": "Mix the two value rows.",
+          "label": "Context vector",
+          "result": "$(2,3)$",
+          "alternative": "$(6,1)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A query and its keys have width 9. A raw score is 6. What is the scaled score?",
+        "choices": [
+          "2",
+          "$2/3$",
+          "18"
+        ],
+        "explanation": "The divisor is the square root of nine, which is three. Six divided by three is two."
+      },
+      {
+        "prompt": "Two sources get equal scores. Their scalar values are $-2$ and 8. What is the context value?",
+        "choices": [
+          "3",
+          "6",
+          "8"
+        ],
+        "explanation": "Equal scores give equal weights. Half of each value adds to $-1+4=3$."
+      },
+      {
+        "prompt": "Scalar values are 2, 4 and 7. Which context value is impossible for a row of nonnegative weights summing to 1?",
+        "choices": [
+          "8",
+          "4",
+          "5"
+        ],
+        "explanation": "A weighted mean cannot exceed its largest input, seven. Values between the smallest and largest can be obtained by suitable shares."
+      }
+    ],
+    "review": {
+      "prompt": "Weights for one reader are 0.2 and 0.8. Source values are $(5,0)$ and $(0,10)$. Which output follows?",
+      "choices": [
+        "$(1,8)$",
+        "$(4,2)$",
+        "$(5,10)$"
+      ],
+      "explanation": "The first source contributes one to the first coordinate and the second contributes eight to the second coordinate."
+    },
+    "diagnostic": {
+      "prompt": "A layer has 6 readers and 4 sources. Queries and keys have width 9. Values have width 2. What is the shape of the context matrix?",
+      "choices": [
+        "6 rows and 2 columns",
+        "6 rows and 9 columns",
+        "4 rows and 2 columns"
+      ],
+      "explanation": "Each reader produces one weighted sum over the four sources. Each sum has the two coordinates of the value vectors."
+    }
+  },
+  {
+    "id": "ml-mask",
+    "title": "Keep the next token out of its own prediction",
+    "shortTitle": "Causal masking",
+    "objective": "Construct a causal mask, renormalize only over visible sources and diagnose two distinct routes for future information to leak.",
+    "prerequisites": [
+      "ml-attention"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Transformer (deep learning)",
+      "url": "https://en.wikipedia.org/wiki/Transformer_(deep_learning)"
+    },
+    "definitions": [
+      {
+        "term": "Next-token target",
+        "meaning": "The actual token immediately after the current position. It is the answer the model is trained to predict.",
+        "question": "Which token is the target of an output at position $i$ when predicting one step ahead?",
+        "answer": "The token at position $i+1$."
+      },
+      {
+        "term": "Causal mask",
+        "meaning": "A rule that permits a reader at position $i$ to use only source positions $j$ with $j\\leq i$ in this next-token setup.",
+        "question": "Which source positions can a causal reader at position $i$ use?",
+        "answer": "Its own position and all earlier ones."
+      },
+      {
+        "term": "Masked softmax",
+        "meaning": "A softmax computed only over allowed scores, assigning exactly zero to excluded sources.",
+        "question": "Which scores contribute to the denominator of a masked softmax?",
+        "answer": "Only the allowed scores."
+      },
+      {
+        "term": "Padding token",
+        "meaning": "An extra placeholder added to a shorter sequence so several inputs can share the same stored length.",
+        "question": "What does a padding token stand for?",
+        "answer": "An unused position in a shorter sequence."
+      },
+      {
+        "term": "Prefix",
+        "meaning": "The first part of a token sequence, from the start through a chosen position.",
+        "question": "What counts as the prefix available to a reader at position $i$?",
+        "answer": "All tokens from the start through position $i$, including the current token."
+      },
+      {
+        "term": "Future leakage",
+        "meaning": "Information from a later position influencing a prediction that should have used only the available prefix.",
+        "question": "What should remain unchanged when only tokens after a causal reader are replaced?",
+        "answer": "The prediction at that reader."
+      }
+    ],
+    "introduction": "A model trained to predict tomorrow’s word seems nearly perfect. At position 2 it can read position 3. What is its score measuring if the next word is already visible?",
+    "explanation": [
+      "Line up inputs and targets first. For the input A, B, C the next-token targets can be B, C, D. Row 1 receives B and predicts C. Reading its own position is safe here because C is still one place ahead. If the target also sits in the same input row, a mask that allows that row leaves a direct route to the answer.",
+      "For each row, remove future columns before finding the maximum or computing any softmax sum. An implementation often labels excluded scores $-\\infty$, read as negative infinity. This is a marker whose exponential contributes zero. Replacing a score with zero would give $e^0=1$, so zeroing the score is not a mask.",
+      "If shorter sequences have padding, exclude those placeholder sources too. Use the positions allowed by both rules. A row with no allowed sources has no positive normalizing sum. Skip that row or handle it explicitly by a defined output rather than dividing by zero.",
+      "Apply the restriction in every layer. A representation at an earlier position that already read future tokens can pass them through a later mask. To test a deterministic prediction, keep the prefix fixed and change the later tokens. Any change at the earlier output reveals a forbidden path. One unchanged test cannot prove every path is safe."
+    ],
+    "example": {
+      "prompt": "A reader at position 1 sees scaled scores $0,\\ln 3,\\ln 8$ for source positions 0, 1, 2. Values are 4, 8 and 100. It must predict the token at position 2. Find the causal output. Compare it with discarding the future contribution only after an unrestricted softmax.",
+      "steps": [
+        "Position 2 contains the next token. A reader at 1 may use its own input and all earlier inputs, so sources 0 and 1 remain.",
+        "The retained contributions are 1 and 3. Their sum is 4. The excluded 8 must not reach the denominator.",
+        "The first source contributes $4/4=1$ and the second $3(8)/4=6$. The last value contributes zero.",
+        "The unrestricted denominator is twelve. Keeping only the first two terms gives $(4+24)/12=7/3$. Even without the future value, changing its score changes this output through the denominator."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply the position rule.",
+          "label": "Allowed source indices",
+          "result": "0 and 1",
+          "alternative": "0, 1 and 2"
+        },
+        {
+          "instruction": "Normalize only the allowed exponential contributions.",
+          "label": "Three weights in order",
+          "result": "$(1/4,3/4,0)$",
+          "alternative": "$(1/12,3/12,0)$"
+        },
+        {
+          "instruction": "Use the allowed weights to mix values.",
+          "label": "Causal output",
+          "result": "7",
+          "alternative": "$7/3$"
+        },
+        {
+          "instruction": "Instead remove only the last term after normalizing all scores.",
+          "label": "Incorrect output",
+          "result": "$7/3$",
+          "alternative": "7"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A causal model reads input tokens A, B, C, D starting at index 0. What is the target for row 2?",
+        "choices": [
+          "D",
+          "C",
+          "B"
+        ],
+        "explanation": "Row 2 contains C and predicts the token one position ahead, which is D."
+      },
+      {
+        "prompt": "A forbidden score is replaced by zero before ordinary softmax. What contribution does it make to the exponential sum?",
+        "choices": [
+          "1",
+          "0",
+          "A negative number"
+        ],
+        "explanation": "The exponential of zero is one. Exclude the score altogether to remove its contribution."
+      },
+      {
+        "prompt": "A causal reader at position 3 has padding in columns 0 and 1. Which sources remain when padding is excluded?",
+        "choices": [
+          "2 and 3",
+          "0 through 3",
+          "Only 2"
+        ],
+        "explanation": "The causal rule admits positions through 3. Removing the two placeholders leaves the two real inputs at 2 and 3."
+      }
+    ],
+    "review": {
+      "prompt": "An earlier layer mixes all positions freely. Only the final layer uses a causal mask. What can still go wrong?",
+      "choices": [
+        "Earlier rows may already carry future information",
+        "Final rows can never use their own inputs",
+        "Earlier rows must all be zero"
+      ],
+      "explanation": "A future signal can reach a past row before the final layer. That row is an allowed source later, so the last mask cannot undo the earlier mixing."
+    },
+    "diagnostic": {
+      "prompt": "Two inputs share every token through position 4 but differ later. A deterministic prediction at 4 changes. What does that establish?",
+      "choices": [
+        "Later input affects the prediction",
+        "The model necessarily predicts well",
+        "No causal restriction is violated"
+      ],
+      "explanation": "The allowed inputs at row 4 are identical. A difference proves that some other path carries future information."
+    }
+  }
+]

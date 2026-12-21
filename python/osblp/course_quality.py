@@ -37,6 +37,59 @@ def module_repetitions(modules, nlp):
             seen[signature] = field
 
 
+def _statements(lines):
+    """Compare prose, ignoring line wraps, markup and numeric substitutions."""
+    for text in lines:
+        # Ignore sentence punctuation inside code or math, keeping the operations.
+        text = re.sub(r"`[^`]*`|\$\$.*?\$\$|\$[^$]*\$",
+                      lambda m: re.sub(r"[.!?](?=\s)", " ", m[0]), text, flags=re.S)
+        for part in re.split(r"(?<=[.!?])\s+", text.strip()):
+            if not part.endswith("?") and (shape := prompt_shape(part.replace("-", "−"))):
+                yield tuple(shape)
+
+
+def _plain(text):
+    # Preserve case and mathematical operators when comparing actual answers.
+    return " ".join(text.replace("`", "").replace("$", "").split()).strip(" .")
+
+
+def _section_flags(row):
+    """Check observable omissions, without guessing whether an argument is true."""
+    example = row["example"]
+    definitions = row["definitions"]
+    borrowed = [row["objective"], row["introduction"], example["prompt"], *example["steps"]]
+    borrowed.extend(d["meaning"] for d in definitions)
+    unique = set(_statements(row["explanation"])) - set(_statements(borrowed))
+    if len(unique) < 2:
+        yield "explanation", "teach at least two distinct statements before the worked example"
+
+    # Review-only lessons can introduce no terms. An explicit naming statement
+    # with no definitions, however, leaves the new vocabulary out of retrieval.
+    if not definitions and any(re.search(r"\b(?:is called|is defined as|we call)\b", line, re.I)
+                               for line in row["explanation"]):
+        yield "definitions", "add a recall card for explicitly introduced vocabulary"
+    for i, definition in enumerate(definitions, 1):
+        term = _plain(definition["term"]).casefold()
+        answer = _plain(definition.get("answer", definition["meaning"])).casefold()
+        cue = _plain(definition.get("question", "")).casefold()
+        if term == answer and re.search(r"(?<!\w)" + re.escape(term) + r"(?!\w)", cue):
+            yield f"definitions:{i}", "recall cue supplies the term used as its answer"
+
+    seen = set()
+    for i, (frame, step) in enumerate(zip(example.get("trace", []), example["steps"]), 1):
+        action, label, result, other = (_plain(frame[k]) for k in ("instruction", "label", "result", "alternative"))
+        if result == other:
+            yield f"example.trace:{i}", "prediction choices display the same value"
+        reason = _plain(step)
+        bare = re.sub(r"^(?:the )?(?:correct )?(?:answer|result)(?: is|:) ", "", reason, flags=re.I)
+        if reason in (action, label, f"{label}: {result}") or bare == result or reason == result:
+            yield f"example.steps:{i}", "give a reason beyond the action or its answer"
+        signature = (action, label, result, reason)
+        if signature in seen:
+            yield f"example.trace:{i}", "repeated guided prediction and reason"
+        seen.add(signature)
+
+
 def teaching_flags(rows):
     """Flag omitted retrieval and repeated prose or exercises across lessons."""
     def words(text):
@@ -45,6 +98,8 @@ def teaching_flags(rows):
     seen = {}
     for row in rows:
         key = row["id"]
+        for field, check in _section_flags(row):
+            yield {"lesson": key, "field": field, "check": check}
         if not row["example"].get("trace"):
             yield {"lesson": key, "check": "no guided prediction in worked example"}
         if "application" not in row:

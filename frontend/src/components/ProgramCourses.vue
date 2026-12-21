@@ -21,7 +21,16 @@ const courses = computed(() => {
       semester: isSchool.value
         ? (field.value?.grades?.[course.id] ?? -1)
         : (field.value?.semesters?.[course.id] ?? 1),
-      titles: [course.title, ...catalog.getOrderedCourseLessons(course.id).map((l) => l.title)],
+      titles: [
+        course.title,
+        ...course.moduleIds.map((id) => catalog.getModule(id)?.title),
+        ...catalog
+          .getOrderedCourseLessons(course.id)
+          .flatMap((lesson) => [
+            lesson.title,
+            ...lesson.definitions.map((definition) => definition.term),
+          ]),
+      ],
     }),
   )
   const other = (catalog.curriculum.degreeModules ?? [])

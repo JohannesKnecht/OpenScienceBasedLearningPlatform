@@ -1,0 +1,1013 @@
+[
+  {
+    "id": "ml-state",
+    "title": "Remember earlier inputs with a recurrent state",
+    "shortTitle": "Recurrent state",
+    "objective": "Trace a recurrent update and explain how changing the order of inputs can change a prediction.",
+    "prerequisites": [
+      "ml-backprop"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Wikipedia · Recurrent neural network",
+      "url": "https://en.wikipedia.org/wiki/Recurrent_neural_network"
+    },
+    "definitions": [
+      {
+        "term": "Recurrent input sequence",
+        "meaning": "A sequence is an ordered list. In a recurrent model, $x_t$ denotes the input in position $t$, starting at $t=1$.",
+        "question": "In a sequence, what does the small $t$ in $x_t$ tell you?",
+        "answer": "The input's position."
+      },
+      {
+        "term": "Hidden state",
+        "meaning": "The hidden state $h_t$ is a number or list of numbers carried forward after reading input $x_t$. It summarizes the history used by the next step.",
+        "question": "What does the hidden state carry to the next step?",
+        "answer": "A summary of inputs seen so far."
+      },
+      {
+        "term": "Recurrent neural network",
+        "meaning": "A recurrent neural network (RNN) updates its hidden state from the previous state and current input using the same learned rule at every step.",
+        "question": "Which two inputs does an ordinary RNN state update use at step $t$?",
+        "answer": "The previous state and the current input."
+      }
+    ],
+    "introduction": "Two rooms have identical temperatures now. One was cold a moment ago and the other was hot. A model using only the latest reading cannot distinguish them. What small amount of history could it carry?",
+    "explanation": [
+      "Begin with a state $h_0$, often zero, before any input arrives. At each step, read one input, update the state, then pass the result to the next step. A separate rule can use this state to predict what comes next.",
+      "For a one-number state, one possible rule is $$h_t=f(a h_{t-1}+b x_t+c).$$ The weight $a$ controls the old state, $b$ scales the input and $c$ adds a constant. The activation function $f$ transforms their sum. For hand calculations start with the identity function $f(z)=z$, which leaves the sum alone.",
+      "If $a=0$, this rule discards the previous state. If $a=1$ and the activation is the identity, the inputs simply accumulate with the same weight $b$ and reordering them leaves the final sum unchanged. A recurrent connection allows sensitivity to order without guaranteeing it."
+    ],
+    "example": {
+      "prompt": "Let $h_0=0$ and $h_t=0.5h_{t-1}+x_t$. Compare input lists $(4,2)$ and $(2,4)$. Could a prediction based on the last state distinguish the lists?",
+      "steps": [
+        "The first input sets $h_1=4$. The second step retains half of that and adds $2$, giving $h_2=2+2=4$.",
+        "Now $h_1=2$ and $h_2=1+4=5$. The last input enters at full strength. The two states differ, so a prediction using the state can tell these histories apart."
+      ],
+      "trace": [
+        {
+          "instruction": "Process the first list, starting from zero.",
+          "label": "Final state for $(4,2)$",
+          "result": "$4$",
+          "alternative": "$6$"
+        },
+        {
+          "instruction": "Start over with the reversed list.",
+          "label": "Final state for $(2,4)$",
+          "result": "$5$",
+          "alternative": "$4$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Start at $h_0=3$. Use $h_t=2h_{t-1}-x_t$ on $(1,4)$. What is $h_2$?",
+        "choices": [
+          "$6$",
+          "$1$",
+          "$10$"
+        ],
+        "explanation": "The states are $2(3)-1=5$ and $2(5)-4=6$. Reuse the updated value at the second step."
+      },
+      {
+        "prompt": "With fixed input $x_t$, which update always ignores the previous state? Let $f$ be the identity.",
+        "choices": [
+          "$h_t=3x_t+1$",
+          "$h_t=h_{t-1}+3x_t$",
+          "$h_t=2h_{t-1}$"
+        ],
+        "explanation": "The rule $h_t=3x_t+1$ uses only the input and a constant. The others depend on the old state."
+      },
+      {
+        "prompt": "Two histories yield the same hidden state. An RNN uses only that state and the next input, with fixed rules and no randomness. Both get the same next input. What follows?",
+        "choices": [
+          "Their next states agree",
+          "Their earlier input lists must be identical",
+          "Their next states must differ"
+        ],
+        "explanation": "Identical arguments to the same rule give the same result. Different histories can share a summary."
+      }
+    ],
+    "review": {
+      "prompt": "A state starts at zero and the inputs are $(3,1)$. Which rule gives a different final state when the inputs are reversed?",
+      "choices": [
+        "$h_t=2h_{t-1}+x_t$",
+        "$h_t=h_{t-1}+x_t$",
+        "$h_t=h_{t-1}+2x_t$"
+      ],
+      "explanation": "Doubling the old state gives $7$ in the original order and $5$ in reverse. The other rules give a fixed multiple of the sum."
+    },
+    "diagnostic": {
+      "prompt": "Two machines use $h_t=0.5h_{t-1}+x_t$. Their old states differ by $6$ and they receive identical inputs for two steps. How far apart are their new states?",
+      "choices": [
+        "$1.5$",
+        "$3$",
+        "$6$"
+      ],
+      "explanation": "Matching inputs add the same contribution to both. The gap halves twice, from $6$ to $3$ to $1.5$."
+    }
+  },
+  {
+    "id": "ml-unroll",
+    "title": "Draw separate steps with one set of weights",
+    "shortTitle": "Unrolling and sharing",
+    "objective": "Separate a repeated use of a parameter from a new parameter by writing out a recurrence.",
+    "prerequisites": [
+      "ml-state"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Wikipedia · Recurrent neural network",
+      "url": "https://en.wikipedia.org/wiki/Recurrent_neural_network"
+    },
+    "definitions": [
+      {
+        "term": "Unrolling",
+        "meaning": "Unrolling writes a repeated state update as a chain of separate calculations, one per input position.",
+        "question": "How many state updates appear after unrolling a length-$T$ input?",
+        "answer": "$T$ updates."
+      },
+      {
+        "term": "Parameter sharing",
+        "meaning": "Parameter sharing means several calculations use the same trainable value. An update to the value affects every use.",
+        "question": "If five steps reuse one trainable weight, how many distinct weights does that make?",
+        "answer": "One."
+      },
+      {
+        "term": "Readout",
+        "meaning": "A readout converts a hidden state into a prediction. A simple example is $\\hat y_t=d h_t+e$.",
+        "question": "What does a readout turn into a prediction?",
+        "answer": "A hidden state."
+      }
+    ],
+    "introduction": "An RNN processes five readings today and fifty tomorrow. The longer calculation uses more steps. Does it need a larger set of weights?",
+    "explanation": [
+      "For $h_t=a h_{t-1}+b x_t+c$, the first two boxes in a drawing perform $h_1=a h_0+b x_1+c$ and $h_2=a h_1+b x_2+c$. Draw a line from $h_1$ into the second box. That line carries a changing number. The same three parameters $a,b,c$ appear in both boxes.",
+      "Substitute the first equation into the second by replacing $h_1$ with its expression. The result is $$h_2=a^2h_0+abx_1+bx_2+ac+c.$$ The first input travels through an extra multiplication by $a$. The term $a^2$ uses the same $a$ twice, so it is still controlled by a single parameter.",
+      "A readout can run after each box or once after the last box. If the readout uses the same $d,e$ each time, its parameter count is two either way. The inputs and intermediate states have values during the calculation, but they are not independently trained weights."
+    ],
+    "example": {
+      "prompt": "Use $h_t=a h_{t-1}+b x_t+c$ and $\\hat y_t=d h_t$. Train $a,b,c,d$ only. Start at zero with $(a,b,c,d)=(2,1,-1,3)$ and inputs $(4,2)$. What is the last prediction and how many parameters were used?",
+      "steps": [
+        "First $h_1=4-1=3$. The second box gets $3$ from the first, so $h_2=2(3)+2-1=7$.",
+        "The rule reads $d h_2=3(7)=21$. The predicted quantity need not equal the state itself.",
+        "Both boxes use $a,b,c$ and the readout adds $d$. A longer list would still use those same four names."
+      ],
+      "trace": [
+        {
+          "instruction": "Run each update once.",
+          "label": "State pair $(h_1,h_2)$",
+          "result": "$(3,7)$",
+          "alternative": "$(3,1)$"
+        },
+        {
+          "instruction": "Apply the readout to the last state.",
+          "label": "Last prediction",
+          "result": "$21$",
+          "alternative": "$7$"
+        },
+        {
+          "instruction": "Count distinct trainable names across the whole chain.",
+          "label": "Distinct trained values",
+          "result": "$4$",
+          "alternative": "$7$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In $h_t=a h_{t-1}+x_t$, what multiplies $x_1$ in the expression for $h_3$ after substitution?",
+        "choices": [
+          "$a^2$",
+          "$a^3$",
+          "$a$"
+        ],
+        "explanation": "The first input is added in step one and multiplied by $a$ at steps two and three."
+      },
+      {
+        "prompt": "Each of eight steps uses two shared update weights and a shared readout with one other weight. How many different weights are trained?",
+        "choices": [
+          "$3$",
+          "$24$",
+          "$17$"
+        ],
+        "explanation": "Reuse does not create new weights. The two update weights and one readout weight are the whole set."
+      },
+      {
+        "prompt": "A design gives every position a separate trainable $a_t$ for positions one through five. Why is position six a problem?",
+        "choices": [
+          "Its rule lacks a specified $a_6$",
+          "Its input must be zero",
+          "The state cannot change after five steps"
+        ],
+        "explanation": "Position-specific weights need an extension rule. A single shared $a$ is already available at any length."
+      }
+    ],
+    "review": {
+      "prompt": "A shared update uses three trainable numbers. A shared readout uses two different ones. Now $h_0$ becomes one extra trainable number shared across all lists. What is the total?",
+      "choices": [
+        "$6$",
+        "$5$",
+        "It depends on list length"
+      ],
+      "explanation": "Count $3+2+1$. Only the initial state was added to the trainable set."
+    },
+    "diagnostic": {
+      "prompt": "A model computes $h_t=a h_{t-1}+x_t$ and reads only $h_4$. If $a$ changes, which update boxes must use its new value?",
+      "choices": [
+        "All four",
+        "Only the fourth",
+        "Only the first"
+      ],
+      "explanation": "Every use in the chain refers to the same trainable value, even if a particular input makes one contribution zero."
+    }
+  },
+  {
+    "id": "ml-sequence-loss",
+    "title": "Choose which prediction errors count",
+    "shortTitle": "Sequence loss",
+    "objective": "Compute two different means of sequence losses and match each to the intended unit of evaluation.",
+    "prerequisites": [
+      "ml-unroll"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Wikipedia · Mean squared error",
+      "url": "https://en.wikipedia.org/wiki/Mean_squared_error"
+    },
+    "definitions": [
+      {
+        "term": "Step loss",
+        "meaning": "A step loss $\\ell_t$ scores the prediction at position $t$ against its target. A squared error gives $\\ell_t=(\\hat y_t-y_t)^2$.",
+        "question": "What does a step loss score?",
+        "answer": "One prediction against its target at one position."
+      },
+      {
+        "term": "Sequence loss",
+        "meaning": "A sequence loss combines the chosen step losses into one training objective for a list.",
+        "question": "Which predictions enter a final-step-only sequence loss?",
+        "answer": "Only the last prediction of each list."
+      },
+      {
+        "term": "Pooled mean",
+        "meaning": "A pooled mean adds all included step losses across lists and divides by the total number of included steps.",
+        "question": "What receives equal weight in a pooled mean over steps?",
+        "answer": "Each included step."
+      }
+    ],
+    "introduction": "One meter sends a reading every minute. Another sends one per hour. If both meters matter equally, will a mean over every reading give each meter the same influence?",
+    "explanation": [
+      "Choose what the prediction is for. In next-step prediction, the target for step $t$ can be $x_{t+1}$. A list of $T$ observations supplies $T-1$ such pairs when no later observation is available. If just one label describes the entire list, a readout at the last step can supply its only loss.",
+      "For a list with $n>0$ scored steps, its mean loss is $$L=\\frac{1}{n}\\sum_{t=1}^{n}\\ell_t.$$ The sum sign asks you to add the $n$ step losses. Early states can influence later predictions even when early steps have no direct score.",
+      "Across several lists, pooling gives more total weight to lists with more scored steps. To give each list equal weight, first find the mean within each list, then average those means. Both questions need at least one scored step per list when computing a list mean."
+    ],
+    "example": {
+      "prompt": "A long record has step losses $(1,1,1)$. A short record has just one loss of $9$. Compute the mean for a randomly chosen recorded step and the mean for an equally weighted pair of records.",
+      "steps": [
+        "The losses total $12$. Each recorded step counts once, giving $12/4=3$.",
+        "The record means are $1$ and $9$. Their mean is $(1+9)/2=5$. The short record now gets half the weight."
+      ],
+      "trace": [
+        {
+          "instruction": "Pool all four scored steps.",
+          "label": "Loss per step",
+          "result": "$3$",
+          "alternative": "$5$"
+        },
+        {
+          "instruction": "Compute one mean per record before combining them.",
+          "label": "Mean of record means",
+          "result": "$5$",
+          "alternative": "$3$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A list contains six observed values with no value after the sixth. How many next-value targets can be paired with an observed input?",
+        "choices": [
+          "$5$",
+          "$6$",
+          "$7$"
+        ],
+        "explanation": "Steps one through five each have a recorded successor. Step six has none."
+      },
+      {
+        "prompt": "Predictions $(3,5,4)$ face targets $(1,4,4)$. What is the sum of step losses using squared error?",
+        "choices": [
+          "$5$",
+          "$3$",
+          "$0$"
+        ],
+        "explanation": "The errors are $2,1,0$. Squaring before adding gives $4+1+0=5$."
+      },
+      {
+        "prompt": "Every list has exactly eight scored positions. When must the pooled mean equal the mean of list means?",
+        "choices": [
+          "Always for this design",
+          "Only with zero errors",
+          "Only if all predictions are equal"
+        ],
+        "explanation": "Each list contributes eight of the same total steps. Averaging eight scores first gives it exactly its pooled weight."
+      }
+    ],
+    "review": {
+      "prompt": "Record A has losses $(0,0,0,0)$. Record B has $(6,6)$. What pair gives the pooled mean first and the equally weighted record mean second?",
+      "choices": [
+        "$(2,3)$",
+        "$(3,2)$",
+        "$(2,2)$"
+      ],
+      "explanation": "All six scores sum to $12$. Pooling gives $12/6=2$. Giving the two record means equal weight gives $(0+6)/2=3$."
+    },
+    "diagnostic": {
+      "prompt": "Only one target describes a whole sequence. The last prediction matches it exactly. What is the final-step squared loss if earlier predictions differ from that label?",
+      "choices": [
+        "$0$",
+        "The sum of earlier squared errors",
+        "Impossible to determine"
+      ],
+      "explanation": "The chosen loss includes only the last prediction, so its zero error is enough."
+    }
+  },
+  {
+    "id": "ml-bptt",
+    "title": "Accumulate the gradient of one shared weight",
+    "shortTitle": "Backprop through time",
+    "objective": "Compute a two-step gradient by tracing both the recurrent path and the direct uses of a shared weight.",
+    "prerequisites": [
+      "ml-sequence-loss"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Wikipedia · Backpropagation through time",
+      "url": "https://en.wikipedia.org/wiki/Backpropagation_through_time"
+    },
+    "definitions": [
+      {
+        "term": "State gradient",
+        "meaning": "The state gradient $g_t$ measures how the total loss changes per small increase in $h_t$, including effects through later steps.",
+        "question": "Which losses can contribute to the gradient at an intermediate state?",
+        "answer": "Its own step loss and all later losses reachable from it."
+      },
+      {
+        "term": "Backpropagation through time",
+        "meaning": "Backpropagation through time (BPTT) applies the chain rule backward through an unrolled recurrent calculation and adds the contributions to shared parameters.",
+        "question": "How does BPTT combine the gradient contributions from separate uses of one parameter?",
+        "answer": "It adds them."
+      }
+    ],
+    "introduction": "A single dial controls every box in an unrolled network. Turning it changes the last box directly and also changes what arrives from earlier boxes. How do you keep both effects?",
+    "explanation": [
+      "Use $h_t=a h_{t-1}+x_t$ with fixed $h_0$. Let the total loss be the sum of step losses. Write $d_t$ for the direct slope from the loss at step $t$ alone. A step with no direct loss has $d_t=0$.",
+      "At the last step $T$, set $g_T=d_T$. Work backward using $$g_t=d_t+a g_{t+1}.$$ The multiplier is $a$ because increasing $h_t$ by a small amount changes $h_{t+1}$ by $a$ times that amount. The two paths, direct and later, add.",
+      "At step $t$, the local slope of the update with respect to $a$ is the saved input state $h_{t-1}$. Its contribution is $g_t h_{t-1}$. Add all of them to obtain $$\\frac{\\partial L}{\\partial a}=\\sum_{t=1}^T g_t h_{t-1}.$$ Keep the weight fixed until every term is collected. This formula uses the linear rule above."
+    ],
+    "example": {
+      "prompt": "Take $h_0=1$, $a=2$ and inputs $(1,0)$. Use $h_t=a h_{t-1}+x_t$ and only the final loss $L=(h_2-5)^2$. What is the gradient for $a$?",
+      "steps": [
+        "First $2(1)+1=3$, then $2(3)+0=6$. The final error is $6-5=1$.",
+        "Differentiating a squared error gives twice the error. Thus $g_2=2$. With no direct first loss, $g_1=0+2(2)=4$.",
+        "Step two contributes $g_2h_1=2(3)=6$. Step one adds $g_1h_0=4(1)=4$. Counting only the last use would miss that extra four."
+      ],
+      "trace": [
+        {
+          "instruction": "Save the two states before tracing slopes.",
+          "label": "$(h_1,h_2)$",
+          "result": "$(3,6)$",
+          "alternative": "$(3,5)$"
+        },
+        {
+          "instruction": "Differentiate the square and pass the result back one step.",
+          "label": "$(g_2,g_1)$",
+          "result": "$(2,4)$",
+          "alternative": "$(2,0)$"
+        },
+        {
+          "instruction": "Add the contributions from both uses of $a$.",
+          "label": "Gradient for $a$",
+          "result": "$10$",
+          "alternative": "$6$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $h_{t+1}=3h_t+x_{t+1}$, the direct slope at $t$ is $-2$ and the next state gradient is $4$. What is $g_t$?",
+        "choices": [
+          "$10$",
+          "$12$",
+          "$6$"
+        ],
+        "explanation": "The later path contributes $3(4)=12$. The direct slope subtracts two, leaving ten."
+      },
+      {
+        "prompt": "Use $h_t=a h_{t-1}+x_t$. The saved states are $h_0=0$ and $h_1=5$. The gradients are $g_1=7$ and $g_2=-2$. What is the two-step gradient for $a$?",
+        "choices": [
+          "$-10$",
+          "$-3$",
+          "$35$"
+        ],
+        "explanation": "Multiply each gradient by the state entering that update. This gives $7(0)-2(5)=-10$."
+      },
+      {
+        "prompt": "Two uses of the same weight contribute $+4$ and $-4$ to a sequence loss gradient. Why can the weight stay fixed under plain gradient descent?",
+        "choices": [
+          "The contributions cancel",
+          "Neither use affected any prediction",
+          "The learning rate must be zero"
+        ],
+        "explanation": "Opposite nonzero contributions sum to zero. A zero total can hide strong effects in opposite directions."
+      }
+    ],
+    "review": {
+      "prompt": "Let $h_t=a h_{t-1}+x_t$. At $a=-2$, $h_0=1$, $h_1=3$, $g_2=1$ and $d_1=0$. What is the full two-step gradient for $a$?",
+      "choices": [
+        "$1$",
+        "$3$",
+        "$5$"
+      ],
+      "explanation": "Backpropagation gives $g_1=-2$. The two uses contribute $-2(1)+1(3)=1$."
+    },
+    "diagnostic": {
+      "prompt": "A programmer updates the shared weight immediately after computing the last contribution, then traces earlier slopes with its new value. What fails?",
+      "choices": [
+        "The slopes no longer describe one fixed forward calculation",
+        "The stored inputs are necessarily wrong",
+        "The final loss must be zero"
+      ],
+      "explanation": "Both the saved states and all local slopes must refer to the same weight values to differentiate the original loss."
+    }
+  },
+  {
+    "id": "ml-gradient-flow",
+    "title": "Diagnose a long chain of local slopes",
+    "shortTitle": "Long gradient paths",
+    "objective": "Predict the sign and size of a gradient carried through several recurrent updates.",
+    "prerequisites": [
+      "ml-bptt"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Wikipedia · Vanishing gradient problem",
+      "url": "https://en.wikipedia.org/wiki/Vanishing_gradient_problem"
+    },
+    "definitions": [
+      {
+        "term": "Vanishing gradient",
+        "meaning": "A vanishing gradient becomes very small as it passes through many successive updates. Earlier states then receive a weak training signal from later losses.",
+        "question": "What happens to a distant loss signal along a vanishing gradient path?",
+        "answer": "Its magnitude shrinks toward zero."
+      },
+      {
+        "term": "Exploding gradient",
+        "meaning": "An exploding gradient grows rapidly in magnitude across many updates. Even a modest learning rate can then cause a large parameter change.",
+        "question": "Which quantity grows along an exploding gradient path?",
+        "answer": "The magnitude of the gradient."
+      },
+      {
+        "term": "Saturation",
+        "meaning": "An activation saturates in a region where changes in its input produce very little change in its output. Its local slope there is close to zero.",
+        "question": "How large is the local slope in a saturated region?",
+        "answer": "Close to zero."
+      }
+    ],
+    "introduction": "A score depends on the last word of a message. The first word can still matter. How much of the last error signal reaches that first position during training?",
+    "explanation": [
+      "Follow just the contribution of the final loss, with no direct loss along the path. Write $s_t$ for the local slope from $h_{t-1}$ to $h_t$. Each step backward multiplies the signal by one slope. After three steps the multiplier is $s_3s_2s_1$.",
+      "Magnitude means distance from zero, written $\\lvert g\\rvert$ for a number $g$. If every slope equals $a$, the magnitude after $k$ links is $\\lvert g_T\\rvert\\lvert a\\rvert^k$. Repeated magnitudes below one shrink this path. Magnitudes above one amplify it. Negative slopes can change its sign.",
+      "In $h_t=f(a h_{t-1}+b x_t+c)$, let $z_t$ be the sum inside $f$. The actual slope is $s_t=a f'(z_t)$. A large weight may still give a tiny slope if the activation saturates. For several losses or several state numbers, many paths can add or cancel. One path alone cannot determine the full weight gradient."
+    ],
+    "example": {
+      "prompt": "A final slope of $8$ travels backward through three updates. Each local slope is $-0.5$. What reaches the earlier state, and is the signal growing?",
+      "steps": [
+        "The first multiplication gives $-4$. The second gives $2$. Two negative factors have restored the sign while reducing the magnitude.",
+        "The third step gives $2(-0.5)=-1$. The magnitude fell from eight to one. Continuing this pattern would make the contribution vanish."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply the first two links in reverse order.",
+          "label": "Result after two links",
+          "result": "$2$",
+          "alternative": "$-2$"
+        },
+        {
+          "instruction": "Apply the third link and compare magnitudes.",
+          "label": "Earlier contribution",
+          "result": "$-1$",
+          "alternative": "$-4$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A final gradient of $3$ travels back through four links of slope $2$. What reaches the earlier state along this path?",
+        "choices": [
+          "$48$",
+          "$24$",
+          "$12$"
+        ],
+        "explanation": "The chain multiplies by $2^4=16$. The result is $3(16)=48$."
+      },
+      {
+        "prompt": "A recurrent weight is $4$ and the activation slope at one step is $0.1$. What is the slope across this step?",
+        "choices": [
+          "$0.4$",
+          "$4$",
+          "$40$"
+        ],
+        "explanation": "The chain rule gives $4(0.1)=0.4$. This particular link shrinks the contribution despite the large weight."
+      },
+      {
+        "prompt": "One path contains local slopes $3,0,5$. What can you conclude?",
+        "choices": [
+          "This path contributes zero",
+          "Every parameter gradient is zero",
+          "The final loss is zero"
+        ],
+        "explanation": "The product has a zero factor. Other paths or earlier losses may still supply a gradient."
+      }
+    ],
+    "review": {
+      "prompt": "An update alternates local slopes $4$ and $0.25$ for ten links. What happens to the magnitude of the final contribution as it travels through all ten?",
+      "choices": [
+        "It returns to its starting magnitude",
+        "It grows by a factor of ten",
+        "It shrinks to zero"
+      ],
+      "explanation": "Each consecutive pair multiplies to one. Five pairs leave the magnitude unchanged even though individual links change it."
+    },
+    "diagnostic": {
+      "prompt": "A gradient changes sign at each backward step but keeps magnitude $3$. Which constant local slope fits?",
+      "choices": [
+        "$-1$",
+        "$-3$",
+        "$0$"
+      ],
+      "explanation": "Multiplication by $-1$ preserves the magnitude and reverses the sign."
+    }
+  },
+  {
+    "id": "ml-clipping",
+    "title": "Limit the size of one update without turning it",
+    "shortTitle": "Gradient clipping",
+    "objective": "Rescale a gradient vector to a chosen length cap and compute the resulting gradient descent step.",
+    "prerequisites": [
+      "ml-gradient-flow"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Wikipedia · Exploding gradient problem",
+      "url": "https://en.wikipedia.org/wiki/Exploding_gradient_problem"
+    },
+    "definitions": [
+      {
+        "term": "Gradient norm",
+        "meaning": "The Euclidean norm is the length of a vector. For a two-weight gradient $g=(u,v)$ it is $\\lVert g\\rVert=\\sqrt{u^2+v^2}$.",
+        "question": "How do you compute the Euclidean norm of a two-number gradient?",
+        "answer": "Take the square root of the sum of the squared entries."
+      },
+      {
+        "term": "Norm clipping",
+        "meaning": "Norm clipping multiplies every entry of an overly long gradient by the same positive factor to cap its length.",
+        "question": "What does norm clipping preserve for a nonzero gradient under a positive cap?",
+        "answer": "The direction of the gradient."
+      }
+    ],
+    "introduction": "A rare sequence produces a gradient much larger than usual. You want to limit this one update while keeping the relative sizes and signs of its components. Which operation does that?",
+    "explanation": [
+      "First collect the gradient contributions from all steps. Let $C>0$ be a chosen maximum length. If the norm is at most $C$, keep the gradient, including a zero vector. Otherwise multiply every component by $C/\\lVert g\\rVert$. The new length is exactly $C$.",
+      "Clipping each entry separately is a different operation. With $g=(6,8)$, capping each entry at $5$ gives $(5,5)$. This changes the ratio of entries and the length is still greater than five. Scaling the whole vector avoids both problems.",
+      "With plain gradient descent and a positive learning rate $\\eta$, subtract $\\eta$ times the clipped vector from the current weights. This bounds the length of that step by $\\eta C$. Clipping leaves already tiny gradients alone, so it cannot restore a vanished signal."
+    ],
+    "example": {
+      "prompt": "The gradient is $(6,-8)$, the cap is $5$ and the learning rate is $0.2$. Starting weights are $(4,1)$. What are the updated weights?",
+      "steps": [
+        "The length is $\\sqrt{36+64}=10$. The vector is too long, so multiply it by $5/10$.",
+        "Both entries shrink by half and keep their signs. The length is now $\\sqrt{9+16}=5$.",
+        "The quantities to subtract are $(0.6,-0.8)$. Subtracting the negative second entry raises the second weight from $1$ to $1.8$."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare the Euclidean length to the cap.",
+          "label": "Rescaling factor",
+          "result": "$0.5$",
+          "alternative": "$2$"
+        },
+        {
+          "instruction": "Apply the same factor to both entries.",
+          "label": "Clipped gradient",
+          "result": "$(3,-4)$",
+          "alternative": "$(5,-5)$"
+        },
+        {
+          "instruction": "Subtract the scaled gradient from the weights.",
+          "label": "Updated weights",
+          "result": "$(3.4,1.8)$",
+          "alternative": "$(4.6,0.2)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "With cap $6$, how does norm clipping change $g=(3,4)$?",
+        "choices": [
+          "It leaves $(3,4)$ unchanged",
+          "It scales the length up to $6$",
+          "It sets both entries to $3$"
+        ],
+        "explanation": "The length is five, already below the cap. A cap only limits large values."
+      },
+      {
+        "prompt": "The norm is $12$ and the cap is $3$. One component is $-8$. What does it become?",
+        "choices": [
+          "$-2$",
+          "$-3$",
+          "$2$"
+        ],
+        "explanation": "Apply the common factor $3/12=0.25$ to the signed component."
+      },
+      {
+        "prompt": "Two time steps contribute $8$ and $-6$ to one shared weight. Clip their total at magnitude $5$. What gradient is used?",
+        "choices": [
+          "$2$",
+          "$0$",
+          "$5$"
+        ],
+        "explanation": "Summing first gives $2$, already inside the limit. Clipping each step before adding would instead give $5-5=0$."
+      }
+    ],
+    "review": {
+      "prompt": "Plain gradient descent uses learning rate $0.1$ and clips the complete gradient norm at $4$. What is the largest possible length of one weight update?",
+      "choices": [
+        "$0.4$",
+        "$4$",
+        "$40$"
+      ],
+      "explanation": "After clipping, the length is at most four. The learning rate multiplies that length by one tenth."
+    },
+    "diagnostic": {
+      "prompt": "A program divides by the gradient norm even when the gradient is zero. What should the clipping rule do instead?",
+      "choices": [
+        "Keep the zero vector unchanged",
+        "Set every component to the cap",
+        "Replace it with a unit vector"
+      ],
+      "explanation": "Zero already meets any positive cap. The rescaling division is needed only above that cap."
+    }
+  },
+  {
+    "id": "ml-lstm",
+    "title": "Separate keeping, writing and reading in an LSTM",
+    "shortTitle": "Gated memory",
+    "objective": "Update one memory cell, compute its visible state and trace the direct path of an older memory.",
+    "prerequisites": [
+      "ml-gradient-flow"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Wikipedia · Long short-term memory",
+      "url": "https://en.wikipedia.org/wiki/Long_short-term_memory"
+    },
+    "definitions": [
+      {
+        "term": "Long short-term memory",
+        "meaning": "A long short-term memory network (LSTM) is an RNN with a separate memory value called the cell state $c_t$ and an exposed hidden state $h_t$.",
+        "question": "In an LSTM, which state carries the separate memory value from one step to the next?",
+        "answer": "The cell state $c_t$."
+      },
+      {
+        "term": "Forget gate",
+        "meaning": "A gate is a learned multiplier between zero and one. The forget gate $f_t$ multiplies the old cell state. A value near one keeps most of it.",
+        "question": "Which forget gate value keeps more of the old memory, $0.1$ or $0.9$?",
+        "answer": "$0.9$."
+      },
+      {
+        "term": "Input gate",
+        "meaning": "The input gate $i_t$ multiplies a proposed new value called the candidate $u_t$. Their product is added to the retained memory.",
+        "question": "Which quantity is added to the retained memory in this LSTM?",
+        "answer": "The input gate times the candidate, $i_tu_t$."
+      },
+      {
+        "term": "Output gate",
+        "meaning": "The output gate $o_t$ scales the transformed cell state to produce the visible hidden state.",
+        "question": "Which gate controls how much of the transformed cell state is exposed?",
+        "answer": "The output gate."
+      }
+    ],
+    "introduction": "A weather station should remember that a storm began even when the current display has little to show. Can a recurrent unit hide a value now and keep it available for later?",
+    "explanation": [
+      "In a one-number LSTM, the three gates are separate sigmoid outputs. Each uses its own weights on the current input and previous hidden state, plus an intercept. They need not sum to one. The candidate uses another weighted sum with the hyperbolic tangent activation, written $\\tanh$. It maps numbers into $(-1,1)$, preserves their sign and sends zero to zero.",
+      "First keep some old memory, then add a signed write. $$c_t=f_t c_{t-1}+i_t u_t.$$",
+      "Use the output gate to expose part of the transformed value. $$h_t=o_t\\tanh(c_t).$$ This changes what other computations see while leaving the stored number intact at this step. Treat zero and one as idealized gate settings for tracing the rule.",
+      "Holding gate and candidate values fixed, the direct slope from old to new memory is $f_t$. Across two steps the direct multiplier is the product of those forget gates. Values near one can preserve this route for a long time. Other paths through the hidden state and changing gates can still alter the full gradient."
+    ],
+    "example": {
+      "prompt": "The old memory is $2$. Use forget gate $0.75$, input gate $0.5$, candidate $-0.8$ and output gate $0.25$. Take $\\tanh(1.1)\\approx0.80$. What remains in memory and what is exposed?",
+      "steps": [
+        "The multiplier is the fraction kept. Multiplying $2$ by $0.75$ leaves $1.5$ along the direct path.",
+        "The signed write is $0.5(-0.8)=-0.4$, so the updated memory is $1.5-0.4=1.1$.",
+        "The given transformed value is $0.80$. Exposing a quarter gives $0.20$, while the stored cell value stays $1.1$."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply only the forget gate first.",
+          "label": "Kept amount",
+          "result": "$1.5$",
+          "alternative": "$0.5$"
+        },
+        {
+          "instruction": "Apply the input gate to the candidate and add.",
+          "label": "New cell state",
+          "result": "$1.1$",
+          "alternative": "$1.9$"
+        },
+        {
+          "instruction": "Transform the new memory before applying the output gate.",
+          "label": "Hidden state, approximately",
+          "result": "$0.20$",
+          "alternative": "$0.275$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A cell starts at $-2$. The forget gate is $0.5$, input gate $0.25$ and candidate $0.8$. What is the new memory?",
+        "choices": [
+          "$-0.8$",
+          "$-1.2$",
+          "$0.2$"
+        ],
+        "explanation": "The kept part is $-1$ and the write is $0.2$. Adding yields $-0.8$."
+      },
+      {
+        "prompt": "An idealized cell has memory $3$ before an update. Its forget gate is one, input gate zero and output gate zero. What pair $(c_t,h_t)$ results?",
+        "choices": [
+          "$(3,0)$",
+          "$(0,0)$",
+          "$(3,3)$"
+        ],
+        "explanation": "Keeping everything and writing nothing preserves $3$. Closing the output gate hides it from the visible state."
+      },
+      {
+        "prompt": "Three fixed forget gates along a direct memory path are $1$, $0.8$ and $0.5$. What fraction of the original contribution reaches the end?",
+        "choices": [
+          "$0.4$",
+          "$0.8$",
+          "$1.3$"
+        ],
+        "explanation": "Successive retention multiplies. The direct contribution is scaled by $1(0.8)(0.5)=0.4$."
+      }
+    ],
+    "review": {
+      "prompt": "A cell reads $\\tanh(c_t)=-0.6$ through output gate $0.5$. Only that gate changes to $0.25$. Which result holds at this step?",
+      "choices": [
+        "$h_t=-0.15$ and $c_t$ stays fixed",
+        "$c_t$ is halved",
+        "$h_t=0.15$ and $c_t$ changes sign"
+      ],
+      "explanation": "The new output is $0.25(-0.6)=-0.15$. The output gate does not enter the current cell update."
+    },
+    "diagnostic": {
+      "prompt": "A learner claims the full gradient across a whole LSTM must equal the product of its forget gates. Which missing effect matters?",
+      "choices": [
+        "Previous hidden states also influence later gates",
+        "All gates must add to one",
+        "The input gate always equals the forget gate"
+      ],
+      "explanation": "The product describes the direct memory route with gate values held fixed. Other routes can contribute too."
+    }
+  },
+  {
+    "id": "ml-masking",
+    "title": "Keep artificial positions out of the computation",
+    "shortTitle": "Padding and masks",
+    "objective": "Calculate a loss over real steps and preserve the last valid recurrent state in a padded batch.",
+    "prerequisites": [
+      "ml-lstm"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Wikipedia · Recurrent neural network",
+      "url": "https://en.wikipedia.org/wiki/Recurrent_neural_network"
+    },
+    "definitions": [
+      {
+        "term": "Sequence padding",
+        "meaning": "Sequence padding adds artificial entries so lists of different lengths fit a rectangular table for processing together.",
+        "question": "Why add padding to a set of unequal sequences?",
+        "answer": "To give them a common stored length."
+      },
+      {
+        "term": "Validity mask",
+        "meaning": "A validity mask is a table of flags. Here $m_t=1$ marks a real input and $m_t=0$ marks padding.",
+        "question": "Which mask value here identifies a real observation?",
+        "answer": "$1$."
+      },
+      {
+        "term": "Masked mean",
+        "meaning": "A masked mean includes only selected positions in the sum of losses. Divide by the count of selected positions, called the divisor.",
+        "question": "What is the divisor of the masked mean over real steps?",
+        "answer": "The number of included steps."
+      }
+    ],
+    "introduction": "A table has room for five readings per device. A device sent only three, including a real zero. The empty slots are also filled with zeros. How can the model tell which zeros count?",
+    "explanation": [
+      "Store lengths or flags alongside values. For $(4,0,2,0,0)$ with three real readings followed by padding, the mask is $(1,1,1,0,0)$. A check for nonzero values would wrongly throw away reading two.",
+      "When every real step has a label, the pooled masked loss is $$L=\\frac{\\sum_t m_t\\ell_t}{\\sum_t m_t}.$$ Sum over all the stored positions. If there are real steps with no target, give those steps a separate zero flag for the loss only. If no step is scored, skip the mean because its divisor would be zero.",
+      "Skipping a loss does not stop a recurrent calculation. For padding, copy the previous state instead of updating it, or use the last valid state from each row for a final prediction in a forward-only RNN. A carried LSTM state includes both $h_t$ and $c_t$. A real input with no label still gets its state update."
+    ],
+    "example": {
+      "prompt": "A row is $(2,0,0)$ with mask $(1,1,0)$. Start at $h_0=0$ and use $h_t=2h_{t-1}+x_t$ at real positions. The stored step losses are $(4,2,9)$. What is the last valid state and the masked mean?",
+      "steps": [
+        "The first input sets $h_1=2$. The second is a real reading, so the state becomes $2(2)+0=4$.",
+        "The zero flag makes the update a copy. Feeding the padding value to the recurrence would double the state again.",
+        "The included total is $4+2=6$. Divide by two real steps. Dividing by all three slots would reward extra padding."
+      ],
+      "trace": [
+        {
+          "instruction": "Process the first two positions, including the real zero.",
+          "label": "Last real state",
+          "result": "$4$",
+          "alternative": "$2$"
+        },
+        {
+          "instruction": "Carry the state past the artificial third position.",
+          "label": "State after padding",
+          "result": "$4$",
+          "alternative": "$8$"
+        },
+        {
+          "instruction": "Sum only the two scored losses and use their count.",
+          "label": "Masked mean",
+          "result": "$3$",
+          "alternative": "$2$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A stored row has values $(0,7,0,0)$ with length two and padding at the end. Which mask is correct?",
+        "choices": [
+          "$(1,1,0,0)$",
+          "$(0,1,0,0)$",
+          "$(1,1,1,1)$"
+        ],
+        "explanation": "The first zero is a reading. The last two zeros are added after the recorded length."
+      },
+      {
+        "prompt": "Two padded rows have two and four scored positions. Their included loss totals are $8$ and $4$. What is the pooled masked mean?",
+        "choices": [
+          "$2$",
+          "$2.5$",
+          "$1.5$"
+        ],
+        "explanation": "The divisor is $2+4=6$, independent of the stored row widths. The total is $12$."
+      },
+      {
+        "prompt": "An LSTM state will be passed to another block of real inputs after padding. What should the padded steps carry forward?",
+        "choices": [
+          "Both cell and hidden states",
+          "Only the visible hidden state",
+          "Only the output gate"
+        ],
+        "explanation": "The next real calculation uses the previous cell in its update and the previous hidden state in its gates."
+      }
+    ],
+    "review": {
+      "prompt": "A device reports a real reading with no target at this time. The next target is observed. How can the unlabelled reading help?",
+      "choices": [
+        "Update the state but omit its own loss",
+        "Skip its state update and score it as zero",
+        "Delete all later targets"
+      ],
+      "explanation": "Later predictions can depend on that real reading. It provides information even though its own score is unavailable."
+    },
+    "diagnostic": {
+      "prompt": "Every position in a table of inputs is padding. What is the masked mean loss over valid positions?",
+      "choices": [
+        "Undefined because the count is zero",
+        "Exactly zero",
+        "The sum over all stored slots"
+      ],
+      "explanation": "No included observations remain. Skip that mean and its training update."
+    }
+  },
+  {
+    "id": "ml-sequence-evaluation",
+    "title": "Evaluate a forecast as it would run in time",
+    "shortTitle": "Forecast evaluation",
+    "objective": "Choose training pairs, state handling and a baseline that reproduce the intended prediction setting.",
+    "prerequisites": [
+      "ml-masking",
+      "ml-clipping",
+      "ml-scale"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Wikipedia · Cross-validation (statistics)",
+      "url": "https://en.wikipedia.org/wiki/Cross-validation_(statistics)"
+    },
+    "definitions": [
+      {
+        "term": "Forecast horizon",
+        "meaning": "The forecast horizon is the number of steps from the time of a prediction to the time of its target.",
+        "question": "A prediction at step $t$ targets $t+3$. What is its horizon?",
+        "answer": "Three steps."
+      },
+      {
+        "term": "Forecast cutoff",
+        "meaning": "A forecast cutoff separates observations available for fitting a model from observations reserved for later evaluation.",
+        "question": "Which training targets are allowed at a forecast cutoff?",
+        "answer": "Only targets already available by that cutoff."
+      },
+      {
+        "term": "Persistence baseline",
+        "meaning": "A persistence baseline predicts that the next value will equal the latest observed value.",
+        "question": "What value does the persistence baseline use as a one-step forecast?",
+        "answer": "The last observed value."
+      }
+    ],
+    "introduction": "A model gets a strikingly low error when nearby readings are randomly divided between training and testing. Would the same result hold if every test target were still in the future?",
+    "explanation": [
+      "Define what is known at prediction time. If the last training observation is $x_6$, a pair using $x_6$ to predict $x_7$ cannot be a training example. Its target belongs to the future. Use only training data to compute means and standard deviations for standardization.",
+      "Choose settings such as the gradient clipping cap on a later validation period and reserve a still later test period. A rolling one-step evaluation predicts the next value, reveals the actual reading, then moves forward one step. Feeding back an observed test reading is fair only if that reading really arrives before the next prediction. Several forecasts issued at once cannot use those future observations.",
+      "For a continuing series, rebuild the state from the available past using the fixed model. Reset before an independent device or record. If the intended use is a new device, reserve whole devices instead of scattering pieces of each across splits. Compare the model and baseline using identical targets and scoring masks."
+    ],
+    "example": {
+      "prompt": "At time $4$ the last known reading is $x_4=3$. The model makes rolling predictions $4$ and $5$ for steps five and six. The actual readings are $5$ and $4$. Compare mean squared errors with persistence, assuming each actual arrives before the next forecast.",
+      "steps": [
+        "The training pair ending at four starts at three. The next pair uses a target unavailable when the model was fixed.",
+        "The first forecast uses the last training reading $3$. Once step five arrives, its observed value $5$ becomes available for predicting step six.",
+        "The model has squared errors $1,1$. Persistence has $4,1$. Divide each total by two. The model wins here, but two test points provide little evidence about other days."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the last eligible one-step pair for training through time four.",
+          "label": "Last training target",
+          "result": "$x_4$",
+          "alternative": "$x_5$"
+        },
+        {
+          "instruction": "Write down the two persistence predictions in time order.",
+          "label": "Baseline forecasts",
+          "result": "$(3,5)$",
+          "alternative": "$(3,3)$"
+        },
+        {
+          "instruction": "Score both forecasts against the same targets.",
+          "label": "Model and baseline mean squared errors",
+          "result": "$(1,2.5)$",
+          "alternative": "$(2,5)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A model predicts two steps ahead. All observations through time $9$ are available for fitting. What is the latest allowed input time for a training pair?",
+        "choices": [
+          "$7$",
+          "$8$",
+          "$9$"
+        ],
+        "explanation": "A forecast made at seven targets time nine. Later inputs would require unavailable targets."
+      },
+      {
+        "prompt": "The application predicts the first week on a newly installed device. Which validation plan tests that use?",
+        "choices": [
+          "Hold out entire devices and reset their states",
+          "Mix windows of each device across all splits",
+          "Carry the last training device's state into the next"
+        ],
+        "explanation": "The model must face unfamiliar devices with only their own available histories."
+      },
+      {
+        "prompt": "At noon, tomorrow and the following day are forecast together. Which input would leak information into the second forecast?",
+        "choices": [
+          "Tomorrow's actual reading",
+          "Today's observed reading",
+          "The model's own forecast for tomorrow"
+        ],
+        "explanation": "Tomorrow's actual value is unknown at issue time. A forecast computed from available data is already available."
+      }
+    ],
+    "review": {
+      "prompt": "A model is frozen at step $10$ and evaluated with rolling one-step forecasts. The true $x_{11}$ arrives before forecasting $x_{12}$. Which action matches this design?",
+      "choices": [
+        "Update the state with $x_{11}$ before predicting $x_{12}$",
+        "Use $x_{12}$ to predict itself",
+        "Refit model settings on the test errors"
+      ],
+      "explanation": "A fixed model may process a newly observed input. Updating its state differs from selecting settings using test outcomes."
+    },
+    "diagnostic": {
+      "prompt": "A model beats persistence on the validation period used to select its settings. Which result best checks whether this gain lasts?",
+      "choices": [
+        "A comparison on untouched later targets",
+        "A second pass over the same validation errors",
+        "The minimum loss over all training sequences"
+      ],
+      "explanation": "The later comparison checks the already chosen rule on data that had no part in its selection."
+    }
+  }
+]

@@ -1,0 +1,961 @@
+[
+  {
+    "id": "ml-image-grid",
+    "title": "Images as tensors",
+    "shortTitle": "Images as tensors",
+    "objective": "Read an image by row, column and channel, then change the axis order without moving values to other pixels.",
+    "prerequisites": [
+      "ml-hidden"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Channel (digital image)",
+      "url": "https://en.wikipedia.org/wiki/Channel_(digital_image)"
+    },
+    "definitions": [
+      {
+        "term": "Pixel",
+        "meaning": "A pixel is one site on the grid of a digital image. Its values describe the picture at that location.",
+        "question": "What distinguishes two pixels of identical color in one image?",
+        "answer": "Their grid locations."
+      },
+      {
+        "term": "Channel",
+        "meaning": "A channel records one kind of value across the grid, such as the amount of red at each pixel.",
+        "question": "What does the red channel of a color image contain?",
+        "answer": "One red value at each pixel."
+      },
+      {
+        "term": "Image tensor",
+        "meaning": "Here a tensor is a collection of numbers addressed by several positions. Each kind of position is an axis, such as row or channel.",
+        "question": "What three positions identify a single number in a color image tensor?",
+        "answer": "Row, column and channel."
+      },
+      {
+        "term": "Tensor shape",
+        "meaning": "The ordered list of axis sizes gives the tensor shape. Our HWC order is height, width, channels.",
+        "question": "In the HWC convention, what does the middle size count?",
+        "answer": "Columns of pixels."
+      },
+      {
+        "term": "Image batch",
+        "meaning": "A batch groups examples for one calculation. We put the number of images first, on its own axis.",
+        "question": "Which axis distinguishes separate pictures in a batch with shape $(N,H,W,C)$?",
+        "answer": "The first axis, $N$."
+      },
+      {
+        "term": "Channel permutation",
+        "meaning": "A rearrangement of items that keeps each one exactly once.",
+        "question": "Which items can you lose when you permute the channels?",
+        "answer": "No channels."
+      }
+    ],
+    "introduction": "Two cameras produce exactly 72 numbers per frame. Could one show a tall, narrow scene while the other shows a wide one?",
+    "explanation": [
+      "Begin with one picture. Height $H$ counts rows from top to bottom. Width $W$ counts columns from left to right. At each pixel, list $C$ values. RGB means red, green and blue in that order. A grayscale image records brightness alone, so keep a channel axis of size one.",
+      "Write $X[r,c,k]$ for the value in row $r$, column $c$, channel $k$. Each index, or position number, starts at zero. In a picture of shape $(3,8,3)$, the last blue value is $X[2,7,2]$. It takes $3\\times8\\times3=72$ numbers. The shape $(8,3,3)$ takes just as many.",
+      "A second convention puts channels first. To change HWC into CHW, send every $X[r,c,k]$ to $Y[k,r,c]$. This reordering of axes is called a permutation. Merely rewriting the shape on a flat list of numbers can mix values from different pixels. Check a known color at a known place.",
+      "For $N$ pictures of equal shape, the two conventions become NHWC and NCHW. The leading index selects a picture. A hidden layer can produce its own channels, with each one recording a learned response in place of a color."
+    ],
+    "example": {
+      "prompt": "Two RGB images have four rows and six columns each. In NHWC, a red value is stored at $X[1,2,4,0]$. Find its address in NCHW and check how many values the batch holds.",
+      "steps": [
+        "The last index selects the channel in NHWC. Zero is red. The first index selects the second picture.",
+        "The row stays two and the column stays four. Reversing them would put row four outside the four available rows.",
+        "The NCHW shape is $(2,3,4,6)$. Two pictures of twenty-four pixels each give forty-eight pixels. Three numbers per pixel confirm the total."
+      ],
+      "trace": [
+        {
+          "instruction": "Read the color and the grid location before moving any axis.",
+          "label": "Selected channel",
+          "result": "0",
+          "alternative": "4"
+        },
+        {
+          "instruction": "Move the channel just after the picture index.",
+          "label": "New address",
+          "result": "$Y[1,0,2,4]$",
+          "alternative": "$Y[1,0,4,2]$"
+        },
+        {
+          "instruction": "Count entries using the new shape.",
+          "label": "Stored numbers",
+          "result": "144",
+          "alternative": "48"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which HWC shape describes a grayscale image seven pixels across and five down?",
+        "choices": [
+          "$(5,7,1)$",
+          "$(7,5,1)$",
+          "$(1,5,7)$"
+        ],
+        "explanation": "Seven across counts columns. Five down counts rows. Brightness needs one channel."
+      },
+      {
+        "prompt": "For an HWC picture of shape $(3,5,2)$, which address is outside the picture?",
+        "choices": [
+          "$X[2,5,0]$",
+          "$X[0,4,1]$",
+          "$X[2,0,0]$"
+        ],
+        "explanation": "The five columns have indices zero through four. Index five asks for a sixth column."
+      },
+      {
+        "prompt": "A batch has NCHW shape $(4,3,2,5)$. How many pixels are present across all pictures?",
+        "choices": [
+          "40",
+          "120",
+          "10"
+        ],
+        "explanation": "Each of four pictures has two rows of five pixels. The three channels describe those same forty sites."
+      }
+    ],
+    "review": {
+      "prompt": "Which NHWC address holds the same value as $Y[3,1,2,0]$ in NCHW?",
+      "choices": [
+        "$X[3,2,0,1]$",
+        "$X[3,0,2,1]$",
+        "$X[1,2,0,3]$"
+      ],
+      "explanation": "Leave picture three first. Row two and column zero stay in that order, with channel one moved last."
+    },
+    "diagnostic": {
+      "prompt": "A square RGB image is converted from HWC to CHW. Which check can reveal a hidden row and column swap?",
+      "choices": [
+        "Track a distinct pixel away from the diagonal",
+        "Count all stored values",
+        "Compare the two spatial sizes"
+      ],
+      "explanation": "In a square, width and height match. Choose a pixel whose row and column differ, so swapping them moves its value."
+    }
+  },
+  {
+    "id": "ml-local-filter",
+    "title": "Slide a local filter",
+    "shortTitle": "Slide a local filter",
+    "objective": "Compute a response across several pixels and channels, then distinguish a flipped filter from the intended operation.",
+    "prerequisites": [
+      "ml-image-grid"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Cross-correlation",
+      "url": "https://en.wikipedia.org/wiki/Cross-correlation"
+    },
+    "definitions": [
+      {
+        "term": "Local filter",
+        "meaning": "A local filter is a unit that reads a small window of neighboring pixels. Its grid of weights is called a kernel.",
+        "question": "In a local filter, what is the kernel?",
+        "answer": "The grid of weights applied to a window."
+      },
+      {
+        "term": "Cross-correlation",
+        "meaning": "For these images, cross-correlation slides the kernel as written. At each window, multiply matching entries and sum the products.",
+        "question": "Which way does a kernel face as it slides in cross-correlation?",
+        "answer": "It keeps its original orientation."
+      },
+      {
+        "term": "Feature map",
+        "meaning": "A feature map is the grid of responses from one filter at different locations.",
+        "question": "What fills one feature map?",
+        "answer": "One filter’s responses across locations."
+      },
+      {
+        "term": "Convolutional layer",
+        "meaning": "A convolutional layer applies a set of filters across the input. Each filter produces a separate output channel.",
+        "question": "How many output channels do five ordinary convolutional filters produce?",
+        "answer": "Five."
+      }
+    ],
+    "introduction": "A bright edge can occur on either side of a photograph. Can the same small calculation look for it in both places?",
+    "explanation": [
+      "Read one row of brightness values $[2,6,5]$. Cover its first two entries with the kernel $[-1,1]$. Multiply in place and add. The result is $-2+6=4$. Slide one place right. The next result is $-6+5=-1$. Positive responses mark increases to the right.",
+      "In mathematical convolution the kernel is reversed along each spatial axis before the products are taken. Many neural network libraries call a layer convolutional while actually computing cross-correlation. We use the latter throughout. Write down the order before interpreting a sign.",
+      "For several channels, give every position in the window one weight per input channel. Sum all products across the window and across channels to get one number. Then add the filter’s bias, a learned offset, once. A later ReLU may clip negative values. We report the number before that step unless asked.",
+      "Stack the maps from several filters along the channel axis. A convolutional neural network, or CNN, uses layers like this to build larger patterns from local responses."
+    ],
+    "example": {
+      "prompt": "A two-pixel window has channel values $[3,1]$ on the left and $[2,5]$ on the right. The filter weights are $[-2,1]$ on the left and $[1,2]$ on the right. Bias is $-3$. Find the response before ReLU.",
+      "steps": [
+        "The first channel contributes $3(-2)=-6$. The second adds one, giving negative five.",
+        "Compute $2(1)+5(2)=12$. The response is still missing the left part and the one bias.",
+        "The sum is $-5+12-3=4$. Check by regrouping across channels. Their contributions are negative four and eleven. Subtracting three from their sum confirms four."
+      ],
+      "trace": [
+        {
+          "instruction": "Pair the left pixel with the left weights.",
+          "label": "Left contribution",
+          "result": "$-5$",
+          "alternative": "$5$"
+        },
+        {
+          "instruction": "Use the right pixel and both of its weights.",
+          "label": "Right contribution",
+          "result": "$12$",
+          "alternative": "$7$"
+        },
+        {
+          "instruction": "Combine both contributions and the bias.",
+          "label": "Response",
+          "result": "$4$",
+          "alternative": "$1$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Slide $[1,-1]$ across $[4,1,3]$ one place at a time, with zero bias. What is the response row?",
+        "choices": [
+          "$[3,-2]$",
+          "$[-3,2]$",
+          "$[3,2]$"
+        ],
+        "explanation": "The left value minus the right gives three and then negative two. Flipping the weights reverses both signs."
+      },
+      {
+        "prompt": "A single pixel has values $[2,4,1]$. Apply weights $[3,0,-1]$ with bias two. What comes out before ReLU?",
+        "choices": [
+          "7",
+          "5",
+          "9"
+        ],
+        "explanation": "The middle value has zero weight. The other products give six and negative one. Add two once."
+      },
+      {
+        "prompt": "Which kernel gives zero on every constant two-pixel row when bias is zero?",
+        "choices": [
+          "$[-2,2]$",
+          "$[2,2]$",
+          "$[-2,1]$"
+        ],
+        "explanation": "Equal inputs multiply weights that sum to zero. This removes any constant level."
+      }
+    ],
+    "review": {
+      "prompt": "A filter with kernel $[-1,1]$ and bias one sees $[7,2]$. What does ReLU return?",
+      "choices": [
+        "0",
+        "$-4$",
+        "6"
+      ],
+      "explanation": "The response before ReLU is negative seven plus two plus one, or negative four. ReLU returns zero."
+    },
+    "diagnostic": {
+      "prompt": "A row contains the values $[3,5]$. Which score does mathematical convolution give with $[2,-1]$ and zero bias?",
+      "choices": [
+        "7",
+        "1",
+        "$-7$"
+      ],
+      "explanation": "Reverse the kernel to get $[-1,2]$. Negative three plus ten gives seven. The unreversed operation gives one."
+    }
+  },
+  {
+    "id": "ml-stride",
+    "title": "Count legal windows",
+    "shortTitle": "Count legal windows",
+    "objective": "Derive each output dimension from whole filter moves and identify a misleading padding claim.",
+    "prerequisites": [
+      "ml-local-filter"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Convolutional neural network",
+      "url": "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+    },
+    "definitions": [
+      {
+        "term": "Stride",
+        "meaning": "Stride is the number of input positions between successive window starts along an axis.",
+        "question": "Which two positions does a stride measure between?",
+        "answer": "Successive starts of the sliding window."
+      },
+      {
+        "term": "Zero padding",
+        "meaning": "Zero padding adds rows or columns of zeros around the input before applying a filter.",
+        "question": "What values occupy the added border under zero padding?",
+        "answer": "Zeros."
+      },
+      {
+        "term": "Valid window",
+        "meaning": "A valid window fits completely inside the available input grid. Here a valid convolution uses no extra border.",
+        "question": "When is a window valid without padding?",
+        "answer": "When all its positions lie inside the original input."
+      },
+      {
+        "term": "Floor",
+        "meaning": "The floor $\\lfloor u\\rfloor$ is the greatest integer at most $u$. An integer is a whole number, zero or a negative whole number.",
+        "question": "Which rounding operation counts only complete nonnegative strides?",
+        "answer": "The floor."
+      }
+    ],
+    "introduction": "A filter fits at the first pixel and moves two columns at a time. If one unused column remains at the end, does it produce another output?",
+    "explanation": [
+      "Start along one axis of length $L$. A window of size $K$ starting at zero covers indices zero through $K-1$. Its last possible start is $L-K$. With stride $S$, the starts are $0,S,2S$ and so on, stopping before a window would run off the edge.",
+      "Add $P$ positions on each end. The padded length is $L+2P$. Once the first window fits, the remaining room is $L+2P-K$. Divide that room by the stride and keep only full moves. Count the first window as well. $$O=1+\\left\\lfloor\\frac{L+2P-K}{S}\\right\\rfloor.$$",
+      "Use a positive whole stride and a kernel with no gaps between its weights. If the padded length is smaller than the window, no placement fits. If the left and right borders differ, replace $2P$ by their sum.",
+      "Do the calculation separately for rows and columns. A size-three filter with one added position at each end preserves the length at stride one. At stride two it samples fewer positions, even with that border."
+    ],
+    "example": {
+      "prompt": "A single image has seven rows and eight columns. Use four filters, each three rows by four columns. Add one zero on every side. Take stride two down and three across. What is the HWC output shape?",
+      "steps": [
+        "Nine padded rows leave room for six positions of travel. Three moves of two plus the initial placement give four rows.",
+        "A four-column window leaves six positions of travel. The starts are zero, three and six.",
+        "Each of four filters responds at all twelve sites. Four numbers at every site give forty-eight values, matching the shape."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the number of legal row starts.",
+          "label": "Rows",
+          "result": "4",
+          "alternative": "3"
+        },
+        {
+          "instruction": "Count complete moves across ten padded columns.",
+          "label": "Columns",
+          "result": "3",
+          "alternative": "4"
+        },
+        {
+          "instruction": "Include the filter outputs.",
+          "label": "HWC shape",
+          "result": "$(4,3,4)$",
+          "alternative": "$(4,3,12)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A row has length eight. A width-three window takes stride two without padding. Which starts fit?",
+        "choices": [
+          "0, 2, 4",
+          "0, 2, 4, 6",
+          "0, 2, 4, 5"
+        ],
+        "explanation": "The last possible start is five. The stride skips five and six would need a ninth entry."
+      },
+      {
+        "prompt": "A row of length six gets two zeros at each end. A width-five filter takes stride one. How many outputs appear?",
+        "choices": [
+          "6",
+          "4",
+          "10"
+        ],
+        "explanation": "The padded length is ten. Five units of travel give six starts including zero."
+      },
+      {
+        "prompt": "A width-four filter sees a row of length two with one zero added at each end. What happens at stride three?",
+        "choices": [
+          "One window fits",
+          "No window fits",
+          "Three windows fit"
+        ],
+        "explanation": "The padded row exactly fills the first window. A further move is impossible."
+      }
+    ],
+    "review": {
+      "prompt": "For length nine, width three and stride two, how many outputs result with one zero on each side?",
+      "choices": [
+        "5",
+        "4",
+        "9"
+      ],
+      "explanation": "Eleven padded places leave eight positions of travel. Four full moves give five starts."
+    },
+    "diagnostic": {
+      "prompt": "A valid width-three filter with stride two produced four outputs. Which input lengths are possible?",
+      "choices": [
+        "9 and 10",
+        "8 and 9",
+        "10 and 11"
+      ],
+      "explanation": "The fourth start is six and needs length nine. The fifth start is eight and needs eleven. Length ten still gives four outputs."
+    }
+  },
+  {
+    "id": "ml-sharing",
+    "title": "Count shared weights",
+    "shortTitle": "Count shared weights",
+    "objective": "Separate trainable parameter counts from the number of responses and repeated multiplications.",
+    "prerequisites": [
+      "ml-stride"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Convolutional neural network",
+      "url": "https://en.wikipedia.org/wiki/Convolutional_neural_network"
+    },
+    "definitions": [
+      {
+        "term": "Trainable parameter",
+        "meaning": "A trainable parameter is a stored number the training process may adjust, such as a kernel weight or bias.",
+        "question": "Which property makes a stored value a trainable parameter?",
+        "answer": "Training can change its value."
+      },
+      {
+        "term": "Weight sharing",
+        "meaning": "Weight sharing uses the same stored weights at multiple locations. An ordinary convolutional filter also shares its bias across positions.",
+        "question": "How many copies of one filter’s weights are learned when it runs at a hundred sites?",
+        "answer": "One set."
+      },
+      {
+        "term": "Pointwise convolution",
+        "meaning": "A pointwise convolution uses a one-by-one window. At each pixel it combines channels without reading neighboring positions.",
+        "question": "What does a one-by-one filter mix at each site?",
+        "answer": "The input channels at that site."
+      }
+    ],
+    "introduction": "A camera now sends pictures twice as wide. Must the model store twice as many learned numbers to run the same filters?",
+    "explanation": [
+      "Count the entries in one filter first. At every place of a window with height $K_h$ and width $K_w$, there is one weight for each of $C_{in}$ input channels. If the filter has a bias, add one number for the entire filter.",
+      "An ordinary layer has a separate filter for each of its $C_{out}$ output channels. Each reads all input channels. With one bias per filter, count $$C_{out}(K_hK_wC_{in}+1).$$ The little labels on the letters distinguish input from output. Without biases, drop the one.",
+      "To count multiplications instead, take the weights per filter and multiply by the number of output values. Use the actual output height and width. A larger image can make the layer cost more work even with unchanged weights.",
+      "A one-by-one filter may still have many weights. At each site, mapping three inputs to two outputs needs two different rows of three weights. A layer with a separate set at every site would lose sharing and require a fixed number of sites."
+    ],
+    "example": {
+      "prompt": "An input of shape $(6,6,2)$ passes through three filters of size three by three, stride one, no padding. Each has a bias. Compare trainable numbers with the multiplications for one image.",
+      "steps": [
+        "Nine positions times two channels give eighteen weights. The bias is added separately.",
+        "Each filter uses nineteen trainable numbers. Three sets give fifty-seven. Counting fifty-four weights and three biases agrees.",
+        "The output has four rows, four columns and three channels. Forty-eight values each need eighteen products. Equivalently, reuse all fifty-four weights at sixteen sites."
+      ],
+      "trace": [
+        {
+          "instruction": "Read every input channel at each window position.",
+          "label": "Weights per filter",
+          "result": "18",
+          "alternative": "9"
+        },
+        {
+          "instruction": "Include all filters and biases.",
+          "label": "Trainable numbers",
+          "result": "57",
+          "alternative": "55"
+        },
+        {
+          "instruction": "Count multiplications for the whole output.",
+          "label": "Multiplications",
+          "result": "864",
+          "alternative": "912"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Five one-by-one filters read eight channels. Each has a bias. How many trainable numbers are there?",
+        "choices": [
+          "45",
+          "40",
+          "9"
+        ],
+        "explanation": "Each filter reads eight values at one pixel and adds its own bias. Five sets of nine give forty-five."
+      },
+      {
+        "prompt": "A layer reuses two filters across an image. Only the stride changes from one to two. Which count must stay fixed?",
+        "choices": [
+          "The trainable parameters",
+          "The output width for every input",
+          "The number of visited sites for every input"
+        ],
+        "explanation": "Changing where the filters run leaves their stored weights and biases intact."
+      },
+      {
+        "prompt": "A bias-free layer uses six filters of size two by three on four input channels. How many weights are learned?",
+        "choices": [
+          "144",
+          "36",
+          "150"
+        ],
+        "explanation": "There are six positions and four weights per position. Multiply twenty-four by six filters. No biases are added."
+      }
+    ],
+    "review": {
+      "prompt": "One filter contains twelve weights and a shared bias. How many trainable numbers would nine independent copies need?",
+      "choices": [
+        "117",
+        "109",
+        "13"
+      ],
+      "explanation": "With no sharing across sites each copy has thirteen separate numbers. Nine sets require 117."
+    },
+    "diagnostic": {
+      "prompt": "Two three-by-three filters with biases contain 56 trainable numbers altogether. How many channels do they each read?",
+      "choices": [
+        "3",
+        "6",
+        "2"
+      ],
+      "explanation": "Each filter has twenty-eight numbers. Removing its bias leaves twenty-seven weights, or three at each of nine positions."
+    }
+  },
+  {
+    "id": "ml-pooling",
+    "title": "When shifts matter",
+    "shortTitle": "When shifts matter",
+    "objective": "Compare two pooling rules and construct a one-pixel shift that changes a pooled output.",
+    "prerequisites": [
+      "ml-stride"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Convolutional neural network",
+      "url": "https://en.wikipedia.org/wiki/Convolutional_neural_network#Pooling_layers"
+    },
+    "definitions": [
+      {
+        "term": "Max pooling",
+        "meaning": "Pooling replaces each window by one summary per channel. Max pooling keeps the largest value in each window.",
+        "question": "What does max pooling keep from one channel of a window?",
+        "answer": "The largest value."
+      },
+      {
+        "term": "Average pooling",
+        "meaning": "Average pooling adds the values of a window within each channel and divides by the number included.",
+        "question": "Which pooling rule gives equal weight to all entries of a complete window?",
+        "answer": "Average pooling."
+      },
+      {
+        "term": "Shift invariance",
+        "meaning": "A rule is invariant to a chosen shift if its output stays unchanged when the input is shifted that way.",
+        "question": "What happens to an invariant output under the specified input shift?",
+        "answer": "It stays the same."
+      },
+      {
+        "term": "Shift equivariance",
+        "meaning": "A rule is equivariant to a shift if shifting the input shifts the output in the corresponding way.",
+        "question": "What happens to a shift-equivariant response map when the input moves one step at stride one?",
+        "answer": "The response map moves one corresponding step."
+      }
+    ],
+    "introduction": "A detector lights up at a bright spot. Can moving the spot by one pixel change the result even if the brightest value stays exactly the same?",
+    "explanation": [
+      "Pool the row $[1,5,2,4]$ with width two and stride two. The windows are $[1,5]$ and $[2,4]$. Max pooling gives $[5,4]$. Average pooling gives $[3,3]$. Use each channel separately. Our examples use complete windows with no padding.",
+      "Swapping the entries inside either pair changes neither summary. Moving the five across the boundary between the pairs can change both summaries. Pooling loses some information about position, but that alone gives no promise of invariance to every shift.",
+      "A filter applied at every position can be shift equivariant. On an endless row the same neighbors and weights follow a moved pattern, so its responses move too. Borders may break this argument. At stride two we inspect only every other start. A one-place shift changes which starts are sampled.",
+      "Global max pooling takes the maximum of an entire map. Moving entries around inside that map preserves the maximum. If moving the image changes the map values or removes a bright spot at a border, that guarantee no longer applies."
+    ],
+    "example": {
+      "prompt": "A row $[0,6,0,0,0,0]$ is shifted one place right. Fill the new left position with zero and drop the last zero. Apply max pooling of width two and stride two before and after the shift. Is the result invariant?",
+      "steps": [
+        "The six occupies the second position of the first pair. It wins that pair.",
+        "The six now starts the second pair. Comparing outputs disproves invariance. A global maximum would still give six in both cases."
+      ],
+      "trace": [
+        {
+          "instruction": "Group the original row into consecutive pairs.",
+          "label": "First result",
+          "result": "$[6,0,0]$",
+          "alternative": "$[0,6,0]$"
+        },
+        {
+          "instruction": "Rebuild the pairs after moving the spot.",
+          "label": "Second result",
+          "result": "$[0,6,0]$",
+          "alternative": "$[6,0,0]$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What is the maximum of the complete window $[-4,-2,-7]$ without ReLU?",
+        "choices": [
+          "$-2$",
+          "0",
+          "$-7$"
+        ],
+        "explanation": "The least negative value is largest. No padding or activation adds a zero."
+      },
+      {
+        "prompt": "A two-pixel window contains $[1,8]$ and $[5,2]$ in channel order. What does average pooling return?",
+        "choices": [
+          "$[3,5]$",
+          "$[5,8]$",
+          "$[4,4]$"
+        ],
+        "explanation": "Average the first channel across the two sites, then the second. The channel count stays two."
+      },
+      {
+        "prompt": "With width two and stride two, which row has the same max-pooled output as $[2,7,5,3]$?",
+        "choices": [
+          "$[7,2,3,5]$",
+          "$[2,5,7,3]$",
+          "$[7,5,2,3]$"
+        ],
+        "explanation": "The original maxima are seven and five. Exchanging entries inside each pair preserves both."
+      }
+    ],
+    "review": {
+      "prompt": "An input shift moves a response peak right one site and leaves its value unchanged. The entire map shifts with it. Which property does this show for that shift?",
+      "choices": [
+        "Equivariance",
+        "Invariance of the full map",
+        "Loss of the peak"
+      ],
+      "explanation": "The output follows the input. The changed peak location rules out an unchanged map."
+    },
+    "diagnostic": {
+      "prompt": "Which operation always preserves its result when the same values are rearranged within one feature map?",
+      "choices": [
+        "Global max pooling",
+        "Taking the first pixel",
+        "Max pooling over separate pairs"
+      ],
+      "explanation": "The global maximum depends on the set of values. Rearrangement may change the first pixel or a particular pair."
+    }
+  },
+  {
+    "id": "ml-receptive",
+    "title": "Trace what can matter",
+    "shortTitle": "Trace what can matter",
+    "objective": "Compute the input span and spacing of stacked windows and distinguish possible influence from a measured effect.",
+    "prerequisites": [
+      "ml-pooling"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Receptive field",
+      "url": "https://en.wikipedia.org/wiki/Receptive_field"
+    },
+    "definitions": [
+      {
+        "term": "Receptive field",
+        "meaning": "The theoretical receptive field of an output consists of input sites that could influence it through the network.",
+        "question": "What does membership in a theoretical receptive field tell you?",
+        "answer": "An input site has a possible route to that output."
+      },
+      {
+        "term": "Effective stride",
+        "meaning": "The effective stride is the gap in original input positions between the starts of neighboring output fields.",
+        "question": "In which grid is effective stride measured?",
+        "answer": "The original input grid."
+      },
+      {
+        "term": "Field span",
+        "meaning": "Along one axis the span counts positions from the first covered site to the last, including both ends. Gaps count toward span.",
+        "question": "How many positions span sites two through six, counting both ends?",
+        "answer": "Five."
+      }
+    ],
+    "introduction": "A second three-pixel filter sees three outputs of the first. Does its answer depend on nine different input pixels?",
+    "explanation": [
+      "Trace a response back to its input sites on a row. A first width-three filter with stride one reads sites zero to two, then one to three, then two to four. A second width-three filter can reach all three windows. Their union, meaning any site in at least one window, contains just five positions.",
+      "Track two counts per axis. Start with span $R=1$ and effective stride $J=1$ for individual pixels. A layer of width $K$ joins $K$ incoming fields. Their starts are $J$ apart, leaving $K-1$ gaps between starts. The last field adds its own span. $$R_{new}=R+(K-1)J.$$",
+      "With layer stride $S$, neighboring outputs move $S$ incoming steps, so $J_{new}=SJ$. Use the old gap in the span calculation before changing it. The rule applies to pooling windows too. For two-dimensional images, repeat it separately down and across.",
+      "These formulas give the outer span for ordinary windows away from borders. A wide step can leave holes. Border zeros are fixed, so the real image may contribute fewer sites. Even inside the field, zero weights or a losing entry of a max pool can make a small input change invisible."
+    ],
+    "example": {
+      "prompt": "A width-three filter takes stride two. A width-two max pool takes stride two on its output. A final width-three filter takes stride one. There is no padding. What is the final span in original pixels?",
+      "steps": [
+        "The first window reads three consecutive input sites. Its stride sets the next start two sites away.",
+        "The pool reads two fields starting two apart. They overlap by one, so together span five. The pool starts at filter outputs 0, 2 and 4. These start at original positions 0, 4 and 8.",
+        "Add two gaps of four to five. Check by writing the covered spans as zero through four, four through eight and eight through twelve. Thirteen sites appear."
+      ],
+      "trace": [
+        {
+          "instruction": "Update the starting span and gap through the first filter.",
+          "label": "Span and gap",
+          "result": "3 and 2",
+          "alternative": "5 and 2"
+        },
+        {
+          "instruction": "Join two of those fields in the pool.",
+          "label": "Span and gap",
+          "result": "5 and 4",
+          "alternative": "6 and 4"
+        },
+        {
+          "instruction": "Include all three incoming pool outputs.",
+          "label": "Final span",
+          "result": "13",
+          "alternative": "15"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Two successive width-three filters use stride one. What span does one final output have?",
+        "choices": [
+          "5",
+          "6",
+          "9"
+        ],
+        "explanation": "The second layer adds two gaps of one to the first span of three."
+      },
+      {
+        "prompt": "A filter takes stride three, then a pool takes stride two. How far apart are neighboring final starts in the input?",
+        "choices": [
+          "6",
+          "5",
+          "3"
+        ],
+        "explanation": "A pool step moves two filter positions, each three original positions apart."
+      },
+      {
+        "prompt": "What does a one-by-one filter with stride one do to the incoming field span?",
+        "choices": [
+          "Leaves it unchanged",
+          "Adds one",
+          "Doubles it"
+        ],
+        "explanation": "There is only one incoming start. The formula adds zero gaps."
+      }
+    ],
+    "review": {
+      "prompt": "A width-two filter uses stride three. A later window joins two consecutive outputs. Which site is skipped inside the first resulting span?",
+      "choices": [
+        "2",
+        "1",
+        "3"
+      ],
+      "explanation": "The first two windows cover zero and one, then three and four. Their span is five although only four sites connect."
+    },
+    "diagnostic": {
+      "prompt": "A small change at one pixel leaves an output fixed. What can you conclude about the theoretical field?",
+      "choices": [
+        "The pixel may still lie inside",
+        "It must lie outside",
+        "The field has size one"
+      ],
+      "explanation": "The changed value may lose a max comparison, or a zero weight may block this effect."
+    }
+  },
+  {
+    "id": "ml-filter-gradient",
+    "title": "One weight, many uses",
+    "shortTitle": "One weight, many uses",
+    "objective": "Backpropagate through a shared local filter, including bias and overlapping inputs, and check the scaling of the loss.",
+    "prerequisites": [
+      "ml-sharing",
+      "ml-backprop"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Backpropagation",
+      "url": "https://en.wikipedia.org/wiki/Backpropagation"
+    },
+    "definitions": [
+      {
+        "term": "Upstream derivative",
+        "meaning": "For a layer output, its upstream derivative measures how the final loss changes with that output. It includes all later operations.",
+        "question": "Which derivative arrives at a filter output during backpropagation?",
+        "answer": "The derivative of the final loss with respect to that output."
+      },
+      {
+        "term": "Gradient accumulation",
+        "meaning": "When several computations use the same parameter, add their derivative contributions to obtain its gradient.",
+        "question": "How do contributions from different positions combine for one shared weight?",
+        "answer": "Add them."
+      },
+      {
+        "term": "Input gradient",
+        "meaning": "An input gradient records the loss derivative for each layer input, allowing backpropagation into earlier layers.",
+        "question": "Which filter windows contribute to the derivative for a particular input pixel?",
+        "answer": "Every window that uses that pixel."
+      }
+    ],
+    "introduction": "A filter fires twice on a row. Reducing the first response would help, but increasing the second would help too. How should the one shared weight move?",
+    "explanation": [
+      "Start with a row $[x_0,x_1,x_2]$ and a width-two filter $[u,v]$. At stride one its scores are $y_0=ux_0+vx_1+b$ and $y_1=ux_1+vx_2+b$. The subscripts name positions. Let $g_0$ and $g_1$ be the derivatives of the loss with respect to those two scores.",
+      "A small increase in $u$ changes the first score at rate $x_0$ and the second at rate $x_1$. Multiply each rate by the matching upstream derivative and add. The derivative for $u$ is $g_0x_0+g_1x_1$. For $v$ it is $g_0x_1+g_1x_2$. The bias has rate one at each use, giving $g_0+g_1$.",
+      "The middle input plays two roles. It is the right entry under the first window and the left entry under the second. Its derivative is $g_0v+g_1u$. At the ends, only one of these paths exists. This same accounting handles overlapping windows on an image.",
+      "Sum every contribution once, including separate images if they share the filter. If the loss averages over images, that scaling belongs in the upstream derivatives. Dividing a second time would shrink the update by mistake."
+    ],
+    "example": {
+      "prompt": "A filter $[2,-1]$ with one shared bias crosses $[3,1,4]$ at stride one. The final loss sends derivatives $[2,-3]$ to the two scores. Find the derivatives for the left weight, bias and middle input.",
+      "steps": [
+        "The left entries are three and one. Their contributions are six and negative three. The value negative ten would use the right entries.",
+        "Both rates are one, so add two and negative three. The sign of a kernel weight has no role in this bias derivative.",
+        "The two rates are negative one and two. Multiplying by the upstream derivatives gives negative two and negative six. Check by raising just the middle input a tiny amount. The first score falls by that amount and the second rises by twice it, both lowering loss locally."
+      ],
+      "trace": [
+        {
+          "instruction": "Read the left entry from each window in order.",
+          "label": "Left weight derivative",
+          "result": "3",
+          "alternative": "$-10$"
+        },
+        {
+          "instruction": "Count how the bias changes both scores.",
+          "label": "Bias derivative",
+          "result": "$-1$",
+          "alternative": "$-2$"
+        },
+        {
+          "instruction": "Follow both uses of the middle input.",
+          "label": "Middle input derivative",
+          "result": "$-8$",
+          "alternative": "7"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A shared weight sees inputs two and five with upstream derivatives three and negative one. What is its derivative?",
+        "choices": [
+          "1",
+          "7",
+          "$-1$"
+        ],
+        "explanation": "The two contributions are six and negative five. They partly cancel."
+      },
+      {
+        "prompt": "The upstream derivatives at three sites are $[2,-5,3]$. What is the gradient of one shared bias?",
+        "choices": [
+          "0",
+          "10",
+          "3"
+        ],
+        "explanation": "Every site contributes its own derivative times one. Their signed sum vanishes."
+      },
+      {
+        "prompt": "A shared weight has zero total gradient. Which explanation is possible?",
+        "choices": [
+          "Two nonzero contributions cancel",
+          "Every upstream derivative must be zero",
+          "The weight must be zero"
+        ],
+        "explanation": "Opposing contributions can balance even when every use has a nonzero derivative."
+      }
+    ],
+    "review": {
+      "prompt": "A batch mean has already been included in upstream derivatives. Two images contribute four and six to one weight. What is the final derivative?",
+      "choices": [
+        "10",
+        "5",
+        "20"
+      ],
+      "explanation": "The contributions already carry the averaging factor. Sum them without a second division."
+    },
+    "diagnostic": {
+      "prompt": "A width-two filter $[3,2]$ crosses three pixels with stride one. Both upstream derivatives are one. What is the derivative for the last pixel?",
+      "choices": [
+        "2",
+        "5",
+        "3"
+      ],
+      "explanation": "Only the second window touches the final pixel. Its right weight is two."
+    }
+  },
+  {
+    "id": "ml-residual",
+    "title": "Add a shortcut",
+    "shortTitle": "Add a shortcut",
+    "objective": "Align both branches of a residual block, test whether it can copy the input and account for both paths in the gradient.",
+    "prerequisites": [
+      "ml-receptive",
+      "ml-filter-gradient"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Residual neural network",
+      "url": "https://en.wikipedia.org/wiki/Residual_neural_network"
+    },
+    "definitions": [
+      {
+        "term": "Residual block",
+        "meaning": "A residual block sends an input along two paths and adds their corresponding output values. One path learns a change called the residual.",
+        "question": "How are the two path outputs combined in an additive residual block?",
+        "answer": "Add matching entries."
+      },
+      {
+        "term": "Identity shortcut",
+        "meaning": "An identity shortcut copies the input to the addition unchanged. With a learned change $F(X)$, the sum is $X+F(X)$.",
+        "question": "What does an identity shortcut deliver to the addition?",
+        "answer": "An unchanged copy of the input."
+      },
+      {
+        "term": "Projection shortcut",
+        "meaning": "A projection shortcut learns a mapping that makes the input fit the other path. A one-by-one convolution can change the channel count.",
+        "question": "Which convolution can change the number of channels on a shortcut without mixing neighboring sites?",
+        "answer": "A one-by-one convolution."
+      }
+    ],
+    "introduction": "A deeper model performs worse. A teammate says its added block must preserve every input because the block has a shortcut. How can you test the claim?",
+    "explanation": [
+      "Call the learned branch $F$ and the shortcut $S$. At each location and channel the sum is $Y=S(X)+F(X)$. For the addition here, shape and spatial alignment must match. Equal counts alone do not ensure that a position in each branch describes the same part of the image.",
+      "First try the zero-residual test. Set every entry of $F(X)$ to zero. With $S(X)=X$, the sum copies the input. If you apply ReLU after the sum, a negative input is clipped. Check where the activation occurs before claiming that the whole block copies every value.",
+      "If $F$ changes channels, use a pointwise filter for each required output channel on the shortcut. A stride can also match a change of grid size. Check the first window center as well as the stride. A projection generally changes values even when the residual is zero.",
+      "For one numerical input $x$ and an identity shortcut, the derivative of the sum is $1+F'(x)$. An upstream derivative $g$ therefore gives $g+gF'(x)$ at the input. The direct path helps a signal pass through many layers, but the two contributions can still cancel."
+    ],
+    "example": {
+      "prompt": "An input has HWC shape $(6,6,2)$. The learned path uses four three-by-three filters with stride two and one zero on every border. Design a bias-free pointwise shortcut. Both paths start at the top left of their available grids.",
+      "steps": [
+        "The padded side has length eight. A window of size three starts at zero, two and four. Four filters provide the channels.",
+        "A single-pixel window selects indices zero, two and four on each axis. These are also the centers of the padded three-by-three windows in original coordinates.",
+        "Four filters each need two weights and no bias. The same eight numbers serve nine sites. With zero residual, the result is this projected grid, so it cannot copy the full original image."
+      ],
+      "trace": [
+        {
+          "instruction": "Count the output sites and filters of the learned path.",
+          "label": "Target shape",
+          "result": "$(3,3,4)$",
+          "alternative": "$(4,4,4)$"
+        },
+        {
+          "instruction": "Choose a matching shortcut on the original image, without padding.",
+          "label": "Shortcut",
+          "result": "Four filters, stride two",
+          "alternative": "Two filters, stride one"
+        },
+        {
+          "instruction": "Count the trainable numbers in the shortcut.",
+          "label": "Weights",
+          "result": "8",
+          "alternative": "72"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "An identity shortcut carries $[-2,3]$. The residual is $[1,-1]$. What remains after adding and applying ReLU?",
+        "choices": [
+          "$[0,2]$",
+          "$[-1,2]$",
+          "$[1,2]$"
+        ],
+        "explanation": "The sum is negative one and two. ReLU then clips the first entry."
+      },
+      {
+        "prompt": "Two paths have shapes $(4,5,3)$ and $(4,5,6)$. What is needed before adding their entries one by one?",
+        "choices": [
+          "Match their channel counts",
+          "Multiply their widths",
+          "Average over all images"
+        ],
+        "explanation": "Corresponding entries must exist in both branches. A pointwise projection can produce the six required channels."
+      },
+      {
+        "prompt": "For $y=x+F(x)$ with $F'(x)=-1$, what is the derivative of the sum?",
+        "choices": [
+          "0",
+          "1",
+          "$-1$"
+        ],
+        "explanation": "The direct derivative one cancels the learned derivative negative one."
+      }
+    ],
+    "review": {
+      "prompt": "Two stride-two paths have equal sizes. Their first output centers correspond to original columns zero and one. What is the fault?",
+      "choices": [
+        "They sample different locations",
+        "Their channel counts must differ",
+        "Their gradients must vanish"
+      ],
+      "explanation": "A matching stride keeps the one-column offset between their centers. Matching sizes cannot repair that offset."
+    },
+    "diagnostic": {
+      "prompt": "A block returns $2x+F(x)$ with no later activation. The residual is set to zero. What does the output tell you?",
+      "choices": [
+        "The shortcut still doubles the input",
+        "The block copies every input",
+        "The block outputs zero"
+      ],
+      "explanation": "The residual is gone, but the shortcut itself scales the input."
+    }
+  }
+]

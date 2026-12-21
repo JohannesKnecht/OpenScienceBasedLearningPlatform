@@ -1,0 +1,931 @@
+[
+  {
+    "id": "ml-odds",
+    "title": "Compare a chance with its alternative",
+    "shortTitle": "Odds",
+    "objective": "Convert between a binary probability and odds, then update the odds by a factor.",
+    "prerequisites": [
+      "ml-threshold"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Odds",
+      "url": "https://en.wikipedia.org/wiki/Odds"
+    },
+    "definitions": [
+      {
+        "term": "Binary label",
+        "meaning": "A label with just two possible values, here $1$ for positive and $0$ for negative.",
+        "question": "How many possible outcomes does a binary label have?",
+        "answer": "Two."
+      },
+      {
+        "term": "Event odds",
+        "meaning": "The probability of an event divided by the probability it does not happen. The denominator must be positive.",
+        "question": "Which probability is the denominator of the odds for an event?",
+        "answer": "The probability that the event does not happen."
+      }
+    ],
+    "introduction": "A bus has a one-in-four chance of arriving late. A new forecast doubles the odds of delay. Does that make a delay as likely as an on-time arrival?",
+    "explanation": [
+      "Write $p$ for the chance of a delay, the positive outcome. The other outcome has probability $1-p$. In four equally likely cases with one late arrival, compare one late with three on time. The odds are $1/3$, while the probability is $1/4$.",
+      "For $0<p<1$ put $o=p/(1-p)$. To go back, multiply by $1-p$ to obtain $o-op=p$. Collecting the terms with $p$ gives $o=(1+o)p$, so $p=o/(1+o)$. Equivalently, odds of $a$ to $b$ mean $a$ positive parts among $a+b$ total parts.",
+      "Doubling the bus odds gives two late parts for three on time. The new probability is $2/5$, still below half. A fixed multiplier for the odds can change the probability by different amounts at different starting points."
+    ],
+    "example": {
+      "prompt": "Two routes have delay probabilities $1/5$ and $1/2$. A traffic model multiplies both sets of odds by four. Which route has the greater rise in probability?",
+      "steps": [
+        "The complementary probabilities are $4/5$ and $1/2$. Divide by these to get the two odds.",
+        "New odds of $1$ mean one late for one on time. Odds of $4$ mean four late for one on time.",
+        "The increases are $1/2-1/5=3/10$ and $4/5-1/2=3/10$. Different endpoints can hide equal changes."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare late parts with on-time parts.",
+          "label": "Starting odds",
+          "result": "$1/4$ and $1$",
+          "alternative": "$1/5$ and $1/2$"
+        },
+        {
+          "instruction": "Multiply the odds, then divide positive parts by all parts.",
+          "label": "New chances",
+          "result": "$1/2$ and $4/5$",
+          "alternative": "$1$ and $4$"
+        },
+        {
+          "instruction": "Subtract each original chance.",
+          "label": "Larger increase",
+          "result": "Neither, both rise by $3/10$",
+          "alternative": "The second, since it ends higher"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A model assigns a probability of $3/8$ to a positive outcome. What odds does it give that outcome?",
+        "choices": [
+          "$3/5$",
+          "$3/8$",
+          "$5/3$"
+        ],
+        "explanation": "Of eight parts, three are positive and five are negative. Compare these two groups."
+      },
+      {
+        "prompt": "A seller gives odds of four to seven for a return. What probability does this assign to a return?",
+        "choices": [
+          "$4/11$",
+          "$4/7$",
+          "$7/11$"
+        ],
+        "explanation": "There are eleven total parts including the four returns."
+      },
+      {
+        "prompt": "What happens to positive, finite odds when the two outcome labels are swapped?",
+        "choices": [
+          "They become their reciprocal",
+          "They stay fixed in every case",
+          "They become negative"
+        ],
+        "explanation": "The numerator and denominator swap. A ratio $a/b$ becomes $b/a$."
+      }
+    ],
+    "review": {
+      "prompt": "A delay chance starts at $2/3$. A route change halves the odds. What is the new delay probability?",
+      "choices": [
+        "$1/2$",
+        "$1/3$",
+        "$2/5$"
+      ],
+      "explanation": "The old odds are two to one. Halving gives equal odds, so the new chance is half."
+    },
+    "diagnostic": {
+      "prompt": "Which probability makes the odds of the positive outcome exactly one?",
+      "choices": [
+        "$1/2$",
+        "$1$",
+        "$0$"
+      ],
+      "explanation": "Equal positive and negative probabilities give a ratio of one."
+    }
+  },
+  {
+    "id": "ml-sigmoid",
+    "title": "Turn a score into a probability",
+    "shortTitle": "Logistic regression",
+    "objective": "Move between linear scores, odds and probabilities without rounding or clipping the score.",
+    "prerequisites": [
+      "ml-odds",
+      "school-log"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Logistic regression",
+      "url": "https://en.wikipedia.org/wiki/Logistic_regression"
+    },
+    "definitions": [
+      {
+        "term": "Natural logarithm",
+        "meaning": "The logarithm to base $e$, where $e$ is about $2.718$. The notation $\\ln a$ means the exponent that gives $a$ when applied to $e$.",
+        "question": "Which base does the natural logarithm use?",
+        "answer": "$e$."
+      },
+      {
+        "term": "Logit",
+        "meaning": "The natural logarithm of the odds for a probability strictly between zero and one.",
+        "question": "What does the logit of a probability take the natural logarithm of?",
+        "answer": "The odds."
+      },
+      {
+        "term": "Sigmoid",
+        "meaning": "Here the function $\\sigma(z)=1/(1+e^{-z})$, which turns a real score into a probability strictly between zero and one.",
+        "question": "What probability does the logistic sigmoid give a zero score?",
+        "answer": "$1/2$."
+      },
+      {
+        "term": "Logistic regression",
+        "meaning": "A binary prediction model in which a linear predictor gives the logit of the positive probability.",
+        "question": "Which function converts the linear score of binary logistic regression directly to a probability?",
+        "answer": "The logistic sigmoid."
+      }
+    ],
+    "introduction": "A linear predictor gives a score of $-2$ for a parcel. A negative probability would make no sense. What useful quantity could the score be?",
+    "explanation": [
+      "Use the score $z=b+wx$ as the logit. Undo the natural logarithm by raising $e$ to that score. The resulting odds $o=e^z$ are positive for any finite score. The probability is then $p=o/(1+o)$.",
+      "Put the steps together to get $p=e^z/(1+e^z)$. Dividing the top and bottom by $e^z$ gives $\\sigma(z)$, read “sigma of z”. A negative score gives odds below one and hence a probability below one half. A score of zero gives equal odds.",
+      "Increasing $x$ by one adds $w$ to the score. Because $e^{z+w}=e^z e^w$, the odds are multiplied by $e^w$. For example, a weight $\\ln 2$ doubles the odds. Keep the decision threshold separate from this probability estimate."
+    ],
+    "example": {
+      "prompt": "A sorting model scores each parcel by $z=-\\ln 8+x\\ln 2$. At what smallest whole number of warning marks $x$ will the probability reach at least $2/3$?",
+      "steps": [
+        "Two positive parts for one negative give odds of two. Raising the odds always raises the probability.",
+        "The intercept gives $1/8$ at zero marks. Each mark doubles the previous odds, so $x$ marks give $x$ factors of two.",
+        "At three marks the odds are $8/8=1$. At four the odds are $16/8=2$, giving exactly $2/3$."
+      ],
+      "trace": [
+        {
+          "instruction": "Convert the probability threshold to odds.",
+          "label": "Required odds",
+          "result": "$2$",
+          "alternative": "$2/3$"
+        },
+        {
+          "instruction": "Undo the logarithms in the score.",
+          "label": "Odds at count $x$",
+          "result": "$2^x/8$",
+          "alternative": "$2x/8$"
+        },
+        {
+          "instruction": "Check the first count that reaches the required odds.",
+          "label": "Fewest marks",
+          "result": "$4$",
+          "alternative": "$3$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which probability corresponds to a logit of $\\ln 5$?",
+        "choices": [
+          "$5/6$",
+          "$1/6$",
+          "$5$"
+        ],
+        "explanation": "The odds are five. Add one negative part to the five positive parts."
+      },
+      {
+        "prompt": "A binary model uses $z=\\ln 3-x\\ln 3$. What probability corresponds to $x=2$?",
+        "choices": [
+          "$1/4$",
+          "$1/3$",
+          "$3/4$"
+        ],
+        "explanation": "The score is $-\\ln 3$ so the odds are $1/3$. One of four parts is positive."
+      },
+      {
+        "prompt": "A feature rises by one with other features fixed. Its weight is $-\\ln 2$. What happens to the odds?",
+        "choices": [
+          "They halve",
+          "They double",
+          "They decrease by two"
+        ],
+        "explanation": "The odds multiplier is $e^{-\\ln 2}=1/2$."
+      }
+    ],
+    "review": {
+      "prompt": "The probability at score $z$ is $0.7$. What is the probability at score $-z$?",
+      "choices": [
+        "$0.3$",
+        "$0.7$",
+        "$-0.7$"
+      ],
+      "explanation": "Negating a score takes the reciprocal of the odds. This swaps the positive and negative probabilities."
+    },
+    "diagnostic": {
+      "prompt": "Which statement holds for every finite score in the logistic model?",
+      "choices": [
+        "Both outcomes get positive probability",
+        "Negative scores give zero probability",
+        "The score must be less than one"
+      ],
+      "explanation": "The exponential is positive and the denominator includes one more than the numerator in the odds form."
+    }
+  },
+  {
+    "id": "ml-log-loss",
+    "title": "Score the probability given to what happened",
+    "shortTitle": "Binary log loss",
+    "objective": "Compute binary log loss for mixed labels and compare forecasts that yield identical decisions.",
+    "prerequisites": [
+      "ml-sigmoid"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Cross-entropy",
+      "url": "https://en.wikipedia.org/wiki/Cross-entropy"
+    },
+    "definitions": [
+      {
+        "term": "Assigned probability",
+        "meaning": "The probability a forecast gave to the label actually observed.",
+        "question": "Which probability is assigned to the observed label $0$ if the positive probability is $p$?",
+        "answer": "$1-p$."
+      },
+      {
+        "term": "Binary log loss",
+        "meaning": "For a case with assigned probability $q>0$, the loss $-\\ln q$. This is also called binary cross-entropy for a single known label.",
+        "question": "What is the binary log loss for an observed label assigned probability $q>0$?",
+        "answer": "$-\\ln q$."
+      }
+    ],
+    "introduction": "Two parcel scanners make the same decisions at a threshold of one half. One assigns a probability of $0.51$ to a mistaken alert. The other assigns $0.99$. Should both be penalized equally?",
+    "explanation": [
+      "First look up the actual label $y$. For $y=1$ the assigned probability is $q=p$. For $y=0$ it is $q=1-p$. With the mistaken alerts the assigned probabilities are $0.49$ and $0.01$. The more confident mistake receives the larger loss because $-\\ln q$ grows as $q$ falls.",
+      "At $q=1$ the loss is zero. As $q$ approaches zero the loss grows without bound. A forecast of exactly zero for the observed outcome has infinite loss by this limiting rule. A finite logistic score avoids both endpoints in exact arithmetic.",
+      "For two cases, the mean is $-(\\ln q_1+\\ln q_2)/2$. The log of a product is the sum of the logs because multiplying powers adds exponents. Thus the same mean is $-\\ln(q_1q_2)/2$. For equal numbers of cases, the larger product of assigned probabilities wins."
+    ],
+    "example": {
+      "prompt": "Two packages have labels $0,1$. Model A gives positive probabilities $1/5,3/5$. B gives $2/5,4/5$. Both make two correct calls. Which has lower mean log loss?",
+      "steps": [
+        "The first label is zero. Subtract the first positive probability from one. The second label is one so its probability stays unchanged.",
+        "For B the assigned values are $3/5,4/5$. Multiplication gives the same product as for A.",
+        "The log of the product combines two losses by addition. Divide by two for the mean. Different forecasts can tie."
+      ],
+      "trace": [
+        {
+          "instruction": "Use the probability of the label that occurred.",
+          "label": "Assigned probabilities for A",
+          "result": "$4/5,3/5$",
+          "alternative": "$1/5,3/5$"
+        },
+        {
+          "instruction": "Compare products for both models.",
+          "label": "A and B products",
+          "result": "$12/25$ and $12/25$",
+          "alternative": "$3/25$ and $8/25$"
+        },
+        {
+          "instruction": "Convert the common product to a mean.",
+          "label": "Mean for either model",
+          "result": "$-\\ln(12/25)/2$",
+          "alternative": "$-\\ln(12/25)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A scanner gives $p=0.8$ and the label is zero. Which is its binary log loss?",
+        "choices": [
+          "$\\ln 5$",
+          "$\\ln(5/4)$",
+          "$-\\ln 5$"
+        ],
+        "explanation": "The observed outcome received $1/5$. Negating its logarithm gives $\\ln 5$."
+      },
+      {
+        "prompt": "Two forecasts give the actual label probabilities $1/2$ and $1/8$. How much extra loss does the second incur?",
+        "choices": [
+          "$\\ln 4$",
+          "$\\ln 2$",
+          "$\\ln 16$"
+        ],
+        "explanation": "Subtract the first loss from the second. The difference is $\\ln 8-\\ln 2=\\ln 4$."
+      },
+      {
+        "prompt": "Which pair of assigned probabilities gives the lower mean log loss, $1/2,1/2$ or $3/4,1/4$?",
+        "choices": [
+          "The first pair",
+          "The second pair",
+          "They tie"
+        ],
+        "explanation": "The first product is $1/4$, larger than $3/16$. The arithmetic means of the probabilities hide this difference."
+      }
+    ],
+    "review": {
+      "prompt": "A model predicts positive probabilities $1/2,1/4,3/4$ for labels $1,1,0$. Which expression is its mean log loss?",
+      "choices": [
+        "$\\ln(32)/3$",
+        "$\\ln(32)$",
+        "$\\ln(8)/3$"
+      ],
+      "explanation": "The assigned probabilities multiply to $1/2\\cdot1/4\\cdot1/4=1/32$. Three cases require division by three."
+    },
+    "diagnostic": {
+      "prompt": "What happens to binary log loss as the probability assigned to the observed event approaches zero?",
+      "choices": [
+        "It grows without bound",
+        "It approaches one",
+        "It approaches zero"
+      ],
+      "explanation": "The logarithm becomes increasingly negative. Negating it gives a growing penalty."
+    }
+  },
+  {
+    "id": "ml-log-step",
+    "title": "Differentiate log loss before taking a step",
+    "shortTitle": "Logistic gradients",
+    "objective": "Derive the score derivative and update the intercept and weight together on a labeled case.",
+    "prerequisites": [
+      "ml-log-loss"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Logistic regression",
+      "url": "https://en.wikipedia.org/wiki/Logistic_regression"
+    },
+    "definitions": [
+      {
+        "term": "Parameter",
+        "meaning": "A number adjusted during training, such as a weight or intercept.",
+        "question": "What is a model parameter?",
+        "answer": "A number adjusted during training."
+      },
+      {
+        "term": "Partial derivative",
+        "meaning": "The derivative with respect to one input while the others stay fixed.",
+        "question": "What stays fixed when taking a partial derivative with respect to a weight?",
+        "answer": "All the other independent inputs and parameters."
+      },
+      {
+        "term": "Chain rule",
+        "meaning": "To find the slope through two successive functions, multiply their slopes at the matching values.",
+        "question": "How does the chain rule combine slopes along one path through successive functions?",
+        "answer": "It multiplies them at the corresponding values."
+      }
+    ],
+    "introduction": "A delayed shipment has label one. The model gives it probability $0.4$. How much should each weight change to reduce its loss?",
+    "explanation": [
+      "Use $z=b+wx$ and $p=e^z/(1+e^z)$. For label zero, $1-p=1/(1+e^z)$, so the loss is $\\ln(1+e^z)$. For label one the numerator $e^z$ contributes an extra $-z$. Both cases fit $L=\\ln(1+e^z)-yz$.",
+      "Use two basic slopes. The slope of $e^z$ is $e^z$, a defining property of the base $e$. Its inverse $\\ln u$ has slope $1/u$ for $u>0$ because reversing input and output inverts a nonzero slope. Through two stages, a small input change is scaled by the first slope and then the second. This gives the chain rule.",
+      "Here the inside value $u=1+e^z$ has slope $e^z$. Multiply by $1/u$ and subtract the slope $y$ of $yz$. The resulting score slope is $dL/dz=e^z/(1+e^z)-y=p-y$.",
+      "The score changes by $x$ per unit of weight and by one per unit of intercept. Write $\\partial L/\\partial w$ for the partial derivative. Then $\\partial L/\\partial w=(p-y)x$ and $\\partial L/\\partial b=p-y$. Compute both at the old values. Subtract the learning rate times each slope from its own parameter."
+    ],
+    "example": {
+      "prompt": "For $x=-2$, $y=1$, start at $w=1$ and $b=2$. Take one log loss step of size $0.4$ on this case. Does the new score move in the right direction?",
+      "steps": [
+        "The score is $2+1(-2)=0$. A zero score gives equal odds.",
+        "The score slope is $-1/2$. Multiply by $-2$ for the weight. The intercept has multiplier one.",
+        "The weight falls by $0.4$ and the intercept rises by $0.2$. The new score is $2.2-1.2=1$, pushing probability toward the positive label."
+      ],
+      "trace": [
+        {
+          "instruction": "Use the old parameters to predict.",
+          "label": "Score and probability",
+          "result": "$0,1/2$",
+          "alternative": "$0,0$"
+        },
+        {
+          "instruction": "Multiply the score slope by each input to the score.",
+          "label": "Weight and intercept slopes",
+          "result": "$1,-1/2$",
+          "alternative": "$-1,-1/2$"
+        },
+        {
+          "instruction": "Subtract the scaled slopes together.",
+          "label": "Updated weight and intercept",
+          "result": "$0.6,2.2$",
+          "alternative": "$1.4,1.8$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For a zero label and $p=0.7$, what is the slope of binary log loss with respect to the score?",
+        "choices": [
+          "$0.7$",
+          "$-0.3$",
+          "$-0.7$"
+        ],
+        "explanation": "Subtract the observed zero from $0.7$. A smaller score would reduce the loss."
+      },
+      {
+        "prompt": "One positive case has $x=3$ and $p=1/3$. What is the gradient of its log loss with respect to $w$ in $z=b+wx$?",
+        "choices": [
+          "$-2$",
+          "$-2/3$",
+          "$2$"
+        ],
+        "explanation": "The score slope is $-2/3$. Multiplication by three gives the weight slope."
+      },
+      {
+        "prompt": "In a logistic model a case has $x=0$, $y=1$ and $p=0.2$. Which parameter changes under a positive rate and no penalty?",
+        "choices": [
+          "Only the intercept",
+          "Only the weight",
+          "Neither"
+        ],
+        "explanation": "The weight slope vanishes because $x=0$. The intercept still has slope $-0.8$."
+      }
+    ],
+    "review": {
+      "prompt": "A binary model uses $z=b+w_1x_1+w_2x_2$. With $x=(2,-1)$, $p=0.6$ and $y=0$, which pair gives the two weight slopes?",
+      "choices": [
+        "$(1.2,-0.6)$",
+        "$(0.6,0.6)$",
+        "$(-0.8,0.4)$"
+      ],
+      "explanation": "Multiply the common score slope $0.6$ by the respective features."
+    },
+    "diagnostic": {
+      "prompt": "What is the derivative of $\\ln(1+e^z)$ with respect to $z$?",
+      "choices": [
+        "$e^z/(1+e^z)$",
+        "$1/(1+e^z)$",
+        "$e^z$"
+      ],
+      "explanation": "The outer slope is the reciprocal of $1+e^z$. The inner slope contributes the factor $e^z$."
+    }
+  },
+  {
+    "id": "ml-hidden",
+    "title": "Build a model that can turn a corner",
+    "shortTitle": "Hidden layers",
+    "objective": "Construct a nonlinear score by combining hidden units that respond on different input ranges.",
+    "prerequisites": [
+      "ml-log-step"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Rectifier (neural networks)",
+      "url": "https://en.wikipedia.org/wiki/Rectifier_(neural_networks)"
+    },
+    "definitions": [
+      {
+        "term": "Activation function",
+        "meaning": "A rule applied to the weighted sum and intercept of a computing unit to produce its output.",
+        "question": "What does an activation function act on in a computing unit?",
+        "answer": "The weighted sum of inputs plus the intercept."
+      },
+      {
+        "term": "ReLU",
+        "meaning": "The rectified linear unit function $R(a)=\\max(0,a)$. It keeps positive inputs and replaces negative ones by zero.",
+        "question": "What does a ReLU return for a negative input?",
+        "answer": "Zero."
+      },
+      {
+        "term": "Hidden layer",
+        "meaning": "A group of units whose outputs feed another stage rather than serving as the final predictions.",
+        "question": "Where does a hidden layer send its outputs?",
+        "answer": "To another stage of the model."
+      },
+      {
+        "term": "Neural network",
+        "meaning": "A model made of connected computing units organized into stages.",
+        "question": "What connects two successive layers in a neural network?",
+        "answer": "Outputs of earlier units used as inputs to later ones."
+      },
+      {
+        "term": "Forward pass",
+        "meaning": "A calculation that goes from the input through each layer to the prediction with the current weights.",
+        "question": "What does a forward pass compute before any weights change?",
+        "answer": "The prediction for the given input."
+      }
+    ],
+    "introduction": "A vibration sensor reads a signed number. Strong swings in either direction indicate trouble, but readings near zero are ordinary. Can a single score $b+wx$ give high alerts at both ends and a low one in the middle?",
+    "explanation": [
+      "For a fixed weight the straight score either rises, falls or stays constant. It cannot turn around. Two straight stages alone do not help. Substituting $h=a+ux$ into $z=b+vh$ gives $z=(b+va)+vux$, still a straight score.",
+      "A ReLU changes the shape. The notation $\\max(0,a)$ means choose the larger number. A unit $R(x-2)$ stays at zero up to $x=2$ and then rises. A second unit $R(-x-2)$ responds only to readings below $-2$.",
+      "Calculate the outputs of the hidden units first, then combine them into a score and apply the sigmoid. This order is called a forward pass. The score can now turn corners as different units switch on. A positive score still means a probability above half."
+    ],
+    "example": {
+      "prompt": "Let $h_1=R(x-1)$, $h_2=R(-x-1)$ and $z=2h_1+2h_2-3$. Compare $x=-3$ with $x=1$. Flag when the positive probability exceeds half.",
+      "steps": [
+        "Negating $-3$ gives $3$. Subtracting one then gives two for the second input.",
+        "Only the second unit contributes. The score is $2(2)-3=1$, so this reading is flagged.",
+        "The inputs are zero and $-2$. Both outputs vanish but the intercept remains. The negative score keeps this reading unflagged."
+      ],
+      "trace": [
+        {
+          "instruction": "Compute both inputs before applying the ReLU at $x=-3$.",
+          "label": "Inputs to the units",
+          "result": "$-4,2$",
+          "alternative": "$-4,-4$"
+        },
+        {
+          "instruction": "Replace negative inputs by zero and form the score.",
+          "label": "Score at $-3$",
+          "result": "$1$",
+          "alternative": "$-7$"
+        },
+        {
+          "instruction": "Repeat for the other reading.",
+          "label": "Score at $1$",
+          "result": "$-3$",
+          "alternative": "$0$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "At $x=2$, what does a hidden unit $R(3-2x)$ return?",
+        "choices": [
+          "$0$",
+          "$-1$",
+          "$1$"
+        ],
+        "explanation": "The input to the ReLU is $3-4=-1$. A negative input is replaced by zero."
+      },
+      {
+        "prompt": "For which inputs is $R(6-2x)$ strictly positive?",
+        "choices": [
+          "$x<3$",
+          "$x>3$",
+          "$x\\leq3$"
+        ],
+        "explanation": "The unit is positive only if $6-2x>0$. At three the output is exactly zero."
+      },
+      {
+        "prompt": "Two straight stages give $h=2x+3$ and $z=4h-5$. Which single score gives the same values?",
+        "choices": [
+          "$8x+7$",
+          "$6x-2$",
+          "$8x-5$"
+        ],
+        "explanation": "Four multiplies both terms in the first stage. Subtracting five leaves seven as intercept."
+      }
+    ],
+    "review": {
+      "prompt": "Which expression equals the distance of a real number $x$ from zero?",
+      "choices": [
+        "$R(x)+R(-x)$",
+        "$R(x)-R(-x)$",
+        "$R(x-x)$"
+      ],
+      "explanation": "On each side of zero one unit keeps the positive distance while the other is zero. At zero both vanish."
+    },
+    "diagnostic": {
+      "prompt": "Which change permits a two-stage model with one input to turn a corner in its score?",
+      "choices": [
+        "Apply a ReLU between stages",
+        "Add a constant to the first score",
+        "Double every weight"
+      ],
+      "explanation": "Adding constants or rescaling straight stages preserves a straight score. The ReLU changes slope at zero."
+    }
+  },
+  {
+    "id": "ml-backprop",
+    "title": "Trace a loss back to a hidden weight",
+    "shortTitle": "Backpropagation",
+    "objective": "Apply local slopes in reverse order and add contributions from separate paths to a shared input.",
+    "prerequisites": [
+      "ml-hidden"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Backpropagation",
+      "url": "https://en.wikipedia.org/wiki/Backpropagation"
+    },
+    "definitions": [
+      {
+        "term": "Local slope",
+        "meaning": "The derivative of one stage output with respect to one of its direct inputs.",
+        "question": "What does a local slope measure in a network?",
+        "answer": "How one stage output changes per small change in a direct input."
+      },
+      {
+        "term": "Backpropagation",
+        "meaning": "A way of computing loss gradients by sending derivatives backward through a network.",
+        "question": "In which direction does backpropagation work from the loss?",
+        "answer": "Back toward earlier stages and their parameters."
+      }
+    ],
+    "introduction": "A hidden unit sends a large positive number to the final layer. Does that guarantee a large update for the weight that produced it?",
+    "explanation": [
+      "First save the forward values $a=wx+c$, $h=R(a)$, $z=vh+b$ and $p=\\sigma(z)$. Here $c$ and $b$ are intercepts. Let $g=p-y$ be the log loss slope at the score. The slope for $v$ is $gh$ and the slope for $b$ is $g$.",
+      "To reach $h$, multiply $g$ by the local slope $v$. To reach $a$, multiply again by the ReLU slope. That slope is one for $a>0$ and zero for $a<0$. At zero the two sides disagree. We choose zero for updates there, a convention at a corner where the derivative does not exist.",
+      "Write $s$ for this chosen slope. The gradients for $w$ and $c$ are $gvsx$ and $gvs$. A large $h$ can coexist with $v=0$, so no gradient reaches the hidden weight on this path. Use the original weights throughout the backward calculation.",
+      "If a number feeds two branches, its small change can alter both. Add the separate slope contributions before going farther back. For example $z=2h+3h$ changes by five per unit of $h$. Multiplying the two branch slopes together would treat parallel paths as successive stages."
+    ],
+    "example": {
+      "prompt": "For $x=3$ and $y=1$ use $a=2x-4$, $h=R(a)$ and $z=-2h+4$. Find the loss gradients for the output weight $-2$ and the hidden weight $2$.",
+      "steps": [
+        "The hidden input is two, so the unit is active. Its contribution of $-4$ cancels the output intercept.",
+        "The score gives $p=1/2$. Multiply $g=-1/2$ by $h=2$ for the output weight.",
+        "The score slope is still $-1/2$. Multiply by $-2$, then by one for the active unit and three for the feature. The result is positive."
+      ],
+      "trace": [
+        {
+          "instruction": "Run the network once.",
+          "label": "Hidden output and score",
+          "result": "$2,0$",
+          "alternative": "$2,2$"
+        },
+        {
+          "instruction": "Start at the score and follow the output weight.",
+          "label": "Output weight gradient",
+          "result": "$-1$",
+          "alternative": "$1$"
+        },
+        {
+          "instruction": "Follow the separate path through the active hidden unit.",
+          "label": "Hidden weight gradient",
+          "result": "$3$",
+          "alternative": "$-3$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $h=R(wx+c)$ an example gives $wx+c=-1$. What is its contribution through this unit to the loss gradient for $w$?",
+        "choices": [
+          "$0$",
+          "$-1$",
+          "$1$"
+        ],
+        "explanation": "Around this negative input the ReLU is flat. The path contributes zero even if the prediction is wrong."
+      },
+      {
+        "prompt": "A score is $z=4h+b$ and the loss slope at $z$ is $-0.3$. What loss slope reaches $h$?",
+        "choices": [
+          "$-1.2$",
+          "$-0.075$",
+          "$0.3$"
+        ],
+        "explanation": "Multiply the incoming slope by the local slope four."
+      },
+      {
+        "prompt": "A shared value reaches a score along two paths with slopes $3$ and $-5$. The loss slope at the score is $1/2$. What reaches the shared value?",
+        "choices": [
+          "$-1$",
+          "$-7.5$",
+          "$4$"
+        ],
+        "explanation": "Add the path contributions $3/2$ and $-5/2$. They partly cancel."
+      }
+    ],
+    "review": {
+      "prompt": "In $a=wx+c$, $h=R(a)$, $z=vh+b$, take $x=-2$, $a=3$, $v=4$, $p=1/4$ and $y=0$. What is the gradient for $w$?",
+      "choices": [
+        "$-2$",
+        "$3/4$",
+        "$2$"
+      ],
+      "explanation": "The active slope is one. Multiply $1/4$ by $4$, then by $-2$. The hidden output itself is used for the other weight."
+    },
+    "diagnostic": {
+      "prompt": "What is mathematically special about the slope of a ReLU at input zero?",
+      "choices": [
+        "The left and right slopes disagree",
+        "Both sides have slope one",
+        "Both sides have slope zero"
+      ],
+      "explanation": "The function is flat on one side and rising on the other. An update rule can choose a value there."
+    }
+  },
+  {
+    "id": "ml-minibatch",
+    "title": "Average gradients without losing examples",
+    "shortTitle": "Minibatches",
+    "objective": "Distinguish a full gradient from a sequence of minibatch updates and weight unequal batches correctly.",
+    "prerequisites": [
+      "ml-backprop"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Stochastic gradient descent",
+      "url": "https://en.wikipedia.org/wiki/Stochastic_gradient_descent"
+    },
+    "definitions": [
+      {
+        "term": "Minibatch",
+        "meaning": "A subset of training examples used together to compute one gradient update.",
+        "question": "What does a minibatch supply for one update?",
+        "answer": "A group of training examples."
+      },
+      {
+        "term": "Batch size",
+        "meaning": "The number of examples in a batch, which can be smaller in the last group.",
+        "question": "What does batch size count?",
+        "answer": "Examples used together in one batch."
+      },
+      {
+        "term": "Epoch",
+        "meaning": "One complete pass over the training examples when each is visited once.",
+        "question": "What completes one training epoch when sampling without replacement?",
+        "answer": "Visiting every training example once."
+      }
+    ],
+    "introduction": "A folder holds ten examples. We update after every four examples, keeping the last two. Should each of the three group means count equally when reporting the mean over the folder?",
+    "explanation": [
+      "Compute each example gradient with the same current parameters inside a minibatch. Add the gradients and divide by the number in that batch. Then update once. Mixing the order before each pass helps avoid batches grouped by label. The final group can be smaller.",
+      "At fixed parameters, a batch of size $m$ with mean gradient $g$ contributes a total of $mg$. Recover the full mean by adding these totals and dividing by the total number of cases. The same rule works for averaging reported losses on a frozen model, meaning its parameters stay fixed.",
+      "If you update between batches, later examples see different parameters. Their gradients cannot generally be combined to recover the gradient of the initial model. Even changing the batch order can change the final weights."
+    ],
+    "example": {
+      "prompt": "At one fixed network, five examples give weight gradients $2,0,-2,4,6$ in order. Form a first group of three and a second of two. Find the full mean. How far off is the simple mean of the two group means?",
+      "steps": [
+        "The first three cancel. The last two total ten, so their mean is five.",
+        "Recover the totals $3(0)+2(5)=10$. There are five cases, so the full mean is two.",
+        "Averaging zero and five gives $2.5$. The smaller group receives half the weight instead of two fifths."
+      ],
+      "trace": [
+        {
+          "instruction": "Average within each group.",
+          "label": "Group means",
+          "result": "$0,5$",
+          "alternative": "$0,10$"
+        },
+        {
+          "instruction": "Give each case equal weight.",
+          "label": "Full mean",
+          "result": "$2$",
+          "alternative": "$2.5$"
+        },
+        {
+          "instruction": "Compare with giving each group equal weight.",
+          "label": "Excess from equal group weights",
+          "result": "$0.5$",
+          "alternative": "$1$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "An epoch visits seventeen rows once in groups of five, keeping leftovers. How many updates occur?",
+        "choices": [
+          "$4$",
+          "$3$",
+          "$5$"
+        ],
+        "explanation": "Three full groups use fifteen rows. The last two make one more group."
+      },
+      {
+        "prompt": "A minibatch has score slopes $-0.5,0.25$ and features $2,4$ respectively. What is the mean gradient for their shared logistic weight?",
+        "choices": [
+          "$0$",
+          "$-0.125$",
+          "$1$"
+        ],
+        "explanation": "The two weight contributions are $-1$ and $1$. Their average is zero."
+      },
+      {
+        "prompt": "Two groups have mean losses $0.2$ and $0.8$ on the same fixed model. Their sizes are six and two. What is the combined mean?",
+        "choices": [
+          "$0.35$",
+          "$0.50$",
+          "$0.25$"
+        ],
+        "explanation": "The group totals are $1.2$ and $1.6$. Divide their sum by eight."
+      }
+    ],
+    "review": {
+      "prompt": "At $w=0$ two individual cases have slopes $w-2$ and $w+2$. Use them in that order with one step of size $1/2$ per case. What is the final weight?",
+      "choices": [
+        "$-0.5$",
+        "$0$",
+        "$1$"
+      ],
+      "explanation": "The first slope is $-2$, so the weight becomes one. The second slope is now three. Subtract $1.5$ to end at $-0.5$."
+    },
+    "diagnostic": {
+      "prompt": "What prevents averaging gradients computed after successive updates from always giving the initial full gradient?",
+      "choices": [
+        "The weights used may have changed",
+        "Means can never be combined",
+        "The training labels must have changed"
+      ],
+      "explanation": "A gradient belongs to the point where it was evaluated. Later batches can use new points."
+    }
+  },
+  {
+    "id": "ml-early-stop",
+    "title": "Choose when to stop without using the test set",
+    "shortTitle": "Early stopping",
+    "objective": "Follow a validation stopping rule through ties and recover the best saved parameters for a fresh test.",
+    "prerequisites": [
+      "ml-minibatch"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Early stopping",
+      "url": "https://en.wikipedia.org/wiki/Early_stopping"
+    },
+    "definitions": [
+      {
+        "term": "Generalization",
+        "meaning": "How well a fitted model works on new examples from its intended setting.",
+        "question": "Which examples matter when judging generalization?",
+        "answer": "New examples from the intended setting."
+      },
+      {
+        "term": "Checkpoint",
+        "meaning": "A saved state of a model at one point in training.",
+        "question": "What does a model checkpoint let us recover?",
+        "answer": "The model state at a particular training step."
+      },
+      {
+        "term": "Early stopping",
+        "meaning": "Ending training when a chosen validation measure fails to improve by a specified rule.",
+        "question": "Which data guide early stopping when the final test must stay independent?",
+        "answer": "The validation data."
+      },
+      {
+        "term": "Patience",
+        "meaning": "The number of consecutive checks without improvement allowed before stopping at the last of those checks.",
+        "question": "What does patience count in a stopping rule?",
+        "answer": "Consecutive checks without a qualifying improvement."
+      }
+    ],
+    "introduction": "A network makes fewer mistakes on the training cases every day. On new cases it first improves, then gets worse. Which version should we keep?",
+    "explanation": [
+      "Before training, fix the validation set, the quantity to minimize and the times to check it. Here we use mean binary log loss at the end of each epoch. Evaluate the whole validation set at one fixed model and do not update on those cases.",
+      "Save the first checkpoint and set the count of missed improvements to zero. A strictly smaller loss than the best so far saves a replacement and clears the count. Otherwise add one, including on a tie. As soon as the count reaches patience, stop and restore the best checkpoint.",
+      "Stopping and choosing a checkpoint are different decisions. A later improvement might be missed, and a single validation set can be noisy. Repeated choices based on its results may make performance look too good. Use an untouched test set after deciding the full procedure."
+    ],
+    "example": {
+      "prompt": "Validation losses after successive epochs are $0.50,0.40,0.41,0.39,0.39,0.42,0.35$. Use strict improvement and patience two. Where do we stop and which checkpoint is restored?",
+      "steps": [
+        "Epoch two improves on epoch one. Epoch three is the first miss after that improvement.",
+        "The new low at four clears the count. The tie at five does not qualify as an improvement.",
+        "Epoch six is the second miss in a row. The rule cannot look ahead to seven. The best saved state is four."
+      ],
+      "trace": [
+        {
+          "instruction": "Read up to the first rise.",
+          "label": "Miss count after epoch three",
+          "result": "One",
+          "alternative": "Two"
+        },
+        {
+          "instruction": "Check the fall at four and tie at five.",
+          "label": "Best epoch and miss count",
+          "result": "Four and one",
+          "alternative": "Five and zero"
+        },
+        {
+          "instruction": "Stop as soon as the count reaches two.",
+          "label": "Stop and restore",
+          "result": "Stop at six, restore four",
+          "alternative": "Stop at seven, restore seven"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "With patience one and strict improvement, the first losses are $0.9,0.7,0.7,0.4$. At which epoch does training stop?",
+        "choices": [
+          "Three",
+          "Two",
+          "Four"
+        ],
+        "explanation": "The tie at three is a miss. One miss is enough, so the fourth value is never consulted."
+      },
+      {
+        "prompt": "The best validation loss so far is $0.3$. The last loss was $0.5$ and the new one is $0.4$. Under strict improvement what happens to the miss count?",
+        "choices": [
+          "It increases by one",
+          "It resets to zero",
+          "It decreases by one"
+        ],
+        "explanation": "A fall relative to the last value still fails to beat the best value."
+      },
+      {
+        "prompt": "A model improves on training rows while validation loss rises for many checks. What risk does this suggest?",
+        "choices": [
+          "Overfitting",
+          "A guaranteed improvement on new data",
+          "A larger validation set"
+        ],
+        "explanation": "A growing gap suggests that better training performance may no longer carry over."
+      }
+    ],
+    "review": {
+      "prompt": "Validation losses are $8,6,7,5,6,6,7$ in order. With patience three and strict improvement, which checkpoint is restored?",
+      "choices": [
+        "Epoch four",
+        "Epoch two",
+        "Epoch seven"
+      ],
+      "explanation": "Five at epoch four is the best. The next three losses all miss. Stop at seven and restore four."
+    },
+    "diagnostic": {
+      "prompt": "A team picks patience by comparing test losses. What is needed for an independent final assessment?",
+      "choices": [
+        "Fresh test cases unused in selection",
+        "The same test losses averaged again",
+        "The best training loss only"
+      ],
+      "explanation": "Choosing patience used the old test outcomes, so they helped choose the model."
+    }
+  }
+]

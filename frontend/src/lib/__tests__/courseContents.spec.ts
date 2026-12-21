@@ -46,7 +46,7 @@ describe('open course contents', () => {
     expect(school.every((row) => row.cards.length >= 3 && row.questions.length === 6)).toBe(true)
     for (const id of ['machine-learning', 'artificial-intelligence']) {
       const topics = courseContents(workspace, id)
-      expect(topics).toHaveLength(12)
+      expect(topics).toHaveLength(id === 'machine-learning' ? 59 : 28)
       for (const row of topics) {
         expect(row.questions).toHaveLength(6)
         expect(row.cards.length).toBeGreaterThanOrEqual(3)

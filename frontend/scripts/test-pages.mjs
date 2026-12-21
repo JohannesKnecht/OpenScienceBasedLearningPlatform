@@ -89,6 +89,10 @@ async function checkBrowser(engine, width) {
 
     await checkCatalog(async (page) => {
       const search = page.getByRole('searchbox', { name: 'Search courses and topics' })
+      for (const term of ['CNN', 'RNN', 'LSTM', 'Transformer', 'Forget gate']) {
+        await search.fill(term)
+        await page.locator('a[data-course="machine-learning"] .browse').waitFor()
+      }
       await search.fill('Data Structures')
       await press(page.locator('[data-program=cs-structures] .browse'))
       await page.locator('.chapter').first().waitFor()
@@ -102,6 +106,57 @@ async function checkBrowser(engine, width) {
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
       }
     })
+    if (mobile) {
+      // Verify deep links to the advanced material on a phone, including actual
+      // equation rendering and disclosure of each independent problem.
+      for (const [course, lessons] of [
+        [
+          'machine-learning',
+          ['ml-local-filter', 'ml-bptt', 'ml-lstm', 'ml-attention', 'ml-transformer'],
+        ],
+        ['artificial-intelligence', ['ai-plan-search', 'ai-rl-qlearning']],
+      ]) {
+        const page = await tab()
+        await page.setViewportSize({ width: 320, height: 844 })
+        await page.goto(site + '#/courses/' + course + '?lesson=' + lessons[0])
+        const before = await page.evaluate(() => JSON.stringify(localStorage))
+        if (course === 'machine-learning') {
+          const search = page.getByRole('searchbox', { name: 'Search lessons' })
+          for (const [term, id] of [
+            ['CNN', 'ml-local-filter'],
+            ['RNN', 'ml-bptt'],
+            ['LSTM', 'ml-lstm'],
+            ['Transformer', 'ml-transformer'],
+          ]) {
+            await search.fill(term)
+            await page.locator('#topic-' + id).waitFor()
+            assert.equal(await page.locator('#topic-ml-validation').count(), 0)
+          }
+          await search.clear()
+        }
+        const tabs = page.getByRole('navigation', { name: 'Course contents' })
+        for (const id of lessons) {
+          await page.goto(site + '#/courses/' + course + '?lesson=' + id)
+          const topic = page.locator('#topic-' + id)
+          await topic.locator('.material .steps').waitFor()
+          assert.equal(await topic.locator('.topic-title').getAttribute('aria-expanded'), 'true')
+          assert.equal(
+            await topic.locator('.card').count(),
+            curriculum.lessons.find((l) => l.id === id).definitions.length + 1,
+          )
+          if (course === 'machine-learning') assert((await topic.locator('.katex').count()) > 0, id)
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, id)
+          await press(tabs.getByRole('link', { name: /^Exercises/ }))
+          await topic.locator('.questions article').last().waitFor()
+          assert.equal(await topic.locator('.questions article').count(), 6)
+          await press(topic.locator('.questions summary').last())
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320, id)
+        }
+        assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
+        await page.close()
+        assert.deepEqual(errors, [])
+      }
+    }
     for (let start = 0; start < curriculum.courses.length; start += 16) {
       await checkCatalog(async (page) => {
         for (const [i, course] of curriculum.courses.slice(start, start + 16).entries()) {

@@ -1,0 +1,1035 @@
+[
+  {
+    "id": "ai-rl-transition",
+    "title": "When the same move can end in different states",
+    "shortTitle": "Transition probabilities",
+    "objective": "Construct a conditional probability row from records and identify a missing state variable.",
+    "prerequisites": [
+      "ai-state",
+      "ai-utility"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Markov decision process",
+      "url": "https://en.wikipedia.org/wiki/Markov_decision_process"
+    },
+    "definitions": [
+      {
+        "term": "Transition probability",
+        "meaning": "The chance of a particular next state given the current state and a chosen action.",
+        "question": "What is fixed when you read one row of transition probabilities?",
+        "answer": "The current state and chosen action."
+      },
+      {
+        "term": "Reward",
+        "meaning": "A number earned on a single step. A cost can be recorded as a negative reward.",
+        "question": "Which step earns a reward for reaching a destination?",
+        "answer": "The step that enters the destination."
+      },
+      {
+        "term": "Markov property",
+        "meaning": "Given the current state and action, the earlier history adds no information about the next state and reward.",
+        "question": "Which predictions must be independent of earlier history once a Markov state and action are known?",
+        "answer": "The joint probabilities of next states and rewards."
+      },
+      {
+        "term": "Markov decision process",
+        "meaning": "A model of repeated decisions with states, legal actions and probabilities for next states and rewards obeying the Markov property.",
+        "question": "What does the environment supply after an action in a Markov decision process?",
+        "answer": "A next state and a reward."
+      }
+    ],
+    "introduction": "Two identical delivery robots reach the same door. One has been waiting for a minute and the other has just arrived. Should a planner give them the same chance of getting through on the next attempt?",
+    "explanation": [
+      "Call the current state $s$, the chosen action $a$ and a possible next state $x$. Write $P(x\\mid s,a)$ for the chance of $x$ when the pair on the right of the bar is fixed. Include staying in $s$ if a move can fail. The probabilities over all possible next states must be nonnegative and add to 1.",
+      "One attempt might reach the hall and earn 3 points or leave the robot waiting and cost 1 point. A transition table gives a row for each legal pair. Here each outcome fixes its reward. In general several different rewards may occur even when the next state is the same. In that case record probabilities for pairs of next state and reward.",
+      "The Markov property is a claim about what the state remembers. Suppose a door always opens on the second attempt after a failed first try. Recording only the door location hides which attempt comes next. Include a flag, a yes or no entry recording that first failure. Now the two situations can have different rows.",
+      "A row estimated from records describes the mix of situations in those records. If success rates differ across histories, check whether a missing fact predicts the next result. Small groups can differ by chance. The counts alone do not prove a rule."
+    ],
+    "example": {
+      "prompt": "At one door the log shows 20 attempts to enter and 5 decisions to wait. Eight of the attempts succeeded. Among the 10 attempts immediately after a failure, 7 succeeded. Estimate the row for entering. Check whether the previous failure deserves a place in the state.",
+      "steps": [
+        "The question concerns an attempt to enter. The five waits belong to another action row, even though they start at the same door.",
+        "Of 20 attempts, 8 enter the hall and 12 leave the robot at the door. The two shares add to one.",
+        "That group accounts for 7 of the 8 successes. The other ten attempts therefore contain a single success.",
+        "Compare separate groups. The pooled rate includes both groups. A previous failure looks useful enough to test on fresh records before trusting one shared row."
+      ],
+      "trace": [
+        {
+          "instruction": "Keep the action fixed.",
+          "label": "Number of relevant records",
+          "result": "20",
+          "alternative": "25"
+        },
+        {
+          "instruction": "Include failed attempts as stays.",
+          "label": "Enter and stay probabilities",
+          "result": "$0.4$ and $0.6$",
+          "alternative": "$0.32$ and $0.68$"
+        },
+        {
+          "instruction": "Remove the group immediately after failure.",
+          "label": "Other attempts succeeding",
+          "result": "1 of 10",
+          "alternative": "8 of 10"
+        },
+        {
+          "instruction": "Compare the two histories.",
+          "label": "Estimated success rates",
+          "result": "$0.7$ versus $0.1$",
+          "alternative": "$0.7$ versus $0.4$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A move can go left, go right or stay. Left has probability 0.25 and right has probability 0.6. What is the stay probability?",
+        "choices": [
+          "0.15",
+          "0.85",
+          "0.35"
+        ],
+        "explanation": "The two moves use 0.85 of the available probability. The only other outcome gets $1-0.85=0.15$."
+      },
+      {
+        "prompt": "A robot can pass a gate only if it picked up a key earlier. All other conditions are fixed. What distinguishes the two situations at the gate?",
+        "choices": [
+          "Whether it has the key",
+          "The number of possible gates",
+          "The name of the robot"
+        ],
+        "explanation": "The earlier pickup matters through the current possession of the key. Recording that fact separates the two next-state rules."
+      },
+      {
+        "prompt": "Two moves both end at the same desk. A late arrival costs 2 points and an early one earns 1. What would a table recording only the destination miss?",
+        "choices": [
+          "The probabilities of the different rewards",
+          "Which desk is reached",
+          "Whether the desk is reachable"
+        ],
+        "explanation": "One destination can go with different rewards. A complete row can list the pairs of destination and reward with their probabilities."
+      }
+    ],
+    "review": {
+      "prompt": "A lift is idle on floor 2. A hidden request from the previous minute determines whether pressing go takes it up or down. What should the state include?",
+      "choices": [
+        "The pending request",
+        "The colour of the door",
+        "Only the last floor visited"
+      ],
+      "explanation": "The request changes the next result for the same floor and action. The last floor alone need not reveal the request."
+    },
+    "diagnostic": {
+      "prompt": "One state has two possible actions. Each has three possible destinations. What must sum to 1?",
+      "choices": [
+        "The three destination probabilities for each action separately",
+        "All six destination probabilities together",
+        "The first destination probabilities across actions"
+      ],
+      "explanation": "Each action defines a different condition. Once it is chosen, one of its three destinations must occur."
+    }
+  },
+  {
+    "id": "ai-rl-policy",
+    "title": "Choose actions before the next outcome is known",
+    "shortTitle": "Policies and episodes",
+    "objective": "Combine randomized decisions with transition probabilities and specify choices at states reached after a surprise.",
+    "prerequisites": [
+      "ai-rl-transition"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Markov decision process",
+      "url": "https://en.wikipedia.org/wiki/Markov_decision_process"
+    },
+    "definitions": [
+      {
+        "term": "Policy",
+        "meaning": "A rule telling the agent how to choose an action at each decision point.",
+        "question": "What does a policy specify at a decision point?",
+        "answer": "How to choose among the legal actions."
+      },
+      {
+        "term": "Deterministic policy",
+        "meaning": "A policy that prescribes one action with certainty for each situation it covers.",
+        "question": "What makes a policy deterministic?",
+        "answer": "It always chooses the same action in the same situation."
+      },
+      {
+        "term": "Stochastic policy",
+        "meaning": "A policy that assigns probabilities to the legal actions. The probabilities for one decision must sum to 1.",
+        "question": "What does a stochastic policy assign to each legal action?",
+        "answer": "A probability of choosing it."
+      },
+      {
+        "term": "Terminal state",
+        "meaning": "A state at which this run ends. There is no further decision in the run.",
+        "question": "What action follows entry into a terminal state in the same run?",
+        "answer": "None."
+      },
+      {
+        "term": "Episode",
+        "meaning": "One run from a starting state until it ends.",
+        "question": "What marks the end of an episode in a task with terminal states?",
+        "answer": "Entry into a terminal state."
+      }
+    ],
+    "introduction": "A parcel can travel by road or rail. The dispatcher chooses the route, but weather still affects arrival. How can we tell uncertainty about the choice from uncertainty about the journey?",
+    "explanation": [
+      "Write $\\pi$ for a policy. The Greek letter is read as pi. Write $\\pi(a\\mid s)$ for the chance that the policy selects action $a$ in state $s$. A deterministic choice gives one action probability 1. A fixed route choice can still lead to several outcomes.",
+      "Draw a decision in two stages. First split by the action selected. Then split each action by its possible next states. For a path through both stages multiply $\\pi(a\\mid s)$ by $P(x\\mid s,a)$. To find the total chance of reaching $x$, add the path probabilities for all actions leading there.",
+      "After a diversion, an agent must choose from the state it actually reached. A plan listing only the actions on one successful trip can leave this choice unspecified. A policy can say what to do at a depot after either arrival or diversion.",
+      "At a terminal state the episode is over. Keep the reward on the transition that ended it. Adding an extra action at the destination can count the same reward twice."
+    ],
+    "example": {
+      "prompt": "A dispatcher sends a parcel by road with probability 0.75 and by rail otherwise. Road delivers directly with probability 0.8, rail with probability 0.4. Every other trip ends at a depot where a fresh decision is needed. Find the chance of reaching the depot. Which route contributes more depot visits?",
+      "steps": [
+        "The choice probabilities sum to one. The 0.4 describes delivery after choosing rail, a separate event.",
+        "One fifth of road trips go to the depot. Weight that share by the chance of road to get $0.75(0.2)=0.15$.",
+        "The remaining rail trips have probability 0.6 given rail. Multiplying by $0.25$ gives another $0.15$.",
+        "Road and rail are separate ways to reach the depot. Each contributes 0.15, so the two routes contribute equally despite different risks per trip."
+      ],
+      "trace": [
+        {
+          "instruction": "Compute the chance of choosing rail.",
+          "label": "Rail choice",
+          "result": "0.25",
+          "alternative": "0.4"
+        },
+        {
+          "instruction": "Follow road to the depot.",
+          "label": "Road and depot",
+          "result": "0.15",
+          "alternative": "0.20"
+        },
+        {
+          "instruction": "Follow rail to the depot.",
+          "label": "Rail and depot",
+          "result": "0.15",
+          "alternative": "0.60"
+        },
+        {
+          "instruction": "Combine paths reaching the same depot.",
+          "label": "Depot probability",
+          "result": "0.30",
+          "alternative": "0.80"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A policy always tries the same bridge from this bank. The bridge opens with probability 0.6. Which part is random here?",
+        "choices": [
+          "The result of the action",
+          "The choice of action",
+          "Neither"
+        ],
+        "explanation": "The choice is certain. The transition row still gives a 0.4 chance of a closed bridge."
+      },
+      {
+        "prompt": "A policy chooses A on 40% of visits and B otherwise. The chance of delay is 0.5 under A and zero under B. What is the overall delay probability?",
+        "choices": [
+          "0.2",
+          "0.5",
+          "0.4"
+        ],
+        "explanation": "Only the path through A contributes. It requires both choosing A and then being delayed, so multiply $0.4(0.5)$."
+      },
+      {
+        "prompt": "A plan gives a next action only after success, but failure leads to another decision. What is missing from a complete policy?",
+        "choices": [
+          "A choice after failure",
+          "An extra reward after success",
+          "A guarantee that failure is impossible"
+        ],
+        "explanation": "The agent can reach the failure state and still has to act. The policy must cover that case too."
+      }
+    ],
+    "review": {
+      "prompt": "A policy chooses left with probability 0.3. Either action reaches the gate with probability 0.7. What is the chance of reaching the gate?",
+      "choices": [
+        "0.7",
+        "0.21",
+        "1"
+      ],
+      "explanation": "Both actions contribute. The sum is $0.3(0.7)+0.7(0.7)=0.7$. Counting just the left path loses the other arrivals."
+    },
+    "diagnostic": {
+      "prompt": "An action earns 5 points on entering a terminal state. How many more decisions does this episode require?",
+      "choices": [
+        "0",
+        "1",
+        "5"
+      ],
+      "explanation": "The episode ends on arrival. The five points were earned by the last action already taken."
+    }
+  },
+  {
+    "id": "ai-rl-return",
+    "title": "How much is a later reward worth?",
+    "shortTitle": "Discounted return",
+    "objective": "Compare reward sequences from the same starting time and find where a preference changes.",
+    "prerequisites": [
+      "ai-rl-policy"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Reinforcement learning",
+      "url": "https://en.wikipedia.org/wiki/Reinforcement_learning"
+    },
+    "definitions": [
+      {
+        "term": "Horizon",
+        "meaning": "The number of decisions still counted in a task. A continuing task can have no fixed end.",
+        "question": "What does a horizon of three allow before the deadline?",
+        "answer": "At most three further decisions."
+      },
+      {
+        "term": "Discount factor",
+        "meaning": "A number $\\gamma$, read as gamma, between 0 and 1 inclusive. Each step of delay multiplies a reward’s weight by this number.",
+        "question": "What happens to a reward’s weight for each extra step of delay?",
+        "answer": "It is multiplied by the discount factor."
+      },
+      {
+        "term": "Discounted return",
+        "meaning": "The sum of rewards from a chosen time onward, weighting the first reward by 1 and later rewards by successive powers of the discount factor.",
+        "question": "Which reward gets weight 1 before any discounting?",
+        "answer": "The reward on the first step being counted."
+      }
+    ],
+    "introduction": "A service robot can finish now for 4 points or spend a point now to earn 8 on its next move. What assumption about delay would make waiting worthwhile?",
+    "explanation": [
+      "List rewards in time order. Let $r_1$ be the reward on the next step, $r_2$ on the step after it, and so on. The small numbers are positions in the list. With three decisions left the discounted return is $G=r_1+\\gamma r_2+\\gamma^2 r_3$. The symbol $G$ names the total. Count delays, starting at zero.",
+      "A zero reward still uses a step. At $\\gamma=0.5$, the list $0,0,8$ gives $0+0.5(0)+0.25(8)=2$. A negative reward also gets its time weight. Delaying a cost makes its contribution less negative when the factor is below 1.",
+      "A convenient check starts at the end. Take the last reward, multiply by the discount factor and add the preceding reward. Repeat towards the start. Each reward is multiplied once for every earlier step it must cross.",
+      "For a finite episode, $\\gamma=1$ counts every reward in full. At $\\gamma=0$ only the next reward counts. In a continuing task, an endless stream of ones has no finite sum at $\\gamma=1$. Below one the weights shrink. A fixed bound on reward sizes then keeps the total finite."
+    ],
+    "example": {
+      "prompt": "A controller may finish for 4 points now or choose a two-step route paying $-1,8$. Both routes then end. Compare them at $\\gamma=0.5$ and find the factor at which they tie.",
+      "steps": [
+        "The first reward has no delay. Multiplying it by the discount factor would treat it as arriving one decision late.",
+        "The first reward is $-1$ and the second carries weight 0.5. This gives $-1+0.5(8)=3$. Finishing now wins by one.",
+        "Only the later eight points depend on the discount factor. The cost is paid on the first step of the two-step route.",
+        "Add one to each side to get $8\\gamma=5$. The delayed route wins above $5/8$ because its score grows with the factor."
+      ],
+      "trace": [
+        {
+          "instruction": "Score the immediate finish.",
+          "label": "Finish return",
+          "result": "4",
+          "alternative": "2"
+        },
+        {
+          "instruction": "Charge the immediate cost in full.",
+          "label": "Two-step return at 0.5",
+          "result": "3",
+          "alternative": "3.5"
+        },
+        {
+          "instruction": "Set the two route scores equal.",
+          "label": "Tie equation",
+          "result": "$-1+8\\gamma=4$",
+          "alternative": "$7\\gamma=4$"
+        },
+        {
+          "instruction": "Find where the preference changes.",
+          "label": "Tie factor",
+          "result": "$5/8$",
+          "alternative": "$4/8$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A run earns $2,0,8$ and ends. With $\\gamma=0.5$, what is the return?",
+        "choices": [
+          "4",
+          "6",
+          "10"
+        ],
+        "explanation": "The last reward waits two steps. The empty middle step still counts, so the total is $2+0.25(8)=4$."
+      },
+      {
+        "prompt": "The next two rewards are $6,-4$. At $\\gamma=0.25$, what is the return?",
+        "choices": [
+          "5",
+          "2",
+          "7"
+        ],
+        "explanation": "The later cost contributes $0.25(-4)=-1$. Adding that to six gives five."
+      },
+      {
+        "prompt": "Two choices pay $3,0$ and $0,6$. Which factors favour the first choice strictly?",
+        "choices": [
+          "Below 0.5",
+          "Above 0.5",
+          "Exactly 0.5"
+        ],
+        "explanation": "The first earns 3 and the second earns $6\\gamma$. At 0.5 they tie, so a strict preference for the first needs a smaller factor."
+      }
+    ],
+    "review": {
+      "prompt": "A run pays $1,2,4$ and ends. Its return from the second step is 4 at $\\gamma=0.5$. What is the return from the start?",
+      "choices": [
+        "3",
+        "5",
+        "2"
+      ],
+      "explanation": "The remaining return of four is measured from the next step. Move it one step back by multiplying by 0.5, then add the immediate one."
+    },
+    "diagnostic": {
+      "prompt": "At a horizon of two the possible reward list begins $1,3,20$. What counts when $\\gamma=1$?",
+      "choices": [
+        "4",
+        "24",
+        "1"
+      ],
+      "explanation": "The horizon excludes the third reward. The first two each carry full weight."
+    }
+  },
+  {
+    "id": "ai-rl-value",
+    "title": "What is a state worth under a policy?",
+    "shortTitle": "State and action values",
+    "objective": "Distinguish a sampled return from a policy value and separate a forced first choice from later decisions.",
+    "prerequisites": [
+      "ai-rl-return",
+      "school-function"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Reinforcement learning",
+      "url": "https://en.wikipedia.org/wiki/Reinforcement_learning"
+    },
+    "definitions": [
+      {
+        "term": "State value",
+        "meaning": "The expected discounted return from a specified state when the agent follows a specified policy, with any deadline fixed.",
+        "question": "What is averaged to obtain a state value under a policy?",
+        "answer": "The possible discounted returns from that state, weighted by their probabilities."
+      },
+      {
+        "term": "Action value",
+        "meaning": "The expected discounted return from taking a specified action in a state and then following the policy.",
+        "question": "What is fixed for the first decision in an action value?",
+        "answer": "The action to take in the given state."
+      },
+      {
+        "term": "Policy evaluation",
+        "meaning": "Finding the state values for a given policy without changing the choices it prescribes.",
+        "question": "What stays fixed during policy evaluation?",
+        "answer": "The policy being evaluated."
+      }
+    ],
+    "introduction": "An inspection robot scored 20 points on its first trip. The same controller failed on the next three. Which number should a planner use to describe the starting state?",
+    "explanation": [
+      "A run gives one return. Before it begins, many returns may be possible. Multiply each by its probability and add to get the state value. Write $V^{\\pi}(s)$ for this number. Read the raised $\\pi$ as a label for the policy, not a power. A terminal state has value zero because no rewards remain after entry.",
+      "Write $Q^{\\pi}(s,a)$ for the value when we insist on action $a$ first and then follow $\\pi$. The policy may normally choose a different action in $s$. Even if the forced choice returns us to $s$, the next decision belongs to $\\pi$ again.",
+      "To recover $V^{\\pi}(s)$ from the action values, weight every first action by its probability under $\\pi$. If the policy always picks the first action, its value alone is the state value. Taking the largest action value instead would answer which first choice is best.",
+      "Compare like with like. Two decisions remaining may allow a detour that one remaining decision rules out. For tasks with deadlines, include the number of decisions left in the state so that each table entry answers one precise question."
+    ],
+    "example": {
+      "prompt": "At a station, a policy chooses express with probability 0.25 and local otherwise. Express ends now, earning 16 with probability 0.5 or losing 4 otherwise. Local earns 1 now and the policy then earns 6 on its final step. Let $\\gamma=0.5$. Find both action values and the state value.",
+      "steps": [
+        "The two results are equally likely given express. Their mean is $0.5(16)+0.5(-4)=6$. The chance of choosing express comes later.",
+        "The six points arrive one decision later. Discount once to get $1+0.5(6)=4$.",
+        "The policy chooses express a quarter of the time. The weighted mean is $0.25(6)+0.75(4)=4.5$. Always taking the better action would describe a different policy."
+      ],
+      "trace": [
+        {
+          "instruction": "Condition on choosing express first.",
+          "label": "Express action value",
+          "result": "6",
+          "alternative": "1.5"
+        },
+        {
+          "instruction": "Condition on choosing local first.",
+          "label": "Local action value",
+          "result": "4",
+          "alternative": "7"
+        },
+        {
+          "instruction": "Use the actual choice probabilities.",
+          "label": "State value",
+          "result": "4.5",
+          "alternative": "6"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A policy always takes A in a state. The action values of A and B are 3 and 9. What is the state value under that policy?",
+        "choices": [
+          "3",
+          "6",
+          "9"
+        ],
+        "explanation": "The prescribed action has probability one. B contributes no weight even though it has higher value."
+      },
+      {
+        "prompt": "A run ends on arrival and earns 9 points for entering. What is the state value after arrival?",
+        "choices": [
+          "0",
+          "9",
+          "It depends on the way in"
+        ],
+        "explanation": "The nine points belong to the transition into the state. Starting after arrival leaves no steps to earn anything."
+      },
+      {
+        "prompt": "A forced action returns to the same state. How does the agent choose on its next visit when defining the action value?",
+        "choices": [
+          "Follow the stated policy again",
+          "Repeat the forced action forever",
+          "Always select the largest reward"
+        ],
+        "explanation": "Only the first decision is fixed by the question. Every later choice is made by the policy, including at the same state."
+      }
+    ],
+    "review": {
+      "prompt": "A policy chooses A with probability 0.4 and B otherwise. The action values are $-2$ and 8. What is the state value?",
+      "choices": [
+        "4",
+        "3",
+        "8"
+      ],
+      "explanation": "The weighted mean is $0.4(-2)+0.6(8)=-0.8+4.8=4$. The equal-weight mean would describe a different policy."
+    },
+    "diagnostic": {
+      "prompt": "A policy gives returns 2 and 10 with equal probability. Which statement about its state value is correct?",
+      "choices": [
+        "It is 6 even though no run scores 6",
+        "It must equal the last observed return",
+        "It is 10 because that return can occur"
+      ],
+      "explanation": "Averaging across possible runs gives $0.5(2)+0.5(10)=6$. The mean need not occur in any one run."
+    }
+  },
+  {
+    "id": "ai-rl-backup",
+    "title": "Move one step of value backwards",
+    "shortTitle": "Bellman backups",
+    "objective": "Build a Bellman update from complete outcome rows, distinguish a single update from a solution and solve a loop.",
+    "prerequisites": [
+      "ai-rl-value"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Bellman equation",
+      "url": "https://en.wikipedia.org/wiki/Bellman_equation"
+    },
+    "definitions": [
+      {
+        "term": "Continuation value",
+        "meaning": "The expected return from the next state onward, measured from that next decision.",
+        "question": "What part of a step’s score does the continuation value exclude?",
+        "answer": "The immediate reward on the step into the next state."
+      },
+      {
+        "term": "Bellman equation",
+        "meaning": "A relation equating a state value to the expected immediate reward plus discounted continuation under the same policy.",
+        "question": "How far forward does a Bellman equation look explicitly before using another state value?",
+        "answer": "One transition."
+      },
+      {
+        "term": "Bellman backup",
+        "meaning": "One update that replaces an estimate by the expected one-step score computed from a table of continuation estimates.",
+        "question": "Which numbers supply the future part of a Bellman backup?",
+        "answer": "The current estimates for the possible next states."
+      },
+      {
+        "term": "Bellman fixed point",
+        "meaning": "A table of values that remains unchanged when the same Bellman backup is applied to every entry.",
+        "question": "What happens when a full update is applied to a Bellman fixed point?",
+        "answer": "Every entry keeps its value."
+      }
+    ],
+    "introduction": "An antenna can retry after a failed message. Listing every possible run would include one failure, two failures and arbitrarily many more. Can one short equation price the repeated choice?",
+    "explanation": [
+      "For a particular outcome, let $r$ be the immediate reward and $x$ the next state. Use $V(x)$ for the value from there under the fixed policy. Score this branch by $r+\\gamma V(x)$. The continuation starts one step later, so only that part gets the extra discount.",
+      "Multiply each branch score by its probability, then add. This gives the action value. If the policy itself randomizes, average those action values using its choice probabilities. At the true state values this calculation must give back the original state value. That equality is the Bellman equation for the policy.",
+      "A backup can start from guesses. For a simultaneous round, keep the old table visible and write every new number in a separate table. A new entry cannot affect a neighbour until the next round. Starting from zeros, one round accounts for one step, two rounds for two steps.",
+      "For a repeating state the unknown may appear on both sides. A one-state policy earning 2 forever with $\\gamma=0.5$ obeys $V=2+0.5V$. Subtract $0.5V$ to find $V=4$. One backup from zero gives only 2. Substituting 4 on the right gives 4 again."
+    ],
+    "example": {
+      "prompt": "A transmitter always retries from the same state until it succeeds. Success with probability 0.5 gives 6 and ends the run. Failure gives $-2$ and returns to the state. At $\\gamma=0.5$, find one backup from zero and the exact policy value.",
+      "steps": [
+        "Failure costs two immediately. The next try has the same unknown value $V$ and comes one decision later.",
+        "Success has no continuation. The average is $0.5(6)+0.5(-2+0.5V)=2+0.25V$. Only half the attempts continue.",
+        "Insert zero on the right. One round captures the current attempt but gives no credit yet for any later try.",
+        "Subtract $0.25V$ to get $0.75V=2$. Dividing yields $8/3$. Substitution gives $2+2/3=8/3$, as required."
+      ],
+      "trace": [
+        {
+          "instruction": "Score the branch that returns to the same state.",
+          "label": "Failure score",
+          "result": "$-2+0.5V$",
+          "alternative": "$0.5(-2+V)$"
+        },
+        {
+          "instruction": "Combine failure with success.",
+          "label": "Bellman equation",
+          "result": "$V=2+0.25V$",
+          "alternative": "$V=2+0.5V$"
+        },
+        {
+          "instruction": "Use zero as the old estimate.",
+          "label": "One backup",
+          "result": "2",
+          "alternative": "$8/3$"
+        },
+        {
+          "instruction": "Require the new value to equal the old one.",
+          "label": "Exact value",
+          "result": "$8/3$",
+          "alternative": "4"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A move earns 3 and leads to a state estimated at 10. At $\\gamma=0.4$, what is the branch score?",
+        "choices": [
+          "7",
+          "5.2",
+          "13"
+        ],
+        "explanation": "The immediate 3 counts in full. Only the later 10 is discounted, giving $3+0.4(10)=7$."
+      },
+      {
+        "prompt": "A fixed policy moves A to B for zero, then B to the end for 8. At $\\gamma=0.5$, what is A after one simultaneous backup from zeros?",
+        "choices": [
+          "0",
+          "4",
+          "8"
+        ],
+        "explanation": "A uses the old value of B, which is zero. B becomes 8 in this round and A becomes 4 in the next."
+      },
+      {
+        "prompt": "A state always pays 3 and returns to itself. For $\\gamma=0.25$, which value is unchanged by a backup?",
+        "choices": [
+          "4",
+          "3",
+          "12"
+        ],
+        "explanation": "The equation is $V=3+0.25V$. At four the new value is $3+1=4$. Each other candidate changes."
+      }
+    ],
+    "review": {
+      "prompt": "A policy ends for 8 with probability 0.75. Otherwise it earns zero and returns to the start. At $\\gamma=0.8$, what is its exact start value?",
+      "choices": [
+        "7.5",
+        "6",
+        "30"
+      ],
+      "explanation": "The equation is $V=0.75(8)+0.25(0.8V)=6+0.2V$. This leaves $0.8V=6$, giving 7.5."
+    },
+    "diagnostic": {
+      "prompt": "A step into a terminal state earns 7. An old table mistakenly assigns that terminal state value 10. What is the correct score for this branch?",
+      "choices": [
+        "7",
+        "17",
+        "10"
+      ],
+      "explanation": "A terminal state has no future steps. Set the continuation to zero and keep the seven points from entry."
+    }
+  },
+  {
+    "id": "ai-rl-improve",
+    "title": "When a better first action changes the whole plan",
+    "shortTitle": "Policy improvement",
+    "objective": "Improve a policy from exact values, justify the change and identify when further improvement is impossible.",
+    "prerequisites": [
+      "ai-rl-backup"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Markov decision process",
+      "url": "https://en.wikipedia.org/wiki/Markov_decision_process"
+    },
+    "definitions": [
+      {
+        "term": "Greedy action",
+        "meaning": "An action whose estimated or exact action value is largest among the legal actions at that state.",
+        "question": "What quantity is largest for a greedy action in a value table?",
+        "answer": "The listed action value."
+      },
+      {
+        "term": "Policy improvement",
+        "meaning": "Replacing the choices of an evaluated policy by actions with at least as much value under that policy.",
+        "question": "Which policy supplies the action values used to improve a current policy?",
+        "answer": "The current policy itself."
+      },
+      {
+        "term": "Policy iteration",
+        "meaning": "Alternating exact evaluation of a policy with an improvement step until no action offers a strict gain.",
+        "question": "What follows a change of policy in policy iteration?",
+        "answer": "Evaluate the changed policy."
+      },
+      {
+        "term": "Optimal policy",
+        "meaning": "A policy whose expected return is at least as high as any other policy’s from every state considered.",
+        "question": "From which states must an optimal policy attain the best possible return?",
+        "answer": "Every state under consideration."
+      }
+    ],
+    "introduction": "A service desk can close an order for 3 points or check it for a smaller fee and keep the order open. A single check looks better than closing. Is its one-step score the value of checking every time?",
+    "explanation": [
+      "Consider a finite set of states and actions, fixed transition rules, bounded rewards and $0\\leq\\gamma<1$. A bounded reward has a fixed limit on its size. Suppose the old policy has been evaluated exactly. A one-step deviation changes the first action and follows the old policy afterwards. Score each such choice. Use the same old values throughout this comparison.",
+      "Choose a greedy action in each state. Keep the old choice on a tie if it is already best. The new choice followed by the old policy is at least as good as the old policy throughout, because the old action was available in the comparison.",
+      "Now imagine following the new choices for two steps, then the old policy. At every possible next state the second replacement is again no worse. Nonnegative probabilities and discount preserve that comparison. Repeat for more steps. Bounded rewards and a factor below one make the distant remaining contribution shrink towards zero. Following the new policy throughout cannot lower value.",
+      "Evaluate the changed policy afresh. Its repeated choices can give a larger gain than the first comparison suggested. If no state has a strictly better first action, the same argument bounds every alternative sequence by the current values. The policy is then optimal under these assumptions. Estimates with errors cannot certify this conclusion."
+    ],
+    "example": {
+      "prompt": "An order is open. Close earns 3 and ends. Check earns 2 and returns to the same open state. The discount factor is 0.75. Start with a policy that always closes. Improve it, evaluate the replacement and test whether another switch could help.",
+      "steps": [
+        "Close ends immediately. No future order value follows this step.",
+        "Check earns 2 and leaves a state worth 3 under the old rule. The score is $2+0.75(3)=4.25$. This beats closing despite the smaller immediate reward.",
+        "The new rule keeps checking. Solve $V=2+0.75V$, which gives $0.25V=2$ and $V=8$. The one-deviation score assumed a later close.",
+        "Close still offers 3 and checking offers $2+0.75(8)=8$. No strict gain remains. If the real goal included finishing orders, this reward design would deserve a second look."
+      ],
+      "trace": [
+        {
+          "instruction": "Evaluate the current rule.",
+          "label": "Value under close",
+          "result": "3",
+          "alternative": "12"
+        },
+        {
+          "instruction": "Try one check followed by the old rule.",
+          "label": "Value of one deviation",
+          "result": "4.25",
+          "alternative": "2"
+        },
+        {
+          "instruction": "Evaluate repeated checks.",
+          "label": "New policy value",
+          "result": "8",
+          "alternative": "4.25"
+        },
+        {
+          "instruction": "Compare both actions using the new table.",
+          "label": "Next improvement",
+          "result": "Keep checking",
+          "alternative": "Switch back to close"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Under the old policy, the next state has value 10. A detour earns $-1$ and reaches it. Stopping earns 3. At $\\gamma=0.5$, which action is greedy?",
+        "choices": [
+          "Detour",
+          "Stop",
+          "They tie"
+        ],
+        "explanation": "The detour scores $-1+0.5(10)=4$, which beats 3. Compare full action values even when immediate rewards favour stopping."
+      },
+      {
+        "prompt": "Two actions tie for the largest exact action value. The current policy uses one of them. Why keep it?",
+        "choices": [
+          "To avoid switching endlessly between equally good choices",
+          "To increase the value strictly",
+          "To make the other action illegal"
+        ],
+        "explanation": "Changing between tied options need not improve any state. A stable tie rule avoids unnecessary changes."
+      },
+      {
+        "prompt": "A policy seems best under a table built from two noisy runs. What can be concluded?",
+        "choices": [
+          "It is greedy for those estimates only",
+          "It is certainly optimal",
+          "It is worse than every other policy"
+        ],
+        "explanation": "The proof compares exact expected returns. Two observations can miss important outcomes and misorder actions."
+      }
+    ],
+    "review": {
+      "prompt": "A state has stop for 5 or repeat for 3 and return. At $\\gamma=0.5$ the old policy stops. What is the value of the improved policy?",
+      "choices": [
+        "6",
+        "5.5",
+        "5"
+      ],
+      "explanation": "One repeat followed by stop gives 5.5, so repeat wins. Repeated use solves $V=3+0.5V$, giving 6."
+    },
+    "diagnostic": {
+      "prompt": "A policy has been evaluated exactly in a finite task with bounded rewards and discount below one. No state offers a better one-step deviation. What follows?",
+      "choices": [
+        "The policy is optimal",
+        "A two-step deviation must be better",
+        "The value is zero everywhere"
+      ],
+      "explanation": "Each alternative first step is no better even with the current continuation. Applying that comparison repeatedly rules out a gain from changing later steps too."
+    }
+  },
+  {
+    "id": "ai-rl-qlearning",
+    "title": "Learn a value from a single transition",
+    "shortTitle": "Q-learning",
+    "objective": "Perform a table update from experience and separate the target from both the old estimate and the next action taken.",
+    "prerequisites": [
+      "ai-rl-improve"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Q-learning",
+      "url": "https://en.wikipedia.org/wiki/Q-learning"
+    },
+    "definitions": [
+      {
+        "term": "Reinforcement learning",
+        "meaning": "Learning how to act through experience of actions, their outcomes and rewards, aiming for high expected return.",
+        "question": "What feedback evaluates the consequences of an action in reinforcement learning?",
+        "answer": "Rewards from interaction with the environment."
+      },
+      {
+        "term": "Q-table",
+        "meaning": "A table with an estimate for each legal state and action pair. Here it estimates the return from taking that action and acting optimally afterwards.",
+        "question": "Which estimate in a Q-table records experience of choosing an action in a state?",
+        "answer": "The entry for that state and action pair."
+      },
+      {
+        "term": "Learning rate",
+        "meaning": "A fraction $\\alpha$, read as alpha, that sets how much of a proposed correction to apply.",
+        "question": "What fraction of a correction does a learning rate of 0.25 apply?",
+        "answer": "One quarter."
+      },
+      {
+        "term": "Q-learning",
+        "meaning": "Updating an action value from the observed reward and the highest current estimate at the next state, with no future term at an ending.",
+        "question": "Which next-state action value enters the Q-learning target when the run continues?",
+        "answer": "The largest estimate among the legal actions."
+      },
+      {
+        "term": "Temporal difference error",
+        "meaning": "The target from a new step minus the old estimate for the chosen state and action.",
+        "question": "What does a negative temporal difference error say about the new target?",
+        "answer": "It is lower than the old estimate."
+      }
+    ],
+    "introduction": "A dispatch program has thousands of trip records but no table of transition probabilities. How can one observed trip change a prediction before the program knows the odds of every possible result?",
+    "explanation": [
+      "Record the state $s$, chosen action $a$, received reward $r$ and next state $x$. Keep a table entry $Q(s,a)$ for the current estimate. One observed outcome is a sample. It need not match the average over the entire transition row.",
+      "Let $M$ be the greatest current action value at $x$, written $\\max_b Q(x,b)$ where $b$ ranges over legal next actions. Set $M=0$ at a genuine terminal state. Form a target, the new value suggested by this step, using $T=r+\\gamma M$. The next action actually taken can differ from the one giving the maximum.",
+      "Subtract the old entry from the target to get the error, $\\delta=T-Q(s,a)$. The Greek letter $\\delta$ is read as delta. Replace the old entry by $Q(s,a)+\\alpha\\delta$. Use values from before the update even if the step returns to the same state. Leave every other entry alone.",
+      "At $\\alpha=1$ the new entry equals the target. At $\\alpha=0$ nothing changes. With an intermediate rate the new estimate lies between old and target. A single correct update can still move away from the true average after an unusually lucky or costly result."
+    ],
+    "example": {
+      "prompt": "The table gives 6 for choosing tunnel at a crossing. A trip earns $-2$ and reaches a new junction whose actions have estimates 4 and 10. The next logged choice uses the action worth 4. With $\\gamma=0.8$ and $\\alpha=0.25$, update the tunnel entry. Then consider a trip that ends for $-2$ instead.",
+      "steps": [
+        "The target uses the largest available estimate at the junction, even when the log records a different next choice.",
+        "The delayed estimate contributes $0.8(10)=8$. The immediate cost removes two, so the target equals six.",
+        "The error is $6-6=0$. No correction is needed for this particular sample. Adding a fraction of the full target would count the old estimate twice.",
+        "The terminal target is just $-2$. The error is $-2-6=-8$. Apply one quarter of that change to get $6-2=4$."
+      ],
+      "trace": [
+        {
+          "instruction": "Select the continuation for the first trip.",
+          "label": "Next estimate",
+          "result": "10",
+          "alternative": "4"
+        },
+        {
+          "instruction": "Include the travel cost.",
+          "label": "Target",
+          "result": "6",
+          "alternative": "8"
+        },
+        {
+          "instruction": "Compare with the old tunnel estimate.",
+          "label": "Updated estimate",
+          "result": "6",
+          "alternative": "7.5"
+        },
+        {
+          "instruction": "Replace the transition by a terminal one, starting again from 6.",
+          "label": "Updated estimate if the run ends",
+          "result": "4",
+          "alternative": "$-2$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "An entry starts at 2. A step earns 3 and the next estimates are 4 and 8. At $\\gamma=0.5$ and $\\alpha=0.4$, what is the new entry?",
+        "choices": [
+          "4",
+          "7",
+          "4.8"
+        ],
+        "explanation": "The target is $3+0.5(8)=7$. The error is five. Applying 40% of five moves the estimate from two to four."
+      },
+      {
+        "prompt": "An action earns 5 on a terminal step. The previous estimate was 9 and the learning rate is 0.5. What replaces the entry?",
+        "choices": [
+          "7",
+          "5",
+          "9"
+        ],
+        "explanation": "The target is five because there is no continuation. Moving halfway from nine to five gives seven."
+      },
+      {
+        "prompt": "The agent next takes an action worth 1 although another legal action there is worth 7. Which estimate supplies the continuation in Q-learning?",
+        "choices": [
+          "7",
+          "1",
+          "The mean of 1 and 7"
+        ],
+        "explanation": "The rule estimates future greedy choices even if the recorded behaviour sometimes takes a lower-valued action."
+      }
+    ],
+    "review": {
+      "prompt": "A step returns to the same state. Its chosen entry is 8, the only other entry is 6, and the reward is zero. At $\\gamma=0.5$ and $\\alpha=0.25$, what replaces 8?",
+      "choices": [
+        "7",
+        "4",
+        "6.75"
+      ],
+      "explanation": "The pre-update maximum is eight. The target is four, the error is negative four and a quarter correction lowers the entry by one."
+    },
+    "diagnostic": {
+      "prompt": "An update with a positive learning rate lowers an estimate. What must have been true of the target?",
+      "choices": [
+        "It was below the old estimate",
+        "It was negative",
+        "It equalled the old estimate"
+      ],
+      "explanation": "A downward correction requires a negative difference. Both target and estimate could have been positive."
+    }
+  },
+  {
+    "id": "ai-rl-explore",
+    "title": "Why a good-looking table can be wrong",
+    "shortTitle": "Exploration and bias",
+    "objective": "Calculate sampling probabilities and distinguish missing evidence, noisy maxima and rewards that favour the wrong behaviour.",
+    "prerequisites": [
+      "ai-rl-qlearning"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Wikipedia · Reinforcement learning",
+      "url": "https://en.wikipedia.org/wiki/Reinforcement_learning"
+    },
+    "definitions": [
+      {
+        "term": "Action exploration",
+        "meaning": "Choosing actions partly to find out what they do, even when current estimates favour a different choice.",
+        "question": "What can trying a lower-rated action reveal?",
+        "answer": "Evidence missing from the current estimates."
+      },
+      {
+        "term": "Exploitation",
+        "meaning": "Using the current estimates to choose an action believed to be best.",
+        "question": "Which information guides exploitation?",
+        "answer": "The current action value estimates."
+      },
+      {
+        "term": "Epsilon-greedy rule",
+        "meaning": "Choose a greedy action most of the time and, with probability $\\epsilon$, sample uniformly from all legal actions. Epsilon names this probability.",
+        "question": "Which actions can the random branch of this epsilon-greedy rule select?",
+        "answer": "Every legal action, including a greedy one."
+      },
+      {
+        "term": "Maximization bias",
+        "meaning": "An upward shift in the expected maximum caused by selecting the largest of noisy estimates, even when the individual estimates are correct on average.",
+        "question": "Which operation can favour positive errors when comparing noisy action values?",
+        "answer": "Taking the maximum."
+      },
+      {
+        "term": "Reward misspecification",
+        "meaning": "A mismatch between what earns a high return and the behaviour actually wanted.",
+        "question": "What can go wrong even if an agent maximizes its assigned return exactly?",
+        "answer": "The reward may favour behaviour that misses the real goal."
+      }
+    ],
+    "introduction": "A sorting robot tried a new chute once and earned zero. The familiar chute reliably earns two points. If the robot always chooses the larger estimate, how will it discover whether that first zero was unusual?",
+    "explanation": [
+      "With no later trial, a poor first estimate can persist. Use two branches for the epsilon-greedy rule. With probability $1-\\epsilon$ choose a greedy action, breaking ties by a fixed rule here. With probability $\\epsilon$ choose uniformly, meaning each of the $n$ legal actions has chance $1/n$ in that branch.",
+      "The designated greedy action can win through either branch. Its total chance is $1-\\epsilon+\\epsilon/n$. Each other action has probability $\\epsilon/n$. These are chances on a visit to this state. A state never reached supplies no visits, no matter how actions would be chosen there.",
+      "Even accurate averages can mislead after selection. Suppose two actions are really worth zero. Each estimate independently shows either $-1$ or 1 with equal probability. Independently means seeing one gives no clue about the other. The four pairs are equally likely. The maximum is 1 in three pairs and $-1$ in just one, so its mean is 0.5.",
+      "Match the repair to the failure. Track visit counts to detect missing experience. Check a selected action on fresh runs to detect an inflated score. Check the real goal separately. A desk paid for checking orders forever can prefer keeping them open. More observations of that same reward cannot fix the incentive."
+    ],
+    "example": {
+      "prompt": "A sorter has four legal actions and a unique favourite. It uses $\\epsilon=0.2$ with all four actions in the random branch. Find the favourite’s chance, the expected number of visits to a specific other action in 100 decisions here and what this says about an unseen state.",
+      "steps": [
+        "One fifth of choices use the random branch. One quarter of that share goes to each action, so $0.2/4=0.05$.",
+        "The favourite gets the full $1-0.2=0.8$ from the greedy branch plus 0.05 from the random branch. The other three shares add 0.15, giving a total of one.",
+        "Each visit gives that particular action probability 0.05. Multiplying by 100 gives five on average. A particular set of 100 need not contain exactly five.",
+        "The probabilities above were conditional on being at the sorter. In a basic Q-table, entries in an unvisited state never receive a sampled correction."
+      ],
+      "trace": [
+        {
+          "instruction": "Count the selections through the random branch for one action.",
+          "label": "Probability from the random branch",
+          "result": "0.05",
+          "alternative": "0.20"
+        },
+        {
+          "instruction": "Include the other way to choose the favourite.",
+          "label": "Overall favourite probability",
+          "result": "0.85",
+          "alternative": "0.80"
+        },
+        {
+          "instruction": "Assume the same favourite throughout and count one other action.",
+          "label": "Expected selections in 100 visits",
+          "result": "5",
+          "alternative": "15"
+        },
+        {
+          "instruction": "Ask what happens at a state never reached.",
+          "label": "Updates there from these choices",
+          "result": "0",
+          "alternative": "5"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Three actions have a unique favourite. With $\\epsilon=0.3$ and uniform sampling over all three, how often is the favourite chosen on average?",
+        "choices": [
+          "0.8",
+          "0.7",
+          "0.9"
+        ],
+        "explanation": "The greedy branch contributes 0.7 and the random branch contributes $0.3/3=0.1$."
+      },
+      {
+        "prompt": "Two equally good actions each have a noisy estimate correct on average. What can happen when only the larger estimate is reported?",
+        "choices": [
+          "The reported score can be too high on average",
+          "The maximum must also be correct on average",
+          "The larger score must be negative"
+        ],
+        "explanation": "Picking the larger number tends to keep positive errors. With independent errors of plus or minus one, only two negative errors together make the maximum negative."
+      },
+      {
+        "prompt": "An agent earns a point for deferring a request and none for resolving it. Delaying forever beats resolving it under the score. What needs attention first?",
+        "choices": [
+          "The reward definition",
+          "More trials of delaying",
+          "A larger table of the same scores"
+        ],
+        "explanation": "The score directly favours an unwanted loop. Learning those scores more accurately can reinforce the problem."
+      }
+    ],
+    "review": {
+      "prompt": "An agent uses $\\epsilon=0.1$ with five legal actions and one favourite. What is the probability of choosing any action other than the favourite?",
+      "choices": [
+        "0.08",
+        "0.10",
+        "0.02"
+      ],
+      "explanation": "Four of the five random choices leave the favourite. Their total probability is $0.1(4/5)=0.08$."
+    },
+    "diagnostic": {
+      "prompt": "A table entry stays at its initial number because the agent never reaches that room. What does the unchanged number tell us about the true action value?",
+      "choices": [
+        "It supplies no evidence about it",
+        "The action must be worthless",
+        "The action must already be optimal"
+      ],
+      "explanation": "An unvisited pair has produced no feedback. A starting guess can survive without being tested."
+    }
+  }
+]

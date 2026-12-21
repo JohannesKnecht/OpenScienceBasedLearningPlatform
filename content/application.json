@@ -2558,5 +2558,499 @@
       "nerves"
     ],
     "explanation": "A nerve carries the message. Blood in a vessel supplies materials that help the muscle do the work."
+  },
+  "ml-majority": {
+    "prompt": "A classifier makes six mistakes in 150 training cases and five in fifty untouched cases. Enter the observed generalization gap in percentage points.",
+    "acceptedAnswers": [
+      "6",
+      "six"
+    ],
+    "explanation": "The rates are $4\\%$ and $10\\%$. Subtract the training rate from the held-out rate to get six points."
+  },
+  "ml-tree": {
+    "prompt": "Three leaves contain these counts of positive and negative training labels in that order. The counts are $(4,9)$, $(6,2)$ and $(1,3)$. Each leaf uses its majority. Enter the total number of training mistakes.",
+    "acceptedAnswers": [
+      "7",
+      "seven"
+    ],
+    "explanation": "The smaller counts are four, two and one. Their sum is seven. The leaves partition the rows, so no case is counted twice."
+  },
+  "ml-gini": {
+    "prompt": "A node has five positives and five negatives. A split sends four positives and no negatives to the first child. Enter the Gini decrease as a reduced fraction.",
+    "acceptedAnswers": [
+      "1/3"
+    ],
+    "explanation": "The second child has one positive and five negatives. Its weighted contribution is $(6/10)2(1/6)(5/6)=1/6$. Subtract that from $1/2$ to obtain $1/3$."
+  },
+  "ml-pruning": {
+    "prompt": "A nine-leaf tree misses eight of 200 training cases. A four-leaf version misses eighteen. Enter the break-even penalty per leaf as a decimal.",
+    "acceptedAnswers": [
+      "0.01",
+      ".01"
+    ],
+    "explanation": "Five additional leaves prevent ten mistakes in 200. The gain is $0.05$, or $0.01$ per additional leaf."
+  },
+  "ml-folds": {
+    "prompt": "Four candidate penalties are compared using six folds. Each setting is fitted once per fold. One winner is then fitted again on all development cases. How many fits are required in all?",
+    "acceptedAnswers": [
+      "25",
+      "twenty-five"
+    ],
+    "explanation": "Four choices times six rounds gives 24 fits. One final fit of the chosen setting makes 25."
+  },
+  "ml-group-time": {
+    "prompt": "Five sites record one row a day from day one. Hold out two whole sites. Labels arrive three days after each reading. At the end of day fifteen, how many rows are eligible to train the model?",
+    "acceptedAnswers": [
+      "36",
+      "thirty-six"
+    ],
+    "explanation": "Three sites remain. Day twelve is the latest labeled day, so each supplies twelve rows. Their total is 36."
+  },
+  "ml-bagging": {
+    "prompt": "Five trees use lists $(1,1,2)$, $(1,3,1)$, $(2,1,2)$, $(1,2,1)$ and $(3,3,2)$. In that order they predict yes, no, yes, no and yes for row three. How many eligible out-of-bag votes say yes?",
+    "acceptedAnswers": [
+      "2",
+      "two"
+    ],
+    "explanation": "Trees one, three and four omit row three. The first and third say yes. The fifth also says yes but used row three twice."
+  },
+  "ml-uncertainty": {
+    "prompt": "On independent test items the only disagreements are four wins for A and none for B. Enter the exact two-sided p-value as a reduced fraction or decimal.",
+    "acceptedAnswers": [
+      "1/8",
+      "0.125",
+      ".125"
+    ],
+    "explanation": "There are $2^4=16$ equally likely sequences. Either procedure sweeping all four is as extreme as observed. The fraction is $2/16=1/8$."
+  },
+  "ml-odds": {
+    "prompt": "A forecast puts damage at one chance in six. Its odds are then multiplied by fifteen. What is the revised probability? Write a fraction or decimal.",
+    "acceptedAnswers": [
+      "3/4",
+      "0.75",
+      ".75"
+    ],
+    "explanation": "The odds start at $1/5$ and rise to $3$. Three damaged parts for one undamaged give a probability of $3/4$."
+  },
+  "ml-sigmoid": {
+    "prompt": "A unit increase in a feature multiplies odds by three. At zero its positive probability is $1/10$. What probability does the model give at two units with all other features unchanged?",
+    "acceptedAnswers": [
+      "1/2",
+      "0.5",
+      ".5"
+    ],
+    "explanation": "Initial odds are $1/9$. Two multipliers of three give odds of one, so the probability is one half."
+  },
+  "ml-log-loss": {
+    "prompt": "Both labels are zero. Positive probabilities are $1/2$ and $7/8$. Their mean log loss is $k\\ln 2$. What is $k$?",
+    "acceptedAnswers": [
+      "2",
+      "2.0"
+    ],
+    "explanation": "The assigned probabilities multiply to $1/16$. Mean loss is $\\ln(16)/2=4\\ln(2)/2=2\\ln 2$."
+  },
+  "ml-log-step": {
+    "prompt": "A model with $z=b+wx$ starts at $w=2$, $b=-6$. For $x=3$, $y=0$, take one log loss step of size $0.2$. What is the new weight?",
+    "acceptedAnswers": [
+      "1.7",
+      "17/10",
+      "1.70"
+    ],
+    "explanation": "The initial score is zero. The weight slope is $3/2$, so subtract $0.3$ from two."
+  },
+  "ml-hidden": {
+    "prompt": "For $h_1=R(2x-1)$, $h_2=R(x-3)$ and $z=h_1-2h_2-4$, find the score at $x=5$.",
+    "acceptedAnswers": [
+      "1",
+      "1.0"
+    ],
+    "explanation": "The hidden outputs are nine and two. The score is $9-4-4=1$."
+  },
+  "ml-backprop": {
+    "prompt": "A unit has $a=wx+c=2$, $h=R(a)$ and $z=vh+b$. With $v=-3$, $p=0.8$ and $y=1$, find the log loss gradient for the hidden intercept $c$.",
+    "acceptedAnswers": [
+      "0.6",
+      ".6",
+      "3/5"
+    ],
+    "explanation": "The score slope is $-0.2$. Multiplying by $-3$ and the active slope one gives $0.6$. The intercept multiplier is one."
+  },
+  "ml-minibatch": {
+    "prompt": "At one frozen model a group of four gives a mean weight gradient of $-3$. A group of two gives $6$. Starting at $w=5$, what is the weight after one step on the combined mean gradient with rate $0.2$?",
+    "acceptedAnswers": [
+      "5",
+      "5.0"
+    ],
+    "explanation": "The totals are $-12$ and $12$. Their combined mean is zero, so the weight stays at five."
+  },
+  "ml-early-stop": {
+    "prompt": "Using strict improvement and patience two, the losses are $6,5,6,4,5,3,4,3,2$. Give the number of the epoch where training stops.",
+    "acceptedAnswers": [
+      "8",
+      "eight"
+    ],
+    "explanation": "New lows at two, four and six each reset the count. Seven is a miss and eight ties the best. Stop there before seeing nine."
+  },
+  "ml-image-grid": {
+    "prompt": "An NHWC batch holds 240 numbers. It has four pictures, each with five rows and three channels. How many columns are in one picture?",
+    "acceptedAnswers": [
+      "4",
+      "four",
+      "4 columns"
+    ],
+    "explanation": "One column in all four pictures uses four times five times three values, or sixty. Four such columns account for all 240 numbers."
+  },
+  "ml-local-filter": {
+    "prompt": "Slide $[2,-1]$ over $[1,4,3]$ one position at a time. Add a bias of one at each window, then apply ReLU to each score. Enter the sum of the two resulting values.",
+    "acceptedAnswers": [
+      "6",
+      "six"
+    ],
+    "explanation": "The first score is two minus four plus one, or negative one. The second is eight minus three plus one, or six. Clipping the first gives a sum of six."
+  },
+  "ml-stride": {
+    "prompt": "A picture is eight rows by nine columns. A three-by-three filter uses stride two both ways with no padding. How many positions does one output channel contain?",
+    "acceptedAnswers": [
+      "12",
+      "twelve"
+    ],
+    "explanation": "The row starts are zero, two and four. Column starts also include six. Three rows of four positions give twelve."
+  },
+  "ml-sharing": {
+    "prompt": "A bias-free pointwise layer maps five channels to four at each site of a six-by-six grid. Enter the number of multiplications for one image.",
+    "acceptedAnswers": [
+      "720",
+      "720 multiplications"
+    ],
+    "explanation": "Each site takes four groups of five products. Thirty-six sites need 720 multiplications, although the layer stores only twenty weights."
+  },
+  "ml-pooling": {
+    "prompt": "Use width two and stride two to max-pool $[0,5,2,0]$. Shift the original row right once, filling the left end with zero, and pool again. How much does the sum of pooled values decrease?",
+    "acceptedAnswers": [
+      "2",
+      "two"
+    ],
+    "explanation": "The first output is five and two, summing to seven. The shifted row gives zero and five, summing to five. Bringing the peaks into one pair removes two from the sum."
+  },
+  "ml-receptive": {
+    "prompt": "A width-four window with stride two feeds a width-three window with stride three. A last width-two window reads neighboring results. Enter the final span, ignoring borders.",
+    "acceptedAnswers": [
+      "14",
+      "14 pixels",
+      "fourteen"
+    ],
+    "explanation": "The first span is four and its gap is two. The next span is eight with gap six. One last gap adds six to eight."
+  },
+  "ml-filter-gradient": {
+    "prompt": "A width-two filter crosses $[4,2,-1]$ at stride one. The score derivatives are $[-2,3]$. Enter the loss derivative for the right kernel weight.",
+    "acceptedAnswers": [
+      "-7",
+      "−7",
+      "negative seven"
+    ],
+    "explanation": "The right entries are two and negative one. Their contributions are negative four and negative three, totaling negative seven."
+  },
+  "ml-residual": {
+    "prompt": "For $y=x+F(x)$ the derivative of $F$ is $-3$ at the chosen input. The upstream derivative at the sum is four. Enter the loss derivative at the input.",
+    "acceptedAnswers": [
+      "-8",
+      "−8",
+      "negative eight"
+    ],
+    "explanation": "The shortcut contributes four. The learned path contributes four times negative three. Together these give negative eight."
+  },
+  "ml-state": {
+    "prompt": "Use $h_t=0.5h_{t-1}+2x_t$ from $h_0=4$ with inputs $(2,1)$. Enter the final state.",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "The first state is $2+4=6$. The second is $3+2=5$."
+  },
+  "ml-unroll": {
+    "prompt": "For $h_t=3h_{t-1}+2x_t$, what number multiplies $x_1$ in $h_3$? Enter that number.",
+    "acceptedAnswers": [
+      "18"
+    ],
+    "explanation": "The first step contributes $2x_1$. Two further updates multiply that contribution by $3$ twice, giving $18x_1$."
+  },
+  "ml-sequence-loss": {
+    "prompt": "One sequence has two scored steps with mean loss $5$. A second has three scored steps with mean loss $2$. Enter their pooled mean over steps.",
+    "acceptedAnswers": [
+      "3.2",
+      "16/5"
+    ],
+    "explanation": "Recover the totals first. The five scores sum to $2(5)+3(2)=16$. The pooled mean is $16/5=3.2$."
+  },
+  "ml-bptt": {
+    "prompt": "Use $h_t=a h_{t-1}+x_t$ with $a=2$, $h_0=2$ and $h_1=5$. The direct loss slopes are $d_1=1$ and $d_2=3$. Enter the total two-step gradient for $a$.",
+    "acceptedAnswers": [
+      "29"
+    ],
+    "explanation": "The last gradient is $3$. The earlier one is $1+2(3)=7$. Add $7(2)+3(5)=29$."
+  },
+  "ml-gradient-flow": {
+    "prompt": "A final gradient of $16$ passes back through local slopes $0.5$, $-0.25$ and $2$ in that order. Enter the signed contribution.",
+    "acceptedAnswers": [
+      "-4"
+    ],
+    "explanation": "The contributions are $8$, then $-2$, then $-4$. A large last multiplier does not undo all the earlier shrinkage."
+  },
+  "ml-clipping": {
+    "prompt": "A two-weight gradient is $(9,12)$. With cap $5$, what is the second component after norm clipping?",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "The norm is $\\sqrt{81+144}=15$. Multiplying both components by $5/15$ sends $12$ to $4$."
+  },
+  "ml-lstm": {
+    "prompt": "A cell starts at $4$. First keep half and add a gated write of $-0.5$. Then keep $0.8$ of that result and add no write. Enter the final cell state.",
+    "acceptedAnswers": [
+      "1.2",
+      "6/5"
+    ],
+    "explanation": "The first update leaves $0.5(4)-0.5=1.5$. The next leaves $0.8(1.5)=1.2$."
+  },
+  "ml-masking": {
+    "prompt": "A row has stored losses $(1,8,3,7)$ and score flags $(1,0,1,0)$. Enter the masked mean.",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "Only the first and third entries count. Divide $1+3=4$ by two included positions."
+  },
+  "ml-sequence-evaluation": {
+    "prompt": "A series ends training at $x_3=6$. The next two actual readings are $8$ then $5$, each available before the next forecast. Enter the rolling one-step persistence mean squared error.",
+    "acceptedAnswers": [
+      "6.5",
+      "13/2"
+    ],
+    "explanation": "Predict $6$ then $8$. The squared errors are $4$ and $9$. Their mean is $13/2=6.5$."
+  },
+  "ml-token": {
+    "prompt": "Start with ABABABA. First merge every AB from the left. Then merge adjacent AB tokens in pairs into ABAB, without overlap. How many tokens remain? Enter a number.",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "The first pass gives AB, AB, AB, A. The second pass joins the first two tokens, leaving ABAB, AB, A."
+  },
+  "ml-embedding": {
+    "prompt": "A table row starts at $(4,3)$. Its two uses contribute gradients $(2,-1)$ and $(4,2)$ to a summed loss. With step size 0.5, what is the new first coordinate? Enter a number.",
+    "acceptedAnswers": [
+      "1"
+    ],
+    "explanation": "The shared first-coordinate gradient is $2+4=6$. Subtract $0.5(6)=3$ from the original four."
+  },
+  "ml-position": {
+    "prompt": "A repeated token has one coordinate equal to 2. At positions 0 and 1 add 1 and $-1$ respectively. Square each resulting number and add. Enter the total.",
+    "acceptedAnswers": [
+      "10"
+    ],
+    "explanation": "The two marked coordinates are 3 and 1. Their squares sum to $9+1=10$."
+  },
+  "ml-qkv": {
+    "prompt": "A position with input $(2,3)$ makes query $(a+b,b)$ from coordinates $(a,b)$. A source has key $(2,-1)$ and value 20. Find the raw dot-product score. Enter a number.",
+    "acceptedAnswers": [
+      "7"
+    ],
+    "explanation": "The query is $(5,3)$. Its dot product with $(2,-1)$ is $5(2)-3=7$. The source value is not part of that product."
+  },
+  "ml-softmax": {
+    "prompt": "A row contains $700+\\ln 2$, $700+\\ln 3$ and $700+\\ln 5$. Find the middle softmax weight. Enter a decimal.",
+    "acceptedAnswers": [
+      "0.3",
+      "0.30",
+      ".3"
+    ],
+    "explanation": "The common shift of 700 cancels. The remaining contributions are 2, 3 and 5, so the middle share is $3/10$."
+  },
+  "ml-attention": {
+    "prompt": "With key width 4, two raw scores are $0$ and $2\\ln 3$. The corresponding scalar values are 12 and 4. Find the scaled attention output. Enter a number.",
+    "acceptedAnswers": [
+      "6"
+    ],
+    "explanation": "Divide by two to get scores zero and $\\ln 3$. Weights are a quarter and three quarters, giving $12/4+3(4)/4=6$."
+  },
+  "ml-mask": {
+    "prompt": "A causal reader at position 1 has scaled scores $\\ln 2,0,\\ln 9$ and scalar values 6, 3 and 90 in source order starting at 0. Find its output. Enter a number.",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "Only the first two contributions, 2 and 1, enter the denominator. The weighted value is $(2(6)+3)/3=5$."
+  },
+  "ml-multihead": {
+    "prompt": "One head returns $(2,-1)$ and another returns $(4,3)$. In that order project their joined vector onto $(1,2,-1,4)$ without an intercept. Enter the resulting number.",
+    "acceptedAnswers": [
+      "8",
+      "8.0"
+    ],
+    "explanation": "The weighted terms are $2,-2,-4,12$. Their sum is eight."
+  },
+  "ml-feedforward": {
+    "prompt": "An MLP maps width two to hidden width four and back to two. Include one intercept for every hidden and output unit. How many adjustable numbers are shared across all positions?",
+    "acceptedAnswers": [
+      "22",
+      "22.0"
+    ],
+    "explanation": "The first stage needs $4(2+1)=12$. The second needs $2(4+1)=10$. The total is twenty-two."
+  },
+  "ml-normalize": {
+    "prompt": "A normalized row starts from $u=(1,5)$ with $\\epsilon=5$, gain one and shift zero. What is the second coordinate after normalization? Give a fraction.",
+    "acceptedAnswers": [
+      "2/3"
+    ],
+    "explanation": "The mean is three. Each squared deviation is four, so the divisor is $\\sqrt{4+5}=3$. The second centered value is two."
+  },
+  "ml-transformer": {
+    "prompt": "A decoder uses four blocks. Each has one self-attention branch, one cross-attention branch and one MLP branch. Each branch has its own residual addition. How many such additions does one target row pass through?",
+    "acceptedAnswers": [
+      "12",
+      "twelve"
+    ],
+    "explanation": "There are three additions per block. Four repetitions give twelve."
+  },
+  "ml-next-token": {
+    "prompt": "One record has five tokens including START and STOP. A second has eight including its own START and STOP. How many real next-token targets are scored without a link between the two records?",
+    "acceptedAnswers": [
+      "11",
+      "eleven"
+    ],
+    "explanation": "The first has four targets and the second seven. Neither START is predicted from the end of another record."
+  },
+  "ml-decode": {
+    "prompt": "Two tokens have scores $\\ln 8$ and zero. At temperature three, what probability does softmax assign to the first token? Give a fraction.",
+    "acceptedAnswers": [
+      "2/3"
+    ],
+    "explanation": "After division the first score is $\\ln 2$, giving weights two and one. Two of the three parts go to the first token."
+  },
+  "ml-context-cost": {
+    "prompt": "Three layers each have two heads with separate key and value widths of four. After ten tokens, how many numbers are stored just for these keys and values?",
+    "acceptedAnswers": [
+      "480"
+    ],
+    "explanation": "Multiply three layers by two heads by ten positions by two vectors of width four. The result is 480."
+  },
+  "ai-domains": {
+    "prompt": "Badges A, B and C each show 1, 2 or 3. A must differ from B and B must differ from C. A may match C. How many full assignments are valid?",
+    "acceptedAnswers": [
+      "12",
+      "twelve"
+    ],
+    "explanation": "Choose B in three ways. Either of the two remaining numbers is available independently to each other badge. Three times two times two gives twelve."
+  },
+  "ai-support": {
+    "prompt": "Variables X, Y and Z each allow 1 through 5. Require $X<Y$ and $Y+Z=4$. After revising to arc consistency, how many values remain for X?",
+    "acceptedAnswers": [
+      "2",
+      "two"
+    ],
+    "explanation": "The sum caps Y at 3. The strict order rules out Y equal to 1. Y equal to 2 or 3 supports X equal to 1 or 2. Each has a valid partner for the sum."
+  },
+  "ai-backtrack": {
+    "prompt": "X, Y and Z each allow 1, 2 or 3. Require X less than Y, Y different from Z and X equal to Z. Counting all branches, how many complete solutions are there?",
+    "acceptedAnswers": [
+      "3",
+      "three"
+    ],
+    "explanation": "X equal to 1 allows two larger Y values. X equal to 2 allows one. X equal to 3 fails. Z must copy X, so it always differs from the chosen Y."
+  },
+  "ai-order": {
+    "prompt": "A has choices 1, 2 and 3. Its three neighbours allow {1, 3}, {1, 2, 3} and {1, 3, 4}. A must differ from each. Which value of A is least constraining? Give the number.",
+    "acceptedAnswers": [
+      "2",
+      "two"
+    ],
+    "explanation": "Choosing 1 removes three options. Choosing 2 removes only the middle neighbour’s 2. Choosing 3 removes three options again."
+  },
+  "ai-rules": {
+    "prompt": "There are exactly three atoms A, B and C. The only rules are $A\\to C$ and $B\\to C$. No facts are given. How many interpretations satisfy both rules?",
+    "acceptedAnswers": [
+      "5",
+      "five"
+    ],
+    "explanation": "When C is true, the four assignments to A and B all work. When C is false, both must be false. That adds just one model."
+  },
+  "ai-closure": {
+    "prompt": "Start with A and B. Rules are $(A\\land B)\\to C$, $C\\to D$, $(D\\land E)\\to F$, $F\\to E$ and $D\\to G$. How many distinct atoms are in the closure?",
+    "acceptedAnswers": [
+      "5",
+      "five"
+    ],
+    "explanation": "C follows from the initial pair. D follows from C and then G from D. E and F never acquire a first supporting fact. Count A, B, C, D and G."
+  },
+  "ai-effects": {
+    "prompt": "Initially A, B and C are true. First require A, delete A and add D. Next require C and D, delete B and D, then add E. How many true facts remain?",
+    "acceptedAnswers": [
+      "2",
+      "two"
+    ],
+    "explanation": "The first successor contains B, C and D. The next removes B and D, adds E and leaves C alone. The result is C and E."
+  },
+  "ai-plan-search": {
+    "prompt": "Start with A. One action changes A to B, consuming A. A second changes B to C, consuming B. A third adds A whenever C holds and keeps C. These are the only actions. How many actions are needed at minimum to have both B and C?",
+    "acceptedAnswers": [
+      "4",
+      "four"
+    ],
+    "explanation": "Two moves are necessary to reach C and they consume A and B. Restore A with the third action, then change A to B once more. C persists, giving both goals."
+  },
+  "ai-rl-transition": {
+    "prompt": "Among 40 visits to a station, the agent tried to leave 25 times. It reached the exit on 15 of those attempts and otherwise stayed. Estimate the probability of staying given an attempt. Enter a decimal.",
+    "acceptedAnswers": [
+      "0.4",
+      "0.40",
+      ".4"
+    ],
+    "explanation": "Ten of the 25 attempts left the agent at the station. The 15 visits on which it chose a different action do not belong in this row."
+  },
+  "ai-rl-policy": {
+    "prompt": "An agent sends 60% of requests to A and the rest to B. A rejects 20% of its requests and B rejects 50%. What is the overall rejection probability? Enter a decimal.",
+    "acceptedAnswers": [
+      "0.32",
+      ".32"
+    ],
+    "explanation": "The two rejection paths contribute $0.6(0.2)=0.12$ and $0.4(0.5)=0.20$. Together they give 0.32."
+  },
+  "ai-rl-return": {
+    "prompt": "A route yields rewards $-2,4,12$ in order and ends. Find the discounted return at $\\gamma=0.5$. Enter a number.",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "From the second step the score is $4+0.5(12)=10$. Moving back one step gives $-2+0.5(10)=3$."
+  },
+  "ai-rl-value": {
+    "prompt": "A policy chooses A with probability 0.25 and B otherwise. Its state value is 7. The action value of A is 4. Find the action value of B. Enter a number.",
+    "acceptedAnswers": [
+      "8"
+    ],
+    "explanation": "A contributes $0.25(4)=1$. The remaining 6 comes from B with weight 0.75, so B has value $6/0.75=8$."
+  },
+  "ai-rl-backup": {
+    "prompt": "A policy pays 4 and stops with probability 0.5. Otherwise it earns 2 and returns to the same state. At $\\gamma=0.5$, find its exact state value. Enter a number.",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "The equation is $V=0.5(4)+0.5(2+0.5V)=3+0.25V$. Thus $0.75V=3$ and $V=4$."
+  },
+  "ai-rl-improve": {
+    "prompt": "Stop pays 6 and ends. Continue pays 2 and returns to the same state. Starting from always stopping, improve the policy at $\\gamma=0.8$. What is the new policy’s exact value? Enter a number.",
+    "acceptedAnswers": [
+      "10"
+    ],
+    "explanation": "One continuation followed by stop gives $2+0.8(6)=6.8$. Continuing wins. Its repeated value solves $V=2+0.8V$, so $V=10$."
+  },
+  "ai-rl-qlearning": {
+    "prompt": "An entry is 5. The observed reward is 1 and the next legal action estimates are 2 and 10. Use $\\gamma=0.8$ and $\\alpha=0.5$. What replaces 5? Enter a number.",
+    "acceptedAnswers": [
+      "7"
+    ],
+    "explanation": "The best continuation estimate is 10. The target is $1+0.8(10)=9$ and the correction is half of $9-5=4$, yielding 7."
+  },
+  "ai-rl-explore": {
+    "prompt": "With four legal actions and a unique favourite, the chance of taking a particular other action is 0.06 under uniform epsilon-greedy sampling. Find $\\epsilon$ as a decimal.",
+    "acceptedAnswers": [
+      "0.24",
+      ".24"
+    ],
+    "explanation": "Each other action has probability $\\epsilon/4$. Four equal shares of 0.06 give a total random-branch probability of 0.24."
   }
 }

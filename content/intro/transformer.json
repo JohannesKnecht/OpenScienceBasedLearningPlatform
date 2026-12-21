@@ -1,0 +1,824 @@
+[
+  {
+    "id": "ml-multihead",
+    "title": "Keep separate attention patterns until projection",
+    "shortTitle": "Multiple heads",
+    "objective": "Compute two head outputs and apply a learned projection to their ordered coordinates.",
+    "prerequisites": [
+      "ml-mask"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Attention (machine learning)",
+      "url": "https://en.wikipedia.org/wiki/Attention_(machine_learning)"
+    },
+    "definitions": [
+      {
+        "term": "Attention head",
+        "meaning": "One attention calculation with its own learned maps for forming queries, keys and values.",
+        "question": "Which three learned maps can differ between attention heads?",
+        "answer": "The maps that form queries, keys and values."
+      },
+      {
+        "term": "Concatenation",
+        "meaning": "Joining vectors end to end in a specified order.",
+        "question": "How does concatenation combine two vectors?",
+        "answer": "It appends the second vector after the first."
+      },
+      {
+        "term": "Output projection",
+        "meaning": "A learned map that mixes the joined head coordinates into the required output width.",
+        "question": "What does the output projection of multiple attention heads act on?",
+        "answer": "The concatenated head outputs at one position."
+      }
+    ],
+    "introduction": "At one word a reader may need both a nearby clue and a much earlier name. If two heads focus on different positions, what information would be lost by averaging them immediately?",
+    "explanation": [
+      "Run attention separately for each head. Each head forms weights over the allowed positions that sum to one within that head. Values can differ by head too. The result for one query position is one vector per head.",
+      "If two heads return $(a,b)$ and $(c,d)$, concatenate them as $(a,b,c,d)$. The width, meaning the number of coordinates, is four. For $H$ heads of value width $d_v$, the joined vector has $Hd_v$ coordinates.",
+      "A projection can produce one output coordinate by taking a weighted sum of the joined coordinates. A separate set of weights gives each output coordinate. With no intercept, output width $D$ needs $Hd_vD$ weights. A projection can preserve a difference such as $a-c$ that averaging would erase."
+    ],
+    "example": {
+      "prompt": "At one position head A uses weights $(1/4,3/4)$ on values $4,0$. Head B uses weights $(1/2,1/2)$ on values $2,6$. Join A then B. Project the pair $(a,b)$ to $(a+2b,a-b)$.",
+      "steps": [
+        "The larger weight multiplies zero. The first value contributes one.",
+        "Head B gives half of two plus half of six. Its output follows the coordinate from A.",
+        "The first coordinate is $1+2(4)=9$. The second is $1-4=-3$. Reversing the heads changes both."
+      ],
+      "trace": [
+        {
+          "instruction": "Use the weights belonging to head A only.",
+          "label": "Output A",
+          "result": "$1$",
+          "alternative": "$3$"
+        },
+        {
+          "instruction": "Compute B and keep the given order.",
+          "label": "Joined vector",
+          "result": "$(1,4)$",
+          "alternative": "$(4,1)$"
+        },
+        {
+          "instruction": "Apply the two sets of projection weights.",
+          "label": "Projected vector",
+          "result": "$(9,-3)$",
+          "alternative": "$(6,3)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Three heads each return a vector with four coordinates. What is the joined width at one position?",
+        "choices": [
+          "$12$",
+          "$7$",
+          "$4$"
+        ],
+        "explanation": "Concatenation keeps all four coordinates from each of three heads."
+      },
+      {
+        "prompt": "Joining two scalar heads gives $(2,5)$. What is the projection onto weights $(-1,3)$ without an intercept?",
+        "choices": [
+          "$13$",
+          "$17$",
+          "$7$"
+        ],
+        "explanation": "The two contributions are $-2$ and $15$, summing to thirteen."
+      },
+      {
+        "prompt": "Which two joined outputs would a simple average make indistinguishable?",
+        "choices": [
+          "$(1,5)$ and $(4,2)$",
+          "$(1,5)$ and $(1,4)$",
+          "$(0,2)$ and $(2,2)$"
+        ],
+        "explanation": "The first pair of vectors both average to three. Their coordinate differences are distinct."
+      }
+    ],
+    "review": {
+      "prompt": "Four heads of width three feed a learned output of width five. How many projection weights are needed without intercepts?",
+      "choices": [
+        "$60$",
+        "$12$",
+        "$20$"
+      ],
+      "explanation": "Twelve input coordinates contribute to each of five outputs. This counts only the output projection."
+    },
+    "diagnostic": {
+      "prompt": "Two heads attend to the same positions. Where must the attention weights sum to one for a single query with allowed keys?",
+      "choices": [
+        "Within each head",
+        "Across both heads together",
+        "Across the output coordinates"
+      ],
+      "explanation": "Each head computes its own normalized distribution over its allowed keys."
+    }
+  },
+  {
+    "id": "ml-feedforward",
+    "title": "Reuse one nonlinear map at every position",
+    "shortTitle": "Per-token layers",
+    "objective": "Apply a two-stage network to each token separately and count its shared parameters.",
+    "prerequisites": [
+      "ml-multihead"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Multilayer perceptron",
+      "url": "https://en.wikipedia.org/wiki/Multilayer_perceptron"
+    },
+    "definitions": [
+      {
+        "term": "Feedforward network",
+        "meaning": "A network that sends values through successive stages without a path looping back to an earlier stage.",
+        "question": "In which direction do values travel through a feedforward network?",
+        "answer": "From input toward output without loops."
+      },
+      {
+        "term": "Position-wise map",
+        "meaning": "One function applied to each token vector separately with the same parameters at every position.",
+        "question": "Which parameters change between positions in a shared position-wise map?",
+        "answer": "None."
+      },
+      {
+        "term": "MLP",
+        "meaning": "A multilayer perceptron, here a feedforward network with a hidden layer and a nonlinear activation.",
+        "question": "What does MLP stand for in a network block?",
+        "answer": "Multilayer perceptron."
+      }
+    ],
+    "introduction": "Attention brings information from multiple positions into a token vector. How can the model combine the coordinates of that vector differently for positive and negative inputs?",
+    "explanation": [
+      "At a position with vector $x$, take one weighted sum plus intercept per hidden unit. Apply a nonlinear activation to each result. A second collection of weighted sums with intercepts produces the output coordinates. We use ReLU here. Other choices of activation are possible.",
+      "For input width $D$ and hidden width $F$, each of $F$ hidden units has $D$ weights and one intercept. Returning to width $D$ needs $D$ output units each with $F$ weights and one intercept. There are $F(D+1)+D(F+1)$ adjustable numbers.",
+      "Reuse those numbers at every position. A longer sequence needs more evaluations but no new parameters in this map. Holding one incoming row fixed also holds its output fixed, even if a different row changes. Attention in an earlier stage may already have mixed information into that row."
+    ],
+    "example": {
+      "prompt": "A shared MLP maps $(a,b)$ to hidden outputs $h_1=R(a-b)$ and $h_2=R(b-a)$. It returns $(h_1+h_2,h_1-h_2)$. Process the two rows $(1,4)$ and $(5,3)$.",
+      "steps": [
+        "The differences are $-3$ and $3$. ReLU keeps only the positive one.",
+        "The sum is three while the ordered difference is negative three. The second stage has no ReLU.",
+        "The second hidden pair is $(2,0)$. Neither output uses the previous row. The same weights can give different results."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply each hidden unit to the first row.",
+          "label": "First hidden pair",
+          "result": "$(0,3)$",
+          "alternative": "$(-3,3)$"
+        },
+        {
+          "instruction": "Combine those hidden outputs.",
+          "label": "First output row",
+          "result": "$(3,-3)$",
+          "alternative": "$(3,3)$"
+        },
+        {
+          "instruction": "Reuse the same rule with the other row.",
+          "label": "Second output row",
+          "result": "$(2,2)$",
+          "alternative": "$(5,-1)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A shared MLP receives two identical input rows with no random changes. How do its two outputs compare?",
+        "choices": [
+          "They are identical",
+          "They must be opposite",
+          "Only the first is computed"
+        ],
+        "explanation": "Both evaluations use the same inputs and the same function."
+      },
+      {
+        "prompt": "A layer takes width three to hidden width five. Counting an intercept per hidden unit, how many numbers are learned in this first stage?",
+        "choices": [
+          "$20$",
+          "$15$",
+          "$18$"
+        ],
+        "explanation": "Each of five units needs three weights and one intercept."
+      },
+      {
+        "prompt": "A shared token map has $50$ adjustable numbers. The sequence grows from four to twelve tokens. How many adjustable numbers does this map now have?",
+        "choices": [
+          "$50$",
+          "$150$",
+          "$600$"
+        ],
+        "explanation": "The function is evaluated more times, but every position uses the same parameters."
+      }
+    ],
+    "review": {
+      "prompt": "For one row $(-2,3)$, compute $h=R(2a+b)$ followed by $u=4h-1$. What is $u$?",
+      "choices": [
+        "$-1$",
+        "$0$",
+        "$-5$"
+      ],
+      "explanation": "The hidden input is $-1$ and its output is zero. The final intercept remains."
+    },
+    "diagnostic": {
+      "prompt": "Which step can directly combine the current row with a different token row?",
+      "choices": [
+        "Attention over both rows",
+        "A position-wise ReLU",
+        "A shared per-row weighted sum"
+      ],
+      "explanation": "Attention can use a value from another position. A per-row operation only sees its own input vector."
+    }
+  },
+  {
+    "id": "ml-normalize",
+    "title": "Stabilize a block without losing its input",
+    "shortTitle": "Layer normalization",
+    "objective": "Compute a residual sum and normalize one token across features, including a constant row.",
+    "prerequisites": [
+      "ml-feedforward"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Layer normalization",
+      "url": "https://en.wikipedia.org/wiki/Layer_normalization"
+    },
+    "definitions": [
+      {
+        "term": "Residual connection",
+        "meaning": "A shortcut that adds a branch output to the original input of matching shape.",
+        "question": "What does a residual connection add to a branch output?",
+        "answer": "The unchanged input of matching shape."
+      },
+      {
+        "term": "Layer normalization",
+        "meaning": "A transformation that centers and scales the coordinates of each token vector using that vector’s own statistics.",
+        "question": "Which values supply the mean for layer normalization of a token row?",
+        "answer": "The coordinates of that row."
+      },
+      {
+        "term": "Stability constant",
+        "meaning": "A positive number added to the mean squared deviation inside the square root to avoid dividing by zero.",
+        "question": "Where does the stability constant enter layer normalization?",
+        "answer": "Inside the square root, added to the mean squared deviation."
+      }
+    ],
+    "introduction": "A branch of a network returns $(0,0)$ for a token. Can its original features still reach the next block? And what happens if every coordinate has the same value?",
+    "explanation": [
+      "A residual connection forms $u=x+F(x)$, adding corresponding coordinates. Here $F$ names the branch. A zero branch leaves the original $x$ unchanged. To add vectors of different widths first map the branch back to the width of $x$.",
+      "For one row $u$ with $D$ coordinates find the arithmetic mean $m$. Subtract $m$ from each entry. Let $v$ be the mean of the squared differences, called the variance here. Divide by $D$ when forming this mean because we use every coordinate of this row.",
+      "For coordinate $j$ the normalized value is $(u_j-m)/\\sqrt{v+\\epsilon}$. The square root is the nonnegative number whose square is its input. The positive constant $\\epsilon$, read epsilon, protects even a constant row where $v=0$. Adding a large number to tiny differences can lose precision on a computer. Computing squared deviations directly avoids subtracting two nearly equal large squares.",
+      "Finally a learned gain can multiply each normalized coordinate and a learned shift can be added to it. Both are shared across positions. We use gain one and shift zero unless stated otherwise. The variance after scaling before these learned changes is $v/(v+\\epsilon)$, so it need not equal one."
+    ],
+    "example": {
+      "prompt": "An input $(3,1)$ meets a branch output $(2,2)$. Add them and then normalize. Use $\\epsilon=3$ for easy arithmetic. Finally use gains $(2,4)$ and shifts $(1,0)$.",
+      "steps": [
+        "The sum is $(5,3)$. Its mean is four. Subtract four from each coordinate.",
+        "Both squared differences are one, so $v=1$. The divisor is $\\sqrt{1+3}=2$. The normalized row is $(1/2,-1/2)$.",
+        "The first coordinate is $2(1/2)+1=2$. The second is $4(-1/2)+0=-2$."
+      ],
+      "trace": [
+        {
+          "instruction": "Add corresponding entries and center the result.",
+          "label": "Centered row",
+          "result": "$(1,-1)$",
+          "alternative": "$(5,3)$"
+        },
+        {
+          "instruction": "Average the squared differences and include epsilon.",
+          "label": "Divisor",
+          "result": "$2$",
+          "alternative": "$4$"
+        },
+        {
+          "instruction": "Apply the two separate gains, then the shifts.",
+          "label": "Final row",
+          "result": "$(2,-2)$",
+          "alternative": "$(1,-2)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which branch output leaves a vector unchanged under residual addition?",
+        "choices": [
+          "A same-width zero vector",
+          "A copy of the input for every input",
+          "A vector of ones"
+        ],
+        "explanation": "Adding zero to each coordinate leaves it unchanged. Adding a copy would double it."
+      },
+      {
+        "prompt": "A row has entries $2,2,8$. Which variance does layer normalization use before adding epsilon?",
+        "choices": [
+          "$8$",
+          "$12$",
+          "$24$"
+        ],
+        "explanation": "The mean is four. The squared differences are four, four and sixteen. Divide their sum by three."
+      },
+      {
+        "prompt": "With gain one and shift zero, what does layer normalization return for $(7,7,7)$ with positive epsilon?",
+        "choices": [
+          "$(0,0,0)$",
+          "$(7,7,7)$",
+          "An undefined result"
+        ],
+        "explanation": "The centered row vanishes. The positive constant keeps the denominator nonzero."
+      }
+    ],
+    "review": {
+      "prompt": "A constant is added equally to every entry in one token row. What happens to its layer-normalized row in exact arithmetic with unchanged gains and shifts?",
+      "choices": [
+        "It stays unchanged",
+        "It grows by that constant",
+        "It becomes a zero vector in every case"
+      ],
+      "explanation": "The mean increases by the same amount, leaving centered values and the divisor unchanged."
+    },
+    "diagnostic": {
+      "prompt": "A token has width four but its branch returns three coordinates. What change enables a residual addition?",
+      "choices": [
+        "Project the branch to width four",
+        "Divide the three numbers by four",
+        "Normalize the three numbers"
+      ],
+      "explanation": "Addition pairs corresponding coordinates. The projection restores one entry for each input coordinate."
+    }
+  },
+  {
+    "id": "ml-transformer",
+    "title": "Trace information through an attention block",
+    "shortTitle": "Transformer blocks",
+    "objective": "Trace two residual paths through a pre-normalized block and distinguish encoder and decoder access to tokens.",
+    "prerequisites": [
+      "ml-normalize"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Transformer (deep learning architecture)",
+      "url": "https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
+    },
+    "definitions": [
+      {
+        "term": "Transformer block",
+        "meaning": "A repeatable network stage combining attention, a position-wise network, normalization and residual connections.",
+        "question": "Which part of a standard Transformer block directly mixes information between token positions?",
+        "answer": "Attention."
+      },
+      {
+        "term": "Transformer encoder",
+        "meaning": "A network that builds a representation for each position in a supplied token sequence.",
+        "question": "What sequence does an encoder turn into a collection of representations?",
+        "answer": "The supplied token sequence."
+      },
+      {
+        "term": "Transformer decoder",
+        "meaning": "A network that produces output predictions from available tokens, sometimes using representations from an encoder.",
+        "question": "What must a causal decoder exclude at each output position during training?",
+        "answer": "Future output tokens."
+      },
+      {
+        "term": "Cross-attention",
+        "meaning": "Attention whose queries come from one sequence while its keys and values come from another.",
+        "question": "Which vectors come from the encoder in decoder-to-encoder cross-attention?",
+        "answer": "Keys and values."
+      }
+    ],
+    "introduction": "A translation system can inspect the whole source sentence before writing a word. Why would inspecting the whole target sentence during training make the exercise too easy?",
+    "explanation": [
+      "In self-attention the queries, keys and values come from the same sequence. An encoder can allow every source position to attend to every other source position when the whole input is available. A causal decoder limits target self-attention to the current and earlier positions. Future target words are what it must learn to predict.",
+      "In the pre-normalized layout, normalize before each branch and keep the shortcut unchanged. For incoming rows $X$, write $N_1,N_2$ for the two layer normalizations, $A$ for self-attention and $F$ for the position-wise MLP. First form $U=X+A(N_1(X))$. Then form $Y=U+F(N_2(U))$.",
+      "A decoder-only network can stack these causal blocks. A translation decoder can insert a cross-attention branch between target self-attention and the MLP. The decoder supplies queries, and encoder rows supply keys and values. With a complete source, those keys do not need the target’s causal mask.",
+      "Other designs normalize after each addition. The order matters because normalization changes its input. Always follow the stated layout when reconstructing a model."
+    ],
+    "example": {
+      "prompt": "A pre-normalized block receives a token row $(3,1)$. The attention branch returns $(-1,1)$. The MLP acts as the identity, returning its input. Both normalizations use gain one and shift zero. What row leaves the block?",
+      "steps": [
+        "Add the branch output to the original row. The result has two equal entries.",
+        "The intermediate row is constant, so its centered coordinates vanish. The identity map sends zero to zero.",
+        "The shortcut carries the intermediate row, not its normalized copy. Adding the zero branch leaves that row in place."
+      ],
+      "trace": [
+        {
+          "instruction": "Use the raw shortcut for the first addition.",
+          "label": "Intermediate row",
+          "result": "$(2,2)$",
+          "alternative": "$(-1,1)$"
+        },
+        {
+          "instruction": "Normalize the intermediate row for the MLP only.",
+          "label": "MLP output",
+          "result": "$(0,0)$",
+          "alternative": "$(2,2)$"
+        },
+        {
+          "instruction": "Add the second shortcut.",
+          "label": "Final row",
+          "result": "$(2,2)$",
+          "alternative": "$(0,0)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which positions can a standard full-attention encoder use at the first source token when all five source tokens are supplied?",
+        "choices": [
+          "All five",
+          "Only the first",
+          "Only the last"
+        ],
+        "explanation": "A complete source does not require the restriction used for generating a target."
+      },
+      {
+        "prompt": "A translation decoder queries a source of length six at one target position. How many source keys are available if none are masked?",
+        "choices": [
+          "$6$",
+          "$1$",
+          "The target length"
+        ],
+        "explanation": "Cross-attention uses the source rows for keys, even when there is just one target query."
+      },
+      {
+        "prompt": "A pre-normalized block has zero attention and zero MLP branch outputs. What leaves its two residual additions?",
+        "choices": [
+          "The original input",
+          "Only the normalized input",
+          "A zero vector in every case"
+        ],
+        "explanation": "Each shortcut preserves its own input when the branch contributes zero."
+      }
+    ],
+    "review": {
+      "prompt": "A decoder has a correct causal mask in the second block only. Its first block can read future target tokens. Is the prediction at the first position safe from leakage?",
+      "choices": [
+        "No, the first row may already contain future information",
+        "Yes, the last mask erases previous information",
+        "Yes, layer normalization hides every token"
+      ],
+      "explanation": "The later block can reuse its own first row. That row could already encode the answer from a future position."
+    },
+    "diagnostic": {
+      "prompt": "Which layout adds the output of a normalized attention branch to an unmodified input?",
+      "choices": [
+        "$X+A(N(X))$",
+        "$N(X+A(X))$",
+        "$N(X)+A(X)$"
+      ],
+      "explanation": "Only the first expression passes the normalized input into attention while keeping the raw row on the shortcut."
+    }
+  },
+  {
+    "id": "ml-next-token",
+    "title": "Shift targets one place ahead",
+    "shortTitle": "Next-token loss",
+    "objective": "Construct causal training pairs and compute a mean loss over the actual target tokens.",
+    "prerequisites": [
+      "ml-transformer"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Language model",
+      "url": "https://en.wikipedia.org/wiki/Language_model"
+    },
+    "definitions": [
+      {
+        "term": "Stop token",
+        "meaning": "A special vocabulary entry used to mark the end of a record.",
+        "question": "Which target marks that no more words belong to this record?",
+        "answer": "The stop token."
+      },
+      {
+        "term": "Next-token prediction",
+        "meaning": "Estimating probabilities for the token immediately after an observed prefix.",
+        "question": "Which token is the target at input position $i$ for next-token prediction?",
+        "answer": "The token at position $i+1$."
+      },
+      {
+        "term": "Teacher forcing",
+        "meaning": "Training with the recorded earlier tokens as input, even when the model would have chosen different ones.",
+        "question": "Where do the earlier tokens come from under teacher forcing?",
+        "answer": "The recorded training sequence."
+      },
+      {
+        "term": "Token cross-entropy",
+        "meaning": "The negative natural logarithm of the probability assigned to the correct next token.",
+        "question": "Which probability enters the logarithm for token cross-entropy?",
+        "answer": "The predicted probability of the recorded next token."
+      }
+    ],
+    "introduction": "A language model correctly repeats the word it is currently reading. Did it learn to predict anything new?",
+    "explanation": [
+      "For a record START, red, kite, STOP use START, red, kite as the inputs and red, kite, STOP as the targets. START and STOP are special tokens marking the two ends. Using the current input as its own target would reward copying.",
+      "During training we can process these rows together. The causal mask permits each row to see its input and earlier inputs only. The first row predicts red using START alone. The second sees the recorded red even if the first prediction was poor.",
+      "At each row, map the final token vector to one score per vocabulary entry. Softmax turns those scores into probabilities. Read off the probability $q_i$ for the recorded target and count a loss $-\\ln q_i$. This extends the two-label rule to any vocabulary size.",
+      "Sum the losses and divide by the number of real targets. Ignore artificial blank positions added to match lengths. A real STOP token counts as a target because the model must learn when to finish."
+    ],
+    "example": {
+      "prompt": "A record is START, blue, sky, STOP, followed by two artificial blanks. The predicted probabilities for blue, sky and STOP at their proper rows are $1/2,1/4,1/8$. Find the mean token cross-entropy.",
+      "steps": [
+        "START predicts blue, blue predicts sky and sky predicts STOP. Neither artificial blank is a real target.",
+        "The losses are $\\ln 2$, $2\\ln 2$ and $3\\ln 2$. All three matter, including STOP.",
+        "Divide six units of loss by three targets. Including blank rows in the denominator would lower the reported mean without improving predictions."
+      ],
+      "trace": [
+        {
+          "instruction": "Pair the first three input tokens with the next tokens.",
+          "label": "Number of scored targets",
+          "result": "Three",
+          "alternative": "Five"
+        },
+        {
+          "instruction": "Convert probabilities to losses in multiples of $\\ln 2$.",
+          "label": "Total loss",
+          "result": "$6\\ln 2$",
+          "alternative": "$3\\ln 2$"
+        },
+        {
+          "instruction": "Average over scored targets.",
+          "label": "Mean loss",
+          "result": "$2\\ln 2$",
+          "alternative": "$6\\ln 2/5$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For START, up, and, away, STOP, what should the row ending at the token and predict?",
+        "choices": [
+          "away",
+          "and",
+          "up"
+        ],
+        "explanation": "The target is one place after the current token. The row can already read and."
+      },
+      {
+        "prompt": "The first prediction was wrong on START, ice, melts, STOP. Under teacher forcing what follows START in the input to the second row?",
+        "choices": [
+          "ice",
+          "The model’s incorrect guess",
+          "STOP"
+        ],
+        "explanation": "Training supplies the recorded earlier tokens. The second prediction still sees ice."
+      },
+      {
+        "prompt": "At a vocabulary row the correct target receives probability $1/5$. What loss does this row contribute?",
+        "choices": [
+          "$\\ln 5$",
+          "$-\\ln 5$",
+          "$1/5$"
+        ],
+        "explanation": "Taking minus the log of a reciprocal gives the log of its denominator."
+      }
+    ],
+    "review": {
+      "prompt": "Two records have two and six real targets, with mean losses $3$ and $1$. What is the combined mean per real target?",
+      "choices": [
+        "$1.5$",
+        "$2$",
+        "$1$"
+      ],
+      "explanation": "The loss totals are six and six. Divide twelve by the eight scored tokens."
+    },
+    "diagnostic": {
+      "prompt": "A model trains on shifted labels but each position can read all later inputs. Why can its reported performance be misleading?",
+      "choices": [
+        "A later input can reveal its target",
+        "The vocabulary must be too small",
+        "The training examples all disappear"
+      ],
+      "explanation": "Shifting pairs selects the prediction target. A causal mask is still needed to prevent access to that target."
+    }
+  },
+  {
+    "id": "ml-decode",
+    "title": "Separate a forecast from a decoding decision",
+    "shortTitle": "Choosing tokens",
+    "objective": "Apply temperature before softmax, sample a token and check whether a greedy choice maximizes a full continuation.",
+    "prerequisites": [
+      "ml-next-token"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Softmax function",
+      "url": "https://en.wikipedia.org/wiki/Softmax_function"
+    },
+    "definitions": [
+      {
+        "term": "Greedy decoding",
+        "meaning": "Choosing the highest-probability next token at each step, using a fixed rule for ties.",
+        "question": "What does greedy decoding maximize at each step?",
+        "answer": "The probability of the next token."
+      },
+      {
+        "term": "Token sampling",
+        "meaning": "Choosing a token at random according to its assigned probability.",
+        "question": "What determines how often a token is chosen in repeated sampling from one fixed forecast?",
+        "answer": "Its assigned probability."
+      },
+      {
+        "term": "Sampling temperature",
+        "meaning": "A positive number dividing every score before softmax to adjust how concentrated the probabilities are.",
+        "question": "Where is temperature applied when choosing tokens?",
+        "answer": "Divide the scores by temperature before softmax."
+      }
+    ],
+    "introduction": "A system always picks the most likely next word. Must the two words it produces together also be the most likely pair?",
+    "explanation": [
+      "To generate text, start with the supplied prefix. Choose a token, append it, then predict again using the extended prefix. Stop at STOP or a fixed length limit. A wrong choice can change everything that comes after it.",
+      "For two tokens, multiply the probability of the first by the probability of the second given that first token. A less likely first step can lead to a much more likely second step. Greedy decoding does not compare these complete paths.",
+      "For sampling with temperature $T>0$, divide every score by $T$ before softmax. For scores $a,b$ the ratio of probabilities becomes $e^{(a-b)/T}$. Higher temperature moves the ratio toward one. Positive temperature alone cannot reverse score order.",
+      "To draw from a small forecast, divide the interval from zero up to one into adjacent pieces of the given lengths. Draw a number uniformly, so equal lengths have equal chance. Use the token whose interval contains the number, including its left edge and excluding its right edge."
+    ],
+    "example": {
+      "prompt": "Tokens A and B have scores $\\ln 9$ and zero. Use temperature two, put A first on the interval and draw $0.82$. Compare the sampled choice with greedy decoding.",
+      "steps": [
+        "Half of $\\ln 9$ is $\\ln 3$ since $3^2=9$. The second score remains zero and contributes weight one.",
+        "The weights sum to four. A still has the larger probability, so greedy decoding picks A.",
+        "A occupies numbers from zero up to $0.75$. The draw $0.82$ lies in the remaining interval, so B is sampled."
+      ],
+      "trace": [
+        {
+          "instruction": "Divide both scores by two and exponentiate.",
+          "label": "Relative weights",
+          "result": "$3,1$",
+          "alternative": "$9,1$"
+        },
+        {
+          "instruction": "Normalize the two weights.",
+          "label": "Probability of A",
+          "result": "$3/4$",
+          "alternative": "$9/10$"
+        },
+        {
+          "instruction": "Locate the draw.",
+          "label": "Sampled token",
+          "result": "B",
+          "alternative": "A"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Three tokens have distinct scores. What can raising a positive temperature do before sampling?",
+        "choices": [
+          "Move probabilities closer together",
+          "Reverse the highest and lowest scores",
+          "Give one token a negative probability"
+        ],
+        "explanation": "Dividing by a larger positive value shrinks score differences without changing their order."
+      },
+      {
+        "prompt": "A forecast gives A probability $0.6$ and B probability $0.4$. The best next probabilities after A and B are $0.5$ and $0.9$. Which path has greater probability?",
+        "choices": [
+          "The path starting B",
+          "The path starting A",
+          "They tie"
+        ],
+        "explanation": "The best joint probabilities are $0.6(0.5)=0.30$ and $0.4(0.9)=0.36$. Greedy decoding misses the better pair."
+      },
+      {
+        "prompt": "The ordered probabilities are $0.2,0.5,0.3$. With left edges included and right edges excluded, which token receives draw $0.2$?",
+        "choices": [
+          "The second",
+          "The first",
+          "The third"
+        ],
+        "explanation": "The first interval ends just before $0.2$. The second begins at that boundary."
+      }
+    ],
+    "review": {
+      "prompt": "The original odds of A against B are $16$. What are their odds after dividing the original scores by temperature two?",
+      "choices": [
+        "$4$",
+        "$8$",
+        "$16$"
+      ],
+      "explanation": "Halving the score difference takes the square root of the original probability ratio."
+    },
+    "diagnostic": {
+      "prompt": "Why can the generated prefix differ from the training prefix under teacher forcing?",
+      "choices": [
+        "Generation feeds back the chosen tokens",
+        "Generation always uses recorded labels",
+        "A causal mask forces perfect predictions"
+      ],
+      "explanation": "During generation the chosen token can differ from the recorded continuation used during training."
+    }
+  },
+  {
+    "id": "ml-context-cost",
+    "title": "Count attention work and stored keys",
+    "shortTitle": "Attention costs",
+    "objective": "Compare a full attention pass with cached generation by counting score pairs and stored coordinates.",
+    "prerequisites": [
+      "ml-decode"
+    ],
+    "estimatedMinutes": 11,
+    "source": {
+      "label": "Wikipedia · Transformer (deep learning architecture)",
+      "url": "https://en.wikipedia.org/wiki/Transformer_(deep_learning_architecture)"
+    },
+    "definitions": [
+      {
+        "term": "Quadratic growth",
+        "meaning": "A cost proportional to the square of a size, with other factors held fixed.",
+        "question": "How does a purely quadratic cost change when its input length doubles?",
+        "answer": "It quadruples."
+      },
+      {
+        "term": "KV cache",
+        "meaning": "Saved keys and values from earlier token positions for reuse during generation.",
+        "question": "Which two kinds of vectors are stored in a standard KV cache?",
+        "answer": "Keys and values."
+      },
+      {
+        "term": "Context length",
+        "meaning": "The number of token positions available to the model for its current prediction.",
+        "question": "What unit counts the length of a language model’s context?",
+        "answer": "Token positions."
+      }
+    ],
+    "introduction": "The text given to start generation is called a prompt. Doubling its token count can require far more attention work. Can saving earlier computations keep the cost of each generated token fixed?",
+    "explanation": [
+      "For one full attention head on $n$ positions there are $n$ queries and $n$ keys. Forming every score takes $n^2$ dot products. Storing that full table also needs $n^2$ numbers. Implementations can work on smaller pieces and avoid storing the whole table at once.",
+      "A causal mask allows exactly $1+2+\\cdots+n=n(n+1)/2$ pairs. To see the count, add a second copy in reverse order. Each of the $n$ pairs totals $n+1$. Halve the total to count one copy. Skipping future pairs saves work but the leading term still grows quadratically.",
+      "In causal generation, earlier positions cannot see a new token. Their keys and values stay valid if the previous tokens, positions and model are unchanged. Cache them for reuse. After $n$ stored positions the next query still compares $n+1$ keys including its own. This is linear work per new query for fixed vector width.",
+      "For $L$ layers and $H$ heads per layer, each with separate keys and values of width $d$, the cache stores $2LHnd$ numbers. Count both kinds of vectors. This describes stored coordinates, not bytes or the full model memory. Some designs share keys and values across heads and need less storage."
+    ],
+    "example": {
+      "prompt": "A two-layer causal decoder has three heads per layer and separate keys and values of width five. Six positions are cached. Count the stored numbers and the comparisons for the next token. Compare with forming a full seven-position table in every head.",
+      "steps": [
+        "There are six layer-head combinations, each storing six positions with ten numbers per position.",
+        "A new query sees all six saved keys and the new key. Six heads across the layers give $6(7)=42$.",
+        "One full table contains $7^2=49$ pairs. Multiply by six. Computing only allowed pairs would be a different count."
+      ],
+      "trace": [
+        {
+          "instruction": "Count both saved vectors per position and head.",
+          "label": "Cached numbers",
+          "result": "$360$",
+          "alternative": "$180$"
+        },
+        {
+          "instruction": "Count new query-key pairs only.",
+          "label": "New dot products",
+          "result": "$42$",
+          "alternative": "$36$"
+        },
+        {
+          "instruction": "Form every pair from scratch, including pairs that will be masked.",
+          "label": "Dense dot products",
+          "result": "$294$",
+          "alternative": "$168$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A single attention head explicitly stores a full table for twelve positions. How many scores does it store?",
+        "choices": [
+          "$144$",
+          "$78$",
+          "$24$"
+        ],
+        "explanation": "Each of twelve queries has a score against twelve keys, before masking."
+      },
+      {
+        "prompt": "How many query-key pairs does a five-position causal mask allow, including each position itself?",
+        "choices": [
+          "$15$",
+          "$25$",
+          "$10$"
+        ],
+        "explanation": "The row counts are one through five. Summing them gives fifteen."
+      },
+      {
+        "prompt": "With a fixed model, how does doubling the number of cached positions change the number of stored key and value coordinates?",
+        "choices": [
+          "It doubles",
+          "It quadruples",
+          "It stays unchanged"
+        ],
+        "explanation": "Each extra position contributes the same two vectors per layer and head."
+      }
+    ],
+    "review": {
+      "prompt": "An earlier token is edited in a causal prompt. Why can keeping all later cached values be wrong?",
+      "choices": [
+        "Later rows may have used the changed token",
+        "Causal attention never sees earlier tokens",
+        "Caches store only the last output word"
+      ],
+      "explanation": "Later positions can attend to that earlier token. Their representations may change, invalidating later cached vectors."
+    },
+    "diagnostic": {
+      "prompt": "Why does a KV cache not make attention work per generated position constant for a growing full context?",
+      "choices": [
+        "The new query still compares more keys",
+        "Every earlier query must always be recomputed",
+        "The head width must double"
+      ],
+      "explanation": "Saving old keys avoids recomputing them. Each new query must still score the growing set of keys."
+    }
+  }
+]

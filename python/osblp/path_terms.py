@@ -52,6 +52,13 @@ def path_blocks(doc):
             # character and still render a plausible but different equation.
             if "$" in text and re.search(r"[\x00-\x09\x0b-\x1f]", text):
                 raise ValueError(f"{key} {field}.{index}: invalid control character in mathematical text")
+            if "$$" in text:
+                # A stray inline delimiter inside a display can turn a whole
+                # paragraph into literal math. Allow escaped dollars and code.
+                clean = re.sub(r"`[^`]*`|\\\$", "", text)
+                spans = clean.split("$$")
+                if len(spans) % 2 == 0 or any(not part.strip() or "$" in part for part in spans[1::2]):
+                    raise ValueError(f"{key} {field}.{index}: check display math delimiters")
             blocks.append(Block(owners[key], key, f"{field}.{index}", text, teaches))
 
     for lesson in doc["lessons"]:

@@ -133,7 +133,16 @@ The build checks [each independent starting point and selected paths](content/st
 
 In [Machine Learning](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/machine-learning), predict a value from observations, fit a model and test it on unfamiliar data. In the [owl call lab](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/lab/machine-learning), only four of 24 recordings contain an owl call. Change the detection threshold. Which setting would you use if missing a call cost eight times as much as checking a false alarm?
 
-In [Artificial Intelligence](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/artificial-intelligence), plan a journey with a single-use ticket, find a move against a careful opponent and decide how much a telescope operator should pay for a weather forecast.
+The neural network lessons ask you to predict what changes when you alter one part of a model. Each calculation fits on a phone. Try one before opening the worked solution.
+
+| Model | What you work out |
+| --- | --- |
+| [Convolutional neural network (CNN)](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/machine-learning?lesson=ml-local-filter) | Slide a filter across several channels. Would flipping it change the feature it detects? |
+| [Recurrent neural network (RNN)](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/machine-learning?lesson=ml-bptt) | Trace a gradient through two time steps. Where does the same weight contribute twice? |
+| [Long short-term memory (LSTM)](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/machine-learning?lesson=ml-lstm) | Update the cell and its visible output separately. Can a memory survive without affecting the current output? |
+| [Transformer](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/machine-learning?lesson=ml-transformer) | Trace both residual connections and determine which tokens can influence a prediction. What would let the answer leak in? |
+
+In [Artificial Intelligence](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/artificial-intelligence), plan a journey with a single-use ticket, find a move against a careful opponent and decide how much a telescope operator should pay for a weather forecast. Then compare planning from known probabilities with learning from experience. In [Q-learning](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/artificial-intelligence?lesson=ai-rl-qlearning), work out which estimate changes after one move and why the best available next action matters even if you choose a different one.
 
 ### Five questions to investigate
 

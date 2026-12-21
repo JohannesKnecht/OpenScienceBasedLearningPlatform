@@ -1280,7 +1280,7 @@
     ]
   },
   "machine-learning": {
-    "entry": "Start with school arithmetic, fractions, powers, inequalities and basic algebra. The linked lessons cover vectors, sample spread and derivatives. No programming is required. Work with small labeled datasets, one-weight regression and two-class decisions.",
+    "entry": "Add the course to include school mathematics, vectors and differentiation as you need them. Work on small examples by hand before testing conclusions about unfamiliar data.",
     "glossary": "intro/ml-concepts.json",
     "challenges": [
       {
@@ -1338,6 +1338,218 @@
         ]
       },
       {
+        "title": "Which tree should travel to a new depot?",
+        "task": "A depot sorts parcels. A positive label means the parcel arrived late. Fit a tree on twelve parcels, six late. A candidate split on distance makes two children of six parcels each with five and one late. A split on size makes a child of two, both late, and a child of ten, four late. Compute both Gini decreases and choose a split. The resulting two-leaf tree misses two training cases. Expanding it to five leaves removes both errors. Compare these two trees at a penalty of $0.06$ per leaf added to the fraction of training mistakes.\n\nTo choose the penalty for new depots, compare two settings on the same held-out depots. The first fold has ten parcels and the second has thirty. With no penalty the models make one and ten errors. With penalty $0.06$ they make three and six errors. Decide once for a typical parcel in this collection and once giving each depot equal weight. If the goal changes to future parcels at new depots, specify one safeguard beyond keeping depots separate.",
+        "targets": {
+          "ml-group-time": [
+            "ml-gini",
+            "ml-pruning",
+            "ml-folds"
+          ]
+        },
+        "checks": [
+          "The parent has impurity $1/2$. For distance each child has impurity $2(5/6)(1/6)=5/18$, so the decrease is $1/2-5/18=2/9$. For size the pure pair contributes zero. The larger child contributes $(10/12)2(4/10)(6/10)=2/5$, so the decrease is $1/10$. Distance wins.",
+          "The two-leaf score is $2/12+0.12$, about $0.287$. The five-leaf score is $0+0.30$. Keeping two leaves wins this comparison despite more training mistakes.",
+          "Counting every parcel once gives $11/40$ errors without a penalty against $9/40$ with the penalty. Give each depot equal weight and the comparison changes. The first score is $(1/10+10/30)/2=13/60$. The second is $(3/10+6/30)/2=1/4$. The unpenalized setting now wins.",
+          "Set a time boundary too. Fit only on older parcels from other depots with outcomes known by the boundary. Score later arrivals at the new depot using only features available at prediction. Keep a further untouched period and new depots for the final test."
+        ]
+      },
+      {
+        "title": "Do the extra trees earn their place?",
+        "task": "A team compares one fixed tree A with a majority vote B from three fitted trees. Each voting tree was trained on four draws with replacement from training rows $1,2,3,4$. The draws were $(1,1,2,3)$, $(2,3,4,4)$ and $(1,2,2,3)$. For row four these trees predict yes, no and yes. Which votes may be used for a prediction based only on trees that left this row out?\n\nOn a separate test of 80 independent items the two fixed procedures are both correct 58 times and both wrong 14 times. Only B is right on seven items. Only A is right on one. Find each error rate and the gain in accuracy. Under equal chances of winning each disagreement, what is the exact two-sided probability of a split at least this uneven? Compare with a preselected cutoff of $0.05$. Would the same check work if each item had been copied twice?",
+        "targets": {
+          "ml-uncertainty": [
+            "ml-bagging",
+            "ml-majority",
+            "ml-group-time"
+          ]
+        },
+        "checks": [
+          "Only trees one and three omitted row four. Both vote yes. Tree two trained on that row twice, so its no vote is ineligible. A held-out row for the whole ensemble would instead be absent from every training sample.",
+          "A makes $14+7=21$ errors and B makes $14+1=15$. The error rates are $21/80$ and $15/80$. B gains $6/80=0.075$ in accuracy, or $7.5$ percentage points.",
+          "There are eight disagreements. Under the equal-chance model all $2^8=256$ win sequences are equally likely. A sweep has one sequence per direction. A seven-to-one split has eight per direction, one per position of the lone loss. The two-sided probability is $2(1+8)/256=18/256$, about $0.0703$. This exceeds $0.05$. The observed gain remains uncertain.",
+          "Copying the items creates dependent disagreements. Counting copies as independent would invent evidence. Keep one result per original item. If the original items themselves are linked, identify independent units before choosing a test."
+        ]
+      },
+      {
+        "title": "Two station forecasts with identical alerts",
+        "task": "A station records the last ferry on two evenings. The labels in order are $1,0$, where $1$ means late. A forecast uses $z=b+wx$, with inputs $1,-1$. Model A has $b=0$ and $w=\\ln 3$. Model B has $b=0$ and $w=\\ln 9$. Both use a logistic model and flag probabilities at least $1/2$. Which model gets the lower mean binary log loss? Starting from B, take a single step on the mean loss with rate $1$, updating both parameters. Now suppose the second evening was actually late too. Without retraining, compare the two original models under that correction.",
+        "targets": {
+          "ml-log-step": [
+            "ml-odds",
+            "ml-sigmoid",
+            "ml-log-loss"
+          ]
+        },
+        "checks": [
+          "The two scores have opposite signs. The odds from A are $3$ and $1/3$, giving probabilities $3/4$ and $1/4$. B gives $9/10$ and $1/10$. Each flags only the first evening.",
+          "For labels $1,0$ each row gives its observed label probability $3/4$ under A and $9/10$ under B. B has lower mean loss, $-\\ln(9/10)$ against $-\\ln(3/4)$.",
+          "For B the two score slopes are $-1/10$ and $1/10$. Their mean is zero, so the intercept stays at zero. Multiplying by the inputs gives two weight slopes of $-1/10$. The new weight is $\\ln 9+1/10$.",
+          "With labels $1,1$ both original models get one alert right. The products of the assigned probabilities are $3/16$ for A and $9/100$ for B. Mean loss is minus half the log of the product. A now wins because $3/16>9/100$."
+        ]
+      },
+      {
+        "title": "A quiet unit and a late improvement",
+        "task": "A model computes $h=\\max(0,wx-1)$ and $z=vh+b$, then predicts with a sigmoid. Initially $w=1$, $v=2$, $b=-2$. In one minibatch the training pairs $(x,y)$ are $(2,1)$ and $(0,0)$. Write $r$ for the sigmoid of $-2$. Find the two probabilities and the mean log loss gradients for all three adjustable numbers. Update them together with learning rate $1/2$. Does the second case have any effect?\n\nIn a separate run, validation losses by epoch are $0.60,0.44,0.45,0.44,0.40$. Stop after two consecutive checks without a strictly lower loss than the best so far. Which state is kept? Explain why choosing the stopping rule after seeing an untouched test result would spoil the check.",
+        "targets": {
+          "ml-early-stop": [
+            "ml-hidden",
+            "ml-backprop",
+            "ml-minibatch"
+          ]
+        },
+        "checks": [
+          "At $x=2$ the hidden value is $1$ and the score is zero, so the probability is $1/2$. At $x=0$ the hidden value is zero and the probability is $r=1/(1+e^2)$.",
+          "The score slopes are $-1/2$ and $r$. In order $w,v,b$, the first case contributes $(-2,-1/2,-1/2)$ and the second contributes $(0,0,r)$. Only the intercept receives a contribution from the second case.",
+          "The mean gradients are $(-1,-1/4,r/2-1/4)$. Using the old values throughout gives $w=3/2$, $v=17/8$ and $b=-2+1/8-r/4$.",
+          "The best state is saved at epoch two. Epochs three and four both fail to beat it, including the tie. Stop at four and restore two. The later value is unavailable at the decision. A test result used to tune stopping becomes part of model selection, so a fresh evaluation would be needed."
+        ]
+      },
+      {
+        "title": "Two inspectors on one row",
+        "task": "A camera sends a row in HWC order with shape $(1,4,2)$. The channel pairs from left to right are $[2,1]$, $[4,0]$, $[3,2]$, $[1,3]$. A filter takes two pixels at a time with stride one and no padding. Its left weights are $[-1,2]$, its right weights are $[2,1]$ and its bias is $-1$. Use cross-correlation with no activation.\n\nAn engineer reports three scores, fifteen trained numbers and a zero gradient for every parameter because the score derivatives are $[1,-2,1]$. Check these claims. Find the derivative for each of the four weights and the bias, then predict the effect of increasing only the first left weight by a small positive amount.",
+        "targets": {
+          "ml-filter-gradient": [
+            "ml-sharing",
+            "ml-backprop"
+          ]
+        },
+        "checks": [
+          "The first pixel contributes zero on the left. The second contributes eight on the right. After the bias the first score is seven. The next score is $-4+8-1=3$. The last is $1+5-1=5$. The output shape is $(1,3,1)$.",
+          "The two positions have two weights each. The single bias brings the count to five. Fifteen would describe a different model with three independent filters assigned to the three sites.",
+          "The derivative for the first left weight is $2-2(4)+3=-3$. For the second left weight it is $1-2(0)+2=3$. On the right the derivatives are $4-2(3)+1=-1$ and $0-2(2)+3=-1$.",
+          "Only the shared bias uses the same multiplier one at every site. Its contributions sum to zero. A sufficiently small positive increase of the first left weight lowers the loss because the derivative is negative.",
+          "Check the last claim directly. Raising that weight by a tiny amount raises the scores by two, four and three times that amount. Combining those changes with the three supplied derivatives gives a first-order loss change of negative three times the amount."
+        ]
+      },
+      {
+        "title": "The shortcut that missed a pixel",
+        "task": "A sensor sends one row of eight pixels with two channels. One branch applies four width-three filters at stride one with no padding, then max pools with width two and stride two. A second branch takes the first six input pixels and applies a width-one projection to four channels at stride two with no padding or bias. The two outputs will be added.\n\nFind their shapes, the input sites that can affect the first output of each, and the spacing between successive fields. Can matching shapes alone guarantee that a peak stays in the same output position after a one-pixel shift? Test this with first-channel values $[0,0,6,0,0,0,0,0]$. For this test use a first filter that copies only the middle first-channel value, with no bias. The first projection output copies the first channel. Shift the peak one place right and compare the first output channel of the sum before and after.",
+        "targets": {
+          "ml-residual": [
+            "ml-receptive",
+            "ml-filter-gradient"
+          ],
+          "ml-receptive": [
+            "ml-pooling"
+          ]
+        },
+        "checks": [
+          "The first branch produces six positions before pooling. Pooling pairs them into three positions with four channels. The shortcut takes sites zero, two and four and produces the same HWC shape $(1,3,4)$. Its four filters use eight weights.",
+          "Before choosing the special weights, the first two width-three windows can see sites zero through two and one through three. Their pooled result spans zero through three. The first projection result reads only site zero. Both branches advance two input pixels per output.",
+          "For the middle-copy filter the six responses are $[0,6,0,0,0,0]$. Pairwise maxima give $[6,0,0]$. The projection gives $[0,6,0]$, so the sum is $[6,6,0]$.",
+          "After shifting the peak, the six responses are $[0,0,6,0,0,0]$. Pooling gives $[0,6,0]$ and the projection misses the peak. The sum becomes $[0,6,0]$. Identical output sizes permitted the addition but gave no shift guarantee.",
+          "Even the sum of all three output values falls from twelve to six. Merely moving a peak within the output could never explain that loss of total value."
+        ]
+      },
+      {
+        "title": "A shared weight in a short forecast",
+        "task": "A meter uses $h_t=a h_{t-1}+x_t$ with $h_0=1$, inputs $(2,-1)$ and current weight $a=1$. The last state predicts the next reading. Its observed target is $4$. Train with $L=(h_2-4)^2$. Two engineers disagree. One differentiates only the last use of $a$. The other traces the entire sequence. Find both gradients and verify the full one by substituting for $h_1$ before differentiating. With magnitude cap $10$ and learning rate $0.01$, what update follows from each method? Would repeating the comparison at cap $5$ reveal the bug?",
+        "targets": {
+          "ml-clipping": [
+            "ml-state",
+            "ml-unroll",
+            "ml-sequence-loss",
+            "ml-bptt",
+            "ml-gradient-flow"
+          ]
+        },
+        "checks": [
+          "The states are $h_1=3$ and $h_2=2$. The loss is $4$ and the final state gradient is $2(2-4)=-4$. Counting only the last use gives $-4(3)=-12$.",
+          "The first state receives $g_1=1(-4)=-4$ from the second. Its contribution to the shared weight is $-4(1)=-4$, so the full gradient is $-16$.",
+          "Substitution gives $h_2=a^2+2a-1$. Its derivative at $a=1$ is $2(1)+2=4$. The chain rule gives $2(2-4)(4)=-16$.",
+          "At cap $10$, both negative gradients become $-10$. Both updates give $a=1-0.01(-10)=1.1$. At cap $5$ both give $1.05$. Neither clipped comparison detects the missing contribution. Compare before clipping or choose a cap above $12$."
+        ]
+      },
+      {
+        "title": "A storm forecast with one short record",
+        "task": "Two independent weather stations provide sequences with one stored slot per hour. A one-number LSTM starts each record with zero memory. At station A, the first two updates have forget gates $(0.5,0.5)$ and already gated writes $(0.8,0.2)$. The third slot is padding. A faulty update there would keep half and write zero. Use output gate $0.5$ and take $\\tanh(0.6)\\approx0.54$ and $\\tanh(0.3)\\approx0.29$. Compute the correct and faulty final hidden states. Station B starts immediately afterward in the same software. Which state should it inherit? Separately, a rolling evaluation records squared losses $(1,3,99)$ for A and $(4,0,1)$ for B. All B slots are real. Compute the pooled and equally weighted station means. Can you use B's errors to choose a model if B is the final test station?",
+        "targets": {
+          "ml-sequence-evaluation": [
+            "ml-lstm",
+            "ml-masking",
+            "ml-sequence-loss"
+          ]
+        },
+        "checks": [
+          "After the first real update the memory is $0.8$. After the second it is $0.5(0.8)+0.2=0.6$. Copying through padding keeps the hidden state near $0.5(0.54)=0.27$.",
+          "The faulty extra update lowers memory to $0.3$ and gives a hidden state near $0.145$. Ignoring a loss on the extra slot alone cannot correct this state error.",
+          "Reset both states at B. Its history starts independently. A valid continuation of A would instead preserve A’s last real memory and hidden state.",
+          "Omit $99$ and its slot. Pooling yields $(1+3+4+0+1)/5=1.8$. Equal station weight gives $(2+5/3)/2=11/6$.",
+          "Reserve B for the final comparison. Use separate validation data to choose the model and decide which weighting fits the intended question before testing."
+        ]
+      },
+      {
+        "title": "Trace a repeated address through a text encoder",
+        "task": "A tokenizer starts from ABABX, merges A followed by B into AB everywhere, then attempts B followed by X into BX. Its vocabulary maps A, B, AB, X and BX to IDs 0, 1, 2, 3 and 4 respectively. The learned token rows are $E[2]=(1,2)$ and $E[3]=(0,1)$. The position rows in order are $(0,0)$, $(1,0)$ and $(0,2)$.\n\nFind the input IDs, the marked rows after adding position information and their sum. Compare that sum with an input that exchanges the first and last token before adding the same position rows. From each marked row $(a,b)$ make query $(a,b)$, key $(b,a)$ and scalar value $a-b$. For the original input find reader 1’s raw score for source 2 and the value offered by that source. If the gradients at the three marked rows are $(1,2)$, $(3,-1)$ and $(0,5)$ for a summed loss, which gradient reaches token row 2?",
+        "targets": {
+          "ml-qkv": [
+            "ml-token",
+            "ml-embedding",
+            "ml-position"
+          ]
+        },
+        "checks": [
+          "The first pass produces AB, AB, X. There is no separate B left for the second rule. The IDs are 2, 2, 3.",
+          "The marked rows are $(1,2)$, $(2,2)$ and $(0,3)$. Their sum is $(3,7)$.",
+          "Exchanging the outer tokens gives $(0,1)$, $(2,2)$ and $(1,4)$. Their sum is also $(3,7)$ because token totals and position totals are both unchanged.",
+          "In the original sequence the query is $(2,2)$ and the source key is $(3,0)$. The raw score is 6. The source offers scalar value $0-3=-3$.",
+          "The first two positions both use token row 2. Adding their gradients gives $(4,1)$. The third contribution belongs to token row 3."
+        ]
+      },
+      {
+        "title": "Audit an apparently accurate next-token model",
+        "task": "A sequence uses zero-based positions 0 through 2. Reader 1 predicts token 2. Its three raw query and key dot products are $2000$, $2000+2\\ln 4$ and $2000+2\\ln 5$. Key width is 4. The value rows are $(5,0)$, $(0,10)$ and $(100,100)$.\n\nFind the correct causal output using a stable softmax. A colleague instead normalizes across all three scores and then deletes the contribution of the future value. Find that output too. If the third raw score changes to $2000+2\\ln 15$ but the allowed scores and values stay fixed, which output changes? Design a check that would also reveal future information entering in an earlier layer.",
+        "targets": {
+          "ml-mask": [
+            "ml-softmax",
+            "ml-attention",
+            "ml-qkv"
+          ]
+        },
+        "checks": [
+          "Divide each score by $\\sqrt{4}=2$. Remove the third column before normalizing. Subtract the largest allowed score $1000+\\ln 4$, leaving $-\\ln 4$ and zero.",
+          "The retained contributions $1/4$ and 1 give weights $1/5$ and $4/5$. Mixing the value vectors gives $(1,8)$.",
+          "With all three scores the contributions have ratio $1:4:5$. Deleting only the third value leaves $(5/10,40/10)=(0.5,4)$.",
+          "With the changed future score the unrestricted ratio becomes $1:4:15$. The incorrect output falls to $(0.25,2)$. The causal output stays $(1,8)$.",
+          "Keep the first two input tokens fixed and vary the third in otherwise identical deterministic runs. Compare earlier rows after each layer. The first changed row at position 0 or 1 exposes a forbidden dependency even when the last layer uses a mask."
+        ]
+      },
+      {
+        "title": "The hidden cost of averaging two heads",
+        "task": "Inspect the second position of a causal block. The incoming vector is $(1,1)$. Two heads read the same two allowed scalar values $2,0$. Their attention weights after input normalization are $(3/4,1/4)$ and $(1/4,3/4)$. In order, call their outputs $a,b$. The output projection is $(a-b,b-a)$. Add its result to the incoming vector, giving $u$.\n\nApply layer normalization to $u$ with gain one, shift zero and $\\epsilon=3$. The large constant is chosen for hand arithmetic. For normalized input $(s,t)$ the feedforward branch returns $(R(s),R(t))$ using ReLU. Add the branch output to $u$. What leaves this block? What would change if an implementation replaced each head result with the average of both before projection? Could a later token change this result in a correctly masked stack?",
+        "targets": {
+          "ml-transformer": [
+            "ml-multihead",
+            "ml-feedforward",
+            "ml-normalize"
+          ]
+        },
+        "checks": [
+          "The two weighted sums are $3/2$ and $1/2$. Concatenating in the stated order and projecting gives $(1,-1)$. The first residual addition gives $u=(2,0)$.",
+          "The feature mean is one and both squared deviations are one. Divide the centered coordinates by $\\sqrt{1+3}=2$. The branch sees $(1/2,-1/2)$ and returns $(1/2,0)$. The shortcut still carries $(2,0)$, giving $(5/2,0)$.",
+          "Averaging makes both outputs one. Their difference vanishes. The first residual gives $(1,1)$, which normalizes to zero, so the final result stays $(1,1)$. The projection needed the contrast between heads.",
+          "Each allowed attention input depends only on positions up to the second. Normalization, feedforward and residual operations are local to the row. Repeating these steps cannot introduce dependence on a later token."
+        ]
+      },
+      {
+        "title": "A fast generator that looks ahead",
+        "task": "A training record contains the tokens START, rain, ends, STOP in that order. A program aligns the first three tokens with targets shifted one position ahead. At each position it assigns the correct next token probabilities $1/2,1/4,1/2$. An engineer removes the causal mask to speed up training and then reports lower loss. Explain the problem and find the original mean loss.\n\nIn a separate two-token choice the scores are $\\ln 4,0$. Find the sampling probabilities at temperature two and the greedy choice. With a causal mask restored, a server stores keys and values for six positions in each of two layers, with three heads per layer and width four for both key and value in each head. Count the stored numbers, then the new query-key comparisons across all heads and layers for the seventh position, including itself. What happens to each count when the prefix length doubles?",
+        "targets": {
+          "ml-context-cost": [
+            "ml-next-token",
+            "ml-decode",
+            "ml-transformer"
+          ]
+        },
+        "checks": [
+          "START predicts rain, rain predicts ends, and ends predicts STOP. In the first two rows a later input holds the target itself. Without the mask the model can read those answers. The original product is $1/16$, so mean loss is $\\ln(16)/3$.",
+          "Dividing the scores by two gives $\\ln 2,0$. The exponential weights are two and one. Sample with probabilities $2/3,1/3$. Greedy selects the first token.",
+          "The cache holds $6\\cdot2\\cdot3\\cdot4\\cdot2=288$ numbers. For one new row the six heads across both layers each compare seven keys, giving $42$ dot products.",
+          "At twelve stored positions the cache doubles to $576$. The next row has thirteen keys, giving $78$ comparisons. The next-row work grows linearly with prefix length. A fresh dense pass forming all pairs on twice as many positions would instead form four times as many scores."
+        ]
+      },
+      {
         "title": "Which tiles should the inspector flag?",
         "task": "A camera gives each tile a high, medium or low crack score. Flagged tiles go to an inspector. Missing a crack costs $4$ units. Flagging a sound tile costs $1$. Correct decisions cost zero.\n\nIn validation, the counts in high, medium, low order are $(12,7,1)$ for cracked tiles and $(1,7,12)$ for sound tiles. Treat each row's proportions as exact within its class on future runs. The fraction $p$ of tiles with cracks can be anywhere in $[0.10,0.30]$.\n\nRule $H$ flags high scores. Rule $M$ flags high and medium scores. The factory wants to minimize the largest possible expected cost per tile.",
         "targets": {
@@ -1363,14 +1575,14 @@
           },
           {
             "prompt": "Now allow any rule that flags with a fixed probability for each score. High and low scores can still receive definite decisions. Find a rule with the same expected cost for every allowed $p$. Prove that no randomized rule using only the score can have a smaller worst cost. Try bounding all rules at $p=0.20$.",
-            "solution": "Flag high, pass low and flag a fraction $q$ of medium scores at random. Relative to $H$, this avoids a miss for a fraction $7q/20$ of cracks and adds a false alarm for the same fraction of sound tiles. The cost is $$C_H+\\frac{7q}{20}(1-5p).$$ Set the coefficient of $p$ to zero. This gives $q=\\frac{31}{35}$ and constant cost $0.36$. To prove optimality, take $100$ tiles at $p=0.20$. For high scores, flagging all costs $4$ and passing all costs $48$. For medium scores the two costs are both $28$. For low scores they are $48$ and $4$. Randomizing within a score averages its two costs, so the total is at least $4+28+4=36$. Every rule must face this possible prevalence. Our rule attains the bound everywhere."
+            "solution": "Flag high, pass low and flag a fraction $q$ of medium scores at random. Relative to $H$, this avoids a miss for a fraction $7q/20$ of cracks and adds a false alarm for the same fraction of sound tiles. The cost is $$C_H+\\frac{7q}{20}(1-5p).$$ The part multiplying $p$ is $1.55-7q/4$. Set it to zero so the cost stays fixed when $p$ changes. This gives $q=\\frac{31}{35}$ and constant cost $0.36$. To prove optimality, take $100$ tiles at $p=0.20$. For high scores, flagging all costs $4$ and passing all costs $48$. For medium scores the two costs are both $28$. For low scores they are $48$ and $4$. Randomizing within a score averages its two costs, so the total is at least $4+28+4=36$. Every rule must face this possible prevalence. Our rule attains the bound everywhere."
           }
         ]
       }
     ]
   },
   "artificial-intelligence": {
-    "entry": "Use fractions, signed numbers and simple linear inequalities. The linked lessons supply counting, logic and graph traversal. This introduction covers finite search, two-player games and decisions under uncertainty. It assumes no prior AI or probability and leaves machine learning for later.",
+    "entry": "Build on the linked lessons in logic, counts, probability and numbers. Explore search, adversarial play, uncertainty, planning and reinforcement learning on small decision problems.",
     "glossary": "intro/ai-concepts.json",
     "challenges": [
       {
@@ -1422,6 +1634,76 @@
           "After $S$, the priorities are $f(A)=4$ and $f(B)=1+k$. If $k<3$, expanding $B$ first improves the cost at $A$ to $2$, giving $6$ at $G$. For $3\\le k\\le5$, the tie rule or a lower priority number selects $A$ first. The planner ignores the later improvement and returns $8$ minutes. Even some inconsistent estimates work on this graph.",
           "With $k=4$, remove $S,A,B$ in that order. The new path to $A$ costs $2$ instead of $4$. Reopen $A$ and expand it again to reduce the cost at $G$ from $8$ to $6$. Remove $G$ next.",
           "On $B\\to A$, require $4\\le1+h(A)$. On $A\\to G$, require $h(A)\\le4$. Both changes from $S$ satisfy consistency automatically. Thus every value in $3\\le h(A)\\le4$ minutes works."
+        ]
+      },
+      {
+        "title": "Scheduling a shared studio",
+        "task": "Four recordings need studio times. A allows slots {1, 2, 3}. B, C and D each allow {1, 2}. A must differ from each other recording. B must differ from C, and C must differ from D. B and D may coincide.\n\nDoes revising every arc remove any starting value? Use MRV and the degree tie-break to choose a variable, then compare the immediate removal scores of its values. Trace the branch that tries slot 1 first and give every solution in A, B, C, D order. Another solver starts with A equal to 1. Show exactly what forward checking misses at that point and how to recover.",
+        "targets": {
+          "ai-order": [
+            "ai-domains",
+            "ai-support",
+            "ai-backtrack"
+          ]
+        },
+        "checks": [
+          "Each value has a different partner across every required pair. All domains survive. B, C and D tie at two choices each. C has three unassigned neighbours while B and D have two each, so C comes first.",
+          "Either choice of C removes its slot from A, B and D. The removal score is three for each. With C in slot 1, B and D must both take 2. A can use neither 1 nor 2, so the solution is (3, 2, 1, 2).",
+          "Returning to the initial decision must undo the changes to all three lists. With C in slot 2 the solution is (3, 1, 2, 1). The two possibilities for C each force every other choice, so the list is exhaustive.",
+          "If A takes 1, forward checking leaves B, C and D all with 2. No individual list is empty. Revising B toward C exposes the conflict, as does assigning B and checking C. Undo all changes from that branch, including the loss of slot 1. A in slot 2 fails by the same reasoning, while A in slot 3 permits both solutions."
+        ]
+      },
+      {
+        "title": "One ticket, two exhibition stamps",
+        "task": "A visitor must finish with stamps R and S. At first the only true atom is T, one unused ticket. The red desk needs T, deletes T and adds R. The silver desk needs T, deletes T and adds S. A window needs R and adds a fresh T without removing any stamp. A fourth action needs S and adds a photo P. All actions take one step. Listed actions are the only ones available.\n\nTurn the actions into definite rules by dropping deletes. Using only facts available at the start of each round, find the closure. Is S enough by itself to infer T under these rules? Trace the real search by depth until both stamps are present. Finally remove the window action and compare what the two procedures can establish.",
+        "targets": {
+          "ai-plan-search": [
+            "ai-rules",
+            "ai-closure",
+            "ai-effects",
+            "ai-frontier"
+          ]
+        },
+        "checks": [
+          "Use T implies R, T implies S, R implies T and S implies P. Starting with T gives R and S in round one, then P in round two. No further fact is added. T remains true only because deletes have been dropped.",
+          "To test whether S alone implies T, keep the rules and start with S instead of T. Setting S and P true but T and R false satisfies every rule. This model refutes the proposed inference.",
+          "Depth one gives {R} and {S}. At depth two the window gives {R, T} and the photo gives {S, P}. Neither has both stamps. From {R, T} the silver desk gives {R, S} at depth three. Red, window, silver is therefore shortest.",
+          "With no window, either real desk uses the last ticket. The photo cannot restore it. Both stamps together are impossible. The simplified rules still derive both in round one. Their closure cannot certify success in a model that spends a shared resource."
+        ]
+      },
+      {
+        "title": "The last collection before closing",
+        "task": "A depot has two decisions left. Dispatch earns 7 and ends the run. Inspect costs 1 now and leaves one decision. With probability 0.6 inspection reveals a clear route, otherwise a blocked route. From either state stop earns 2. A final trip earns 18 on the clear route and $-4$ on the blocked route. Either final action ends the run. The discount factor is 0.75.\n\nIn 50 comparable depot records, 20 began with dispatch. Of the inspections, 18 revealed a clear route. Recover the inspection row. Specify the best final choice for each route. Compare dispatch with inspection followed by those choices. A controller chooses inspection with probability 0.25 and otherwise dispatches. What is its starting value if it follows the best final choices? Find the discount factor at which a planner is indifferent between the initial actions.",
+        "targets": {
+          "ai-rl-value": [
+            "ai-rl-transition",
+            "ai-rl-policy",
+            "ai-rl-return"
+          ]
+        },
+        "checks": [
+          "Condition on inspection. There were 30 inspections, with 18 clear and 12 blocked. The row is 0.6 clear and 0.4 blocked. Mixing in dispatches would change the question.",
+          "With one decision remaining, take the trip on a clear route because 18 exceeds 2. Stop on a blocked route because 2 exceeds negative 4. The route and time left both belong in the state.",
+          "The expected final reward after inspection is $0.6(18)+0.4(2)=11.6$. Inspection is worth $-1+0.75(11.6)=7.7$, beating the immediate 7.",
+          "The randomized policy earns $0.25(7.7)+0.75(7)=7.175$ in expectation. The best starting action value and the value of this policy differ.",
+          "Equating $-1+11.6\\gamma$ and 7 gives $\\gamma=8/11.6=20/29$. The final choices remain best at this positive factor."
+        ]
+      },
+      {
+        "title": "Calibrate a retry controller",
+        "task": "A server has one decision state. Cancel earns 3 and ends. Retry succeeds with probability 0.5, earns 8 and ends. On failure it earns zero and returns to the decision state. Use $\\gamma=0.8$. Start with the policy that cancels. Score one retry followed by that policy, then evaluate the improved policy exactly. Check that the improved policy is stable.\n\nA separate learner estimates cancel at 3 and retry at 5. On one observed retry it fails, then chooses cancel next. Update the retry entry with $\\alpha=0.5$. For a fresh first decision with these updated estimates, find the chance of cancel under the epsilon-greedy rule with $\\epsilon=0.2$ and both actions in the random branch. Explain why this single update cannot overturn the exact comparison.",
+        "targets": {
+          "ai-rl-explore": [
+            "ai-rl-backup",
+            "ai-rl-improve",
+            "ai-rl-qlearning"
+          ]
+        },
+        "checks": [
+          "Always cancel is worth 3. Trying retry once then cancelling on failure gives $0.5(8)+0.5(0.8)(3)=5.2$. This improves on 3.",
+          "Repeating retry gives $V=4+0.4V$, so $V=4/0.6=20/3$. With that continuation, retry again scores $20/3$ while cancellation remains 3. There is no better first choice.",
+          "A failed retry has zero immediate reward. The target uses the old maximum 5 even though the next choice is cancel. Thus $T=0.8(5)=4$ and the new retry entry is $5+0.5(4-5)=4.5$. Cancel stays at 3.",
+          "Retry remains the favourite. Cancel appears only through the random branch with probability $0.2/2=0.1$. A single failed retry omits the success branch that enters the exact Bellman calculation."
         ]
       },
       {

@@ -137,6 +137,14 @@ class PathTerms(unittest.TestCase):
             with self.subTest(text=text), self.assertRaisesRegex(ValueError, "must name"):
                 audit_paths(workspace(self.bank), self.policy, require_coverage=True)
 
+    def test_display_math_cannot_swallow_text_between_two_equations(self):
+        for text in ("$$a=b.$ Then use the output gate. $c=d.$$", "The result is $$a=b.", "$$$$"):
+            self.intro["solution"] = text
+            with self.subTest(text=text), self.assertRaisesRegex(ValueError, "display math delimiters"):
+                audit_paths(workspace(self.bank), self.policy)
+        self.intro["solution"] = "First $$a=b.$$ Then $$c=d.$$ Show `$$` as code."
+        self.assertEqual(audit_paths(workspace(self.bank), self.policy)["errors"], [])
+
     def test_escaped_tex_commands_cannot_silently_change_a_card_or_solution(self):
         for symbol in ("\top", "\beta", "\frac", "\rho"):
             self.intro["cards"] = [["Evaluate $A^" + symbol + " A$.", "The answer."]]

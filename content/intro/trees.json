@@ -1,0 +1,1042 @@
+[
+  {
+    "id": "ml-majority",
+    "title": "Can a model beat a constant guess?",
+    "shortTitle": "Baseline error",
+    "objective": "Fit a constant classifier on training labels and measure whether a learned rule improves on it on untouched cases.",
+    "prerequisites": [
+      "ml-threshold"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "scikit-learn · DummyClassifier",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyClassifier.html"
+    },
+    "definitions": [
+      {
+        "term": "Majority classifier",
+        "meaning": "A classifier is a rule that predicts a class label. A majority classifier always predicts the most common training label. Break ties by a rule fixed before inspecting new labels.",
+        "question": "Which labels determine a majority classifier's prediction?",
+        "answer": "The training labels."
+      },
+      {
+        "term": "Error rate",
+        "meaning": "For classification with equal mistake costs, the error rate is the fraction of cases classified incorrectly.",
+        "question": "What fraction is the classification error rate?",
+        "answer": "Wrong predictions divided by all predictions."
+      },
+      {
+        "term": "Classifier training error",
+        "meaning": "Classifier training error measures mistakes on the same examples used to fit a classifier. Here we report it as a rate.",
+        "question": "Which cases are scored to measure training error?",
+        "answer": "The cases used to fit the rule."
+      },
+      {
+        "term": "Generalization gap",
+        "meaning": "Here the observed generalization gap is held-out error rate minus training error rate for a fixed fitted rule.",
+        "question": "How is the observed error-rate gap signed when a classifier does worse on new cases?",
+        "answer": "Positive."
+      }
+    ],
+    "introduction": "A camera identifies cracked tiles with 94% accuracy. If only three tiles in a hundred have cracks, could a rule that ignores the camera do better?",
+    "explanation": [
+      "Start with a reference rule, or baseline. With equal mistake costs a fixed label earns one correct answer per training case carrying that label. Picking the most frequent label therefore gives the fewest training mistakes among constant guesses. A rule that always says “sound” can still miss every crack.",
+      "Fit that rule once. Freeze its answer before checking another set of tiles. Picking the most frequent label again on the new set would use information that was unavailable when predicting. Evaluate both procedures on exactly the same new examples.",
+      "For $n$ cases and $m$ mistakes, error rate is $m/n$, also $1$ minus accuracy. A drop from $0.20$ to $0.15$ saves five mistakes per hundred, a drop of five percentage points. The relative reduction divides the saving by the starting error, giving $0.05/0.20=25\\%$. A zero starting error makes that ratio undefined.",
+      "A large positive gap can warn of fitting quirks of the training rows. New conditions can also make the task harder. A small gap alone is no guarantee of good predictions. A poor rule can fail equally often on both sets."
+    ],
+    "example": {
+      "prompt": "In training, 72 of 80 packages arrived intact. On 40 untouched packages, 30 arrived intact. A fitted scanner made two training mistakes and eight on the untouched cases. Each mistake costs one unit. Compare the scanner with a majority classifier.",
+      "steps": [
+        "There are 72 intact and eight damaged training packages. Always saying intact gives the better constant training score.",
+        "The ten damaged new packages are all missed. The baseline error is $25\\%$. The training baseline had only eight misses in eighty.",
+        "The scanner misses eight, giving $20\\%$ error. It saves two mistakes in forty. That is five points lower, or a relative drop of one fifth.",
+        "Training error is $2/80=2.5\\%$. Held-out error is $20\\%$. The gap is $20-2.5=17.5$ points. A gap and an improvement over a baseline can coexist."
+      ],
+      "trace": [
+        {
+          "instruction": "Fit the constant answer before inspecting the forty new cases.",
+          "label": "Baseline prediction for every package",
+          "result": "Intact",
+          "alternative": "Damaged"
+        },
+        {
+          "instruction": "Apply that fixed answer to the new packages.",
+          "label": "Baseline error on new cases",
+          "result": "$10/40$",
+          "alternative": "$8/80$"
+        },
+        {
+          "instruction": "Compare the scanner with the baseline on the same forty cases.",
+          "label": "Scanner improvement in percentage points",
+          "result": "$5$",
+          "alternative": "$20$"
+        },
+        {
+          "instruction": "Compare the scanner with itself across sets.",
+          "label": "Scanner gap in percentage points",
+          "result": "$17.5$",
+          "alternative": "$5$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A training set has seven red labels and three blue. A later set has two red and eight blue. What error does the frozen majority rule make on that later set?",
+        "choices": [
+          "$8/10$",
+          "$2/10$",
+          "$3/10$"
+        ],
+        "explanation": "The learned answer is red. All eight blue cases in the later set are missed even though blue now dominates."
+      },
+      {
+        "prompt": "A baseline makes 24 errors and a model makes 18 on the same 120 cases. What fraction of the baseline errors did the model save in total?",
+        "choices": [
+          "$1/4$",
+          "$1/20$",
+          "$3/4$"
+        ],
+        "explanation": "The reduction is six errors. Divide by the original 24 errors for the relative reduction. Dividing by 120 gives the absolute drop in rate."
+      },
+      {
+        "prompt": "A rule always predicts the negative class. Only two of 100 cases are positive. Why might 98% accuracy be unacceptable?",
+        "choices": [
+          "It misses every positive case",
+          "Its training accuracy must be perfect",
+          "Its false positive rate is 98%"
+        ],
+        "explanation": "Both positives are missed. If a miss is expensive, total cost can be high despite few errors."
+      }
+    ],
+    "review": {
+      "prompt": "A training error of 12% and a test error of 11% give a negative gap. What follows?",
+      "choices": [
+        "The test set was scored slightly better",
+        "The test labels must have leaked",
+        "The model will always improve on new cases"
+      ],
+      "explanation": "A sample of new cases can be easier by chance. The negative gap describes these two sets and cannot establish why they differed."
+    },
+    "diagnostic": {
+      "prompt": "A constant guess and a learned rule both miss seven of fifty fresh cases. Which conclusion is warranted for equal mistake costs?",
+      "choices": [
+        "They tie on this set",
+        "They make the same mistakes",
+        "They have identical recall"
+      ],
+      "explanation": "The totals match. The missed cases and the costs under other scoring rules can differ."
+    }
+  },
+  {
+    "id": "ml-tree",
+    "title": "Follow a prediction through a tree",
+    "shortTitle": "Decision trees",
+    "objective": "Route a case through a sequence of tests and derive the least-error class prediction in each final group.",
+    "prerequisites": [
+      "ml-majority"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "scikit-learn · Decision trees",
+      "url": "https://scikit-learn.org/stable/modules/tree.html"
+    },
+    "definitions": [
+      {
+        "term": "Decision tree",
+        "meaning": "A decision tree predicts by asking one question at a time. Each answer sends the case along a branch to another question or a prediction.",
+        "question": "What determines which branch of a decision tree a case follows?",
+        "answer": "Its answer to the current question."
+      },
+      {
+        "term": "Root node",
+        "meaning": "A node is one place in the tree. The root node is the starting place, reached by every case.",
+        "question": "Which node does every case reach first in a tree?",
+        "answer": "The root node."
+      },
+      {
+        "term": "Node split",
+        "meaning": "A node split is a rule that divides the cases reaching one node, called the parent, into smaller groups called children.",
+        "question": "Which cases are considered when splitting a node below the root?",
+        "answer": "Only cases that reached that node."
+      },
+      {
+        "term": "Tree leaf",
+        "meaning": "A tree leaf is a node that returns a prediction without asking another question.",
+        "question": "Where does prediction stop in a decision tree?",
+        "answer": "At a leaf."
+      },
+      {
+        "term": "Tree depth",
+        "meaning": "Tree depth is the largest number of branches on a path from the root to a leaf. A single leaf has depth zero.",
+        "question": "How is tree depth measured?",
+        "answer": "Count the branches on the longest path from root to leaf."
+      }
+    ],
+    "introduction": "A book sorter sometimes sends a book to the wrong shelf. A sensor measures both its height and thickness. A height reading may help only for thin books. How can one prediction rule ask different questions for different books?",
+    "explanation": [
+      "Start with all training rows at the root. A binary split asks a yes-or-no question such as “Is thickness at most 3?” Send equality to the yes side. The two groups together must cover the incoming rows exactly once. A missing reading needs a separate routing rule or a way to fill it in using training data.",
+      "Inside one child you might ask whether height exceeds 20. The other child could stop immediately. To reach a particular leaf a case must pass every test on its path. This lets the effect of height depend on thickness. You do not average the answers of the nodes along the path.",
+      "Freeze the tests and count training labels at each leaf. For equal mistake costs, use the majority label of that leaf. In a leaf with eight yes and two no labels this makes two mistakes. The fraction $8/10$ describes that training group. It need not predict future frequencies exactly, especially with few observations.",
+      "To count training mistakes across the whole tree, add each leaf's smaller class count for two classes, then divide by the total row count for a rate. Break a tie by an agreed rule. Never change a leaf prediction after seeing the labels of the cases used to score it."
+    ],
+    "example": {
+      "prompt": "A tree first asks whether thickness is at most 3. Thicker books go to a leaf with two misplaced and eight correct books. For thinner books, including thickness 3, it asks whether height exceeds 20. The tall leaf has five misplaced and one correct. The remaining leaf has one misplaced and three correct. Predict for thickness 3 and height 20, then find training error.",
+      "steps": [
+        "Three is at most three. This case must pass through the second question.",
+        "Twenty does not exceed twenty. The remaining leaf has three correct placements against one misplaced, so it predicts correct.",
+        "The thick leaf misses two, the tall thin leaf misses one and the other thin leaf misses one. The total is four.",
+        "The leaves contain ten, six and four cases. The error rate is $4/20=20\\%$. Each book contributes once regardless of path length."
+      ],
+      "trace": [
+        {
+          "instruction": "Check the first comparison including equality.",
+          "label": "Which path does thickness three take?",
+          "result": "Ask about height",
+          "alternative": "Stop at the thicker leaf"
+        },
+        {
+          "instruction": "Use the strict comparison at the second question.",
+          "label": "Which label wins for height twenty?",
+          "result": "Correct",
+          "alternative": "Misplaced"
+        },
+        {
+          "instruction": "Count minority labels in all three leaves.",
+          "label": "Training mistakes",
+          "result": "$4$",
+          "alternative": "$8$"
+        },
+        {
+          "instruction": "Count each case in its final leaf once.",
+          "label": "Training error rate",
+          "result": "$4/20$",
+          "alternative": "$4/3$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A leaf has four positive and seven negative labels in training. In testing, six of nine labels reaching it are positive. How many test errors does the frozen majority leaf make?",
+        "choices": [
+          "Six",
+          "Three",
+          "Four"
+        ],
+        "explanation": "Training assigns negative to the leaf. The six test positives are therefore missed."
+      },
+      {
+        "prompt": "One path asks one question, another asks two and the longest asks four. What is the tree depth?",
+        "choices": [
+          "Four",
+          "Seven",
+          "Three"
+        ],
+        "explanation": "One branch is taken for each question. Only the longest path determines depth."
+      },
+      {
+        "prompt": "The root asks whether $x\\le5$. Only its yes branch asks whether $y>2$. Which case reaches the second yes branch?",
+        "choices": [
+          "$(5,3)$",
+          "$(6,3)$",
+          "$(5,2)$"
+        ],
+        "explanation": "The input pair lists $x$ first and $y$ second. Five passes the first comparison and three passes the second. Equality fails the strict test on $y$."
+      }
+    ],
+    "review": {
+      "prompt": "A leaf with three positive and three negative training cases breaks ties toward positive. What training error rate is unavoidable for a constant prediction there?",
+      "choices": [
+        "$1/2$",
+        "$0$",
+        "$1/3$"
+      ],
+      "explanation": "Either constant label misses three of six cases. The tie rule fixes the prediction without changing this count."
+    },
+    "diagnostic": {
+      "prompt": "A single root already returns a class. What is its depth?",
+      "choices": [
+        "Zero",
+        "One",
+        "Two"
+      ],
+      "explanation": "It is itself the only leaf. Reaching the answer takes no branch."
+    }
+  },
+  {
+    "id": "ml-gini",
+    "title": "Choose a split by class mixture",
+    "shortTitle": "Gini impurity",
+    "objective": "Derive binary Gini impurity and compare candidate questions using the sizes of their children.",
+    "prerequisites": [
+      "ml-tree"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "scikit-learn · Decision trees",
+      "url": "https://scikit-learn.org/stable/modules/tree.html"
+    },
+    "definitions": [
+      {
+        "term": "Pure node",
+        "meaning": "A pure node contains training cases of just one class.",
+        "question": "How many different labels appear in a pure node?",
+        "answer": "One."
+      },
+      {
+        "term": "Gini impurity",
+        "meaning": "Gini impurity is the chance that two independent draws with replacement from a node have different labels. Each row is equally likely on each draw.",
+        "question": "What event does Gini impurity measure for two independent draws from a node?",
+        "answer": "The labels differ."
+      },
+      {
+        "term": "Weighted child impurity",
+        "meaning": "Weighted child impurity averages child impurities using the fraction of parent rows entering each child.",
+        "question": "Which weight belongs to one child in weighted child impurity?",
+        "answer": "Its row count divided by the parent row count."
+      },
+      {
+        "term": "Impurity decrease",
+        "meaning": "Impurity decrease is parent impurity minus weighted child impurity. Larger decreases are preferred when comparing questions at the same node.",
+        "question": "What is subtracted from parent impurity to score a candidate split?",
+        "answer": "Weighted child impurity."
+      },
+      {
+        "term": "Greedy split",
+        "meaning": "Choose the best immediate improvement among the candidates you can try at this step.",
+        "question": "What does a greedy split maximise when the score is impurity decrease?",
+        "answer": "The immediate decrease at this node."
+      }
+    ],
+    "introduction": "Two questions both isolate a group with no mistakes. One isolates just one case while the other isolates forty. How much does each question tell us about the rows left behind?",
+    "explanation": [
+      "Measure how mixed a node is. Pick one training row at random, put it back and pick again. Putting it back means the second draw has exactly the same chances, even of selecting the same row. Let $p$ be the share of positive rows. The chance of drawing positive then negative is $p(1-p)$. The reverse order adds $(1-p)p$, so binary Gini impurity is $G=2p(1-p)$.",
+      "At either pure extreme $G=0$. At an even split $G=1/2$. This is the maximum because $2p(1-p)=1/2-2(p-1/2)^2$. A squared number cannot be negative. A node with one positive in four has impurity $3/8$, although a majority prediction misses only $1/4$. The two measures answer different questions.",
+      "To score a split, imagine choosing one row from the parent and looking at which child it reaches. A child holding nine tenths of the rows is nine times as likely to be reached as a child holding one tenth. Multiply each child's impurity by its share and add. Ignore candidate splits with an empty child.",
+      "Try the available questions at this node and take the largest decrease. This local choice is called greedy because it ignores later questions. A smaller immediate decrease can sometimes open better options later. Always score the finished tree on separate cases."
+    ],
+    "example": {
+      "prompt": "A node holds four positive and four negative training cases. Test A isolates one positive. Test B produces two groups of four with three positives in one and one in the other. Which split has the larger impurity decrease?",
+      "steps": [
+        "With $p=4/8$, the two ways to draw different labels have probabilities $1/4$ each.",
+        "The larger child has impurity $2(3/7)(4/7)=24/49$. Its weight is $7/8$, giving $3/7$. Equally weighting the two groups would overstate the improvement.",
+        "Both groups have impurity $2(3/4)(1/4)=3/8$. The half weights sum to one. One quarter is the minority share in each child.",
+        "A gains $1/2-3/7=1/14$. B gains $1/2-3/8=1/8$. B wins without producing a pure child."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the starting mixture using the positive share.",
+          "label": "Parent Gini impurity",
+          "result": "$1/2$",
+          "alternative": "$1/4$"
+        },
+        {
+          "instruction": "For A, the pure child contributes zero. The other has three positives in seven.",
+          "label": "Weighted impurity after A",
+          "result": "$3/7$",
+          "alternative": "$12/49$"
+        },
+        {
+          "instruction": "For B, compare the impurities of the two equal children.",
+          "label": "Weighted impurity after B",
+          "result": "$3/8$",
+          "alternative": "$1/4$"
+        },
+        {
+          "instruction": "Subtract each score from the same parent impurity.",
+          "label": "Larger decrease",
+          "result": "B",
+          "alternative": "A"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A node has one negative and four positive examples. What is the chance of drawing unlike labels on two independent draws with replacement?",
+        "choices": [
+          "$8/25$",
+          "$4/25$",
+          "$1/5$"
+        ],
+        "explanation": "The negative can be first or second. Each order has probability $(1/5)(4/5)$."
+      },
+      {
+        "prompt": "A split creates a pure child of 18 and an evenly mixed child of two. What is their weighted Gini impurity?",
+        "choices": [
+          "$0.05$",
+          "$0.25$",
+          "$0.5$"
+        ],
+        "explanation": "Only one tenth of the rows enter the mixed child. Its contribution is $(2/20)(1/2)=0.05$."
+      },
+      {
+        "prompt": "Both children have exactly the parent's positive share. What Gini decrease does this give?",
+        "choices": [
+          "Zero",
+          "Half the parent impurity",
+          "The whole parent impurity"
+        ],
+        "explanation": "Both child impurities equal the parent impurity. Their weights sum to one, so the weighted value stays unchanged."
+      }
+    ],
+    "review": {
+      "prompt": "One split has a weighted child impurity of $0.24$ and another has $0.31$. Both start at $0.42$. By how much does the better decrease beat the other?",
+      "choices": [
+        "$0.07$",
+        "$0.18$",
+        "$0.11$"
+      ],
+      "explanation": "The decreases are $0.18$ and $0.11$. Their difference is seven hundredths. The common starting value cancels."
+    },
+    "diagnostic": {
+      "prompt": "A binary node has positive share $0.9$. Which other positive share gives exactly the same Gini impurity?",
+      "choices": [
+        "$0.1$",
+        "$0.5$",
+        "$0$"
+      ],
+      "explanation": "Interchanging $p$ and $1-p$ leaves their product unchanged."
+    }
+  },
+  {
+    "id": "ml-pruning",
+    "title": "When should a branch be removed?",
+    "shortTitle": "Pruning a tree",
+    "objective": "Find a break-even leaf penalty and separate the training decision from the validation comparison.",
+    "prerequisites": [
+      "ml-gini"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Wikipedia · Decision tree learning",
+      "url": "https://en.wikipedia.org/wiki/Decision_tree_learning"
+    },
+    "definitions": [
+      {
+        "term": "Subtree",
+        "meaning": "A subtree consists of a node and all the branches and nodes reached below it.",
+        "question": "Which nodes belong to the subtree starting at a given node?",
+        "answer": "The starting node and all nodes below it on its paths."
+      },
+      {
+        "term": "Pruning",
+        "meaning": "Pruning removes branches from a fitted tree. Here a whole subtree is replaced by one leaf scored from all its training rows.",
+        "question": "Which rows set the majority label when pruning a subtree to one leaf?",
+        "answer": "All training rows reaching that subtree."
+      },
+      {
+        "term": "Leaf penalty",
+        "meaning": "A leaf penalty adds a fixed amount to a score for every leaf retained. Here the score combines training error rate and this size charge.",
+        "question": "What does the leaf penalty charge for in this scoring rule?",
+        "answer": "Each retained leaf."
+      }
+    ],
+    "introduction": "A tree asks one extra question to fix a single training mistake. How much improvement should be required before adding another branch?",
+    "explanation": [
+      "With equal mistake costs, splitting a leaf and choosing the majority in each child cannot increase training mistakes. Both children could simply keep the original label. Choosing their best labels can only match or improve that result. Training accuracy alone gives little reason to stop.",
+      "Give the size a price. Write $E$ for training error rate across the entire data set and $L$ for the number of leaves. Add a nonnegative amount $\\alpha$, read “alpha”, for each leaf. Prefer the smaller value of $E+\\alpha L$. This lesson uses error rate. A tree tool that charges weighted impurity instead will give different numbers.",
+      "Suppose keeping a branch adds $d$ leaves and saves $s$ mistakes among $n$ total training cases. The training improvement is $s/n$. The extra charge is $\\alpha d$. They tie at $\\alpha=s/(nd)$. Use the simpler tree at equality here. Count leaves added compared with the replacement leaf, and count all training rows in the denominator.",
+      "Build candidates using training data. Choose the penalty by scoring their predictions on validation data using the actual goal, such as fewest mistakes. Do not add a size charge to that validation goal unless size itself matters in use. Keep the final test separate."
+    ],
+    "example": {
+      "prompt": "A full tree has seven leaves and six mistakes in 100 training cases. Replacing a four-leaf subtree with one leaf adds six mistakes. Compare the two trees at $\\alpha=0.025$. On 50 validation cases the full tree misses eight and the smaller tree misses five.",
+      "steps": [
+        "Remove four leaves and add one. The new count is $7-4+1=4$. The smaller tree now makes twelve training mistakes.",
+        "The gain in training error is $6/100=0.06$. Three added leaves share that gain. The two scores tie at $0.06/3=0.02$.",
+        "The full tree scores $0.06+7(0.025)=0.235$. The pruned tree scores $0.12+4(0.025)=0.22$. The charge now exceeds the gain.",
+        "Errors fall from $8/50=16\\%$ to $5/50=10\\%$. That is six points. A fresh test is still needed after choosing with these cases."
+      ],
+      "trace": [
+        {
+          "instruction": "Count how many leaves the replacement saves.",
+          "label": "Leaves after pruning",
+          "result": "Four",
+          "alternative": "Three"
+        },
+        {
+          "instruction": "Find the charge per extra leaf that balances six saved mistakes.",
+          "label": "Break-even penalty",
+          "result": "$0.02$",
+          "alternative": "$0.015$"
+        },
+        {
+          "instruction": "Compare the two training scores at the stated penalty.",
+          "label": "Lower score",
+          "result": "Pruned tree",
+          "alternative": "Full tree"
+        },
+        {
+          "instruction": "Compare the unpenalized validation rates.",
+          "label": "Validation improvement from pruning",
+          "result": "Six percentage points",
+          "alternative": "Three percentage points"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A branch with six leaves becomes one leaf. How many leaf charges disappear?",
+        "choices": [
+          "Five",
+          "Six",
+          "One"
+        ],
+        "explanation": "One charge remains at the replacement leaf. The net saving is six minus one."
+      },
+      {
+        "prompt": "A branch covers 20 of 200 training cases. Keeping it adds two leaves and prevents four mistakes. Which penalty gives a tie?",
+        "choices": [
+          "$0.01$",
+          "$0.1$",
+          "$0.02$"
+        ],
+        "explanation": "The whole-tree error improvement is $4/200=0.02$. Two leaf charges of $0.01$ use it up."
+      },
+      {
+        "prompt": "A split reduces Gini impurity but both children predict the old majority. What happens to the score based on training error rate for a positive leaf penalty?",
+        "choices": [
+          "It rises",
+          "It falls",
+          "It is unchanged"
+        ],
+        "explanation": "Every predicted class stays the same, so the mistake count stays fixed. The extra leaf costs more."
+      }
+    ],
+    "review": {
+      "prompt": "Two candidate trees tie on the number of training errors. One has six leaves, the other nine. At $\\alpha=0.02$, what is the larger tree's extra score?",
+      "choices": [
+        "$0.06$",
+        "$0.18$",
+        "Zero"
+      ],
+      "explanation": "The three extra leaves each cost two hundredths. The training errors cancel in the comparison."
+    },
+    "diagnostic": {
+      "prompt": "A team tries ten penalties and reports the smallest validation error as its final unbiased check. What did that estimate overlook?",
+      "choices": [
+        "The validation labels helped choose the penalty",
+        "The penalty must be zero",
+        "Every pruning choice changes the root"
+      ],
+      "explanation": "Choosing a winner partly rewards lucky validation scores. The chosen rule needs an untouched test."
+    }
+  },
+  {
+    "id": "ml-folds",
+    "title": "Use each example for validation once",
+    "shortTitle": "Cross-validation",
+    "objective": "Design a fold-by-fold evaluation, combine unequal fold sizes and locate a hidden leak.",
+    "prerequisites": [
+      "ml-pruning",
+      "ml-scale"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "scikit-learn · Cross-validation",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html"
+    },
+    "definitions": [
+      {
+        "term": "Fold",
+        "meaning": "A fold is one of several nonoverlapping groups formed from the development data. Development data are all cases available for fitting and choosing a model before the final test.",
+        "question": "In ordinary K-fold validation, how many validation folds contain any one development row?",
+        "answer": "One."
+      },
+      {
+        "term": "K-fold cross-validation",
+        "meaning": "In K-fold cross-validation, make $K$ folds, train on all but one and validate on the remaining fold. Repeat until each fold has been held out once.",
+        "question": "How many fresh fits does ordinary $K$-fold cross-validation need per setting?",
+        "answer": "$K$."
+      },
+      {
+        "term": "Out-of-fold prediction",
+        "meaning": "An out-of-fold prediction comes from a fit that excluded the whole fold containing that example.",
+        "question": "Which rows must be absent from a fit making an out-of-fold prediction?",
+        "answer": "All rows in that example's fold."
+      },
+      {
+        "term": "Pooled error rate",
+        "meaning": "The pooled error rate counts all held-out mistakes and divides by all held-out cases across the folds.",
+        "question": "How does each case count in the pooled error rate?",
+        "answer": "Each case has equal weight."
+      }
+    ],
+    "introduction": "One small validation set favours a deep tree. Another favours a short one. Could we compare both choices on every available development row without training a model on the row it is asked to predict?",
+    "explanation": [
+      "Set aside a final test first. Suppose each development row comes from a different independent item, with future items expected to look similar. Shuffle the development rows and divide them into $K$ groups as evenly as possible. For three folds named A, B and C, train on B and C to predict A. Start over twice, leaving out B and then C.",
+      "Repeat every learned step inside each fit. If a method uses standardization, learn the centre and scale from the training folds alone, then apply those same numbers to the held-out fold. A rule for replacing missing values with the training mean needs the same care.",
+      "To score a typical row, add up mistakes from all out-of-fold predictions and divide by the total row count. Equivalently, weight each fold's error rate by its size. Giving each fold equal weight answers a different question when sizes differ. That can be intentional if each fold represents a site and the goal is a typical site.",
+      "Use the same folds to compare settings. Choose one, then fit that setting anew using all development rows. Call this the final refit. Testing once on fresh cases checks the resulting model. Many training rows recur across fits, so the fold scores cannot be treated as independent repeats."
+    ],
+    "example": {
+      "prompt": "There are 23 development rows split into folds A, B and C of sizes eight, eight and seven. A short tree makes one, two and four held-out errors. A deep tree makes two, three and one. Which wins on pooled error? How many fits are needed through the final refit?",
+      "steps": [
+        "A and B each contribute eight. The seven cases in C can affect neither the tree nor its preparation.",
+        "The short tree misses $1+2+4=7$. The deep tree misses $2+3+1=6$. Comparing on identical rows keeps this difference meaningful.",
+        "The deep setting wins by one error among 23 rows. Divide by the total number scored, even though no individual fit trained on all 23.",
+        "Two settings across three folds take six fits. Train the chosen setting once more on all 23 development rows. Scoring that fit on the final test needs no new fit."
+      ],
+      "trace": [
+        {
+          "instruction": "Set aside C and use both other folds.",
+          "label": "Training rows for the prediction of C",
+          "result": "Sixteen",
+          "alternative": "Fifteen"
+        },
+        {
+          "instruction": "Count mistakes across all held-out rows for each setting.",
+          "label": "Short versus deep",
+          "result": "Seven versus six",
+          "alternative": "Seven versus five"
+        },
+        {
+          "instruction": "Give each row equal weight.",
+          "label": "Winning pooled rate",
+          "result": "$6/23$",
+          "alternative": "$6/16$"
+        },
+        {
+          "instruction": "Fit each setting once per fold and then refit only the winner.",
+          "label": "Fits through the final refit",
+          "result": "Seven",
+          "alternative": "Six"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A validation fold has heights 40 and 50. Its training folds have heights 4, 8 and 12. Which mean should centre the two validation heights?",
+        "choices": [
+          "8",
+          "45",
+          "22.8"
+        ],
+        "explanation": "Use the mean of the three training rows, $24/3=8$. A whole-data mean would let validation measurements enter training."
+      },
+      {
+        "prompt": "Three sites with 10, 20 and 70 cases give two, six and seven held-out errors. What is the pooled error rate?",
+        "choices": [
+          "15%",
+          "20%",
+          "30%"
+        ],
+        "explanation": "Fifteen mistakes occurred in a hundred cases. The unweighted mean of the three site rates is 20%, which gives small sites extra weight per case."
+      },
+      {
+        "prompt": "A team picks the best of 40 settings by five-fold validation. Which rows should train the final model before the untouched test?",
+        "choices": [
+          "All development rows",
+          "Only the best-scoring fold",
+          "Development and test rows"
+        ],
+        "explanation": "The setting is fixed. Refitting on all development rows uses the available information while keeping the final test outside the fit."
+      }
+    ],
+    "review": {
+      "prompt": "Each of four folds contains one quarter of 120 rows. How often does a particular row appear in training across the four fits of one setting?",
+      "choices": [
+        "Three times",
+        "Once",
+        "Four times"
+      ],
+      "explanation": "The row sits out when its own fold is scored. It trains the other three fits, so those fits share data."
+    },
+    "diagnostic": {
+      "prompt": "A five-fold comparison uses identical folds for both candidates. What is one benefit?",
+      "choices": [
+        "Both settings face the same held-out cases in each round",
+        "The five scores become independent",
+        "Final testing becomes unnecessary"
+      ],
+      "explanation": "Sharing the split prevents one candidate from consistently receiving easier validation rows by design."
+    }
+  },
+  {
+    "id": "ml-group-time",
+    "title": "Validate for the next place and time",
+    "shortTitle": "Group and time splits",
+    "objective": "Build a validation split for new groups, future times or both while respecting when labels become known.",
+    "prerequisites": [
+      "ml-folds"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "scikit-learn · Group and time series splits",
+      "url": "https://scikit-learn.org/stable/modules/cross_validation.html"
+    },
+    "definitions": [
+      {
+        "term": "Group split",
+        "meaning": "A group split keeps related rows, such as repeated readings from one machine, on the same side of each training and validation split.",
+        "question": "What must stay together when validating on unseen machines?",
+        "answer": "All readings from the same machine."
+      },
+      {
+        "term": "Time cutoff",
+        "meaning": "A time cutoff is the moment a fitted rule would have to be ready. Only information available by that moment can train it.",
+        "question": "What determines whether a past outcome may train a model at a time cutoff?",
+        "answer": "Whether the outcome was known by the cutoff."
+      },
+      {
+        "term": "Rolling validation",
+        "meaning": "Rolling validation repeats a past-to-future comparison at successively later cutoffs. Here the available training history grows each time.",
+        "question": "Which time direction does each round of rolling validation predict?",
+        "answer": "From earlier information to later cases."
+      },
+      {
+        "term": "Label delay",
+        "meaning": "Label delay is the time between making a prediction and learning the outcome it was meant to predict.",
+        "question": "How can an earlier row still be unavailable for supervised training?",
+        "answer": "Its outcome may arrive after the cutoff."
+      }
+    ],
+    "introduction": "A workshop records each motor once a day. It wants to warn a new customer about failures within three days. If the same motor appears in training and validation, what task has the model actually practised?",
+    "explanation": [
+      "Begin with the use case. Predicting another day for a familiar motor differs from predicting for a motor never seen before. Nearby readings may share a pattern unique to one motor. A random row split can reward recognizing the motor. For a new motor, keep all its rows out of that fit. For a new customer, hold out the entire customer, including other motors.",
+      "For a prediction about the future, arrange examples by time. At each cutoff, fit only on past rows whose outcomes are already known. Record the feature values as they would have been seen when each prediction was made. A later repair note cannot become an earlier warning sign.",
+      "For a three-day delay, a prediction made on day five gets its label on day eight. At the end of day seven that row is too new for training. At the end of day eight it can enter the fit. Later, score the predictions once the validation labels arrive. Moving the cutoff forward lets more labeled history join the next round.",
+      "To check both time and group novelty, remove all training rows of held-out groups and score those groups after the cutoff. State whether scores weight rows or groups equally. A few very active machines can otherwise dominate the result. Reserve separate future cases for a final check after choosing a setting."
+    ],
+    "example": {
+      "prompt": "A garden records one row per pump per day. Each row is labeled exactly two days later. At the end of day ten, pumps A, B and C each have ten rows, starting at day one. Predict days eleven and twelve on C as an unseen pump. Which rows can train the model, and when can scoring finish?",
+      "steps": [
+        "All of C's history stays out, including its earliest readings. A time split alone would still teach the model about C.",
+        "A day-eight label arrives on day ten. A day-nine label arrives a day too late, even though the day-nine reading exists.",
+        "Two pumps each supply days one through eight. Neither of the two recent rows per pump has a known label by the cutoff.",
+        "Day eleven receives its outcome on day thirteen and day twelve on day fourteen. Keep the predictions fixed while waiting."
+      ],
+      "trace": [
+        {
+          "instruction": "Remove the group that must be unfamiliar to the model.",
+          "label": "Pumps available for training",
+          "result": "A and B",
+          "alternative": "A, B and C"
+        },
+        {
+          "instruction": "Find the latest row whose label has arrived by the end of day ten.",
+          "label": "Last eligible day",
+          "result": "Day eight",
+          "alternative": "Day ten"
+        },
+        {
+          "instruction": "Count training cases after both filters.",
+          "label": "Eligible rows",
+          "result": "Sixteen",
+          "alternative": "Twenty-four"
+        },
+        {
+          "instruction": "Wait for the later of the two validation outcomes.",
+          "label": "Earliest day scoring can finish",
+          "result": "Day fourteen",
+          "alternative": "Day twelve"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A test must measure accuracy on entirely new families. Each family has several children and several visits per child. Which identifier should define groups?",
+        "choices": [
+          "Family",
+          "Visit",
+          "Child alone"
+        ],
+        "explanation": "With child-level splitting a sibling could still enter training. Keep the whole family together to measure performance on new families."
+      },
+      {
+        "prompt": "Labels arrive four days after each reading. At the end of day twenty, which is the latest reading eligible for training?",
+        "choices": [
+          "Day sixteen",
+          "Day seventeen",
+          "Day twenty"
+        ],
+        "explanation": "Day sixteen plus four reaches the cutoff. A day-seventeen reading would need information from day twenty-one."
+      },
+      {
+        "prompt": "A team correctly holds out all future rows, then fills missing training values with a mean computed across all dates. What should change?",
+        "choices": [
+          "Compute the mean from eligible training rows at each cutoff",
+          "Shuffle all dates before filling",
+          "Delete the time column only"
+        ],
+        "explanation": "The future measurements already influenced the mean. Removing their dates cannot remove that influence."
+      }
+    ],
+    "review": {
+      "prompt": "A system predicts next week for machines it already monitors. Which validation plan most directly matches this use?",
+      "choices": [
+        "Earlier weeks train, later weeks score the same machines",
+        "Random rows from all weeks train",
+        "Train on later weeks and score earlier weeks"
+      ],
+      "explanation": "Earlier readings from familiar machines really will be available. The split must still keep the future out of training."
+    },
+    "diagnostic": {
+      "prompt": "A laboratory wants to predict future samples from a new clinic. What must a valid check protect against?",
+      "choices": [
+        "Both clinic overlap and future information",
+        "Only duplicate row numbers",
+        "Only different clinic sizes"
+      ],
+      "explanation": "A random clinic split could train on future outcomes. A time-only split could expose the held-out clinic's history."
+    }
+  },
+  {
+    "id": "ml-bagging",
+    "title": "Let resampled trees vote",
+    "shortTitle": "Bootstrap voting",
+    "objective": "Track repeated training rows and distinguish a full ensemble prediction from a vote that excludes one training case.",
+    "prerequisites": [
+      "ml-gini"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "scikit-learn · Bootstrap aggregation",
+      "url": "https://scikit-learn.org/stable/modules/ensemble.html"
+    },
+    "definitions": [
+      {
+        "term": "Bootstrap sample",
+        "meaning": "A bootstrap sample here consists of as many independent draws as there are original training rows. Each draw picks a row uniformly with replacement, so every row is available again.",
+        "question": "What permits one training row to appear several times in a bootstrap sample?",
+        "answer": "Drawing with replacement."
+      },
+      {
+        "term": "Ensemble",
+        "meaning": "An ensemble combines predictions from multiple fitted models into one prediction.",
+        "question": "What does a classification ensemble combine?",
+        "answer": "Predictions from several fitted models."
+      },
+      {
+        "term": "Bagging",
+        "meaning": "Bagging fits models on separate bootstrap samples of the training data and combines their predictions. Here we use a majority vote.",
+        "question": "What varies between the training sets used by ordinary bagging?",
+        "answer": "Which rows are drawn and how often."
+      },
+      {
+        "term": "Out-of-bag vote",
+        "meaning": "For one training row, an out-of-bag vote combines only models whose bootstrap samples omitted that row entirely.",
+        "question": "Which models may cast an out-of-bag vote for a training case?",
+        "answer": "Only models trained without that case."
+      }
+    ],
+    "introduction": "Two tree questions almost tie on impurity decrease. One different training row could flip the first decision and change many later predictions. How can we make a decision less sensitive to that one fitted tree?",
+    "explanation": [
+      "Imagine drawing a row number from a bag, writing it down and returning it before drawing again. With $n$ training rows, make $n$ draws. Repeated rows count each time in the class totals and split calculations. Some original rows can be missing even though the number of draws stays the same.",
+      "Fit a new tree for each fresh list of draws. To predict an entirely new case, ask every tree for one class and take the majority. Fix a tie rule in advance. Voting can help when different trees make different mistakes. Identical predictions in every tree produce exactly the same mistakes as one tree.",
+      "For a particular training row, one draw misses it with probability $(n-1)/n$. Each draw starts with the same bag, so multiply that probability $n$ times. The chance a whole list misses the row is $((n-1)/n)^n$. These omitted rows let us check predictions without counting votes from trees trained on the case itself.",
+      "An out-of-bag check uses fewer trees for each row. When no tree omitted a row, mark its check unavailable. Using the full vote would mix in trained-on examples. A closely related row can still leak information, and repeated use of this check to pick settings still calls for a separate final test."
+    ],
+    "example": {
+      "prompt": "Three trees use training row numbers one through three. Their draw lists are A $(1,1,3)$, B $(2,3,2)$ and C $(3,1,3)$. For row two the respective predictions are red, blue and red. The true label is blue. Work out the eligible vote and the chance a new three-draw list would omit row two.",
+      "steps": [
+        "B contains row two twice. A and C both omitted it, even though each repeated a different row.",
+        "A and C both say red. The check records one error for row two. Repeated training rows never give a tree extra votes.",
+        "Two of the three row numbers are acceptable. Replacing the drawn number keeps those same chances for the next draw.",
+        "Multiply three independent chances to obtain $(2/3)^3$. Omitting a case on the first draw alone does not keep it out of the fit."
+      ],
+      "trace": [
+        {
+          "instruction": "Find each list with no copy of row two.",
+          "label": "Eligible trees",
+          "result": "A and C",
+          "alternative": "B only"
+        },
+        {
+          "instruction": "Combine one prediction per eligible tree.",
+          "label": "Out-of-bag prediction",
+          "result": "Red",
+          "alternative": "Blue"
+        },
+        {
+          "instruction": "Find the chance a single draw avoids row two.",
+          "label": "Chance on one draw",
+          "result": "$2/3$",
+          "alternative": "$1/3$"
+        },
+        {
+          "instruction": "Require all three draws to avoid the row.",
+          "label": "Chance of complete omission",
+          "result": "$8/27$",
+          "alternative": "$2/3$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A three-draw bootstrap list is $(2,2,1)$. Row two is positive and row one negative. What is the positive share at the root?",
+        "choices": [
+          "$2/3$",
+          "$1/2$",
+          "$1/3$"
+        ],
+        "explanation": "Both copies of row two count when fitting this tree. There are two positive draws out of three."
+      },
+      {
+        "prompt": "All five fitted trees used row nine in training. What should the out-of-bag check record for that row?",
+        "choices": [
+          "No eligible prediction",
+          "Five votes",
+          "A correct prediction"
+        ],
+        "explanation": "There is no tree that learned without row nine. Record how many rows had usable checks instead of awarding a correct answer."
+      },
+      {
+        "prompt": "Two training rows are sampled twice with replacement. What is the chance that the first row is drawn at least once?",
+        "choices": [
+          "$3/4$",
+          "$1/2$",
+          "$1$"
+        ],
+        "explanation": "The only way to miss it is to draw the second row twice, with chance $1/4$. Subtract that from one."
+      }
+    ],
+    "review": {
+      "prompt": "A hundred trees all make the same wrong prediction on one record. What does majority voting do there?",
+      "choices": [
+        "Keeps that error",
+        "Removes the error",
+        "Creates a tie"
+      ],
+      "explanation": "All voters agree on the wrong label. More copies of the same error do not correct it."
+    },
+    "diagnostic": {
+      "prompt": "A list of ten independent draws with replacement has only six distinct rows. How many draws count when training its tree?",
+      "choices": [
+        "Ten",
+        "Six",
+        "Four"
+      ],
+      "explanation": "Each draw contributes one occurrence. Repeated entries change the fitted counts."
+    }
+  },
+  {
+    "id": "ml-uncertainty",
+    "title": "How strong is a paired result?",
+    "shortTitle": "Paired uncertainty",
+    "objective": "Compute an exact two-sided comparison from disagreements and distinguish the size of an observed gain from the evidence behind it.",
+    "prerequisites": [
+      "ml-group-time",
+      "ml-bagging"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "statsmodels · Exact McNemar test",
+      "url": "https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html"
+    },
+    "definitions": [
+      {
+        "term": "Paired comparison",
+        "meaning": "A paired comparison scores two fixed procedures on each of the same test items. A pair here contains the two correctness results for one item.",
+        "question": "What makes two test results a pair in this comparison?",
+        "answer": "They concern the same test item."
+      },
+      {
+        "term": "Discordant pair",
+        "meaning": "A discordant pair has exactly one correct prediction. Call this a disagreement about correctness. The correct procedure wins the pair.",
+        "question": "How many procedures are correct in a discordant pair?",
+        "answer": "One."
+      },
+      {
+        "term": "Null hypothesis",
+        "meaning": "A null hypothesis states the model we check against the results. Here each discordant pair is equally likely to favour either procedure, independently across items.",
+        "question": "Under the equal-chance null hypothesis, how likely is either procedure to win a discordant pair?",
+        "answer": "One half."
+      },
+      {
+        "term": "Two-sided p-value",
+        "meaning": "A win imbalance is the gap between the two win counts. The two-sided p-value here is the chance under the null hypothesis of an imbalance at least this large in either direction, given the number of disagreements.",
+        "question": "Which possible directions of imbalance enter a two-sided p-value?",
+        "answer": "Both directions."
+      }
+    ],
+    "introduction": "Two classifiers are tested on the same photographs. One wins by six correct predictions. Does it matter whether it won six cases and lost none, or won 53 and lost 47?",
+    "explanation": [
+      "Count four outcomes for each pair of models. Both may be right, both may be wrong, only A may be right or only B may be right. The first two groups contribute nothing to the difference in correct counts. Keep them in the total test size when computing the size of the gain.",
+      "Let $a$ and $b$ count wins by A and B, and let $n$ count all independent test items. B's gain in accuracy is $(b-a)/n$. For the evidence check, condition on the number of discordant pairs $m=a+b$. This means asking how unusual the split is if we already know how many items had exactly one correct prediction.",
+      "With independent, similarly sampled items under the equal-chance model, each sequence of $m$ winners is as likely as any other. There are $2^m$ sequences because each position allows A or B. Count each sequence whose larger win count is at least as large as the observed larger count. Divide by $2^m$. This is an exact two-sided McNemar test. With a tie every sequence qualifies. A sweep means one procedure wins all the discordant pairs.",
+      "Choose a cutoff before examining the test. For instance, flag a result when its p-value is at most $0.05$. A larger value leaves the evidence inconclusive under this rule. It cannot prove the classifiers equivalent. The p-value measures how unusual the data are under the model and gives no probability that the model itself is true. Do not treat repeated copies or overlapping validation fits as independent test items."
+    ],
+    "example": {
+      "prompt": "A final test contains 50 independent images. Two fixed classifiers both get 38 right and both miss six. B alone gets the remaining six right. Compare their accuracy and use an exact two-sided check at the preselected $0.05$ cutoff.",
+      "steps": [
+        "The six shared misses hurt both equally. All six remaining items favour B. The observed accuracy gain is $6/50=0.12$, or twelve percentage points.",
+        "Each of six positions has two possible winners. Multiplying gives $2^6=64$ sequences under the equal-chance model.",
+        "B can win all six, or A can win all six. No other sequence gives one side six wins.",
+        "The probability is $0.03125$, below $0.05$. This flags evidence against equal win chances on this test population. It does not guarantee a twelve-point benefit elsewhere."
+      ],
+      "trace": [
+        {
+          "instruction": "Count wins that change the difference in accuracy.",
+          "label": "A wins versus B wins",
+          "result": "Zero versus six",
+          "alternative": "Six versus twelve"
+        },
+        {
+          "instruction": "Condition on the six disagreements.",
+          "label": "Equally likely winner sequences under the null",
+          "result": "$64$",
+          "alternative": "$12$"
+        },
+        {
+          "instruction": "Count both directions as extreme as this sweep.",
+          "label": "Qualifying sequences",
+          "result": "Two",
+          "alternative": "One"
+        },
+        {
+          "instruction": "Divide the qualifying count by the full sequence count.",
+          "label": "Two-sided p-value",
+          "result": "$2/64$",
+          "alternative": "$6/50$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A wins five disagreements and B wins two on 60 test items. What accuracy gain does A show over B?",
+        "choices": [
+          "Five percentage points",
+          "Seven percentage points",
+          "Three percentage points"
+        ],
+        "explanation": "A gains three correct predictions in sixty cases. Divide by all sixty to get $0.05$. Seven is the number of discordant pairs."
+      },
+      {
+        "prompt": "Out of five disagreements one procedure wins all five. How many winner sequences count towards the exact two-sided p-value?",
+        "choices": [
+          "Two",
+          "One",
+          "Five"
+        ],
+        "explanation": "Both sweeps are equally extreme. There is one sequence for each, giving $2/32$ under the null."
+      },
+      {
+        "prompt": "Six independent disagreements give a five-to-one split. How many of the 64 possible winner sequences are at least this uneven?",
+        "choices": [
+          "Fourteen",
+          "Twelve",
+          "Seven"
+        ],
+        "explanation": "There are six positions for a lone loss and one way to sweep. Include both directions to get $2(6+1)=14$."
+      }
+    ],
+    "review": {
+      "prompt": "The same camera image appears ten times in a test. Why should its ten identical wins not be counted independently?",
+      "choices": [
+        "One image generated all ten results",
+        "Ten is an even number",
+        "Correct pairs always cancel"
+      ],
+      "explanation": "Copies share the outcome. Treating them as fresh evidence makes a chance imbalance look more surprising than it is."
+    },
+    "diagnostic": {
+      "prompt": "A prespecified two-sided test returns $0.18$ with cutoff $0.05$. Which conclusion fits?",
+      "choices": [
+        "The evidence does not meet the cutoff",
+        "The procedures are equally good",
+        "The null hypothesis has probability 18%"
+      ],
+      "explanation": "A large p-value can occur when few pairs disagree. It cannot establish equality or assign a probability to the hypothesis."
+    }
+  }
+]

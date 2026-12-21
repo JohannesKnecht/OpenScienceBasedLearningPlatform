@@ -20,7 +20,7 @@ class AIChallenges(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         bank = json.loads(BANK.read_text(encoding="utf-8"))
-        cls.ticket, cls.game, cls.search, cls.sky = bank["artificial-intelligence"]["challenges"]
+        cls.ticket, cls.game, cls.search, *cls.extensions, cls.sky = bank["artificial-intelligence"]["challenges"]
 
     def test_journey_with_and_without_pass_state(self):
         direct, first, last, early, late = amounts(self.ticket["task"])
