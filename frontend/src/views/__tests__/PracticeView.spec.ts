@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import PracticeView from '../PracticeView.vue'
 import { getAssessment } from '../../content'
-import { useLearningProgress } from '../../lib/progress'
+import { useLearningProgress, publicTestPlugin } from '../../__tests__/publicHarness'
 
 async function open() {
   const router = createRouter({
@@ -15,7 +15,7 @@ async function open() {
   })
   await router.push('/practice/programming-basics/assignment')
   await router.isReady()
-  return mount(PracticeView, { global: { plugins: [router] } })
+  return mount(PracticeView, { global: { plugins: [router, publicTestPlugin] } })
 }
 describe('unaided practice', () => {
   beforeEach(() => {

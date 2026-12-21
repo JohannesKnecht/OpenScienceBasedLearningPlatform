@@ -2,7 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import LessonGraphCanvas from '../components/LessonGraphCanvas.vue'
-import {
+import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
+
+const { catalog } = useLearningWorkspace()
+const {
   allCourses,
   getLesson,
   getLessonGraphPathLessonIds,
@@ -10,12 +13,10 @@ import {
   getOrderedCourseLessons,
   lessonGraphEdges,
   lessonGraphNodes,
-} from '../content'
-import { useLearningProgress } from '../lib/progress'
+} = catalog
 
 const route = useRoute()
-const { getLessonState, isLessonUnlocked, isTargetLesson, setTargetLesson, removeTargetLesson } =
-  useLearningProgress()
+const { getLessonState, isLessonUnlocked, isTargetLesson, setLearningGoal } = useLearningProgress()
 const courseId = ref('')
 const lessonId = ref('')
 const query = ref('')
@@ -80,12 +81,6 @@ const path = computed(() =>
     return lesson ? [lesson] : []
   }),
 )
-const nextPrerequisite = computed(() =>
-  path.value.find(
-    (lesson) =>
-      lesson.id !== lessonId.value && ['ready', 'learning'].includes(getLessonState(lesson.id)),
-  ),
-)
 function changeCourse(id: string): void {
   courseId.value = id
   if (focusIds.value && !focusIds.value.includes(lessonId.value)) lessonId.value = firstLesson()
@@ -112,8 +107,15 @@ function changeCourse(id: string): void {
         :aria-pressed="courseId === course.id"
         @click="changeCourse(course.id)"
       >
-        {{ course.id === 'programming-basics' ? 'Python' : 'Software' }}
+        {{ course.title }}
       </button>
+      <RouterLink
+        v-if="courseId && courseLessons.length"
+        class="ui-button"
+        to="/learn"
+        @click="setLearningGoal(courseLessons.map((lesson) => lesson.id))"
+        >Set course as goal</RouterLink
+      >
       <p class="sr-only" aria-live="polite">{{ filterSummary }}</p>
     </div>
 
@@ -151,29 +153,16 @@ function changeCourse(id: string): void {
           <p class="muted">{{ selected.summary }}</p>
         </div>
         <div class="path-actions">
-          <RouterLink
-            v-if="isLessonUnlocked(selected.id)"
-            class="ui-button primary"
-            :to="`/learn/${selected.id}`"
-            >Open lesson →</RouterLink
+          <RouterLink class="ui-button primary" to="/learn" @click="setLearningGoal([selected.id])"
+            >Set as goal</RouterLink
           >
           <RouterLink
-            v-else-if="nextPrerequisite"
-            class="ui-button primary"
-            :to="`/learn/${nextPrerequisite.id}`"
-            >Start prerequisite →</RouterLink
-          >
-          <button
             v-if="isTargetLesson(selected.id)"
             class="ui-button"
-            type="button"
-            @click="removeTargetLesson(selected.id)"
+            to="/learn"
+            @click="setLearningGoal([])"
+            >Clear goal</RouterLink
           >
-            Remove goal
-          </button>
-          <button v-else class="ui-button" type="button" @click="setTargetLesson(selected.id)">
-            Set as goal
-          </button>
         </div>
         <details class="path-detail" :key="selected.id" :open="!isLessonUnlocked(selected.id)">
           <summary>

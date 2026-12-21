@@ -55,13 +55,14 @@ export interface LearningPersistence {
 
 export function browserLearningPersistence(
   storage: () => Storage = () => window.localStorage,
+  key = STORAGE_KEY,
 ): LearningPersistence {
   let memory: LearningProgress | null = null
   return {
     load() {
       try {
         const source = storage()
-        const raw = source.getItem(STORAGE_KEY) ?? source.getItem(LEGACY_KEY)
+        const raw = source.getItem(key) ?? (key === STORAGE_KEY ? source.getItem(LEGACY_KEY) : null)
         return raw ? (JSON.parse(raw) as Partial<LearningProgress>) : memory
       } catch {
         return memory
@@ -70,7 +71,7 @@ export function browserLearningPersistence(
     save(snapshot) {
       memory = snapshot
       try {
-        storage().setItem(STORAGE_KEY, JSON.stringify(snapshot))
+        storage().setItem(key, JSON.stringify(snapshot))
       } catch {
         /* local browser storage may be unavailable */
       }
@@ -287,16 +288,16 @@ export function createLearningProgress(
       : Math.round((targetPathCompletedLessonCount.value / targetPathTotalLessonCount.value) * 100),
   )
 
-  const dueReviewSkillIds = computed(() => {
-    const now = Date.now()
-
+  function reviewsDueAt(now: number): string[] {
     return allSkills
       .filter((skill) => {
         const record = getSkillProgressRecord(skill.id)
         return record.reviewDueAt !== null && new Date(record.reviewDueAt).getTime() <= now
       })
       .map((skill) => skill.id)
-  })
+  }
+
+  const dueReviewSkillIds = computed(() => reviewsDueAt(Date.now()))
 
   const dueReviewAssessments = computed(() =>
     dueReviewSkillIds.value.map((skillId) => getReviewAssessmentForSkill(skillId)).filter(Boolean),
@@ -394,6 +395,11 @@ export function createLearningProgress(
     }
 
     progressState.targetLessonIds.push(lessonId)
+    persist()
+  }
+
+  function setLearningGoal(lessonIds: readonly string[]): void {
+    progressState.targetLessonIds = [...new Set(lessonIds.filter((id) => getLesson(id)))]
     persist()
   }
 
@@ -561,10 +567,12 @@ export function createLearningProgress(
     completedLessonCount,
     masteredSkillCount,
     dueReviewSkillIds,
+    reviewsDueAt,
     dueReviewAssessments,
     continueLesson,
     nextRecommendedAction,
     setTargetLesson,
+    setLearningGoal,
     removeTargetLesson,
     clearTargetLessons,
     isTargetLesson,

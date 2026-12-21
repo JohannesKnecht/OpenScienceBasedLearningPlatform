@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { allLessons, getAssessment } from '../../content'
-import { useLearningProgress } from '../progress'
+import { useLearningProgress } from '../../__tests__/publicHarness'
 
 function proof(id: string) {
   const bank = getAssessment(`${id}-check`)!
@@ -83,7 +83,7 @@ describe('useLearningProgress', () => {
     p.skipDiagnostic()
     p.completeAssessment('assignment-check', proof('assignment'))
     vi.resetModules()
-    const { useLearningProgress: reloadProgress } = await import('../progress')
+    const { useLearningProgress: reloadProgress } = await import('../../__tests__/publicHarness')
     const restored = reloadProgress()
     expect(restored.isSkillMastered('assignment')).toBe(true)
     expect(restored.progressState.targetLessonIds).toEqual(['functions'])

@@ -1,14 +1,36 @@
 import { describe, expect, it } from 'vitest'
 import {
-  chooseFlashcards,
-  flashcards,
+  chooseFlashcards as choose,
   flashcardStorageKey,
   goodFlashcardInterval,
-  rateFlashcard,
-  readFlashcardSchedule,
+  rateFlashcard as rate,
+  readFlashcardSchedule as read,
   retryDelayMs,
   writeFlashcardSchedule,
-} from '../flashcards'
+  type CardFilter,
+  type CardRating,
+  type FlashcardSchedule,
+  type Flashcard,
+} from '../flashcardEngine'
+import { flashcards } from '../flashcards'
+
+const chooseFlashcards = (
+  state: FlashcardSchedule,
+  filter: CardFilter,
+  now: number,
+  options = { cards: flashcards, isSkillMastered: () => true } as {
+    cards: Flashcard[]
+    isSkillMastered?: () => boolean
+  },
+) => choose(state, filter, now, options)
+const rateFlashcard = (
+  state: FlashcardSchedule,
+  id: string,
+  rating: CardRating,
+  now: number,
+  cards = flashcards,
+) => rate(state, id, rating, now, cards)
+const readFlashcardSchedule = (storage: Pick<Storage, 'getItem'>) => read(storage, flashcards)
 
 const day = 86_400_000
 

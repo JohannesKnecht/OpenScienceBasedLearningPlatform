@@ -1,0 +1,114 @@
+<script setup lang="ts">
+import { nextTick, ref } from 'vue'
+import type { CardKind, CardRating, Flashcard } from '../lib/flashcardEngine'
+
+defineProps<{ card: Flashcard; goodDays: number }>()
+const emit = defineEmits<{ rated: [rating: CardRating] }>()
+const labels: Record<CardKind, string> = {
+  translation: 'Translation',
+  definition: 'Definition',
+  theorem: 'Theorem',
+}
+const revealed = ref(false)
+const answer = ref<HTMLElement>()
+const rated = ref(false)
+
+function rate(rating: CardRating) {
+  if (rated.value || !revealed.value) return
+  rated.value = true
+  emit('rated', rating)
+}
+async function reveal() {
+  revealed.value = true
+  await nextTick()
+  answer.value?.focus()
+}
+</script>
+
+<template>
+  <section class="panel study-card flashcard" aria-label="Current flashcard">
+    <div>
+      <p class="eyebrow">{{ labels[card.kind] }}</p>
+      <h2 class="card-prompt">{{ card.front }}</h2>
+    </div>
+    <button v-if="!revealed" type="button" class="ui-button primary reveal-button" @click="reveal">
+      Reveal answer
+    </button>
+    <template v-else>
+      <div class="card-back">
+        <h3 ref="answer" tabindex="-1">Answer</h3>
+        <p>{{ card.back }}</p>
+        <a :href="card.source.url" rel="noopener noreferrer" target="_blank">{{
+          card.source.label
+        }}</a>
+      </div>
+      <div class="rating-buttons">
+        <button type="button" class="ui-button" @click="rate('again')" :disabled="rated">
+          <strong>Again</strong><span>Missed it · about 1 min</span>
+        </button>
+        <button type="button" class="ui-button primary" @click="rate('good')" :disabled="rated">
+          <strong>Good</strong
+          ><span>Recalled it · {{ goodDays }} {{ goodDays === 1 ? 'day' : 'days' }}</span>
+        </button>
+      </div>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.flashcard {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.study-card {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3.5vw, 2rem);
+}
+.card-prompt {
+  margin: 0.35rem 0 0;
+  line-height: 1.3;
+}
+.card-back {
+  padding: 1rem;
+  border: 1px solid #a7bba9;
+  border-radius: 0.65rem;
+  background: #edf4ed;
+  color: #233d2f;
+}
+.card-back > :first-child {
+  margin-top: 0;
+}
+.card-back p {
+  margin-bottom: 0.65rem;
+}
+.card-back a {
+  color: #284f3b;
+  overflow-wrap: anywhere;
+}
+.reveal-button {
+  width: fit-content;
+}
+.rating-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.rating-buttons button {
+  flex-direction: column;
+  min-height: 4.5rem;
+  gap: 0.2rem;
+}
+.rating-buttons span {
+  font-size: 0.8rem;
+}
+.caught-up h2,
+.caught-up p {
+  margin: 0;
+}
+@media (max-width: 340px) {
+  .rating-buttons {
+    grid-template-columns: 1fr;
+  }
+}
+</style>

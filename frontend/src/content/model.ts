@@ -102,6 +102,7 @@ export interface Lesson {
   metadata: {
     author: string
     status: string
+    project?: { label: string; url: string }
     source?: { label: string; url: string }
   }
 }

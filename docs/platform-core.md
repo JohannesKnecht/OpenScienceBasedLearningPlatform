@@ -1,40 +1,84 @@
-# OSBLP is the upstream platform
+# Use OSBLP as a dependency, not as a fork
 
-The browser site is the public OSBLP application. It runs the same reusable
-platform code a downstream application can embed. Public courses are not
-required to create a learning engine.
+OSBLP owns the guided workspace, lesson and card scheduling, the knowledge graph,
+the curriculum compiler and the content-quality gates. An external deployment
+owns **content, branding, learners and storage**. None of those need an OSBLP
+source change. The public website uses the same workspace API; Python courses
+and experimental card decks are not included in the JavaScript framework package.
 
-- **Lessons:** a Knowledge Point, a worked example, independent practice,
-  completion evidence and retrieval reviews. The curriculum catalog and
-  learning engine accept their inputs from the host application.
-- **Flashcards:** translations, definitions and theorems use short prompts,
-  intentional recall, reveal and self-ratings. Their independent review
-  schedule never unlocks a lesson by itself.
-- **Prerequisites and content quality:** the Python core checks graph closure,
-  cycles, dangling/redundant edges, source reference format, original
-  content structure and independent practice, placement and review prompts.
-  NLP/notation candidates and human pedagogical approval are separate;
-  structural checks are not a semantic certification.
+## Run an external workspace
 
-## Downstream contracts
+1. Download the matching workspace tarball and Python wheel from [OSBLP releases](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases).
+   Pin exact file versions in your deployment. Do not copy source modules.
+2. Put your own manifest, lesson banks and card banks in your own repository.
+   [The school example](../examples/school) illustrates a completely independent course.
+3. Build your curriculum during CI. This checks prerequisites across courses and
+   the structure of the original teaching records before generating browser JSON.
 
-| Layer | OSBLP owns | A downstream application supplies |
-| --- | --- | --- |
-| Learning | `frontend/src/content/catalog.ts` and `frontend/src/lib/learningEngine.ts` | A validated curriculum, a learner-specific persistence adapter and optional rendering |
-| Flashcards | the card-bank schema, recall view, local schedule, Anki export utilities | Authored decks and storage; Anki may exclusively own the review history |
-| Authoring | `osblp.content`, `osblp.graph`, `osblp.audit` | Source citations, terminology configuration, language model and human review |
+```sh
+python -m pip install ./osblp_core-0.2.0-py3-none-any.whl
+python -m osblp.curriculum content/workspace.json --out curriculum.json
+npm install ./osblp-workspace-0.1.0.tgz
+```
 
-`createLearningProgress(catalog, persistence)` reads and writes local snapshots
-through a host adapter. It does not authenticate, sync or claim that a server
-committed a write. A private application must keep its own account restrictions,
-durable history, authorization, write receipts and canonical scheduler semantics.
-Do not convert its existing learner state into a public browser snapshot.
+```ts
+import {
+  browserFlashcardPersistence,
+  browserLearningPersistence,
+  createLearningApp,
+  type CurriculumDocument,
+  type Flashcard,
+} from '@osblp/workspace'
+import '@osblp/workspace/workspace.css'
+import curriculum from './curriculum.json'
+import bank from './content/flashcards.json'
 
-Use `python/vendor.py <destination> cards|audit|all` from an exact reviewed
-Git commit for offline vendoring. `--verify` compares local bytes with that
-snapshot's pin. The Markdown Anki exporter keeps the existing UUIDv4 note
-identities; the JSON bank exporter is for new decks, not a way to rewrite an
-existing deck's notes or intervals.
+const cards = bank.cards as Flashcard[]
+const { app } = createLearningApp({
+  curriculum: curriculum as CurriculumDocument,
+  learning: browserLearningPersistence(() => localStorage, 'north-school.lessons.v1'),
+  flashcards: {
+    cards,
+    persistence: browserFlashcardPersistence(cards, 'north-school.cards.v1'),
+  },
+  branding: { shortName: 'North School' },
+})
+app.mount('#app')
+```
 
-No private courses, data or credentials belong in the public repositories or
-release artifacts.
+This is a full-page Vue workspace, with Vue and Vue Router as peer dependencies.
+Node 24 builds it; the static app can be hosted on its own domain or path with
+hash routing. An integrator can also use the exported catalog, scheduler and
+card helpers headlessly. CSS is a separate import. A host that omits the
+`flashcards` option still runs lessons and retrieval reviews; it can keep its
+card reviews entirely in Anki.
+
+## Private deployments and schools
+
+- **Your application provides a learner-scoped adapter.** Hydrate the selected
+  learner's cache before mounting. Unmount and create a fresh workspace on
+  account changes. Never reuse a browser storage key across tenants or learners.
+- **Snapshot operations are not server receipts.** If adapters enqueue changes,
+  the host owns conflict resolution, receipts, versioning and retries. Do not
+  copy or reinterpret existing FSRS history as OSBLP's simple browser schedule.
+- **Anki uses the Python authoring/export package**, not the JavaScript UI. Use
+  a stable deck UUID for a new JSON bank; keep existing Markdown note IDs and
+  review history unchanged. Legacy reviewed source snapshots remain supported
+  for offline installations but are not the preferred integration.
+- **Schools can deploy their own subjects** without OSBLP's sample curriculum or
+  a vendor database. This package is not a school LMS: class rosters, staff
+  permissions, student accounts, administration and reporting need a host
+  integration. Do not publish private courses or learner records into a public
+  static bundle. Browser questions contain their answer keys; use a different
+  assessment service for high-stakes grading.
+
+Validation checks graph closure, cycles, missing and redundant prerequisites,
+required lesson structure, practice variation and separate review prompts,
+card kinds and source URL format. It does not certify the factual correctness
+or teaching quality of a lesson; a knowledgeable author still needs to review it.
+
+Package releases start at 0.x. Release assets are immutable by convention:
+bump the workspace package version for a new paired release and update its
+Python version independently when the Python API changes. The CI consumer test
+unpacks the actual workspace package into a different directory and provides a
+different curriculum, with deliberately separate learner adapters.

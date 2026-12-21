@@ -2,14 +2,16 @@
 import { computed, watchEffect } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import StudyText from '../components/StudyText.vue'
-import {
+import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
+
+const { catalog } = useLearningWorkspace()
+const {
   getCourse,
   getLesson,
   getLessonGraphPathLessonIds,
   getLessonModule,
   getLessonPrerequisites,
-} from '../content'
-import { useLearningProgress } from '../lib/progress'
+} = catalog
 
 const route = useRoute()
 const router = useRouter()
@@ -66,7 +68,7 @@ watchEffect(() => {
       <section v-if="lesson.sections[0]" class="panel study-card">
         <p class="eyebrow">{{ lesson.sections[0].title }}</p>
         <p class="objective"><strong>Goal:</strong> {{ lesson.objective }}</p>
-        <p v-for="(paragraph, index) in lesson.sections[0].body" :key="index">
+        <p v-for="(paragraph, index) in lesson.sections[0]?.body ?? []" :key="index">
           <StudyText :text="paragraph" />
         </p>
       </section>
@@ -78,7 +80,7 @@ watchEffect(() => {
             <dd><StudyText :text="definition.meaning" /></dd>
           </div>
         </dl>
-        <p v-for="(paragraph, index) in lesson.sections[1].body" :key="index">
+        <p v-for="(paragraph, index) in lesson.sections[1]?.body ?? []" :key="index">
           <StudyText :text="paragraph" />
         </p>
       </section>
@@ -97,12 +99,12 @@ watchEffect(() => {
         >Start practice →</RouterLink
       >
       <a
-        v-if="lesson.id === 'capstone-python'"
+        v-if="lesson.metadata.project"
         class="ui-button study-action"
-        href="https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/tree/main/examples/task-log"
+        :href="lesson.metadata.project.url"
         target="_blank"
         rel="noopener noreferrer"
-        >Open the project brief and reference code ↗</a
+        >{{ lesson.metadata.project.label }} ↗</a
       >
       <details v-if="lesson.metadata.source" class="study-details">
         <summary>Source &amp; background</summary>

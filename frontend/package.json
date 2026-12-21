@@ -1,7 +1,6 @@
 {
-  "name": "osblp-frontend",
-  "version": "0.0.0",
-  "private": true,
+  "name": "@osblp/workspace",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,11 +16,9 @@
     "lint:eslint": "eslint . --fix --cache",
     "format": "prettier --write --experimental-cli src/",
     "check": "run-s content:check build test:unit:run",
-    "content:check": "python3 ../scripts/build-curriculum.py --check"
-  },
-  "dependencies": {
-    "vue": "^3.5.39",
-    "vue-router": "^5.1.0"
+    "content:check": "python3 ../scripts/build-curriculum.py --check",
+    "build:framework": "vite build --config vite.framework.config.ts && vue-tsc --project tsconfig.framework.json",
+    "test:consumer": "node scripts/test-consumer.mjs"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.4",
@@ -44,9 +41,34 @@
     "typescript": "6.0.3",
     "vite": "^8.4.5",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.3.7"
+    "vue-tsc": "^3.3.7",
+    "vue": "^3.5.39",
+    "vue-router": "^5.1.0"
   },
   "engines": {
     "node": "^24.0.0"
+  },
+  "description": "Reusable OSBLP learning workspace and scheduling engine",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform.git",
+    "directory": "frontend"
+  },
+  "files": [
+    "dist-framework/"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist-framework/types/framework.d.ts",
+      "import": "./dist-framework/framework.js"
+    },
+    "./workspace.css": "./dist-framework/workspace.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "vue": "^3.5.39",
+    "vue-router": "^5.1.0"
   }
 }

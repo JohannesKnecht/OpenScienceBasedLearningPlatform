@@ -1,117 +1,168 @@
-import { describe, it, expect, beforeEach } from 'vitest'
-import { mount, flushPromises } from '@vue/test-utils'
-import { createRouter, createMemoryHistory } from 'vue-router'
-import App from '../App.vue'
-import { useLearningProgress } from '../lib/progress'
-import { getAssessment, getLesson } from '../content'
-import DiagnosticView from '../views/DiagnosticView.vue'
-import GraphView from '../views/GraphView.vue'
-import LearnOverviewView from '../views/LearnOverviewView.vue'
-import LessonView from '../views/LessonView.vue'
-import PracticeView from '../views/PracticeView.vue'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises } from '@vue/test-utils'
+import { createMemoryHistory } from 'vue-router'
+import { createLearningApp } from '../workspaceApp'
+import { publicOptions } from '../public/options'
+import type { AssessmentItem, CurriculumDocument } from '../content/model'
+import type { LearningProgress } from '../lib/learningEngine'
+import type { FlashcardSchedule } from '../lib/flashcardEngine'
 
-async function open(path: string) {
-  const router = createRouter({
-    history: createMemoryHistory(),
-    routes: [
-      { path: '/', redirect: '/learn' },
-      { path: '/learn', name: 'learn', component: LearnOverviewView },
-      { path: '/graph', name: 'graph', component: GraphView },
-      { path: '/diagnostic', name: 'diagnostic', component: DiagnosticView },
-      { path: '/learn/:lessonSlug', name: 'lesson', component: LessonView },
-      { path: '/practice/:lessonSlug', name: 'practice', component: PracticeView },
-    ],
-  })
+const cleanups: (() => void)[] = []
+afterEach(() => {
+  cleanups.splice(0).forEach((fn) => fn())
+  vi.restoreAllMocks()
+})
+const settle = async () => {
+  await flushPromises()
+  await vi.dynamicImportSettled()
+  await flushPromises()
+}
+async function open(path: string, curriculum: CurriculumDocument = publicOptions.curriculum) {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+  const el = document.createElement('div')
+  document.body.append(el)
+  let lessons: LearningProgress | null = null
+  let cards: FlashcardSchedule = {}
+  const { app, router, workspace } = createLearningApp(
+    {
+      ...publicOptions,
+      curriculum,
+      learning: {
+        load: () => lessons,
+        save: (snapshot) => {
+          lessons = snapshot
+        },
+      },
+      flashcards: {
+        cards: publicOptions.flashcards!.cards,
+        persistence: {
+          load: () => cards,
+          save: (snapshot) => {
+            cards = snapshot
+            return true
+          },
+        },
+      },
+    },
+    createMemoryHistory(),
+  )
   await router.push(path)
   await router.isReady()
-  return { wrapper: mount(App, { global: { plugins: [router] } }), router }
+  app.mount(el)
+  cleanups.push(() => {
+    app.unmount()
+    el.remove()
+  })
+  const click = async (label: string) => {
+    const link = [...el.querySelectorAll<HTMLElement>('button, a')].find((item) =>
+      item.textContent?.trim().startsWith(label),
+    )
+    expect(link, label).toBeDefined()
+    link!.click()
+    await settle()
+  }
+  async function answer(value: string) {
+    const option = [...el.querySelectorAll<HTMLInputElement>('input[type=radio]')].find(
+      (input) => input.value === value,
+    )
+    expect(option, value).toBeDefined()
+    option!.click()
+    await settle()
+    await click('Check answer')
+  }
+  return {
+    el,
+    router,
+    workspace,
+    click,
+    answer,
+    lessonSnapshot: () => lessons,
+    cardSnapshot: () => cards,
+  }
 }
 
-describe('learning workspace', () => {
-  beforeEach(() => {
-    window.localStorage.clear()
-    useLearningProgress().resetProgress()
+function correct(item: AssessmentItem) {
+  if (item.type !== 'multiple-choice') throw new Error('test expects selectable answers')
+  return item.correctAnswer
+}
+
+describe('guided learning', () => {
+  it('starts on demand, walks through a lesson and practice, then serves a translation automatically', async () => {
+    const { el, router, workspace, click, answer, cardSnapshot } = await open('/')
+    expect(el.textContent).toContain('Start Learning Session')
+    expect(el.querySelector('.assessment-runner')).toBeNull()
+    expect(el.querySelector('nav[aria-label="Study modes"]')).toBeNull()
+    expect(el.textContent).not.toContain('Choose a study mode')
+    await click('Start Learning Session')
+    expect(el.textContent).toContain('Step 1 of 5')
+    expect(el.textContent).toContain('Python reads the old value first')
+    await answer('5')
+    expect(workspace.progress.isSkillMastered('assignment')).toBe(false)
+    await click('Continue the lesson')
+    expect(el.textContent).toContain('Worked example')
+    await click('Start practice')
+    expect(router.currentRoute.value.path).toBe('/practice/assignment')
+    const bank = workspace.catalog.getAssessment('assignment-check')!
+    await answer(correct(bank.items[0]!))
+    await click('Next question')
+    await answer(correct(bank.items[1]!))
+    await click('Continue learning')
+    expect(el.textContent).toContain('Step 2 of 5')
+    expect(el.textContent).toContain('Translate “assignment”')
+    expect(el.textContent).not.toContain('Zuweisung')
+    await click('Reveal answer')
+    expect(el.textContent).toContain('Zuweisung')
+    await click('Good')
+    expect(cardSnapshot()['en-de-assignment']?.streak).toBe(1)
+    expect(el.textContent).toContain('Step 3 of 5')
+    expect(router.currentRoute.value.path).toBe('/learn/expressions')
   })
 
-  it('starts on a programming warm-up without counting it as mastery', async () => {
-    const { wrapper, router } = await open('/')
-    expect(router.currentRoute.value.path).toBe('/learn')
-    expect(
-      wrapper
-        .get('nav[aria-label="Primary navigation"]')
-        .findAll('a')
-        .map((link) => link.get('span:last-child').text()),
-    ).toEqual(['Learn', 'Graph'])
-    expect(wrapper.text()).toContain('Python reads the old value first')
-    expect(wrapper.text()).toContain('seats = 3')
-    await wrapper.get('input[value="5"]').setValue(true)
-    await wrapper.get('.assessment-runner__button').trigger('click')
-    expect(wrapper.text()).toContain('Correct!')
-    expect(useLearningProgress().isSkillMastered('assignment')).toBe(false)
-    expect(wrapper.get('.quick-continue').attributes('href')).toBe('/learn/assignment')
-    wrapper.unmount()
-  })
-
-  it('does not award mastery for a wrong answer', async () => {
-    const { wrapper } = await open('/learn')
-    await wrapper.get('input[value="3"]').setValue(true)
-    await wrapper.get('.assessment-runner__button').trigger('click')
-    expect(wrapper.text()).toContain('Not quite')
-    expect(useLearningProgress().isSkillMastered('assignment')).toBe(false)
-    wrapper.unmount()
-  })
-
-  it('shows linked nodes by default and lets a learner choose a goal from the graph', async () => {
-    const { wrapper } = await open('/graph?course=software-basics')
-    expect(wrapper.findAll('.map-arrows > path').length).toBeGreaterThan(0)
-    const testNode = wrapper
-      .findAll('.graph-node')
-      .find((node) => node.attributes('data-lesson-id') === 'unit-tests')
-    expect(testNode).toBeDefined()
-    await testNode?.trigger('click')
-    expect(wrapper.get('#selected-lesson').text()).toBe(getLesson('unit-tests')?.title)
-    expect(wrapper.text()).toContain('Start prerequisite')
-    expect(wrapper.findAll('.map-arrows > path.on-path').length).toBeGreaterThan(0)
-    const goal = wrapper.findAll('button').find((button) => button.text() === 'Set as goal')
-    await goal?.trigger('click')
-    expect(wrapper.text()).toContain('Remove goal')
-    wrapper.unmount()
-  })
-
-  it('checks a due review directly in Learn without changing route', async () => {
-    const progress = useLearningProgress()
-    progress.completeAssessment('assignment-check', {
+  it('offers an overdue review as the next exercise, not on a separate page', async () => {
+    const { el, workspace, click, answer, router } = await open('/learn')
+    const bank = workspace.catalog.getAssessment('assignment-check')!
+    workspace.progress.completeAssessment(bank.id, {
       passed: true,
       correctCount: 2,
       totalCount: 2,
-      itemResults: getAssessment('assignment-check')!
-        .items.slice(0, 2)
+      itemResults: bank.items
+        .slice(0, 2)
         .map((item) => ({ itemId: item.id, skillId: item.skillId, correct: true })),
     })
-    progress.progressState.skillProgress.assignment!.reviewDueAt = '2020-01-01T00:00:00.000Z'
-    const { wrapper, router } = await open('/learn')
-    const review = wrapper.get('.inline-review')
-    expect(review.text()).toContain('Spaced review')
-    await review.get('input[value="4"]').setValue(true)
-    await review.get('.assessment-runner__button').trigger('click')
-    expect(review.text()).toContain('Correct!')
+    workspace.progress.progressState.skillProgress.assignment!.reviewDueAt =
+      '2020-01-01T00:00:00.000Z'
+    expect(el.querySelector('.inline-review')).toBeNull()
+    await click('Start Learning Session')
+    expect(el.querySelector('.inline-review')).not.toBeNull()
+    const question = workspace.catalog.getReviewAssessmentForSkill('assignment')!.items[0]!
+    await answer(correct(question))
+    await click('Continue')
+    expect(el.querySelector('.inline-review')).toBeNull()
+    expect(el.textContent).toContain('Translate “assignment”')
     expect(router.currentRoute.value.path).toBe('/learn')
-    expect(progress.dueReviewSkillIds.value).not.toContain('assignment')
-    await review.get('.review-actions button').trigger('click')
-    expect(wrapper.find('.inline-review').exists()).toBe(false)
-    expect(wrapper.text()).toContain('Evaluate numeric expressions')
-    wrapper.unmount()
   })
 
-  it('keeps individual lessons and optional placement independently accessible', async () => {
-    const { wrapper, router } = await open('/learn/assignment')
-    expect(wrapper.text()).toContain('Worked example')
-    await router.push('/practice/assignment')
-    await flushPromises()
-    expect(wrapper.text()).toContain('Unaided practice')
+  it('selects content as a goal from the shared graph and does not jump into a lesson', async () => {
+    const { el, workspace, router, click } = await open('/graph?course=software-basics')
+    expect(el.querySelectorAll('.map-arrows > path').length).toBeGreaterThan(0)
+    el.querySelector<HTMLButtonElement>('[data-lesson-id="unit-tests"]')!.click()
+    await settle()
+    expect(el.querySelector('#selected-lesson')?.textContent).toBe(
+      workspace.catalog.getLesson('unit-tests')!.title,
+    )
+    await click('Set as goal')
+    expect(router.currentRoute.value.path).toBe('/learn')
+    expect(workspace.progress.targetLessonIds.value).toEqual(['unit-tests'])
+    expect(el.textContent).toContain('Start Learning Session')
+  })
+
+  it('keeps old links usable without exposing a flashcard or lesson picker', async () => {
+    const { router } = await open('/learn/assignment')
+    expect(router.currentRoute.value.path).toBe('/graph')
+    expect(router.currentRoute.value.query.lesson).toBe('assignment')
+    await router.push('/learn/cards')
+    expect(router.currentRoute.value.path).toBe('/learn')
     await router.push('/diagnostic')
-    await flushPromises()
-    expect(wrapper.text()).toContain('Entry diagnostic')
-    wrapper.unmount()
+    expect(router.currentRoute.value.path).toBe('/learn')
   })
 })

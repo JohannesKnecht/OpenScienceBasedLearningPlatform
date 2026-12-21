@@ -1,152 +1,110 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AcademyShell from '../components/AcademyShell.vue'
 import AssessmentRunner from '../components/AssessmentRunner.vue'
+import FlashcardPrompt from '../components/FlashcardPrompt.vue'
 import InlineReview from '../components/InlineReview.vue'
-import type { AssessmentRunResult } from '../content/model'
-import {
-  allCourses,
-  allSkills,
-  curriculum,
-  getLesson,
-  getOrderedCourseLessons,
-  getSkill,
-} from '../content'
-import { useLearningProgress } from '../lib/progress'
+import { goodFlashcardInterval, rateFlashcard, type CardRating } from '../lib/flashcardEngine'
+import { selectStudyStep, type StudyStep } from '../lib/studySession'
+import { useLearningWorkspace } from '../lib/workspace'
 
-const {
-  dueReviewSkillIds,
-  nextRecommendedAction,
-  targetLessons,
-  targetPathLessons,
-  targetPathCompletedLessonCount,
-  targetPathTotalLessonCount,
-  masteredSkillCount,
-  getLessonState,
-  removeTargetLesson,
-  resetProgress,
-  skipDiagnostic,
-  progressState,
-} = useLearningProgress()
+const workspace = useLearningWorkspace()
+const { catalog, deck, progress, warmupIntro, progressDescription, allowReset, session } = workspace
 const route = useRoute()
-const reviewSelection = ref<string | null>(null)
-const reviewsHidden = ref(false)
-const reviewRegion = ref<HTMLElement>()
-const reviewSkillId = computed(() =>
-  reviewsHidden.value ? null : (reviewSelection.value ?? dueReviewSkillIds.value[0] ?? null),
-)
-watch(
-  () => route.query.review,
-  (id) => {
-    if (typeof id === 'string' && dueReviewSkillIds.value.includes(id)) reviewSelection.value = id
-  },
-  { immediate: true },
-)
-watch(
-  reviewSkillId,
-  (id) => {
-    if (id && !reviewSelection.value) reviewSelection.value = id
-  },
-  { immediate: true },
-)
-
-async function openReview(id?: string): Promise<void> {
-  reviewSelection.value = id ?? dueReviewSkillIds.value[0] ?? null
-  reviewsHidden.value = false
-  await nextTick()
-  reviewRegion.value?.focus()
-}
-function nextReview(): void {
-  reviewSelection.value = dueReviewSkillIds.value[0] ?? null
-  reviewsHidden.value = false
-}
-function hideReviews(): void {
-  reviewsHidden.value = true
-  reviewSelection.value = null
-}
-
+const router = useRouter()
+const schedule = shallowRef(deck?.persistence.load() ?? {})
+const step = shallowRef<StudyStep>()
+const currentHeading = ref<HTMLElement>()
+const warmupChecked = ref(false)
+const saveFailed = ref(false)
 const confirmReset = ref(false)
-const quickResult = ref<AssessmentRunResult | null>(null)
-const firstLesson = getLesson('assignment')
-const quickAssessment = curriculum.warmup
-  ? {
-      id: 'public-warmup',
-      type: 'lesson-check' as const,
-      title: 'Warm-up',
-      description: 'Try one question without creating an account.',
-      skillIds: ['assignment'],
-      items: [curriculum.warmup],
-      passRule: { minCorrect: 1 },
-      metadata: { difficulty: 1, calculatorAllowed: false },
-    }
-  : null
-const showQuickStart = computed(
-  () =>
-    quickResult.value ||
-    (!progressState.lastLessonId &&
-      masteredSkillCount.value === 0 &&
-      !dueReviewSkillIds.value.length &&
-      !targetLessons.value.length),
-)
+let advancing = false
 
-function checkQuickStart(result: AssessmentRunResult): void {
-  quickResult.value = result
-}
-
-const courses = computed(() =>
-  allCourses.map((course) => {
-    const lessons = getOrderedCourseLessons(course.id)
-    return {
-      ...course,
-      total: lessons.length,
-      mastered: lessons.filter((lesson) => getLessonState(lesson.id) === 'mastered').length,
-    }
-  }),
-)
-const next = computed(() => {
-  const action = nextRecommendedAction.value
-  const isReady = (id: string) => ['ready', 'learning'].includes(getLessonState(id))
-  const lesson =
-    action.type === 'diagnostic'
-      ? targetPathLessons.value.find((item) => isReady(item.id))
-      : action.type === 'review' && targetLessons.value.length
-        ? targetPathLessons.value.find((item) => isReady(item.id))
-        : action.type === 'target' || action.type === 'review'
-          ? allCourses
-              .flatMap((course) => getOrderedCourseLessons(course.id))
-              .find((item) => isReady(item.id))
-          : undefined
-  if (lesson)
-    return {
-      title: lesson.title,
-      description: lesson.summary,
-      route: `/learn/${lesson.id}`,
-      label: masteredSkillCount.value ? 'Continue learning' : 'Start lesson',
-      skipPlacement: action.type === 'diagnostic',
-    }
-  if (action.type === 'review')
-    return {
-      title: 'Choose a new goal',
-      description: 'Find the next skill in the graph.',
-      route: '/graph',
-      label: 'Open graph',
-      skipPlacement: false,
-    }
-  const labels = {
-    target: 'Explore lessons',
-    diagnostic: 'Check my starting point',
-    lesson: 'Open lesson',
-    complete: 'Explore the graph',
+const scope = computed(() => {
+  const targets = progress.targetLessons.value
+  if (targets.length === 0) return 'All available topics'
+  const ids = new Set(targets.map((lesson) => lesson.id))
+  for (const course of catalog.allCourses) {
+    const lessons = catalog.getOrderedCourseLessons(course.id)
+    if (lessons.length === ids.size && lessons.every((lesson) => ids.has(lesson.id)))
+      return course.title
   }
-  return { ...action, label: labels[action.type], skipPlacement: false }
+  return targets.length === 1 ? targets[0]!.title : `${targets.length} selected topics`
+})
+const warmupAssessment = computed(() => {
+  const item = catalog.curriculum.warmup
+  return item
+    ? {
+        id: 'workspace-warmup',
+        type: 'lesson-check' as const,
+        title: 'Warm-up',
+        description: 'Try one question before opening the lesson.',
+        skillIds: [item.skillId],
+        items: [item],
+        passRule: { minCorrect: 1 },
+        metadata: { difficulty: 1, calculatorAllowed: false },
+      }
+    : null
 })
 
-function reset(): void {
-  resetProgress()
-  quickResult.value = null
-  reviewSelection.value = null
-  reviewsHidden.value = false
+async function advance() {
+  if (advancing) return
+  advancing = true
+  try {
+    session.start()
+    warmupChecked.value = false
+    const next: StudyStep =
+      session.state.completed >= session.limit
+        ? { kind: 'done' }
+        : selectStudyStep(workspace, schedule.value, Date.now(), session.state.introducedCard)
+    step.value = next
+    if (next.kind === 'done') session.select('Session complete')
+    if (next.kind === 'review') session.select('Review')
+    if (next.kind === 'card')
+      session.select(next.card.kind === 'translation' ? 'Translation' : 'Flashcard')
+    if (next.kind === 'lesson') session.select(next.warmup ? 'Warm-up' : 'Lesson', next.lesson.id)
+    if (next.kind === 'lesson' && !next.warmup) {
+      await router.replace({ name: 'lesson', params: { lessonSlug: next.lesson.id } })
+      return
+    }
+    await nextTick()
+    currentHeading.value?.focus()
+  } finally {
+    advancing = false
+  }
+}
+
+function grade(rating: CardRating) {
+  const active = step.value
+  if (advancing || !deck || active?.kind !== 'card') return
+  schedule.value = rateFlashcard(schedule.value, active.card.id, rating, Date.now(), deck.cards)
+  saveFailed.value = !deck.persistence.save(schedule.value)
+  session.complete(active.newCard)
+  void advance()
+}
+
+watch(
+  () => [route.name, route.query.session] as const,
+  ([name, phase]) => {
+    if (name !== 'learn') return
+    if (phase === 'active') void advance()
+    else {
+      step.value = undefined
+      session.stop()
+    }
+  },
+  { immediate: true },
+)
+
+function finishReview() {
+  if (advancing || step.value?.kind !== 'review') return
+  session.complete()
+  void advance()
+}
+
+function reset() {
+  progress.resetProgress()
   confirmReset.value = false
 }
 </script>
@@ -155,381 +113,117 @@ function reset(): void {
   <AcademyShell
     eyebrow="Learning workspace"
     title="Learn"
-    subtitle="See what’s due, pick up a lesson or find a new goal in the graph."
+    subtitle="One path through lessons, practice, and spaced recall."
   >
-    <div v-if="reviewSkillId" ref="reviewRegion" tabindex="-1">
-      <InlineReview
-        :key="reviewSkillId"
-        :skill-id="reviewSkillId"
-        :due-count="dueReviewSkillIds.length"
-        @next="nextReview"
-        @later="hideReviews"
-      />
-    </div>
-    <article
-      v-else-if="showQuickStart && firstLesson && quickAssessment"
-      class="quick-start panel"
-      aria-labelledby="quick-start"
-    >
-      <div class="quick-intro">
-        <div>
-          <p class="eyebrow">Try a mini-lesson · about 1 min</p>
-          <h2 id="quick-start">{{ firstLesson.title }}</h2>
-          <p>
-            <code>points = 2</code> gives a value the name <strong>points</strong>. In
-            <code>points = points + 1</code>, Python reads the old value first, adds 1, and stores
-            the result back under the same name.
-          </p>
-        </div>
-        <figure class="value-trace" aria-label="The old value is 2. Add 1 to get the new value 3.">
-          <code>points</code>
-          <div aria-hidden="true">
-            <span>2</span><span class="trace-arrow">→</span><span class="trace-result">3</span>
-          </div>
-        </figure>
+    <article v-if="!step" class="hero learn-start">
+      <div>
+        <p class="eyebrow">Learning goal</p>
+        <h2>{{ scope }}</h2>
+        <p class="muted">OSBLP picks the next exercise. Come back any time to continue.</p>
       </div>
-      <AssessmentRunner
-        :assessment="quickAssessment"
-        submit-label="Check answer"
-        @complete="checkQuickStart"
-      />
-      <RouterLink
-        v-if="quickResult"
-        class="ui-button primary quick-continue"
-        to="/learn/assignment"
-      >
-        Continue the lesson →
+      <RouterLink class="ui-button primary" :to="{ name: 'learn', query: { session: 'active' } }">
+        Start Learning Session
       </RouterLink>
     </article>
-    <article v-else class="hero" aria-labelledby="next-up">
-      <div>
-        <p class="eyebrow">Next up</p>
-        <h2 id="next-up">{{ next.title }}</h2>
-        <p class="muted">{{ next.description }}</p>
-      </div>
-      <div class="hero-actions">
+    <div v-else ref="currentHeading" tabindex="-1" class="active-step">
+      <InlineReview
+        v-if="step.kind === 'review'"
+        :key="step.skillId"
+        :skill-id="step.skillId"
+        :due-count="1"
+        @next="finishReview"
+      />
+      <FlashcardPrompt
+        v-else-if="step.kind === 'card'"
+        :key="step.card.id"
+        :card="step.card"
+        :good-days="goodFlashcardInterval(schedule, step.card.id)"
+        @rated="grade"
+      />
+      <section
+        v-else-if="step.kind === 'lesson' && step.warmup && warmupAssessment"
+        class="panel study-card"
+      >
+        <p class="eyebrow">One-minute warm-up</p>
+        <h2>{{ step.lesson.title }}</h2>
+        <component :is="warmupIntro" v-if="warmupIntro" />
+        <p v-else>{{ step.lesson.summary }}</p>
+        <AssessmentRunner
+          :assessment="warmupAssessment"
+          single-attempt
+          submit-label="Check answer"
+          @complete="warmupChecked = true"
+        />
         <RouterLink
-          class="ui-button primary"
-          :to="next.route"
-          @click="next.skipPlacement && skipDiagnostic()"
-          >{{ next.label }} <span aria-hidden="true">→</span></RouterLink
+          v-if="warmupChecked"
+          class="ui-button primary quick-continue"
+          :to="{ name: 'lesson', params: { lessonSlug: step.lesson.id } }"
+          >Continue the lesson →</RouterLink
         >
-      </div>
-    </article>
+      </section>
+      <article v-else-if="step.kind === 'done'" class="panel study-card">
+        <h2>{{ session.state.completed ? 'Session complete' : 'You’re caught up' }}</h2>
+        <p v-if="session.state.completed" class="muted">
+          {{ session.state.completed }}
+          {{ session.state.completed === 1 ? 'step' : 'steps' }} completed.
+        </p>
+        <p v-if="session.state.completed < session.limit" class="muted">
+          No more exercises are due for this goal.
+        </p>
+        <RouterLink class="ui-button primary" to="/learn">Done</RouterLink>
+      </article>
+    </div>
+    <p v-if="saveFailed" class="muted" role="status">Card progress could not be saved.</p>
 
-    <section
-      v-if="!showQuickStart || quickResult?.passed"
-      class="summary"
-      aria-label="Learning progress"
-    >
-      <article class="panel stat">
-        <p class="muted">Skills mastered</p>
-        <p class="stat-number">
-          {{ masteredSkillCount }}<span> / {{ allSkills.length }}</span>
-        </p>
-        <p class="muted">Across all courses</p>
-      </article>
-      <article class="panel stat">
-        <p class="muted">Reviews due</p>
-        <p class="stat-number">{{ dueReviewSkillIds.length }}</p>
-        <button
-          v-if="dueReviewSkillIds.length"
-          class="text-action"
-          type="button"
-          @click="openReview()"
-        >
-          Go to review ↑
-        </button>
-        <p v-else class="muted">You’re caught up</p>
-      </article>
-      <article class="panel stat">
-        <p class="muted">Goal path</p>
-        <p class="stat-number">
-          {{ targetPathCompletedLessonCount }}<span> / {{ targetPathTotalLessonCount }}</span>
-        </p>
-        <p class="muted">
-          {{ targetLessons.length ? 'Required lessons mastered' : 'No goal selected yet' }}
-        </p>
-      </article>
-    </section>
-
-    <section v-if="!showQuickStart || quickResult?.passed" class="dashboard-grid">
-      <div>
-        <div class="section-head">
-          <h2>Courses</h2>
-          <span class="muted">Available courses</span>
-        </div>
-        <div class="panel">
-          <article v-for="course in courses" :key="course.id" class="dashboard-row course-row">
-            <div class="course-info">
-              <h3>{{ course.title }}</h3>
-              <p class="muted">{{ course.mastered }} of {{ course.total }} lessons mastered</p>
-              <progress
-                :value="course.mastered"
-                :max="course.total"
-                :aria-label="`${course.title} progress`"
-              />
-            </div>
-            <RouterLink class="ui-button" :to="{ name: 'graph', query: { course: course.id } }"
-              >View path →</RouterLink
-            >
-          </article>
-        </div>
-      </div>
-      <div>
-        <div class="section-head">
-          <h2>Study queue</h2>
-          <RouterLink to="/graph">Edit goals</RouterLink>
-        </div>
-        <div class="panel">
-          <div
-            v-if="!targetLessons.length && !dueReviewSkillIds.length"
-            class="dashboard-row muted"
-          >
-            No reviews or goals yet. Choose a goal in the graph to build a learning path.
-          </div>
-          <div v-for="skillId in dueReviewSkillIds" :key="skillId" class="dashboard-row">
-            <div>
-              <p class="eyebrow">Review due</p>
-              <strong>{{ getSkill(skillId)?.title }}</strong>
-            </div>
-            <button type="button" class="ui-button" @click="openReview(skillId)">Review ↑</button>
-          </div>
-          <div v-for="lesson in targetLessons" :key="lesson.id" class="dashboard-row">
-            <div>
-              <p class="eyebrow">Goal</p>
-              <RouterLink :to="{ name: 'graph', query: { lesson: lesson.id } }">{{
-                lesson.title
-              }}</RouterLink>
-            </div>
-            <button
-              type="button"
-              class="ui-button"
-              :aria-label="`Remove goal: ${lesson.title}`"
-              @click="removeTargetLesson(lesson.id)"
-            >
-              Remove
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-    <footer class="dashboard-footer">
-      <details>
-        <summary>More options</summary>
-        <p class="muted">No account. Progress is saved in this browser.</p>
-        <RouterLink to="/diagnostic">Optional placement check</RouterLink>
-      </details>
-      <button v-if="!confirmReset" class="reset-button" type="button" @click="confirmReset = true">
-        Reset progress…
+    <details v-if="!step && allowReset" class="learn-details">
+      <summary>Progress settings</summary>
+      <p v-if="progressDescription" class="muted">{{ progressDescription }}</p>
+      <button
+        v-if="allowReset && !confirmReset"
+        class="text-action"
+        type="button"
+        @click="confirmReset = true"
+      >
+        Reset lesson progress…
       </button>
-      <div v-else class="reset-confirm" role="group" aria-label="Confirm reset">
-        <p>Delete all progress saved in this browser?</p>
+      <div v-else-if="allowReset && confirmReset" role="group" aria-label="Confirm reset">
+        <p>Delete lesson progress and goals for this workspace?</p>
         <button type="button" class="ui-button" @click="confirmReset = false">Cancel</button>
         <button type="button" class="ui-button" @click="reset">Delete progress</button>
       </div>
-    </footer>
+    </details>
   </AcademyShell>
 </template>
 
 <style scoped>
-.quick-start {
-  padding: clamp(17px, 3vw, 29px);
+.learn-start,
+.study-card {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.learn-start {
+  align-items: flex-start;
+}
+.study-card {
   display: grid;
-  gap: 16px;
-  max-width: 760px;
+  gap: 0.75rem;
+  padding: clamp(1rem, 3.5vw, 2rem);
 }
-.quick-start h2 {
-  font-size: clamp(24px, 3vw, 34px);
-  font-weight: 630;
-  margin: 6px 0;
+.study-card h2,
+.study-card p {
+  margin: 0;
 }
-.quick-start p {
-  max-width: 64ch;
+.active-step {
+  outline: none;
 }
-.quick-intro {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(58px, 13vw, 105px);
-  align-items: center;
-  gap: 12px;
-}
-.value-trace {
-  display: grid;
-  gap: 5px;
-  place-content: center;
-  background: var(--color-surface-strong);
-  border-radius: 12px;
-  text-align: center;
-  padding: 8px 4px;
-  color: var(--color-accent-strong);
-}
-.value-trace div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  font-size: clamp(15px, 4vw, 26px);
-  font-weight: 680;
-}
-.trace-arrow {
-  color: var(--color-text-muted);
-}
-.trace-result {
-  animation: trace-value 1.15s ease-out both;
-}
-@keyframes trace-value {
-  0%,
-  40% {
-    opacity: 0.35;
-    transform: translateX(-4px);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .trace-result {
-    animation: none;
-  }
-}
-.quick-intro p code {
-  color: var(--color-accent-strong);
-}
-.text-action {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--color-accent);
-  text-decoration: underline;
-}
-.quick-continue {
-  justify-self: start;
-}
-.hero {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  padding: clamp(20px, 3vw, 32px);
-  background: #e7eee2;
-  border: 1px solid #dce5d8;
-  border-radius: var(--radius-card);
-}
-.hero h2 {
-  font-size: clamp(22px, 3vw, 32px);
-  font-weight: 620;
-  margin: 8px 0;
-}
-.hero p {
-  max-width: 62ch;
-}
-.hero-actions {
-  flex: none;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-}
-.summary,
-.dashboard-grid {
-  display: grid;
-  gap: 14px;
-}
-.summary {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.dashboard-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.stat {
-  padding: clamp(12px, 2.2vw, 21px);
-  font-size: 13px;
-}
-.stat-number {
-  color: var(--color-heading);
-  font-weight: 620;
-  font-size: 31px;
-  letter-spacing: -0.05em;
-}
-.stat-number span {
-  font-size: 16px;
-  color: var(--color-text-muted);
-}
-.section-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  align-items: baseline;
-  margin-bottom: 10px;
-}
-.section-head h2,
-.dashboard-row h3 {
-  font-size: 17px;
-}
-.section-head > :not(h2) {
-  font-size: 13px;
-}
-.dashboard-row {
-  padding: 14px 16px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.dashboard-row + .dashboard-row {
-  border-top: 1px solid var(--color-border);
-}
-.course-info {
-  flex: 1;
-  min-width: 0;
-}
-.course-info p {
-  margin: 3px 0;
-  font-size: 13px;
-}
-.course-info progress {
-  height: 8px;
-  width: min(100%, 210px);
-  accent-color: var(--color-accent);
-}
-.dashboard-footer,
-.reset-confirm {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-.dashboard-footer {
-  justify-content: space-between;
-  font-size: 13px;
-}
-.reset-button {
-  padding: 9px 0;
-  border: 0;
-  background: none;
-  text-decoration: underline;
+.learn-details {
+  margin: 1.5rem auto;
+  max-width: 46rem;
   color: var(--color-text-soft);
 }
-@media (max-width: 1000px) {
-  .dashboard-grid {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 580px) {
-  .hero {
-    display: grid;
-  }
-  .hero-actions {
-    justify-items: start;
-  }
-  .summary {
-    gap: 7px;
-  }
-  .stat {
-    font-size: 12px;
-  }
-  .stat-number {
-    font-size: 26px;
-  }
+.quick-continue,
+.learn-start .ui-button {
+  justify-self: start;
+  width: fit-content;
 }
 </style>

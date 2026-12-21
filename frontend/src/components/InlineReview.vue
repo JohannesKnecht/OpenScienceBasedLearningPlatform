@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
 import AssessmentRunner from './AssessmentRunner.vue'
-import { getReviewAssessmentForSkill, getSkill } from '../content'
 import type { AssessmentRunResult } from '../content/model'
-import { useLearningProgress } from '../lib/progress'
+import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
+
+const { catalog } = useLearningWorkspace()
+const { getReviewAssessmentForSkill, getSkill } = catalog
 
 const props = defineProps<{ skillId: string; dueCount: number }>()
-const emit = defineEmits<{ next: []; later: [] }>()
-const { completeAssessment, postponeReview } = useLearningProgress()
+const emit = defineEmits<{ next: [] }>()
+const { completeAssessment } = useLearningProgress()
 const skill = computed(() => getSkill(props.skillId))
 const assessment = computed(() => getReviewAssessmentForSkill(props.skillId))
 const result = ref<AssessmentRunResult>()
@@ -23,10 +24,6 @@ function finish(value: AssessmentRunResult): void {
 function tryAgain(): void {
   result.value = undefined
   attempt.value++
-}
-function postpone(): void {
-  postponeReview(props.skillId)
-  emit('next')
 }
 </script>
 
@@ -54,14 +51,6 @@ function postpone(): void {
         <button v-if="result" type="button" class="ui-button primary" @click="tryAgain">
           Try again
         </button>
-        <RouterLink
-          v-if="result && skill.lessonIds[0]"
-          class="ui-button"
-          :to="`/learn/${skill.lessonIds[0]}`"
-          >Revisit lesson</RouterLink
-        >
-        <button type="button" class="ui-button" @click="postpone">Postpone until tomorrow</button>
-        <button type="button" class="ui-button" @click="emit('later')">Back to lessons</button>
       </template>
     </div>
   </article>

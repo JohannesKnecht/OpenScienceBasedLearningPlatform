@@ -112,7 +112,6 @@ export function validateCurriculum(document: CurriculumDocument): void {
 
     if (
       !lesson.objective.trim() ||
-      !lesson.definitions.length ||
       lesson.definitions.some(({ term, meaning }) => !term.trim() || !meaning.trim())
     ) {
       throw new Error(`Lesson ${lesson.id} needs an objective and introduced terms`)

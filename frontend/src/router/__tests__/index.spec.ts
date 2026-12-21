@@ -1,5 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
-import router from '../index'
+import { createMemoryHistory } from 'vue-router'
+import { createLearningRouter } from '../index'
+const router = createLearningRouter(createMemoryHistory())
 
 describe('router', () => {
   it('has 10 routes', () => {
@@ -16,8 +18,8 @@ describe('router', () => {
     expect(route?.name).toBe('learn')
   })
 
-  it('keeps Flashcards under Learn and separate from lesson detail', () => {
-    expect(router.resolve('/learn/cards').name).toBe('flashcards')
+  it('redirects the retired flashcard picker to unified Learn', () => {
+    expect(router.getRoutes().find((r) => r.path === '/learn/cards')?.redirect).toBe('/learn')
     expect(router.resolve('/learn/assignment').name).toBe('lesson')
   })
 
@@ -28,7 +30,7 @@ describe('router', () => {
 
   it('has a diagnostic route at /diagnostic', () => {
     const route = router.getRoutes().find((item) => item.path === '/diagnostic')
-    expect(route?.name).toBe('diagnostic')
+    expect(route?.redirect).toBe('/learn')
   })
 
   it('redirects an old review link to Learn, not a separate page', async () => {
@@ -37,7 +39,7 @@ describe('router', () => {
     await router.isReady()
     scroll.mockRestore()
     expect(router.currentRoute.value.name).toBe('learn')
-    expect(router.currentRoute.value.query.review).toBe('assignment')
+    expect(router.currentRoute.value.query.review).toBeUndefined()
   })
 
   it('has a lesson route with params', () => {

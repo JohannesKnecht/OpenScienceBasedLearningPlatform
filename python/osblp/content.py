@@ -203,6 +203,11 @@ def validate_course(rows, *, minimum_practice=3, require_question_ids=False):
         for field in ("title", "objective", "introduction"):
             check.text(row, field, location)
         check.source(row, location)
+        if "project" in row and not _valid_source(row["project"]):
+            check.add("source", f"{location}.project", "Expected a label and a valid HTTPS URL.")
+        minutes = row.get("estimatedMinutes", 5)
+        if type(minutes) is not int or minutes < 1:
+            check.add("duration", f"{location}.estimatedMinutes", "Expected a positive whole number.")
         check.texts(row, "explanation", location, 1)
         definitions = row.get("definitions")
         if not isinstance(definitions, list):

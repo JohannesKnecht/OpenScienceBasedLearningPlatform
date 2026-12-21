@@ -9,7 +9,7 @@ import {
   lessonGraphEdges,
   lessonGraphNodes,
 } from '../../content'
-import { useLearningProgress } from '../../lib/progress'
+import { useLearningProgress, publicTestPlugin } from '../../__tests__/publicHarness'
 
 async function open(path: string) {
   const router = createRouter({
@@ -21,7 +21,7 @@ async function open(path: string) {
   })
   await router.push(path)
   await router.isReady()
-  return mount(GraphView, { global: { plugins: [router] } })
+  return mount(GraphView, { global: { plugins: [router, publicTestPlugin] } })
 }
 
 describe('unified graph', () => {

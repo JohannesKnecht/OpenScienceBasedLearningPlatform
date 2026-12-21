@@ -2,13 +2,14 @@
 import { computed, nextTick, ref, watch, watchEffect } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AssessmentRunner from '../components/AssessmentRunner.vue'
-import { getAssessment, getLesson } from '../content'
 import type { AssessmentItemResult, AssessmentRunResult } from '../content/model'
-import { useLearningProgress } from '../lib/progress'
+import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
+
+const { catalog, session } = useLearningWorkspace()
+const { getAssessment, getLesson } = catalog
 const route = useRoute()
 const router = useRouter()
-const { touchLesson, completeAssessment, isLessonUnlocked, nextRecommendedAction } =
-  useLearningProgress()
+const { touchLesson, completeAssessment, isLessonUnlocked } = useLearningProgress()
 const lessonId = computed(() => String(route.params.lessonSlug ?? ''))
 const lesson = computed(() => getLesson(lessonId.value))
 const assessment = computed(() =>
@@ -29,10 +30,6 @@ const question = computed(() => {
     items: [bank.items[questionIndex.value % bank.items.length]!],
     passRule: { minCorrect: 1 },
   }
-})
-const nextLessonRoute = computed(() => {
-  const action = nextRecommendedAction.value
-  return action.type === 'lesson' ? action.route : '/learn'
 })
 watch(
   () => assessment.value?.id,
@@ -74,6 +71,14 @@ function handleComplete(result: AssessmentRunResult): void {
     itemResults: attempts.value.slice(),
   })
 }
+let continuing = false
+function continueSession() {
+  if (continuing) return
+  continuing = true
+  session.complete()
+  void router.replace({ name: 'learn', query: { session: 'active' } })
+}
+
 async function nextQuestion(): Promise<void> {
   if (!feedback.value || passed.value) return
   questionIndex.value++
@@ -89,7 +94,8 @@ async function nextQuestion(): Promise<void> {
       <p class="eyebrow">Unaided practice</p>
       <h1 class="page-title">{{ lesson.title }}</h1>
       <p class="muted">
-        Answer two different questions correctly in a row to complete this Knowledge Point.
+        Answer {{ assessment.passRule.minCorrect }} different questions correctly in a row to
+        complete this Knowledge Point.
       </p>
     </div>
     <section v-if="!isLessonUnlocked(lesson.id)" class="panel practice-card">
@@ -112,21 +118,14 @@ async function nextQuestion(): Promise<void> {
       />
       <div v-if="passed" class="practice-actions" role="status">
         <p>Practice complete. This skill will come back as a spaced review.</p>
-        <RouterLink class="ui-button primary" :to="nextLessonRoute">Continue learning →</RouterLink>
+        <button type="button" class="ui-button primary" @click="continueSession">
+          Continue learning →
+        </button>
       </div>
       <div v-else-if="feedback" class="practice-actions">
         <button class="ui-button primary" type="button" @click="nextQuestion">
           Next question →
         </button>
-        <RouterLink v-if="feedback === 'wrong'" class="ui-button" :to="`/learn/${lesson.id}`"
-          >Revisit worked example</RouterLink
-        >
-        <RouterLink
-          v-if="feedback === 'wrong' && attempts.length >= 5"
-          class="ui-button"
-          to="/learn"
-          >Come back later</RouterLink
-        >
       </div>
     </section>
   </article>

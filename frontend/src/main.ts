@@ -1,11 +1,5 @@
 import './assets/main.css'
+import { publicOptions } from './public/options'
+import { createLearningApp } from './workspaceApp'
 
-import { createApp } from 'vue'
-import App from './App.vue'
-import router from './router'
-
-const app = createApp(App)
-
-app.use(router)
-
-app.mount('#app')
+createLearningApp(publicOptions).app.mount('#app')

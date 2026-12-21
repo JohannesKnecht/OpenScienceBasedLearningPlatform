@@ -34,6 +34,18 @@ jobs:
         working-directory: frontend
       - run: npm run check
         working-directory: frontend
+      - run: npm run build:framework && npm run test:consumer
+        working-directory: frontend
+      - run: |
+          mkdir -p packages
+          npm pack ./frontend --pack-destination packages
+          python -m pip wheel --no-deps --wheel-dir packages ./python
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: osblp-distributions
+          path: packages/*
+          if-no-files-found: error
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
@@ -52,3 +64,37 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deploy
+
+  release-framework:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: osblp-distributions
+          path: packages
+      - name: Publish versioned OSBLP packages (no registry account required)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REVISION: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          archives=(packages/osblp-workspace-*.tgz)
+          wheels=(packages/osblp_core-*.whl)
+          test "${#archives[@]}" -eq 1
+          test "${#wheels[@]}" -eq 1
+          test -f "${archives[0]}" && test -f "${wheels[0]}"
+          version=${archives[0]#packages/osblp-workspace-}
+          version=${version%.tgz}
+          tag="osblp-v${version}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already published; no assets will be replaced."
+          else
+            gh release create "$tag" "${archives[0]}" "${wheels[0]}" \
+              --target "$REVISION" --title "OSBLP workspace $version" --prerelease \
+              --notes "Versioned framework for external workspaces and the shared Python authoring/Anki tooling. See docs/platform-core.md for integration instructions."
+          fi

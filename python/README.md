@@ -63,3 +63,11 @@ theorem):
 Run it from the repository root with the Python package installed. Reuse the
 same deck UUID for stable note IDs in this new exported deck. Existing
 UUID-backed Markdown notes should keep using their ordered exporter.
+
+## Compile an external workspace
+
+Use `python -m osblp.curriculum content/workspace.json --out curriculum.json`.
+See [the school-owned course](../examples/school) for the manifest and
+[the downstream interface](../docs/platform-core.md) for installing and mounting
+the workspace. Bank paths are relative to the manifest and cannot refer outside
+its directory. Add `--check` to validate and verify the output in CI.

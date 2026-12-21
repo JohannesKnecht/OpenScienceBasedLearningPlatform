@@ -1,8 +1,8 @@
 # OpenScienceBasedLearningPlatform
 
-An open-source learning platform that connects **knowledge graphs, mastery learning, active recall and spaced repetition**. The first courses cover Python programming and basic software development. The same approach can support any subject where new ideas build on earlier ones.
+A reusable learning platform that connects **knowledge graphs, mastery learning, active recall and spaced repetition**. The first courses cover Python programming and basic software development. The same approach can support any subject where new ideas build on earlier ones.
 
-[Open OSBLP](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/) · [Study flashcards](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn/cards)
+[Open OSBLP](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/) · [Integrate OSBLP](docs/platform-core.md)
 
 ## Why this helps you learn
 
@@ -24,12 +24,12 @@ In this illustrative graph, each arrow points from a prerequisite to a skill tha
 
 ### How a study session works
 
-1. **Start with what you know.** An optional diagnostic can give you credit for the individual skills you answer correctly. The graph shows how those skills connect to later lessons.
-2. **Choose an available lesson.** A lesson unlocks when all its required skills are marked as mastered. Independent branches can become available at the same time.
-3. **Try to recall the idea.** Study a worked example, then answer short independent questions. Trying to explain why the denominator is the sum of the weights gives you a different check on your understanding than reading the formula again.
-4. **Return after a delay.** Passing a review increases the interval before the next one. A missed review puts the skill back into learning and makes it due again. You can revisit a weak skill while keeping your progress elsewhere.
+1. **Pick a topic, then start.** The Graph view lets a learner choose a goal, not an exercise format.
+2. **Follow one sequence.** The platform schedules overdue skill reviews and eligible flashcards, then picks a lesson whose prerequisites are ready. Each session has up to five steps; the bar shows the current step.
+3. **Learn and recall.** Lessons introduce a Knowledge Point, show a worked example, and check independent application. For vocabulary, definitions and theorems, recall a short answer before revealing and rating it.
+4. **Return after a delay.** Skill reviews and cards are scheduled separately under the hood. A card rating never counts as lesson mastery.
 
-For example, a skill with a two-day starting interval comes up after two days, then four days after the first successful review, then six days after the second. The [prototype scheduler](frontend/src/lib/progress.ts) uses a simple rule based on successful reviews. A mastery label records an assessment result and can change with later evidence.
+The [scheduler](frontend/src/lib/studySession.ts) starts with simple, inspectable rules. A mastery label records assessment evidence and can change with later evidence.
 
 ### What the research supports
 
@@ -56,17 +56,11 @@ testing boundaries, keeping regression tests, and making focused local Git
 commits. Both paths use one global graph. Select a course to highlight its
 nodes and the skills it depends on; related courses stay visible.
 
-Learn opens with a short warm-up. Full lessons teach and show a worked example
-before unaided practice. Two different correct answers in a row finish the
-Knowledge Point, and later reviews appear on Learn itself. Everything through
-the short app questions works in the browser without an account or editor.
-To write and run the capstone, use Python 3 from a terminal; the project brief
-gives test cases and a reference solution. App questions check specific
-decisions, not a complete program you wrote elsewhere.
-
-The Flashcards study mode is separate from lessons: recall an answer before
-revealing it, then rate it for the next review. Translations, definitions and
-theorems are supported, and card ratings do not count as lesson mastery.
+Select **Start Learning Session** and follow the next activity. Full lessons teach and show
+a worked example before unaided practice. Two different correct answers in a row finish the
+Knowledge Point. When the relevant skill is mastered, its cards appear automatically in the same
+flow. No account or editor is needed for the app exercises. To write and run the capstone, use
+Python 3 from a terminal; the project brief gives test cases and a reference solution.
 
 Progress is saved in this browser. Public lessons are original and link to
 background references; no private course content is included.
