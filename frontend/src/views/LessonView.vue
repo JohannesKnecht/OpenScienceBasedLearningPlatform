@@ -69,7 +69,7 @@ watchEffect(() => {
       </div>
       <section v-if="lesson.sections[0]" class="panel study-card">
         <p class="eyebrow">{{ lesson.sections[0].title }}</p>
-        <p class="objective"><strong>Goal:</strong> {{ lesson.objective }}</p>
+        <p class="objective"><strong>Goal:</strong> <StudyText :text="lesson.objective" /></p>
         <p v-for="(paragraph, index) in lesson.sections[0]?.body ?? []" :key="index">
           <StudyText :text="paragraph" />
         </p>
@@ -78,7 +78,7 @@ watchEffect(() => {
         <p class="eyebrow">{{ lesson.sections[1].title }}</p>
         <dl class="term-list">
           <div v-for="definition in lesson.definitions" :key="definition.term">
-            <dt>{{ definition.term }}</dt>
+            <dt><StudyText :text="definition.term" /></dt>
             <dd><StudyText :text="definition.meaning" /></dd>
           </div>
         </dl>

@@ -1445,12 +1445,127 @@
             "solution": "Imagine $16$ nights in the given proportions. Of $4$ clear nights, $3$ are bright. Of $12$ hazy nights, $3$ are bright. The clear fractions are $\\frac36=\\frac12$ after bright and $\\frac1{10}$ after dim. Deep then averages $4$ and $-4$ respectively. Choose deep on bright and survey on dim. Before the fee this earns $$\\frac6{16}\\cdot4+\\frac{10}{16}\\cdot2=\\frac{11}4.$$ Paying leaves $\\frac94$ points. Without a report, deep averages $-1$ and survey earns $2$. Buy at the quoted price. The break-even fee is $\\frac{11}4-2=\\frac34$ point."
           },
           {
-            "prompt": "On another night $p=\\frac1{10}$. Two free displays both say bright. A fair coin, independent of the sky and first report, makes the second display either copy the first or use a fresh report with the stated rates for that sky. Does treating both reports as fresh change the decision? Show the two calculations.",
+            "prompt": "On another night $p=\\frac1{10}$. Two free displays both say bright. A fair coin, independent of the sky and first report, makes the second display either copy the first or use a fresh report with the same rates for that sky. Does treating both reports as fresh change the decision? Show the two calculations.",
             "solution": "Let $r$ be the bright rate for a given sky. Two fresh reports would both be bright with probability $r^2$. The clear and hazy likelihoods would be $\\frac9{16}$ and $\\frac1{16}$. Weight the two likelihoods by the prior probabilities, in the ratio $1$ to $9$. The clear probability would be $\\frac9{9+9}=\\frac12$, favouring deep at $4$ points. With copying, the chance of two bright readings is $$\\frac12r+\\frac12r^2.$$ This gives $\\frac{21}{32}$ and $\\frac5{32}$. Now the clear probability is $\\frac{21}{21+45}=\\frac7{22}$. Deep averages $\\frac4{11}$ point, so choose the survey."
           },
           {
             "prompt": "Return to one report at the original price. Find every prior $0\\le p\\le1$ for which buying strictly improves the expected score. Prove that no other use of the report extends your range, and check its endpoints.",
             "solution": "Plans that always choose the same exposure lose the fee. Consider deep on bright and survey on dim. Before paying, this averages $11$ in clear sky and $0$ in haze. Reversing the choices averages $5$ in clear sky and $-4$ in haze, worse in both. Fixed exposures earn $2$ or $20p-6$ without payment. Buying helps exactly when $$11p-\\frac12>2$$ and $$11p-\\frac12>20p-6.$$ Together these give $$\\boxed{\\frac5{22}<p<\\frac{11}{18}}.$$ At $\\frac5{22}$ the paid plan ties the survey at $2$. At $\\frac{11}{18}$ it ties deep at $\\frac{56}9$. Randomly mixing plans only averages their scores."
+          }
+        ]
+      }
+    ]
+  },
+  "school-math": {
+    "entry": "Begin by matching and counting everyday objects. No algebra is assumed. The problems progress from whole numbers to modelling a curve. Use a calculator for decimal powers if needed. The last problem introduces a tangent to a quadratic curve. General calculus follows later.",
+    "glossary": "intro/school-concepts.json",
+    "challenges": [
+      {
+        "title": "How many packs of trim?",
+        "task": "A class wants a border all the way around a rectangular puppet stage. The top and bottom each measure $8$ hand spans. Each upright side measures $5$ hand spans. One pack holds $4$ strips of trim. Each strip covers one hand span. How many packs must the class open? Show why one fewer pack falls short. How many strips will be left?",
+        "targets": {
+          "school-perimeter": [
+            "school-multiplication"
+          ],
+          "school-division": [
+            "school-subtraction",
+            "school-multiplication"
+          ]
+        },
+        "checks": [
+          "Follow the border once, starting at a corner. Count the top, right, bottom and left edges. Together they need $8+5+8+5=26$ strips.",
+          "Six full packs give $6\\times4=24$ strips. Two hand spans still need covering, so open a seventh pack.",
+          "Seven packs give $7\\times4=28$ strips. After using $26$, the class has $28-26=2$ strips left. Check by counting $24$ strips from the six packs and $2$ from the last pack."
+        ]
+      },
+      {
+        "title": "What counts as thirty percent?",
+        "task": "A printer has $\\frac34$ litre of blue ink and uses $\\frac16$ litre for a proof. The rest goes into a new mix. Clear liquid must make up $30\\%$ of the finished mix. Volumes add. A measuring cup holds $0.20$ litre. Will one full cup suffice? Find the exact amount needed and check the percentage in the finished mix.",
+        "targets": {
+          "school-fraction-sums": [
+            "school-equivalent",
+            "school-signs"
+          ],
+          "school-percent": [
+            "school-ratio",
+            "school-decimals"
+          ],
+          "school-equation": [
+            "school-distribute",
+            "school-division"
+          ]
+        },
+        "checks": [
+          "The proof used a sixth of a litre. Measure both amounts in twelfths of a litre. $$\\frac34-\\frac16=\\frac9{12}-\\frac2{12}=\\frac7{12}.$$",
+          "Let $x$ be the litres of clear liquid. The final volume includes $x$, so $$x=\\frac3{10}\\left(\\frac7{12}+x\\right).$$ Multiply by $10$ and expand to get $10x=\\frac74+3x$. Thus $7x=\\frac74$ and $x=\\frac14$.",
+          "One cup falls short by $0.25-0.20=0.05$ litre. The finished mix has $\\frac7{12}+\\frac14=\\frac56$ litre. The clear share is $\\frac14\\div\\frac56=\\frac3{10}$, exactly $30\\%$.",
+          "Adding only $30\\%$ of the remaining blue ink would leave the clear share below target. The added liquid also increases the total volume."
+        ]
+      },
+      {
+        "title": "Build a full-size stage brace",
+        "task": "A model stage has a right triangular brace. Its vertical leg is $5$ cm and its horizontal leg is $12$ cm. A full-size brace must be similar and stand $1.5$ m high. A carpenter has a straight diagonal piece $3.8$ m long. Can it span the full brace? Find the sine of the angle where the diagonal meets the floor. If the floor space shrinks to $3$ m while the height stays fixed, will the angle stay the same?",
+        "targets": {
+          "school-trig": [
+            "school-similarity",
+            "school-pythagoras"
+          ]
+        },
+        "checks": [
+          "The model diagonal has length $\\sqrt{5^2+12^2}=13$ cm. The full height is $150$ cm, so multiply every length by $150/5=30$.",
+          "The base measures $360$ cm and the diagonal measures $390$ cm. The piece is $390-380=10$ cm too short.",
+          "For the angle $\\theta$ at the floor, the opposite side is the height. The sine is $$\\sin\\theta=\\frac{150}{390}=\\frac5{13}.$$ The model gives the same ratio.",
+          "The new base is $300$ cm. With height still $150$ cm, the rise per unit of base changes from $5/12$ to $1/2$. The new angle is steeper. Keeping the original angle would require lowering the height to $300\\cdot5/12=125$ cm."
+        ]
+      },
+      {
+        "title": "When does a beacon need service?",
+        "task": "Two backup lamps each start at brightness $100$ units. At the end of each week each retains $90\\%$ of its previous brightness. A lamp passes the brightness check at $70$ units or more. Find the first weekly check it fails. Assuming smooth exponential decay between checks, give a logarithmic expression for when brightness reaches the limit. Verify the weekly checks on either side.\n\nAt the week $3$ check, each lamp has its own switch. Each switch fails with probability $\\frac15$, independently of the other. Assume there are no other faults. What is the probability that at least one lamp lights brightly enough? Compare with both lamps on a single shared switch with the same failure probability. What changes a week later?",
+        "targets": {
+          "school-log": [
+            "school-exponential",
+            "school-equation"
+          ],
+          "school-probability": [
+            "school-fraction-products"
+          ]
+        },
+        "checks": [
+          "For a lamp switched on after $n$ weeks, brightness is $100(0.9)^n$. The crossing solves $(0.9)^n=70/100$. Taking reciprocals gives $(10/9)^n=10/7$, so the crossing time is $\\log_{10/9}(10/7)$ weeks.",
+          "Week $3$ gives $72.9$ units and week $4$ gives $65.61$ units. Each factor is positive and less than one, so brightness decreases. The first failure is at week $4$.",
+          "At week $3$, both bulbs meet the brightness requirement. With independent switches the chance both fail is $\\frac15\\cdot\\frac15=\\frac1{25}$. The chance at least one lamp lights brightly enough is $1-\\frac1{25}=\\frac{24}{25}$.",
+          "If the lamps share a single switch, a switch failure disables both. Success now has probability $1-\\frac15=\\frac45$. At week $4$ neither arrangement can deliver a passing light because even a working lamp is too dim."
+        ]
+      },
+      {
+        "title": "A support for a curved reflector",
+        "task": "A workshop makes a reflector. In a vertical slice, let $x$ be the signed horizontal distance from the centre and $y$ the height above the lowest point, both in centimetres. The profile follows $y=ax^2$ from $x=-4$ to $x=4$. Each rim is $2$ cm above the lowest point. A straight support under the reflector may touch it but must never rise above the profile. Treat every piece as having zero thickness.",
+        "targets": {
+          "school-quadratic": [
+            "school-equation",
+            "school-roots"
+          ],
+          "school-slope": [
+            "school-line",
+            "school-powers"
+          ]
+        },
+        "parts": [
+          {
+            "prompt": "Before calculating, predict the sign of $a$. Find its value. Explain how the shape lets you check the height at the left rim from the right rim.",
+            "solution": "The profile rises from the centre, so $a$ is positive. At the right rim $2=16a$, which gives $a=\\frac18$. Squaring removes the sign, so $y(-4)=y(4)=2$. The centre lies at height zero as required."
+          },
+          {
+            "prompt": "Use $y=\\frac{x^2}{8}$. A proposed bar follows $y=1+\\frac x4$ across the full width. Find both intersections, including their heights. Does contact at both points guarantee the bar fits underneath?",
+            "solution": "Equating heights and multiplying by $8$ gives $$x^2-2x-8=(x-4)(x+2)=0.$$ The intersections are $(-2,\\frac12)$ and $(4,2)$. At $x=0$ the bar has height $1$ while the reflector has height $0$. The bar cuts through the required space. Two contacts alone cannot certify clearance."
+          },
+          {
+            "prompt": "For $y=\\frac{x^2}{8}$ a technician uses the straight line through the points at $x=2$ and $x=4$ to estimate the local slope at $2$. Find that estimate. Derive the tangent slope at $2$ by moving the second point closer. How large is the error?",
+            "solution": "The estimated slope is $(2-\\frac12)/(4-2)=\\frac34$. Move the second point to $2+h$ with $h\\ne0$. The new slope is $$\\frac{(2+h)^2-4}{8h}=\\frac{4+h}{8}.$$ As $h$ approaches zero the slope tends to $\\frac12$. The estimate was too large by $\\frac14$. Substituting zero before cancelling would have divided by zero."
+          },
+          {
+            "prompt": "For the profile $y=\\frac{x^2}{8}$, consider supports $y=mx+b$ with $-1\\le m\\le1$. For any fixed $m$ in this range, find the largest allowed $b$. Prove that the support fits everywhere by rewriting the gap using $(x-4m)^2$. Check the horizontal case and both extreme slopes.",
+            "solution": "The gap in centimetres between the reflector and support is $$\\frac{x^2}{8}-mx-b=\\frac{(x-4m)^2}{8}-2m^2-b.$$ The square is nonnegative and vanishes at $x=4m$, inside the allowed width. The smallest gap is therefore $-2m^2-b$. It stays nonnegative exactly when $b\\le-2m^2$. The highest support has $\\boxed{b=-2m^2}$ and touches at $x=4m$. At $m=0$ it touches the centre at height zero. At $m=1$ or $m=-1$ it has $b=-2$ and touches the corresponding rim at height $2$."
           }
         ]
       }

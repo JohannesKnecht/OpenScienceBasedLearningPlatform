@@ -89,7 +89,7 @@ Open a course title to explore all its lessons, flashcards, exercises and worked
 
 ## What can I study?
 
-Choose a field in **Courses** to browse the 15 foundation courses. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
+Choose a field in **Courses** to browse the 16 foundation courses. Pick any combination across fields. If you finish Calculus I while studying physics, that progress carries over to engineering.
 
 | Field | Foundation courses |
 | --- | --- |
@@ -101,6 +101,10 @@ Choose a field in **Courses** to browse the 15 foundation courses. Pick any comb
 | [Chemistry](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-chem) | Introduction to Chemistry, Measurement and Statistics, Calculus I |
 | [Biology](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-bio) | Introduction to Biology, Introduction to Chemistry, Measurement and Statistics |
 | [Medicine](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses?field=field-med) | Introduction to Biology, Human Anatomy I, Introduction to Chemistry, Introduction to Medicine, Measurement and Statistics |
+
+### Start with school mathematics
+
+[School Mathematics](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/school-math) has three sections of ten lessons each. Start by counting objects and sharing a whole. Move on to ratios, equations and coordinates. In upper secondary mathematics, connect geometry, growth and probability to the slope of a curve. The course is an optional refresher. You can go straight to university courses if you already know the material.
 
 ### Two ways to study intelligent systems
 

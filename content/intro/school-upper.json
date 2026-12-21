@@ -1,0 +1,1081 @@
+[
+  {
+    "id": "school-powers",
+    "title": "Multiply and divide powers",
+    "shortTitle": "Exponent laws",
+    "objective": "Simplify products, quotients and nested powers with a common nonzero base and integer exponents.",
+    "prerequisites": [
+      "school-variable",
+      "school-fractions"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "MathWorld · Exponent laws",
+      "url": "https://mathworld.wolfram.com/ExponentLaws.html"
+    },
+    "definitions": [
+      {
+        "term": "Base of a power",
+        "meaning": "In a power like $7^{3}$, the base is the number written at normal size, here 7.",
+        "question": "Which number is the base in $9^{5}$?",
+        "answer": "9."
+      },
+      {
+        "term": "Exponent",
+        "meaning": "For a positive whole number n, the exponent in $b^{n}$ tells how many factors of b to multiply.",
+        "question": "How many factors of 5 appear when you expand $5^{4}$?",
+        "answer": "Four."
+      }
+    ],
+    "introduction": "A stamp doubles a pattern with every press. Three presses give $2^{3}$ copies of the original. What happens if you press twice more?",
+    "explanation": [
+      "Write $2^{3} \\times 2^{2}$ as three factors of 2 followed by two more. This gives five factors, or $2^{5}$. When you multiply powers with the same base, add the exponents. A power of a power repeats the entire group, so $(2^{3})^{2}$ has two groups of three factors. Multiply those exponents to get $2^{6}$.",
+      "Division cancels matching factors. For a nonzero base, subtract the lower exponent from the upper one. Dividing $3^{2}$ by $3^{2}$ leaves 1, so $3^{0} = 1$. Dividing $3^{2}$ by $3^{4}$ leaves two factors underneath, so $3^{-2} = \\frac{1}{9}$.",
+      "For any nonzero base b, $b^{0} = 1$ and $b^{-n} = \\frac{1}{b^{n}}$ for positive whole n. These rules keep working for negative bases in parentheses. A zero base with a negative exponent would require division by zero. We leave $0^{0}$ outside these rules."
+    ],
+    "example": {
+      "prompt": "A miniature printer shrinks a drawing to half its width on each pass. It runs twice, then an enlarger triples the result. What fraction of the original width remains?",
+      "steps": [
+        "Each halving divides by 2. Two passes multiply the width by $2^{-2} = \\frac{1}{4}$.",
+        "Three copies of one quarter make three quarters. The final width is $\\frac{3}{4}$ of the original."
+      ],
+      "trace": [
+        {
+          "instruction": "Express two halvings as one power of 2",
+          "label": "Width factor",
+          "result": "$2^{-2}$",
+          "alternative": "$2^{2}$"
+        },
+        {
+          "instruction": "Apply the enlargement to the shrunken drawing",
+          "label": "Final fraction",
+          "result": "$\\frac{3}{4}$",
+          "alternative": "$\\frac{1}{12}$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Simplify $x^{3} \\times x^{4}$ for nonzero x.",
+        "choices": [
+          "$x^{7}$",
+          "$x^{12}$",
+          "$2x^{7}$"
+        ],
+        "explanation": "The two groups contain three and four factors of x, giving seven in all."
+      },
+      {
+        "prompt": "Which power of 5 equals $(5^{2})^{3}$?",
+        "choices": [
+          "$5^{6}$",
+          "$5^{5}$",
+          "$5^{8}$"
+        ],
+        "explanation": "Three copies of the pair $5 \\times 5$ make six factors of 5."
+      },
+      {
+        "prompt": "What is $4^{2}$ divided by $4^{3}$?",
+        "choices": [
+          "$\\frac{1}{4}$",
+          "4",
+          "$-4$"
+        ],
+        "explanation": "Two factors of 4 cancel, leaving one factor of 4 under the fraction bar."
+      }
+    ],
+    "review": {
+      "prompt": "Which value does $(-8)^{0}$ have?",
+      "choices": [
+        "1",
+        "0",
+        "$-1$"
+      ],
+      "explanation": "Divide $-8$ by itself. The result is 1 and the difference between the exponents is zero."
+    },
+    "diagnostic": {
+      "prompt": "Which expression gives the value of $2^{-3}$?",
+      "choices": [
+        "$\\frac{1}{8}$",
+        "$-8$",
+        "$\\frac{1}{6}$"
+      ],
+      "explanation": "A negative exponent places the power under 1. Three factors of 2 give 8."
+    }
+  },
+  {
+    "id": "school-roots",
+    "title": "Find all real square roots",
+    "shortTitle": "Square roots",
+    "objective": "Distinguish the value of a square root symbol from all real numbers whose square is given.",
+    "prerequisites": [
+      "school-powers"
+    ],
+    "estimatedMinutes": 8,
+    "source": {
+      "label": "MathWorld · Square root",
+      "url": "https://mathworld.wolfram.com/SquareRoot.html"
+    },
+    "definitions": [
+      {
+        "term": "Square root",
+        "meaning": "A square root of a number is a value whose square gives that number.",
+        "question": "What must a square root of 25 give when multiplied by itself?",
+        "answer": "25."
+      },
+      {
+        "term": "Principal square root",
+        "meaning": "The symbol √ picks the nonnegative square root of a nonnegative number.",
+        "question": "Which square root does $\\sqrt{36}$ name?",
+        "answer": "6."
+      }
+    ],
+    "introduction": "A square mosaic contains 64 small tiles in equal rows. Could a negative number of tiles fit across one side?",
+    "explanation": [
+      "Both $8 \\times 8$ and $(-8) \\times (-8)$ give 64. A positive number has two real square roots. The symbol $\\sqrt{64}$ gives only 8. So there are eight tiles across the mosaic.",
+      "To find every real value of x with $x^{2} = 64$, keep both signs. The shorthand $x = \\pm 8$ means 8 or $-8$. At zero the two choices coincide. A negative number has no real square root because every real square is at least zero.",
+      "You can locate a root even when it falls between whole numbers. Since $4^{2} = 16$ and $5^{2} = 25$, $\\sqrt{20}$ lies between 4 and 5."
+    ],
+    "example": {
+      "prompt": "A game awards $x^{2}$ points for a signed move x. Which moves earn 121 points, and what is $\\sqrt{121}$?",
+      "steps": [
+        "The product $11 \\times 11$ equals 121, so $\\sqrt{121}$ is 11.",
+        "The product $(-11) \\times (-11)$ also equals 121. The possible moves are 11 and $-11$."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the nonnegative number whose square is 121",
+          "label": "Principal root",
+          "result": "11",
+          "alternative": "$\\pm 11$"
+        },
+        {
+          "instruction": "Test the opposite move in the scoring rule",
+          "label": "All scoring moves",
+          "result": "11 and $-11$",
+          "alternative": "11 only"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Evaluate $\\sqrt{(-9)^{2}}$.",
+        "choices": [
+          "9",
+          "$-9$",
+          "81"
+        ],
+        "explanation": "First square $-9$ to obtain 81. Its nonnegative square root is 9."
+      },
+      {
+        "prompt": "Which list gives every real value of y with $y^{2} = 0$?",
+        "choices": [
+          "0 only",
+          "$-1$ and 1",
+          "No real values"
+        ],
+        "explanation": "Only zero times itself equals zero."
+      },
+      {
+        "prompt": "How many real numbers have square $-16$?",
+        "choices": [
+          "None",
+          "One",
+          "Two"
+        ],
+        "explanation": "Both 4 and $-4$ square to positive 16. All real squares are nonnegative."
+      }
+    ],
+    "review": {
+      "prompt": "Between which consecutive whole numbers does $\\sqrt{70}$ lie?",
+      "choices": [
+        "8 and 9",
+        "7 and 8",
+        "9 and 10"
+      ],
+      "explanation": "The surrounding squares are 64 and 81, from 8 and 9."
+    },
+    "diagnostic": {
+      "prompt": "Which numbers give a square of 144?",
+      "choices": [
+        "$-12$ and 12",
+        "12 only",
+        "$-72$ and 72"
+      ],
+      "explanation": "The products $12 \\times 12$ and $(-12) \\times (-12)$ each give 144."
+    }
+  },
+  {
+    "id": "school-pythagoras",
+    "title": "Find a missing side with Pythagoras",
+    "shortTitle": "Pythagoras",
+    "objective": "Calculate a side in a right triangle and check whether it could be the longest side.",
+    "prerequisites": [
+      "school-roots",
+      "school-perimeter"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "MathWorld · Pythagorean theorem",
+      "url": "https://mathworld.wolfram.com/PythagoreanTheorem.html"
+    },
+    "definitions": [
+      {
+        "term": "Right triangle",
+        "meaning": "A right triangle has one square corner, an angle measuring 90 degrees ($90^\\circ$). Its two sides meeting there are the legs.",
+        "question": "What size angle makes a triangle a right triangle?",
+        "answer": "$90^\\circ$."
+      },
+      {
+        "term": "Hypotenuse",
+        "meaning": "The hypotenuse is the side across from the right angle. It is the longest side.",
+        "question": "How do you locate the hypotenuse of a right triangle?",
+        "answer": "Find the side opposite the right angle."
+      }
+    ],
+    "introduction": "A gardener wants a straight path between opposite corners of a rectangular plot. Walking along two edges takes a longer route. How much paving will the shortcut need?",
+    "explanation": [
+      "The path cuts the rectangle into two right triangles. Call the legs a and b, and the hypotenuse c. Pythagoras’ theorem gives $a^{2} + b^{2} = c^{2}$. Use the same length unit for all three sides.",
+      "To see why, put four copies of the triangle inside a square of side $a + b$. Place one right angle in each corner with the legs running along the edges. The four slanted sides enclose a square of side c. Each triangle covers half a rectangle of sides a and b. Removing the four triangles leaves $(a + b)^{2}$ − 2ab = $a^{2} + b^{2}$.",
+      "Add the squared legs to find $c^{2}$. To recover a missing leg, subtract the known leg’s square from $c^{2}$. Take the positive root for a length. Check that the hypotenuse is longer than either leg."
+    ],
+    "example": {
+      "prompt": "A triangular garden has a right angle between sides of 8 m and 15 m. How much edging goes around all three sides?",
+      "steps": [
+        "The sloping edge is the hypotenuse. Its squared length is $8^{2} + 15^{2} = 64 + 225 = 289$ square metres.",
+        "Since $17^{2} = 289$, the third side is 17 m. It exceeds both given lengths.",
+        "The perimeter is $8 + 15 + 17 = 40$ metres."
+      ],
+      "trace": [
+        {
+          "instruction": "Add the squared legs",
+          "label": "Square of the longest length",
+          "result": "289 m²",
+          "alternative": "529 m²"
+        },
+        {
+          "instruction": "Take the positive root",
+          "label": "Third side",
+          "result": "17 m",
+          "alternative": "289 m"
+        },
+        {
+          "instruction": "Include every side once",
+          "label": "Total edging",
+          "result": "40 m",
+          "alternative": "23 m"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What is the diagonal length of a rectangle measuring 9 cm by 12 cm?",
+        "choices": [
+          "15 cm",
+          "21 cm",
+          "225 cm"
+        ],
+        "explanation": "The squared diagonal is $81 + 144 = 225$ square centimetres. Its length is 15 cm."
+      },
+      {
+        "prompt": "A 13 m ladder reaches 12 m up a wall perpendicular to the ground. How far is its foot from the wall?",
+        "choices": [
+          "5 m",
+          "1 m",
+          "25 m"
+        ],
+        "explanation": "The ladder is the hypotenuse. The ground distance squared is $169 - 144 = 25$ square metres."
+      },
+      {
+        "prompt": "Two paths of 6 m and 8 m meet at an unknown angle. What can you conclude about the distance between their free ends?",
+        "choices": [
+          "More information is needed",
+          "It must be 10 m",
+          "It must be 14 m"
+        ],
+        "explanation": "The angle changes the separation. A right angle would give 10 m, but that angle was never specified."
+      }
+    ],
+    "review": {
+      "prompt": "The longest side of a right triangle is 25 cm. One leg is 7 cm. How long is the remaining leg?",
+      "choices": [
+        "24 cm",
+        "18 cm",
+        "32 cm"
+      ],
+      "explanation": "Subtract 49 from 625 to get 576. The positive root is 24."
+    },
+    "diagnostic": {
+      "prompt": "A cable runs directly from the top of a vertical 6 m pole to level ground 8 m from the base. Find its length.",
+      "choices": [
+        "10 m",
+        "14 m",
+        "2 m"
+      ],
+      "explanation": "The cable spans the right angle. Its length is $\\sqrt{36 + 64} = 10$ metres."
+    }
+  },
+  {
+    "id": "school-similarity",
+    "title": "Match lengths in similar figures",
+    "shortTitle": "Similarity",
+    "objective": "Find a missing distance using corresponding sides and test whether a proposed enlargement preserves shape.",
+    "prerequisites": [
+      "school-ratio",
+      "school-perimeter"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "MathWorld · Similar figures",
+      "url": "https://mathworld.wolfram.com/Similar.html"
+    },
+    "definitions": [
+      {
+        "term": "Similar figures",
+        "meaning": "Similar figures have equal matching angles and a single positive multiplier relating all matching lengths.",
+        "question": "What happens to matching angles when a figure is enlarged without changing shape?",
+        "answer": "They stay equal."
+      },
+      {
+        "term": "Scale factor",
+        "meaning": "A scale factor is the ratio of a new length to its matching original length.",
+        "question": "Which length goes on top when finding a scale factor from an original to a copy?",
+        "answer": "The length on the copy."
+      }
+    ],
+    "introduction": "A print shop widens a 6 cm by 4 cm photo to 9 cm. What height keeps the people in the photo in proportion?",
+    "explanation": [
+      "Match width with width and height with height. A turn of the paper does not change which edges correspond. The new width is $\\frac{9}{6} = \\frac{3}{2}$ of the old one. Multiply 4 by $\\frac{3}{2}$ for the new height of 6 cm.",
+      "If each side grows by the same factor, their sum grows by that factor too. This lets you use the two perimeters to recover the factor. A copy can also shrink, in which case the factor lies between zero and one.",
+      "Check more than one pair of sides if you can. A 9 cm by 7 cm print would have height factor $\\frac{7}{4}$ and width factor $\\frac{3}{2}$. Those different factors would distort the photo."
+    ],
+    "example": {
+      "prompt": "A triangular flag has sides 5, 6 and 7 cm. A similar flag has perimeter 54 cm. How long is its shortest side?",
+      "steps": [
+        "The original perimeter is $5 + 6 + 7 = 18$ cm. The new perimeter is $\\frac{54}{18} = 3$ times as large.",
+        "A common positive multiplier keeps the shortest side shortest. Its new length is $3 \\times 5 = 15$ cm."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare the two distances around the flags",
+          "label": "Scale factor",
+          "result": "3",
+          "alternative": "9"
+        },
+        {
+          "instruction": "Scale the matching shortest side",
+          "label": "New length",
+          "result": "15 cm",
+          "alternative": "21 cm"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A model tower is 8 cm tall and 3 cm wide. A similar model is 24 cm tall. Find its width.",
+        "choices": [
+          "9 cm",
+          "19 cm",
+          "1 cm"
+        ],
+        "explanation": "Height triples, so width triples from 3 to 9 cm."
+      },
+      {
+        "prompt": "A copy has half the original lengths. Its border measures 14 cm. Find the original border length.",
+        "choices": [
+          "28 cm",
+          "7 cm",
+          "16 cm"
+        ],
+        "explanation": "The copy has half the original perimeter. Double 14 cm to undo the reduction."
+      },
+      {
+        "prompt": "Which rectangle is similar to a 4 by 10 rectangle?",
+        "choices": [
+          "6 by 15",
+          "6 by 12",
+          "8 by 15"
+        ],
+        "explanation": "Multiply both sides by $\\frac{3}{2}$ to get 6 and 15. The other pairs scale the two sides differently."
+      }
+    ],
+    "review": {
+      "prompt": "A drawing shrinks from 20 cm wide to 8 cm wide. What scale factor was used?",
+      "choices": [
+        "$\\frac{2}{5}$",
+        "$\\frac{5}{2}$",
+        "12"
+      ],
+      "explanation": "Divide the new width by the old width. The ratio $\\frac{8}{20}$ simplifies to $\\frac{2}{5}$."
+    },
+    "diagnostic": {
+      "prompt": "In similar triangles, a 7 cm side matches 21 cm. What length matches the original 9 cm side?",
+      "choices": [
+        "27 cm",
+        "23 cm",
+        "3 cm"
+      ],
+      "explanation": "The multiplier from the first triangle to the second is $\\frac{21}{7} = 3$. Apply it to 9 cm."
+    }
+  },
+  {
+    "id": "school-trig",
+    "title": "Use sine, cosine and tangent",
+    "shortTitle": "Triangle ratios",
+    "objective": "Choose the correct pair of sides for an acute angle in a right triangle and use their ratio to find a length.",
+    "prerequisites": [
+      "school-pythagoras",
+      "school-similarity"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "MathWorld · Trigonometry",
+      "url": "https://mathworld.wolfram.com/Trigonometry.html"
+    },
+    "definitions": [
+      {
+        "term": "Sine",
+        "meaning": "For an angle between $0^\\circ$ and $90^\\circ$ in a right triangle, sine divides the opposite leg by the hypotenuse.",
+        "question": "Which length goes below the opposite leg in the sine ratio?",
+        "answer": "The hypotenuse."
+      },
+      {
+        "term": "Cosine",
+        "meaning": "Cosine of an acute angle in a right triangle is the adjacent leg divided by the hypotenuse.",
+        "question": "For an acute angle in a right triangle, which leg goes on top in the cosine ratio?",
+        "answer": "The adjacent leg."
+      },
+      {
+        "term": "Tangent ratio",
+        "meaning": "The tangent of an acute angle in a right triangle is the opposite leg divided by the adjacent leg.",
+        "question": "Which two lengths form the tangent ratio for an acute angle in a right triangle?",
+        "answer": "Opposite leg divided by adjacent leg."
+      }
+    ],
+    "introduction": "Two skate ramps rise at the same angle. The longer ramp reaches a higher platform. What stays the same?",
+    "explanation": [
+      "Choose the angle A where the ramp meets level ground. It is acute, meaning between $0^\\circ$ and $90^\\circ$. The vertical rise is the leg opposite A. The horizontal run is the adjacent leg, which touches A. The ramp itself is the hypotenuse.",
+      "The two triangles are similar because their angles match. Each side scales by the same factor, so dividing one side by another cancels that factor. Use the names sin A for rise divided by ramp length, cos A for run divided by ramp length, and tan A for rise divided by run.",
+      "For a $30^\\circ$ incline, $\\sin 30^\\circ = \\frac{1}{2}$. A 6 m ramp rises 3 m. If you use a calculator with degrees, select degree mode. If you switch to the other acute angle, the legs trade roles while the hypotenuse stays put."
+    ],
+    "example": {
+      "prompt": "A ramp is 10 m long and rises 6 m. For the angle A at the ground, find sin A, cos A and tan A.",
+      "steps": [
+        "The rise lies opposite A. Divide it by the hypotenuse to get $\\sin A = \\frac{6}{10} = \\frac{3}{5}$.",
+        "The run squared is $10^{2} - 6^{2} = 64$. The run is 8 m, so $\\cos A = \\frac{8}{10} = \\frac{4}{5}$.",
+        "The ramp rises 6 m over a run of 8 m. This gives $\\tan A = \\frac{6}{8} = \\frac{3}{4}$."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare the rise with the sloping length",
+          "label": "Sine",
+          "result": "$\\frac{6}{10}$",
+          "alternative": "$\\frac{10}{6}$"
+        },
+        {
+          "instruction": "Find the horizontal run using Pythagoras",
+          "label": "Adjacent length",
+          "result": "8 m",
+          "alternative": "4 m"
+        },
+        {
+          "instruction": "Divide the opposite leg by the adjacent one",
+          "label": "Tangent",
+          "result": "$\\frac{3}{4}$",
+          "alternative": "$\\frac{4}{3}$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A path climbs at $30^\\circ$ to level ground. The distance along the path is 14 m. Given $\\sin 30^\\circ = \\frac{1}{2}$, how high does it climb?",
+        "choices": [
+          "7 m",
+          "28 m",
+          "14 m"
+        ],
+        "explanation": "The ratio of rise to path length is $\\frac{1}{2}$. Multiply 14 m by one half."
+      },
+      {
+        "prompt": "A right triangle has hypotenuse 15 cm and $\\cos A = \\frac{4}{5}$. Find the leg touching the acute angle A.",
+        "choices": [
+          "12 cm",
+          "9 cm",
+          "13 cm"
+        ],
+        "explanation": "The adjacent leg is $\\frac{4}{5}$ of 15 cm. The 9 cm side is opposite A."
+      },
+      {
+        "prompt": "A roof rises 2 m for a horizontal run of 5 m. What is the tangent of its angle to the horizontal?",
+        "choices": [
+          "$\\frac{2}{5}$",
+          "$\\frac{5}{2}$",
+          "$\\frac{2}{7}$"
+        ],
+        "explanation": "The rise is opposite the angle and the run is adjacent. Their ratio in this order is $\\frac{2}{5}$."
+      }
+    ],
+    "review": {
+      "prompt": "At one acute angle of a right triangle, the sine is $\\frac{5}{13}$. What is the cosine at the other acute angle?",
+      "choices": [
+        "$\\frac{5}{13}$",
+        "$\\frac{12}{13}$",
+        "$\\frac{13}{5}$"
+      ],
+      "explanation": "The side opposite the first angle touches the second. Both ratios divide that length by the same hypotenuse."
+    },
+    "diagnostic": {
+      "prompt": "A cable makes angle B with level ground. Its horizontal reach is 12 m and $\\cos B = \\frac{3}{4}$. Find its length.",
+      "choices": [
+        "16 m",
+        "9 m",
+        "15 m"
+      ],
+      "explanation": "The horizontal reach is three quarters of the cable length. Divide 12 by 3 and multiply by 4."
+    }
+  },
+  {
+    "id": "school-quadratic",
+    "title": "Solve by factoring or completing a square",
+    "shortTitle": "Quadratics",
+    "objective": "Find all real solutions of a quadratic with leading coefficient one and reject values that violate a length constraint.",
+    "prerequisites": [
+      "school-equation",
+      "school-roots",
+      "school-perimeter"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "MathWorld · Quadratic equation",
+      "url": "https://mathworld.wolfram.com/QuadraticEquation.html"
+    },
+    "definitions": [
+      {
+        "term": "Quadratic equation",
+        "meaning": "After simplifying and collecting terms on one side, a quadratic equation has form $ax^{2} + bx + c = 0$ with a nonzero.",
+        "question": "What is the highest power of the unknown in a simplified quadratic equation?",
+        "answer": "Two."
+      },
+      {
+        "term": "Completing the square",
+        "meaning": "Completing the square rewrites a quadratic expression as a squared expression plus a constant.",
+        "question": "What constant completes $x^{2} + 6x$ into a square?",
+        "answer": "9."
+      }
+    ],
+    "introduction": "A rectangle has area 45 square units and length four units more than its width. Can you find its width without testing every possible size?",
+    "explanation": [
+      "Write the width as x. Then $x(x + 4) = 45$, so $x^{2} + 4x - 45 = 0$. To factor this expression, find two numbers with product $-45$ and sum 4. They are 9 and $-5$. Multiply out $(x + 9)(x - 5)$ to check.",
+      "A product of two real numbers is zero exactly when at least one factor is zero. Thus $x = -9$ or $x = 5$. Only 5 can be a width. With length 9 the area is 45, as required.",
+      "You can also turn $x^{2} + 4x$ into a square. Half of 4 is 2. Add $2^{2}$ to both sides of $x^{2} + 4x = 45$ to get $(x + 2)^{2} = 49$. The middle term comes from multiplying x by 2 twice. Both signs of 7 give the same two solutions as factoring.",
+      "When the coefficient of $x^{2}$ is one, add the square of half the coefficient of x to both sides after moving the constant. A negative value on the other side of a completed square means there is no real solution."
+    ],
+    "example": {
+      "prompt": "Solve $x^{2} - 6x + 5 = 0$ by completing the square. Check the answers by factoring.",
+      "steps": [
+        "Subtract 5 to get $x^{2} - 6x = -5$. Half of $-6$ is $-3$ and its square is 9.",
+        "Adding 9 makes the left side $x^{2} - 6x + 9 = (x - 3)^{2}$. The other side is $-5 + 9 = 4$.",
+        "Since $x - 3$ equals 2 or $-2$, adding 3 gives 5 or 1. Expanding $(x - 1)(x - 5)$ returns the original left side."
+      ],
+      "trace": [
+        {
+          "instruction": "Move the constant, then square half of $-6$",
+          "label": "Amount to add on both sides",
+          "result": "9",
+          "alternative": "$-9$"
+        },
+        {
+          "instruction": "Recognize the square on the left",
+          "label": "New equation",
+          "result": "$(x - 3)^{2} = 4$",
+          "alternative": "$(x - 3)^{2} = 14$"
+        },
+        {
+          "instruction": "Use both possible values of $x - 3$",
+          "label": "Solutions",
+          "result": "1 and 5",
+          "alternative": "$-1$ and $-5$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Find both solutions of $(x + 4)(x - 7) = 0$.",
+        "choices": [
+          "$-4$ and 7",
+          "4 and $-7$",
+          "$-4$ and $-7$"
+        ],
+        "explanation": "Subtract 4 to make the first factor zero or add 7 to make the second zero."
+      },
+      {
+        "prompt": "Which constant makes $x^{2} + 10x$ into the square of x plus a number?",
+        "choices": [
+          "25",
+          "5",
+          "100"
+        ],
+        "explanation": "Half of 10 is 5. Expanding $(x + 5)^{2}$ gives $x^{2} + 10x + 25$."
+      },
+      {
+        "prompt": "How many real solutions does $(x + 1)^{2} = -4$ have?",
+        "choices": [
+          "None",
+          "One",
+          "Two"
+        ],
+        "explanation": "The square of any real number is at least zero, so it cannot be $-4$."
+      }
+    ],
+    "review": {
+      "prompt": "Which pair solves $x^{2} - x - 12 = 0$?",
+      "choices": [
+        "4 and $-3$",
+        "$-4$ and 3",
+        "6 and $-2$"
+      ],
+      "explanation": "The numbers $-4$ and 3 multiply to $-12$ and add to $-1$, giving $(x - 4)(x + 3) = 0$."
+    },
+    "diagnostic": {
+      "prompt": "A rectangle of area 32 cm² has length 4 cm more than its width. Find the width.",
+      "choices": [
+        "4 cm",
+        "8 cm",
+        "$-8$ cm"
+      ],
+      "explanation": "The width w satisfies $w^{2} + 4w - 32 = 0$, or $(w - 4)(w + 8) = 0$. A width must be positive."
+    }
+  },
+  {
+    "id": "school-exponential",
+    "title": "Repeat a percentage change",
+    "shortTitle": "Repeated change",
+    "objective": "Calculate the amount after a whole number of equal time intervals and distinguish a constant factor from a constant addition.",
+    "prerequisites": [
+      "school-powers",
+      "school-percent"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "MathWorld · Exponential growth",
+      "url": "https://mathworld.wolfram.com/ExponentialGrowth.html"
+    },
+    "definitions": [
+      {
+        "term": "Growth factor",
+        "meaning": "The growth factor is the multiplier taking a positive amount to its new value in one interval.",
+        "question": "What multiplier represents an increase of 8%?",
+        "answer": "1.08."
+      },
+      {
+        "term": "Exponential change",
+        "meaning": "A positive amount changes exponentially when equal time intervals multiply it by the same positive factor other than one.",
+        "question": "What stays constant over equal intervals in an exponential change?",
+        "answer": "The multiplier."
+      }
+    ],
+    "introduction": "A digital sketch grows by 20% each time you zoom in. Starting at 100 pixels wide, does it reach 140 pixels after two clicks?",
+    "explanation": [
+      "A 20% increase keeps the original 100% and adds 20%, giving a factor of 1.2. After one click the sketch spans 120 pixels. The next click adds 20% of 120, or 24, giving 144 pixels.",
+      "Call the starting amount A and the factor b. After n equal intervals the amount is $A \\times b^{n}$. At the start $n = 0$ and $b^{0} = 1$. A fixed increase of 20 pixels per click would instead add the same amount each time.",
+      "For a loss of 30%, keep 70% by multiplying by 0.7. A factor between zero and one gives exponential decay. If the percentage varies, multiply the individual factors in sequence."
+    ],
+    "example": {
+      "prompt": "A filter removes 20% of the dye remaining in a tank on each pass. Initially there are 250 g of dye. What remains after three passes?",
+      "steps": [
+        "Each pass leaves $100\\% - 20\\% = 80\\%$, so the remaining fraction is 0.8.",
+        "The masses after successive passes are 200 g, 160 g and 128 g. Equivalently, $250 \\times 0.8^{3} = 128$."
+      ],
+      "trace": [
+        {
+          "instruction": "Convert the percentage left into a multiplier",
+          "label": "Factor per pass",
+          "result": "0.8",
+          "alternative": "0.2"
+        },
+        {
+          "instruction": "Apply the factor to the current mass three times",
+          "label": "Final mass",
+          "result": "128 g",
+          "alternative": "100 g"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A balance of 300 units grows 10% each year. What is it after two years?",
+        "choices": [
+          "363 units",
+          "360 units",
+          "330 units"
+        ],
+        "explanation": "Multiply 300 by 1.1 to get 330. Another 10% adds 33, giving 363."
+      },
+      {
+        "prompt": "Which pattern shows exponential change over equal intervals?",
+        "choices": [
+          "80, 40, 20, 10",
+          "80, 60, 40, 20",
+          "80, 40, 10, 5"
+        ],
+        "explanation": "Halving 80 gives 40, then 20, then 10. The other patterns change the multiplier partway through."
+      },
+      {
+        "prompt": "After two rounds of doubling, a colony has 72 cells. How many did it start with?",
+        "choices": [
+          "18",
+          "36",
+          "288"
+        ],
+        "explanation": "The combined factor is $2^{2} = 4$. Divide 72 by 4 to reverse the two rounds."
+      }
+    ],
+    "review": {
+      "prompt": "A machine retains 85% of a liquid per cycle. Which expression gives the litres left from 40 litres after five cycles?",
+      "choices": [
+        "$40 \\times 0.85^{5}$",
+        "$40 \\times 0.15^{5}$",
+        "$40 - 5 \\times 0.85$"
+      ],
+      "explanation": "The retained fraction is 0.85. Five cycles multiply the starting amount by five copies of that factor."
+    },
+    "diagnostic": {
+      "prompt": "A price of 50 units goes up by 20%, then down by 20%. What is the final price?",
+      "choices": [
+        "48 units",
+        "50 units",
+        "52 units"
+      ],
+      "explanation": "The price rises to 60. The decrease is 12 because the new price is the basis for the second percentage."
+    }
+  },
+  {
+    "id": "school-log",
+    "title": "Recover an exponent with a logarithm",
+    "shortTitle": "Logarithms",
+    "objective": "Turn a positive target into a power of the given base and use its exponent to find the number of growth intervals.",
+    "prerequisites": [
+      "school-exponential",
+      "school-equation"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "MathWorld · Logarithm",
+      "url": "https://mathworld.wolfram.com/Logarithm.html"
+    },
+    "definitions": [
+      {
+        "term": "Logarithm",
+        "meaning": "The logarithm of a positive number to a chosen base is the exponent that gives that number.",
+        "question": "What quantity does a logarithm recover from a base and a positive target?",
+        "answer": "The exponent."
+      },
+      {
+        "term": "Logarithm base",
+        "meaning": "A real logarithm uses a positive base other than one. The small number written after log indicates that base.",
+        "question": "Which number is the base in $\\log_{3} 81$?",
+        "answer": "3."
+      }
+    ],
+    "introduction": "Every picture gets one new copy each round, doubling the count. Starting with one picture, how many rounds make 64?",
+    "explanation": [
+      "The equation $2^{n} = 64$ asks for a missing exponent. We can write $n = \\log_{2} 64$, read as “log base two of sixty-four”. Six factors of 2 give 64, so the answer is 6. Check a logarithm by raising its base to your answer.",
+      "Each admissible base raised to zero gives 1. A negative exponent gives the reciprocal power, so $\\log_{2}(\\frac{1}{8}) = -3$. A positive base raised to a real exponent always gives a positive result, which rules out zero and negative targets. A base of one would always give one, so no unique exponent could be recovered.",
+      "When you start with several copies, divide the target by the starting count first. A whole number of rounds may miss the target. For example, 20 lies between $2^{4}$ and $2^{5}$. Starting at one, five doublings are needed to reach at least 20."
+    ],
+    "example": {
+      "prompt": "A club begins with 5 leaflets and triples its stock each day. After how many days will it have 405 leaflets?",
+      "steps": [
+        "The count after n days is $5 \\times 3^{n}$. Divide both sides of $5 \\times 3^{n} = 405$ by 5 to get $3^{n} = 81$.",
+        "Each extra day supplies one factor of 3. Since $3^{4} = 81$, $\\log_{3} 81 = 4$. Checking gives $5 \\times 81 = 405$."
+      ],
+      "trace": [
+        {
+          "instruction": "Divide the target by the starting amount",
+          "label": "Required factor",
+          "result": "81",
+          "alternative": "400"
+        },
+        {
+          "instruction": "Find the exponent of 3 that gives the factor",
+          "label": "Days",
+          "result": "4",
+          "alternative": "27"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which exponent does $\\log_{5} 125$ give?",
+        "choices": [
+          "3",
+          "25",
+          "5"
+        ],
+        "explanation": "Three factors of 5 give 125, so the exponent is 3."
+      },
+      {
+        "prompt": "What is $\\log_{10}(\\frac{1}{100})$?",
+        "choices": [
+          "$-2$",
+          "2",
+          "$-10$"
+        ],
+        "explanation": "The target is the reciprocal of $10^{2}$, so it equals $10^{-2}$."
+      },
+      {
+        "prompt": "Which expression has a real value?",
+        "choices": [
+          "$\\log_{2} 1$",
+          "$\\log_{2} 0$",
+          "$\\log_{1} 2$"
+        ],
+        "explanation": "The power $2^{0}$ equals 1. Powers of 2 never reach zero, and powers of 1 never give 2."
+      }
+    ],
+    "review": {
+      "prompt": "A count doubles each round from 3. How many complete rounds are needed to reach at least 50?",
+      "choices": [
+        "5",
+        "4",
+        "6"
+      ],
+      "explanation": "After four rounds there are $3 \\times 16 = 48$. One more round gives 96, the first count above 50."
+    },
+    "diagnostic": {
+      "prompt": "Which equation expresses $\\log_{4} 64 = 3$ as a power?",
+      "choices": [
+        "$4^{3} = 64$",
+        "$3^{4} = 64$",
+        "$64^{3} = 4$"
+      ],
+      "explanation": "Use the small 4 as the base and 3 as its exponent. Multiplying $4 \\times 4 \\times 4$ gives 64."
+    }
+  },
+  {
+    "id": "school-probability",
+    "title": "Find the chance of two independent events",
+    "shortTitle": "Independent events",
+    "objective": "Calculate the chance that both events happen and check whether knowing the first outcome changes the second chance.",
+    "prerequisites": [
+      "school-fraction-products"
+    ],
+    "estimatedMinutes": 10,
+    "source": {
+      "label": "MathWorld · Independent events",
+      "url": "https://mathworld.wolfram.com/IndependentEvents.html"
+    },
+    "definitions": [
+      {
+        "term": "Probability",
+        "meaning": "Probability describes the chance of an event on a scale from 0 to 1. An event is a set of possible outcomes.",
+        "question": "Which probability represents a certain event?",
+        "answer": "1."
+      },
+      {
+        "term": "Independent events",
+        "meaning": "Two events are independent when the probability of both equals the product of their individual probabilities.",
+        "question": "How do you combine the probabilities of two independent events to find the chance of both?",
+        "answer": "Multiply them."
+      }
+    ],
+    "introduction": "A festival game awards a badge if you roll an even number and spin a star. Why does adding those two chances overstate your chance of a badge?",
+    "explanation": [
+      "For equally likely outcomes, count how many give the event and divide by the total number. A fair six-sided die numbered 1 to 6 has three even outcomes, so the probability is $\\frac{3}{6}$. If only one of four equally likely spinner sections shows a star, the chance of a star is $\\frac{1}{4}$.",
+      "An event and its complement cover all the possibilities with no overlap. If the event has probability $p$, its complement has probability $1-p$. For the spinner, landing anywhere except the star has probability $1-1/4=3/4$.",
+      "Suppose the spin is independent of the roll. A star then occurs in one quarter of the even-roll cases. Taking a quarter of a half gives $\\frac{1}{8}$. You can also count the three winning pairs among the 24 equally likely roll and spin pairs.",
+      "Check the setup before multiplying individual chances. Removing a card from a small pack can change what remains. For two draws, multiply the first chance by the chance of the second given that the first succeeded. With independence that second chance stays the same."
+    ],
+    "example": {
+      "prompt": "A pouch holds three blue counters and two orange ones. Draw a counter at random, return it and mix thoroughly. Draw independently again. What is the chance of blue followed by orange?",
+      "steps": [
+        "Three of the five equally likely counters are blue. This gives probability $\\frac{3}{5}$.",
+        "Replacement restores all five counters. The independent second draw gives orange with probability $\\frac{2}{5}$.",
+        "Multiply $\\frac{3}{5}$ by $\\frac{2}{5}$ to obtain $\\frac{6}{25}$. Reversing the colours would give a different event."
+      ],
+      "trace": [
+        {
+          "instruction": "Count the blue counters among all counters",
+          "label": "First chance",
+          "result": "$\\frac{3}{5}$",
+          "alternative": "$\\frac{3}{2}$"
+        },
+        {
+          "instruction": "Return the first counter before counting the orange ones",
+          "label": "Second chance",
+          "result": "$\\frac{2}{5}$",
+          "alternative": "$\\frac{2}{4}$"
+        },
+        {
+          "instruction": "Find the fraction of blue cases followed by orange",
+          "label": "Chance of blue then orange",
+          "result": "$\\frac{6}{25}$",
+          "alternative": "1"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "One of five equal sections on a fair spinner is green. What is the probability of green on two independent spins?",
+        "choices": [
+          "$\\frac{1}{25}$",
+          "$\\frac{2}{5}$",
+          "$\\frac{1}{5}$"
+        ],
+        "explanation": "Each spin contributes a factor of $\\frac{1}{5}$. Only one of the 25 equally likely outcomes is green twice."
+      },
+      {
+        "prompt": "A box has two black balls and one white ball. A black ball is removed. What is the chance that the next random draw is black?",
+        "choices": [
+          "$\\frac{1}{2}$",
+          "$\\frac{2}{3}$",
+          "$\\frac{1}{3}$"
+        ],
+        "explanation": "One black and one white ball remain. The first draw changed the chance of black."
+      },
+      {
+        "prompt": "Two events each have probability $\\frac{1}{2}$. Their joint probability is $\\frac{1}{8}$. Are they independent?",
+        "choices": [
+          "No, the product would be $\\frac{1}{4}$",
+          "Yes, their chances match",
+          "Yes, both can happen"
+        ],
+        "explanation": "The individual probabilities multiply to $\\frac{1}{4}$. The actual probability of both is smaller."
+      }
+    ],
+    "review": {
+      "prompt": "A fair coin and a fair die numbered 1 to 6 are independent. Find the probability of heads and a number above 4.",
+      "choices": [
+        "$\\frac{1}{6}$",
+        "$\\frac{1}{12}$",
+        "$\\frac{1}{3}$"
+      ],
+      "explanation": "Two die faces qualify. Multiply $\\frac{1}{2}$ by $\\frac{2}{6}$ and simplify to $\\frac{1}{6}$."
+    },
+    "diagnostic": {
+      "prompt": "Two independent sensors detect a signal with probabilities $\\frac{2}{3}$ and $\\frac{3}{4}$. What is the chance both detect it?",
+      "choices": [
+        "$\\frac{1}{2}$",
+        "$\\frac{5}{7}$",
+        "$\\frac{1}{4}$"
+      ],
+      "explanation": "The product is $\\frac{6}{12}$, which simplifies to one half."
+    }
+  },
+  {
+    "id": "school-slope",
+    "title": "From a secant to a tangent on a parabola",
+    "shortTitle": "Tangent slope",
+    "objective": "Derive the slope at a point on y = x² by simplifying the slope between two points before bringing them together.",
+    "prerequisites": [
+      "school-line",
+      "school-powers",
+      "school-decimals"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Active Calculus · The derivative at a point",
+      "url": "https://activecalculus.org/single/sec-1-3-derivative-pt.html"
+    },
+    "definitions": [
+      {
+        "term": "Secant line",
+        "meaning": "A secant line joins two distinct points on a curve.",
+        "question": "How many distinct points on a curve do you choose to draw a secant line?",
+        "answer": "Two."
+      },
+      {
+        "term": "Difference quotient",
+        "meaning": "The difference quotient is the change in output divided by the nonzero change in input.",
+        "question": "What goes in the denominator of a difference quotient?",
+        "answer": "The nonzero change in input."
+      },
+      {
+        "term": "Tangent slope",
+        "meaning": "The tangent slope at a point is the value approached by secant slopes from both sides, when that value exists.",
+        "question": "What must the secant slopes approach from both sides for a finite tangent slope to exist?",
+        "answer": "The same finite value."
+      }
+    ],
+    "introduction": "A skateboard track follows the curve $y = x^{2}$. The track is steeper in some places than others. How can two points help measure steepness at one spot?",
+    "explanation": [
+      "Fix the point $(a, a^{2})$. Move a horizontal distance h to a second point. Positive h goes right and negative h goes left. The second height is $(a + h)^{2}$. The slope between these points is the change in height divided by h.",
+      "Expand $(a + h)^{2}$ to get $a^{2} + 2ah + h^{2}$. Subtract the starting height $a^{2}$. The change in height is $2ah + h^{2}$, which equals $h(2a + h)$. Dividing by h leaves $2a + h$ as long as h is nonzero.",
+      "As h gets closer to zero from either side, $2a + h$ approaches 2a. This limiting slope is called the derivative of $x^{2}$ at a. Using zero in the original fraction would give $\\frac{0}{0}$. Keep the two points distinct while simplifying."
+    ],
+    "example": {
+      "prompt": "For $y = x^{2}$ at $x = 3$, compare slopes for horizontal changes of 0.1 and $-0.1$. What slope do they approach as the changes shrink?",
+      "steps": [
+        "The height goes from 9 to 9.61. Dividing the increase of 0.61 by 0.1 gives 6.1.",
+        "The height changes by $8.41 - 9 = -0.59$. The horizontal change is $-0.1$. Dividing the two negatives gives 5.9.",
+        "At $a = 3$ the secant slope is $6 + h$. From both sides the extra h approaches zero, leaving a tangent slope of 6."
+      ],
+      "trace": [
+        {
+          "instruction": "Use the heights at 3 and 3.1",
+          "label": "Slope to the right",
+          "result": "6.1",
+          "alternative": "0.61"
+        },
+        {
+          "instruction": "Use the heights at 3 and 2.9",
+          "label": "Slope to the left",
+          "result": "5.9",
+          "alternative": "$-5.9$"
+        },
+        {
+          "instruction": "Let the nonzero step shrink in the formula $2a + h$",
+          "label": "Slope at 3",
+          "result": "6",
+          "alternative": "9"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $y = x^{2}$, find the secant slope between $x = 1$ and $x = 4$.",
+        "choices": [
+          "5",
+          "15",
+          "8"
+        ],
+        "explanation": "The height increases from 1 to 16 as x increases by 3. Divide 15 by 3."
+      },
+      {
+        "prompt": "For $y = x^{2}$ at $x = -2$, what value do nearby secant slopes approach?",
+        "choices": [
+          "$-4$",
+          "4",
+          "$-2$"
+        ],
+        "explanation": "With $a = -2$ the secant slope is $-4 + h$. The last term shrinks to zero."
+      },
+      {
+        "prompt": "Why must h stay nonzero in the original difference quotient?",
+        "choices": [
+          "It divides the change in height",
+          "It must always be positive",
+          "It is the starting height"
+        ],
+        "explanation": "A step of zero puts zero in the denominator. A negative step is allowed."
+      }
+    ],
+    "review": {
+      "prompt": "What is the tangent slope of $y = x^{2}$ at the origin (0, 0)?",
+      "choices": [
+        "0",
+        "1",
+        "Undefined"
+      ],
+      "explanation": "The secant slope from zero is $\\frac{h^2}{h} = h$ for h nonzero. Its value approaches zero from both directions."
+    },
+    "diagnostic": {
+      "prompt": "On $y = x^{2}$, which x gives a tangent slope of 14?",
+      "choices": [
+        "7",
+        "28",
+        "196"
+      ],
+      "explanation": "At $x = a$ the limiting slope is 2a. Solving $2a = 14$ gives $a = 7$."
+    }
+  }
+]
