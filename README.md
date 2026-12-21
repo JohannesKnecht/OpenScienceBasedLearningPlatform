@@ -4,7 +4,7 @@
 
 *Note: This is an open project. I built it from the ground up for schools and universities. Teachers, students and institutions are welcome to use it in their classes and courses.*
 
-*I generated the learning materials with large language models (LLMs). I took care to avoid copyright infringement, but I cannot guarantee that every item respects third-party rights. The material may also contain errors. Please check it before using it in class.*
+*I generated the learning materials with large language models (LLMs). I took care to avoid copyright infringement, but I cannot guarantee that the materials are free of copyright issues or that they are factually correct. Please check it before using it in class.*
 
 **Can you use an idea a few days later, when the example is gone and the problem looks different?**
 
