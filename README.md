@@ -2,7 +2,7 @@
 
 **[Open the learning platform](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn)** and start a free study session in your browser.
 
-*Note: This is an open project. We built it from the ground up for schools and universities. Teachers, students and institutions are welcome to use it in their classes and courses.*
+*Note: This is an open project. I built it from the ground up for schools and universities. Teachers, students and institutions are welcome to use it in their classes and courses.*
 
 **Can you use an idea a few days later, when the example is gone and the problem looks different?**
 
