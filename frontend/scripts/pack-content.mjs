@@ -14,7 +14,8 @@ const files = [
   manifest.flashcards,
   manifest.applications,
   manifest.challenges,
-  manifest.warmup.file,
+  manifest.warmup?.file,
+  ...Object.values(manifest.programs ?? {}),
   ...manifest.courses.flatMap((course) => course.modules.map((unit) => unit.file)),
 ]
 if (manifest.challenges) {

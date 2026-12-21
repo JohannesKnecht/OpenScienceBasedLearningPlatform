@@ -8,7 +8,8 @@ from .course_review import _load_under, lesson_items, load_courses
 from .course_studio import audit_loaded, prompt_shape
 from .course_terms import term_reporter
 from .graph import prerequisite_closure
-from .language import load_nlp
+from .language import load_nlp, parse_texts
+from .programs import recall_flags
 
 
 def challenge_path(targets, ancestors):
@@ -16,39 +17,24 @@ def challenge_path(targets, ancestors):
     return set(targets).union(*(ancestors[key] for key in targets))
 
 
-def recall_flags(rows, cards):
-    """Check the same cues and answers shown by the browser, including previews."""
+def module_repetitions(modules, nlp):
+    """Compare entire prompts and teaching passages, without assuming a shared glossary."""
+    fields = {}
+    for row in modules:
+        key = row["id"]
+        for field in ("lesson", "task", "solution"):
+            fields[f"module:{key}:{field}"] = row[field]
+        for i, (front, _) in enumerate(row["cards"], 1):
+            fields[f"module:{key}:{i}"] = front
     seen = {}
-
-    def check(key, front, back, *, translation=False):
-        if not front:
-            yield {"card": key, "check": "missing recall question"}
-            return
-        text = re.sub(r"`[^`]*`", "code", front.strip())
-        if not translation and (text.count("?") != 1 or not text.endswith("?")
-                                or re.search(r"\band (?:what|which|why|how|when|where)\b", text, re.I)):
-            yield {"card": key, "check": "ask one question"}
-        if len(front.split()) > 24:
-            yield {"card": key, "check": "shorten or split the question"}
-        # Ignore syntax inside code spans and decimal points.
-        answer = re.sub(r"`[^`]*`", "code", back.strip())
-        if len(back.split()) > 18 or re.search(
-            r"[.!?]\s+\S|;\s+|\n|\b(for example|for instance|such as|e\.g\.)", answer, re.I
-        ):
-            yield {"card": key, "check": "keep one answer and move examples into the lesson"}
-        cue = " ".join(front.casefold().replace("`", "").split())
-        if cue in seen:
-            yield {"card": key, "check": "repeated recall question", "similarTo": seen[cue]}
-        seen[cue] = key
-
-    for row in rows:
-        for definition in row["definitions"]:
-            key = f'definition:{row["id"]}:{definition["term"]}'
-            yield from check(key, definition.get("question"),
-                             definition.get("answer", definition["meaning"]))
-    for card in cards:
-        yield from check(card["id"], card["front"], card["back"],
-                         translation=card["kind"] == "translation")
+    for field, doc in zip(fields, parse_texts(nlp, fields.values()), strict=True):
+        # Preserve numeric inputs, operators and case-sensitive symbols.
+        signature = tuple(t.lemma_.casefold() if t.text.isalpha() and len(t.text) > 1
+                          and not t.text.isupper() else t.text for t in doc if not t.is_space)
+        if signature in seen:
+            yield {"item": field, "similarTo": seen[signature], "check": "repeated module text after lemmatization"}
+        else:
+            seen[signature] = field
 
 
 def teaching_flags(rows):
@@ -96,6 +82,16 @@ def audit_workspace(path, *, nlp=None):
         cards = cards["cards"]
     flags.extend(recall_flags(rows.values(), cards))
     result["cards"] = len(cards) + sum(len(row["definitions"]) for row in rows.values())
+    if "programs" in manifest:
+        # load_courses already compiled the banks, validating all cards in context.
+        modules = [row for file in manifest["programs"].values() for row in _load_under(root, file)]
+        result["degreeModules"] = len(modules)
+        result["moduleCards"] = sum(len(row["cards"]) for row in modules)
+        result["cards"] += result["moduleCards"]
+        if nlp is not None:
+            flags.extend(module_repetitions(modules, nlp))
+            result["moduleNlp"] = {"questions": result["moduleCards"], "tasks": len(modules),
+                                   "lessons": len(modules), "solutions": len(modules)}
     impact = {key: {"dependsOn": parents, "neededBy": [], "tasks": []}
               for key, parents in graph.items()}
     for key, parents in graph.items():
@@ -160,6 +156,12 @@ def markdown(report):
         yield (f"| {cid} | {c['onTaskPaths']}/{c['lessons']} | {c['edges']} | "
                f"{c['predictions']} | {c['written']} | {len(c['challenges'])} |")
     yield ""
+    if "degreeModules" in report:
+        yield (f"Checked {report['degreeModules']} degree modules with "
+               f"{report['moduleCards']} recall cards.")
+    if "moduleNlp" in report:
+        counts = ", ".join(f"{count} {key}" for key, count in report["moduleNlp"].items())
+        yield f"The NLP scan compared {counts} for repeated wording."
     yield f"Recall cards checked: {report['cards']}."
     yield f"Items to inspect: {len(report['flags'])}. Coverage checks cannot establish subject correctness."
     for flag in report["flags"]:

@@ -1,0 +1,843 @@
+[
+  {
+    "id": "ee-two-port",
+    "title": "Network Theory II",
+    "semester": 2,
+    "requires": [
+      "electrical-engineering",
+      "linear-algebra"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Two-port_network",
+    "lesson": "A two-port network connects a source to a load. Use chain coefficients A, B, C, D with input current entering and output current leaving the network. The terminal equations are V₁ = AV₂ + BI₂ and I₁ = CV₂ + DI₂. B has units of ohms and C of siemens. A load Z sets V₂ = ZI₂, giving input impedance (AZ + B)/(CZ + D) when the denominator is nonzero. A series resistor R has A = D = 1, B = R and C = 0, so a 6 Ω load behind 2 Ω presents 8 Ω.",
+    "cards": [
+      [
+        "Which way does output current point in the two-port chain convention for cascading networks?",
+        "Out of the network toward the load."
+      ],
+      [
+        "What unit does the chain coefficient B have in V₁ = AV₂ + BI₂?",
+        "Ohms."
+      ],
+      [
+        "What unit does the chain coefficient C have in I₁ = CV₂ + DI₂?",
+        "Siemens."
+      ],
+      [
+        "What input impedance does a chain matrix A, B, C, D present with load Z if CZ + D ≠ 0?",
+        "(AZ + B)/(CZ + D)"
+      ]
+    ],
+    "task": "A two-port has A = 2, B = 3 Ω, C = 0.1 S and D = 0.65. With output current directed into a 5 Ω load, find the input impedance. Check using a load current of 2 A.",
+    "solution": "The impedance is (2 × 5 + 3)/(0.1 × 5 + 0.65) = 13/1.15 ≈ 11.30 Ω. A load current of 2 A gives 10 V at the output. The input then has 26 V and 2.3 A, whose ratio confirms the result."
+  },
+  {
+    "id": "ee-logic",
+    "title": "Digital Electronics",
+    "semester": 2,
+    "requires": [
+      "electrical-engineering",
+      "physics-2"
+    ],
+    "source": "https://en.wikipedia.org/wiki/CMOS",
+    "lesson": "A CMOS logic output charges a load capacitance C from a supply V. A full rising transition draws charge CV and supply energy CV². Half remains in the capacitor until discharge. Let α count the average number of full rises per clock cycle and f count cycles per second. Average switching power is αCV²f. With 2 pF, 1 V and one rise every four cycles at 100 MHz, it is 50 μW. This ideal estimate excludes leakage and current through simultaneously conducting transistors.",
+    "cards": [
+      [
+        "What charge does a full rise from zero to V draw for load capacitance C?",
+        "CV"
+      ],
+      [
+        "What fraction of the energy drawn from a fixed supply remains stored after charging an initially empty ideal capacitor through resistance?",
+        "One half."
+      ],
+      [
+        "What transitions does α count per cycle in the CMOS switching model P = αCV²f?",
+        "Full low-to-high transitions."
+      ],
+      [
+        "How does halving CMOS supply voltage affect ideal switching power at fixed capacitance, activity and clock frequency?",
+        "Power falls to one quarter."
+      ]
+    ],
+    "task": "A simulated bank of 500 identical outputs runs at 50 MHz. Each drives 4 pF and rises once every five cycles on average. Can lowering the supply from 1.2 V to 0.9 V put ideal switching power below 18 mW?",
+    "solution": "The combined switched capacitance per cycle is 500 × 4 pF / 5 = 400 pF. Multiplying by frequency and voltage squared gives 28.8 mW initially and 16.2 mW after the change. The new value clears the target. The ratio 0.5625 equals (0.9/1.2)²."
+  },
+  {
+    "id": "ee-signals",
+    "title": "Signals and Systems",
+    "semester": 2,
+    "requires": [
+      "engineering-math",
+      "linear-algebra"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Convolution",
+    "lesson": "A unit impulse is a sequence equal to one at index zero and zero elsewhere. Its output h is the impulse response of a system initially at rest. In a linear time-invariant system, delaying an input delays its response equally. Scaling and adding shifted impulses therefore gives y[n] = Σₖ x[k]h[n−k], called convolution. For h = [2, −1] and input [3, 1], both starting at zero and zero elsewhere, the middle output is 3(−1) + 1(2) = −1. A causal system has no impulse response before index zero.",
+    "cards": [
+      [
+        "What is a discrete unit impulse worth at index zero?",
+        "One."
+      ],
+      [
+        "How does a time-invariant system initially at rest respond to a delayed input?",
+        "Its output is delayed by the same amount."
+      ],
+      [
+        "Which output of a linear time-invariant system initially at rest defines its impulse response?",
+        "Its response to a unit impulse."
+      ],
+      [
+        "Which impulse-response entries must vanish for a causal discrete linear time-invariant system?",
+        "All entries at negative indices."
+      ]
+    ],
+    "task": "A recorder has a linear time-invariant response h = [1, 2, −1] to one pulse. It receives x = [2, −1]. Both sequences start at zero and vanish elsewhere. Predict the complete response from rest and check its sum.",
+    "solution": "Double h to get [2, 4, −2, 0]. Subtract one copy delayed by one sample, [0, 1, 2, −1]. The result is [2, 3, −4, 1]. Its sum is 2, as expected from two copies of a sequence summing to 2 minus one copy."
+  },
+  {
+    "id": "ee-analog",
+    "title": "Analog Circuit Design",
+    "semester": 3,
+    "requires": [
+      "ee-two-port"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Operational_amplifier_applications",
+    "lesson": "An inverting amplifier feeds the output back through resistor Rf to the negative input of an operational amplifier. The positive input is grounded. With negligible input current, large open-loop gain and stable negative feedback, the negative input stays near zero while the output remains within its linear range. Equating resistor currents gives gain −Rf/Rin, where Rin is the input resistor. With 12 kΩ and 3 kΩ respectively, a 0.5 V input requests −2 V. A limit of −1.5 V would invalidate the linear prediction.",
+    "cards": [
+      [
+        "What is the ideal closed-loop gain of an inverting amplifier with feedback resistance Rf and input resistance Rin?",
+        "−Rf/Rin"
+      ],
+      [
+        "What current enters an ideal operational amplifier input terminal?",
+        "Zero."
+      ],
+      [
+        "What voltage approximates the negative input of an unsaturated high-gain inverting amplifier with grounded positive input and stable negative feedback?",
+        "Zero volts."
+      ],
+      [
+        "How does output saturation affect the virtual ground assumption in an inverting amplifier?",
+        "The negative input can depart from zero volts."
+      ]
+    ],
+    "task": "An ideal inverting amplifier has Rin = 8 kΩ and Rf = 40 kΩ. Its output clips at ±3 V. The positive input is grounded. With +0.84 V applied, find the output and negative input voltages.",
+    "solution": "The linear prediction is −5 × 0.84 = −4.2 V, so the output clips at −3 V. With zero input current the resistors carry (0.84 + 3)/48 kΩ = 80 μA. The negative input is 0.84 − 0.64 = +0.20 V. Its positive sign agrees with negative saturation."
+  },
+  {
+    "id": "ee-sampling",
+    "title": "Sampling Theory",
+    "semester": 3,
+    "requires": [
+      "ee-signals",
+      "engineering-math"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Aliasing",
+    "lesson": "A sampler records a real sinusoid every 1/fₛ seconds, where fₛ is the sample rate in hertz. Frequencies separated by an integer multiple of fₛ add whole cycles between samples. A zero-phase cosine also gives identical samples at opposite signed frequencies. At 8 kHz, a 6 kHz cosine therefore appears at 2 kHz. For ideal recovery of arbitrary signals confined to frequencies up to B, use fₛ strictly above 2B. An analog filter before sampling suppresses unwanted higher frequencies. Once two tones coincide in the samples, digital processing alone cannot separate them.",
+    "cards": [
+      [
+        "What is the spacing in seconds of uniform samples taken at fₛ hertz?",
+        "1/fₛ seconds."
+      ],
+      [
+        "Which sample-rate inequality guarantees ideal recovery of an arbitrary baseband signal limited to B hertz?",
+        "fₛ > 2B."
+      ],
+      [
+        "Which nonnegative frequency below fₛ/2 aliases a zero-phase cosine with frequency f between fₛ/2 and fₛ?",
+        "fₛ − f."
+      ],
+      [
+        "Which comes first to prevent sampling aliases, analog filtering or sampling?",
+        "Analog filtering."
+      ]
+    ],
+    "task": "A sensor preserves tones up to 3 kHz but also picks up an 11 kHz cosine. Compare uniform sampling at 12 and 16 kHz. Which rate allows an ideal digital filter to remove the interference while preserving the desired band?",
+    "solution": "At 12 kHz the interference folds to 12 − 11 = 1 kHz, inside the desired band. At 16 kHz it folds to 5 kHz, outside it. Both rates exceed twice 3 kHz, but only 16 kHz separates this particular interference after sampling. Other interference could still require analog filtering."
+  },
+  {
+    "id": "ee-lines",
+    "title": "Transmission Lines",
+    "semester": 3,
+    "requires": [
+      "ee-two-port",
+      "physics-2"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Reflection_coefficient",
+    "lesson": "A voltage wave arriving at a load sees a line with positive real characteristic impedance Z₀. For a resistive load R, the reflected voltage divided by incident voltage is Γ = (R − Z₀)/(R + Z₀). Voltages add at the load. A matched load gives zero reflection, a short gives Γ = −1 and an open gives Γ = +1. A 75 Ω load on a 50 Ω line gives Γ = 0.2. The reflected power fraction is Γ², here 4%, assuming a lossless line.",
+    "cards": [
+      [
+        "What is the voltage reflection coefficient for resistance R terminating a line of positive real characteristic impedance Z₀?",
+        "(R − Z₀)/(R + Z₀)"
+      ],
+      [
+        "What voltage reflection coefficient does an ideal short circuit produce?",
+        "−1."
+      ],
+      [
+        "What voltage reflection coefficient does an ideal open circuit produce?",
+        "+1."
+      ],
+      [
+        "What fraction of incident power returns on a lossless line with real voltage reflection coefficient Γ?",
+        "Γ²"
+      ]
+    ],
+    "task": "An incident pulse of +1.2 V reaches a resistive termination on a lossless 60 Ω line. Before any further reflections arrive, the total load voltage is +0.9 V. Infer the resistance and reflected power fraction.",
+    "solution": "The reflected voltage is 0.9 − 1.2 = −0.3 V, giving Γ = −0.25. Rearrangement gives R = 60(1 + Γ)/(1 − Γ) = 36 Ω. The reflected fraction is 0.25² = 6.25%. A load below 60 Ω correctly predicts a negative reflection."
+  },
+  {
+    "id": "ee-feedback",
+    "title": "Feedback and Control I",
+    "semester": 4,
+    "requires": [
+      "ee-analog",
+      "ee-signals"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Negative-feedback_amplifier",
+    "lesson": "A feedback amplifier subtracts a fraction β of its output y from a reference r. With positive forward gain A, the equation y = A(r − βy) gives closed-loop gain A/(1 + Aβ). The product Aβ is the loop gain. When Aβ is large and positive, the gain approaches 1/β. For A = 90 and β = 0.1, the gain is 90/10 = 9. This static calculation assumes linear operation and does not settle stability when the loop introduces delays.",
+    "cards": [
+      [
+        "Which signal drives the forward amplifier when feedback βy is subtracted from reference r?",
+        "r − βy"
+      ],
+      [
+        "What is the loop gain magnitude for positive forward gain A and positive feedback fraction β in a subtracting loop?",
+        "Aβ"
+      ],
+      [
+        "What is the static gain of y = A(r − βy) for positive A and β?",
+        "A/(1 + Aβ)"
+      ],
+      [
+        "What gain does a stable negative-feedback amplifier approach as positive forward gain grows without bound at fixed β > 0?",
+        "1/β"
+      ]
+    ],
+    "task": "A linear negative-feedback stage has feedback fraction 0.05. Its DC gain must reach at least 98% of the infinite-forward-gain prediction. Find the minimum positive forward gain. Does A = 800 meet the requirement?",
+    "solution": "The limiting gain is 20, so the target is 19.6. Rearrange A/(1 + 0.05A) ≥ 19.6 to get 0.02A ≥ 19.6, or A ≥ 980. At 800 the gain is 800/41 ≈ 19.51, just below the requirement."
+  },
+  {
+    "id": "ee-transformers",
+    "title": "Electric Energy Conversion",
+    "semester": 4,
+    "requires": [
+      "ee-two-port",
+      "physics-2"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Transformer",
+    "lesson": "An ideal transformer links two windings to the same changing magnetic flux. Each turn sees the same induced voltage magnitude. Let n be primary turns divided by secondary turns. The ratio of primary to secondary RMS voltage is n. With a resistive load and no losses, equal input and output power forces the primary current magnitude to equal secondary current divided by n. The resistance seen at the primary is therefore n² times the load. A 3 to 1 transformer presents a 4 Ω load as 36 Ω. This model excludes steady DC.",
+    "cards": [
+      [
+        "What magnetic quantity do both windings of an ideal transformer share?",
+        "The same changing magnetic flux per turn."
+      ],
+      [
+        "What is the primary-to-secondary RMS voltage ratio of an ideal transformer with turns ratio N₁/N₂?",
+        "N₁/N₂"
+      ],
+      [
+        "How does primary RMS current relate to secondary RMS current for an ideal transformer with primary-to-secondary turns ratio n?",
+        "I₁ = I₂/n"
+      ],
+      [
+        "What resistance appears at the primary of an ideal transformer with turns ratio n = N₁/N₂ and load R?",
+        "n²R"
+      ]
+    ],
+    "task": "An ideal AC source model has 18 V RMS in series with 8 Ω. An ideal transformer should make a 2 Ω load appear as 8 Ω at its primary. Find the turns ratio N₁/N₂ and load power.",
+    "solution": "The ratio satisfies n² × 2 = 8, so n = 2. Equal series resistances put 9 V RMS across the primary. The secondary supplies 4.5 V RMS and 4.5²/2 = 10.125 W. The reflected load absorbs 9²/8 = 10.125 W as well."
+  },
+  {
+    "id": "ee-dsp",
+    "title": "Digital Signal Processing",
+    "semester": 4,
+    "requires": [
+      "ee-sampling"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Finite_impulse_response",
+    "lesson": "A finite impulse response filter forms a weighted sum of finitely many input samples. For delay M samples, the two weights in y[n] = (x[n] + x[n−M])/2 sum to one, so constant signals pass unchanged. A tone at frequency f gains a phase difference of magnitude 2πfM/fₛ between copies at sample rate fₛ. Opposite phases cancel. With M = 2 and fₛ = 12 kHz, the first positive cancellation occurs at 3 kHz. A nearby tone usually survives. This assumes steady tones after startup.",
+    "cards": [
+      [
+        "What makes the impulse response of an FIR filter finite?",
+        "Only finitely many input delays have nonzero weights."
+      ],
+      [
+        "Which sum of FIR weights preserves constant input levels after startup?",
+        "One."
+      ],
+      [
+        "What phase difference in radians first cancels two equal-amplitude sinusoidal copies when added?",
+        "π radians."
+      ],
+      [
+        "What is the first positive cancellation frequency of a two-copy averager with integer delay M > 0 and sample rate fₛ?",
+        "fₛ/(2M)"
+      ]
+    ],
+    "task": "A two-copy averager adds the current sample to a delayed sample and divides by two. At 24 kHz sampling, choose the smallest integer delay cancelling a 2 kHz tone. What happens to simultaneous 4 kHz and 6 kHz tones?",
+    "solution": "Half a cycle of 2 kHz lasts 1/4000 s, or six samples. The same delay spans one cycle at 4 kHz, so that component passes unchanged. At 6 kHz it spans one and a half cycles, giving opposite phases and cancellation. All three tones lie below 12 kHz."
+  },
+  {
+    "id": "ee-converters",
+    "title": "Power Electronics",
+    "semester": 5,
+    "requires": [
+      "ee-transformers",
+      "electrical-engineering"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Buck_converter",
+    "lesson": "A buck converter steps a DC voltage down by switching. Let D be the fraction of each period T spent on, L the inductance, V the input and U the nearly constant output voltage. The inductor sees V − U during conduction of the main switch and −U otherwise. In periodic continuous conduction, average inductor voltage is zero, giving U = DV. The current rises by (V − U)DT/L each cycle. At 12 V with D = 0.25, the ideal output is 3 V. Zero current intervals require a different model.",
+    "cards": [
+      [
+        "What does the duty ratio D measure in a buck converter?",
+        "The fraction of each switching period with the main switch on."
+      ],
+      [
+        "What is the average voltage across an ideal inductor carrying a periodic current over one full period?",
+        "Zero volts."
+      ],
+      [
+        "What output voltage does an ideal buck converter give in steady continuous conduction at duty ratio D with DC input V?",
+        "DV"
+      ],
+      [
+        "What is the inductor current rise during a buck switch on-time DT with constant inductor voltage V − U and inductance L?",
+        "(V − U)DT/L amperes."
+      ]
+    ],
+    "task": "An ideal buck model converts 20 V to 8 V at 100 kHz using 120 μH. Assume negligible output ripple. Estimate peak-to-peak inductor current ripple. Is continuous conduction consistent with mean inductor currents of 0.30 A and 0.12 A if current cannot reverse?",
+    "solution": "Duty is 8/20 = 0.4. The period is 10 μs, so current rises by 12 V × 4 μs / 120 μH = 0.40 A. The triangular ripple extends 0.20 A below the mean. At 0.30 A the minimum is 0.10 A. At 0.12 A the prediction is negative, contradicting continuous forward conduction."
+  },
+  {
+    "id": "ee-communications",
+    "title": "Communication Theory",
+    "semester": 5,
+    "requires": [
+      "ee-dsp",
+      "ee-lines"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Shannon%E2%80%93Hartley_theorem",
+    "lesson": "For a channel of bandwidth B hertz with additive white Gaussian noise, let S and N denote signal and noise powers within the band. The ideal capacity C = B log₂(1 + S/N) is measured in bits per second. The logarithm gives the exponent on two needed to reach its argument. With S/N = 7 and B = 2 kHz, capacity is 6 kbit/s because 2³ = 8. Rates below capacity permit arbitrarily small error probability with suitable long codes. A particular short transmission has no such guarantee.",
+    "cards": [
+      [
+        "What is the Shannon capacity in bits per second for bandwidth B hertz and additive white Gaussian noise with power ratio S/N?",
+        "B log₂(1 + S/N)"
+      ],
+      [
+        "Which noise power belongs in the Shannon capacity formula for a channel of bandwidth B?",
+        "The noise power within that channel bandwidth."
+      ],
+      [
+        "What exponent does log₂(x) return for x > 0?",
+        "The exponent p satisfying 2ᵖ = x."
+      ],
+      [
+        "What reliability is theoretically attainable below Gaussian channel capacity with suitable codes of increasing length?",
+        "Arbitrarily small error probability."
+      ]
+    ],
+    "task": "An ideal additive white Gaussian noise channel has bandwidth 5 kHz and signal-to-noise power ratio 3. Can it support arbitrarily reliable communication at 12 kbit/s? Find the power ratio that would put capacity exactly at 15 kbit/s without changing bandwidth.",
+    "solution": "Capacity is 5000 log₂(4) = 10,000 bit/s. The proposed 12 kbit/s exceeds it. To reach 15 kbit/s capacity, the logarithm must equal 3, giving a power ratio of 2³ − 1 = 7. Substitution recovers 15,000 bit/s. Operation exactly at capacity is a separate question."
+  },
+  {
+    "id": "ee-grid",
+    "title": "AC Power Systems",
+    "semester": 5,
+    "requires": [
+      "ee-transformers"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Power_factor",
+    "lesson": "For sinusoidal single-phase operation, complex power combines real power P in watts with reactive power Q in var. Take inductive Q as positive. Apparent power magnitude S = √(P² + Q²) equals RMS voltage times RMS current. The power factor of a consuming load is P/S. A parallel ideal capacitor contributes negative Q and draws no average real power. For P = 300 W and Q = 400 var, S is 500 VA. Cancelling all Q reduces S to 300 VA at unchanged voltage. Distorted waveforms need additional analysis.",
+    "cards": [
+      [
+        "What is the apparent power magnitude for sinusoidal single-phase real power P and reactive power Q?",
+        "√(P² + Q²) volt-amperes."
+      ],
+      [
+        "How is power factor defined for a consuming load with real power P and nonzero apparent power S?",
+        "P/S"
+      ],
+      [
+        "What sign does capacitive reactive power have when inductive reactive power is positive?",
+        "Negative."
+      ],
+      [
+        "What average real power does an ideal capacitor absorb in sinusoidal steady state?",
+        "Zero watts."
+      ]
+    ],
+    "task": "A single-phase model at 200 V RMS consumes 1.2 kW and 1.6 kvar inductive. A parallel capacitor supplies 0.7 kvar of compensation. Determine the change in supply RMS current and the final power factor. Assume sinusoidal operation and fixed load power.",
+    "solution": "Initial apparent power is √(1.2² + 1.6²) = 2 kVA, drawing 10 A. Residual reactive power is +0.9 kvar, giving 1.5 kVA and 7.5 A. Supply current falls by 2.5 A. The final power factor is 1.2/1.5 = 0.8, still inductive."
+  },
+  {
+    "id": "ee-instrumentation",
+    "title": "Electronic Instrumentation",
+    "semester": 6,
+    "requires": [
+      "ee-analog",
+      "ee-dsp",
+      "ee-logic"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Analog-to-digital_converter",
+    "lesson": "An ideal N-bit analog-to-digital converter assigns 2^N different codes to equal input bins over a voltage span V. The bin width Δ is V/2^N. Number bins from zero and use the lower boundary inclusively. For a 0 to 4 V span with three bits, Δ = 0.5 V. An input of 1.2 V enters bin 2. Reporting its midpoint gives 1.25 V. Midpoint reconstruction bounds the absolute quantization error by Δ/2 for in-range inputs. Beyond the range, clipping defeats that bound.",
+    "cards": [
+      [
+        "How many codes can an ideal N-bit analog-to-digital converter represent?",
+        "2^N"
+      ],
+      [
+        "What is the bin width of an ideal uniform N-bit converter over voltage span V?",
+        "V/2^N volts."
+      ],
+      [
+        "What is the largest absolute in-range quantization error using bin midpoints for uniform bins of width Δ?",
+        "Δ/2"
+      ],
+      [
+        "Which converter behavior invalidates the half-bin error bound for inputs far beyond the specified range?",
+        "Clipping."
+      ]
+    ],
+    "task": "A uniform converter covers −1 V inclusive to +1 V exclusive. Choose the fewest bits keeping midpoint reconstruction error at most 2 mV. With that resolution, find the zero-based code and reconstruction for exactly 0 V. Each bin includes its lower boundary.",
+    "solution": "Require 2 V / (2 × 2^N) ≤ 0.002 V, hence at least 500 codes. Eight bits give 256 codes, while nine give 512. The 3.90625 mV bins place zero at the lower edge of code 256. Its midpoint is +1.953125 mV, within the bound."
+  },
+  {
+    "id": "ee-drives",
+    "title": "Electric Machines and Drives",
+    "semester": 6,
+    "requires": [
+      "ee-converters",
+      "physics-1"
+    ],
+    "source": "https://en.wikipedia.org/wiki/DC_motor",
+    "lesson": "A permanent-magnet DC motor develops a voltage E = kω opposing its supply V as its shaft spins at angular speed ω. In steady operation armature resistance R sets current I = (V − E)/R. In consistent SI units, torque is kI. Electrical power VI splits into resistive heating I²R and converted mechanical power EI. With V = 12 V, E = 8 V and R = 2 Ω, current is 2 A and converted power is 16 W. At stall, torque can persist while mechanical power vanishes. Ignore friction and magnetic losses.",
+    "cards": [
+      [
+        "How does back voltage E depend on angular speed ω in a constant-flux DC motor with coefficient k?",
+        "E = kω."
+      ],
+      [
+        "What sets steady current in a DC motor with supply V, back voltage E and armature resistance R?",
+        "I = (V − E)/R."
+      ],
+      [
+        "What is the converted mechanical power of an idealized DC motor with back voltage E and armature current I?",
+        "EI watts."
+      ],
+      [
+        "What mechanical power does a stalled motor deliver at nonzero torque?",
+        "Zero watts."
+      ]
+    ],
+    "task": "A simulated permanent-magnet motor has supply 24 V, resistance 2 Ω and common SI motor constant 0.2. At 80 rad/s, find torque and converted power. A model reports 92 W mechanical output. Test that claim without friction or magnetic losses.",
+    "solution": "Back voltage is 0.2 × 80 = 16 V. Current is (24 − 16)/2 = 4 A and torque is 0.2 × 4 = 0.8 N·m. The power is 0.8 × 80 = 64 W. The 96 W input loses 32 W to resistance, excluding 92 W at the shaft."
+  },
+  {
+    "id": "ee-project",
+    "title": "Bachelor Research Project in System Identification",
+    "semester": 6,
+    "requires": [
+      "ee-feedback",
+      "measurement",
+      "ee-dsp"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Time_constant",
+    "lesson": "A first-order response approaches a constant final level. Call the remaining positive gap g(t). With time constant τ, g(t) = g(0) exp(−t/τ). Across equal intervals Δt the ratio r of later to earlier gap must stay fixed, giving τ = −Δt/ln r. Gaps of 8, 4 and 2 V spaced 1 ms apart imply τ ≈ 1.44 ms. Reserve a later observation to challenge the fitted model. An incorrect final level distorts every gap and can imitate a second decay rate.",
+    "cards": [
+      [
+        "Which values form a constant ratio at equal intervals during first-order exponential settling from a nonzero deviation?",
+        "Successive gaps to the final level."
+      ],
+      [
+        "What time constant corresponds to a gap ratio 0 < r < 1 over a positive time step Δt?",
+        "−Δt/ln r."
+      ],
+      [
+        "Which measurement sets the reference for computing the remaining gap of a settling signal?",
+        "Its final steady level."
+      ],
+      [
+        "How can reserving a later observation test a fitted decay model?",
+        "Compare the unseen observation with the model prediction."
+      ]
+    ],
+    "task": "A simulator gives 2, 6, 8 and 8.7 V at 0, 3, 6 and 9 ms. The final level is independently known to be 10 V. Each reported value differs from truth by at most 0.01 V, and the initial value is exact. Test a single exponential using the first step and the final observation.",
+    "solution": "The gaps start at 8 and approximately 4 V. The first step bounds the ratio between 3.99/8 and 4.01/8. After three steps the gap must lie near 8 × 0.5³ = 1 V, specifically between 0.992 and 1.008 V. The observed final gap lies between 1.29 and 1.31 V. The intervals are disjoint, rejecting the model."
+  },
+  {
+    "id": "ee-estimation",
+    "title": "Statistical Signal Estimation",
+    "semester": 7,
+    "requires": [
+      "ee-project",
+      "ee-instrumentation"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Kalman_filter",
+    "lesson": "A scalar Kalman update combines a prior estimate m with a reading z of the same quantity. Assume independent unbiased errors with positive variances P and R respectively. Weighting the reading by K gives m + K(z − m), where z − m is the innovation. Minimizing the error variance (1 − K)²P + K²R gives K = P/(P + R). With P = 9 and R = 1, the reading gets weight 0.9 and the updated variance is 0.9. Correlated errors would add a cross term to the variance.",
+    "cards": [
+      [
+        "What is the scalar innovation for a direct measurement z and prior estimate m?",
+        "z − m."
+      ],
+      [
+        "What gain minimizes variance when combining independent unbiased scalar estimates with positive prior variance P and positive measurement variance R?",
+        "K = P/(P + R)."
+      ],
+      [
+        "How does a scalar measurement z update a direct prior estimate m with gain K?",
+        "m + K(z − m)."
+      ],
+      [
+        "Which term is missing when variances of correlated weighted estimation errors are simply added?",
+        "The covariance cross term."
+      ]
+    ],
+    "task": "A tracking estimate is 12 m with error variance 4 m². An independent unbiased sensor reports 15 m with variance 5 m². Assume the prior is unbiased. Find the minimum-variance unbiased linear combination. Would receiving the same sensor packet twice justify a second independent update?",
+    "solution": "The gain is 4/9, so the estimate is 12 + (4/9) × 3 = 13⅓ m. The variance is (5/9)² × 4 + (4/9)² × 5 = 20/9 m², below either original variance. A repeated packet shares the original error exactly, so treating it as independent would overstate precision."
+  },
+  {
+    "id": "ee-state-control",
+    "title": "Discrete State-Space Control",
+    "semester": 7,
+    "requires": [
+      "ee-feedback",
+      "ee-drives",
+      "linear-algebra"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Pole_placement",
+    "lesson": "Position x and speed v update each step to x′ = x + v and v′ = v + u. State feedback chooses u = −gx − hv. A mode scaling by λ per step satisfies v = (λ − 1)x, giving λ² + (h − 2)λ + 1 − h + g = 0. The roots sum to 2 − h and multiply to 1 − h + g. Stability with decay requires both magnitudes below one. Two zero poles give h = 2 and g = 1, eliminating both states within two steps with exact, immediate measurements.",
+    "cards": [
+      [
+        "What does a discrete modal multiplier λ describe?",
+        "The factor multiplying a mode each sample."
+      ],
+      [
+        "Which pole condition gives asymptotic stability for a finite-dimensional linear time-invariant discrete system?",
+        "Every pole of the state dynamics has magnitude strictly below one."
+      ],
+      [
+        "What is the sum of the two roots of λ² + (h − 2)λ + 1 − h + g = 0?",
+        "2 − h."
+      ],
+      [
+        "What is the product of the roots of λ² + (h − 2)λ + 1 − h + g = 0?",
+        "1 − h + g."
+      ]
+    ],
+    "task": "A stage obeys x′ = x + v and v′ = v − gx − hv. Choose feedback gains for poles 0.4 and 0.7. Starting at x = 1 and v = 0, find the position after two steps and check stability.",
+    "solution": "Matching λ² − 1.1λ + 0.28 to the stage polynomial gives h = 0.9 and g = 0.18. After one step the state is (1, −0.18), so the second position is 0.82. Both target pole magnitudes are below one. The computed product 1 − 0.9 + 0.18 = 0.28 checks the design."
+  },
+  {
+    "id": "ee-arrays",
+    "title": "Antenna Arrays and Spatial Sampling",
+    "semester": 7,
+    "requires": [
+      "ee-communications",
+      "physics-2"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Array_factor",
+    "lesson": "For identical equally spaced antennas receiving a distant plane wave, adjacent signals differ in phase by 2πd sin θ / λ. Here d is spacing, λ is wavelength and θ is measured from broadside, perpendicular to the row. Equal phases add coherently. A uniform broadside array also peaks wherever d sin θ is a nonzero integer multiple of λ. Such a duplicate peak is a grating lobe. At d = 2λ, the first extra peak occurs at 30°. This array factor ignores differences in individual antenna patterns and coupling.",
+    "cards": [
+      [
+        "Which direction is broadside for a straight antenna array?",
+        "Perpendicular to the row."
+      ],
+      [
+        "What adjacent phase difference arises from a plane wave of wavelength λ at angle θ from broadside with spacing d?",
+        "2πd sin θ / λ radians."
+      ],
+      [
+        "What is a grating lobe of a uniform broadside array?",
+        "A duplicate coherent peak caused by a whole-wavelength path difference."
+      ],
+      [
+        "How does doubling antenna spacing affect the unwrapped adjacent phase difference at fixed wavelength and angle?",
+        "It doubles the phase difference."
+      ]
+    ],
+    "task": "A uniform broadside receiver has spacing 9 cm. The operating wavelength changes from 12 cm to 6 cm. Decide when duplicate coherent peaks appear and locate the first pair within −90° to +90°. Assume identical uncoupled elements.",
+    "solution": "At 12 cm the first duplicate requires |sin θ| = 12/9, which is impossible. At 6 cm the condition is |sin θ| = 6/9, giving approximately ±41.8°. The next order would require |sin θ| = 12/9, so no additional pairs fit."
+  },
+  {
+    "id": "ee-adaptive",
+    "title": "Adaptive Filtering",
+    "semester": 8,
+    "requires": [
+      "ee-estimation",
+      "ee-dsp"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Least_mean_squares_filter",
+    "lesson": "An adaptive filter can estimate a real gain w from paired input x and desired response d. Predict wx, define error e = d − wx and minimize the instantaneous loss e²/2. Its slope with respect to w is −ex. A least mean squares update moves to w′ = w + μex for step size μ. With x = 2, d = 6, w = 1 and μ = 0.1, the new gain is 1.8. For one repeatedly presented nonzero input, the error multiplier is 1 − μx². Changing inputs require separate convergence analysis.",
+    "cards": [
+      [
+        "What is the prediction error for desired scalar response d and filter output wx?",
+        "e = d − wx."
+      ],
+      [
+        "What is the derivative of (d − wx)²/2 with respect to w for fixed real x and d?",
+        "−x(d − wx)."
+      ],
+      [
+        "How does scalar least mean squares update weight w for step size μ, input x and error e = d − wx?",
+        "w′ = w + μex."
+      ],
+      [
+        "What multiplies the error after one scalar least mean squares update when the same input x and target recur?",
+        "1 − μx²."
+      ]
+    ],
+    "task": "A scalar filter repeatedly trains on x = 3 and d = 6 using w′ = w + μx(d − wx). Find the exact range of positive μ that drives every initial error to zero. Explain the behavior at μ = 0.2 and at the upper boundary.",
+    "solution": "Each update multiplies error by 1 − 9μ. Convergence from every start requires −1 < 1 − 9μ < 1, giving 0 < μ < 2/9. At 0.2 the multiplier is −0.8, so signs alternate while magnitudes shrink. At 2/9 it is −1, preserving every nonzero error magnitude."
+  },
+  {
+    "id": "ee-grid-stability",
+    "title": "Power System Dynamics",
+    "semester": 8,
+    "requires": [
+      "ee-grid",
+      "ee-state-control"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Droop_speed_control",
+    "lesson": "Generators sharing an isolated grid can respond to a common frequency drop without exchanging commands. In a linear droop model, generator i increases power by Kᵢδ, with δ the positive frequency drop in hertz and Kᵢ its slope in MW/Hz. Neglecting losses and load sensitivity, a demand increase ΔP gives δ = ΔP/ΣKᵢ. Slopes 4 and 6 MW/Hz share a 2 MW rise as 0.8 and 1.2 MW. The frequency remains 0.2 Hz low. If a generator reaches its power limit, its increase must be capped before balancing the remainder.",
+    "cards": [
+      [
+        "What common measurement drives active power sharing under frequency droop control?",
+        "Grid frequency deviation."
+      ],
+      [
+        "What power increase follows a frequency drop δ hertz for an unsaturated generator with slope K MW/Hz?",
+        "Kδ megawatts."
+      ],
+      [
+        "How do two unsaturated generators with slopes K₁ and K₂ divide an incremental demand under linear frequency droop?",
+        "Their power increases are in the ratio K₁ to K₂."
+      ],
+      [
+        "What steady frequency drop follows a demand increase ΔP under unsaturated linear droop with fixed load and negligible losses?",
+        "ΔP divided by the sum of the generator slopes."
+      ]
+    ],
+    "task": "Two generators support an isolated 50 Hz grid. Their slopes are 8 and 4 MW/Hz. Demand rises by 3 MW, but the first can add only 1.2 MW. Find the new steady frequency assuming fixed demand, negligible losses and no secondary control.",
+    "solution": "Without limits the drop would be 3/12 = 0.25 Hz, requiring 2 MW from the first generator. It saturates at 1.2 MW. The second must supply 1.8 MW, so the drop becomes 1.8/4 = 0.45 Hz. The new frequency is 49.55 Hz. The first would request 3.6 MW, confirming saturation."
+  },
+  {
+    "id": "ee-noise",
+    "title": "Low-Noise Receiver Design",
+    "semester": 8,
+    "requires": [
+      "ee-analog",
+      "ee-communications",
+      "ee-arrays"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Friis_formulas_for_noise",
+    "lesson": "A receiver stage has noise factor F equal to input signal-to-noise ratio divided by output signal-to-noise ratio under standard reference conditions. Use linear power ratios. For two matched stages with independent added noise, Friis’s formula gives F = F₁ + (F₂ − 1)/G₁, where G₁ is first-stage power gain. Only the excess noise of the second stage is referred back through that gain. With F₁ = 2, G₁ = 10 and F₂ = 6, the total is 2.5. More first-stage gain suppresses the second contribution until other constraints intervene.",
+    "cards": [
+      [
+        "How is linear noise factor defined from input and output signal-to-noise ratios?",
+        "Input signal-to-noise ratio divided by output signal-to-noise ratio."
+      ],
+      [
+        "What form of gain belongs in the Friis noise formula for matched receiver stages?",
+        "Linear power gain."
+      ],
+      [
+        "What is the total noise factor of two matched stages with independent added noise, factors F₁ and F₂ and initial gain G₁?",
+        "F₁ + (F₂ − 1)/G₁."
+      ],
+      [
+        "What noise factor does a matched two-stage receiver approach as first-stage gain grows without bound at fixed stage noise factors?",
+        "The first stage’s noise factor."
+      ]
+    ],
+    "task": "Two matched stages A and B have linear power gains 4 and 20 and noise factors 1.5 and 2, respectively. Their added noise is independent. Choose the order with better output signal-to-noise ratio for an input ratio of 70. Compare both total gains.",
+    "solution": "A first gives noise factor 1.5 + (2 − 1)/4 = 1.75, hence output ratio 70/1.75 = 40. B first gives 2 + (1.5 − 1)/20 = 2.025, hence about 34.57. Both orders give power gain 80. The gain product alone cannot select the quieter arrangement."
+  },
+  {
+    "id": "ee-optimal",
+    "title": "Optimal Control",
+    "semester": 9,
+    "requires": [
+      "ee-state-control",
+      "ee-estimation"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Linear%E2%80%93quadratic_regulator",
+    "lesson": "Consider a scalar plant with next state ax + bu and unrestricted input u. The cost qx² + ru² + p(ax + bu)² combines current state, effort and future cost, with q, p nonnegative and r positive. Completing the square gives u = −pabx/(r + pb²). The minimized cost is a coefficient times x². That coefficient, q + a²pr/(r + pb²), becomes the future weight one stage earlier. With a = b = p = q = r = 1, the input is −x/2 and the new weight is 1.5.",
+    "cards": [
+      [
+        "Which term penalizes control effort in qx² + ru² + p(ax + bu)²?",
+        "ru²."
+      ],
+      [
+        "What input minimizes qx² + ru² + p(ax + bu)² for fixed state x, unrestricted u, r > 0 and p ≥ 0?",
+        "u = −pabx/(r + pb²)."
+      ],
+      [
+        "Which coefficient makes the cost ru² + p(ax + bu)² strictly convex in u when r > 0 and p ≥ 0?",
+        "The positive quadratic coefficient r + pb²."
+      ],
+      [
+        "What coefficient of x² remains after minimizing qx² + ru² + p(ax + bu)² over unrestricted u with positive r and nonnegative p?",
+        "q + a²pr/(r + pb²)."
+      ]
+    ],
+    "task": "A controller has x = 3 and next state 2x + u. Minimize x² + 2u² + 4(2x + u)² over real u. Find the cost coefficient to pass back one stage and check it against the optimal trajectory.",
+    "solution": "The control is −4 × 2 × 3/(2 + 4) = −4, giving next state 2. The backward coefficient is 1 + 4 × 4 × 2/6 = 19/3. Multiplication by x² gives 57. Direct substitution yields 9 + 32 + 16 = 57, confirming the recursion."
+  },
+  {
+    "id": "ee-multirate",
+    "title": "Multirate Signal Processing",
+    "semester": 9,
+    "requires": [
+      "ee-adaptive",
+      "ee-dsp"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Downsampling_(signal_processing)",
+    "lesson": "Filtering before decimation suppresses frequencies that would fold into the retained band. To halve a sample rate, keep only filtered outputs with even indices. For an FIR filter with taps hₖ, retained output m is Σₖ hₖx[2m−k]. Splitting even and odd k gives two lower-rate branches, called a polyphase implementation. With taps [1, 2, 1]/4 the branches contribute (x[2m] + x[2m−2])/4 and x[2m−1]/2. This saves computing discarded outputs. Rearrangement alone cannot improve the original filter’s rejection of unwanted tones.",
+    "cards": [
+      [
+        "What happens to sample rate when only even-indexed outputs are retained?",
+        "It halves."
+      ],
+      [
+        "Which original input sample multiplies tap hₖ in retained FIR output m after decimation by two starting at zero?",
+        "x[2m−k]."
+      ],
+      [
+        "How are FIR tap indices separated in a two-branch polyphase decimator?",
+        "Into even and odd indices."
+      ],
+      [
+        "How does an exact polyphase rearrangement affect the original anti-alias filter’s frequency response?",
+        "It leaves the response unchanged."
+      ]
+    ],
+    "task": "An FIR filter has taps [1, 3, 3, 1]/8 in increasing delay order. Its output is retained at indices 0, 2, 4 and so on. For x = [4, 8, 0, −4, 12] starting at index zero, find the output at original index 4 by separate branches. Compare multiplication counts per retained sample with naive full-rate filtering, without exploiting symmetry.",
+    "solution": "Even taps give (12 + 3 × 0)/8 = 1.5. Odd taps give (3 × (−4) + 8)/8 = −0.5. Their sum is 1, matching the full numerator 12 − 12 + 0 + 8 divided by eight. Direct full-rate filtering uses eight tap products per retained sample in steady operation. The split implementation uses four."
+  },
+  {
+    "id": "ee-research",
+    "title": "Graduate Research Design",
+    "semester": 9,
+    "requires": [
+      "ee-project",
+      "ee-noise",
+      "ee-adaptive"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Factorial_experiment",
+    "lesson": "A two-factor experiment tests all four combinations of two settings, each low or high. Let A change a filter and B change receiver gain. The effect of raising A can depend on B. Call that dependence an interaction. Measure it by subtracting the low-B change from the high-B change. If raising A adds 2 dB at low B and 5 dB at high B, the contrast is +3 dB. Randomizing run order reduces systematic alignment with drift. Independent repetitions within each combination are needed to estimate its variability directly.",
+    "cards": [
+      [
+        "How many setting combinations does a complete experiment with two factors at two levels each require?",
+        "Four."
+      ],
+      [
+        "What does an interaction between two experimental factors mean on the measured scale?",
+        "The effect of one factor depends on the other’s setting."
+      ],
+      [
+        "Which contrast compares the effect of A at high B against its effect at low B?",
+        "The high-B change from raising A minus the low-B change."
+      ],
+      [
+        "How does randomizing experimental run order help when a receiver drifts over time?",
+        "It reduces systematic alignment between settings and drift."
+      ]
+    ],
+    "task": "A receiver simulation reports mean output noise in arbitrary units. With gain low, switching a filter off to on changes 12 to 9. With gain high, it changes 20 to 21. Quantify the interaction and explain why an equally weighted average could mislead. No run-level data are available.",
+    "solution": "The filter changes noise by −3 at low gain and +1 at high gain. The high-minus-low contrast is +4. The average change of −1 conceals that enabling the filter actually raised the reported mean at high gain. Without repeat-level variability or equivalent uncertainty information, the precision of the contrast remains unknown."
+  },
+  {
+    "id": "ee-robust",
+    "title": "Robust Control Systems",
+    "semester": 10,
+    "requires": [
+      "ee-optimal",
+      "ee-grid-stability"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Small-gain_theorem",
+    "lesson": "Bound a feedback loop using worst-case amplification. Write y = G(r + Δy), where G and Δ are stable causal linear blocks and the feedback connection is well posed. Suppose their gains for the same signal norm are at most g and d. The triangle inequality gives ‖y‖ ≤ g‖r‖ + gd‖y‖. When gd < 1, the closed-loop gain is at most g/(1 − gd). For g = 2 and d = 0.2 this is 10/3. Failure of the strict product test leaves stability undecided.",
+    "cards": [
+      [
+        "What strict inequality gives a small-gain certificate for a well-posed feedback loop of stable blocks with compatible gain bounds g and d?",
+        "gd < 1."
+      ],
+      [
+        "What gain bound follows from ‖y‖ ≤ g‖r‖ + gd‖y‖ when gd < 1?",
+        "g/(1 − gd)."
+      ],
+      [
+        "Which norm property bounds the size of a signal sum by the sum of its sizes?",
+        "The triangle inequality."
+      ],
+      [
+        "What can failure of the small-gain test alone establish about instability?",
+        "Nothing conclusive."
+      ]
+    ],
+    "task": "For y = G(r + Δy), stable blocks in a well-posed loop have compatible gain bounds g = 3 and d. Find the largest nonnegative d for which the small-gain estimate certifies closed-loop gain at most 5. At d = 1/3, does the failed test force instability? Use a scalar counterexample.",
+    "solution": "Solve 3/(1 − 3d) ≤ 5 with 3d < 1 to obtain d ≤ 2/15. At that boundary the bound equals 5. With G = 3 and Δ = −1/3 the gain product is one, yet y = 3r − y gives y = 1.5r, a stable static map."
+  },
+  {
+    "id": "ee-codesign",
+    "title": "Predictive Control and Energy Management",
+    "semester": 10,
+    "requires": [
+      "ee-optimal",
+      "ee-converters",
+      "ee-instrumentation"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Model_predictive_control",
+    "lesson": "A predictive controller optimizes several future commands but applies only the first before measuring again. For an ideal store with normalized charge x, command u adds u to x. Over two steps, penalize terminal error and effort with (x + u + v − r)² + u² + v² for target r. With unrestricted commands, setting both slopes to zero gives u = v = (r − x)/3. From zero toward 6, plan two commands of 2. If a limit changes u, optimize v again. This model ignores storage losses.",
+    "cards": [
+      [
+        "Which command from a model predictive control plan is normally applied before the next measurement?",
+        "Only the first command."
+      ],
+      [
+        "What terminal charge follows two lossless additive commands u and v starting at charge x?",
+        "x + u + v."
+      ],
+      [
+        "What is the first unrestricted command minimizing (x + u + v − r)² + u² + v²?",
+        "(r − x)/3."
+      ],
+      [
+        "How should a coupled two-command optimization handle a newly binding limit on the first command?",
+        "Reoptimize the second command given the constrained first one."
+      ]
+    ],
+    "task": "For an ideal charge store minimize (x + u + v − 3)² + u² + v² each cycle. The immediate command u must lie between 0 and 0.6. The forecast command v is unrestricted. Start at x = 0. Find the plan, then the next command if the measured state unexpectedly reaches 1.5.",
+    "solution": "The unrestricted first command is 1, so the convex minimum hits the upper limit 0.6. At fixed u, minimizing over v gives v = (3 − x − u)/2 = 1.2. Only 0.6 is applied. Starting again at 1.5 gives u = (3 − 1.5)/3 = 0.5, inside the allowed interval. Replaying 1.2 would violate it."
+  },
+  {
+    "id": "ee-thesis",
+    "title": "Master’s Thesis in Electrical Engineering",
+    "semester": 10,
+    "requires": [
+      "ee-research",
+      "ee-multirate",
+      "ee-noise"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Equivalence_test",
+    "lesson": "A thesis comparing two receiver designs must define a practically acceptable difference before inspecting the results. For a mean difference δ and tolerance m > 0, equivalence means −m < δ < m. Two one-sided tests at 5% each can establish this when their matching 90% confidence interval lies strictly inside both limits. With limits ±0.5 dB, an interval from −0.1 to +0.3 dB qualifies. Merely failing to detect a difference cannot establish equivalence. The interval must reflect the actual sampling design, including any pairing.",
+    "cards": [
+      [
+        "How early should a thesis specify the practical equivalence margin?",
+        "Before inspecting the results."
+      ],
+      [
+        "What interval for a mean difference δ defines strict equivalence with symmetric tolerance m > 0?",
+        "−m < δ < m."
+      ],
+      [
+        "Which matching confidence interval must lie inside both margins for two one-sided equivalence tests at 5% each?",
+        "The two-sided 90% confidence interval."
+      ],
+      [
+        "What does an ordinary nonsignificant difference test establish about practical equivalence by itself?",
+        "It leaves equivalence unresolved."
+      ]
+    ],
+    "task": "A receiver thesis specifies equivalence within ±0.40 dB for the mean change in noise figure. Two valid paired studies report matching 90% confidence intervals of [−0.06, 0.44] dB and [0.08, 0.32] dB. Which establishes equivalence by two one-sided tests at 5%? Explain the role of zero.",
+    "solution": "The first interval includes zero but crosses the upper margin, so it leaves equivalence unresolved. The second lies wholly inside the margins and establishes equivalence under the stated test. It excludes zero, which is compatible with a small positive difference meeting the engineering tolerance."
+  }
+]

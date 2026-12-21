@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 
 from osblp.course_quality import audit_workspace, markdown, recall_flags
@@ -44,6 +45,42 @@ class CourseQuality(unittest.TestCase):
         self.assertIn("repeated", issues[1]["check"])
         definition["question"] = "What does a sensor detect and how does it work?"
         self.assertIn("one question", next(recall_flags(rows, []))["check"])
+
+    def test_degree_counts_and_inflected_recall_cues(self):
+        class Lemmatizer:
+            def pipe(self, texts, batch_size):
+                for text in texts:
+                    yield [SimpleNamespace(text=t, is_space=False, lemma_=t.replace("units", "unit"))
+                           for t in text.split()]
+
+        # Use a small starter workspace without any challenge glossary.
+        for src in (ROOT.parent / "examples/school/content").glob("*.json"):
+            (self.root / src.name).write_bytes(src.read_bytes())
+        before = audit_workspace(self.path)
+        self.assertNotIn("degreeModules", before)
+        manifest = self.read("workspace.json")
+        manifest["programs"] = {"science": "rates.json"}
+        self.write("workspace.json", manifest)
+        self.write("rates.json", [{
+            "id": "rain-rates", "title": "Rates", "semester": 2, "requires": ["weather"],
+            "source": "https://en.wikipedia.org/wiki/Rain",
+            "lesson": "Divide the accumulated depth by elapsed time.",
+            "task": "Find the mean rate for 6 mm over 2 h.",
+            "solution": "The ratio is 6 mm / 2 h = 3 mm/h.",
+            "cards": [["Which unit can express depth?", "mm."], ["Which units can express depth?", "mm."],
+                      ["What rate gives 2 mm in one hour?", "2 mm/h."],
+                      ["What rate gives 3 mm in one hour?", "3 mm/h."]],
+        }])
+        report = audit_workspace(self.path)
+        self.assertEqual(report["flags"], before["flags"])
+        self.assertNotIn("moduleNlp", report)
+        self.assertEqual((report["degreeModules"], report["moduleCards"]), (1, 4))
+        self.assertEqual(report["cards"], before["cards"] + 4)
+        report = audit_workspace(self.path, nlp=Lemmatizer())
+        self.assertEqual(report["moduleNlp"], {"questions": 4, "tasks": 1, "lessons": 1, "solutions": 1})
+        self.assertIn("4 questions", "\n".join(markdown(report)))
+        self.assertEqual([(f["item"], f["similarTo"]) for f in report["flags"] if "item" in f],
+                         [("module:rain-rates:2", "module:rain-rates:1")])
 
     def test_final_problems_require_distinct_parts_with_reasoning(self):
         plans = self.read("challenges.json")

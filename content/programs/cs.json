@@ -1,0 +1,837 @@
+[
+  {
+    "id": "cs-structures",
+    "title": "Data Structures",
+    "semester": 2,
+    "requires": [
+      "computer-science",
+      "discrete"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Dynamic_array",
+    "lesson": "A dynamic array stores items in consecutive slots. Its size counts occupied slots and its capacity counts all slots. Appending to a full array can require a larger allocation and a copy of every item. With capacity doubling from one, five appends copy 1 + 2 + 4 = 7 old items. Each new item also costs one write. For n appends the copies total less than 2n because the copied sizes double. This gives constant amortized work per append, although one append can still take linear time.",
+    "cards": [
+      [
+        "What does the capacity of a dynamic array count?",
+        "All allocated slots."
+      ],
+      [
+        "What triggers growth when appending to a dynamic array?",
+        "The current allocation has no free slot."
+      ],
+      [
+        "How many old items must be copied if an append to a full n-item dynamic array requires new storage?",
+        "All n items."
+      ],
+      [
+        "What is the amortized cost per append when a dynamic array doubles capacity and copying one item costs constant time?",
+        "Θ(1)."
+      ]
+    ],
+    "task": "An empty array initially has two slots. Compare doubling capacity with adding two slots whenever full. Nine items arrive one at a time. Every resize copies all existing items. How many item writes does each policy use, including writes of new arrivals?",
+    "solution": "Doubling copies 2 + 4 + 8 = 14 items and writes nine arrivals for 23 writes. Fixed growth copies 2 + 4 + 6 + 8 = 20, giving 29 writes. Check the last resize at arrival nine. Both policies then have room, with capacities 16 and 10 respectively."
+  },
+  {
+    "id": "cs-architecture",
+    "title": "Computer Architecture",
+    "semester": 2,
+    "requires": [
+      "computer-science"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Cache_placement_policies",
+    "lesson": "A cache holds copies of fixed-size blocks from slower memory. In a direct-mapped cache with L lines, block b can occupy only line b mod L, the remainder after division by L. A tag distinguishes blocks mapped to the same line. A valid matching entry gives a hit. On a read miss, the requested block replaces that line. With four empty lines, reads of blocks 1, 5, 1 all miss because both blocks compete for line 1, even though three other lines stay free.",
+    "cards": [
+      [
+        "What determines the cache line for block b in a direct-mapped cache with L lines?",
+        "The remainder of b divided by L."
+      ],
+      [
+        "What does a tag distinguish in a direct-mapped cache?",
+        "Different memory blocks assigned to the same line."
+      ],
+      [
+        "What must hold for a direct-mapped cache read to hit?",
+        "The selected line must be valid with a matching tag."
+      ],
+      [
+        "Which block is displaced when a read miss fills an occupied direct-mapped cache line?",
+        "The block currently in that line."
+      ]
+    ],
+    "task": "A byte-addressed machine reads addresses 0, 3, 16, 4, 0, 17 in order. Blocks hold four bytes, so block b covers addresses 4b through 4b + 3. Count read hits with four initially empty direct-mapped lines. Would eight lines change the result?",
+    "solution": "The block sequence is 0, 0, 4, 1, 0, 4. With four lines, blocks 0 and 4 evict each other, so only the second read hits. With eight lines they coexist. Reads two, five and six hit. Three misses remain, one per distinct block."
+  },
+  {
+    "id": "cs-probability",
+    "title": "Probability for Computing",
+    "semester": 2,
+    "requires": [
+      "discrete"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Expected_value",
+    "lesson": "A finite random variable assigns a number to each outcome. Its expectation E[X] is the sum of each possible value times its probability. Probabilities are nonnegative and total one. If a lookup costs 1 unit with probability 0.8 and 6 otherwise, E[X] = 0.8·1 + 0.2·6 = 2 units. No single lookup costs 2. Variance is the expected squared deviation from the mean. Expected costs add even for dependent requests because each outcome contributes to the sum in proportion to its probability. Expectation alone cannot specify a worst case.",
+    "cards": [
+      [
+        "How is each possible value weighted in the expectation of a finite random variable?",
+        "By the probability of that value."
+      ],
+      [
+        "What must the probabilities of all distinct possible values of a finite random variable sum to?",
+        "One."
+      ],
+      [
+        "What is E[X + Y] for two finite random variables that may be dependent?",
+        "E[X] + E[Y]."
+      ],
+      [
+        "What guarantees that a finite random variable can actually take its expected value?",
+        "There is no general guarantee."
+      ]
+    ],
+    "task": "A request takes 2 ms on a hit and 14 ms on a miss. Let p be the miss probability. Find the largest p consistent with a mean time of at most 5 ms. Can this mean guarantee that every request finishes in 5 ms?",
+    "solution": "The expected time is 2(1 − p) + 14p = 2 + 12p milliseconds. Requiring at most 5 gives p ≤ 1/4. At equality three hits and one miss average 5 ms. The miss still takes 14 ms, so the mean gives no individual deadline guarantee."
+  },
+  {
+    "id": "cs-algorithms",
+    "title": "Design and Analysis of Algorithms",
+    "semester": 3,
+    "requires": [
+      "cs-structures"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Interval_scheduling",
+    "lesson": "Weighted interval scheduling selects nonoverlapping jobs of maximum total value. Sort jobs by finish time. Touching endpoints are allowed. Let D(j) be the best value among the first j jobs, with D(0) = 0. Let p(j) count earlier jobs ending by job j’s start. Skipping j gives D(j−1). Taking it gives its value plus D(p(j)). Keep the larger result. For jobs [0,2), [2,4), [0,5) worth 3, 4, 6, the last comparison is 7 against 6. The two shorter jobs win.",
+    "cards": [
+      [
+        "Which ordering supports the prefix algorithm for weighted interval scheduling?",
+        "Nondecreasing finish time."
+      ],
+      [
+        "What is the best total value for an empty prefix of jobs?",
+        "Zero."
+      ],
+      [
+        "Which earlier jobs can precede a selected interval if touching endpoints are allowed?",
+        "Jobs finishing at or before its start."
+      ],
+      [
+        "Which two alternatives determine the optimum when extending an interval schedule by one job in finish order?",
+        "The best schedules that include or exclude the new job."
+      ]
+    ],
+    "task": "One projector receives requests [0,3), [1,5), [3,6), [5,7) worth 5, 9, 5, 4 respectively. Each interval includes its start and excludes its finish. Find the optimal accepted requests and decide whether always taking the earliest available finish works here.",
+    "solution": "The successive best totals are 0, 5, 9, 10 and 13. The third request can follow the first for 10. The fourth can instead follow the second for 9 + 4 = 13. Earliest finish picks the first and third for 10, losing three units."
+  },
+  {
+    "id": "cs-os",
+    "title": "Operating Systems",
+    "semester": 3,
+    "requires": [
+      "cs-architecture",
+      "cs-structures"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Round-robin_scheduling",
+    "lesson": "Round-robin scheduling gives each ready job up to one time slice, called a quantum. An unfinished job joins the back of the queue. A job that finishes early releases the processor immediately. With no switching cost, a quantum of 2 ms and jobs A and B needing 3 and 1 ms, A runs first for 2 ms, B finishes at 3 ms and A at 4 ms. Turnaround is completion time minus arrival time. Smaller quanta can improve responsiveness but cause more switches.",
+    "cards": [
+      [
+        "What limits one uninterrupted turn in round-robin scheduling?",
+        "The time quantum."
+      ],
+      [
+        "Which position does an unfinished ready job take when its round-robin quantum expires?",
+        "The back of the ready queue."
+      ],
+      [
+        "What happens to unused time when a round-robin job finishes before its quantum ends?",
+        "The next ready job can start immediately."
+      ],
+      [
+        "How is job turnaround time calculated?",
+        "Completion time minus arrival time."
+      ]
+    ],
+    "task": "Jobs A, B and C arrive at time zero in that queue order. They need 5, 2 and 3 ms of processor time and never block. With round-robin scheduling, a 2 ms quantum and free switches, find their completion times and mean turnaround.",
+    "solution": "The turns are A for 2, B for 2, C for 2, A for 2, C for 1 and A for 1 ms. The completion times are A at 10, B at 4 and C at 9 ms. Mean turnaround is 23/3 ms. The final time equals the total requested work."
+  },
+  {
+    "id": "cs-automata",
+    "title": "Automata and Formal Languages",
+    "semester": 3,
+    "requires": [
+      "discrete",
+      "computer-science"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Myhill%E2%80%93Nerode_theorem",
+    "lesson": "A deterministic finite automaton reads symbols in sequence. Each state and next symbol determine one new state. Acceptance depends on the final state. Two prefixes reaching the same state must behave identically on every shared continuation, including the empty continuation. To prove they need different states, find a continuation making exactly one accepted. Thus k pairwise distinguishable prefixes require at least k states. For binary strings containing at least one 1, the prefixes 0 and 1 already differ without extra input. A machine tracking whether a 1 has appeared uses exactly two states.",
+    "cards": [
+      [
+        "What determines the next state of a deterministic finite automaton?",
+        "Its current state and the next input symbol."
+      ],
+      [
+        "What determines acceptance after a deterministic finite automaton reads the whole input?",
+        "Whether the final state is accepting."
+      ],
+      [
+        "What does a distinguishing continuation do to two input prefixes?",
+        "It makes exactly one extended prefix accepted."
+      ],
+      [
+        "What lower bound follows from k pairwise distinguishable prefixes of a language?",
+        "Every deterministic finite automaton for the language needs at least k states."
+      ]
+    ],
+    "task": "A device accepts exactly the binary strings containing at least two 1 symbols. Use the prefixes consisting of no symbols, a single 1 and two consecutive 1 symbols to prove a lower bound. Give a matching machine.",
+    "solution": "The empty continuation distinguishes the two-1 prefix from both shorter prefixes. Appending one 1 distinguishes the empty prefix from the single 1. Three states are necessary. Track counts zero, one and at least two. A 0 leaves the state unchanged, and 1 advances until the accepting third state stays fixed."
+  },
+  {
+    "id": "cs-databases",
+    "title": "Database Systems",
+    "semester": 4,
+    "requires": [
+      "cs-structures"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Join_(SQL)",
+    "lesson": "A database join combines table rows that meet a condition. For an inner join on equal nonmissing keys, a key appearing r times on the left and s times on the right contributes r·s pairs. Two orders and three comments for one customer produce six rows. Summing order amounts there counts each order three times. Aggregate each table to one row per customer before combining totals. A left outer join retains each unmatched left row once with missing right fields. This assumes ordinary SQL row multiplicities.",
+    "cards": [
+      [
+        "How many inner join pairs come from one nonmissing key occurring r times on one side and s times on the other?",
+        "r·s."
+      ],
+      [
+        "What happens to an unmatched left row in an inner join?",
+        "It contributes no result row."
+      ],
+      [
+        "How does a left outer join represent an unmatched left row?",
+        "It keeps the row once with missing right fields."
+      ],
+      [
+        "How can you avoid duplicating customer totals when joining two tables with repeated customer keys?",
+        "Aggregate each table to one row per customer first."
+      ]
+    ],
+    "task": "Project X has invoice amounts 4 and 7 euros and two notes. Project Y has one invoice of 5 euros and no notes. Join invoices to notes on project using a left outer join. Find the row count, the apparent invoice total and the actual total.",
+    "solution": "X produces four rows and Y contributes one unmatched invoice, giving five rows. Summing after the join gives 2·(4 + 7) + 5 = 27 euros. The invoices total 16 euros. The difference is exactly one extra copy of X’s 11 euros."
+  },
+  {
+    "id": "cs-compilers",
+    "title": "Programming Languages and Compilers",
+    "semester": 4,
+    "requires": [
+      "cs-automata",
+      "cs-structures"
+    ],
+    "source": "https://en.wikipedia.org/wiki/LL_parser",
+    "lesson": "A parser checks whether a sequence of tokens, such as names or commas, follows a grammar. A production describes how a named part can expand. An LL(1) parser reads left to right and chooses a production for the leftmost unfinished part using one upcoming token. FIRST lists possible starting tokens for an expansion. FOLLOW lists tokens that may come immediately afterwards. If a tail is either comma then name or empty, and only a closing bracket can follow, a comma selects the longer form. A bracket selects the empty form without consuming the bracket.",
+    "cards": [
+      [
+        "How many upcoming tokens guide a production choice in an LL(1) parser?",
+        "One."
+      ],
+      [
+        "Which unfinished part does an LL(1) parser expand first?",
+        "The leftmost one."
+      ],
+      [
+        "What do the tokens in FIRST of a grammar expression describe?",
+        "Tokens that can begin a sequence generated by the expression."
+      ],
+      [
+        "What happens to the upcoming token when a predictive parser chooses an empty production?",
+        "It remains available for the next part of the grammar."
+      ]
+    ],
+    "task": "A grammar describes a line as an optional name followed by a required name and a period. Both names use the token NAME. Explain the decision conflict when a line starts with NAME. Rewrite the rule so one upcoming token suffices without changing the allowed lines.",
+    "solution": "At the optional position, NAME could start the optional name or follow its empty expansion. Consume one required NAME first. Then accept a period immediately or a second NAME followed by a period. The alternatives now begin differently and still permit exactly one or two names."
+  },
+  {
+    "id": "cs-networks",
+    "title": "Computer Networks",
+    "semester": 4,
+    "requires": [
+      "cs-os"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Transmission_delay",
+    "lesson": "A store-and-forward switch receives an entire packet before sending it onward. Sending L bits over a link rated R bits per second takes L/R seconds. Across h equal links, the first packet therefore takes h·L/R, ignoring propagation and other traffic. With a waiting batch, independent links can work simultaneously. Each additional equal packet then finishes one transmission time later. Across three links, four packets needing 2 ms each finish at 6, 8, 10 and 12 ms. A slower link would limit the sustained rate.",
+    "cards": [
+      [
+        "What must a store-and-forward switch receive before it starts forwarding a packet?",
+        "The entire packet."
+      ],
+      [
+        "How long does transmitting L bits at R bits per second take?",
+        "L/R seconds."
+      ],
+      [
+        "What is the first packet’s travel time across h idle equal store-and-forward links with transmission time t and no other delays?",
+        "h·t."
+      ],
+      [
+        "Which link limits sustained throughput on a single path carrying equal packets without competing traffic?",
+        "The slowest link."
+      ]
+    ],
+    "task": "Two independent links in series take 2 ms and 5 ms respectively to transmit a packet. Three equal packets await transmission at time zero. Ignore propagation, processing and other traffic. Find the three arrival times and decide whether halving the first link’s transmission time halves the total duration.",
+    "solution": "The first switch receives packets at 2, 4 and 6 ms. Its outbound link finishes at 7, 12 and 17 ms. With a 1 ms first link those times become 6, 11 and 16 ms. Only the initial wait shrinks because the second link remains continuously busy."
+  },
+  {
+    "id": "cs-ml",
+    "title": "Introduction to Machine Learning",
+    "semester": 5,
+    "requires": [
+      "calculus",
+      "linear-algebra",
+      "cs-probability"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Gradient_descent",
+    "lesson": "A linear predictor estimates a target as the dot product w·x of weights w and features x. For an observed target y, define the residual e = w·x − y and loss e²/2. Its gradient, the vector of partial derivatives with respect to w, is e times x. Gradient descent subtracts the gradient scaled by a positive learning rate. With one feature x = 2, w = 1 and y = 4, the gradient is −4. Rate 0.25 moves w to 2. A larger step can overshoot.",
+    "cards": [
+      [
+        "What does a linear predictor without an intercept output for weight vector w and feature vector x?",
+        "The dot product w·x."
+      ],
+      [
+        "What is the weight gradient of half the squared residual e²/2 when e = w·x − y?",
+        "e times x."
+      ],
+      [
+        "Which direction does gradient descent take for a nonzero gradient and positive learning rate?",
+        "Opposite the gradient."
+      ],
+      [
+        "What can a large learning rate do even when the gradient direction is correct?",
+        "It can carry the update past the minimum."
+      ]
+    ],
+    "task": "A one-feature predictor outputs wx. Use one sample x = 3, y = 6 and initial weight w = 1. The loss is half the squared prediction error. Compare a single gradient step at rates 1/9 and 1/3, starting from the same weight each time.",
+    "solution": "The initial prediction is 3, residual −3 and gradient −9. The initial loss is 4.5. Rate 1/9 gives w = 2 and zero loss. Rate 1/3 gives w = 4 and prediction 12. Its loss is 18, confirming that the larger step overshoots and worsens the fit."
+  },
+  {
+    "id": "cs-engineering",
+    "title": "Software Engineering and Testing",
+    "semester": 5,
+    "requires": [
+      "cs-algorithms",
+      "cs-compilers"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Modified_condition/decision_coverage",
+    "lesson": "A decision combines Boolean conditions into a true or false outcome. Under unique-cause modified condition/decision coverage, each condition needs a pair of tests where only that condition changes and the decision flips. For A AND B, compare (true,true) with (false,true) to isolate A. Compare (true,true) with (true,false) to isolate B. The shared first test reduces the suite to three cases. Merely seeing both outcomes cannot establish each input’s independent effect. This construction assumes the conditions can be varied separately.",
+    "cards": [
+      [
+        "What must stay fixed when a unique-cause coverage pair isolates one Boolean condition?",
+        "Every other condition’s truth value."
+      ],
+      [
+        "What must happen to the decision when the isolated condition flips in a unique-cause test pair?",
+        "The decision must flip."
+      ],
+      [
+        "How many distinct tests suffice to demonstrate both independent effects in A AND B with freely variable inputs?",
+        "Three."
+      ],
+      [
+        "What does observing both outcomes of a compound Boolean decision leave unverified?",
+        "Whether each individual condition can independently affect the decision."
+      ]
+    ],
+    "task": "A feature is offered when A OR (B AND C) holds. Inputs vary independently. The current tests, written in ABC order with 1 for true, are 000, 100, 011. Which independent effects are demonstrated? Add the fewest tests to demonstrate the missing effects and justify minimality.",
+    "solution": "000 and 100 isolate A. Add 001 and 010. Comparing each with 011 isolates B and C respectively and flips the outcome. Both additions are necessary. For B to matter, A must be false and C true. For C to matter, A must be false and B true."
+  },
+  {
+    "id": "cs-concurrency",
+    "title": "Concurrent Programming",
+    "semester": 5,
+    "requires": [
+      "cs-os"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Linearizability",
+    "lesson": "Concurrent calls overlap when one begins before another finishes. A history is linearizable if every completed operation can appear to act at one instant during its call, respecting the object’s sequential rules. An operation that finishes before another begins must appear earlier. Overlapping calls may be ordered either way if their results permit it. Suppose a counter starts at zero and an increment returns the new value. Two overlapping increments returning 2 and 1 can be ordered second caller first. Two returns of 1 cannot both be correct.",
+    "cards": [
+      [
+        "What time window must contain a completed operation’s linearization point?",
+        "The interval from invocation to response."
+      ],
+      [
+        "Which real-time order must a linearizable history preserve for nonoverlapping operations?",
+        "An operation finishing before another begins must come first."
+      ],
+      [
+        "What constrains the ordering of two overlapping operations in a linearizable history?",
+        "Their results must fit the object’s sequential rules."
+      ],
+      [
+        "What makes a completed concurrent history linearizable?",
+        "A legal sequential order with an effect instant inside each call."
+      ]
+    ],
+    "task": "A register starts at zero. One call writes 7 between times 1 and 8. A read from 2 to 3 returns 7, then a read from 4 to 5 returns zero. There are no other operations. Is this history linearizable? Would reversing the read values change your answer?",
+    "solution": "The first read of 7 forces the write before it. The later read cannot then see zero, so the history fails. With reversed values, place the write at time 3.5. The first read now sees zero and the second sees 7, and all effect instants lie within the calls."
+  },
+  {
+    "id": "cs-distributed",
+    "title": "Distributed Systems",
+    "semester": 6,
+    "requires": [
+      "cs-concurrency",
+      "cs-networks"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Lamport_timestamp",
+    "lesson": "Each process keeps a Lamport clock, an integer initially zero. Increment it before a local event or send, and attach the resulting number to each message. On receipt, take one plus the larger of the local clock and message timestamp. A receiver at 3 getting timestamp 8 advances to 9. Causality follows local event order and send-to-receive links, including chains of those links. A cause has a strictly smaller timestamp than its effect. A smaller timestamp alone cannot establish causality between processes.",
+    "cards": [
+      [
+        "How does a Lamport clock change before a local event?",
+        "It increases by one."
+      ],
+      [
+        "Which timestamp accompanies a message under the Lamport clock rule?",
+        "The sender’s clock after incrementing for the send."
+      ],
+      [
+        "How is a Lamport receive timestamp calculated?",
+        "Add one to the maximum of the local clock and incoming timestamp."
+      ],
+      [
+        "What causal conclusion is ruled out if event A has a smaller Lamport timestamp than event B?",
+        "B cannot have caused A."
+      ]
+    ],
+    "task": "Processes A and B have clocks at zero. A sends a message to B. Before receiving it, B performs two local events. B then receives it and immediately sends a reply. A performs one local event after its send and then receives the reply. Find both receive timestamps. Did A’s local event cause B’s reply?",
+    "solution": "A sends timestamp 1. B reaches 2 locally, receives at 3 and replies at 4. A reaches 2 locally and receives at 5. The send and receive timestamps increase along both message links. A’s local event comes after its only send, leaving no causal path from it to B’s reply."
+  },
+  {
+    "id": "cs-interaction",
+    "title": "Human–Computer Interaction",
+    "semester": 6,
+    "requires": [
+      "cs-engineering",
+      "cs-probability"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Fitts%27s_law",
+    "lesson": "Fitts’s law estimates pointing time for a target at distance D with width W along the movement direction. The Shannon form uses T = a + b log₂(1 + D/W). The logarithm is the index of difficulty. Fit a and b to a particular device and task. If a = 80 ms, b = 90 ms and D/W = 3, then log₂(4) = 2 and T = 260 ms. Scaling both lengths equally leaves the prediction unchanged. The model describes pointing, so it cannot estimate time spent deciding which action to take.",
+    "cards": [
+      [
+        "Which target dimension supplies W in Fitts’s law?",
+        "Width along the direction of movement."
+      ],
+      [
+        "What is the index of difficulty in the Shannon form of Fitts’s law?",
+        "log₂(1 + D/W)."
+      ],
+      [
+        "How does scaling both target distance and width by the same positive factor affect predicted pointing time?",
+        "The predicted time is unchanged."
+      ],
+      [
+        "Which part of using a menu falls outside the pointing time estimated by Fitts’s law?",
+        "Deciding which action to select."
+      ]
+    ],
+    "task": "A device has fitted pointing coefficients a = 70 ms and b = 100 ms. A button is 210 pixels away and 30 pixels wide. Compare widening it to 70 pixels with moving it to 90 pixels away at its original width. Which change saves more pointing time?",
+    "solution": "Originally 1 + D/W = 8, giving 370 ms. Widening yields 1 + 210/70 = 4. Moving yields 1 + 90/30 = 4. Both predict 270 ms and save 100 ms. Equal difficulty explains the tie. A choice between layouts would need evidence beyond pointing time."
+  },
+  {
+    "id": "cs-research-project",
+    "title": "Research Project in Computer Science",
+    "semester": 6,
+    "requires": [
+      "cs-probability",
+      "cs-engineering"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Paired_difference_test",
+    "lesson": "Compare two implementations on the same inputs. Define each paired difference as old time minus new time, so a positive value means a gain. Treat independently sampled inputs as the units of evidence. For n pairs, average the differences. For n ≥ 2, sum the squared deviations from the average and divide by n − 1. The square root is the sample standard deviation s. The standard error of the mean difference is s/√n. Differences of 2 and 4 ms average 3 ms, with s = √2 ms and standard error 1 ms.",
+    "cards": [
+      [
+        "What should be held fixed within each pair in a paired comparison of program runtimes?",
+        "The input processed by the two implementations."
+      ],
+      [
+        "Which sign represents a speed gain when a paired time difference is old minus new?",
+        "Positive."
+      ],
+      [
+        "What denominator gives the sample variance of n ≥ 2 paired differences around their sample mean?",
+        "n − 1."
+      ],
+      [
+        "What is the estimated standard error of the mean of n ≥ 2 independent paired differences with sample standard deviation s?",
+        "s/√n."
+      ]
+    ],
+    "task": "Three independently sampled files took 12, 19 and 21 ms on the old implementation and 10, 15 and 15 ms respectively on the new one. Estimate the mean time saved and its standard error. Would repeating just the first file ten times supply ten more independent files?",
+    "solution": "The paired savings are 2, 4 and 6 ms. Their mean is 4 ms. Squared deviations sum to 8, giving sample variance 8/2 = 4 ms². The standard error is 2/√3 ≈ 1.15 ms. Rerunning one file measures variation on that input and leaves the independent file count at three."
+  },
+  {
+    "id": "cs-flow",
+    "title": "Advanced Graph Algorithms",
+    "semester": 7,
+    "requires": [
+      "cs-algorithms",
+      "cs-networks"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Max-flow_min-cut_theorem",
+    "lesson": "A flow network has directed edges with nonnegative capacities. A feasible flow stays within these limits and balances incoming and outgoing flow at every vertex except source and sink. A cut divides the vertices into a source side and a sink side. Add capacities of edges crossing forward to bound the flow value. The maximum flow equals the smallest cut capacity. On paths s→a→t with capacities 4, 2 and s→b→t with 1, 3, sending 2 and 1 attains the cut bound 3 for source side {s,a}.",
+    "cards": [
+      [
+        "What conservation rule holds at an intermediate vertex in a feasible flow?",
+        "Total incoming flow equals total outgoing flow."
+      ],
+      [
+        "Which edges contribute capacity to a directed source–sink cut?",
+        "Edges from the source side to the sink side."
+      ],
+      [
+        "What does the maximum achievable flow equal in a finite capacitated network?",
+        "The minimum source–sink cut capacity."
+      ],
+      [
+        "What certificate proves a feasible flow has maximum value?",
+        "A cut with capacity equal to that flow value."
+      ]
+    ],
+    "task": "The directed links s→a, s→b, a→b, a→t and b→t have capacities 6, 2, 3, 2 and 6 units per second respectively. There are no other links. Find a maximum flow from s to t and certify optimality without enumerating every cut.",
+    "solution": "Send 5 to a and 2 directly to b. Route 2 from a to t and 3 from a to b. Then b sends 5 to t, so both internal vertices balance. The source side {s,a} has outgoing capacity 2 + 3 + 2 = 7 units per second, matching the flow."
+  },
+  {
+    "id": "cs-models",
+    "title": "Probabilistic Models",
+    "semester": 7,
+    "requires": [
+      "cs-probability",
+      "linear-algebra"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Markov_chain",
+    "lesson": "A Markov chain models a sequence of states. Given the current state, earlier history supplies no further information about the next state. In a time-homogeneous chain, transition probabilities stay constant and matrix P has entry Pᵢⱼ for moving from i to j. Each row sums to one. A row distribution p advances to pP. With rows (0.8, 0.2) and (0.4, 0.6), starting in state one gives probability 0.8·0.2 + 0.2·0.6 = 0.28 of state two after two steps. A stationary distribution satisfies pP = p. Stationarity alone does not guarantee convergence.",
+    "cards": [
+      [
+        "What information determines the next-state distribution in a time-homogeneous Markov chain?",
+        "The current state."
+      ],
+      [
+        "What must each row of a Markov transition matrix sum to when rows represent starting states?",
+        "One."
+      ],
+      [
+        "How does a row distribution p advance one step under transition matrix P?",
+        "Multiply on the right to obtain pP."
+      ],
+      [
+        "Which equation characterizes a stationary row distribution p for a Markov chain?",
+        "pP = p."
+      ]
+    ],
+    "task": "A two-state display flips from blue to gold or gold to blue on every step. Find the stationary distribution. If it starts blue with certainty, does the distribution approach the stationary distribution? Use the even and odd steps to justify your answer.",
+    "solution": "One step swaps the two probabilities, so stationarity requires them to be equal. Since they sum to one, each is 1/2. From blue, every even step has distribution (1, 0) and every odd step has (0, 1). The two subsequences disagree, so the distribution never converges."
+  },
+  {
+    "id": "cs-verification",
+    "title": "Formal Verification",
+    "semester": 7,
+    "requires": [
+      "cs-automata",
+      "cs-concurrency",
+      "cs-engineering"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Model_checking",
+    "lesson": "Model checking explores a transition system of states and permitted moves. An invariant must hold in every reachable state. Starting with the initial state, examine all successors and remember visited states to avoid cycling. If a state breaks the invariant, following stored predecessor links backwards recovers a counterexample. Breadth-first exploration minimizes the number of moves in that trace. For a switch starting off with only a toggle, two states suffice. The claim that it stays off fails in one move. Exhaustive success covers only the modeled transitions.",
+    "cards": [
+      [
+        "Which states must satisfy an invariant in a transition system?",
+        "All reachable states."
+      ],
+      [
+        "What prevents an explicit search from repeatedly expanding the same state on a cycle?",
+        "Recording visited states."
+      ],
+      [
+        "What search data lets a model checker reconstruct a path to a violating state?",
+        "Predecessor links back to the initial state."
+      ],
+      [
+        "Which counterexample length does breadth-first exploration minimize when each transition counts once?",
+        "The number of transitions."
+      ]
+    ],
+    "task": "Two editors share a document. Each has a local flag recording whether it has seen the document unlocked. Initially both flags are false and neither editor is writing. A check sets an editor’s flag if nobody is writing. A start requires only that editor’s flag. Find a shortest trace with both writing and suggest a repair using one indivisible transition.",
+    "solution": "Editor A checks, B checks, A starts, then B starts using its stale flag. Each editor needs a check and a start, so four moves are minimal. Make the current availability test and the start one indivisible transition. After the first start the second editor finds the document occupied."
+  },
+  {
+    "id": "cs-data-systems",
+    "title": "Scalable Data Systems",
+    "semester": 8,
+    "requires": [
+      "cs-databases",
+      "cs-architecture",
+      "cs-algorithms"
+    ],
+    "source": "https://en.wikipedia.org/wiki/External_sorting",
+    "lesson": "External merge sorting handles files larger than memory. Sort each memory-sized chunk into a run, a sorted sequence stored on disk. A merge repeatedly emits the smallest remaining front item. With B page buffers, reserve one for output and use the others to merge at most B − 1 runs. For 30 pages and five buffers, six initial runs become two, then one. Counting initial sorting, three full passes each read and write 30 pages, totaling 180 page transfers. This assumes every pass materializes its output.",
+    "cards": [
+      [
+        "What is a run in external merge sorting?",
+        "A sorted sequence stored for later merging."
+      ],
+      [
+        "Which item is emitted next when merging several ascending runs?",
+        "The smallest among their remaining front items."
+      ],
+      [
+        "How many runs can a basic merge read simultaneously with B page buffers and one reserved output buffer?",
+        "B − 1."
+      ],
+      [
+        "How many page transfers does one full external sorting pass require for N pages if it writes all results?",
+        "2N."
+      ]
+    ],
+    "task": "A database must sort 72 pages. It forms runs using all available buffers and then reserves one buffer for merge output. Compare six buffers with seven. Count initial sorting and every full merge pass, including the final write. Every pass rewrites the complete file.",
+    "solution": "With six buffers, 12 runs merge five at a time into three and then one. With seven buffers, 11 runs merge six at a time into two and then one. Both plans take three passes, so each costs 3·2·72 = 432 page transfers. The extra buffer saves no complete pass."
+  },
+  {
+    "id": "cs-statistical-learning",
+    "title": "Statistical Learning Theory",
+    "semester": 8,
+    "requires": [
+      "cs-ml",
+      "cs-research-project"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Bias%E2%80%93variance_tradeoff",
+    "lesson": "At one fixed input, imagine training a predictor on many independent samples. Bias is its mean prediction minus the true conditional mean. Variance measures how predictions vary across training samples. With a fresh independent target, expected squared error equals squared bias plus prediction variance plus irreducible target variance. A bias of −2, prediction variance 3 and noise variance 1 give 4 + 3 + 1 = 8. Reducing bias can still worsen performance if the increase in variance outweighs the decrease in squared bias.",
+    "cards": [
+      [
+        "What is prediction bias at a fixed input across repeated training samples?",
+        "Mean prediction minus the true conditional mean."
+      ],
+      [
+        "What varies when measuring prediction variance at one fixed input?",
+        "The training sample changes."
+      ],
+      [
+        "How does bias enter the decomposition of expected squared prediction error?",
+        "As the square of the bias."
+      ],
+      [
+        "Which error component remains even if a predictor always returns the true conditional mean?",
+        "The variance of the target given the input."
+      ]
+    ],
+    "task": "At a fixed input the true mean response is 10 and the conditional noise variance is 4. Across training sets model A always predicts 8. Model B predicts 7 or 13 with equal probability. Which has smaller expected squared error on fresh independent targets? Quantify the difference.",
+    "solution": "A has bias −2 and variance zero, giving error 4 + 0 + 4 = 8. B averages 10 and has zero bias. Its predictions lie three units from their mean, giving variance 9 and error 13. A wins by 5 squared units. The identical noise term cancels in the comparison."
+  },
+  {
+    "id": "cs-research-seminar",
+    "title": "Experimental Methods Seminar",
+    "semester": 8,
+    "requires": [
+      "cs-research-project",
+      "cs-interaction"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Bonferroni_correction",
+    "lesson": "Testing many performance claims increases the chance of at least one false positive. Under a specified null model, a p-value is the probability of a result at least as extreme as observed. Bonferroni correction divides a family error budget α by the number m of planned tests. Reject an individual null when its valid p-value is at most α/m. The probability of any false rejection is bounded by the sum of those error limits, at most α, even with dependent tests. For five claims sharing 0.05, each cutoff is 0.01.",
+    "cards": [
+      [
+        "Which error probability does the Bonferroni procedure control across a family of tests?",
+        "The chance of at least one false rejection."
+      ],
+      [
+        "What is the equal Bonferroni threshold for m planned tests sharing error budget α?",
+        "α/m."
+      ],
+      [
+        "What independence assumption does Bonferroni control require between tests with valid p-values?",
+        "None."
+      ],
+      [
+        "What probability bound justifies adding individual Bonferroni error limits even for dependent tests?",
+        "The probability of a union cannot exceed the sum of its event probabilities."
+      ]
+    ],
+    "task": "A team prespecifies eight workload comparisons with family error budget 0.04. Three p-values are 0.004, 0.005 and 0.009. The rest exceed 0.1. Which pass the equal Bonferroni threshold? A report shows only the three smallest results. Should that change the cutoff?",
+    "solution": "Dividing 0.04 by eight gives 0.005. Both 0.004 and the exact boundary 0.005 qualify. The third does not. Selecting results after testing leaves the original family of eight intact. Dividing by three instead would let selection determine the threshold and would admit 0.009."
+  },
+  {
+    "id": "cs-streaming",
+    "title": "Streaming Algorithms",
+    "semester": 9,
+    "requires": [
+      "cs-data-systems"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Misra%E2%80%93Gries_summary",
+    "lesson": "Misra–Gries tracks frequent items in a stream of N arrivals using k − 1 counters for k ≥ 2. Increment a tracked item or give an untracked item a free counter at one. If full and the item is new, decrement all counters, discard zeros and skip that arrival. Each decrement cancels k distinct items. With k = 3, arrivals A, B, C empty the table. At most N/k cancellations occur, so every item appearing more than N/k times survives. Recount candidates in a second pass for exact frequencies.",
+    "cards": [
+      [
+        "How many counters does Misra–Gries use to find items occurring more than N/k times?",
+        "k − 1."
+      ],
+      [
+        "What happens to an untracked arrival when every Misra–Gries counter is occupied?",
+        "It triggers a decrement of all counters without receiving a counter."
+      ],
+      [
+        "How many distinct occurrences does one full-table cancellation remove in Misra–Gries with k − 1 counters?",
+        "One occurrence from each of k distinct items."
+      ],
+      [
+        "What extra step verifies the exact frequencies of Misra–Gries candidates when the stream can be replayed?",
+        "Count the candidates again in a second pass."
+      ]
+    ],
+    "task": "Use two Misra–Gries counters on the stream A, B, A, C, A, B, D, A, E. Show the final candidates and counter values. Which items occur strictly more than one third of the time? Explain any discrepancy between survival and qualification.",
+    "solution": "After C the counters reduce to A at one. Just before D they hold A at two and B at one. D cancels one of each. The final A and E leave A at two and E at one. Recounting gives A four times and E once. Only A exceeds 9/3 = 3."
+  },
+  {
+    "id": "cs-parallel",
+    "title": "Parallel Algorithm Design",
+    "semester": 9,
+    "requires": [
+      "cs-flow",
+      "cs-concurrency"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Analysis_of_parallel_algorithms",
+    "lesson": "Represent a parallel computation by tasks joined by dependency arrows with no directed cycles. Work W is the sum of task times. Span S is the duration of a longest dependency path. With p identical processors, elapsed time cannot fall below W/p or S. Their maximum is a lower bound, which scheduling constraints can make unattainable. Four independent 2 ms tasks followed by a shared 3 ms task give W = 11 ms and S = 5 ms. Four processors attain 5 ms if scheduling adds no cost.",
+    "cards": [
+      [
+        "What is the work W of a parallel task graph?",
+        "The sum of all task durations."
+      ],
+      [
+        "Which path determines the span of a computation with dependencies?",
+        "A dependency path with maximum total duration."
+      ],
+      [
+        "What lower bound follows from total work W and span S on p identical processors?",
+        "The larger of W/p and S."
+      ],
+      [
+        "What prevents extra processors from reducing elapsed time below the span?",
+        "Tasks along one dependency path must run in order."
+      ]
+    ],
+    "task": "Five independent tasks each take 2 ms and cannot be split or interrupted. A final task lasting 1 ms must wait for all five. With three identical processors and no scheduling overhead, compare the work–span lower bound with the actual shortest schedule.",
+    "solution": "Work is 11 ms and span is 3 ms. The lower bound is 11/3 ms. At least one processor must complete two 2 ms tasks before the final task starts, so 5 ms is necessary. It is achievable by running three tasks, then two, then the final task."
+  },
+  {
+    "id": "cs-thesis-proposal",
+    "title": "Thesis Proposal and Study Design",
+    "semester": 9,
+    "requires": [
+      "cs-research-seminar",
+      "cs-statistical-learning"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Sample_size_determination",
+    "lesson": "Plan precision before collecting data. A 95% confidence procedure covers the true mean in 95% of repeated studies under its assumptions. For independent normally distributed paired differences with known standard deviation σ, a two-sided 95% confidence interval for the mean has half-width about 1.96σ/√n. To target half-width h, round (1.96σ/h)² up to a whole pair count. With σ = 5 ms and h = 2 ms, the result is 24.01, requiring 25 independent pairs. Halving h quadruples the unrounded requirement. A pilot estimate of σ makes this a planning approximation.",
+    "cards": [
+      [
+        "What does h represent in a confidence interval precision target for a mean?",
+        "The desired distance from the interval center to either endpoint."
+      ],
+      [
+        "What is the approximate two-sided 95% half-width for n independent normal differences with known standard deviation σ?",
+        "1.96σ/√n."
+      ],
+      [
+        "Which rounding direction preserves a maximum confidence interval half-width when the required sample size is fractional?",
+        "Round up."
+      ],
+      [
+        "How does halving the desired half-width affect the unrounded sample size at fixed confidence and variance?",
+        "It quadruples the required sample size."
+      ]
+    ],
+    "task": "An evaluation compares paired rendering times across independent scenes. Assume normal differences with known standard deviation 6 ms. The desired two-sided 95% interval has total width at most 3 ms. How many independent scenes are needed using 1.96? Verify that one fewer falls short.",
+    "solution": "The target half-width is 1.5 ms. Squaring 1.96·6/1.5 gives 61.4656, so plan for 62 scenes. With 61 scenes the half-width is about 1.506 ms. With 62 it is about 1.494 ms. Only the latter meets the specified precision."
+  },
+  {
+    "id": "cs-retrieval",
+    "title": "Information Retrieval",
+    "semester": 10,
+    "requires": [
+      "cs-streaming",
+      "cs-statistical-learning"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Discounted_cumulative_gain",
+    "lesson": "Discounted cumulative gain rewards placing relevant results early. In the linear-gain version, a document of relevance r at rank i contributes r/log₂(i + 1), with ranks starting at one. Add these terms through cutoff k. Normalize by the largest possible gain for the same query and cutoff, obtained by sorting known grades from highest to lowest. Scores 1 and 2 at ranks one and two yield 1 + 2/log₂3 ≈ 2.26. The ideal gives about 2.63, so normalized gain is about 0.86. A zero ideal requires a stated convention.",
+    "cards": [
+      [
+        "What contribution does relevance r at rank i make to linear discounted cumulative gain with base-two logarithms?",
+        "r/log₂(i + 1)."
+      ],
+      [
+        "Which ordering maximizes discounted cumulative gain for a fixed set of nonnegative relevance grades?",
+        "Descending relevance."
+      ],
+      [
+        "What denominator normalizes discounted cumulative gain at rank k?",
+        "The ideal discounted gain for that query at the same cutoff."
+      ],
+      [
+        "What makes the normalized discounted gain ratio undefined without an extra convention?",
+        "A zero ideal gain."
+      ]
+    ],
+    "task": "A search evaluation uses linear gain with base-two discount through rank three. The complete relevance grades are 3, 2 and 0. System A returns grades 3, 0, 2 and B returns 2, 3, 0. Which wins on normalized gain? Use log₂3 ≈ 1.585.",
+    "solution": "The ideal gain is 3 + 2/1.585 ≈ 4.262. A scores 3 + 2/2 = 4, while B scores 2 + 3/1.585 ≈ 3.893. Normalizing gives approximately 0.939 and 0.913 respectively. A wins despite both systems retrieving the same documents."
+  },
+  {
+    "id": "cs-capacity",
+    "title": "Performance Engineering",
+    "semester": 10,
+    "requires": [
+      "cs-distributed",
+      "cs-parallel",
+      "cs-models"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Little%27s_law",
+    "lesson": "Little’s law connects long-run averages in a stable system. Let L be the mean number of jobs inside a chosen boundary, λ the mean entry rate and W the mean time a job spends inside. Then L = λW. Each job contributes its residence time to the accumulated job-time. At 40 jobs per second and 75 ms per job, L = 40·0.075 = 3 jobs. A boundary covering only the waiting queue excludes service time. These averages cannot determine a high percentile of delay.",
+    "cards": [
+      [
+        "Which three long-run averages does Little’s law relate in a stable system?",
+        "Number present, entry rate and time spent inside the same boundary."
+      ],
+      [
+        "How is mean occupancy calculated from arrivals per second and mean residence time in seconds?",
+        "Multiply the arrival rate by mean residence time."
+      ],
+      [
+        "Which duration belongs in Little’s law if the boundary contains only waiting jobs?",
+        "Mean waiting time before service."
+      ],
+      [
+        "What can Little’s law alone establish about the 99th percentile of delay?",
+        "It cannot determine that percentile from the averages."
+      ]
+    ],
+    "task": "A stable service admits 120 requests per second. Every request waits in a single queue and then receives service exactly once. Mean occupancy is 18 requests including 12 waiting. Find the mean waiting time and mean service time. Check against mean total time.",
+    "solution": "The queue contains 12 requests on average, so mean waiting time is 12/120 = 0.10 s. The remaining six requests are in service, giving mean service time 6/120 = 0.05 s. The sum, 0.15 s, agrees with 18/120 for the complete service."
+  },
+  {
+    "id": "cs-thesis",
+    "title": "Master’s Thesis in Computer Science",
+    "semester": 10,
+    "requires": [
+      "cs-thesis-proposal",
+      "cs-verification",
+      "cs-parallel"
+    ],
+    "source": "https://en.wikipedia.org/wiki/Equivalence_test",
+    "lesson": "An equivalence study asks whether a difference is small enough for a stated purpose. Choose acceptable bounds before seeing the results. The null hypothesis puts the true difference at or beyond either bound. With two one-sided tests at 5% each, require both to reject. Under the matching continuous model this means the 90% confidence interval lies strictly inside the bounds. For limits −3 and 3 ms, an interval from −1 to 2 ms qualifies. A nonsignificant test against zero alone cannot establish equivalence.",
+    "cards": [
+      [
+        "What must a researcher prespecify to define practical equivalence before examining results?",
+        "The lower and upper acceptable bounds."
+      ],
+      [
+        "Which true differences belong to the null hypothesis of an equivalence test?",
+        "Those at or below the lower bound or at or above the upper bound."
+      ],
+      [
+        "Which interval must lie strictly inside the equivalence bounds for two matching one-sided tests at 5% each?",
+        "The two-sided 90% confidence interval."
+      ],
+      [
+        "What can failure to reject zero difference establish by itself about practical equivalence?",
+        "It cannot establish equivalence."
+      ]
+    ],
+    "task": "A thesis compares two implementations of a scheduler. The prespecified acceptable mean runtime difference is strictly between −2 and 2 ms. Use two one-sided tests at 5% under a continuous model. Study A gives a 90% interval from −2.4 to 0.3 ms. Study B gives one from 0.2 to 1.6 ms. Which supports equivalence? Address the role of zero.",
+    "solution": "Study B supports equivalence because both endpoints lie strictly inside the prespecified limits. Its interval excludes zero, which is compatible with a small real difference. Study A includes zero but extends below −2 ms. It leaves an unacceptable effect plausible and cannot establish equivalence."
+  }
+]

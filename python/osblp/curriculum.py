@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .content import validate_course, validate_flashcards
 from .graph import prerequisite_closure
+from .programs import compile_programs
 
 
 def item(key, kind, question, index):
@@ -167,9 +168,15 @@ def compile_workspace(manifest, read):
                            for key in ("instruction", "label", "result", "alternative"))
                     or frame["result"].strip() == frame["alternative"].strip()):
                 raise ValueError(f"{row['id']}: invalid trace choices")
+    cards = []
     if manifest.get("flashcards"):
-        validate_flashcards(
-            read(manifest["flashcards"]), prerequisite_ids=[row["id"] for row in authored],
+        bank = read(manifest["flashcards"])
+        validate_flashcards(bank, prerequisite_ids=[row["id"] for row in authored])
+        cards = bank["cards"] if isinstance(bank, dict) else bank
+    if "programs" in manifest:
+        result["degreeModules"] = compile_programs(
+            manifest["programs"], read, track_ids=track_ids, course_ids=set(course_ids),
+            module_ids=module_ids, lessons=authored, cards=cards,
         )
     prompts = {normalize_prompt(question["prompt"]) for row in authored
                for question in [*row["practice"], row["review"], row["diagnostic"]]}
