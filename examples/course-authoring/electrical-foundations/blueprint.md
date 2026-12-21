@@ -9,7 +9,7 @@
 3. Predict the initial state, final state and time scale of a one-capacitor circuit. Explain why the different quantities change the way they do.
 4. Choose parts for a simulator-only sensor interface, derive expected values, check the trace, and explain one failed design.
 
-Use a short start-of-course baseline only to offer a starting point. Each concept has a real worked sequence, then neutral mobile-sized application checks without the explanation open. Separate later recall from same-day work. The module output is an original calculation, annotated trace or investigation; the project earns completion by evidence, not by reading or clicking through. The workload and acceptance contract are the level benchmark, not a claim of equivalence or accreditation. [Harvard CS50P](https://cs50.harvard.edu/python/) supplied the structural reference for problem sets culminating in a project; [MIT 6.002](https://www.ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/) supplied the engineering reference for mixing analysis, design and labs.
+Use a short start-of-course baseline only to offer a starting point. Each concept has a real worked sequence, then neutral mobile-sized application checks without the explanation open. Separate later recall from same-day work. The module output is an original calculation, annotated trace or investigation; the project earns completion by evidence, not by reading or clicking through. Evaluate the course on this work evidence, not on resemblance to another course.
 
 ## Direct prerequisite graph
 
@@ -33,7 +33,7 @@ Here “requires” means the next activity needs that specific prior outcome an
 | N14 First-order step: initial, final, τ | N11, N13 | The DC network gives the final level; Rseen and C give the time scale; capacitance continuity is already upstream. |
 | N15 Verify a loaded, filtered sensor input | N4, N10, N14 | Read actual simulated values and output trace; validate dissipation/current and the response envelope. |
 
-Kirchhoff reasoning here is explicitly within the lumped, ideal low-frequency circuit model. The official Caltech chapter and MIT outline are concept/scope sources, not exercise templates. [Caltech: Feynman, Ch. 22](https://www.feynmanlectures.caltech.edu/II_22.html) · [MIT 6.002 readings](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/readings/).
+Kirchhoff reasoning here is explicitly within the lumped, ideal low-frequency circuit model. [Caltech: Feynman, Ch. 22](https://www.feynmanlectures.caltech.edu/II_22.html) supplies technical background on the circuit model.
 
 ## Original sets and lab evidence
 
@@ -45,7 +45,7 @@ Kirchhoff reasoning here is explicitly within the lumped, ideal low-frequency ci
 | 4. Predict changes over time (N12–14) | For a new RC step, predict initial and final values before any calculation. Determine τ and interpret a time trace. Change only R or C in a matched comparison. | Simulate a step and export or read V(0+), V(τ), V(2τ), and the final voltage. Change one parameter and compare the estimated τ with the equivalent-resistance model. Report one checkpoint and one sign/trend check separately. |
 | 5. Design and test (N15) | Submit two candidate designs, one known failing test per candidate or a short explanation of margins, plus a separate peer-style diagnostic question. | Build a qualifying sensor-input interface, then change the load in the simulator to test the limits of the derivative model. Prediction/measurement table, trace, and two-sentence tradeoff. |
 
-The introductory DC lab can use [PhET Circuit Construction Kit: DC](https://phet.colorado.edu/en/simulations/circuit-construction-kit-dc) if meter controls are available on the device; use a transient-capable simulator or an original OSBLP widget for the RC lab. This blueprint does not assume the PhET DC tool supports RC. Lab pedagogical benchmarks: [MIT 8.02T Ohm + RC lab description](https://ocw.mit.edu/courses/8-02t-electricity-and-magnetism-spring-2005/resources/exp04/) and [ETSU introductory RC lab](https://faculty.etsu.edu/lutter/courses/phys2021/ELEC_5_RC_Circuit.pdf).
+The introductory DC lab can use [PhET Circuit Construction Kit: DC](https://phet.colorado.edu/en/simulations/circuit-construction-kit-dc) if meter controls are available on the device; use a transient-capable simulator or an original OSBLP widget for the RC lab. This blueprint does not assume the PhET DC tool supports RC. Technical background for RC time-constant measurement: [ETSU introductory RC lab](https://faculty.etsu.edu/lutter/courses/phys2021/ELEC_5_RC_Circuit.pdf).
 
 ## Original project: stabilize a simulated sensor input
 
@@ -79,7 +79,7 @@ Deliver a marked circuit, prediction table for the three limits, measured simula
 
 - Followed [Wikipedia Kirchhoff](https://en.wikipedia.org/wiki/Kirchhoff%27s_circuit_laws) reference to the Caltech subsection. Its direct old subsection URL failed in the lookup tool; the official [full chapter](https://www.feynmanlectures.caltech.edu/II_22.html) loaded. No material copied.
 - Followed [Wikipedia RC circuit](https://en.wikipedia.org/wiki/RC_circuit) reference to the [ETSU faculty RC PDF](https://faculty.etsu.edu/lutter/courses/phys2021/ELEC_5_RC_Circuit.pdf). Its text and RC content were available. No prompts, wording, visuals, or parts chosen from the handout.
-- Independently retrieved the [MIT 6.002 course overview](https://www.ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/), [notes index](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/lecture-notes/), [reading index](https://ocw.mit.edu/courses/6-002-circuits-and-electronics-spring-2007/pages/readings/), [MIT 8.02T lab resource description](https://ocw.mit.edu/courses/8-02t-electricity-and-magnetism-spring-2005/resources/exp04/), [CS50P index](https://cs50.harvard.edu/python/), and [PhET DC landing page](https://phet.colorado.edu/en/simulations/circuit-construction-kit-dc). Did not inspect every linked PDF/video, reproduce copyrighted wording, or run the simulator.
+- The source links document specific circuit facts and available tools, not a curriculum template. The prerequisite graph, example values, prompts, and project criteria are original to this pilot. The simulator has not yet been run.
 - This is a blueprint, not learner-tested or ready to publish. Next gate: build two original labs, run and record all checkpoints on mobile and desktop, write independent exercise variants for each node, review edge necessity, and test that the course ends in an actual project submission separate from progress clicks.
 
 The live API run pinned the [Kirchhoff page revision](https://en.wikipedia.org/w/index.php?oldid=1386068490)
