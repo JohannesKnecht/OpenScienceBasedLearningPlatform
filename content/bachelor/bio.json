@@ -3045,11 +3045,11 @@
         "lesson": "Adding $P(A)$ and $P(B)$ counts every outcome in the intersection twice. Subtract one copy for the addition rule $P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$. This is the same correction that removed shared ground from a pair of projected leaf areas. Disjoint events have no shared outcome, so their probabilities add directly.",
         "cards": [
           [
-            "When does $A\\cap B$ occur?",
+            "When does the event intersection $A\\cap B$ occur?",
             "When both events occur."
           ],
           [
-            "When does $A\\cup B$ occur?",
+            "When does the event union $A\\cup B$ occur?",
             "When at least one event occurs."
           ],
           [
@@ -4483,6 +4483,2206 @@
             ]
           ],
           "check": "For two equal but opposite nonzero deviations and a third of zero, the sample variance equals one squared nonzero deviation. Here the magnitudes are two and fourteen, confirming four and 196."
+        }
+      },
+      {
+        "id": "indicator",
+        "title": "What does averaging zeros and ones measure?",
+        "source": "https://en.wikipedia.org/wiki/Indicator_function",
+        "lesson": "Average the two possible values to find $E[I]=1p+0(1-p)=p$. Squaring either possible value leaves it unchanged, so $E[I^2]=p$ too. Using the variance identity gives $\\operatorname{Var}(I)=p-p^2=p(1-p)$. The opposite event has indicator $1-I$ and the same variance.",
+        "cards": [
+          [
+            "What is an indicator variable for an event?",
+            "One when the event occurs and zero otherwise."
+          ],
+          [
+            "What is a Bernoulli distribution with parameter $p$?",
+            "Probability $p$ at one and $1-p$ at zero."
+          ],
+          [
+            "What is the expectation of an event indicator?",
+            "The event probability."
+          ],
+          [
+            "Why does squaring an indicator leave it unchanged?",
+            "Both zero and one equal their own squares."
+          ],
+          [
+            "What variance has a Bernoulli variable with parameter $p$?",
+            "$p(1-p)$."
+          ],
+          [
+            "Which variable indicates the complement if $I$ indicates the original event?",
+            "$1-I$."
+          ],
+          [
+            "How is expected occupancy count obtained from individual presence probabilities?",
+            "Sum the presence probabilities, even when plots are dependent."
+          ],
+          [
+            "Why does unknown occupancy require a missing value?",
+            "A zero would assert a known absence."
+          ]
+        ],
+        "task": "An occupied tile has indicator one. Its occurrence probability is $0.7$. What is the variance of the indicator for an empty tile under the same model?",
+        "answers": [
+          "0.21"
+        ],
+        "solution": "Emptiness has probability $0.3$. The variance is $0.3(1-0.3)=0.21$, equal to that for presence.",
+        "tutorial": {
+          "primer": "An indicator variable is one when a specified event occurs and zero otherwise. For occupancy, record $I=1$ if a named plant occupies the plot and $I=0$ if absent. Leave unknown occupancy missing. A Bernoulli distribution gives probability $p$ to one and $1-p$ to zero. It describes one such observation with a fixed chance of presence.",
+          "insight": "The expected number occupied in a group is the sum of its individual probabilities. This follows by adding the indicators and applying linearity. The probabilities can differ, and dependence between plots does not affect that sum. Dependence does affect how often the count is far from its expectation.",
+          "prompt": "Three plots have presence chances $0.2$, $0.5$ and $0.8$. Find their expected number occupied and compare the indicator variances on the first and last plots. Do these results require independence?",
+          "steps": [
+            [
+              "Add the three chances for $0.2+0.5+0.8=1.5$.",
+              "Each indicator’s mean is its probability, and addition of expectations requires no independence."
+            ],
+            [
+              "Multiply $0.2(0.8)=0.16$ and $0.8(0.2)=0.16$.",
+              "The two plots have opposite chances of occurrence but equally variable indicators."
+            ]
+          ],
+          "check": "Check the first variance directly. A zero has squared deviation $0.04$ and a one has squared deviation $0.64$. Their weighted mean $0.8(0.04)+0.2(0.64)=0.16$."
+        }
+      },
+      {
+        "id": "binomial",
+        "title": "How many ways can exactly two plots be occupied?",
+        "source": "https://en.wikipedia.org/wiki/Binomial_distribution",
+        "lesson": "The binomial coefficient $\\binom{n}{k}$, read “$n$ choose $k$”, counts the ways to choose $k$ of $n$ positions without regard to order. To choose two of four, there are four first choices and three second choices. Each pair appears in two orders, so $\\binom{4}{2}=4(3)/2=6$. For small lists one can simply write every set of positions once.",
+        "cards": [
+          [
+            "What is a trial in this two-outcome model?",
+            "One observation classified as success or failure."
+          ],
+          [
+            "What does success mean in a count model?",
+            "The event being counted."
+          ],
+          [
+            "Which conditions define a binomial count?",
+            "A fixed number of independent two-outcome trials sharing one success probability."
+          ],
+          [
+            "What does the binomial coefficient $\\binom{n}{k}$ count?",
+            "Choices of $k$ distinct positions among $n$, ignoring order."
+          ],
+          [
+            "What is a positive number raised to the power zero?",
+            "One."
+          ],
+          [
+            "What is the probability of exactly $k$ successes for a binomial count with $0<p<1$?",
+            "$\\binom{n}{k}p^k(1-p)^{n-k}$."
+          ],
+          [
+            "What is the expectation of a binomial count with $n$ trials and chance $p$?",
+            "$np$."
+          ],
+          [
+            "What is its binomial variance for independent trials with common chance $p$ and fixed count $n$?",
+            "$np(1-p)$."
+          ],
+          [
+            "What happens to binomial spread at $p=0$ or $p=1$?",
+            "It vanishes because the outcome is fixed."
+          ]
+        ],
+        "task": "Four independent plots each have occupancy probability $0.5$. What is the probability exactly two are occupied? Enter a decimal.",
+        "answers": [
+          "0.375"
+        ],
+        "solution": "There are $4(3)/2=6$ distinct choices of two occupied positions. Each has probability $(0.5)^4=1/16$, so the total is $6/16=0.375$.",
+        "tutorial": {
+          "primer": "A trial is one observation with two possible outcomes here, called success and failure. Success simply names the event being counted. The binomial distribution gives the number of successes in a fixed number $n$ of mutually independent trials with the same success probability $p$. Think of the count as a sum of $n$ Bernoulli indicators.",
+          "insight": "For $0<p<1$, one specified pattern with $k$ successes has probability $p^k(1-p)^{n-k}$ by independence. A power of zero on a positive base means one. The patterns are disjoint, so multiply by $\\binom{n}{k}$ to get the probability of exactly $k$. The expected count is $np$ by linearity and the variance is $np(1-p)$ because the indicators are independent. If $p=0$ or $p=1$ the count is fixed.",
+          "prompt": "Three independent plots each have occupancy chance $0.2$. Calculate the chance of exactly one occupied plot and of at most one occupied plot.",
+          "steps": [
+            [
+              "List the positions of a sole success as first, second or third. Each has probability $0.2(0.8)^2=0.128$.",
+              "Independence makes the product the same in all three orders."
+            ],
+            [
+              "Add them for $3(0.128)=0.384$.",
+              "The three patterns exclude one another and account for all ways to get exactly one."
+            ],
+            [
+              "Add the all-empty chance $0.8^3=0.512$ to obtain $0.896$.",
+              "At most one allows zero as well as one."
+            ]
+          ],
+          "check": "Two occupied plots give three patterns of chance $(0.2)^2(0.8)$ and all three give $0.2^3$. Their sum is $0.104$, completing the total of one."
+        }
+      },
+      {
+        "id": "proportion",
+        "title": "How precise is an occupied share?",
+        "source": "https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval",
+        "lesson": "A plug-in estimate replaces an unknown quantity in a formula by its estimate. Here one can replace $p$ by $\\hat p$ and take a square root to estimate standard error. All successes or all failures produce a plug-in value of zero. Such a sample gives weak evidence about rare alternatives, so the resulting zero can be misleading.",
+        "cards": [
+          [
+            "What is the sample proportion $\\hat p$?",
+            "The observed success count divided by trial count."
+          ],
+          [
+            "What is a plug-in estimate?",
+            "A formula evaluated with an estimate replacing an unknown input."
+          ],
+          [
+            "What is the variance of a proportion from $n$ independent trials of common probability $p$?",
+            "$p(1-p)/n$."
+          ],
+          [
+            "Why can the plug-in standard error fail for all-zero indicators?",
+            "It gives zero even though a positive success chance could have produced the sample."
+          ],
+          [
+            "Which probability maximizes Bernoulli variance?",
+            "One half."
+          ],
+          [
+            "What bounds the proportion standard error for $n$ independent trials with identical success chance?",
+            "$1/(2\\sqrt n)$."
+          ]
+        ],
+        "task": "Of one hundred independent plots with common presence chance, twenty-five are occupied. Calculate the plug-in variance of the sample proportion as a decimal.",
+        "answers": [
+          "0.001875"
+        ],
+        "solution": "Use $0.25(0.75)/100=0.001875$. This is a variance, before taking a square root.",
+        "tutorial": {
+          "primer": "The sample proportion $\\hat p$ divides the number of successes by the number of trials. It is the sample mean of their zero-or-one indicators. With $n$ independent trials sharing probability $p$, its expectation is $p$ and its variance is $p(1-p)/n$. This follows by applying the mean variance rule to the indicators.",
+          "insight": "The identity $p(1-p)=1/4-(p-1/2)^2$ gives an upper limit of $1/4$. Thus $1/(2\\sqrt n)$ bounds the true standard error for independent trials with common chance, whatever that chance may be.",
+          "prompt": "For 36 independent trials with common chance and eighteen successes, calculate the plug-in standard error. How many trials ensure the true standard error is at most $0.05$ for any common chance?",
+          "steps": [
+            [
+              "Compute $\\hat p=1/2$ and $\\sqrt{0.25/36}=1/12$.",
+              "At this proportion the estimated indicator variance is largest."
+            ],
+            [
+              "Solve $1/(2\\sqrt n)\\le0.05$ to obtain $n\\ge100$.",
+              "Bounding the worst case protects all the other values of $p$."
+            ]
+          ],
+          "check": "At $n=100$ the largest variance is $0.0025$, exactly the square of the limit."
+        }
+      },
+      {
+        "id": "counts",
+        "title": "How variable should a count be?",
+        "source": "https://en.wikipedia.org/wiki/Poisson_distribution",
+        "lesson": "The Poisson probability rule starts with a chance of zero supplied here. To obtain the probability of count $k+1$, multiply the probability of $k$ by $\\lambda/(k+1)$. This recurrence, a rule giving the next value from the previous one, lets several probabilities be calculated in turn.",
+        "cards": [
+          [
+            "What does a Poisson distribution describe?",
+            "Whole counts starting at zero under a model with a specified mean."
+          ],
+          [
+            "What is the parameter $\\lambda$ of a Poisson count?",
+            "Its expected count."
+          ],
+          [
+            "What is the spatial rate here?",
+            "Expected count per unit area."
+          ],
+          [
+            "What is a recurrence for a population sequence?",
+            "A rule giving the next value from earlier ones."
+          ],
+          [
+            "How does a Poisson probability at $k$ give the probability at $k+1$?",
+            "Multiply by $\\lambda/(k+1)$."
+          ],
+          [
+            "What is the variance of a Poisson count?",
+            "Its mean."
+          ],
+          [
+            "What is overdispersion?",
+            "Variation greater than the model predicts."
+          ]
+        ],
+        "task": "A uniform Poisson model has two trees per square unit in expectation. On half a square unit, the probability of zero is approximately $0.368$. Using this value, find the probability of exactly two trees.",
+        "answers": [
+          "0.184"
+        ],
+        "solution": "The mean on this area is one. The probabilities of one and two are $0.368(1)$ and $0.368(1)/2=0.184$.",
+        "tutorial": {
+          "primer": "A Poisson distribution models whole counts from zero upwards. Its parameter $\\lambda$, the Greek letter lambda, is the expected count. For a uniform spatial model, the rate is expected count per unit area. Multiply rate by area to obtain $\\lambda$. The simplest model assumes independent counts in disjoint areas and the same rate throughout.",
+          "insight": "Poisson variance equals its mean. Overdispersion means variance above the model prediction. A useful comparison divides observed sample variance by a positive sample mean. A ratio well above one suggests checking for groups of nearby plants or variation in rates. Sampling variation can also make the ratio differ from one.",
+          "prompt": "On a plot the Poisson mean is two and the zero probability is approximately $0.135$. Find the probability of exactly two. Other comparable plots show sample mean two and sample variance six. How large is their variance-to-mean ratio?",
+          "steps": [
+            [
+              "Find $0.135(2)=0.270$ for one, then $0.270(2/2)=0.270$ for two.",
+              "Each step uses the next count in the denominator."
+            ],
+            [
+              "Compute $6/2=3$.",
+              "The observed spread exceeds the equality predicted between variance and mean."
+            ]
+          ],
+          "check": "The ratio of probabilities at two and one should equal $2/2=1$. Both probabilities came out the same."
+        }
+      },
+      {
+        "id": "normal",
+        "title": "How unusual is a value on its own scale?",
+        "source": "https://en.wikipedia.org/wiki/Normal_distribution",
+        "lesson": "A standard score $z=(x-\\mu)/\\sigma$ measures signed distance from the mean in standard deviations. Standardizing a normal variable in this way gives the standard normal distribution with mean zero and variance one. The inverse formula is $x=\\mu+z\\sigma$.",
+        "cards": [
+          [
+            "What is a continuous variable?",
+            "A variable that can take values throughout an interval."
+          ],
+          [
+            "How does a probability density curve give an interval probability?",
+            "Use the area under the curve within the interval."
+          ],
+          [
+            "What is a normal distribution?",
+            "A continuous distribution with a symmetric normal bell curve determined by its mean and standard deviation."
+          ],
+          [
+            "What is a standard score?",
+            "Signed distance from the mean divided by standard deviation."
+          ],
+          [
+            "What is a standard normal distribution?",
+            "A normal distribution with mean zero and variance one."
+          ],
+          [
+            "What is a distribution tail?",
+            "A region beyond a cutoff on one side."
+          ],
+          [
+            "How are equal-distance normal tail probabilities related?",
+            "They are equal by symmetry."
+          ]
+        ],
+        "task": "Heights have normal mean 24 metres and standard deviation three metres. A height is eighteen metres. Enter its signed standard score.",
+        "answers": [
+          "-2"
+        ],
+        "solution": "The height is six metres below the mean. Dividing by three gives a score of negative two.",
+        "tutorial": {
+          "primer": "A continuous variable can range across an interval, such as a height in metres. In a continuous probability model a density curve assigns probabilities by area beneath it. The entire area is one. A normal distribution has a symmetric bell-shaped density centred at its mean, with spread set by its positive standard deviation.",
+          "insight": "A tail is the region beyond a chosen cutoff on one side. Equal distances above and below a normal mean have equal tail probabilities by symmetry. If a middle region contains probability $0.90$, its two tails share the remaining $0.10$. Reference probabilities here are supplied.",
+          "prompt": "A normal score has mean 50 and standard deviation eight. Suppose the central region within 1.5 standard deviations has probability $0.866$. Find the upper endpoint and the chance beyond it.",
+          "steps": [
+            [
+              "Compute $50+1.5(8)=62$.",
+              "The standard distance must be returned to the score units."
+            ],
+            [
+              "Divide $1-0.866=0.134$ equally to get $0.067$.",
+              "The normal curve is symmetric about 50."
+            ]
+          ],
+          "check": "The opposite endpoint is 38. Both tails plus the middle give $0.067+0.866+0.067=1$."
+        }
+      },
+      {
+        "id": "averages",
+        "title": "Does a mean have a normal distribution?",
+        "source": "https://en.wikipedia.org/wiki/Central_limit_theorem",
+        "lesson": "The central limit theorem says that for independent observations from the same distribution with finite mean and positive finite variance, the standardized mean approaches the standard normal distribution as sample size grows. The score is $(\\bar X-\\mu)/(\\sigma/\\sqrt n)$. The theorem concerns the distribution over repeated samples.",
+        "cards": [
+          [
+            "When is an independent sample mean exactly normal at every size?",
+            "When observations come from a common normal distribution."
+          ],
+          [
+            "Which spread standardizes a sample mean?",
+            "The standard error of that mean."
+          ],
+          [
+            "Which assumptions support this central limit theorem?",
+            "Independent identically distributed observations with finite mean and positive finite variance."
+          ],
+          [
+            "What does the central limit theorem predict for the standardized sample mean?",
+            "Its distribution approaches standard normal as sample size increases."
+          ],
+          [
+            "Why can a normal approximation struggle with rare counts?",
+            "It may assign substantial probability to impossible negative values."
+          ]
+        ],
+        "task": "Independent normal plot scores have mean twenty and standard deviation twelve. What standard score corresponds to a mean of 26 over sixteen plots?",
+        "answers": [
+          "2"
+        ],
+        "solution": "The mean has standard error $12/4=3$. The observed excess of six is two standard errors.",
+        "tutorial": {
+          "primer": "A sampling distribution of a mean can be smoother than the distribution of individual plots. For independent observations from one normal distribution, the mean is itself exactly normal with mean $\\mu$ and standard error $\\sigma/\\sqrt{n}$. A single plot uses $\\sigma$ while a mean uses its own smaller spread.",
+          "insight": "No single sample size guarantees a good approximation for every population. For example, with presence probability $0.001$, even one hundred independent plots often give no occurrences. A normal approximation that places substantial chance on impossible negative counts deserves caution.",
+          "prompt": "Independent normal heights have mean eighteen and standard deviation six. Compare a height of twenty with a mean of twenty across nine plots. Which has the larger standard score?",
+          "steps": [
+            [
+              "For one height compute $(20-18)/6=1/3$.",
+              "One observation has the original population spread."
+            ],
+            [
+              "For the mean use spread $6/3=2$, giving score one.",
+              "Averaging nine observations cuts spread by a factor of three."
+            ]
+          ],
+          "check": "The mean score is three times the individual score. Both correspond to the same difference of two metres."
+        }
+      },
+      {
+        "id": "confidence",
+        "title": "What does ninety-five percent confidence mean?",
+        "source": "https://en.wikipedia.org/wiki/Confidence_interval",
+        "lesson": "For an independent sample from one normal population with known standard deviation, choose a critical value $z_*$ enclosing the desired central probability between $-z_*$ and $z_*$. The margin of error is $z_*$ times the standard error. Add and subtract the margin from the sample mean. The notation $\\bar x\\pm m$ lists both endpoints.",
+        "cards": [
+          [
+            "What is a confidence interval?",
+            "A sample-based range produced by a rule with stated long-run coverage."
+          ],
+          [
+            "What is interval coverage?",
+            "The probability that the procedure produces an interval containing the fixed target."
+          ],
+          [
+            "What is a critical value for a central normal interval?",
+            "A cutoff placing the desired probability between its negative and positive values."
+          ],
+          [
+            "What is the margin of error in a symmetric normal interval?",
+            "Critical value times standard error."
+          ],
+          [
+            "What endpoints does $\\bar x\\pm m$ represent?",
+            "$\\bar x-m$ and $\\bar x+m$."
+          ],
+          [
+            "What distributional assumptions justify the exact normal mean interval here?",
+            "Independent observations from one normal distribution with known standard deviation."
+          ]
+        ],
+        "task": "A normal mean estimate is 48 with known standard error three. Using critical value 1.96, find the lower endpoint of the symmetric confidence interval.",
+        "answers": [
+          "42.12"
+        ],
+        "solution": "The margin is $1.96(3)=5.88$. Subtracting gives $48-5.88=42.12$.",
+        "tutorial": {
+          "primer": "A confidence interval is a range calculated from sample data by a rule with stated coverage. Coverage is the chance that the random interval contains a fixed target across repetitions of the same sampling procedure. A 95 percent rule can miss on some samples. The target stays fixed after the data are observed.",
+          "insight": "The observed mean lies within a margin of the true mean precisely when the true mean lies within the same margin of the observed one. This reversal explains coverage. Holding everything else fixed, greater coverage requires a larger critical value and hence a wider interval.",
+          "prompt": "A normal mean estimate is twelve with known standard error two. Use critical value two. Find the endpoints and relate a fixed target of seventeen to the coverage event.",
+          "steps": [
+            [
+              "Calculate margin four and endpoints eight and sixteen.",
+              "The interval extends two standard errors in each direction."
+            ],
+            [
+              "Seventeen lies outside.",
+              "Its distance from twelve is five, larger than the allowed margin."
+            ]
+          ],
+          "check": "The width is eight, exactly twice the margin. A target of sixteen would lie at the included endpoint."
+        }
+      },
+      {
+        "id": "student",
+        "title": "What if population spread is unknown?",
+        "source": "https://en.wikipedia.org/wiki/Student%27s_t-distribution",
+        "lesson": "The $t$ distribution is symmetric. At any positive cutoff its upper tail holds more probability than the standard normal tail. For a fixed confidence level its critical value is larger, especially with few observations. Use the supplied $t$ multiplier at the correct degrees of freedom with $s/\\sqrt n$.",
+        "cards": [
+          [
+            "What is Student’s $t$ distribution in the normal mean problem?",
+            "The distribution of the centred sample mean divided by its estimated standard error."
+          ],
+          [
+            "Which assumptions give the exact one-sample $t$ law?",
+            "At least two independent observations from one normal population of positive variance."
+          ],
+          [
+            "How many degrees of freedom enter a one-sample $t$ interval for $n$ observations?",
+            "$n-1$."
+          ],
+          [
+            "Why does using sample spread change the reference distribution?",
+            "The estimated denominator itself varies between samples."
+          ],
+          [
+            "Which margin gives a one-sample $t$ interval?",
+            "The appropriate $t$ critical value times $s/\\sqrt n$."
+          ],
+          [
+            "When is the one-sample $t$ ratio undefined because of its denominator?",
+            "When sample standard deviation is zero."
+          ]
+        ],
+        "task": "Sixteen independent normal plot observations have mean 30 and sample standard deviation eight. Use a critical value of 2.13 for fifteen degrees of freedom. Enter the upper confidence endpoint.",
+        "answers": [
+          "34.26"
+        ],
+        "solution": "The estimated standard error is $8/4=2$. Adding $2.13(2)$ to thirty gives $34.26$.",
+        "tutorial": {
+          "primer": "Substituting sample standard deviation $s$ for unknown $\\sigma$ changes the distribution of the standardized mean. Under independent sampling from one normal population with positive variance, the ratio $(\\bar X-\\mu)/(s/\\sqrt n)$ has Student’s $t$ distribution with $n-1$ degrees of freedom for $n\\ge2$. The denominator varies from one sample to another.",
+          "insight": "A zero sample spread leaves the ratio undefined. With rounded data this can occur even when the underlying observations vary. A suitable spread model and genuine independent sampling remain essential to the confidence interpretation.",
+          "prompt": "Nine independent normal plot values have mean twenty and sample standard deviation six. Supplied critical values are 2.31 for eight degrees of freedom and 2.26 for nine. Find the interval using the correct row.",
+          "steps": [
+            [
+              "Choose eight degrees of freedom and multiplier 2.31.",
+              "Estimating the mean leaves eight independent deviations free to vary."
+            ],
+            [
+              "Find $s/\\sqrt n=2$. Apply margin $2.31(2)=4.62$ for endpoints 15.38 and 24.62.",
+              "Spread must describe a mean of nine."
+            ]
+          ],
+          "check": "The endpoint sum is forty and their midpoint is twenty. Each endpoint lies exactly 2.31 estimated standard errors from the mean."
+        }
+      },
+      {
+        "id": "null",
+        "title": "What prediction is being tested?",
+        "source": "https://en.wikipedia.org/wiki/Null_hypothesis",
+        "lesson": "A test statistic is a number computed from data to measure departure from the reference. For a hypothesized mean $\\mu_0$, the signed discrepancy $\\bar x-\\mu_0$ measures the departure in the original units. Divide by the positive standard error assumed under the null to compare different scales.",
+        "cards": [
+          [
+            "What is a statistical hypothesis?",
+            "A claim about a population or its probability model."
+          ],
+          [
+            "What is a null hypothesis?",
+            "The reference claim used to predict possible data."
+          ],
+          [
+            "What is an alternative hypothesis?",
+            "A specified departure from the null claim."
+          ],
+          [
+            "What is a test statistic?",
+            "A number calculated from data to measure departure from a reference."
+          ],
+          [
+            "What is a null distribution?",
+            "The distribution of a test statistic when the null hypothesis holds."
+          ],
+          [
+            "What does a standardized mean discrepancy measure?",
+            "How many standard errors separate an estimate from the reference mean, with sign."
+          ]
+        ],
+        "task": "Under a null mean of 35 percent, mean cover has standard error three points. The observed mean is 29 percent. Enter observed minus null in standard error units.",
+        "answers": [
+          "-2"
+        ],
+        "solution": "The signed discrepancy is $29-35=-6$ points. Divide by three for $-2$.",
+        "tutorial": {
+          "primer": "A statistical hypothesis is a claim about a population or probability model. The null hypothesis $H_0$ is the reference claim used to calculate what the data could look like. The alternative hypothesis $H_1$ describes the departure of interest. For instance, a forest map might have a specified mean cover under the null and a larger mean under the alternative.",
+          "insight": "The null distribution describes the test statistic when the reference claim holds. To question that claim, ask how common a discrepancy this large would be there. An observed deviation of two units may be striking when the typical error is tiny but ordinary when that error is large.",
+          "prompt": "A null predicts ten trees per plot. Region A reports sixteen with standard error three. Region B reports fourteen with standard error one. Which has the larger positive standardized discrepancy?",
+          "steps": [
+            [
+              "For A compute $(16-10)/3=2$.",
+              "A raw excess of six spans two standard errors."
+            ],
+            [
+              "For B compute $(14-10)/1=4$. Choose B.",
+              "The smaller raw excess is larger on its own uncertainty scale."
+            ]
+          ],
+          "check": "The scores recover the reported means by $10+2(3)=16$ and $10+4(1)=14$."
+        }
+      },
+      {
+        "id": "permutation",
+        "title": "When can labels be rearranged?",
+        "source": "https://en.wikipedia.org/wiki/Permutation_test",
+        "lesson": "For example, suppose every way of assigning two of four plots to group A and the other two to B is equally likely under the null. List the six possible pairs in A. Calculate the same statistic for each assignment. A probability equals the fraction of these assignments satisfying the event, including all ties.",
+        "cards": [
+          [
+            "What is a permutation?",
+            "A rearrangement."
+          ],
+          [
+            "What is exchangeability under a set of label rearrangements?",
+            "Those rearrangements leave the probability model unchanged."
+          ],
+          [
+            "What is a permutation test?",
+            "A test comparing an observed statistic with values under permitted label rearrangements."
+          ],
+          [
+            "Which data stay fixed in a label permutation test?",
+            "The observed values attached to the individual units."
+          ],
+          [
+            "How are equal statistic values from different allowed assignments counted?",
+            "Count every assignment with its own probability."
+          ]
+        ],
+        "task": "Four plots have values $1,2,4,8$. Under a null every choice of two for group A is equally likely. What fraction of assignments gives group A a total of at least nine? Enter a reduced fraction.",
+        "answers": [
+          "1/2"
+        ],
+        "solution": "The six totals are $3,5,9,6,10,12$. Three reach nine, giving $3/6=1/2$.",
+        "tutorial": {
+          "primer": "A permutation is a rearrangement. In a permutation test, the null model permits specified group labels to be rearranged without changing how likely the data are. This property is exchangeability under those rearrangements. The numbers attached to individual plots stay fixed. Group membership changes.",
+          "insight": "Allowed rearrangements depend on the model. If the null permits swapping group labels only within a meadow, moving a record across meadows can invent a comparison that the null never allowed. Keep that restriction in every reassignment.",
+          "prompt": "Four labelled plots have values $1,3,3,7$. A null assigns two to A uniformly. Find the chance A totals at least six. Then restrict the choice to one plot from each consecutive pair, with all such choices equally likely.",
+          "steps": [
+            [
+              "List all six totals $4,4,8,6,10,10$. Four qualify, giving $4/6=2/3$.",
+              "The equal threes describe distinct plots."
+            ],
+            [
+              "Use pairs $(1,3)$ and $(3,7)$. The possible totals are $4,8,6,10$. Three qualify, giving $3/4$.",
+              "Assignments choosing both plots from one pair are now excluded."
+            ]
+          ],
+          "check": "Exactly one of the four restricted choices gives less than six, confirming the complement $1/4$."
+        }
+      },
+      {
+        "id": "tails",
+        "title": "Which outcomes count as more extreme?",
+        "source": "https://en.wikipedia.org/wiki/One-_and_two-tailed_tests",
+        "lesson": "A two-sided test looks for departures in either direction. For a signed discrepancy centred on zero, one explicit rule uses absolute magnitude. Include every outcome with distance from zero at least as large as observed. The rule retains ties on both sides.",
+        "cards": [
+          [
+            "What is a one-sided test?",
+            "A comparison sensitive to departure in a preselected direction."
+          ],
+          [
+            "What is a two-sided test?",
+            "A comparison sensitive to departures in either direction."
+          ],
+          [
+            "Which values enter an inclusive upper tail at the observation?",
+            "The observed value and all larger values."
+          ],
+          [
+            "Which signed discrepancies qualify under a two-sided absolute-distance rule?",
+            "Those with magnitude at least as large as observed."
+          ],
+          [
+            "When may two equal tails be added by doubling here?",
+            "When the null is symmetric about zero and the observed magnitude is positive."
+          ]
+        ],
+        "task": "Equally likely null discrepancies are $-4,-2,-2,0,1,3$. For observed $-2$, what is the inclusive lower-tail probability? Enter a decimal.",
+        "answers": [
+          "0.5"
+        ],
+        "solution": "The lower tail includes $-4$ and both occurrences of $-2$, giving three of six.",
+        "tutorial": {
+          "primer": "A one-sided test looks for departure in a specified direction. For a statistic that grows with an increase, its upper-tail probability includes the observed value and every larger one. A lower-tail probability includes it and every smaller one. Choose the direction from the scientific question before seeing the outcome.",
+          "insight": "In a symmetric distribution and with nonzero observed magnitude, the two tails used here have equal probability. Otherwise count the qualifying outcomes directly. Doubling a single tail can give an incorrect result when the distribution is uneven or the two sides overlap at zero.",
+          "prompt": "Five equally likely null results are $-5,-2,0,2,3$. The observed discrepancy is three. Compare the upper tail and the two-sided absolute-distance probability.",
+          "steps": [
+            [
+              "Count three alone in the upper tail for $1/5$.",
+              "Equality is included at the observed cutoff."
+            ],
+            [
+              "Include negative five too for $2/5$ in two tails.",
+              "The negative result lies even farther from zero."
+            ]
+          ],
+          "check": "The remaining three values have absolute magnitude below three. Their probability $3/5$ completes the two-sided result to one."
+        }
+      },
+      {
+        "id": "probability-value",
+        "title": "How is a rare result judged?",
+        "source": "https://en.wikipedia.org/wiki/P-value",
+        "lesson": "A significance level $\\alpha$, named alpha, is a limit chosen in advance on the probability of rejecting a true null. For a valid p-value, reject when the value is at most $\\alpha$. Otherwise leave the null unrejected. A result meeting the rejection rule is statistically significant at that level.",
+        "cards": [
+          [
+            "What is a p-value?",
+            "The null probability of a result at least as extreme as observed under the specified rule."
+          ],
+          [
+            "What is the significance level?",
+            "A preselected upper limit on the probability of rejecting a true null."
+          ],
+          [
+            "When is a result statistically significant under the inclusive p-value rule?",
+            "Its valid p-value is at most the chosen significance level."
+          ],
+          [
+            "Why can an inclusive exact p-value be positive even for the most extreme outcome?",
+            "The observed outcome counts in its own tail."
+          ],
+          [
+            "What can a large p-value prove about the truth of the null?",
+            "It cannot prove the null true."
+          ]
+        ],
+        "task": "Under the null 40 assignments are equally likely. One exceeds the observed statistic and two equal it. For an inclusive upper-tail test, enter the p-value as a decimal.",
+        "answers": [
+          "0.075"
+        ],
+        "solution": "Count the one larger and both equal results. Their combined chance is $3/40=0.075$.",
+        "tutorial": {
+          "primer": "A p-value is the probability under the null model of a test statistic at least as extreme as observed under the chosen rule. The observations determine the cutoff. The probabilities come from the null distribution. This quantity cannot give the chance that the hypothesis itself is true.",
+          "insight": "With only a few possible assignments the smallest attainable p-value may exceed the significance level. Every exact inclusive tail must include the observed outcome itself. Even the most unusual observation may then fall short of the rejection standard.",
+          "prompt": "Twenty equally likely assignments give a unique largest statistic. For an upper-tail test with that observed maximum, compare the decision at levels $0.05$ and $0.01$.",
+          "steps": [
+            [
+              "Include the observed assignment to get $1/20=0.05$.",
+              "No larger assignment exists and there is no tie."
+            ],
+            [
+              "Reject at $0.05$ and leave the null unrejected at $0.01$.",
+              "Equality meets the first cutoff. The second requires a smaller tail."
+            ]
+          ],
+          "check": "Even a single qualifying result has probability five percent, so no assignment on this list could lead to rejection at one percent."
+        }
+      },
+      {
+        "id": "error-rates",
+        "title": "Which wrong decisions are possible?",
+        "source": "https://en.wikipedia.org/wiki/Type_I_and_type_II_errors",
+        "lesson": "For a fixed rule, collect all statistic values leading to rejection. This collection is the rejection region. Add its probabilities under the null to find the Type I error probability. For a particular alternative, add the probabilities outside this region under that alternative to find the Type II error probability, often written $\\beta$, beta.",
+        "cards": [
+          [
+            "What is a Type I error?",
+            "Rejecting a true null hypothesis."
+          ],
+          [
+            "What is a Type II error?",
+            "Leaving the null unrejected when the specified alternative holds."
+          ],
+          [
+            "What is a rejection region?",
+            "The collection of statistic values causing rejection."
+          ],
+          [
+            "Which distribution gives the Type I error probability?",
+            "The null distribution."
+          ],
+          [
+            "What does $\\beta$ denote in a test against a specified alternative?",
+            "Its Type II error probability."
+          ]
+        ],
+        "task": "A rule rejects for scores two or three. Their null probabilities are $0.06$ and $0.02$. Enter the probability of a Type I error as a decimal.",
+        "answers": [
+          "0.08"
+        ],
+        "solution": "Under the null these two distinct rejection outcomes have total probability $0.06+0.02=0.08$.",
+        "tutorial": {
+          "primer": "A Type I error rejects the null hypothesis when it is true. A Type II error leaves the null unrejected when a specified alternative is true. These are different conditional probabilities because they refer to different possible populations.",
+          "insight": "Making the rejection region smaller cannot raise the Type I error probability. Under the same alternative it can raise the Type II error probability. The magnitude of this trade depends on which outcomes leave the region.",
+          "prompt": "A score takes values zero, one or two. Their null probabilities are $0.7,0.2,0.1$ and alternative probabilities $0.2,0.3,0.5$. Reject only at two. Find both error probabilities.",
+          "steps": [
+            [
+              "Read $0.1$ for Type I error.",
+              "Two is the only value causing rejection under the null."
+            ],
+            [
+              "Add $0.2+0.3=0.5$ for Type II error.",
+              "Zero and one avoid rejection when the alternative holds."
+            ]
+          ],
+          "check": "The alternative assigns the remaining probability $0.5$ to rejection. It and the Type II error add to one."
+        }
+      },
+      {
+        "id": "power",
+        "title": "How often would the test detect a specified change?",
+        "source": "https://en.wikipedia.org/wiki/Power_of_a_test",
+        "lesson": "For an upper-tail test rejecting above cutoff $c$, calculate the chance above $c$ using the alternative distribution. With a normal mean estimate, subtract the alternative mean from $c$ and divide by the standard error under that alternative. Locate the resulting standard score in the supplied upper-tail probabilities.",
+        "cards": [
+          [
+            "What is statistical power against a specified alternative?",
+            "The probability of rejecting the null when that alternative holds."
+          ],
+          [
+            "How does power relate to Type II error probability?",
+            "Power equals $1-\\beta$."
+          ],
+          [
+            "Why must a power calculation specify an alternative?",
+            "Different alternatives can place different probabilities in the rejection region."
+          ],
+          [
+            "Which mean centres the power calculation for a normal test?",
+            "The mean under the stated alternative."
+          ]
+        ],
+        "task": "A test rejects at high or very high scores. Under a specified alternative the respective chances are $0.35$ and $0.42$. Enter the power as a decimal.",
+        "answers": [
+          "0.77"
+        ],
+        "solution": "The disjoint rejecting outcomes have combined probability $0.35+0.42=0.77$.",
+        "tutorial": {
+          "primer": "Statistical power is the probability of rejecting the null under a specified alternative. It equals $1-\\beta$. A single rule can have different power against small and large departures because each alternative gives different probabilities to the rejecting outcomes.",
+          "insight": "For a fixed positive change and fixed individual spread, increasing independent sample size reduces the mean standard error. A fixed critical score then corresponds to a smaller raw departure above the null. The change becomes easier to distinguish in this normal model.",
+          "prompt": "A normal estimate exceeds twelve for rejection. Its alternative mean is fourteen and standard error two. A standard normal has probability $0.159$ below negative one. Find power.",
+          "steps": [
+            [
+              "Convert twelve to $(12-14)/2=-1$.",
+              "Under this alternative the cutoff is one standard error below the centre."
+            ],
+            [
+              "Subtract $0.159$ from one for power $0.841$.",
+              "Rejection uses the upper tail and the supplied probability is below the cutoff."
+            ]
+          ],
+          "check": "The cutoff lies below the alternative mean. Symmetry requires power greater than one half, consistent with $0.841$."
+        }
+      },
+      {
+        "id": "multiplicity",
+        "title": "What changes when several hypotheses are tested?",
+        "source": "https://en.wikipedia.org/wiki/Bonferroni_correction",
+        "lesson": "If $m$ tests under true nulls have independent decisions and each falsely rejects with probability $a$, the chance of at least one mistake is $1-(1-a)^m$. Without independence the probability of any mistake is at most the sum of the individual error probabilities. Adding them can count shared outcomes more than once.",
+        "cards": [
+          [
+            "What is a family of tests?",
+            "The comparisons considered together for error control."
+          ],
+          [
+            "What is family-wise error probability?",
+            "The probability of at least one false rejection in the family."
+          ],
+          [
+            "What is the chance of any mistake for $m$ independent decisions each having error probability $a$?",
+            "$1-(1-a)^m$."
+          ],
+          [
+            "Which bound on a union requires no independence?",
+            "The sum of the individual event probabilities."
+          ],
+          [
+            "What is the Bonferroni cutoff per test in a family of size $m$ at level $\\alpha$?",
+            "$\\alpha/m$."
+          ],
+          [
+            "Does the Bonferroni bound require independent tests?",
+            "No, it uses the probability bound for a union."
+          ]
+        ],
+        "task": "Three independent tests each have probability $0.1$ of rejecting a true null. All three nulls are true. Find the chance of at least one false rejection.",
+        "answers": [
+          "0.271"
+        ],
+        "solution": "The chance of avoiding all three errors is $0.9^3=0.729$. Its complement is $0.271$.",
+        "tutorial": {
+          "primer": "A family of tests is a group of comparisons considered together. Its family-wise error probability is the chance of at least one Type I error. Even when every null is true, several tests provide several opportunities for mistaken rejection.",
+          "insight": "The Bonferroni correction divides a desired family limit $\\alpha$ by the total number of tests $m$. Applying the resulting cutoff to each valid p-value keeps the family error at most $m(\\alpha/m)=\\alpha$, even if tests depend on one another.",
+          "prompt": "Two tests each have false rejection probability $0.05$ under true nulls. Find the family error under independence and the individual Bonferroni cutoff for family level $0.05$.",
+          "steps": [
+            [
+              "Calculate $1-0.95^2=0.0975$.",
+              "Independence permits multiplication of the two chances of avoiding error."
+            ],
+            [
+              "Divide $0.05$ by two for a cutoff of $0.025$.",
+              "The separate error bounds now sum to the required family limit."
+            ]
+          ],
+          "check": "The independent family probability lies between the single-test probability $0.05$ and the sum bound $0.10$."
+        }
+      },
+      {
+        "id": "importance",
+        "title": "Does the estimated change matter in this landscape?",
+        "source": "https://en.wikipedia.org/wiki/Effect_size",
+        "lesson": "An interval entirely above zero can still include changes smaller than the threshold. To support a positive change above a stated threshold using a confidence interval, check its lower endpoint against that threshold. To exclude every increase at or above the threshold, check whether its upper endpoint lies below it.",
+        "cards": [
+          [
+            "What is an effect size?",
+            "A measure of the magnitude of a comparison."
+          ],
+          [
+            "What is a practical threshold?",
+            "A change large enough to matter for the specified purpose."
+          ],
+          [
+            "Which endpoint tests whether an interval lies wholly above a positive threshold?",
+            "Its lower endpoint."
+          ],
+          [
+            "What is an equivalence margin?",
+            "A predefined tolerance for differences regarded as negligible."
+          ],
+          [
+            "Why does an interval containing zero alone fail to establish equivalence?",
+            "It may include differences outside the tolerance."
+          ]
+        ],
+        "task": "A cover gain estimate is eight points with margin of error five. A gain must exceed four points to count as important. How many points below this threshold is the lower endpoint?",
+        "answers": [
+          "1"
+        ],
+        "solution": "The interval runs from three to thirteen. Its lower endpoint falls one point below four even though it exceeds zero.",
+        "tutorial": {
+          "primer": "An effect size describes the magnitude of a comparison. Here use the signed difference in mean cover, in percentage points. A practical threshold is a change large enough to matter for a stated purpose. Choose it on the biological scale before interpreting the evidence.",
+          "insight": "An equivalence margin defines how close to zero a change must be to count as negligible for the stated purpose. If the required interval lies wholly within those limits, all values in that interval meet the margin. A wide interval spanning zero can also contain large changes in either direction.",
+          "prompt": "A project treats changes strictly between negative five and five points as negligible. Consider intervals from negative two to three and from negative six to one. Which lies wholly within the tolerance?",
+          "steps": [
+            [
+              "Compare the first endpoints with both limits. The interval stays inside.",
+              "Its greatest distance from zero is three."
+            ],
+            [
+              "Check negative six in the second interval. That value is outside the tolerance.",
+              "Containing zero alone cannot exclude substantial changes."
+            ]
+          ],
+          "check": "Both intervals contain zero. Only the first has every absolute endpoint below five, confirming the distinction."
+        }
+      },
+      {
+        "id": "paired-test",
+        "title": "When is a comparison a test of one mean?",
+        "source": "https://en.wikipedia.org/wiki/Paired_difference_test",
+        "lesson": "For the exact test, assume the differences form independent observations from one normal distribution of positive variance. Use $n-1$ degrees of freedom. This follows by applying the one-sample t rule to differences. The earlier and later readings within a plot can be strongly related.",
+        "cards": [
+          [
+            "What does a paired t-test compare?",
+            "The average within-pair difference with a specified null difference."
+          ],
+          [
+            "What is the paired t statistic?",
+            "$(\\bar d-d_0)/(s_d/\\sqrt n)$."
+          ],
+          [
+            "What observations must be independent and normally distributed for the exact paired test?",
+            "The paired differences, from a common distribution with positive variance."
+          ],
+          [
+            "Which degrees of freedom apply to the paired t-test with $n$ complete pairs?",
+            "$n-1$."
+          ],
+          [
+            "What happens to the paired statistic under null zero if all differences reverse?",
+            "Its sign reverses."
+          ]
+        ],
+        "task": "Nine independent normal differences average five with sample standard deviation six. For a null mean difference of one, find the signed paired t statistic.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The standard error estimate is two. Subtract the null value one from five and divide by two.",
+        "tutorial": {
+          "primer": "A paired t-test examines a claim about the mean of within-pair differences. Write $d_0$ for the null mean difference, often zero. The test statistic is $t=(\\bar d-d_0)/(s_d/\\sqrt n)$ with $n$ complete pairs. It measures the discrepancy in estimated standard errors.",
+          "insight": "Reversing every subtraction changes the sign of the mean difference while preserving the sample spread. With null zero the sign of $t$ reverses too. A two-sided absolute comparison then gives the same decision. A directed alternative must respect the original subtraction order.",
+          "prompt": "Sixteen independent normal plot differences average three with sample standard deviation four. Test zero using a two-sided absolute cutoff of 2.13. What changes if the subtraction order reverses?",
+          "steps": [
+            [
+              "Divide four by four to obtain standard error one, giving $t=3$.",
+              "The sixteen pairs are the sixteen independent observations."
+            ],
+            [
+              "Reject since $3>2.13$. Reversal gives $-3$ and the same decision.",
+              "Only absolute magnitude enters the two-sided comparison."
+            ]
+          ],
+          "check": "The corresponding interval is $3\\pm2.13$. Its lower endpoint is positive, so zero also falls outside the interval."
+        }
+      },
+      {
+        "id": "independent-test",
+        "title": "What if the groups contain different plots?",
+        "source": "https://en.wikipedia.org/wiki/Welch%27s_t-test",
+        "lesson": "Welch’s statistic subtracts the null difference from the observed difference and divides by the square root of that variance estimate. It permits unequal population variances. Under independent normal samples its reference t distribution is generally approximate. The associated degrees of freedom depend on both variance estimates and both sample sizes.",
+        "cards": [
+          [
+            "What is the variance estimate for a difference of independent sample means?",
+            "$s_1^2/n_1+s_2^2/n_2$ with independent observations within each sample."
+          ],
+          [
+            "Why do independent mean variances add under subtraction?",
+            "Their covariance vanishes."
+          ],
+          [
+            "What is Welch’s statistic for comparing two independent means?",
+            "Observed difference minus null difference, divided by the estimated standard error of their difference."
+          ],
+          [
+            "Which equality of variances does Welch’s comparison require?",
+            "None."
+          ],
+          [
+            "How exact is the usual Welch t reference for independent normal samples?",
+            "It is generally approximate."
+          ]
+        ],
+        "task": "Independent samples of nine and sixteen plots have sample standard deviations six and twelve respectively. Observations within each are independent. Find the estimated variance of their mean difference.",
+        "answers": [
+          "13"
+        ],
+        "solution": "The variance contributions are $36/9=4$ and $144/16=9$. Add them to get thirteen.",
+        "tutorial": {
+          "primer": "For two independent samples estimate the mean difference by $\\bar x_1-\\bar x_2$. With independent observations within each group, use estimated variance $s_1^2/n_1+s_2^2/n_2$. This adds the two mean variances because their covariance is zero. There is no matching by position between the lists.",
+          "insight": "Use the supplied critical value for the comparison. A group with a small sample can dominate the standard error even if its raw observations appear less variable. Compare each squared standard deviation divided by its own sample size.",
+          "prompt": "Independent normal groups have means 30 and 20, sample sizes four and nine and sample standard deviations six and twelve. Compute Welch’s statistic against a difference of zero.",
+          "steps": [
+            [
+              "Find $36/4+144/9=9+16=25$.",
+              "Each group supplies its own mean variance estimate."
+            ],
+            [
+              "Divide $30-20$ by $\\sqrt{25}=5$ for a statistic of two.",
+              "The discrepancy is measured in units of uncertainty for the difference."
+            ]
+          ],
+          "check": "Two standard errors of five recover the observed difference ten."
+        }
+      },
+      {
+        "id": "tables",
+        "title": "What counts would independence predict?",
+        "source": "https://en.wikipedia.org/wiki/Contingency_table",
+        "lesson": "Under independence, each row has the same expected column shares as the whole table. The expected count in a cell equals its row total times its column total divided by the grand total, the count in all cells. This multiplies the row size by the observed overall column fraction.",
+        "cards": [
+          [
+            "What is a categorical variable?",
+            "A variable whose values are category labels."
+          ],
+          [
+            "What is a contingency table?",
+            "Counts classified by two categorical variables."
+          ],
+          [
+            "What is a table cell?",
+            "The position for one row and column combination."
+          ],
+          [
+            "What are marginal totals?",
+            "Separate totals for rows or columns."
+          ],
+          [
+            "What is the grand total of a count table?",
+            "The sum across all cells."
+          ],
+          [
+            "How is a cell’s expected count fitted under independence?",
+            "Multiply its row and column totals and divide by the grand total."
+          ]
+        ],
+        "task": "A table covers 120 plots. Forty-five are shaded and 32 are occupied. Under independence, find the fitted expected count of shaded occupied plots.",
+        "answers": [
+          "12"
+        ],
+        "solution": "Multiply the shaded count 45 by the overall occupied fraction $32/120$. This gives twelve.",
+        "tutorial": {
+          "primer": "A categorical variable assigns a label, such as habitat or occupancy class. A contingency table records how many observations fall in each combination of two labels. A cell is the position for one row and column. Marginal totals are counts summed over a row or column separately.",
+          "insight": "Expected counts can be fractional. Within each row they must add to its observed size, since the column fractions sum to one. A deviation is the observed count minus the expected count. Hence the deviations within any complete row sum to zero.",
+          "prompt": "Of 80 plots, twenty are shaded and 48 occupied. Fifteen shaded plots are occupied. Find the fitted expected count and signed departure in that cell.",
+          "steps": [
+            [
+              "Multiply twenty by $48/80$ to get twelve.",
+              "The independence model assigns the overall occupied share to the shaded row."
+            ],
+            [
+              "Subtract twelve from fifteen for a positive departure of three.",
+              "A positive value means more observations than predicted in this cell."
+            ]
+          ],
+          "check": "The five unoccupied shaded plots face an expectation of eight. Their departure of negative three balances the row."
+        }
+      },
+      {
+        "id": "goodness",
+        "title": "How far do counts depart from a reference?",
+        "source": "https://en.wikipedia.org/wiki/Pearson%27s_chi-squared_test",
+        "lesson": "Squaring removes cancellation. Dividing by the expected count makes a given absolute departure matter more where fewer observations are expected. Larger totals of these contributions give stronger departures. Use an upper-tail comparison.",
+        "cards": [
+          [
+            "What is a goodness-of-fit test?",
+            "A comparison between observed counts and a proposed category probability model."
+          ],
+          [
+            "What is one Pearson chi-square contribution?",
+            "$(O-E)^2/E$ with positive expected count $E$."
+          ],
+          [
+            "Which tail is used for Pearson’s chi-square test?",
+            "The upper tail."
+          ],
+          [
+            "Which assumptions support the usual approximate goodness-of-fit reference here?",
+            "Independent observations, exhaustive disjoint categories, specified positive probabilities and sufficiently large expected counts."
+          ],
+          [
+            "What degrees of freedom apply to $k$ categories with fixed probabilities and fixed total?",
+            "$k-1$."
+          ],
+          [
+            "How many cells vary freely in an $r$ by $c$ table with fixed margins?",
+            "$(r-1)(c-1)$."
+          ]
+        ],
+        "task": "A fixed model predicts equal chances for two categories. The observed counts are 35 and 65. Calculate Pearson’s chi-square statistic.",
+        "answers": [
+          "9"
+        ],
+        "solution": "Both expected counts are fifty. Two departures of magnitude fifteen give $2(225/50)=9$.",
+        "tutorial": {
+          "primer": "A goodness-of-fit test compares category counts with a specified probability model. Multiply each category probability by the total count for its expected value. Pearson’s chi-square statistic, written $X^2$, adds $(O-E)^2/E$ over categories, where $O$ is an observed count and $E$ its positive expected count.",
+          "insight": "For independent observations in $k$ disjoint categories covering every possibility with fully specified positive probabilities, the chi-square reference is approximate, with $k-1$ degrees of freedom. The fixed total leaves one fewer free count. Small expected counts can make the approximation poor. For a fitted independence table, the fixed margins instead leave $(r-1)(c-1)$ free cells in $r$ rows and $c$ columns.",
+          "prompt": "Fifty independent plots give counts 15, 15 and 20. Proposed probabilities are $0.2,0.4,0.4$. Find the statistic and degrees of freedom.",
+          "steps": [
+            [
+              "Compute expected counts ten, twenty and twenty.",
+              "Multiplying each probability by fifty preserves the total."
+            ],
+            [
+              "Add $25/10+25/20+0=3.75$ with two degrees of freedom.",
+              "Three fixed categories leave two freely varying counts after fixing the total."
+            ]
+          ],
+          "check": "The first two deviations cancel in sign. Their contributions have ratio two because their denominators differ by a factor of two."
+        }
+      },
+      {
+        "id": "coordinates",
+        "title": "How do paired values move together?",
+        "source": "https://en.wikipedia.org/wiki/Scatter_plot",
+        "lesson": "Centre both lists separately. For one plot the cross-product is $(x_i-\\bar x)(y_i-\\bar y)$. A point above both means or below both means contributes positively. Opposite directions contribute negatively. Add the products for the centred cross-product sum $S_{xy}$.",
+        "cards": [
+          [
+            "What is a scatter plot?",
+            "A picture with one point for each paired observation."
+          ],
+          [
+            "What are a point’s coordinates here?",
+            "Its horizontal and vertical values, in that order."
+          ],
+          [
+            "What is a predictor?",
+            "A quantity used to estimate a response."
+          ],
+          [
+            "What is a response variable?",
+            "The quantity to be explained or predicted."
+          ],
+          [
+            "What is one centred cross-product?",
+            "$(x_i-\\bar x)(y_i-\\bar y)$."
+          ],
+          [
+            "What is $S_{xy}$?",
+            "The sum of centred cross-products over paired observations."
+          ],
+          [
+            "What is sample covariance for $n\\ge2$ pairs?",
+            "$S_{xy}/(n-1)$."
+          ]
+        ],
+        "task": "Plot pairs are $(1,7),(2,2),(3,3)$. What is the centred cross-product sum?",
+        "answers": [
+          "-4"
+        ],
+        "solution": "The means are two and four. Products are $(-1)(3),0(-2),1(-1)$, giving $-4$.",
+        "tutorial": {
+          "primer": "A scatter plot displays two measurements from each unit as one point. Its coordinates $(x,y)$ give the horizontal and vertical positions respectively. A predictor $x$ is a quantity used to estimate another value. The response $y$ is that other value. For example, each plot can supply one shade score and one corresponding cover value.",
+          "insight": "Write $S_{xx}$ for the sum of squared deviations of $x$ and $S_{yy}$ for the corresponding sum for $y$. Dividing $S_{xy}$ by $n-1$ gives sample covariance for at least two pairs. Its size depends on the units used on each axis.",
+          "prompt": "For pairs $(0,1),(2,4),(4,7)$ find the centred cross-product sum and sample covariance.",
+          "steps": [
+            [
+              "Centre at two and four. Add $(-2)(-3)+0+2(3)=12$.",
+              "Each product must keep a plot’s own measurements together."
+            ],
+            [
+              "Divide by two for sample covariance six.",
+              "There are three paired observations."
+            ]
+          ],
+          "check": "Doubling the first variable would double each product. The direct calculation with first values zero, four and eight gives 24 before division."
+        }
+      },
+      {
+        "id": "correlation",
+        "title": "What does a unit-free association measure?",
+        "source": "https://en.wikipedia.org/wiki/Pearson_correlation_coefficient",
+        "lesson": "Correlation ranges from negative one to one. To see the bound, divide each centred list by the square root of its own squared sum. Each normalized list has squared sum one, and their product sum is $r$. Squaring and adding pairwise differences gives $2-2r\\ge0$. Doing the same with sums gives $2+2r\\ge0$.",
+        "cards": [
+          [
+            "What does Pearson correlation measure?",
+            "Direction and strength of straight-line association."
+          ],
+          [
+            "How is sample correlation calculated from covariance?",
+            "Divide sample covariance by the product of both sample standard deviations."
+          ],
+          [
+            "When is Pearson correlation undefined because of spread?",
+            "Either variable has zero spread."
+          ],
+          [
+            "What are the bounds on Pearson correlation?",
+            "Negative one and positive one inclusive."
+          ],
+          [
+            "What does reversing one axis do to correlation?",
+            "It reverses the sign."
+          ],
+          [
+            "Why can zero correlation coexist with a curved pattern?",
+            "Opposite centred products can cancel."
+          ]
+        ],
+        "task": "Sample covariance is negative six and sample standard deviations are three and four. Find Pearson correlation.",
+        "answers": [
+          "-0.5"
+        ],
+        "solution": "Divide negative six by twelve for negative one half.",
+        "tutorial": {
+          "primer": "The Pearson correlation $r$ measures direction and strength of straight-line association. Divide sample covariance by the product of the two sample standard deviations. The factors $n-1$ cancel to give $r=S_{xy}/\\sqrt{S_{xx}S_{yy}}$. Each variable needs positive spread.",
+          "insight": "Positive rescaling multiplies numerator and denominator by the same factor. Reversing the sign on one axis reverses correlation. Zero correlation still permits a curved relationship, as in the paired scores where one variable was the square of the other.",
+          "prompt": "Centred sums satisfy $S_{xx}=9$, $S_{yy}=16$, $S_{xy}=9$. Find correlation, then replace every $x$ by $-2x$.",
+          "steps": [
+            [
+              "Compute $9/\\sqrt{9(16)}=0.75$.",
+              "Scaling by both spreads removes measurement units."
+            ],
+            [
+              "Reverse the sign to $-0.75$.",
+              "Doubling size cancels in the ratio but the cross-product sum changes direction."
+            ]
+          ],
+          "check": "The new sums are 36, sixteen and negative eighteen. Their ratio $-18/24$ confirms the answer."
+        }
+      },
+      {
+        "id": "line",
+        "title": "How should a fitted slope be read?",
+        "source": "https://en.wikipedia.org/wiki/Simple_linear_regression",
+        "lesson": "If a line passes through $(\\bar x,\\bar y)$, then $\\bar y=a+b\\bar x$. Subtract that equation to write $\\hat y=\\bar y+b(x-\\bar x)$. Starting at the means often avoids interpreting a zero outside the observed range.",
+        "cards": [
+          [
+            "What is a fitted line?",
+            "A straight-line rule predicting response from a predictor."
+          ],
+          [
+            "What is the intercept in $\\hat y=a+bx$?",
+            "The predicted response when $x=0$."
+          ],
+          [
+            "What is the slope of a fitted line?",
+            "Predicted response change per unit increase in the predictor."
+          ],
+          [
+            "How is a line through the means written in centred form?",
+            "$\\hat y=\\bar y+b(x-\\bar x)$."
+          ],
+          [
+            "What causal conclusion follows from a positive fitted slope alone?",
+            "None."
+          ]
+        ],
+        "task": "A fitted line predicts canopy height seven metres at shade score two and thirteen metres at score six. What is the slope in metres per score unit?",
+        "answers": [
+          "1.5"
+        ],
+        "solution": "Predicted height rises six metres over four score units, giving $6/4=1.5$.",
+        "tutorial": {
+          "primer": "A fitted line assigns a predicted response $\\hat y=a+bx$ to each predictor value $x$. The intercept $a$ is the prediction at zero. The fitted slope $b$ is the change in predicted response for each one-unit increase in $x$. Its units are response units per predictor unit.",
+          "insight": "A slope summarizes an association. A positive slope linking shade and plant height does not establish that shade causes taller plants. Conditions such as moisture could vary with both.",
+          "prompt": "A line passes through mean score five and mean height 14. Its slope is two. Find the prediction at eight and recover the intercept.",
+          "steps": [
+            [
+              "Add $2(8-5)=6$ to fourteen for twenty.",
+              "Three extra score units give six extra height units."
+            ],
+            [
+              "Subtract $2(5)=10$ from fourteen to get four.",
+              "Moving to score zero recovers the intercept."
+            ]
+          ],
+          "check": "Use the intercept form $4+2(8)=20$ to check the prediction."
+        }
+      },
+      {
+        "id": "fit",
+        "title": "Why does least squares choose this slope?",
+        "source": "https://en.wikipedia.org/wiki/Least_squares",
+        "lesson": "Thus the line passes through the means. Write the residual as $(y_i-\\bar y)-b(x_i-\\bar x)$. Squaring and adding gives $S_{yy}-2bS_{xy}+b^2 S_{xx}$. For $S_{xx}>0$, the slope-dependent part can be written as $S_{xx}(b-S_{xy}/S_{xx})^2$ minus the fixed amount $S_{xy}^2/S_{xx}$.",
+        "cards": [
+          [
+            "What is a residual?",
+            "Observed response minus predicted response."
+          ],
+          [
+            "What criterion defines ordinary least squares?",
+            "Minimize the sum of squared residuals."
+          ],
+          [
+            "Where must a least-squares line with an intercept pass?",
+            "Through the pair of sample means."
+          ],
+          [
+            "What is the least-squares slope with intercept for $S_{xx}>0$?",
+            "$S_{xy}/S_{xx}$."
+          ],
+          [
+            "When is the fitted slope unidentified by the observations?",
+            "All predictors are equal."
+          ],
+          [
+            "How much squared error does a slope shift $d$ add after refitting the intercept?",
+            "$S_{xx}d^2$."
+          ]
+        ],
+        "task": "A least-squares line with intercept uses $S_{xx}=12$, $S_{xy}=18$, mean predictor four and mean response ten. Enter the intercept.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Slope is $18/12=1.5$. Subtract $1.5(4)$ from ten to get four.",
+        "tutorial": {
+          "primer": "A residual is an observed response minus its predicted value. Ordinary least squares chooses the line minimizing the sum of squared residuals. For a fixed slope $b$, the intercept must equal the mean of $y_i-bx_i$, since centring a list on its mean minimizes its squared deviations.",
+          "insight": "The square is smallest at zero. The unique minimizing slope is $S_{xy}/S_{xx}$. Moving that slope by $d$ and refitting the intercept increases the squared residual total by $S_{xx}d^2$. If every predictor is identical the data cannot select a unique slope.",
+          "prompt": "Given $S_{xy}=-12$ and $S_{xx}=6$, compare the best slope with slope one after optimizing the intercept.",
+          "steps": [
+            [
+              "Divide negative twelve by six for $-2$.",
+              "This makes the slope square vanish."
+            ],
+            [
+              "Use displacement three to find extra squared error $6(3)^2=54$.",
+              "The same mean point anchors both lines."
+            ]
+          ],
+          "check": "The slope-dependent expression $24b+6b^2$ rises from negative 24 to thirty, again a difference of 54."
+        }
+      },
+      {
+        "id": "residuals",
+        "title": "Can a pattern hide behind a zero average?",
+        "source": "https://en.wikipedia.org/wiki/Errors_and_residuals",
+        "lesson": "For a least-squares line with an intercept, residuals sum to zero. This follows by adding the centred residual formula. Their products with the centred predictor also sum to zero because $S_{xy}-bS_{xx}=0$ at the fitted slope.",
+        "cards": [
+          [
+            "What is a residual plot?",
+            "A display of residuals against a predictor or fitted value."
+          ],
+          [
+            "Where does a positive residual place the observation?",
+            "Above its prediction."
+          ],
+          [
+            "What is the residual sum for least squares with an intercept?",
+            "Zero."
+          ],
+          [
+            "What is the fitted residual product sum with the centred predictor?",
+            "Zero."
+          ],
+          [
+            "Which pattern suggests curvature?",
+            "Residuals of one sign at both ends and the opposite sign in the middle."
+          ]
+        ],
+        "task": "Four of five residuals from a least-squares line with intercept are $2,1,-5,4$. Enter the missing residual.",
+        "answers": [
+          "-2"
+        ],
+        "solution": "The first four sum to two. The fifth must cancel this with negative two.",
+        "tutorial": {
+          "primer": "A residual plot compares residuals with a predictor or a fitted response. Positive residuals put observations above the fitted line. Negative values put them below. A run of positive residuals at both ends and negative ones in the middle suggests curvature missed by a straight line.",
+          "insight": "These checks detect some calculation errors. They cannot establish that the model captures all patterns because a curve can satisfy both equalities.",
+          "prompt": "Residuals at predictor values $-1,0,1$ are $2,-4,2$. Check both least-squares sums and describe the remaining pattern.",
+          "steps": [
+            [
+              "Add the residuals and obtain zero.",
+              "The positive ends balance the negative middle."
+            ],
+            [
+              "Add $(-1)2+0(-4)+1(2)=0$.",
+              "The predictor is already centred. The residuals still bend down in the middle."
+            ]
+          ],
+          "check": "The middle observation is four below its line and both outer observations are two above, so zero overall bias can conceal curvature."
+        }
+      },
+      {
+        "id": "decomposition",
+        "title": "What fraction of variation does the line explain?",
+        "source": "https://en.wikipedia.org/wiki/Coefficient_of_determination",
+        "lesson": "For a least-squares line with an intercept, total equals explained plus residual. Write each centred response as a centred prediction plus a residual. The cross-products vanish on summation because each centred prediction is the fitted slope times the centred predictor.",
+        "cards": [
+          [
+            "What is total sum of squares for a response?",
+            "The squared departures of responses from their mean, added together."
+          ],
+          [
+            "What is residual sum of squares?",
+            "The sum of squared residuals."
+          ],
+          [
+            "What is explained sum of squares?",
+            "Squared departures of fitted values from the response mean, added together."
+          ],
+          [
+            "How does total variation split in least squares with an intercept?",
+            "Total equals explained plus residual sum of squares."
+          ],
+          [
+            "What is the coefficient of determination here?",
+            "Explained sum of squares divided by positive total sum of squares."
+          ],
+          [
+            "How is $R^2$ related to Pearson correlation for simple least squares with intercept?",
+            "It equals squared correlation."
+          ]
+        ],
+        "task": "A least-squares line with intercept has total sum of squares 120 and residual sum of squares 30. Enter its coefficient of determination.",
+        "answers": [
+          "0.75"
+        ],
+        "solution": "The explained sum is ninety. Divide ninety by 120 to obtain $0.75$.",
+        "tutorial": {
+          "primer": "Total sum of squares is variation around the response mean, $S_{yy}$. Residual sum of squares adds squared residuals. Explained sum of squares adds squared departures of fitted values from the response mean.",
+          "insight": "The coefficient of determination $R^2$ divides explained by total sum of squares for a positive total. Equivalently subtract the residual fraction from one. The fitted slope formula gives explained sum $S_{xy}^2/S_{xx}$ and therefore $R^2=r^2$ for a single predictor with an intercept.",
+          "prompt": "A fitted simple line with intercept has correlation $-0.8$ and total sum of squares 200. Recover both pieces of variation.",
+          "steps": [
+            [
+              "Square correlation to get $0.64$ and multiply by 200 for 128 explained.",
+              "Squaring removes direction."
+            ],
+            [
+              "Subtract 128 from 200 to leave 72 residual.",
+              "The two components add to total variation."
+            ]
+          ],
+          "check": "The residual fraction $72/200=0.36$ completes $0.64$ to one."
+        }
+      },
+      {
+        "id": "influence",
+        "title": "Can one plot control the slope?",
+        "source": "https://en.wikipedia.org/wiki/Leverage_(statistics)",
+        "lesson": "To see why, add $d$ to response $i$. The response mean rises by $d/n$. Because centred predictors sum to zero, $S_{xy}$ rises by $(x_i-\\bar x)d$. The slope changes by that amount divided by $S_{xx}$. The fitted response at the altered point therefore changes by $h_id$.",
+        "cards": [
+          [
+            "What does leverage measure?",
+            "Sensitivity of a prediction to a change in its own response."
+          ],
+          [
+            "What is leverage for simple least squares with intercept and positive $S_{xx}$?",
+            "$1/n+(x_i-\\bar x)^2/S_{xx}$."
+          ],
+          [
+            "What is influence on a fitted model?",
+            "Actual change in the fit when a record is altered or removed."
+          ],
+          [
+            "How much does increasing response $i$ by $d$ move its fitted value?",
+            "$h_id$ for fixed predictors."
+          ]
+        ],
+        "task": "A fitted simple line uses ten observations with mean predictor three and $S_{xx}=40$. Find leverage at predictor seven.",
+        "answers": [
+          "0.5"
+        ],
+        "solution": "Add $1/10$ and $(7-3)^2/40=0.4$ for leverage $0.5$.",
+        "tutorial": {
+          "primer": "Leverage measures how strongly the fitted response at a point can react to its own observed response. In simple least squares with intercept, $h_i=1/n+(x_i-\\bar x)^2/S_{xx}$ when the predictor varies. Extreme predictor positions have greater leverage.",
+          "insight": "Influence describes how much the fitted model actually changes when a record is altered or left out. A high-leverage observation exactly on the line can have little influence when removed. Check what happens to the fitted coefficients.",
+          "prompt": "Five observations have $S_{xx}=20$. A predictor lies two above the mean. Its response is raised by ten. Find its leverage and change in fitted value.",
+          "steps": [
+            [
+              "Calculate $1/5+4/20=0.4$.",
+              "Its squared distance contributes an extra fifth."
+            ],
+            [
+              "Multiply by ten for a fitted increase of four.",
+              "Predictor positions remain fixed."
+            ]
+          ],
+          "check": "The mean rises by two. Slope rises by $2(10)/20=1$, adding another two at this predictor."
+        }
+      },
+      {
+        "id": "assumptions",
+        "title": "Which uncertainty model fits the pattern?",
+        "source": "https://en.wikipedia.org/wiki/Homoscedasticity_and_heteroscedasticity",
+        "lesson": "Homoscedasticity means equal error variance at different predictor values. Heteroscedasticity means this variance changes. A widening spread of residuals with increasing predictor can suggest unequal variances. It can also reflect a mean pattern missed by the model.",
+        "cards": [
+          [
+            "What is a regression model?",
+            "A model for how a response varies with predictors."
+          ],
+          [
+            "What does the error $\\epsilon$ represent?",
+            "Response minus its true conditional mean."
+          ],
+          [
+            "What is homoscedasticity?",
+            "Constant error variance across predictor values."
+          ],
+          [
+            "What is heteroscedasticity?",
+            "Error variance changing across predictor values."
+          ],
+          [
+            "Which added distributional assumption gives exact small-sample t comparisons in the simple line model?",
+            "Normal errors."
+          ]
+        ],
+        "task": "A regression model has error standard deviation two near low scores and six near high scores. Find high-score variance divided by low-score variance.",
+        "answers": [
+          "9"
+        ],
+        "solution": "The variances are 36 and four, giving ratio nine.",
+        "tutorial": {
+          "primer": "A regression model describes a response as a mean depending on predictors plus an error. For a straight mean line write $Y=a+bx+\\epsilon$. The Greek letter epsilon marks the unobserved error, assumed to have mean zero at each predictor value. A residual uses a fitted line and approximates that error.",
+          "insight": "The simple uncertainty formulas ahead assume a straight mean, independent errors with common positive variance and fixed predictor values. Exact small-sample t comparisons additionally assume normal errors. Residual patterns can challenge assumptions but cannot verify independence merely by looking random.",
+          "prompt": "At low scores an error is equally likely to be $-1$ or one. At high scores it is equally likely to be $-4$ or four. Check the mean and equal-variance assumptions.",
+          "steps": [
+            [
+              "Average each opposite pair and get zero in both groups.",
+              "Positive and negative errors balance."
+            ],
+            [
+              "Average squared errors for one and sixteen.",
+              "Zero means allow direct comparison of mean squares. The variances differ."
+            ]
+          ],
+          "check": "One group’s standard deviation is four times the other’s. Squaring that factor confirms sixteen times the variance."
+        }
+      },
+      {
+        "id": "slope-error",
+        "title": "How uncertain is the fitted trend?",
+        "source": "https://en.wikipedia.org/wiki/Simple_linear_regression",
+        "lesson": "Under the independent equal-variance line model, the slope standard error estimate is $s/\\sqrt{S_{xx}}$. The slope weights each response by $(x_i-\\bar x)/S_{xx}$. Squaring and summing those weights gives $1/S_{xx}$, which multiplies the common error variance.",
+        "cards": [
+          [
+            "What estimates error variance in a simple line fit with intercept?",
+            "Residual sum of squares divided by $n-2$ for $n>2$ and varied predictors."
+          ],
+          [
+            "What is the residual standard error?",
+            "The square root of the residual variance estimate."
+          ],
+          [
+            "What estimates slope standard error for fixed predictors and independent equal-variance errors?",
+            "$s/\\sqrt{S_{xx}}$."
+          ],
+          [
+            "How many degrees of freedom enter a simple normal regression slope interval?",
+            "$n-2$ with slope and intercept fitted."
+          ]
+        ],
+        "task": "A simple line with intercept uses twelve observations. Its residual sum of squares is 90 and $S_{xx}=36$. Under independent equal-variance errors find the estimated slope standard error.",
+        "answers": [
+          "0.5"
+        ],
+        "solution": "Ten free deviations give $s^2=9$. Divide three by six for $0.5$.",
+        "tutorial": {
+          "primer": "For simple least squares with an intercept and varied predictor values, the residual variance estimate $s^2$ divides the squared residual total by $n-2$. Estimating both intercept and slope leaves two constraints on residuals. Use more than two observations. The residual standard error $s$ is its square root.",
+          "insight": "With normal errors use a t multiplier for $n-2$ degrees of freedom to form an interval around the slope. Wider predictor spread improves slope precision at a fixed error variance, provided the same line model still applies.",
+          "prompt": "Fit a simple normal line with intercept to eleven independent observations. Squared residuals sum to 36 and $S_{xx}=16$. Find the slope error estimate and the margin for multiplier 2.26.",
+          "steps": [
+            [
+              "Compute $s=\\sqrt{36/9}=2$.",
+              "Fitting two coefficients leaves nine degrees of freedom."
+            ],
+            [
+              "Divide by four for $0.5$ and multiply by 2.26 for margin $1.13$.",
+              "The slope uses the predictor spread in its denominator."
+            ]
+          ],
+          "check": "The squared slope error estimate is $4/16=0.25$, confirming the square root."
+        }
+      },
+      {
+        "id": "interval-line",
+        "title": "Where is the mean line most precise?",
+        "source": "https://en.wikipedia.org/wiki/Simple_linear_regression",
+        "lesson": "The fitted mean is $\\bar y+b(x_0-\\bar x)$. The average response and fitted slope have zero covariance. Their response weights are constant and centred respectively, so products of corresponding weights add to zero. The two variances therefore add after scaling.",
+        "cards": [
+          [
+            "What does a mean response interval target?",
+            "Expected response at one specified predictor value."
+          ],
+          [
+            "What is the fitted mean variance estimate with independent equal-variance errors?",
+            "$s^2[1/n+(x_0-\\bar x)^2/S_{xx}]$."
+          ],
+          [
+            "Where is the fitted mean most precise under this model?",
+            "At the predictor mean."
+          ],
+          [
+            "What does pointwise coverage describe?",
+            "Coverage for one fixed target location."
+          ]
+        ],
+        "task": "A simple line with intercept uses 25 independent observations with common error variance. The residual standard error is ten. Find the estimated standard error of the fitted mean at the predictor mean.",
+        "answers": [
+          "2"
+        ],
+        "solution": "The distance term vanishes. Divide ten by five to obtain two.",
+        "tutorial": {
+          "primer": "A mean response interval estimates the expected response at one fixed predictor value $x_0$. Under the simple independent equal-variance model, the estimated variance of the fitted mean is $s^2h_0$, where $h_0=1/n+(x_0-\\bar x)^2/S_{xx}$. This is the leverage expression evaluated at the target.",
+          "insight": "With normal errors and fitted intercept, use $s\\sqrt{h_0}$ times the supplied t multiplier for a pointwise margin, valid for one fixed target. Precision is highest at the mean predictor, where slope uncertainty contributes zero.",
+          "prompt": "A simple fitted line has $n=10$, predictor mean five, $S_{xx}=60$ and residual standard error four. With independent equal-variance errors find fitted mean variance at score eight.",
+          "steps": [
+            [
+              "Compute $h_0=1/10+9/60=0.25$.",
+              "Score eight lies three units from the centre."
+            ],
+            [
+              "Multiply by $4^2$ for variance four.",
+              "Both the response average and estimated slope contribute."
+            ]
+          ],
+          "check": "Score two lies equally far below the centre and gives the same variance."
+        }
+      },
+      {
+        "id": "prediction",
+        "title": "What changes for a new plot?",
+        "source": "https://en.wikipedia.org/wiki/Prediction_interval",
+        "lesson": "Under the independent normal line model with common variance, a new observation independent of the fit has prediction error variance estimated by $s^2(1+h_0)$. The one adds the new observation’s variance to the uncertainty $s^2h_0$ in the fitted mean.",
+        "cards": [
+          [
+            "What does a prediction interval target?",
+            "One new response at a specified predictor value."
+          ],
+          [
+            "Which extra variation enters a prediction interval?",
+            "The new observation’s own error around its mean."
+          ],
+          [
+            "What estimates prediction error variance for a new independent observation with the same error variance?",
+            "$s^2(1+h_0)$."
+          ],
+          [
+            "What centre do simple fitted mean and prediction intervals share?",
+            "The fitted response at the target predictor."
+          ]
+        ],
+        "task": "An independent new plot has estimated noise variance 16. The variance estimate for its fitted mean is nine. Find the estimated prediction standard error.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Add the independent terms for variance 25. Its square root is five.",
+        "tutorial": {
+          "primer": "A prediction interval gives a range for one new observation. At a specified predictor value the new response has its own error around the true mean. Even perfect knowledge of that mean would leave this variation.",
+          "insight": "Multiply $s\\sqrt{1+h_0}$ by the same pointwise t critical value used for the fitted mean. Both intervals share the same centre. The prediction interval is wider whenever $s>0$.",
+          "prompt": "Under a normal line model take $s=3$, $h_0=7/9$, fitted response twenty and multiplier two. Find the prediction interval for a new independent plot.",
+          "steps": [
+            [
+              "Compute variance $9(1+7/9)=16$ and take square root four.",
+              "A new outcome adds variance nine."
+            ],
+            [
+              "Apply margin eight to twenty, giving twelve to 28.",
+              "The critical multiplier scales the standard error."
+            ]
+          ],
+          "check": "Subtracting the fitted mean variance seven from sixteen recovers the individual variance nine."
+        }
+      },
+      {
+        "id": "validation",
+        "title": "Does a fitted rule travel to a new location?",
+        "source": "https://en.wikipedia.org/wiki/Cross-validation_(statistics)",
+        "lesson": "Cross-validation divides records into groups called folds. Fit using all but one fold and predict the omitted fold. Repeat until each fold has been predicted separately. Keep every step used to determine the rule inside the training portion of each comparison.",
+        "cards": [
+          [
+            "What are training data?",
+            "Records used to determine a fitted rule."
+          ],
+          [
+            "What are validation data?",
+            "Separate records used to check predictions."
+          ],
+          [
+            "What is a fold in cross-validation?",
+            "A group held out together during one fit."
+          ],
+          [
+            "What is cross-validation?",
+            "Repeated fitting with different groups omitted and predicted from the remaining data."
+          ],
+          [
+            "Why hold out whole locations for geographic prediction?",
+            "Related rows could otherwise help predict their own location."
+          ],
+          [
+            "How is mean squared prediction error calculated?",
+            "Average squared errors across held-out predictions."
+          ]
+        ],
+        "task": "On three held-out meadows observed means are $12,17,20$ and predicted means $10,18,17$. Enter mean squared prediction error as a reduced fraction.",
+        "answers": [
+          "14/3"
+        ],
+        "solution": "Errors are two, negative one and three. The squares sum to fourteen over three predictions.",
+        "tutorial": {
+          "primer": "Training data determine the fitted rule. Validation data are separate records used to check its predictions. A held-out plot is one excluded during fitting. To judge performance on a new meadow, hold out whole meadows so related records from the same place cannot help fit their own predictions.",
+          "insight": "For mean squared prediction error add squared differences between observed and held-out predictions, then divide by the number of predictions. If folds differ in size, weight fold means by their sizes to give each observation equal influence.",
+          "prompt": "Two held-out records have errors one and three. A second fold contains one record with error negative two. Find overall mean squared prediction error.",
+          "steps": [
+            [
+              "Sum squares $1+9=10$ and four in the separate folds.",
+              "Errors of opposite sign can both be costly."
+            ],
+            [
+              "Divide fourteen by three.",
+              "Every held-out prediction contributes one term."
+            ]
+          ],
+          "check": "Weight fold means five and four by two thirds and one third, again giving $14/3$."
+        }
+      },
+      {
+        "id": "indicator-line",
+        "title": "How can a line represent two groups?",
+        "source": "https://en.wikipedia.org/wiki/Dummy_variable_(statistics)",
+        "lesson": "In the model $\\hat y=a+bH$, the reference prediction is $a$ and the other prediction is $a+b$. Least squares chooses the two sample means because each group’s squared error is minimized at its own mean. The coefficient $b$ therefore estimates other minus reference.",
+        "cards": [
+          [
+            "What is a categorical factor in regression?",
+            "A predictor represented by category labels."
+          ],
+          [
+            "What is a level of a factor?",
+            "One of its possible categories."
+          ],
+          [
+            "What is the reference group in indicator coding?",
+            "The group assigned indicator zero."
+          ],
+          [
+            "What does the indicator coefficient estimate in a two-group mean model?",
+            "Other group mean minus reference group mean."
+          ],
+          [
+            "What changes about the group difference when indicator coding reverses?",
+            "Its sign reverses."
+          ]
+        ],
+        "task": "A model predicts $22-5H$ with $H=1$ for shade and zero for open. What is the predicted shade mean?",
+        "answers": [
+          "17"
+        ],
+        "solution": "Substitution gives $22-5=17$.",
+        "tutorial": {
+          "primer": "A categorical factor is a categorical predictor. Its possible categories are called levels. For two habitats define a group indicator $H$ equal to zero in the reference group and one in the other group. The reference group supplies the starting mean for comparison.",
+          "insight": "Reversing the coding changes the intercept and negates the coefficient. It leaves every group prediction unchanged, which is a useful check on the interpretation.",
+          "prompt": "Open and shaded plots average twelve and twenty. Fit a two-group model with open as reference and then reverse the coding.",
+          "steps": [
+            [
+              "Set $a=12$ and $b=20-12=8$.",
+              "Open has indicator zero and shade has one."
+            ],
+            [
+              "Reverse the reference for $a=20$ and $b=-8$.",
+              "The same two means are now read in opposite order."
+            ]
+          ],
+          "check": "The second model predicts $20-8=12$ for open ground, agreeing with the first."
+        }
+      },
+      {
+        "id": "contrasts",
+        "title": "Which group difference answers the question?",
+        "source": "https://en.wikipedia.org/wiki/Contrast_(statistics)",
+        "lesson": "With independent group means, estimate variance by adding the mean variances multiplied by their squared coefficients. Negative coefficients reverse a contribution to the estimate while preserving a positive contribution to its variance.",
+        "cards": [
+          [
+            "What is a contrast of group means?",
+            "A linear combination whose coefficients sum to zero."
+          ],
+          [
+            "Why does a contrast remove a common shift?",
+            "The shift multiplies coefficients adding to zero."
+          ],
+          [
+            "How is contrast variance computed for independent group means?",
+            "Add each mean variance times its squared contrast coefficient."
+          ]
+        ],
+        "task": "Group means are 20, 12 and 18 for A, B and C. Find A minus the equally weighted average of B and C.",
+        "answers": [
+          "5"
+        ],
+        "solution": "The comparison mean is fifteen. Subtracting it from twenty gives five.",
+        "tutorial": {
+          "primer": "A contrast combines group means with coefficients adding to zero. This removes any amount added equally to all means. For instance, comparing group A with the average of B and C uses coefficients one, negative one half and negative one half.",
+          "insight": "Choose coefficients from the question. Equal weight for two habitat means asks about their midpoint. Weighting them by areas can ask about a different target even with the same observations.",
+          "prompt": "Compare A with the midpoint of B and C when means are 16, 10 and 18 and their independent estimated variances are four, eight and twelve. Find the contrast and variance.",
+          "steps": [
+            [
+              "Compute $16-(10+18)/2=2$.",
+              "The two comparison groups share weight equally."
+            ],
+            [
+              "Add $4+8/4+12/4=9$.",
+              "Squaring the two half coefficients gives quarters."
+            ]
+          ],
+          "check": "Adding ten to every mean gives $26-(20+28)/2=2$ again."
+        }
+      },
+      {
+        "id": "interactions",
+        "title": "Does the slope differ by habitat?",
+        "source": "https://en.wikipedia.org/wiki/Interaction_(statistics)",
+        "lesson": "At $H=0$ the prediction is $a+bx$. At $H=1$ it is $(a+c)+(b+d)x$. Thus $c$ is the group difference at zero score and $d$ is the difference of slopes. At any common score the predicted group difference is $c+dx$.",
+        "cards": [
+          [
+            "What is an interaction in a mean model?",
+            "One predictor’s effect on the fitted mean depends on another predictor."
+          ],
+          [
+            "Which term represents a score-by-group interaction for indicator $H$?",
+            "A coefficient multiplying $xH$."
+          ],
+          [
+            "What does $d$ measure in $a+bx+cH+dxH$?",
+            "Slope for group one minus slope for group zero."
+          ],
+          [
+            "What is the group gap at $x$ in $a+bx+cH+dxH$?",
+            "$c+dx$."
+          ],
+          [
+            "What is a difference of differences here?",
+            "The change in the group gap across two scores."
+          ]
+        ],
+        "task": "Predicted cover is $20+2x+8H-3xH$. At score four, find the prediction for $H=1$ minus that for $H=0$.",
+        "answers": [
+          "-4"
+        ],
+        "solution": "The common terms cancel, leaving $8-3(4)=-4$.",
+        "tutorial": {
+          "primer": "An interaction means that the effect of one predictor on the fitted mean depends on another. With a score $x$ and group indicator $H$, include the product $xH$ in the line. Write $\\hat y=a+bx+cH+dxH$.",
+          "insight": "A difference of differences compares the group gap at two scores. Subtracting cancels $c$, leaving $d$ times the change in score. With $d=0$ the fitted lines are parallel and the gap is constant.",
+          "prompt": "Two lines have equations $10+3x$ and $16+x$. Let the first be the reference. Find the group gap at zero and at two, then recover the interaction coefficient.",
+          "steps": [
+            [
+              "Subtract the first prediction from the second. The gap is $6-2x$.",
+              "Terms involving the same score combine."
+            ],
+            [
+              "Gaps six and two give change negative four over two score units, or negative two per unit.",
+              "The change per unit is the slope difference."
+            ]
+          ],
+          "check": "Directly subtract the two slopes, $1-3=-2$."
+        }
+      },
+      {
+        "id": "variation",
+        "title": "Where does the scatter come from?",
+        "source": "https://en.wikipedia.org/wiki/Analysis_of_variance",
+        "lesson": "For each value, split its deviation from the grand mean into its within-group deviation and the group mean’s deviation. Within each group the cross term sums to zero. Total sum of squares therefore equals within-group plus between-group variation.",
+        "cards": [
+          [
+            "What is the grand mean?",
+            "The average of all observations pooled across groups."
+          ],
+          [
+            "What is within-group variation in this decomposition?",
+            "The sum of squared differences from each observation’s own group mean."
+          ],
+          [
+            "What is between-group variation?",
+            "Group sizes times squared group-mean departures from the grand mean, summed over groups."
+          ],
+          [
+            "How does total squared variation split across groups?",
+            "It equals within-group plus between-group variation."
+          ]
+        ],
+        "task": "Two groups each contain five plots with respective means eight and fourteen. Find between-group variation.",
+        "answers": [
+          "90"
+        ],
+        "solution": "The grand mean is eleven. Each group contributes five times nine, giving ninety.",
+        "tutorial": {
+          "primer": "The grand mean averages all observations across groups. Within-group variation is the sum of squared deviations from each observation’s own group mean. Between-group variation is the sum of group sizes times squared distances of group means from the grand mean.",
+          "insight": "Given group sample variances, recover each within-group sum by multiplying by group size minus one. A large group can contribute substantially even with a modest distance between its mean and the grand mean.",
+          "prompt": "Two groups contain two and four plots with means four and ten and sample variances two and three. Find both variation components.",
+          "steps": [
+            [
+              "Compute grand mean eight and between-group total $2(16)+4(4)=48$.",
+              "Every member receives its group’s fitted mean."
+            ],
+            [
+              "Compute within-group total $1(2)+3(3)=11$.",
+              "Each group variance uses its own degrees of freedom."
+            ]
+          ],
+          "check": "The total is 59. Centring all observations instead at ten adds $6(8-10)^2=24$, giving 83, also $11+2(6^2)$."
+        }
+      },
+      {
+        "id": "anova",
+        "title": "Do several groups share a mean?",
+        "source": "https://en.wikipedia.org/wiki/One-way_analysis_of_variance",
+        "lesson": "The F statistic divides the between-group mean square by the positive within-group mean square. With independent normal errors of equal positive variance and equal population means, both mean squares estimate the same variance. The null ratio follows an F distribution with $k-1$ and $n-k$ degrees of freedom.",
+        "cards": [
+          [
+            "What does one-way ANOVA test?",
+            "Equality of population means across levels of one factor."
+          ],
+          [
+            "What is a mean square in ANOVA?",
+            "A variation component divided by its degrees of freedom."
+          ],
+          [
+            "What degrees of freedom apply to the two mean squares with $k$ groups among $n$ observations?",
+            "Between groups $k-1$, within groups $n-k$."
+          ],
+          [
+            "What is the ANOVA F statistic?",
+            "Between-group mean square divided by within-group mean square."
+          ],
+          [
+            "Which error assumptions give the exact equal-means F reference?",
+            "Independent normal errors with common positive variance."
+          ],
+          [
+            "Which group does rejection of equal means identify?",
+            "No particular group is identified by the overall test."
+          ]
+        ],
+        "task": "Three groups have twelve observations altogether. Between-group variation is 36 and within-group variation 54. Calculate the one-way F statistic.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Mean squares are $36/2=18$ and $54/9=6$, giving ratio three.",
+        "tutorial": {
+          "primer": "One-way analysis of variance, or ANOVA, tests equality of several population means for one factor. For $k$ groups and $n$ total observations, the between-group mean square divides between-group variation by $k-1$. The within-group mean square divides within-group variation by $n-k$.",
+          "insight": "Compare the observed ratio with a supplied upper-tail critical value. Rejection supports at least one population mean differing. To identify a specific contrast, assess that contrast with appropriate error control.",
+          "prompt": "For four independent normal groups of equal variance with twenty observations altogether, between and within totals are 60 and 80. Compare F with cutoff 3.24.",
+          "steps": [
+            [
+              "Divide by three and sixteen to obtain mean squares twenty and five.",
+              "Four group means use four fitted quantities within groups and give three free comparisons."
+            ],
+            [
+              "Calculate $20/5=4$ and reject equal means.",
+              "The ratio exceeds the supplied upper cutoff."
+            ]
+          ],
+          "check": "Recover the between-group total as $4(5)(3)=60$."
+        }
+      },
+      {
+        "id": "scale",
+        "title": "What changes when the measurement scale changes?",
+        "source": "https://en.wikipedia.org/wiki/Data_transformation_(statistics)",
+        "lesson": "A square-root transformation replaces each nonnegative count by its square root. Equal raw changes then have different sizes depending on their starting point. From zero to four the transformed change is two. From nine to thirteen it is less than one.",
+        "cards": [
+          [
+            "What is a data transformation?",
+            "A rule applied to each observed value before analysis."
+          ],
+          [
+            "What is a square-root transformation?",
+            "Replacing each nonnegative value by its nonnegative square root."
+          ],
+          [
+            "What is back-transformation?",
+            "Undoing the change of scale on a transformed result."
+          ],
+          [
+            "How does the original count mean exceed the squared mean root?",
+            "By the complete-list variance of the roots."
+          ]
+        ],
+        "task": "Counts are one and 25. Find the original mean minus the square of the mean of their square roots.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The original mean is thirteen. The mean root is three, whose square is nine. The gap is four.",
+        "tutorial": {
+          "primer": "A transformation applies a rule to each observed value before analysis. A linear change of units multiplies every value by the same positive factor. Means and standard deviations acquire that factor, and variances acquire its square.",
+          "insight": "Back-transformation undoes the original change of scale on a summary. For square roots, undo the change by squaring. Squaring a mean of roots can differ from the original mean. The difference equals the complete-list variance of the roots by the variance identity.",
+          "prompt": "For counts zero, nine and 36 compare the original mean and the back-transformed mean root.",
+          "steps": [
+            [
+              "Average the counts for fifteen.",
+              "The original scale adds all 45 count units."
+            ],
+            [
+              "Average roots zero, three and six for three. Squaring gives nine.",
+              "Squaring a mean includes products between observations."
+            ]
+          ],
+          "check": "The root variance is $(9+0+9)/3=6$, exactly the gap."
+        }
+      },
+      {
+        "id": "adjustment",
+        "title": "What comparison holds habitat fixed?",
+        "source": "https://en.wikipedia.org/wiki/Confounding",
+        "lesson": "To adjust for habitat, calculate the group difference within each habitat. Combine those differences using one target set of habitat weights. This equals subtracting two directly standardized means. The comparison needs observations in both groups for every habitat with positive weight unless a model supplies the missing comparison.",
+        "cards": [
+          [
+            "What is a confounder?",
+            "A background variable influencing both the predictor and the response."
+          ],
+          [
+            "What is a crude group difference?",
+            "A comparison using the recorded groups with their own composition."
+          ],
+          [
+            "What is an adjusted difference?",
+            "A comparison accounting for specified background variables."
+          ],
+          [
+            "What is needed for direct comparison within every weighted habitat?",
+            "Both groups must be represented in each such habitat."
+          ]
+        ],
+        "task": "Two habitat-specific differences in mean cover are six and negative two points. Adjust to habitat shares of one quarter and three quarters respectively. Enter the adjusted difference.",
+        "answers": [
+          "0"
+        ],
+        "solution": "The reference-weighted difference is $0.25(6)+0.75(-2)=0$.",
+        "tutorial": {
+          "primer": "A confounder is a background variable that influences both the predictor of interest and the response. A crude difference compares group means as recorded, with their own habitat shares. An adjusted difference compares groups after accounting for a stated background variable.",
+          "insight": "If adjustment changes the result, the composition of the groups mattered. Other unmeasured influences or biased records may remain, so adjustment alone cannot establish cause.",
+          "prompt": "Two regions show a crude gap of ten. Within wet ground the gap is six, within dry ground two. Compare the adjusted gap at equal weights with the crude one.",
+          "steps": [
+            [
+              "Average six and two for four.",
+              "Both habitats receive equal target influence."
+            ],
+            [
+              "Subtract four from ten to get a reduction of six.",
+              "The crude comparison used the regions’ own mixtures."
+            ]
+          ],
+          "check": "Any weighted mean of two and six must lie between them. The crude gap ten lies outside."
+        }
+      },
+      {
+        "id": "selection-bias",
+        "title": "Which records reach the analysis?",
+        "source": "https://en.wikipedia.org/wiki/Selection_bias",
+        "lesson": "A retention probability is the chance a record remains available. When all members of a known group share a positive retention probability, the expected retained count equals group size times that probability by adding individual indicators. Inverse weighting divides each retained count by its positive retention probability to estimate the original total.",
+        "cards": [
+          [
+            "What is selection bias?",
+            "Systematic error caused by how observations enter an analysis."
+          ],
+          [
+            "What is retention probability?",
+            "The chance a record remains available."
+          ],
+          [
+            "Which product gives expected retained count under common retention probability?",
+            "Original count times retention probability."
+          ],
+          [
+            "Why can correcting group shares leave selection bias?",
+            "The retained records can still differ from omitted ones within groups."
+          ],
+          [
+            "How does inverse weighting correct a retained count?",
+            "Divide by the positive probability of retention in that group."
+          ]
+        ],
+        "task": "Twenty retained records represent a habitat with common retention probability $0.25$. Estimate the original record total by inverse weighting.",
+        "answers": [
+          "80"
+        ],
+        "solution": "Divide twenty by one quarter to obtain eighty.",
+        "tutorial": {
+          "primer": "Selection bias is systematic error from the way observations enter the analysis. If heavily shaded plots are more often missing, the recorded mean describes a changed mixture. Increasing the number of records under the same restriction can leave this error intact.",
+          "insight": "If retention depends on the missing value even within a group, correcting group shares alone may fail. Compare possible means under different assumptions for the missing part.",
+          "prompt": "Two groups each originally contain fifty plots. Expected retention fractions are $0.8$ and $0.4$. Their means are ten and forty. Compare the mean for the expected retained mix with the original mean.",
+          "steps": [
+            [
+              "Use forty and twenty as expected retained counts. Their weighted mean is twenty.",
+              "The lower-valued group now has twice the representation."
+            ],
+            [
+              "The original mean is 25. The projected mixture lowers it by five.",
+              "The original groups have equal sizes."
+            ]
+          ],
+          "check": "Inverse weighting recovers fifty from each expected count, restoring the original mean."
+        }
+      },
+      {
+        "id": "dependence",
+        "title": "How much independent information survives clustering?",
+        "source": "https://en.wikipedia.org/wiki/Design_effect",
+        "lesson": "Effective sample size is the number of independent observations with variance $v$ that would give the same mean variance. Set $v/n_{\\mathrm{eff}}$ equal to the actual mean variance and solve. The result can be fractional. It depends on the estimator and reference model.",
+        "cards": [
+          [
+            "What is spatial dependence?",
+            "Observations from different places convey information about one another."
+          ],
+          [
+            "What is effective sample size for a mean?",
+            "The number of independent reference observations giving equal mean variance."
+          ],
+          [
+            "How is effective sample size related to the positive design effect $D$?",
+            "$n/D$ for the same individual variance."
+          ]
+        ],
+        "task": "A mean uses 120 recorded plots with design effect three compared with independent plots of the same variance. Enter its effective sample size.",
+        "answers": [
+          "40"
+        ],
+        "solution": "Divide 120 by three because the actual mean variance is three times the independent reference.",
+        "tutorial": {
+          "primer": "Spatial dependence means observations at different locations carry information about one another. Positive covariance between nearby plots can increase the variance of a mean. For $n$ equal-variance observations with common pair covariance $c$, the mean variance is $[v+(n-1)c]/n$, using individual variance $v$.",
+          "insight": "With positive variance and design effect $D$, the effective size is $n/D$ relative to independent plots. A large record count may describe only a few independent locations.",
+          "prompt": "Six plots have individual variance twelve and pair covariance six. Find the effective sample size.",
+          "steps": [
+            [
+              "Compute $[12+5(6)]/6=7$.",
+              "Shared variation contributes to each ordered pair."
+            ],
+            [
+              "Divide twelve by seven to obtain $12/7$.",
+              "This many independent observations would give mean variance seven."
+            ]
+          ],
+          "check": "The independent mean variance is two, giving design effect $7/2$. Dividing six by this again gives $12/7$."
+        }
+      },
+      {
+        "id": "repeated",
+        "title": "Can a trend be separated from a shared baseline?",
+        "source": "https://en.wikipedia.org/wiki/Repeated_measures_design",
+        "lesson": "A within-plot change subtracts away a constant offset. For three equally spaced observations a temporal second difference subtracts the first change from the second. Its coefficients are one, negative two and one. They add to zero, cancelling the offset.",
+        "cards": [
+          [
+            "What are repeated measures?",
+            "Several observations on the same unit over time."
+          ],
+          [
+            "What is a constant plot offset?",
+            "The same added amount in every reading from a plot."
+          ],
+          [
+            "What is a second difference for three equally spaced readings?",
+            "The second change minus the first."
+          ],
+          [
+            "Why do the two consecutive changes share uncertainty?",
+            "Both contain the middle reading."
+          ],
+          [
+            "What is second-difference variance for independent errors of common variance $v$?",
+            "$6v$."
+          ]
+        ],
+        "task": "A plot gives readings 12, 19 and 23 on equally spaced dates. Enter the second change minus the first.",
+        "answers": [
+          "-3"
+        ],
+        "solution": "The changes are seven and four. Subtract seven from four for negative three.",
+        "tutorial": {
+          "primer": "Repeated measures are several values observed on the same unit over time. One model writes each value as a date mean plus a plot-specific offset plus a reading error. An offset is an amount added to every reading of the same plot.",
+          "insight": "With independent reading errors of variance $v$, the variance of the second difference is $(1+4+1)v=6v$. The middle reading enters both changes, so those two changes need not be independent.",
+          "prompt": "An offset of six affects readings $2,4,9$ equally. Find their second difference and its variance given independent reading errors of variance two.",
+          "steps": [
+            [
+              "Subtract the first change two from the second change five to obtain three.",
+              "A fixed offset affects neither change."
+            ],
+            [
+              "Multiply two by $1+4+1$ to get twelve.",
+              "The middle reading enters twice with the same negative sign."
+            ]
+          ],
+          "check": "Adding six gives $8,10,15$. Then $8-2(10)+15=3$ again."
+        }
+      },
+      {
+        "id": "alternatives",
+        "title": "Can two explanations fit the same change?",
+        "source": "https://en.wikipedia.org/wiki/Causal_inference",
+        "lesson": "A comparison group can suggest how the focal group might have changed otherwise. The parallel trends assumption says that without the condition of interest, both groups would have undergone equal mean changes. Subtract the comparison change from the focal change to estimate the extra change.",
+        "cards": [
+          [
+            "What is a causal effect?",
+            "A comparison of outcomes for the same target under alternative conditions."
+          ],
+          [
+            "What is a counterfactual outcome?",
+            "The outcome under a condition that did not occur."
+          ],
+          [
+            "What does parallel trends assume?",
+            "Equal expected changes across groups in the absence of the condition of interest."
+          ],
+          [
+            "What is the difference-in-differences estimate?",
+            "Focal change minus comparison-group change."
+          ]
+        ],
+        "task": "Focal cover rises from 20 to 34 percent. Comparison cover rises from 40 to 48 percent. Under parallel trends estimate the extra focal change in percentage points.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The focal gain is fourteen and the comparison gain eight. Their difference is six.",
+        "tutorial": {
+          "primer": "A causal effect compares the same target under two possible conditions. The counterfactual outcome is the result under the condition that did not occur. A simple observed before-and-after difference can combine the effect of interest with a background time trend.",
+          "insight": "This difference-in-differences calculation relies on a credible comparison. If a separate event affected only one group, it can also enter the extra change. Earlier similar trends alone cannot prove the required future counterfactual.",
+          "prompt": "Focal cover rises nine points and comparison cover rises five. Find the extra change under parallel trends. What if the focal background change would have been two points larger?",
+          "steps": [
+            [
+              "Subtract five from nine for four.",
+              "Parallel trends assigns the comparison change to the focal background."
+            ],
+            [
+              "Use background seven instead and subtract from nine for two.",
+              "A larger background increase leaves less change for the focal condition."
+            ]
+          ],
+          "check": "The explanations $5+4$ and $7+2$ both recover nine, so the observed focal total cannot choose between them."
+        }
+      },
+      {
+        "id": "synthesis",
+        "title": "Which conclusions survive missing information?",
+        "source": "https://en.wikipedia.org/wiki/Sensitivity_analysis",
+        "lesson": "For a known area share $f$ with mean change $a$ and missing share $1-f$ with change $b$, the full change is $fa+(1-f)b$. At a threshold $t$, solve $b=(t-fa)/(1-f)$ if any area is missing. Compare this value with plausible missing changes.",
+        "cards": [
+          [
+            "What is a sensitivity analysis?",
+            "Examining how a conclusion varies over plausible assumptions."
+          ],
+          [
+            "What is a tipping point in this comparison?",
+            "The uncertain input value at which the decision changes."
+          ],
+          [
+            "What uncertainty can remain after an extremely precise sample mean?",
+            "Systematic error from omitted ground or incorrect assumptions."
+          ]
+        ],
+        "task": "Three quarters of a valley gained eight cover points on average. What signed mean change on the omitted quarter would put overall change exactly at zero?",
+        "answers": [
+          "-24"
+        ],
+        "solution": "The known contribution is six points. The missing quarter must contribute negative six, requiring $-6/0.25=-24$ points.",
+        "tutorial": {
+          "primer": "A sensitivity analysis asks how a conclusion changes across plausible assumptions. A tipping point is a value of an uncertain input where the decision changes. State the target, the doubtful quantity and the threshold separately before calculating it.",
+          "insight": "An interval for random sampling variation and a range over possible missing values answer distinct questions. Report both when both matter. More independent observations can reduce sampling variation while leaving omitted ground unrepresented.",
+          "prompt": "On sixty percent of a valley the mean gain is ten points. Find the missing-area mean change giving overall gain four. Would the conclusion of at least four hold for missing changes between negative three and two?",
+          "steps": [
+            [
+              "Solve $6+0.4b=4$ to obtain $b=-5$.",
+              "The known ground contributes six points."
+            ],
+            [
+              "Compare the smallest allowed change, negative three, with negative five. The overall gain stays above four.",
+              "A positive area weight makes the total increase with the missing change."
+            ]
+          ],
+          "check": "Substituting the lower endpoint gives $6-1.2=4.8$, confirming the conclusion."
         }
       }
     ]

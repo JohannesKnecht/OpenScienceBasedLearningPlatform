@@ -6,7 +6,7 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 
 | Area | Courses | Lessons | Median | Range | With all four components |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| bio | 31 | 177 | 4 | 4–40 | 55 |
+| bio | 31 | 221 | 4 | 4–84 | 99 |
 | chem | 31 | 140 | 4 | 4–20 | 8 |
 | civil | 31 | 142 | 4 | 4–22 | 15 |
 | cs | 40 | 577 | 10 | 7–89 | 123 |
@@ -15,13 +15,13 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | ee | 31 | 229 | 5 | 4–72 | 92 |
 | materials | 31 | 148 | 4 | 4–22 | 10 |
 | math | 33 | 276 | 6 | 6–40 | 59 |
-| me | 31 | 142 | 4 | 4–22 | 15 |
+| me | 31 | 170 | 4 | 4–32 | 43 |
 | med | 37 | 235 | 4 | 4–75 | 90 |
 | physics | 31 | 219 | 5 | 4–62 | 81 |
 | psychology | 32 | 169 | 5 | 4–25 | 18 |
 | school | 13 | 179 | 14 | 12–16 | 12 |
 | shared courses | 27 | 433 | 7 | 6–59 | 192 |
-| All | 458 | 3419 | 4 | 4–89 | 806 |
+| All | 458 | 3491 | 4.5 | 4–89 | 878 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -53,7 +53,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Systematic Conservation Planning | 4 | 0 | 0 | 0 | 13 | 0 | 0 | 0 |
 | Dynamic Models of Ecosystem Stocks | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Causal Ecology and Restoration Evaluation | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
-| Vegetation Sampling and Biological Statistics | 40 | 40 | 40 | 40 | 308 | 0 | 0 | 1 |
+| Vegetation Sampling and Biological Statistics | 84 | 84 | 84 | 84 | 538 | 0 | 1 | 2 |
 | Meta-Analysis and Heterogeneity in Ecology | 4 | 0 | 0 | 0 | 13 | 0 | 0 | 0 |
 | Ecosystem Science Thesis and Research Defence | 4 | 0 | 0 | 0 | 13 | 0 | 0 | 1 |
 | Genetics, Inheritance and Systematics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
@@ -339,7 +339,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Statics of Machines and Structures | 22 | 22 | 22 | 4 | 48 | 0 | 0 | 3 |
 | Integrated Mechanical Systems Design | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Heat Transfer and Thermal Systems | 4 | 0 | 0 | 4 | 12 | 1 | 0 | 0 |
-| Thermodynamics and Energy Systems | 4 | 4 | 4 | 4 | 12 | 1 | 0 | 17 |
+| Thermodynamics and Energy Systems | 32 | 32 | 32 | 32 | 138 | 0 | 0 | 0 |
 | Mechanical Engineering Research and Thesis Methods | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Turbomachinery and Energy Conversion | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Experimental Mechanics and Measurement Uncertainty | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |

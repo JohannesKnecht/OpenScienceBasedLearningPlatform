@@ -248,6 +248,115 @@
       ]
     },
     {
+      "title": "A pressure record after a move",
+      "targets": [
+        "systems",
+        "pressure",
+        "temperature",
+        "ideal"
+      ],
+      "task": "A sealed rigid bottle holds 0.6 kg of ideal gas in 0.3 m³. A gauge reads 80 kPa in air at 100 kPa when the temperature is 26.85 °C. After a move the air pressure is 90 kPa and the gas reaches 76.85 °C. The new gauge reads 110 kPa. Test the complete record and infer the apparent mass loss if the instruments and gas law are trusted.",
+      "checks": [
+        "Specific volume initially is 0.5 m³/kg. Convert to 180 kPa absolute at 300 K and 350 K at the second reading.",
+        "With fixed mass, predict 210 kPa absolute or 120 kPa gauge. The record gives only 200 kPa absolute.",
+        "At fixed final volume and temperature, the implied remaining mass is $0.6(200/210)$ kg. About 0.029 kg is missing. This challenges the seal assumption."
+      ]
+    },
+    {
+      "title": "Two expansion records",
+      "targets": [
+        "wall",
+        "piston",
+        "first-law",
+        "paths"
+      ],
+      "task": "A closed gas expands from 0.1 to 0.4 m³ as pressure falls linearly from 300 to 100 kPa. A second path drops pressure first at fixed volume, then expands at 100 kPa to the same final state. The first takes 85 kJ of heat. With only boundary work and no overall movement, find heat on the second path and work for the first followed by the reverse of the second.",
+      "checks": [
+        "The straight line gives mean pressure 200 kPa and work 60 kJ. Stored energy rises by 25 kJ.",
+        "The other path delivers 30 kJ and requires 55 kJ of heat. Reversing it costs that same work.",
+        "The closed route supplies 30 kJ. The difference in heat inputs equals this net work."
+      ]
+    },
+    {
+      "title": "Which test kept the temperature fixed?",
+      "targets": [
+        "capacity",
+        "isothermal",
+        "adiabatic"
+      ],
+      "task": "Two slow reversible expansions of 1 kg of ideal gas start at 400 K and end at four times the original volume. Use constant $c_v=0.6$ and $R=0.3$ in kJ per kilogram per kelvin. One is insulated, one stays at 400 K. Identify the test ending at 200 K and find work and heat for both. Take $\\ln4=1.386$.",
+      "checks": [
+        "The heat capacity ratio is $0.9/0.6=1.5$. The insulated run ends at $400/\\sqrt4=200$ K.",
+        "Its work is $0.6(400-200)=120$ kJ and heat transfer vanishes.",
+        "The constant temperature run gives $0.3(400)(1.386)=166.32$ kJ of work. Its unchanged internal energy requires the same heat input."
+      ]
+    },
+    {
+      "title": "A sealed vessel and a moving lid",
+      "targets": [
+        "phases",
+        "fractions",
+        "quality",
+        "latent",
+        "rigid"
+      ],
+      "task": "A pure saturated mixture in a rigid vessel contains 4 kg at 0.101 m³/kg. The liquid and vapour specific volumes are 0.001 and 0.501 m³/kg. Heating changes the saturation row to 0.001 and 0.251 m³/kg. Find the change in vapour mass. In a separate constant-pressure test, how much heat vaporizes the same additional mass with latent heat 1800 kJ/kg and only boundary work? Can this determine the rigid test heat?",
+      "checks": [
+        "The fixed specific volume lies between both pairs. Initial quality is $0.100/0.500=0.2$ and final quality is $0.100/0.250=0.4$.",
+        "An additional 0.8 kg vaporizes. The separate constant-pressure test takes 1440 kJ.",
+        "The rigid vessel does no boundary work. Its heat requires the internal energy change through the changing saturation states, which the single latent heat cannot supply."
+      ]
+    },
+    {
+      "title": "A power reading on a steady line",
+      "targets": [
+        "control",
+        "enthalpy",
+        "machines",
+        "flow-energy",
+        "isentropic"
+      ],
+      "task": "An insulated turbine has a steady inlet of 2 kg/s, internal energy 760 kJ/kg, pressure 800 kPa and specific volume 0.05 m³/kg. Its one outlet has actual enthalpy 620 kJ/kg and an ideal isentropic value of 560 kJ/kg at that pressure. Ignore speed and height changes. Assess a claimed 400 kW output and compute actual isentropic efficiency.",
+      "checks": [
+        "Mass balance sends 2 kg/s to the outlet. Inlet enthalpy is $760+800(0.05)=800$ kJ/kg.",
+        "The observed drop supplies 360 kW. An extra 40 kW would require an unreported energy input or changed readings.",
+        "The reversible comparison supplies 480 kW. Actual output is 75% of this."
+      ]
+    },
+    {
+      "title": "Follow energy through a branch",
+      "targets": [
+        "nozzle",
+        "throttle",
+        "mixing",
+        "exchanger"
+      ],
+      "task": "One kilogram per second at 300 kJ/kg passes an insulated throttle then mixes with 2 kg/s at 150 kJ/kg. The combined flow gains 90 kW from another stream in an exchanger before a nozzle reduces enthalpy to 210 kJ/kg. All devices are steady with no shaft work or external heat loss. Ignore height and all kinetic terms except the final jet. Determine jet speed and the heat donor’s enthalpy drop if it flows at 1.5 kg/s.",
+      "checks": [
+        "The throttle preserves 300 kJ/kg. The mixer gives $(300+300)/3=200$ kJ/kg.",
+        "The exchanger raises this by 30 kJ/kg. Its donor loses $90/1.5=60$ kJ/kg.",
+        "The nozzle releases 20 kJ/kg into motion. Equating 20000 J/kg to half speed squared gives 200 m/s."
+      ]
+    },
+    {
+      "title": "Can an engine run a cold box?",
+      "targets": [
+        "cycle",
+        "reservoirs",
+        "production",
+        "bound",
+        "entropy",
+        "cooling",
+        "lost-work"
+      ],
+      "task": "An engine receives 600 kJ per cycle at 600 K and sends heat only to a room at 300 K. Total entropy generation for engine and reservoirs is 0.2 kJ/K per cycle. Its work drives a refrigerator operating between 250 K and that room at half its reversible cooling COP. Determine cooling per engine cycle and check the room's net heat gain.",
+      "checks": [
+        "The reversible work ceiling is 300 kJ. The lost work is $300(0.2)=60$ kJ, leaving 240 kJ and a room transfer of 360 kJ.",
+        "Cooling COP is half of $250/50=5$, so the refrigerator removes 600 kJ. It sends 840 kJ into the room.",
+        "The room receives 1200 kJ, matching heat removed from both external supplies. Its entropy gain is 4 kJ/K against losses of 1 and 2.4 kJ/K, a positive total."
+      ]
+    },
+    {
       "title": "Test a heat recovery claim",
       "targets": [
         "flow-energy",

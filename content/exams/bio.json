@@ -537,39 +537,187 @@
       ]
     },
     {
-      "title": "Two maps of a mountain meadow",
+      "title": "Presence and counts on the same map",
+      "targets": [
+        "indicator",
+        "binomial",
+        "proportion",
+        "counts"
+      ],
+      "task": "Four independent plots each have occupancy probability one quarter for one plant. Find the mean and variance of the occupied share and the probability of at least two occupied plots. Separately, a Poisson model for trees predicts mean two per plot with probability $0.135$ of zero to three decimal places. Compare the predicted chance of one tree with the chance of one or more. An archive shows mean two but variance eight. Evaluate the variance assumption.",
+      "checks": [
+        "Each indicator has mean $1/4$ and variance $3/16$. Their average retains mean $1/4$ with variance $3/64$.",
+        "All empty has probability $81/256$. Exactly one has chance $4(1/4)(3/4)^3=108/256$. At least two therefore has probability $67/256$.",
+        "Exactly one tree has probability about $2(0.135)=0.270$. One or more has probability about $1-0.135=0.865$. The latter includes larger counts.",
+        "The variance ratio is $8/2=4$. The observed spread warrants questioning a common Poisson rate and considering shared conditions. Sampling variation prevents a conclusive diagnosis from this ratio alone."
+      ]
+    },
+    {
+      "title": "An interval narrower than a practical margin",
+      "targets": [
+        "normal",
+        "averages",
+        "confidence",
+        "student",
+        "importance"
+      ],
+      "task": "Twenty-five independent plot changes from a normal population have mean four and sample standard deviation ten points. For a 95 percent interval use multiplier 2.06 with 24 degrees of freedom. Compare a model that instead knows the population standard deviation is ten and uses 1.96. Does either interval place every plausible gain above two points? Explain the coverage interpretation.",
+      "checks": [
+        "The estimated standard error is $10/5=2$. With unknown population spread use the t interval $4\\pm4.12$, from $-0.12$ to $8.12$.",
+        "Knowing population spread gives a normally distributed sample mean with standard error two. The interval $4\\pm3.92$ runs from $0.08$ to $7.92$. Both include gains of two or less.",
+        "The latter interval excludes zero but includes values below the practical threshold. Under their respective assumptions each procedure covers the fixed population mean in 95 percent of repetitions."
+      ]
+    },
+    {
+      "title": "When the most extreme arrangement still falls short",
+      "targets": [
+        "null",
+        "permutation",
+        "tails",
+        "probability-value",
+        "error-rates",
+        "power",
+        "multiplicity"
+      ],
+      "task": "Four plot scores are $0,1,3,6$. Under a null every choice of two to receive label A is equally likely. The observed A group contains three and six. Calculate the exact upper and two-sided absolute p-values for A mean minus remaining mean. A rule rejects only at the largest positive difference. Find its Type I error probability and its power against a model assigning this arrangement probability $0.60$. Can any upper-tail result meet a Bonferroni threshold for three tests at family level $0.15$?",
+      "checks": [
+        "The six possible A totals are $1,3,6,4,7,9$. Subtracting the other mean gives A total minus five, so the discrepancies are $-4,-2,1,-1,2,4$.",
+        "The upper inclusive probability is $1/6$ and the two-sided probability is $2/6$. The rejection rule makes a Type I error with probability $1/6$.",
+        "The specified alternative gives power $0.60$ and Type II error probability $0.40$. A family level of $0.15$ gives cutoff $0.05$, below the minimum possible inclusive p-value of $1/6$."
+      ]
+    },
+    {
+      "title": "Same squares, different comparisons",
+      "targets": [
+        "paired-test",
+        "independent-test",
+        "tables",
+        "goodness"
+      ],
+      "task": "Sixteen revisited plots have normal independent changes averaging four with sample standard deviation eight. Separate groups of sixteen independent plots per date instead give means twenty and 24, each with sample standard deviation eight. Compare signed test statistics for zero change, later minus earlier. In a separate independent table with two habitats, presence and absence counts are $(30,10)$ and $(10,30)$. Find the Pearson statistic for independence and its degrees of freedom.",
+      "checks": [
+        "The paired changes supply sixteen independent observations. Standard error is two and the paired statistic is $4/2=2$.",
+        "For separate groups the variance estimate is $64/16+64/16=8$. Welch’s statistic is $4/\\sqrt{8}=\\sqrt{2}$. The standard deviation of changes and the spread of single-date values answer different questions.",
+        "Both row totals are forty and both column totals forty out of eighty. Each expected cell is twenty. Each contributes $100/20=5$, for a total of twenty with $(2-1)(2-1)=1$ degree of freedom."
+      ]
+    },
+    {
+      "title": "A line through three points",
+      "targets": [
+        "coordinates",
+        "correlation",
+        "line",
+        "fit",
+        "residuals",
+        "decomposition",
+        "influence",
+        "assumptions"
+      ],
+      "task": "Plot pairs are $(0,1),(1,4),(2,4)$. Derive the least-squares line with intercept from centred products. Find the residuals, correlation and explained fraction. Verify both least-squares sum checks. How far does the fitted response at the first plot move if that observation alone rises by six? Does the arithmetic establish independent normal errors?",
+      "checks": [
+        "Means are one and three. The sums are $S_{xx}=2$, $S_{xy}=3$, $S_{yy}=6$. The slope is $1.5$ and intercept $3-1.5=1.5$. Correlation is $3/\\sqrt{12}$.",
+        "Predictions $1.5,3,4.5$ yield residuals $-0.5,1,-0.5$. Both the residual sum and the centred predictor product sum are zero. Residual squared sum is $1.5$, leaving $R^2=1-1.5/6=0.75$.",
+        "Leverage at zero is $1/3+1/2=5/6$. The fitted response there rises by five. The two exact residual constraints come from fitting and cannot establish independence or the error distribution."
+      ]
+    },
+    {
+      "title": "Forecasts for unfamiliar ground",
+      "targets": [
+        "slope-error",
+        "interval-line",
+        "prediction",
+        "validation"
+      ],
+      "task": "A simple line with intercept uses eighteen independent plots with normal errors of equal variance. The residual sum of squares is 64 and $S_{xx}=64$. Find the slope standard error and compare estimated variances for the fitted mean and a new response at the mean predictor. Two separate held-out valleys contain three and five plots, with mean squared prediction errors one and nine. Give the error per plot and explain why assigning rows at random might answer a different question.",
+      "checks": [
+        "Fitting the slope and intercept leaves sixteen degrees of freedom. Estimated error variance is $64/16=4$. The slope standard error is $2/\\sqrt{64}=0.25$.",
+        "At the mean predictor the distance term vanishes. The fitted mean has estimated variance $4/18=2/9$. An independent new response contributes another four, giving $38/9$.",
+        "Pooling gives $[3(1)+5(9)]/8=6$. Holding out valleys asks about transfer across valleys. A split by rows could give a model access to records sharing the new plot’s local conditions."
+      ]
+    },
+    {
+      "title": "Variation across three habitats",
+      "targets": [
+        "indicator-line",
+        "contrasts",
+        "interactions",
+        "variation",
+        "anova"
+      ],
+      "task": "Three independent groups of four plots have means ten, fourteen and eighteen and sample variances four each. Assume independent normal errors with equal variance. Compute the contrast of the first mean minus the average of the others and the one-way F statistic. In a separate model the second habitat exceeds the first by four at score zero and six at score four. Write the two terms added to the first line using indicator $H$ for the second habitat and score $x$.",
+      "checks": [
+        "The contrast is $10-(14+18)/2=-6$. It assigns weights one, negative one half and negative one half, summing to zero.",
+        "The grand mean is fourteen. Between-group sum of squares is $4(16+0+16)=128$. Within groups the sum is $3(3)(4)=36$. The mean squares are $128/2=64$ and $36/9=4$, yielding $F=16$.",
+        "The gap starts at four and increases by $2/4=0.5$ per score. Add $4H+0.5xH$. A shift alone cannot fit both gaps."
+      ]
+    },
+    {
+      "title": "The missing part of the map",
+      "targets": [
+        "scale",
+        "adjustment",
+        "selection-bias",
+        "synthesis"
+      ],
+      "task": "A small list contains counts zero and sixteen. Compare the raw mean and the squared mean of the roots. Separately, cover gains in two habitats on mapped ground are eight and two points. They occupy equal mapped areas, although four fifths of reports come from the first habitat. Reports represent their respective mapped habitats. Only three quarters of the whole valley is mapped. Find the omitted-area change needed for a valley gain of four points. Would the claim of at least four survive omitted changes from zero to three?",
+      "checks": [
+        "The raw mean is eight. Roots zero and four average two. Squaring gives four. The complete-list root variance is four, accounting for the difference.",
+        "The crude report mean gives $0.8(8)+0.2(2)=6.8$. Equal habitat weights give five points on mapped ground. Correcting habitat shares still leaves the omitted area unrepresented.",
+        "Solve $0.75(5)+0.25b=4$ to find $b=1$. The proposed changes give valley gains from $3.75$ to $4.5$, crossing the threshold. A gain of at least four depends on which omitted change holds."
+      ]
+    },
+    {
+      "title": "Neighbourhoods and repeated dates",
+      "targets": [
+        "dependence",
+        "repeated",
+        "alternatives"
+      ],
+      "task": "Nine neighbouring plots have individual variance sixteen and common pair covariance four. Find the effective sample size for their average. Separately, a plot has readings ten, fourteen and twenty on equally spaced dates with a constant offset and independent errors of variance two. Calculate its second difference and variance. A regional comparison shows gains of ten in a focal region and seven elsewhere. What assumption gives an extra gain of three? Give another explanation with no extra gain.",
+      "checks": [
+        "The variance of the mean is $[16+8(4)]/9=16/3$. Three independent plots of variance sixteen give the same precision.",
+        "Subtract the first change four from the second change six to obtain two. Coefficients one, negative two and one cancel the offset. The variance is $2(1+4+1)=12$.",
+        "Parallel trends assigns background change seven to the focal region, leaving three points. A separate local change in rainfall might give the focal region background ten instead, leaving zero. The observed gains alone cannot identify the counterfactual."
+      ]
+    },
+    {
+      "title": "Can a map predict another valley?",
       "targets": [
         "weighting",
-        "totals",
         "changes",
-        "missing",
-        "design",
-        "expectation",
-        "variance",
-        "bias",
-        "uncertainty",
-        "strata",
-        "stratum-error",
         "paired-plots",
-        "pair-spread"
+        "strata",
+        "confidence",
+        "paired-test",
+        "importance",
+        "line",
+        "fit",
+        "assumptions",
+        "interval-line",
+        "prediction",
+        "validation",
+        "interactions",
+        "adjustment",
+        "dependence",
+        "synthesis"
       ],
-      "task": "A meadow map contains equally sized tiles. The western slope occupies a quarter of the area and the eastern slope the rest. Cover means the percentage of each tile under foliage. Treat each part as a separate report from this landscape.",
+      "task": "A fictional valley has equal-area tiles. Sheltered ground occupies one fifth of the valley and exposed ground the rest. Cover is a percentage of ground. Four reports make claims about cover. Examine each on its own assumptions.",
       "parts": [
         {
-          "prompt": "Two independent samples give western and eastern means of 60 and 20 percent. Their standard errors are four and two percentage points. The report gives both slopes equal weight. Find its discrepancy from the area estimate and the variance of the area estimate.",
-          "solution": "Equal weights give 40 percent. Weights of $1/4$ and $3/4$ give $15+15=30$ percent, so the report is ten points higher. Independence gives variance $(1/4)^2(4^2)+(3/4)^2(2^2)=3.25$ squared points. Using the weights only once would miss their effect on both factors of each square."
+          "prompt": "A sample with equal numbers from the two habitats has mean covers 70 percent in shelter and 30 percent in exposure. Defend a valley estimate and identify a source of bias it cannot remove. What if a second valley has the same habitat means but half its ground sheltered?",
+          "solution": "Assuming representative means within habitats, the first estimate is $0.2(70)+0.8(30)=38$ percent. Equal record weights would give 50 percent. Missing low-cover tiles within each habitat could inflate both means even with correct area weights. The second valley gives 50 percent. Its twelve-point excess can arise entirely from habitat shares."
         },
         {
-          "prompt": "In another year, a complete western map gives 40 percent cover. Two thirds of the eastern area has known mean 30 percent. Bound the whole meadow mean. Does this information establish an increase over an earlier complete map showing 32 percent?",
-          "solution": "The known area contributes $(1/4)40+(3/4)(2/3)30=25$ points. The missing quarter of the meadow can add zero to 25 points. Both endpoints, 25 and 50 percent, are possible. They lie on opposite sides of 32, so even the direction is uncertain."
+          "prompt": "Nine independent pairs from the first valley have mean change six percentage points and sample standard deviation nine points. Assume normally distributed changes and use a two-sided 95 percent critical value of 2.31. Give an interval and assess the claim that mean change exceeds five points.",
+          "solution": "The paired standard error is $9/3=3$ points. The interval is $6\\pm2.31(3)$, from $-0.93$ to $12.93$ points. It includes zero and five. This interval leaves both no mean change and changes larger than five compatible with the model. The observed mean alone cannot establish that the threshold was exceeded."
         },
         {
-          "prompt": "A separate strip has many complete repetitions of covers $0,0,60$. One of its first three tiles is chosen uniformly and the record then includes every third tile. Find the expected mean, its variance and the chance that the reported mean exceeds the true strip mean. Would more complete cycles remove the error?",
-          "solution": "Two starts give zero and one gives 60, so the expected mean is $60/3=20$ percent, also the strip mean. The variance is $[2(0-20)^2+(60-20)^2]/3=800$ squared points. Only the high start exceeds 20, with probability $1/3$. Additional cycles repeat the same positions and leave these probabilities unchanged."
+          "prompt": "An independent simple line model in exposed tiles uses a shade score $x$ from zero to ten. Eight records give mean score four, mean cover 30 percent, centred score sum of squares 40 and centred cross-product sum 80. The residual standard deviation is six points. Under independent normal errors with equal variance, use multiplier 2.45 to compare 95 percent intervals at score four for mean cover and a new tile.",
+          "solution": "The slope is $80/40=2$ points per score. The fitted line $30+2(x-4)$ gives 30 percent at four. The mean interval has half-width $2.45(6)/\\sqrt{8}$ points. The new-tile half-width is $2.45(6)\\sqrt{1+1/8}$ points. Both centre on 30. The second is exactly three times wider because a new tile also has its own residual variation."
         },
         {
-          "prompt": "Four independent tile pairs show earlier covers $10,20,30,40$ and later covers $14,24,32,46$ in corresponding order. Estimate mean change and its standard error. Explain what happens to each if the later list is read backwards.",
-          "solution": "The changes $4,4,2,6$ have mean four and sample variance $8/3$, giving standard error $\\sqrt{2/3}$ points. Reversing the second list gives $36,12,-6,-26$, still averaging four because both totals are fixed. The squared deviations now sum to $1024+64+100+900=2088$, giving standard error $\\sqrt{2088/12}=\\sqrt{174}$ points under that hypothetical pairing. The identifiers determine the valid pairing."
+          "prompt": "Within the observed score range, fitted cover is $22+2x$ in exposure and $32+x$ in shelter. Derive a single model with an indicator for shelter. A report credits all observed differences to shade and uses random rows from repeated tiles to claim accuracy in a distant valley. Challenge both conclusions and specify a stronger comparison.",
+          "solution": "With $H=1$ for shelter and zero otherwise, use $22+2x+10H-xH$. The shelter contrast $10-x$ falls from ten to zero across the range. Unmeasured terrain could affect shade and cover together. Repeated rows can share tile conditions across training and evaluation. Compare frozen predictions with independent valley records, keeping every row from a valley together and checking habitat-specific errors."
         }
       ]
     }
