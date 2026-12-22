@@ -100,7 +100,7 @@
       "ee-two-port"
     ],
     "source": "https://en.wikipedia.org/wiki/Operational_amplifier_applications",
-    "lesson": "Inverting means that an input rise produces an output fall. An inverting amplifier feeds the output back through resistor $R_f$ to the negative input of an operational amplifier. The positive input is grounded. With negligible input current, large open-loop gain and stable negative feedback, the negative input stays near zero while the output remains within its linear range. The input current $V_{\\rm in}/R_{\\rm in}$ then flows through the feedback resistor as $-V_{\\rm out}/R_f$. Equating these currents gives gain $-\\frac{R_f}{R_{\\mathrm{in}}}$, where $R_{\\mathrm{in}}$ is the input resistor. With $12\\,\\mathrm{k}\\Omega$ and $3\\,\\mathrm{k}\\Omega$ respectively, a $0.5\\,\\mathrm{V}$ input requests $-2\\,\\mathrm{V}$. A limit of $-1.5\\,\\mathrm{V}$ would invalidate the linear prediction.",
+    "lesson": "A circuit prediction needs a consistent operating region. For an inverting amplifier with grounded positive input, first use the linear gain $-R_f/R_{in}$. Check the requested output voltage and the current in every output branch. If a hard voltage limit binds, hold the output at that limit and solve the resistor currents again. With no input current the path through $R_{in}$ and $R_f$ then runs between two known voltages. The new negative input voltage must drive the output toward the assumed limit. A current violation needs a separate model of current limiting.",
     "cards": [
       [
         "What is the ideal closed-loop gain of an inverting amplifier with feedback resistance $R_f$ and input resistance $R_{\\mathrm{in}}$?",
@@ -119,8 +119,8 @@
         "The negative input can depart from zero volts."
       ]
     ],
-    "task": "An ideal inverting amplifier has $R_{\\mathrm{in}} = 8\\,\\mathrm{k}\\Omega$ and $R_f = 40\\,\\mathrm{k}\\Omega$. Its output clips at $\\pm 3\\,\\mathrm{V}$. The positive input is grounded. With $+0.84\\,\\mathrm{V}$ applied, find the output and negative input voltages.",
-    "solution": "The linear prediction is $-5 \\times 0.84 = -4.2\\,\\mathrm{V}$, so the output clips at $-3\\,\\mathrm{V}$. With zero input current the resistors carry $$\\frac{(0.84+3)\\,\\mathrm{V}}{48\\,\\mathrm{k}\\Omega}=80\\,\\mu\\mathrm{A}.$$ The negative input is $0.84 - 0.64 = +0.20\\,\\mathrm{V}$. Its positive sign agrees with negative saturation."
+    "task": "An ideal inverting amplifier has its positive input grounded, a 6 kΩ input resistor and 24 kΩ feedback. A 3 kΩ load returns to ground. It clips at ±3 V and can source or sink 1.3 mA. The input is +1.2 V. Determine the output voltage, negative input voltage and signed output current, positive leaving the amplifier. Check both limits.",
+    "solution": "The linear request is $-4(1.2)=-4.8$ V, so try −3 V. The input and feedback resistors then carry $(1.2+3)/(6+24)=0.14$ mA toward the output. The negative input is at $1.2-6(0.14)=0.36$ V. Its positive voltage relative to the grounded positive pin demands a negative output, supporting the lower limit. The load sends another 1 mA into the output. The signed current is −1.14 mA, within the sink limit. Voltage clipping is the only binding limit."
   },
   {
     "id": "ee-sampling",

@@ -276,10 +276,69 @@ class AssessmentRegressions(unittest.TestCase):
         example = practice("ee-analog", "mosfet")
         review = self.review["ee-analog:mosfet"]
         for item in (example, review):
-            self.assertIn("KV_o^2/2", item["task"])
-            self.assertIn(r"V_{DS}\ge V_o", item["task"])
+            self.assertIn("K V_{OV}^2/2", item["task"])
+            self.assertIn(r"V_{DS}\ge V_{OV}>0", item["task"])
         self.assertIn("independent supply", review["task"])
-        self.assertEqual(int(example["answers"][0]), (5 - 1) / (2 * 1**2 / 2))
-        overdrive = Fraction(review["answers"][0]) - 2
+        # Fixing K and the threshold leaves the positive overdrive as the only solution.
+        vg = Fraction(example["answers"][0])
+        overdrive = vg - Fraction(12, 10)
         self.assertGreater(overdrive, 0)
-        self.assertEqual(8 * overdrive ** 2 / 2, 1)
+        self.assertEqual(4 * overdrive ** 2 / 2, Fraction(1, 2))
+        source = 1
+        overdrive = 4 - source - 1
+        current = 2 * overdrive ** 2 / 2
+        resistance = Fraction(review["answers"][0])
+        self.assertEqual(9 - resistance * current - source, overdrive)
+        self.assertLess(9 - (resistance + Fraction(1, 10)) * current - source, overdrive)
+
+    def test_delayed_compartment_problem_needs_both_boundaries(self):
+        item = self.review["med-renal:fluids"]
+        self.assertIn("33 units, including 21 in plasma", item["task"])
+        self.assertIn("Seven units cross a capillary wall out of plasma", item["task"])
+        self.assertIn("Five units then cross tissue cell membranes", item["task"])
+        expected = 33 - 21 + 7 - 5
+        self.assertEqual(int(item["answers"][0]), expected)
+        self.assertNotIn(expected, [33 - 21 + 7, 33 - 21 - 5, 33 - 5])
+
+    def test_group_fibers_are_equal_sized_and_the_image_is_a_subgroup(self):
+        item = self.review["math-symmetry:kernels"]
+        target, empty = map(int, re.search(
+            r"target has \$(\d+)\$ elements, exactly \$(\d+)\$ with empty fibers",
+            item["task"]).groups())
+        self.assertIn("kernel of size six", item["task"])
+        image = target - empty
+        # The old problem's 7 reached elements in a group of order 10 are impossible.
+        self.assertNotEqual(10 % 7, 0)
+        self.assertEqual(target % image, 0)
+        self.assertEqual(int(item["answers"][0]), image * 6)
+        # Construct a witness between additive cyclic groups.
+        counts = [0] * target
+        for k in range(image * 6):
+            counts[k * (target // image) % target] += 1
+        self.assertEqual(counts.count(0), empty)
+        self.assertEqual(counts.count(6), image)
+
+    def test_abstract_algebra_prompts_fix_composition_and_dihedral_conventions(self):
+        item = practice("math-symmetry", "maps")
+        self.assertEqual(item["task"].count(r"\circ"), 2)
+        f = lambda n: 3 * n - 1
+        g = lambda n: n + 4
+        self.assertEqual([str(f(g(2)) - g(f(2)))], item["answers"])
+        self.assertNotEqual(f(2) * g(2) - g(2) * f(2), int(item["answers"][0]))
+        for name in ("products", "conjugation"):
+            self.assertIn("right to left", practice("math-symmetry", name)["task"])
+        item = self.review["math-symmetry:quotient-product"]
+        self.assertIn("order $12$", item["task"])
+        # In a four-step rotation quotient every reflection and two rotations square to 1.
+        self.assertEqual(int(item["answers"][0]), sum(
+            (k + sign * k) % 4 == 0 for k in range(4) for sign in (-1, 1)))
+
+    def test_equal_fractions_do_not_fail_a_probability_or_ratio(self):
+        # Exercise 50/200 and 0.25 represent the same site occupancy.
+        for item, fraction in [
+            (self.review["materials-cells:holes"], Fraction(50, 200)),
+            (practice("physics-cosmology", "rotation"), 3 * Fraction(80, 100) ** 2),
+            (practice("data-logit", "loss"), Fraction(3, 4) * Fraction(4, 5)),
+        ]:
+            self.assertIn(str(fraction), item["answers"])
+            self.assertIn(str(float(fraction)), item["answers"])

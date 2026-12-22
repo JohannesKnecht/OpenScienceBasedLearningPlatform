@@ -384,5 +384,309 @@
         }
       ]
     }
+  ],
+  "med-renal": [
+    {
+      "title": "Tracing a transfer through two boundaries",
+      "targets": [
+        "kidney",
+        "fluids",
+        "balance",
+        "organ",
+        "regions",
+        "nephron",
+        "vessels",
+        "epithelium"
+      ],
+      "task": "A model follows one minute at a steady glomerular filter. Blood brings 64 units of a conserved solute into the glomerulus and 49 stay in blood as it leaves the glomerulus. Eight filtered units return from lumen to tissue through cells and three between cells. Two of these eleven remain stored in interstitial fluid. The rest enter nearby capillaries. No other transfers or storage changes occur. Trace both routes to the renal vein or ureter and balance the kidney.",
+      "checks": [
+        "Blood reaches the glomerulus through the afferent arteriole. The efferent arteriole carries away 49 units, leaving $64-49=15$ in Bowman’s space. The vascular route continues through a second capillary network toward the renal vein.",
+        "Tubular fluid follows proximal tubule, loop, distal tubule and connecting segment into a collecting duct. Through-cell return crosses apical then basolateral membranes. The other route passes between neighbouring cells.",
+        "After $8+3=11$ leave the tubule, four units remain for urine. They pass a papilla, minor and major calyces, renal pelvis and ureter. This calculation assumes no net accumulation along those passages.",
+        "Only $11-2=9$ return to plasma in this minute. Venous blood carries $49+9=58$. The two outer exits account for $58+4=62$, and two more remain in tissue, closing the balance of 64."
+      ]
+    },
+    {
+      "title": "Two contributing filters",
+      "targets": [
+        "pressure",
+        "barrier",
+        "net-pressure",
+        "coefficient",
+        "fraction",
+        "filtration",
+        "concentration-rise"
+      ],
+      "task": "Two parallel capillary regions together receive $200$ mL/min of blood with haematocrit $0.25$. Neglect other cells. Both have capillary pressure $46$, capsular pressure $12$ and negligible filtrate oncotic pressure. Effective plasma oncotic pressures are $22$ and $28$ for the regions. All pressures are in mmHg. Their filtration coefficients are respectively one and two mL/min per mmHg. Find total filtration and its fraction of incoming plasma flow. A fully retained protein arrives at $21$ mass units/mL. Find its concentration in the combined outgoing plasma. Contrast with a solute at two units/mL with sieving coefficient $0.5$ in both regions. Assume steady flow, uniform effective pressures and no other exchanges.",
+      "checks": [
+        "The outward hydrostatic drive is $46-12=34$ mmHg. The two net pressures are $34-22=12$ and $34-28=6$. Multiplying by the respective coefficients gives two equal contributions of twelve mL/min.",
+        "Total filtration is $24$ mL/min. Plasma flow is $200(0.75)=150$ mL/min, giving filtration fraction $24/150=0.16$.",
+        "Retained protein leaves in $150-24=126$ mL/min at the same mass rate of $21(150)=3150$ units/min. Its outgoing concentration is $3150/126=25$ units/mL.",
+        "The partially passing solute enters new filtrate at one unit/mL. Its load is $24$ units/min, leaving $2(150)-24=276$ units/min in the efferent plasma. Its outgoing concentration is $276/126$ units/mL. This rise is smaller in proportion than for the retained protein."
+      ]
+    },
+    {
+      "title": "A stream divides and rejoins",
+      "targets": [
+        "amounts",
+        "balance",
+        "continuity",
+        "pressure",
+        "output"
+      ],
+      "task": "A model fluid stream carrying $6$ mg/mL divides into two parallel branches. Both have the same pressure drop of twelve units. Resistances are two and four pressure units per mL/min. The split preserves concentration. After the resistive sections, the higher-flow branch loses $2$ mL/min of water with all solute retained. The other loses $6$ mg/min of solute without water loss. The outlets mix completely. Assume steady flows and fixed liquid density. Determine the mixed concentration and the mass delivered over seven minutes.",
+      "checks": [
+        "Branch flows from $Q=\\Delta P/R$ are six and three mL/min. They initially carry $36$ and $18$ mg/min. Together these match $9(6)=54$ mg/min entering.",
+        "The first branch leaves four mL/min carrying $36$ mg/min. The second leaves three mL/min carrying $12$ mg/min. Their concentrations are respectively nine and four mg/mL.",
+        "Together the branches deliver $48$ mg/min in seven mL/min. The mixed concentration is $48/7$ mg/mL. Weighting concentrations by outlet flows gives the same answer.",
+        "Seven minutes deliver $7(48)=336$ mg. Independently, incoming mass $7(54)=378$ mg minus removed mass $7(6)=42$ mg gives 336 mg."
+      ]
+    },
+    {
+      "title": "A hidden exchange between segments",
+      "targets": [
+        "exchange",
+        "net-return",
+        "output",
+        "fractional",
+        "sequential",
+        "clearance",
+        "comparisons"
+      ],
+      "task": "A conserved solute enters new filtrate at $40$ units/min. Two steady segments each reabsorb half their own incoming load. A single additional source of tubular secretion lies either between the segments or immediately after the second. Urine contains six units/mL at three mL/min and incoming plasma contains two units/mL. Find the secretion rate required at each proposed location. Compare the net return, fractional excretion and clearance. Can these three observations identify the location?",
+      "checks": [
+        "Urinary output is $6(3)=18$ units/min. Without secretion, successive halves would leave $40(0.5)(0.5)=10$. The difference is eight units/min.",
+        "After the second segment secretion of eight works directly. Between segments the second removes half the added material, so secretion must be sixteen. In that case the second segment receives 36 and returns eighteen.",
+        "Gross returns are 30 in the late case and 38 in the early case. Subtracting the corresponding secretion rates gives the same net return of $40-18=22$ units/min.",
+        "Both cases give fractional excretion $18/40=0.45$ and clearance $18/2=9$ mL/min. The clearance for zero net transfer would be $40/2=20$ mL/min. None of these comparisons localizes secretion."
+      ]
+    },
+    {
+      "title": "Reconciling the two sides of the kidney",
+      "targets": [
+        "filtration",
+        "output",
+        "clearance",
+        "comparisons",
+        "extraction"
+      ],
+      "task": "A steady model receives $120$ mL/min of plasma carrying three mg/mL of a solute. Venous plasma leaves at $116$ mL/min carrying $2.5$ mg/mL. The remaining water leaves as urine. The substance travels only in plasma and urine, with no production, destruction or accumulation. GFR is $30$ mL/min and sieving coefficient $0.6$. Find urine concentration, clearance, extraction fraction and the direction of net tubular transfer.",
+      "checks": [
+        "Plasma brings $120(3)=360$ mg/min and removes $116(2.5)=290$ mg/min. The urinary loss is seventy mg/min. Urine flow is four mL/min, giving $70/4=17.5$ mg/mL.",
+        "Clearance is $70/3$ mL/min. Extraction fraction is $70/360=7/36$. Multiplying that fraction by plasma flow again gives $70/3$ mL/min.",
+        "Filtered load is $30(0.6)(3)=54$ mg/min. Excretion exceeds this by sixteen mg/min, requiring net secretion. Clearance is below GFR but above the zero-transfer reference $0.6(30)=18$ mL/min."
+      ]
+    },
+    {
+      "title": "When total particles are misleading",
+      "targets": [
+        "particles",
+        "pools",
+        "osmolarity",
+        "osmosis",
+        "pressure-balance",
+        "tonicity",
+        "integration"
+      ],
+      "task": "Two ideal dilute water pools A and B have initial volumes two and three litres. A contains sixty mmol of an intact trapped substance. B contains thirty mmol of a trapped salt dissociating fully into two ions. Another thirty mmol of a neutral permeating solute start entirely in B. Water and the neutral solute can cross passively, solute volumes are negligible and hydrostatic pressures stay equal. Compare initial total osmolarities, predict the final volumes and total osmolarities, and explain what a maintained pressure difference would change.",
+      "checks": [
+        "A has $60/2=30$ mOsm/L. B has $(2(30)+30)/3=30$ mOsm/L. The identical totals include different numbers of permeating particles.",
+        "Each pool holds sixty trapped mOsm. At equilibrium the permeating solute has equal concentration on both sides, so the trapped concentrations must also agree. Each pool receives half the total water, or $2.5$ L. Half a litre moves from B to A overall.",
+        "The neutral solute reaches $30/5=6$ mOsm/L throughout. Trapped concentration is $60/2.5=24$ mOsm/L, bringing the final total to thirty on each side.",
+        "A pressure difference can oppose an osmotic drive. If final pressure were higher on A, it would require a higher trapped concentration on A for equilibrium, hence less than half the water there for equal trapped amounts."
+      ]
+    },
+    {
+      "title": "Tracing a coupled carrier through an epithelium",
+      "targets": [
+        "diffusion",
+        "carriers",
+        "gradients",
+        "pumps",
+        "coupled",
+        "polarity"
+      ],
+      "task": "An ideal apical carrier takes one neutral sugar into a cell with two sodium ions. The energy changes are $+5$ per sugar and $-3$ per sodium ion. The one-way carrier rate is $60C/(4+C)$ cycles per interval at lumen sugar concentration $C$. At $C=8$, sugar exits the cell to tissue by simple diffusion through a basolateral area of five with permeability two. Sugar concentration inside the cell exceeds that in tissue by four. Sodium leaves only through a pump moving three sodium ions out per ATP. All quantities use compatible model units. Check whether sugar can be steady and whether a pump limited to 24 cycles per interval can keep sodium steady. Suggest a feasible upper bound on sustained sugar uptake.",
+      "checks": [
+        "Each apical cycle costs $5-2(3)=-1$ energy units overall. The inward sodium gradient makes the coupled direction favourable despite the positive sugar cost.",
+        "Apical sugar entry is $60(8)/(4+8)=40$ per interval. Basolateral flux is $2(4)=8$ per area, so tissue exit is $5(8)=40$. These rates alone balance the intracellular sugar store.",
+        "Sodium enters at eighty units per interval. The pump can export at most $24(3)=72$. Sodium must accumulate at a rate of at least eight under those conditions, so the assumed gradient may change.",
+        "At most $72/2=36$ coupled cycles per interval can be supplied by this pump in a steady state. Sustaining 36 also requires a change in sugar exit to 36, for instance by a cell-to-tissue concentration excess of $36/(5\\cdot2)=3.6$."
+      ]
+    },
+    {
+      "title": "Reconstructing a loop from concentration changes",
+      "targets": [
+        "proximal",
+        "water-link",
+        "descending",
+        "ascending",
+        "separation",
+        "distal",
+        "collecting"
+      ],
+      "task": "A model proximal inlet carries twelve water units and 360 particle units per time. It returns equal fractions of water and particles, leaving four water units per time to enter a loop. The descending limb loses only water and reaches a particle concentration of sixty at the turn. The ascending limb loses only particles and leaves at concentration twenty. An early distal segment removes six sodium chloride pairs per time, each contributing two particles, with no water loss. The collecting duct exchanges only water and reaches concentration 56. Trace the rates and show which change most strongly dilutes the stream. Ignore solute volume.",
+      "checks": [
+        "The proximal inlet concentration is thirty. One third of the water and one third of the particles remain, giving four water units and 120 particles per time. Proximal return preserves the original concentration.",
+        "Descent ends at $120/60=2$ water units, so two have left. At the same water rate the ascending limb ends with $2(20)=40$ particles per time. It removes eighty while concentration falls from sixty to twenty.",
+        "The distal carrier removes twelve more particles, leaving 28 in two water units. Concentration falls from twenty to fourteen. The ascending step therefore has the larger absolute and fractional diluting effect.",
+        "The collecting duct outlet flow is $28/56=0.5$. Total water returned is $8+2+1.5=11.5$, leaving the predicted half unit. Particle losses are $240+80+12=332$, leaving the observed 28."
+      ]
+    },
+    {
+      "title": "Separating a local gradient from circulating material",
+      "targets": [
+        "multiplier",
+        "exchange-vessels",
+        "recycling"
+      ],
+      "task": "Shallow and deep tissue concentrations are 28 and 56 particle units per volume. Adjacent ascending fluid is at eighteen and forty. In an independent steady balance for one marked solute in the region, fresh supply to a tubular passage is twelve units per time. Half of every passage returns internally to its entrance. Of the flow that escapes recycling, eight units per time leave by urine and the rest by the vasa recta. Blood takes up 31 marked units per time on one limb of its path. Compare transverse and axial concentration differences. Find the gross tubular passage and the release from blood back to tissue needed for balance. Explain why these amounts alone do not measure gradient formation.",
+      "checks": [
+        "Transverse tissue excesses are $28-18=10$ and $56-40=16$. The axial tissue rise is 28. The ascending fluid rises by 22 from the shallow to the deep site. This spatial comparison is opposite to the direction of ascending flow.",
+        "With half returning, one half of gross passage must equal twelve. Gross passage is 24, including twelve internal returns. Fresh supply equals the combined external loss.",
+        "The vessels must remove $12-8=4$ units per time net. They must therefore return $31-4=27$ to tissue. The large internal exchanges cancel in the outer balance.",
+        "The loop separates salt and water and can maintain a depth gradient by repeated local transfers. Countercurrent vascular exchange can limit washout. Tracking one solute alone leaves the water distribution and the effects of other particles on the concentration profile unknown."
+      ]
+    },
+    {
+      "title": "Saving water under a fixed concentration limit",
+      "targets": [
+        "sensing",
+        "vasopressin",
+        "thirst",
+        "water-budget",
+        "collecting",
+        "concentration-limit"
+      ],
+      "task": "An ideal mixed water pool initially has twenty water units and effective concentration thirty. Before regulation, pure water loss leaves fifteen units and no particle change. An ideal passive sensor cell initially equilibrated with the starting pool then equilibrates with a large exterior at this new concentration with conserved trapped particles, equal hydrostatic pressure and negligible solute volume. Next interval, water entry including a thirst-related gain is six units and four water units leave by routes other than urine. The urinary particle load must be 168 units, with concentration ceiling 56. Find the sensor cell’s final to initial volume ratio and the best attainable water balance in the next interval. Trace a signal connecting the two and give a reason the best balance may fail to occur.",
+      "checks": [
+        "The mixed pool retains $20(30)=600$ effective particles and reaches concentration $600/15=40$. A sensor previously equilibrated at thirty reaches a volume ratio of $30/40=0.75$ after passive equilibration.",
+        "Shrinkage can increase osmoreceptor signalling. Hypothalamic nerve cells can increase release of vasopressin into blood at the posterior pituitary. This can increase apical aquaporin-2 in collecting duct principal cells.",
+        "The minimum urinary water volume is $168/56=3$. The best water balance is $6-4-3=-1$ unit. The extra water associated with thirst is already included in entry.",
+        "A weak medullary gradient or insufficient time for water movement can leave the duct below its concentration ceiling. At an actual concentration of 42 the same particle load would require four water units and the balance would be minus two."
+      ]
+    },
+    {
+      "title": "Signals and limits in a late tubule",
+      "targets": [
+        "filling",
+        "renin",
+        "angiotensin",
+        "aldosterone",
+        "natriuresis",
+        "principal"
+      ],
+      "task": "A model has reduced effective arterial filling, reduced afferent pressure and increased renal sympathetic input. Trace the expected direction of renin, angiotensin II and aldosterone signals if other inputs are fixed. A late segment receives ninety sodium units per interval. Apical entry capacity increases from 48 to 81. A pump can complete 22 cycles, each exporting three sodium units and importing two potassium units. The segment transfers sodium up to the smallest applicable limit, with no downstream exchange. After the change, thirty of the imported potassium units return to tissue, the rest move to the lumen and cell stores are steady. Calculate the urinary sodium change and net potassium addition to the lumen. Contrast the expected effect of increased atrial stretch.",
+      "checks": [
+        "Reduced pressure and increased sympathetic input can both stimulate juxtaglomerular renin release. With adequate substrates, more angiotensin I can be converted to angiotensin II by ACE. This can increase aldosterone release from the adrenal cortex.",
+        "More sodium channels can increase apical capacity. Pump capacity is $22(3)=66$ sodium units. Initially 48 are returned, leaving 42. Later 66 are returned, leaving 24. Urinary sodium therefore falls by eighteen units.",
+        "The pump imports $22(2)=44$ potassium units. With thirty returned to tissue and no other potassium paths, fourteen enter the lumen. Counting all 44 as secretion would ignore the tissue-side return.",
+        "Greater atrial stretch can promote ANP release, favouring natriuresis and opposing renin and aldosterone release. Without a new relation between hormone levels and transport capacities, the size of that response remains uncertain."
+      ]
+    },
+    {
+      "title": "Reconciling an electrolyte balance",
+      "targets": [
+        "sodium-balance",
+        "potassium",
+        "exchange-balance"
+      ],
+      "task": "A model extracellular pool initially contains 120 sodium units, twelve potassium units and 132 chloride units in six volume units. It absorbs twenty sodium chloride pairs and loses six sodium chloride pairs and four potassium chloride pairs in urine. Cells then release two potassium chloride pairs to the pool. Chloride, sodium and potassium are monovalent and fully dissociated. No other ion transfers occur. The final extracellular volume is seven units. Find each ion amount, check charge and compare the extracellular and whole-body potassium changes. Can sodium concentration fall while the body retains sodium?",
+      "checks": [
+        "The final sodium amount is $120+20-6=134$. Potassium is $12-4+2=10$. Chloride is $132+20-6-4+2=144$.",
+        "Positive charge units are $134+10=144$, matching the negative units from chloride. The 288 independent ions are twice the number of positive charges here because every ion is monovalent.",
+        "The extracellular potassium change is minus two. The body change is minus four since release from cells changes distribution alone. A two-unit fall in the cell store closes the combined balance.",
+        "The body gains fourteen sodium units. Extracellular sodium concentration falls from $120/6=20$ to $134/7$, below twenty, because volume grows by a larger fraction than the sodium amount."
+      ]
+    },
+    {
+      "title": "Two local responses to a pressure change",
+      "targets": [
+        "vascular-control",
+        "sensing-salt",
+        "local-feedback",
+        "stability"
+      ],
+      "task": "A model vessel and a fixed resistance of two are in series with no side flow. The vessel initially has resistance four. The pressure difference rises from 36 to 48 model units. Find the resistance required for constant flow and identify a local response to wall stretch. In a separate model of the same disturbance the macula densa receives 54 salt units in six volume units per interval, previously forty in five. The sensor signal increases with concentration. Trace the local response. Finally model the signed filtration error by subtracting $1.25$ times the current error on each update. From an initial error of eight with no further disturbance, predict two updates and justify stability.",
+      "checks": [
+        "Initial flow is $36/(4+2)=6$. Keeping six at a pressure difference of 48 requires total resistance eight and adjustable resistance six. Stretch of the afferent wall can trigger myogenic contraction.",
+        "The local salt concentration rises from $40/5=8$ to $54/6=9$. Greater macula densa uptake can signal afferent constriction. The increased drop before the filter tends to lower glomerular pressure and oppose a rise in filtration.",
+        "The correction gives an error multiplier of $1-1.25=-0.25$. The first two errors are minus two and $0.5$. The magnitude shrinks to one quarter at each step, so repeated updates approach zero.",
+        "The first calculation removes all flow error by assumption. Neither the concentration comparison nor the changing filtration error establishes exact flow restoration in the actual circulation. The two local pathways respond to different inputs."
+      ]
+    },
+    {
+      "title": "Following protons across several boundaries",
+      "targets": [
+        "acid",
+        "buffers",
+        "recovered",
+        "new-base",
+        "ventilation"
+      ],
+      "task": "A simplified kidney filters one hundred bicarbonate equivalents per interval and recovers 94 by complete recycling. No further bicarbonate transfers occur. A closed urinary buffer pair other than ammonium initially contains eight acid and 32 base units at the reference pH. At exit the acid form is twenty. Each conversion binds one proton and all of this change counts toward titratable acid. Urinary ammonium contributes fifteen equivalents. Find the acid loss and compare it with a body production of eighteen acid equivalents. Separately, a buffer equilibrium model doubles dissolved carbon dioxide and raises bicarbonate concentration by a factor $1.25$. If hydrogen ion activity tracks their ratio, which way does pH change?",
+      "checks": [
+        "Urinary bicarbonate is $100-94=6$ equivalents. The recycled hydrogen ions preserve 94 base equivalents and cannot be counted again as a urinary acid loss.",
+        "The acid form rises by twelve and the base form falls from 32 to twenty. Total buffer remains forty. The twelve proton equivalents bound supply the stated titratable acid contribution.",
+        "Net acid excretion is $15+12-6=21$. It exceeds production by three equivalents, so the body acid store falls by three if these are the only changes.",
+        "The activity factor in the separate comparison is $2/1.25=1.6$. Increased hydrogen ion activity means lower pH. The factor alone does not specify the absolute pH without a starting value."
+      ]
+    },
+    {
+      "title": "Which slow signal can account for the change?",
+      "targets": [
+        "oxygen",
+        "mineral",
+        "timescales",
+        "synthesis"
+      ],
+      "task": "A tissue receives eight blood volume units per time at oxygen content fifteen. Flow falls to six, with incoming content initially unchanged. After a delay of three time units the model changes incoming oxygen content to eighteen, keeping flow at six. Evaluate cumulative delivery over the first eight time units after the flow change and compare it with the original rate sustained for eight time units. Explain what EPO could contribute. Separately, in a calcium model circulating calcium stays constant, urinary loss is twelve, and calcium either enters from the gut or moves to or from bone. Give two different compatible calcium balances and identify an observation that would distinguish them. Account for the role of calcitriol.",
+      "checks": [
+        "Original delivery is $8(15)=120$ per time. Following the fall in flow, delivery is $6(15)=90$ for three time units and $6(18)=108$ for five. Cumulative delivery is $3(90)+5(108)=810$, below the reference $8(120)=960$ by 150.",
+        "Reduced local kidney oxygen availability can stimulate EPO production. EPO supports red cell development in marrow and may raise oxygen content after a delay. A later rise in content alone does not identify its cause.",
+        "Calcium absorption of twelve with no net bone exchange balances urinary loss. Absorption of seventeen with five deposited in bone also works. A known net change in bone calcium would distinguish the two models.",
+        "Calcitriol can increase the fraction absorbed from the gut. The unchanging circulating calcium store does not determine calcitriol production, since there is more than one compatible absorption rate."
+      ]
+    },
+    {
+      "title": "Can two kidneys give the same urine for different reasons?",
+      "targets": [
+        "fluids",
+        "fraction",
+        "filtration",
+        "sequential",
+        "exchange",
+        "net-return",
+        "output",
+        "clearance",
+        "extraction",
+        "proximal",
+        "water-link",
+        "collecting",
+        "concentration-limit",
+        "sensing",
+        "vasopressin",
+        "synthesis"
+      ],
+      "task": "Compare two steady ideal kidney models A and B. Each receives 120 volume units of whole blood per interval, with cells occupying one quarter. Plasma contains twelve particle units per volume of an uncharged, freely filtered solute. Only plasma and tubular fluid carry this solute. Treat it as the only dissolved particle in the tubular water model. Filtration fraction is one third. The proximal segment returns half its incoming solute and half its incoming water. Before the collecting duct another two thirds of the remaining solute is reabsorbed, with no secretion anywhere. Both kidneys excrete fluid at concentration twenty particle units per volume. The collecting duct exchanges only water. Assume all reabsorbed material returns to venous blood and the solute occupies negligible volume.",
+      "parts": [
+        {
+          "prompt": "Calculate incoming plasma supply, filtered volume, filtered particle load and the concentration and flow immediately after the proximal segment. Which feature explains that concentration?",
+          "solution": "Incoming plasma flow is $120(0.75)=90$ volume units per interval. Particle supply is $90(12)=1080$. Filtration passes thirty volume units carrying $30(12)=360$ particles. Proximal return leaves fifteen volume units and 180 particles. The original concentration of twelve is preserved because the same fraction of water and solute was returned."
+        },
+        {
+          "prompt": "Find the urinary particle rate, urine flow and clearance. Give an independent whole-organ check using venous plasma flow and concentration. How does the extraction fraction differ from fractional excretion?",
+          "solution": "One third of 180 particles remains, giving sixty lost per interval in $60/20=3$ volume units. Clearance is $60/12=5$ volume units per interval. Venous plasma leaves at $90-3=87$ and carries $1080-60=1020$ particles, for concentration $1020/87$. Recombining venous and urinary rates recovers both supplies. Extraction is $60/1080=1/18$ of plasma supply. Fractional excretion is $60/360=1/6$ of filtered load."
+        },
+        {
+          "prompt": "In A the collecting duct receives five water units per interval. In B it receives ten. Find water returned between the proximal outlet and the duct, the concentration entering each duct and the fraction of duct water returned. Could final urine alone determine duct water return?",
+          "solution": "The intermediate segments return ten water units in A and five in B. Both ducts receive sixty particles, at concentrations $60/5=12$ and $60/10=6$. Reaching the common flow of three requires returns of two and seven water units. The fractions are $2/5$ and $7/10$. Each model returns $30-3=27$ water units in total. The same final urine therefore fits different duct returns."
+        },
+        {
+          "prompt": "Both models allow an outlet concentration no higher than 24. A proposed change would reduce urine flow to two while preserving the urinary particle rate. Test feasibility. Explain how a rise in effective extracellular concentration can change the water pathway and give one limit on that response.",
+          "solution": "At the ceiling, minimum flow is $60/24=2.5$ volume units per interval. Flow of two would require concentration thirty and exceeds the model limit. Higher effective concentration can shrink osmoreceptors and stimulate vasopressin release. More apical aquaporin-2 in principal cells can aid water return. Limited medullary concentration or incomplete equilibration can still constrain how much water leaves the duct."
+        }
+      ]
+    }
   ]
 }

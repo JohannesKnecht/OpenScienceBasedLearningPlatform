@@ -303,54 +303,366 @@
   ],
   "ee-analog": [
     {
-      "title": "What the current tells you",
+      "title": "The recorder with two references",
+      "targets": [
+        "voltages",
+        "transfer",
+        "load-line",
+        "headroom"
+      ],
+      "task": "A 9 V rail feeds a sensor at node $v$ through 2 kΩ. Take $v$ and control $x$ in volts. The sensor draws $(0.75+0.25v+1.5x)$ mA to ground for $2.5\\le v\\le8$. A recorder draws no current. Its positive lead touches the node and its negative lead sits at +3 V. It accepts readings from −2 to +3.5 V. Derive the permitted control range and the largest symmetric excursion about zero. Which physical limit ends each side?",
+      "checks": [
+        "The supply delivers $(9-v)/2$ mA. Equating currents gives $0.75v=3.75-1.5x$, hence $v=5-2x$.",
+        "The reading is $v-3$. Its limits permit $1\\le v\\le6.5$. The sensor narrows this interval to $2.5\\le v\\le6.5$.",
+        "The gain is negative. At $x=-0.75$ V the recorder reaches +3.5 V. At $x=1.25$ V the sensor reaches 2.5 V.",
+        "The two one-sided input margins are 0.75 and 1.25 V. A symmetric input can reach ±0.75 V. At the positive crest the reading is still +0.5 V."
+      ]
+    },
+    {
+      "title": "A conducting strip in place of a resistor",
       "targets": [
         "carriers",
+        "bar",
+        "junction",
+        "intercept"
+      ],
+      "task": "A uniform strip is 4 mm long with area 0.20 mm². Electron and hole densities are each $5\\times10^{20}$ per cubic metre. Mobilities are 0.10 and 0.025 m²/(V s) respectively. Use $q=1.6\\times10^{-19}$ C and low fields. A 6 V source feeds a diode anode through the strip. Its cathode is held at 1.2 V. Use a constant forward drop of 0.6 V and zero reverse current. Predict the diode current, then halve both mobilities. What changes if the source is set to zero?",
+      "checks": [
+        "Compute $qn\\mu_n=8$ S/m and $qp\\mu_p=2$ S/m. The contributions add to 10 S/m. Opposite charge signs accompany opposite drift directions.",
+        "The area is $2\\times10^{-7}$ m². The strip resistance is $0.004/(10\\cdot2\\times10^{-7})=2000$ Ω.",
+        "With no current the anode would be at 6 V, enough to turn the diode on. The anode then sits at 1.8 V and the strip delivers $(6-1.8)/2=2.1$ mA.",
+        "Halving both mobilities halves the conductivity. At 4 kΩ the current is 1.05 mA. A zero supply leaves the diode reverse biased with zero strip drop, so the anode reads 0 V."
+      ]
+    },
+    {
+      "title": "Two sides of a current excursion",
+      "targets": [
+        "exponential",
         "diode"
       ],
-      "task": "A uniform semiconductor bar is $2$ mm long with area $0.50$ square millimetres. A voltage of $10$ mV across it drives $0.30$ mA. At this low field, electrons contribute $90$ siemens per metre. Infer the hole contribution. A forward diode carrying the same steady current has $n=1.5$ and $V_T=24$ mV. Would a further $0.10$ mA through both devices in series require more voltage across the bar or the diode? Use local slopes and assess the approximation.",
+      "task": "At a fixed temperature a forward diode carries 1.00 mA at 600 mV and $e$ mA at 625 mV. Treat the current as a pure exponential and take $V_T=25$ mV. Infer the ideality factor and incremental resistance at the lower reading. A current source then alternates between 0.75 and 1.25 mA. Does the straight line through the bias point with that slope predict both voltage changes to within 0.8 mV?",
       "checks": [
-        "The field is $0.010/0.002=5$ V/m and current density is $0.00030/(0.50\\times10^{-6})=600$ amperes per square metre. Conductivity is $120$ S/m. Holes supply $120-90=30$ S/m.",
-        "The bar resistance is $10/0.30=33.33$ ohms approximately. The diode has incremental resistance $36/0.30=120$ ohms. The extra current needs about $3.33$ mV across the bar and $12$ mV across the diode.",
-        "The diode estimate is one third of $nV_T$, so the slope may change appreciably. The exponential model instead gives $36\\ln(4/3)$ mV, about $10.36$ mV. The local estimate is high, but the diode still needs more voltage."
+        "An increase by the factor $e$ takes one voltage scale $nV_T$. The scale is 25 mV, so $n=1$.",
+        "At 1 mA, $r_d=25$ Ω. Multiplying by the two current changes predicts −6.25 and +6.25 mV.",
+        "The exponential gives $25\\ln(0.75)$ and $25\\ln(1.25)$ in mV. These are about −7.19 and +5.58 mV.",
+        "The errors have magnitudes 0.94 and 0.67 mV. Only the positive excursion passes. Equal current steps span different voltage intervals because the slope changes with current."
       ]
     },
     {
-      "title": "One resistor, two operating limits",
+      "title": "A reservoir with a guaranteed minimum",
       "targets": [
-        "bjt",
-        "mosfet"
+        "rectify",
+        "reservoir",
+        "breakdown"
       ],
-      "task": "A $5$ V supply feeds a $3$ kilohm resistor. Consider two alternative devices below that resistor. A bipolar stage holds $I_C=1$ mA and $V_T=25$ mV, with its emitter at signal ground and a $6$ kilohm load for changes only. A grounded-source NMOS has $K=4$ mA per square volt and overdrive $1$ V. Ignore device output conductance. Find the bipolar collector bias and small-signal gain. Can the NMOS sustain the assumed saturation current? Bound its allowable resistance.",
+      "task": "An ideal diode passes the positive half of a 60 Hz sine. Each peak restores a reservoir to 10 V. The reservoir feeds a 5 V reverse reference through 1 kΩ. A parallel load draws 3 mA. The reference needs at least 1 mA of its own to hold 5 V. Ignore other losses. Using a constant upper bound on discharge current over one complete period, certify the smaller acceptable capacitance among 68 and 100 μF. Explain exactly what this test can rule out.",
       "checks": [
-        "Only the $3$ kilohm resistor carries steady collector current, so the collector rests at $5-3=2$ V. The signal sees $3$ in parallel with $6$, or $2$ kilohms. Assuming forward active operation, $g_m=1/25=0.04$ S gives gain $-80$.",
-        "The NMOS saturation law predicts $2$ mA. Its resistor would need a $6$ V drop, leaving $V_{DS}=-1$ V. That violates $V_{DS}\\ge1$ V, so this proposed operating point fails.",
-        "To leave at least $1$ V across the device the resistor may drop at most $4$ V. At $2$ mA this means at most $2$ kilohms. At the endpoint the device just reaches the saturation boundary."
+        "Maintaining regulation takes at least $3+1=4$ mA through 1 kΩ. The minimum reservoir voltage is therefore 9 V.",
+        "While regulated the largest resistor current occurs at the peak and equals $(10-5)/1=5$ mA. Only one positive peak arrives per cycle, so allow $1/60$ s of discharge.",
+        "Before any first crossing of 9 V the charge loss is bounded by $0.005/60$ C. Keeping the loss of voltage within 1 V requires at least 83.33… μF under this test.",
+        "At 100 μF the drop is at most 0.833… V. The 68 μF bound allows 1.23 V. That bound alone leaves the smaller capacitor undecided because actual current falls as the reservoir discharges."
       ]
     },
     {
-      "title": "Approve a sensor gain setting",
+      "title": "A changed collector resistor",
+      "targets": [
+        "base-drive",
+        "switch",
+        "divider-bias"
+      ],
+      "task": "A 12 V supply feeds an NPN collector through $R_C$ and the emitter returns to ground through 1 kΩ. A divider presents 2.8 V in series with 10 kΩ to the base. Use $V_{BE}=0.7$ V, active current gain 100 and a saturated $V_{CE}=0.2$ V. Solve for $R_C=2$ kΩ. A second board has 6 kΩ. Reconsider the region and determine all three terminal currents there.",
+      "checks": [
+        "Take currents in mA and resistances in kΩ. In the active trial $I_E=101I_B$, giving $2.1=(10+101)I_B$. Thus $I_E=1.91$ mA and $I_C=1.89$ mA.",
+        "The base sits near 2.61 V. At 2 kΩ the collector sits near 8.22 V, above the base. At 6 kΩ the active prediction drops to about 0.65 V, even below the emitter.",
+        "In saturation let $u$ be emitter volts. Then $I_B=(2.1-u)/10$, $I_C=(11.8-u)/6$ and $I_E=u$. Adding currents yields $38u=65.3$.",
+        "At $u\\approx1.718$ V the base, collector and emitter carry about 0.0382, 1.680 and 1.718 mA. The collector to base current ratio is about 44, below 100. The base is 0.5 V above the collector."
+      ]
+    },
+    {
+      "title": "Three connections to the same signal",
       "targets": [
         "bjt",
+        "input-loading",
+        "emitter-feedback",
+        "follower"
+      ],
+      "task": "A source with 2.5 kΩ series resistance supplies a 10 mV peak change. Each NPN circuit has $I_C=1$ mA, $\\beta=100$ and $V_T=25$ mV. Assume ample voltage range, infinite transistor output resistance and bias networks that draw no signal current. Compare a common emitter with 2 kΩ effective collector load and a signal-grounded emitter, the same stage with 0.5 kΩ in the emitter, and an emitter follower with 2 kΩ effective emitter load. Predict each source gain. Accept only cases with $|v_{be}|\\le2$ mV, then choose the largest accepted output amplitude.",
+      "checks": [
+        "Here $g_m=40$ mS and $r_\\pi=2.5$ kΩ. With resistances in kΩ the total resistance seen by the source voltage is $D=2.5+2.5+101R_E$.",
+        "The common-emitter outputs have gain $-200/D$. The two values of $D$ are 5 and 55.5 kΩ, giving gains −40 and about −3.60.",
+        "For the follower $D=207$ kΩ and the output is at the emitter. Its gain is $202/207\\approx0.976$.",
+        "The base-emitter peak is $10(2.5/D)$ mV. The three peaks are 5, 0.450 and 0.121 mV. The second stage gives the largest accepted peak, about 36.0 mV."
+      ]
+    },
+    {
+      "title": "Two roots on a drain plot",
+      "targets": [
+        "mosfet",
+        "triode",
+        "gate-control",
+        "source-bias"
+      ],
+      "task": "An n-channel MOSFET has threshold 1 V and $K=2$ mA/V² in the convention $I_D=K V_{OV}^2/2$ in saturation. Keep the threshold fixed and ignore current changes with drain voltage in saturation. Connect its gate to 3 V and drain through 2 kΩ to 7 V. First ground the source. Find the operating point using the appropriate long-channel equation and account for every root. Insert 1 kΩ from source to ground. Recheck the region, then predict the incremental gate-to-drain gain.",
+      "checks": [
+        "With a grounded source the overdrive is 2 V. The 4 mA saturation trial requires a drain at −1 V. The triode trial in volts and mA has $(7-v)/2=4v-v^2$.",
+        "The roots are 1 and 3.5 V. Only 1 V lies between zero and the overdrive. At this voltage the drain current is 3 mA.",
+        "With the resistor let $x$ be overdrive in volts. In saturation the current in mA and the source voltage in volts both equal $x^2$. Thus $x=2-x^2$. Only the root 1 is positive. The drain sits at 5 V and the source at 1 V, verifying saturation.",
+        "Now $g_m=2$ mS. A rise in current lifts the source and reduces the gate-to-source change. The gain is $-g_mR_D/(1+g_mR_S)=-4/3$."
+      ]
+    },
+    {
+      "title": "A mixer that must absorb current",
+      "targets": [
+        "op-model",
+        "inverting",
+        "weighted",
+        "finite-gain",
+        "offset",
+        "drive"
+      ],
+      "task": "A stable op amp has its positive input grounded. The negative input receives +1.5 V through 10 kΩ, −2 V through 40 kΩ and output feedback through 20 kΩ. The output must stay within ±4 V and supply or absorb at most 2 mA. Choose the smallest safe load to ground among 1.0, 1.1 and 1.2 kΩ. Compare ideal and corrected output predictions using $v_o=350(e-v_-)$ with $|e|\\le2$ mV. Input currents vanish.",
+      "checks": [
+        "With an ideal virtual ground the requested output is $-2(1.5)-0.5(-2)=-2$ V. Current balance for arbitrary $v_-$ gives $v_o=3.5v_--2$ in volts.",
+        "Insert $v_-=e-v_o/350$. The corrected result is $v_o=(3.5e-2)/1.01$, between about −1.987 and −1.973 V.",
+        "The negative input is positive for both extreme offsets and remains below 8 mV. The feedback branch delivers roughly 0.099 mA to the output, in addition to the current from the grounded load.",
+        "The 1.0 kΩ load demands over 2 mA in total. With 1.1 kΩ a safe bound is $1.988/1.1+1.996/20<1.91$ mA. Choose 1.1 kΩ. All corrected voltage requests are within range."
+      ]
+    },
+    {
+      "title": "Two limits on a pulse recorder",
+      "targets": [
+        "coupling",
+        "upper-pole",
+        "bandwidth",
+        "settling"
+      ],
+      "task": "A source with 1 kΩ series resistance drives a 4 kΩ input through one capacitor. Choose the smaller of 0.47 and 1 μF that passes at least 95% of the high-frequency divider response at 100 Hz. The next stage is an isolated noninverting amplifier of gain 5 with a 500 kHz unity-gain frequency and a 0.8 V/μs slew rate. Model its response by one upper pole. For an independent test directly at this amplifier, will a step requesting 0.10 V of output settle to 0.5% in 8 μs? Would a 60 kHz sine requesting 1.5 V peak exceed the slope limit?",
+      "checks": [
+        "The capacitor sees 5 kΩ in total. Put $x=2\\pi fRC$. Solving $x/\\sqrt{1+x^2}\\ge0.95$ gives $x\\ge3.0424$ approximately. The required capacitance is about 0.968 μF. Choose 1 μF.",
+        "The upper corner is about 100 kHz. The corresponding time constant is $1/(2\\pi f_H)\\approx1.592$ μs. The initial slope for the step is about 0.063 V/μs, safely below 0.8.",
+        "The step needs $\\tau\\ln(200)\\approx8.43$ μs. After 8 μs the residual fraction is about 0.00656, above 0.005.",
+        "The full requested sine requires $2\\pi(60000)(1.5)$ V/s, about 0.565 V/μs. It passes the slope test. The upper pole still reduces the amplitude."
+      ]
+    },
+    {
+      "title": "Charge balance across an uneven junction",
+      "targets": [
+        "doping",
+        "diffusion",
+        "depletion",
+        "carriers"
+      ],
+      "task": "A p-type region on the left has $10^{21}$ ionized acceptors per cubic metre. An adjoining region on the right has $6\\times10^{21}$ ionized donors and $2\\times10^{21}$ ionized acceptors per cubic metre. Take full ionization, uniform doping and intrinsic density $2\\times10^{16}$ per cubic metre. Find the majority and minority densities far to the right in equilibrium. Near the join, predict the directions of electron diffusion and its conventional current. A depleted layer of total width 0.50 μm forms. Find its two widths, the field direction and the magnitude of the fixed charge on each side for area 1 mm². Use $q=1.6\\times10^{-19}$ C.",
+      "checks": [
+        "The right-hand excess of donors is $4\\times10^{21}$ per cubic metre, much greater than the intrinsic density. Electrons dominate with approximately that density. The equilibrium product gives a hole density near $10^{11}$ per cubic metre.",
+        "Electrons diffuse to the left from high to low electron concentration. Negative charge moving left is conventional current to the right.",
+        "Equal and opposite fixed charges require the p-side width to be four times the n-side width. The widths are 0.40 and 0.10 μm respectively. The positive donor side on the right produces a leftward field, driving electrons back to the right.",
+        "On the right the excess ion count is $(4\\times10^{21})(10^{-7})(10^{-6})=4\\times10^8$. Multiplying by $q$ gives $6.4\\times10^{-11}$ C. The left side has the same magnitude with opposite sign."
+      ]
+    },
+    {
+      "title": "A limiter in two temperature tests",
+      "targets": [
+        "intercept",
+        "clamp",
+        "temperature",
+        "junction-capacitance"
+      ],
+      "task": "A source feeds a node through 1 kΩ. The node has 2 kΩ to ground and a diode anode. Its cathode stays at 1.20 V. In the on state the forward drop is 0.65 V at 25 °C and decreases 2 mV per °C. Find the source voltage at which limiting begins and the diode current at 3 V source voltage, both at 25 and 75 °C. For a separate small-signal test at zero source voltage, take the reverse junction capacitance as $C=30/\\sqrt{1+V_R/0.4}$ pF with $V_R$ in volts. Find the time constant for this input change.",
+      "checks": [
+        "With no diode current the node sits at two thirds of the source voltage. The conducting levels are 1.85 V at 25 °C and 1.75 V at 75 °C. Dividing by two thirds gives onset at 2.775 V and 2.625 V respectively.",
+        "At 3 V, subtract the current to ground from the incoming current. The two diode currents are $1.15-1.85/2=0.225$ mA and $1.25-1.75/2=0.375$ mA. Both are positive.",
+        "At zero input the node is at zero and the fixed cathode gives 1.20 V reverse bias. This yields 15 pF. With independent supplies held fixed the capacitance sees $1\\parallel2=2/3$ kΩ. The time constant is 10 ns."
+      ]
+    },
+    {
+      "title": "A narrow reference margin",
+      "targets": [
+        "rectify",
+        "bridge",
+        "reservoir",
+        "breakdown",
+        "regulation"
+      ],
+      "task": "A full bridge receives a 50 Hz sine of 9 V peak. Each conducting diode drops 0.7 V. Assume rapid recharge of a 220 μF reservoir at each crest of the rectified wave. A 220 Ω resistor then feeds a 5.1 V shunt reference in parallel with a 5 mA load. In a constant-voltage model the reference needs at least 4 mA. Use a whole interval at maximum discharge current to check this minimum. Separately, near a fully charged peak, use a local reference resistance of 22 Ω to estimate the output change if the load draws 1 mA more at fixed reservoir voltage.",
+      "checks": [
+        "Two conducting diodes leave $9-1.4=7.6$ V peak. The bridge recharges twice per input cycle, allowing 0.010 s between peaks. The peak series current is about 11.364 mA.",
+        "The drop bound is approximately $0.011364(0.010)/0.000220=0.517$ V. The guaranteed reservoir floor is about 7.083 V. Maintaining 9 mA total needs $5.1+0.009(220)=7.080$ V. The stipulated ideal model passes by about 3 mV.",
+        "The local load sees $220\\parallel22=20$ Ω, so the extra draw lowers the output by about 20 mV. Resistor current increases by about 0.091 mA and reference current falls by about 0.909 mA.",
+        "At the peak the reference originally drew about 6.36 mA and now draws about 5.45 mA. This local result applies near that peak. The earlier floor certificate covered the original 5 mA load only."
+      ]
+    },
+    {
+      "title": "The hottest point can be in the middle",
+      "targets": [
+        "load-line",
+        "dissipation",
+        "thermal",
+        "tolerances"
+      ],
+      "task": "A 12 V rail feeds a variable two-terminal device through one resistor. The device voltage can stay anywhere from 2 to 8 V. A steady thermal model gives a temperature rise of 180 °C per watt of device power. Ambient temperature reaches 50 °C and device temperature must stay at or below 110 °C. An engineer tests each voltage endpoint with exactly 100 Ω and claims success. Check that argument and choose the smallest safe nominal resistance among 100, 110 and 120 Ω with independent resistance variation of ±5%.",
+      "checks": [
+        "At 100 Ω, powers at 2 and 8 V are 0.20 W and 0.32 W. These give device temperatures of 86 °C and 107.6 °C. Both endpoint readings pass.",
+        "Throughout the range $P=v(12-v)/R$. The numerator is $36-(v-6)^2$ in squared volts. The maximum occurs at 6 V, where 100 Ω gives 0.36 W and 114.8 °C.",
+        "The allowed power is $(110-50)/180=1/3$ W. Thus the actual resistance must stay at least 108 Ω. The lowest values of the three choices are 95, 104.5 and 114 Ω.",
+        "Choose 120 Ω. At the smallest permitted value of 114 Ω, maximum temperature is about $50+180(36/114)=106.8$ °C. A separate resistor power rating would need its own check."
+      ]
+    },
+    {
+      "title": "A high-gain stage after bypassing",
+      "targets": [
+        "bias-spread",
+        "bypass",
+        "early",
+        "stage-link",
+        "follower"
+      ],
+      "task": "A 12 V NPN stage has 3 kΩ from collector to supply, 1 kΩ from emitter to ground and a base source of 3.2 V through 50 kΩ. Use $V_{BE}=0.7$ V and $49\\le\\beta\\le199$. Verify active bias across that interval. At $\\beta=49$ take $V_T=25$ mV. Compare base-to-collector gains before and after a perfect signal bypass of the emitter resistor, initially ignoring output conductance. Then, only for the bypassed case, use $r_o=122.5\\,\\mathrm{V}/I_C$ and connect a second emitter follower through a link carrying signal changes only. Its $\\beta$ is 99, $r_\\pi=2$ kΩ and total emitter load 1 kΩ. It has no additional input loading. Find gain from the first base to the final emitter.",
+      "checks": [
+        "In mA, $I_C=2.5\\beta/(\\beta+51)$ increases from 1.225 to 1.99. The corresponding base voltage rises from 1.95 to 2.70 V and collector voltage falls from 8.325 to 6.03 V. The closest approach still leaves collector above base.",
+        "At the lower gain setting $g_m=49$ mS and $r_\\pi=1$ kΩ. Before bypass, base-to-collector gain is $-49(3)/(1+50)=-2.882$ approximately. With the bypass it is $-49(3)=-147$. The bias has not changed.",
+        "The first transistor now contributes $r_o=100$ kΩ. The follower presents $2+100(1)=102$ kΩ. The loaded collector resistance is $3\\parallel100\\parallel102\\approx2.832$ kΩ.",
+        "The loaded first gain is about −138.76. The follower multiplies it by $100/102$, so the overall gain is about −136.04. A calculation starting from an unloaded −147 would miss two current paths."
+      ]
+    },
+    {
+      "title": "A high-side driver and its buffer",
+      "targets": [
+        "channel",
+        "p-channel",
+        "source-follower"
+      ],
+      "task": "A p-channel MOSFET has source at +9 V, gate at +5 V and drain through 2 kΩ to ground. Take threshold magnitude 1 V, $K=0.5$ mA/V² and a current magnitude $I=(K/2)x^2(1+\\lambda V_{SD})$ in saturation with overdrive $x$ and $\\lambda=0.02$ per volt. Find the consistent drain voltage and verify the region. Estimate the gain from the gate to a following n-channel source follower. Its gate takes the first drain signal without loading, its $g_m$ is 4 mS and its source load is 1 kΩ. Ignore follower output conductance and hold both thresholds fixed.",
+      "checks": [
+        "The p-channel overdrive is $9-5-1=3$ V. The uncorrected saturation current is 2.25 mA. In volts and mA $V_{SD}=9-2I$, so $I=2.25[1+0.02(9-2I)]$.",
+        "Solving gives about 2.436 mA and a drain at 4.872 V. The remaining source-to-drain voltage is about 4.128 V, sufficient for 3 V overdrive.",
+        "The gate slope magnitude is $2I/x\\approx1.624$ mS. Output conductance is $2.25(0.02)=0.045$ mS. Raising the gate reduces current, so the first gain is about $-1.624/(0.5+0.045)=-2.98$.",
+        "The source follower multiplies this by $4/(1+4)=0.8$. The overall gate-to-output gain is about −2.38."
+      ]
+    },
+    {
+      "title": "A mirror loses its copying range",
+      "targets": [
+        "mirror",
+        "compliance",
+        "triode"
+      ],
+      "task": "An NMOS mirror has grounded sources, thresholds of 1 V and $K$ values 2 and 6 mA/V² in its reference and output legs. Use the saturation law $I=K V_{OV}^2/2$ and neglect channel length modulation. A 3 kΩ resistor runs from 5 V to the tied reference gate and drain. A second resistor runs from 5 V to the output drain. Find the desired copied current and largest permitted second resistance for saturation. At 1.5 kΩ, use the triode law $I=K(V_{OV}-v/2)v$ for $v=V_{DS}$ if needed. Determine the actual current.",
+      "checks": [
+        "Let the shared overdrive be $x$ volts. Equating the reference currents gives $(4-x)/3=x^2$ in mA. The positive solution is 1 V, setting the common gate at 2 V. The reference current is 1 mA.",
+        "The threefold coefficient ratio requests 3 mA. The output must retain at least 1 V, permitting at most $4/3$ kΩ. At 1.5 kΩ the trial gives 0.5 V, below the required minimum.",
+        "Equating $(5-v)/1.5=6v-3v^2$ yields roots $(10\\pm\\sqrt{10})/9$ V. Only the smaller root is below 1 V. The operating point is approximately 0.760 V and 2.827 mA."
+      ]
+    },
+    {
+      "title": "Extracting a difference from two moving inputs",
+      "targets": [
+        "differential",
+        "tail",
+        "rejection",
+        "active-load"
+      ],
+      "task": "A matched transistor pair has equal transconductances of 40 mS, negligible base currents, common emitter connection to 12.5 kΩ of signal resistance and separate 5 kΩ collector loads. Each input rises 0.20 V while a small differential signal adds 0.50 mV to input one and subtracts 0.50 mV from input two. Use the linearized model with ample bias margin. Find both collector changes and the first output’s common-mode rejection ratio. In an alternative readout a mirror injects a copy of the first collector current change into the second node while the second device draws its own change. What voltage change appears across an effective 5 kΩ there? Check the effect of copying only 98% of the first change.",
+      "checks": [
+        "The differential input is +1 mV. Equal and opposite changes generate +20 and −20 μA. The common contribution to each branch is $0.04(0.20)/(1+1000)$ A, about 7.99 μA.",
+        "Branch changes are about +27.99 and −12.01 μA. Collector voltage changes are approximately −140 and +60 mV. Their difference in the order second minus first is 200 mV.",
+        "For output one the differential gain is −100 and the common gain is $-200/1001$. Their magnitude ratio is 500.5, about 54 dB.",
+        "The ideal mirror sends a net 40 μA into 5 kΩ for +200 mV. At 98% it sends $0.98(27.99)-(-12.01)$ μA, about 39.44 μA or +197.2 mV. A common shift now also affects this output."
+      ]
+    },
+    {
+      "title": "A difference amplifier with an elevated zero",
+      "targets": [
+        "difference",
+        "reference",
+        "tolerances"
+      ],
+      "task": "An ideal op amp receives $v_1$ through 10 kΩ at its negative input with 30 kΩ feedback. A second signal $v_2$ reaches the positive input through 10 kΩ. A resistor $R$ connects that pin to an ideal 1.5 V reference. Choose $R$ so the output is 1.5 V whenever the inputs agree. With $v_1=2.0$ V and $v_2=2.1$ V, find the output. Only $R$ can vary by ±1%. Prove the largest possible absolute error at those input settings and compare it with a 5 mV budget. Assume linear operation.",
+      "checks": [
+        "With no input current $v_+=(Rv_2+10(1.5))/(R+10)$ for resistances in kΩ. The output is $4v_+-3v_1$. Cancellation at equal input requires the coefficient of $v_2$ to equal three, so $R=30$ kΩ.",
+        "The resulting map is $v_o=1.5+3(v_2-v_1)$ in volts. For the specified pair the nominal value is 1.8 V.",
+        "Here $v_2$ exceeds the reference. Increasing $R$ gives $v_2$ more weight, so extremes occur at 29.7 and 30.3 kΩ. Subtracting the nominal output leaves $0.6(R-30)/(R+10)$ V.",
+        "The errors are about −4.534 and +4.467 mV. The lower resistance gives the larger magnitude, which remains inside 5 mV."
+      ]
+    },
+    {
+      "title": "Current readout close to a rail",
+      "targets": [
+        "transimpedance",
+        "reference",
+        "bias-current",
+        "offset",
+        "drive"
+      ],
+      "task": "A sensor injects 0 to 20 μA into an op amp’s negative input. A feedback resistor $R_f$ goes to the output. A 3.0 V reference drives the positive input through $R_p$. The op amp draws steady input currents of 50 nA at the positive pin and 60 nA at the negative pin. Model an internal offset on the positive input of magnitude at most 0.5 mV. Assume high gain, stable feedback, negligible sensor conductance and an output window from 0.2 to 4.8 V. Which values among 130 and 140 kΩ work with $R_p=R_f$? At the largest valid choice quantify the bias error if $R_p$ is replaced by a wire. The output is otherwise unloaded and can sink 25 μA.",
+      "checks": [
+        "With offset $e$, the negative input sits near $3-I_+R_p+e$ in volts. The output lies below it by $(I_S-I_-)R_f$ when the net injected current is positive.",
+        "For equal resistors the bias term is $(I_--I_+)R_f$. It adds 1.3 mV at 130 kΩ and 1.4 mV at 140 kΩ. The nominal signal at maximum sensor current subtracts 2.6 V or 2.8 V respectively.",
+        "The worst low outputs are 0.4008 V and 0.2009 V. The highest outputs are 3.0018 V and 3.0019 V. Both pass the voltage test. Maximum sink demand is $20-0.060=19.94$ μA.",
+        "For the larger signal range choose 140 kΩ. Replacing $R_p$ with a wire leaves the entire $60$ nA times $140$ kΩ bias error, or +8.4 mV. At 130 kΩ it would be +7.8 mV."
+      ]
+    },
+    {
+      "title": "The measurement changes the corner",
+      "targets": [
+        "miller",
+        "cascade-band",
+        "probing",
+        "upper-pole"
+      ],
+      "task": "A source resistance of 20 kΩ drives a node with 20 pF to ground and 4 pF between this node and an output with nearly constant gain −9 over the relevant range. Estimate the first upper pole using the Miller approximation. A separate isolated low-pass stage has an upper corner equal to this first unmeasured corner. Compute their combined upper corner. A probe now adds 1 MΩ and 20 pF in parallel at the first input. Find the low-frequency loading and decide whether the two-stage magnitude at 80 kHz exceeds $1/\\sqrt2$ of its own low-frequency value, both before and during measurement.",
+      "checks": [
+        "The bridging capacitance contributes $4[1-(-9)]=40$ pF at the input, giving 60 pF in total. With 20 kΩ the first corner is about 132.63 kHz.",
+        "For two equal isolated poles the normalized magnitude is $1/(1+x^2)$ where $x=f/f_H$. The combined corner is approximately $132.63\\sqrt{\\sqrt2-1}=85.36$ kHz. At 80 kHz the factor is about 0.733.",
+        "The probe’s resistive loading gives $1000/(1000+20)\\approx0.9804$ at low frequency. The new input resistance is $20\\parallel1000\\approx19.61$ kΩ. With 80 pF this gives a first corner near 101.46 kHz.",
+        "The second corner remains at 132.63 kHz. Multiplying the two separate magnitude factors at 80 kHz gives about 0.672. The circuit passes the stated test without the probe and fails it during measurement."
+      ]
+    },
+    {
+      "title": "A disconnected input changes stability",
+      "targets": [
+        "weighted",
+        "noise-gain",
+        "loop-margin",
         "bandwidth"
       ],
-      "task": "A common-emitter stage drives an amplifier whose input draws negligible current. The transistor operates in its forward active region with its emitter at signal ground. It has $I_C=0.5$ mA, $V_T=25$ mV and an effective collector resistance of $2$ kilohms for signals. Ignore transistor output conductance. The second stage is noninverting with adjustable gain $G\\ge1$, unity-gain frequency $2$ MHz, slew rate $0.60$ volts per microsecond and maximum output magnitude $3$ V. Its output is centred at zero. Use nominal low-frequency gain for requested amplitudes. Treat bandwidth, slope and swing as separate design tests.",
+      "task": "A summing amplifier has 24 kΩ feedback and two ideal voltage sources feeding its negative input through separate 8 kΩ resistors. Ground the positive input. For frequency ratio $x=f/(100\\,\\mathrm{kHz})$, approximate open-loop magnitude by $7/(x\\sqrt{1+x^2})$ and phase by $-90^\\circ-\\arctan x$. Assume a single decreasing unity loop crossing and the usual negative feedback sign. Estimate the phase margin with both branches attached, then with one branch completely removed. Does either meet a 50° minimum? Explain why setting a source to zero is different from disconnecting it.",
+      "checks": [
+        "With both signal voltages set to zero the two input resistors appear in parallel. The noise gain is $1+24/4=7$. Removing one branch leaves $1+24/8=4$. Each remaining source still has ideal signal gain −3.",
+        "At the loop crossing open-loop magnitude equals noise gain $N$. Put $u=x^2$. The positive solution to $u^2+u=(7/N)^2$ gives the desired frequency. The two values of $x$ are about 0.786 and 1.149.",
+        "The phase margin is $90^\\circ-\\arctan x$ in degrees. The margins are about 51.8° and 41.0°. Only the complete two-input connection meets 50°.",
+        "A zero-valued ideal voltage source leaves its 8 kΩ path to signal ground intact. Removing it changes the feedback fraction and moves the crossing into the region of extra phase lag."
+      ]
+    },
+    {
+      "title": "A sensor on a single supply",
+      "targets": [
+        "transfer",
+        "headroom",
+        "op-model",
+        "noninverting",
+        "offset",
+        "drive",
+        "upper-pole",
+        "bandwidth"
+      ],
+      "task": "A sensor is modelled by a voltage from 0.4 to 1.2 V in series with 2 kΩ. It drives the positive input of a stable amplifier on a 0 to 6 V supply. Connect 30 kΩ from output to negative input and 10 kΩ from that input to ground. Both input pins must remain between 0.2 and 1.4 V. The output must stay between 0.2 and 5.5 V and source at most 2.0 mA. A 3.3 kΩ load returns to ground.",
       "parts": [
         {
-          "prompt": "For a sinusoidal base-emitter change of $2$ mV peak, derive the signed first-stage gain, output peak magnitude and direction of the initial voltage change when the input rises. State the local approximation.",
-          "solution": "The slope is $0.5/25=0.020$ S. The collector gain is $-0.020(2000)=-40$, so the peak change has magnitude $0.080$ V. More current pulls the collector down. This uses a nearly fixed slope over $2/25=0.08$ thermal voltages and assumes the device stays active."
+          "prompt": "Derive the ideal voltage map and verify both input pins and the output voltage over the whole sensor range.",
+          "solution": "The negative pin sees one quarter of the output. With negligible input current and high gain under stable feedback the two input voltages coincide. Thus the ideal output is four times the sensor voltage. Both pins span 0.4 to 1.2 V, the output 1.6 to 4.8 V. These intervals lie inside the respective limits."
         },
         {
-          "prompt": "The second stage receives $0.080$ V peak at $50$ kHz. At $G=20$, compare the requested output with each limit. Is the request excluded by any test?",
-          "solution": "The output request is $1.6$ V peak, below $3$ V. The bandwidth estimate is $2$ MHz divided by $20$, or $100$ kHz. The slope demand is $2\\pi(50000)(1.6)\\approx0.503$ volts per microsecond. All three tests pass. A bandwidth test alone gives no exact amplitude accuracy."
+          "prompt": "Allow 50 nA to flow from the sensor into the positive pin. Keep the negative pin current zero. Add an unknown offset of at most 1 mV in magnitude to the positive input inside the amplifier. Is the output error within 5 mV? Recheck all voltage limits.",
+          "solution": "The series drop is $50$ nA times $2$ kΩ, or 0.1 mV. The positive pin spans 0.3999 to 1.1999 V. With offset, the negative pin lies between 0.3989 and 1.2009 V. The output error ranges from −4.4 to +3.6 mV. The new output extremes are 1.5956 and 4.8036 V. All voltage tests pass."
         },
         {
-          "prompt": "A colleague chooses $G=30$ with the same $0.080$ V input at $50$ kHz because the requested peak and frequency seem acceptable. Find the missing constraint and explain what the waveform would do.",
-          "solution": "The requested $2.4$ V peak fits the swing and $50$ kHz is below the estimated $66.7$ kHz bandwidth. But the sine would require $0.754$ volts per microsecond near each zero crossing. The output cannot rise or fall that quickly. The requested full sine cannot be reproduced."
+          "prompt": "Using the same error model, certify the original load or show a failure. A second receiver would reduce the equivalent load to 2.2 kΩ. Decide whether it can be connected.",
+          "solution": "Both current paths increase with output. The divider takes $4.8036/40=0.12009$ mA at the top end. The load takes about 1.456 mA, so the total is about 1.576 mA. With 2.2 kΩ the total rises to about 2.304 mA. Only the original load is certified."
         },
         {
-          "prompt": "Require $0.080$ V input peak at any frequency up to $50$ kHz. Under the three tests, find the largest integer $G$. Justify using the upper frequency and check the next integer.",
-          "solution": "Swing needs $G\\le3/0.080=37.5$. Bandwidth needs $G\\le2000/50=40$. Slope needs $G\\le600000/(2\\pi\\cdot50000\\cdot0.080)\\approx23.87$. Frequency increases slope demand and approaches the bandwidth limit, so use $50$ kHz. The maximum integer is $23$. Its slope is about $0.578$ volts per microsecond, while $24$ demands $0.603$."
+          "prompt": "On the original load, take a unity-gain frequency of 400 kHz, a single closed-loop pole and a slew rate of 0.08 V/μs. The sensor varies sinusoidally across its full range. Require at most 1% amplitude loss relative to steady gain and enough slope for the full ideal amplitude. Which test limits frequency? Evaluate 10 kHz.",
+          "solution": "The closed-loop corner is about 100 kHz. The amplitude criterion permits $f\\le100\\sqrt{0.99^{-2}-1}$ kHz, about 14.25 kHz. The ideal output amplitude is 1.6 V. Requiring $2\\pi f(1.6)\\le80000$ V/s limits frequency to about 7.96 kHz. At 10 kHz the one-pole factor is 0.9950, but the required slope is about 0.1005 V/μs. The slope test fails."
         }
       ]
     }

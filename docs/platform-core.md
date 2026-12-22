@@ -2,16 +2,16 @@
 
 The [public website](../frontend/src/public/options.ts) and external apps use the same workspace API. OSBLP provides the study session, graph, review scheduling and content compiler. Your application supplies course data, branding and storage. It can add authentication and database synchronization.
 
-## Install version 0.4.8
+## Install version 0.4.9
 
-The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.4.8** with the Python compiler **0.4.8**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
+The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.4.9** with the Python compiler **0.4.9**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.8/osblp_core-0.4.8-py3-none-any.whl"
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.8/osblp-workspace-0.4.8.tgz"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.9/osblp_core-0.4.9-py3-none-any.whl"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.9/osblp-workspace-0.4.9.tgz"
 ```
 
-Version 0.4.8 adds a personal daily lesson goal with a review-only setting. Backups preserve the current lesson and the number already completed on the local calendar day.
+Version 0.4.9 expands abstract algebra, analog electronics and renal physiology, adds direct definition and condition recall to Linear Algebra I and keeps previous card identities.
 
 ## Mount an independent course
 

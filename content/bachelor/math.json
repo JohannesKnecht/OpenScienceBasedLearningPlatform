@@ -3386,123 +3386,2708 @@
     "outcome": "Use subgroups, quotients and structure-preserving maps to classify symmetries and polynomial arithmetic.",
     "units": [
       {
+        "id": "operations",
+        "title": "When does a rule stay inside a set?",
+        "source": "https://en.wikipedia.org/wiki/Binary_operation",
+        "lesson": "A binary operation on $S$ assigns exactly one element of $S$ to every ordered pair from $S$. Write the result as $a*b$. Closure means every result stays in $S$. On the integers, subtraction is a binary operation. Restrict the same rule to positive integers and $2-5=-3$ breaks closure. Division on the reals has a different defect. The pair $(1,0)$ has no defined output.",
+        "cards": [
+          [
+            "What is an algebraic structure?",
+            "A set equipped with specified operations and rules."
+          ],
+          [
+            "What does the order in an ordered pair record?",
+            "Which entry is first and which is second."
+          ],
+          [
+            "What is a binary operation on $S$?",
+            "A rule assigning one element of $S$ to every ordered pair from $S$."
+          ],
+          [
+            "What does closure under a rule mean?",
+            "Every result on allowed inputs belongs to the given set."
+          ],
+          [
+            "What is a hypothesis in a theorem?",
+            "An assumption used to establish the conclusion."
+          ],
+          [
+            "What is a theorem?",
+            "A statement proved under its stated assumptions."
+          ],
+          [
+            "What is a mathematical proof?",
+            "A logical argument establishing a claim from assumptions and established facts."
+          ],
+          [
+            "What is a universal claim?",
+            "A claim about every case allowed by its assumptions."
+          ],
+          [
+            "What is a counterexample to a universal claim?",
+            "One allowed case in which the claim fails."
+          ],
+          [
+            "Which numbers belong to $\\mathbb Z$?",
+            "All integers, including zero and negative integers."
+          ],
+          [
+            "What is a rational number?",
+            "A ratio of integers with nonzero denominator."
+          ],
+          [
+            "Which numbers belong to $\\mathbb Q$?",
+            "All rational numbers."
+          ],
+          [
+            "What does $\\mathbb R$ denote?",
+            "The set of real numbers."
+          ]
+        ],
+        "task": "On $S=\\{1,2,3\\}$ try $a*b=a-b+2$. How many ordered pairs give an output outside $S$?",
+        "answers": [
+          "2"
+        ],
+        "solution": "Only differences $-2$ and $2$ put the result below one or above three. The pairs are $(1,3)$ and $(3,1)$.",
+        "tutorial": {
+          "primer": "An algebraic structure starts with a set of objects and rules for combining them. Write $a\\in S$ when $a$ belongs to the set $S$. We use $\\mathbb Z$ for the integers, $\\mathbb Q$ for the rationals, meaning ratios of integers with nonzero denominator, and $\\mathbb R$ for the real numbers. An ordered pair $(a,b)$ records which input comes first.",
+          "insight": "A hypothesis is an assumption. A universal claim covers every allowed case. A theorem is a statement proved from its hypotheses. A proof gives reasons establishing the conclusion, covering every allowed input for a universal claim. A counterexample is one allowed case refuting a universal claim. To prove closure of the even integers under addition, write any two as $2m$ and $2n$. Their sum $2(m+n)$ is even because $m+n$ is an integer.",
+          "prompt": "For positive real inputs define $a*b=(a+b)/2$. Does this give a binary operation on the positive reals? What changes on the positive integers?",
+          "steps": [
+            [
+              "Check that each pair gives one value.",
+              "The sum is defined and division by two has one real result."
+            ],
+            [
+              "Take arbitrary $a,b>0$. Then $(a+b)/2>0$.",
+              "Positivity of the sum proves closure for all allowed real inputs."
+            ],
+            [
+              "Try the integers $1,2$, giving $3/2$.",
+              "The output $3/2$ lies outside the positive integers, so closure fails there."
+            ]
+          ],
+          "check": "As a separate bound, if $a\\le b$ the mean lies between the inputs. That protects positivity while leaving room for a fractional value."
+        }
+      },
+      {
+        "id": "laws",
+        "title": "Regrouping and swapping inputs",
+        "source": "https://en.wikipedia.org/wiki/Associative_property",
+        "lesson": "Associativity means $(a*b)*c=a*(b*c)$ for every triple. Commutativity means $a*b=b*a$ for every pair. Two particular inputs commute when swapping them leaves the result unchanged. Consider the rule $a*b=a$ on the integers. Both placements of parentheses return $a$, so this operation is associative. Yet $2*5=2$ and $5*2=5$ disprove commutativity.",
+        "cards": [
+          [
+            "What is an operation law?",
+            "An equality required for all allowed inputs."
+          ],
+          [
+            "What is associativity?",
+            "$(a*b)*c=a*(b*c)$ for every triple."
+          ],
+          [
+            "When do two elements commute under an operation?",
+            "Swapping those two elements leaves the output unchanged."
+          ],
+          [
+            "What is commutativity?",
+            "$a*b=b*a$ for every pair."
+          ],
+          [
+            "What change does associativity allow in a product?",
+            "Changing parentheses while keeping the factors in order."
+          ],
+          [
+            "Does associativity imply commutativity?",
+            "No, returning the first of two inputs can violate commutativity."
+          ],
+          [
+            "Does commutativity imply associativity?",
+            "No, averaging two real numbers can violate associativity."
+          ]
+        ],
+        "task": "On the integers set $a*b=a+2b$. What is $(1*2)*3-1*(2*3)$? Interpret the two outer terms as ordinary subtraction of results.",
+        "answers": [
+          "-6"
+        ],
+        "solution": "The left expression is $5*3=11$. The right is $1*8=17$. Their difference is $-6$, disproving associativity.",
+        "tutorial": {
+          "primer": "A law is an equality required for all allowed inputs. Parentheses specify which pair to combine first. In $(a*b)*c$ the inner pair is $a,b$. In $a*(b*c)$ it is $b,c$. Both calculations use the same list of three objects.",
+          "insight": "The two laws are independent. The average $a*b=(a+b)/2$ on the reals is commutative. But $(0*0)*4=2$ and $0*(0*4)=1$. Regrouping changes how much weight each input receives.",
+          "prompt": "On $\\mathbb Z$ let $a*b=a+b+ab$. Establish both laws or find a counterexample.",
+          "steps": [
+            [
+              "Exchange $a$ and $b$. The value stays $a+b+ab$.",
+              "Ordinary addition and multiplication of integers are commutative."
+            ],
+            [
+              "Expand $(a*b)*c$ to $a+b+c+ab+ac+bc+abc$.",
+              "The inner result contributes once by itself and once multiplied by $c$."
+            ],
+            [
+              "Expand $a*(b*c)$ to the same expression.",
+              "Equality for arbitrary integers proves associativity."
+            ]
+          ],
+          "check": "Adding one to the output gives $(1+a)(1+b)$. Either placement of parentheses therefore gives the same three-factor product after adding one."
+        }
+      },
+      {
+        "id": "identities",
+        "title": "Doing nothing and undoing a step",
+        "source": "https://en.wikipedia.org/wiki/Identity_element",
+        "lesson": "Uniqueness means at most one object meets a condition. Any left identity $e$ and right identity $f$ for the same operation must coincide. Compute $e*f$ once using the left rule for $e$ and once using the right rule for $f$. The first gives $f$, the second $e$. With identity $e$, an inverse of $a$ is an element $b$ satisfying $a*b=b*a=e$. For integer addition the inverse of $a$ is $-a$.",
+        "cards": [
+          [
+            "What is a left identity for $*$?",
+            "An element $e$ satisfying $e*a=a$ for every $a$."
+          ],
+          [
+            "What is a right identity for $*$?",
+            "An element $e$ satisfying $a*e=a$ for every $a$."
+          ],
+          [
+            "What is an identity element?",
+            "One element acting as both a left identity and a right identity."
+          ],
+          [
+            "What does uniqueness mean for a proposed object?",
+            "At most one object meets the stated conditions."
+          ],
+          [
+            "What does the identity uniqueness theorem assert?",
+            "Any left identity equals any right identity for the same operation."
+          ],
+          [
+            "Does uniqueness of a two-sided identity require associativity?",
+            "No, the identity laws suffice."
+          ],
+          [
+            "What is an inverse of $a$ for an operation with identity $e$?",
+            "An allowed element $b$ satisfying $a*b=b*a=e$."
+          ]
+        ],
+        "task": "For $a*b=a+b-4$ on the integers, enter the inverse of $11$.",
+        "answers": [
+          "-3"
+        ],
+        "solution": "The identity is $4$ because adding four offsets the subtraction. Requiring $11+b-4=4$ gives $b=-3$. Commutativity verifies the other side.",
+        "tutorial": {
+          "primer": "For an operation $*$, a left identity $e$ satisfies $e*a=a$ for every $a$. A right identity satisfies $a*e=a$ for every $a$. A two-sided identity, usually called the identity, does both. Under addition the identity is $0$. Under multiplication of real numbers it is $1$.",
+          "insight": "Check the side and the set. Under $a*b=a$ every element is a right identity. A left identity would have to equal every input, impossible on a set with two distinct members. For integer multiplication, $2$ has no integer inverse because $2b=1$ requires $b=1/2$.",
+          "prompt": "On nonzero real numbers let $a*b=3ab$. Find the identity and an inverse of $2$.",
+          "steps": [
+            [
+              "Solve $3ea=a$ for arbitrary nonzero $a$, giving $e=1/3$.",
+              "Dividing by $a$ is permitted and multiplication is commutative."
+            ],
+            [
+              "Solve $3(2)b=1/3$, giving $b=1/18$.",
+              "The target of undoing a step is the identity of this operation."
+            ]
+          ],
+          "check": "Combining $1/18$ with $2$ gives $1/3$ in either order. Combining that output with $7$ gives back $7$."
+        }
+      },
+      {
+        "id": "group",
+        "title": "What is a group?",
+        "source": "https://en.wikipedia.org/wiki/Group_(mathematics)",
+        "lesson": "To prove that a set $G$ forms a group, first check that the rule defines a binary operation, which guarantees closure. Check associativity for arbitrary triples, find one identity for the whole set and produce an inverse in $G$ for every input. We often write $ab$ for the result, $e$ for the identity and $a^{-1}$ for an inverse. Integer addition forms a group. Addition stays in $\\mathbb Z$, regrouping preserves sums, zero is the identity and $-a$ undoes $a$.",
+        "cards": [
+          [
+            "What is a group?",
+            "A set with an associative binary operation, an identity and an inverse for every element."
+          ],
+          [
+            "What is the associativity law in a group?",
+            "$(ab)c=a(bc)$ for all elements $a,b,c$."
+          ],
+          [
+            "Which condition of a binary operation guarantees that products remain in the group?",
+            "Closure."
+          ],
+          [
+            "What identity law must a group satisfy?",
+            "One element $e$ satisfies $ea=ae=a$ for every $a$."
+          ],
+          [
+            "What inverse law must a group satisfy?",
+            "For every $a$ some $b$ in the set satisfies $ab=ba=e$."
+          ],
+          [
+            "Does the group definition require commutativity?",
+            "No."
+          ],
+          [
+            "What is an abelian group?",
+            "A group whose operation is commutative."
+          ],
+          [
+            "What is a noncommutative group?",
+            "A group containing some $a,b$ with $ab\\ne ba$."
+          ],
+          [
+            "What is a finite group?",
+            "A group with finitely many elements."
+          ],
+          [
+            "What is the order of a finite group?",
+            "Its number of elements."
+          ],
+          [
+            "What is a nonidentity element?",
+            "Any group element distinct from the identity."
+          ],
+          [
+            "What is the trivial group?",
+            "A group containing only its identity."
+          ]
+        ],
+        "task": "Which set forms a group under ordinary multiplication? Enter A for all integers, B for all positive rationals, or C for all rationals including zero.",
+        "answers": [
+          "B"
+        ],
+        "solution": "Positive rationals are closed under associative multiplication, contain one and contain each reciprocal. In A the integer two lacks a reciprocal and in C zero has none.",
+        "tutorial": {
+          "primer": "A group is a set with an associative binary operation, a two-sided identity and a two-sided inverse for each element. Imagine a dial with four marks. Allowed moves are turns by whole numbers of quarter turns. Doing two moves gives another allowed move. A full turn acts like doing nothing, and turning back undoes any move. The four distinct effects are the objects we combine.",
+          "insight": "In an abelian group all elements commute, meaning $ab=ba$ for every pair. A group is noncommutative when some pair gives different products in opposite orders. A finite group has finitely many elements. Its order $|G|$ is their number. A group containing only its identity is called trivial. The dial has order four since full turns leave the same effect. A nonidentity element is any element other than the identity.",
+          "prompt": "Do $\\{-1,1\\}$ with ordinary multiplication and $\\{0,1\\}$ with ordinary multiplication both form groups?",
+          "steps": [
+            [
+              "Use associativity of real multiplication for both sets and check that all pairwise products stay inside each set.",
+              "The rule is inherited and each set has only four ordered pairs to test for closure."
+            ],
+            [
+              "In the first set, $1$ acts as identity and each number squares to $1$.",
+              "Both elements supply their own inverses."
+            ],
+            [
+              "In the second set, $1$ is the identity and $0$ times any member gives $0$.",
+              "Zero lacks an inverse, so only the first set forms a group."
+            ]
+          ],
+          "check": "The two rows of products for the first set both contain the identity. The row beginning with zero in the second set contains only zeros."
+        }
+      },
+      {
+        "id": "cancellation",
+        "title": "Cancellation and unique inverses",
+        "source": "https://en.wikipedia.org/wiki/Cancellation_property",
+        "lesson": "If $ab=ac$ in a group, multiply on the left by an inverse $d$ of $a$. Associativity gives $(da)b=(da)c$, hence $b=c$. This proves left cancellation, meaning that $ab=ac$ forces $b=c$. Right cancellation follows by multiplying $ba=ca$ on the right by $d$. Two inverses $b,c$ of $a$ satisfy $ab=e=ac$, so cancellation proves $b=c$. The unique inverse justifies writing $a^{-1}$.",
+        "cards": [
+          [
+            "What does cancellation mean in an equation?",
+            "Removing the same factor from the same side of both products."
+          ],
+          [
+            "What does left cancellation say in a group?",
+            "$ab=ac$ implies $b=c$."
+          ],
+          [
+            "What does right cancellation say in a group?",
+            "$ba=ca$ implies $b=c$."
+          ],
+          [
+            "Which group properties justify cancelling a factor?",
+            "Its inverse, associativity and the identity laws."
+          ],
+          [
+            "How many inverses does each group element have?",
+            "Exactly one."
+          ],
+          [
+            "What is the inverse of $ab$ in any group?",
+            "$b^{-1}a^{-1}$."
+          ],
+          [
+            "What is the inverse of $a^{-1}$ in a group?",
+            "$a$."
+          ]
+        ],
+        "task": "In a group with $a,b,c,x$, suppose $axc=abc$. Enter the single symbol forced to equal $x$.",
+        "answers": [
+          "b"
+        ],
+        "solution": "Cancel $a$ from the left to get $xc=bc$. Cancel $c$ from the right to obtain $x=b$.",
+        "tutorial": {
+          "primer": "Cancellation means removing a common factor from the same side of an equality. It needs a reason. For ordinary real multiplication, $0\\cdot2=0\\cdot5$ does not imply $2=5$. In a group every factor has an inverse.",
+          "insight": "To reverse a product, undo its last step first. Since $(ab)(b^{-1}a^{-1})=e$ and $(b^{-1}a^{-1})(ab)=e$, uniqueness gives $(ab)^{-1}=b^{-1}a^{-1}$. Also $(a^{-1})^{-1}=a$ because $a$ undoes its own inverse. Neither argument swaps factors.",
+          "prompt": "In an arbitrary group simplify $(ab)^{-1}ac$ and justify each cancellation.",
+          "steps": [
+            [
+              "Replace the inverse by $b^{-1}a^{-1}$.",
+              "Inverting a product reverses its factor order."
+            ],
+            [
+              "Regroup as $b^{-1}(a^{-1}a)c$, leaving $b^{-1}c$.",
+              "Associativity places the inverse pair together, and the identity can be removed."
+            ]
+          ],
+          "check": "Multiplying the result on the left by $ab$ gives $ac$, as required by the original expression."
+        }
+      },
+      {
+        "id": "equations",
+        "title": "Solving group equations in order",
+        "source": "https://en.wikipedia.org/wiki/Group_(mathematics)",
+        "lesson": "For any $a,b,c$ in a group, $axb=c$ has the unique solution $x=a^{-1}cb^{-1}$. Substitution gives $a(a^{-1}cb^{-1})b=c$. Conversely, any solution can be multiplied on the left by $a^{-1}$ and on the right by $b^{-1}$ to force this value. Associativity permits the regrouping even if the operation is noncommutative.",
+        "cards": [
+          [
+            "What must a proof of existence show?",
+            "At least one admissible solution works."
+          ],
+          [
+            "What must a proof of uniqueness show?",
+            "Any two admissible solutions coincide."
+          ],
+          [
+            "How do you solve $axb=c$ in a group?",
+            "$x=a^{-1}cb^{-1}$."
+          ],
+          [
+            "What hypothesis guarantees one solution of $axb=c$ for every $a,b,c$?",
+            "The factors and unknown belong to a group under the indicated operation."
+          ],
+          [
+            "What is left translation by $a$?",
+            "The map $x\\mapsto ax$."
+          ],
+          [
+            "What is right translation by $a$?",
+            "The map $x\\mapsto xa$."
+          ],
+          [
+            "What is a finite group table?",
+            "A table with entry $ab$ in row $a$, column $b$."
+          ],
+          [
+            "How often does each group element occur in each row of a finite group table?",
+            "Exactly once."
+          ],
+          [
+            "How often does each group element occur in each column of a finite group table?",
+            "Exactly once."
+          ]
+        ],
+        "task": "In a possibly noncommutative group solve $axb=ba$. Which expression always works? Enter A for $a^{-1}bab^{-1}$ or B for $b^{-1}baa^{-1}$.",
+        "answers": [
+          "A"
+        ],
+        "solution": "Substitution into $a^{-1}cb^{-1}$ with $c=ba$ gives A. B always reduces to the identity and would require $ab=ba$.",
+        "tutorial": {
+          "primer": "The unknown in a group equation represents an element of the same group as the given factors. Existence means at least one solution works. Uniqueness means any two solutions coincide. To prove there is exactly one, first construct an element that works and then prove every solution must equal it.",
+          "insight": "Left translation by $a$ is the map $x\\mapsto ax$, meaning each input $x$ gives output $ax$. Every output occurs exactly once by the equation theorem with $b=e$. Right translation by $a$ sends $x$ to $xa$ and has the same property. Thus a finite group table, listing products by row and column, contains each element once per row and once per column.",
+          "prompt": "For integer addition treated as a group operation, solve $7+x+(-3)=11$ by removing a term from each end.",
+          "steps": [
+            [
+              "Add the inverse $-7$ on the left, obtaining $x+(-3)=4$.",
+              "This removes the left translation by seven."
+            ],
+            [
+              "Add $3$ on the right to get $x=7$.",
+              "The inverse of the number added on the right is $3$. Each change is reversible."
+            ]
+          ],
+          "check": "Substitution gives $7+7-3=11$. Two distinct solutions would repeat the same output under the two translations."
+        }
+      },
+      {
+        "id": "divisibility",
+        "title": "Whole blocks and integer remainders",
+        "source": "https://en.wikipedia.org/wiki/Euclidean_division",
+        "lesson": "Integer division with remainder states that for any integer $n$ and positive integer $d$ there are unique integers $q,r$ with $n=qd+r$ and $0\\le r<d$. Call $q$ the integer quotient and $r$ the remainder. For existence, consider the nonnegative values of $n-kd$ as $k$ runs over the integers. Some exist by taking $k$ sufficiently negative. The well-ordering principle says each nonempty set of nonnegative integers has a least member. Here that member is $r=n-qd$. If $r\\ge d$, subtracting another $d$ gives a smaller nonnegative value, impossible.",
+        "cards": [
+          [
+            "What does it mean for a positive integer $d$ to divide the integer $n$?",
+            "Some integer $q$ satisfies $n=dq$."
+          ],
+          [
+            "What is a positive divisor of an integer $n$?",
+            "A positive integer dividing $n$."
+          ],
+          [
+            "What is a multiple of a positive integer $d$?",
+            "A number $dq$ for some integer $q$."
+          ],
+          [
+            "What are the hypotheses for integer division with nonnegative remainder?",
+            "An integer $n$ and a positive integer $d$."
+          ],
+          [
+            "What does integer division with remainder assert for $n\\in\\mathbb Z$ and positive integer $d$?",
+            "Unique integers $q,r$ satisfy $n=qd+r$ and $0\\le r<d$."
+          ],
+          [
+            "What is the integer quotient in $n=qd+r$ with $d>0$ and $0\\le r<d$?",
+            "The integer $q$ counting signed blocks of size $d$."
+          ],
+          [
+            "What is the remainder on dividing $n$ by a positive integer $d$?",
+            "The unique integer $r$ with $0\\le r<d$ and $n-r$ divisible by $d$."
+          ],
+          [
+            "What is the well-ordering principle for nonnegative integers?",
+            "Every nonempty set of nonnegative integers has a least element."
+          ],
+          [
+            "What remainder characterizes divisibility by a positive integer?",
+            "Zero."
+          ]
+        ],
+        "task": "Find the remainder when $-38$ is divided by seven.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The adjacent multiples of seven are $-42$ and $-35$. Starting at $-42$ leaves a nonnegative difference of four, strictly below seven.",
+        "tutorial": {
+          "primer": "For integers $d>0$ and $n$, divisibility means $n=dq$ for some integer $q$. We say $d$ divides $n$, or $d$ is a divisor of $n$, and $n$ is a multiple of $d$. For instance three divides negative twelve since $-12=3(-4)$. Zero is a multiple of every positive integer.",
+          "insight": "To prove uniqueness, subtract two proposed expressions. Then $r-r^{\\prime}=(q^{\\prime}-q)d$. The left side has absolute value below $d$, so the multiple on the right must be zero. Thus both remainders and both quotients agree. Divisibility is equivalent to remainder zero. These statements also work when $n$ is negative.",
+          "prompt": "Two integers leave remainders two and four on division by five. Determine the remainder of their difference in the given order and explain why the quotients do not matter.",
+          "steps": [
+            [
+              "Write the numbers as $5u+2$ and $5v+4$.",
+              "Integer division supplies these expressions regardless of the signs of the inputs."
+            ],
+            [
+              "Subtract to obtain $5(u-v)-2$.",
+              "The quotients contribute a multiple of five, leaving a difference of negative two."
+            ],
+            [
+              "Rewrite as $5(u-v-1)+3$.",
+              "Three lies in the allowed range from zero through four, so uniqueness fixes the remainder."
+            ]
+          ],
+          "check": "Take sample values seven and nineteen. Their difference is $-12=5(-3)+3$, in agreement with the general argument."
+        }
+      },
+      {
+        "id": "powers",
+        "title": "Powers and return times",
+        "source": "https://en.wikipedia.org/wiki/Order_(group_theory)",
+        "lesson": "The order of an element $a$ is the smallest positive $m$ with $a^m=e$, or infinite if none exists. Associativity joins runs of identical factors, and inverse pairs cancel, giving $a^ia^j=a^{i+j}$ for integers $i,j$. Repeating a run yields $(a^i)^j=a^{ij}$. If $a$ has order $m$, divide $n=qm+r$ with $0\\le r<m$. Then $a^n=a^r$, so $a^n=e$ exactly when $m$ divides $n$.",
+        "cards": [
+          [
+            "What is the positive integer power $a^n$ of a group element?",
+            "The product of $n$ copies of $a$."
+          ],
+          [
+            "What is an additive group?",
+            "A group whose operation is written as addition."
+          ],
+          [
+            "How is repeated addition of $a$ written in an additive group?",
+            "$na$ for $n$ copies."
+          ],
+          [
+            "What is the zeroth power of a group element?",
+            "The identity."
+          ],
+          [
+            "How is $a^{-n}$ defined for positive $n$?",
+            "$(a^{-1})^n$."
+          ],
+          [
+            "What is the finite order of a group element $a$?",
+            "The least positive integer $m$ with $a^m=e$."
+          ],
+          [
+            "When does a group element have infinite order?",
+            "No positive power is the identity."
+          ],
+          [
+            "What is the exponent law for two powers of the same group element?",
+            "$a^ia^j=a^{i+j}$ for integer exponents."
+          ],
+          [
+            "What is the power-of-a-power law for a group element?",
+            "$(a^i)^j=a^{ij}$ for integers $i,j$."
+          ],
+          [
+            "If $a$ has finite order $m$, when is $a^n=e$?",
+            "Exactly when $m$ divides $n$."
+          ],
+          [
+            "What forces every element of a finite group to have finite order?",
+            "Among more powers than elements, two powers coincide."
+          ],
+          [
+            "What does negation do in an additive group?",
+            "It sends $a$ to its additive inverse $-a$."
+          ]
+        ],
+        "task": "An element $a$ has order $12$. Find the smallest positive integer $k$ with $(a^8)^k=e$.",
+        "answers": [
+          "3"
+        ],
+        "solution": "The exponent $8k$ must be a multiple of twelve. The first three candidates are $8,16,24$, so the first return is at $k=3$.",
+        "tutorial": {
+          "primer": "For a group element $a$, the power $a^n$ means $n$ copies multiplied for positive integer $n$. Define $a^0=e$ and $a^{-n}=(a^{-1})^n$. In an additive group, where the operation is written as addition, write $na$ for repeated addition. A turn repeated four times is an example of a power under successive moves. Negation sends $a$ to its additive inverse $-a$, the element satisfying $a+(-a)=(-a)+a=0$.",
+          "insight": "In a group of $N$ elements, the $N+1$ powers $e,a,\\ldots,a^N$ must repeat a value. If $a^i=a^j$ with $i<j$, cancellation gives $a^{j-i}=e$, proving finite order. In the additive integers, repeating $1$ a positive number of times never reaches zero, so $1$ has infinite order there.",
+          "prompt": "If $a$ has order seven, rewrite $a^{-3}a^{20}$ as $a^r$ with $0\\le r<7$.",
+          "steps": [
+            [
+              "Combine the powers into $a^{17}$.",
+              "The base is the same, so the signed exponents add."
+            ],
+            [
+              "Write $17=2(7)+3$, giving $a^3$.",
+              "Every block of seven copies returns to the identity."
+            ]
+          ],
+          "check": "Multiply the proposed $a^3$ by the inverse of the original power. The result is $a^{-14}=e$, confirming equality."
+        }
+      },
+      {
+        "id": "maps",
+        "title": "Reversible maps under composition",
+        "source": "https://en.wikipedia.org/wiki/Bijection",
+        "lesson": "A transformation of $X$ is a map $X\\to X$. Composition applies maps in sequence. Write $(fg)(x)=f(g(x))$, reading the rightmost map first. Bijections $X\\to X$ form a group. The composite is reversible by undoing $f$ then $g$, and the identity map sends $x$ to $x$. Both $((fg)h)(x)$ and $(f(gh))(x)$ are $f(g(h(x)))$, proving associativity. The inverse map is again a bijection of $X$.",
+        "cards": [
+          [
+            "What is a map $f:X\\to Y$?",
+            "A rule assigning each member of $X$ exactly one member of $Y$."
+          ],
+          [
+            "What is the domain of $f:X\\to Y$?",
+            "The input set $X$."
+          ],
+          [
+            "What is the codomain of $f:X\\to Y$?",
+            "The specified target set $Y$."
+          ],
+          [
+            "What does injective mean?",
+            "Equal outputs imply equal inputs."
+          ],
+          [
+            "What does surjective mean?",
+            "Every member of the codomain occurs as an output."
+          ],
+          [
+            "What is a bijection?",
+            "A map that is both injective and surjective."
+          ],
+          [
+            "What is a preimage of $y$ under $f$?",
+            "An input $x$ satisfying $f(x)=y$."
+          ],
+          [
+            "What is the inverse map of a bijection?",
+            "The map sending each output to its unique input."
+          ],
+          [
+            "What is a transformation of a set $X$?",
+            "A map from $X$ to itself."
+          ],
+          [
+            "What is composition $fg$ of two compatible maps?",
+            "The map sending $x$ to $f(g(x))$."
+          ],
+          [
+            "How do you invert a composite $fg$ of bijections?",
+            "$g^{-1}f^{-1}$."
+          ],
+          [
+            "What is the identity map on $X$?",
+            "The map sending every $x$ to itself."
+          ],
+          [
+            "What operation makes the bijections of $X$ onto itself a group?",
+            "Composition."
+          ],
+          [
+            "When are injectivity and surjectivity equivalent for a self-map by counting?",
+            "When the set is finite."
+          ]
+        ],
+        "task": "On the reals let $f(x)=3x-1$ and $g(x)=x+4$. Enter $(f\\circ g)(2)-(g\\circ f)(2)$.",
+        "answers": [
+          "8"
+        ],
+        "solution": "Applying $g$ first gives $f(6)=17$. Applying $f$ first gives $g(5)=9$. The difference is eight.",
+        "tutorial": {
+          "primer": "A map or function $f:X\\to Y$ assigns each input in its domain $X$ one output in its codomain $Y$. It is injective when equal outputs force equal inputs. It is surjective when every member of $Y$ occurs. A bijection is injective and surjective, so each output comes from exactly one input. Its inverse map sends each output back to that input. A preimage of $y$ under any map $f$ is an input $x$ with $f(x)=y$.",
+          "insight": "For a map from a finite set to itself, injectivity implies surjectivity. Distinct outputs for all $n$ inputs already fill the $n$ places. Conversely, if every output occurs, any repeat would require more than $n$ inputs. On positive integers $x\\mapsto x+1$ is injective but misses one, showing why finiteness matters.",
+          "prompt": "Classify $f:\\mathbb Z\\to\\mathbb Z$ given by $f(n)=2n+1$. Could a change of codomain make it bijective?",
+          "steps": [
+            [
+              "If $2m+1=2n+1$, then $m=n$.",
+              "Solving the equality establishes injectivity."
+            ],
+            [
+              "Zero has no input because $2n+1=0$ requires $n=-1/2$.",
+              "An integer codomain includes zero, so surjectivity fails."
+            ],
+            [
+              "Restrict the codomain to the odd integers. For odd $y$ use $(y-1)/2$ as the input.",
+              "Every new target has an integer preimage and uniqueness has already been proved."
+            ]
+          ],
+          "check": "Compose both ways. Substituting $(y-1)/2$ returns $y$, and applying the proposed inverse to $2n+1$ returns $n$."
+        }
+      },
+      {
         "id": "permutations",
         "title": "Cycles and repeated moves",
         "source": "https://en.wikipedia.org/wiki/Cycle_notation",
-        "lesson": "A permutation rearranges a set bijectively. Cycle $(a\\,b\\,c)$ sends $a$ to $b$, $b$ to $c$ and $c$ to $a$ while fixing other elements. Disjoint cycles act on separate sets, so their order of application is immaterial. The order of a permutation is the least positive repetition count restoring every element. For $(1\\,4\\,3)(2\\,5)$ the two cycles reset every three and two steps. The first joint reset is at six.",
+        "lesson": "A cycle $(a\\,b\\,c)$ sends $a$ to $b$, $b$ to $c$ and $c$ back to $a$, leaving everything else fixed. The cycle length is the number of listed symbols. A fixed point satisfies $f(x)=x$ and may be written as a cycle of length one. Repeat the tracing process on unused symbols. It gives disjoint cycles, meaning their lists share no symbol. They commute because each changes only its own list.",
         "cards": [
           [
-            "What does the order of a permutation count?",
-            "The least positive power giving the identity."
+            "What is a permutation of $X$?",
+            "A bijection from $X$ to itself."
+          ],
+          [
+            "What does the cycle $(a_1\\,\\ldots\\,a_d)$ do?",
+            "It advances the listed symbols cyclically while fixing all other symbols."
+          ],
+          [
+            "What is a cycle’s length?",
+            "The number of symbols in its list."
+          ],
+          [
+            "What is a fixed point of a map $f$?",
+            "An input $x$ with $f(x)=x$."
+          ],
+          [
+            "When are two cycles disjoint?",
+            "Their symbol lists share no entries."
+          ],
+          [
+            "Why do disjoint cycles commute?",
+            "Each changes only symbols left alone by the other."
+          ],
+          [
+            "How can any permutation of a finite set be decomposed?",
+            "Into disjoint cycles by following successive outputs."
+          ],
+          [
+            "What is the order of a permutation of a finite set?",
+            "The least positive power that restores every symbol."
+          ],
+          [
+            "What is the least common multiple of positive integers?",
+            "The smallest positive integer divisible by each."
           ],
           [
             "How do disjoint cycle lengths determine a finite permutation’s order?",
             "Take their least common multiple."
           ]
         ],
-        "task": "Two separate rings of seats rotate one seat per cue. The first has six positions and the second eight. Enter the smallest positive number of cues restoring every seat.",
+        "task": "Two separate circles of seats rotate one seat per cue. The first has six positions and the second eight. Enter the smallest positive number of cues restoring every seat.",
         "answers": [
           "24"
         ],
-        "solution": "A reset requires divisibility by both $6$ and $8$. The least common multiple is $24$."
+        "solution": "A reset requires divisibility by both $6$ and $8$. The least common multiple is $24$.",
+        "tutorial": {
+          "primer": "A permutation of a set is a bijection from the set to itself. For a finite set, start at one symbol and follow its successive outputs. The first repeated symbol must be the start. Repeating any later one first would give it two different immediate predecessors, violating injectivity.",
+          "insight": "The order of a permutation of a finite set is the least positive repetition count restoring every symbol. Each disjoint cycle of length $d$ resets exactly at multiples of $d$. The first simultaneous reset therefore occurs at the least common multiple of the lengths, the smallest positive integer divisible by each. The identity has order one.",
+          "prompt": "On $\\{1,2,3,4,5,6\\}$ the successive outputs for inputs in increasing order are $4,5,1,3,2,6$. Recover the cycles and the order.",
+          "steps": [
+            [
+              "Follow $1\\to4\\to3\\to1$, giving $(1\\,4\\,3)$.",
+              "The output row gives each next symbol and the first repeated symbol closes the cycle."
+            ],
+            [
+              "Follow the unused symbols to get $(2\\,5)$ and $(6)$.",
+              "Each input belongs to exactly one traced list."
+            ],
+            [
+              "Take the least common multiple of $3,2,1$, giving $6$.",
+              "Return of every list is necessary and sufficient for the identity."
+            ]
+          ],
+          "check": "The second power still moves $1$ and the third still moves $2$. Every proper positive divisor of six therefore fails to give the identity."
+        }
+      },
+      {
+        "id": "products",
+        "title": "Composing rearrangements",
+        "source": "https://en.wikipedia.org/wiki/Symmetric_group",
+        "lesson": "In the product $pq$ apply $q$ first and then $p$. With $p=(1\\,2)$ and $q=(2\\,3)$, following $1,2,3$ gives $pq=(1\\,2\\,3)$. Reversing the order gives $qp=(1\\,3\\,2)$. Thus $S_n$ is noncommutative for $n\\ge3$ since extra symbols can stay fixed. A cycle is inverted by reversing its list, which sends each entry to its old predecessor.",
+        "cards": [
+          [
+            "What is the symmetric group $S_n$?",
+            "All permutations of $n$ symbols under composition."
+          ],
+          [
+            "What is the factorial $n!$ for positive $n$?",
+            "The product of integers from one through $n$."
+          ],
+          [
+            "How many elements does $S_n$ have?",
+            "$n!$."
+          ],
+          [
+            "Which factor acts first in the permutation product $pq$?",
+            "The rightmost factor $q$."
+          ],
+          [
+            "For which positive $n$ is $S_n$ noncommutative?",
+            "$n\\ge3$."
+          ],
+          [
+            "How do you invert a single cycle?",
+            "Reverse its list."
+          ],
+          [
+            "What is a transposition?",
+            "A permutation exchanging two symbols and fixing all others."
+          ],
+          [
+            "What is the transposition decomposition theorem for finite permutations?",
+            "Every permutation of a finite set is a product of transpositions."
+          ],
+          [
+            "How many swaps does the construction using the first symbol take for a cycle of length $d$?",
+            "$d-1$."
+          ]
+        ],
+        "task": "Compose permutations from right to left. Let $p=(1\\,4\\,2)$ and $q=(2\\,3\\,4)$. Which symbol does $(pq)^{-1}$ send $1$ to?",
+        "answers": [
+          "4"
+        ],
+        "solution": "The inverse applies $p^{-1}$ first, taking $1$ to $2$. Then $q^{-1}$ takes $2$ to $4$. Directly, $pq$ sends $4$ to $1$.",
+        "tutorial": {
+          "primer": "The symmetric group $S_n$ consists of all permutations of $\\{1,\\ldots,n\\}$ under composition. A permutation has $n$ choices for the first output, $n-1$ for the next and so on. Every complete list without repeats works, giving $n!=n(n-1)\\cdots1$ permutations. The symbol $n!$ is read as factorial.",
+          "insight": "A transposition exchanges two symbols and fixes all others. A two-cycle is already a transposition. A cycle of length $d\\ge3$ equals $(a_1\\,a_d)\\cdots(a_1\\,a_3)(a_1\\,a_2)$ when the cycle lists $a_1,\\ldots,a_d$. Indeed $a_i$ moves to $a_1$ and then $a_{i+1}$ for $1<i<d$. The endpoints move to $a_2$ and $a_1$. Thus every finite permutation is a product of transpositions, allowing zero factors for the identity.",
+          "prompt": "Find the order of $(1\\,2\\,3)(3\\,4\\,5)$ in $S_5$. Explain why using just the displayed lengths would fail.",
+          "steps": [
+            [
+              "Trace $1\\to2\\to3$ through the product.",
+              "The rightmost cycle fixes the inputs $1$ and $2$."
+            ],
+            [
+              "Continue $3\\to4\\to5\\to1$.",
+              "On input $5$, the rightmost cycle gives $3$, which the left cycle moves to $1$."
+            ],
+            [
+              "Read the result as $(1\\,2\\,3\\,4\\,5)$ of order five.",
+              "The original cycles shared $3$, so their lengths could not be used as disjoint lengths."
+            ]
+          ],
+          "check": "The third power sends $1$ to $4$. The proposed order three from the displayed lengths would have returned $1$ to itself."
+        }
+      },
+      {
+        "id": "motions",
+        "title": "All rigid symmetries of a regular polygon",
+        "source": "https://en.wikipedia.org/wiki/Dihedral_group",
+        "lesson": "Number vertices $0,\\ldots,n-1$ around the circle and read labels cyclically, so $n$ means $0$. The rotation $r$ advances one vertex. Reflection $s$ across the line through the centre and vertex zero reverses direction, sending $i$ to $-i$. Thus $r^n=s^2=e$ and $sr=r^{-1}s$, since either side sends $i$ to $-i-1$.",
+        "cards": [
+          [
+            "What is a rigid motion of the plane?",
+            "A bijection of the plane preserving all distances."
+          ],
+          [
+            "What is a symmetry of a plane figure?",
+            "A rigid motion carrying the figure onto itself."
+          ],
+          [
+            "Why do the symmetries of a figure form a group?",
+            "Composition and reversal preserve the figure, and the identity preserves it too."
+          ],
+          [
+            "What is a regular $n$-gon in the circle description?",
+            "A polygon joining $n\\ge3$ equally spaced points on a circle in order."
+          ],
+          [
+            "What is $D_n$ in our convention?",
+            "The full symmetry group of a regular $n$-gon."
+          ],
+          [
+            "What does the basic rotation $r$ do to the vertex labels?",
+            "It advances each label by one cyclically."
+          ],
+          [
+            "What does the reflection $s$ through the centre and vertex zero do to labels?",
+            "It sends $i$ to $-i$ cyclically."
+          ],
+          [
+            "What is the order of the basic rotation in $D_n$?",
+            "$n$."
+          ],
+          [
+            "What is the order of the reflection $s$ in $D_n$?",
+            "Two."
+          ],
+          [
+            "Which identity moves a reflection past a basic rotation?",
+            "$sr=r^{-1}s$."
+          ],
+          [
+            "Which list describes every symmetry in $D_n$ exactly once?",
+            "$r^k$ and $r^ks$ for $0\\le k<n$."
+          ],
+          [
+            "How many symmetries does a regular $n$-gon have for $n\\ge3$?",
+            "$2n$."
+          ],
+          [
+            "What are three noncollinear points?",
+            "Three points that do not all lie on one line."
+          ],
+          [
+            "What determines a rigid motion of the plane uniquely?",
+            "The destinations of three noncollinear points."
+          ]
+        ],
+        "task": "In $D_9$, the basic rotation advances one vertex and $s$ reflects through vertex zero. Enter $k$ between zero and eight with $(r^2s)(r^5s)=r^k$.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Moving $s$ past five copies of $r$ gives $r^{-5}s$. The two reflections cancel and $r^{2-5}=r^{-3}=r^6$.",
+        "tutorial": {
+          "primer": "A rigid motion of the plane is a bijection preserving distances. A symmetry of a figure is a rigid motion carrying it onto itself. Symmetries form a group under composition since successive motions and reversals preserve distances and the figure. A regular polygon with $n\\ge3$ vertices, called a regular $n$-gon, joins equally spaced points on a circle in order. Its symmetry group is called the dihedral group $D_n$ here.",
+          "insight": "The first vertex has $n$ possible destinations. Its next neighbour must go to one of the two neighbours there, fixing the direction around the boundary. All other destinations follow because adjacent vertices must remain adjacent. Three noncollinear vertices are three that do not all lie on one line. Their destinations determine the rigid motion uniquely. Two different points equally far from each of the three would force all three vertices onto one line halfway between the points. Each choice occurs once as $r^k$ or $r^ks$ with $0\\le k<n$. Hence $|D_n|=2n$.",
+          "prompt": "A symmetry of a regular seven-sided polygon sends vertex $0$ to $4$ and vertex $1$ to $3$. Identify it and predict the destination of vertex $5$.",
+          "steps": [
+            [
+              "Compare the two destinations. They fall by one step.",
+              "The motion reverses direction, so the form must be $r^ks$."
+            ],
+            [
+              "Take $k=4$, yielding $r^4s$.",
+              "Reflection fixes zero and the four-step rotation carries it to four."
+            ],
+            [
+              "Apply $i\\mapsto4-i$ to $5$, obtaining $-1$, or vertex $6$.",
+              "Labels repeat after seven steps."
+            ]
+          ],
+          "check": "The distance along the shorter boundary path from $5$ to $0$ is two edges. From the proposed destination $6$ to $4$ it is also two."
+        }
+      },
+      {
+        "id": "subgroups",
+        "title": "Recognizing a subgroup",
+        "source": "https://en.wikipedia.org/wiki/Subgroup",
+        "lesson": "To prove the subgroup test, suppose $H$ is nonempty and $ab^{-1}\\in H$ for every $a,b\\in H$. Setting $a=b$ gives $e\\in H$. Setting $a=e$ then gives $b^{-1}\\in H$. Replacing $b$ by its inverse gives $ab\\in H$. Associativity is inherited from $G$. Conversely, every subgroup contains these products since it is closed under inverses and multiplication.",
+        "cards": [
+          [
+            "What is a subgroup $H$ of $G$?",
+            "A subset that forms a group under the same operation."
+          ],
+          [
+            "What does $H\\le G$ mean for groups?",
+            "$H$ is a subgroup of $G$."
+          ],
+          [
+            "What makes a subgroup proper?",
+            "It leaves out at least one group element."
+          ],
+          [
+            "Which two subgroups exist in every group $G$?",
+            "$\\{e\\}$ and $G$, possibly equal."
+          ],
+          [
+            "How does the identity of a subgroup compare with its parent group’s identity?",
+            "They coincide."
+          ],
+          [
+            "How do subgroup inverses compare with the inverses in the parent group?",
+            "The inverses coincide."
+          ],
+          [
+            "What is the subgroup test for a nonempty subset $H$ of a group?",
+            "$H$ is a subgroup exactly when $ab^{-1}\\in H$ for every $a,b\\in H$."
+          ],
+          [
+            "Why must the subgroup test require a nonempty set?",
+            "The empty set passes the pair condition vacuously but lacks an identity."
+          ],
+          [
+            "What is the subgroup test for a nonempty subset of an additive abelian group?",
+            "Closure under subtraction."
+          ]
+        ],
+        "task": "In the additive integers, which of A the odd integers, B all multiples of five, C all nonnegative integers form a subgroup? Enter the single letter.",
+        "answers": [
+          "B"
+        ],
+        "solution": "B contains zero and differences of multiples of five are multiples of five. A omits zero. In C the difference $0-1$ is absent.",
+        "tutorial": {
+          "primer": "A subgroup $H$ of a group $G$ is a subset forming a group with the same operation. Write $H\\le G$. The identity in $H$ must be the one in $G$, since $uu=u$ forces $u=e$ by cancellation in $G$. Then inverses agree by uniqueness. A proper subgroup leaves out at least one element of $G$. Both $\\{e\\}$ and $G$ are always subgroups.",
+          "insight": "For additive groups the test reads $a-b\\in H$. The integers divisible by three pass because $3m-3n=3(m-n)$. Positive integers are closed under sums, but the difference of any number with itself gives zero, so they fail the subgroup test.",
+          "prompt": "Test the rotations $H=\\{e,r^2,r^4\\}$ inside $D_6$ using one pair calculation for arbitrary members.",
+          "steps": [
+            [
+              "Write members as $r^{2i}$ for integers $i$.",
+              "After every six steps the rotation repeats, so even exponents give exactly these three elements."
+            ],
+            [
+              "Calculate $r^{2i}(r^{2j})^{-1}=r^{2(i-j)}$.",
+              "Taking inverses subtracts the exponents and the difference remains even."
+            ],
+            [
+              "Conclude $H\\le D_6$.",
+              "It contains the identity and meets the subgroup test for every pair."
+            ]
+          ],
+          "check": "Independently, these are exactly the rotations preserving the three alternating vertices $0,2,4$ as a set. Composing or reversing such rotations preserves that set."
+        }
+      },
+      {
+        "id": "cyclic",
+        "title": "Groups generated by one element",
+        "source": "https://en.wikipedia.org/wiki/Cyclic_group",
+        "lesson": "A cyclic group is generated by a single element, called a generator. Every cyclic group is abelian since $a^ia^j=a^{i+j}=a^{j+i}=a^ja^i$. If $a$ has finite order $m$, the powers from $a^0$ through $a^{m-1}$ are distinct. A repeat would give a smaller positive return. These powers exhaust the subgroup by division of exponents, so its order equals $m$.",
+        "cards": [
+          [
+            "What is the subgroup generated by $a$?",
+            "The smallest subgroup containing $a$."
+          ],
+          [
+            "Which elements belong to $\\langle a\\rangle$?",
+            "All integer powers of $a$."
+          ],
+          [
+            "What is a cyclic group?",
+            "A group generated by a single element."
+          ],
+          [
+            "What is a generator of a cyclic group $G$?",
+            "An element whose integer powers exhaust $G$."
+          ],
+          [
+            "Why is every cyclic group abelian?",
+            "Powers of one element commute by addition of exponents."
+          ],
+          [
+            "If $a$ has order $m$, what is the size of $\\langle a\\rangle$?",
+            "Exactly $m$."
+          ],
+          [
+            "Which powers list $\\langle a\\rangle$ without repetition when $a$ has order $m$?",
+            "$a^0,\\ldots,a^{m-1}$."
+          ],
+          [
+            "What does $d\\mathbb Z$ denote?",
+            "All integer multiples of $d$."
+          ],
+          [
+            "What form does every subgroup of the additive integers take?",
+            "$d\\mathbb Z$ for a unique nonnegative integer $d$."
+          ],
+          [
+            "How can the positive generator of a nonzero subgroup of the additive integers be identified?",
+            "It is the least positive member."
+          ]
+        ],
+        "task": "In the group of all rotations of a twelve-sided regular polygon let $r$ be one step. How many different rotations belong to $\\langle r^9\\rangle$?",
+        "answers": [
+          "4"
+        ],
+        "solution": "The successive exponents reduce to $0,9,6,3,0$ after removing full turns. The first four are distinct. They give the entire generated subgroup.",
+        "tutorial": {
+          "primer": "The subgroup generated by $a$ is the smallest subgroup containing $a$. Denote it by $\\langle a\\rangle$. It consists of all powers $a^k$ for integers $k$. Indeed powers contain $a$ and satisfy the subgroup test by subtracting exponents. Every subgroup containing $a$ must contain all those powers, including inverse powers.",
+          "insight": "In additive notation $\\langle d\\rangle=d\\mathbb Z$ consists of all integer multiples of $d$. Every nonzero subgroup of the additive integers has a least positive member $d$, using negatives if needed. Divide any member $x=qd+r$ with $0\\le r<d$. The remainder $x-qd$ belongs to the subgroup, so the choice of $d$ as least positive member forces $r=0$. Hence the subgroup is $d\\mathbb Z$. The zero subgroup is $0\\mathbb Z$.",
+          "prompt": "A nonzero subgroup of the additive integers contains $18$ and $30$ but omits $3$. Determine all possibilities.",
+          "steps": [
+            [
+              "Let $d$ be the least positive member. Then every member is divisible by $d$.",
+              "Every integer subgroup has the form $d\\mathbb Z$ for such a $d$ when nonzero."
+            ],
+            [
+              "List common positive divisors of $18,30$ as $1,2,3,6$.",
+              "Both given numbers belong to the subgroup."
+            ],
+            [
+              "Exclude $1,3$ since each divides $3$. Keep $2,6$.",
+              "These two choices give subgroups $2\\mathbb Z$ and $6\\mathbb Z$ meeting every condition."
+            ]
+          ],
+          "check": "The difference $2(18)-30=6$ must belong to any candidate. Both proposed subgroups contain it and exclude the given odd number."
+        }
+      },
+      {
+        "id": "classes",
+        "title": "Relations that partition a set",
+        "source": "https://en.wikipedia.org/wiki/Equivalence_relation",
+        "lesson": "The equivalence class $[x]$ contains all $y$ with $x\\sim y$. A representative is any member used to name the class. These classes form a partition, a collection of nonempty pairwise disjoint sets covering $X$. Pairwise disjoint means no two distinct sets share a member. Reflexivity puts each element in its own class. If two classes share $z$, symmetry and transitivity link their representatives, so everything linked to either is linked to both.",
+        "cards": [
+          [
+            "What is a relation on a set $X$?",
+            "A specification of which ordered pairs of members of $X$ are linked."
+          ],
+          [
+            "What does reflexive mean for $\\sim$?",
+            "$x\\sim x$ for every $x$."
+          ],
+          [
+            "What does symmetric mean for $\\sim$?",
+            "$x\\sim y$ implies $y\\sim x$."
+          ],
+          [
+            "What does transitive mean for $\\sim$?",
+            "$x\\sim y$ and $y\\sim z$ imply $x\\sim z$."
+          ],
+          [
+            "What is an equivalence relation?",
+            "A relation that is reflexive, symmetric and transitive."
+          ],
+          [
+            "What is the equivalence class $[x]$?",
+            "All $y$ satisfying $x\\sim y$."
+          ],
+          [
+            "What is a representative of a class?",
+            "Any member used to name the class."
+          ],
+          [
+            "What does pairwise disjoint mean for a collection of sets?",
+            "No two distinct sets share a member."
+          ],
+          [
+            "What is a partition of $X$?",
+            "Nonempty pairwise disjoint pieces whose union is $X$."
+          ],
+          [
+            "What do the classes of an equivalence relation form?",
+            "A partition of the underlying set."
+          ],
+          [
+            "What happens when two equivalence classes for the same relation intersect?",
+            "They coincide."
+          ],
+          [
+            "Which equivalence relation does a partition define?",
+            "Two members are linked exactly when they lie in the same piece."
+          ],
+          [
+            "Why does equality of outputs of a map define an equivalence relation?",
+            "Equality is reflexive, symmetric and transitive."
+          ]
+        ],
+        "task": "On the integers set $a\\sim b$ when $|a-b|\\le1$. How many of reflexivity, symmetry and transitivity hold?",
+        "answers": [
+          "2"
+        ],
+        "solution": "Each integer has distance zero from itself and distances are symmetric. But zero links to one and one to two while zero does not link to two.",
+        "tutorial": {
+          "primer": "A relation on $X$ specifies which ordered pairs are linked. Write $x\\sim y$ when the pair $(x,y)$ is linked. Reflexive means $x\\sim x$ for every $x$. Symmetric means $x\\sim y$ implies $y\\sim x$. Transitive means $x\\sim y$ and $y\\sim z$ imply $x\\sim z$. An equivalence relation has all three properties.",
+          "insight": "Conversely, any partition gives an equivalence relation by linking two elements exactly when they lie in the same piece. A useful way to obtain a partition is to compare outputs of a map. Equality of outputs is reflexive, symmetric and transitive since equality itself has those three properties.",
+          "prompt": "For integers $x,y$ define $x\\sim y$ by $x-y\\in4\\mathbb Z$. Prove this is an equivalence relation and count the classes.",
+          "steps": [
+            [
+              "Check $x-x=0$ and $y-x=-(x-y)$.",
+              "Multiples of four contain zero and remain multiples after negation, proving reflexivity and symmetry."
+            ],
+            [
+              "Add the differences $x-y$ and $y-z$ to get $x-z$.",
+              "If both are multiples of four, so is their sum, proving transitivity."
+            ],
+            [
+              "Divide by four and label integers by their remainders $0,1,2,3$.",
+              "Two remainders differ by a multiple of four exactly when they are equal, giving four classes."
+            ]
+          ],
+          "check": "Using representatives $-2,-1,0,1$ also gives four pairwise unrelated integers. Shifting that list repeatedly by four covers all integers."
+        }
       },
       {
         "id": "cosets",
         "title": "Subgroups and equal-size partitions",
         "source": "https://en.wikipedia.org/wiki/Lagrange's_theorem_(group_theory)",
-        "lesson": "A subgroup $H$ is a subset forming a group under the same operation. For $g$ in the parent group $G$, the left coset $gH=\\{gh:h\\in H\\}$ has exactly as many elements as $H$ because multiplication by $g$ is reversible. Two cosets sharing an element coincide. Thus a finite group splits evenly into cosets. Among twelve clock rotations, the four multiples of a quarter turn form a subgroup with three cosets.",
+        "lesson": "Link $a$ to $b$ when $a^{-1}b\\in H$. This relation is reflexive since $a^{-1}a=e$, symmetric by taking inverses and transitive since $(a^{-1}b)(b^{-1}c)=a^{-1}c$. Its class at $a$ is exactly $aH$ since $a^{-1}b=h$ means $b=ah$. Thus left cosets partition $G$, and $aH=bH$ exactly when $a^{-1}b\\in H$.",
         "cards": [
           [
-            "What is a left coset $gH$ of a subgroup $H$?",
-            "The set of products $gh$ with $h\\in H$."
+            "What is the left coset $aH$ of a subgroup $H$?",
+            "All products $ah$ with $h\\in H$."
           ],
           [
-            "Which divisibility relation follows from Lagrange’s theorem for finite groups?",
-            "The subgroup order divides the group order."
+            "What is the right coset $Ha$ of a subgroup $H$?",
+            "All products $ha$ with $h\\in H$."
+          ],
+          [
+            "Why does a coset have the same size as its subgroup?",
+            "Translation by its representative is a bijection from the subgroup to the coset."
+          ],
+          [
+            "For $H\\le G$, when does $b$ belong to $aH$?",
+            "Exactly when $a^{-1}b\\in H$."
+          ],
+          [
+            "For $H\\le G$, when are left cosets $aH$ and $bH$ equal?",
+            "Exactly when $a^{-1}b\\in H$."
+          ],
+          [
+            "For $H\\le G$, when are right cosets $Ha$ and $Hb$ equal?",
+            "Exactly when $ba^{-1}\\in H$."
+          ],
+          [
+            "What do the distinct left cosets of a subgroup form?",
+            "A partition of the group."
+          ],
+          [
+            "Why do left and right cosets with the same representative agree in an abelian group?",
+            "Every representative commutes with every subgroup member."
           ]
         ],
         "task": "A symmetry group has $60$ elements. A subgroup has exactly five distinct left cosets. Enter the number of subgroup elements.",
         "answers": [
           "12"
         ],
-        "solution": "The five equal-size cosets partition the group. Each contains $60/5=12$ elements, including the subgroup itself as one coset."
+        "solution": "The five equal-size cosets partition the group. Each contains $60/5=12$ elements, including the subgroup itself as one coset.",
+        "tutorial": {
+          "primer": "A subgroup $H$ is a subset forming a group under the operation of its parent group $G$. A left coset $aH$ is the set $\\{ah : h\\in H\\}$ for one $a\\in G$. A right coset $Ha$ is $\\{ha : h\\in H\\}$. The representative $a$ belongs to both because $H$ contains the identity. Multiplication by $a$ is reversible, so each coset has the same size as $H$.",
+          "insight": "For right cosets, $Ha=Hb$ exactly when $ba^{-1}\\in H$. Indeed equality puts $b$ in $Ha$, and conversely $b=ha$ gives $Hb=Hha=Ha$ since $Hh=H$. In an abelian group the two kinds agree. In $S_3$ let $H=\\{e,(1\\,2)\\}$ and $a=(2\\,3)$. Then $a(1\\,2)$ sends $1$ to $3$, while the two members of $Ha$ send $1$ to $1$ or $2$. Hence the two cosets differ.",
+          "prompt": "A clock has twelve rotations by whole-hour steps. Let $H$ contain the multiples of a quarter turn. Describe all left cosets using step counts.",
+          "steps": [
+            [
+              "Write $H=\\{0,3,6,9\\}$ with counts wrapping at twelve.",
+              "A quarter turn spans three hour marks and repeated quarter turns give exactly these four rotations."
+            ],
+            [
+              "Add one or two to every count to get $\\{1,4,7,10\\}$ and $\\{2,5,8,11\\}$.",
+              "In additive notation, left multiplication becomes addition of the representative."
+            ],
+            [
+              "Stop after these three cosets including $H$.",
+              "All twelve rotations appear and different cosets cannot overlap."
+            ]
+          ],
+          "check": "Counts are in the same piece precisely when their difference is a multiple of three. Each displayed piece gives one possible remainder."
+        }
+      },
+      {
+        "id": "lagrange",
+        "title": "What sizes can a subgroup have?",
+        "source": "https://en.wikipedia.org/wiki/Lagrange's_theorem_(group_theory)",
+        "lesson": "Lagrange’s theorem states that $|G|=[G:H]|H|$ for any subgroup $H$ of a finite group $G$. The coset partition proves the formula and shows that $|H|$ divides $|G|$. Applying the theorem to $\\langle a\\rangle$ shows that the order of every element divides $|G|$. In particular $a^{|G|}=e$.",
+        "cards": [
+          [
+            "What is the index $[G:H]$ of a subgroup?",
+            "The number of distinct left cosets of $H$ in $G$."
+          ],
+          [
+            "What does Lagrange’s theorem say for a finite group $G$ and subgroup $H$?",
+            "$|G|=[G:H]|H|$."
+          ],
+          [
+            "What divisibility condition does Lagrange’s theorem impose on a subgroup of a finite group?",
+            "The subgroup order divides the group order."
+          ],
+          [
+            "Which subgroup proves that an element’s order divides finite group order?",
+            "The subgroup generated by that element."
+          ],
+          [
+            "What is $a^{|G|}$ for any element $a$ of a finite group $G$?",
+            "The identity."
+          ],
+          [
+            "What is a prime number?",
+            "An integer exceeding one with exactly two positive divisors."
+          ],
+          [
+            "What does the prime order theorem say about any group of prime order?",
+            "Every nonidentity element generates the whole group."
+          ],
+          [
+            "Must a finite group contain an element for every divisor of its order?",
+            "No, divisibility is only a necessary condition."
+          ]
+        ],
+        "task": "A finite group has order $42$. A subgroup $H$ has more than six elements and fewer than fourteen. What is its index?",
+        "answers": [
+          "6"
+        ],
+        "solution": "Its order must divide $42$. Among $7$ through $13$ only $7$ divides $42$. The index is $42/7=6$.",
+        "tutorial": {
+          "primer": "The index $[G:H]$ of a subgroup $H$ in $G$ is its number of distinct left cosets. For a finite group, count all elements by counting separate cosets and multiplying by their common size. The subgroup itself is one coset since $eH=H$.",
+          "insight": "A prime number is an integer greater than one whose only positive divisors are one and itself. If $|G|$ is prime, choose $a\\ne e$. Its order divides $|G|$ and exceeds one, so $\\langle a\\rangle=G$. Thus every group of prime order is cyclic. Divisibility alone cannot guarantee an element of each divisor order. A nonsquare rectangle has only identity, a half turn and two axial reflections, all squaring to the identity.",
+          "prompt": "Could a group of order $35$ have a subgroup of index seven containing an element of order seven?",
+          "steps": [
+            [
+              "Compute the proposed subgroup order as $35/7=5$.",
+              "The index counts equal pieces, each the size of the subgroup."
+            ],
+            [
+              "Test the element order inside that subgroup. Seven does not divide five.",
+              "The size of its generated subgroup would have to divide the order of the containing subgroup by Lagrange’s theorem."
+            ],
+            [
+              "Conclude that the proposed combination is impossible.",
+              "The order restriction must hold in every containing subgroup."
+            ]
+          ],
+          "check": "The powers $e,a,\\ldots,a^6$ would already require seven distinct places inside a set of five."
+        }
+      },
+      {
+        "id": "actions",
+        "title": "How a group moves a set",
+        "source": "https://en.wikipedia.org/wiki/Group_action",
+        "lesson": "Each group element acts by a permutation. Applying $g^{-1}$ after $g$ gives $(g^{-1}g)\\cdot x=x$, and reversing the two also returns $x$. Distinct group elements may act in the same way. On a set with one member every group acts by leaving it alone. An action is faithful if different group elements give different permutations.",
+        "cards": [
+          [
+            "What is a group action on $X$?",
+            "A rule assigning group elements transformations of $X$ respecting identity and composition."
+          ],
+          [
+            "What is the identity rule for a left group action?",
+            "$e\\cdot x=x$ for every $x$."
+          ],
+          [
+            "What is the product rule for a left group action?",
+            "$(gh)\\cdot x=g\\cdot(h\\cdot x)$ for every $g,h,x$."
+          ],
+          [
+            "Why does each group element in an action give a permutation?",
+            "The inverse element acts as the inverse map."
+          ],
+          [
+            "What is a faithful group action?",
+            "Distinct group elements induce distinct permutations."
+          ],
+          [
+            "What is a diagonal of a square?",
+            "A segment joining opposite vertices."
+          ],
+          [
+            "How does an action on a set induce an action on its subsets?",
+            "Move every member by the same group element."
+          ],
+          [
+            "Must distinct group elements induce different permutations in any action?",
+            "No, an entire group may fix every point."
+          ]
+        ],
+        "task": "Let the additive integers act on the real line by $n\\cdot x=x+kn+b$ with constants $k,b$. Which value of $b$ permits this action for every $k$?",
+        "answers": [
+          "0"
+        ],
+        "solution": "The identity rule $0\\cdot x=x$ forces $b=0$. With this choice, two shifts by $km$ and $kn$ add to $k(m+n)$, proving the product rule.",
+        "tutorial": {
+          "primer": "A group action lets group elements move members of a set. Write $g\\cdot x$ for the result of applying $g\\in G$ to $x\\in X$. For a left action the rules are $e\\cdot x=x$ and $(gh)\\cdot x=g\\cdot(h\\cdot x)$ for all $g,h,x$. We use left actions throughout. The set $X$ may consist of positions, patterns or even subsets.",
+          "insight": "An action on positions induces one on subsets. Define $g\\cdot A=\\{g\\cdot a : a\\in A\\}$. The identity fixes each member, and applying $h$ then $g$ carries every member to its position under $gh$. Thus both rules hold for whole subsets. For a two-colour design the subset of dark positions specifies the whole design. A square’s diagonal joins two opposite vertices. Motions of the square act on its diagonals by moving those pairs of vertices.",
+          "prompt": "The symmetries of a square act on its two diagonals, each regarded as an unordered pair of opposite vertices. Is the action faithful?",
+          "steps": [
+            [
+              "Check that each motion sends opposite vertices to opposite vertices.",
+              "Rigid motions preserve the greatest distance between a pair of vertices."
+            ],
+            [
+              "Apply a half turn. It exchanges the endpoints of both diagonals.",
+              "A half turn takes each vertex to its opposite."
+            ],
+            [
+              "Compare with the identity. Both fix the two diagonals as whole pairs.",
+              "Two different motions give the same permutation, so the action fails faithfulness."
+            ]
+          ],
+          "check": "There are eight square symmetries and only $2!=2$ permutations of the diagonals. Some motions must therefore agree on the diagonals."
+        }
       },
       {
         "id": "orbits",
-        "title": "Counting equivalent configurations",
+        "title": "Orbit size and stabilizers",
         "source": "https://en.wikipedia.org/wiki/Orbit-stabilizer_theorem",
-        "lesson": "A group action assigns transformations to group elements consistently with identity and composition. The orbit of $x$ contains all reachable positions. Its stabilizer contains all elements fixing $x$. Two elements send $x$ to the same position exactly when they lie in the same left coset of the stabilizer. Hence orbit size times stabilizer size equals finite group order. A triangle’s six symmetries move one vertex to three possible vertices, leaving two symmetries that fix it.",
+        "lesson": "Reachability means some $g$ takes the first point to the second. It is an equivalence relation. Identity, inverses and composition provide reflexivity, symmetry and transitivity, so the orbits partition the set. An action is transitive if the set is one orbit. The stabilizer is a subgroup because the identity fixes $x$ and if $g,h$ fix $x$, so does $gh^{-1}$.",
         "cards": [
           [
-            "What belongs to the stabilizer of a point in a group action?",
-            "All group elements that fix the point."
+            "What does reachability mean in a group action?",
+            "Some group element takes the first point to the second."
           ],
           [
-            "How is orbit size computed from finite group order and stabilizer size?",
-            "Divide group order by stabilizer size."
+            "What is the orbit $Gx$ of a point?",
+            "All points $g\\cdot x$ reachable as $g$ ranges over the group."
+          ],
+          [
+            "What is the stabilizer $G_x$?",
+            "The group elements fixing $x$."
+          ],
+          [
+            "What kind of subset of the group is a point stabilizer?",
+            "A subgroup."
+          ],
+          [
+            "Why do orbits partition the set in a group action?",
+            "Reachability is an equivalence relation by identity, inverses and composition."
+          ],
+          [
+            "What is a transitive group action?",
+            "An action with one orbit."
+          ],
+          [
+            "When do two elements $a,b$ send $x$ to the same point?",
+            "Exactly when $aG_x=bG_x$."
+          ],
+          [
+            "What does the orbit–stabilizer theorem say for an action of a finite group?",
+            "$|G|=|Gx|\\,|G_x|$ at every point $x$."
+          ],
+          [
+            "Which index equals the orbit size even without finiteness of the group?",
+            "$[G:G_x]$."
           ]
         ],
-        "task": "A cube has $24$ orientation-preserving rotations including identity. All eight vertices are in one orbit. Enter the number of nonidentity rotations fixing a chosen vertex.",
+        "task": "A cube has $24$ rotations carrying it onto itself, including the identity. All eight vertices are in one orbit. Enter the number of nonidentity rotations fixing a chosen vertex.",
         "answers": [
           "2"
         ],
-        "solution": "The stabilizer has $24/8=3$ elements. Removing the identity leaves two rotations."
+        "solution": "The stabilizer has $24/8=3$ elements. Removing the identity leaves two rotations.",
+        "tutorial": {
+          "primer": "A group action is a rule for moving points that respects the identity and the order of composition. The orbit $Gx$ of a point $x$ consists of all $g\\cdot x$ with $g\\in G$. The stabilizer $G_x$ consists of those $g\\in G$ with $g\\cdot x=x$. Thus the orbit contains points, and the stabilizer contains group elements.",
+          "insight": "The equality $a\\cdot x=b\\cdot x$ holds exactly when $a^{-1}b\\in G_x$, or $aG_x=bG_x$. Hence assigning $aG_x$ to $a\\cdot x$ pairs the cosets and reachable points one to one. The orbit–stabilizer theorem for finite $G$ gives $|G|=|Gx|\\,|G_x|$ by Lagrange’s theorem.",
+          "prompt": "Under all symmetries of a regular six-sided polygon, what is the orbit of the unordered pair $\\{0,3\\}$? How large is its stabilizer?",
+          "steps": [
+            [
+              "List $\\{0,3\\},\\{1,4\\},\\{2,5\\}$ by rotation.",
+              "Each is an opposite pair and these exhaust the opposite pairs."
+            ],
+            [
+              "Exclude other pairs.",
+              "All symmetries preserve the distance between opposite vertices, which is the greatest possible vertex distance."
+            ],
+            [
+              "Divide twelve symmetries by three reachable pairs to get four fixing the original pair.",
+              "The orbit–stabilizer theorem applies to this finite action on subsets."
+            ]
+          ],
+          "check": "List the four maps as identity, a half turn and reflections across the line through the pair and its perpendicular through the centre."
+        }
+      },
+      {
+        "id": "fixed-counts",
+        "title": "Counting designs with Burnside’s lemma",
+        "source": "https://en.wikipedia.org/wiki/Burnside%27s_lemma",
+        "lesson": "Burnside’s lemma states that for a finite group acting on a finite set the number of orbits is $\\sum_{g\\in G}|\\mathrm{Fix}(g)|/|G|$. Count pairs $(g,x)$ with $g\\cdot x=x$. Counting by $g$ gives the numerator. Counting by $x$ gives $\\sum_x|G_x|$. Each orbit contributes exactly $|G|$, since every stabilizer there has size $|G|$ divided by that orbit’s size.",
+        "cards": [
+          [
+            "For an action on $X$, what is $\\mathrm{Fix}(g)$?",
+            "The points $x$ with $g\\cdot x=x$."
+          ],
+          [
+            "What does Burnside’s lemma count?",
+            "Orbits of an action."
+          ],
+          [
+            "What finiteness assumptions are used in Burnside’s lemma?",
+            "Both the acting group and the set acted on are finite."
+          ],
+          [
+            "How does Burnside’s lemma compute the orbit count for a finite action on a finite set?",
+            "Average the number of fixed points over the group elements."
+          ],
+          [
+            "Which pairs are counted in two ways in the proof of Burnside’s lemma?",
+            "Pairs $(g,x)$ with $g\\cdot x=x$."
+          ],
+          [
+            "How much does one orbit contribute to the sum of stabilizer sizes for a finite group?",
+            "The group order."
+          ],
+          [
+            "When can the number of designs be divided directly by finite group size to count orbits?",
+            "For a finite set when each stabilizer contains only the identity."
+          ],
+          [
+            "What is a colouring of a set of positions?",
+            "An assignment of one colour to each position."
+          ],
+          [
+            "What is a trivial stabilizer?",
+            "A stabilizer consisting only of the identity."
+          ],
+          [
+            "When is a colouring fixed by a permutation of positions?",
+            "Exactly when each cycle has one constant colour."
+          ],
+          [
+            "With $q$ unrestricted colours and $c$ cycles including fixed positions, how many colourings are fixed?",
+            "$q^c$."
+          ]
+        ],
+        "task": "Each vertex of an equilateral triangle takes one of three colours. Count designs up to rotations only. Colours may repeat.",
+        "answers": [
+          "11"
+        ],
+        "solution": "The identity fixes $3^3=27$. Each of the two remaining rotations fixes three constant designs. The average is $(27+3+3)/3=11$.",
+        "tutorial": {
+          "primer": "When designs differing by an allowed move count as the same, we want the number of orbits. For a finite set and finite group, dividing the number of designs by the group size works only if every stabilizer is trivial, containing just the identity. For a group element $g$, let $\\mathrm{Fix}(g)$ be the set of designs $x$ with $g\\cdot x=x$. Its size counts the fixed points of that move.",
+          "insight": "A colouring assigns a colour to each position. To be fixed by a permutation it must be constant around each cycle. This condition also suffices. For $q$ independent colour choices and $c$ cycles including single positions there are $q^c$ fixed colourings. If the total count of each colour is prescribed, keep only the cycle choices meeting those totals.",
+          "prompt": "Square corners independently take light or dark. How many designs remain if rotations are allowed and reflections are excluded?",
+          "steps": [
+            [
+              "Count the identity contribution as $2^4=16$.",
+              "The identity has four one-position cycles."
+            ],
+            [
+              "Count two fixed designs for each quarter turn in either direction and four for the half turn.",
+              "Quarter turns have one cycle, while the half turn independently links each pair of opposite positions."
+            ],
+            [
+              "Average to obtain $(16+2+4+2)/4=6$.",
+              "Burnside’s lemma counts orbits with allowance for designs fixed by extra rotations."
+            ]
+          ],
+          "check": "Count by dark corners. Zero, one, three and four give one orbit each. Two dark corners can be adjacent or opposite, giving two more."
+        }
+      },
+      {
+        "id": "homomorphisms",
+        "title": "Maps preserving group structure",
+        "source": "https://en.wikipedia.org/wiki/Group_homomorphism",
+        "lesson": "Write $e_G,e_L$ for the identities. Since $\\phi(e_G)^2=\\phi(e_G)$, cancellation gives $\\phi(e_G)=e_L$. Then $\\phi(a)\\phi(a^{-1})=\\phi(e_G)=e_L$, forcing $\\phi(a^{-1})=\\phi(a)^{-1}$. The image $\\phi(G)$ is the set of outputs attained. It forms a subgroup of $L$, since it contains the identity and $\\phi(a)\\phi(b)^{-1}=\\phi(ab^{-1})$.",
+        "cards": [
+          [
+            "What is a group homomorphism $\\phi:G\\to L$?",
+            "A map preserving products, so $\\phi(ab)=\\phi(a)\\phi(b)$ for all $a,b\\in G$."
+          ],
+          [
+            "Where does a group homomorphism send the identity?",
+            "To the identity of the target group."
+          ],
+          [
+            "How does a group homomorphism act on inverses?",
+            "$\\phi(a^{-1})=\\phi(a)^{-1}$."
+          ],
+          [
+            "What is the image of a map?",
+            "The set of outputs it attains."
+          ],
+          [
+            "What structure does the image of a group homomorphism have in the target?",
+            "It is a subgroup."
+          ],
+          [
+            "What is a group isomorphism?",
+            "A bijective group homomorphism."
+          ],
+          [
+            "When are two groups isomorphic?",
+            "When a group isomorphism links them."
+          ],
+          [
+            "What is the inverse map of a group isomorphism guaranteed to be?",
+            "A group isomorphism in the opposite direction."
+          ]
+        ],
+        "task": "An additive group homomorphism $f:\\mathbb Z\\to\\mathbb Z$ satisfies $f(5)=20$. Enter $f(-3)$.",
+        "answers": [
+          "-12"
+        ],
+        "solution": "Adding $1$ five times gives $5f(1)=20$, so $f(1)=4$. Three copies give $f(3)=12$. Preservation of inverses gives $f(-3)=-12$.",
+        "tutorial": {
+          "primer": "A group homomorphism $\\phi:G\\to L$ is a map satisfying $\\phi(ab)=\\phi(a)\\phi(b)$ for every $a,b\\in G$. The operation on the left belongs to $G$, the one on the right to $L$. For example, from additive integers to the rotations of a square, $k\\mapsto r^k$ takes sums of step counts to compositions of turns.",
+          "insight": "A group isomorphism is a bijective group homomorphism. Groups linked by one are isomorphic, written $G\\cong L$. Its inverse map preserves products too. For $u=\\phi(a)$ and $v=\\phi(b)$, the unique input producing $uv$ must be $ab$. Thus $\\phi^{-1}(uv)=\\phi^{-1}(u)\\phi^{-1}(v)$.",
+          "prompt": "Compare the maps $f(n)=3n$ and $h(n)=3n+1$ from the additive integers to the additive integers. Decide which preserves addition and whether it is an isomorphism.",
+          "steps": [
+            [
+              "Compute $f(m+n)=3m+3n=f(m)+f(n)$.",
+              "The equality holds for all inputs and verifies the homomorphism condition."
+            ],
+            [
+              "Check $h(0)=1$.",
+              "The identity must map to zero, so $h$ fails."
+            ],
+            [
+              "Identify $f(\\mathbb Z)=3\\mathbb Z$.",
+              "Every output is a multiple of three and every such multiple occurs. The map misses one, excluding an isomorphism onto all integers."
+            ]
+          ],
+          "check": "On the smaller target $3\\mathbb Z$, dividing by three gives a two-sided inverse map that preserves addition. This confirms the precise image."
+        }
+      },
+      {
+        "id": "kernels",
+        "title": "Which inputs become indistinguishable?",
+        "source": "https://en.wikipedia.org/wiki/Kernel_(algebra)",
+        "lesson": "A fiber over $y$ is the set of all inputs sent to $y$. Given an input $a$ with $\\phi(a)=y$, we have $\\phi(b)=y$ exactly when $\\phi(a^{-1}b)=e_L$. Equivalently $a^{-1}b\\in K$, so this fiber is the left coset $aK$. Targets outside the image have empty fibers.",
+        "cards": [
+          [
+            "What is the kernel of a group homomorphism?",
+            "The inputs sent to the target identity."
+          ],
+          [
+            "What structure does a group homomorphism’s kernel have in its source?",
+            "It is a subgroup."
+          ],
+          [
+            "What is the fiber of a map over $y$?",
+            "The set of all inputs sent to $y$."
+          ],
+          [
+            "When is the fiber over $y$ empty?",
+            "Exactly when $y$ lies outside the image."
+          ],
+          [
+            "For a group homomorphism with kernel $K$, what is the fiber over $\\phi(a)$?",
+            "The left coset $aK$."
+          ],
+          [
+            "What is the kernel test for injectivity of a group homomorphism?",
+            "The map is injective exactly when the kernel is the identity subgroup."
+          ],
+          [
+            "When do two inputs $a,b$ have equal outputs under a group homomorphism?",
+            "Exactly when $a^{-1}b$ lies in its kernel."
+          ]
+        ],
+        "task": "The additive map from integer pairs to integers sends $(u,v)$ to $2u-3v$. Which integer $u$ puts $(u,-8)$ in its kernel?",
+        "answers": [
+          "-12"
+        ],
+        "solution": "Set $2u-3(-8)=0$. This gives $2u=-24$ and $u=-12$. Adding pairs by adding their matching coordinates makes the displayed map additive.",
+        "tutorial": {
+          "primer": "The kernel of a group homomorphism $\\phi:G\\to L$ is $K=\\{g\\in G : \\phi(g)=e_L\\}$. With an additive target use zero as the target identity. The kernel is a subgroup of $G$. It contains $e_G$, and for $a,b\\in K$, $\\phi(ab^{-1})=e_Le_L^{-1}=e_L$.",
+          "insight": "The kernel test states that a group homomorphism is injective exactly when $K=\\{e_G\\}$. In one direction injectivity allows only the identity over $e_L$. In the other direction every nonempty fiber then has a single member. A large kernel can coexist with surjectivity, since target coverage and repeated outputs are different questions.",
+          "prompt": "Let $r$ be a one-step rotation of a regular five-sided polygon. For $f:\\mathbb Z\\to\\langle r\\rangle$ sending $n$ to $r^{2n}$, describe the kernel and every input giving $r$.",
+          "steps": [
+            [
+              "Check $r^{2(m+n)}=r^{2m}r^{2n}$.",
+              "The map carries addition to the group operation, so its fibers are kernel cosets."
+            ],
+            [
+              "Require five to divide $2n$. Testing remainders $0,1,2,3,4$ leaves just zero.",
+              "The order of $r$ is five, so $K=5\\mathbb Z$."
+            ],
+            [
+              "Take $n=3$. Then $r^6=r$, so the fiber is $3+5\\mathbb Z$.",
+              "One input giving the desired output specifies the entire coset."
+            ]
+          ],
+          "check": "Direct substitution gives $r^{2(3+5k)}=r^{1+5(1+2k)}=r$ for every integer $k$."
+        }
+      },
+      {
+        "id": "conjugation",
+        "title": "Conjugation and normal subgroups",
+        "source": "https://en.wikipedia.org/wiki/Normal_subgroup",
+        "lesson": "A normal subgroup of $G$ is a subgroup $N$ with $gNg^{-1}=N$ for every $g\\in G$. Here $gNg^{-1}$ contains the conjugates of all members of $N$. Multiplying the set equality on the right by $g$ gives the equivalent test $gN=Ng$ for all $g$. Every subgroup of an abelian group is normal since each conjugate equals the original element.",
+        "cards": [
+          [
+            "What is conjugation by $g$ in a group?",
+            "The map $a\\mapsto gag^{-1}$."
+          ],
+          [
+            "What is the conjugate of a transposition $(i\\,j)$ by a permutation $g$?",
+            "The transposition exchanging $g(i)$ and $g(j)$."
+          ],
+          [
+            "What is a normal subgroup $N$ of $G$?",
+            "A subgroup satisfying $gNg^{-1}=N$ for every $g\\in G$."
+          ],
+          [
+            "What coset criterion is equivalent to normality of a subgroup $N$?",
+            "$gN=Ng$ for every group element $g$."
+          ],
+          [
+            "Why is each subgroup of an abelian group normal?",
+            "Conjugation leaves every element unchanged."
+          ],
+          [
+            "What normality conclusion holds for kernels of group homomorphisms?",
+            "Every kernel is normal in the source group."
+          ],
+          [
+            "Why does the inclusion $gNg^{-1}\\subseteq N$ for all $g$ imply equality?",
+            "Apply the inclusion to $g^{-1}$ and conjugate the result by $g$."
+          ]
+        ],
+        "task": "Compose permutations from right to left. In $S_4$ let $g=(1\\,4\\,3)$ and $t=(1\\,2)$. Which symbol does $gtg^{-1}$ send $2$ to?",
+        "answers": [
+          "4"
+        ],
+        "solution": "The conjugate swaps $g(1)=4$ and $g(2)=2$. Thus the output at two is four.",
+        "tutorial": {
+          "primer": "Conjugation by $g$ sends an element $a$ to $gag^{-1}$, called its conjugate by $g$. For permutations, the conjugate of a swap $(i\\,j)$ swaps $g(i)$ with $g(j)$. Indeed $g^{-1}$ first restores the old labels, the swap exchanges them and $g$ reapplies the new labels.",
+          "insight": "The kernel $K$ of a group homomorphism is normal. If $k\\in K$, then $\\phi(gkg^{-1})=\\phi(g)e_L\\phi(g)^{-1}=e_L$. This proves $gKg^{-1}\\subseteq K$. Using the same inclusion for $g^{-1}$ and conjugating it by $g$ gives $K\\subseteq gKg^{-1}$. Both inclusions matter when proving equality of sets.",
+          "prompt": "In $S_3$ let $H=\\{e,(1\\,2)\\}$. Does it form a normal subgroup?",
+          "steps": [
+            [
+              "Check the subgroup property.",
+              "The swap squares to $e$, so this is precisely the subgroup it generates."
+            ],
+            [
+              "Conjugate the swap by $g=(2\\,3)$. The result swaps $1$ and $3$.",
+              "Conjugation moves both labels by $g$."
+            ],
+            [
+              "Observe that $(1\\,3)\\notin H$.",
+              "One conjugate outside the subgroup disproves normality."
+            ]
+          ],
+          "check": "Compare the two cosets at $g$. The element $g(1\\,2)$ sends $1$ to $3$, while no member of $Hg$ does. Unequal cosets give the same conclusion."
+        }
+      },
+      {
+        "id": "quotient-product",
+        "title": "When can cosets be multiplied?",
+        "source": "https://en.wikipedia.org/wiki/Quotient_group",
+        "lesson": "If $N$ is normal, replacing both representatives gives $(an)(bm)=ab(b^{-1}nb)m$ with $n,m\\in N$. The last two factors belong to $N$, so the resulting coset stays $abN$. Conversely, if multiplication is well defined, replace $e$ by $n\\in N$ in $(eN)(bN)$. Then $nbN=bN$, forcing $b^{-1}nb\\in N$ for all $b,n$. This proves normality.",
+        "cards": [
+          [
+            "What does well defined mean for an operation on classes?",
+            "Changing representatives leaves the result unchanged."
+          ],
+          [
+            "What is the proposed product of cosets $aN$ and $bN$?",
+            "$abN$."
+          ],
+          [
+            "For which subgroups $N$ of $G$ is $(aN)(bN)=abN$ well defined?",
+            "Exactly the normal subgroups."
+          ],
+          [
+            "What is the quotient group $G/N$ for normal $N$?",
+            "The group of cosets of $N$ with product $(aN)(bN)=abN$."
+          ],
+          [
+            "What makes the product in a quotient group associative?",
+            "Associativity of products of representatives."
+          ],
+          [
+            "What is the identity of the quotient group $G/N$?",
+            "The coset $N$."
+          ],
+          [
+            "What is the inverse of $aN$ in a quotient group?",
+            "$a^{-1}N$."
+          ],
+          [
+            "What is the natural projection to a quotient group?",
+            "The map sending $a$ to $aN$."
+          ],
+          [
+            "What is the kernel of the natural projection $G\\to G/N$?",
+            "$N$."
+          ],
+          [
+            "Why is the natural projection onto the quotient group surjective?",
+            "Every coset has a representative."
+          ],
+          [
+            "Why is the natural projection a group homomorphism?",
+            "The product of two cosets is defined by multiplying representatives."
+          ]
+        ],
+        "task": "In the additive quotient $\\mathbb Z/8\\mathbb Z$, what is the order of the class of $6$?",
+        "answers": [
+          "4"
+        ],
+        "solution": "The successive positive multiples have representatives $6,4,2,0$ after removing multiples of eight. Four additions first reach the identity class.",
+        "tutorial": {
+          "primer": "A rule on classes is well defined when changing representatives leaves the resulting class unchanged. Let $N\\le G$. The candidate product $(aN)(bN)=abN$ needs this check since many different elements name each coset. The second representative can always change from $b$ to $bm$ with $m\\in N$ because $abmN=abN$.",
+          "insight": "For normal $N$ the quotient group $G/N$ is the set of cosets with that product. Associativity follows from the representatives. The identity is $N$ and the inverse of $aN$ is $a^{-1}N$, as multiplication verifies on either side. The natural projection $G\\to G/N$ sends $a$ to $aN$. It is a surjective homomorphism by construction and its kernel is exactly $N$.",
+          "prompt": "In $S_3$ let $H=\\{e,(1\\,2)\\}$ and $b=(2\\,3)$. Exhibit conflicting results for the proposed product $(eH)(bH)$.",
+          "steps": [
+            [
+              "Choose representatives $e,b$. Their product gives $bH$.",
+              "The identity leaves $b$ unchanged."
+            ],
+            [
+              "Replace $e$ by $t=(1\\,2)$. The product gives $tbH$.",
+              "The two choices of first representative lie in the same coset $H$."
+            ],
+            [
+              "Compare by $b^{-1}tb=(1\\,3)\\notin H$.",
+              "The left coset test proves that $bH$ and $tbH$ differ."
+            ]
+          ],
+          "check": "Every member of $bH$ sends $3$ to $2$. Every member of $tbH$ sends $3$ to $1$, so the outputs cannot be the same set."
+        }
       },
       {
         "id": "quotient",
-        "title": "Homomorphisms and kernels",
+        "title": "The first isomorphism theorem for groups",
         "source": "https://en.wikipedia.org/wiki/First_isomorphism_theorem",
-        "lesson": "A group homomorphism $\\phi$ obeys $\\phi(ab)=\\phi(a)\\phi(b)$. Its kernel $K$ consists of inputs mapping to the identity. Conjugation preserves this subgroup, since $\\phi(gkg^{-1})$ is the identity for $k\\in K$. Such a subgroup is normal, allowing cosets to multiply consistently by $(aK)(bK)=abK$. The quotient group $G/K$ corresponds bijectively to the image via $aK\\mapsto\\phi(a)$. For plane symmetries of a regular polygon, determinant groups all rotations together and all reflections together.",
+        "lesson": "The first isomorphism theorem for groups states that $F:G/K\\to\\phi(G)$ is an isomorphism. Indeed $aK=bK$ exactly when $\\phi(a)=\\phi(b)$. The forward implication makes $F$ well defined and the reverse proves injectivity. Every image value has an input, proving surjectivity. Finally $F((aK)(bK))=\\phi(ab)=\\phi(a)\\phi(b)$, so products are preserved.",
         "cards": [
           [
-            "What condition makes a subgroup normal in a group?",
-            "Conjugating it by any group element leaves the subgroup unchanged."
+            "What does the first isomorphism theorem for groups assert for a homomorphism $\\phi:G\\to L$?",
+            "$G/\\ker\\phi$ is isomorphic to the image $\\phi(G)$."
           ],
           [
-            "Which group is isomorphic to the quotient of a group by a homomorphism’s kernel?",
-            "The image of that homomorphism."
+            "What map realizes the first isomorphism theorem with kernel $K$?",
+            "$aK\\mapsto\\phi(a)$."
+          ],
+          [
+            "What makes the induced map from kernel cosets well defined?",
+            "Representatives of the same coset give equal outputs."
+          ],
+          [
+            "What proves injectivity of the induced map from kernel cosets?",
+            "Equal outputs imply equal kernel cosets."
+          ],
+          [
+            "When does the first isomorphism theorem’s induced map reach the full target?",
+            "Exactly when the original homomorphism is surjective."
+          ],
+          [
+            "What counting formula holds for a homomorphism with finite source $G$ and kernel $K$?",
+            "$|G|=|K|\\,|\\phi(G)|$."
           ]
         ],
         "task": "A homomorphism from a group of order $36$ has an image of order $9$. Enter the number of inputs mapping to any one specified element of the image.",
         "answers": [
           "4"
         ],
-        "solution": "Each nonempty fiber is a kernel coset. The kernel has order $36/9=4$, so every image element has four preimages."
+        "solution": "Each nonempty fiber is a kernel coset. The kernel has order $36/9=4$, so every image element has four preimages.",
+        "tutorial": {
+          "primer": "A group homomorphism $\\phi:G\\to L$ preserves products. Its kernel $K$ consists of inputs sent to the identity. It is normal because conjugating an element sent to the identity still gives an element sent to the identity. Form the quotient $G/K$ and try the map $F(aK)=\\phi(a)$ to the image.",
+          "insight": "For finite $G$ this gives $|G|=|K|\\,|\\phi(G)|$. The image may be smaller than the target. For example, $n\\mapsto r^{2n}$ from integers to all rotations of a square has image $\\{e,r^2\\}$ and kernel $2\\mathbb Z$. The two cosets correspond to exactly those two moves.",
+          "prompt": "Send each symmetry of a regular five-sided polygon to $1$ for a rotation and $-1$ for a reflection, with multiplication in the target $\\{1,-1\\}$. Identify the quotient described by this map.",
+          "steps": [
+            [
+              "Check products by direction around the boundary.",
+              "A rotation preserves direction. One reflection reverses it and two reversals restore it. The signs multiply exactly this way."
+            ],
+            [
+              "Take the kernel $K$ to be the five rotations.",
+              "These are exactly the motions sent to $1$, so $K$ is normal."
+            ],
+            [
+              "Pair $K$ with $1$ and the other coset $sK$ with $-1$.",
+              "Both signs occur, so the first isomorphism theorem identifies $D_5/K$ with the whole target."
+            ]
+          ],
+          "check": "The quotient has order $10/5=2$, and the nonidentity coset squares to $K$ because $s^2=e$. This recovers the multiplication of signs."
+        }
+      },
+      {
+        "id": "ring-laws",
+        "title": "Two operations in one structure",
+        "source": "https://en.wikipedia.org/wiki/Ring_(mathematics)",
+        "lesson": "The distributive laws are left distributivity, $a(b+c)=ab+ac$, and right distributivity, $(a+b)c=ac+bc$. A commutative ring also satisfies $ab=ba$ for all elements. Integer arithmetic gives a commutative ring. Square real matrices of a fixed size form a ring, since matrix multiplication is associative, has an identity matrix and distributes over sums. At size two the matrices for $P(x,y)=(x,0)$ and $S(x,y)=(y,x)$ fail to commute. On $(1,0)$ the product $PS$ gives $(0,0)$ and $SP$ gives $(0,1)$.",
+        "cards": [
+          [
+            "What is a ring under our convention?",
+            "A set with abelian addition and associative multiplication with identity, distributing over addition on both sides."
+          ],
+          [
+            "Which group structure must ring addition have?",
+            "An abelian group."
+          ],
+          [
+            "What does $0$ denote in a ring?",
+            "The additive identity."
+          ],
+          [
+            "What does $1$ denote in a ring?",
+            "The multiplicative identity."
+          ],
+          [
+            "What is left distributivity over addition?",
+            "$a(b+c)=ab+ac$ for all $a,b,c$."
+          ],
+          [
+            "What is right distributivity over addition?",
+            "$(a+b)c=ac+bc$ for all $a,b,c$."
+          ],
+          [
+            "What is a commutative ring?",
+            "A ring whose multiplication is commutative."
+          ],
+          [
+            "What is the product ring $R\\times S$?",
+            "Pairs from the two rings with addition and multiplication performed coordinatewise."
+          ],
+          [
+            "Why do coordinatewise operations give a ring on a product of two rings?",
+            "Each ring law holds separately in both coordinates."
+          ],
+          [
+            "What is the multiplicative identity in a product ring?",
+            "The pair of the two multiplicative identities."
+          ]
+        ],
+        "task": "Keep ordinary addition on the integers and define $a*b=ab+1$. Enter the difference $2*(3+4)-((2*3)+(2*4))$ that tests left distributivity.",
+        "answers": [
+          "-1"
+        ],
+        "solution": "The first term is $15$ and the sum is $7+9=16$. The difference is $-1$, so this multiplication fails a ring law.",
+        "tutorial": {
+          "primer": "A ring is a set with two binary operations called addition and multiplication. Addition makes an abelian group with identity $0$ and inverse $-a$ for each $a$. Multiplication is associative and in this course has an identity $1$. Multiplication must also distribute over addition on both sides. These requirements together define a ring here.",
+          "insight": "The product ring $R\\times S$ of two rings consists of pairs with operations performed separately in each coordinate. Every ring law holds because it holds in both coordinates. Its zero is $(0_R,0_S)$ and its one is $(1_R,1_S)$. For instance in $\\mathbb Z\\times\\mathbb Z$, $(2,3)(4,-1)=(8,-3)$.",
+          "prompt": "Keep ordinary addition on $\\mathbb Z$ and define $a*b=2ab$. Does this give a ring under our convention?",
+          "steps": [
+            [
+              "Check closure and associativity. Both choices of parentheses give $4abc$.",
+              "The new product always gives an integer and the two ways of combining three factors agree."
+            ],
+            [
+              "Expand $2a(b+c)=2ab+2ac$.",
+              "This proves left distributivity. Commutativity gives the other side, and ordinary addition already forms an abelian group."
+            ],
+            [
+              "Require an identity $u$. Applying $u*1=1$ forces $u=1/2$.",
+              "No integer satisfies the identity requirement, so the proposed structure fails."
+            ]
+          ],
+          "check": "Every product is even. A multiplicative identity would have to reproduce all odd integers too."
+        }
+      },
+      {
+        "id": "zero-products",
+        "title": "When multiplication loses information",
+        "source": "https://en.wikipedia.org/wiki/Zero_divisor",
+        "lesson": "In a commutative ring a zero divisor is a nonzero $a$ with $ab=0$ for some nonzero $b$. For instance $(1,0)(0,1)=(0,0)$ in $\\mathbb Z\\times\\mathbb Z$ even though both factors differ from the zero pair. Hereafter rings are commutative unless a different assumption is stated.",
+        "cards": [
+          [
+            "What is the product of any ring element with zero on either side?",
+            "Zero."
+          ],
+          [
+            "Which laws prove that zero absorbs multiplication in a ring?",
+            "Distributivity and cancellation in the additive group."
+          ],
+          [
+            "How does a single negative sign pass through a ring product?",
+            "$a(-b)=(-a)b=-(ab)$."
+          ],
+          [
+            "What is a zero divisor in a commutative ring?",
+            "A nonzero element whose product with some nonzero element is zero."
+          ],
+          [
+            "What does it mean for a ring product to vanish?",
+            "The product is zero."
+          ],
+          [
+            "What is an integral domain?",
+            "A commutative ring with $1\\ne0$ and no zero divisors."
+          ],
+          [
+            "If a product in an integral domain vanishes, what follows?",
+            "At least one factor is zero."
+          ],
+          [
+            "What is the multiplication cancellation theorem for integral domains?",
+            "With $a\\ne0$, $ab=ac$ implies $b=c$."
+          ],
+          [
+            "What cancellation property characterizes integral domains among commutative rings with $1\\ne0$?",
+            "Every nonzero factor can be cancelled."
+          ]
+        ],
+        "task": "In $\\mathbb Z\\times\\mathbb Z$ let $a=(0,4)$ and $b=(7,-2)$. How many values $t$ in $\\{-2,-1,0,1,2\\}$ satisfy $a(t,-2)=ab$?",
+        "answers": [
+          "5"
+        ],
+        "solution": "Each product is $(0,-8)$ regardless of $t$. The nonzero factor $a$ is a zero divisor and cannot be cancelled.",
+        "tutorial": {
+          "primer": "In any ring, $a0=a(0+0)=a0+a0$. Cancelling one $a0$ in the additive group gives $a0=0$. Expanding $(0+0)a$ likewise gives $0a=0$. Since $ab+a(-b)=a(b-b)=0$, uniqueness of additive inverses gives $a(-b)=-(ab)$. The same reasoning yields $(-a)b=-(ab)$.",
+          "insight": "A product vanishes when it equals zero. An integral domain is a commutative ring with $1\\ne0$ and no zero divisors. The integers are an example since multiplying two nonzero integers gives a nonzero integer. In such a domain $ab=ac$ with $a\\ne0$ gives $a(b-c)=0$, so $b=c$. Conversely in a commutative ring with $1\\ne0$, cancellation by every nonzero factor forces $ab=a0$ to imply $b=0$ whenever $a\\ne0$.",
+          "prompt": "Characterize all zero divisors of $\\mathbb Z\\times\\mathbb Z$.",
+          "steps": [
+            [
+              "If $(a,b)$ has two nonzero coordinates, solve $(ac,bd)=(0,0)$.",
+              "The integer domain property forces $c=d=0$, so this pair is never a zero divisor."
+            ],
+            [
+              "If $a\\ne0$ and $b=0$, multiply by $(0,1)$. If $a=0$ and $b\\ne0$, multiply by $(1,0)$.",
+              "Each witness is a nonzero pair producing the zero pair."
+            ],
+            [
+              "Exclude $(0,0)$.",
+              "The definition requires a nonzero factor. Exactly one coordinate must therefore vanish."
+            ]
+          ],
+          "check": "In the nine pairs with coordinates in $\\{-1,0,1\\}$, the four pairs on the axes away from the origin pass the test. The four corners and the origin fail it."
+        }
+      },
+      {
+        "id": "units",
+        "title": "Multiplicative inverses inside a ring",
+        "source": "https://en.wikipedia.org/wiki/Unit_(ring_theory)",
+        "lesson": "The group of units $R^\\times$ consists of all units of $R$ under multiplication. The element $1$ is a unit. A product of units $uv$ has inverse $v^{-1}u^{-1}$ and $u^{-1}$ is itself a unit. Associativity comes from the ring. Hence all group laws hold inside this subset.",
+        "cards": [
+          [
+            "What is a unit in a commutative ring?",
+            "An element with a multiplicative inverse in that ring."
+          ],
+          [
+            "How many multiplicative inverses does a unit have?",
+            "Exactly one."
+          ],
+          [
+            "Which elements are units in the integers?",
+            "$1$ and $-1$."
+          ],
+          [
+            "What is the group of units $R^\\times$?",
+            "All multiplicatively invertible ring elements under multiplication."
+          ],
+          [
+            "What is the inverse of a product of units $uv$?",
+            "$v^{-1}u^{-1}$."
+          ],
+          [
+            "Why can a unit never be a zero divisor?",
+            "Multiplying a zero product by its inverse forces the other factor to vanish."
+          ],
+          [
+            "Must every nonzero element of an integral domain be a unit?",
+            "No, cancellation does not guarantee a multiplicative inverse."
+          ]
+        ],
+        "task": "In the product ring $\\mathbb Z\\times\\mathbb Z$ how many units have coordinates summing to zero?",
+        "answers": [
+          "2"
+        ],
+        "solution": "Both coordinates must be integer units. Of the four possible sign pairs, only $(1,-1)$ and $(-1,1)$ sum to zero. Each squares to $(1,1)$.",
+        "tutorial": {
+          "primer": "A unit in a commutative ring is an element $u$ with a multiplicative inverse $v$ in that ring, so $uv=1$. The inverse is unique because if $uw=1$ also, then $v=v(uw)=(vu)w=w$. In the integers only $1$ and $-1$ are units. Indeed integer factors of one must both have absolute value one.",
+          "insight": "In a ring with $1\\ne0$, a unit cannot be a zero divisor. If $ub=0$, multiplication by $u^{-1}$ forces $b=0$. The converse can fail. The integer $2$ cancels in products since the integers form an integral domain. Yet no integer $b$ solves $2b=1$.",
+          "prompt": "Which elements of a product ring $R\\times S$ are units? Prove a criterion covering both directions.",
+          "steps": [
+            [
+              "Suppose $(a,b)(c,d)=(1_R,1_S)$. Then $ac=1_R$ and $bd=1_S$.",
+              "Equality of pairs requires equality in both coordinates, so both $a$ and $b$ are units."
+            ],
+            [
+              "Conversely, if $a,b$ are units, form $(a^{-1},b^{-1})$.",
+              "Multiplying coordinatewise gives the required identity pair, proving sufficiency."
+            ]
+          ],
+          "check": "For $(2,-1)$ in the integer pair ring the first coordinate alone prevents an inverse. Changing that coordinate to $1$ produces a self-inverse pair."
+        }
+      },
+      {
+        "id": "fields",
+        "title": "When division by nonzero elements works",
+        "source": "https://en.wikipedia.org/wiki/Field_(mathematics)",
+        "lesson": "Every field is an integral domain because a unit cannot be a zero divisor. Over a field, $ax=b$ with $a\\ne0$ has exactly one solution, $x=a^{-1}b$. It exists by multiplication with the inverse and is unique by cancellation. If $a=0$, the equation holds for every $x$ when $b=0$ and has no solution otherwise.",
+        "cards": [
+          [
+            "What is a field?",
+            "A commutative ring with $1\\ne0$ in which every nonzero element has a multiplicative inverse."
+          ],
+          [
+            "Which elements of a field form a group under multiplication?",
+            "The nonzero elements."
+          ],
+          [
+            "Why is every field an integral domain?",
+            "Every nonzero element is a unit, ruling out zero divisors."
+          ],
+          [
+            "What is the solution theorem for $ax=b$ over a field with $a\\ne0$?",
+            "There is exactly one solution, $x=a^{-1}b$."
+          ],
+          [
+            "When does $0x=b$ have solutions in a field?",
+            "Exactly when $b=0$, in which case every element works."
+          ],
+          [
+            "What does the finite integral domain theorem assert?",
+            "Every finite integral domain is a field."
+          ],
+          [
+            "Where does the proof that a finite integral domain is a field use finiteness?",
+            "Injective multiplication by a nonzero element must be surjective."
+          ]
+        ],
+        "task": "For how many of $\\mathbb Z,\\mathbb Q,\\mathbb R$ does $6x=15$ have a solution?",
+        "answers": [
+          "2"
+        ],
+        "solution": "Division gives $x=5/2$ in both fields. This is absent from the integers, so exactly two of the three sets contain a solution.",
+        "tutorial": {
+          "primer": "A field is a commutative ring with $1\\ne0$ in which every nonzero element is a unit. Thus nonzero elements form a group under multiplication. The rational numbers form a field since any nonzero ratio $a/b$ has reciprocal $b/a$. The real numbers also form a field. In the integers, division by two can leave the set.",
+          "insight": "Every finite integral domain is a field. Fix $a\\ne0$. The map $x\\mapsto ax$ is injective by cancellation. On a finite set a self-map with this property is surjective, so it reaches $1$. Thus $a$ has an inverse. For the infinite integer domain, doubling is injective but misses one, showing precisely where the proof needs finiteness.",
+          "prompt": "Consider $T=\\{m/2^n : m\\in\\mathbb Z,\\ n\\ge0\\text{ an integer}\\}$. Is it a field under ordinary rational arithmetic?",
+          "steps": [
+            [
+              "Check sums by moving to a common power-of-two denominator. Products multiply the denominators and negatives keep them.",
+              "These operations stay inside $T$, and zero and one are included. The remaining ring laws are inherited from the rationals."
+            ],
+            [
+              "Test the element $3$. An inverse $m/2^n$ would require $3m=2^n$.",
+              "The left side is divisible by three. Powers of two alternate remainders one and two after division by three."
+            ],
+            [
+              "Conclude that $T$ fails the inverse requirement.",
+              "The nonzero element three cannot be divided into one within $T$."
+            ]
+          ],
+          "check": "Independently, if $1/3=m/2^n$ then repeatedly cancelling factors of two would eventually force $1=3k$ for an integer $k$, which is impossible."
+        }
+      },
+      {
+        "id": "ring-maps",
+        "title": "Maps preserving two operations",
+        "source": "https://en.wikipedia.org/wiki/Ring_homomorphism",
+        "lesson": "A ring homomorphism is a group homomorphism for addition. Hence it preserves zero and negatives, and its kernel is the set of inputs sent to zero. The image is a subring, a subset forming a ring under the same operations with the same one as the target. It contains one, is an additive subgroup and is closed under multiplication by the product law.",
+        "cards": [
+          [
+            "What is a ring homomorphism under our convention?",
+            "A map preserving addition, multiplication and the multiplicative identity."
+          ],
+          [
+            "What is a ring isomorphism?",
+            "A bijective ring homomorphism."
+          ],
+          [
+            "What structure does the inverse of a ring isomorphism preserve?",
+            "Both ring operations and the multiplicative identity."
+          ],
+          [
+            "Why does a ring homomorphism preserve zero and negatives?",
+            "It is a homomorphism of additive groups."
+          ],
+          [
+            "What is the kernel of a ring homomorphism?",
+            "The inputs sent to zero."
+          ],
+          [
+            "What is a subring under our convention?",
+            "A subset forming a ring with the inherited operations and the same multiplicative identity."
+          ],
+          [
+            "What structure does the image of a ring homomorphism have in its target?",
+            "It is a subring."
+          ],
+          [
+            "Where do ring homomorphisms send units?",
+            "To units."
+          ],
+          [
+            "When must a ring homomorphism from a field be injective?",
+            "When the target has $1\\ne0$ and the map preserves one."
+          ]
+        ],
+        "task": "For $f:\\mathbb Z\\to\\mathbb Z$ given by $f(n)=kn$, how many integers $k$ preserve addition and multiplication but fail to preserve one?",
+        "answers": [
+          "1"
+        ],
+        "solution": "Addition always holds. From $f(1)=f(1)^2$ the product law forces $k=k^2$, hence zero or one. Both preserve products, but only zero fails to preserve one.",
+        "tutorial": {
+          "primer": "A ring homomorphism $f:R\\to S$ here preserves addition, multiplication and the multiplicative identity. This means $f(a+b)=f(a)+f(b)$, $f(ab)=f(a)f(b)$ and $f(1_R)=1_S$. A ring isomorphism is a bijective ring homomorphism. Its inverse preserves both operations by applying the defining equalities to the unique inputs for each pair of outputs.",
+          "insight": "If $u$ is a unit, $f(u)f(u^{-1})=f(1_R)=1_S$. Thus units map to units. A ring homomorphism from a field to a ring with $1\\ne0$ must be injective. Every nonzero input is a unit, so none can map to zero. The additive kernel is therefore trivial.",
+          "prompt": "Compare the maps $p(a,b)=a$ and $t(a,b)=a+b$ from the product ring $\\mathbb Z\\times\\mathbb Z$ to $\\mathbb Z$. Which is a ring homomorphism?",
+          "steps": [
+            [
+              "Check $p$ on sums, products and one.",
+              "Their first coordinates are $a+c$, $ac$ and $1$, exactly the required outputs."
+            ],
+            [
+              "Test $t(1,1)=2$.",
+              "The identity pair must map to one, so $t$ fails."
+            ]
+          ],
+          "check": "Find an independent failure by multiplying $(1,0)$ and $(0,1)$. Their sum-map outputs multiply to $1$, while their zero product maps to $0$."
+        }
+      },
+      {
+        "id": "ideals",
+        "title": "Which differences can be ignored?",
+        "source": "https://en.wikipedia.org/wiki/Ideal_(ring_theory)",
+        "lesson": "The principal ideal $(a)$ generated by $a$ consists of the multiples $ra$ with $r\\in R$. It contains zero, is closed under differences since $ra-sa=(r-s)a$, and absorbs multiplication since $t(ra)=(tr)a$. Every ideal containing $a$ must contain all these multiples. Over $\\mathbb Z$, every ideal is principal by the form of additive subgroups of the integers.",
+        "cards": [
+          [
+            "What is an ideal of a commutative ring $R$?",
+            "An additive subgroup closed under multiplication by every element of $R$."
+          ],
+          [
+            "What is absorption for an ideal $I$ of $R$?",
+            "$ra\\in I$ for every $a\\in I$ and $r\\in R$."
+          ],
+          [
+            "What is a proper ideal?",
+            "An ideal smaller than the whole ring."
+          ],
+          [
+            "What is the principal ideal $(a)$?",
+            "The set of all ring multiples of $a$."
+          ],
+          [
+            "Why is $(a)$ the smallest ideal containing $a$?",
+            "Every ideal containing $a$ must contain all its multiples."
+          ],
+          [
+            "What form does every ideal of the integers have?",
+            "$d\\mathbb Z$ for a nonnegative integer $d$."
+          ],
+          [
+            "What kind of subset is the kernel of a ring homomorphism?",
+            "An ideal of its source ring."
+          ],
+          [
+            "When does an ideal contain a unit?",
+            "Exactly when it is the entire ring."
+          ],
+          [
+            "Which ideals does a field have?",
+            "Only the zero ideal and the entire field."
+          ]
+        ],
+        "task": "In the integers, what is the least positive member of the smallest ideal containing both $12$ and $18$?",
+        "answers": [
+          "6"
+        ],
+        "solution": "Such an ideal contains $18-12=6$, hence all multiples of six. Those multiples themselves form an ideal containing both inputs. Thus the smallest ideal is $(6)$.",
+        "tutorial": {
+          "primer": "An ideal $I$ in a commutative ring $R$ is an additive subgroup satisfying $ra\\in I$ for every $r\\in R$ and $a\\in I$. Thus ideal members can be added, subtracted and multiplied by arbitrary ring elements while staying inside. Absorption means that multiplying a member of the ideal by any ring element keeps it in the ideal. A proper ideal is one that differs from $R$.",
+          "insight": "Every ring homomorphism’s kernel is an ideal. It is an additive subgroup, and if $f(a)=0$, then $f(ra)=f(r)0=0$. An ideal containing a unit contains one by multiplying by the inverse, and then contains all $r=r1$. Consequently the only ideals of a field are $\\{0\\}$ and the whole field.",
+          "prompt": "In $\\mathbb Z\\times\\mathbb Z$, decide if $D=\\{(a,a) : a\\in\\mathbb Z\\}$ and $J=\\{(a,0) : a\\in\\mathbb Z\\}$ are ideals.",
+          "steps": [
+            [
+              "Check additive subgroups.",
+              "Both contain the zero pair and subtracting two pairs of the given form preserves that form."
+            ],
+            [
+              "Multiply $(1,1)\\in D$ by $(1,0)$.",
+              "The result $(1,0)$ lies outside $D$, disproving absorption."
+            ],
+            [
+              "Multiply $(a,0)\\in J$ by an arbitrary $(r,s)$.",
+              "The result $(ra,0)$ always belongs to $J$, proving it is an ideal."
+            ]
+          ],
+          "check": "The set $D$ contains the identity but omits $(1,0)$, ruling out an ideal. Independently $J$ is the kernel of the map $(a,b)\\mapsto b$ onto the second coordinate."
+        }
+      },
+      {
+        "id": "residue-rings",
+        "title": "Arithmetic on residue classes",
+        "source": "https://en.wikipedia.org/wiki/Quotient_ring",
+        "lesson": "For multiplication set $[a][b]=[ab]$. Changing representatives to $a+i,b+j$ changes the product by $aj+ib+ij$, in $I$ by absorption and addition. Thus multiplication is well defined. Conversely if classes of an additive subgroup allow that product, $[i]=[0]$ implies $[ri]=[0]$ for all $r$. This forces absorption and hence the ideal property.",
+        "cards": [
+          [
+            "What is the residue class $[a]$ modulo an ideal $I$?",
+            "The additive coset $a+I$."
+          ],
+          [
+            "What does congruence of $a,b$ modulo $I$ mean?",
+            "Their difference belongs to $I$."
+          ],
+          [
+            "What is the quotient ring $R/I$ for an ideal $I$?",
+            "The residue classes with addition and multiplication inherited from representatives."
+          ],
+          [
+            "How are residue classes modulo an ideal added?",
+            "$[a]+[b]=[a+b]$."
+          ],
+          [
+            "How are residue classes modulo an ideal multiplied?",
+            "$[a][b]=[ab]$."
+          ],
+          [
+            "What extra condition on an additive subgroup makes multiplication of its classes well defined?",
+            "It must absorb multiplication by all ring elements."
+          ],
+          [
+            "What is the zero of the quotient ring $R/I$?",
+            "$[0]$."
+          ],
+          [
+            "What is the multiplicative identity of $R/I$?",
+            "$[1]$."
+          ],
+          [
+            "When do zero and one differ in $R/I$?",
+            "Exactly when $I$ is proper."
+          ],
+          [
+            "What is the natural projection of a ring onto $R/I$?",
+            "The ring homomorphism $a\\mapsto[a]$."
+          ],
+          [
+            "What is the kernel of the natural projection $R\\to R/I$?",
+            "$I$."
+          ]
+        ],
+        "task": "In $\\mathbb Z/6\\mathbb Z$ enter the representative from zero through five for $[8][11]+[5]$.",
+        "answers": [
+          "3"
+        ],
+        "solution": "Replace $8$ by $2$ and $11$ by $5$. The result is $[10+5]=[15]=[3]$ since the difference is twelve.",
+        "tutorial": {
+          "primer": "For an ideal $I$ of a commutative ring $R$, the residue class $[a]=a+I$ consists of $a+i$ for $i\\in I$. Thus $[a]=[b]$ exactly when $a-b\\in I$. Congruence modulo $I$ means that the difference lies in $I$. Adding classes gives $[a]+[b]=[a+b]$ by the additive quotient group construction.",
+          "insight": "The resulting quotient ring $R/I$ inherits the ring laws because calculations on classes follow the laws for representatives. Its zero is $[0]$ and its one is $[1]$. They differ exactly when $I$ is proper. The natural projection $a\\mapsto[a]$ preserves sums, products and one. Its kernel is $I$ because $[a]=[0]$ exactly for $a\\in I$.",
+          "prompt": "In $R=\\mathbb Z\\times\\mathbb Z$ use the ideal $I$ of pairs with zero second coordinate. Describe $R/I$ and its operations with one integer per class.",
+          "steps": [
+            [
+              "Compare $(a,b)$ and $(c,d)$ by subtraction.",
+              "Their difference belongs to $I$ exactly when $b=d$. The second coordinate therefore labels each class uniquely."
+            ],
+            [
+              "Add and multiply representatives. The second coordinates become $b+d$ and $bd$.",
+              "Both agree with integer arithmetic and are independent of first coordinates."
+            ],
+            [
+              "Use $(0,b)$ for every desired label $b$.",
+              "All integers occur, and the identity pair has label one. This gives a ring isomorphism with the integers."
+            ]
+          ],
+          "check": "The pairs $(1,3),(7,3)$ give the same label. Multiplying each by $(-2,4)$ gives $(-2,12),(-14,12)$, whose difference lies in $I$."
+        }
+      },
+      {
+        "id": "polynomials",
+        "title": "Polynomials as formal expressions",
+        "source": "https://en.wikipedia.org/wiki/Polynomial_ring",
+        "lesson": "Add by adding matching coefficients. Multiply by distributing all pairs of terms and using $x^ix^j=x^{i+j}$. In the product of $p=\\sum_i a_ix^i$ and $q=\\sum_j b_jx^j$, the coefficient of $x^k$ is $\\sum_{i+j=k}a_ib_j$. A constant polynomial has only a possible term of exponent zero. The zero polynomial has every coefficient zero.",
+        "cards": [
+          [
+            "What is a polynomial over a field $F$?",
+            "A finite sum of nonnegative integer powers of an indeterminate with coefficients in $F$."
+          ],
+          [
+            "What is a coefficient of a polynomial?",
+            "The scalar multiplying a specified power."
+          ],
+          [
+            "What is the indeterminate $x$?",
+            "The formal symbol whose powers appear in the polynomial."
+          ],
+          [
+            "When are two formal polynomials equal?",
+            "All coefficients at matching powers agree."
+          ],
+          [
+            "What is the polynomial ring $F[x]$?",
+            "Polynomials over $F$ with addition and multiplication of formal expressions."
+          ],
+          [
+            "How do polynomials add at each power?",
+            "Add the corresponding coefficients."
+          ],
+          [
+            "What determines the coefficient of $x^k$ in a product of two polynomials?",
+            "Sum products of coefficient pairs whose exponents add to $k$."
+          ],
+          [
+            "What is a constant polynomial?",
+            "A polynomial whose coefficients of all positive powers vanish."
+          ],
+          [
+            "What is the zero polynomial?",
+            "The polynomial with every coefficient zero."
+          ],
+          [
+            "What is the degree of a nonzero polynomial?",
+            "The largest exponent with nonzero coefficient."
+          ],
+          [
+            "What is the leading coefficient of a nonzero polynomial?",
+            "The coefficient of its highest power with nonzero coefficient."
+          ],
+          [
+            "What is a monic polynomial?",
+            "A polynomial with leading coefficient one."
+          ],
+          [
+            "What is the product degree theorem for nonzero polynomials over a field?",
+            "$\\deg(pq)=\\deg p+\\deg q$."
+          ],
+          [
+            "Why is a polynomial ring over a field an integral domain?",
+            "Leading coefficients of nonzero polynomials have nonzero product."
+          ],
+          [
+            "What is the degree of the zero polynomial in this convention?",
+            "Undefined."
+          ]
+        ],
+        "task": "Over $\\mathbb R$ find the coefficient of $x^3$ in $(2-3x+x^2)(1+4x-2x^2)$.",
+        "answers": [
+          "10"
+        ],
+        "solution": "Exponents adding to three give $(-3)(-2)+1(4)=10$. There are no terms of degree three in either factor to multiply by a constant.",
+        "tutorial": {
+          "primer": "A polynomial over a field $F$ is a finite sum of terms $a_kx^k$ with coefficients $a_k\\in F$ and nonnegative integer exponents $k$. The indeterminate $x$ is a formal symbol. Two polynomials are equal when all corresponding coefficients agree, counting missing terms as zero. The polynomial ring $F[x]$ collects these expressions with ordinary addition and multiplication.",
+          "insight": "The degree $\\deg p$ of a nonzero polynomial is the largest exponent with nonzero coefficient. That coefficient is its leading coefficient. A polynomial is monic if its leading coefficient is one. For nonzero $p,q$ of degrees $m,n$, only their leading terms contribute to $x^{m+n}$. The coefficients have nonzero product in a field. Hence $\\deg(pq)=m+n$ and $F[x]$ is an integral domain. We leave the degree of zero undefined.",
+          "prompt": "Recover $a,b$ if $(x+2)(x^2+ax+b)=x^3+5x^2+5x-2$ over $\\mathbb Q$.",
+          "steps": [
+            [
+              "Use the constant coefficient $2b=-2$ to find $b=-1$.",
+              "Only two constant terms can contribute to degree zero."
+            ],
+            [
+              "Use the coefficient of $x^2$ to get $a+2=5$, hence $a=3$.",
+              "The exponents adding to two are one plus one or zero plus two in these factors."
+            ]
+          ],
+          "check": "Check the unused coefficient of $x$. It is $b+2a=-1+6=5$, and the leading coefficient is one as required."
+        }
+      },
+      {
+        "id": "division",
+        "title": "Polynomial division and unique remainders",
+        "source": "https://en.wikipedia.org/wiki/Polynomial_long_division",
+        "lesson": "The division theorem says that over a field such $q,r$ always exist and are unique. Start with $q=0,r=p$. If $r\\ne0$ has degree $m$ at least $\\deg d=n$, divide its leading coefficient by that of $d$ to obtain $c$. Add $cx^{m-n}$ to $q$ and subtract $cx^{m-n}d$ from $r$. The equality stays true and the leading term cancels. A strictly falling nonnegative degree forces termination.",
+        "cards": [
+          [
+            "What is the dividend in polynomial division $p=dq+r$?",
+            "The polynomial $p$ being divided."
+          ],
+          [
+            "What is the divisor in polynomial division $p=dq+r$?",
+            "The nonzero polynomial $d$ used to divide $p$."
+          ],
+          [
+            "What is a polynomial quotient in $p=dq+r$?",
+            "The multiplier $q$ of the divisor."
+          ],
+          [
+            "What is the polynomial remainder in $p=dq+r$?",
+            "The leftover $r=p-dq$, zero or of smaller degree than $d$."
+          ],
+          [
+            "When does a nonzero polynomial $d$ divide $p$?",
+            "Exactly when $p=dq$ for some polynomial $q$."
+          ],
+          [
+            "What assumptions suffice for polynomial division with unique remainder?",
+            "Coefficients in a field and a nonzero divisor polynomial."
+          ],
+          [
+            "What does the polynomial division theorem assert over a field for $d\\ne0$?",
+            "Unique $q,r$ satisfy $p=dq+r$ with $r=0$ or $\\deg r<\\deg d$."
+          ],
+          [
+            "Where does polynomial long division use field inverses?",
+            "In dividing the current leading coefficient by the divisor’s leading coefficient."
+          ],
+          [
+            "Why must polynomial long division terminate?",
+            "Each subtraction gives zero or strictly lowers the nonnegative degree."
+          ],
+          [
+            "Which degree bound proves the uniqueness of polynomial division?",
+            "Every nonzero multiple of $d$ has degree at least $\\deg d$."
+          ]
+        ],
+        "task": "Over $\\mathbb Q$ divide $2x^3+5x^2+4x+8$ by $x^2+2$. Enter the constant coefficient of the remainder.",
+        "answers": [
+          "-2"
+        ],
+        "solution": "Subtract $2x(x^2+2)$, leaving $5x^2+8$. Subtract $5(x^2+2)$ to leave $-2$, already of degree less than two.",
+        "tutorial": {
+          "primer": "Dividing a polynomial $p$ by a nonzero polynomial $d$ seeks an equality $p=dq+r$. Here $p$ is the dividend, $d$ the polynomial divisor, $q$ the polynomial quotient and $r$ the polynomial remainder. Require $r=0$ or $\\deg r<\\deg d$. If $r=0$ we say $d$ divides $p$.",
+          "insight": "For uniqueness suppose $dq+r=dq^{\\prime}+r^{\\prime}$. Then $d(q-q^{\\prime})=r^{\\prime}-r$. A nonzero left side has degree at least $\\deg d$, whereas the right side is zero or lower in degree. Thus both sides vanish. Since $d\\ne0$ and the polynomial ring is an integral domain, the quotients and remainders agree.",
+          "prompt": "Divide $2x^3+3x^2-5x+4$ by $2x^2-1$ over the rationals. Show both the quotient and the remainder.",
+          "steps": [
+            [
+              "Take the first quotient term $x$ and subtract $x(2x^2-1)$.",
+              "The term of degree three cancels, leaving $3x^2-4x+4$."
+            ],
+            [
+              "Take the next quotient term $3/2$ and subtract $(3/2)(2x^2-1)$.",
+              "The term of degree two cancels, leaving $-4x+11/2$."
+            ],
+            [
+              "Stop with $q=x+3/2$ and $r=-4x+11/2$.",
+              "The remaining degree one is below the divisor degree two."
+            ]
+          ],
+          "check": "Rebuild $(2x^2-1)(x+3/2)-4x+11/2$. Its four coefficients from highest to lowest are $2,3,-5,4$, matching the dividend."
+        }
       },
       {
         "id": "rings",
-        "title": "Evaluation, ideals and remainders",
+        "title": "Evaluation, ideals and linear factors",
         "source": "https://en.wikipedia.org/wiki/Ideal_(ring_theory)",
-        "lesson": "In the polynomial ring $\\mathbb R[x]$, addition and multiplication obey the ordinary distributive laws. An ideal is an additive subgroup closed under multiplication by every ring element. The polynomials vanishing at $a$ form an ideal since sums, negatives and arbitrary polynomial multiples still vanish there. Division by $x-a$ writes $p=(x-a)q+r$ for constant $r=p(a)$. Thus this ideal consists precisely of multiples of $x-a$. Evaluating at $2$ gives remainder $5$ for $x^2+1$.",
+        "lesson": "Division by $x-a$ over a field gives $p=(x-a)q+r$ with $r$ constant, possibly zero. Evaluating at $a$ yields $p(a)=r$. The remainder theorem thus identifies the remainder on division by $x-a$ with the value at $a$. The factor theorem follows because $p(a)=0$ exactly when the remainder vanishes, which means $x-a$ divides $p$.",
         "cards": [
           [
-            "What multiplication property distinguishes an ideal inside a commutative ring’s additive subgroups?",
-            "Multiplication by any ring element keeps ideal members in the ideal."
+            "What is evaluation at $a$ on $F[x]$?",
+            "The map sending $p$ to the value $p(a)$."
           ],
           [
-            "What is the remainder on dividing $p(x)$ by $x-a$ over the reals?",
-            "$p(a)$."
+            "Why is evaluation at a field element a ring homomorphism?",
+            "Substitution preserves sums, products and one."
+          ],
+          [
+            "What is a root of a polynomial $p$?",
+            "A value $a$ satisfying $p(a)=0$."
+          ],
+          [
+            "What is a linear polynomial?",
+            "A polynomial of degree one."
+          ],
+          [
+            "What is a polynomial factorization?",
+            "An expression of a polynomial as a product of factors."
+          ],
+          [
+            "What does it mean for a nonzero polynomial to be a factor of $p$?",
+            "It divides $p$ with zero remainder."
+          ],
+          [
+            "What does the remainder theorem state for $p\\in F[x]$ and $a\\in F$ over a field?",
+            "Division by $x-a$ leaves the constant $p(a)$."
+          ],
+          [
+            "What does the factor theorem state for $p\\in F[x]$ and $a\\in F$ over a field?",
+            "$p(a)=0$ exactly when $x-a$ divides $p$."
+          ],
+          [
+            "What is the kernel of evaluation at $a$ on polynomials over a field?",
+            "The principal ideal $(x-a)$."
           ]
         ],
         "task": "Choose $c$ so $x^3-4x+c$ belongs to the ideal generated by $x+3$ in $\\mathbb R[x]$. Enter $c$ as an integer.",
         "answers": [
           "15"
         ],
-        "solution": "Set $x=-3$. The polynomial must vanish, so $-27+12+c=0$, giving $c=15$."
+        "solution": "Set $x=-3$. The polynomial must vanish, so $-27+12+c=0$, giving $c=15$.",
+        "tutorial": {
+          "primer": "Evaluation at $a\\in F$ is the map $p\\mapsto p(a)$ found by substituting $a$ for $x$. It is a ring homomorphism $F[x]\\to F$ because substitution respects sums, products and one. A root of $p$ is a value $a$ with $p(a)=0$. A linear polynomial has degree one. A factor of $p$ here means a nonzero polynomial dividing $p$. A factorization writes $p$ as a product of factors.",
+          "insight": "An ideal is an additive subgroup closed under multiplication by every ring element. The polynomials vanishing at $a$ form an ideal since they are the kernel of evaluation at $a$. By the factor theorem this is the principal ideal $(x-a)$. For instance the kernel at $-2$ consists of multiples of $x+2$.",
+          "prompt": "A real polynomial $p=2x^3+cx+5$ has remainder $3$ on division by $x+1$. Find $c$ and decide whether $p-3$ lies in $(x+1)$.",
+          "steps": [
+            [
+              "Set $p(-1)=3$.",
+              "The root of $x+1$ is $-1$, so evaluation there gives the remainder."
+            ],
+            [
+              "Solve $-2-c+5=3$ to obtain $c=0$.",
+              "Only the linear term depends on $c$."
+            ],
+            [
+              "Conclude that $p-3$ belongs to $(x+1)$.",
+              "It vanishes at $-1$ and the evaluation kernel is exactly that ideal."
+            ]
+          ],
+          "check": "Expand $2(x+1)(x^2-x+1)=2x^3+2$. This gives the required factorization of $p-3$ when $c=0$."
+        }
+      },
+      {
+        "id": "polynomial-classes",
+        "title": "Computing with a polynomial relation",
+        "source": "https://en.wikipedia.org/wiki/Quotient_ring",
+        "lesson": "Indeed $p=dq+r$ gives $[p]=[r]$. Distinct remainders cannot represent the same class because their difference would be a nonzero multiple of $d$ of degree less than $n$. Thus every class has a unique such representative. Add or multiply polynomials first, then take the remainder. For $n=2$ every class has a unique form $a+b\\alpha$ with $\\alpha=[x]$, writing constants for their classes.",
+        "cards": [
+          [
+            "What is a canonical representative of a class?",
+            "A representative selected by a fixed rule for that class."
+          ],
+          [
+            "When do polynomials define the same class in $F[x]/(d)$?",
+            "Their difference is a multiple of $d$."
+          ],
+          [
+            "What canonical representative does division select in $F[x]/(d)$ for positive-degree $d$ over a field?",
+            "The unique remainder, zero or of degree below $\\deg d$."
+          ],
+          [
+            "Why are two distinct remainders unable to represent one polynomial class?",
+            "Their nonzero difference has degree too small to be a multiple of the divisor."
+          ],
+          [
+            "How is a product reduced to its canonical polynomial representative?",
+            "Multiply representatives and take the remainder after division by $d$."
+          ],
+          [
+            "If $\\alpha=[x]$ in $F[x]/(d)$, what is $d(\\alpha)$?",
+            "The zero class."
+          ],
+          [
+            "For $\\deg d=2$, what form represents every class uniquely in $F[x]/(d)$?",
+            "$a+b\\alpha$ with $a,b\\in F$ and $\\alpha=[x]$."
+          ]
+        ],
+        "task": "In $\\mathbb Q[x]/(x^2-3)$ put $\\alpha=[x]$. Write $(2+\\alpha)(1-3\\alpha)=a+b\\alpha$. Enter $a$.",
+        "answers": [
+          "-7"
+        ],
+        "solution": "The product is $2-5\\alpha-3\\alpha^2$. Replacing $\\alpha^2$ by three gives $-7-5\\alpha$. The constant coefficient is negative seven.",
+        "tutorial": {
+          "primer": "Fix a polynomial $d$ of positive degree $n$ over a field $F$. In $F[x]/(d)$ two polynomials represent the same class if their difference is a multiple of $d$. A canonical representative is one chosen by a fixed rule for each class. Use the remainder upon division by $d$, either zero or of degree less than $n$.",
+          "insight": "For example $d=x^2-x-2$ gives $\\alpha^2=\\alpha+2$ because $[d]=[0]$. Consequently $\\alpha^3=\\alpha(\\alpha+2)=3\\alpha+2$. These simplifications are equalities inside the quotient ring. In $F[x]$ itself the two formal polynomials $x^3$ and $3x+2$ have different coefficients.",
+          "prompt": "In the real quotient by $x^2+2x+2$, reduce $(1+\\alpha)^3$ to a constant plus a multiple of $\\alpha=[x]$.",
+          "steps": [
+            [
+              "Write $\\alpha^2=-2\\alpha-2$.",
+              "The defining polynomial becomes zero in the quotient ring."
+            ],
+            [
+              "Expand $(1+\\alpha)^2=1+2\\alpha+\\alpha^2=-1$.",
+              "Substitution removes the term of degree two and cancels the linear terms."
+            ],
+            [
+              "Multiply by $1+\\alpha$ to obtain $-1-\\alpha$.",
+              "The result has degree below two and so gives the canonical representative."
+            ]
+          ],
+          "check": "In the polynomial ring, $(1+x)^3-(-1-x)=(1+x)(x^2+2x+2)$. The difference belongs to the defining ideal."
+        }
+      },
+      {
+        "id": "irreducible",
+        "title": "What a polynomial factorization implies",
+        "source": "https://en.wikipedia.org/wiki/Irreducible_polynomial",
+        "lesson": "For a quadratic or cubic over a field, reducibility is equivalent to having a root in that field. If it has a root, the factor theorem removes a linear factor and leaves positive degree. Conversely, in any split into two positive degrees summing to two or three, one must be one. A linear factor $ax+b$ with $a\\ne0$ has root $-b/a$.",
+        "cards": [
+          [
+            "What makes a positive-degree polynomial reducible over a field $F$?",
+            "It factors in $F[x]$ into two polynomials of positive degree."
+          ],
+          [
+            "What is an irreducible polynomial over a field?",
+            "A positive-degree polynomial with no factorization there into two positive-degree polynomials."
+          ],
+          [
+            "What is a quadratic polynomial?",
+            "A polynomial of degree two."
+          ],
+          [
+            "What is a cubic polynomial?",
+            "A polynomial of degree three."
+          ],
+          [
+            "What is the root test for reducibility of a quadratic or cubic over a field?",
+            "It is reducible exactly when it has a root in that field."
+          ],
+          [
+            "Why must a reducible cubic have a linear factor over the same field?",
+            "Two positive degrees adding to three must include one."
+          ],
+          [
+            "What follows for $F[x]/(d)$ if $d$ is reducible over the field $F$?",
+            "The quotient has zero divisors."
+          ],
+          [
+            "Why are the classes of both positive-degree factors of $d=uv$ nonzero modulo $d$?",
+            "Both factors have smaller degree than $d$."
+          ]
+        ],
+        "task": "Over $\\mathbb R$, how many of $x^2+4$, $x^2-6x+9$ and $x^2+2x+3$ are irreducible?",
+        "answers": [
+          "2"
+        ],
+        "solution": "The first is positive for every real input. The second is $(x-3)^2$. The third equals $(x+1)^2+2$ and is positive. Exactly the first and third have no real roots.",
+        "tutorial": {
+          "primer": "A polynomial of positive degree over a field $F$ is reducible over $F$ if it is a product of two polynomials of positive degree in $F[x]$. It is irreducible over $F$ when no such factorization exists. The choice of field matters. For example $x^2-4=(x-2)(x+2)$ over the rationals. A quadratic polynomial has degree two and a cubic polynomial has degree three.",
+          "insight": "If $d=uv$ with both degrees positive, the quotient $F[x]/(d)$ has zero divisors. Both $[u]$ and $[v]$ are nonzero since their degrees are smaller than $\\deg d$. Yet their product is $[d]=[0]$. In particular such a quotient cannot be a field.",
+          "prompt": "Does the root test for irreducibility extend to degree four? Analyze $d=x^4+5x^2+4$ over $\\mathbb R$.",
+          "steps": [
+            [
+              "Bound $d(x)$ below by four for every real $x$.",
+              "Both even powers contribute nonnegative values, so no real root exists."
+            ],
+            [
+              "Find $d=(x^2+1)(x^2+4)$ by matching the sum and product of the two constants.",
+              "Both factors have positive degree despite lacking real roots."
+            ],
+            [
+              "Conclude that absence of roots fails as a sufficient test in degree four.",
+              "Two positive degrees can now add to four without a linear factor."
+            ]
+          ],
+          "check": "In the quotient by $d$, the two distinct quadratic classes are nonzero and multiply to zero. This also witnesses the obstruction to forming a field."
+        }
+      },
+      {
+        "id": "field-criterion",
+        "title": "Why irreducibility gives a field",
+        "source": "https://en.wikipedia.org/wiki/Polynomial_ring",
+        "lesson": "Let $d$ be irreducible over $F$ and $[p]\\ne[0]$ in $F[x]/(d)$. The set $J=\\{up+vd : u,v\\in F[x]\\}$ is an ideal. It contains zero, and differences and arbitrary polynomial multiples keep the displayed form. Write $J=(h)$. Since $h$ divides $d$, either $h$ is a nonzero constant or $d$ is a nonzero constant times $h$. The second possibility would imply $d$ divides $p$, contradicting $[p]\\ne[0]$.",
+        "cards": [
+          [
+            "What structure theorem holds for ideals of $F[x]$ when $F$ is a field?",
+            "Every ideal is principal."
+          ],
+          [
+            "What generates a nonzero ideal of $F[x]$ over a field?",
+            "Any nonzero member of least degree."
+          ],
+          [
+            "Why does a least-degree nonzero ideal member divide every ideal member over a field?",
+            "A nonzero remainder would belong to the ideal and have smaller degree."
+          ],
+          [
+            "Why does an ideal of $F[x]$ containing a nonzero constant contain one?",
+            "That constant has an inverse in the field."
+          ],
+          [
+            "What is the field criterion for $F[x]/(d)$ with $F$ a field and $\\deg d>0$?",
+            "The quotient is a field exactly when $d$ is irreducible over $F$."
+          ],
+          [
+            "What identity in $F[x]$ certifies that $[p]$ is invertible modulo $d$?",
+            "$up+vd=1$ for some polynomials $u,v$."
+          ],
+          [
+            "What does $up+vd=1$ say about $[u]$ in $F[x]/(d)$?",
+            "It is the inverse of $[p]$."
+          ]
+        ],
+        "task": "How many of the real polynomial quotients by $x^2+2x+5$, $x^2-1$ and $x^2-4x+4$ are fields?",
+        "answers": [
+          "1"
+        ],
+        "solution": "The first polynomial is $(x+1)^2+4$, which has no real root. The others have roots one and two respectively. By the quadratic root test and field criterion, only the first quotient is a field.",
+        "tutorial": {
+          "primer": "For a field $F$, every ideal of $F[x]$ is principal. The zero ideal is generated by zero. In a nonzero ideal choose a nonzero polynomial $h$ of least degree. Divide any member $p=hq+r$ by $h$. Then $r=p-hq$ is in the ideal, so minimality forces $r=0$. Hence every member is a multiple of $h$, and all such multiples belong to the ideal.",
+          "insight": "Thus $J$ contains a nonzero constant and hence one. Write $1=up+vd$. Passing to classes gives $[u][p]=[1]$. Every nonzero class therefore has an inverse, and $[1]\\ne[0]$ by the degree of $d$. Combining both directions proves the field criterion. For a field $F$ and positive-degree $d$, the quotient $F[x]/(d)$ is a field exactly when $d$ is irreducible over $F$.",
+          "prompt": "In $\\mathbb Q[x]/(x^2+2)$ prove every nonzero class has an inverse, then verify an inverse for $[x+1]$ using a polynomial identity.",
+          "steps": [
+            [
+              "Observe that a rational square is nonnegative, so $x^2+2$ has no rational root.",
+              "For a quadratic over a field, no root implies irreducibility. The field criterion applies."
+            ],
+            [
+              "Expand $(1-x)(1+x)=1-x^2$. Add $x^2+2$ to obtain three.",
+              "This finds a constant among combinations of the two polynomials."
+            ],
+            [
+              "Divide by three to get $1=((1-x)/3)(1+x)+(x^2+2)/3$.",
+              "In the quotient the last term vanishes, proving $[(1-x)/3]$ is the inverse."
+            ]
+          ],
+          "check": "Directly put $\\alpha=[x]$. Multiplying $(1+\\alpha)(1-\\alpha)/3$ gives $(1-(-2))/3=1$."
+        }
       },
       {
         "id": "extensions",
         "title": "A field from a polynomial relation",
         "source": "https://en.wikipedia.org/wiki/Field_extension",
-        "lesson": "A field permits division by each nonzero element. Reduce real polynomials modulo $x^2+1$ by replacing $x^2$ with $-1$. Every remainder has form $a+bx$. Multiplying by $a-bx$ gives $a^2+b^2$, positive unless both coefficients vanish. Dividing the conjugate by this number therefore supplies an inverse, constructing the complex field. A different relation can break division. With $x^2=1$, the nonzero remainders $x-1$ and $x+1$ multiply to zero.",
+        "lesson": "Write $i=[x]$ for the imaginary unit. Then $i^2=-1$ and each element is uniquely $a+bi$ with $a,b\\in\\mathbb R$. This is a construction of the complex numbers $\\mathbb C$. The real part is $a$, the imaginary part is $b$ and the complex conjugate is $a-bi$. Multiplying $a+bi$ by its conjugate cancels the middle terms, leaving $a^2+b^2$.",
         "cards": [
           [
-            "What property of nonzero elements makes a commutative ring with $1\\ne0$ a field?",
-            "Each has a multiplicative inverse."
+            "What is a field extension of $F$?",
+            "A field containing a copy of $F$ with its field operations."
           ],
           [
-            "Which reduced product shows how to invert $a+bx$ under the relation $x^2=-1$ for real $a,b$?",
-            "$(a+bx)(a-bx)=a^2+b^2$."
+            "Why do real constants stay distinct in $\\mathbb R[x]/(x^2+1)$?",
+            "Their nonzero differences have degree below two."
+          ],
+          [
+            "What quotient constructs the complex field from real polynomials?",
+            "$\\mathbb R[x]/(x^2+1)$."
+          ],
+          [
+            "What is the imaginary unit $i$ in this quotient model?",
+            "The class of $x$, satisfying $i^2=-1$."
+          ],
+          [
+            "What is the unique form of a complex number using real coefficients?",
+            "$a+bi$ for real $a,b$."
+          ],
+          [
+            "What is the real part of $a+bi$ for real $a,b$?",
+            "$a$."
+          ],
+          [
+            "What is the imaginary part of $a+bi$ for real $a,b$?",
+            "$b$."
+          ],
+          [
+            "What is the complex conjugate of $a+bi$ for real $a,b$?",
+            "$a-bi$."
+          ],
+          [
+            "What is the product of a complex number $a+bi$ with its conjugate?",
+            "$a^2+b^2$."
+          ],
+          [
+            "What is the inverse of nonzero $a+bi$ with real $a,b$?",
+            "$(a-bi)/(a^2+b^2)$."
+          ],
+          [
+            "Why does complex conjugation preserve sums and products?",
+            "Replacing $i$ by $-i$ preserves real coefficients and the rule $i^2=-1$."
+          ],
+          [
+            "What does applying complex conjugation twice do?",
+            "It returns the original number."
           ]
         ],
         "task": "Work over real coefficients with $x^2=-1$. Write the inverse of $1+2x$ as $a+bx$. Enter $b$ as a decimal.",
@@ -3510,7 +6095,84 @@
           "-0.4",
           "-2/5"
         ],
-        "solution": "Multiply by the conjugate $1-2x$. The product reduces to $5$, so the inverse is $(1-2x)/5$."
+        "solution": "Multiply by the conjugate $1-2x$. The product reduces to $5$, so the inverse is $(1-2x)/5$.",
+        "tutorial": {
+          "primer": "A field is a commutative ring with $1\\ne0$ in which all nonzero elements have inverses. A field extension of $F$ is a field containing a copy of $F$ with its operations. Take $\\mathbb R[x]/(x^2+1)$. The quadratic has no real root, so this quotient is a field. Distinct real constants remain distinct since their nonzero differences have degree zero. Their classes give the copy of the real field.",
+          "insight": "If $a+bi$ is nonzero then at least one of $a,b$ is nonzero. Thus $a^2+b^2>0$ and $(a+bi)^{-1}=(a-bi)/(a^2+b^2)$. This explicit inverse proves the field property directly. Conjugation also preserves addition and multiplication. Replacing $i$ with $-i$ respects the defining relation since $(-i)^2=-1$. Applying conjugation twice returns the original element.",
+          "prompt": "Solve $(2-i)z=3+4i$ in the complex field and verify the solution.",
+          "steps": [
+            [
+              "Multiply both sides by the conjugate $2+i$.",
+              "The factor on the left becomes $(2-i)(2+i)=5$, a nonzero real number."
+            ],
+            [
+              "Expand the right to $6+11i+4i^2=2+11i$.",
+              "The relation $i^2=-1$ reduces the quadratic term."
+            ],
+            [
+              "Divide by five to find $z=2/5+(11/5)i$.",
+              "A nonzero real constant is invertible, so each step is reversible."
+            ]
+          ],
+          "check": "Substitute into the original equation. The product has real part $(4+11)/5=3$ and imaginary part $(22-2)/5=4$."
+        }
+      },
+      {
+        "id": "evaluation-pair",
+        "title": "One ring seen at two points",
+        "source": "https://en.wikipedia.org/wiki/Ring_isomorphism",
+        "lesson": "A multiple of $x^2-1$ vanishes at both points, so $T$ is well defined. Evaluation in each coordinate preserves both operations and one. For $a+b\\alpha$ the output is $(a+b,a-b)$. To reach $(u,v)$ we must and can choose $a=(u+v)/2$ and $b=(u-v)/2$. Every pair has exactly one input, proving $T$ is a ring isomorphism to $\\mathbb R\\times\\mathbb R$.",
+        "cards": [
+          [
+            "Which map identifies $\\mathbb R[x]/(x^2-1)$ with the real product ring?",
+            "$[p]\\mapsto(p(1),p(-1))$."
+          ],
+          [
+            "Why is evaluation at both roots well defined modulo $x^2-1$?",
+            "Differences of representatives vanish at both roots."
+          ],
+          [
+            "What is linear interpolation at two distinct points?",
+            "Reconstructing the unique polynomial of degree at most one, possibly zero, with the two given values."
+          ],
+          [
+            "Which real linear expression has values $u$ at one and $v$ at negative one?",
+            "$(u+v)/2+((u-v)/2)x$."
+          ],
+          [
+            "What proves bijectivity of the two-point evaluation map modulo $x^2-1$?",
+            "Each ordered pair gives exactly one remainder of degree below two or zero."
+          ],
+          [
+            "When is $a+b\\alpha$ a unit in the real quotient with $\\alpha^2=1$?",
+            "Exactly when $a+b$ and $a-b$ are both nonzero."
+          ]
+        ],
+        "task": "In $\\mathbb R[x]/(x^2-1)$ let $\\alpha=[x]$. How many distinct classes $z$ solve $z^2=1$?",
+        "answers": [
+          "4"
+        ],
+        "solution": "In the pair model both coordinates must square to one. Each coordinate has two choices independently, giving four classes. They are $1,-1,\\alpha,-\\alpha$.",
+        "tutorial": {
+          "primer": "Now use $A=\\mathbb R[x]/(x^2-1)$ and write $\\alpha=[x]$. Every class has a unique form $a+b\\alpha$. The factors $x-1$ and $x+1$ show why some nonzero classes lack inverses. To see the entire ring, evaluate at both roots and consider $T([p])=(p(1),p(-1))$.",
+          "insight": "This reconstruction is linear interpolation, finding a polynomial of degree at most one, possibly zero, from values at two distinct points. Here it also tests units. A pair has an inverse exactly when both coordinates are nonzero, so $a+b\\alpha$ is a unit exactly when $a+b$ and $a-b$ are both nonzero. For example $1+\\alpha$ has pair $(2,0)$ and is a zero divisor.",
+          "prompt": "Find the inverse of $3+\\alpha$ in the real quotient with $\\alpha^2=1$ using the two-point description.",
+          "steps": [
+            [
+              "Evaluate at one and negative one to get $(4,2)$.",
+              "The ring isomorphism sends $a+b\\alpha$ to $(a+b,a-b)$."
+            ],
+            [
+              "Invert the coordinates to get $(1/4,1/2)$.",
+              "Both entries are nonzero, and the product ring uses coordinatewise multiplication."
+            ],
+            [
+              "Apply the reconstruction formulas to get $a=3/8$, $b=-1/8$.",
+              "The coefficients are half the sum and half the difference of the two values."
+            ]
+          ],
+          "check": "Multiplication inside the quotient gives $(3+\\alpha)(3-\\alpha)/8=(9-1)/8=1$."
+        }
       }
     ]
   },

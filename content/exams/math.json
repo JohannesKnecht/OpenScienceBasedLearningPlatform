@@ -275,5 +275,186 @@
         }
       ]
     }
+  ],
+  "math-symmetry": [
+    {
+      "title": "A reversible coordinate change",
+      "targets": [
+        "operations",
+        "laws",
+        "identities",
+        "group",
+        "cancellation",
+        "equations",
+        "maps"
+      ],
+      "task": "A measuring scale permits transformations $x\\mapsto sx+t$ with $s\\in\\{1,-1\\}$ and $t\\in\\mathbb Z$. Represent each by $(s,t)$ and use composition on the real line. Prove these pairs form a group. Decide commutativity and find the unique pair $X$ with $(-1,4)X(1,3)=(1,8)$.",
+      "checks": [
+        "Composition gives $(s,t)(u,v)=(su,sv+t)$. Both coordinates meet the restrictions. The maps determine their pairs by values at zero and one, so associativity of composition applies to the pairs.",
+        "The identity is $(1,0)$. Both products of $(s,t)$ with $(s,-st)$ give $(1,0)$ since $s^2=1$. Hence every map is bijective and its inverse belongs to the set.",
+        "The product $(-1,4)(1,3)$ is $(-1,1)$ while the reverse gives $(-1,7)$, disproving commutativity.",
+        "Multiply by the appropriate inverses on the two sides. This forces $X=(-1,4)(1,8)(1,-3)=(-1,-1)$. Direct substitution returns $(1,8)$, and cancellation gives uniqueness."
+      ]
+    },
+    {
+      "title": "Two stages of a rotating display",
+      "targets": [
+        "divisibility",
+        "powers",
+        "maps",
+        "permutations",
+        "products"
+      ],
+      "task": "Eight panels are numbered one through eight. At each cue the operator first exchanges panels $1,2$, then applies $(1\\,3\\,5\\,7)(2\\,4\\,6\\,8)$. Write the combined permutation, prove the first return time and determine which initial panel occupies position $1$ after eleven cues. Explain why treating the three written cycles as independent gives a wrong prediction.",
+      "checks": [
+        "Following symbols through the swap and then the two rotations gives the cycle $(1\\,4\\,6\\,8\\,2\\,3\\,5\\,7)$. In particular $1$ enters the even list and $2$ enters the odd list.",
+        "Panel one visits all eight positions before returning. The eighth power fixes every symbol, so the order is eight.",
+        "Eleven cues have the effect of three. Moving backward three steps from $1$ gives $7,5,3$, so the original panel $3$ occupies position one.",
+        "The separate lengths suggest four, but the swap shares symbols with both rotations. Indeed four cues send $1$ to $2$."
+      ]
+    },
+    {
+      "title": "Markings on a twelve-sided tile",
+      "targets": [
+        "motions",
+        "subgroups",
+        "cyclic",
+        "classes",
+        "cosets",
+        "lagrange"
+      ],
+      "task": "A regular twelve-sided tile has ink at vertices $0,3,6,9$. Let $H$ consist of rotations preserving the set of inked vertices. Prove $H$ is cyclic and find its order. In the full symmetry group $G$, relate two placements $a,b$ when $a^{-1}b\\in H$. Prove this is an equivalence relation, count its classes and decide whether any class contains both a rotation and a reflection.",
+      "checks": [
+        "A rotation through $k$ steps carries zero to $k$, forcing $k$ to be a multiple of three. Every such rotation preserves the markings, so $H=\\langle r^3\\rangle$ has order four.",
+        "The full group has order $24$ since the first vertex may move to any vertex and the next to either neighbour. Each choice extends to exactly one rotation or reflection.",
+        "Identity, inverses and multiplication inside $H$ give reflexivity, symmetry and transitivity, using $(a^{-1}b)(b^{-1}c)=a^{-1}c$. The classes are left cosets $aH$, each with four elements. Hence there are six classes.",
+        "Right multiplication by a rotation leaves the direction of traversal unchanged. A class has only rotations or only reflections, even though a reflection may preserve the inked set."
+      ]
+    },
+    {
+      "title": "Four dark corners on an octagon",
+      "targets": [
+        "motions",
+        "actions",
+        "orbits",
+        "fixed-counts"
+      ],
+      "task": "Exactly four of the eight corners of a regular octagon are dark. Designs agree when one can be rotated or reflected into the other. Count the designs, justifying separate contributions of rotations and reflections. For the design in which dark and light corners alternate, find the orbit size and stabilizer size.",
+      "checks": [
+        "The identity fixes $8\\cdot7\\cdot6\\cdot5/(4\\cdot3\\cdot2\\cdot1)=70$ choices. Rotations by an odd number of steps have one cycle and fix none. Each two-step or six-step rotation has two cycles of length four, hence two fixed designs. The half turn has four pairs, giving six choices of two pairs. The rotation total is $80$.",
+        "Each of four reflections through opposite edge midpoints has four pairs and fixes six designs. Each of four reflections through opposite vertices has two fixed corners and three pairs. Choose two pairs with no fixed corners or one pair with both fixed corners, giving $3+3=6$. The reflection total is $48$.",
+        "The group acts on the four-element subsets and has size sixteen. Burnside’s lemma gives $(80+48)/16=8$ designs.",
+        "The alternating pattern can reach exactly the two alternating subsets. Its orbit has size two and its stabilizer has $16/2=8$ elements."
+      ]
+    },
+    {
+      "title": "Forgetting the ends of each diameter",
+      "targets": [
+        "actions",
+        "homomorphisms",
+        "kernels",
+        "conjugation",
+        "quotient-product",
+        "quotient"
+      ],
+      "task": "The six vertices of a regular hexagon determine three diameters, the segments joining opposite vertices through the centre. Send each symmetry to the permutation it induces on these three unordered pairs. Prove the map is a homomorphism onto $S_3$, find its kernel and justify both the product and the size of the quotient by this kernel.",
+      "checks": [
+        "Symmetries preserve opposite pairs because they preserve distance. Acting by a product applies the two permutations in order. This gives a group homomorphism.",
+        "The one-step rotation cycles the three diameters. A reflection through two opposite vertices fixes their diameter and swaps the others. The three powers of the cycle and their products with the swap give six different permutations. This exhausts $S_3$.",
+        "The source has twelve elements and the image has six. Hence the kernel has two. Both identity and half turn fix each diameter as a set, accounting for the entire kernel.",
+        "The kernel $K$ is normal since a conjugate of a kernel element still maps to the identity. Thus $(aK)(bK)=abK$ is well defined. The induced map $aK\\mapsto\\phi(a)$ is an isomorphism by the first isomorphism theorem. The quotient has six elements."
+      ]
+    },
+    {
+      "title": "Keeping only a constant and a slope",
+      "targets": [
+        "ring-laws",
+        "zero-products",
+        "units",
+        "fields",
+        "ring-maps",
+        "ideals",
+        "residue-rings"
+      ],
+      "task": "A model stores a constant and a slope as a real pair. It adds coordinatewise and uses $(a,b)(c,d)=(ac,ad+bc)$. Verify this is a commutative ring and identify all units. Determine whether it is an integral domain. Prove that ignoring the slope defines a ring homomorphism and describe the quotient by its kernel.",
+      "checks": [
+        "Coordinate addition is an abelian group. The product is symmetric in the inputs and distributes by real arithmetic. Multiplying three pairs $(a,b),(c,d),(u,v)$ in either grouping gives $(acu,acv+adu+bcu)$. The identity is $(1,0)$.",
+        "An inverse requires $ac=1$, hence $a\\ne0$. Taking $c=1/a$ and $d=-b/a^2$ then gives exactly the identity. The pair $(0,1)$ is nonzero and squares to zero, excluding an integral domain and therefore a field.",
+        "The map $(a,b)\\mapsto a$ preserves sums, products and one. Its kernel is all $(0,b)$, an ideal since addition, negation and arbitrary products keep first coordinate zero.",
+        "Two pairs differ by a kernel element precisely when their first coordinates agree. Classes are labelled uniquely by real constants with ordinary addition and multiplication. The quotient is therefore isomorphic to the real field."
+      ]
+    },
+    {
+      "title": "Two checks on a polynomial model",
+      "targets": [
+        "polynomials",
+        "division",
+        "rings",
+        "ideals",
+        "polynomial-classes"
+      ],
+      "task": "A model stores $p=x^4-2x^3+cx+5$ only through its values at $-1$ and $2$. Find $c$ so these readings coincide. Divide the resulting polynomial by $d=(x+1)(x-2)$ and verify your remainder. Prove that two polynomials have identical readings exactly when they represent the same class modulo $(d)$.",
+      "checks": [
+        "The readings are $8-c$ and $2c+5$. Equality requires $c=1$ and gives the common reading seven.",
+        "With $d=x^2-x-2$, remove $x^2d$ to leave $-x^3+2x^2+x+5$. Remove $-xd$ to leave $x^2-x+5$ and remove $d$ to leave seven. Thus $p=d(x^2-x+1)+7$. Both roots give the predicted remainder.",
+        "A multiple of $d$ vanishes at both points, so equality of classes implies identical readings. Conversely divide the difference by $d$. Its remainder has form $a+bx$ and vanishes at both points. Hence $a-b=a+2b=0$, forcing $a=b=0$. Thus $d$ divides the difference."
+      ]
+    },
+    {
+      "title": "Two possible multiplication rules",
+      "targets": [
+        "fields",
+        "polynomial-classes",
+        "irreducible",
+        "field-criterion",
+        "extensions",
+        "evaluation-pair"
+      ],
+      "task": "Real pairs $a,b$ are stored as $a+bw$. Compare the models $w^2=-4$ and $w^2=1$ as polynomial quotients. In each, decide whether every nonzero element can be inverted. For $z=2+w$, compute its inverse whenever possible. Explain how each model could be represented using complex numbers or pairs of real numbers.",
+      "checks": [
+        "In the first case $x^2+4$ has no real root. This quadratic is irreducible, so the quotient is a field. Substitution $w\\mapsto2i$ preserves the defining relation and gives a bijection $a+bw\\mapsto a+2bi$ to the complex numbers.",
+        "For $w^2=-4$, the product $(2+w)(2-w)=8$, so the inverse is $(2-w)/8$.",
+        "For $w^2=1$ the nonzero factors $w-1,w+1$ multiply to zero, excluding a field. Evaluation at the two roots gives the ring isomorphism $a+bw\\mapsto(a+b,a-b)$ to the product ring since half the sum and half the difference recover the coefficients.",
+        "The second model sends $2+w$ to $(3,1)$, with inverse pair $(1/3,1)$. Reconstructing gives $(2-w)/3$ and direct multiplication returns one."
+      ]
+    },
+    {
+      "title": "A square whose vertices are numbers",
+      "targets": [
+        "group",
+        "motions",
+        "actions",
+        "orbits",
+        "homomorphisms",
+        "kernels",
+        "quotient-product",
+        "quotient",
+        "polynomials",
+        "division",
+        "polynomial-classes",
+        "irreducible",
+        "field-criterion",
+        "extensions"
+      ],
+      "task": "Work in $A=\\mathbb R[x]/(x^2+1)$ and write $i=[x]$. Regard $a+bi$ as the point $(a,b)$. A square has vertices $1,i,-1,-i$. Let $r(z)=iz$ and $s(a+bi)=a-bi$. In all parts apply the rightmost transformation first.",
+      "parts": [
+        {
+          "prompt": "Prove that $A$ is a field, that every point has unique real coordinates and that $r$ is a quarter turn.",
+          "solution": "The quadratic $x^2+1$ is positive on the real line, hence irreducible over the reals. The field criterion applies. Polynomial division gives a unique remainder $a+bx$, including zero, so each class has unique real coordinates. Since $i^2=-1$, $i(a+bi)=-b+ai$. This sends $(a,b)$ to $(-b,a)$, a quarter turn."
+        },
+        {
+          "prompt": "Prove $srs=r^{-1}$. Show that compositions of $r,s$ give exactly eight different motions and justify why this list is complete.",
+          "solution": "Apply $s,r,s$ to $a+bi$ to obtain $b-ai=-i(a+bi)$, the inverse turn. Thus $sr=r^{-1}s$, so all words reduce to $r^k$ or $r^ks$ with $0\\le k<4$ using $r^4=s^2=e$. The value at $1$ determines $k$ and the value at $i$ distinguishes the two forms. A square has only eight symmetries since a first vertex has four destinations and its neighbour two."
+        },
+        {
+          "prompt": "Let this group act on the four vertices. Find the orbit and stabilizer of $1$, then determine how many motions carry $1$ to $-i$ and identify them.",
+          "solution": "The four powers of $r$ reach all vertices. The orbit–stabilizer theorem gives two stabilizer members, specifically $e,s$. The motions carrying $1$ to $-i$ form the coset $r^3\\{e,s\\}$, giving $r^3$ and $r^3s$. Both send $1$ to $-i$."
+        },
+        {
+          "prompt": "Decide which square symmetries also preserve ring addition, multiplication and one on $A$. Do they form a normal subgroup of the eight motions? Decide whether the coset product is well defined.",
+          "solution": "Preserving one forces $k=0$ in both forms. The identity and complex conjugation both preserve the two operations and one, so the subgroup is $H=\\{e,s\\}$. Conjugating $s$ by $r$ gives $r^2s$, which takes $1$ to $-1$ and lies outside $H$. Thus $H$ fails normality. The rule $(aH)(bH)=abH$ depends on representatives. For instance $rH$ and $srH$ differ since $r^{-1}sr=r^2s\\notin H$."
+        }
+      ]
+    }
   ]
 }
