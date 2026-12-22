@@ -119,6 +119,12 @@ uv pip install --python "$nlp_env/bin/python" ./python -r python/requirements-nl
 
 Review matches in context. Replace incidental jargon, teach a missing concept or fix its prerequisite path. Inspect long prompts, repeated objectives and exercises that differ only in numbers. Try changing what is unknown or asking for a counterexample. Read equations, code and diagrams by hand. Words absent from the glossary can pass unnoticed.
 
+### Check a delayed problem with the lesson closed
+
+In the public catalog every guided program lesson needs a separate delayed problem. The strict check rejects missing variants, prompts that only replace numbers and references to a convention in a hidden example. The report counts guided lessons and variants separately, since some short lessons already have a second problem.
+
+Read the question alone and try to construct two solutions from different reasonable assumptions. For a signed row operation specify addition or subtraction. For a random process give the stopping rule on every path. State the comparison class for a statistical bound, the population used to compute a weight, and the domain on which a physical assumption holds. A reviewer should flag ambiguity even when their chosen convention yields the author's answer.
+
 ## 4. Check the answers independently
 
 Create a fresh packet for each course. Keep the files outside the public repository.

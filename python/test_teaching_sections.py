@@ -1,7 +1,38 @@
 """Small regressions for the authored lesson that precedes a worked example."""
 import unittest
 
-from osblp.course_quality import teaching_flags
+from osblp.course_quality import delayed_practice_flags, teaching_flags
+
+
+class DelayedPracticeTests(unittest.TestCase):
+    def setUp(self):
+        self.row = {"id": "graph:walk", "tutorial": {"prompt": "Find a walk of length 3."},
+                    "task": "Count all paths of length 4."}
+
+    def test_expanding_a_lesson_requires_a_fresh_problem(self):
+        self.assertEqual(list(delayed_practice_flags([{"id": self.row["id"]}], {})), [])
+        variants = {"other:walk": {"task": "Identify the end vertex."}}
+        issue, = delayed_practice_flags([self.row], variants)
+        self.assertEqual(issue["unit"], "graph:walk")
+        self.assertIn("no separate", issue["check"])
+
+    def test_rejects_number_swaps_in_both_guided_and_independent_questions(self):
+        for task in ("Find a walk of length 5.", "Count all paths of length 12."):
+            with self.subTest(task=task):
+                issue, = delayed_practice_flags([self.row], {"graph:walk": {"task": task}})
+                self.assertIn("numbers", issue["check"])
+
+    def test_review_cannot_require_a_hidden_convention(self):
+        for task in ("In the stated BM25 convention, what contribution does this give?",
+                     "Apply the method from the example. Give the signed multiplier.",
+                     "Using the same signs as before, which direction is positive?"):
+            with self.subTest(task=task):
+                issue, = delayed_practice_flags([self.row], {"graph:walk": {"task": task}})
+                self.assertIn("assumptions", issue["check"])
+
+    def test_changed_question_can_use_the_same_numbers(self):
+        task = "A path of length 4 exists. How many different vertices must it visit?"
+        self.assertEqual(list(delayed_practice_flags([self.row], {"graph:walk": {"task": task}})), [])
 
 
 def lesson():

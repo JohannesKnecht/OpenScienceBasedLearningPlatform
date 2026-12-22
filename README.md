@@ -164,6 +164,10 @@ In [Data Structures](https://johannesknecht.github.io/OpenScienceBasedLearningPl
 
 To improve a course, I start by writing down decisions a student should be able to make. In [Linear Algebra II](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/math-projection), one such decision is how to fit inconsistent observations. [Course Lab](docs/topic-to-course.md#measure-a-revision) checks whether the planned steps have a term introduction, an explanation with guided steps, separate review questions and a related transfer problem. The same process applies to other subjects.
 
+For an example, open [Statistical Learning Theory](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/cs-statistical-learning). Choose a lesson, read the idea and work through the example. Hide the steps and try to explain each one before revealing it. Later, the review asks a different question without showing the example. You can compare the problems in the **Exercises** tab.
+
+A second pass checks whether a question makes sense on its own. In [Numerical Analysis](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/math-numerics), adding a multiple of a row and subtracting a multiple can perform the same operation with opposite signs. The review question specifies the operation so two correct methods lead to the same answer. The [authoring guide](docs/course-quality.md#4-check-the-answers-independently) explains how to check exercises without seeing their answer keys.
+
 The courses vary in depth. Their labels describe suggested study stages. A short sequence of examples cannot certify a degree, examination readiness, laboratory competence or clinical training.
 
 ## From practice to independent work

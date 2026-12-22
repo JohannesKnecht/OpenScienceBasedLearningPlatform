@@ -2215,7 +2215,31 @@
         "answers": [
           "5/14"
         ],
-        "solution": "There are $\\binom52=10$ favorable pairs among $\\binom82=28$. Equivalently, successive short probabilities multiply to $(5/8)(4/7)$."
+        "solution": "There are $\\binom52=10$ favorable pairs among $\\binom82=28$. Equivalently, successive short probabilities multiply to $(5/8)(4/7)$.",
+        "tutorial": {
+          "primer": "A sample is the group selected from a larger population. Label every object, even if several look alike. Without replacement means a selected object cannot be selected again. A uniform draw gives every group of the requested size the same chance.",
+          "insight": "Read $\\binom Nk$ as “choose $k$ from $N$”. In a list of $k$ distinct objects, the first place can be filled in $N$ ways, the second in $N-1$ ways, and so on. Each group appears in $k!$ orders, where $k!=k(k-1)\\cdots1$ and $0!=1$. Dividing out those orders gives a count of groups. A count of marked members under this sampling rule has a hypergeometric distribution.",
+          "prompt": "Three teams each send two people. A uniform draw selects a committee of three from the six. What is the probability that some team has both its members on the committee?",
+          "steps": [
+            [
+              "Count $\\binom63=20$ possible committees.",
+              "There are $6\\cdot5\\cdot4=120$ ordered draws. Each committee accounts for $3!=6$ orders."
+            ],
+            [
+              "Choose the fully represented team in 3 ways.",
+              "A committee of three cannot include two complete pairs. These three cases do not overlap."
+            ],
+            [
+              "Choose one of the other 4 people.",
+              "Both members of the chosen team already have seats. Any of the four remaining people can take the third."
+            ],
+            [
+              "Divide $3\\cdot4$ by $20$ to get $3/5$.",
+              "Each favourable committee has exactly one complete team, so none was counted twice."
+            ]
+          ],
+          "check": "Count the opposite event. Picking one member of each team gives $2^3=8$ committees. Their share is $8/20=2/5$, leaving $3/5$."
+        }
       },
       {
         "id": "union",
@@ -2236,7 +2260,27 @@
         "answers": [
           "0.64"
         ],
-        "solution": "At least one detects it with probability $0.96$. Rearranging inclusion–exclusion gives $0.9+0.7-0.96=0.64$."
+        "solution": "At least one detects it with probability $0.96$. Rearranging inclusion–exclusion gives $0.9+0.7-0.96=0.64$.",
+        "tutorial": {
+          "primer": "An outcome is one possible result of a trial. An event collects outcomes satisfying a condition. Write $P(A)$ for the chance of event $A$. The intersection $A\\cap B$ means both events occur. Disjoint events have no outcomes in common.",
+          "insight": "Draw four boxes labelled A only, both, B only and neither. Each outcome goes into exactly one box. Adding the two event probabilities gives one copy of each “only” box and two copies of “both”. This also explains why “exactly one” and “at least one” require different corrections.",
+          "prompt": "On a campus, 65% of students borrow books and 50% borrow equipment. Exactly 55% use just one of these services. What fraction use neither?",
+          "steps": [
+            [
+              "Add the two service shares to get $1.15$.",
+              "Each person using exactly one service contributes once. Each person using both contributes twice."
+            ],
+            [
+              "Find the overlap as $(1.15-0.55)/2=0.30$.",
+              "After subtracting the single-service share, the remaining 0.60 counts only double users, twice each."
+            ],
+            [
+              "Compute $1-0.55-0.30=0.15$.",
+              "Single-service and double-service users are separate groups. Everyone outside them uses neither service."
+            ]
+          ],
+          "check": "In a group with these shares per 100 students, 35 use only books, 20 only equipment, 30 both and 15 neither. The four counts total 100 and reproduce both service totals."
+        }
       },
       {
         "id": "indicators",
@@ -2258,7 +2302,27 @@
           "1.125",
           "9/8"
         ],
-        "solution": "For each of three original cards the probability of landing in the first three is $3/8$. The expected count is $3(3/8)=9/8$."
+        "solution": "For each of three original cards the probability of landing in the first three is $3/8$. The expected count is $3(3/8)=9/8$.",
+        "tutorial": {
+          "primer": "A discrete quantity has a finite or countable list of possible values. Its expected value is the average predicted by the model over many repetitions. A count can often be built from several yes-or-no questions, scoring each yes as 1.",
+          "insight": "Choose a question whose probability is easy to find. For instance, count changes along a sequence by asking about each gap between neighbours. Even when two questions share an object, the average of their sum is the sum of their averages. Each outcome contributes both scores with the same probability weight. This addition rule is called linearity of expectation.",
+          "prompt": "Shuffle two red and two blue cards uniformly into a line. As you read from left to right, how many changes of colour should you expect?",
+          "steps": [
+            [
+              "Define one indicator for each of the 3 gaps.",
+              "A gap scores 1 precisely when its two cards differ. Adding these scores counts every change once."
+            ],
+            [
+              "Give each gap probability $2/3$ of scoring 1.",
+              "At any fixed pair of neighbouring positions, reveal the left card first. Of the three remaining cards, two have the opposite colour."
+            ],
+            [
+              "Add the expectations to get $3(2/3)=2$.",
+              "Neighbouring gaps share a card, but linearity of expectation still applies. No multiplication of gap probabilities is needed."
+            ]
+          ],
+          "check": "Write R for red and B for blue. The six equally likely colour strings come in pairs. RRBB and BBRR have one change, RBBR and BRRB have two, and RBRB and BRBR have three. Their average is two."
+        }
       },
       {
         "id": "binomial",
@@ -2279,7 +2343,31 @@
         "answers": [
           "0.73728"
         ],
-        "solution": "Either exactly four close or all five do. Their probabilities sum to $5(0.8)^4(0.2)+(0.8)^5=0.73728$."
+        "solution": "Either exactly four close or all five do. Their probabilities sum to $5(0.8)^4(0.2)+(0.8)^5=0.73728$.",
+        "tutorial": {
+          "primer": "A trial has two possible labels, success and failure. Independence means that knowing earlier trial results does not change the probabilities for later trials. Fix the number of trials before counting successes.",
+          "insight": "Distinguish a pattern from a count. “Only the last two succeeded” describes one pattern. “Two succeeded” allows several patterns. If extra information rules some counts out, first find the probability of the remaining cases. Divide by that total to make their conditional probabilities sum to one.",
+          "prompt": "Three instruments independently flag a reading with probability $1/4$ each. A report is filed only if at least one flags. Among filed reports, what share have exactly two flags?",
+          "steps": [
+            [
+              "Compute $P(X=0)=(3/4)^3=27/64$.",
+              "No report means all three instruments stayed silent. Independence lets us multiply their silence probabilities."
+            ],
+            [
+              "Keep $1-27/64=37/64$ of readings.",
+              "This is the probability that a report is filed. It will be the denominator for a share among reports."
+            ],
+            [
+              "Find $P(X=2)=3(1/4)^2(3/4)=9/64$.",
+              "Choose which of the three instruments stays silent. The other two must both flag."
+            ],
+            [
+              "Divide $(9/64)/(37/64)=9/37$.",
+              "Every reading with exactly two flags is reported. The numerator needs no further restriction."
+            ]
+          ],
+          "check": "The reporting cases with one, two and three flags have probabilities $27/64$, $9/64$ and $1/64$. Their numerators sum to 37, confirming the selected share."
+        }
       },
       {
         "id": "variance",
@@ -2300,7 +2388,31 @@
         "answers": [
           "0.004"
         ],
-        "solution": "The count variance is $40(0.8)(0.2)=6.4$. Dividing the count by $40$ divides variance by $1600$, giving $0.004$."
+        "solution": "The count variance is $40(0.8)(0.2)=6.4$. Dividing the count by $40$ divides variance by $1600$, giving $0.004$.",
+        "tutorial": {
+          "primer": "The first raw moment is the mean $E[X]$. The second is $E[X^2]$, found by squaring each possible reading before averaging. A centred reading is the original reading minus its mean. Its sign tells you which side of the mean it lies on.",
+          "insight": "Adding a constant shifts a reading and its mean together, leaving their gap unchanged. Multiplying by $a$ multiplies the gap by $a$ and its square by $a^2$. If adding two centred readings, also keep the product term in the square. For dependent readings it can have a nonzero average.",
+          "prompt": "A device reports $X=-1,1,3$ with probabilities $1/4,1/2,1/4$. The display converts each reading to $Y=7-3X$. Find the variance of the displayed numbers.",
+          "steps": [
+            [
+              "Compute $E[X]=(-1+2+3)/4=1$.",
+              "Write the probabilities in quarters so that the middle value has twice the weight of either end."
+            ],
+            [
+              "Compute $E[X^2]=(1+2+9)/4=3$.",
+              "Squaring comes before averaging. In particular the reading $-1$ contributes a positive square."
+            ],
+            [
+              "Subtract $1^2$ from 3 to get $\\operatorname{Var}(X)=2$.",
+              "The squared mean removes the contribution from the location of the readings relative to zero."
+            ],
+            [
+              "Use $\\operatorname{Var}(Y)=(-3)^2(2)=18$.",
+              "Adding seven has no effect on a centred gap. Multiplying by negative three reverses its direction and triples its size."
+            ]
+          ],
+          "check": "The displayed numbers are $10,4,-2$ with mean 4. Their squared gaps are $36,0,36$. Each nonzero gap has weight $1/4$, giving 18 directly."
+        }
       },
       {
         "id": "waiting",
@@ -2321,7 +2433,31 @@
         "answers": [
           "0.488"
         ],
-        "solution": "The chance of three more failures stays $0.8^3$. Its complement is $1-0.512=0.488$."
+        "solution": "The chance of three more failures stays $0.8^3$. Its complement is $1-0.512=0.488$.",
+        "tutorial": {
+          "primer": "A waiting time is counted here in trials. A success on the first try gives $T=1$. The tail probability $P(T>k)$ counts runs that still need another try after $k$ trials. This convention gives the geometric distribution on $1,2,\\ldots$.",
+          "insight": "Imagine paying one coin whenever a trial starts. The first coin is certain. The second is paid only if the first trial failed, the third only if both earlier trials failed, and so on. Adding the expected payments gives the mean number of trials. Without a cap this is a geometric sum with ratio $1-p$.",
+          "prompt": "A device tries to send a message until it succeeds or has made three attempts. Each attempt succeeds independently with probability 0.4. What is the expected number of attempts actually made?",
+          "steps": [
+            [
+              "Write the count as $\\min(T,3)$.",
+              "The cap limits what we observe even if the first success would have required more than three tries."
+            ],
+            [
+              "Assign probability 1 to starting the first attempt and 0.6 to starting the second.",
+              "The device always starts. It needs the second attempt precisely when the first one fails."
+            ],
+            [
+              "Assign $0.6^2=0.36$ to starting the third attempt.",
+              "Both earlier attempts must fail. Success on the third has no effect on whether the third attempt was made."
+            ],
+            [
+              "Add $1+0.6+0.36=1.96$.",
+              "Each attempted transmission contributes one to the count. Its expected contribution is its chance of starting."
+            ]
+          ],
+          "check": "The probabilities of exactly one, two and three attempts are $0.4$, $0.6(0.4)=0.24$ and $0.36$. Weighting by the counts gives $0.4+0.48+1.08=1.96$."
+        }
       }
     ]
   },
@@ -2348,7 +2484,27 @@
         "answers": [
           "12"
         ],
-        "solution": "The largest right side is $2(6)-1=11$. A common integer witness must be at least $12$, which works everywhere."
+        "solution": "The largest right side is $2(6)-1=11$. A common integer witness must be at least $12$, which works everywhere.",
+        "tutorial": {
+          "primer": "The symbol $\\forall$ means “for every” and $\\exists$ means “there is at least one”. These are quantifiers. A predicate is a statement with a place for an input. A witness is a value that makes the required statement true.",
+          "insight": "Read the symbols in order as choices in a game. At each choice you may use the information already revealed. The intersection of two lists consists of the choices they share. A value chosen first must survive every allowed later choice.",
+          "prompt": "For $x$ in $\\{1,2,3\\}$ choose an integer $y$ with $|x-y|\\le 1$. Which choices work when you must announce $y$ before hearing $x$?",
+          "steps": [
+            [
+              "For $x=1$ the allowed integers are $0,1,2$.",
+              "The absolute difference is distance on a number line. A distance at most one allows a move of one unit in either direction or no move."
+            ],
+            [
+              "For $x=3$ only $2,3,4$ work. Keep just $2$ from the earlier list.",
+              "A choice made in advance must belong to both lists, so their intersection is required."
+            ],
+            [
+              "For $x=2$ the choice $y=2$ also works.",
+              "Testing the remaining input proves that the single surviving candidate satisfies the whole claim."
+            ]
+          ],
+          "check": "Try $y=1$. It works for two inputs but fails for $x=3$. If the input were announced first, choosing $y=x$ would always work."
+        }
       },
       {
         "id": "contrapositive",
@@ -2369,7 +2525,27 @@
         "answers": [
           "16"
         ],
-        "solution": "Squaring the nonnegative inequality gives $x^2\\le16$. Equality is attained at $x=4$, so the bound is sharp."
+        "solution": "Squaring the nonnegative inequality gives $x^2\\le16$. Equality is attained at $x=4$, so the bound is sharp.",
+        "tutorial": {
+          "primer": "An implication $P\\Rightarrow Q$ says that whenever the premise $P$ is true the conclusion $Q$ must follow. The symbol $\\neg P$ means that $P$ is false. A single case with a true premise and false conclusion disproves an implication.",
+          "insight": "Negate the exact condition, including its boundary. The opposite of “at least” is “less than”. For instance, zero does not meet the condition “less than zero”.",
+          "prompt": "For real $x$ prove that $x^2-6x+9>4$ implies $x<1$ or $x>5$.",
+          "steps": [
+            [
+              "Assume $1\\le x\\le5$.",
+              "To make an “or” statement false, both alternatives must fail. The two endpoints are included."
+            ],
+            [
+              "Subtract 3 to obtain $-2\\le x-3\\le2$, so $(x-3)^2\\le4$.",
+              "The greatest distance from 3 in the allowed interval is 2. Squaring that distance gives the bound."
+            ],
+            [
+              "Expand the square to get $x^2-6x+9\\le4$.",
+              "We proved that failure of the conclusion forces failure of the premise. That excludes every possible counterexample."
+            ]
+          ],
+          "check": "At $x=1$ and at $x=5$ the square is exactly 4. If the premise allowed equality, either endpoint would disprove the claim."
+        }
       },
       {
         "id": "preimage",
@@ -2390,7 +2566,27 @@
         "answers": [
           "7"
         ],
-        "solution": "The preimages are zero and both signs of $1,2,3$. The target $2$ contributes no integer input."
+        "solution": "The preimages are zero and both signs of $1,2,3$. The target $2$ contributes no integer input.",
+        "tutorial": {
+          "primer": "Think of a function as a rule assigning exactly one output to each allowed input. A set lists distinct elements. The intersection of two sets contains exactly the elements in both.",
+          "insight": "Two different inputs can produce the same output. That is why a shared output gives less information than a shared input. To test an inverse image, evaluate the function on each candidate input.",
+          "prompt": "Take $f(n)=|n|$ on integers, $A=\\{-2,1,3\\}$ and $B=\\{2,3\\}$. Compare $f(A\\cap B)$ and $f(A)\\cap f(B)$.",
+          "steps": [
+            [
+              "The only common input is $3$, so $f(A\\cap B)=\\{3\\}$.",
+              "Intersecting first requires the very same input to occur in both sets."
+            ],
+            [
+              "The outputs are $f(A)=\\{1,2,3\\}$ and $f(B)=\\{2,3\\}$.",
+              "Absolute value sends both negative and positive inputs to their distances from zero."
+            ],
+            [
+              "The output intersection is $\\{2,3\\}$.",
+              "The extra output 2 comes from different inputs, one in each set. Neither of those inputs belongs to both sets."
+            ]
+          ],
+          "check": "Check the inverse image of $\\{2\\}$. It contains exactly $-2$ and $2$. Removing $-2$ from $A$ removes the extra shared output."
+        }
       },
       {
         "id": "classes",
@@ -2411,7 +2607,27 @@
         "answers": [
           "5"
         ],
-        "solution": "Classes are determined by absolute value. The possible values are $0,1,2,3,4$, for five classes."
+        "solution": "Classes are determined by absolute value. The possible values are $0,1,2,3,4$, for five classes.",
+        "tutorial": {
+          "primer": "Think of a relation as a rule for deciding which pairs are linked. Reflexive means each item relates to itself. Symmetric means links work both ways. Transitive means a link from the first to the second and from the second to the third forces a link from the first to the third.",
+          "insight": "A useful label is the remainder after division, the amount left after removing all possible whole groups of the same size. If each object gets exactly one label and two objects are related precisely when their labels agree, equality of labels gives all three properties at once. Count the labels actually achieved.",
+          "prompt": "Group the integers from 1 through 10 by their remainder after division by 4. Why is this an equivalence relation, and which class contains 6?",
+          "steps": [
+            [
+              "Use the remainder $0,1,2$ or $3$ as the label.",
+              "The remainder is what is left after removing whole groups of four. Each number in the set has exactly one such remainder. Equality of those labels is reflexive, symmetric and transitive."
+            ],
+            [
+              "The label of $6$ is $2$ because $6=4+2$.",
+              "The label is what remains after removing a whole multiple of four."
+            ],
+            [
+              "The class is $\\{2,6,10\\}$.",
+              "Starting at 2 and moving in steps of four finds all values in range with remainder 2."
+            ]
+          ],
+          "check": "The other classes are $\\{4,8\\}$, $\\{1,5,9\\}$ and $\\{3,7\\}$. The four lists share no element and contain all ten integers."
+        }
       },
       {
         "id": "orders",
@@ -2432,7 +2648,27 @@
         "answers": [
           "3"
         ],
-        "solution": "No other listed element divides $4,6$ or $9$. The elements $12,18,36$ each have a smaller divisor in the set."
+        "solution": "No other listed element divides $4,6$ or $9$. The elements $12,18,36$ each have a smaller divisor in the set.",
+        "tutorial": {
+          "primer": "Inclusion $A\\subseteq B$ means every member of $A$ also belongs to $B$. Two sets can overlap even when neither includes the other. In an ordering, “below” refers to the chosen comparison rule. For divisibility, $a$ lies below $b$ if dividing $b$ by $a$ leaves no remainder.",
+          "insight": "To reject a proposed minimal element, produce one different member below it. To reject a proposed least element, find any member it fails to lie below. These are different tests.",
+          "prompt": "Order the sets $\\{a\\},\\{b,c\\},\\{a,b\\},\\{a,b,c\\}$ by inclusion. Which are minimal? Is one of them least?",
+          "steps": [
+            [
+              "Cross off $\\{a,b\\}$ and $\\{a,b,c\\}$.",
+              "The listed member $\\{a\\}$ lies strictly below both."
+            ],
+            [
+              "Keep $\\{a\\}$ and $\\{b,c\\}$.",
+              "Neither contains a different listed member. Smaller sets outside this family do not count."
+            ],
+            [
+              "There is no least member.",
+              "A least member would have to be contained in both remaining sets. Their intersection is empty and the empty set is absent."
+            ]
+          ],
+          "check": "Add the empty set. It lies below all four original sets and immediately becomes the sole minimal member and the least member."
+        }
       },
       {
         "id": "countable",
@@ -2453,7 +2689,27 @@
         "answers": [
           "18"
         ],
-        "solution": "The sums zero through four supply $1+2+3+4+5=15$ pairs. On sum five, $(2,3)$ is third, placing it at $18$."
+        "solution": "The sums zero through four supply $1+2+3+4+5=15$ pairs. On sum five, $(2,3)$ is third, placing it at $18$.",
+        "tutorial": {
+          "primer": "An ordered pair records two numbers, called coordinates, in a fixed order. The nonnegative integers start at zero. An enumeration gives each object a finite place in a list and uses no object twice.",
+          "insight": "Forward counting finds the place of a pair. To go backwards, first find which diagonal contains the requested place. The number of pairs before diagonal $s$ is $1+2+\\cdots+s=s(s+1)/2$.",
+          "prompt": "List pairs of nonnegative integers by increasing sum and then increasing first coordinate. Counting from one, which pair is in place 14?",
+          "steps": [
+            [
+              "There are ten pairs before the diagonal with sum four.",
+              "The earlier sums are zero through three, giving groups of sizes one through four."
+            ],
+            [
+              "The next five places are 11 through 15. Place 14 is the fourth on this diagonal.",
+              "Every first coordinate from zero to four determines exactly one allowed second coordinate."
+            ],
+            [
+              "The fourth first coordinate is $3$, so the pair is $(3,1)$.",
+              "The first coordinate starts at zero and the two coordinates must add to four."
+            ]
+          ],
+          "check": "Count forward from $(0,4)$ at place 11. The next three pairs are $(1,3),(2,2),(3,1)$. The final pair $(4,0)$ occupies place 15."
+        }
       }
     ]
   },
@@ -2480,7 +2736,31 @@
         "answers": [
           "81"
         ],
-        "solution": "The derivative is $(2+x^2)^3+6x^2(2+x^2)^2$. Substitution gives $27+54=81$."
+        "solution": "The derivative is $(2+x^2)^3+6x^2(2+x^2)^2$. Substitution gives $27+54=81$.",
+        "tutorial": {
+          "primer": "A prime denotes the derivative, the rate of change with respect to the input. Read the structure before taking any derivatives. In $u(x)v(x)$ two outputs are multiplied. In $f(u(x))$ one output becomes the next input. Both patterns can occur in a single formula. An integer answer can be positive, zero or negative, with no fractional part.",
+          "insight": "Imagine a rectangle with changing sides $u$ and $v$. Small changes add two strips of area $v\\,\\Delta u$ and $u\\,\\Delta v$, plus a corner $\\Delta u\\,\\Delta v$. When both sides change at finite rates, that corner shrinks too fast to contribute to the instantaneous rate. This explains the two terms in the product rule.",
+          "prompt": "A rectangle has width $w(t)=3-t$ and height $h(t)=(1+t)^2$ for $0<t<3$. At what time does its area stop increasing and start decreasing?",
+          "steps": [
+            [
+              "Write $A(t)=(3-t)(1+t)^2$.",
+              "The two changing sides multiply. A decrease in width can offset an increase in height."
+            ],
+            [
+              "Find $w'=-1$ and $h'=2(1+t)$.",
+              "The height squares an inner expression with derivative one. The chain rule keeps that inner rate."
+            ],
+            [
+              "Combine the rates to get $A'=-(1+t)^2+2(3-t)(1+t)$.",
+              "The first term measures area lost by narrowing. The second measures area gained by growing taller."
+            ],
+            [
+              "Factor $A'=(1+t)(5-3t)$. The turn occurs at $t=5/3$.",
+              "The factor $1+t$ stays positive. The other factor changes from positive to negative at $5/3$, so the area really does switch from increasing to decreasing."
+            ]
+          ],
+          "check": "Expand the area first. The polynomial $3+5t+t^2-t^3$ has derivative $5+2t-3t^2$. Its value at $t=5/3$ is zero and its values at $1$ and $2$ have opposite signs."
+        }
       },
       {
         "id": "implicit",
@@ -2502,7 +2782,31 @@
           "-0.25",
           "-1/4"
         ],
-        "solution": "Differentiation gives $y+(x+2y)y'=0$. Thus $y'=-2/(4+4)=-1/4$ at this point."
+        "solution": "Differentiation gives $y+(x+2y)y'=0$. Thus $y'=-2/(4+4)=-1/4$ at this point.",
+        "tutorial": {
+          "primer": "A constraint is an equation that the coordinates must satisfy together. A local branch is a piece of the curve near one point where each nearby $x$ gives just one $y$. Even if the equation does not say $y=f(x)$, this branch lets us treat $y$ as a changing function of $x$.",
+          "insight": "Check the chosen point against the equation. After differentiating, collect the terms containing $y'$ before dividing. A slope’s magnitude is its distance from zero. If the multiplier of $y'$ is zero, a vertical tangent is possible, but an equation like $0=0$ gives no slope information.",
+          "prompt": "The curve $x=y^2-2y$ has two points with $x=3$. Find the slope at each and explain what happens where the two branches meet.",
+          "steps": [
+            [
+              "Rewrite the constraint as $x+1=(y-1)^2$. At $x=3$ we get $y=3$ or $y=-1$.",
+              "Taking both square roots keeps both parts of the curve. Each gives a different output above the same horizontal position."
+            ],
+            [
+              "Differentiate to get $1=2(y-1)y'$.",
+              "The left side changes at rate one. On the right, the square acts on a quantity that itself changes at rate $y'$."
+            ],
+            [
+              "Use $y'=1/[2(y-1)]$ away from $y=1$. The slopes are $1/4$ at $(3,3)$ and $-1/4$ at $(3,-1)$.",
+              "The multiplier is nonzero at both chosen points. Its opposite signs explain the opposite directions of change."
+            ],
+            [
+              "At $(-1,1)$ the tangent is vertical.",
+              "Using $y$ as the input gives $dx/dy=2(y-1)=0$ there. The motion along the curve has zero horizontal rate and vertical rate one."
+            ]
+          ],
+          "check": "Solve explicitly for the two branches $y=1\\pm\\sqrt{x+1}$. Their derivatives are $\\pm1/(2\\sqrt{x+1})$ for $x>-1$. They give the same slopes at $3$ and grow without bound in magnitude as $x$ approaches $-1$ from the right."
+        }
       },
       {
         "id": "rates",
@@ -2523,7 +2827,27 @@
         "answers": [
           "2"
         ],
-        "solution": "Differentiate $\\log y=2x\\log x$ to obtain $y'/y=2\\log x+2$. At one, $y=1$ and $\\log1=0$."
+        "solution": "Differentiate $\\log y=2x\\log x$ to obtain $y'/y=2\\log x+2$. At one, $y=1$ and $\\log1=0$.",
+        "tutorial": {
+          "primer": "The natural logarithm $\\log$ is the inverse of $x\\mapsto e^x$. It undoes exponentiation, so $\\log(e^x)=x$. For $u,v>0$, $\\log(uv)=\\log u+\\log v$ and $\\log(u/v)=\\log u-\\log v$. These identities turn a changing ratio into a difference of logarithms.",
+          "insight": "A relative rate divides the instantaneous change by the current amount. A positive quantity can be growing while its share of a growing total falls. To decide which happens, compare the two relative rates. Multiply by the current share only if the question asks for its absolute rate of change.",
+          "prompt": "Two positive signals are $p(t)=e^{2t}$ and $q(t)=(t+2)^3$, for $t>-2$. Is their ratio $R=p/q$ increasing at $t=0$? Find $R'(0)$.",
+          "steps": [
+            [
+              "Take logarithms to get $\\log R=2t-3\\log(t+2)$.",
+              "Both signals are positive on the given domain. The denominator becomes a subtraction and its exponent becomes a multiplier."
+            ],
+            [
+              "Differentiate to obtain $R'/R=2-3/(t+2)$.",
+              "The chain rule on the left divides the rate by the current ratio. The inner derivative of $t+2$ on the right is one."
+            ],
+            [
+              "At zero, $R'/R=1/2$ and $R=1/8$. Thus $R'(0)=1/16>0$.",
+              "Both the relative rate and the ratio are positive. Multiplying converts the relative rate into the requested rate of change."
+            ]
+          ],
+          "check": "Differentiate the product $e^{2t}(t+2)^{-3}$ directly. At zero its two contributions are $2/8$ and $-3/16$. Their sum is $1/16$, including the slowdown from the growing denominator."
+        }
       },
       {
         "id": "substitution",
@@ -2544,7 +2868,27 @@
         "answers": [
           "19"
         ],
-        "solution": "Set $u=2+x^2$, so $6x\\,dx=3\\,du$. The integral is $3\\int_2^3u^2\\,du=27-8=19$."
+        "solution": "Set $u=2+x^2$, so $6x\\,dx=3\\,du$. The integral is $3\\int_2^3u^2\\,du=27-8=19$.",
+        "tutorial": {
+          "primer": "An antiderivative of $f$ is a function $F$ with $F'=f$. The fundamental theorem turns $\\int_a^b f(x)\\,dx$ into $F(b)-F(a)$. Substitution asks whether a complicated integrand, the expression being integrated, looks like a derivative of a composite function.",
+          "insight": "The differentials $dx$ and $du$ represent small changes in the old and new variables. The notation $du=g'(x)\\,dx$ records their local conversion. A decreasing $g$ reverses the endpoints. Keep both that reversal and the sign of $g'$ until you deliberately exchange the limits.",
+          "prompt": "A rate is $v(t)=t\\sqrt{9-t^2}$ for $0\\le t\\le3$. Find the total accumulation $\\int_0^3 v(t)\\,dt$ using a decreasing inner variable.",
+          "steps": [
+            [
+              "Set $u=9-t^2$ and replace $t\\,dt$ by $-\\tfrac12\\,du$.",
+              "The derivative of the expression inside the root is $-2t$. The factor $t$ already appears outside, so only a constant adjustment is needed."
+            ],
+            [
+              "Convert the limits and write $-\\tfrac12\\int_9^0\\sqrt{u}\\,du$.",
+              "The starting value $t=0$ gives $u=9$ and the ending value $t=3$ gives $u=0$. Preserve that order."
+            ],
+            [
+              "Reverse the bounds and evaluate $\\tfrac12[\\tfrac23u^{3/2}]_0^9=9$.",
+              "Reversing the bounds absorbs the minus sign. The power rule gives the antiderivative because differentiating $u^{3/2}$ brings down $3/2$."
+            ]
+          ],
+          "check": "Back in the original variable, $F(t)=-\\tfrac13(9-t^2)^{3/2}$ differentiates to $t\\sqrt{9-t^2}$. Its endpoint difference is $0-(-9)=9$ and the rate is nonnegative throughout."
+        }
       },
       {
         "id": "parts",
@@ -2565,7 +2909,27 @@
         "answers": [
           "-2"
         ],
-        "solution": "Choose $u=x,v=\\sin x$. Both endpoint products vanish. The remainder is $-\\int_0^\\pi\\sin x\\,dx=-2$."
+        "solution": "Choose $u=x,v=\\sin x$. Both endpoint products vanish. The remainder is $-\\int_0^\\pi\\sin x\\,dx=-2$.",
+        "tutorial": {
+          "primer": "The notation $[w]_a^b$ means $w(b)-w(a)$. If $u$ and $v$ have continuous derivatives, integrating $(uv)'$ over $[a,b]$ gives exactly that change in their product. Splitting the derivative into two terms lets us trade one integral for another.",
+          "insight": "Look for a factor that simplifies when differentiated and a companion you can integrate. Even a single visible function can be treated as a product by writing a factor of one. If the remaining integral becomes worse, reconsider the split.",
+          "prompt": "What is $\\int_1^e\\log x\\,dx$? Find an antiderivative even though the integrand shows no obvious product.",
+          "steps": [
+            [
+              "Write $\\log x=(\\log x)\\cdot1$. Choose $u=\\log x$ and $v'=1$.",
+              "Differentiating the logarithm produces a simple reciprocal. Integrating the hidden factor of one produces $x$."
+            ],
+            [
+              "Use $u'=1/x$ and $v=x$ to get $[x\\log x]_1^e-\\int_1^e1\\,dx$.",
+              "The new product $u'v$ becomes one on the entire positive interval, so the remaining integral is just its width."
+            ],
+            [
+              "Compute the endpoint change $e\\cdot1-1\\cdot0=e$ and subtract $e-1$. The integral equals $1$.",
+              "The logarithm sends $e$ to one and $1$ to zero. The width term must be subtracted because it is the other term from the product rule."
+            ]
+          ],
+          "check": "Differentiate $x\\log x-x$ on the positive axis. Its derivative is $\\log x+1-1=\\log x$. The antiderivative takes values $-1$ and $0$ at the endpoints, confirming a gain of one."
+        }
       },
       {
         "id": "fractions",
@@ -2586,7 +2950,31 @@
         "answers": [
           "2"
         ],
-        "solution": "Clearing denominators and substituting $x=-5$ gives $-8=-4B$, hence $B=2$."
+        "solution": "Clearing denominators and substituting $x=-5$ gives $-8=-4B$, hence $B=2$.",
+        "tutorial": {
+          "primer": "A rational function divides one polynomial by another. Its degree comparison uses the largest power in each polynomial. A coefficient is the number multiplying a power, such as $3$ in $3x$. A zero of the denominator can give a pole, where the function grows without bound in magnitude.",
+          "insight": "After clearing denominators the resulting polynomial identity holds even at their roots, although the original fractions are undefined there. A repeated factor such as $(x-1)^2$ needs terms with both denominators $x-1$ and $(x-1)^2$. Substituting the root isolates only the highest power.",
+          "prompt": "Find an antiderivative of $(3x-1)/(x-1)^2$ for $x>1$. Which part gives a logarithm and which part gives a reciprocal?",
+          "steps": [
+            [
+              "Split the expression as $A/(x-1)+B/(x-1)^2$.",
+              "The denominator repeats a single linear factor twice. Keeping both powers lets the numerator still contain a linear term."
+            ],
+            [
+              "Clear the denominator to get $3x-1=A(x-1)+B$. Set $x=1$ to obtain $B=2$.",
+              "The polynomial identity remains valid at one. This substitution kills the term containing $A$ without trying to evaluate a pole."
+            ],
+            [
+              "Compare the coefficients of $x$ to get $A=3$.",
+              "Only $A(x-1)$ contributes a term proportional to $x$ on the right, and its coefficient must match the left."
+            ],
+            [
+              "Integrate to obtain $3\\log(x-1)-2/(x-1)+C$.",
+              "The first power gives a logarithm on this domain. Differentiating $-(x-1)^{-1}$ gives $(x-1)^{-2}$, so the second contribution has a minus sign. The arbitrary constant $C$ disappears on differentiation."
+            ]
+          ],
+          "check": "Differentiate the answer and recombine. The numerator becomes $3(x-1)+2=3x-1$ over the original squared denominator. This also checks the sign of the reciprocal term."
+        }
       },
       {
         "id": "improper",
@@ -2607,7 +2995,27 @@
         "answers": [
           "1"
         ],
-        "solution": "The truncated integral is $[-2x^{-1/2}]_4^R=1-2/\\sqrt R$. Its limit is one."
+        "solution": "The truncated integral is $[-2x^{-1/2}]_4^R=1-2/\\sqrt R$. Its limit is one.",
+        "tutorial": {
+          "primer": "An improper integral reaches an infinite endpoint or an unbounded integrand. Stop at a safe value called a cutoff, then take a limit. A finite real limit means convergence. Otherwise the integral diverges. At an interior singularity, where the formula breaks down, take the left and right limits independently.",
+          "insight": "Equal cutoffs on opposite sides can hide divergence by forcing two large terms to cancel. Ask whether one side alone has a finite value before combining the sides. A finite answer along one carefully chosen approach does not settle this question.",
+          "prompt": "The function $1/x$ has opposite signs on either side of zero. Does symmetry give $\\int_{-1}^1(1/x)\\,dx=0$?",
+          "steps": [
+            [
+              "Split the proposed integral at zero. Stop on the left at $-a$ and start on the right at $b$, with $0<a,b<1$.",
+              "The integrand is continuous on the two shortened intervals. Independent cutoffs let each side approach the singular point at its own rate."
+            ],
+            [
+              "For the left side, $[\\log\\lvert x\\rvert]_{-1}^{-a}=\\log a$ tends to $-\\infty$.",
+              "The absolute value makes the logarithm defined for negative inputs. Its argument shrinks toward zero from above."
+            ],
+            [
+              "For the right side, $[\\log x]_b^1=-\\log b$ tends to $+\\infty$. The improper integral diverges.",
+              "Neither side has a finite limit. Opposite signs cannot turn two separately divergent integrals into a convergent one."
+            ]
+          ],
+          "check": "For the shortened intervals the sum is $\\log(a/b)$. Taking $a=b$ always gives zero, while $a=2b$ always gives $\\log 2$. The dependence on the cutoffs exposes the apparent cancellation."
+        }
       },
       {
         "id": "power",
@@ -2628,7 +3036,35 @@
         "answers": [
           "5"
         ],
-        "solution": "The limiting ratio for $x\\ne2$ is $|x-2|/5$. It is below one within distance five of the center."
+        "solution": "The limiting ratio for $x\\ne2$ is $|x-2|/5$. It is below one within distance five of the center.",
+        "tutorial": {
+          "primer": "A series is an infinite sum. It converges when the totals of its first $N$ terms approach a finite limit as $N$ grows. Absolute convergence means even the sum of magnitudes converges. A power series uses powers of $x-c$. Its radius gives the distance from the center $c$ within which it converges absolutely.",
+          "insight": "The tail is what remains after finitely many terms. If each magnitude is at most $q$ times the previous one, with $0<q<1$, a tail starting at magnitude $a$ is bounded by the geometric sum $a+aq+aq^2+\\cdots=a/(1-q)$. In $\\sum 1/n$, the groups $2$ through $3$, $4$ through $7$ and so on each add at least $1/2$. Alternating the signs instead traps the limit between even and odd partial sums whose gap tends to zero.",
+          "prompt": "Find the convergence interval of $\\sum_{n=1}^{\\infty}(x+1)^{2n}/[9^n n(n+1)]$. Can you also find its exact sum at each endpoint?",
+          "steps": [
+            [
+              "Set $z=(x+1)^2/9$. The terms become $z^n/[n(n+1)]$.",
+              "Every power of $x+1$ is even. Points the same distance from $-1$ therefore give identical terms."
+            ],
+            [
+              "At $z=0$ the sum is zero. For $z>0$ the ratio is $zn/(n+2)$, tending to $z$.",
+              "Dividing neighboring terms cancels the shared factor $n+1$. Separate the center first to avoid division by zero."
+            ],
+            [
+              "Absolute convergence holds for $-4<x<2$. The series diverges for $x<-4$ or $x>2$.",
+              "The condition $z<1$ means $\\lvert x+1\\rvert<3$. Outside the closed interval, the ratio eventually exceeds one by a fixed amount, so the terms cannot approach zero."
+            ],
+            [
+              "At either endpoint $z=1$. Rewrite $1/[n(n+1)]=1/n-1/(n+1)$.",
+              "The ratio test is silent here. Splitting the fraction shows that a negative term cancels the next positive term in the running total."
+            ],
+            [
+              "The first $N$ terms sum to $1-1/(N+1)$, tending to $1$. The interval is $[-4,2]$.",
+              "Only the first and last pieces survive the cancellations. Every term is nonnegative, so both endpoints even converge absolutely."
+            ]
+          ],
+          "check": "At $x=-4$ and $x=2$, the original first three terms are $1/2,1/6,1/12$, adding to $3/4$ as predicted. Independently, the terms from $2^k$ through $2^{k+1}-1$ sum to at most $2^k/4^k=2^{-k}$. These bounds form a convergent geometric series."
+        }
       },
       {
         "id": "arc",
@@ -2649,7 +3085,31 @@
         "answers": [
           "15"
         ],
-        "solution": "The length factor is $\\sqrt{1+9/16}=5/4$. Multiplying by the horizontal span gives $15$ metres."
+        "solution": "The length factor is $\\sqrt{1+9/16}=5/4$. Multiplying by the horizontal span gives $15$ metres.",
+        "tutorial": {
+          "primer": "A chord is the straight segment joining two points on a curve. Approximate a smooth graph by joining nearby points with chords and adding their lengths. As the widest horizontal step shrinks toward zero, this total approaches the arc length.",
+          "insight": "Length counts distance in either direction. A rising piece and a falling piece both contribute positively because the slope is squared. Look for an algebraic simplification inside the square root, and remember that $\\sqrt{z^2}=\\lvert z\\rvert$.",
+          "prompt": "Find the length of $f(x)=x^2/4-(\\log x)/2$ on $[1,2]$. Can the square root in the arc length formula be removed exactly?",
+          "steps": [
+            [
+              "Differentiate to get $f'(x)=(x-1/x)/2$.",
+              "The two terms contribute $x/2$ and $-1/(2x)$. The logarithm is defined everywhere on the interval."
+            ],
+            [
+              "Rewrite $1+(f')^2=(x^2+2+x^{-2})/4$.",
+              "Expanding the square gives a middle term of $-2$. Adding one contributes another four to the numerator."
+            ],
+            [
+              "Use $\\sqrt{1+(f')^2}=(x+1/x)/2$.",
+              "The numerator is the square of $x+1/x$. Since $x>0$, the positive square root keeps this sign."
+            ],
+            [
+              "Integrate to obtain $[x^2/4+(\\log x)/2]_1^2=3/4+(\\log 2)/2$.",
+              "The two contributions measure length accumulated along the whole graph. The reciprocal term enters with a positive sign."
+            ]
+          ],
+          "check": "The answer is about $1.097$. The horizontal span is $1$ and the rise is about $0.403$, so the straight chord is about $1.078$. The path must be at least that long. Even moving horizontally and then vertically gives an upper bound of $1.403$ because the graph never falls."
+        }
       }
     ]
   },
@@ -2676,7 +3136,31 @@
         "answers": [
           "0.8"
         ],
-        "solution": "For $A=lw$, the derivative row is $(w,l)$. Its product with the velocity is $5(0.4)+12(-0.1)=0.8$."
+        "solution": "For $A=lw$, the derivative row is $(w,l)$. Its product with the velocity is $5(0.4)+12(-0.1)=0.8$.",
+        "tutorial": {
+          "primer": "A map takes an input and returns one or more outputs. A partial derivative measures how one output changes when you vary just one input coordinate, keeping the others fixed. For example, differentiating $xy$ with respect to $x$ gives $y$ because $y$ is held constant. The notation $\\partial F_i/\\partial x$ names this rate for output $i$.",
+          "insight": "Read a Jacobian in either direction. A row gives the rates of change of one output as each input varies separately. A column shows what happens to all outputs when just one input increases at unit speed. To estimate a new output value, add the predicted change to the original output.",
+          "prompt": "Let $F(x,y)=(x^2-y,xy+y)$. Estimate $F(2.1,0.8)$ from the point $(2,1)$. How large is each error?",
+          "steps": [
+            [
+              "At $(2,1)$, $F=(3,3)$ and the displacement is $h=(0.1,-0.2)$.",
+              "Subtracting the starting input from the new input gives the movement. Starting at the correct output is essential when estimating a value."
+            ],
+            [
+              "The derivative rows are $(2x,-1)$ and $(y,x+1)$. At the starting point these become $(4,-1)$ and $(1,3)$.",
+              "For the second output, changing $y$ affects both $xy$ and $y$. Its derivative with respect to $y$ is therefore $x+1$."
+            ],
+            [
+              "Compute the two row products $4(0.1)-(-0.2)=0.6$ and $0.1+3(-0.2)=-0.5$.",
+              "Each product adds the changes contributed by both input coordinates to one output."
+            ],
+            [
+              "Add the changes to get $(3.6,2.5)$. Direct evaluation gives $(3.61,2.48)$, so actual minus estimated is $(0.01,-0.02)$.",
+              "The square and the product contribute small extra terms when the steps have finite size. The linear estimate omits those terms."
+            ]
+          ],
+          "check": "Expand around $(2,1)$ using steps $u,v$. The terms beyond the linear ones are exactly $u^2$ and $uv$. At $u=0.1,v=-0.2$ these reproduce both errors. Halving both step sizes would cut each error to one quarter."
+        }
       },
       {
         "id": "curvature",
@@ -2697,7 +3181,31 @@
         "answers": [
           "20"
         ],
-        "solution": "The diagonal terms are $6,4$ and both mixed terms are $2$. The determinant is $24-4=20$. The positive first diagonal entry and determinant imply a minimum at the origin."
+        "solution": "The diagonal terms are $6,4$ and both mixed terms are $2$. The determinant is $24-4=20$. The positive first diagonal entry and determinant imply a minimum at the origin.",
+        "tutorial": {
+          "primer": "For one numerical output $f(x,y)$, the gradient $\\nabla f$ is the column of its first partial derivatives. At a stationary point both entries are zero. The Hessian takes one more derivative of each entry. With continuous second derivatives its off-diagonal entries agree. A saddle has larger and smaller values arbitrarily close by.",
+          "insight": "The second-order Taylor approximation describes a smooth surface near a point by a constant, a linear change and a quadratic change. At a stationary point the linear part disappears. The Hessian tests the quadratic part. When it vanishes in some direction, keep the exact formula or look for higher powers along that direction.",
+          "prompt": "Does the origin have the same kind of stationary point for $f=(x-y)^2+y^4$ and $g=(x-y)^2-y^4$? Both surfaces look flat along one direction to second order.",
+          "steps": [
+            [
+              "Both gradients vanish at $(0,0)$.",
+              "The derivative with respect to $x$ is $2(x-y)$. The other derivative is $-2(x-y)\\pm4y^3$. All terms vanish at the origin."
+            ],
+            [
+              "Both Hessians at the origin have rows $(2,-2)$ and $(-2,2)$.",
+              "The term $\\pm y^4$ contributes $\\pm12y^2$ to the lower right entry, which is zero at this point. The two rows are negatives of one another, so the determinant is zero."
+            ],
+            [
+              "For $f$, the origin is a strict minimum.",
+              "Both squares are nonnegative, since $y^4=(y^2)^2$. They can vanish together only if $y=0$ and $x=y$. Every other point has a larger value."
+            ],
+            [
+              "For $g$, the origin is a saddle.",
+              "Along $x=y=t$ the value is $-t^4$. Along $x=t,y=0$ it is $t^2$. Both signs occur for arbitrarily small nonzero $t$."
+            ]
+          ],
+          "check": "Use coordinates $u=x-y$ and $v=y$. Every pair is reachable because $x=u+v$. Now the two surfaces are $u^2+v^4$ and $u^2-v^4$. Changing the sign of the fourth power changes the classification while leaving the second derivatives at zero identical."
+        }
       },
       {
         "id": "multipliers",
@@ -2718,7 +3226,31 @@
         "answers": [
           "50"
         ],
-        "solution": "The gradient equation $(y,x)=\\lambda(1,2)$ gives $x=2y$, hence $(10,5)$. Substitution yields $20y-2y^2=50-2(y-5)^2$."
+        "solution": "The gradient equation $(y,x)=\\lambda(1,2)$ gives $x=2y$, hence $(10,5)$. Substitution yields $20y-2y^2=50-2(y-5)^2$.",
+        "tutorial": {
+          "primer": "A constraint restricts which points are allowed. For example, stretching a circle along one axis gives a closed curve called an ellipse. A feasible path stays on the allowed curve $g=c$. Differentiating along the path gives $\\nabla g\\cdot r'=0$. The gradient of $g$ therefore points across the curve whenever it is nonzero.",
+          "insight": "The scalar $\\lambda$ relating the gradients is a Lagrange multiplier. It can be positive, negative or zero. Solve the gradient equations together with the original constraint. Test each candidate. Inspect endpoints and points where the constraint gradient vanishes separately.",
+          "prompt": "Find the greatest and least possible values of $f=3x+8y$ on the ellipse $x^2+4y^2=25$. Which points attain them?",
+          "steps": [
+            [
+              "Check that $\\nabla g=(2x,8y)$ cannot vanish on this ellipse.",
+              "Both entries vanish together only at the origin, which fails the equation. A continuous function on a closed bounded curve attains both extremes. Here the nonzero gradient makes the multiplier rule available everywhere on the curve."
+            ],
+            [
+              "Set $3=2\\lambda x$ and $8=8\\lambda y$. Hence $x=3/(2\\lambda)$ and $y=1/\\lambda$.",
+              "These equations force the objective gradient to be perpendicular to the same tangent as the constraint gradient. Since $3\\ne0$, dividing by $\\lambda$ is safe."
+            ],
+            [
+              "Insert both coordinates into the ellipse to get $25/(4\\lambda^2)=25$. Thus $\\lambda=\\pm1/2$.",
+              "The multiplier condition alone does not put a point on the curve. Restoring the constraint also preserves the two possible signs."
+            ],
+            [
+              "Evaluate $f$ at $(3,2)$ and $(-3,-2)$. The maximum is $25$ and the minimum is $-25$.",
+              "These are all the candidates. The ellipse has no endpoints and its gradient check left no exceptional points."
+            ]
+          ],
+          "check": "Expand $(3x+8y)^2+(4x-6y)^2=25(x^2+4y^2)$. On the ellipse this is $625$, so $\\lvert f\\rvert\\le25$. Both proposed points make the second square zero and reach the bound."
+        }
       },
       {
         "id": "area",
@@ -2739,7 +3271,31 @@
         "answers": [
           "8"
         ],
-        "solution": "The integral is $\\int_0^{2\\pi}\\int_0^2 r^3\\,dr\\,d\\theta=2\\pi(2^4/4)=8\\pi$ kilograms."
+        "solution": "The integral is $\\int_0^{2\\pi}\\int_0^2 r^3\\,dr\\,d\\theta=2\\pi(2^4/4)=8\\pi$ kilograms.",
+        "tutorial": {
+          "primer": "In a double integral, a tiny patch contributes its area times the function value there. Integrating the constant $1$ gives area. Hold the outer coordinate fixed and sweep the inner coordinate from edge to edge. In polar coordinates $r$ measures distance from the origin. The angle $\\theta$ in radians measures arc length on a circle of radius one.",
+          "insight": "A small turn $d\\theta$ sweeps a distance $r\\,d\\theta$ along a circle of radius $r$. Multiply by the radial thickness $dr$ to approximate the patch area. In Cartesian coordinates, the familiar perpendicular $x,y$ axes, the corresponding patch is a rectangle. Choose the coordinates that make the edges easiest to describe.",
+          "prompt": "What area lies between $y=x^2$ and $y=2x$? Solve using vertical slices, then see whether horizontal slices give the same answer.",
+          "steps": [
+            [
+              "Set $x^2=2x$. The intersections are $(0,0)$ and $(2,4)$.",
+              "Factoring $x(x-2)=0$ finds both ends. Dividing by $x$ would lose the left end."
+            ],
+            [
+              "For $0\\le x\\le2$, take $x^2\\le y\\le2x$.",
+              "The difference $2x-x^2=x(2-x)$ is nonnegative throughout this interval, so the line is always the upper edge."
+            ],
+            [
+              "Compute $\\int_0^2\\int_{x^2}^{2x}1\\,dy\\,dx=\\int_0^2(2x-x^2)\\,dx$.",
+              "The inner integral gives the height of one vertical slice at fixed $x$. The outer integral adds those heights across the horizontal range."
+            ],
+            [
+              "The area is $[x^2-x^3/3]_0^2=4/3$.",
+              "Each term is integrated with the power rule. The order of the edges ensures that the result is positive."
+            ]
+          ],
+          "check": "At fixed height $0\\le y\\le4$, the region runs from $x=y/2$ to $x=\\sqrt y$. The negative root lies outside this region. Integrating the width gives $[\\tfrac23y^{3/2}-y^2/4]_0^4=16/3-4=4/3$."
+        }
       },
       {
         "id": "work",
@@ -2760,7 +3316,27 @@
         "answers": [
           "9"
         ],
-        "solution": "A potential is $x^2+3y^2$. Its change is $(1+12)-4=9$ joules, independent of the path."
+        "solution": "A potential is $x^2+3y^2$. Its change is $(1+12)-4=9$ joules, independent of the path.",
+        "tutorial": {
+          "primer": "A vector field assigns a vector to each point. For a force field, work adds the contributions of force along the movement. A perpendicular force contributes zero and a force pointing backward contributes negatively. A path $r(t)$ supplies the position and its derivative $r'(t)$ supplies the velocity.",
+          "insight": "A potential is one scalar function whose gradient reproduces every component of the field. To find one, integrate the first component with respect to $x$. The constant of integration may depend on $y$, since any function of $y$ has zero partial derivative with respect to $x$. Use the other component to recover that function.",
+          "prompt": "Let $F=(2xy,x^2+2y)$. Find a potential and use it to calculate the work along $r(t)=(t,t^2)$ for $0\\le t\\le2$.",
+          "steps": [
+            [
+              "Integrating $2xy$ with respect to $x$ gives $\\phi=x^2y+C(y)$.",
+              "The first component must be $\\partial\\phi/\\partial x$. Holding $y$ fixed treats $2y$ as a constant multiplier."
+            ],
+            [
+              "Differentiate with respect to $y$ and match $x^2+C'(y)=x^2+2y$. Choose $C(y)=y^2$.",
+              "The second component fixes $C'$ completely. A remaining additive constant would cancel in an endpoint difference."
+            ],
+            [
+              "Compute $\\phi(2,4)-\\phi(0,0)=16+16=32$.",
+              "Both partial derivatives match throughout the plane. Along this path the work integrand is exactly the derivative of the potential evaluated at the moving point."
+            ]
+          ],
+          "check": "Calculate the work directly. Along the curve $F=(2t^3,3t^2)$ and $r'=(1,2t)$. Their dot product is $8t^3$, whose integral from zero to two is $[2t^4]_0^2=32$. Reversing the path would reverse the sign."
+        }
       },
       {
         "id": "flux",
@@ -2781,7 +3357,27 @@
         "answers": [
           "16"
         ],
-        "solution": "Divergence is $2x+1-1=2x$. The cross-sectional area is $4$, so flux equals $4\\int_0^2 2x\\,dx=16$."
+        "solution": "Divergence is $2x+1-1=2x$. The cross-sectional area is $4$, so flux equals $4\\int_0^2 2x\\,dx=16$.",
+        "tutorial": {
+          "primer": "Flux counts signed flow through a surface. A unit normal is a vector of length one perpendicular to a small surface patch. Dotting the field with that normal selects the crossing component. Integrating this component over all the patches gives the flux. On a closed surface the outward normal counts escape positively and entry negatively.",
+          "insight": "For a solid $V$, write $\\partial V$ for its enclosing surface. The two integral signs on the surface side represent adding over patches of area $dS$. The three on the volume side represent adding over small volumes $dV$. A field can have large flow through individual faces and still have zero net flux if equal amounts enter and leave.",
+          "prompt": "A box spans $0\\le x\\le2$, $0\\le y\\le3$ and $0\\le z\\le1$. For $F=(x+4,-2y,xy)$, find the outward flux and decide whether more flow enters or leaves.",
+          "steps": [
+            [
+              "Take the matching partial derivatives $1,-2,0$. Their sum is $-1$.",
+              "The third component depends on $x$ and $y$, but divergence differentiates that component with respect to $z$. Its contribution is zero."
+            ],
+            [
+              "Compute the volume $2\\cdot3\\cdot1=6$.",
+              "This box has constant rectangular cross section. The polynomial field is smooth throughout it and the six faces form a closed boundary."
+            ],
+            [
+              "Integrate the constant divergence to get $(-1)6=-6$. More flow enters than leaves.",
+              "The divergence theorem replaces a sum of six oriented surface integrals with a single volume integral. The negative sign measures net inward flow."
+            ]
+          ],
+          "check": "On the two $x$ faces, the outward contributions add to $3(6-4)=6$. On the $y$ faces they give $2(-6-0)=-12$. Top and bottom have equal $xy$ values with opposite normals. The six contributions therefore total $6-12=-6$."
+        }
       }
     ]
   },
@@ -2942,7 +3538,31 @@
           "0.375",
           "3/8"
         ],
-        "solution": "Integrating yields $c[t^3/3]_0^2=8c/3$. Setting this equal to one gives $c=3/8$."
+        "solution": "Integrating yields $c[t^3/3]_0^2=8c/3$. Setting this equal to one gives $c=3/8$.",
+        "tutorial": {
+          "primer": "A continuous measurement can take any value in a range. A probability density gives probability per unit of that measurement. The support is the region where the model can place probability. An integral adds the thin strips of area under the density over an interval. An antiderivative of a density is a function whose derivative gives that density.",
+          "insight": "Imagine moving a vertical line from left to right. The area to its left can only grow, starting at zero and ending at one. Where the density is continuous it gives the slope of that accumulated area. A flat stretch of the cumulative curve therefore means no probability in that interval.",
+          "prompt": "A waiting time has density $f(t)=(2-t)/2$ for $0\\le t\\le2$ minutes and zero outside that range. What time has half the probability on each side? Such a time is called a median.",
+          "steps": [
+            [
+              "Locate the median $m$ inside $[0,2]$.",
+              "The density is positive throughout the interior, so the accumulated probability rises from zero to one there."
+            ],
+            [
+              "Integrate to obtain $F(m)=m-m^2/4$.",
+              "An antiderivative of $1-t/2$ is $t-t^2/4$. At the lower endpoint its value is zero."
+            ],
+            [
+              "Solve $m-m^2/4=1/2$.",
+              "Multiplying by four and completing the square gives $(m-2)^2=2$. The two algebraic candidates are $2-\\sqrt2$ and $2+\\sqrt2$."
+            ],
+            [
+              "Keep $m=2-\\sqrt2$ minutes.",
+              "Only the smaller root lies within the interval on which the formula for $F$ was derived."
+            ]
+          ],
+          "check": "To the right of this median the density forms a triangle with base $\\sqrt2$ and height $\\sqrt2/2$. Its area is $\\tfrac12\\sqrt2(\\sqrt2/2)=1/2$, exactly the required upper share."
+        }
       },
       {
         "id": "transform",
@@ -2963,7 +3583,27 @@
         "answers": [
           "1/3"
         ],
-        "solution": "The favorable interval $[-1,1]$ has length $2$. Divide by the total length $6$."
+        "solution": "The favorable interval $[-1,1]$ has length $2$. Divide by the total length $6$.",
+        "tutorial": {
+          "primer": "A transformation applies a rule to each observed value. Uniform on an interval means that equal lengths inside it carry equal probability. A monotone rule moves consistently in one direction, so a change of direction can require splitting the input into pieces.",
+          "insight": "Pick a threshold $y$, an upper limit on the output. Shade every input giving an output at most $y$. Clip the shaded set to the actual input range. A formula can change when a moving boundary hits an endpoint. This is easy to miss if you start by differentiating a single inverse formula.",
+          "prompt": "A point $X$ is uniform on $[0,5]$. Record its distance from the mark at 1 as $Y=|X-1|$. Find the cumulative probability $P(Y\\le y)$ over its whole range.",
+          "steps": [
+            [
+              "For $y<0$, assign probability zero. For $y\\ge4$, assign one.",
+              "A distance cannot be negative. The farthest available point is 5, four units from the mark."
+            ],
+            [
+              "For $0\\le y\\le1$, use $[1-y,1+y]$.",
+              "Both endpoints lie on the original segment. Its covered length is $2y$, so the probability is $2y/5$."
+            ],
+            [
+              "For $1<y<4$, use $[0,1+y]$.",
+              "The left boundary has passed the start of the segment. Only the right side still grows. The covered share is $(1+y)/5$."
+            ]
+          ],
+          "check": "Check at $y=2$. The only excluded points are in $(3,5]$, a share of $2/5$. The second interior formula gives the complementary $3/5$, while incorrectly extending the first would give $4/5$."
+        }
       },
       {
         "id": "dependence",
@@ -2985,7 +3625,31 @@
           "0.25",
           "1/4"
         ],
-        "solution": "Only the last pair contributes to $E[XY]=0.5$. The two means are both $0.5$, leaving covariance $0.5-0.25=0.25$."
+        "solution": "Only the last pair contributes to $E[XY]=0.5$. The two means are both $0.5$, leaving covariance $0.5-0.25=0.25$.",
+        "tutorial": {
+          "primer": "Two measurements on the same trial form a pair $(X,Y)$. A probability mass is the probability assigned to one possible value or pair. A marginal describes one measurement alone. Two variables are independent if every pair has probability equal to the product of its marginal probabilities.",
+          "insight": "To understand covariance, subtract each variable’s mean. When both readings fall above their means, or both below, the product of the two gaps is positive. Opposite signs give a negative product. The average of those products detects a common linear movement, while more complicated dependence can cancel out.",
+          "prompt": "An urn contains two red and two blue balls. Draw twice without replacement. Let $X$ mark a red first draw and $Y$ a red second draw, using 1 for red and 0 for blue. Find their covariance and the variance of the total red count.",
+          "steps": [
+            [
+              "Set $E[X]=E[Y]=1/2$.",
+              "Each draw position is equally likely to receive any of the four original balls. This is true before seeing either colour."
+            ],
+            [
+              "Compute $E[XY]=(2/4)(1/3)=1/6$.",
+              "The product equals one only for two reds. After a red first draw only one of the three remaining balls is red."
+            ],
+            [
+              "Find $\\operatorname{Cov}(X,Y)=1/6-1/4=-1/12$.",
+              "Subtract the product of the two means. A red first draw lowers the chance of a red second draw, explaining the negative sign."
+            ],
+            [
+              "Obtain $\\operatorname{Var}(X+Y)=1/3$.",
+              "Squaring a sum of centred readings produces two individual squares and twice their product. Thus the variance is $1/4+1/4-2/12$."
+            ]
+          ],
+          "check": "From the six possible pairs, one is all red and one all blue. The other four have exactly one red. The count has mean one, so only two pairs contribute a squared gap of one. This gives $2/6=1/3$."
+        }
       },
       {
         "id": "mixture",
@@ -3006,7 +3670,31 @@
         "answers": [
           "10"
         ],
-        "solution": "The overall mean is $12$. The variance of the batch means is $(9+0+9)/3=6$, giving $4+6=10$."
+        "solution": "The overall mean is $12$. The variance of the batch means is $(9+0+9)/3=6$, giving $4+6=10$.",
+        "tutorial": {
+          "primer": "A mixture first selects a group and then draws one reading from that group. The notation $E[X\\mid G]$ means use the mean for the selected group. Before that selection, the group mean itself can vary. A residual is the reading minus its own group mean.",
+          "insight": "Picture shifting each group until its centre sits at the overall mean. This removes variation between centres while keeping each group’s own spread intact. Weight the spreads by the chance of drawing each group. Using equal weights is justified only when the groups are equally likely.",
+          "prompt": "A sensor uses mode A on three quarters of its readings. In A the mean is 2 and variance 4. In mode B the mean is 6. The overall variance is 8. Find the missing variance in B.",
+          "steps": [
+            [
+              "Find the overall mean $0.75(2)+0.25(6)=3$.",
+              "The mode chosen more often contributes more to the overall centre."
+            ],
+            [
+              "Compute the spread between centres as $0.75(2-3)^2+0.25(6-3)^2=3$.",
+              "Replace every reading by its mode mean. This leaves only the variation due to the choice of mode."
+            ],
+            [
+              "Allocate $8-3=5$ to average within-mode variance.",
+              "The residual has zero mean within each mode, so its product with that mode’s fixed offset averages to zero."
+            ],
+            [
+              "Solve $0.75(4)+0.25v=5$ to get $v=8$.",
+              "A supplies three units of the weighted variance. B supplies the remaining two during only a quarter of the readings."
+            ]
+          ],
+          "check": "Use raw second moments. Mode A gives $4+2^2=8$ and B gives $8+6^2=44$. The weighted second moment is $0.75(8)+0.25(44)=17$. Subtracting $3^2$ recovers 8."
+        }
       },
       {
         "id": "arrivals",
@@ -3027,7 +3715,31 @@
         "answers": [
           "2"
         ],
-        "solution": "The mean count is $8/4=2$. The common factor $e^{-2}$ cancels, leaving $2^2/2!=2$."
+        "solution": "The mean count is $8/4=2$. The common factor $e^{-2}$ cancels, leaving $2^2/2!=2$.",
+        "tutorial": {
+          "primer": "A counting process records how many events have occurred by each time. Write $N(t)$ for the count by time $t$ and $\\lambda$ for an average number per unit time. Disjoint intervals share no time. Use matching units for rate and duration.",
+          "insight": "The expected Poisson count grows with the length of an interval, but the count alone says nothing about the exact event times. To locate arrivals more precisely, split the interval. Independent counts let us multiply probabilities for the pieces before conditioning on their total.",
+          "prompt": "Messages arrive at a constant Poisson rate of 6 per hour. Exactly two arrived in the last half hour. What is the probability that precisely one arrived in the first ten minutes?",
+          "steps": [
+            [
+              "Split the half hour into 10 and 20 minutes.",
+              "The two mean counts are $6(10/60)=1$ and $6(20/60)=2$. Their total mean is 3."
+            ],
+            [
+              "Require one message in each interval.",
+              "Given two in total, one in the first part forces one in the second. Before conditioning, that pair has probability $(e^{-1})(2e^{-2})=2e^{-3}$."
+            ],
+            [
+              "Compute the probability of two in the full interval as $9e^{-3}/2$.",
+              "Use the count formula with mean 3 and $k=2$. The factorial $2!$ accounts for the two events."
+            ],
+            [
+              "Divide to get $4/9$.",
+              "The pair of counts already implies the conditioning event. Its conditional probability is $2e^{-3}/(9e^{-3}/2)$."
+            ]
+          ],
+          "check": "The other splits are zero then two, or two then zero. Their probabilities before conditioning are $2e^{-3}$ and $e^{-3}/2$. Together these occupy $5/9$ of the two-message cases, leaving $4/9$."
+        }
       },
       {
         "id": "limits",
@@ -3048,7 +3760,31 @@
         "answers": [
           "100"
         ],
-        "solution": "The bound is $16/(4n)=4/n$. It is at most $0.04$ precisely for $n\\ge100$."
+        "solution": "The bound is $16/(4n)=4/n$. It is at most $0.04$ precisely for $n\\ge100$.",
+        "tutorial": {
+          "primer": "Independent, identically distributed readings are separate draws from the same law. Standard deviation is the square root of variance. The sample mean $\\bar X$ varies from sample to sample. Its standard deviation is called the standard error. A standard normal variable has a symmetric bell-shaped density centred at zero with variance one.",
+          "insight": "The mean becomes more precise because averaging divides the variance of a sum by $n^2$. The sum’s variance grows only as $n$. Chebyshev’s inequality uses the squared error budget to bound large errors. The central limit theorem describes the shape approached by the standardized mean as sample size grows. A bound can be loose, while a useful approximation need not be a guarantee.",
+          "prompt": "Each of 64 independent readings follows the same law with mean 50 and standard deviation 8. Bound the chance that the sample mean lies outside the open interval $(48,52)$. Compare with a normal approximation using a standard normal upper tail of 0.02275 at 2.",
+          "steps": [
+            [
+              "Find the standard error $8/\\sqrt{64}=1$.",
+              "The mean has variance $8^2/64=1$. The square root returns to the original measurement units."
+            ],
+            [
+              "Use the distance $d=2$ on both sides.",
+              "The event is $|\\bar X-50|\\ge2$. Equality counts because the interval excludes its boundaries."
+            ],
+            [
+              "Bound the probability by $1/2^2=0.25$.",
+              "The squared error averages one. On the event in question it is at least four, so that event can occupy at most a quarter of the probability."
+            ],
+            [
+              "Estimate $2(0.02275)=0.0455$ by the normal approximation.",
+              "Each boundary is two standard errors from the mean. The approximating bell has two equal tails. This calculation alone cannot certify the finite-sample error rate."
+            ]
+          ],
+          "check": "A standard normal places $1-2(0.02275)=0.9545$ between the cutoffs. The complementary estimate is below the bound. If the readings themselves are normal, that two-tail calculation is exact up to rounding."
+        }
       }
     ]
   },
@@ -3075,7 +3811,27 @@
         "answers": [
           "57"
         ],
-        "solution": "Seven entrances could each receive eight arrivals for a total of $56$. The next arrival forces an entrance to reach nine."
+        "solution": "Seven entrances could each receive eight arrivals for a total of $56$. The next arrival forces an entrance to reach nine.",
+        "tutorial": {
+          "primer": "A guarantee must hold even for the arrangement that delays the event as long as possible. The ceiling $\\lceil x\\rceil$ is the smallest integer at least $x$. A sharp bound is a guarantee that cannot be improved.",
+          "insight": "To force several categories to reach a target, check for a capacity limit. If one category can absorb arbitrarily many objects, a second category may stay empty forever.",
+          "prompt": "Four bins each hold at most six balls. What is the smallest total that forces at least two bins to contain four or more balls?",
+          "steps": [
+            [
+              "Allow one bin to hold six balls.",
+              "To delay the second qualifying bin, let the first take as many balls as the rules permit."
+            ],
+            [
+              "Keep the other three bins at most three each.",
+              "The moment another bin reaches four the target has been met. A total of $6+3+3+3=15$ still avoids it."
+            ],
+            [
+              "Add one ball to obtain the threshold $16$.",
+              "Every arrangement with at most one qualifying bin has capacity at most 15. The displayed arrangement proves that 15 is insufficient."
+            ]
+          ],
+          "check": "Without the limit of six, $(16,0,0,0)$ would defeat the argument. With the limit, $(6,4,3,3)$ shows that 16 balls really fit."
+        }
       },
       {
         "id": "allocations",
@@ -3096,7 +3852,27 @@
         "answers": [
           "56"
         ],
-        "solution": "After assigning four tickets, five remain for unrestricted distribution. The count is $\\binom{5+4-1}{4-1}=\\binom83=56$."
+        "solution": "After assigning four tickets, five remain for unrestricted distribution. The count is $\\binom{5+4-1}{4-1}=\\binom83=56$.",
+        "tutorial": {
+          "primer": "Identical objects have no individual names. Moving one ticket from team A to team B changes the counts. Swapping two tickets between those teams does not. The symbol $\\binom nk$ counts ways to select $k$ of $n$ positions.",
+          "insight": "First encode all legal lower bounds by reserving objects. To handle an upper bound on one box, count the allocations that violate it by reserving one more than the allowed maximum.",
+          "prompt": "Seven identical markers go to three named tables. The first takes at most two and the second takes at least one. How many triples of counts are possible?",
+          "steps": [
+            [
+              "Put one marker on the second table. Six remain.",
+              "Taking the reserved marker away recovers exactly one triple of nonnegative counts, so the transformation loses no choices."
+            ],
+            [
+              "Count $\\binom82=28$ triples before enforcing the maximum.",
+              "Six marks and two separators fill eight slots. Choosing both separator positions determines the three counts in table order."
+            ],
+            [
+              "Subtract $\\binom52=10$ forbidden triples to get 18.",
+              "A forbidden first count is at least three. Reserve those three as well. The remaining three markers and two separators occupy five slots."
+            ]
+          ],
+          "check": "Fix the first count at zero, one or two. The second count can then range from one up to seven, six or five respectively. The third is forced, giving $7+6+5=18$."
+        }
       },
       {
         "id": "generating",
@@ -3117,7 +3893,27 @@
         "answers": [
           "7"
         ],
-        "solution": "The combination $(1,1,1)$ contributes once. The six orderings of $(0,1,2)$ give the rest."
+        "solution": "The combination $(1,1,1)$ contributes once. The six orderings of $(0,1,2)$ give the rest.",
+        "tutorial": {
+          "primer": "In $3x^2$ the exponent 2 is the size and the coefficient 3 counts alternatives of that size. The constant $1=x^0$ can represent taking nothing in exactly one way.",
+          "insight": "Multiple choices of the same size need their own count. If a box offers two colours of one item, a single $x$ would silently turn two choices into one.",
+          "prompt": "A snack box can be empty, hold one red or one blue fruit, or hold the fixed pair of both colours. Two named boxes are filled independently. How many selections contain exactly two fruits?",
+          "steps": [
+            [
+              "Use $1+2x+x^2$ for each box.",
+              "A one-fruit box can be red or blue. There is only one possible pair."
+            ],
+            [
+              "Pick terms whose exponents add to two. The possible pairs of sizes are $(0,2),(1,1),(2,0)$.",
+              "Terms with larger or smaller exponents cannot contribute to the requested coefficient."
+            ],
+            [
+              "Sum $1\\cdot1+2\\cdot2+1\\cdot1=6$.",
+              "Multiply the counts within a size pair. Add across the disjoint size pairs."
+            ]
+          ],
+          "check": "Each box has a red slot and a blue slot. Choose two of the four named slots to fill. This gives $\\binom42=6$."
+        }
       },
       {
         "id": "degree",
@@ -3138,7 +3934,27 @@
         "answers": [
           "8"
         ],
-        "solution": "Exactly two odd degrees allow such a trail. The degree sum is $16$, so the traversal uses $16/2=8$ edges."
+        "solution": "Exactly two odd degrees allow such a trail. The degree sum is $16$, so the traversal uses $16/2=8$ edges.",
+        "tutorial": {
+          "primer": "A vertex is a point of the network and an edge connects two points. The label AB denotes the edge joining A and B. In a connected network you can get from every vertex to every other vertex. In an undirected network an edge permits travel in either direction. A loop joining a vertex to itself contributes two ends at that vertex.",
+          "insight": "Adding an edge changes the parity of the degrees at its two distinct endpoints. Parity means whether a number is even or odd. This makes it possible to reason about routes before trying to draw one.",
+          "prompt": "The only edges are AB, AC, AD and AE. Add as few new edges as possible to obtain a trail that uses every edge exactly once and ends where it started. Which edges could you add?",
+          "steps": [
+            [
+              "A has degree four. B, C, D and E each have degree one.",
+              "Each of B, C, D and E has odd degree. At each of these vertices one arrival or departure would have no partner."
+            ],
+            [
+              "At least two additional edges are necessary.",
+              "One edge can correct the parity of at most two of the four odd vertices."
+            ],
+            [
+              "Add BC and DE.",
+              "These edges pair the four odd vertices without changing A. The graph stays connected and all degrees become even."
+            ]
+          ],
+          "check": "Trace A to B to C to A to D to E to A. This route uses all six edges exactly once and returns to A."
+        }
       },
       {
         "id": "trees",
@@ -3159,7 +3975,27 @@
         "answers": [
           "8"
         ],
-        "solution": "Delete edges from cycles until a spanning tree remains. This retains $16$ edges and removes $24-16=8$. Any further removal disconnects the tree."
+        "solution": "Delete edges from cycles until a spanning tree remains. This retains $16$ edges and removes $24-16=8$. Any further removal disconnects the tree.",
+        "tutorial": {
+          "primer": "A path is simple if it never repeats a vertex. A cycle returns to its starting vertex using different edges and visits its other vertices only once. A leaf has just one incident edge.",
+          "insight": "An edge on a cycle can be removed while keeping all vertices connected, because the rest of the cycle gives a detour. In a tree the absence of a detour makes every edge essential.",
+          "prompt": "A tree has 12 vertices. Every vertex has degree one or three. How many leaves must it have?",
+          "steps": [
+            [
+              "Count 11 edges, hence 22 edge ends.",
+              "A tree with 12 vertices has one fewer edge than vertices, and each edge has two ends."
+            ],
+            [
+              "Let $b$ count degree-three vertices. Then $3b+(12-b)=22$.",
+              "Exactly $12-b$ vertices must be leaves. These two groups account for every edge end."
+            ],
+            [
+              "Solve $2b=10$. There are five branching vertices and seven leaves.",
+              "Each branching vertex contributes two ends above the minimum of one per vertex."
+            ]
+          ],
+          "check": "Arrange five branching vertices in a chain. Add two leaves to each end of the chain and one to each of the three middle vertices. This realizes seven leaves with no cycle."
+        }
       },
       {
         "id": "walks",
@@ -3180,7 +4016,27 @@
         "answers": [
           "2"
         ],
-        "solution": "A three-step return must visit both other vertices before returning. Either ordering works, yielding two walks."
+        "solution": "A three-step return must visit both other vertices before returning. Either ordering works, yielding two walks.",
+        "tutorial": {
+          "primer": "Two vertices joined by an edge are neighbours. A walk can return along an edge just used. Its length counts edges traversed. A simple graph has neither loops nor multiple edges between the same two vertices. In a matrix, the first index selects a row and the second a column.",
+          "insight": "Instead of forming a whole matrix power, carry a list of counts. The new count at a vertex is the sum of earlier counts over neighbours that can supply the last step.",
+          "prompt": "Take the line A to B to C to D, with edges in both directions. How many length-four walks begin at A and end at C?",
+          "steps": [
+            [
+              "In order A, B, C, D the initial list is $(1,0,0,0)$. After one move it is $(0,1,0,0)$.",
+              "There is one length-zero walk at A and only one neighbour of A."
+            ],
+            [
+              "After two moves the list is $(1,0,1,0)$. After three it is $(0,2,0,1)$.",
+              "Each of A and C can feed B, while D receives walks only from C. Visiting B again is allowed."
+            ],
+            [
+              "The fourth count at C is $2+1=3$.",
+              "Every walk to C finishes via B or D. These last steps are distinct and exhaust the possibilities."
+            ]
+          ],
+          "check": "The walks are ABABC, ABCBC and ABCDC. Requiring trails instead would exclude all three because each repeats an edge."
+        }
       }
     ]
   },
@@ -3604,7 +4460,31 @@
         "answers": [
           "0.03"
         ],
-        "solution": "Both values round to $10.0$. The computed difference is zero and the exact difference is $0.03$."
+        "solution": "Both values round to $10.0$. The computed difference is zero and the exact difference is $0.03$.",
+        "tutorial": {
+          "primer": "Significant digits start at the first nonzero digit. At three significant digits, $0.004976$ rounds to $0.00498$. The absolute error is the distance from the exact value. For a nonzero exact value, dividing that distance by its magnitude gives the relative error. A small absolute error can be serious when the quantity itself is tiny.",
+          "insight": "Compare the size of the wanted result with the rounding error already present in each term. Subtracting nearly equal approximations cancels their shared leading digits and can expose earlier rounding errors. Rewriting the formula before rounding can keep the small quantity visible.",
+          "prompt": "Round every arithmetic result to three significant decimal digits. At $x=1000$, compare two ways to evaluate $D=1/x-1/(x+1)$. Which has the smaller relative error?",
+          "steps": [
+            [
+              "First compute the exact difference as one fraction, $D=1/[x(x+1)]=1/1001000$.",
+              "The common numerator is $(x+1)-x=1$ in exact arithmetic. This gives a reference value before any rounding."
+            ],
+            [
+              "Using the original order, $x+1=1001$ rounds to $1.00\\times10^3$. Subtracting the two computed reciprocals gives zero.",
+              "Both denominators now have the same stored value. The exact difference was positive, so reporting zero loses the entire result."
+            ],
+            [
+              "Using the single fraction, the rounded denominator is $1.00\\times10^6$ and the reciprocal is $1.00\\times10^{-6}$.",
+              "The small change in the denominator still gets rounded away, but the exact numerator of one survives. There is no final subtraction to erase it."
+            ],
+            [
+              "The direct result has relative error $1$. The rewritten result has relative error $0.001$.",
+              "For the second result divide the estimate by the exact value. The ratio is $1001000/1000000=1.001$, so it is high by one part in a thousand."
+            ]
+          ],
+          "check": "The exact answer also equals $10^{-6}/(1+0.001)$. It must lie just below $10^{-6}$ and above $0.999\\times10^{-6}$ because $0.999(1.001)<1$. This narrow interval confirms the scale lost by the direct computation."
+        }
       },
       {
         "id": "conditioning",
@@ -3625,7 +4505,31 @@
         "answers": [
           "400"
         ],
-        "solution": "The inverse has entries $1/8$ and $50$. The product of norms is $8(50)=400$."
+        "solution": "The inverse has entries $1/8$ and $50$. The product of norms is $8(50)=400$.",
+        "tutorial": {
+          "primer": "In $Ax=b$, each row of $A$ lists the coefficients of one equation, $x$ is the unknown vector and $b$ lists the right sides. The inverse $A^{-1}$ recovers $x$ from $b$ when it exists. The Euclidean norm gives length, $\\sqrt{u^2+v^2}$ for $(u,v)$. Its induced matrix norm is the largest factor by which the matrix stretches a nonzero vector.",
+          "insight": "The condition number describes worst-case sensitivity. Some directions can be much safer than others. To check a proposed answer $\\hat x$, compute its residual first, then ask what change in the unknowns would produce that residual. The second question can reveal an error hidden by the first.",
+          "prompt": "Consider $x+y=2$ and $x+1.02y=2.02$. Two proposed solutions are $P=(2,0)$ and $Q=(0.99,1)$. Which point is closer to the solution, and how much can the residuals tell us?",
+          "steps": [
+            [
+              "Subtract the first equation from the second. Then $0.02y=0.02$, so the solution is $(1,1)$.",
+              "The coefficients of $x$ match. Their cancellation leaves a small coefficient of $y$, so even a small change in the difference of right sides can matter."
+            ],
+            [
+              "For $P$, the residual is $(0,0.02)$ and its length is $0.02$.",
+              "The left sides at $P$ are both two. Only the second equation shows a mismatch."
+            ],
+            [
+              "For $Q$, the residual is $(0.01,0.01)$ and its length is $0.01\\sqrt2$.",
+              "The proposed coordinates lower both left sides by the same amount, so the small difference between the equations is still correct."
+            ],
+            [
+              "The actual distances are $\\sqrt2$ for $P$ and $0.01$ for $Q$.",
+              "Although the residual lengths differ by a factor of only $\\sqrt2$, the errors in the proposed solutions differ by a factor of $100\\sqrt2$. The direction of the residual matters."
+            ]
+          ],
+          "check": "Apply the coefficient matrix to each correction. For $P$, the correction $(-1,1)$ maps to $(0,0.02)$. For $Q$, the correction $(0.01,0)$ maps to $(0.01,0.01)$. Both reproduce the measured residuals."
+        }
       },
       {
         "id": "pivoting",
@@ -3646,7 +4550,35 @@
         "answers": [
           "14"
         ],
-        "solution": "Swap rows. The multiplier is $2/(-8)=-1/4$. The new lower right side is $11-(-1/4)12=14$."
+        "solution": "Swap rows. The multiplier is $2/(-8)=-1/4$. The new lower right side is $11-(-1/4)12=14$.",
+        "tutorial": {
+          "primer": "An augmented row lists the coefficients of one equation followed by its right side. Swapping whole rows reorders the equations. Adding a multiple of one row to another keeps the solution set because the operation can be reversed. A pivot is the nonzero entry used to clear the rest of a column below it.",
+          "insight": "The multiplier is the entry being cleared divided by the pivot. Its sign matters when subtracting the pivot row. After the first column is clear, choose the next pivot only among rows that remain below the completed part. If the entire available column is zero, a row exchange alone cannot supply a pivot.",
+          "prompt": "Solve $2y-z=1$, $x+y+z=6$ and $3x-y+z=4$ using partial pivoting. What prevents a zero first coefficient from stopping the calculation?",
+          "steps": [
+            [
+              "Move the third row to the top. The pivot equation is $3x-y+z=4$.",
+              "The first column has entries $0,1,3$. The largest magnitude is three, so the exchange both avoids division by zero and bounds the next multiplier."
+            ],
+            [
+              "Subtract one third of the new first row from the second. The result is $\\tfrac43y+\\tfrac23z=\\tfrac{14}3$.",
+              "The multiplier $1/3$ removes $x$. Subtracting the negative coefficient of $y$ raises that coefficient from one to $4/3$. The last row already has no $x$."
+            ],
+            [
+              "Swap the two remaining rows to use $2y-z=1$ as the second pivot equation.",
+              "Only these two rows are eligible. The magnitude two exceeds $4/3$, so the clearing multiplier becomes $(4/3)/2=2/3$."
+            ],
+            [
+              "Subtract two thirds of the second row from the third to obtain $\\tfrac43z=4$, giving $z=3$.",
+              "The $y$ terms cancel. The coefficient of $z$ increases by $2/3$ while the right side drops from $14/3$ to $12/3$."
+            ],
+            [
+              "Work upward to get $y=2$ and $x=1$.",
+              "The second row says $2y=1+3$. The first then gives $3x=4+2-3$."
+            ]
+          ],
+          "check": "Check the original equations in their original order. They give $4-3=1$, $1+2+3=6$ and $3-2+3=4$. This catches an incorrect exchange of the right sides even if the triangular calculation looked consistent."
+        }
       },
       {
         "id": "newton",
@@ -3667,7 +4599,31 @@
         "answers": [
           "8/3"
         ],
-        "solution": "At $3$ the value is $2$ and the derivative is $6$. Thus $x_1=3-2/6=8/3$."
+        "solution": "At $3$ the value is $2$ and the derivative is $6$. Thus $x_1=3-2/6=8/3$.",
+        "tutorial": {
+          "primer": "A root is an input where the function equals zero. An iteration repeats a rule to produce a new guess, called an iterate. Near $x_k$ the tangent line predicts a value $f(x_k)+f'(x_k)s$ after a horizontal step $s$. Setting that prediction to zero gives the Newton step whenever the slope is nonzero.",
+          "insight": "Quadratic convergence means that near the root, the new error is bounded by a fixed constant times the square of the old error. This can be much faster than repeatedly halving the error. A repeated root, where several factors vanish together, can remove this advantage even from an otherwise simple equation.",
+          "prompt": "For $f(x)=(x-2)^2$, start Newton's method at $x_0=6$. Find the first two new guesses. Does a constant fraction of the error disappear at every step?",
+          "steps": [
+            [
+              "Find $f'(x)=2(x-2)$. The root is $2$ and the derivative vanishes there.",
+              "Both copies of the factor become zero together. The usual simple-root guarantee therefore does not apply."
+            ],
+            [
+              "For $x_k\\ne2$, simplify $f(x_k)/f'(x_k)$ to $(x_k-2)/2$.",
+              "The factor $x_k-2$ is nonzero until the root is reached. Once there, stop before attempting another division."
+            ],
+            [
+              "The iteration becomes $x_{k+1}=2+(x_k-2)/2$. It gives $x_1=4$ and $x_2=3$.",
+              "The correction removes exactly half the current distance from $2$. This identity holds for any starting point other than the root."
+            ],
+            [
+              "The error halves at every step, so convergence here is linear.",
+              "For an old error $e>0$, the ratio of new error to $e^2$ is $1/(2e)$. This grows without bound as $e$ shrinks, ruling out a quadratic error bound."
+            ]
+          ],
+          "check": "Calculate tangent intercepts independently. At $6$ the tangent is $16+8(x-6)$ and reaches zero at $4$. At $4$ it is $4+4(x-4)$ and reaches zero at $3$. The function values $16,4,1$ shrink faster than the distances $4,2,1$."
+        }
       },
       {
         "id": "interpolation",
@@ -3688,7 +4644,31 @@
         "answers": [
           "6"
         ],
-        "solution": "Only the middle basis contributes. At $3$ its weight is $(3-1)(3-4)/[(2-1)(2-4)]=1$, giving $6$."
+        "solution": "Only the middle basis contributes. At $3$ its weight is $(3-1)(3-4)/[(2-1)(2-4)]=1$, giving $6$.",
+        "tutorial": {
+          "primer": "Interpolation uses given values to estimate a function between measured inputs. Each distinct input is called a node. A polynomial of degree at most two has the form $a+bx+cx^2$. A nonzero polynomial of this kind can have at most two distinct roots because each root contributes a linear factor.",
+          "insight": "The polynomial that matches the data is the interpolant. The Lagrange weights $L_i(x)$ tell how much of each measurement to use. They depend on the input positions alone. A negative weight is allowed. All weights must sum to one because the constant polynomial one matches data that equal one everywhere.",
+          "prompt": "A sensor gives values $2,5,8$ at times $0,1,3$. Use a quadratic interpolant to estimate the value at time $2$. If the last measurement rises by $3$, how much does the estimate change?",
+          "steps": [
+            [
+              "For the node at zero, evaluate $L_0(2)=(2-1)(2-3)/[(0-1)(0-3)]=-1/3$.",
+              "The two numerator factors make this basis polynomial vanish at times one and three. The denominator makes it one at time zero."
+            ],
+            [
+              "The other weights are $L_1(2)=2(-1)/[1(-2)]=1$ and $L_2(2)=2(1)/[3(2)]=1/3$.",
+              "For each weight omit its own node from the product. The subscript two names the third node, whose time is three."
+            ],
+            [
+              "Combine the measurements to get $2(-1/3)+5(1)+8(1/3)=7$.",
+              "Each basis polynomial reproduces its own measurement at its node and contributes the computed weight at time two."
+            ],
+            [
+              "The estimate rises by $3(1/3)=1$.",
+              "Only the last measurement changed. None of the weights change because all measurement times stay fixed."
+            ]
+          ],
+          "check": "The polynomial $2+3.5t-0.5t^2$ gives the original three measurements and evaluates to $7$ at time two. Adding $t(t-1)/2$ leaves times zero and one unchanged, adds three at time three and adds one at time two."
+        }
       },
       {
         "id": "quadrature",
@@ -3709,7 +4689,31 @@
         "answers": [
           "38"
         ],
-        "solution": "The interval length is six seconds. The estimated volume is $(6/6)(2+4\\cdot8+4)=38$ litres."
+        "solution": "The interval length is six seconds. The estimated volume is $(6/6)(2+4\\cdot8+4)=38$ litres.",
+        "tutorial": {
+          "primer": "Quadrature estimates a definite integral from a few function values. One panel is a single interval used for one estimate. The trapezoidal estimate multiplies width $b-a$ by the average of the endpoint heights. A midpoint reading halfway across the panel can reveal how the curve bends away from the straight line.",
+          "insight": "On an interval centered at zero, positive and negative inputs cancel the contribution of any odd power. This symmetry explains why fitting a quadratic through three equally spaced samples can also integrate a cubic exactly. Test an even power if you want to expose the first possible failure.",
+          "prompt": "For $f(x)=x^4$ on $[-1,1]$, compare one trapezoidal panel and one Simpson panel with the exact integral. Which estimate is closer and why do both overshoot?",
+          "steps": [
+            [
+              "Record the endpoint values $1,1$ and the midpoint value $0$. The width is $2$.",
+              "The even fourth power gives equal heights at opposite inputs. The center lies below both of them."
+            ],
+            [
+              "The trapezoidal estimate is $2(1+1)/2=2$.",
+              "The line through the two endpoints has constant height one. It fills the gap over the dip in the middle."
+            ],
+            [
+              "Simpson's estimate is $2(1+4\\cdot0+1)/6=2/3$.",
+              "The midpoint carries four times the weight of an endpoint. Its zero value pulls this estimate down."
+            ],
+            [
+              "The exact integral is $[x^5/5]_{-1}^1=2/5$. The errors above the truth are $8/5$ and $4/15$ respectively.",
+              "Subtract the exact value from each estimate. Both differences are positive and the second is smaller."
+            ]
+          ],
+          "check": "The quadratic through these three samples is $x^2$. Throughout this interval $x^4\\le x^2\\le1$, with strict inequalities between the sample points. Integrating the three curves in this order confirms the ranking of the true area, Simpson estimate and trapezoidal estimate."
+        }
       }
     ]
   },
@@ -4398,7 +5402,31 @@
         "answers": [
           "0.7"
         ],
-        "solution": "The log likelihood increases up to $0.9$ and hence throughout the allowed interval. Its maximum there occurs at $0.7$."
+        "solution": "The log likelihood increases up to $0.9$ and hence throughout the allowed interval. Its maximum there occurs at $0.7$.",
+        "tutorial": {
+          "primer": "A Bernoulli observation records success as 1 and failure as 0. The success chance $p$ is a parameter, an unknown number in the model. A likelihood holds the observed data fixed and varies the parameter. An estimator is a rule that uses the data to select a parameter estimate.",
+          "insight": "Write the probability of what the recorder actually kept. If several hidden outcomes produce the same record, add their probabilities first. Different parameter values may then give exactly the same law for every possible record. No amount of that kind of data can tell those values apart.",
+          "prompt": "Eight independent pairs of coin tosses use a common heads probability $p$. All tosses are independent. The recorder keeps only whether the two tosses disagree. Three pairs disagree. Find every maximum likelihood estimate of $p$.",
+          "steps": [
+            [
+              "Express the disagreement probability as $q=2p(1-p)$.",
+              "Heads followed by tails and tails followed by heads are separate outcomes, each of probability $p(1-p)$."
+            ],
+            [
+              "Maximize $q^3(1-q)^5$ to get $q=3/8$.",
+              "The pair records are independent Bernoulli observations. The factor counting their possible orderings is constant in $q$, so the observed fraction maximizes the likelihood if attainable."
+            ],
+            [
+              "Solve $2p(1-p)=3/8$.",
+              "Bring everything to one side to obtain $16p^2-16p+3=0$. The left side factors as $(4p-1)(4p-3)$."
+            ],
+            [
+              "Keep both $p=1/4$ and $p=3/4$.",
+              "Both are allowed probabilities and yield the maximizing value of $q$. The recorded data give them identical likelihood."
+            ]
+          ],
+          "check": "Swap the names heads and tails throughout the experiment. Every recorded agreement and disagreement stays the same, while $p$ changes to $1-p$. A unique estimate away from $1/2$ would contradict this symmetry."
+        }
       },
       {
         "id": "sufficient",
@@ -4420,7 +5448,31 @@
           "0.1",
           "1/10"
         ],
-        "solution": "Each of $\\binom52=10$ patterns has common probability $p^2(1-p)^3$ before conditioning. Conditioning assigns each probability $1/10$."
+        "solution": "Each of $\\binom52=10$ patterns has common probability $p^2(1-p)^3$ before conditioning. Conditioning assigns each probability $1/10$.",
+        "tutorial": {
+          "primer": "A statistic is a quantity calculated from the observed sample without using the unknown parameter. For example, a sum retains a count but discards the original ordering. Sufficiency asks whether the discarded detail still contains evidence about that parameter.",
+          "insight": "Fix a statistic value and compare two data records giving that value. If their likelihood ratio changes with the parameter, their relative chances after conditioning must also change. That one pair disproves sufficiency. To establish sufficiency, account for every record, often by factoring out the part that depends on the parameter.",
+          "prompt": "Two independent counters record Poisson counts $X$ and $Y$ with means $\\lambda$ and $2\\lambda$ for $\\lambda>0$. Is $S=X+Y$ sufficient for $\\lambda$? Given $S=2$, how likely is $X=1$?",
+          "steps": [
+            [
+              "Write the joint probability as $e^{-3\\lambda}\\lambda^{x+y}2^y/(x!y!)$.",
+              "Multiply the two Poisson probabilities. The exponential factors combine and the powers of $\\lambda$ add."
+            ],
+            [
+              "Separate $e^{-3\\lambda}\\lambda^S$ from $2^y/(x!y!)$.",
+              "For each fixed sum, the first factor is common to all splits and the second contains no unknown parameter. Conditioning cancels the common factor, proving sufficiency."
+            ],
+            [
+              "At sum two, list weights for $(0,2),(1,1),(2,0)$ as $2,2,1/2$.",
+              "Substitute each possible pair into the remaining factor. Sharing a sum does not make all splits equally likely."
+            ],
+            [
+              "Divide by the sum of all weights to get $2/(2+2+1/2)=4/9$.",
+              "Only the middle split has exactly one count in the first counter."
+            ]
+          ],
+          "check": "The combined count has a Poisson law with mean $3\\lambda$. Dividing $P(X=1,Y=1)=2\\lambda^2e^{-3\\lambda}$ by $P(S=2)=9\\lambda^2 e^{-3\\lambda}/2$ again gives $4/9$."
+        }
       },
       {
         "id": "information",
@@ -4441,7 +5493,31 @@
         "answers": [
           "0.0096"
         ],
-        "solution": "The information is $25/[0.4(0.6)]$. Its reciprocal is $0.24/25=0.0096$."
+        "solution": "The information is $25/[0.4(0.6)]$. Its reciprocal is $0.24/25=0.0096$.",
+        "tutorial": {
+          "primer": "An estimator is unbiased when its expectation equals the target for each permitted parameter value. A score measures how quickly the log likelihood changes as the parameter moves. For the information bound used here, outcomes stay on a fixed support, derivatives may pass through the probability sum, and the score has finite positive variance.",
+          "insight": "In a finite model the expected score is zero because multiplying the derivative of each log probability by its probability recovers the derivative of that probability. Their sum is the derivative of one. A large score variance means that the probabilities respond strongly to a small parameter change. The units matter if the parameter scale changes.",
+          "prompt": "A report gives the balance $\\theta=2p-1$ between success and failure probabilities. For $n$ independent Bernoulli trials with $0<p<1$, derive the information about $\\theta$ and check whether $2\\bar X-1$ reaches the variance bound.",
+          "steps": [
+            [
+              "Invert the scale as $p=(1+\\theta)/2$.",
+              "Increasing $\\theta$ by a small amount changes $p$ by half that amount. This supplies the derivative $dp/d\\theta=1/2$."
+            ],
+            [
+              "Multiply the score for $p$ by $1/2$.",
+              "The chain rule converts the log likelihood derivative to the new parameter. The variance of that derivative is multiplied by $1/4$."
+            ],
+            [
+              "Find total information $I_\\theta=n/(1-\\theta^2)$.",
+              "For independent trials the information is $n/[4p(1-p)]$. Substituting for $p$ gives $4p(1-p)=1-\\theta^2$."
+            ],
+            [
+              "Compute the variance of $2\\bar X-1$ as $(1-\\theta^2)/n$.",
+              "Its expectation is $2p-1=\\theta$, and scaling the sample mean multiplies its variance by four. This equals the reciprocal information, attaining the bound."
+            ]
+          ],
+          "check": "Recode each trial as $+1$ for success and $-1$ for failure. Its mean is $\\theta$ and its square is always one. Its variance is therefore $1-\\theta^2$. The average of the recoded trials is exactly the proposed estimator."
+        }
       },
       {
         "id": "consistency",
@@ -4462,7 +5538,31 @@
         "answers": [
           "0.4096"
         ],
-        "solution": "Each observation must fall below $8$, an event of probability $0.8$. Independence gives $0.8^4=0.4096$."
+        "solution": "Each observation must fall below $8$, an event of probability $0.8$. Independence gives $0.8^4=0.4096$.",
+        "tutorial": {
+          "primer": "Bias is an estimator’s mean minus the true parameter. Consistency concerns the chance of an actual estimate missing the target by more than any chosen positive tolerance. Let the tolerance stay fixed while the sample size grows.",
+          "insight": "A useful route to consistency is to bound the mean squared error. Write the estimation error as a centred random part plus the bias. Squaring and averaging gives variance plus squared bias because the centred part averages to zero. If both terms vanish, the chance of a fixed-size miss must vanish too.",
+          "prompt": "A survey observes $S$ successes in $n$ independent Bernoulli trials with success probability $p$. To avoid reporting zero or one it estimates $p$ by $T_n=(S+1)/(n+2)$. Is this rule unbiased? Is it consistent?",
+          "steps": [
+            [
+              "Find $E[T_n]=(np+1)/(n+2)$.",
+              "The count has expectation $np$. The extra one in the numerator is fixed, as is the denominator."
+            ],
+            [
+              "Subtract $p$ to get bias $(1-2p)/(n+2)$.",
+              "For any finite sample the rule pulls the estimate towards one half. Only at $p=1/2$ does the bias vanish exactly."
+            ],
+            [
+              "Compute $\\operatorname{Var}(T_n)=np(1-p)/(n+2)^2$.",
+              "Adding a constant leaves count variance unchanged. Dividing by $n+2$ divides the variance by its square."
+            ],
+            [
+              "Conclude that $T_n$ is consistent.",
+              "The variance tends to zero and so does the squared bias. A miss greater than $\\varepsilon$ contributes at least $\\varepsilon^2$ to the squared error, so its probability is at most the mean squared error divided by $\\varepsilon^2$."
+            ]
+          ],
+          "check": "For any observed count, $|T_n-S/n|=|1-2S/n|/(n+2)\\le1/(n+2)$. The ordinary sample proportion is consistent, and the two estimates are forced arbitrarily close even before averaging over samples."
+        }
       },
       {
         "id": "pivots",
@@ -4483,7 +5583,31 @@
         "answers": [
           "11.02"
         ],
-        "solution": "The standard error is $4/8=0.5$. Subtract $1.96(0.5)=0.98$ from $12$."
+        "solution": "The standard error is $4/8=0.5$. Subtract $1.96(0.5)=0.98$ from $12$.",
+        "tutorial": {
+          "primer": "A confidence interval is a rule that uses random data to produce two endpoints. Before sampling, those endpoints vary across repetitions. Coverage is the share of repetitions in which the interval contains the fixed parameter. A critical value cuts off a chosen probability in a known reference distribution.",
+          "insight": "Start with a probability statement whose level is known under every allowed parameter value. Then rearrange the event without changing which outcomes satisfy it. When a parameter is in a denominator, check its sign and the direction of every inequality. The probability stays the same because exactly the same samples satisfy both versions.",
+          "prompt": "Two independent observations are uniform on $[0,\\theta]$, where $\\theta>0$. Their maximum is $M$. Use $U=M/\\theta$ to construct an interval with 96% coverage whose lower endpoint is $M$. Give the interval for $M=7$.",
+          "steps": [
+            [
+              "Find $P(U\\le u)=u^2$ for $0\\le u\\le1$.",
+              "Both readings must fall below $u\\theta$. Each has chance $u$ of doing so, independently. The distribution of $U$ is free of $\\theta$."
+            ],
+            [
+              "Use $0.2\\le U\\le1$.",
+              "The omitted lower tail has probability $0.2^2=0.04$. The ratio cannot exceed one."
+            ],
+            [
+              "Solve for the parameter to obtain $M\\le\\theta\\le5M$.",
+              "Multiplying by the positive $\\theta$ gives $0.2\\theta\\le M\\le\\theta$. Rearranging the first inequality puts an upper bound on $\\theta$."
+            ],
+            [
+              "For $M=7$ report $[7,35]$.",
+              "The observed maximum fixes both endpoints under the rule chosen before seeing the sample."
+            ]
+          ],
+          "check": "A failure can occur only when both observations lie below $\\theta/5$. That has probability $(1/5)^2=0.04$ for any positive $\\theta$. The lower endpoint can never overshoot the true upper limit."
+        }
       },
       {
         "id": "testing",
@@ -4504,7 +5628,31 @@
         "answers": [
           "0.9"
         ],
-        "solution": "Both $a$ and $b$ have ratio $3$, exceeding $1/7$ for $c$. Reject on their union, spending $0.3$ for power $0.9$."
+        "solution": "Both $a$ and $b$ have ratio $3$, exceeding $1/7$ for $c$. Reject on their union, spending $0.3$ for power $0.9$.",
+        "tutorial": {
+          "primer": "A simple hypothesis specifies one complete probability law. Call the reference law the null and a particular competing law the alternative. Rejection means deciding against the null. Rejecting a true null is a false alarm. A randomized test rejects with a specified probability when a particular result occurs.",
+          "insight": "Think of null probability as a budget and alternative probability as a benefit. If an outcome costs more than the remaining budget, use only a fraction of it by randomizing. This scales its cost and benefit by the same fraction. Moving any affordable portion from a smaller benefit per unit cost to a larger one improves power.",
+          "prompt": "A reading is low, middle or high. The null probabilities are $(0.60,0.30,0.10)$ and the alternative probabilities are $(0.15,0.45,0.40)$. Design the most powerful test with false alarm probability 0.16.",
+          "steps": [
+            [
+              "Rank high, middle, low by ratios $4,1.5,0.25$.",
+              "Divide the alternative probability of each reading by its null probability. This ranks the power gained per unit of false alarm probability."
+            ],
+            [
+              "Always reject on high.",
+              "That spends 0.10 under the null and already gives 0.40 power. There is 0.06 of budget left."
+            ],
+            [
+              "Reject with probability $0.06/0.30=0.20$ on middle and never on low.",
+              "The middle reading has the next best ratio. Spending one fifth of its full cost uses the remaining budget precisely."
+            ],
+            [
+              "Obtain power $0.40+0.20(0.45)=0.49$.",
+              "Under the alternative, all high readings and one fifth of middle readings lead to rejection."
+            ]
+          ],
+          "check": "Under the null, rejection costs $0.10+0.20(0.30)=0.16$. Spending the remaining 0.06 on low after high instead would add just $0.06(0.25)=0.015$ power, far below the 0.09 gained on middle."
+        }
       }
     ]
   },
@@ -4930,7 +6078,31 @@
           "0.6",
           "0.60"
         ],
-        "solution": "Conditioning on the first destination gives $0.2(0.3)+0.5(0.6)+0.3(0.8)=0.60$."
+        "solution": "Conditioning on the first destination gives $0.2(0.3)+0.5(0.6)+0.3(0.8)=0.60$.",
+        "tutorial": {
+          "primer": "A stochastic process is a family of random quantities indexed by time. In a discrete-time Markov chain, once we know the current state, earlier states give no extra information about the next one. Time-homogeneous means the same transition rule applies at every step.",
+          "insight": "Store the probabilities for the current time in a row vector, one entry per state. For a chosen destination, each starting state sends some of its probability there. Multiply its current share by the relevant transition probability and add the contributions. A distribution that reproduces itself after one step is called stationary.",
+          "prompt": "A device is either ready or busy. From ready it becomes busy with probability 0.3. From busy it becomes ready with probability 0.2. Find the stationary ready probability. If every device starts ready, how far from this probability is the ready share after three steps?",
+          "steps": [
+            [
+              "Write $u_n$ for the chance of being ready at step $n$.",
+              "There are just two states, so the busy probability is $1-u_n$. A ready device stays ready with probability 0.7."
+            ],
+            [
+              "Advance one step using $u_{n+1}=0.7u_n+0.2(1-u_n)$.",
+              "The two terms count staying ready and becoming ready. Together they simplify to $0.2+0.5u_n$."
+            ],
+            [
+              "Solve $u=0.2+0.5u$ to get $u=0.4$.",
+              "A stationary distribution must leave the ready share and therefore the busy share unchanged."
+            ],
+            [
+              "Subtract 0.4 from the update to get $u_{n+1}-0.4=0.5(u_n-0.4)$.",
+              "The initial gap is $1-0.4=0.6$. Three halvings leave $0.6/8=0.075$ above the stationary share."
+            ]
+          ],
+          "check": "Directly applying the original two contributions gives ready probabilities $1,0.7,0.55,0.475$. At the proposed stationary shares, the flow out of ready is $0.4(0.3)=0.12$, equal to the flow back $0.6(0.2)$."
+        }
       },
       {
         "id": "hitting",
@@ -4951,7 +6123,31 @@
         "answers": [
           "5"
         ],
-        "solution": "Set $h_A=1+h_B$ and $h_B=1+0.6h_A$. Thus $0.4h_A=2$, giving five steps. Equivalently, attempts take two steps each."
+        "solution": "Set $h_A=1+h_B$ and $h_B=1+0.6h_A$. Thus $0.4h_A=2$, giving five steps. Equivalently, attempts take two steps each.",
+        "tutorial": {
+          "primer": "A hitting time counts transitions until the chain first visits a target, including a possible visit at time zero. A closed class is a set of states that can each reach every other member and have no transition leading out. Entering such a class away from the target can prevent a hit forever.",
+          "insight": "Two questions come before solving the equations. Can the chain get trapped away from the target? If not, can we put a positive lower bound on the chance of a hit within a fixed block of steps from every starting state? Such a bound makes the chance of surviving many blocks shrink geometrically and ensures finite mean waiting time.",
+          "prompt": "From A a chain stays at A or moves to B with equal probability. From B it reaches a target T or returns to A with equal probability. Find the expected number of steps to T from A.",
+          "steps": [
+            [
+              "Check that from either state the chance of reaching T within two steps is at least $1/4$.",
+              "From A the path through B succeeds with probability $1/2$ times $1/2$. From B a single step already succeeds half the time. Each new block therefore has failure probability at most $3/4$ given survival so far."
+            ],
+            [
+              "Set $h_A=1+h_A/2+h_B/2$.",
+              "One step is spent for certain. Staying leaves the original expected wait and moving to B leaves the wait from B."
+            ],
+            [
+              "Set $h_B=1+h_A/2$.",
+              "A direct move to T costs one step and leaves zero further steps. Only a return to A contributes to the future term."
+            ],
+            [
+              "Solve to get $h_A=6$ and $h_B=4$.",
+              "The first equation gives $h_A=2+h_B$. Substitution gives $h_A=3+h_A/2$, so $h_A/2=3$."
+            ]
+          ],
+          "check": "A trip from A to B takes two steps on average by the geometric waiting rule. One further step attempts to hit T. Half of these three-step-on-average attempts require a fresh start, giving $3+3/2+3/4+\\cdots=6$."
+        }
       },
       {
         "id": "martingale",
@@ -4973,7 +6169,31 @@
           "0.6",
           "3/5"
         ],
-        "solution": "Stopped values stay bounded, so the final mean remains four. If $p$ is the upper-hit probability, $8p-2(1-p)=4$ gives $p=0.6$."
+        "solution": "Stopped values stay bounded, so the final mean remains four. If $p$ is the upper-hit probability, $8p-2(1-p)=4$ gives $p=0.6$.",
+        "tutorial": {
+          "primer": "Write $\\mathcal F_n$ for the information available by step $n$. A process is adapted if its current value can be read from that information, and integrable if its expected absolute value is finite. A stopping time lets us decide by step $n$ whether we have stopped, without seeing any future outcome. Bounded means there is a fixed latest step.",
+          "insight": "An increment is a change between successive values. A martingale has mean increment zero given the full past. You may decide to take the next increment using that past. Choosing after seeing the increment can select favourable results and destroy the mean-zero argument. A fair nearest-neighbour walk moves one unit left or right with equal probability. Absorption means stopping when a boundary is hit. Almost surely means with probability one.",
+          "prompt": "A fair walk starts at zero. Stop on first reaching $+1$ or after three steps, whichever comes first. The stopping time is bounded. What is the probability of finishing at $-1$?",
+          "steps": [
+            [
+              "Use the martingale property to set the expected final position to zero.",
+              "The next step has conditional mean zero whenever the walk is still running. Including a step depends only on the past, and no more than three steps are taken."
+            ],
+            [
+              "List the possible final values as $1,-1,-3$.",
+              "A hit ends the walk at one. Without a hit, three unit steps from zero give an odd negative number."
+            ],
+            [
+              "Assign probability $1/8$ to finishing at $-3$.",
+              "Only three consecutive downward steps give this endpoint. Each step has conditional probability one half."
+            ],
+            [
+              "Let $q$ be the chance of finishing at $-1$. Solve $1-q-1/8-q-3/8=0$.",
+              "The probability of $+1$ is $1-q-1/8$. Including the two negative contributions gives $1/2-2q=0$, so $q=1/4$."
+            ]
+          ],
+          "check": "Use D for down and U for up. Only DDU and DUD finish at negative one without an earlier hit. The path UDD would have stopped immediately. The two valid paths have total probability $2/8$."
+        }
       },
       {
         "id": "thinning",
@@ -4994,7 +6214,31 @@
         "answers": [
           "6"
         ],
-        "solution": "The ordinary stream is independent of the priority count. Its rate is $18(2/3)=12$ per hour, giving six in half an hour."
+        "solution": "The ordinary stream is independent of the priority count. Its rate is $18(2/3)=12$ per hour, giving six in half an hour.",
+        "tutorial": {
+          "primer": "Thinning means retaining each event or sending it elsewhere according to a mark. Assume the mark choices are independent of each other and of the original arrival process. A Poisson process has independent counts on disjoint time intervals and a constant mean count per unit time in this model.",
+          "insight": "Conditioning changes which independence statement is valid. Before seeing the total, the two streams have independent counts. Given a fixed total, one count determines the other by subtraction. To obtain the first statement, split the Poisson factorial $(k+j)!$ against the binomial coefficient and separate the exponential factor into the two rate contributions.",
+          "prompt": "A Poisson stream sends 12 messages per hour on average. Each is independently marked urgent with probability $1/4$. In 20 minutes, what is the probability of exactly one urgent message and no ordinary messages? Given exactly one message in all, how likely is this same event?",
+          "steps": [
+            [
+              "Find the two mean counts as 1 and 3.",
+              "The interval is one third of an hour, so the original mean is four. The marking rule allocates one quarter of that mean to urgent messages."
+            ],
+            [
+              "Compute $P(U=1)=e^{-1}$ and $P(O=0)=e^{-3}$.",
+              "Use the Poisson probabilities for the urgent count $U$ and ordinary count $O$ over that interval."
+            ],
+            [
+              "Multiply to get $P(U=1,O=0)=e^{-4}$.",
+              "We have not fixed the total. The independent stream counts therefore allow multiplication."
+            ],
+            [
+              "Divide by $P(U+O=1)=4e^{-4}$ to obtain $1/4$.",
+              "The requested event already has total one. Conditioning restricts the comparison to all one-message intervals."
+            ]
+          ],
+          "check": "Start instead with a single arrival from the original stream. Its probability is $4e^{-4}$. Marking it urgent with probability $1/4$ gives $e^{-4}$ directly, recovering the unconditioned answer."
+        }
       },
       {
         "id": "generator",
@@ -5015,7 +6259,31 @@
         "answers": [
           "5"
         ],
-        "solution": "The total exit rate solves $3/r=0.25$, yielding $12$ per hour. The mean is $1/12$ hour or five minutes."
+        "solution": "The total exit rate solves $3/r=0.25$, yielding $12$ per hour. The mean is $1/12$ hour or five minutes.",
+        "tutorial": {
+          "primer": "A continuous-time Markov chain can jump at any real time. Its holding time is the time until a state change. A generator is a table of rates. Off the diagonal, a rate $q_{ij}$ means the chance of a jump to $j$ during a very short time $h$ is approximately $q_{ij}h$. An absorbing state cannot be left.",
+          "insight": "A rate carries units of inverse time and can exceed one. The total rate controls how long the chain waits, while the relative rates control where it goes. With constant rates, waiting past time $t$ has probability $e^{-r_i t}$. The destination probabilities are the same regardless of how long the wait lasted.",
+          "prompt": "A machine in A jumps to B at rate 2 per hour or to C at rate 4 per hour. Write the generator row in A, B, C order. What is the probability that its first jump occurs within ten minutes and goes to C?",
+          "steps": [
+            [
+              "Write the row as $(-6,2,4)$ per hour.",
+              "The diagonal cancels the two positive rates. The total exit rate is $2+4=6$ per hour."
+            ],
+            [
+              "Find $P(T\\le1/6)=1-e^{-1}$.",
+              "Ten minutes is one sixth of an hour. The exponent in the probability of no departure is $-6(1/6)=-1$."
+            ],
+            [
+              "Compute the C share $4/6=2/3$.",
+              "Among first departures, the relative rate to C is twice the rate to B. The share stays the same throughout the wait."
+            ],
+            [
+              "Multiply to obtain $\\tfrac23(1-e^{-1})$.",
+              "The departure must occur before the deadline and use the C route. Later jumps after that first departure do not affect the event."
+            ]
+          ],
+          "check": "At time $t$ the chance of still waiting is $e^{-6t}$. Multiplying by the rate to C gives first-jump density $4e^{-6t}$. Its integral from 0 to $1/6$ is $\\tfrac46(1-e^{-1})$, matching the split calculation."
+        }
       },
       {
         "id": "brownian",
@@ -5036,7 +6304,31 @@
         "answers": [
           "6"
         ],
-        "solution": "Both variances are five. The overlap has length two, giving variance $5+5-2(2)=6$. The shared increment cancels in the difference."
+        "solution": "Both variances are five. The overlap has length two, giving variance $5+5-2(2)=6$. The shared increment cancels in the difference.",
+        "tutorial": {
+          "primer": "Write $B_t$ for the process value at time $t$. A forward increment is the later value minus the earlier one. A continuous path has no jumps. Covariance is the mean product of two readings after subtracting their respective means. Correlation is covariance divided by the product of the standard deviations, provided both are positive.",
+          "insight": "Cut the time axis at every endpoint. This expresses each reading as a sum of independent pieces. Shared pieces enter both readings, with signs determined by the direction of subtraction. In any linear combination, collect each piece’s coefficient before squaring it to compute variance.",
+          "prompt": "For standard Brownian motion let $X=B_4-B_1$ and $Y=B_6-B_2$. Choose a number $a$ that minimizes the variance of $X-aY$. Find that minimum.",
+          "steps": [
+            [
+              "Use pieces $U=B_2-B_1$, $V=B_4-B_2$ and $W=B_6-B_4$.",
+              "These intervals meet only at endpoints. Their increments are independent and their variances are the lengths 1, 2 and 2."
+            ],
+            [
+              "Write $X-aY=U+(1-a)V-aW$.",
+              "The common increment $V$ appears in both $X=U+V$ and $Y=V+W$. Subtracting the full second reading would also introduce its separate noise $W$."
+            ],
+            [
+              "Compute the variance as $1+2(1-a)^2+2a^2$.",
+              "Independent contributions add after their coefficients have been squared."
+            ],
+            [
+              "Complete the square to get $2+4(a-1/2)^2$.",
+              "The square is nonnegative and vanishes only at $a=1/2$. The minimum variance is 2."
+            ]
+          ],
+          "check": "The overlap gives $\\operatorname{Cov}(X,Y)=2$ and $Y$ has variance 4. Thus $X-Y/2$ has zero covariance with $Y$. Any further multiple of $Y$ adds its own nonnegative variance, confirming the minimum."
+        }
       }
     ]
   },

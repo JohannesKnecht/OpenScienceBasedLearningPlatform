@@ -120,6 +120,27 @@ def teaching_flags(rows):
                 seen[shape] = location
 
 
+def delayed_practice_flags(units, variants):
+    """Check that the next attempt tests a fresh decision after guided practice."""
+    for unit in units:
+        # Legacy lessons are tracked in compact-lessons.json until expanded.
+        if "tutorial" not in unit:
+            continue
+        key = unit["id"]
+        review = variants.get(key)
+        if not review:
+            yield {"unit": key, "check": "guided lesson has no separate delayed problem"}
+            continue
+        # At review time, the learner has no access to the worked example.
+        if re.search(r"\b(?:as (?:shown |seen |used )?(?:above|earlier|before)|"
+                     r"the (?:stated|previous) (?:[\w-]+ )?(?:convention|example|solution)|"
+                     r"from the (?:example|lesson|previous exercise))\b", review["task"], re.I):
+            yield {"unit": key, "check": "state the assumptions in the delayed problem itself"}
+        for kind, task in (("practice", unit["task"]), ("example", unit["tutorial"]["prompt"])):
+            if prompt_shape(task) == prompt_shape(review["task"]):
+                yield {"unit": key, "check": f"delayed problem repeats the {kind} or changes only numbers"}
+
+
 def audit_workspace(path, *, nlp=None):
     """Run after compilation. A path through a challenge is not proof of mastery."""
     path = Path(path).resolve()
@@ -147,7 +168,10 @@ def audit_workspace(path, *, nlp=None):
                  for key, course in expansions.items() for unit in course["units"]]
         result["taughtCourses"] = len(expansions)
         result["courseUnits"] = len(units)
-        result["reviewVariants"] = len(_load_under(root, manifest["reviewProblems"])) if manifest.get("reviewProblems") else 0
+        variants = _load_under(root, manifest["reviewProblems"]) if manifest.get("reviewProblems") else {}
+        result["reviewVariants"] = len(variants)
+        result["guidedUnits"] = sum("tutorial" in u for u in units)
+        flags.extend(delayed_practice_flags(units, variants))
         modules.extend(units)
         result["moduleCards"] = sum(len(row["cards"]) for row in modules)
         result["cards"] += result["moduleCards"]
@@ -226,6 +250,8 @@ def markdown(report):
     if "moduleNlp" in report:
         counts = ", ".join(f"{count} {key}" for key, count in report["moduleNlp"].items())
         yield f"The NLP scan compared {counts} for repeated wording."
+    if report.get("courseUnits"):
+        yield f"Guided lessons: {report['guidedUnits']} of {report['courseUnits']}."
     if report.get("reviewVariants"):
         yield f"Independent delayed problem variants: {report['reviewVariants']}."
     yield f"Recall cards checked: {report['cards']}."

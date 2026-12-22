@@ -1470,7 +1470,27 @@
         "answers": [
           "15/28"
         ],
-        "solution": "Choose one of three incomplete and one of five complete records. Among $\\binom82=28$ pairs, $3\\times5=15$ qualify."
+        "solution": "Choose one of three incomplete and one of five complete records. Among $\\binom82=28$ pairs, $3\\times5=15$ qualify.",
+        "tutorial": {
+          "primer": "A random experiment is a procedure whose result is uncertain. An outcome is one possible result. An event collects the outcomes we care about. Write $P(A)$ for the chance of event $A$. All outcome probabilities add to one. Multiply a probability by 100 to express it as a percentage. Thus $1/4=0.25=25\\%$. Uniform selection gives every eligible choice the same chance. For $k$ items selected from $n$, $k!$ counts their possible orders by multiplying the integers from one through $k$. The symbol $\\binom nk$ counts selections ignoring order.",
+          "insight": "Decide what counts as a different outcome before counting. For three distinct files, the six orders of those files describe one unordered group. The number of orders is $3!=3\\cdot2\\cdot1$. Even the empty group has one ordering, so $0!=1$. Divide the count of ordered selections by $k!$ to get the number of groups.",
+          "prompt": "Three computers each hold two different files. Choose three of the six files uniformly without putting any back. What is the chance that the selection reaches every computer?",
+          "steps": [
+            [
+              "Count all three-file groups. $\\binom63=6\\cdot5\\cdot4/6=20$.",
+              "There are six choices on the first draw, five on the next and four on the last. Every group occurs in six orders."
+            ],
+            [
+              "Count one choice from each computer. There are $2\\cdot2\\cdot2=8$ groups.",
+              "With three files and three computers, covering them all requires exactly one file from each. Listing the computers in a fixed order avoids counting the same group twice."
+            ],
+            [
+              "Divide to get $8/20=2/5$.",
+              "All twenty groups have equal probability. Eight satisfy the coverage rule."
+            ]
+          ],
+          "check": "Follow the actual draws instead. The first file can come from anywhere. Four of the five remaining files come from other computers. After a successful second draw, two of four come from the last computer. The chance is $(4/5)(2/4)=2/5$."
+        }
       },
       {
         "id": "conditioning",
@@ -1491,7 +1511,27 @@
         "answers": [
           "20"
         ],
-        "solution": "One quarter require graphics. Independence gives the same fraction among the $80$ storage tasks, hence $80/4=20$."
+        "solution": "One quarter require graphics. Independence gives the same fraction among the $80$ storage tasks, hence $80/4=20$.",
+        "tutorial": {
+          "primer": "Suppose each outcome is a row in a list. A condition tells us which rows to keep. Write $A\\cap B$ for the event that both A and B happen. Its probability is called a joint probability. Each event's probability on its own is its marginal probability. Read $P(A\\mid B)$ as “the chance of A given B”.",
+          "insight": "The vertical bar tells you which population to use as your new whole. In a uniform list, divide the number of rows with both events by the number with B. In a weighted list, add their probabilities instead of counting rows. If B has probability zero the ratio is undefined. Independence means knowing B leaves the chance of A unchanged.",
+          "prompt": "Two independent fair switches each show zero or one with equal chances. Let A mean the first shows one, B that the second shows one and C that they match. Does learning C change the chance of A? What if we also learn B?",
+          "steps": [
+            [
+              "List the four outcomes as $00,01,10,11$. The chance of A is $2/4=1/2$.",
+              "The first digit records the first switch. Independence makes each particular pair have chance $(1/2)(1/2)=1/4$."
+            ],
+            [
+              "Keep the matching outcomes $00$ and $11$. Then $P(A\\mid C)=1/2$.",
+              "Only the second of those two outcomes starts with one. Learning that the switches match leaves the first switch equally likely to show either digit."
+            ],
+            [
+              "Keep only matches with the second switch on one. Now $P(A\\mid B\\cap C)=1$.",
+              "Only $11$ remains. Knowing two pieces of information together can determine the answer even when each one alone leaves it open."
+            ]
+          ],
+          "check": "Rebuild the original chance of A by separating matches from mismatches. Among $01,10$ exactly one starts with one too. The two groups each have probability one half, so $(1/2)(1/2)+(1/2)(1/2)=1/2$."
+        }
       },
       {
         "id": "bayes",
@@ -1512,7 +1552,27 @@
         "answers": [
           "4/13"
         ],
-        "solution": "The failed and flagged probability is $0.08$. Flags occur with probability $0.08+0.9\\times0.2=0.26$, giving $8/26=4/13$."
+        "solution": "The failed and flagged probability is $0.08$. Flags occur with probability $0.08+0.9\\times0.2=0.26$, giving $8/26=4/13$.",
+        "tutorial": {
+          "primer": "A prior probability is the chance assigned before seeing a report. A posterior probability is the chance after taking the report into account. To reverse a conditional probability, first find the chance of the underlying cause and the report happening together. Then divide by the chance of getting that report by any route. Mutually exclusive possibilities cannot both occur, so their probabilities add when either one counts.",
+          "insight": "A partition divides all possibilities into groups that never overlap and leave nothing out. For each group, multiply its prior share by the chance of the evidence within it. These products give the contributions to the evidence. Dividing each contribution by their sum makes the new shares total one. Repeated evidence needs special care when reports share a cause.",
+          "prompt": "A printer is chosen once. It is type A with probability $1/3$ and type B otherwise. Two pages are printed. Conditional on the printer type, marks appear independently on pages, with chance $1/2$ per page for A and $1/4$ for B. Both pages are marked. What is the posterior chance of A?",
+          "steps": [
+            [
+              "Find the chance of two marks within each type. For A it is $1/4$ and for B it is $1/16$.",
+              "The same printer produced both pages. After fixing its type, multiply the two page probabilities using the stated independence."
+            ],
+            [
+              "Weight by the type chances. A contributes $(1/3)(1/4)=1/12$ and B contributes $(2/3)(1/16)=1/24$.",
+              "These are the two disjoint ways to choose a printer and see two marked pages."
+            ],
+            [
+              "Divide the A contribution by the total. The result is $(1/12)/(1/12+1/24)=2/3$.",
+              "Among cases with two marks, type A accounts for two parts out of three. It began with only one part in three."
+            ]
+          ],
+          "check": "Update one page at a time. After one mark the two contributions both equal $1/6$, so the updated chances are equal. For the second mark the contributions are now $1/4$ and $1/8$. The first is twice the second, again giving A a share of $2/3$."
+        }
       },
       {
         "id": "binomial",
@@ -1534,7 +1594,31 @@
           "0.3125",
           "5/16"
         ],
-        "solution": "There are $\\binom43+\\binom44=5$ acceptable patterns among $2^4=16$ equally probable patterns."
+        "solution": "There are $\\binom43+\\binom44=5$ acceptable patterns among $2^4=16$ equally probable patterns.",
+        "tutorial": {
+          "primer": "A trial is one attempt. Call the event you count a success, even when it represents a fault. A probability distribution assigns a probability to each possible value of a quantity. For a count over $n$ trials the possible values run from zero to $n$. A power such as $p^k$ multiplies $k$ copies of the same chance $p$. With no factors the product is one.",
+          "insight": "One particular order fixes exactly which trials succeeded. Independent trials with a shared success probability give the same probability to every order with the same count. That is why a count probability has an extra factor for the number of possible orders. If a question also mentions positions, count only the orders satisfying that extra condition.",
+          "prompt": "Four independent transmissions each fail with probability $1/3$. What is the probability of exactly two failures next to each other? Given exactly two failures, how likely is it that they are next to each other?",
+          "steps": [
+            [
+              "Use F for a failure and S for a successful transmission. One specific order such as FFSS has probability $4/81$.",
+              "Counting failures gives two factors of $1/3$ and two of $2/3$. Their product is $(1/3)^2(2/3)^2$."
+            ],
+            [
+              "List the adjacent patterns FFSS, SFFS and SSFF. Together they have probability $12/81=4/27$.",
+              "A pair can start in positions one, two or three. Requiring exactly two failures rules out any extra F."
+            ],
+            [
+              "Count all two-failure patterns. Their probability is $\\binom42(4/81)=24/81$.",
+              "Choosing two of the four positions gives six equally probable patterns under this model."
+            ],
+            [
+              "Condition on the total. The chance of adjacency becomes $(12/81)/(24/81)=1/2$.",
+              "The second question limits attention to transmissions with exactly two failures. The denominator changes accordingly."
+            ]
+          ],
+          "check": "Count the nonadjacent pairs of failure positions instead. They are $(1,3)$, $(1,4)$ and $(2,4)$. Those three patterns have the same total probability as the adjacent ones, confirming the equal split."
+        }
       },
       {
         "id": "waiting",
@@ -1555,7 +1639,27 @@
         "answers": [
           "5"
         ],
-        "solution": "Four failures have probability $1/16>0.05$. Five have probability $1/32<0.05$. The tail decreases with each added draw."
+        "solution": "Four failures have probability $1/16>0.05$. Five have probability $1/32<0.05$. The tail decreases with each added draw.",
+        "tutorial": {
+          "primer": "A random variable assigns a number to each outcome. Its expectation, written $E[T]$ for a variable named T, is its probability-weighted mean. Multiply each possible value by its probability and add. For an unlimited count, include every possible value as a continuing sum when that sum is finite.",
+          "insight": "Count the successful attempt itself. Reaching attempt three requires two earlier failures. Needing more than three requires three failures. With independent retries and unchanged chances, the expected work still ahead after one failure is the original mean. That gives the equation above. Its one counts the first attempt, and its remaining term charges a fresh run only after failure. A stopping limit changes the work actually done.",
+          "prompt": "An upload succeeds independently with probability $1/3$ on each attempt. Stop after success or after three attempts, whichever comes first. What is the mean number of attempts used, and what share of uploads are still unfinished?",
+          "steps": [
+            [
+              "Charge one attempt to every upload. Charge the second with probability $2/3$.",
+              "The first attempt is certain. The second runs only when the first fails."
+            ],
+            [
+              "Charge the third with probability $(2/3)^2=4/9$. The expected number used is $1+2/3+4/9=19/9$.",
+              "Each charge is one unit of work. Across many uploads the fraction reaching each attempt gives its contribution to the mean."
+            ],
+            [
+              "Count unfinished uploads. Their chance is $(2/3)^3=8/27$.",
+              "The third attempt is used even when it succeeds. Remaining unfinished also requires that last attempt to fail."
+            ]
+          ],
+          "check": "Group by the total work done. One attempt occurs with chance $1/3$, two with $(2/3)(1/3)=2/9$ and three with $4/9$. The weighted total $1/3+2(2/9)+3(4/9)=19/9$ agrees."
+        }
       },
       {
         "id": "indicators",
@@ -1577,7 +1681,31 @@
           "175/64",
           "2.734375"
         ],
-        "solution": "A particular server is idle with probability $(3/4)^4=81/256$. Multiply its probability of being occupied by four to obtain $4(175/256)=175/64$."
+        "solution": "A particular server is idle with probability $(3/4)^4=81/256$. Multiply its probability of being occupied by four to obtain $4(175/256)=175/64$.",
+        "tutorial": {
+          "primer": "For a yes-or-no question, record one for yes and zero for no. Call the number $I$. If yes has probability $p$, its average contribution is $E[I]=1p+0(1-p)=p$. This turns a question about a probability into a question about an average count.",
+          "insight": "Choose one question for every possible contribution to the count. The sum must equal the quantity you want on every outcome. To see why the means add, imagine a table with one outcome per row and one question per column. Weight each row by its probability. Adding across each row and then down gives the same total as adding down each column first. No independence is needed for this rearrangement.",
+          "prompt": "A machine works through a list of two print jobs and three scan jobs in uniformly random order. It changes mode whenever consecutive jobs have different types. How many mode changes should we expect? Count only changes between jobs.",
+          "steps": [
+            [
+              "Mark the four gaps between the five jobs. Give each gap one point if the types differ.",
+              "Each mode change belongs to exactly one gap. Two nearby gaps can both score, since print, scan, print requires two changes."
+            ],
+            [
+              "For one fixed gap, the chance of print then scan is $(2/5)(3/4)=3/10$.",
+              "The two positions are like two draws without replacement. After taking a print job, all three scan jobs remain among four jobs."
+            ],
+            [
+              "Include scan then print. Its chance is $(3/5)(2/4)=3/10$, giving $3/5$ for a change.",
+              "The two orders cannot happen in the same gap. The calculation applies at any fixed pair of neighboring positions."
+            ],
+            [
+              "Sum the four contributions to obtain $4(3/5)=12/5$ expected changes.",
+              "Gaps share jobs, but summing expected contributions uses only each gap's own probability."
+            ]
+          ],
+          "check": "Choose the two print positions explicitly. Among the ten possible pairs, two arrangements have one change, three have two, four have three and one has four. The average is $(2+6+12+4)/10=12/5$."
+        }
       },
       {
         "id": "spread",
@@ -1598,7 +1726,27 @@
         "answers": [
           "6"
         ],
-        "solution": "The sum has variance $9+9+2\\times3=24$. Dividing the sum by two scales variance by $1/4$, leaving $6$."
+        "solution": "The sum has variance $9+9+2\\times3=24$. Dividing the sum by two scales variance by $1/4$, leaving $6$.",
+        "tutorial": {
+          "primer": "The mean of equally likely readings is their sum divided by their count. A millisecond, written ms, is one thousandth of a second. To center a measurement, subtract its own mean. The result is a signed deviation. Its mean is zero, so positive and negative departures cancel. Squaring each deviation before averaging keeps both directions visible. The square root of that average is the standard deviation, in the original measurement units. Write $\\operatorname{Var}$ for variance, $\\operatorname{Cov}$ for covariance and $\\sigma$, read “sigma”, for standard deviation.",
+          "insight": "A product of two deviations records whether the quantities tend to rise and fall together. When one rises as the other falls, the product is negative. In a sum, opposite changes can cancel part of the noise. For an average of two values, first find the variance of their sum, then divide by four because each deviation is halved before it is squared.",
+          "prompt": "A program runs two stages. The times in milliseconds are equally likely to be $(1,6)$ or $(5,4)$. Does averaging the two stage times reduce variance below the variance of either stage alone?",
+          "steps": [
+            [
+              "Call the stage times X and Y. Their means are $3$ and $5$. The paired deviations are $(-2,1)$ and $(2,-1)$.",
+              "Give each outcome weight one half. Subtract the correct mean in each column so a slow first stage can be compared with the second stage's own usual time."
+            ],
+            [
+              "Square the deviations to find variances $4$ and $1$. Multiply within pairs to find covariance $-2$.",
+              "Both paired products equal negative two. Each time the first stage runs longer, the second runs shorter."
+            ],
+            [
+              "Compute the variance of the sum as $4+1+2(-2)=1$. The variance of the average is $1/4$ square milliseconds.",
+              "The negative covariance cancels four units of squared variation in the sum. Dividing by four leaves less variation than either starting variance."
+            ]
+          ],
+          "check": "Compute the average times directly. They are $3.5$ and $4.5$ with mean four. Both differ from four by half a millisecond, so their mean squared deviation is $0.25$ square milliseconds."
+        }
       },
       {
         "id": "poisson",
@@ -1619,7 +1767,31 @@
         "answers": [
           "0.406"
         ],
-        "solution": "The mean is $30\\times4/60=2$. Add the zero and one terms to obtain $(1+2)e^{-2}\\approx0.406005$."
+        "solution": "The mean is $30\\times4/60=2$. Add the zero and one terms to obtain $(1+2)e^{-2}\\approx0.406005$.",
+        "tutorial": {
+          "primer": "A rate is a mean count per unit of time. A time window is a chosen stretch of time. A homogeneous process uses a constant rate, written $\\lambda$ and read “lambda”. Use the same time units for the rate and the window before finding the mean count $\\mu$, read “mu”. The constant $e$ is about $2.71828$. A negative exponent gives the reciprocal, so $e^{-\\mu}=1/e^\\mu$. One minute is sixty seconds.",
+          "insight": "For zero arrivals, both $\\mu^0$ and $0!$ are one when the mean is positive. For one arrival the formula gives $\\mu e^{-\\mu}$. In two separate windows, multiply probabilities for a specified count in each. For alternative ways to reach a total, add the probabilities of the disjoint possibilities.",
+          "prompt": "Events follow a homogeneous Poisson process at six per minute. A 30-second recording has exactly one event. How likely is it that the event happened in the first ten seconds?",
+          "steps": [
+            [
+              "Split the recording at ten seconds. The two mean counts are $6(10/60)=1$ and $6(20/60)=2$.",
+              "The windows last one sixth and one third of a minute. Assign the dividing instant to the second window to avoid counting any event twice."
+            ],
+            [
+              "For one event early and none later, obtain $(1e^{-1})(e^{-2})=e^{-3}$.",
+              "Counts in these two nonoverlapping windows are independent. The exponents add when multiplying powers of the same base."
+            ],
+            [
+              "For no early event and one later, obtain $e^{-1}(2e^{-2})=2e^{-3}$.",
+              "This is the only other way the whole recording could contain exactly one event."
+            ],
+            [
+              "Divide the early probability by the sum of both possibilities. The answer is $e^{-3}/(3e^{-3})=1/3$.",
+              "The recording was selected for having exactly one event, so the probability of that condition is the denominator."
+            ]
+          ],
+          "check": "Treat the 30 seconds as one window with mean three. The one-event formula gives $3e^{-3}$, matching the sum used for conditioning. Three equal ten-second windows would also give three equally likely locations for that lone event."
+        }
       },
       {
         "id": "tails",
@@ -1640,7 +1812,27 @@
         "answers": [
           "100"
         ],
-        "solution": "The mean has variance $16/n$. The bound is $16/(4n)=4/n$. Requiring $4/n\\le0.04$ gives $n\\ge100$."
+        "solution": "The mean has variance $16/n$. The bound is $16/(4n)=4/n$. Requiring $4/n\\le0.04$ gives $n\\ge100$.",
+        "tutorial": {
+          "primer": "A tail probability measures how often a quantity reaches or exceeds a chosen cutoff. A bound gives a guaranteed ceiling. It may be much larger than the true chance. The notation $\\lvert Y-\\mu\\rvert$ means the distance from the mean, counting departures on either side as positive. A normal distribution has a symmetric bell shape. Normality means assuming that particular shape.",
+          "insight": "Markov's argument treats the mean as a limited amount available to cover large outcomes. Every outcome at least $a$ uses at least $a$ times its probability. Nonnegative outcomes below the cutoff cannot offset that amount. For Chebyshev's bound use the squared distance, whose mean is the variance $\\sigma^2$. The distance reaches $d$ exactly when the square reaches $d^2$. The result holds even without a bell-shaped distribution.",
+          "prompt": "A service has mean delay ten milliseconds and variance eight square milliseconds. Could half of its delays be at least four milliseconds from the mean, or does the variance force a smaller fraction?",
+          "steps": [
+            [
+              "Apply the bound to squared distance. The probability is at most $8/4^2=1/2$.",
+              "A delay at least four from ten contributes at least sixteen to the squared distance. The average available is eight."
+            ],
+            [
+              "Try delays of six, ten and fourteen with probabilities $1/4,1/2,1/4$.",
+              "To reach the bound, put every far value exactly four away and every other value at the mean. Equal weights on the two ends keep the mean centered."
+            ],
+            [
+              "Verify the mean $6/4+10/2+14/4=10$ and variance $16/4+0+16/4=8$.",
+              "Both given measurements hold. The two endpoints together have probability one half, so a smaller universal upper bound is impossible."
+            ]
+          ],
+          "check": "Change “at least four” to “more than four” in this example. The chance drops to zero because both extreme delays lie exactly on the boundary. The original inequality must count them."
+        }
       },
       {
         "id": "inference",
@@ -1661,7 +1853,27 @@
         "answers": [
           "12.98"
         ],
-        "solution": "The standard error is $4/\\sqrt{64}=0.5$ ms. The upper endpoint is $12+1.96\\times0.5=12.98$ ms."
+        "solution": "The standard error is $4/\\sqrt{64}=0.5$ ms. The upper endpoint is $12+1.96\\times0.5=12.98$ ms.",
+        "tutorial": {
+          "primer": "A population mean is the value we want to know. A sample mean is our estimate based on the observations we obtained. Repeat the sampling procedure in thought. The distribution of the resulting estimates is a sampling distribution. Its standard deviation measures how much the estimate changes between samples. Independent observations do not reveal information about each other. Identically distributed observations follow the same probability law. Skew means one tail stretches farther or carries more weight than the other.",
+          "insight": "Center the sample mean by subtracting the population mean, then divide by the standard error. Under the normal model with known spread this gives a standard normal variable, with mean zero and variance one. About 95% of its values fall between $-1.96$ and $1.96$. Reversing that calculation gives a rule for drawing intervals around sample means.",
+          "prompt": "Independent normally distributed timings have known standard deviation five milliseconds. How many readings are needed for a two-sided 95% confidence interval of total width at most two milliseconds? Use multiplier $1.96$.",
+          "steps": [
+            [
+              "Budget one millisecond on either side of the estimate.",
+              "The total width is twice the distance from the sample mean to one endpoint."
+            ],
+            [
+              "Write the half-width as $1.96(5)/\\sqrt n=9.8/\\sqrt n$. Require $9.8/\\sqrt n\\le1$.",
+              "The standard deviation of an average shrinks by the square root of the number of independent observations. The desired coverage fixes the multiplier."
+            ],
+            [
+              "Multiply by the positive square root and square both sides. This gives $n\\ge9.8^2=96.04$, so choose 97.",
+              "Both sides are nonnegative, so squaring keeps the order. The number of observations must be whole and must meet the bound."
+            ]
+          ],
+          "check": "Compare the squared half-widths directly. For 96 readings it is $96.04/96>1$, while for 97 it is $96.04/97<1$. Rounding down would miss the requirement. Over repeated samples about 95% of the resulting intervals will contain the population mean."
+        }
       }
     ]
   },
@@ -3825,7 +4037,31 @@
         "answers": [
           "23"
         ],
-        "solution": "The composite key allows $12\\times5=60$ distinct pairs. Subtracting $37$ occupied pairs leaves $23$."
+        "solution": "The composite key allows $12\\times5=60$ distinct pairs. Subtracting $37$ occupied pairs leaves $23$.",
+        "tutorial": {
+          "primer": "A database stores facts that a program can look up and change. In a table each column names one kind of fact, such as a date. Each row describes one occurrence. A key is a column or combination of columns that distinguishes rows. A composite key uses several columns together.",
+          "insight": "Say what one row means before choosing its key. A row about a person and a row about that person's visit answer different questions. A bridge table records a connection by storing identifiers from both sides. Requiring both identifiers to exist rules out links to absent objects. Requiring the pair to be unique also rules out repeated connections, which is sensible only for some tasks.",
+          "prompt": "A repair centre records technicians and machines. The same technician can inspect one machine on different days, but only once per day. Different technicians can inspect it on the same day. Can the technician and date identify an inspection? Design a key that enforces the rule.",
+          "steps": [
+            [
+              "Try technician T on day 8 with machines A and B. These are two valid inspections.",
+              "The technician and date agree for both rows. Making just those two columns unique would reject real work."
+            ],
+            [
+              "Try T and U on machine A on day 8. Also allow T on A on day 9.",
+              "The first pair shows why machine and date alone fail. Comparing T's two days shows why technician and machine alone fail."
+            ],
+            [
+              "Store technician, machine and day together as the primary key of the inspection table.",
+              "Only an exact repeat of that triple is forbidden. Comparing the trials above shows that each part of the key is needed."
+            ],
+            [
+              "Require the technician and machine columns to reference their respective tables.",
+              "A unique triple could still mention an unknown machine. These foreign key checks enforce a different rule."
+            ]
+          ],
+          "check": "Try inserting the same inspection twice under different new record numbers. A unique record number by itself would accept both. Uniqueness of the triple still rejects the second one."
+        }
       },
       {
         "id": "algebra",
@@ -3846,7 +4082,27 @@
         "answers": [
           "2"
         ],
-        "solution": "The condition leaves both P rows and the second Q row. Distinct names reduce those three matches to P and Q."
+        "solution": "The condition leaves both P rows and the second Q row. Distinct names reduce those three matches to P and Q.",
+        "tutorial": {
+          "primer": "A relation is a set of rows with named columns. A row is also called a tuple and a column an attribute. A predicate is a test on a row. SQL is a language for sending a question, called a query, to a database. The result is itself tabular.",
+          "insight": "Imagine crossing out rows and hiding columns. The operations can exchange places only if the columns needed by the row test survive and the duplicate rules still give the intended result. In ordinary SQL, writing SELECT with a shorter list of columns can leave several identical rows. Put DISTINCT after SELECT when only different results matter.",
+          "prompt": "A table T stores room, day and seats. Its rows are $(A,1,6)$, $(A,2,6)$, $(B,1,4)$ and $(B,2,8)$. Return the different rooms with at least one entry above five seats. Which columns could be removed before the test? What changes if duplicates are kept?",
+          "steps": [
+            [
+              "Retain room and seats. Day can be hidden.",
+              "The test reads seats, and the final answer needs room. Even if identical room and seat pairs merge, the question asks only whether a qualifying entry exists."
+            ],
+            [
+              "Filter on seats above five. The qualifying original rows give $(A,6)$, $(A,6)$ and $(B,8)$.",
+              "Both entries for A pass independently. Only the second entry for B passes."
+            ],
+            [
+              "Use SELECT DISTINCT room FROM T WHERE seats > 5. The result has A and B once each.",
+              "The final projection keeps the room names and discards repeated names. Without DISTINCT the query returns three rows, with A twice."
+            ]
+          ],
+          "check": "Change both seat counts for A to four. The list of rooms before filtering still contains A and B, but now only B should pass. Projecting to room alone too early would make these inputs indistinguishable."
+        }
       },
       {
         "id": "missing",
@@ -3867,7 +4123,27 @@
         "answers": [
           "4"
         ],
-        "solution": "The two NULL rows pass the explicit missingness test. Values five and three also pass. Only the row containing two is excluded."
+        "solution": "The two NULL rows pass the explicit missingness test. Values five and three also pass. Only the row containing two is excluded.",
+        "tutorial": {
+          "primer": "NULL marks an absent or unknown value in SQL. It is different from a measured zero or a stored empty string. A comparison can now be TRUE, FALSE or UNKNOWN. Think of UNKNOWN as insufficient information to decide. NOT reverses true and false, but it cannot supply a missing fact.",
+          "insight": "An OR expression is true as soon as either side is true. An AND expression is false as soon as either side is false. If the known side cannot settle the result, combining it with UNKNOWN leaves UNKNOWN. To count values rather than rows, first determine which rows survive and then check the column being counted.",
+          "prompt": "The rows of a table are pairs of score and bonus. They are $(8,2)$, $(8,\\mathrm{NULL})$, $(\\mathrm{NULL},3)$ and $(3,4)$. A query keeps rows where score is at least eight OR bonus is at least three. What do COUNT(*), COUNT(score) and COUNT(bonus) return?",
+          "steps": [
+            [
+              "Keep the two rows with score eight, even where bonus is missing.",
+              "The first comparison is true. The OR result is already determined whatever value the bonus might have."
+            ],
+            [
+              "Keep both remaining rows. Their bonuses are three and four.",
+              "The second comparison is true. It settles the result for both an unknown score and a score below eight."
+            ],
+            [
+              "Count all four rows. Count three known scores and three known bonuses.",
+              "COUNT(*) includes each surviving row. Each named column has one missing value, in different rows."
+            ]
+          ],
+          "check": "Count known values another way. Two rows supply both numbers and two supply one number each. The six known entries equal the two column counts added together. Replacing OR by AND would keep no rows because no pair has both comparisons true."
+        }
       },
       {
         "id": "aggregation",
@@ -3888,7 +4164,27 @@
         "answers": [
           "3"
         ],
-        "solution": "The negative row disappears before grouping. Sums for A, B and C are $10,9,10$, so all three qualify."
+        "solution": "The negative row disappears before grouping. Sums for A, B and C are $10,9,10$, so all three qualify.",
+        "tutorial": {
+          "primer": "An aggregate replaces a collection of values by a summary such as a count or sum. GROUP BY puts rows with matching grouping values together. The query then calculates a separate summary for each group. HAVING is a condition on those grouped results.",
+          "insight": "Two questions often hide inside one total. Which rows may contribute, and which groups qualify after contributing? Decide what should happen to repeated values and missing entries. For example, COUNT(score) ignores a missing score. COUNT(DISTINCT score) also removes repeated known scores before counting.",
+          "prompt": "A table lists station and day for each report. The rows are $(A,1)$, $(A,1)$, $(A,3)$, $(B,2)$, $(B,2)$ and $(C,4)$. Keep stations reporting on at least two different days during days one through three. Report the total number of reports for each qualifying station.",
+          "steps": [
+            [
+              "Apply WHERE day >= 1 AND day <= 3. Five rows remain.",
+              "The date restriction applies to individual reports. The day-four report cannot influence any station's totals."
+            ],
+            [
+              "Group by station. A has three reports on two days. B has two reports on one day.",
+              "Counting rows preserves repeated reports. Counting different day values removes those repeats only for the day test."
+            ],
+            [
+              "Use HAVING COUNT(DISTINCT day) >= 2. Return station and COUNT(*). The only result is $(A,3)$.",
+              "The two counts serve different purposes. The condition checks distinct days, while the output includes both reports from day one."
+            ]
+          ],
+          "check": "Add a third report for B on day two. B still fails. Move that report to day three instead and B now qualifies with three reports. Filtering only by report count would miss this distinction."
+        }
       },
       {
         "id": "closure",
@@ -3909,7 +4205,31 @@
         "answers": [
           "ABCDE"
         ],
-        "solution": "Start with $A,B$. Add $C$ from $A$, then $D$ from $BC$ and $E$ from $D$. No rule supplies $F$."
+        "solution": "Start with $A,B$. Add $C$ from $A$, then $D$ from $BC$ and $E$ from $D$. No rule supplies $F$.",
+        "tutorial": {
+          "primer": "A constraint is a rule about allowed rows. It must hold for every valid table, including future rows. A few rows that happen to be unique cannot establish the rule. Write $AB$ for the pair of attributes A and B and $AB\\to C$ for “the pair determines C”. Matching just A may leave C undecided.",
+          "insight": "A superkey determines every column. A candidate key is a superkey that loses this property when any member is removed. Look first for attributes that never appear on a right side. The rules cannot add them, so every key must supply them. When two attributes can determine one another, there may be several minimal ways to start.",
+          "prompt": "A table has attributes $P,Q,R,S$ and exactly the stated rules and their consequences. The rules are $P\\to Q$, $Q\\to P$ and $QR\\to S$. Find every candidate key.",
+          "steps": [
+            [
+              "Put R in every proposed key. Its closure by itself is just R.",
+              "No rule produces R. Starting with R alone cannot activate any rule."
+            ],
+            [
+              "Try $PR$. Add Q using P, then S using Q and R. Thus $(PR)^+$ contains all four attributes.",
+              "The newly found Q is available immediately. Dropping R loses R and dropping P leaves only R, so the pair is minimal."
+            ],
+            [
+              "Try $QR$. Add P from Q and S from the original pair. This also reaches every column.",
+              "Neither Q alone nor R alone can determine the table. The two starting pairs give distinct candidate keys."
+            ],
+            [
+              "Rule out every other minimal start. A set containing neither P nor Q can never gain either.",
+              "Even $RS$ cannot trigger a rule. Any start containing R and at least one of P or Q already contains one of the two keys."
+            ]
+          ],
+          "check": "Consider rows $(1,7,2,8)$ and $(3,9,2,8)$. They obey all three dependencies, yet they agree on R and S. This concrete table confirms that adding S cannot replace both P and Q."
+        }
       },
       {
         "id": "normal",
@@ -3930,7 +4250,31 @@
         "answers": [
           "2"
         ],
-        "solution": "For $x$, two different first attributes pair with two last attributes, producing four rows where two belonged. The single $y$ row is preserved. The extra rows are $(1,x,7),(2,x,4)$."
+        "solution": "For $x$, two different first attributes pair with two last attributes, producing four rows where two belonged. The single $y$ row is preserved. The extra rows are $(1,x,7),(2,x,4)$.",
+        "tutorial": {
+          "primer": "A decomposition replaces one table with projections onto smaller lists of columns. A join puts rows together when they agree on the shared columns. We use sets of rows without missing entries here. Joining projections always recovers each original row but can create extra combinations, called spurious rows. A dependency is nontrivial if it determines at least one attribute outside the starting set. The starting set is its determinant. A normal form is a rule for organizing a table.",
+          "insight": "If rejoining always gives exactly the original table under the stated rules, the decomposition is lossless. To check a split for loss, ask whether one shared value could have several different partners on both sides. A key on either side prevents the join from mixing unrelated facts.",
+          "prompt": "A workshop stores room R, day D, event E and host H. The rules are $RD\\to E$ and $E\\to H$. An event can occupy several room and day pairs. Would splitting the table into $RDE$ and $EH$ preserve every original row without inventing any? Check the normal form of each result.",
+          "steps": [
+            [
+              "Close E under the rules. It gives only E and H.",
+              "The host depends on the event alone. Because E cannot recover room or day, this nontrivial rule violates Boyce–Codd normal form in the original table."
+            ],
+            [
+              "Project the room schedule to $RDE$ and the host list to $EH$. Their shared column is E.",
+              "Each room and day pair still determines its event. Each event's host can now be recorded once even if the event fills several rooms."
+            ],
+            [
+              "Join on E. Each schedule row finds exactly its original host.",
+              "It has a match because both projections came from the same table. A second different host would violate $E\\to H$. Thus the join adds no extra rows."
+            ],
+            [
+              "Check both projections. In $RDE$ the pair RD is a key. In $EH$ the event E is a key.",
+              "Any new information obtainable inside either table starts with a set containing that table's key under the given rules. Both meet the normal form."
+            ]
+          ],
+          "check": "Remove the host rule in thought. Two rooms could use event $e$ with different hosts. Joining two schedule rows to two host rows would then produce four combinations from two original rows. This exposes exactly which assumption made the split safe."
+        }
       },
       {
         "id": "index",
@@ -3951,7 +4295,31 @@
         "answers": [
           "8"
         ],
-        "solution": "The descent reads three internal pages and the first leaf. Four further linked leaves bring the count to eight."
+        "solution": "The descent reads three internal pages and the first leaf. Four further linked leaves bring the count to eight.",
+        "tutorial": {
+          "primer": "An index stores search values alongside ways to find matching records. Storage is read in blocks called pages. A cache holds recently read pages in memory. An empty cache means the first request for a page must fetch it. The index is organized as a tree of nodes, with one node per page here. Start at the root, follow links down to child nodes and stop at leaves. Depth counts links from the root. Fanout is the number of children of an internal node.",
+          "insight": "A separator is a boundary key telling a search which child to visit. A range query asks for every key between two limits. Descend once to the first qualifying leaf, then follow links in sorted order. Count visited pages, including any page read just to find out that the range has ended.",
+          "prompt": "An index holds 75 entries, at most five per leaf. Each internal page has at most four children. With full leaves, find the smallest possible leaf depth. In such a tree, how many index pages are read from an empty cache to return the entries in sorted positions 9 through 17, counting from one?",
+          "steps": [
+            [
+              "Compute $75/5=15$ leaves.",
+              "Entries fill each leaf to its five-entry limit. Using fewer leaves would leave some entries without space."
+            ],
+            [
+              "Use depth two. One edge reaches at most four leaves and two edges can reach sixteen.",
+              "The bound can be met here. The root can point to four internal pages with four, four, four and three children respectively."
+            ],
+            [
+              "Locate the first and last positions. Nine lies on leaf two and seventeen on leaf four.",
+              "The first leaf covers positions one to five. The next three cover six through ten, eleven through fifteen and sixteen through twenty."
+            ],
+            [
+              "Read five pages. Descend through the root and one internal node, then read leaves two, three and four.",
+              "The scan knows where to stop and counts no separate data pages. A link goes straight to the next leaf even if that leaf belongs to a different parent."
+            ]
+          ],
+          "check": "Check the returned count. Two entries come from leaf two, five from leaf three and two from leaf four. That totals nine, equal to $17-9+1$. Counting just two leaves would miss an end of the range."
+        }
       },
       {
         "id": "planning",
@@ -3972,7 +4340,31 @@
         "answers": [
           "990"
         ],
-        "solution": "Nested loops read $12+12\\times90=1092$ pages. Hashing reads $12+90=102$. The difference is $990$."
+        "solution": "Nested loops read $12+12\\times90=1092$ pages. Hashing reads $12+90=102$. The difference is $990$.",
+        "tutorial": {
+          "primer": "A logical join describes which pairs should appear. An inner join on equal keys produces every matching pair and no unmatched row. A physical plan lists the actual reads and comparisons needed. The outer input drives a loop, and the inner input is searched for each outer block.",
+          "insight": "A hash table groups rows by a computed location for their key. Building stores rows from one input. Probing looks up possible matches from the other and verifies the keys. Store every row with a repeated key to preserve all matching pairs. If memory fills, writing parts of the data to storage is called spilling. That extra work can change the best plan.",
+          "prompt": "A join reads tables A and B of eight and eleven pages. Memory holds three outer pages together and one separate inner page. Neither full hash table fits. For each outer block scan the entire inner input with no inner pages retained. Which table should go outside to use fewer input reads? Ignore output writes.",
+          "steps": [
+            [
+              "With A outside, form blocks of three, three and two pages.",
+              "Each A page is read once. Even the partial final block needs a full scan of B."
+            ],
+            [
+              "Count $8+3(11)=41$ reads with A outside.",
+              "The three scans of eleven pages contribute 33 reads in addition to the eight outer reads."
+            ],
+            [
+              "With B outside, form four blocks of three, three, three and two. Count $11+4(8)=43$ reads.",
+              "B needs one extra block. The shorter scans of A do not offset the additional work in this arrangement."
+            ],
+            [
+              "Select A outside for this memory limit.",
+              "The two-read advantage depends on the number of full inner scans. One-pass hashing cannot be assumed when neither build fits."
+            ]
+          ],
+          "check": "Give the outer input four pages of memory instead. A now needs two blocks and B needs three. The read costs become $8+2(11)=30$ and $11+3(8)=35$. The changed costs confirm that block count drives the repeated work."
+        }
       },
       {
         "id": "transactions",
@@ -3993,7 +4385,31 @@
         "answers": [
           "ACB"
         ],
-        "solution": "Conflicts on $x$ require A before B and C. The conflict on $y$ requires C before B. Hence only A then C then B respects every edge."
+        "solution": "Conflicts on $x$ require A before B and C. The conflict on $y$ requires C before B. Hence only A then C then B respects every edge.",
+        "tutorial": {
+          "primer": "A transaction is a group of reads and writes treated as one unit. Committing accepts its changes. A schedule is the order in which the operations of several transactions run. A serial schedule finishes one transaction before starting the next. Interleaving allows operations of one to occur between operations of another.",
+          "insight": "To test conflict serializability, keep each transaction's own steps in order and preserve the order of every conflicting pair. Represent a required order by an arrow from the transaction that must come first to the one that must come later. A topological order puts every arrow forward. A cycle follows arrows back to its start and makes that impossible.",
+          "prompt": "Transactions A, B and C run these six operations in order. A writes $x$, B writes $y$, C writes $z$, A reads $z$, B reads $x$, C reads $y$. Can a serial schedule preserve all conflict orders? Could deleting just the last read change the answer?",
+          "steps": [
+            [
+              "Group the operations by item. On $x$ the write by A comes before the read by B, giving $A\\to B$.",
+              "The two actions involve the same item and at least one write. Actions on different items add no constraint here."
+            ],
+            [
+              "For $y$ obtain $B\\to C$. For $z$ obtain $C\\to A$.",
+              "B supplies the earlier write on $y$ and C supplies the earlier write on $z$. The reader must come after the corresponding writer in a conflict-equivalent serial schedule."
+            ],
+            [
+              "Follow $A\\to B\\to C\\to A$. There is no serial order respecting these arrows.",
+              "Placing A earlier than B and B earlier than C forces A earlier than C. The last arrow demands the reverse."
+            ],
+            [
+              "Remove C's final read of $y$. Now the order C, A, B works.",
+              "Removing that read deletes only $B\\to C$. The remaining arrows require C before A and A before B."
+            ]
+          ],
+          "check": "Run the shortened schedule one transaction at a time in the proposed order. C writes $z$ before A reads it, and A writes $x$ before B reads it. Restoring C's read would place it before B's write of $y$, exposing the original conflict."
+        }
       },
       {
         "id": "locks",
@@ -4014,7 +4430,31 @@
         "answers": [
           "13"
         ],
-        "solution": "Both readers can start at $12$ ms because their requests are mutually compatible. Their waiting times are $12-3=9$ and $12-8=4$ ms."
+        "solution": "Both readers can start at $12$ ms because their requests are mutually compatible. Their waiting times are $12-3=9$ and $12-8=4$ ms.",
+        "tutorial": {
+          "primer": "A lock is permission to access an item while limiting what other transactions may do. Reading requires shared or exclusive permission. Writing requires exclusive permission. An upgrade requests a change from shared to exclusive. A lock holder is a transaction already granted a lock. A request waits if it cannot coexist with a held lock. Waiting times here are measured in milliseconds, or thousandths of a second.",
+          "insight": "Under two-phase locking the last acquisition is a transaction's lock point. For a conflict, the earlier holder must release its incompatible lock before the later holder can acquire its own. The first lock point therefore comes before the second. Ordering by lock points respects every conflict, yet a group of waiting transactions may never reach those points.",
+          "prompt": "A and B both hold shared locks on the same row. Each now asks for an exclusive lock to update it. They keep all locks until completion and upgrades are granted only when compatible. What prevents both updates, and how could the system recover?",
+          "steps": [
+            [
+              "Grant the two initial reads together.",
+              "Two shared locks are compatible. Neither transaction has requested the right to write yet."
+            ],
+            [
+              "Make A wait while B keeps its shared lock. Make B wait while A keeps its own.",
+              "Granting an upgrade would let a writer overlap another transaction's read permission. Each holder must wait for the other to release."
+            ],
+            [
+              "Trace the waits. A waits for B and B waits for A. This is a deadlock.",
+              "Neither can finish its update or release the held lock. Waiting longer does not change compatibility."
+            ],
+            [
+              "Cancel B, undo any changes it made and release its locks. Then grant A's upgrade, finish A and restart B.",
+              "Canceling, also called aborting, breaks the wait cycle. Undoing B first preserves the all-or-nothing rule and prevents its unfinished changes from leaking into A's work."
+            ]
+          ],
+          "check": "Try requesting exclusive permission at the start instead. One transaction waits before it acquires a shared lock. The first can complete without waiting for the second on this row. This avoids this particular upgrade deadlock at the cost of allowing fewer simultaneous readers."
+        }
       }
     ]
   },
@@ -4494,7 +4934,27 @@
         "answers": [
           "2"
         ],
-        "solution": "The feature-target dot product is $2+10+6=18$ and the squared feature norm is $1+4+4=9$. Dividing yields $2$. The residual $(0,1,-1)$ is orthogonal to the feature vector."
+        "solution": "The feature-target dot product is $2+10+6=18$ and the squared feature norm is $1+4+4=9$. Dividing yields $2$. The residual $(0,1,-1)$ is orthogonal to the feature vector.",
+        "tutorial": {
+          "primer": "A sensor records several readings. Think of one tall column of numbers as a single vector, with one coordinate per reading. Multiplying a column by a weight stretches it. Adding weighted columns gives a prediction vector. An intercept needs a column of ones. Here $X^\\top$ turns rows into columns, so multiplying by $X^\\top$ takes a dot product with each original column. The squared length $\\|v\\|^2$ is the sum of the squared entries of $v$. Orthogonal vectors have dot product zero.",
+          "insight": "Projection means finding the closest prediction the columns can make. Call the residual $r=y-Xw$. If its dot product with a feature column is zero, a move along that column cannot close the remaining gap. When this holds for every column it also holds for any combination of them. A change $d$ to the prediction then gives $\\|r-d\\|^2=\\|r\\|^2+\\|d\\|^2$. No different prediction can improve the fit.",
+          "prompt": "Two sensor columns are $u=(1,0,1)$ and $v=(2,0,2)$. The target is $(2,5,4)$. Can two different weight pairs both be best?",
+          "steps": [
+            [
+              "Replace the two weights $a,b$ by one number $s=a+2b$.",
+              "The second column is twice the first. Every possible prediction therefore looks like $(s,0,s)$. No choice can fix the middle reading."
+            ],
+            [
+              "Set the residual’s dot product with $u$ to zero.",
+              "The residual is $(2-s,5,4-s)$. Its first and last entries must sum to zero. Solving $6-2s=0$ gives $s=3$."
+            ],
+            [
+              "Try $(a,b)=(3,0)$ and $(1,1)$.",
+              "Both pairs give the same prediction $(3,0,3)$. The entire line $a+2b=3$ gives that best prediction."
+            ]
+          ],
+          "check": "Put $s=3+h$ in the squared error. The total is $(-1-h)^2+25+(1-h)^2=27+2h^2$. Every nonzero change in the prediction increases the loss."
+        }
       },
       {
         "id": "ridge",
@@ -4515,7 +4975,27 @@
         "answers": [
           "10"
         ],
-        "solution": "Set $30/(10+\\lambda)=1.5$. The denominator must be $20$, so $\\lambda=10$."
+        "solution": "Set $30/(10+\\lambda)=1.5$. The denominator must be $20$, so $\\lambda=10$.",
+        "tutorial": {
+          "primer": "A coefficient is a weight multiplying a feature. Two fits can make almost identical predictions while using wildly different coefficients. This happens when two columns carry nearly the same information. Ridge adds a cost for large weights, with $\\lambda$ setting the price of one unit of squared weight. Here the data cost is a sum, so changing the number of records can change the balance.",
+          "insight": "Suppose a weight changes by $h$. Its penalty changes by $\\lambda(2wh+h^2)$. A large weight therefore has a strong incentive to move toward zero. For duplicated features the two weights can trade places without affecting the data cost. Ridge prefers the most even split because two equal numbers have the smallest sum of squares for a fixed total.",
+          "prompt": "A device sends the same reading twice. Both feature columns are $(1,1)$, both targets are 5, and there is no intercept. With $\\lambda=1$, find the two best weights.",
+          "steps": [
+            [
+              "Call their sum $s$. Both predictions equal $s$.",
+              "Two observations each miss by $5-s$, so their data cost is $2(5-s)^2$."
+            ],
+            [
+              "For a fixed $s$, use weights $s/2$ and $s/2$.",
+              "Moving them apart by opposite amounts $h$ raises their squared sum from $s^2/2$ to $s^2/2+2h^2$. The fit does not change."
+            ],
+            [
+              "Minimize $2(5-s)^2+s^2/2$.",
+              "Its derivative is $4(s-5)+s$. It crosses zero at $s=4$, so each weight is 2."
+            ]
+          ],
+          "check": "At $(2,2)$ the total cost is $2+8=10$. Replacing the sum by $4+t$ at equal weights gives $10+5t^2/2$. Unequal weights can only add to it."
+        }
       },
       {
         "id": "logistic",
@@ -4537,7 +5017,27 @@
           "0.5",
           "1/2"
         ],
-        "solution": "The original odds are $0.2/0.8=1/4$. Multiplying by four makes them one, corresponding to probability $1/2$."
+        "solution": "The original odds are $0.2/0.8=1/4$. Multiplying by four makes them one, corresponding to probability $1/2$.",
+        "tutorial": {
+          "primer": "A binary model assigns one probability to an event and the remaining probability to its absence. Odds compare those two shares. Odds of $3$ mean three event cases per one other case, so the event share is $3/4$. The natural logarithm $\\ln$ turns a product of positive numbers into a sum. This lets separate feature changes act by addition on a common scale.",
+          "insight": "A score increase of $c$ multiplies the old odds by $e^c$. To convert the new odds $o$ back to probability, use $o/(1+o)$. For a target probability, run that reasoning backwards. First find the target odds, then divide by the starting odds. The logarithm of that ratio is the score change required. This works only for probabilities strictly between zero and one.",
+          "prompt": "A parcel starts with a one-in-five chance of damage. Two handling changes add $\\ln 6$ and subtract $\\ln 2$ from the score. Is that enough to reach a probability of $3/5$?",
+          "steps": [
+            [
+              "Translate the initial and target shares into odds.",
+              "One damaged parcel in five gives odds $1/4$. Three in five gives odds $3/2$. Reaching the target needs a factor of six."
+            ],
+            [
+              "Combine the handling changes into a factor of three.",
+              "Adding $\\ln 6$ multiplies odds by six. Subtracting $\\ln 2$ then halves them. The new odds are $3/4$."
+            ],
+            [
+              "Recover the event probability and the shortfall.",
+              "Three damaged to four undamaged means probability $3/7$. Another doubling of the odds would reach $3/2$, requiring an extra score increase of $\\ln 2$."
+            ]
+          ],
+          "check": "Remove the second handling change. The remaining shift is exactly $\\ln 6$, which takes the original odds to $6/4$ and the probability to $6/10$."
+        }
       },
       {
         "id": "loss",
@@ -4558,7 +5058,27 @@
         "answers": [
           "6"
         ],
-        "solution": "The observed-class probabilities are $1/2,1/4,1/8$. Their losses are $1,2,3$ bits, totaling six."
+        "solution": "The observed-class probabilities are $1/2,1/4,1/8$. Their losses are $1,2,3$ bits, totaling six.",
+        "tutorial": {
+          "primer": "Keep the observed outcomes fixed and ask how much probability a model gave to that particular record. Viewed as a function of the model, this quantity is its likelihood. For independent observations it is a product. A logarithm changes the product into a sum, and a minus sign makes smaller loss mean a better fit. With logarithms to base two, one bit of extra loss means the assigned probability has halved.",
+          "insight": "A correct decision can still carry a large loss if the model gave the observed outcome only slightly more than half the probability. A single confident mistake can cancel the benefit of many good forecasts. To compare two models on the same records, divide their likelihoods. A ratio of four corresponds to two bits of difference in total loss. Divide by the record count only when comparing mean losses.",
+          "prompt": "A machine runs twice, first succeeding and then failing. Model A assigns success probabilities $7/8$ and $3/4$. Model B assigns $1/2$ on both runs. Treat the runs as independent given each model. Which model has lower total log loss?",
+          "steps": [
+            [
+              "Read the probability of what actually happened.",
+              "For A the first run contributes $7/8$ and the second contributes $1/4$. For B both assigned probabilities are $1/2$."
+            ],
+            [
+              "Compare the likelihoods $7/32$ and $8/32$.",
+              "B gives the observed pair greater probability. Its negative log loss is lower, even though A was more confident about the first success."
+            ],
+            [
+              "Measure B’s advantage in bits.",
+              "Subtract B’s loss from A’s. The logarithm rule gives $\\log_2(8/7)$ bits in total, a positive number smaller than one."
+            ]
+          ],
+          "check": "Hold A’s first forecast fixed. A tie requires $(7/8)q=1/4$, so A must give failure probability $q=2/7$. Its actual $1/4$ falls short, confirming the direction."
+        }
       },
       {
         "id": "trees",
@@ -4580,7 +5100,27 @@
           "0.125",
           "1/8"
         ],
-        "solution": "Parent impurity is $1-(3/4)^2-(1/4)^2=0.375$. Child impurity averages to $(0+0.5)/2=0.25$, a decrease of $0.125$."
+        "solution": "Parent impurity is $1-(3/4)^2-(1/4)^2=0.375$. Child impurity averages to $(0+0.5)/2=0.25$, a decrease of $0.125$.",
+        "tutorial": {
+          "primer": "A decision tree asks a question at each internal node. Each answer sends an observation to a child node. The same splitting rule can handle several classes. Let $p_j$ be the fraction of labels in class $j$. Two independent draws both have label $j$ with probability $p_j^2$. Adding those probabilities over all classes gives the chance of agreement. Its complement measures impurity.",
+          "insight": "Imagine drawing a case at random from the parent, following its branch, then drawing again from that child. A child holding three quarters of the cases is visited three quarters of the time. This explains the weights in the split score. It also exposes a trap. Giving both branches equal influence can reward a question that isolates a few easy cases and leaves nearly everyone else mixed.",
+          "prompt": "A node contains six red and six blue labels. Split A isolates two reds. Split B makes groups of six containing five reds and one red, respectively. Which split gives a larger decrease? Would equal weighting give the same choice?",
+          "steps": [
+            [
+              "Compute the starting impurity and the two child scores for A.",
+              "The parent has score $1/2$. The isolated child is pure. The remaining four reds and six blues give $1-(4/10)^2-(6/10)^2=12/25$."
+            ],
+            [
+              "Weight A’s mixed child by $10/12$.",
+              "The resulting impurity is $2/5$, so the decrease is $1/10$. Equal weighting would incorrectly report a remaining impurity of $6/25$."
+            ],
+            [
+              "Compare B, whose two children have identical impurity.",
+              "Each scores $1-(5/6)^2-(1/6)^2=5/18$. B’s decrease is $2/9$, larger than A’s. Equal weighting would prefer A since $6/25<5/18$."
+            ]
+          ],
+          "check": "Count ordered draws for B. In either child, ten of the 36 ordered pairs have different colors. This gives $10/36=5/18$ without subtracting any squares."
+        }
       },
       {
         "id": "clustering",
@@ -4601,7 +5141,27 @@
         "answers": [
           "5/3"
         ],
-        "solution": "The assignment boundary is $4.5$, leaving $0,2,3$ on the left. Their sum is five and their mean is $5/3$."
+        "solution": "The assignment boundary is $4.5$, leaving $0,2,3$ on the left. Their sum is five and their mean is $5/3$.",
+        "tutorial": {
+          "primer": "A cluster is a group of similar observations. Here there are no known labels. Choose a number $k$ of groups and give each a representative point called its center. The objective, the number we try to reduce, charges each observation the squared distance to its own center. Larger distances therefore matter disproportionately. Decide which units to use before comparing features.",
+          "insight": "Two easier problems replace a difficult joint search. Given centers, each point can choose its cheapest group independently. On a line the midpoint of two centers is their average. This is the boundary where both distances are equal. Given a group of $n$ points, moving its center a distance $d$ away from the mean adds exactly $nd^2$ to its cost. The algorithm repeats these two steps and can settle at a fixed point where neither helps alone. Testing another start can expose a better arrangement. Fix how to break ties and handle empty groups before running the updates.",
+          "prompt": "On a line, cluster $0,1,4,5,12$ into two groups. Start with centers $1$ and $7$, assigning exact ties to the right. Can the algorithm settle at a stable result even though another split costs less?",
+          "steps": [
+            [
+              "Cut at the midpoint $4$ and send the tie to the right.",
+              "The left group is $0,1$. The other group is $4,5,12$. Their new means are $1/2$ and $7$."
+            ],
+            [
+              "Move the boundary to $(1/2+7)/2=15/4$.",
+              "The same points remain in the two groups. Their costs are $1/2$ and $9+4+25=38$, totaling $77/2$. Another update would change nothing."
+            ],
+            [
+              "Try isolating 12 and grouping the other four.",
+              "The mean of $0,1,4,5$ is $5/2$. Their squared deviations sum to $2(25/4+9/4)=17$. The single point adds zero. This stable solution costs less than half as much."
+            ]
+          ],
+          "check": "Start again at centers 2 and 12. The midpoint 7 produces the cheaper split. The new midpoint $(5/2+12)/2=29/4$ stays between 5 and 12, confirming that this different start really can settle there."
+        }
       },
       {
         "id": "pca",
@@ -4622,7 +5182,27 @@
         "answers": [
           "3"
         ],
-        "solution": "The threshold is $0.8\\times20=16$. The first two sum to $14$, while three sum to $17$."
+        "solution": "The threshold is $0.8\\times20=16$. The first two sum to $14$, while three sum to $17$.",
+        "tutorial": {
+          "primer": "Subtract each feature’s mean to center it. Multiply two centered features case by case and average the products over all cases. This is covariance using the population convention. A covariance matrix $C$ collects those numbers. Its diagonal contains the individual variances. Off the diagonal, a positive entry says the features tend to move together. An eigenvector is a nonzero direction $u$ satisfying $Cu=\\lambda u$. The multiplier $\\lambda$ is its eigenvalue.",
+          "insight": "Principal component analysis, or PCA, chooses an axis along which the data spread out most. Project a centered row $x$ onto a direction $u$ by taking $x^\\top u$. Requiring $\\|u\\|=1$ prevents us from enlarging the spread by stretching the measuring stick. In perpendicular unit eigenvector directions, every unit direction gives a weighted average of their eigenvalues. The weights are its squared coordinates and sum to one. That average cannot exceed the largest eigenvalue.",
+          "prompt": "Two centered features have covariance matrix with rows $(5,3)$ and $(3,5)$. Would keeping just the first feature retain as much variance as a single principal component?",
+          "steps": [
+            [
+              "Test the direction $(1,1)$.",
+              "Multiplying by the matrix gives $(8,8)$, so the common movement has eigenvalue 8. The unit direction divides both entries by $\\sqrt2$."
+            ],
+            [
+              "Test the perpendicular direction $(1,-1)$.",
+              "The result is $(2,-2)$, giving eigenvalue 2. The two perpendicular directions account for the entire plane."
+            ],
+            [
+              "Compare one original feature with the best direction.",
+              "The first feature contributes variance 5 out of 10. The direction of common movement retains 8 out of 10, or 80 percent."
+            ]
+          ],
+          "check": "The unit projection is $(x_1+x_2)/\\sqrt2$. Squaring and averaging gives $(5+2(3)+5)/2=8$. The diagonal sum $5+5$ also agrees with the eigenvalue sum."
+        }
       },
       {
         "id": "network",
@@ -4643,7 +5223,27 @@
         "answers": [
           "-12"
         ],
-        "solution": "The hidden unit is active at $2$, prediction is $6$ and residual is $-2$. Multiplying by $v$ and $x$ yields $-2\\times3\\times2=-12$."
+        "solution": "The hidden unit is active at $2$, prediction is $6$ and prediction error $z-y$ is $-2$. Multiplying by $v$ and $x$ yields $-2\\times3\\times2=-12$.",
+        "tutorial": {
+          "primer": "A scalar is one number. In this example a hidden unit forms $a=wx$ and keeps only its positive part. An output weight $v$ scales that hidden value. The target is $y$. For the loss derivative we use prediction error $z-y$, the opposite of the earlier least-squares residual $y-z$. Squaring hides that sign difference, but differentiating brings it back.",
+          "insight": "A shared weight may be used on many rows. Hold all weights fixed, follow the path of derivatives for each row and combine the contributions using the same sum or mean as the loss. An inactive unit can have a large error and still contribute zero to the hidden weight’s derivative. Its output is flat until the input crosses the bend. A large update can cross that bend, so a local slope need not describe the whole move.",
+          "prompt": "Use $w=1$ and $v=2$ on the two pairs $(x,y)=(2,3)$ and $(-1,5)$. Average the two half-squared losses. Find the derivative for $w$ and take a step of size $1/4$ with $v$ fixed.",
+          "steps": [
+            [
+              "Run both inputs through the unit.",
+              "The positive input gives hidden value 2 and prediction 4. The negative input gives zero at both stages. The prediction errors are 1 and $-5$."
+            ],
+            [
+              "Find the weight derivative for each row.",
+              "The first path gives $1(2)(2)=4$. The second has a flat hidden output near this weight, so its contribution is zero despite the larger error."
+            ],
+            [
+              "Average first, then update once.",
+              "The slope is $(4+0)/2=2$. Subtracting $(1/4)2$ from 1 gives the new weight $1/2$."
+            ]
+          ],
+          "check": "For every positive weight the mean loss is $((4w-3)^2+25)/4$. Its derivative at one is 2. The step moves from one side of the minimum at $3/4$ to the other, leaving the loss unchanged."
+        }
       },
       {
         "id": "validation",
@@ -4664,7 +5264,27 @@
         "answers": [
           "10"
         ],
-        "solution": "The held-out errors total $10$ over $100$ records. The record-weighted error is $10\\%$."
+        "solution": "The held-out errors total $10$ over $100$ records. The record-weighted error is $10\\%$.",
+        "tutorial": {
+          "primer": "A fold is one part of a data split. In grouped validation one group, such as a person, cannot appear on both sides of any split. For each held-out fold, learn every data-dependent transformation afresh on the remaining groups. For instance, to center a feature, subtract its training mean. A mean computed from the held-out cases would carry information from them into fitting.",
+          "insight": "Ask what will be drawn uniformly at random. One record from the collection gives frequent users more influence. One user followed by one of that user’s records gives each person equal influence. Choosing a fold first is a third experiment if folds contain different numbers of users. Identical predictions can therefore support different error rates. State the sampling rule before comparing systems.",
+          "prompt": "The first held-out fold has users A and B. A has one error in two records and B has no errors in eight. The second fold has only C with three errors in six records. Compare a random record, a random user and a random fold.",
+          "steps": [
+            [
+              "Pool the errors and record counts.",
+              "Every record gets the same weight. Four of sixteen predictions fail, so the error rate is $1/4$."
+            ],
+            [
+              "Give each user equal weight.",
+              "The user rates are $1/2$, zero and $1/2$. Their mean is $1/3$. B’s many correct predictions have less influence here."
+            ],
+            [
+              "Give each fold equal weight and sample a record within it.",
+              "The fold rates are $1/10$ and $1/2$. Averaging gives $3/10$. C alone supplies half of this experiment’s draws."
+            ]
+          ],
+          "check": "Count correct outcomes instead. A, B and C contribute one, eight and three. The twelve correct records confirm $1-12/16=1/4$. Their individual success rates average to $2/3$, confirming the equal-user error."
+        }
       },
       {
         "id": "calibration",
@@ -4686,7 +5306,27 @@
           "0.1875",
           "3/16"
         ],
-        "solution": "Three squared errors are $1/16$ each and the last is $9/16$. Their average is $12/64=0.1875$, despite exact agreement of probability and event frequency."
+        "solution": "Three squared errors are $1/16$ each and the last is $9/16$. Their average is $12/64=0.1875$, despite exact agreement of probability and event frequency.",
+        "tutorial": {
+          "primer": "A probability forecast is a claim about a frequency over comparable cases. To check calibration, place predictions with the same probability together and compare that probability with the fraction of cases where the event occurred. Small groups can disagree by chance. Agreement on a sample is evidence about that group, not proof that future forecasts are calibrated.",
+          "insight": "Separate two questions. Are the stated probabilities reliable? Do they identify groups with different chances? Within a group with event fraction $r$ and constant prediction $p$, the mean squared error is $r(1-r)+(p-r)^2$. The second part is the cost of missing the observed frequency. The first is smaller for groups closer to all events or all non-events. This explains how two calibrated forecasts can have different scores.",
+          "prompt": "Sixteen trips include eight delays. Model A always reports $1/2$. Model B reports $1/4$ for eight trips with two delays and $3/4$ for the other eight. Can the Brier score prefer one model despite both passing the group checks?",
+          "steps": [
+            [
+              "Compare forecasts with their group frequencies.",
+              "A matches $8/16$. B matches $2/8$ and $6/8$ separately. All three groups have zero calibration discrepancy on these trips."
+            ],
+            [
+              "Score the constant forecast.",
+              "Every outcome is half a unit from the prediction, giving squared error $1/4$."
+            ],
+            [
+              "Use the two observed fractions for B.",
+              "Each group contributes $r(1-r)=3/16$. The overall score is also $3/16$, so B gains $1/16$ by distinguishing higher and lower risks."
+            ]
+          ],
+          "check": "Count mistakes by size. Four trips have error magnitude $3/4$ and twelve have magnitude $1/4$. Their squared errors sum to $(36+12)/16=3$. Dividing by sixteen recovers B’s score."
+        }
       }
     ]
   },
@@ -6440,7 +7080,27 @@
           "0.22",
           "11/50"
         ],
-        "solution": "Choose positive in the first group and negative in the second. The weighted error is $0.4\\times0.1+0.6\\times0.3=0.22$."
+        "solution": "Choose positive in the first group and negative in the second. The weighted error is $0.4\\times0.1+0.6\\times0.3=0.22$.",
+        "tutorial": {
+          "primer": "A loss assigns a cost to each prediction and its observed outcome. Risk averages that cost over a specified population. In $P(Y=1\\mid X=x)$, the bar means given. We look only at cases whose available information $X$ equals $x$. A Bayes decision picks the action with the least expected loss in that group. Under zero-one loss a correct prediction costs zero and an error costs one.",
+          "insight": "The best action depends on the price of each error. Let a false alarm cost $a$ and a miss cost $b$, both positive. Flagging costs $a(1-\\eta)$ on average and passing costs $b\\eta$. The first is cheaper when $\\eta>a/(a+b)$. At equality either action minimizes the cost. The usual halfway rule comes from setting the two prices equal. It can fail badly when an overlooked case is expensive.",
+          "prompt": "A check catches every defect if used. Checking a sound item costs 2 units and missing a defect costs 8. Correct actions are free. The first 60 items have defect probability $1/10$ each, the next 40 have probability $1/4$. Which items should be checked?",
+          "steps": [
+            [
+              "Compare the two prices in the first group.",
+              "Checking costs $2(9/10)=1.8$ per item in expectation. Passing costs $8(1/10)=0.8$. Pass this group."
+            ],
+            [
+              "Repeat for the second group.",
+              "Checking costs $2(3/4)=1.5$. Passing costs $8(1/4)=2$. Check this group despite defects being less likely than sound items."
+            ],
+            [
+              "Add the expected charges.",
+              "The total is $60(0.8)+40(1.5)=108$. A halfway probability threshold would pass both groups, costing $48+80=128$."
+            ]
+          ],
+          "check": "The price threshold is $2/10=0.2$, between the two probabilities. In the checked group expect ten avoided misses worth 80 and thirty false alarms costing 60. That independently recovers the saving of 20."
+        }
       },
       {
         "id": "concentration",
@@ -6461,7 +7121,27 @@
         "answers": [
           "185"
         ],
-        "solution": "The requirement is $n\\ge3.688879/(2\\times0.1^2)=184.44395$. Round upward to $185$."
+        "solution": "The requirement is $n\\ge3.688879/(2\\times0.1^2)=184.44395$. Round upward to $185$.",
+        "tutorial": {
+          "primer": "Even a frozen predictor gets a different score on another sample. Independent observations give no information about one another. Identically distributed means every observation follows the same probability rule. A concentration bound limits how often a sample average can stray far from its population value. Read $\\hat R$ as R hat, the observed average. The tolerance $\\epsilon$ measures the allowed distance. The failure budget $\\delta$ limits the chance of exceeding it.",
+          "insight": "A bound is a guarantee under assumptions, not a forecast of the actual error. A two-sided statement protects against being too high or too low. You can apply the unit-range rule to costs in any fixed interval by subtracting the lower end and dividing by the interval width. Apply the same division to the tolerance. A range chosen from just the values seen in the sample has no such guarantee.",
+          "prompt": "A fixed inspection rule incurs a cost between 2 and 6 per case by contract. A team has 200 independent test cases from one population. Can it guarantee a mean-cost error below $0.4$ with failure budget $0.05$ using the two-sided bound?",
+          "steps": [
+            [
+              "Convert the cost and tolerance to the unit range.",
+              "Subtracting two and dividing by four maps the cost into $[0,1]$. Differences shrink by four, so the new tolerance is $0.1$."
+            ],
+            [
+              "Evaluate the failure bound.",
+              "The exponent is $-2(200)(0.1)^2=-4$. Thus the bound is $2e^{-4}$, about $0.0366$."
+            ],
+            [
+              "Compare with the budget.",
+              "The bound is below $0.05$, so this sample size suffices for the stated guarantee. It says nothing about a rule selected using these same costs."
+            ]
+          ],
+          "check": "Solve for the largest cost range width that would pass at this sample size. It is $0.4\\sqrt{400/\\ln40}$, about $4.17$. The actual width of four lies just inside."
+        }
       },
       {
         "id": "uniform",
@@ -6478,12 +7158,32 @@
             "At most $2\\epsilon$ above the best in-class risk."
           ]
         ],
-        "task": "Uniform deviations are at most $0.03$. A numerical optimizer returns a predictor whose empirical risk is at most $0.02$ above the empirical minimum. Enter the resulting upper bound on excess population risk as a decimal.",
+        "task": "Uniform deviations are at most $0.03$. A numerical optimizer returns a predictor whose empirical risk is at most $0.02$ above the empirical minimum. Relative to the best predictor in the same class, what is the tightest general bound on excess population risk supplied by these guarantees? Enter a decimal.",
         "answers": [
           "0.08",
           "2/25"
         ],
-        "solution": "The selected model can deviate by $0.03$, optimization costs $0.02$, and the best population model can deviate by another $0.03$. Their sum is $0.08$."
+        "solution": "The selected model can deviate by $0.03$, optimization costs $0.02$, and the best population model can deviate by another $0.03$. Their sum is $0.08$.",
+        "tutorial": {
+          "primer": "A predictor class is a set of candidate rules. Picking a winner after looking at a sample makes that winner depend on the sample. Instead of protecting one particular rule, protect all candidates at once. The union bound says that the probability of at least one failure is at most the sum of the individual failure probabilities. A case where several fail together is counted more than once in that sum, which makes the bound conservative.",
+          "insight": "Suppose the estimated loss of each candidate is within $\\epsilon$ of its true loss. Then every candidate has a plausible range from its estimate minus $\\epsilon$ to its estimate plus $\\epsilon$. A winner whose upper end is below every rival’s lower end is also best in the population on this event. Overlapping ranges need more care. Small empirical gaps can hide a reversal.",
+          "prompt": "Three fixed rules have empirical risks $0.12$, $0.15$ and $0.24$. For each rule the chance of missing its true risk by more than $0.02$ is at most $0.01$. Which rival could still beat the observed winner, and by how much?",
+          "steps": [
+            [
+              "Protect the three comparisons together.",
+              "At most $3(0.01)=0.03$ of samples can violate at least one bound. The joint event therefore holds with probability at least $0.97$."
+            ],
+            [
+              "Calculate the winner’s worst value on that event.",
+              "The first rule can cost up to $0.14$. The third cannot cost less than $0.22$, so it cannot win."
+            ],
+            [
+              "Move the second rule to its best allowed value.",
+              "It can reach $0.13$, beating the first by at most $0.01$. The individual ranges alone do not rule out that reversal."
+            ]
+          ],
+          "check": "The largest possible shift in any gap is $0.04$. The first lead is $0.03$, leaving room for a reversal by $0.01$. The second lead is $0.12$, safely beyond that shift."
+        }
       },
       {
         "id": "capacity",
@@ -6504,7 +7204,27 @@
         "answers": [
           "11"
         ],
-        "solution": "Positive labels must form one contiguous run. There are $4+3+2+1=10$ nonempty runs of lengths one through four, plus the all-negative labeling."
+        "solution": "Positive labels must form one contiguous run. There are $4+3+2+1=10$ nonempty runs of lengths one through four, plus the all-negative labeling.",
+        "tutorial": {
+          "primer": "A binary classifier assigns either zero or one to each point. A hypothesis class contains every rule you are willing to consider. To test its capacity, fix the input locations and let someone else choose the labels. Can you choose a rule in your class that matches every label? You may pick a different rule for each proposed labeling. VC abbreviates the names Vapnik and Chervonenkis.",
+          "insight": "A lower bound on VC dimension needs one set of locations on which all patterns work. For an upper bound, show that on every larger set there is at least one pattern no rule in the class can produce. A set that can be shattered passes that property to any subset, since any labeling of the subset can be extended to the full set. Ruling out a single size therefore rules out all larger sizes too.",
+          "prompt": "Change the class to rightward thresholds. A rule chooses a real number $t$ and labels $x$ positive exactly when $x\\ge t$. How many patterns can it produce on $2,5,8$? What is its VC dimension?",
+          "steps": [
+            [
+              "Sweep the threshold from below 2 to above 8.",
+              "The possible patterns, read from left to right, are $111,011,001,000$. Each crossed point turns negative and stays negative."
+            ],
+            [
+              "Test one location on its own.",
+              "Putting the threshold at that point makes it positive. Moving the threshold above it makes it negative. One point can be shattered."
+            ],
+            [
+              "Consider any two locations $a<b$.",
+              "If $a$ is positive, then $b$ must also be positive. The pattern $10$ is impossible on every such pair, so the dimension is one."
+            ]
+          ],
+          "check": "On three points, the number of positive labels completely fixes a threshold pattern. Counts zero through three give the four patterns above. Allowing an interval with a movable right edge would also permit $100$, showing why the class restriction matters."
+        }
       },
       {
         "id": "margin",
@@ -6525,7 +7245,27 @@
         "answers": [
           "2"
         ],
-        "solution": "The score is $3-8-5=-10$. Multiply by label $-1$ and divide by $\\sqrt{9+16}=5$ to obtain $2$."
+        "solution": "The score is $3-8-5=-10$. Multiply by label $-1$ and divide by $\\sqrt{9+16}=5$ to obtain $2$.",
+        "tutorial": {
+          "primer": "The set of inputs where a linear score is zero forms a decision boundary. In two dimensions it is a line. In more dimensions the corresponding flat boundary is called a hyperplane. Its normal vector points perpendicular to it. Moving one unit in the direction $w/\\|w\\|$ changes the score by $\\|w\\|$, the length of $w$. Here the label is $-1$ or $+1$ so multiplying the score by the label rewards being on the right side.",
+          "insight": "The closest boundary point is reached by moving along the normal. Any motion parallel to the boundary consumes distance without changing the score. That is why a raw score becomes distance only after division by the normal’s length. For a correctly classified point, an input change of length strictly less than the margin cannot reach the boundary. Equality can produce a tie.",
+          "prompt": "A classifier gives score $3x_1+4x_2-7$. A positive example is at $(2,2)$. A sensor may change its position by at most $1.3$ in Euclidean distance. Can the change reach the negative side?",
+          "steps": [
+            [
+              "Calculate the current score and the length of the normal.",
+              "The score is $6+8-7=7$ and the normal $(3,4)$ has length five. The point is on the positive side."
+            ],
+            [
+              "Find the most damaging unit direction.",
+              "The direction $(-3/5,-4/5)$ drops the score by five per unit. Any other direction spends some movement sideways or toward larger scores."
+            ],
+            [
+              "Compare the needed and available distances.",
+              "Reaching the boundary requires $7/5=1.4$. Even the worst allowed change leaves a score of $7-5(1.3)=0.5$."
+            ]
+          ],
+          "check": "Move exactly $1.4$ in that direction. The result is $(1.16,0.88)$, whose score is $3.48+3.52-7=0$. Multiplying all score coefficients by two leaves this point on the same line."
+        }
       },
       {
         "id": "selection",
@@ -6546,7 +7286,27 @@
         "answers": [
           "125"
         ],
-        "solution": "Each outer split requires $4\\times6=24$ inner fits and one refit. Five outer iterations give $5\\times25=125$ fits."
+        "solution": "Each outer split requires $4\\times6=24$ inner fits and one refit. Five outer iterations give $5\\times25=125$ fits.",
+        "tutorial": {
+          "primer": "A validation score measures a particular fitted model on examples kept away from fitting. If you inspect many such scores and keep the best, a favorable accident can influence your choice. Selection bias is the systematic advantage that this reuse can give the reported winner. An outer test fold must stay outside the entire sequence of choices, including how to clean or scale features.",
+          "insight": "Treat training as a procedure that accepts a collection of records and returns one fitted rule. Within each outer training set, repeat every inner comparison from scratch. Freeze the winning settings, learn the parameters again using that whole outer training set, and predict the outer cases once. Combining these predictions measures the procedure at that training size. It does not identify a universally best setting.",
+          "prompt": "Two outer folds each contain twenty cases. On the first split the inner errors for settings A and B are 3 and 5. On the second they are 6 and 4. After refitting, the outer error counts for A and B are respectively $(5,2)$ on split one and $(3,4)$ on split two. Which estimate can you report?",
+          "steps": [
+            [
+              "Choose a setting on each split before reading the outer results.",
+              "The inner counts favor A on the first split and B on the second. Different winners are allowed because the selection procedure stays fixed."
+            ],
+            [
+              "Read only the scores of the chosen fits.",
+              "Use the five errors of A and the four of B. The held-out estimate is $9/40=0.225$."
+            ],
+            [
+              "Compare with the tempting alternative.",
+              "Choosing the lower outer count each time gives $(2+3)/40=0.125$. That choice uses the very outcomes it claims to predict."
+            ]
+          ],
+          "check": "Imagine hiding all results from the two rejected fits. The procedure can still report $15+16=31$ correct cases out of forty. The smaller error estimate cannot be reconstructed this way."
+        }
       },
       {
         "id": "shift",
@@ -6568,7 +7328,27 @@
           "0.4",
           "2/5"
         ],
-        "solution": "The source weights become $0.25/0.8$ and $0.75/0.2$. Multiplying through gives $0.25\\times0.1+0.75\\times0.5=0.4$."
+        "solution": "The source weights become $0.25/0.8$ and $0.75/0.2$. Multiplying through gives $0.25\\times0.1+0.75\\times0.5=0.4$.",
+        "tutorial": {
+          "primer": "Call the distribution supplying labeled records the source. Call the distribution you want to serve the target. A covariate is an input feature. For discrete inputs, support means the set of inputs with positive probability. If the target includes a kind of input the source never produces, there is no source label from which to estimate its usual loss directly.",
+          "insight": "For a fixed rule, first average losses within each input group. Under pure covariate shift these conditional averages stay the same. Only the frequency of each group changes. Multiplying its old frequency by the ratio of new to old frequency replaces one by the other. The identity concerns a population average. In a finite sample a rare case with a large ratio can dominate the estimate.",
+          "prompt": "A source assigns probabilities $(1/2,1/4,1/4)$ to three regions. The target uses $(1/4,1/4,1/2)$. A fixed rule has conditional losses $0.2,0.6,0.4$. A second analyst says the rule must improve because the first region gets less weight. Assess the claim.",
+          "steps": [
+            [
+              "Compute the three target-to-source ratios.",
+              "They are $1/2$, 1 and 2. A record from the third region now counts four times as much as one from the first."
+            ],
+            [
+              "Calculate the original and new average losses.",
+              "The source gives $0.10+0.15+0.10=0.35$. Reweight those contributions to get $0.05+0.15+0.20=0.40$. The rule gets worse."
+            ],
+            [
+              "Identify the assumption behind that conclusion.",
+              "Each region must keep its conditional loss for this rule. If the target changes the labels within a region, changing only the frequencies can miss the effect."
+            ]
+          ],
+          "check": "One quarter of the total mass moved from a region with loss $0.2$ to one with loss $0.4$. The increase is $(0.4-0.2)/4=0.05$, exactly the gap above."
+        }
       }
     ]
   },
@@ -7210,7 +7990,27 @@
         "answers": [
           "2"
         ],
-        "solution": "The intersection of A and B is $\\{2,5,9,12\\}$. Removing documents containing C leaves $2,9$."
+        "solution": "The intersection of A and B is $\\{2,5,9,12\\}$. Removing documents containing C leaves $2,9$.",
+        "tutorial": {
+          "primer": "A document is one searchable item and a query states what to find. A term is an item the search system looks up, such as a word. Give every document a unique number. A posting records that a term occurs in a particular document. For simple presence tests, record its number just once even if the word repeats. A Boolean query combines yes-or-no tests. AND requires both tests and OR requires at least one.",
+          "insight": "Imagine a bookmark on each sorted list of postings. Every number before a bookmark has already been accepted or ruled out. For AND, a smaller current number is safe to discard because the other list can only stay at its current number or grow. For OR, save that smaller number before advancing. Once one list is exhausted, the remaining work depends on which question you asked.",
+          "prompt": "A query requests documents containing either rain or snow, but not both. The rain postings are $[2,3,7,10]$ and the snow postings are $[1,3,5,7,8]$. Produce the sorted result using just two moving bookmarks.",
+          "steps": [
+            [
+              "Keep 1, then 2.",
+              "Snow’s first number 1 cannot appear in the rain list starting at 2. Once snow reaches 3, rain’s 2 cannot match it either."
+            ],
+            [
+              "Drop the shared 3, keep 5, then drop the shared 7.",
+              "On each tie advance both bookmarks. The document failed the exactly-one rule. Between those ties only snow contains 5."
+            ],
+            [
+              "Keep 8 and append the remaining 10.",
+              "Eight precedes the last rain document. After snow runs out, every remaining rain document is unmatched. The result is $[1,2,5,8,10]$."
+            ]
+          ],
+          "check": "The two lists have nine entries in total. The shared documents 3 and 7 each contributed two entries and neither belongs in the result. Removing four entries leaves exactly five."
+        }
       },
       {
         "id": "phrase",
@@ -7231,7 +8031,27 @@
         "answers": [
           "3"
         ],
-        "solution": "A occurs at $2,5,9,12$. The required following positions are $3,6,10,13$. Three occur in B's positional list."
+        "solution": "A occurs at $2,5,9,12$. The required following positions are $3,6,10,13$. Three occur in B's positional list.",
+        "tutorial": {
+          "primer": "A tokenizer breaks a document into the ordered items used by the search system. Number their positions before dropping any common words. A positional posting stores the locations of one term inside one document. Gaps are differences between neighboring positions in that term’s list. Smaller numbers can use less space when the storage format uses fewer bits for smaller numbers.",
+          "insight": "A phrase match must align every term at its proper offset from one common start. For a three-term phrase, subtract zero from each first-term position, one from each second-term position and two from each third-term position. A start present in all three shifted lists is a match. If the first and third terms are identical, use the same list twice with different offsets. Overlapping matches can both be valid.",
+          "prompt": "A document indexes the word tap at positions encoded as first 1, then gaps 2, 2 and 3. The word hum occurs at positions 2, 4 and 7. Positions start at one. Find all exact occurrences of the phrase “tap hum tap”.",
+          "steps": [
+            [
+              "Rebuild the tap list by adding the gaps.",
+              "Starting at 1 gives $1,3,5,8$. The gaps describe moves from the most recent position, so the final move begins at 5."
+            ],
+            [
+              "Convert hum positions into possible starts.",
+              "The middle word comes one place after the start. Subtracting one gives $1,3,6$. Only 1 and 3 are also tap positions."
+            ],
+            [
+              "Test the last word two places after each start.",
+              "The required positions are 3 and 5, both taps. The phrase therefore occurs twice, starting at 1 and 3."
+            ]
+          ],
+          "check": "Read positions 1 through 5 aloud as “tap hum tap hum tap”. The matches share the tap at 3. A search that jumped beyond the end of the first match would miss the second."
+        }
       },
       {
         "id": "weights",
@@ -7252,7 +8072,27 @@
         "answers": [
           "12"
         ],
-        "solution": "The sublinear term factor is $1+\\log_2 8=4$. The inverse document frequency is $\\log_2(128/16)=3$. Their product is $12$."
+        "solution": "The sublinear term factor is $1+\\log_2 8=4$. The inverse document frequency is $\\log_2(128/16)=3$. Their product is $12$.",
+        "tutorial": {
+          "primer": "A repeated term can be important within one document and still provide little help in selecting among documents. A ranking orders documents by score, highest first. Keep two counts. The local count $f$ includes repeated occurrences. The collection count $d$ counts documents once each. Inverse document frequency, abbreviated IDF, uses the second count to give rarer terms more weight. A logarithm to base two counts doublings.",
+          "insight": "Decide how an absent term contributes before evaluating a formula. Give a missing term zero contribution, since $\\log_2 0$ is undefined. For a present term, doubling its count adds exactly one to $1+\\log_2 f$. This is sublinear growth because the extra weight per additional occurrence falls as the word repeats. The choice between raw and logarithmic counts can reverse a ranking.",
+          "prompt": "In a collection of 64 documents, term P occurs in 32 and term Q in 2. Document A contains only P from the query, repeated eight times. Document B contains only Q, once. Compare rankings using raw and logarithmic local counts, each multiplied by IDF.",
+          "steps": [
+            [
+              "Find the two collection weights.",
+              "For P the ratio is $64/32=2$, giving IDF 1. For Q it is $64/2=32$, giving IDF 5."
+            ],
+            [
+              "Use the raw count for each present term.",
+              "A scores $8(1)=8$ and B scores $1(5)=5$. A wins. The absent term in each document contributes zero."
+            ],
+            [
+              "Replace the local counts by logarithmic factors.",
+              "A now scores $(1+3)1=4$. B scores $(1+0)5=5$. The single occurrence of the rarer term puts B ahead."
+            ]
+          ],
+          "check": "Find the count where A would tie under the second rule. Solving $1+\\log_2 f=5$ gives $f=16$. Doubling eight to sixteen supplies exactly the missing point."
+        }
       },
       {
         "id": "cosine",
@@ -7274,7 +8114,27 @@
           "0.96",
           "24/25"
         ],
-        "solution": "The dot product is $3\\times4+4\\times3=24$. Both norms equal five, giving $24/25=0.96$."
+        "solution": "The dot product is $3\\times4+4\\times3=24$. Both norms equal five, giving $24/25=0.96$.",
+        "tutorial": {
+          "primer": "Choose one ordering of the query terms and use a coordinate for each. A query vector and a document vector must place the same term at the same coordinate. The dot product rewards large aligned values. The Euclidean norm $\\|d\\|$ is the square root of the sum of squared coordinates. It measures the vector’s length, which can increase just because a document repeats itself.",
+          "insight": "Divide each nonzero vector by its own length. The resulting vectors have unit length, and their dot product is the cosine of their angle. In nonnegative term coordinates the score lies between zero and one. A perfect score means the proportions agree even when the totals differ. Terms absent from the query can still reduce the score by enlarging the document norm. For a zero vector, choose and state a separate policy.",
+          "prompt": "Use the query $q=(1,1,0)$. Document A has weights $(2,2,4)$ and B has $(1,2,0)$. Which wins by dot product? Which wins by cosine? Check whether removing A’s third term would change the result.",
+          "steps": [
+            [
+              "Compare the dot products, 4 and 3.",
+              "Only the first two coordinates contribute because the query has zero in the third. The raw comparison favors A."
+            ],
+            [
+              "Compare squared cosine scores.",
+              "The scores are nonnegative, so squaring keeps their order. A gives $4^2/(2\\cdot24)=1/3$. B gives $3^2/(2\\cdot5)=9/10$. B wins after normalization."
+            ],
+            [
+              "Set A’s last coordinate to zero.",
+              "Its dot product remains four but its squared length falls to eight. The squared cosine becomes $16/(2\\cdot8)=1$. A now wins."
+            ]
+          ],
+          "check": "After the removal A is exactly twice the query, so the vectors must point in the same direction. B’s unequal first two entries prevent a tie."
+        }
       },
       {
         "id": "saturation",
@@ -7296,7 +8156,27 @@
           "4.5",
           "9/2"
         ],
-        "solution": "The length factor is $0.5+0.5\\times3=2$. The denominator becomes $4+2\\times2=8$, while the numerator is $36$, yielding $4.5$."
+        "solution": "The length factor is $0.5+0.5\\times3=2$. The denominator becomes $4+2\\times2=8$, while the numerator is $36$, yielding $4.5$.",
+        "tutorial": {
+          "primer": "BM25 ranks documents by adding contributions from query terms. For this lesson assume positive document lengths, positive mean length and positive term weight. A term’s contribution rises quickly at first and then approaches a ceiling. This leveling off is called saturation. Write $L/\\bar L$ for the document length relative to the collection mean. The bar denotes that mean.",
+          "insight": "Group the length-dependent part of the denominator into one number $D=k(1-b+bL/\\bar L)$. The share of the ceiling reached by frequency $f$ is $f/(f+D)$. Thus $D$ is the frequency giving half the ceiling if that frequency is attainable. Setting $b=0$ ignores length. With $b=1$, multiplying both document length and frequency by the same positive factor preserves the score.",
+          "prompt": "Take $k=2$, $b=1/2$ and term weight $I=4$. A document of mean length has the term twice. In a document three times as long, how many occurrences are needed to tie it? What is the gain from one more occurrence there?",
+          "steps": [
+            [
+              "Find the ceiling and the first document’s level.",
+              "The ceiling is $4(2+1)=12$. At mean length the adjustment is $D=2$. Two occurrences therefore give half the ceiling, or 6."
+            ],
+            [
+              "Match that fraction of the ceiling in the longer document.",
+              "The new adjustment is $D=2(1/2+3/2)=4$. Reaching half requires four occurrences. The extra length doubles the needed count under this particular choice of $b$."
+            ],
+            [
+              "Raise the longer document’s count from four to five while keeping its length fixed.",
+              "The new score is $12(5/9)=20/3$. The gain above six is $2/3$."
+            ]
+          ],
+          "check": "At a count of three the longer document scores $36/7$. Its fourth occurrence adds $6/7$, more than the fifth adds. This agrees with diminishing gains at fixed length."
+        }
       },
       {
         "id": "average-precision",
@@ -7318,7 +8198,27 @@
           "0.4",
           "2/5"
         ],
-        "solution": "Relevant-rank precisions are $1/2,2/4,3/5$. Their sum is $1.6$, which divided by four gives $0.4$."
+        "solution": "Relevant-rank precisions are $1/2,2/4,3/5$. Their sum is $1.6$, which divided by four gives $0.4$.",
+        "tutorial": {
+          "primer": "A ranking puts retrieved documents in order, best first. Rank one is the first result. A relevance judgment says whether a document satisfies this particular query. Assume each document appears at most once and at least one document is known to be relevant. Treat each rank as a possible stopping point. Precision there asks what share of the results seen so far was useful.",
+          "insight": "Average precision gives each known relevant document one contribution. If retrieved, it contributes the precision when it appears. If missed, it contributes zero. Moving a relevant document up one place past an irrelevant neighbor changes just one contributing fraction. Every later prefix still contains the same number of relevant documents. This makes an adjacent swap easy to evaluate without recomputing the entire ranking.",
+          "prompt": "There are three relevant documents. They currently appear at ranks 2, 5 and 6. You may move either the first hit or the second hit up one place. Which swap produces the larger gain in average precision?",
+          "steps": [
+            [
+              "Move the first hit from rank 2 to rank 1.",
+              "Its precision rises from $1/2$ to 1. The other hit ranks keep their counts. Divide the increase by three to get an average precision gain of $1/6$."
+            ],
+            [
+              "Instead move the second hit from rank 5 to rank 4.",
+              "There are now two relevant documents in four places at that hit. Its precision rises by $2/4-2/5=1/10$, worth $1/30$ after averaging."
+            ],
+            [
+              "Compare the two gains.",
+              "The first move is worth five times as much. Each swap passes one irrelevant neighbor, but the earlier change affects a shorter prefix."
+            ]
+          ],
+          "check": "Recompute from the full rankings. The original score is $7/15$. The two alternatives give $19/30$ and $1/2$. Subtracting the original score reproduces the two gains."
+        }
       },
       {
         "id": "evaluation",
@@ -7340,7 +8240,27 @@
           "0",
           "0.0"
         ],
-        "solution": "A's reciprocal ranks sum to $1+1/4+1/2=1.75$. B's sum to $3/2+1/4=1.75$. Both averages equal $1.75/4$, so the difference is zero."
+        "solution": "A's reciprocal ranks sum to $1+1/4+1/2=1.75$. B's sum to $3/2+1/4=1.75$. Both averages equal $1.75/4$, so the difference is zero.",
+        "tutorial": {
+          "primer": "In a lookup task the reader may stop at the first useful answer. Reciprocal rank gives full credit for a hit at rank one, half for rank two and a third for rank three. A query with no hit earns zero. Mean reciprocal rank, often written MRR, gives each query one vote when averaging. It is suitable when the first success matters more than the number of later successes.",
+          "insight": "Keep the same queries and the same cutoff for both systems. A paired difference subtracts the old value from the new one on each query before combining them. This reveals where the gains come from. Restricting the average to queries where each system succeeds changes which users count. A system that gives no answer on the hardest cases can then appear better than a more useful competitor.",
+          "prompt": "Three queries have first relevant ranks 1, 2 and 4 under system A. System B reaches rank 1 on the first two and misses the third. A reviewer drops B’s miss. By how much does that exaggerate B’s gain?",
+          "steps": [
+            [
+              "Use zero on B’s missing query.",
+              "The paired changes are $0$, $1-1/2$ and $0-1/4$. The sum is $1/4$, so B’s actual gain is $1/12$."
+            ],
+            [
+              "Reproduce the reviewer’s separate averages.",
+              "A has $(1+1/2+1/4)/3=7/12$. B’s two retained successes average to one. The reported gain becomes $5/12$."
+            ],
+            [
+              "Quantify the exaggeration.",
+              "Subtracting the actual gain gives $4/12=1/3$. The missing response erased the only query where B was worse."
+            ]
+          ],
+          "check": "B earns two points across all three queries. Replacing the correct $2/3$ by 1 adds a third to B’s mean while A’s mean stays fixed. This yields the same distortion without a paired calculation."
+        }
       }
     ]
   },

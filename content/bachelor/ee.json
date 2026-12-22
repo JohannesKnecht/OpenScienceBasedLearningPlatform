@@ -1105,7 +1105,31 @@
         "answers": [
           "18"
         ],
-        "solution": "Squaring the doubled pulse gives $36$, while doubling the original output gives $18$. The difference $18$ disproves linearity despite a fixed delay."
+        "solution": "Squaring the doubled pulse gives $36$, while doubling the original output gives $18$. The difference $18$ disproves linearity despite a fixed delay.",
+        "tutorial": {
+          "primer": "A signal records a value as time passes. A sample is one recorded value. Write $x[n]$ for the sample at integer index $n$. A system $T$ turns the input sequence $x$ into an output $T(x)$. A scalar is one number used to scale every sample. For a delay of $d$ samples, the value arriving now is the earlier value $x[n-d]$. A unit pulse is 1 at one chosen index and 0 elsewhere.",
+          "insight": "Try two experiments on paper. First mix inputs before the system and compare with mixing the outputs afterwards. Then slide the whole input along the clock and see whether the output just slides with it. One failed comparison disproves a property. A proof must work for every allowed signal and shift. Testing zero alone can expose a fixed offset but cannot establish linearity.",
+          "prompt": "A sensor reports the change between two readings, $T(x)[n]=x[n]-x[n-1]$. A programmer replaces the previous reading by a fixed reference taken at index zero, giving $R(x)[n]=x[n]-x[0]$. Which properties survive? Assume sequences are defined at all integer indices.",
+          "steps": [
+            [
+              "Apply $T$ to a mixture $v=ax+by$.",
+              "Subtracting the two successive values gives $a(x[n]-x[n-1])$ plus $b(y[n]-y[n-1])$. That is the same mixture of the two separate outputs."
+            ],
+            [
+              "Repeat with $v[0]=ax[0]+by[0]$.",
+              "The reference also scales and adds with the input. Subtracting it gives $aR(x)[n]+bR(y)[n]$. Both devices are linear."
+            ],
+            [
+              "Delay the input by $d$ samples.",
+              "The first device now returns $x[n-d]-x[n-d-1]$. This equals its old output at $n-d$ for every $d$. It is time invariant."
+            ],
+            [
+              "Compare the two references in $R$.",
+              "Delaying the input makes the reference $x[-d]$. Delaying the old output retains $x[0]$. They can differ, so the change loses time invariance."
+            ]
+          ],
+          "check": "Use a unit pulse at zero. At index zero the original $R$ output is $1-1=0$. Move the pulse to index one. There $R$ gives $1-0=1$, while a shifted copy of the old output would give 0. The moving difference $T$ gives 1 at either pulse position."
+        }
       },
       {
         "id": "continuous",
@@ -1127,7 +1151,31 @@
           "4.5",
           "9/2"
         ],
-        "solution": "Only $1.5\\,\\mathrm{s}$ of the window contains the high level. Integration gives $12(1.5)/4=4.5\\,\\mathrm{V}$, below the eventual $12\\,\\mathrm{V}$."
+        "solution": "Only $1.5\\,\\mathrm{s}$ of the window contains the high level. Integration gives $12(1.5)/4=4.5\\,\\mathrm{V}$, below the eventual $12\\,\\mathrm{V}$.",
+        "tutorial": {
+          "primer": "In continuous time $x(t)$ is defined between clock ticks too. A system is causal if only present and past inputs matter. Starting from rest means no stored response is present before the input arrives. For a voltage signal measured in volts (V), a plot against seconds has area in volt-seconds. Shrink the width of a test pulse while keeping its area at one. The ideal output as the width approaches zero is the impulse response $h$. A unit step instead switches from 0 to 1 and stays there.",
+          "insight": "At time $t$, an input strip of width $du$ from $u$ seconds ago contributes approximately $x(t-u)h(u)\\,du$. Adding all strips gives the convolution integral. First find where both factors are nonzero. When the input lasts only a short time, the overlap can grow, remain constant for a while, then shrink. A point at an endpoint adds no area.",
+          "prompt": "A sensor averages the most recent three seconds. Its input is 6 V from time 1 s to time 3 s and zero elsewhere. When does its output reach its maximum? What is the reading at 5 s?",
+          "steps": [
+            [
+              "At time $t$ use the window $[t-3,t]$.",
+              "Every second gets weight $1/3$. If the window contains $w$ seconds of pulse, the output in volts is $6w/3=2w$."
+            ],
+            [
+              "Find when the window covers the entire pulse.",
+              "Its right end must reach 3, while its left end must stay at or before 1. Thus $t\\ge3$ and $t-3\\le1$. Both hold from 3 s through 4 s."
+            ],
+            [
+              "Use the largest possible overlap of 2 s.",
+              "The input itself lasts only two seconds. The highest output is therefore $2(2)=4$ V throughout that interval."
+            ],
+            [
+              "At 5 s intersect $[2,5]$ with $[1,3]$.",
+              "Only $[2,3]$ contributes. One second at the high level gives $2$ V. The reading reaches zero at 6 s."
+            ]
+          ],
+          "check": "The rising and falling sections are triangles, each two seconds wide and four volts high. Together they contribute $8$ volt-seconds. The one-second flat top adds $4$. The total equals the input area $6(2)=12$ volt-seconds, as a unit-area averaging response requires."
+        }
       },
       {
         "id": "series",
@@ -1148,7 +1196,27 @@
         "answers": [
           "7"
         ],
-        "solution": "Orthogonality gives a mean square voltage of $4+8+2=14\\,\\mathrm{V}^2$. Divide by $2\\,\\Omega$ to obtain $7\\,\\mathrm{W}$."
+        "solution": "Orthogonality gives a mean square voltage of $4+8+2=14\\,\\mathrm{V}^2$. Divide by $2\\,\\Omega$ to obtain $7\\,\\mathrm{W}$.",
+        "tutorial": {
+          "primer": "A periodic signal repeats after a time $P$. One complete rise and fall of a sine wave is an oscillation. The fundamental frequency is $1/P$ cycles per second for the shortest positive period. Harmonics are whole-number multiples of it. Amplitude means peak height above the centre of an oscillation. The mean is the constant part. A mean square averages the squared values, and its square root is the root mean square, abbreviated RMS. A resistor turns electrical energy into heat. Divide mean square voltage by its resistance in ohms to get average heating power in watts.",
+          "insight": "Square the sum before averaging. A constant times a sine averages to zero over a full period. Distinct harmonic frequencies also give zero average products, a property called orthogonality. At the same frequency, two copies can reinforce or cancel. Combine them first. In a resistor of resistance $R$, the mean of $v^2/R$ is the heating power.",
+          "prompt": "Two sources contribute $3\\cos t$ and $2\\cos(t+\\pi)$ volts. A third adds $2\\sin(2t)$ volts. A meter also sees a steady 1 V. What steady voltage of positive sign would produce the same heating in a resistor?",
+          "steps": [
+            [
+              "Combine the two terms at the first frequency.",
+              "Adding $\\pi$ radians reverses a cosine. The two sources together give $(3-2)\\cos t=\\cos t$."
+            ],
+            [
+              "Average the square over $2\\pi$ seconds.",
+              "The two remaining sinusoids have different frequencies. Their mean squares are $1/2$ and $4/2$. The steady term contributes $1^2$. The sum is $7/2$ square volts."
+            ],
+            [
+              "Match the heating with a constant voltage.",
+              "The same resistance divides both mean squares. The required positive voltage is $\\sqrt{7/2}\\approx1.87$ V."
+            ]
+          ],
+          "check": "Keep the original two cosine terms separate. Their squares average to $9/2+4/2$. The cross term is $-12\\cos^2t$, averaging to $-6$. That leaves $1/2$ square volt from this pair, exactly the contribution of the combined cosine."
+        }
       },
       {
         "id": "spectrum",
@@ -1169,7 +1237,27 @@
         "answers": [
           "-720"
         ],
-        "solution": "The delay spans $500(0.004)=2$ cycles. Each contributes $-360^\\circ$. Wrapping to zero would hide the delay."
+        "solution": "The delay spans $500(0.004)=2$ cycles. Each contributes $-360^\\circ$. Wrapping to zero would hide the delay.",
+        "tutorial": {
+          "primer": "One hertz (Hz) means one cycle per second. A millisecond (ms) is one thousandth of a second. A frequency component has a size and an angle, called magnitude and phase. A complex number records both. Engineers write $j$ for the square root of $-1$. The factor $e^{j\\theta}=\\cos\\theta+j\\sin\\theta$ rotates a number by $\\theta$ radians and preserves its magnitude. One revolution is $2\\pi$ radians or $360^\\circ$.",
+          "insight": "The Fourier transform compares a waveform with a rotating reference at each frequency. For a delayed input, put $u=t-d$ so the reference becomes a product of the original rotation and the fixed delay factor. Each extra cycle of delay subtracts one full turn. A wrapped phase display drops whole turns. Unwrapped phase keeps track of them. A single measured angle therefore seldom fixes the delay.",
+          "prompt": "A recorder adds a pure delay less than 10 ms and no gain change. Its phase display reads $-90^\\circ$ at 100 Hz and $+90^\\circ$ at 300 Hz. Can both readings be right? Find the delay and predict the display at 200 Hz, using angles in $(-180^\\circ,180^\\circ]$.",
+          "steps": [
+            [
+              "Convert the first reading to a fraction of a turn.",
+              "A loss of $90^\\circ$ is a quarter cycle. A 100 Hz cycle takes $1/100$ s, or 10 ms. The delay must be 2.5 ms because the given upper bound excludes further complete turns."
+            ],
+            [
+              "Count cycles at 300 Hz.",
+              "The delay now occupies $300(0.0025)=0.75$ cycles. Its continuous phase shift is $-270^\\circ$. Adding $360^\\circ$ gives the displayed $+90^\\circ$. Both readings agree."
+            ],
+            [
+              "Double the first frequency to 200 Hz.",
+              "The delay occupies half a cycle. The true shift is $-180^\\circ$, represented by $+180^\\circ$ in this display range."
+            ]
+          ],
+          "check": "At 100 Hz the rotating factor is $-j$. Doubling frequency squares this factor to $-1$, a half turn. Tripling cubes it to $+j$, a positive quarter turn on the display. Each has magnitude one."
+        }
       },
       {
         "id": "laplace",
@@ -1190,7 +1278,31 @@
         "answers": [
           "9/7"
         ],
-        "solution": "At $s=2$, $(2+5)Y=10/2+4=9$. Hence $Y(2)=9/7$, including the initial response."
+        "solution": "At $s=2$, $(2+5)Y=10/2+4=9$. Hence $Y(2)=9/7$, including the initial response.",
+        "tutorial": {
+          "primer": "A differential equation links a signal to its rate of change. Write $y'$ for that rate. The one-sided Laplace transform forms a weighted area $Y(s)=\\int_{0^-}^{\\infty}y(t)e^{-st}\\,dt$ where it converges. The lower limit means just before switching. With real positive $s$ later times get less weight. A pole is a value of $s$ where an uncancelled denominator vanishes.",
+          "insight": "Integrating the derivative against the exponential gives a boundary term $-y(0^-)$ and the weighted area $sY(s)$, provided the far boundary vanishes. The first term remembers stored energy. For a single first-order mode, a pole at $-a$ with $a>0$ corresponds to decay like $e^{-at}$. Keep the response from stored energy separate from the response driven by the new input.",
+          "prompt": "A circuit obeys $y'+4y=8x$ and starts at $y(0^-)=5$. At zero the input becomes a constant 3. Find the entire output for $t\\ge0$. Would using the transfer function alone give the right starting value?",
+          "steps": [
+            [
+              "Transform the equation using $X(s)=3/s$.",
+              "The rate contributes $sY-5$. Rearranging gives $(s+4)Y=24/s+5$. The added five is the initial reading."
+            ],
+            [
+              "Separate the two sources.",
+              "Write $Y=24/[s(s+4)]+5/(s+4)$. Only the first term comes from multiplying the input by the zero-state transfer function."
+            ],
+            [
+              "Split the driven term into simple fractions.",
+              "The difference $6/s-6/(s+4)$ has numerator $6(s+4)-6s=24$ over the required denominator. Adding the stored response leaves $Y=6/s-1/(s+4)$."
+            ],
+            [
+              "Read back the time functions.",
+              "A constant 6 transforms to $6/s$. Integrating $e^{-4t}e^{-st}$ gives $1/(s+4)$. Thus $y(t)=6-e^{-4t}$. The driven term alone would start at zero."
+            ]
+          ],
+          "check": "The answer starts at $6-1=5$. Its derivative is $4e^{-4t}$. Substituting into the original equation gives $4e^{-4t}+4(6-e^{-4t})=24$, the required input term at every positive time."
+        }
       }
     ]
   },
@@ -1328,7 +1440,27 @@
         "answers": [
           "17"
         ],
-        "solution": "The first positive replica begins at $f_s-7\\,\\mathrm{kHz}$. Its lower edge must be at least $10\\,\\mathrm{kHz}$, requiring $f_s\\ge17\\,\\mathrm{kHz}$."
+        "solution": "The first positive replica begins at $f_s-7\\,\\mathrm{kHz}$. Its lower edge must be at least $10\\,\\mathrm{kHz}$, requiring $f_s\\ge17\\,\\mathrm{kHz}$.",
+        "tutorial": {
+          "primer": "An analog signal has a value at every time. Uniform sampling keeps it only at $t=nT$ for integer $n$. The sampling rate $f_s=1/T$ counts samples per second. One kilohertz (kHz) means 1000 Hz. A baseband signal includes frequencies near zero. If its spectrum vanishes outside $[-B,B]$, call it band-limited to $B$ hertz. The two sides of the spectrum represent opposite directions of rotation.",
+          "insight": "At the sample instants, adding $f_s$ to a frequency adds $n$ complete turns to its phase. Every sampled value stays the same. This ambiguity is called aliasing. A real cosine also gives identical values for opposite frequencies. To predict an alias, subtract whole multiples of $f_s$ until the result lies within half the sample rate of zero. For a cosine with zero initial phase, take the absolute value.",
+          "prompt": "A recorder samples at 12 kHz. A 5 kHz cosine and a 7 kHz cosine both start at their positive peaks and have unit amplitude. Can the samples distinguish them? What happens if a circuit subtracts one from the other before recording?",
+          "steps": [
+            [
+              "Express both frequencies in cycles per sample.",
+              "The phases at index $n$ are $2\\pi(5/12)n$ and $2\\pi(7/12)n$. Their sum is exactly $2\\pi n$."
+            ],
+            [
+              "Remove a full turn per sample from the second phase.",
+              "The remaining phase is $-2\\pi(5/12)n$. Cosine gives equal values at opposite angles, so the two sample sequences agree at every index."
+            ],
+            [
+              "Subtract their sampled values.",
+              "Every difference is zero. In continuous time the difference signal contains two distinct tones. Its highest frequency exceeds half the sample rate, so uniqueness was never guaranteed."
+            ]
+          ],
+          "check": "Halfway between the first two samples the cosine angles are $75^\\circ$ and $105^\\circ$. The values are about $+0.259$ and $-0.259$. Their difference is about $0.518$ despite the all-zero recording."
+        }
       },
       {
         "id": "prefilter",
@@ -1349,7 +1481,27 @@
         "answers": [
           "8"
         ],
-        "solution": "The first alias interval starts at $30-11=19\\,\\mathrm{kHz}$. The filter can transition from $11$ to $19\\,\\mathrm{kHz}$, spanning $8\\,\\mathrm{kHz}$."
+        "solution": "The first alias interval starts at $30-11=19\\,\\mathrm{kHz}$. The filter can transition from $11$ to $19\\,\\mathrm{kHz}$, spanning $8\\,\\mathrm{kHz}$.",
+        "tutorial": {
+          "primer": "An analog filter changes a signal before samples are taken. Its gain at one frequency is output amplitude divided by input amplitude. Unit gain leaves that amplitude unchanged. Voltages can be given in millivolts (mV), with 1000 mV per volt. Its passband is the frequency range to preserve. Its stopband is the range where unwanted signals must be reduced. Between these lies the transition band. Attenuation describes that reduction. If an unwanted tone falls into the useful range after sampling, a digital filter sees it as part of the desired signal.",
+          "insight": "Draw the retained interval from $-B$ to $B$. Slide it right by the sample rate. Every input in the shifted interval $[f_s-B,f_s+B]$ can appear inside the retained band. Repeat at higher multiples of $f_s$. The available transition width assumes a digital filter really does discard the unwanted frequencies outside the retained band.",
+          "prompt": "A device samples at 20 kHz and retains 0 to 6 kHz. Two unwanted cosines have frequencies 13 and 17 kHz. The latter has a peak of 80 mV. Which one can spoil the retained band? What fraction of its amplitude may the analog filter pass if its recorded peak must be at most 2 mV? Assume unit gain in the retained digital band.",
+          "steps": [
+            [
+              "Find the first interval that folds into the retained frequencies.",
+              "The nearest shifted copy extends from $20-6=14$ to $20+6=26$ kHz. Only the 17 kHz tone lies inside it."
+            ],
+            [
+              "Locate both sampled tones.",
+              "The 13 kHz tone appears at $20-13=7$ kHz, where the digital filter rejects it. The 17 kHz tone appears at 3 kHz and passes through."
+            ],
+            [
+              "Bound the filter gain at 17 kHz.",
+              "Gain here is output peak divided by input peak. If it is $g$, the unwanted peak is $80g$ mV. Requiring $80g\\le2$ gives $g\\le1/40=0.025$."
+            ]
+          ],
+          "check": "Passing 2.5 percent of 80 mV leaves 2 mV. One part in twenty would leave 4 mV, twice the limit. Moving that weaker filter after sampling would also attenuate a desired 3 kHz tone."
+        }
       },
       {
         "id": "interpolation",
@@ -1366,11 +1518,31 @@
             "All nonzero integers."
           ]
         ],
-        "task": "An ideal sinc reconstruction uses samples $x[0]=3$ and $x[1]=5$ volts with every other sample zero. Enter the reconstructed voltage at $T/2$ in volts rounded to two decimal places.",
+        "task": "With sample interval $T$, add terms $x[n]\\operatorname{sinc}(t/T-n)$ using $\\operatorname{sinc}(v)=\\sin(\\pi v)/(\\pi v)$ for nonzero $v$. The weights are $x[0]=3$ and $x[1]=5$ volts with every other sample zero. Enter the reconstructed voltage at $T/2$ in volts rounded to two decimal places.",
         "answers": [
           "5.09"
         ],
-        "solution": "Both kernels contribute $2/\\pi$ because sinc is even. Summing gives $16/\\pi\\approx5.09\\,\\mathrm{V}$. Sinc interpolation can overshoot the largest sample."
+        "solution": "Both kernels contribute $2/\\pi$ because sinc is even. Summing gives $16/\\pi\\approx5.09\\,\\mathrm{V}$. Sinc interpolation can overshoot the largest sample.",
+        "tutorial": {
+          "primer": "Interpolation assigns values between sample times. A synthesis device, or synthesizer, adds the contributions of samples to build a waveform. A reconstruction kernel is the shape contributed by one unit sample. The ideal low-pass choice keeps frequencies within half the sample rate and gives a sinc shape in time. For $u=0$ the expression $\\sin(\\pi u)/(\\pi u)$ has the form zero over zero. Its nearby values approach one, so define its centre to be one. Each hump between two neighbouring zeros of sinc is a lobe. Some lobes lie below zero.",
+          "insight": "At $t=mT$, a sample at index $n$ has argument $m-n$. This is zero only for $m=n$. At every other integer the sine vanishes. Between samples the contributions overlap, sometimes with opposite signs. You can apply this synthesis rule to a finite list padded by zeros. That constructed waveform need not have an empty frequency gap below half the sample rate.",
+          "prompt": "An ideal sinc synthesizer receives 2 V at index 0 and 6 V at index 2. All other samples are zero. Predict the output halfway between indices 0 and 1. Why does the sample farther away matter?",
+          "steps": [
+            [
+              "Use $t/T=1/2$ and subtract the two indices.",
+              "The arguments are $1/2$ for the nearer sample and $-3/2$ for the other. The index difference is measured in sample intervals."
+            ],
+            [
+              "Evaluate the two sinc values.",
+              "The nearer weight is $2/\\pi$. For the other, $\\sin(-3\\pi/2)=1$ and the denominator is negative. Its weight is $-2/(3\\pi)$."
+            ],
+            [
+              "Scale by the recorded voltages and add.",
+              "The terms are $4/\\pi$ V and $-4/\\pi$ V. They cancel exactly, leaving zero. Even the more distant sample affects this instant."
+            ]
+          ],
+          "check": "Test the original grid instead. At index 1 both arguments are nonzero integers and the reading is zero. At index 2 the arguments are 2 and 0, giving $2(0)+6(1)=6$ V. Treating every weight as positive would fail the between-sample cancellation."
+        }
       },
       {
         "id": "quantization",
@@ -1391,7 +1563,27 @@
         "answers": [
           "4/3"
         ],
-        "solution": "The error lies between $-2$ and $2\\,\\mathrm{mV}$. Averaging its square gives $4^2/12=4/3$ in squared millivolts."
+        "solution": "The error lies between $-2$ and $2\\,\\mathrm{mV}$. Averaging its square gives $4^2/12=4/3$ in squared millivolts.",
+        "tutorial": {
+          "primer": "A digitizer must store one of a finite set of numbers. Choosing the nearest permitted level is called quantization. The spacing between adjacent levels is a step. Overload occurs when the input extends beyond the usable range. Define error as stored value minus input. A uniform error model gives equal chances to equal-width parts of the error interval.",
+          "insight": "For a symmetric uniform error, the mean is zero, so variance, the average squared distance from the mean, equals mean square. To see the factor twelve, average $e^2$ from $-q/2$ to $q/2$. Integrating gives $[e^3/3]_{-q/2}^{q/2}=q^3/12$. Divide by the width $q$. Taking the square root gives the root mean square error. A small bound alone does not guarantee this distribution.",
+          "prompt": "A converter rounds to the nearest multiple of 10 mV. Four inputs in mV are 22, 32, 42 and 52. Find the mean error, the RMS error and the variance of these four errors, weighting the readings equally. Does averaging the four readings remove the error?",
+          "steps": [
+            [
+              "Round the inputs to 20, 30, 40 and 50 mV.",
+              "All four sit 2 mV above a level. The stored value minus the input is always $-2$ mV, inside the half-step limit of 5 mV."
+            ],
+            [
+              "Average the errors, then separately average their squares.",
+              "The mean is $-2$ mV. Every square is 4 in squared millivolts, so the RMS error is $\\sqrt4=2$ mV."
+            ],
+            [
+              "Subtract the mean error before finding variance.",
+              "Every difference is zero. The variance is zero even though the average reading is biased downward, meaning it stays systematically low. The identical errors cannot cancel."
+            ]
+          ],
+          "check": "The actual inputs average to 37 mV. The outputs average to 35 mV. The gap is still 2 mV. The uniform model would give an RMS error near $10/\\sqrt{12}=2.89$ mV, a poor description of these repeated offsets."
+        }
       },
       {
         "id": "jitter",
@@ -1412,7 +1604,27 @@
         "answers": [
           "-6"
         ],
-        "solution": "The time shift is $0.003\\,\\mu\\mathrm{s}$. Multiplying by the signed slope gives $-0.006\\,\\mathrm{V}=-6\\,\\mathrm{mV}$."
+        "solution": "The time shift is $0.003\\,\\mu\\mathrm{s}$. Multiplying by the signed slope gives $-0.006\\,\\mathrm{V}=-6\\,\\mathrm{mV}$.",
+        "tutorial": {
+          "primer": "Jitter is variation in when a sample is taken. One nanosecond (ns) is $10^{-9}$ seconds. Use $\\delta t$ for actual time minus intended time. Positive means late. The derivative $x'(t)$ is the slope of the waveform at the intended instant. Multiplying slope by a short time shift is the first-order estimate, the term proportional to that shift. At a smooth sine peak the slope is zero. The way the slope changes there describes the local curvature. The leading error then scales with the square of the time shift.",
+          "insight": "A timing specification can be turned around. If the slope magnitude never exceeds $M$, then over a short interval of length $|\\delta t|$ the change cannot exceed $M|\\delta t|$. This bound uses the steepest slope anywhere in the interval. The local estimate uses just the slope at the intended sample and can be much smaller.",
+          "prompt": "A sine has peak 2 V and frequency 50 kHz. For any phase the timing contribution to the error must stay at or below 1 mV. Find a sufficient limit on the absolute timing slip. Would 2 ns be safe?",
+          "steps": [
+            [
+              "Convert frequency to cycles per second.",
+              "There are 50 000 cycles each second. Each spans $2\\pi$ radians, so the steepest slope magnitude is $2\\pi(50\\,000)(2)$ V per second."
+            ],
+            [
+              "Express the slope in millivolts per nanosecond.",
+              "The slope is about $628\\,319$ V/s. One nanosecond is $10^{-9}$ s and one volt is 1000 mV, giving about $0.6283$ mV per nanosecond."
+            ],
+            [
+              "Divide the allowed error by the maximum slope.",
+              "The safe bound is $1/(0.2\\pi)$ ns, about 1.59155 ns. A specification of 1.59 ns stays within it. A 2 ns slip needs a closer check."
+            ]
+          ],
+          "check": "Start at a rising zero crossing and take the sample 2 ns late. The exact error in volts is $2\\sin(2\\pi\\cdot50\\,000\\cdot2\\cdot10^{-9})$, about 1.257 mV. This concrete phase fails the limit, confirming that 2 ns is unsafe."
+        }
       }
     ]
   },
@@ -1551,13 +1763,33 @@
         "answers": [
           "49"
         ],
-        "solution": "The condition is $5/(1+L(0))\\le0.1$. The denominator must reach at least $50$, giving $L(0)\\ge49$."
+        "solution": "The condition is $5/(1+L(0))\\le0.1$. The denominator must reach at least $50$, giving $L(0)\\ge49$.",
+        "tutorial": {
+          "primer": "A controller compares a command, called the reference, with a measured output. Unity feedback means the measurement is returned unchanged. Negative feedback subtracts it from the reference. The loop transfer $L(s)$ maps this difference to the output contribution generated by the controller and the device. A separate disturbance may add directly to that output.",
+          "insight": "Solve the same loop for the output and the error. The output is $y=Lr/(1+L)+d/(1+L)$. A command travels through the controller, but an output disturbance enters after it. For a stable loop that settles to a constant, evaluate these gains at zero frequency. Large positive loop gain can suppress a disturbance there while leaving most of the command intact.",
+          "prompt": "A stable voltage regulator has steady loop gain 9. The command is 4 V. A constant disturbance adds 0.6 V directly to the output. Find the final voltage and error. How much does that disturbance actually move the output?",
+          "steps": [
+            [
+              "Compute the undisturbed level.",
+              "The command gain is $9/(1+9)=0.9$. With no disturbance, the output would settle at $0.9(4)=3.6$ V."
+            ],
+            [
+              "Compute the disturbance contribution.",
+              "Only $1/(1+9)=0.1$ of this additional voltage remains after the controller responds. The change is $0.1(0.6)=0.06$ V."
+            ],
+            [
+              "Add the contributions and compare with the command.",
+              "The final output is $3.6+0.06=3.66$ V. The error is $4-3.66=0.34$ V. Here the positive disturbance happens to reduce the original shortfall."
+            ]
+          ],
+          "check": "Apply the measured error to the device directly. Its generated output is $9(0.34)=3.06$ V. Adding the full external 0.6 V gives 3.66 V. This recovers the predicted output without using the two separate closed-loop gains."
+        }
       },
       {
         "id": "damping",
         "title": "Poles and step overshoot",
         "source": "https://en.wikipedia.org/wiki/Damping_ratio",
-        "lesson": "Compare a second-order denominator with $s^2+2\\zeta\\omega_n s+\\omega_n^2$, where $\\omega_n$ is natural angular frequency and $\\zeta$ is damping ratio. For $0<\\zeta<1$ the poles oscillate under an envelope $e^{-\\zeta\\omega_n t}$. With a constant numerator and a step from rest, fractional overshoot is $e^{-\\pi\\zeta/\\sqrt{1-\\zeta^2}}$. A denominator $s^2+4s+16$ gives $\\omega_n=4\\,\\mathrm{rad}/s$ and $\\zeta=0.5$, hence about $16\\%$ overshoot. Zeros can alter this prediction.",
+        "lesson": "Compare a second-order denominator with $s^2+2\\zeta\\omega_n s+\\omega_n^2$, where $\\omega_n$ is natural angular frequency and $\\zeta$ is damping ratio. For $0<\\zeta<1$ the free response oscillates under an envelope $e^{-\\zeta\\omega_n t}$. With a constant numerator and a step from rest, fractional overshoot is $e^{-\\pi\\zeta/\\sqrt{1-\\zeta^2}}$. A denominator $s^2+4s+16$ gives $\\omega_n=4\\,\\mathrm{rad}/s$ and $\\zeta=0.5$, hence about $16\\%$ overshoot. Zeros can alter this prediction.",
         "cards": [
           [
             "What coefficient of $s$ appears in the standard monic second-order denominator with parameters $\\zeta,\\omega_n$?",
@@ -1572,7 +1804,27 @@
         "answers": [
           "8"
         ],
-        "solution": "Complete the square to get $(s+6)^2+64$. The poles $-6\\pm8j$ give $8\\,\\mathrm{rad}/s$, below the natural frequency $10\\,\\mathrm{rad}/s$."
+        "solution": "Complete the square to get $(s+6)^2+64$. The poles $-6\\pm8j$ give $8\\,\\mathrm{rad}/s$, below the natural frequency $10\\,\\mathrm{rad}/s$.",
+        "tutorial": {
+          "primer": "A second-order system has two poles after cancellation. For a stable oscillatory pair write them as $-\\sigma\\pm j\\omega_d$. The poles are fixed locations in the complex plane. Angular rates use radians per second (rad/s). The time response oscillates at the damped angular frequency $\\omega_d$ under an envelope, a shrinking bound on its size proportional to $e^{-\\sigma t}$. The overshoot fraction measures the first peak above the final value divided by the size of the final change.",
+          "insight": "Complete the square to get $(s+\\sigma)^2+\\omega_d^2$. Comparing coefficients gives $\\sigma=\\zeta\\omega_n$ and $\\omega_n^2=\\sigma^2+\\omega_d^2$. For the stated constant-numerator model the first peak occurs after half a damped cycle. Its fractional excess is therefore $e^{-\\sigma\\pi/\\omega_d}$. Extra numerator factors, called zeros through their roots, can move that peak.",
+          "prompt": "A stable second-order device has poles $-3\\pm4j$ per second, no zeros and steady gain one. From rest it receives a 2 V step. Predict the time and height of its first peak.",
+          "steps": [
+            [
+              "Identify $\\sigma=3$ and $\\omega_d=4$ rad/s.",
+              "The real part sets the decay rate in inverse seconds. The magnitude of the imaginary part gives the angular frequency. The full period is $2\\pi/4$ s."
+            ],
+            [
+              "Take half of that period.",
+              "The first peak occurs at $t_p=\\pi/4\\approx0.785$ s. Using the natural frequency $\\sqrt{3^2+4^2}=5$ instead would put the peak too early."
+            ],
+            [
+              "Evaluate the remaining fraction at that instant.",
+              "The excess is $e^{-3\\pi/4}\\approx0.0948$ of the step. The final level is 2 V, so the first peak is $2(1+0.0948)\\approx2.19$ V."
+            ]
+          ],
+          "check": "The corresponding unit-step response is $1-e^{-3t}(\\cos4t+0.75\\sin4t)$. Its derivative is $(25/4)e^{-3t}\\sin4t$, positive before $\\pi/4$ and negative just afterwards. At that peak the cosine is $-1$ and the sine is zero, giving the same overshoot."
+        }
       },
       {
         "id": "stability",
@@ -1593,7 +1845,31 @@
         "answers": [
           "7"
         ],
-        "solution": "The boundary obeys $2+4K=5(6)=30$. Thus $K=7$ and the polynomial becomes $(s+5)(s^2+6)$. Strict stability requires less gain."
+        "solution": "The boundary obeys $2+4K=5(6)=30$. Thus $K=7$ and the polynomial becomes $(s+5)(s^2+6)$. Strict stability requires less gain.",
+        "tutorial": {
+          "primer": "A feedback loop is strictly stable in this continuous-time pole test when every closed-loop mode decays. A pole $s$ contributes a factor $e^{st}$, so decay requires a negative real part. The characteristic polynomial is the equation for these poles with its right side set to zero. A cubic has highest power three. The Routh test checks its coefficients without first finding all three roots.",
+          "insight": "For a cubic with leading coefficient one, arrange the first two rows as $(1,b)$ and $(a,c)$, grouping alternating powers. The next leading entry is $b-c/a$, the amount left after subtracting the constant term divided by $a$. Positive coefficients alone need not make it positive. If a design parameter changes two coefficients, solve all the inequalities together. At a zero entry inspect the boundary separately.",
+          "prompt": "A design has characteristic polynomial $s^3+(K+1)s^2+3s+(5+K)$ with $K\\ge0$. Find every strictly stable gain. What happens at the boundary, and does increasing the gain move this design toward stability?",
+          "steps": [
+            [
+              "Read off $a=K+1$, $b=3$ and $c=5+K$.",
+              "All three are positive for every permitted gain. In particular $a$ cannot be zero, so the cubic test applies directly."
+            ],
+            [
+              "Form the remaining numerator $ab-c$.",
+              "It equals $3(K+1)-(5+K)=2K-2$. As the divisor $K+1$ is positive, the sign depends only on this numerator."
+            ],
+            [
+              "Require $2K-2>0$.",
+              "Strict stability holds for every $K>1$. In this example increasing the gain through 1 moves the loop into the stable range."
+            ],
+            [
+              "Factor the polynomial at $K=1$.",
+              "It becomes $(s+2)(s^2+3)$. The pair $\\pm j\\sqrt3$ has no decay, so the boundary itself is excluded."
+            ]
+          ],
+          "check": "At $K=2$ the polynomial is $s^3+3s^2+3s+7=(s+1)^3+6$. Its real root is $-1-\\sqrt[3]{6}$. The other two have real part $-1+\\sqrt[3]{6}/2<0$ because $6<8$. All three decay, independently confirming a point inside the claimed range."
+        }
       },
       {
         "id": "margin",
@@ -1614,7 +1890,27 @@
         "answers": [
           "2"
         ],
-        "solution": "There are $36^\\circ$ of margin, one tenth of a cycle. The crossover period is $20\\,\\mathrm{ms}$, so the delay limit is $2\\,\\mathrm{ms}$."
+        "solution": "There are $36^\\circ$ of margin, one tenth of a cycle. The crossover period is $20\\,\\mathrm{ms}$, so the delay limit is $2\\,\\mathrm{ms}$.",
+        "tutorial": {
+          "primer": "At a chosen angular frequency $\\omega$, a sinusoidal trip around the loop multiplies amplitude by $|L(j\\omega)|$ and shifts the angle by the loop phase. A gain of one preserves amplitude. If the phase is also a half turn behind, subtracting the returned signal reinforces the original oscillation. The closed-loop denominator $1+L$ then vanishes at that frequency.",
+          "insight": "A pure delay changes phase in proportion to frequency. It leaves the magnitude curve untouched, so the same gain crossover remains. Convert hertz to radians per second by multiplying by $2\\pi$. Keep the phase units consistent with the rate. A design that must retain some margin can spend only the difference between its current and required margins.",
+          "prompt": "A stable conventional loop has a single crossover at 25 Hz and phase $-120^\\circ$. Software adds a fixed delay of 2 ms. The design must retain at least $30^\\circ$ of phase margin. How much more pure delay can the communication link add?",
+          "steps": [
+            [
+              "Find the available phase budget.",
+              "The present margin is $180^\\circ-120^\\circ=60^\\circ$. Keeping $30^\\circ$ leaves $30^\\circ$ for all new delays together."
+            ],
+            [
+              "Convert the phase budget to a time.",
+              "The period is $1/25=0.04$ s, or 40 ms. A lag of $30^\\circ$ is one twelfth of a cycle, so the total added delay may reach $40/12$ ms."
+            ],
+            [
+              "Subtract the software time from that total.",
+              "The link may add at most $40/12-2=4/3$ ms. A strict engineering limit rounded down to hundredths would be 1.33 ms."
+            ]
+          ],
+          "check": "At 25 Hz each millisecond adds $360(25)/1000=9$ degrees of lag. The software adds 18 degrees and the limiting link adds 12. Starting at $-120^\\circ$ gives $-150^\\circ$, precisely the required 30-degree margin."
+        }
       },
       {
         "id": "integrator",
@@ -1635,7 +1931,31 @@
         "answers": [
           "8"
         ],
-        "solution": "The integral contribution reaches $1+4(0.5)(3)=7\\,\\mathrm{V}$. Proportional action contributes another volt, even if the actuator's actual output is lower."
+        "solution": "The integral contribution reaches $1+4(0.5)(3)=7\\,\\mathrm{V}$. Proportional action contributes another volt, even if the actuator's actual output is lower.",
+        "tutorial": {
+          "primer": "An actuator is the part that carries out a command. Its limits may clip a request, a condition called saturation. A proportional-integral (PI) controller adds an immediate proportional term $K_p e$ and a stored term $I$. The dot in $\\dot I$ means change per second. With fixed error over a time interval $\\Delta t$, the proposed change is $K_i e\\Delta t$.",
+          "insight": "If the actuator is already at its upper limit, increasing a stored positive request can delay recovery long after the error falls. This unwanted growth is called windup. A simple anti-windup rule checks the direction of the proposed update. At the upper limit reject increases but allow decreases. Reverse those directions at the lower limit. Freeze the stored term only, leaving the proportional part responsive.",
+          "prompt": "An actuator delivers between 0 and 5 V. Once per second a controller computes $u=2e+I$, clips it for delivery, then updates $I$ by $e$ volts for that second unless the change would push an already limited request farther out. Begin with $I=4$ V. The three errors in volts are $2,1,-1$. Compare the final delivered voltage with and without this rule.",
+          "steps": [
+            [
+              "At the first reading the request is $2(2)+4=8$ V.",
+              "Both versions deliver 5 V. The positive update would increase a request already above the limit, so the protected controller keeps 4 V. The unprotected one stores $4+2=6$ V."
+            ],
+            [
+              "At the next reading the requests are 6 and 8 V.",
+              "Both still clip to 5 V. The protected store remains at 4 V. The other grows to $6+1=7$ V."
+            ],
+            [
+              "Use the stores from the start of the third interval.",
+              "The new proportional part is $-2$ V. The requests are $4-2=2$ V and $7-2=5$ V. Both are deliverable. Only the protected controller has already backed away from the upper limit."
+            ],
+            [
+              "Apply the last update after delivery.",
+              "The negative change is allowed in both versions. The stores become 3 V and 6 V. These numbers affect the next command."
+            ]
+          ],
+          "check": "The two skipped increments total $2+1=3$ V. At the third reading the proportional terms match and neither output is cut off, so the output difference must be exactly 3 V. The predicted 5 V and 2 V agree."
+        }
       }
     ]
   },
@@ -1774,7 +2094,31 @@
         "answers": [
           "-208"
         ],
-        "solution": "Bin spacing is $8\\,\\mathrm{Hz}$. Index $230$ corresponds to signed index $230-256=-26$, giving $-208\\,\\mathrm{Hz}$."
+        "solution": "Bin spacing is $8\\,\\mathrm{Hz}$. Index $230$ corresponds to signed index $230-256=-26$, giving $-208\\,\\mathrm{Hz}$.",
+        "tutorial": {
+          "primer": "A digital signal is a sequence of numbers. The discrete Fourier transform, or DFT, compares a block of $N$ samples with patterns completing whole cycles across that block. Each test has a numbered position called a bin. In bin $k$ the reference rotates through $k$ turns over $N$ steps. The index $n$ runs from 0 to $N-1$. The sum includes all samples with no division by $N$.",
+          "insight": "When the signal follows the rotating pattern, the opposite rotation in the sum makes contributions line up. Unmatched rotations can cancel. With real input the bins at $k$ and $N-k$ are complex conjugates, which share a real part and have opposite imaginary parts. For even $N$, the halfway bin at $k=N/2$ pairs with itself and is real. So is bin zero.",
+          "prompt": "Four real samples are $[3,1,-1,1]$ in time order. Find all four DFT values without a calculator. Then identify the constant part of the signal.",
+          "steps": [
+            [
+              "Start with no rotation.",
+              "At bin zero every multiplier is 1. Adding gives $X[0]=3+1-1+1=4$. Divide by four samples to get a mean of 1."
+            ],
+            [
+              "For bin one list the successive multipliers $1,-j,-1,j$.",
+              "Each step turns clockwise by a quarter cycle. The sum is $3-j+1+j=4$. The imaginary terms cancel."
+            ],
+            [
+              "For bin two alternate signs.",
+              "Half a turn per step gives $X[2]=3-1-1-1=0$. The negative input at index 2 keeps its sign because its multiplier is positive."
+            ],
+            [
+              "Use the real-input symmetry to recover bin three.",
+              "Bin three is paired with bin one. Conjugating 4 leaves 4, so the complete transform is $[4,4,0,4]$."
+            ]
+          ],
+          "check": "Subtract the mean 1 from every sample. The remainder is $[2,0,-2,0]$, a cosine of peak two over one cycle. Splitting it into equal opposite rotations gives unit amplitude in each direction. With four samples each rotation contributes four to its own bin."
+        }
       },
       {
         "id": "window",
@@ -1795,7 +2139,27 @@
         "answers": [
           "5"
         ],
-        "solution": "The data span $600/3000=0.2\\,\\mathrm{s}$ in the DFT period convention. Their spacing is $1/0.2=5\\,\\mathrm{Hz}$. Padding supplies a finer grid at $1.25\\,\\mathrm{Hz}$."
+        "solution": "The data span $600/3000=0.2\\,\\mathrm{s}$ in the DFT period convention. Their spacing is $1/0.2=5\\,\\mathrm{Hz}$. Padding supplies a finer grid at $1.25\\,\\mathrm{Hz}$.",
+        "tutorial": {
+          "primer": "A window specifies how much weight each observed sample receives before the transform. Keeping all samples equally is a rectangular window. A taper reduces weights near the ends. For one pure tone, plot response magnitude against test frequency. The broad region around the tone is its main lobe. Smaller ripples farther away are sidelobes. Energy appearing away from the intended tone is called leakage.",
+          "insight": "The repeating block takes $N/f_s$ seconds, including the spacing to the next copy of the first sample. A tone that fits a whole number of turns joins smoothly to its repeated copy. Otherwise the repeated block need not continue the original oscillation. Padding computes more test frequencies using the very same measurements. A longer observation changes the measurements themselves.",
+          "prompt": "A 250 Hz tone is recorded at 2 kHz. A technician can record 60 points, record 64 points or record 60 and append four zeros. Which gives an exact single pair of tone bins for a real cosine starting at its peak? Use a rectangular window on the acquired samples.",
+          "steps": [
+            [
+              "Find the samples per cycle.",
+              "The ratio $2000/250=8$ means that the sequence repeats every eight samples."
+            ],
+            [
+              "Compare the two actual recording lengths.",
+              "Sixty samples contain $60/8=7.5$ cycles. The tone falls between bins. Sixty-four samples give eight complete cycles, so the cosine fits bin 8 and its partner at $64-8=56$."
+            ],
+            [
+              "Inspect the padded block as a waveform.",
+              "A 64-point transform does test 250 Hz. But four samples from the last half-cycle were replaced by zeros. The padded block differs from the pure repeating cosine, so other bins are needed."
+            ]
+          ],
+          "check": "Index 60 of an uninterrupted peak-starting cosine should be $\\cos(15\\pi)=-1$. A padded record has 0 there. More generally, a pure bin-8 sinusoid must repeat after eight samples. The padded values at indices 52 and 60 differ, ruling out just that bin pair."
+        }
       },
       {
         "id": "recursion",
@@ -1816,7 +2180,31 @@
         "answers": [
           "8"
         ],
-        "solution": "The pole has magnitude $0.5$, so the initial transient dies away. Setting successive outputs equal gives $1.5y=12$ and $y=8$."
+        "solution": "The pole has magnitude $0.5$, so the initial transient dies away. Setting successive outputs equal gives $1.5y=12$ and $y=8$.",
+        "tutorial": {
+          "primer": "A recursive filter reuses an earlier output. Starting from rest sets stored values to zero. The $z$ transform packages a sequence as a sum of $x[n]z^{-n}$ wherever it converges, with $z$ a complex variable. Shifting every sample one place later adds one factor of $z^{-1}$. A pole is a denominator zero still present after common factors cancel.",
+          "insight": "In $y[n]=ay[n-1]+bx[n]$, one isolated unit input first creates $b$. With no further input, the next outputs are $ab,a^2b$ and so on. For $|a|<1$ the sum of their absolute values is $|b|/(1-|a|)$. Even if every input adds in the worst direction, a bounded input then gives a bounded output. The gain for a constant input is called its DC gain.",
+          "prompt": "A filter starts at rest. Its response to a single unit pulse at index 0 begins $2,-1,0.5,-0.25$. Assume the first-order recursion above. Recover its coefficients and bound the output magnitude for every input satisfying $|x[n]|\\le3$. Can a constant input reach that bound?",
+          "steps": [
+            [
+              "Use the pulse at index zero to find $b=2$.",
+              "The previous output is zero. Only the current input contributes to the first response."
+            ],
+            [
+              "Use the next output to find $a=-1/2$.",
+              "The pulse is over. Each output is the previous value times $a$. The next two ratios also equal $-1/2$, consistent with the model."
+            ],
+            [
+              "Add absolute contributions from every possible delay.",
+              "A current input contributes at most 6. Earlier inputs can add at most 3, then 1.5, and so on. The geometric sum $6/(1-1/2)=12$ bounds the magnitude."
+            ],
+            [
+              "Compare with a constant input of 3.",
+              "The limiting output satisfies $y=-y/2+6$, so $y=4$. From rest the sign alternation makes the responses partially cancel. Even the first peak is only 6."
+            ]
+          ],
+          "check": "Choose alternating inputs $3,-3,3,-3$. The outputs start $6,-9,10.5,-11.25$. The magnitude follows $m_n=6+m_{n-1}/2$ and tends to 12. This shows why the uniform bound can be much larger than the steady response to a constant input."
+        }
       },
       {
         "id": "linear-phase",
@@ -1838,7 +2226,27 @@
           "2.5",
           "5/2"
         ],
-        "solution": "The centre index is $(41-1)/2=20$ samples. At $8000$ samples per second this equals $0.0025\\,\\mathrm{s}$."
+        "solution": "The centre index is $(41-1)/2=20$ samples. At $8000$ samples per second this equals $0.0025\\,\\mathrm{s}$.",
+        "tutorial": {
+          "primer": "A finite impulse response filter, or FIR filter, forms a weighted sum of the current sample and finitely many earlier ones. Each weight is a tap. Weight $h[n]$ acts on the input delayed by $n$ samples. For an oscillation advancing $\\omega$ radians per sample, that delay contributes the factor $e^{-j\\omega n}$. Adding all weighted factors gives the frequency response.",
+          "insight": "Two equal weights at delays $c-d$ and $c+d$ share the same central factor $e^{-j\\omega c}$. Removing it leaves two opposite rotations whose imaginary parts cancel. The pair contributes twice its weight times $\\cos(\\omega d)$. A negative real sum adds a half-turn to the phase. At a zero of the sum the phase itself is undefined.",
+          "prompt": "An FIR filter averages each adjacent pair with weights $[1/2,1/2]$. Find its gain and phase at $\\omega=\\pi/2$ radians per sample. Explain how an average of two whole samples can have a delay of half a sample.",
+          "steps": [
+            [
+              "Write $H=(1+e^{-j\\omega})/2$.",
+              "The present sample has no phase shift. The previous one adds a rotation of $-\\omega$. Both receive equal weight."
+            ],
+            [
+              "Factor out the rotation halfway between the delays.",
+              "The two remaining rotations are at $\\omega/2$ and $-\\omega/2$. Averaging them leaves $\\cos(\\omega/2)$. Thus $H=e^{-j\\omega/2}\\cos(\\omega/2)$."
+            ],
+            [
+              "At $\\omega=\\pi/2$ evaluate both factors.",
+              "The magnitude is $\\cos(\\pi/4)=1/\\sqrt2$. The cosine is positive, so the phase is $-\\pi/4$. In this interval its slope is $-1/2$, giving a group delay of half a sample."
+            ]
+          ],
+          "check": "Feed in the repeating sequence $1,0,-1,0$. With the preceding period present, the output is $1/2,1/2,-1/2,-1/2$. A cosine of peak $1/\\sqrt2$ delayed by half a sample gives exactly those four values. No intermediate input reading is needed."
+        }
       },
       {
         "id": "fft",
@@ -1859,7 +2267,31 @@
         "answers": [
           "448"
         ],
-        "solution": "A block of length $M$ needs $M+65-1$ output slots. Requiring at most $512$ gives $M\\le448$."
+        "solution": "A block of length $M$ needs $M+65-1$ output slots. Requiring at most $512$ gives $M\\le448$.",
+        "tutorial": {
+          "primer": "Convolution adds scaled, delayed copies of a signal. For each input index $i$ and filter index $k$, put the product $x[i]h[k]$ at output index $i+k$. Add products sharing an index. The inverse DFT rebuilds samples from bins by using positive rotations and dividing the total by the transform length. A fast Fourier transform, abbreviated FFT, is an efficient method for evaluating these sums.",
+          "insight": "In a transform of length $L$, positions separated by $L$ steps give identical rotation factors. When two transforms multiply, delays add in each product. The inverse can collect their contributions only by index modulo $L$, meaning the remainder after division by $L$. So an output at index $L+1$ lands in slot 1. Padding prevents distinct output indices from sharing a slot.",
+          "prompt": "An input $[2,0,1]$ passes through a filter $[1,-1,2]$. A program pads each to four entries, multiplies their four-point transforms and inverts. Which output samples are corrupted? Give both the intended output and the returned block.",
+          "steps": [
+            [
+              "Write the contribution of the first input.",
+              "Multiplication by 2 with no delay gives $[2,-2,4]$ in positions 0 through 2. The next input is zero and adds nothing."
+            ],
+            [
+              "Shift a second copy of the filter by two positions.",
+              "The final input is 1, so it contributes $[1,-1,2]$ in positions 2 through 4. At position 2 the sum becomes $4+1=5$. The full output is $[2,-2,5,-1,2]$."
+            ],
+            [
+              "Collect the five entries into four repeating slots.",
+              "Index 4 wraps to index 0. Its value 2 joins the first 2, producing $[4,-2,5,-1]$. Only slot 0 is corrupted among the returned entries. The separate last entry is lost."
+            ],
+            [
+              "Choose at least five transform points.",
+              "Positions 0 through 4 then have different slots. Padding each input before transformation preserves the entire output."
+            ]
+          ],
+          "check": "At output slot 0 the circular sum pairs input indices 0, 1, 2, 3 with filter indices 0, 3, 2, 1. The products give $2+0+2+0=4$. As a second check, both output sums equal $(2+0+1)(1-1+2)=6$, so a sum-only test would miss the wrap."
+        }
       }
     ]
   },
