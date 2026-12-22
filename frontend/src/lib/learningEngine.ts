@@ -555,6 +555,12 @@ export function createLearningProgress(
     (progressState.selectedModules ?? []).flatMap((id) => modules.get(id) ?? []),
   )
 
+  // An empty explicit selection is the unrestricted plan. The learner can
+  // focus it by adding a course or program without writing thousands of IDs.
+  const hasExplicitSelection = computed(
+    () => targetLessonIds.value.length > 0 || selectedModules.value.length > 0,
+  )
+
   function programSelection(fieldId: string) {
     const field = catalog.getTrack(fieldId)
     if (!field) return { lessons: [], modules: [], total: 0, selected: 0, all: false }
@@ -887,6 +893,7 @@ export function createLearningProgress(
     toggleSelection,
     selectedPaths,
     selectedModules,
+    hasExplicitSelection,
     toggleModule,
     programSelection,
     toggleProgram,

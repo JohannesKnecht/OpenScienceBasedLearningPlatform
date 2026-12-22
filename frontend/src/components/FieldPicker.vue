@@ -39,7 +39,10 @@ const courses = computed(() =>
       aria-label="Entire study program"
     >
       <div>
-        <strong>{{ selection.selected }} / {{ selection.total }} courses selected</strong>
+        <strong v-if="!progress.hasExplicitSelection.value"
+          >All {{ selection.total }} courses included by default</strong
+        >
+        <strong v-else>{{ selection.selected }} / {{ selection.total }} courses selected</strong>
         <p class="muted">
           Select every course in {{ selected.title }}, including all stages. Shared courses are
           selected once.
@@ -52,7 +55,13 @@ const courses = computed(() =>
         :aria-pressed="selection.all"
         @click="progress.toggleProgram(selected.id)"
       >
-        {{ selection.all ? 'Remove program courses' : 'Add entire program' }}
+        {{
+          !progress.hasExplicitSelection.value
+            ? 'Focus this program'
+            : selection.all
+              ? 'Remove program courses'
+              : 'Add entire program'
+        }}
       </button>
     </div>
     <div class="fields">

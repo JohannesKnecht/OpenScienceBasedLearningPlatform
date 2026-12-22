@@ -3,6 +3,7 @@ import CourseExercise from '../components/CourseExercise.vue'
 import { maxDailyLessons } from '../lib/learningEngine'
 import { courseStatus } from '../lib/programCourse'
 import JourneyArt from '../components/JourneyArt.vue'
+import SubjectArt, { fieldArt } from '../components/SubjectArt.vue'
 import RecallEvidence from '../components/RecallEvidence.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -36,21 +37,52 @@ onUnmounted(() => {
   unsubscribe?.()
 })
 const today = computed(() => studyPlan(workspace, schedule.value, clock.value))
-const selectedCourses = computed(() => {
-  const explicit = [
-    ...progress.selectedPaths.value.flatMap((path) => {
-      const course = catalog.getCourse(path.courseId)
-      return course ? [{ id: course.id, title: course.title }] : []
-    }),
-    ...progress.selectedModules.value.map((course) => ({ id: course.id, title: course.title })),
+const planSelection = computed(() => {
+  const unrestricted = !progress.hasExplicitSelection.value
+  const programs = catalog.allTracks.filter((field) => field.tags.includes('first-semester'))
+  const completePrograms = programs.filter((field) => {
+    const selection = progress.programSelection(field.id)
+    return selection.total > 0 && (unrestricted || selection.all)
+  })
+  const coveredCourses = new Set(completePrograms.flatMap((field) => field.courseIds))
+  const coveredModules = new Set(
+    completePrograms.flatMap((field) => progress.programSelection(field.id).modules),
+  )
+  const courses = unrestricted
+    ? catalog.allCourses
+    : progress.selectedPaths.value.flatMap((path) => catalog.getCourse(path.courseId) ?? [])
+  const modules = unrestricted
+    ? (catalog.curriculum.degreeModules ?? [])
+    : progress.selectedModules.value
+  const programEntries = completePrograms.map((field) => ({
+    id: field.id,
+    title: field.title,
+    subject: fieldArt(field),
+    kind: 'program',
+  }))
+  const courseEntries = [
+    ...courses
+      .filter((course) => !coveredCourses.has(course.id))
+      .map((course) => ({
+        id: course.id,
+        title: course.title,
+        subject: course.id,
+        kind: 'course',
+      })),
+    ...modules
+      .filter((course) => !coveredModules.has(course.id))
+      .map((course) => {
+        const field = catalog.getTrack(course.fieldId)
+        return {
+          id: course.id,
+          title: course.title,
+          subject: field ? fieldArt(field) : course.id,
+          kind: 'course',
+        }
+      }),
   ]
-  return explicit.length
-    ? explicit
-    : catalog.allCourses.map((course) => ({ id: course.id, title: course.title }))
-})
-const allCoursesSelected = computed(
-  () =>
-    (!progress.targetLessonIds.value.length && !progress.selectedModules.value.length) ||
+  const allSelected =
+    unrestricted ||
     (catalog.allCourses.every((course) =>
       catalog
         .getOrderedCourseLessons(course.id)
@@ -58,8 +90,21 @@ const allCoursesSelected = computed(
     ) &&
       (catalog.curriculum.degreeModules ?? []).every((module) =>
         progress.selectedModules.value.some((selected) => selected.id === module.id),
-      )),
-)
+      ))
+  return {
+    entries: [...programEntries, ...courseEntries],
+    title: programEntries.length
+      ? courseEntries.length
+        ? 'Selected programs and courses'
+        : 'Selected programs'
+      : 'Selected courses',
+    allLabel: allSelected
+      ? programEntries.length
+        ? 'All study programs selected'
+        : 'All courses selected'
+      : '',
+  }
+})
 const step = shallowRef<StudyStep>()
 const currentHeading = ref<HTMLElement>()
 const warmupChecked = ref(false)
@@ -196,16 +241,24 @@ function reset() {
     :class="{ studying: step }"
     subtitle=""
   >
-    <section v-if="!step" class="selected-courses" aria-label="Selected courses">
+    <section v-if="!step" class="selected-courses" :aria-label="planSelection.title">
       <div class="course-selection-heading">
-        <h2>Selected courses</h2>
+        <h2>{{ planSelection.title }}</h2>
         <RouterLink to="/courses">Manage →</RouterLink>
       </div>
-      <p v-if="allCoursesSelected" class="muted">All courses selected</p>
-      <div class="course-scroll" tabindex="0" aria-label="Scroll selected courses">
-        <span v-for="course in selectedCourses" :key="course.id" class="course-pill">{{
-          course.title
-        }}</span>
+      <p v-if="planSelection.allLabel" class="muted">{{ planSelection.allLabel }}</p>
+      <div class="course-scroll" tabindex="0" aria-label="Scroll study plan">
+        <span
+          v-for="entry in planSelection.entries"
+          :key="entry.id"
+          class="course-pill"
+          :data-selection-id="entry.id"
+          :data-selection-kind="entry.kind"
+          :data-art="entry.subject"
+        >
+          <SubjectArt :subject="entry.subject" />
+          <span>{{ entry.title }}</span>
+        </span>
       </div>
     </section>
     <article v-if="!step" class="hero learn-start">
@@ -397,11 +450,22 @@ function reset() {
 .course-pill {
   flex: 0 0 auto;
   max-width: 80vw;
-  padding: 0.45rem 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 999px;
   background: var(--color-surface-subtle);
   font-size: 0.82rem;
+}
+.course-pill svg {
+  flex: none;
+  width: 36px;
+  height: 28px;
+}
+.course-pill span {
+  overflow-wrap: anywhere;
 }
 
 .lesson-goal {
