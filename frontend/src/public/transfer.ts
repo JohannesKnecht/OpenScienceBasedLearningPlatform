@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { activityDays } from '../lib/activity'
-import { STORAGE_KEY } from '../lib/learningEngine'
+import { maxDailyLessons, STORAGE_KEY } from '../lib/learningEngine'
 import { flashcardStorageKey } from '../lib/flashcardEngine'
 
 export const maxBytes = 2_000_000
@@ -54,7 +54,14 @@ const schema = z.strictObject({
     completedModules: z.array(id).optional(),
     solvedUnits: z.array(id).optional(),
     unitReviews: schedule.optional(),
-    dailyLesson: z.strictObject({ date: z.iso.date(), key: id }).optional(),
+    dailyLessonGoal: count.max(maxDailyLessons).optional(),
+    dailyLesson: z
+      .strictObject({
+        date: z.iso.date(),
+        key: id,
+        completedBefore: count.max(maxDailyLessons - 1).optional(),
+      })
+      .optional(),
     lastStudyFormat: z.enum(['lesson', 'module']).optional(),
     diagnosticCompleted: flag,
     diagnosticSkipped: flag,

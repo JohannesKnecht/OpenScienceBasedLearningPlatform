@@ -115,9 +115,10 @@ function jump(id: string) {
               back sooner than one you solved without help.
             </li>
             <li>
-              <strong>One new lesson.</strong> Meet every new flashcard from that lesson before
-              opening the example. Each fact gets its own review schedule. The lesson is shared
-              across your whole plan for the day, even if you switch courses or reload.
+              <strong>Your daily goal.</strong> Start with one new lesson a day. Set a different
+              pace in <RouterLink to="/learn">Learn</RouterLink> or choose reviews only. The goal
+              counts completed lessons across all courses. If you stop, your current lesson waits
+              for you.
             </li>
             <li>
               <strong>Worked example and practice.</strong> Follow the reasoning, put the example
@@ -125,10 +126,11 @@ function jump(id: string) {
             </li>
           </ol>
           <p>
-            A lesson can need several new facts. Learning them together lets you use them right
-            away. The next lesson becomes available at local midnight. You can read as much as you
-            like in <RouterLink to="/courses">Courses</RouterLink>, including every card and
-            solution. Previewing them leaves the schedule alone.
+            Each lesson starts with all its new cards. Each fact gets its own review schedule.
+            Choose a pace that leaves time to solve problems and do tomorrow’s reviews. The daily
+            count resets at local midnight. You can read as much as you like in
+            <RouterLink to="/courses">Courses</RouterLink>, including every card and solution.
+            Previewing them leaves the schedule alone.
           </p>
         </section>
 

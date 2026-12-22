@@ -1,7 +1,6 @@
 import type { CourseProblem, DegreeModule, Lesson } from '../content/model'
 import type { Flashcard, FlashcardSchedule } from './flashcardEngine'
 import { courseContents } from './courseContents'
-import { localDate } from './activity'
 import { courseStatus } from './programCourse'
 import type { LearningWorkspace } from './workspace'
 
@@ -40,28 +39,33 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
     const status = progress.getLessonState(lesson.id)
     return status === 'ready' || status === 'learning'
   })
-  // The first new material opened today pins a single lesson across restarts,
-  // changes to the plan and backup transfers. Reviews never consume that slot.
-  const day = progress.progressState.dailyLesson
-  const pinned = day?.date === localDate(now) ? day.key : undefined
+  // Keep the current lesson across reloads. Only a completed lesson opens
+  // the next slot, and review work always remains independent of the goal.
+  const daily = progress.dailyPlan(now)
+  const pinned = daily.current
+  const paused = daily.remaining === 0
   function keyFor(course: DegreeModule) {
     const next = statuses.get(course.id)?.next
     return next ? 'unit:' + course.id + ':' + next.id : 'module:' + course.id
   }
-  const nextModule = pinned
-    ? modules.find((m) => pending.has(m.id) && keyFor(m) === pinned)
-    : readyLesson && progress.progressState.lastStudyFormat === 'module'
-      ? undefined
-      : unit
-  const nextLesson = pinned
-    ? lessons.find(
-        (l) =>
-          'lesson:' + l.id === pinned &&
-          ['ready', 'learning'].includes(progress.getLessonState(l.id)),
-      )
-    : nextModule
-      ? undefined
-      : readyLesson
+  const nextModule = paused
+    ? undefined
+    : pinned
+      ? modules.find((m) => pending.has(m.id) && keyFor(m) === pinned)
+      : readyLesson && progress.progressState.lastStudyFormat === 'module'
+        ? undefined
+        : unit
+  const nextLesson = paused
+    ? undefined
+    : pinned
+      ? lessons.find(
+          (l) =>
+            'lesson:' + l.id === pinned &&
+            ['ready', 'learning'].includes(progress.getLessonState(l.id)),
+        )
+      : nextModule
+        ? undefined
+        : readyLesson
   const key = nextModule ? keyFor(nextModule) : nextLesson ? 'lesson:' + nextLesson.id : undefined
   const due = (deck?.cards ?? [])
     .filter((c) => cards[c.id] && cards[c.id]!.dueAt <= now)
@@ -88,7 +92,7 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
         ?.units?.find((u) => u.id === id)
       return unit ? [{ key, unit: unit.review ?? unit }] : []
     })
-  return { nextLesson, nextModule, reviews, exercises, key, fresh, due, newCard }
+  return { nextLesson, nextModule, reviews, exercises, key, fresh, due, newCard, daily }
 }
 
 export function selectStudyStep(

@@ -82,7 +82,7 @@ npm run test:consumer
 
 ## Progress, privacy and backups
 
-The public app keeps progress in local storage on the current origin and browser profile. Clearing site data removes it. No learner account or progress API is required. One new lesson includes all of its new cards. Daily lesson limits use the device's local calendar. The activity chart counts ratings and answer attempts, including retries. The app retains up to 90 days of daily totals. Older backups can reconstruct activity from timestamped answers, with no invented card-rating history.
+The public app keeps progress in local storage on the current origin and browser profile. Clearing site data removes it. No learner account or progress API is required. One new lesson includes all of its new cards. Daily goals allow reviews only or one to ten new lessons across all courses. The count resets on the device's local calendar. The default is one lesson. A transfer preserves the goal, the completed count and the current lesson. Older backups still work. The activity chart counts ratings and answer attempts, including retries. The app retains up to 90 days of daily totals. Older backups can reconstruct activity from timestamped answers, with no invented card-rating history.
 
 The [recall panel](../frontend/src/components/RecallEvidence.vue) uses up to 2,000 recent responses. It excludes self-rated cards, guided predictions with hints and repeats of the same item within 24 hours. Delayed checks and written applications additionally require a day since the previous assessment of that skill. The response log stores outcomes and timing without the learner's free-text answers.
 

@@ -35,14 +35,14 @@ Both programs use the same four instructions. Changing their order changes the r
 
 **[Try the interactive guide](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/method)**. Predict what happens after a 20% price rise and a 20% discount. Then rate the same flashcard several times and see when the scheduler would bring it back. The demonstration leaves your learning record untouched.
 
-Open **Learn** and select **Start Learning Session**. First clear the reviews due across your plan. Then learn one new lesson per local calendar day, including all of its new flashcards.
+Open **Learn** and select **Start Learning Session**. First clear the reviews due across your plan. Then work toward your **Daily goal**. Start with one new lesson a day, change the pace or choose reviews only. Every new lesson includes all of its new flashcards. The daily count is shared across courses and resets at local midnight.
 
 | When | What you do | What the platform learns |
 | --- | --- | --- |
 | **Due cards** | Recall the answer before revealing it. Rate how hard it was to remember. | The rating sets the next review date for that card. Overdue cards from every course come first, oldest first. |
 | **Problem reviews** | Attempt an earlier problem without the example. | A miss reveals the worked solution. Course problems have their own FSRS schedules. |
 | **New flashcards** | Learn each new fact used in today’s lesson. | Each card has its own interval. You can resume the same lesson after a reload or backup transfer. |
-| **One lesson** | Learn the idea, trace a worked example, put it away and solve a different problem. | Two different correct answers in a row mark an assessed skill *Mastered*. A solved course exercise and a self-checked case are recorded separately. |
+| **Each lesson** | Learn the idea, trace a worked example, put it away and solve a different problem. | Two different correct answers in a row mark an assessed skill *Mastered*. A solved course exercise and a self-checked case are recorded separately. |
 
 A card asks **“What is a computer?”** Its entire answer is **“A machine that follows steps to process information.”** The lamp experiment belongs in the lesson. The stamp machine asks you to apply the idea in a new setting. Keeping these separate makes it clear what you are rating.
 

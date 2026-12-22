@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CourseExercise from '../components/CourseExercise.vue'
+import { maxDailyLessons } from '../lib/learningEngine'
 import { courseStatus } from '../lib/programCourse'
 import JourneyArt from '../components/JourneyArt.vue'
 import RecallEvidence from '../components/RecallEvidence.vue'
@@ -63,9 +64,9 @@ async function advance() {
   advancing = true
   try {
     if (!session.state.active && deck && !saveFailed.value) schedule.value = deck.persistence.load()
-    session.start()
-    warmupChecked.value = false
     clock.value = Date.now()
+    session.start(today.value.daily.remaining)
+    warmupChecked.value = false
     const next = selectStudyStep(workspace, schedule.value, clock.value)
     if (
       (next.kind === 'card' && next.newCard) ||
@@ -142,6 +143,11 @@ function finishReview() {
 function finishExercise() {
   if (advancing || step.value?.kind !== 'exercise') return
   void advance()
+}
+
+function changeGoal(event: Event) {
+  clock.value = Date.now()
+  progress.setDailyLessonGoal(Number((event.target as HTMLSelectElement).value))
 }
 
 function reset() {
@@ -251,12 +257,34 @@ function reset() {
           {{ session.state.completed }}
           {{ session.state.completed === 1 ? 'step' : 'steps' }} completed.
         </p>
-        <p v-if="session.state.completed < session.limit" class="muted">
-          No more work is due right now. New lessons start after local midnight.
+        <p class="muted" v-if="today.daily.goal === 0">
+          All due reviews are done. Choose a lesson goal on the Learn page to study new material.
         </p>
+        <p class="muted" v-else-if="today.daily.remaining === 0">
+          Daily goal reached. Your next study day starts at local midnight.
+        </p>
+        <p class="muted" v-else>No more work is due right now.</p>
         <RouterLink class="ui-button primary" to="/learn">Done</RouterLink>
       </article>
     </div>
+    <section v-if="!step" class="lesson-goal" aria-label="Daily goal">
+      <div>
+        <label for="lesson-goal">Daily goal</label>
+        <p aria-live="polite">
+          <template v-if="today.daily.goal"
+            >{{ today.daily.completed }} of {{ today.daily.goal }}
+            {{ today.daily.goal === 1 ? 'lesson' : 'lessons' }} done today</template
+          >
+          <template v-else>New lessons paused</template>
+        </p>
+      </div>
+      <select id="lesson-goal" :value="today.daily.goal" @change="changeGoal">
+        <option value="0">Reviews only</option>
+        <option v-for="n in maxDailyLessons" :key="n" :value="n">
+          {{ n }} {{ n === 1 ? 'lesson' : 'lessons' }} a day
+        </option>
+      </select>
+    </section>
     <ActivityChart v-if="!step" :now="clock" />
     <RecallEvidence v-if="!step" />
     <p v-if="saveFailed" class="muted" role="status">Card progress could not be saved.</p>
@@ -282,6 +310,43 @@ function reset() {
 </template>
 
 <style scoped>
+.lesson-goal {
+  max-width: 46rem;
+  margin: 20px auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.lesson-goal label {
+  font-weight: 750;
+  color: var(--color-heading);
+}
+.lesson-goal p {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: var(--color-text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.lesson-goal select {
+  max-width: 100%;
+  min-height: 46px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 680;
+  color: var(--color-heading);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+@media (max-width: 365px) {
+  .lesson-goal select {
+    width: 100%;
+  }
+}
+
 .learn-start,
 .study-card {
   max-width: 46rem;

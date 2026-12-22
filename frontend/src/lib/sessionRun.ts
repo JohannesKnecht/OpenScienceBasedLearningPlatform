@@ -1,7 +1,8 @@
 import { reactive, readonly } from 'vue'
 
-export function createSessionRun(limit = 1) {
+export function createSessionRun(defaultLimit = 1) {
   const state = reactive({
+    limit: defaultLimit,
     active: false,
     completed: 0,
     label: '',
@@ -19,10 +20,13 @@ export function createSessionRun(limit = 1) {
 
   return {
     state: readonly(state),
-    limit,
-    start() {
+    get limit() {
+      return state.limit
+    },
+    start(limit = defaultLimit) {
       if (!state.active) {
         stop()
+        state.limit = Math.max(1, limit)
         state.active = true
       }
     },
@@ -32,7 +36,7 @@ export function createSessionRun(limit = 1) {
       state.lessonId = lessonId
     },
     complete() {
-      if (!state.active || state.completed >= limit) return
+      if (!state.active || state.completed >= state.limit) return
       state.completed++
       state.lessonId = null
     },

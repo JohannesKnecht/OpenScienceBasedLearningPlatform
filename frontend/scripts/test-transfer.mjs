@@ -242,6 +242,54 @@ async function checkFullPath() {
   await page.locator('.views').waitFor()
   await page.close()
 }
+async function checkDailyGoal() {
+  const page = await device(320)
+  await page.goto(url + '#/courses?field=field-ee')
+  await page.locator('[data-program=ee-two-port] .toggle').tap()
+  await openTab(page, 'Learn')
+  const goal = page.getByRole('combobox', { name: 'Daily goal' })
+  assert.equal(await goal.inputValue(), '1')
+  await goal.selectOption('2')
+  await page.reload()
+  await page.getByText('0 of 2 lessons done today').waitFor()
+  await checkWidth(page)
+  await page.getByRole('link', { name: 'Start Learning Session' }).tap()
+  for (const id of ['node-balance', 'floating-source']) {
+    for (let i = 0; i < 2; i++) {
+      await page.getByRole('button', { name: 'Reveal answer' }).tap()
+      await page.getByRole('button', { name: /^Easy/ }).tap()
+      if (id === 'floating-source' && i === 0) await page.reload()
+    }
+    await page.waitForURL('**/#/courses/module/ee-two-port?session=active')
+    assert.deepEqual(
+      Object.keys(JSON.parse(await cards(page))).filter((k) =>
+        k.startsWith('unit:ee-two-port:' + id + ':'),
+      ),
+      ['unit:ee-two-port:' + id + ':1', 'unit:ee-two-port:' + id + ':2'],
+    )
+    await page.getByRole('button', { name: 'Try the problem' }).tap()
+    await page.getByLabel('Your answer', { exact: true }).fill('6')
+    await page.getByRole('button', { name: 'Check answer', exact: true }).tap()
+    await page.getByRole('button', { name: 'Save & continue' }).tap()
+  }
+  await page.getByText(/Daily goal reached/).waitFor()
+  await page.getByRole('link', { name: 'Done', exact: true }).tap()
+  await page.getByText('2 of 2 lessons done today').waitFor()
+  await goal.selectOption('0')
+  await page.reload()
+  await page.getByText('New lessons paused').waitFor()
+  await checkWidth(page)
+  await goal.selectOption('3')
+  await page.getByText('2 of 3 lessons done today').waitFor()
+  await page.getByRole('link', { name: 'Start Learning Session' }).tap()
+  await page.getByRole('button', { name: 'Reveal answer' }).waitFor()
+  const day = await page.evaluate(
+    () => JSON.parse(localStorage.getItem('osblp.learning.progress.v1')).dailyLesson,
+  )
+  assert.equal(day.key, 'unit:ee-two-port:mesh')
+  assert.equal(day.completedBefore, 2)
+  await page.close()
+}
 async function checkModule() {
   const page = await device(320)
   await page.goto(url + '#/courses?field=field-ee')
@@ -411,6 +459,7 @@ try {
   await checkSchoolStart()
   await checkFullPath()
   await checkModule()
+  await checkDailyGoal()
   await checkNarrowScreen()
   const phone = await device(390)
   await phone.goto(url)
@@ -507,7 +556,7 @@ try {
   await invalid.close()
   assert.deepEqual(errors, [])
   console.log(
-    'Navigation, How it works card demo, university module self-check, multiple courses across fields, final problems, mobile graph, seven-day activity, mobile backup, file and link restores and one lesson with all its cards and closed-book problem reviews passed.',
+    'Navigation, How it works card demo, university module self-check, multiple courses across fields, final problems, mobile graph, seven-day activity, mobile backup, file and link restores and personal lesson goals with every new card and closed-book problem reviews passed.',
   )
 } finally {
   await browser.close()

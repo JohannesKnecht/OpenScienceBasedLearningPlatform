@@ -48,12 +48,24 @@ export interface LearningProgress {
   completedModules?: string[]
   solvedUnits?: string[]
   unitReviews?: FlashcardSchedule
-  dailyLesson?: { date: string; key: string }
+  dailyLessonGoal?: number
+  dailyLesson?: { date: string; key: string; completedBefore?: number }
   lastStudyFormat?: 'module' | 'lesson'
   diagnosticCompleted: boolean
   diagnosticSkipped: boolean
   skillProgress: Record<string, SkillProgress>
   assessmentProgress: Record<string, AssessmentProgress>
+}
+
+export const maxDailyLessons = 10
+
+function lessonGoal(value: unknown): number {
+  return typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    value <= maxDailyLessons
+    ? value
+    : 1
 }
 
 export const STORAGE_KEY = 'osblp.learning.progress.v1'
@@ -190,10 +202,45 @@ export function createLearningProgress(
     return activityWindow(progressState.dailyActivity ?? {}, days, now)
   }
 
+  function setDailyLessonGoal(value: number) {
+    if (value !== lessonGoal(value)) throw new RangeError('Invalid daily lesson goal')
+    progressState.dailyLessonGoal = value
+    persist()
+  }
+
+  // Existing backups only have a date and a key. Count a lesson once, when
+  // its assessment is passed, the exercise is saved or the case is completed.
+  // Revealing its cards or reopening it does not advance the count.
+  function dailyPlan(at = Date.now()) {
+    const goal = lessonGoal(progressState.dailyLessonGoal)
+    const day = progressState.dailyLesson
+    if (!day || day.date !== localDate(at))
+      return { goal, completed: 0, current: undefined, remaining: goal }
+
+    const prior = day.completedBefore ?? 0
+    const key = day.key
+    const finished = key.startsWith('lesson:')
+      ? getLessonState(key.slice(7)) === 'mastered'
+      : key.startsWith('unit:')
+        ? progressState.solvedUnits?.includes(key.slice(5))
+        : key.startsWith('module:') && progressState.completedModules?.includes(key.slice(7))
+    const completed = prior + Number(!!finished)
+    return {
+      goal,
+      completed,
+      current: finished ? undefined : key,
+      remaining: Math.max(0, goal - completed),
+    }
+  }
+
   function startDailyLesson(key: string, at = Date.now()) {
-    const date = localDate(at)
-    if (progressState.dailyLesson?.date === date) return
-    progressState.dailyLesson = { date, key }
+    const { remaining, current, completed } = dailyPlan(at)
+    if (current || !remaining) return
+    progressState.dailyLesson = {
+      date: localDate(at),
+      key,
+      ...(completed ? { completedBefore: completed } : {}),
+    }
     persist()
   }
 
@@ -762,6 +809,7 @@ export function createLearningProgress(
     progressState.solvedUnits = []
     progressState.unitReviews = {}
     delete progressState.dailyLesson
+    delete progressState.dailyLessonGoal
     delete progressState.lastStudyFormat
     progressState.diagnosticCompleted = false
     progressState.diagnosticSkipped = false
@@ -803,6 +851,8 @@ export function createLearningProgress(
     isTargetLesson,
     touchLesson,
     recordEvidence,
+    dailyPlan,
+    setDailyLessonGoal,
     startDailyLesson,
     recordCardRating,
     recentActivity,
