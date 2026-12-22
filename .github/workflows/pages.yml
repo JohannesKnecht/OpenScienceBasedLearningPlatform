@@ -170,6 +170,12 @@ jobs:
         working-directory: frontend
       - run: npm run build-only
         working-directory: frontend
+      # The fresh checkout is owned by the host runner; trust only this
+      # repository inside the ephemeral container for the history-based tests.
+      - name: Trust the checked-out Git workspace inside the container
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse --show-toplevel
       - name: Check catalog and offline Pages in WebKit
         working-directory: frontend
         timeout-minutes: 10
