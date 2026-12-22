@@ -224,6 +224,211 @@
     }
   },
   {
+    "id": "ec1-production",
+    "title": "Calculate what a limited resource can produce",
+    "shortTitle": "Production choices",
+    "objective": "Distinguish feasible, efficient and impossible output combinations under a constant production rate.",
+    "prerequisites": [
+      "ec1-margin",
+      "school-fraction-products"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Production-possibility frontier · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Production_possibility_frontier"
+    },
+    "definitions": [
+      {
+        "term": "Production possibilities frontier",
+        "meaning": "The production possibilities frontier consists of feasible output combinations where producing more of one good requires giving up some of another. Feasible means possible with the stated resources.",
+        "question": "Which output combinations lie on the production possibilities frontier?",
+        "answer": "Feasible ones where increasing one output requires reducing another."
+      },
+      {
+        "term": "Productive efficiency",
+        "meaning": "Productive efficiency means no output can be increased without decreasing at least one other output, using the same available resources.",
+        "question": "What improvement is impossible under productive efficiency?",
+        "answer": "Producing more of one good without reducing any other output."
+      }
+    ],
+    "introduction": "A studio has one printing machine. Every minute spent on a poster is a minute it cannot spend on a card.",
+    "explanation": [
+      "With one resource and constant rates, convert each proposed output into required resource time. Add the times. A total above the available time is impossible. A plan with spare time that could produce extra output leaves a feasible improvement.",
+      "If each unit of A takes six minutes and each unit of B two minutes, making one additional A sacrifices three B when all time was in use. The opportunity cost has units of the forgone good per unit made.",
+      "Assume time can be divided freely and switching tasks costs nothing. With whole items only, leftover time might be too short to produce anything else. Check that a proposed improvement can actually be made."
+    ],
+    "example": {
+      "prompt": "A machine has 60 minutes. A sign requires ten minutes and a card requires four. A plan calls for four signs and four cards. Can either output rise without reducing the other?",
+      "steps": [
+        "Four signs use forty minutes. The four cards use another sixteen.",
+        "The remaining four minutes exactly cover one card. The improved combination uses all sixty minutes."
+      ],
+      "trace": [
+        {
+          "instruction": "Convert both counts to minutes",
+          "label": "Time used",
+          "result": "56",
+          "alternative": "40"
+        },
+        {
+          "instruction": "Allocate the remaining time",
+          "label": "Possible improvement",
+          "result": "One extra card",
+          "alternative": "One extra sign"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A worker has 30 minutes. Item A takes six minutes and B takes three. Which plan exactly uses the available time?",
+        "choices": [
+          "Three A and four B",
+          "Four A and four B",
+          "Three A and two B"
+        ],
+        "explanation": "The first plan uses eighteen plus twelve. The other plans use thirty-six and twenty-four."
+      },
+      {
+        "prompt": "A machine makes either eight large pieces or 24 small pieces per hour at constant rates. What is the opportunity cost of one large piece?",
+        "choices": [
+          "Three small pieces",
+          "Eight small pieces",
+          "One third of a small piece"
+        ],
+        "explanation": "One large piece uses an eighth of an hour. That much time would make three small pieces."
+      },
+      {
+        "prompt": "A shop can produce another unit without reducing any existing output. Which description follows?",
+        "choices": [
+          "The current plan is inefficient",
+          "The current plan is impossible",
+          "The current plan is on the frontier"
+        ],
+        "explanation": "An attainable improvement with no output loss contradicts productive efficiency."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "What must be checked first for a proposed output combination?",
+      "choices": [
+        "It fits the available resources",
+        "It has equal quantities",
+        "It gives each task equal time"
+      ],
+      "explanation": "A plan must first be possible before it can count as efficient."
+    },
+    "review": {
+      "prompt": "A workshop has 50 minutes. Each whole A takes eight minutes and each whole B five. After making five A, how many whole B can it still make at most?",
+      "choices": [
+        "2",
+        "3",
+        "5"
+      ],
+      "explanation": "Five A use forty minutes. The remaining ten minutes permit exactly two B."
+    }
+  },
+  {
+    "id": "ec1-trade",
+    "title": "Find an exchange that helps both producers",
+    "shortTitle": "Comparative advantage",
+    "objective": "Calculate opportunity costs in common units and identify a range of mutually beneficial exchanges.",
+    "prerequisites": [
+      "ec1-production"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Comparative advantage · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Comparative_advantage"
+    },
+    "definitions": [
+      {
+        "term": "Comparative advantage",
+        "meaning": "A producer has a comparative advantage in a good when its opportunity cost is lower than the other producer's, measured in the same forgone good.",
+        "question": "What determines comparative advantage between two producers?",
+        "answer": "The lower opportunity cost in common units."
+      },
+      {
+        "term": "Absolute advantage",
+        "meaning": "With the same inputs, a producer has an absolute advantage in a good if it can make more of it than the other producer.",
+        "question": "What output comparison establishes absolute advantage?",
+        "answer": "More of the same good produced with equal resources."
+      }
+    ],
+    "introduction": "A quick painter can also be a skilled carpenter. Hiring a slower painter can free time for the carpentry that costs the most to give up.",
+    "explanation": [
+      "Convert both rates into the number of B given up to make one A. The lower-cost producer can produce A while the other supplies B. Compare costs of the same good before choosing who should provide it.",
+      "For the supplier of A to gain, the payment in B must exceed its own sacrifice. For the other party to gain, the payment must be below the amount it would have to give up to make A itself.",
+      "Equality at either boundary leaves one side indifferent, meaning the exchange and making the good take exactly the same time. These conclusions assume constant rates, spare scope to switch production, divisible time and no additional exchange cost."
+    ],
+    "example": {
+      "prompt": "In one hour Uma can make six bowls or twelve cups. Vik can make four bowls or four cups. Is a trade of three bowls for five cups beneficial to both if each provides the good with lower opportunity cost?",
+      "steps": [
+        "Uma gives up twelve cups for six bowls, Vik four for four. Vik should provide bowls.",
+        "Vik receives two more cups than the three forgone. Uma pays one fewer than the six it would cost to make three bowls."
+      ],
+      "trace": [
+        {
+          "instruction": "Calculate cups forgone per bowl",
+          "label": "Uma then Vik",
+          "result": "Two and one",
+          "alternative": "One half and one"
+        },
+        {
+          "instruction": "Compare payment with both sacrifices",
+          "label": "Cups for three bowls",
+          "result": "Five lies between three and six",
+          "alternative": "Both require six"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A worker makes twelve badges or three caps per hour. How many badges are forgone for one cap at constant rates?",
+        "choices": [
+          "4",
+          "9",
+          "36"
+        ],
+        "explanation": "A cap needs one third of the hour. Four badges could be made in that time."
+      },
+      {
+        "prompt": "For one poster, A gives up three labels and B gives up five. Which payment for one poster gives both a strict gain when A supplies it?",
+        "choices": [
+          "Four labels",
+          "Three labels",
+          "Six labels"
+        ],
+        "explanation": "Four exceeds A's cost and stays below B's. At three A gains nothing."
+      },
+      {
+        "prompt": "A produces more of each good in one hour than B. Which claim follows from that fact alone?",
+        "choices": [
+          "A has both absolute advantages",
+          "A must have both comparative advantages",
+          "B cannot gain from trading"
+        ],
+        "explanation": "The equal-time comparison establishes absolute output advantages. Comparative costs require ratios within each producer."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Two producers have identical constant opportunity costs. What exchange rate strictly between their two costs is possible?",
+      "choices": [
+        "None",
+        "Their common cost",
+        "Double that cost"
+      ],
+      "explanation": "Two equal numbers have no value strictly between them. The common rate leaves both indifferent."
+    },
+    "review": {
+      "prompt": "One desk costs M four stools and N seven stools in forgone output. M supplies two desks in return for eleven stools. What is N's saving in stools?",
+      "choices": [
+        "3",
+        "2",
+        "6"
+      ],
+      "explanation": "Making two desks itself would cost N fourteen stools. It gives up eleven instead, saving three."
+    }
+  },
+  {
     "id": "ec1-demand",
     "title": "From buyer values to demand",
     "shortTitle": "Demand",
@@ -486,6 +691,18 @@
         "meaning": "Excess supply is the amount by which planned sales exceed planned purchases at the current price.",
         "question": "How is excess supply measured when offers exceed requests?",
         "answer": "Quantity supplied minus quantity demanded."
+      },
+      {
+        "term": "Clearing price",
+        "meaning": "The clearing price of a market equates the number of units buyers request with the number sellers offer.",
+        "question": "What quantities agree at a clearing price?",
+        "answer": "The quantity requested and the quantity offered."
+      },
+      {
+        "term": "Allocation",
+        "meaning": "An allocation assigns the available units to specific recipients.",
+        "question": "What does a market allocation specify?",
+        "answer": "Who gets each unit."
       }
     ],
     "introduction": "Twenty people request bicycles for Saturday. Twelve owners offer one each. How many rentals can take place? Can a different rental price make the two plans match?",
@@ -552,7 +769,7 @@
       }
     ],
     "review": {
-      "prompt": "Each buyer wants one item. What happens to an existing shortage if the price falls and all values and costs stay fixed?",
+      "prompt": "Each buyer requests one item when the price is at most their value. Each seller offers one when the price covers their cost. What happens to an existing shortage if the price falls and all values and costs stay fixed?",
       "choices": [
         "It stays the same or gets larger.",
         "It must disappear.",
@@ -568,6 +785,114 @@
         "$9$"
       ],
       "explanation": "At seven the two higher values and two lower costs qualify. Five attracts too few sellers and nine too few buyers."
+    }
+  },
+  {
+    "id": "ec1-controls",
+    "title": "Distinguish a legal price from a clearing price",
+    "shortTitle": "Price ceilings",
+    "objective": "Count actual transactions and unmet demand under a binding ceiling with a specified allocation rule.",
+    "prerequisites": [
+      "ec1-equilibrium"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Price ceiling · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Price_ceiling"
+    },
+    "definitions": [
+      {
+        "term": "Price ceiling",
+        "meaning": "A price ceiling is the highest permitted transaction price. Sellers may charge less.",
+        "question": "Which prices does a price ceiling prohibit?",
+        "answer": "Prices above the legal maximum."
+      },
+      {
+        "term": "Binding ceiling",
+        "meaning": "A clearing price makes requested and offered quantities equal. A binding ceiling here lies below the unique clearing price and prevents the unrestricted market outcome. At the posted ceiling price, buyers may request more units than sellers offer.",
+        "question": "When does a ceiling block a unique competitive clearing price?",
+        "answer": "When the ceiling is below that price."
+      },
+      {
+        "term": "Rationing rule",
+        "meaning": "A rationing rule determines who receives the available units when requests exceed the number supplied. The resulting assignment of units is called the allocation.",
+        "question": "What choice does a rationing rule determine during a shortage?",
+        "answer": "Which buyers receive the limited available units."
+      }
+    ],
+    "introduction": "A notice can limit the price of a seat. It cannot by itself decide which passenger boards when too many people want tickets.",
+    "explanation": [
+      "Compare the legal maximum with the unrestricted clearing price. A higher ceiling leaves that price available. When the posted price is given, read requests and offers at that very price.",
+      "Each buyer wants one unit if its value is at least the price. Each seller offers one if the price covers its minimum. Count the smaller side as sales when every possible pair trades.",
+      "A queue can assign units by arrival time. A different rule might prioritize high buyer values. At fixed requests and offers the number of sales can be identical even when the people receiving them differ."
+    ],
+    "example": {
+      "prompt": "At a posted ceiling of six coins, buyer values are nine, eight, six and five. Sellers require four, six and eight. Each wants at most one unit and trades at equality. All possible sales occur. Who misses out under highest-value priority?",
+      "steps": [
+        "The buyer and seller at six are both willing. The buyer at five and seller at eight stay out.",
+        "Nine and eight take the units. The value-five buyer never requested one, so only one request remains unmet."
+      ],
+      "trace": [
+        {
+          "instruction": "Count both sides",
+          "label": "Requests and offers",
+          "result": "Three and two",
+          "alternative": "Two and one"
+        },
+        {
+          "instruction": "Give the two units to the highest values",
+          "label": "Unserved willing buyer",
+          "result": "Value six",
+          "alternative": "Value five"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A unique market clearing price is twelve coins. Which ceiling rules it out?",
+        "choices": [
+          "10",
+          "12",
+          "14"
+        ],
+        "explanation": "Only a price strictly below twelve blocks the stated price. Equality remains legal."
+      },
+      {
+        "prompt": "At the posted ceiling seven units are requested and four offered. All possible pairs trade. How many requests remain unmet?",
+        "choices": [
+          "3",
+          "4",
+          "7"
+        ],
+        "explanation": "Four offers fill four requests, leaving three unfilled."
+      },
+      {
+        "prompt": "Two units are available to three willing buyers. Which fact is needed to identify the buyers who receive them?",
+        "choices": [
+          "The allocation rule and applicable priority data",
+          "The number of units alone",
+          "The total number of requests alone"
+        ],
+        "explanation": "Quantities determine how many can trade. Priority determines the recipients."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A ceiling is set above the only clearing price. What follows?",
+      "choices": [
+        "That clearing price remains legal",
+        "Every seller must charge the ceiling",
+        "A shortage is compulsory"
+      ],
+      "explanation": "The restriction only rules out prices above the ceiling."
+    },
+    "review": {
+      "prompt": "At a posted ceiling of eight, buyers each request one if their value covers the price. Values are 10, 9, 8 and 5. Seller minima are 4, 6, 9 and 11. How many sales occur if every possible trade takes place and equality allows trade?",
+      "choices": [
+        "2",
+        "3",
+        "4"
+      ],
+      "explanation": "Three buyers qualify. Only two sellers offer, restricting completed sales to two."
     }
   },
   {
@@ -602,6 +927,12 @@
         "meaning": "Total surplus adds buyers’ and sellers’ gains when there are no effects on outsiders and no other costs.",
         "question": "What two amounts make up total surplus in a market with no outside effects?",
         "answer": "Consumer surplus and producer surplus."
+      },
+      {
+        "term": "Efficient allocation",
+        "meaning": "An efficient allocation in this market model maximizes gains from trade after accounting for real costs.",
+        "question": "What does an efficient allocation maximize in this market model?",
+        "answer": "Total gains from trade after real costs."
       }
     ],
     "introduction": "Two neighbors agree to trade a used desk. If the agreed price rises by one coin and the sale still happens, has the trade created another coin of value?",
@@ -684,6 +1015,115 @@
         "$15$"
       ],
       "explanation": "Sort costs as $2,6,8$. The first two gains are $13$ and $6$. A third trade loses four."
+    }
+  },
+  {
+    "id": "ec1-tax",
+    "title": "Separate payments, receipts and gains after a charge",
+    "shortTitle": "Per-unit charges",
+    "objective": "Calculate both sides of a per-unit charge and identify gains lost when a trade disappears.",
+    "prerequisites": [
+      "ec1-surplus",
+      "ec1-controls"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Tax incidence · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Tax_incidence"
+    },
+    "definitions": [
+      {
+        "term": "Per-unit tax",
+        "meaning": "A per-unit tax is a fixed payment to a public authority for each completed sale. With no other charges it equals the buyer payment minus the seller receipt.",
+        "question": "Which difference equals a per-unit tax with no other charges?",
+        "answer": "The buyer payment minus the seller's net receipt."
+      },
+      {
+        "term": "Tax revenue",
+        "meaning": "Tax revenue is the amount collected. For a common per-unit tax it equals the charge times the number of units actually traded.",
+        "question": "How is revenue from a fixed per-unit tax calculated?",
+        "answer": "Multiply the tax per sale by the number sold."
+      },
+      {
+        "term": "Deadweight loss",
+        "meaning": "The efficient allocation gives the highest possible total gains. Deadweight loss here is the reduction in total gains relative to the efficient allocation, including tax revenue among the gains after the policy. There are no outside effects or collection costs.",
+        "question": "Which lost gains count as deadweight loss in this market model?",
+        "answer": "The net benefits lost because mutually beneficial trades are prevented."
+      }
+    ],
+    "introduction": "Follow a single coin. If it moves from a seller to the public authority, someone still receives it. An abandoned trade can erase value entirely.",
+    "explanation": [
+      "Compute the two prices separately. Compare the buyer's total payment with willingness to pay. Compare the amount kept by the seller with its minimum. A proposed sale needs both to accept.",
+      "Buyer gain plus seller gain plus revenue equals buyer value minus seller minimum on a completed trade. Every price term cancels. This accounting assumes the collected coins count at full value.",
+      "A trade with potential gain smaller than the charge cannot leave both parties willing. To measure lost gains, compare actual trades with the feasible allocation giving the greatest total value net of real costs."
+    ],
+    "example": {
+      "prompt": "Two buyers value a unit at 15 and nine coins. Two sellers require four and eight. Without a charge both trades take place. Buyers now pay ten and sellers keep seven. Everyone can trade one unit at most and every possible trade occurs. What is lost?",
+      "steps": [
+        "Only value fifteen covers ten. Only cost four is covered by seven. The difference of the two prices is three.",
+        "Originally the gains were twelve. Now the buyer gains five, the seller three and the authority three. The missing trade itself was worth nine minus eight."
+      ],
+      "trace": [
+        {
+          "instruction": "Count trades and revenue",
+          "label": "Sales and coins collected",
+          "result": "One and three",
+          "alternative": "Two and six"
+        },
+        {
+          "instruction": "Compare totals",
+          "label": "Lost gains",
+          "result": "One coin",
+          "alternative": "Three coins"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A buyer pays thirteen and the seller keeps nine after a tax. What is the per-unit tax in coins?",
+        "choices": [
+          "4",
+          "9",
+          "22"
+        ],
+        "explanation": "Subtract what the seller retains from the total payment. The remaining four coins are collected."
+      },
+      {
+        "prompt": "A fixed charge of three coins applies to each of seven completed sales. Five additional units were requested but unavailable. What revenue is collected?",
+        "choices": [
+          "21",
+          "36",
+          "15"
+        ],
+        "explanation": "Only completed sales generate tax payments. Multiply seven by three."
+      },
+      {
+        "prompt": "Buyer value is twelve, seller minimum ten and the per-unit tax three. Can any buyer payment leave both sides willing?",
+        "choices": [
+          "No",
+          "Yes, at twelve",
+          "Yes, at thirteen"
+        ],
+        "explanation": "The seller needs a buyer payment of at least thirteen to retain ten. That exceeds the buyer value."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Under full valuation of public receipts, what happens to total gains on an unchanged trade when a tax is collected?",
+      "choices": [
+        "The sum including revenue is unchanged",
+        "It always falls by the tax",
+        "It always rises by the tax"
+      ],
+      "explanation": "The payment transfers value. Buyer value and seller minimum remain the same."
+    },
+    "review": {
+      "prompt": "A policy leaves buyers with 26 coins of surplus and sellers with 18. Tax revenue is nine coins and the efficient allocation yields 60 coins of total gain. With no other effects, find deadweight loss.",
+      "choices": [
+        "7",
+        "16",
+        "9"
+      ],
+      "explanation": "Add all three gains to get 53. Compare that with sixty to find the loss."
     }
   }
 ]

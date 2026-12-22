@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 
+from .cards import validate_prompt
 from .course_review import _load_under, lesson_items, load_courses
 from .course_studio import audit_loaded, prompt_shape
 from .course_terms import term_reporter
@@ -141,7 +142,28 @@ def delayed_practice_flags(units, variants):
                 yield {"unit": key, "check": f"delayed problem repeats the {kind} or changes only numbers"}
 
 
-def audit_workspace(path, *, nlp=None):
+def fact_flags(rows, cards):
+    """Enforce the public catalog's first-card identities without constraining other hosts."""
+    bank = {card["id"]: card for card in cards}
+    for row in rows:
+        uid = row["id"]
+        key = f"fact-{uid}"
+        fact = bank.get(key)
+        if not fact:
+            yield {"card": key, "check": "give the first fact this stable ID before numbering any extra cards"}
+        elif fact["kind"] != "theorem" or fact["prerequisites"] != [uid]:
+            yield {"card": key, "check": f"attach a theorem card to {uid} alone"}
+        elif fact["front"] in {d.get("question") for d in row["definitions"]}:
+            yield {"card": key, "check": "ask for a fact distinct from the definition"}
+    for card in cards:
+        try:
+            validate_prompt(card["kind"], card["front"], source_language=card.get("sourceLanguage"),
+                            target_language=card.get("targetLanguage"))
+        except ValueError as exc:
+            yield {"card": card["id"], "check": str(exc)}
+
+
+def audit_workspace(path, *, nlp=None, require_facts=False):
     """Run after compilation. A path through a challenge is not proof of mastery."""
     path = Path(path).resolve()
     root = path.parent
@@ -157,6 +179,8 @@ def audit_workspace(path, *, nlp=None):
     if isinstance(cards, dict):
         cards = cards["cards"]
     flags.extend(recall_flags(rows.values(), cards))
+    if require_facts:
+        flags.extend(fact_flags(rows.values(), cards))
     result["cards"] = len(cards) + sum(len(row["definitions"]) for row in rows.values())
     if "programs" in manifest:
         # load_courses already compiled the banks, validating all cards in context.
@@ -263,6 +287,8 @@ def markdown(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("workspace", type=Path)
+    parser.add_argument("--require-facts", action="store_true",
+                        help="Check direct recall prompts and require a fact-<lesson ID> card for each shared lesson")
     parser.add_argument("--strict", action="store_true", help="Exit 1 for unresolved review flags")
     parser.add_argument("--spacy", choices=("en", "de"), help="Also check inflected forms locally")
     mode = parser.add_mutually_exclusive_group()
@@ -270,7 +296,8 @@ def main():
     mode.add_argument("--impact", metavar="LESSON", help="Show immediate links and affected transfer tasks")
     args = parser.parse_args()
     try:
-        report = audit_workspace(args.workspace, nlp=load_nlp(args.spacy) if args.spacy else None)
+        report = audit_workspace(args.workspace, nlp=load_nlp(args.spacy) if args.spacy else None,
+                                 require_facts=args.require_facts)
         if args.markdown:
             print("\n".join(markdown(report)))
         elif args.impact:

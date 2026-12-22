@@ -13219,6 +13219,84 @@
         }
       },
       {
+        "id": "invariant",
+        "title": "Proving a loop result at the exit test",
+        "source": "https://en.wikipedia.org/wiki/Loop_invariant",
+        "lesson": "Prove the claim at entry. Then assume the claim and guard hold, run one body using assignment order and show the claim holds again. At exit combine it with the false guard. These three arguments establish partial correctness. A claim can fail halfway through a body and still hold at every required test.",
+        "cards": [
+          [
+            "What does a false guard do in a pretested loop?",
+            "It ends the loop before another execution of the body."
+          ],
+          [
+            "Where must a loop invariant be true?",
+            "At every visit to the guard, including the first."
+          ]
+        ],
+        "task": "A loop moves integer x down by two and y up by five while x is at least two. Which positive integer c makes $cx+2y$ invariant for all starting states?",
+        "answers": [
+          "5"
+        ],
+        "solution": "One body changes the expression by $-2c+10$. Make that change zero to obtain five.",
+        "tutorial": {
+          "primer": "A loop guard is the condition tested before each repetition. A true guard runs the body once. A false guard ends the loop. A loop invariant is a claim true at every visit to the guard, including the first and the final failed test if one occurs.",
+          "steps": [
+            [
+              "Start with $3x+y=26$ and $x\\ge0$.",
+              "The initial values satisfy both conditions. Weighting x by three matches the increase in y."
+            ],
+            [
+              "Calculate $3(x-1)+(y+3)=3x+y$.",
+              "The guard ensures the next integer x is nonnegative, so both conditions survive."
+            ],
+            [
+              "Use x equal to zero at exit to get y equal to 26.",
+              "A failed guard gives $x\\le0$. Combine that with the preserved inequality."
+            ]
+          ],
+          "insight": "A transfer between two boxes can temporarily lower their recorded total while one item is in transit.",
+          "prompt": "Integers x and y begin at 8 and 2. While x exceeds zero, decrease x by one and increase y by three. Find an invariant that determines y at exit.",
+          "check": "Independently count eight repetitions, adding twenty-four to the starting two."
+        }
+      },
+      {
+        "id": "variant",
+        "title": "Separating exit correctness from termination",
+        "source": "https://en.wikipedia.org/wiki/Loop_variant",
+        "lesson": "No strictly decreasing run of nonnegative integers can continue forever. A variant starting at k therefore permits at most k repetitions if each body finishes. Merely decreasing a positive real number can fail. Repeated halving never reaches zero in exact real arithmetic.",
+        "cards": [
+          [
+            "What change is required of a nonnegative integer loop variant after a body runs?",
+            "Its value must strictly decrease."
+          ],
+          [
+            "What does total correctness add to partial correctness?",
+            "Termination for every input satisfying the precondition."
+          ]
+        ],
+        "task": "Starting at zero, increase integer i by four while $i<20$. Use variant $20-i$ on the reachable states. After three bodies what is the variant?",
+        "answers": [
+          "8"
+        ],
+        "solution": "Three bodies leave i equal to twelve. The remaining distance is eight, and all reachable values up to the final test are nonnegative.",
+        "tutorial": {
+          "primer": "A loop variant here is a nonnegative integer at each test that strictly decreases after every executed body. Total correctness requires that the program terminates and meets its postcondition on every permitted input. Dividing by two is called halving. A whole number at least zero cannot decrease by at least one forever.",
+          "steps": [
+            [
+              "Verify the smallest permitted update is from three to zero.",
+              "The guard keeps the next value nonnegative and every body drops the value by three."
+            ],
+            [
+              "After five bodies x is two, so the loop ends.",
+              "Four bodies leave five, so stopping one step earlier is impossible."
+            ]
+          ],
+          "insight": "A stack of numbered tickets can lose several at once. Losing at least one per round still limits the number of rounds.",
+          "prompt": "Start with integer $x=17$. While $x>2$, subtract three. Use x as a variant and determine the exact count of body executions.",
+          "check": "Backward checking from two adds three five times to recover seventeen. The initial variant bound of seventeen was safe but loose."
+        }
+      },
+      {
         "id": "fixed-point",
         "title": "Recursive definitions and least fixed points",
         "source": "https://en.wikipedia.org/wiki/Fixed_point_(mathematics)",

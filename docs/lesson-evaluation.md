@@ -10,6 +10,14 @@ The [inventory](teaching-coverage.md) reports course sizes, missing lessons and 
 
 Each lesson needs a stable identifier, a recorded first explanation, a worked example with reasons, an independent review and a transfer task that actually uses the skill. The compiler checks the lesson and its recall questions. The inventory separately tracks the four forms of teaching evidence. An additional lesson in one course cannot make up for deleting an existing lesson in another. Every old gap stays visible until it is fixed. The release check compares each lesson to the preceding inventory and rejects any new gap.
 
+Before integrating a public draft, run the recall check on its workspace. Each shared lesson needs a separate question about a fact or a rule in addition to the prompts for its definitions. Its first fact has the stable ID `fact-<lesson ID>`, the lesson as its only prerequisite, and the kind `theorem`. Keep all existing IDs when adding cards. A suffixed extra cannot replace the original. Other hosts can omit this requirement.
+
+```sh
+python -m osblp.course_quality content/workspace.json --require-facts --strict --markdown
+```
+
+Also read every delayed task without the preceding lesson. Check that the sign of a comparison follows from the prompt itself and that the units specify the requested scale. The practice audit flags a signed gap with no subtraction order and a request that mixes a probability in decimal form with a change in percentage points. Keep equivalent fractions available when the representation is immaterial.
+
 Run these commands after reviewing the current draft. They write the public summary and retire resolved entries. Inspect the changes before committing the inventory with the source banks. The audit JSON stays in a private working directory.
 
 ```sh

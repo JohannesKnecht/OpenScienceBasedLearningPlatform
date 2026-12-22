@@ -3264,13 +3264,196 @@
           [
             "Which depth gives the average hydrostatic pressure on a submerged flat plate in a uniform liquid?",
             "The depth of its area centroid."
+          ],
+          [
+            "Which force per area equals one pascal?",
+            "One newton per square metre."
+          ],
+          [
+            "How do you convert a pressure from kilopascals to pascals?",
+            "Multiply by one thousand."
+          ],
+          [
+            "How many newtons correspond to one kilonewton of force?",
+            "One thousand."
+          ],
+          [
+            "What is the reference for gauge pressure in an open tank?",
+            "The surrounding air pressure."
+          ],
+          [
+            "How is weight density related to mass density?",
+            "Multiply mass density by gravitational acceleration."
+          ],
+          [
+            "What does the centroid of a flat area locate?",
+            "Its balance point if mass per area is uniform."
           ]
         ],
         "task": "A vertical rectangular window is $2$ m wide and extends from $1$ to $3$ m below water. Both the free surface and the back face see air at equal pressure. Take water weight density as $9.8$ kN/m³. Enter net force magnitude in kN.",
         "answers": [
           "78.4"
         ],
-        "solution": "The midpoint depth is $2$ m, so mean gauge pressure is $9.8(2)=19.6$ kPa. Multiplying by $4$ m² gives $78.4$ kN."
+        "solution": "The midpoint depth is $2$ m, so mean gauge pressure is $9.8(2)=19.6$ kPa. Multiplying by $4$ m² gives $78.4$ kN.",
+        "tutorial": {
+          "primer": "Pressure is normal force per area. One pascal (Pa) equals one newton per square metre. A kilopascal (kPa) equals 1000 Pa. A kilonewton (kN) is 1000 newtons, so 1 kN/m² equals 1 kPa. Gauge pressure is pressure above the surrounding air. Weight density $\\rho g$ is weight per volume.",
+          "insight": "In a still liquid of uniform density each metre of depth adds the same pressure. The centroid is the balance point of a uniform area. It lies halfway down a rectangle.",
+          "prompt": "An open tank contains oil of weight density 8 kN/m³. What net force acts on a horizontal 3 m² hatch 5 m below the surface with air beneath?",
+          "steps": [
+            [
+              "The gauge pressure is $8(5)=40$ kPa.",
+              "Equal atmospheric pressure above and below cancels."
+            ],
+            [
+              "Multiply by area to obtain $40(3)=120$ kN.",
+              "Pressure is uniform across a horizontal face."
+            ]
+          ],
+          "check": "The oil directly above occupies 15 m³. Its weight is 120 kN."
+        }
+      },
+      {
+        "id": "layers",
+        "title": "Balancing pressure across two liquids",
+        "source": "https://en.wikipedia.org/wiki/Manometer",
+        "lesson": "An interface is the boundary between the liquids. Trace a path through the columns. Add weight density times vertical drop when going down and subtract it when going up. Pressure agrees across a flat boundary between liquids when surface effects are negligible.",
+        "cards": [
+          [
+            "What does an interface separate in a two-liquid pressure column?",
+            "The two liquids."
+          ],
+          [
+            "What observation lets a manometer compare pressures?",
+            "Vertical differences between liquid levels."
+          ],
+          [
+            "How does pressure change when tracing upwards through a still uniform liquid?",
+            "Subtract weight density times the rise."
+          ]
+        ],
+        "task": "Two stationary liquid layers sit in an open tank. The upper 2 m has weight density 8 kN/m³ and the lower 3 m has 10 kN/m³. Find bottom gauge pressure in kPa.",
+        "answers": [
+          "46"
+        ],
+        "solution": "Add 16 kPa from above and 30 kPa from below.",
+        "tutorial": {
+          "primer": "A manometer compares pressures using liquid column heights. In a connected still liquid of uniform density, points at equal elevation have equal pressure.",
+          "insight": "The tube shape changes the volume required to move a level. The final pressure difference depends on heights.",
+          "prompt": "From A descend 0.6 m in a liquid of weight density 10 kN/m³ then climb 0.5 m through oil of weight density 8 kN/m³ to B. Find pressure at B relative to A.",
+          "steps": [
+            [
+              "Add $10(0.6)=6$ kPa on the descent.",
+              "Lower liquid supports the weight above."
+            ],
+            [
+              "Subtract $8(0.5)=4$ kPa, leaving 2 kPa.",
+              "Climbing reverses the pressure change."
+            ]
+          ],
+          "check": "Tracing from B gives $4-6=-2$ kPa for A relative to B."
+        }
+      },
+      {
+        "id": "centre",
+        "title": "Finding the force line on a gate",
+        "source": "https://en.wikipedia.org/wiki/Center_of_pressure_(fluid_mechanics)",
+        "lesson": "On a vertical rectangle running from the free surface down to depth H, gauge pressure increases linearly. Plotting pressure against depth gives a triangular diagram with area concentrated toward the bottom. The force acts at depth $2H/3$.",
+        "cards": [
+          [
+            "Which distance determines the lever arm for a pressure force?",
+            "The perpendicular distance between pivot and force line."
+          ],
+          [
+            "What determines the centre of pressure on a plane gate?",
+            "Matching the moment of the distributed pressure with a single force."
+          ],
+          [
+            "How far below the surface does triangular pressure act on a vertical rectangular gate starting there?",
+            "Two thirds of the gate height."
+          ]
+        ],
+        "task": "A vertical rectangular plate extends 6 m down from the open surface. The triangular pressure force totals 72 kN. Find the moment magnitude about the upper edge in kN m.",
+        "answers": [
+          "288"
+        ],
+        "solution": "The centre of pressure lies four metres down. Multiply by 72.",
+        "tutorial": {
+          "primer": "The lever arm is the perpendicular distance from the pivot to the force line. The centre of pressure is the point where a single normal force reproduces the turning effect of distributed pressure on a plane surface.",
+          "insight": "For constant width, the depth follows by dividing $\\int_0^H y^2dy$ by $\\int_0^H y\\,dy$. The extra factor y in the numerator is the moment arm about the top.",
+          "prompt": "A vertical gate from the surface to 3 m carries total triangular pressure force 45 kN. Find moment about the lower edge.",
+          "steps": [
+            [
+              "Locate the force at depth $2(3)/3=2$ m.",
+              "Load increases from zero at the surface."
+            ],
+            [
+              "Use the remaining metre to find $45(1)=45$ kN m.",
+              "The pivot is at the bottom."
+            ]
+          ],
+          "check": "The moment about the top is 90 kN m. The two magnitudes add to force times full height."
+        }
+      },
+      {
+        "id": "continuity",
+        "title": "Following mass through a changing area",
+        "source": "https://en.wikipedia.org/wiki/Continuity_equation",
+        "lesson": "Steady flow has no time change at fixed locations. Accumulation means a change in stored mass. Continuity means mass entering per second equals mass leaving when no mass accumulates. An incompressible fluid keeps its density.",
+        "cards": [
+          [
+            "What does a duct convey?",
+            "A stream of fluid."
+          ],
+          [
+            "What happens to fluid at the inlet of a duct?",
+            "It enters the duct."
+          ],
+          [
+            "Where does the flowing fluid leave a duct?",
+            "At the outlet."
+          ],
+          [
+            "What connects several ducts in a flow network?",
+            "A junction."
+          ],
+          [
+            "What does mass accumulation in a fluid region measure?",
+            "The change in stored mass."
+          ],
+          [
+            "What does a mass flow rate measure?",
+            "Mass crossing a section per unit time."
+          ],
+          [
+            "What does continuity require for a steady junction with no accumulation?",
+            "Equal total incoming and outgoing mass rates."
+          ],
+          [
+            "Which property of an incompressible fluid element stays fixed?",
+            "Its density."
+          ]
+        ],
+        "task": "A steady incompressible stream at 4 m/s in 0.06 m² splits. One branch carries 0.09 m³/s. The remaining branch spans 0.03 m². Find its speed in m/s.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Total flow is 0.24 m³/s. Divide the remaining 0.15 by 0.03.",
+        "tutorial": {
+          "primer": "A duct carries a flow from an inlet where fluid enters to an outlet where it leaves. Several ducts meet at a junction. A flow section is an area across the stream. If mean normal speed is U across area A, volume passing per second is $Q=AU$. Mass flow rate $\\dot m=\\rho Q$ multiplies this rate by uniform density.",
+          "insight": "A narrower pipe raises speed at fixed volume flow. If density also changes, compare mass rates first.",
+          "prompt": "Air enters a steady duct at 2 kg/m³ through 0.3 m² at 5 m/s. At the single exit density is 1.5 kg/m³ and area 0.2 m². Find speed.",
+          "steps": [
+            [
+              "Calculate $2(0.3)(5)=3$ kg/s.",
+              "The inlet volume per second carries two kilograms per cubic metre."
+            ],
+            [
+              "Divide $3/(1.5(0.2))=10$ m/s.",
+              "The outlet must carry all entering mass."
+            ]
+          ],
+          "check": "The exit volume flow is 2 m³/s, larger than 1.5 m³/s at entry as density falls."
+        }
       },
       {
         "id": "bernoulli",
@@ -3285,13 +3468,45 @@
           [
             "How does elevation gain affect static pressure at fixed speed in ideal steady incompressible flow along a streamline?",
             "Pressure falls by weight density times elevation gain."
+          ],
+          [
+            "Which device accelerates the stream by narrowing the flow area?",
+            "A nozzle."
+          ],
+          [
+            "What geometric change defines a flow contraction?",
+            "The available passage narrows."
+          ],
+          [
+            "Which direction is tangent to a streamline?",
+            "The local fluid velocity direction."
+          ],
+          [
+            "What does a wall pressure tap measure?",
+            "Local static pressure."
           ]
         ],
         "task": "Steady water flows through a level nozzle of half the inlet area at exit. Inlet speed is $3$ m/s and pressure is $40$ kPa gauge. With uniform profiles, no losses and $\\rho=1000$ kg/m³, enter exit gauge pressure in kPa.",
         "answers": [
           "26.5"
         ],
-        "solution": "Continuity doubles speed to $6$ m/s. The kinetic increase is $1000(36-9)/2=13500$ Pa, so exit pressure is $40-13.5=26.5$ kPa gauge."
+        "solution": "Continuity doubles speed to $6$ m/s. The kinetic increase is $1000(36-9)/2=13500$ Pa, so exit pressure is $40-13.5=26.5$ kPa gauge.",
+        "tutorial": {
+          "primer": "A streamline is a curve tangent to the local flow direction. Static pressure is the local pressure a fluid exerts on the wall. A pressure tap is a small opening that measures it. A nozzle accelerates flow through a contraction, a narrowing of the passage. The following energy balance is Bernoulli’s equation.",
+          "insight": "Write the pressure changes caused by speed and height separately. A pressure increase caused by descending can offset a loss to faster motion.",
+          "prompt": "A steady ideal water stream rises 2 m at unchanged speed. Take weight density as 10 kN/m³ and inlet gauge pressure as 45 kPa. Find outlet gauge pressure with no machine.",
+          "steps": [
+            [
+              "The kinetic terms cancel.",
+              "Equal speeds and density give equal kinetic energy per volume."
+            ],
+            [
+              "Subtract $10(2)=20$ kPa to get 25 kPa.",
+              "The rise requires gravitational energy."
+            ]
+          ],
+          "check": "At constant speed the drop matches a still column of the same height."
+        }
       },
       {
         "id": "momentum",
@@ -3306,13 +3521,82 @@
           [
             "How does a jet’s force on a guide compare with the guide’s force on the jet?",
             "Equal magnitude and opposite direction."
+          ],
+          [
+            "What does momentum flux measure for a single stream?",
+            "Momentum carried across a section per second."
+          ],
+          [
+            "What is a fluid jet?",
+            "A narrow stream entering the surrounding fluid."
           ]
         ],
         "task": "A guide reflects a free water jet from $12$ m/s rightward to $8$ m/s leftward at $2.5$ kg/s. Neglect gravity and pressure differences. With right positive, enter the horizontal force of the jet on the guide in N.",
         "answers": [
           "50"
         ],
-        "solution": "The guide changes the fluid momentum at $2.5(-8-12)=-50$ N. The reaction on the guide is $50$ N to the right."
+        "solution": "The guide changes the fluid momentum at $2.5(-8-12)=-50$ N. The reaction on the guide is $50$ N to the right.",
+        "tutorial": {
+          "primer": "Momentum is mass times velocity. A vector includes direction as well as size. Momentum flux is momentum transported per second. A jet is a narrow stream emerging into surrounding fluid.",
+          "insight": "Choose one positive direction first. A flow that turns can change momentum even at unchanged speed. Reverse the calculated fluid force to obtain the force on its guide when other forces cancel.",
+          "prompt": "A horizontal free jet of 4 kg/s initially moves east and leaves north at 3 m/s. Ignore weight and pressure differences. Find the northward force on the fluid.",
+          "steps": [
+            [
+              "The entering north component is zero.",
+              "East is perpendicular to north."
+            ],
+            [
+              "Compute $4(3-0)=12$ N north.",
+              "The guide supplies the new northward momentum."
+            ]
+          ],
+          "check": "In two seconds 8 kg gains 3 m/s northward, giving 24 kg m/s of momentum from the 12 N force."
+        }
+      },
+      {
+        "id": "thrust",
+        "title": "Including end pressure in a force balance",
+        "source": "https://en.wikipedia.org/wiki/Momentum",
+        "lesson": "Take right positive for a straight pipe carrying fluid rightwards. Pressures push inward on the isolated fluid, giving $p_1A_1-p_2A_2$. Add the wall force to obtain the total momentum change per second.",
+        "cards": [
+          [
+            "What is the function of a pipe fitting?",
+            "To connect or redirect a flow."
+          ],
+          [
+            "Which pressure acts outside a fitting in open air?",
+            "Ambient pressure."
+          ],
+          [
+            "How is uniform pressure thrust magnitude calculated on a flat flow section?",
+            "Multiply pressure magnitude by section area."
+          ],
+          [
+            "Which way does outlet pressure push on fluid isolated in a straight fitting?",
+            "Inward, opposite to the exiting flow."
+          ]
+        ],
+        "task": "A steady stream moves right through a horizontal fitting. Pressure thrusts are 200 N right at entry and 80 N left at exit. Momentum change requires 45 N right. Find signed force of fluid on fitting in N with right positive.",
+        "answers": [
+          "75"
+        ],
+        "solution": "The wall supplies $45-120=-75$ N to the fluid. Reverse this for the fitting.",
+        "tutorial": {
+          "primer": "Ambient pressure is the pressure of the surroundings. A fitting is a piece of pipe that connects or redirects a flow. Pressure thrust is the force from pressure on a flow section. With equal ambient pressure outside a horizontal fitting, use gauge pressure times each area.",
+          "insight": "Solve for the force of the wall on the fluid first. The force exerted on the fitting points the opposite way.",
+          "prompt": "A steady flow needs a net rightward force of 30 N. Inlet pressure thrust is 90 N right and outlet thrust 20 N left. Find the wall force.",
+          "steps": [
+            [
+              "Combine pressures to get 70 N right.",
+              "The faces point opposite ways."
+            ],
+            [
+              "Compute $30-70=-40$ N.",
+              "The wall must reduce the pressure contribution."
+            ]
+          ],
+          "check": "The fluid pushes the wall 40 N right, leaving 30 N from the original 70 N pressure difference."
+        }
       },
       {
         "id": "pipe-resistance",
@@ -3327,13 +3611,159 @@
           [
             "How does laminar hydraulic resistance depend on circular tube radius at fixed length and viscosity?",
             "It varies inversely with the fourth power of radius."
+          ],
+          [
+            "How does a laminar flow move?",
+            "In orderly layers."
+          ],
+          [
+            "What remains unchanged downstream in fully developed flow through a uniform tube?",
+            "The speed profile across the tube."
+          ],
+          [
+            "What fluid velocity does no slip impose at a stationary wall?",
+            "Zero."
+          ],
+          [
+            "What relates shear stress and transverse speed gradient in a Newtonian fluid?",
+            "A constant proportionality at fixed fluid conditions."
+          ],
+          [
+            "What measures the speed gradient across adjacent fluid layers?",
+            "Change of speed per distance across the layers."
+          ],
+          [
+            "How is shear stress on a fluid layer measured?",
+            "Tangential force per unit area."
+          ],
+          [
+            "How does a diameter cross a round pipe section?",
+            "From wall to opposite wall through the centre."
+          ],
+          [
+            "Which two physical effects does Reynolds number compare in pipe flow?",
+            "Inertia and viscosity."
+          ],
+          [
+            "What ratio defines linear hydraulic resistance?",
+            "Pressure drop divided by volume flow rate."
           ]
         ],
         "task": "A laminar Newtonian flow needs $12$ kPa drop across a straight tube. A replacement has twice the radius and three times the length. Assume fully developed flow with no slip and unchanged fluid and flow rate. Enter the new pressure drop in kPa.",
         "answers": [
           "2.25"
         ],
-        "solution": "At fixed rate and viscosity, $\\Delta p$ scales as $L/R^4$. The new drop is $12(3/16)=2.25$ kPa."
+        "solution": "At fixed rate and viscosity, $\\Delta p$ scales as $L/R^4$. The new drop is $12(3/16)=2.25$ kPa.",
+        "tutorial": {
+          "primer": "Laminar flow moves in orderly layers. Fully developed means the speed profile across a straight uniform tube no longer changes downstream. No slip means fluid at the wall shares the wall speed. Shear stress is tangential force per area. A speed gradient measures speed change per distance across layers. In a Newtonian fluid shear stress equals dynamic viscosity times this gradient.",
+          "insight": "Hydraulic resistance here is pressure drop divided by volume flow rate. At fixed viscosity it scales with length divided by radius to the fourth power. A diameter crosses the tube through its centre. Along it the speed traces a parabola, a quadratic curve with zero speed at a fixed wall. The Reynolds number compares inertia with viscosity and grows with mean speed times diameter for the same fluid. At high values flow can lose its orderly layers.",
+          "prompt": "A tube length doubles and its radius triples. Keep the pressure difference, viscosity and fully developed laminar conditions. Find the flow ratio.",
+          "steps": [
+            [
+              "Raise the radius ratio to the fourth power $3^4=81$.",
+              "The formula weights radius through both speed and area."
+            ],
+            [
+              "Divide by two to obtain 40.5.",
+              "Greater length opposes the increase in flow."
+            ]
+          ],
+          "check": "The corresponding resistance factor is $2/81$, the reciprocal of the flow ratio at fixed pressure drop."
+        }
+      },
+      {
+        "id": "split",
+        "title": "Two routes through a pipe network",
+        "source": "https://en.wikipedia.org/wiki/Hydraulic_resistance",
+        "lesson": "To invert a nonzero number x is to take its reciprocal $1/x$. Add branch flows to get total flow. The equivalent resistance of the pair is $1/(1/R_1+1/R_2)$ because both pressure drops are equal.",
+        "cards": [
+          [
+            "What volume in cubic metres corresponds to one litre of fluid?",
+            "0.001 cubic metre."
+          ],
+          [
+            "Which pressure condition do parallel branches share between common junctions?",
+            "The same pressure drop."
+          ],
+          [
+            "How do two parallel linear hydraulic resistances combine?",
+            "Add their reciprocals and invert the sum."
+          ],
+          [
+            "Which pressure and flow must the equivalent resistance of two parallel pipes reproduce?",
+            "The common pressure drop at the combined volume flow rate."
+          ]
+        ],
+        "task": "A steady volume flow of 20 litres per second divides between two parallel linear branches with resistance ratio 1 to 4. Find flow in the larger resistance branch in litres per second.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The flow ratio is four to one. The smaller flow is one fifth of 20.",
+        "tutorial": {
+          "primer": "A litre is 0.001 cubic metre. Parallel branches connect the same two junctions. For level flow they share a pressure difference. Each linear resistance R carries volume flow $Q=\\Delta p/R$.",
+          "insight": "A second path increases flow for a fixed pressure drop, so equivalent resistance must fall below either individual value.",
+          "prompt": "Resistances are 2 and 6 kPa per litre per second. A common 12 kPa acts across both. Find total flow.",
+          "steps": [
+            [
+              "The branches carry $12/2=6$ and $12/6=2$ litres per second.",
+              "Each sees the same pressure drop."
+            ],
+            [
+              "Sum to 8 litres per second.",
+              "The two streams rejoin without accumulation."
+            ]
+          ],
+          "check": "Effective resistance is $12/8=1.5$, below either branch value."
+        }
+      },
+      {
+        "id": "pump",
+        "title": "Replacing lost mechanical energy",
+        "source": "https://en.wikipedia.org/wiki/Hydraulic_head",
+        "lesson": "A pump adds head. A reservoir is a large tank or pool storing fluid. One kilowatt (kW) is 1000 watts. One kilonewton metre per second gives one kilowatt. Between two open reservoirs with negligible surface speeds it must supply the elevation rise plus head loss. Fluid power is $\\rho gQH$ for added head H.",
+        "cards": [
+          [
+            "What does a fluid reservoir provide?",
+            "Storage for fluid in a large tank or pool."
+          ],
+          [
+            "How many watts equal a kilowatt of hydraulic power?",
+            "One thousand."
+          ],
+          [
+            "Which height represents pressure head in a uniform liquid?",
+            "Pressure divided by weight density."
+          ],
+          [
+            "What does head loss measure?",
+            "Mechanical energy dissipated per unit weight."
+          ],
+          [
+            "Which powers define pump efficiency?",
+            "Power delivered to fluid divided by mechanical input power."
+          ]
+        ],
+        "task": "A pump lifts water between open tanks 14 m apart vertically. It adds 20 m of head. Both surface speeds are negligible. Enter head loss in m.",
+        "answers": [
+          "6"
+        ],
+        "solution": "Subtract the 14 m elevation gain from 20 m supplied.",
+        "tutorial": {
+          "primer": "Head is mechanical energy per unit weight, expressed as a height. Pressure head is $p/(\\rho g)$. Head loss is the mechanical energy per unit weight dissipated along the route.",
+          "insight": "Pump efficiency is fluid power divided by mechanical input power. Divide by efficiency to recover required input.",
+          "prompt": "Water of weight density 10 kN/m³ flows at 0.02 m³/s uphill by 8 m with 2 m head loss between open tanks. Find input power for efficiency 0.8.",
+          "steps": [
+            [
+              "Total required head is 10 m, giving $10(0.02)(10)=2$ kW.",
+              "The pump must pay for lift and losses."
+            ],
+            [
+              "Input power is $2/0.8=2.5$ kW.",
+              "Only 80% reaches the fluid."
+            ]
+          ],
+          "check": "The 0.5 kW difference is one fifth of the input, consistent with the stated efficiency."
+        }
       }
     ]
   },
@@ -3354,13 +3784,119 @@
           [
             "How should feeder solidification time compare with that of the casting section supplied during shrinkage?",
             "The feeder should solidify later."
+          ],
+          [
+            "What shape does the mould define in casting?",
+            "The cavity shape taken by the liquid metal."
+          ],
+          [
+            "Which area belongs in the casting modulus?",
+            "The area available for heat transfer."
+          ],
+          [
+            "What function does a casting feeder serve?",
+            "Supplying liquid metal as a region shrinks during freezing."
           ]
         ],
         "task": "A casting freezes in $8$ minutes. Its feeder has $1.5$ times the casting modulus under identical conditions. Assume Chvorinov exponent $2$. Enter predicted feeder solidification time in minutes.",
         "answers": [
           "18"
         ],
-        "solution": "The time ratio is $1.5^2=2.25$, so the model gives $8(2.25)=18$ minutes. This timing alone cannot establish sound feeding."
+        "solution": "The time ratio is $1.5^2=2.25$, so the model gives $8(2.25)=18$ minutes. This timing alone cannot establish sound feeding.",
+        "tutorial": {
+          "primer": "A casting forms as liquid metal freezes inside a shaped cavity called a mould. Shrinkage means a reduction in size during cooling. A minute (min) contains sixty seconds. A feeder is a connected liquid reserve replacing volume lost as the casting contracts. The time to finish freezing depends on both shape and cooling conditions.",
+          "insight": "The casting modulus is volume divided by the area available to carry heat away. Exclude insulated contact faces when estimating this cooling area. An empirical rule uses measured constants that can change with conditions.",
+          "prompt": "A cube of side 4 cm loses heat through five faces. Estimate its freezing time for exponent 2 and coefficient 5 min/cm².",
+          "steps": [
+            [
+              "Use $V/A=64/80=0.8$ cm.",
+              "Five square faces each expose 16 cm²."
+            ],
+            [
+              "Compute $5(0.8)^2=3.2$ min.",
+              "The coefficient applies to this cooling arrangement."
+            ]
+          ],
+          "check": "A cube with all six faces cooling would have smaller modulus and freeze sooner."
+        }
+      },
+      {
+        "id": "shrink",
+        "title": "Recovering a cold dimension",
+        "source": "https://en.wikipedia.org/wiki/Casting_(metalworking)",
+        "lesson": "If fraction s is lost, cold length equals hot length times $1-s$. For a target length divide by the retained fraction to recover the required original length.",
+        "cards": [
+          [
+            "Which length is the denominator of linear shrinkage during cooling?",
+            "The original hot length."
+          ],
+          [
+            "Why provide a shrinkage allowance?",
+            "To offset expected dimensional loss during cooling."
+          ]
+        ],
+        "task": "With uniform linear shrinkage of 2%, what original length in mm gives a final length of 343 mm?",
+        "answers": [
+          "350"
+        ],
+        "solution": "Divide the target by 0.98.",
+        "tutorial": {
+          "primer": "Linear shrinkage is the length lost during cooling divided by the original hot length. A shrinkage allowance is extra size provided to compensate for that loss.",
+          "insight": "Adding the same percentage of the target works only approximately because shrinkage refers to the larger starting dimension.",
+          "prompt": "A 3% contraction leaves a 194 mm bar. Find its original length.",
+          "steps": [
+            [
+              "Use a retained fraction of 0.97.",
+              "The loss applies to the starting length."
+            ],
+            [
+              "Divide $194/0.97=200$ mm.",
+              "The requested dimension precedes contraction."
+            ]
+          ],
+          "check": "Three percent of 200 is 6 mm, giving the measured 194 mm."
+        }
+      },
+      {
+        "id": "forming",
+        "title": "Volume in plastic forming",
+        "source": "https://en.wikipedia.org/wiki/Metal_forming",
+        "lesson": "A rectangular strip of width b, thickness h and length L occupies $bhL$. If width stays fixed during rolling, which squeezes metal between rotating rolls, length varies inversely with thickness.",
+        "cards": [
+          [
+            "What is a circular section diameter?",
+            "The width through the centre."
+          ],
+          [
+            "Which change persists after plastic forming?",
+            "A change of shape after the load is removed."
+          ],
+          [
+            "How does rolling reduce the thickness of a strip?",
+            "Rotating rolls compress the strip between them."
+          ]
+        ],
+        "task": "A rolling pass reduces thickness by 20% without changing width or volume. By what percentage does length increase?",
+        "answers": [
+          "25"
+        ],
+        "solution": "The length ratio is $1/0.8=1.25$.",
+        "tutorial": {
+          "primer": "Plastic forming gives a solid a lasting change of shape. When metal density stays fixed and no material is removed, volume stays fixed.",
+          "insight": "A round cylinder has a circular section. Its diameter D crosses the centre, and its area is $\\pi D^2/4$. A widening strip spends part of the displaced volume on width. Ignoring that change overestimates final length.",
+          "prompt": "A strip 100 mm wide and 6 mm thick becomes 120 mm wide and 4 mm thick. Find the length ratio for unchanged volume.",
+          "steps": [
+            [
+              "Compare section areas 600 and 480 mm².",
+              "Both transverse dimensions changed."
+            ],
+            [
+              "Use $600/480=1.25$ for final over initial length.",
+              "Multiplying area by length gives equal volumes."
+            ]
+          ],
+          "check": "The new area is 80% of the original. Multiplying by 1.25 restores the original product."
+        }
       },
       {
         "id": "turning",
@@ -3375,13 +3911,119 @@
           [
             "How must turning spindle speed change when workpiece diameter halves at constant surface speed?",
             "It must double."
+          ],
+          [
+            "What does machine cycle time include beyond cutting in a sequential process?",
+            "Repeated handling and positioning time."
+          ],
+          [
+            "What is the workpiece during machining?",
+            "The part being shaped."
+          ],
+          [
+            "Which lathe component holds and rotates the workpiece?",
+            "The spindle."
+          ],
+          [
+            "What motion does a lathe provide for turning?",
+            "Rotation of the workpiece about its axis."
           ]
         ],
         "task": "A lathe turns $40$ mm stock at a surface speed of $24\\pi$ m/min. Feed is $0.2$ mm per revolution. Enter cutting time in seconds for a $150$ mm pass at constant diameter, ignoring approach.",
         "answers": [
           "75"
         ],
-        "solution": "Each revolution sweeps $0.04\\pi$ m, so spindle speed is $600$ revolutions per minute. Axial speed is $120$ mm/min. The pass takes $150/120=1.25$ minutes or $75$ seconds."
+        "solution": "Each revolution sweeps $0.04\\pi$ m, so spindle speed is $600$ revolutions per minute. Axial speed is $120$ mm/min. The pass takes $150/120=1.25$ minutes or $75$ seconds.",
+        "tutorial": {
+          "primer": "A workpiece is the part being shaped. A lathe rotates it about its axis. Machining removes material with a tool. In turning a tool removes material as it travels along that axis. Cycle time covers a complete sequence from loading one part until readiness for the next. One revolution is one complete turn. The spindle holds and rotates the workpiece.",
+          "insight": "Surface speed measures travel around the circumference per unit time. Axial feed measures advance along the axis. Convert diameter and target speed to compatible length units before solving for revolutions per minute.",
+          "prompt": "A 50 mm diameter part turns at 400 revolutions per minute. At feed 0.25 mm per revolution find surface speed and axial speed.",
+          "steps": [
+            [
+              "Use $\\pi(0.05)(400)=20\\pi$ m/min.",
+              "Each turn contributes one circumference."
+            ],
+            [
+              "Multiply $0.25(400)=100$ mm/min.",
+              "Every turn advances the tool by the specified feed."
+            ]
+          ],
+          "check": "A 50 mm pass takes half a minute, or 200 turns of 0.25 mm each."
+        }
+      },
+      {
+        "id": "removal",
+        "title": "Material leaving a turning pass",
+        "source": "https://en.wikipedia.org/wiki/Material_removal_rate",
+        "lesson": "Multiply this area by axial speed for a constant pass. The radial depth of cut equals $(D-d)/2$ because the tool removes material all around the axis.",
+        "cards": [
+          [
+            "What does material removal rate measure?",
+            "Volume removed per unit time."
+          ],
+          [
+            "How does radial depth of cut relate to the reduction in diameter?",
+            "It is half the diameter reduction."
+          ]
+        ],
+        "task": "A part goes from 26 to 22 mm diameter in one pass at 50 mm/min axial speed. Enter the coefficient of $\\pi$ in the removal rate in mm³/min.",
+        "answers": [
+          "2400"
+        ],
+        "solution": "Ring area is $\\pi(676-484)/4=48\\pi$ mm². Multiply by 50.",
+        "tutorial": {
+          "primer": "Material removal rate is the volume cut away per time. A turning pass reducing diameter D to d removes a ring of section area $\\pi(D^2-d^2)/4$ along the part.",
+          "insight": "Work with the difference of squared diameters. Squaring the difference would ignore how far the removed ring lies from the axis.",
+          "prompt": "Turning reduces 30 mm diameter to 20 mm. Axial speed is 40 mm/min. Find volume removal rate in multiples of $\\pi$ mm³/min.",
+          "steps": [
+            [
+              "Compute $(900-400)/4=125$ for the area factor.",
+              "The inner disk remains on the part."
+            ],
+            [
+              "Multiply $125(40)=5000$.",
+              "The removed length grows at the axial speed."
+            ]
+          ],
+          "check": "The mean circumference $25\\pi$ times radial depth 5 mm gives the same area."
+        }
+      },
+      {
+        "id": "cycle",
+        "title": "Counting completed parts",
+        "source": "https://en.wikipedia.org/wiki/Cycle_time",
+        "lesson": "For one machine running steps sequentially, subtract setup from the available time, divide by cycle time and keep only whole completed cycles.",
+        "cards": [
+          [
+            "What does a machine cycle encompass in a sequential operation?",
+            "All steps from loading one part until readiness for the next."
+          ],
+          [
+            "How does a fixed setup time enter average time per part?",
+            "Divide it by batch size."
+          ]
+        ],
+        "task": "A machine has 190 minutes available. Setup takes 25 minutes. Sequential cutting and handling take 7 and 2 minutes per part. How many whole parts finish?",
+        "answers": [
+          "18"
+        ],
+        "solution": "The 165 remaining minutes cover eighteen 9-minute cycles with three minutes left.",
+        "tutorial": {
+          "primer": "Cycle time is the time occupied by one repeated sequence from loading a part to readiness for the next. Setup is work performed once for the batch.",
+          "insight": "Average time per part includes setup divided by batch size. A larger batch spreads this fixed contribution across more parts.",
+          "prompt": "A 120 minute session includes 18 minutes of setup. Cutting takes 4 minutes and handling takes 2 minutes each. Find output.",
+          "steps": [
+            [
+              "Deduct 18 to obtain 102 minutes.",
+              "Setup occurs once."
+            ],
+            [
+              "Divide by $4+2=6$ to get 17 parts.",
+              "Each part occupies the entire machine during handling."
+            ]
+          ],
+          "check": "Seventeen cycles and the setup consume exactly $17(6)+18=120$ minutes."
+        }
       },
       {
         "id": "offset",
@@ -3396,13 +4038,123 @@
           [
             "What alignment suppresses Abbe error in a displacement gauge?",
             "Place the measuring scale on the line of measured displacement."
+          ],
+          [
+            "What fraction of a radian is one milliradian?",
+            "One thousandth."
+          ],
+          [
+            "What fraction of a millimetre is one micrometre?",
+            "One thousandth."
           ]
         ],
         "task": "A carriage can tilt by $0.4$ milliradians. Limit the first-order Abbe error to $6$ micrometres. Enter the maximum scale offset in mm.",
         "answers": [
           "15"
         ],
-        "solution": "Convert the angle to $0.0004$ rad and the error to $0.006$ mm. Their ratio gives $h=0.006/0.0004=15$ mm."
+        "solution": "Convert the angle to $0.0004$ rad and the error to $0.006$ mm. Their ratio gives $h=0.006/0.0004=15$ mm.",
+        "tutorial": {
+          "primer": "A carriage is a moving support for a measuring contact. Its scale can lie a perpendicular distance from the contact line. One milliradian is 0.001 radian (rad) and one micrometre is 0.001 millimetre.",
+          "insight": "A short arc at radius h has length h times angle in radians. A small tilt shifts the contact by nearly that amount. This first-order estimate keeps only the contribution proportional to angle.",
+          "prompt": "A gauge has a 25 mm offset. A tilt of 0.2 milliradians develops. Estimate the error magnitude in micrometres.",
+          "steps": [
+            [
+              "Convert to $0.0002$ radians.",
+              "The arc relation requires radians."
+            ],
+            [
+              "Multiply by 25 for 0.005 mm, equal to 5 micrometres.",
+              "The offset acts as a lever."
+            ]
+          ],
+          "check": "Twice the tilt at half the offset would leave the same product."
+        }
+      },
+      {
+        "id": "correction",
+        "title": "Correcting a shifted scale",
+        "source": "https://en.wikipedia.org/wiki/Calibration",
+        "lesson": "For a constant offset add the correction to each reading. If different references imply different offsets, one additive correction cannot repair the full range.",
+        "cards": [
+          [
+            "What comparison does instrument calibration make?",
+            "A reading against a known reference."
+          ],
+          [
+            "Which subtraction gives signed indication error?",
+            "Reading minus reference value."
+          ]
+        ],
+        "task": "A 12.50 mm reference reads 12.56 mm. Apply a constant offset correction to a 10.45 mm reading. Enter corrected length in mm.",
+        "answers": [
+          "10.39"
+        ],
+        "solution": "Subtract the excess 0.06 mm.",
+        "tutorial": {
+          "primer": "Calibration compares an instrument reading with a known reference. The indication error is reading minus reference. A correction has opposite sign.",
+          "insight": "The correction removes a measured shift. Repeated readings may still vary around the corrected value.",
+          "prompt": "A 40.00 mm reference reads 39.96 mm. Correct a reading of 54.10 mm assuming a constant offset.",
+          "steps": [
+            [
+              "The error is −0.04 mm.",
+              "The indication lies below the reference."
+            ],
+            [
+              "Add 0.04 to obtain 54.14 mm.",
+              "Correct all readings in the opposite direction to the error."
+            ]
+          ],
+          "check": "The same correction restores 39.96 to 40.00 mm."
+        }
+      },
+      {
+        "id": "fit",
+        "title": "Testing interchangeability",
+        "source": "https://en.wikipedia.org/wiki/Engineering_fit",
+        "lesson": "For independent size intervals the smallest clearance pairs the smallest opening with the largest insert. Maximum clearance uses the opposite endpoints.",
+        "cards": [
+          [
+            "What shape of opening is a bore in a shaft fit?",
+            "A round opening."
+          ],
+          [
+            "Which component fits inside the opening in a clearance calculation?",
+            "The insert."
+          ],
+          [
+            "What signed difference gives clearance for an insert?",
+            "Opening size minus insert size."
+          ],
+          [
+            "What does interference mean for two mating sizes?",
+            "The insert exceeds the opening."
+          ],
+          [
+            "For an insert, what does the dimensional tolerance set?",
+            "Permitted variation in a dimension."
+          ]
+        ],
+        "task": "A bore measures from 30.01 to 30.08 mm. Shaft size ranges from 29.96 to 30.03 mm. Find minimum signed clearance in mm.",
+        "answers": [
+          "-0.02"
+        ],
+        "solution": "Subtract the largest shaft from the smallest bore.",
+        "tutorial": {
+          "primer": "An insert fits inside an opening. A round opening is a bore. Clearance is opening size minus insert size. A negative value represents interference, meaning the insert is larger. A tolerance specifies the permitted variation in a size.",
+          "insight": "The spread between maximum and minimum clearance equals the sum of the two interval widths. Use full interval widths when checking this result.",
+          "prompt": "An opening measures 14.0 to 14.3 mm and its insert 13.8 to 14.1 mm. Can every pair slide together by size alone?",
+          "steps": [
+            [
+              "Minimum clearance is $14.0-14.1=-0.1$ mm.",
+              "The largest insert can exceed the smallest opening."
+            ],
+            [
+              "Maximum clearance is $14.3-13.8=0.5$ mm.",
+              "The range includes both interference and a gap."
+            ]
+          ],
+          "check": "The 0.6 mm spread equals the sum of two 0.3 mm intervals."
+        }
       },
       {
         "id": "capability",
@@ -3417,13 +4169,37 @@
           [
             "How does doubling process standard deviation affect $C_{pk}$ at unchanged mean and limits?",
             "It halves the index."
+          ],
+          [
+            "What sets the acceptable interval for a manufactured size?",
+            "The lower and upper specification limits."
+          ],
+          [
+            "What distance does the capability index $C_{pk}$ express in units of three standard deviations?",
+            "The signed distance from the process mean to the nearer specification limit."
           ]
         ],
         "task": "A stable shaft process has mean $20.04$ mm and limits $19.90$ and $20.10$ mm. Enter the largest standard deviation in mm giving $C_{pk}\\ge1.25$, as a decimal.",
         "answers": [
           "0.016"
         ],
-        "solution": "The smaller gap is $20.10-20.04=0.06$ mm. Solve $0.06/(3\\sigma)\\ge1.25$ for $\\sigma\\le0.016$ mm."
+        "solution": "The smaller gap is $20.10-20.04=0.06$ mm. Solve $0.06/(3\\sigma)\\ge1.25$ for $\\sigma\\le0.016$ mm.",
+        "tutorial": {
+          "primer": "Specification limits are the lower and upper sizes allowed by the design. A stable process keeps a consistent distribution of output. Standard deviation measures the typical spread around the mean in the same units as size.",
+          "insight": "A defect here means a part lies outside at least one size limit. Its probability is the chance of producing such a part. Check both distances from the mean to the specification boundaries. Moving the mean towards the middle helps until the distances become equal.",
+          "prompt": "Limits are 8 and 10 mm, mean 8.6 mm and standard deviation 0.2 mm. Find the capability index.",
+          "steps": [
+            [
+              "The gaps are 0.6 and 1.4 mm.",
+              "The lower limit lies nearer the mean."
+            ],
+            [
+              "Compute $0.6/(3(0.2))=1$.",
+              "The nearer gap controls the index."
+            ]
+          ],
+          "check": "Moving the mean down by three standard deviations reaches the lower limit exactly."
+        }
       }
     ]
   },
@@ -3444,13 +4220,201 @@
           [
             "How is belt speed related to pulley radius $r$ and angular speed $\\omega$ without slip?",
             "$v=r\\omega$."
+          ],
+          [
+            "Where does a belt contact a pulley?",
+            "At its outer edge or rim."
+          ],
+          [
+            "How many watts make a kilowatt of belt power?",
+            "One thousand."
+          ],
+          [
+            "What does a pulley guide around its rim?",
+            "A flexible belt or rope."
+          ],
+          [
+            "Which combination of two parallel belt pulls gives the total transverse load when both point the same way?",
+            "Their sum."
           ]
         ],
         "task": "A belt must transmit $1.8$ kW at $6$ m/s. Slack tension is $90$ N. For an ideal drive, enter the required tight tension in N.",
         "answers": [
           "390"
         ],
-        "solution": "The tension difference must be $1800/6=300$ N. Adding slack tension gives $390$ N. Using the full tight tension in the power formula would overstate output."
+        "solution": "The tension difference must be $1800/6=300$ N. Adding slack tension gives $390$ N. Using the full tight tension in the power formula would overstate output.",
+        "tutorial": {
+          "primer": "A pulley is a wheel that guides a flexible belt. The rim is the outer edge of the pulley. The tight run pulls more strongly than the returning slack run. No slip means belt and rim have the same speed where they touch.",
+          "insight": "A bearing supports a rotating shaft. If both belt runs pull in parallel their forces add at the bearing even though the turning effects oppose. A watt is one joule per second. One kilowatt (kW) is 1000 watts.",
+          "prompt": "Parallel runs pull a pulley of radius 0.1 m with 420 N and 180 N. Find torque and total belt pull.",
+          "steps": [
+            [
+              "Torque is $(420-180)(0.1)=24$ N m.",
+              "Opposite rim positions produce opposite turning effects."
+            ],
+            [
+              "Add $420+180=600$ N for belt pull.",
+              "Both runs pull the centre in the same direction."
+            ]
+          ],
+          "check": "At 10 radians per second the rim moves at 1 m/s. Both torque times angular speed and net pull times speed give 240 W."
+        }
+      },
+      {
+        "id": "pulley",
+        "title": "Selecting speed by pulley size",
+        "source": "https://en.wikipedia.org/wiki/Belt_(mechanical)",
+        "lesson": "Since rim speed is circumference times revolutions per second, $D_1n_1=D_2n_2$ for diameters D and rotational speeds n in matching units.",
+        "cards": [
+          [
+            "What is equal at both wheels of an ideal belt drive?",
+            "Their rim speeds."
+          ],
+          [
+            "What happens to driven speed when only the driven diameter triples without slip?",
+            "It falls to one third."
+          ]
+        ],
+        "task": "An 80 mm pulley running at 900 turns per minute drives a pulley at 400 turns per minute without slip. Enter the driven diameter in mm.",
+        "answers": [
+          "180"
+        ],
+        "solution": "Divide $80(900)$ by 400.",
+        "tutorial": {
+          "primer": "A belt drive has a driving wheel and a driven wheel. Without slip, one length of belt passes both rims per second.",
+          "insight": "A larger driven pulley needs fewer turns to take up the same belt length. This ratio alone gives no information about tension.",
+          "prompt": "A 90 mm driver at 800 turns per minute drives a 240 mm pulley. Find the output speed without slip.",
+          "steps": [
+            [
+              "Compute $90/240=3/8$.",
+              "The diameter ratio converts driver turns to output turns."
+            ],
+            [
+              "Multiply by 800 to obtain 300 turns per minute.",
+              "The larger pulley turns more slowly."
+            ]
+          ],
+          "check": "Both wheels pass $72000\\pi$ mm of belt per minute."
+        }
+      },
+      {
+        "id": "gears",
+        "title": "Tooth counts and direction",
+        "source": "https://en.wikipedia.org/wiki/Gear",
+        "lesson": "Each driver revolution advances its full tooth count past contact. Divide that count by the follower tooth count to get follower turns per driver turn.",
+        "cards": [
+          [
+            "Which parts engage in an external gear mesh?",
+            "Teeth on the two outer rims."
+          ],
+          [
+            "Which gear is the follower in a single mesh?",
+            "The gear driven by the input gear."
+          ],
+          [
+            "What transmits motion at a gear mesh?",
+            "Engaging teeth."
+          ],
+          [
+            "What does a single intermediate idler change between two external gears with fixed tooth counts?",
+            "The output direction, with the speed magnitude ratio unchanged."
+          ]
+        ],
+        "task": "A 24 tooth gear at 750 turns per minute drives a 60 tooth external gear. Enter output speed magnitude in turns per minute.",
+        "answers": [
+          "300"
+        ],
+        "solution": "Multiply 750 by $24/60$.",
+        "tutorial": {
+          "primer": "A gear is a wheel with teeth. A mesh is contact between the teeth of a driving gear and the driven gear, called the follower. External gears touch at their outer rims and turn in opposite directions.",
+          "insight": "An idler is an intermediate gear carrying power between two others. Its tooth count cancels from the overall speed ratio, while its extra mesh reverses direction once more.",
+          "prompt": "A 20 tooth wheel drives a 40 tooth idler then a 60 tooth wheel. Input speed is 900 turns per minute clockwise. Find output.",
+          "steps": [
+            [
+              "The idler turns at $900(20/40)=450$ counterclockwise.",
+              "External engagement reverses direction."
+            ],
+            [
+              "The output turns at $450(40/60)=300$ clockwise.",
+              "The second mesh reverses it again."
+            ]
+          ],
+          "check": "The first and last wheels both pass 18000 teeth per minute."
+        }
+      },
+      {
+        "id": "compound",
+        "title": "A gear pair on a common shaft",
+        "source": "https://en.wikipedia.org/wiki/Gear_train",
+        "lesson": "For stages with driving and driven tooth counts a, b then c, d, multiply the two driven speed ratios. The final speed magnitude is $n(a/b)(c/d)$.",
+        "cards": [
+          [
+            "What distinguishes a compound gear train from a simple chain of idlers?",
+            "Different gears fixed together on an intermediate shaft."
+          ],
+          [
+            "Which quantity is equal for gears fixed to the same shaft?",
+            "Angular speed."
+          ]
+        ],
+        "task": "A 15 tooth input drives 45 teeth. On the common intermediate shaft 24 teeth drive 48. Enter output turns per minute at 1080 input turns per minute.",
+        "answers": [
+          "180"
+        ],
+        "solution": "The two speed factors are one third and one half. Divide 1080 by six.",
+        "tutorial": {
+          "primer": "A compound gear train has two different gears fixed on one intermediate shaft. They share angular speed even when their tooth counts differ.",
+          "insight": "Check which gear is fixed to which shaft. Equal angular speeds apply across the shared shaft while matching tooth passage rates apply across each mesh.",
+          "prompt": "A 12 tooth input drives 36 teeth. A 20 tooth gear fixed to that wheel's shaft drives 50 teeth. Find output at 1200 input turns per minute.",
+          "steps": [
+            [
+              "After the first mesh speed is $1200/3=400$.",
+              "The first follower has three times as many teeth."
+            ],
+            [
+              "The second driver also turns at 400. Output is $400(20/50)=160$.",
+              "Gears sharing a shaft rotate together."
+            ]
+          ],
+          "check": "The overall reduction is $3(2.5)=7.5$, giving $1200/7.5=160$."
+        }
+      },
+      {
+        "id": "efficiency",
+        "title": "Power through successive stages",
+        "source": "https://en.wikipedia.org/wiki/Mechanical_efficiency",
+        "lesson": "A full turn spans $2\\pi$ radians (rad). When comparing two speeds the conversion cancels. Output torque equals input torque times efficiency times the input to output speed ratio.",
+        "cards": [
+          [
+            "How is mechanical efficiency defined for a steady drive?",
+            "Useful output power divided by input power."
+          ],
+          [
+            "What is shaft power at steady torque and angular speed?",
+            "Torque times angular speed in radians per second."
+          ]
+        ],
+        "task": "A shaft at 40 rad/s delivers 15 N m to an 80% efficient drive. Output speed is 8 rad/s. Find delivered torque in N m.",
+        "answers": [
+          "60"
+        ],
+        "solution": "Input power is 600 W and useful power is 480 W. Divide by eight.",
+        "tutorial": {
+          "primer": "Mechanical efficiency is useful power out divided by power in. At steady speed a rotating shaft carries power $T\\omega$, torque times angular speed in radians per second.",
+          "insight": "Successive stage efficiencies multiply because each stage receives only the previous stage's output.",
+          "prompt": "A drive receives 60 N m at 900 turns per minute and delivers 300 turns per minute through stages of 90% and 80% efficiency. Find output torque.",
+          "steps": [
+            [
+              "Overall efficiency is $0.9(0.8)=0.72$.",
+              "Both stages lose power."
+            ],
+            [
+              "Compute $60(900/300)(0.72)=129.6$ N m.",
+              "Lower speed raises torque at a given output power."
+            ]
+          ],
+          "check": "The ratio $129.6(300)/(60(900))$ recovers 0.72."
+        }
       },
       {
         "id": "screw",
@@ -3465,13 +4429,74 @@
           [
             "What work does constant driving torque $T$ supply per screw revolution?",
             "$2\\pi T$."
+          ],
+          [
+            "What motion conversion does a power screw provide?",
+            "Rotation into axial translation."
           ]
         ],
         "task": "A model screw moves $6$ mm per turn at $60\\%$ efficiency. Available torque is $5$ N·m. Enter the steady axial force in N rounded to the nearest integer.",
         "answers": [
           "3142"
         ],
-        "solution": "Useful work per turn is $0.6(2\\pi)(5)=6\\pi$ J. Divide by $0.006$ m to obtain $1000\\pi\\approx3142$ N."
+        "solution": "Useful work per turn is $0.6(2\\pi)(5)=6\\pi$ J. Divide by $0.006$ m to obtain $1000\\pi\\approx3142$ N.",
+        "tutorial": {
+          "primer": "A power screw turns rotation into straight movement along its axis. Raising efficiency is the fraction of input work that lifts the load. A steady force through one metre does one joule per newton.",
+          "insight": "Compare both works over the same number of turns. Convert travel in millimetres to metres for force in newtons and torque in newton metres.",
+          "prompt": "A screw raises 1200 N by 4 mm per turn at torque 2 N m. Estimate efficiency with $\\pi=3.14$.",
+          "steps": [
+            [
+              "The load gains $1200(0.004)=4.8$ J.",
+              "Useful work uses the vertical movement."
+            ],
+            [
+              "Input is $2(3.14)(2)=12.56$ J. Efficiency is about 38.2%.",
+              "A full revolution sweeps one complete circle."
+            ]
+          ],
+          "check": "At 100% efficiency the same input would lift the load by more than 10 mm, consistent with losses here."
+        }
+      },
+      {
+        "id": "thread",
+        "title": "Pitch and multiple starts",
+        "source": "https://en.wikipedia.org/wiki/Screw_thread",
+        "lesson": "For s identical starts equally spaced, following one ridge through a turn advances past s pitches. Lead is therefore s times pitch.",
+        "cards": [
+          [
+            "Which raised feature runs around a screw?",
+            "The thread ridge."
+          ],
+          [
+            "What axial distance does thread pitch measure?",
+            "Spacing between adjacent thread ridges."
+          ],
+          [
+            "What is one start on a screw thread?",
+            "One continuous helical ridge."
+          ]
+        ],
+        "task": "A screw has pitch 1.5 mm and travels 36 mm in eight turns. How many starts does it have?",
+        "answers": [
+          "3"
+        ],
+        "solution": "Lead is 4.5 mm. Divide by 1.5.",
+        "tutorial": {
+          "primer": "A thread ridge is the raised part wrapping around a screw. Thread pitch is the axial spacing of adjacent thread ridges. A start is one continuous helical ridge, like a line wrapping around a cylinder while advancing along it.",
+          "insight": "A longer lead reduces the turns required for a given travel. At fixed torque and efficiency it also reduces the available axial force.",
+          "prompt": "A screw has three starts at pitch 2 mm. How many turns move a load 90 mm?",
+          "steps": [
+            [
+              "Compute lead $3(2)=6$ mm.",
+              "One turn advances by all three pitch intervals."
+            ],
+            [
+              "Divide $90/6=15$ turns.",
+              "Lead is travel per turn."
+            ]
+          ],
+          "check": "Fifteen turns advance through 45 pitch intervals, each 2 mm."
+        }
       },
       {
         "id": "joint",
@@ -3486,13 +4511,70 @@
           [
             "How does increasing bolt stiffness alone affect the bolt’s share of an external separating load before separation?",
             "It increases the share."
+          ],
+          [
+            "Which force exists in a tightened bolt before external separation loading?",
+            "Preload."
           ]
         ],
         "task": "A joint starts with $12$ kN preload. Combined clamped-member stiffness is four times bolt stiffness. Under the linear axial model, enter the separating load in kN at first loss of compression.",
         "answers": [
           "15"
         ],
-        "solution": "The bolt share is $C=1/(1+4)=0.2$. Compression decreases by $0.8P$, so separation occurs at $12/0.8=15$ kN."
+        "solution": "The bolt share is $C=1/(1+4)=0.2$. Compression decreases by $0.8P$, so separation occurs at $12/0.8=15$ kN.",
+        "tutorial": {
+          "primer": "A bolt holds parts together through tension in its shank, the long part between its ends. The initial force from tightening is preload. A separating force pulls the parts apart.",
+          "insight": "Before separation, bolt extension increases by the same amount that member compression relaxes. The stiffness ratio therefore allocates the extra tension and lost compression. Their sum equals the external load.",
+          "prompt": "An external load of 10 kN increases bolt tension by 3 kN. Initial compression was 9 kN. Find the compression remaining.",
+          "steps": [
+            [
+              "Release $10-3=7$ kN of compression.",
+              "Only 3 kN of the load increases bolt force."
+            ],
+            [
+              "Subtract seven from nine to obtain 2 kN.",
+              "The two surfaces still press together."
+            ]
+          ],
+          "check": "Bolt tension is 12 kN. Its excess above compression equals the applied 10 kN."
+        }
+      },
+      {
+        "id": "reactions",
+        "title": "Loads at two shaft bearings",
+        "source": "https://en.wikipedia.org/wiki/Bearing_(mechanical)",
+        "lesson": "For a downward point load P between bearings spaced L apart at distance x from the left, moment balance gives right reaction $Px/L$. The left reaction supplies the rest.",
+        "cards": [
+          [
+            "Which direction defines a radial load on a shaft?",
+            "Perpendicular to its axis."
+          ],
+          [
+            "Which bearing carries more of an off-centre point load between two simple supports?",
+            "The nearer bearing."
+          ]
+        ],
+        "task": "A downward pulley force of 400 N acts 0.3 m from the right bearing on a 1.2 m span. Enter the left reaction in N.",
+        "answers": [
+          "100"
+        ],
+        "solution": "Balance moments about the right. Divide $400(0.3)$ by 1.2.",
+        "tutorial": {
+          "primer": "A radial load acts perpendicular to the shaft axis. Model two bearings as simple supports providing transverse forces without bending moments.",
+          "insight": "Add signed contributions for several loads. Belt force and shaft weight may act at different positions.",
+          "prompt": "A 600 N pull acts 0.2 m from the left bearing on a span of 0.8 m. Find both reactions.",
+          "steps": [
+            [
+              "Right reaction is $600(0.2/0.8)=150$ N.",
+              "Moments about the left support isolate this reaction."
+            ],
+            [
+              "Left reaction is $600-150=450$ N.",
+              "Total upward force balances the pull."
+            ]
+          ],
+          "check": "Taking moments about the right gives $450(0.8)=600(0.6)$."
+        }
       },
       {
         "id": "bearing",
@@ -3507,13 +4589,70 @@
           [
             "How does doubling equivalent load affect calculated ball bearing rating life at fixed dynamic rating?",
             "It reduces life in revolutions to one eighth."
+          ],
+          [
+            "Which basic life corresponds to a ball bearing loaded at its dynamic rating?",
+            "One million revolutions."
           ]
         ],
         "task": "A ball bearing runs at $1000$ revolutions per minute with dynamic rating $18$ kN and equivalent load $6$ kN. Enter its basic rating life in hours.",
         "answers": [
           "450"
         ],
-        "solution": "The cubic model predicts $3^3=27$ million revolutions. At $60000$ revolutions each hour that takes $27000000/60000=450$ hours."
+        "solution": "The cubic model predicts $3^3=27$ million revolutions. At $60000$ revolutions each hour that takes $27000000/60000=450$ hours.",
+        "tutorial": {
+          "primer": "A ball bearing uses rolling balls to reduce resistance between moving parts. Rolling fatigue means damage from repeated contact loads. The dynamic rating is a reference load associated with one million revolutions in the basic life model. Convert turns per minute to turns per hour by multiplying by 60.",
+          "insight": "Use the same force units in the load ratio. Multiply the resulting millions by one million before dividing by turns per hour.",
+          "prompt": "At 500 turns per minute a ball bearing has calculated rating life of 8 million turns. Infer the load ratio and time.",
+          "steps": [
+            [
+              "The rating divided by load is 2.",
+              "Its cube equals eight."
+            ],
+            [
+              "Compute $8000000/(500(60))\\approx267$ hours.",
+              "Each hour contains 30000 turns."
+            ]
+          ],
+          "check": "Doubling speed at unchanged load would halve the hours while leaving the revolution count unchanged."
+        }
+      },
+      {
+        "id": "duty",
+        "title": "Combining repeated bearing loads",
+        "source": "https://en.wikipedia.org/wiki/Rolling-element_bearing",
+        "lesson": "Add these fractions across blocks. A total of one marks the model life. This assumes damage accumulates linearly regardless of the order of the blocks.",
+        "cards": [
+          [
+            "What does a machine duty cycle describe?",
+            "A repeated sequence of operating conditions."
+          ],
+          [
+            "Which ratio measures one block's share of linear cumulative damage?",
+            "Actual turns divided by rated turns at that block's load."
+          ]
+        ],
+        "task": "Each cycle includes 1 million revolutions at a 10 million rated life and 2 million at a 20 million rated life. Find cycles to unit cumulative damage.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Both fractions are 0.1. Divide one by their sum.",
+        "tutorial": {
+          "primer": "A duty cycle is a pattern of operating conditions that repeats. In a simple cumulative damage model each block consumes a fraction equal to its turns divided by its own rated life in turns.",
+          "insight": "For varying speeds use turns in each block. Equal hours at two speeds need not count equally.",
+          "prompt": "A bearing runs 0.2 million turns at a load rated for 4 million turns then 0.4 million at a load rated for 8 million. Find predicted cycles.",
+          "steps": [
+            [
+              "Each block consumes $0.05$ of life.",
+              "Actual and rated turns share the same units."
+            ],
+            [
+              "The total is 0.10 per cycle, giving ten cycles.",
+              "Equal cycles repeat the same damage."
+            ]
+          ],
+          "check": "Ten cycles accumulate half a rated life at each load, reaching one in total."
+        }
       }
     ]
   },
@@ -3521,6 +4660,52 @@
     "title": "Heat Transfer and Thermal Systems",
     "outcome": "Predict steady and transient temperatures and evaluate heat exchanger performance.",
     "units": [
+      {
+        "id": "conduction",
+        "title": "Heat passing through a wall",
+        "source": "https://en.wikipedia.org/wiki/Thermal_conduction",
+        "lesson": "For a steady flat slab of thickness L with no internal heating or side losses, heat flux from the hotter to the colder face is $k\\Delta T/L$. Multiply by area A for heat rate.",
+        "cards": [
+          [
+            "How does conduction transfer thermal energy?",
+            "Through matter without bulk motion."
+          ],
+          [
+            "What does a high conductivity mean for a slab at a fixed thickness and temperature drop?",
+            "More heat passes per unit area each second."
+          ],
+          [
+            "Which ratio defines heat flux?",
+            "Heat rate divided by area."
+          ],
+          [
+            "Which temperature difference gives thermal resistance after division by heat rate?",
+            "The temperature drop across the element."
+          ]
+        ],
+        "task": "A uniform 0.2 m slab passes 90 W through 3 m² at a 10 K steady drop. Ignoring internal heating and side losses, find conductivity in W/(m K).",
+        "answers": [
+          "0.6",
+          "3/5"
+        ],
+        "solution": "Flux is 30 W/m². Multiply by 0.2 and divide by ten.",
+        "tutorial": {
+          "primer": "Conduction transfers thermal energy through matter without bulk motion. A slab is a flat solid layer. In the international system of units (SI), a watt is a joule per second. Heat flux is heat rate per area. Conductivity k in watts per metre per kelvin measures how readily a material conducts.",
+          "insight": "Thermal resistance is temperature drop per unit heat rate. A uniform slab has resistance $L/(kA)$ in kelvins per watt.",
+          "prompt": "A 0.1 m wall has conductivity 0.4 W/(m K), area 5 m² and a 12 K drop. Find its heat rate.",
+          "steps": [
+            [
+              "Compute $0.4(12)/0.1=48$ W/m².",
+              "The drop per metre sets flux."
+            ],
+            [
+              "Multiply by five for 240 W.",
+              "Each square metre passes equal heat."
+            ]
+          ],
+          "check": "Resistance is 0.05 K/W, so 240 W accounts for 12 K."
+        }
+      },
       {
         "id": "film",
         "title": "Convection at a solid surface",
@@ -3534,13 +4719,115 @@
           [
             "Which SI units describe a surface convection coefficient?",
             "Watts per square metre per kelvin."
+          ],
+          [
+            "Whose temperature is the ambient temperature in air cooling?",
+            "The surrounding air."
+          ],
+          [
+            "Which product gives convective conductance for a uniform surface?",
+            "The convection coefficient times the exposed area."
           ]
         ],
         "task": "A casing releases $240$ W solely by convection to air at $22$ °C. Its exposed area is $0.8$ m² and $h=15$ W/(m²·K). Enter its steady uniform temperature in °C.",
         "answers": [
           "42"
         ],
-        "solution": "The required temperature excess is $240/(15\\cdot0.8)=20$ K. Adding this difference to ambient gives $42$ °C."
+        "solution": "The required temperature excess is $240/(15\\cdot0.8)=20$ K. Adding this difference to ambient gives $42$ °C.",
+        "tutorial": {
+          "primer": "Convection involves energy transfer between a surface and a moving fluid. Bulk temperature describes the fluid away from the immediate surface. Ambient temperature is the temperature of the surrounding fluid. The product hA is convective conductance, heat rate per kelvin of difference.",
+          "insight": "A positive outward rate means cooling. A colder surface has a negative outward rate and gains heat.",
+          "prompt": "A 2 m² wall at 15 °C faces air at 25 °C with h equal to 8 W/(m² K). Find signed outward rate.",
+          "steps": [
+            [
+              "The difference is $15-25=-10$ K.",
+              "Temperature differences have equal values in kelvins and Celsius degrees."
+            ],
+            [
+              "Multiply by $8(2)$ to obtain −160 W.",
+              "Each kelvin drives 16 W."
+            ]
+          ],
+          "check": "The air is hotter, so the negative cooling rate has the expected direction."
+        }
+      },
+      {
+        "id": "series",
+        "title": "Locating an interface temperature",
+        "source": "https://en.wikipedia.org/wiki/Thermal_resistance",
+        "lesson": "Add resistances for the total, including the surface resistance $1/(hA)$ for convection. Multiply the common rate by each resistance to get its temperature drop.",
+        "cards": [
+          [
+            "Which location is a thermal interface between two wall layers?",
+            "Their contact surface."
+          ],
+          [
+            "What stays equal through successive layers on a steady series heat path without internal sources?",
+            "Heat rate."
+          ],
+          [
+            "What surface resistance represents convection with conductance $hA$?",
+            "$1/(hA)$."
+          ]
+        ],
+        "task": "A 0.3 K/W wall faces a fluid through convective conductance 5 W/K. Across a steady total drop of 35 K find heat rate in W.",
+        "answers": [
+          "70"
+        ],
+        "solution": "Surface resistance is 0.2 K/W. Divide 35 by 0.5.",
+        "tutorial": {
+          "primer": "A series heat path passes through each layer in turn. Without storage or heat generation the same heat rate crosses each layer.",
+          "insight": "An interface is the contact between two adjacent layers. Start from the hot boundary and subtract drops to find successive interface temperatures. Check the last value against the cold boundary.",
+          "prompt": "Layers of 0.4 and 0.1 K/W in that order separate 70 °C from 20 °C. Find the interface temperature.",
+          "steps": [
+            [
+              "Divide 50 by 0.5 for 100 W.",
+              "Both resistances contribute to the total drop."
+            ],
+            [
+              "Subtract $100(0.4)=40$ K from 70 to obtain 30 °C.",
+              "The first layer takes the larger share."
+            ]
+          ],
+          "check": "The remaining ten degrees match the second layer's 0.1 K/W times 100 W."
+        }
+      },
+      {
+        "id": "bridge",
+        "title": "A second path around insulation",
+        "source": "https://en.wikipedia.org/wiki/Thermal_bridge",
+        "lesson": "Add heat rates or conductances. Equivalent conductance is $1/R_1+1/R_2$ for two paths whose resistances already account for their individual areas.",
+        "cards": [
+          [
+            "What creates a thermal bridge?",
+            "A local route of high thermal conductance through insulation."
+          ],
+          [
+            "Which property adds for parallel heat paths between common temperatures?",
+            "Conductance."
+          ]
+        ],
+        "task": "A wall and a bridge of resistances 0.5 and 2 K/W connect identical boundaries 16 K apart. Find total heat rate in W.",
+        "answers": [
+          "40"
+        ],
+        "solution": "Add $16/0.5=32$ and $16/2=8$.",
+        "tutorial": {
+          "primer": "A thermal bridge is a local route of high conductance through an otherwise insulating layer. Model separate paths in parallel when they share the same two boundary temperatures.",
+          "insight": "Even a narrow metal path can dominate total heat flow. Compare each area times conductivity divided by path length.",
+          "prompt": "Two paths of resistance 1 and 4 K/W span the same 20 K. Determine the share carried by the easier path.",
+          "steps": [
+            [
+              "Rates are 20 and 5 W.",
+              "Each experiences the full drop."
+            ],
+            [
+              "The first carries $20/25=80\\%$.",
+              "Divide by the sum of rates."
+            ]
+          ],
+          "check": "The conductance ratio is four to one, giving the same four fifths."
+        }
       },
       {
         "id": "radiation",
@@ -3555,13 +4842,123 @@
           [
             "What is the net radiative heat flux between an isothermal enclosure and a surface at the same temperature?",
             "Zero."
+          ],
+          [
+            "What is thermal emission from a surface?",
+            "Radiation the surface sends out."
+          ],
+          [
+            "Which distance defines the wavelength of emitted radiation?",
+            "The distance between successive wave peaks."
+          ],
+          [
+            "What quantity multiplies absolute temperature to the fourth power for black surface emission per area?",
+            "The Stefan–Boltzmann constant."
+          ],
+          [
+            "Which reference defines thermal emissivity?",
+            "Emission from a black surface at the same absolute temperature."
+          ],
+          [
+            "What stays constant with wavelength in a grey surface model?",
+            "Emissivity."
           ]
         ],
         "task": "A grey surface at $400$ K faces a large black enclosure at $300$ K. With $\\varepsilon=0.8$ and $\\sigma=5.67\\times10^{-8}$ W/(m²·K⁴), enter net outward flux in W/m² to one decimal place.",
         "answers": [
           "793.8"
         ],
-        "solution": "Subtract the fourth powers, $400^4-300^4=1.75\\times10^{10}$ K⁴. Multiplying by $0.8(5.67\\times10^{-8})$ gives $793.8$ W/m²."
+        "solution": "Subtract the fourth powers, $400^4-300^4=1.75\\times10^{10}$ K⁴. Multiplying by $0.8(5.67\\times10^{-8})$ gives $793.8$ W/m².",
+        "tutorial": {
+          "primer": "Thermal radiation carries energy by electromagnetic waves. Emission is radiation sent out by a surface. Wavelength is the distance between successive wave peaks. A black surface absorbs all incident radiation. Emissivity compares emission with a black surface at the same temperature. A grey surface has wavelength-independent emissivity. For diffuse emission the radiated power seen per apparent area is the same when viewed from any direction at fixed distance. An enclosure is the surrounding wall system.",
+          "insight": "The Stefan–Boltzmann constant scales fourth powers of absolute temperature into emitted power per area for a black surface. Treat the enclosure temperature as uniform. At equal absolute temperatures the two fourth powers cancel. A cooler surface gains energy.",
+          "prompt": "A small grey surface at 300 K faces black walls at 600 K. Its own emission is 30 W/m². Find net outward flux.",
+          "steps": [
+            [
+              "Absorbed flux is $2^4(30)=480$ W/m².",
+              "Doubling absolute temperature raises the fourth power sixteenfold."
+            ],
+            [
+              "Net outward flux is $30-480=-450$ W/m².",
+              "Incoming radiation subtracts from emission."
+            ]
+          ],
+          "check": "The negative sign indicates heating by warmer walls."
+        }
+      },
+      {
+        "id": "balance",
+        "title": "Two routes from one warm surface",
+        "source": "https://en.wikipedia.org/wiki/Energy_balance",
+        "lesson": "If a heater supplies P and radiation removes a known rate R, convection must carry $P-R$. Divide this remainder by hA for the temperature excess over air.",
+        "cards": [
+          [
+            "What does a steady surface energy balance require with no storage?",
+            "Equal total incoming and outgoing power."
+          ],
+          [
+            "How does a net radiative gain affect required heater input at a fixed convective loss?",
+            "It reduces the required heater input."
+          ]
+        ],
+        "task": "A surface at 40 °C receives 30 W of net radiation and loses heat to 25 °C air with conductance 6 W/K. What additional heating power in W maintains this steady state?",
+        "answers": [
+          "60"
+        ],
+        "solution": "Air takes 90 W and radiation supplies 30 W, leaving 60 W.",
+        "tutorial": {
+          "primer": "A surface energy balance adds all incoming heat rates and subtracts all outgoing rates. At steady temperature with no storage the result is zero.",
+          "insight": "Check the reference temperatures. A surrounding wall can warm the surface by radiation even while air cools it.",
+          "prompt": "A heater supplies 180 W. Radiation removes 60 W and air is at 20 °C with conductance 8 W/K. Find steady surface temperature.",
+          "steps": [
+            [
+              "Convection carries $180-60=120$ W.",
+              "Both outward paths use the same heater input."
+            ],
+            [
+              "Add $120/8=15$ K to obtain 35 °C.",
+              "The conductance sets the rise above air."
+            ]
+          ],
+          "check": "At this temperature 120 W plus 60 W exactly matches the supply."
+        }
+      },
+      {
+        "id": "uniform",
+        "title": "Checking internal temperature gradients",
+        "source": "https://en.wikipedia.org/wiki/Biot_number",
+        "lesson": "The Biot number $Bi=hL_c/k$ compares internal conduction resistance with surface convection resistance. A common screening rule accepts a uniform body model for $Bi<0.1$ when heating is reasonably uniform.",
+        "cards": [
+          [
+            "Which length enters the usual Biot test for a uniform body?",
+            "Volume divided by exposed area."
+          ],
+          [
+            "What does the Biot number compare in cooling a solid?",
+            "Internal conduction resistance with external convection resistance."
+          ]
+        ],
+        "task": "A thin slab 0.04 m thick exposes both large faces equally. Ignore edges. With h equal to 12 W/(m² K) and k equal to 3 W/(m K), find Bi.",
+        "answers": [
+          "0.08"
+        ],
+        "solution": "Volume divided by both faces gives half thickness, 0.02 m. Multiply by 12 and divide by three.",
+        "tutorial": {
+          "primer": "The characteristic length for a solid exchanging heat over area A is its volume divided by that exposed area. Write it as $L_c$.",
+          "insight": "Small Bi means the body can equalize its internal temperature easily compared with exchange at its surface. A concentrated local heater can still spoil the approximation.",
+          "prompt": "A solid occupies 0.002 m³ and exposes 0.2 m². Use h equal to 30 W/(m² K) and k equal to 6 W/(m K). Test the rule.",
+          "steps": [
+            [
+              "Divide volume by area to get 0.01 m.",
+              "Only exposed area contributes."
+            ],
+            [
+              "Calculate $30(0.01)/6=0.05$.",
+              "The result falls below the screening threshold."
+            ]
+          ],
+          "check": "Doubling h would bring Bi to 0.1, exactly at the excluded boundary."
+        }
       },
       {
         "id": "cooldown",
@@ -3576,13 +4973,37 @@
           [
             "What is the cooling time constant for thermal capacity $mc$ and convective conductance $hA$?",
             "$\\tau=mc/(hA)$."
+          ],
+          [
+            "What does a temperature gradient measure across a solid?",
+            "Temperature change per unit distance."
+          ],
+          [
+            "How much energy does a thermal capacity of C joules per kelvin require for a one kelvin rise?",
+            "C joules."
           ]
         ],
         "task": "A uniform sensor at $90$ °C enters air at $30$ °C. Its cooling time constant is $20$ s. Enter seconds to reach $45$ °C, rounded to one decimal place.",
         "answers": [
           "27.7"
         ],
-        "solution": "The excess must fall from $60$ to $15$ K. Solve $e^{-t/20}=1/4$ to get $t=20\\ln4\\approx27.7$ s."
+        "solution": "The excess must fall from $60$ to $15$ K. Solve $e^{-t/20}=1/4$ to get $t=20\\ln4\\approx27.7$ s.",
+        "tutorial": {
+          "primer": "A transient is a period of change. Thermal capacity gives energy needed per kelvin of heating. A temperature gradient is a change in temperature per distance within the body. Here the convective conductance and surrounding temperature stay constant.",
+          "insight": "For initial temperature excess D, the excess after time t is $D e^{-t/\\tau}$. To reach fraction f of the original excess solve $t=-\\tau\\ln f$, using the natural logarithm.",
+          "prompt": "A uniform body has capacity 800 J/K and conductance 10 W/K. Find time to halve its temperature excess using $\\ln2=0.693$.",
+          "steps": [
+            [
+              "Compute $\\tau=800/10=80$ s.",
+              "This ratio has units of seconds."
+            ],
+            [
+              "Multiply by 0.693 to get 55.44 s.",
+              "The desired fraction is one half."
+            ]
+          ],
+          "check": "Another equal interval halves the remaining excess again, leaving one quarter."
+        }
       },
       {
         "id": "effectiveness",
@@ -3597,13 +5018,74 @@
           [
             "What ratio defines heat exchanger effectiveness?",
             "Actual heat transfer rate divided by the maximum possible rate for the inlets."
+          ],
+          [
+            "What is the greatest possible exchanger effectiveness under the stated heat transfer bound?",
+            "One."
           ]
         ],
         "task": "An insulated exchanger has effectiveness $0.75$. Hot fluid enters at $100$ °C with capacity rate $4$ kW/K. Cold fluid enters at $20$ °C with capacity rate $2$ kW/K. Assume constant properties and no phase changes. Enter the hot outlet temperature in °C.",
         "answers": [
           "70"
         ],
-        "solution": "Maximum transfer is $2(100-20)=160$ kW. Actual transfer is $120$ kW, so the hot stream cools by $120/4=30$ K to $70$ °C."
+        "solution": "Maximum transfer is $2(100-20)=160$ kW. Actual transfer is $120$ kW, so the hot stream cools by $120/4=30$ K to $70$ °C.",
+        "tutorial": {
+          "primer": "An exchanger transfers energy between separate streams. Each stream needs a certain power per kelvin of temperature change. Effectiveness is the fraction of the largest thermally possible transfer achieved.",
+          "insight": "A stream approaching the other inlet temperature has little room for further change. With equal transferred power the smaller capacity rate experiences the larger temperature change and reaches this bound first.",
+          "prompt": "Capacity rates are 3 and 6 kW/K. Inlets differ by 30 K. Actual transfer is 54 kW. Find effectiveness.",
+          "steps": [
+            [
+              "The maximum is $3(30)=90$ kW.",
+              "Use the smaller capacity rate."
+            ],
+            [
+              "Divide $54/90=0.6$.",
+              "This compares actual transfer with the bound."
+            ]
+          ],
+          "check": "Stream changes are 18 and 9 K. The larger is 60% of the inlet gap."
+        }
+      },
+      {
+        "id": "approach",
+        "title": "Checking temperatures at both ends",
+        "source": "https://en.wikipedia.org/wiki/Countercurrent_exchange",
+        "lesson": "A passive exchanger transferring heat from hot to cold needs a nonnegative difference at each end. In counterflow compare each outlet with the opposite stream's inlet at that same end.",
+        "cards": [
+          [
+            "Where do streams enter a parallel flow exchanger?",
+            "At the same end."
+          ],
+          [
+            "Where do streams enter a counterflow exchanger?",
+            "At opposite ends."
+          ],
+          [
+            "Which temperatures define a terminal approach temperature?",
+            "Hot and cold temperatures at the same end."
+          ]
+        ],
+        "task": "A counterflow unit cools a stream from 120 to 75 °C while the other warms from 40 to 100 °C. Enter the smaller terminal difference in K.",
+        "answers": [
+          "20"
+        ],
+        "solution": "The paired differences are 20 and 35 K.",
+        "tutorial": {
+          "primer": "In parallel flow the two streams enter the same end. In counterflow they enter opposite ends. The approach temperature is the local hot temperature minus the local cold temperature.",
+          "insight": "A cold outlet hotter than the hot outlet rules out ordinary parallel flow but can fit counterflow because the outlets are at opposite ends.",
+          "prompt": "Hot fluid cools from 90 to 45 °C and cold fluid warms from 20 to 70 °C. Check terminal differences for counterflow.",
+          "steps": [
+            [
+              "At hot entry the difference is $90-70=20$ K.",
+              "Cold fluid leaves at this end."
+            ],
+            [
+              "At hot exit it is $45-20=25$ K.",
+              "Both differences are positive."
+            ]
+          ],
+          "check": "Parallel outlets would give $45-70=-25$ K, contradicting the assumed direction of heat transfer."
+        }
       }
     ]
   },

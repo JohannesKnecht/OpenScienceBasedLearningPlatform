@@ -343,6 +343,22 @@ def _toggles(q):
                "Make the final state consistent or ask the learner to diagnose the contradiction.")
 
 
+def _response_scale(q):
+    """A signed comparison needs an orientation even when the example is hidden."""
+    if q.options or not any(_number(answer) is not None for answer in q.answers):
+        return
+    text = " ".join(q.prompt.split())
+    if (re.search(r"\b(?:find|enter|give|compute|calculate|report) (?:the |a )?signed (?:gap|difference)\b",
+                  text, re.I)
+            and not re.search(r"\b(?:minus|subtract\w*)\b|\w(?:\s*−\s*|\s+-\s+)\w|"
+                              r"\b[a-z]-[a-z]\b", text, re.I)):
+        yield ("subtraction-order", f"{q.label} asks for a signed comparison in “{_clip(text)}”.",
+               "Say which quantity to subtract from which so the learner can choose a sign on review.")
+    if re.search(r"\bpercentage points?\s+(?:expressed\s+)?as a decimal\b", text, re.I):
+        yield ("percentage-scale", f"{q.label} mixes percentage points and a decimal in “{_clip(text)}”.",
+               "Ask for the change in percentage points or the corresponding change in probability.")
+
+
 def _issues(item, sources, steps):
     for source in sources:
         yield from _comparison(source, item)
@@ -353,6 +369,7 @@ def _issues(item, sources, steps):
     yield from _policy(item)
     yield from _convention(item)
     yield from _fraction_form(item)
+    yield from _response_scale(item)
     yield from _joint(item)
     yield from _toggles(item)
 

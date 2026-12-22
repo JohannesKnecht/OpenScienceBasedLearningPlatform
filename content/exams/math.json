@@ -123,7 +123,7 @@
       "checks": [
         "The derivative row at $(1,2)$ is $(2x+2y,2x-2y)=(6,-2)$. Its product with velocity $(1,-1)$ is $8$ degrees per second. The initial reading is $21$ degrees, so the linear prediction at one second is $29$ degrees.",
         "Substitution gives $T(r(t))=21+8t-2t^2$, hence $27$ degrees at one second. The tangent approximation overestimates by two degrees.",
-        "The Hessian has rows $(2,2)$ and $(2,-2)$. For velocity $v=(1,-1)$ one finds $v^\\top Hv=-4$. A straight trajectory has zero acceleration, so the quadratic correction is $-4t^2/2$. This confirms the direct expansion."
+        "The Hessian has rows $(2,2)$ and $(2,-2)$. For velocity $v=(1,-1)$ one finds $v^\\top Hv=-4$. This path has constant velocity $(1,-1)$ and therefore zero acceleration, so the quadratic correction is $-4t^2/2$. This confirms the direct expansion."
       ]
     },
     {
@@ -134,8 +134,49 @@
       "task": "A circular platform of radius $2$ m has surface density $\\rho(x,y)=5+x$ kilograms per square metre when $x,y$ are measured in metres from the center. Compute its total mass and its horizontal balance coordinate $\\bar x=\\int x\\rho\\,dA/\\int\\rho\\,dA$. Compare with replacing the density by its average everywhere.",
       "checks": [
         "Reflection across the vertical axis cancels $\\int x\\,dA$. The mass is five times disk area, $20\\pi$ kg. Density remains positive even at the left edge.",
-        "The first moment is $\\int(5x+x^2)\\,dA=\\int x^2\\,dA$. Set $x=r\\cos\\theta$ and $dA=r\\,dr\\,d\\theta$. The radial integral $\\int_0^2r^3dr=4$ and the angular integral $\\int_0^{2\\pi}\\cos^2\\theta\\,d\\theta=\\pi$ give moment $4\\pi$ kg m.",
+        "The first moment is $\\int(5x+x^2)\\,dA=\\int x^2\\,dA$. Set $x=r\\cos\\theta$ and $dA=r\\,dr\\,d\\theta$. The radial integral $\\int_0^2r^3dr=4$ and the angular integral $\\int_0^{2\\pi}\\cos^2\\theta\\,d\\theta=\\pi$ give moment $4\\pi$ kg m. For the angular integral, the identity $\\cos^2\\theta=(1+\\cos(2\\theta))/2$ contributes half of a full turn plus zero from the cosine term.",
         "Thus $\\bar x=0.2$ m. Uniform density five preserves mass but gives zero first moment, so it predicts the wrong balance point."
+      ]
+    },
+    {
+      "title": "A moving cart and a flat approximation",
+      "targets": [
+        "jacobian",
+        "direction",
+        "plane"
+      ],
+      "task": "A height is $z=xy+x^2$. A cart passes through $(1,2)$ with velocity $(3,4)$. Give the instantaneous rate per second and per unit of horizontal travel. Predict the height after displacement $(0.03,0.04)$ and evaluate the exact error.",
+      "checks": [
+        "The gradient is $(y+2x,x)$, giving $(4,1)$ at the stated point. Its product with velocity is 16. The horizontal speed is five, giving rate $16/5$ per distance.",
+        "The current height is three. The tangent plane predicts $3+4(0.03)+0.04=3.16$. Direct substitution gives 3.1621.",
+        "The missed terms are $0.03^2+0.03(0.04)=0.0021$. Halving both increments would quarter that error."
+      ]
+    },
+    {
+      "title": "A sheared circuit",
+      "targets": [
+        "area",
+        "stretch",
+        "work",
+        "circulation"
+      ],
+      "task": "The image of the unit square under $x=3u+v$, $y=u-2v$ has a boundary followed counterclockwise in the xy plane. For the field $(P,Q)=(-2y,x)$ compute the circulation and decide whether a scalar potential can exist on the whole plane. What changes if the counterclockwise square itself is followed in the uv plane and the path mapped in that order?",
+      "checks": [
+        "The determinant is negative seven, so area is seven. The map reverses orientation.",
+        "The difference $Q_x-P_y=1-(-2)=3$ is constant. Green's theorem gives circulation 21 in the stated positive orientation. A potential would give zero around a closed path, which this field fails.",
+        "The mapped traversal of the positively oriented square goes clockwise in the xy plane and yields negative 21. Its area remains seven."
+      ]
+    },
+    {
+      "title": "Flow through a box",
+      "targets": [
+        "circulation",
+        "flux"
+      ],
+      "task": "A field sends $(x,y,z)$ to $(-y,x,3z)$. On a box with side lengths two, three and four aligned with x, y and z and one corner at the origin, extend all sides positively. Find the total outward flux. Compute counterclockwise circulation of the horizontal field around the bottom rectangle when seen from above.",
+      "checks": [
+        "The divergence is $0+0+3=3$. The volume is twenty-four, so outward flux is 72. Opposing vertical faces cancel in pairs and the top alone supplies $12(6)=72$.",
+        "On the horizontal rectangle the derivative difference is $1-(-1)=2$. Its area is six, so circulation is twelve. The vertical component has no role in the bottom boundary work."
       ]
     },
     {
@@ -453,6 +494,62 @@
         {
           "prompt": "Decide which square symmetries also preserve ring addition, multiplication and one on $A$. Do they form a normal subgroup of the eight motions? Decide whether the coset product is well defined.",
           "solution": "Preserving one forces $k=0$ in both forms. The identity and complex conjugation both preserve the two operations and one, so the subgroup is $H=\\{e,s\\}$. Conjugating $s$ by $r$ gives $r^2s$, which takes $1$ to $-1$ and lies outside $H$. Thus $H$ fails normality. The rule $(aH)(bH)=abH$ depends on representatives. For instance $rH$ and $srH$ differ since $r^{-1}sr=r^2s\\notin H$."
+        }
+      ]
+    }
+  ],
+  "math-calculus-ii": [
+    {
+      "title": "A moving level set",
+      "targets": [
+        "rules",
+        "implicit",
+        "rates"
+      ],
+      "task": "For positive x and y the relation $xy^2=e^{2x}$ holds. On the positive branch find the relative rate $y'/y$ and the derivative at one. Verify by solving for y. Explain the domain restriction when using logarithms.",
+      "checks": [
+        "Taking logarithms gives $\\log x+2\\log y=2x$. Differentiating gives $y'/y=1-1/(2x)$. At one the reading is e, so the derivative is $e/2$.",
+        "The explicit formula $e^x/\\sqrt x$ produces the same result by differentiating a product. The logarithm of y requires y positive. A negative branch of the original equation cannot enter that step unchanged."
+      ]
+    },
+    {
+      "title": "Two finite totals from long tails",
+      "targets": [
+        "substitution",
+        "parts",
+        "fractions",
+        "improper"
+      ],
+      "task": "Evaluate $\\int_1^\\infty \\log(x)/x^2\\,dx$ and $\\int_0^\\infty 1/((x+1)(x+2))\\,dx$. Explain why separating the second into two infinite integrals without a common cutoff is invalid. You may use $\\log R/R\\to0$.",
+      "checks": [
+        "Substitute $u=1/x$ on a finite interval to transform the first into $\\int_{1/R}^1-\\log u\\,du$. Integration by parts gives $-u\\log u+u$, so the limit is one.",
+        "Split the second integrand into $1/(x+1)-1/(x+2)$ and integrate to a common R. The result is $\\log((R+1)/(R+2))+\\log2$, tending to $\\log2$. Each separate logarithmic integral diverges, so subtracting their infinite limits would lose the cancellation."
+      ]
+    },
+    {
+      "title": "A family of straight tracks",
+      "targets": [
+        "geometric",
+        "power",
+        "arc"
+      ],
+      "task": "For a real parameter q define a slope by $m(q)=\\sum_{n=0}^{\\infty} q^n$. Where the sum converges, a track follows $y=m(q)x$ from x equal to zero to x equal to three.",
+      "parts": [
+        {
+          "prompt": "Find the parameter interval where the model gives a finite slope. Test both endpoints.",
+          "solution": "The successive magnitude ratio is the magnitude of q. Inside one the sum converges, outside one the terms fail to vanish. At one every term is one and at negative one the partial sums alternate. The interval is $-1<q<1$."
+        },
+        {
+          "prompt": "For $q=1/2$, find the exact length and compare with the horizontal distance.",
+          "solution": "The limiting slope is two, so the length integral has constant integrand $\\sqrt5$. The length $3\\sqrt5$ exceeds three, as the rise of six also confirms by Pythagoras."
+        },
+        {
+          "prompt": "Using only the first three terms for this slope, find its error and the error in the final height.",
+          "solution": "The sum $1+1/2+1/4=7/4$ falls short by one quarter. The endpoint height is low by three quarters because the run is three."
+        },
+        {
+          "prompt": "As q approaches one from below, does this family of lengths stay bounded? Justify with a lower bound.",
+          "solution": "The slope $1/(1-q)$ grows without bound. The length is at least the vertical rise $3/(1-q)$, so it too grows without bound while horizontal distance stays three."
         }
       ]
     }

@@ -86,6 +86,84 @@
         }
       },
       {
+        "id": "bounds",
+        "title": "Bounding an overlap before the cells arrive",
+        "source": "https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle",
+        "lesson": "The overlap cannot exceed the smaller group. It cannot fall below zero or below the sum of the two counts minus the population size. The latter limit follows because the union fits inside the population. For a proposed overlap fill the remaining cells and check each for negative counts.",
+        "cards": [
+          [
+            "Which observations enter an overlap count of two conditions?",
+            "Cases satisfying both conditions."
+          ],
+          [
+            "How is the union count obtained from the two individual counts and their overlap?",
+            "Add the two counts and subtract the overlap once."
+          ]
+        ],
+        "task": "Of 75 tickets, 48 include lunch and 39 include a tour. What is the smallest possible number including both?",
+        "answers": [
+          "12"
+        ],
+        "solution": "The two counts sum to 87, twelve above capacity. Taking twelve in both gives no unused cases, so the bound is attainable.",
+        "tutorial": {
+          "primer": "The overlap count is the number of cases meeting both conditions. The union counts cases meeting at least one of them.",
+          "steps": [
+            [
+              "Add 62 and 45, then subtract 80 to get 27.",
+              "At least 27 orders must have both labels because the two totals exceed the population."
+            ],
+            [
+              "Set the upper limit to 45.",
+              "Every prepaid order might be local. No larger overlap fits inside the prepaid group."
+            ]
+          ],
+          "insight": "Place the first group in seats. Fill empty seats with members of the second group before sharing any seats. This produces the smallest possible overlap.",
+          "prompt": "Of 80 orders, 62 are local and 45 are prepaid. What overlap counts could the missing cell contain?",
+          "check": "With overlap k, the other counts are $62-k$, $45-k$ and $k-27$. They are nonnegative for every integer from 27 to 45."
+        }
+      },
+      {
+        "id": "independence",
+        "title": "Testing independence against the margins",
+        "source": "https://en.wikipedia.org/wiki/Independence_(probability_theory)",
+        "lesson": "For a uniform draw from N records, use the two event counts a and b. Independence requires an overlap $ab/N$. Compare that value with the observed cell without rounding. A fractional required overlap rules out exact independence for these fixed records. This descriptive test alone cannot establish independence in a larger population.",
+        "cards": [
+          [
+            "Which probability equality defines independent events A and B?",
+            "$P(A\\cap B)=P(A)P(B)$."
+          ],
+          [
+            "Why can two disjoint events of positive probability never be independent?",
+            "Their joint probability is zero while their product is positive."
+          ],
+          [
+            "What does the joint probability of two events measure?",
+            "The chance that both occur."
+          ]
+        ],
+        "task": "Among 90 equally likely records, 36 have A and 25 have B. What overlap count would make A and B independent?",
+        "answers": [
+          "10"
+        ],
+        "solution": "The fraction carrying A is two fifths. Apply that fraction to twenty-five records to get ten.",
+        "tutorial": {
+          "primer": "A joint probability is the chance that both specified events occur. Independent events have joint probability equal to the product of their individual probabilities. With a positive conditioning probability, learning one leaves the chance of the other unchanged.",
+          "steps": [
+            [
+              "Calculate the required overlap $20(15)/50=6$.",
+              "Multiplying by the open count applies the overall urgent fraction to that group."
+            ],
+            [
+              "Compare with the recorded six. The two labels are independent.",
+              "Agreement is exact for this finite uniform choice."
+            ]
+          ],
+          "insight": "Mark one column in a table. Its share of highlighted rows should match the share across all columns combined.",
+          "prompt": "In 50 records, 20 are open, 15 are urgent and six are both. Are the labels independent for a uniform draw?",
+          "check": "The remaining nine urgent records among thirty closed records also give the same urgent fraction of three tenths."
+        }
+      },
+      {
         "id": "replacement",
         "title": "Updating chances after a draw",
         "source": "https://en.wikipedia.org/wiki/Sampling_(statistics)",
@@ -170,6 +248,43 @@
         }
       },
       {
+        "id": "standardize",
+        "title": "Comparing sources at common group proportions",
+        "source": "https://en.wikipedia.org/wiki/Age_adjustment",
+        "lesson": "The raw pooled rate uses each population's own group proportions. If difficult cases are concentrated at one site, a raw comparison can disagree with every within-group comparison. Applying a common mix isolates the effect of replacing those proportions. This alone gives no proof of a cause.",
+        "cards": [
+          [
+            "What is fixed across populations in a directly standardized comparison?",
+            "The reference proportions assigned to corresponding groups."
+          ],
+          [
+            "What does the difference between two standardized rates measure?",
+            "A difference in group rates averaged over one common reference mix."
+          ]
+        ],
+        "task": "A service has delays on 4 percent of small orders and 16 percent of large orders. Standardize to a mix of one third large orders. Enter the percentage as a number.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The remaining two thirds are small. Their weighted rates add to eight percent.",
+        "tutorial": {
+          "primer": "A standardized rate averages group rates with chosen reference proportions. Use the same nonnegative proportions summing to one for every population being compared.",
+          "steps": [
+            [
+              "Weight A to get $0.75(90)+0.25(50)=80$ percent.",
+              "The same two group definitions are used at each site."
+            ],
+            [
+              "Weight B to get 75 percent. A leads by five percentage points.",
+              "Keeping the mix fixed gives more influence to the easy group where A leads."
+            ]
+          ],
+          "insight": "Imagine asking both sites to process the same blend of easy and difficult orders.",
+          "prompt": "Site A succeeds on 90 percent of easy orders and 50 percent of difficult ones. Site B achieves 80 and 60 percent respectively. Compare them using a reference mix of three quarters easy.",
+          "check": "The two within-group gaps are positive ten and negative ten points. Their weighted average is positive five points."
+        }
+      },
+      {
         "id": "alerts",
         "title": "True alerts and false alarms",
         "source": "https://en.wikipedia.org/wiki/Sensitivity_and_specificity",
@@ -251,6 +366,43 @@
           ],
           "check": "At zero delay chance, standard costs 2 versus 8. With certain delay, standard costs 22 versus 13. At $p=0.4$ both cost 10, consistent with the direction of the switch."
         }
+      },
+      {
+        "id": "information",
+        "title": "Deciding whether a report is worth buying",
+        "source": "https://en.wikipedia.org/wiki/Value_of_information",
+        "lesson": "First minimize the expected loss using current information. Next treat each possible report separately, choose the best action conditional on that report and weight the resulting costs by report probability. Subtract the informed cost from the original optimum. Buy when the fee is below the saving.",
+        "cards": [
+          [
+            "Which two expected losses determine the value of information?",
+            "Minimum uninformed loss minus minimum informed loss before fees."
+          ],
+          [
+            "Why is a free optional report worth at least zero under an unchanged set of actions?",
+            "The decision maker may ignore it and retain the original action."
+          ]
+        ],
+        "task": "Damage probability is one quarter. Replacing an item costs eight credits. Keeping it costs twenty if damaged and zero otherwise. What is a perfect damage report worth in credits?",
+        "answers": [
+          "3"
+        ],
+        "solution": "Without the report keeping costs five on average. With it replace only the damaged quarter for average cost two. The saving is three.",
+        "tutorial": {
+          "primer": "The value of information for a loss-minimizing decision is the best expected loss without the report minus the best expected loss using it, before the report fee.",
+          "steps": [
+            [
+              "Compare expected shipping loss eight with repair cost six.",
+              "Without more information repairing is cheaper."
+            ],
+            [
+              "Pay for repair only when a fault is reported. The mean informed cost is 0.6 credits.",
+              "A perfect report avoids every unnecessary repair."
+            ]
+          ],
+          "insight": "A report can be accurate yet worth nothing if every possible result leaves the same action best.",
+          "prompt": "A fault has probability 0.1. Shipping a faulty item costs 80 credits, shipping a sound one costs zero and repair always costs six. Find the value of a perfect fault report.",
+          "check": "Nine out of ten repairs are saved. Multiplying that share by six gives the same saving of 5.4 credits."
+        }
       }
     ]
   },
@@ -297,6 +449,43 @@
             ]
           ],
           "check": "Choose a delivery uniformly from the seven. The chance of two days or less exceeds 0.4. Any shorter deadline has zero chance of success, which checks that this deadline is the first possible one."
+        }
+      },
+      {
+        "id": "quartiles",
+        "title": "Spread of the middle half",
+        "source": "https://en.wikipedia.org/wiki/Interquartile_range",
+        "lesson": "Sort the observations. Read each quartile at the first rank reaching its probability. Equal values can make the middle half spread zero even when observations differ. A single extreme value outside the central ranks can change the full range while leaving this spread unchanged.",
+        "cards": [
+          [
+            "How is the interquartile range computed?",
+            "Subtract the first quartile from the third."
+          ],
+          [
+            "Under the empirical quantile convention, which rank gives the first quartile in a sample of n observations?",
+            "The smallest integer at least $n/4$, counting from rank one."
+          ]
+        ],
+        "task": "For sorted values $1,2,2,4,8,9,10,20$ use the first observed value reaching each empirical quartile. What is the interquartile range?",
+        "answers": [
+          "7"
+        ],
+        "solution": "Ranks two and six contain two and nine. Their difference is seven.",
+        "tutorial": {
+          "primer": "Quartiles here are empirical quantiles at one quarter, one half and three quarters. The interquartile range subtracts the first quartile from the third.",
+          "steps": [
+            [
+              "Sort to $1,1,3,5,7,9$ and mark ranks two and five.",
+              "These are the first ranks reaching one quarter and three quarters of six observations."
+            ],
+            [
+              "Subtract one from seven to get six in both lists.",
+              "Changing the largest observation leaves both marked positions untouched."
+            ]
+          ],
+          "insight": "Locate the two boundary observations before inspecting the extreme values.",
+          "prompt": "For $9,1,1,3,7,5$, use the first observed value reaching each quartile. What happens to the middle spread if nine becomes ninety?",
+          "check": "The full range rises from eight to eighty-nine, showing that the recording change is still detectable."
         }
       },
       {
@@ -382,6 +571,81 @@
         }
       },
       {
+        "id": "discrete",
+        "title": "Recovering moments from a probability table",
+        "source": "https://en.wikipedia.org/wiki/Expected_value",
+        "lesson": "Weight each value by its probability to get the mean. For the second moment weight each squared value instead. Expanding $(X-\\mu)^2$ gives $X^2-2\\mu X+\\mu^2$. Taking expectations and using $E[X]=\\mu$ leaves $E[X^2]-\\mu^2$. A missing probability can be recovered by subtracting all the others from one.",
+        "cards": [
+          [
+            "What does a probability mass function assign to each possible value?",
+            "The probability of that exact value."
+          ],
+          [
+            "How can variance be recovered from a mean and a second moment?",
+            "Subtract the squared mean from the second moment."
+          ]
+        ],
+        "task": "A score takes values zero, two and six with probabilities one half, one quarter and one quarter respectively. Find the variance.",
+        "answers": [
+          "6"
+        ],
+        "solution": "The mean is two. The second moment is ten, leaving six after subtraction of four.",
+        "tutorial": {
+          "primer": "A probability mass function gives a nonnegative probability for each possible value of a discrete random variable. These probabilities sum to one.",
+          "steps": [
+            [
+              "Compute the mean two from cards labelled $0,2,2,4$.",
+              "The remaining probability is one quarter."
+            ],
+            [
+              "Average squared card values to get six and subtract four.",
+              "The second moment minus the squared mean gives variance two."
+            ]
+          ],
+          "insight": "Replace a probability of one quarter by one card out of four and average the equally likely card labels.",
+          "prompt": "A score is zero with probability one quarter, two with probability one half and four otherwise. Find its variance.",
+          "check": "The deviations from two are negative two, zero, zero and two. Their mean square is two."
+        }
+      },
+      {
+        "id": "tail",
+        "title": "What variance alone can guarantee",
+        "source": "https://en.wikipedia.org/wiki/Chebyshev's_inequality",
+        "lesson": "Each observation at least d away contributes at least $d^2$ to its squared deviation. Elsewhere the squared deviation is nonnegative. Their weighted average is thus at least $d^2$ times the tail probability. Dividing proves the claim without choosing a distribution shape.",
+        "cards": [
+          [
+            "What upper bound does Chebyshev's inequality give beyond or at distance d from the mean?",
+            "Variance divided by $d^2$ for positive d."
+          ],
+          [
+            "Why can a computed probability bound above one be reduced to one?",
+            "Every probability is at most one."
+          ]
+        ],
+        "task": "A distribution has standard deviation four. Using Chebyshev's inequality, give the upper bound on the chance of a distance from the mean of at least ten. Enter a decimal.",
+        "answers": [
+          "0.16",
+          ".16"
+        ],
+        "solution": "Square the standard deviation to get sixteen and divide by one hundred.",
+        "tutorial": {
+          "primer": "Chebyshev's inequality bounds the probability of being at least a positive distance d from the mean by the variance divided by $d^2$, assuming finite variance.",
+          "steps": [
+            [
+              "Convert the two conditions to distance at least six.",
+              "The two endpoints are equally far from the mean and both count."
+            ],
+            [
+              "Divide nine by thirty-six to obtain one quarter.",
+              "Each tail observation contributes at least thirty-six to its squared deviation."
+            ]
+          ],
+          "insight": "A small average squared error limits the fraction of cases that can carry very large errors.",
+          "prompt": "A process has mean 50 and variance nine. Bound the chance of a reading at most 44 or at least 56.",
+          "check": "Weights one eighth at each endpoint and three quarters at fifty give variance nine and tail probability exactly one quarter."
+        }
+      },
+      {
         "id": "counts",
         "title": "Counts over an exposure interval",
         "source": "https://en.wikipedia.org/wiki/Poisson_distribution",
@@ -421,6 +685,47 @@
             ]
           ],
           "check": "Drop the common positive factor $e^{-2.5}$. The first four weights are $1,2.5,3.125$ and about $2.604$. The peak occurs at two even though the mean is halfway between two and three."
+        }
+      },
+      {
+        "id": "binomial",
+        "title": "Choosing a fixed number of trials",
+        "source": "https://en.wikipedia.org/wiki/Binomial_distribution",
+        "lesson": "The mean is $np$ because each trial contributes one with probability p and zero otherwise. Each contribution also has second moment p, giving variance $p-p^2$. Independence lets the variances add. Zero successes requires failure each time, so its probability is $(1-p)^n$. A fixed number of trials imposes a hard upper limit on the count.",
+        "cards": [
+          [
+            "Which assumptions give a binomial success count?",
+            "A fixed number of independent two-outcome trials with common success probability."
+          ],
+          [
+            "What is the variance of a binomial count with n trials and success probability p?",
+            "$np(1-p)$."
+          ],
+          [
+            "Which outcomes belong to the complement of an event?",
+            "All outcomes outside the event."
+          ]
+        ],
+        "task": "Four independent calls have equal chance to succeed or fail. Find the probability of at least one failure as a fraction.",
+        "answers": [
+          "15/16"
+        ],
+        "solution": "All four succeed with probability one sixteenth. Its complement gives the requested event.",
+        "tutorial": {
+          "primer": "A binomial count records successes in a fixed number n of independent trials with the same success probability p. Each trial has two possible results, success and failure. The complement of an event contains all outcomes where the event fails, so its probability is one minus the original probability.",
+          "steps": [
+            [
+              "Multiply six by one third to obtain two.",
+              "Each late delivery contributes a single unit."
+            ],
+            [
+              "Multiply two by two thirds to get variance four thirds.",
+              "The missing factor is the failure probability when late arrival is called success."
+            ]
+          ],
+          "insight": "Count a fixed row of empty or filled boxes. An arrival count during a time interval has no corresponding fixed number of boxes.",
+          "prompt": "Six independent deliveries are each late with probability one third. Find the expected number of late deliveries and its variance.",
+          "check": "Counting on-time deliveries gives the same variance because that number is six minus the late count."
         }
       },
       {
@@ -755,6 +1060,158 @@
             ]
           ],
           "check": "Try changing A from six to seven and B from six to five after the repair. Count, total and ID checks still pass, yet comparison of each amount against its source catches both changes."
+        }
+      },
+      {
+        "id": "match",
+        "title": "Predicting multiplication of rows",
+        "source": "https://en.wikipedia.org/wiki/Join_(SQL)",
+        "lesson": "Count rows on each side for every key. Multiply within each key, then add across keys. A key missing on one side contributes zero pairs. A repeated amount in the output may be an accurate listing of pairs while still giving a misleading payment sum.",
+        "cards": [
+          [
+            "What determines one left row's multiplicity in an inner join?",
+            "The number of matching right rows."
+          ],
+          [
+            "For a nonmissing key occurring a times on the left and b times on the right, how many equality matches exist?",
+            "$ab$ matching pairs."
+          ],
+          [
+            "What role does a join key play in an equality match?",
+            "It supplies the field values compared across tables."
+          ]
+        ],
+        "task": "An inner join on equal keys matches five left X records and two left Y records against three right X and four right Y records. No other keys occur. How many output rows result?",
+        "answers": [
+          "23"
+        ],
+        "solution": "The X group gives fifteen pairs. The Y group gives eight. Add the separate match counts.",
+        "tutorial": {
+          "primer": "Join multiplicity describes how many output rows an input row contributes. In an inner join, a row contributes once for every matching row in the other table. Call the first table left and the second right. Here a join key means the field value used to match rows. It may occur several times in either table.",
+          "steps": [
+            [
+              "Count six A pairs from two times three.",
+              "Every left A has three partners."
+            ],
+            [
+              "Add two B pairs and zero C pairs for eight.",
+              "The final C has no partner, so it contributes no row."
+            ]
+          ],
+          "insight": "Draw one line from each item to every matching item opposite it. Each line is a separate output row.",
+          "prompt": "Left keys are A, A, B and C. Right keys are A, A, A, B and B. How many records does an inner join on equal keys produce?",
+          "check": "Count from the right instead. Three A records each find two partners and two B records each find one, again giving eight."
+        }
+      },
+      {
+        "id": "unmatched",
+        "title": "Finding rows without partners",
+        "source": "https://en.wikipedia.org/wiki/Relational_algebra",
+        "lesson": "To find customers without orders, check whether any order has the customer's identifier. With a left join on identifiers, look for a missing right-side primary key. A missing optional field such as delivery date could also belong to a real order and cannot by itself prove absence.",
+        "cards": [
+          [
+            "Which left records survive an anti join?",
+            "Records with no matching right row."
+          ],
+          [
+            "When an unmatched left row survives a left join, how are its right-side fields filled?",
+            "They contain null values."
+          ]
+        ],
+        "task": "Five customers have order counts 2, 0, 3, 0 and 1. How many customer rows survive an anti join that keeps customers without orders?",
+        "answers": [
+          "2"
+        ],
+        "solution": "Exactly two counts are zero. Positive counts exclude the corresponding customers regardless of size.",
+        "tutorial": {
+          "primer": "An anti join keeps each left record exactly once when no right record satisfies the match condition. It returns only the left fields. In a left join a placeholder row keeps the unmatched left record and fills every right column with a null.",
+          "steps": [
+            [
+              "Follow all matches, counting two for A, none for B and one for C.",
+              "Missing dates do not erase orders with valid identifiers."
+            ],
+            [
+              "Keep B alone in the anti join.",
+              "There is no matching order identifier for B."
+            ]
+          ],
+          "insight": "Checking for a blank optional note asks whether someone wrote a note. Checking for an order identifier asks whether an order exists.",
+          "prompt": "Clients A, B and C have nonmissing keys. A has two orders, C has one with no delivery date and B has none. Which clients lack orders?",
+          "check": "The matched clients A and C together with the unmatched B recover three distinct client records."
+        }
+      },
+      {
+        "id": "subtotal",
+        "title": "Summarizing before combining tables",
+        "source": "https://en.wikipedia.org/wiki/Aggregate_function",
+        "lesson": "An order can have many payments and many parcels. Joining both detail tables directly pairs each payment with each parcel. Summarize each table by order first, then combine the summaries. Preserve separate counts when an absent value must be distinguished from an observed zero.",
+        "cards": [
+          [
+            "What is pre-aggregation in a table join?",
+            "Combining detail rows into summaries at the chosen key before matching."
+          ],
+          [
+            "Which two quantities should be retained to combine group means with missing amounts?",
+            "Each group's observed sum and count of observed values."
+          ]
+        ],
+        "task": "An order has two payments worth nine and seven and four parcels. After separate pre-aggregation by order, what payment amount belongs on its single combined summary row?",
+        "answers": [
+          "16"
+        ],
+        "solution": "The two recorded payments sum to sixteen. The four parcels belong in a separate count.",
+        "tutorial": {
+          "primer": "Pre-aggregation combines detail records into a summary per intended key before joining tables. Each summary has one row per distinct key. Each order is one customer purchase. A dispatch means sending a parcel. A payment and a dispatch are different events belonging to that order. An overstatement equals the reported amount minus the true amount when the report is too high.",
+          "steps": [
+            [
+              "Summarize by order to obtain ten and eight, giving eighteen.",
+              "Each payment now contributes to exactly one order summary."
+            ],
+            [
+              "Compare with $3(10)+2(8)=46$. The overstatement is twenty-eight.",
+              "A direct join repeats the order's payment amounts for each parcel."
+            ]
+          ],
+          "insight": "One envelope per order can contain the payment sum and the parcel count without copying a payment onto every parcel.",
+          "prompt": "Order M has payments of four and six and three dispatched parcels. Order N has a payment of eight and two parcels. Recover the payment total and quantify the overstatement from summing all matched payment-parcel rows.",
+          "check": "Extra appearances contribute two copies of ten and one copy of eight, accounting for the difference."
+        }
+      },
+      {
+        "id": "latest",
+        "title": "Selecting effective record versions",
+        "source": "https://en.wikipedia.org/wiki/Window_function_(SQL)",
+        "lesson": "First group by stable event identifier. Select the greatest revision within each group. Then order the selected events by their effective time and a stable identifier before computing a running total. Arrival order alone can put a late copy of an earlier version last.",
+        "cards": [
+          [
+            "Under a largest-revision-wins policy, which version of one event is effective?",
+            "The version with the largest revision number."
+          ],
+          [
+            "What must be resolved when the largest revision is tied across conflicting rows?",
+            "Which row has authority under an explicit additional rule."
+          ]
+        ],
+        "task": "Event X has successive revisions for amounts 11, 14 and 9. Event Y has only one amount, negative two. With the greatest revision replacing prior versions per event, find the total effective amount.",
+        "answers": [
+          "7"
+        ],
+        "solution": "Keep nine for X and negative two for Y. The largest amount itself has no priority.",
+        "tutorial": {
+          "primer": "A revision number marks the version of a record. In this lesson larger revisions replace earlier versions of the same event, with one unique number per event version.",
+          "steps": [
+            [
+              "Keep the amount six for A and discard both appearances of revision one.",
+              "The declared policy uses version numbers rather than arrival order."
+            ],
+            [
+              "Add six and negative four for a balance of two.",
+              "B is a different event, so its original version remains effective."
+            ]
+          ],
+          "insight": "An amended receipt replaces its original amount. Adding both versions would treat one purchase as two.",
+          "prompt": "Event A has revision one for ten and revision two for six. Event B has one version for negative four. An old copy of A's first version arrives last. Starting from zero, find the final balance.",
+          "check": "Processing the old amount ten once would give six. The amendment reduces that total by four to the same balance of two."
         }
       }
     ]

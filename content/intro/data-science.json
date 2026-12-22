@@ -115,6 +115,120 @@
     }
   },
   {
+    "id": "ds1-duplicates",
+    "title": "Distinguish copied rows from return visits",
+    "shortTitle": "Duplicate records",
+    "objective": "Select an identifier for the intended count and test whether a repeated row represents a new event.",
+    "prerequisites": [
+      "ds1-unit"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Data cleansing · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Data_cleansing"
+    },
+    "definitions": [
+      {
+        "term": "Duplicate record",
+        "meaning": "A duplicate record is an extra row describing an observation already represented in the table. Two genuine events for one person are different observations in an event table.",
+        "question": "What makes a row a duplicate in an event table?",
+        "answer": "It repeats an event already recorded."
+      },
+      {
+        "term": "Composite key",
+        "meaning": "A composite key uses several columns together to identify one observation. For example, a room and date may jointly identify one daily room reading.",
+        "question": "What does a composite key use to identify a row?",
+        "answer": "The combination of values in several columns."
+      },
+      {
+        "term": "Person identifier",
+        "meaning": "A person identifier is a label that distinguishes one person from the others.",
+        "question": "What does a person identifier distinguish across several visits?",
+        "answer": "The person to whom each visit belongs."
+      },
+      {
+        "term": "Data import",
+        "meaning": "A data import copies records from another source into the working table.",
+        "question": "What does a data import do?",
+        "answer": "Copies records from a source into the working table."
+      }
+    ],
+    "introduction": "Two identical tickets can be copies of one entry. Two different ticket numbers may still belong to one regular visitor. Decide whether the question is about entries or visitors first.",
+    "explanation": [
+      "A key can be trusted only after checking how it was assigned. If event numbers restart daily, a number by itself may appear for different events. Add the date to distinguish them.",
+      "For equal keys, compare the other fields. If the source confirms an extra copy, retain one record for that event. If the fields disagree, keep a record of both versions while resolving the difference.",
+      "To count people after repairing an event table, count distinct person identifiers. Removing every repeated person too early loses real activity."
+    ],
+    "example": {
+      "prompt": "Each branch assigns a different number to each sale within that branch. Records are North 7, North 8, South 7 and North 7 again. The last row is a confirmed copy. How many sales survive?",
+      "steps": [
+        "The two sevens at different branches need separate identities.",
+        "North retains sales seven and eight. South retains sale seven. The branch totals two plus one agree with the cleaned count."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose the fields identifying a sale",
+          "label": "Key",
+          "result": "Branch and number",
+          "alternative": "Number alone"
+        },
+        {
+          "instruction": "Remove the confirmed copy",
+          "label": "Sale count",
+          "result": "3",
+          "alternative": "2"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A person buys tickets numbered 21 and 22 for separate visits. How many observations belong in a visit table?",
+        "choices": [
+          "2",
+          "1",
+          "0"
+        ],
+        "explanation": "The events differ even though the same person returned."
+      },
+      {
+        "prompt": "Numbers restart each day and are unique within each day at a single counter. What identifies a transaction across dates?",
+        "choices": [
+          "Date and number",
+          "Number only",
+          "Date only"
+        ],
+        "explanation": "A date may have many sales and a number may recur on other days. The pair identifies the event."
+      },
+      {
+        "prompt": "Two rows share a supposed unique sale key but list different prices. What is justified immediately?",
+        "choices": [
+          "Check the original record",
+          "Keep the higher price",
+          "Average the prices"
+        ],
+        "explanation": "The disagreement could reflect a correction, a key problem or a copying mistake. Neither listed price has yet been confirmed."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which fact establishes a duplicate entry?",
+      "choices": [
+        "The same original event was imported twice",
+        "Two people chose the same route",
+        "One person travelled twice"
+      ],
+      "explanation": "Repeated recording of one event creates a duplicate. Equal characteristics alone cannot establish that."
+    },
+    "review": {
+      "prompt": "Five confirmed visits carry person labels A, B, B, C and A. One extra copy of each B visit enters a file. After removing copies, how many different visitors remain?",
+      "choices": [
+        "3",
+        "5",
+        "7"
+      ],
+      "explanation": "The five visits involve just A, B and C. Import copies create neither new visits nor new people."
+    }
+  },
+  {
     "id": "ds1-frame",
     "title": "Who can enter the sample?",
     "shortTitle": "Sampling frames",
@@ -593,6 +707,121 @@
     }
   },
   {
+    "id": "ds1-allocation",
+    "title": "Choose sample sizes for separate groups",
+    "shortTitle": "Sample allocation",
+    "objective": "Distinguish proportional allocation from equal group sizes and select the correct weights for a combined rate.",
+    "prerequisites": [
+      "ds1-strata"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Stratified sampling · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Stratified_sampling"
+    },
+    "definitions": [
+      {
+        "term": "Sample allocation",
+        "meaning": "Sample allocation states how many observations are planned for each group within a fixed overall sample size.",
+        "question": "Which counts does a sample allocation prescribe for a survey?",
+        "answer": "The planned sample count in each group."
+      },
+      {
+        "term": "Proportional allocation",
+        "meaning": "Proportional allocation gives each group the same share of the sample as its share of the population. Exact counts require the products to be whole numbers.",
+        "question": "In proportional allocation, what determines a group's sample share?",
+        "answer": "Its population share."
+      },
+      {
+        "term": "Pooled rate",
+        "meaning": "The pooled rate divides the total successes across all groups by the total observations across those groups.",
+        "question": "Which count divides the total successes in a pooled rate?",
+        "answer": "The total number of observations across all groups."
+      }
+    ],
+    "introduction": "Taking twenty replies from each neighborhood makes comparisons easy to display. The smaller neighborhood may then occupy more space in the table than in the town.",
+    "explanation": [
+      "Multiply the target sample size by each population share. If the plan calls for equal numbers instead, divide by the number of groups when possible. Check that the planned numbers add to the total and do not exceed the available people for sampling without repeats.",
+      "After sampling, use population shares to recover the intended overall estimate from group rates. If actual sample shares match those weights, simple pooling gives the same answer because each group's count enters at its correct fraction.",
+      "Planned counts may differ from completed responses. Compare actual counts with the plan. Weighting by group size cannot repair biased response within a group."
+    ],
+    "example": {
+      "prompt": "Groups of 200 and 800 people supply a sample of 100 distinct people. Compare proportional and equal allocations. In an equal sample 30 people in the first group and 10 in the second say yes.",
+      "steps": [
+        "The smaller group is one fifth of the population.",
+        "The equal plan supplies fifty in each group, so divide each count by fifty.",
+        "The weighted contributions are twelve and sixteen points. Forty percent is the raw sample rate and gives the smaller group half the weight."
+      ],
+      "trace": [
+        {
+          "instruction": "Allocate by population share",
+          "label": "First and second counts",
+          "result": "20 and 80",
+          "alternative": "50 and 50"
+        },
+        {
+          "instruction": "Compute rates in the actual equal sample",
+          "label": "Group rates",
+          "result": "60% and 20%",
+          "alternative": "30% and 10%"
+        },
+        {
+          "instruction": "Combine for the population",
+          "label": "Weighted estimate",
+          "result": "28%",
+          "alternative": "40%"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A group contains 120 of 600 people. How many of 75 proportional sample places belong to it?",
+        "choices": [
+          "15",
+          "12",
+          "60"
+        ],
+        "explanation": "The group holds one fifth of the population. One fifth of seventy-five is fifteen."
+      },
+      {
+        "prompt": "A plan takes 30 distinct names from each of three groups. What prevents carrying it out?",
+        "choices": [
+          "One group contains only 24 people",
+          "The groups have unequal sizes",
+          "The total sample is ninety"
+        ],
+        "explanation": "Thirty different members cannot be chosen from twenty-four. Unequal groups can still supply equal samples when large enough."
+      },
+      {
+        "prompt": "Equal samples are taken from groups containing 10% and 90% of a population. Which weights target that population?",
+        "choices": [
+          "0.1 and 0.9",
+          "0.5 and 0.5",
+          "0.9 and 0.1"
+        ],
+        "explanation": "Use population shares in group order. The sample design changed the counts but not the target."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which plan makes each group occupy its population share in the planned sample?",
+      "choices": [
+        "Proportional allocation",
+        "Equal counts regardless of group size",
+        "Taking only the largest group"
+      ],
+      "explanation": "Proportional allocation matches the sample fractions to the intended population by definition."
+    },
+    "review": {
+      "prompt": "A proportional plan assigns 24 people to a group representing 15 percent of the population. What is the full planned sample size?",
+      "choices": [
+        "160",
+        "120",
+        "360"
+      ],
+      "explanation": "Since 24 equals 0.15 times the total, divide 24 by 0.15 and check the product."
+    }
+  },
+  {
     "id": "ds1-compare",
     "title": "Reproduce a comparison",
     "shortTitle": "Comparisons",
@@ -699,6 +928,219 @@
         "75% and 80%"
       ],
       "explanation": "The actual mix gives $(30(0.6)+10)/40=0.70$. Equal weights give $(0.6+1)/2=0.80$."
+    }
+  },
+  {
+    "id": "ds1-pairs",
+    "title": "Separate newly positive answers from net change",
+    "shortTitle": "Paired observations",
+    "objective": "Reconstruct changes for the same people observed twice and distinguish individual changes from an aggregate difference.",
+    "prerequisites": [
+      "ds1-compare",
+      "ds1-duplicates"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Longitudinal study · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Longitudinal_study"
+    },
+    "definitions": [
+      {
+        "term": "Paired observations",
+        "meaning": "Paired observations are two linked measurements on the same unit or on explicitly matched units. Here both surveys use the same person identifier.",
+        "question": "What links two responses in a paired survey of the same people?",
+        "answer": "A shared person identifier connecting the two occasions."
+      },
+      {
+        "term": "Transition count",
+        "meaning": "A transition count records how many paired units moved from a stated first category to a stated second category.",
+        "question": "What does the transition from no to yes count?",
+        "answer": "People who answered no first and yes later."
+      }
+    ],
+    "introduction": "A class can finish with the same number of cyclists even after several students take up cycling. Others may have stopped.",
+    "explanation": [
+      "Match by a stable identifier and verify one response for each person at each time. For a yes-or-no question every complete pair is one of four types. The first answer chooses its row and the second chooses its column.",
+      "People answering yes twice appear in both totals, so their contributions cancel in the difference. People answering no twice contribute to neither total. Only the two switching types remain.",
+      "A change of ten percentage points is a net difference. The fraction changing either way uses the sum of both switching counts divided by the number of complete pairs. State which people were missing from the paired comparison."
+    ],
+    "example": {
+      "prompt": "Exactly 50 residents answer twice. Twenty say yes both times, nine switch to yes and four switch to no. How many answers changed, and how much did the yes percentage rise?",
+      "steps": [
+        "A change in either direction is a changed response.",
+        "Four departures offset four of the nine arrivals.",
+        "Five of fifty gives ten percent of the group. The yes totals independently move from 24 to 29."
+      ],
+      "trace": [
+        {
+          "instruction": "Add the two switching counts",
+          "label": "People changing",
+          "result": "13",
+          "alternative": "5"
+        },
+        {
+          "instruction": "Subtract losses from gains",
+          "label": "Additional yes answers",
+          "result": "5",
+          "alternative": "13"
+        },
+        {
+          "instruction": "Use the common group size",
+          "label": "Increase",
+          "result": "10 percentage points",
+          "alternative": "5 percentage points"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In a matched group eight people move to yes and eight move to no. How many answers changed?",
+        "choices": [
+          "16",
+          "0",
+          "8"
+        ],
+        "explanation": "Both directions count as changes. Their net effect happens to be zero."
+      },
+      {
+        "prompt": "People are sorted by surname at each survey. Which step best protects the pairing?",
+        "choices": [
+          "Match stable person identifiers",
+          "Pair the same row numbers",
+          "Sort by the new answer"
+        ],
+        "explanation": "Reordering or missing rows can shift row positions. A stable identifier follows the same unit."
+      },
+      {
+        "prompt": "A panel starts with 35 yes answers and ends with 40. Seven people left the yes group. How many entered it?",
+        "choices": [
+          "12",
+          "5",
+          "2"
+        ],
+        "explanation": "Replace the seven lost answers and add the net gain of five."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "What must be established before claiming that particular people changed their answers?",
+      "choices": [
+        "The responses are linked across time",
+        "The two surveys have equal sample sizes",
+        "The overall rates differ"
+      ],
+      "explanation": "Identical counts can describe different people. Individual changes require linked observations."
+    },
+    "review": {
+      "prompt": "Of 60 complete pairs, 18 are yes twice and 27 are no twice. What percentage changed their answer?",
+      "choices": [
+        "25%",
+        "15%",
+        "75%"
+      ],
+      "explanation": "The unchanged groups contain forty-five people. Fifteen of sixty switched, giving one quarter."
+    }
+  },
+  {
+    "id": "ds1-interval",
+    "title": "Bound possible changes from two unlinked totals",
+    "shortTitle": "Missing links",
+    "objective": "Find attainable limits on overlap when both totals refer to the same units but the pairings were lost.",
+    "prerequisites": [
+      "ds1-pairs"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Inclusion–exclusion principle · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle"
+    },
+    "definitions": [
+      {
+        "term": "Overlap bound",
+        "meaning": "An overlap bound limits how many units can satisfy both conditions. For counts a and b among N units the upper bound is the smaller count. The lower bound is the larger of zero and $a+b-N$.",
+        "question": "What does an overlap bound limit?",
+        "answer": "The number of units satisfying both conditions."
+      }
+    ],
+    "introduction": "Place colored marks on N cards. Putting the second color on every still-blank card first makes the overlap as small as possible.",
+    "explanation": [
+      "Let k be the count positive on both occasions. The first-only count is $a-k$ and the second-only count is $b-k$. The remaining count is $N-a-b+k$. All four counts must be nonnegative.",
+      "These conditions give both bounds. They are also sufficient because every whole number k between the bounds gives four valid counts adding to N. To bound arrivals, subtract the largest overlap from b for the smallest arrival count and reverse for the largest.",
+      "Confirm that both reports cover the same people. Totals for unrelated samples cannot establish a count of individual switches."
+    ],
+    "example": {
+      "prompt": "Forty people respond twice. Twenty-five say yes initially and thirty later. The links are lost. How many could have switched from no to yes?",
+      "steps": [
+        "The combined count is 55 in a group of forty. At least fifteen are counted twice.",
+        "The largest overlap leaves only five new yes answers. The smallest leaves fifteen.",
+        "With fifteen yes twice, ten left and fifteen entered. The three counts fill all forty positions."
+      ],
+      "trace": [
+        {
+          "instruction": "Bound the shared yes count",
+          "label": "Possible overlap",
+          "result": "15 through 25",
+          "alternative": "Zero through 25"
+        },
+        {
+          "instruction": "Subtract the overlap from thirty",
+          "label": "Possible arrivals",
+          "result": "5 through 15",
+          "alternative": "15 through 25"
+        },
+        {
+          "instruction": "Check the largest arrival count",
+          "label": "Number saying no twice",
+          "result": "0",
+          "alternative": "10"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Two groups of 21 and 19 lie in a population of 30. What is their least possible overlap?",
+        "choices": [
+          "10",
+          "0",
+          "19"
+        ],
+        "explanation": "Their sizes add to forty, so ten shared members are needed to fit thirty distinct people."
+      },
+      {
+        "prompt": "A fixed panel has 15 yes answers initially and 22 later. What is the largest possible number saying yes twice?",
+        "choices": [
+          "15",
+          "22",
+          "7"
+        ],
+        "explanation": "The smaller group can lie entirely inside the larger one. Every shared member belongs to that smaller group."
+      },
+      {
+        "prompt": "In a group of 80, 45 say yes first, 40 later and 30 both times. How many say no twice?",
+        "choices": [
+          "25",
+          "15",
+          "10"
+        ],
+        "explanation": "There are fifteen first-only and ten second-only answers. Together with thirty shared answers this leaves twenty-five."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which detail is essential when bounding individual transitions from reported totals?",
+      "choices": [
+        "Both totals concern the same group of units",
+        "The percentages are displayed to two decimals",
+        "Both totals are equal"
+      ],
+      "explanation": "Changing the people would make individual transition counts undefined for the full group."
+    },
+    "review": {
+      "prompt": "In a fixed panel of 50 the yes totals are 12 and 18. What is the greatest possible number changing answer in either direction?",
+      "choices": [
+        "30",
+        "18",
+        "6"
+      ],
+      "explanation": "The yes groups may be disjoint because they fit within fifty. Then all twelve leave and all eighteen arrive."
     }
   }
 ]

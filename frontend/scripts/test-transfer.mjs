@@ -161,7 +161,7 @@ async function checkGraphTargets(scope) {
 async function checkMathLayout() {
   const page = await device(320)
   await page.goto(url + '#/courses?field=field-math')
-  await page.getByRole('button', { name: 'Final problem in Calculus I' }).tap()
+  await page.getByRole('button', { name: 'Final problem in Calculus I', exact: true }).tap()
   const dialog = page.getByRole('dialog')
   await dialog.getByRole('button', { name: /Show solution for part 4/ }).tap()
   await dialog.locator('.katex-display .katex-mathml math').first().waitFor({ state: 'attached' })

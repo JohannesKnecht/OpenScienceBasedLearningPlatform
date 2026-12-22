@@ -251,6 +251,35 @@
       ]
     },
     {
+      "title": "Two incomplete reports",
+      "targets": [
+        "tables",
+        "bounds",
+        "independence"
+      ],
+      "task": "Among 120 shipments, 72 travelled by rail and 80 arrived before noon. All shipments are equally likely to be selected. Bound the number meeting both conditions. Would 54 in both groups make the two events independent? If not, give an overlap that would.",
+      "checks": [
+        "The overlap cannot exceed 72. At most 120 shipments belong to either group, so at least 32 must belong to both. The endpoints work by filling the smaller category inside the other or leaving no shipment outside the union.",
+        "Independence would require $72(80/120)=48$ early rail shipments. With 54, the early rate among rail shipments is three quarters, above two thirds overall.",
+        "For overlap 48 the four counts are 48, 24, 32 and 16. They are nonnegative and recover both margins."
+      ]
+    },
+    {
+      "title": "Inspection under a changing mix",
+      "targets": [
+        "mixtures",
+        "standardize",
+        "decision",
+        "information"
+      ],
+      "task": "Two lines have fault rates of 2 and 12 percent. Compare them as one pool with a target mix of 60 percent from the first line and 40 percent from the second. Before learning the line, either repair for five credits or ship at a loss of 100 credits for a faulty item and zero otherwise. A report reveals the line perfectly but never shows the fault. What is the greatest report fee per item that leaves expected cost no higher?",
+      "checks": [
+        "Weighting the rates gives six percent. Shipping without information costs six credits on average, so repair for five is better.",
+        "For the first line ship at expected loss two. For the second repair for five. With the report and before its fee this costs $0.6(2)+0.4(5)=3.2$.",
+        "The break-even fee is $5-3.2=1.8$. Charging more makes the best informed policy costlier than unconditional repair. The line report still leaves uncertainty about each item."
+      ]
+    },
+    {
       "title": "Which parcels need inspection?",
       "targets": [
         "tables",
@@ -307,6 +336,34 @@
       ]
     },
     {
+      "title": "A damaged reading",
+      "targets": [
+        "empirical",
+        "quartiles",
+        "scaling",
+        "discrete",
+        "tail"
+      ],
+      "task": "Nine equally likely recorded times are 1, 2, 2, 3, 4, 4, 6, 8 and 15 minutes. A transcription replaces 15 with 60. Use the smallest observed value whose cumulative fraction reaches each requested probability. Which of the middle half spread, mean and variance change? For the original list bound the probability of being at least ten minutes from the mean and compare with the exact proportion.",
+      "checks": [
+        "Ranks three and seven give two and six, so the middle half spread remains four. The sum rises from 45 to 90 and the mean rises from five to ten.",
+        "The original sum of squares is 375, giving variance $375/9-25=50/3$. Replacing one square gives sum 3750 and variance $3750/9-100=950/3$.",
+        "Chebyshev gives at most $1/6$ outside the stated distance. Only the original fifteen meets it, giving $1/9$. The fixed list is being sampled uniformly, so the variance divides by nine."
+      ]
+    },
+    {
+      "title": "Two ways to count missed connections",
+      "targets": [
+        "counts",
+        "binomial"
+      ],
+      "task": "One terminal makes four independent calls, each missed with probability one quarter. Another terminal records calls as a Poisson count with mean one per hour. Compare the expected totals and variances for the four calls and the one-hour count. Which model permits five events? Give the exact probability of zero under each.",
+      "checks": [
+        "The four misses have binomial mean one and variance three quarters. The Poisson count has mean and variance one.",
+        "Five exceeds the fixed four trials but has positive Poisson probability. The zero probabilities are $(3/4)^4=81/256$ for misses and $e^{-1}$ for arrivals."
+      ]
+    },
+    {
       "title": "Deciding when to send a second vehicle",
       "targets": [
         "counts",
@@ -358,6 +415,34 @@
         "Use the query `SELECT site, AVG(amount) FROM readings WHERE status = 'complete' GROUP BY site HAVING COUNT(amount) >= 2`. The row test removes the cancellation before any count.",
         "A has two observations with mean 3, C has two with mean 4. B has only one known amount. Zero is observed and contributes to the denominator.",
         "Changing the group test to `COUNT(*)` counts B's missing row, admitting B with a reported mean of 8. Omitting the status filter would admit B for a different reason, averaging 8 and 10 to give 9."
+      ]
+    },
+    {
+      "title": "Reconciling two child tables",
+      "targets": [
+        "schema",
+        "match",
+        "unmatched",
+        "subtotal"
+      ],
+      "task": "Orders A and B have payment rows A 8, A 5 and B 7. Their dispatch records have keys A, A, A. A warehouse wants one paid total per order, retaining every order even without a dispatch. Explain the sum after a direct inner match by order and after a left match from payments. Design and check a correct summary.",
+      "checks": [
+        "Both payments of A appear three times under either match. The inner total is 39. The left match retains B once and gives 46.",
+        "Summarize payments to one row per order and dispatches to one count per order. Start from the two orders and attach both summaries, interpreting a missing dispatch count as zero under complete recording.",
+        "The repaired totals are thirteen and seven with dispatch counts three and zero. Totals of twenty credits and three dispatches recover both original records of activity."
+      ]
+    },
+    {
+      "title": "A replayed log",
+      "targets": [
+        "windows",
+        "latest",
+        "audits"
+      ],
+      "task": "Account P has events X, Y and Z. Keep the highest revision per event. X at time 1 has revision one of +10 and revision two of +7. Y at time 2 is negative five and Z at time 2 is positive three, each with a single revision. Start from zero and order by time then ascending event letter. Reconstruct the balances. What discrepancy would an unrepaired log show?",
+      "checks": [
+        "Discard the old positive ten for X before computing any running values. The effective changes are seven, negative five and three.",
+        "The balances are seven, two and five. Without revision selection the final total would be fifteen. Reversing the order of Y and Z leaves the final total five but would give ten after the second effective event."
       ]
     },
     {

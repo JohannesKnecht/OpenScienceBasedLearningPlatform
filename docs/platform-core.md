@@ -2,16 +2,16 @@
 
 The [public website](../frontend/src/public/options.ts) and external apps use the same workspace API. OSBLP provides the study session, graph, review scheduling and content compiler. Your application supplies course data, branding and storage. It can add authentication and database synchronization.
 
-## Install version 0.5.3
+## Install version 0.5.4
 
-The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.5.3** with the Python compiler **0.5.3**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
+The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.5.4** with the Python compiler **0.5.4**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.3/osblp_core-0.5.3-py3-none-any.whl"
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.3/osblp-workspace-0.5.3.tgz"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.4/osblp_core-0.5.4-py3-none-any.whl"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.4/osblp-workspace-0.5.4.tgz"
 ```
 
-Version 0.5.3 expands eleven courses, including Calculus I and Discrete Mathematics. The teaching inventory now tracks individual gaps and checks each release for lost lessons.
+Version 0.5.4 expands 33 courses with guided decisions and fresh review tasks. Two signal lessons on harmonics and effective voltage now precede Fourier analysis.
 
 ## Mount an independent course
 

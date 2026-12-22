@@ -34,6 +34,25 @@ def rules(doc):
 
 
 class PracticeChecks(unittest.TestCase):
+    def test_signed_gap_must_name_subtraction_order_in_an_unaided_prompt(self):
+        prompt = "Predicted recall is 85 percent. Of forty items 28 are later recalled. "
+        cue = "Find the signed gap in percentage points."
+        self.assertIn("subtraction-order", rules(degree(prompt + cue, "15")))
+        self.assertIn("subtraction-order", rules(degree("First-year scores were 60 and 80. " + cue)))
+        self.assertIn("subtraction-order", rules(degree("Estimate recall.", review=prompt + cue)))
+        for text in ("Enter the signed gap, predicted minus observed.",
+                     "Find the signed difference (forecast − observed).",
+                     "Find the absolute difference in percentage points.",
+                     "Which signed gap was reported as zero?"):
+            self.assertNotIn("subtraction-order", rules(degree(prompt + text)))
+
+    def test_percentage_points_are_distinct_from_decimal_probabilities(self):
+        self.assertIn("percentage-scale", rules(degree("Enter the decline in percentage points as a decimal.")))
+        for cue in ("Enter the decline in percentage points as a number.",
+                    "Enter the probability as a decimal.",
+                    "Give percentage points rounded to one decimal place."):
+            self.assertNotIn("percentage-scale", rules(degree(cue)))
+
     def test_degree_node_and_pure_repeated_run(self):
         doc = degree("Find one quarter of 16.", example="Find one quarter of 16.")
         snapshot = deepcopy(doc)

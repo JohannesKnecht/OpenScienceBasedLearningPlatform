@@ -2738,7 +2738,7 @@
         ],
         "solution": "The derivative is $(2+x^2)^3+6x^2(2+x^2)^2$. Substitution gives $27+54=81$.",
         "tutorial": {
-          "primer": "A prime denotes the derivative, the rate of change with respect to the input. Read the structure before taking any derivatives. In $u(x)v(x)$ two outputs are multiplied. In $f(u(x))$ one output becomes the next input. Both patterns can occur in a single formula. An integer answer can be positive, zero or negative, with no fractional part.",
+          "primer": "A prime denotes the derivative, the rate of change with respect to the input. Read the structure before taking any derivatives. In $u(x)v(x)$ two outputs are multiplied. In $f(u(x))$ one output becomes the next input. Both patterns can occur in a single formula. An integer answer can be positive, zero or negative, with no fractional part. Differentiation means taking a derivative. A cubic polynomial has highest power three, as in $1+x^3$.",
           "insight": "Imagine a rectangle with changing sides $u$ and $v$. Small changes add two strips of area $v\\,\\Delta u$ and $u\\,\\Delta v$, plus a corner $\\Delta u\\,\\Delta v$. When both sides change at finite rates, that corner shrinks too fast to contribute to the instantaneous rate. This explains the two terms in the product rule.",
           "prompt": "A rectangle has width $w(t)=3-t$ and height $h(t)=(1+t)^2$ for $0<t<3$. At what time does its area stop increasing and start decreasing?",
           "steps": [
@@ -2775,6 +2775,10 @@
           [
             "What kind of tangent does a nondegenerate origin-centered circle have where it meets the horizontal axis?",
             "A vertical tangent."
+          ],
+          [
+            "What makes a piece of a curve a local branch of y as a function of x?",
+            "Each nearby x has exactly one y on that piece."
           ]
         ],
         "task": "For $xy+y^2=12$ near $(4,2)$ enter the local slope $dy/dx$ as a decimal.",
@@ -2862,6 +2866,10 @@
           [
             "Which differentiation rule underlies integration by substitution?",
             "The chain rule."
+          ],
+          [
+            "In an integral of a rate over time, what is the integrand?",
+            "The rate function being integrated."
           ]
         ],
         "task": "Evaluate $\\int_0^1 6x(2+x^2)^2\\,dx$. Enter an integer.",
@@ -2944,6 +2952,10 @@
           [
             "Which antiderivative handles $1/(x+c)$ on an interval avoiding $-c$?",
             "$\\log|x+c|+C$."
+          ],
+          [
+            "What form defines a rational function?",
+            "A quotient of two polynomials with nonzero denominator on its domain."
           ]
         ],
         "task": "Write $(3x+7)/[(x+1)(x+5)]=A/(x+1)+B/(x+5)$. Enter $B$.",
@@ -2989,6 +3001,10 @@
           [
             "Which exponents make $\\int_0^1 x^{-p}\\,dx$ finite?",
             "$p<1$."
+          ],
+          [
+            "What makes an integral improper in this course?",
+            "An infinite endpoint or an integrand unbounded on the interval."
           ]
         ],
         "task": "Evaluate $\\int_4^\\infty x^{-3/2}\\,dx$ by a limit. Enter one number.",
@@ -3018,6 +3034,51 @@
         }
       },
       {
+        "id": "geometric",
+        "title": "Quantifying a geometric tail",
+        "source": "https://en.wikipedia.org/wiki/Geometric_series",
+        "lesson": "Start with a nonzero term a and keep N terms. Subtract r times the partial sum from the partial sum itself. All interior terms cancel, leaving $a-ar^N$. For $\\lvert r\\rvert<1$ repeated powers shrink to zero, so the limiting sum is $a/(1-r)$. The omitted terms begin with $ar^N$ and sum to $ar^N/(1-r)$. For $\\lvert r\\rvert\\ge1$ the terms fail to approach zero, preventing convergence.",
+        "cards": [
+          [
+            "Which feature defines a geometric series?",
+            "Each term after the first equals the preceding term times one fixed ratio."
+          ],
+          [
+            "Which difference defines a convergent series remainder?",
+            "The limiting sum minus the partial sum."
+          ],
+          [
+            "What does the Nth partial sum of a series contain?",
+            "The sum of its first N terms."
+          ],
+          [
+            "When does an infinite series converge?",
+            "Its partial sums approach a finite limit."
+          ]
+        ],
+        "task": "A geometric series starts at 24 with ratio one third. What is the sum of all terms omitted after the first two?",
+        "answers": [
+          "4"
+        ],
+        "solution": "The first omitted term is $24/9=8/3$. Divide it by two thirds to get four.",
+        "tutorial": {
+          "primer": "A series adds an infinite list of terms. A partial sum adds just the first N terms. Convergence of a series means that these partial sums approach a finite limit as N grows. A geometric series adds terms formed by multiplying each preceding term by one fixed ratio r. The remainder after a partial sum is the infinite total, when it exists, minus that finite subtotal.",
+          "steps": [
+            [
+              "Add $12-6+3=9$.",
+              "The next term is negative, so the remaining tail begins below zero."
+            ],
+            [
+              "Compute the limiting sum $12/(1+1/2)=8$.",
+              "The ratio magnitude is less than one. The subtotal exceeds the limit by one."
+            ]
+          ],
+          "insight": "The first omitted term starts another copy of the same shrinking pattern.",
+          "prompt": "Starting at twelve, multiply repeatedly by negative one half and add forever. How far above or below the sum are the first three terms together?",
+          "check": "Starting the tail at negative 1.5 and dividing by 1.5 gives negative one, exactly the signed remainder."
+        }
+      },
+      {
         "id": "power",
         "title": "Power series and endpoint tests",
         "source": "https://en.wikipedia.org/wiki/Radius_of_convergence",
@@ -3030,6 +3091,18 @@
           [
             "What separate checks remain after a finite positive power series radius is found on the real line?",
             "Test convergence at both endpoints."
+          ],
+          [
+            "What variable factors occur in a power series centred at c?",
+            "Nonnegative integer powers of the difference $x-c$."
+          ],
+          [
+            "What must converge for absolute convergence of a series?",
+            "The series of absolute values of its terms."
+          ],
+          [
+            "What is the nth term of the harmonic series starting at one?",
+            "$1/n$."
           ]
         ],
         "task": "Find the radius of convergence of $\\sum_{n=1}^\\infty (x-2)^n/(5^n n^2)$. Enter one number.",
@@ -3038,7 +3111,7 @@
         ],
         "solution": "The limiting ratio for $x\\ne2$ is $|x-2|/5$. It is below one within distance five of the center.",
         "tutorial": {
-          "primer": "A series is an infinite sum. It converges when the totals of its first $N$ terms approach a finite limit as $N$ grows. Absolute convergence means even the sum of magnitudes converges. A power series uses powers of $x-c$. Its radius gives the distance from the center $c$ within which it converges absolutely.",
+          "primer": "A series is an infinite sum. It converges when the totals of its first $N$ terms approach a finite limit as $N$ grows. Absolute convergence means even the sum of magnitudes converges. A power series uses powers of $x-c$. Its radius gives the distance from the center $c$ within which it converges absolutely. An expression $\\sum_{n=1}^\\infty a_n$ adds $a_1,a_2$ and so on. The ratio test uses the limit of $\\lvert a_{n+1}/a_n\\rvert$ when this ratio is eventually defined. For the harmonic series $a_n=1/n$.",
           "insight": "The tail is what remains after finitely many terms. If each magnitude is at most $q$ times the previous one, with $0<q<1$, a tail starting at magnitude $a$ is bounded by the geometric sum $a+aq+aq^2+\\cdots=a/(1-q)$. In $\\sum 1/n$, the groups $2$ through $3$, $4$ through $7$ and so on each add at least $1/2$. Alternating the signs instead traps the limit between even and odd partial sums whose gap tends to zero.",
           "prompt": "Find the convergence interval of $\\sum_{n=1}^{\\infty}(x+1)^{2n}/[9^n n(n+1)]$. Can you also find its exact sum at each endpoint?",
           "steps": [
@@ -3079,6 +3152,18 @@
           [
             "What geometric theorem produces the sum of squares in the graph arc length formula?",
             "The Pythagorean theorem."
+          ],
+          [
+            "What is a chord of a curve?",
+            "A straight segment joining two points of the curve."
+          ],
+          [
+            "What limiting measurement gives the arc length of a smooth graph?",
+            "The sum of consecutive chord lengths as the largest horizontal step tends to zero."
+          ],
+          [
+            "How long is a chord whose horizontal and vertical changes are a and b?",
+            "$\\sqrt{a^2+b^2}$."
           ]
         ],
         "task": "A ramp follows $y=\\tfrac34 x$ from $x=0$ to $x=12$, with coordinates in metres. Enter its length in metres.",
@@ -3087,7 +3172,7 @@
         ],
         "solution": "The length factor is $\\sqrt{1+9/16}=5/4$. Multiplying by the horizontal span gives $15$ metres.",
         "tutorial": {
-          "primer": "A chord is the straight segment joining two points on a curve. Approximate a smooth graph by joining nearby points with chords and adding their lengths. As the widest horizontal step shrinks toward zero, this total approaches the arc length.",
+          "primer": "A chord is the straight segment joining two points on a curve. Approximate a smooth graph by joining nearby points with chords and adding their lengths. As the widest horizontal step shrinks toward zero, this total approaches the arc length. The Pythagorean theorem gives the length opposite a right angle as $\\sqrt{a^2+b^2}$ for perpendicular sides a and b. Here the horizontal span is the ending input minus the starting input. A small input change is an increment.",
           "insight": "Length counts distance in either direction. A rising piece and a falling piece both contribute positively because the slope is squared. Look for an algebraic simplification inside the square root, and remember that $\\sqrt{z^2}=\\lvert z\\rvert$.",
           "prompt": "Find the length of $f(x)=x^2/4-(\\log x)/2$ on $[1,2]$. Can the square root in the arc length formula be removed exactly?",
           "steps": [
@@ -3130,6 +3215,18 @@
           [
             "How does the chain rule transform velocity along a path $r(t)$ through a differentiable map $F$?",
             "Multiply $r'(t)$ by $J_F(r(t))$ on the left."
+          ],
+          [
+            "What is held fixed in a partial derivative with respect to one input?",
+            "Every other input coordinate."
+          ],
+          [
+            "How is the velocity vector formed from a differentiable position path?",
+            "Differentiate each position coordinate with respect to time."
+          ],
+          [
+            "How is the acceleration vector obtained from a time-dependent velocity?",
+            "Differentiate each velocity coordinate with respect to time."
           ]
         ],
         "task": "A rectangular plot has length $12$ m increasing by $0.4$ m per year and width $5$ m decreasing by $0.1$ m per year. Enter the instantaneous area change in square metres per year as a decimal.",
@@ -3138,7 +3235,7 @@
         ],
         "solution": "For $A=lw$, the derivative row is $(w,l)$. Its product with the velocity is $5(0.4)+12(-0.1)=0.8$.",
         "tutorial": {
-          "primer": "A map takes an input and returns one or more outputs. A partial derivative measures how one output changes when you vary just one input coordinate, keeping the others fixed. For example, differentiating $xy$ with respect to $x$ gives $y$ because $y$ is held constant. The notation $\\partial F_i/\\partial x$ names this rate for output $i$.",
+          "primer": "A map takes an input and returns one or more outputs. A partial derivative measures how one output changes when you vary just one input coordinate, keeping the others fixed. For example, differentiating $xy$ with respect to $x$ gives $y$ because $y$ is held constant. The notation $\\partial F_i/\\partial x$ names this rate for output $i$. A path $r(t)$ gives the position at time t. Its velocity is the vector of position derivatives. Acceleration is the derivative of velocity. Constant velocity gives zero acceleration. Along one straight line the speed can still change, as for $(t^2,0)$ at positive t. A metre is a length unit. An area measured in square metres is the product of two lengths in metres.",
           "insight": "Read a Jacobian in either direction. A row gives the rates of change of one output as each input varies separately. A column shows what happens to all outputs when just one input increases at unit speed. To estimate a new output value, add the predicted change to the original output.",
           "prompt": "Let $F(x,y)=(x^2-y,xy+y)$. Estimate $F(2.1,0.8)$ from the point $(2,1)$. How large is each error?",
           "steps": [
@@ -3163,6 +3260,80 @@
         }
       },
       {
+        "id": "direction",
+        "title": "From path rate to slope per unit distance",
+        "source": "https://en.wikipedia.org/wiki/Directional_derivative",
+        "lesson": "Divide a nonzero travel vector by its length first. This converts the path parameter to distance. The chain rule applied to the straight path through the point gives the dot product. Reversing the direction reverses the sign. Multiplying the original vector by a positive constant changes its length but leaves this slope unchanged.",
+        "cards": [
+          [
+            "Which entries form the gradient of a differentiable two-input height function?",
+            "Its first partial derivatives in input order."
+          ],
+          [
+            "Which vector must enter a gradient dot product to give a slope per unit distance?",
+            "A unit vector in the requested direction."
+          ]
+        ],
+        "task": "At a point the gradient is $(5,2)$. What is the directional derivative per unit distance along the direction vector $(3,4)$? Give a decimal.",
+        "answers": [
+          "4.6"
+        ],
+        "solution": "The dot product with the unscaled vector is 23. Its length is five, giving 23 divided by five.",
+        "tutorial": {
+          "primer": "For a differentiable height $f(x,y)$ the gradient $\\nabla f$ collects the two partial derivatives in input order. Write them as $f_x$ and $f_y$. The directional derivative here measures the rate per unit distance in a specified direction. For a differentiable function and unit vector u it equals $\\nabla f\\cdot u$. Ascent means an increase in height. A path parameter labels the successive points along the path.",
+          "steps": [
+            [
+              "Compute $(f_x,f_y)=(y,x+2y)=(1,4)$.",
+              "Differentiate one coordinate at a time with the other fixed."
+            ],
+            [
+              "Use $(4/5,-3/5)$ to get $4/5-12/5=-8/5$.",
+              "The travel vector has length five, so dividing by five gives unit length."
+            ]
+          ],
+          "insight": "Driving the same incline twice as fast doubles the rise per second. It leaves the rise per metre unchanged.",
+          "prompt": "For $f(x,y)=xy+y^2$, begin at $(2,1)$ and move parallel to $(4,-3)$ in the indicated direction. Find the slope per horizontal unit.",
+          "check": "Along $(2+4t,1-3t)$ the height expands to $3-8t-3t^2$. The initial time rate is negative eight over five distance units per time unit."
+        }
+      },
+      {
+        "id": "plane",
+        "title": "Testing a tangent plane against a second path",
+        "source": "https://en.wikipedia.org/wiki/Tangent_plane",
+        "lesson": "With displacement $(h,k)$ from the base point, predict $f+f_xh+f_yk$, evaluating coefficients at the base. Differentiability requires the prediction error divided by displacement length to tend to zero along every approach. A single path with a nonzero limiting ratio rules it out even if both partial derivatives exist.",
+        "cards": [
+          [
+            "Which local data determine a tangent plane for a differentiable height function?",
+            "The height and both first partial derivatives at the point."
+          ],
+          [
+            "What is an affine function of two real coordinates?",
+            "A constant plus a linear combination of the coordinates."
+          ]
+        ],
+        "task": "A differentiable graph has height ten and gradient $(3,-4)$ at $(2,5)$. What height does its tangent plane predict at $(2.2,4.9)$?",
+        "answers": [
+          "11"
+        ],
+        "solution": "The changes are 0.2 and negative 0.1. Their scaled contributions are 0.6 and 0.4, adding one.",
+        "tutorial": {
+          "primer": "The tangent plane to a differentiable graph at a point is the affine height rule agreeing with the height and first partial derivatives there. An affine rule is a constant plus a linear expression. A linear approximation predicts the new height by adding a constant slope times each coordinate change to the original height. Each such change is called an increment.",
+          "steps": [
+            [
+              "Set each coordinate to zero in turn. Both partial derivatives vanish.",
+              "Along either axis the function stays at height zero. The only possible plane is the zero plane."
+            ],
+            [
+              "On $(t,t)$ for positive t the height is $t/\\sqrt2$. Divide by $\\sqrt2 t$ to get $1/2$.",
+              "The ratio stays away from zero as t shrinks, excluding differentiability."
+            ]
+          ],
+          "insight": "Looking along the coordinate lines alone can miss a steep diagonal ridge.",
+          "prompt": "Define $f(0,0)=0$ and elsewhere $f(x,y)=xy/\\sqrt{x^2+y^2}$. Does the plane suggested by the coordinate lines give a linear approximation at the origin?",
+          "check": "On the opposite diagonal $(t,-t)$ the signed ratio is negative one half. Both diagonals reveal a first-order error hidden by the axes."
+        }
+      },
+      {
         "id": "curvature",
         "title": "Second derivatives and saddle points",
         "source": "https://en.wikipedia.org/wiki/Hessian_matrix",
@@ -3175,6 +3346,10 @@
           [
             "What does a Hessian with both positive and negative eigenvalues imply at a smooth stationary point?",
             "The point is a saddle."
+          ],
+          [
+            "What equation characterizes an eigenvalue a of H?",
+            "There is a nonzero vector v with $Hv=av$."
           ]
         ],
         "task": "For $f(x,y)=3x^2+2xy+2y^2$, enter the determinant of its Hessian as an integer.",
@@ -3183,7 +3358,7 @@
         ],
         "solution": "The diagonal terms are $6,4$ and both mixed terms are $2$. The determinant is $24-4=20$. The positive first diagonal entry and determinant imply a minimum at the origin.",
         "tutorial": {
-          "primer": "For one numerical output $f(x,y)$, the gradient $\\nabla f$ is the column of its first partial derivatives. At a stationary point both entries are zero. The Hessian takes one more derivative of each entry. With continuous second derivatives its off-diagonal entries agree. A saddle has larger and smaller values arbitrarily close by.",
+          "primer": "For one numerical output $f(x,y)$, the gradient $\\nabla f$ is the column of its first partial derivatives. At a stationary point both entries are zero. The Hessian takes one more derivative of each entry. With continuous second derivatives its off-diagonal entries agree. A saddle has larger and smaller values arbitrarily close by. An eigenvalue of a matrix H is a number a for which some nonzero vector v satisfies $Hv=av$. In that direction the quadratic expression is $a$ times the squared length of v, explaining why the sign matters.",
           "insight": "The second-order Taylor approximation describes a smooth surface near a point by a constant, a linear change and a quadratic change. At a stationary point the linear part disappears. The Hessian tests the quadratic part. When it vanishes in some direction, keep the exact formula or look for higher powers along that direction.",
           "prompt": "Does the origin have the same kind of stationary point for $f=(x-y)^2+y^4$ and $g=(x-y)^2-y^4$? Both surfaces look flat along one direction to second order.",
           "steps": [
@@ -3220,6 +3395,14 @@
           [
             "How are the objective and constraint gradients related at a regular constrained extremum?",
             "The objective gradient is a scalar multiple of the constraint gradient."
+          ],
+          [
+            "Which nearby points enter a constrained local extremum test?",
+            "Only those satisfying the constraint."
+          ],
+          [
+            "What does a single Lagrange multiplier multiply in the ordinary equality constraint rule?",
+            "The constraint gradient to produce the objective gradient."
           ]
         ],
         "task": "A rectangle has positive sides $x,y$ in metres with $x+2y=20$. Enter its largest possible area in square metres as an integer.",
@@ -3228,7 +3411,7 @@
         ],
         "solution": "The gradient equation $(y,x)=\\lambda(1,2)$ gives $x=2y$, hence $(10,5)$. Substitution yields $20y-2y^2=50-2(y-5)^2$.",
         "tutorial": {
-          "primer": "A constraint restricts which points are allowed. For example, stretching a circle along one axis gives a closed curve called an ellipse. A feasible path stays on the allowed curve $g=c$. Differentiating along the path gives $\\nabla g\\cdot r'=0$. The gradient of $g$ therefore points across the curve whenever it is nonzero.",
+          "primer": "A constraint restricts which points are allowed. For example, stretching a circle along one axis gives a closed curve called an ellipse. A feasible path stays on the allowed curve $g=c$. Differentiating along the path gives $\\nabla g\\cdot r'=0$. The gradient of $g$ therefore points across the curve whenever it is nonzero. A constrained extremum is a largest or smallest value among nearby permitted points. A global extremum compares every allowed point. At a regular point the constraint gradient is nonzero. The scalar that relates the objective gradient to this gradient is called a Lagrange multiplier.",
           "insight": "The scalar $\\lambda$ relating the gradients is a Lagrange multiplier. It can be positive, negative or zero. Solve the gradient equations together with the original constraint. Test each candidate. Inspect endpoints and points where the constraint gradient vanishes separately.",
           "prompt": "Find the greatest and least possible values of $f=3x+8y$ on the ellipse $x^2+4y^2=25$. Which points attain them?",
           "steps": [
@@ -3265,6 +3448,30 @@
           [
             "Which area element accompanies standard polar coordinates with $r\\ge0$?",
             "$r\\,dr\\,d\\theta$."
+          ],
+          [
+            "What does a small patch contribute to a double integral of a height function?",
+            "Its area times the height sampled on that patch."
+          ],
+          [
+            "Which two quantities describe a point in polar coordinates?",
+            "Distance from the origin and angle from the reference direction."
+          ],
+          [
+            "What is surface density in a mass distribution?",
+            "Mass per unit area."
+          ],
+          [
+            "What does the first moment of mass about the vertical axis add?",
+            "Each small mass multiplied by its horizontal coordinate."
+          ],
+          [
+            "What does a probability measure?",
+            "The chance of an event on a zero to one scale."
+          ],
+          [
+            "What chance does uniform sampling by area assign to a subregion?",
+            "Its area divided by the total area."
           ]
         ],
         "task": "A flat disk of radius $2$ m has surface density numerically equal to $r^2$ kilograms per square metre at radius $r$ measured in metres. Enter its mass in kilograms divided by $\\pi$.",
@@ -3273,7 +3480,7 @@
         ],
         "solution": "The integral is $\\int_0^{2\\pi}\\int_0^2 r^3\\,dr\\,d\\theta=2\\pi(2^4/4)=8\\pi$ kilograms.",
         "tutorial": {
-          "primer": "In a double integral, a tiny patch contributes its area times the function value there. Integrating the constant $1$ gives area. Hold the outer coordinate fixed and sweep the inner coordinate from edge to edge. In polar coordinates $r$ measures distance from the origin. The angle $\\theta$ in radians measures arc length on a circle of radius one.",
+          "primer": "In a double integral, a tiny patch contributes its area times the function value there. Integrating the constant $1$ gives area. Hold the outer coordinate fixed and sweep the inner coordinate from edge to edge. In polar coordinates $r$ measures distance from the origin. The angle $\\theta$ in radians measures arc length on a circle of radius one. Surface density is mass per unit area. A kilogram is a mass unit written kg. Weighting each small mass by its horizontal coordinate x and adding gives the first moment about the vertical axis. Reflection across that axis changes x to its negative. Probability measures chance from zero for impossible to one for certain. Uniform sampling by area chooses a point so the chance of a region equals its area divided by the total area. For example, a quarter of the area receives a quarter of the chance.",
           "insight": "A small turn $d\\theta$ sweeps a distance $r\\,d\\theta$ along a circle of radius $r$. Multiply by the radial thickness $dr$ to approximate the patch area. In Cartesian coordinates, the familiar perpendicular $x,y$ axes, the corresponding patch is a rectangle. Choose the coordinates that make the edges easiest to describe.",
           "prompt": "What area lies between $y=x^2$ and $y=2x$? Solve using vertical slices, then see whether horizontal slices give the same answer.",
           "steps": [
@@ -3298,6 +3505,47 @@
         }
       },
       {
+        "id": "stretch",
+        "title": "Changing area under a linear coordinate map",
+        "source": "https://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant",
+        "lesson": "The two unit edges become the two matrix columns. Their parallelogram has area equal to the determinant magnitude. A small rectangular patch scales in exactly the same ratio. In an integral replace the coordinates in the height rule as well as multiplying the area element by that factor. A zero determinant collapses the image onto at most a line.",
+        "cards": [
+          [
+            "What multiplies planar area under an invertible linear change of coordinates?",
+            "The absolute value of the transformation determinant."
+          ],
+          [
+            "Which sign of a planar linear determinant signals orientation reversal?",
+            "Negative."
+          ],
+          [
+            "How is the area scale factor of an invertible linear map defined?",
+            "Image area divided by original area for a region of positive area."
+          ]
+        ],
+        "task": "Under $x=2u+v$, $y=u-4v$, find the area of the image of a rectangle of area three.",
+        "answers": [
+          "27"
+        ],
+        "solution": "The determinant is negative nine. Multiplying the original area by nine gives twenty-seven.",
+        "tutorial": {
+          "primer": "In a plane, clockwise follows the hands of a clock. Counterclockwise means the opposite direction. The area scale factor is transformed area divided by original area. For $x=au+bv$, $y=cu+dv$ it is the magnitude of the determinant $ad-bc$. An orientation reversal converts a counterclockwise boundary walk into a clockwise one. An invertible planar linear map does this when its determinant is negative.",
+          "steps": [
+            [
+              "Compute the determinant $1-6=-5$.",
+              "Keep the columns in input order to detect the reversal."
+            ],
+            [
+              "Multiply the original area six by five to obtain thirty.",
+              "The negative sign changes orientation while the magnitude scales area."
+            ]
+          ],
+          "insight": "A mirror flip changes the direction of a drawn arrow around a region without making its area negative.",
+          "prompt": "Map $0\\le u\\le2$, $0\\le v\\le3$ by $x=u+2v$, $y=3u+v$. Find the image area and orientation.",
+          "check": "The new corners adjacent to the origin are $(2,6)$ and $(6,3)$. Their parallelogram area is the magnitude of $6-36$."
+        }
+      },
+      {
         "id": "work",
         "title": "Work and potential functions",
         "source": "https://en.wikipedia.org/wiki/Line_integral",
@@ -3310,6 +3558,18 @@
           [
             "What work does a continuous gradient field do around a closed piecewise smooth path in its domain?",
             "Zero."
+          ],
+          [
+            "How does a parameterized curve specify points along a route?",
+            "It gives the position as a function of one parameter."
+          ],
+          [
+            "What makes a path piecewise smooth in this course?",
+            "It consists of finitely many smooth pieces joined at their endpoints."
+          ],
+          [
+            "What work corresponds to one joule for a constant force along the displacement?",
+            "One newton acting over one metre."
           ]
         ],
         "task": "A force field in newtons is $F(x,y)=(2x,6y)$ for coordinates in metres. Enter the work in joules from $(2,0)$ to $(1,2)$ along a smooth path.",
@@ -3318,7 +3578,7 @@
         ],
         "solution": "A potential is $x^2+3y^2$. Its change is $(1+12)-4=9$ joules, independent of the path.",
         "tutorial": {
-          "primer": "A vector field assigns a vector to each point. For a force field, work adds the contributions of force along the movement. A perpendicular force contributes zero and a force pointing backward contributes negatively. A path $r(t)$ supplies the position and its derivative $r'(t)$ supplies the velocity.",
+          "primer": "A vector field assigns a vector to each point. For a force field, work adds the contributions of force along the movement. A perpendicular force contributes zero and a force pointing backward contributes negatively. A path $r(t)$ supplies the position and its derivative $r'(t)$ supplies the velocity. A parameterized curve lists positions as a function of one input such as time. A piecewise smooth path consists of finitely many smooth pieces, allowing corners between pieces. A newton measures force. One newton acting along one metre of travel does one joule of work.",
           "insight": "A potential is one scalar function whose gradient reproduces every component of the field. To find one, integrate the first component with respect to $x$. The constant of integration may depend on $y$, since any function of $y$ has zero partial derivative with respect to $x$. Use the other component to recover that function.",
           "prompt": "Let $F=(2xy,x^2+2y)$. Find a potential and use it to calculate the work along $r(t)=(t,t^2)$ for $0\\le t\\le2$.",
           "steps": [
@@ -3339,6 +3599,48 @@
         }
       },
       {
+        "id": "circulation",
+        "title": "Measuring circulation by a region integral",
+        "source": "https://en.wikipedia.org/wiki/Green's_theorem",
+        "lesson": "Assume a bounded region without holes and a boundary made of finitely many smooth pieces. Require continuous first partial derivatives throughout a neighborhood of the region including its boundary. Adjacent small rectangles traverse each shared side in opposite directions, cancelling interior contributions. A nonzero circulation rules out a single potential on the entire region.",
+        "cards": [
+          [
+            "What quantity is called the circulation around an oriented closed curve?",
+            "The signed work of the field along the closed curve."
+          ],
+          [
+            "Which expression is integrated over the region for positive circulation in Green's theorem?",
+            "$Q_x-P_y$."
+          ],
+          [
+            "Which boundary direction is positive for Green's theorem around a single planar region without holes?",
+            "Counterclockwise."
+          ]
+        ],
+        "task": "For $(P,Q)=(-y,3x)$, find the clockwise circulation on the boundary of a rectangle of area five.",
+        "answers": [
+          "-20",
+          "−20"
+        ],
+        "solution": "The difference $Q_x-P_y$ is four. The positive circulation is twenty, and traversing clockwise changes its sign.",
+        "tutorial": {
+          "primer": "Circulation is the signed work of a vector field around an oriented closed path. Reversing traversal reverses its sign. Green's theorem in circulation form equates counterclockwise circulation of $(P,Q)$ around a simple closed boundary to the region integral of $Q_x-P_y$. Simple means no self-intersections.",
+          "steps": [
+            [
+              "Compute $Q_x-P_y=2-0=2$.",
+              "Both components are smooth polynomials, so the region formula applies."
+            ],
+            [
+              "Multiply the constant two by six to obtain twelve.",
+              "The area is three times two, and the specified orientation is positive."
+            ]
+          ],
+          "insight": "Draw a counterclockwise arrow around each tile. Only the arrows along the outer border survive after common edges cancel.",
+          "prompt": "For $(P,Q)=(0,2x)$, find the counterclockwise circulation around $[0,3]\\times[0,2]$.",
+          "check": "Horizontal sides give no work because P vanishes. The left edge also contributes zero. The right edge has upward component six for distance two."
+        }
+      },
+      {
         "id": "flux",
         "title": "From local divergence to outward flow",
         "source": "https://en.wikipedia.org/wiki/Divergence_theorem",
@@ -3351,6 +3653,10 @@
           [
             "Which orientation gives boundary flux equal to the volume integral of divergence?",
             "The outward unit normal."
+          ],
+          [
+            "What two geometric properties define a unit normal to a smooth surface?",
+            "It has length one and is perpendicular to the surface locally."
           ]
         ],
         "task": "For $F=(x^2,y,-z)$ on the cube $0\\le x,y,z\\le2$, enter the net outward flux as a number.",
@@ -3359,7 +3665,7 @@
         ],
         "solution": "Divergence is $2x+1-1=2x$. The cross-sectional area is $4$, so flux equals $4\\int_0^2 2x\\,dx=16$.",
         "tutorial": {
-          "primer": "Flux counts signed flow through a surface. A unit normal is a vector of length one perpendicular to a small surface patch. Dotting the field with that normal selects the crossing component. Integrating this component over all the patches gives the flux. On a closed surface the outward normal counts escape positively and entry negatively.",
+          "primer": "Flux counts signed flow through a surface. A unit normal is a vector of length one perpendicular to a small surface patch. Dotting the field with that normal selects the crossing component. Integrating this component over all the patches gives the flux. On a closed surface the outward normal counts escape positively and entry negatively. A piecewise smooth surface is made of smooth patches that can meet along edges. A cube has six square faces of equal size. The volume equals its side length cubed.",
           "insight": "For a solid $V$, write $\\partial V$ for its enclosing surface. The two integral signs on the surface side represent adding over patches of area $dS$. The three on the volume side represent adding over small volumes $dV$. A field can have large flow through individual faces and still have zero net flux if equal amounts enter and leave.",
           "prompt": "A box spans $0\\le x\\le2$, $0\\le y\\le3$ and $0\\le z\\le1$. For $F=(x+4,-2y,xy)$, find the outward flux and decide whether more flow enters or leaves.",
           "steps": [

@@ -40,7 +40,7 @@ Edit the [source banks](../content/) and follow the [curriculum workflow](curric
 Run these from the root with the Python environment active.
 
 ```sh
-python -m osblp.course_quality content/workspace.json --strict --markdown
+python -m osblp.course_quality content/workspace.json --require-facts --strict --markdown
 python -m osblp.course_quality content/workspace.json --impact ee-divider
 npm --prefix frontend run content:generate
 ```

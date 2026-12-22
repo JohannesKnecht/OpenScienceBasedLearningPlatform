@@ -890,6 +890,35 @@
         ]
       },
       {
+        "title": "A borderline gauge reading",
+        "task": "A gauge displays millimetres rounded to the nearest 0.2 mm, with exact halfway cases rounded upward. A proposed calibration predicts display $y=2+2x$ before rounding for true length x in millimetres. A check at $x=6$ displays 14.2. Can rounding alone explain this? For a separate decision assume the proposed model is exact. A part displays 20.0. Its allowed length is 8.96 through 9.10 mm inclusive. Can it be accepted using only this information?",
+        "targets": {
+          "measure-resolution": [
+            "measure-scale",
+            "school-decimal-products"
+          ],
+          "measure-calibrate": [
+            "measure-bias",
+            "school-equation"
+          ],
+          "measure-residual": [
+            "measure-calibrate",
+            "school-decimal-sums"
+          ],
+          "measure-tolerance": [
+            "measure-combine",
+            "measure-residual",
+            "measure-resolution",
+            "school-inequality"
+          ]
+        },
+        "checks": [
+          "At six the model predicts 14.0. The display residual is positive 0.2 mm. The greatest rounding discrepancy is 0.1 mm, so something beyond rounding is required.",
+          "A display of 20.0 admits raw indications from 19.9 inclusive to 20.1 exclusive. Subtract two and halve both limits. The length can lie from 8.95 inclusive to 9.05 exclusive.",
+          "The interval includes accepted and unacceptable lengths. Recheck with a smaller bound on the error. In real use also resolve the reference discrepancy before assuming the proposed line."
+        ]
+      },
+      {
         "title": "Can a gauge resolve a change in length?",
         "task": "A gauge displays $8$ and $48$ divisions at exact lengths of $0$ and $20\\,\\mathrm{mm}$. Assume an exact linear response in this range. Later its zero shifts by an unknown constant shared by two sets of readings. Before adjustment the display gives $22$, $24$, $24$, $26$ divisions. After adjustment it gives $28$, $30$, $30$, $32$. Each length is stable during its set. Random reading errors are independent with the same spread and zero mean.",
         "targets": {
@@ -2752,6 +2781,44 @@
         ]
       },
       {
+        "title": "A sample that changed during import",
+        "task": "One site has 300 members and the other 700. Draw a proportional sample of 100 distinct members with one answer each. An import shows 33 rows from the smaller site and 70 from the larger. Three affirmative rows from the smaller site were each copied once in addition to the originals. The file contains 21 and 35 affirmative rows respectively. Reconstruct the rate, explain how to remove the copies and state a check on the result.",
+        "targets": {
+          "ds1-duplicates": [
+            "ds1-unit"
+          ],
+          "ds1-allocation": [
+            "ds1-strata"
+          ],
+          "ds1-compare": [
+            "ds1-strata"
+          ]
+        },
+        "checks": [
+          "The allocation gives 30 and 70. Keep one row per original answer identifier, preserving different members who happened to answer alike.",
+          "The repaired counts are 18 of 30 and 35 of 70. Combine the two rates with weights 0.3 and 0.7 to obtain 53 percent.",
+          "Count 53 affirmative members directly out of 100. This agrees because the repaired allocation follows population shares. The unrepaired tally counts some members twice."
+        ]
+      },
+      {
+        "title": "Reconstruct possible changes in a panel",
+        "task": "The same 90 people answer twice. Forty were satisfied before and 62 after. One analyst reports that exactly 22 became satisfied. Determine every possible number who became satisfied and one extra table cell that would settle the report.",
+        "targets": {
+          "ds1-pairs": [
+            "ds1-compare",
+            "ds1-duplicates"
+          ],
+          "ds1-interval": [
+            "ds1-pairs"
+          ]
+        },
+        "checks": [
+          "At least $40+62-90=12$ and at most 40 could be satisfied twice. Subtract this overlap from 62 to get 22 through 50 new satisfied people.",
+          "For any overlap k in that range the other cells are $40-k$, $62-k$ and $k-12$. They all have nonnegative counts, so the bounds are attainable.",
+          "The report assumes nobody left the satisfied group. A linked count of those satisfied twice settles it. A count of 40 supports the report and any lower count contradicts it."
+        ]
+      },
+      {
         "title": "Does the new bus timetable help?",
         "task": "A city compares two bus timetables, A and B. Each period has a complete list of 100 scheduled departures. A departure counts as on time when the bus leaves no more than two minutes late, with cancellations counted as failures. The lists include two route types, central and outer. Times are recorded for all departures except where noted.\n\nFor A, 54 of 60 central departures and 20 of 40 outer departures were on time. For B, 19 of 20 central departures and 44 of 80 outer departures were confirmed on time. Eight of B’s outer departures have unknown outcomes. All other outcomes are known. Compare the timetables at a fixed mix of 50% central and 50% outer.",
         "targets": {
@@ -2815,6 +2882,46 @@
           "The count drops from $9$ to $6$ when the price goes from five to six. Exactly $3$ buyers have value $5$. The next drop identifies $6-4=2$ buyers with value $6$.",
           "The four buyers remaining at $7$ could all value a packet at $7$, or all at $8$. Both possibilities fit every survey count. Any count from zero to four at exactly seven is possible by mixing those values.",
           "Take the smaller count at each price. Sales are $4$, $6$ and $4$ packets. The first price leaves five unfilled requests. The last leaves four excess offers. Of these prices only $6$ clears the market."
+        ]
+      },
+      {
+        "title": "A trade that saves time on both sides",
+        "task": "Per hour, Arun can finish six signs or twelve labels. Bea can finish four signs or four labels. They divide time freely with constant rates. Bea proposes exchanging three signs for five labels from Arun. Does this benefit both in time saved relative to making the imported items themselves? Give all whole numbers of labels that would save time for both on a trade of three signs.",
+        "targets": {
+          "ec1-production": [
+            "ec1-margin",
+            "school-fraction-products"
+          ],
+          "ec1-trade": [
+            "ec1-production"
+          ]
+        },
+        "checks": [
+          "Arun forgoes two labels per sign and Bea one. Bea has comparative advantage in signs even though Arun can make more per hour.",
+          "Bea spends three quarters of an hour on three signs to obtain five labels that would take five quarters of an hour. Arun spends five twelfths of an hour on the labels to receive signs that would take six twelfths.",
+          "For strict gains, exchange more than three and fewer than six labels. The possible whole counts are four and five. At either boundary one party would be indifferent."
+        ]
+      },
+      {
+        "title": "Who still trades after two restrictions?",
+        "task": "Buyers value one item each at 16, 11 and 8 coins. Sellers require at least 3, 7 and 9 coins. Everyone trades at equality. A price ceiling fixes the highest permitted buyer payment at ten. At that price give the number traded and combined gains. Then charge sellers four coins per sale, keep the same buyer payment and assign scarce items to highest values. Count sales, buyer gains, seller gains and fee revenue.",
+        "targets": {
+          "ec1-controls": [
+            "ec1-equilibrium"
+          ],
+          "ec1-surplus": [
+            "ec1-equilibrium",
+            "school-distribute"
+          ],
+          "ec1-tax": [
+            "ec1-surplus",
+            "ec1-controls"
+          ]
+        },
+        "checks": [
+          "At ten two buyers and two sellers participate. Combined gains are $(16+11)-(3+7)=17$.",
+          "With the fee, sellers keep six and only the seller requiring three participates. The buyer valuing the unit at sixteen takes it. Buyer gain is six, seller gain three and fee revenue four.",
+          "Together these give thirteen, four below the original gains. That difference is the forgone trade worth eleven at cost seven. The fee on the surviving sale changed who received value."
         ]
       },
       {

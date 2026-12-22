@@ -108,6 +108,115 @@
     }
   },
   {
+    "id": "measure-resolution",
+    "title": "Recover the values hidden by rounding",
+    "shortTitle": "Display resolution",
+    "objective": "Turn a rounded reading into a range of possible inputs with a stated rule for halfway cases.",
+    "prerequisites": [
+      "measure-scale"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Rounding · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Rounding"
+    },
+    "definitions": [
+      {
+        "term": "Display resolution",
+        "meaning": "Display resolution is the smallest change between adjacent displayed values. A display showing 2.0, 2.2 and 2.4 in order has resolution 0.2 in its units.",
+        "question": "What is the resolution of a regularly spaced numerical display?",
+        "answer": "The difference between adjacent displayed values."
+      },
+      {
+        "term": "Rounding error",
+        "meaning": "Rounding error is the displayed value minus the value before rounding. Here nearest rounding selects the closer display value, with exact ties assigned to the higher one.",
+        "question": "How is signed rounding error calculated?",
+        "answer": "Subtract the unrounded value from the displayed value."
+      }
+    ],
+    "introduction": "Two lengths can share a displayed value. Move either length toward a neighboring display mark until the two possible displays are equally far away.",
+    "explanation": [
+      "The halfway points separate adjacent rounding choices. For positive spacing d and display y, the lower halfway point is $y-d/2$ and the upper one is $y+d/2$. Assigning ties upward includes the lower point and excludes the upper.",
+      "A one-unit change in the display can come from an arbitrarily small change crossing the boundary. Writing an extra zero in a report leaves the original display spacing unchanged.",
+      "This calculation describes rounding only. A device could add two millimetres to every length before rounding. Then the possible input lengths shift by two millimetres even though the spacing remains the same."
+    ],
+    "example": {
+      "prompt": "A timer changes in steps of 0.4 seconds. It rounds to the nearest step and sends ties upward. Which times display as 8.0 seconds?",
+      "steps": [
+        "Each neighboring display lies one full step away.",
+        "Half of 0.4 gives 0.2 on either side of the display.",
+        "The lower tie rounds to 8.0 and the upper tie to 8.4. The resulting range has width 0.4, matching one display step."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the two adjacent displays",
+          "label": "Neighbors",
+          "result": "7.6 and 8.4",
+          "alternative": "7.8 and 8.2"
+        },
+        {
+          "instruction": "Locate the boundaries",
+          "label": "Halfway values",
+          "result": "7.8 and 8.2",
+          "alternative": "7.9 and 8.1"
+        },
+        {
+          "instruction": "Apply the tie rule",
+          "label": "Possible times",
+          "result": "$7.8\\le t<8.2$",
+          "alternative": "$7.8<t\\le8.2$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Adjacent display levels are 1.25 and 1.30. What is the resolution in these units?",
+        "choices": [
+          "0.05",
+          "0.01",
+          "0.025"
+        ],
+        "explanation": "Subtract adjacent displays. Counting decimal places alone would suggest the wrong step."
+      },
+      {
+        "prompt": "A display rounds to the nearest multiple of six with ties upward. What does 15 display as?",
+        "choices": [
+          "18",
+          "12",
+          "15"
+        ],
+        "explanation": "Fifteen lies halfway between twelve and eighteen. The larger value receives the tie."
+      },
+      {
+        "prompt": "A length 5.18 cm is recorded as 5.2 cm. What is the signed rounding error in centimetres?",
+        "choices": [
+          "0.02",
+          "$-0.02$",
+          "0.2"
+        ],
+        "explanation": "Subtract the unrounded length from the displayed length. This reading moved upward."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Nearest rounding changes in steps of 0.1 unit. What is the largest possible absolute rounding error?",
+      "choices": [
+        "0.05",
+        "0.1",
+        "0.01"
+      ],
+      "explanation": "At a halfway point either neighboring choice differs by exactly half the step."
+    },
+    "review": {
+      "prompt": "A timer rounds to the nearest 0.2 s, sending ties upward. Which input displays as 3.4 s?",
+      "choices": [
+        "3.30 s",
+        "3.50 s",
+        "3.29 s"
+      ],
+      "explanation": "The lower halfway point belongs to this display. The upper one rounds to 3.6 s."
+    }
+  },
+  {
     "id": "measure-center",
     "title": "Which value is typical?",
     "objective": "Compare the sample mean with the median when units differ or a reading is extreme.",
@@ -638,6 +747,115 @@
     }
   },
   {
+    "id": "measure-residual",
+    "title": "Test a calibration away from its fitted points",
+    "shortTitle": "Reference checks",
+    "objective": "Calculate a signed residual at an independent reference and distinguish a failed check from a successful two-point fit.",
+    "prerequisites": [
+      "measure-calibrate"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Errors and residuals · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Errors_and_residuals"
+    },
+    "definitions": [
+      {
+        "term": "Calibration residual",
+        "meaning": "A calibration residual is the observed display at a known reference input minus the display predicted by the calibration rule.",
+        "question": "What is a signed calibration residual in display units?",
+        "answer": "Observed display minus predicted display at the same reference input."
+      },
+      {
+        "term": "Check standard",
+        "meaning": "A check standard is a reference item reserved for testing a calibration independently of the items used to fit it.",
+        "question": "What distinguishes a check standard from a fitting reference?",
+        "answer": "Its value is reserved for testing the fitted calibration."
+      }
+    ],
+    "introduction": "A ruler can have correctly placed end marks and misplaced middle marks. Rechecking only the endpoints would miss the problem.",
+    "explanation": [
+      "First calculate a gain and offset from the fitting references. Predict the display at a separate known input. Keep all residuals in display units until the comparison is complete.",
+      "A positive residual means the instrument displayed more than the fitted rule predicts. To express the discrepancy as a signed input change, divide the residual by the nonzero gain.",
+      "A single discrepancy can arise from changing conditions or random error. Repeated departures in the same part of the range call for checks at more points. Two reference readings exactly determine a line, so zero residuals there are expected."
+    ],
+    "example": {
+      "prompt": "A scale shows 3 marks for zero grams and 23 for ten grams. A separate six-gram standard shows 14 marks. Compare its display with the line through the first two readings.",
+      "steps": [
+        "The display changes by twenty marks over ten grams. Its value at zero is three.",
+        "The model gives three plus twice six.",
+        "Fourteen minus fifteen gives negative one. Inverting the model gives 5.5 grams, half a gram below the reference, consistent with gain two."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the gain and offset",
+          "label": "Marks per gram and zero reading",
+          "result": "2 and 3",
+          "alternative": "2.3 and 0"
+        },
+        {
+          "instruction": "Predict the check reading",
+          "label": "Display",
+          "result": "15",
+          "alternative": "12"
+        },
+        {
+          "instruction": "Compute the residual",
+          "label": "Marks",
+          "result": "$-1$",
+          "alternative": "1"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A rule predicts 42 marks. A standard shows 44. What is the signed display residual?",
+        "choices": [
+          "2",
+          "$-2$",
+          "44"
+        ],
+        "explanation": "Take observed minus predicted. A higher observed display gives a positive result."
+      },
+      {
+        "prompt": "Which observation tests a line independently after fitting it through two references?",
+        "choices": [
+          "A new reference measured inside their range",
+          "A recalculation using only the two fitted values",
+          "The stated gain alone"
+        ],
+        "explanation": "An unused reference checks behavior away from the observations that fixed the line."
+      },
+      {
+        "prompt": "The gain is four marks per gram. A residual of negative eight marks corresponds to which signed discrepancy in grams?",
+        "choices": [
+          "$-2$",
+          "$-32$",
+          "2"
+        ],
+        "explanation": "Divide the signed display discrepancy by the number of marks per gram."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Both points used to fit a calibration line lie exactly on it. What follows about the middle of the range?",
+      "choices": [
+        "It still needs testing",
+        "Every middle point must fit",
+        "The offset must vanish"
+      ],
+      "explanation": "Two endpoints fix the line without checking any value between them."
+    },
+    "review": {
+      "prompt": "A line through inputs zero and eight gives displays two and eighteen respectively. At input three a check returns nine. What is the signed residual?",
+      "choices": [
+        "1",
+        "3",
+        "$-1$"
+      ],
+      "explanation": "The gain is two and offset two. The check prediction is eight, one mark below the observed display."
+    }
+  },
+  {
     "id": "measure-combine",
     "title": "When uncertainties cancel",
     "objective": "Estimate uncertainty in a difference after separating shared shifts from independent reading errors.",
@@ -743,6 +961,111 @@
         "16 g"
       ],
       "explanation": "Subtract variances to isolate the missing one. The result is 100 − 36 = 64 g², giving 8 g."
+    }
+  },
+  {
+    "id": "measure-tolerance",
+    "title": "Separate allowed sizes from possible true sizes",
+    "shortTitle": "Acceptance decisions",
+    "objective": "Use a guaranteed error bound to classify a part as acceptable, unacceptable or requiring another check.",
+    "prerequisites": [
+      "measure-combine",
+      "measure-residual",
+      "measure-resolution",
+      "school-inequality"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Engineering tolerance · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Engineering_tolerance"
+    },
+    "definitions": [
+      {
+        "term": "Specification interval",
+        "meaning": "A specification interval is the range of true values permitted by the design. Here both stated endpoints count as allowed.",
+        "question": "What does a specification interval describe?",
+        "answer": "The true values allowed by a design requirement."
+      },
+      {
+        "term": "Guard band",
+        "meaning": "A guard band is the margin left inside a specification boundary to account for a stated measurement error bound.",
+        "question": "Why leave a guard band at a specification boundary?",
+        "answer": "To keep the possible true values inside the allowed range."
+      }
+    ],
+    "introduction": "Draw the permitted lengths on a ruler. Then place a shorter strip covering the values consistent with a reading. The entire strip matters near either edge.",
+    "explanation": [
+      "If corrected reading y differs from the true value by at most d, the possible true values run from $y-d$ through $y+d$. A guaranteed bound means every error is covered under the stated assumptions. A length within the permitted range complies with the design. Outside that range it fails the requirement.",
+      "Accept with certainty only if the possible range fits completely inside the specification. Reject with certainty only if the two ranges do not meet. Otherwise seek a better measurement. Touching an allowed boundary leaves at least one permissible value.",
+      "A standard uncertainty describes spread. It does not generally cap all errors. This decision rule requires an explicit bound. With nearest rounding as the only error, a half-step supplies a conservative bound including both ends."
+    ],
+    "example": {
+      "prompt": "Allowed lengths run from 49 through 51 mm. The corrected display is 50.8 mm with guaranteed absolute error at most 0.3 mm. Decide whether to accept, reject or recheck.",
+      "steps": [
+        "Both signs of error are possible.",
+        "Length 51.1 would fail, while 50.5 would pass. The display is just 0.2 below the upper boundary, less than the required margin."
+      ],
+      "trace": [
+        {
+          "instruction": "Calculate the range",
+          "label": "Possible lengths in mm",
+          "result": "50.5 through 51.1",
+          "alternative": "50.5 through 50.8"
+        },
+        {
+          "instruction": "Test the two boundaries",
+          "label": "Decision",
+          "result": "Recheck",
+          "alternative": "Reject"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "The specification is 9 through 11 mm inclusive. Which reading guarantees acceptance with absolute error at most 0.4 mm?",
+        "choices": [
+          "10.6 mm",
+          "10.7 mm",
+          "9.3 mm"
+        ],
+        "explanation": "Only the range 10.2 through 11.0 lies wholly within the specification."
+      },
+      {
+        "prompt": "Allowed values are 20 through 24 inclusive. Which reading guarantees rejection if absolute error is at most one?",
+        "choices": [
+          "18",
+          "19",
+          "25"
+        ],
+        "explanation": "The largest possible value for reading 18 is nineteen. Each other range touches an allowed endpoint."
+      },
+      {
+        "prompt": "A report lists only a standard uncertainty of 0.2 mm. What else is needed for a decision requiring certain compliance?",
+        "choices": [
+          "A guaranteed error bound",
+          "One extra displayed digit",
+          "The sample mean alone"
+        ],
+        "explanation": "Spread alone does not establish a maximum possible error."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A possible range has both permitted and forbidden values. Which conclusion follows under a certainty requirement?",
+      "choices": [
+        "Recheck",
+        "Accept",
+        "Reject"
+      ],
+      "explanation": "Either true outcome is consistent with the measurement."
+    },
+    "review": {
+      "prompt": "The allowed range is four through seven inclusive and the guaranteed absolute error is 0.5. How wide is the interval of readings guaranteeing acceptance?",
+      "choices": [
+        "2",
+        "2.5",
+        "3"
+      ],
+      "explanation": "The lowest safe reading is 4.5 and the highest 6.5. Both ends require a margin."
     }
   }
 ]

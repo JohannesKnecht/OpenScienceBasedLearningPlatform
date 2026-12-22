@@ -27,18 +27,26 @@ describe('open course contents', () => {
     const before = JSON.stringify(workspace.progress.progressState)
     expect(curriculum.courses).toHaveLength(27)
     expect(curriculum.degreeModules!.length).toBeGreaterThanOrEqual(357)
-    for (const id of [
-      'civil-engineering',
-      'materials-science',
-      'data-science',
-      'economics',
-      'psychology',
-    ]) {
+    // Protect the published material while allowing new lessons in each subject.
+    // The full set of lesson IDs is compared with the manifest below.
+    for (const [id, lessons, cards, challenges] of [
+      ['civil-engineering', 6, 3, 3],
+      ['materials-science', 6, 3, 3],
+      ['psychology', 6, 3, 3],
+      ['data-science', 10, 3, 5],
+      ['economics', 10, 3, 5],
+      ['measurement', 10, 2, 5],
+      ['calculus', 30, 2, 13],
+      ['discrete', 33, 3, 11],
+    ] as const) {
       const topics = courseContents(workspace, id)
-      expect(topics).toHaveLength(6)
+      expect(topics.length).toBeGreaterThanOrEqual(lessons)
       expect(topics[0]!.lesson.prerequisiteSkillIds.length).toBeGreaterThan(0)
-      expect(topics.every((row) => row.cards.length >= 3 && row.questions.length === 6)).toBe(true)
-      expect(workspace.catalog.getCourse(id)!.challenges).toHaveLength(3)
+      for (const row of topics) {
+        expect(row.cards.length).toBeGreaterThanOrEqual(cards)
+        expect(row.questions).toHaveLength(6)
+      }
+      expect(workspace.catalog.getCourse(id)!.challenges!.length).toBeGreaterThanOrEqual(challenges)
     }
     const school = courseContents(workspace, 'school-math')
     expect(school).toHaveLength(40)

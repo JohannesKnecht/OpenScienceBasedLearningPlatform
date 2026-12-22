@@ -82,6 +82,44 @@
       ]
     },
     {
+      "title": "A faulty insulation estimate",
+      "targets": [
+        "conduction",
+        "series",
+        "bridge",
+        "balance"
+      ],
+      "task": "One wall path has layers of 0.2 and 0.3 K/W. A bridge of 2 K/W spans the same boundaries. A heater supplies 120 W to the inner face and 20 W goes elsewhere by radiation. For a fixed 10 °C outer face find the inner temperature. What error follows from ignoring the bridge?",
+      "checks": [
+        "Together the two paths conduct $1/0.5+1/2=2.5$ W/K. They receive 100 W, so the inner face is 40 K above the outer face at 50 °C.",
+        "Ignoring the bridge would predict 60 °C, ten degrees too high."
+      ]
+    },
+    {
+      "title": "Choosing a cooling model",
+      "targets": [
+        "uniform",
+        "cooldown"
+      ],
+      "task": "A body has characteristic length 0.02 m, conductivity 8 W/(m K), area 0.1 m² and capacity 600 J/K. Compare convection coefficients of 20 and 80 W/(m² K). Which passes the strict Biot screen below 0.1? Estimate its time constant.",
+      "checks": [
+        "The Biot numbers are 0.05 and 0.2. Only the slower transfer passes.",
+        "The accepted model has conductance 2 W/K and time constant 300 s. Applying a simple fourfold time reduction at the higher coefficient would need further checks."
+      ]
+    },
+    {
+      "title": "A temperature crossing",
+      "targets": [
+        "approach",
+        "effectiveness"
+      ],
+      "task": "An insulated exchanger has constant equal capacity rates of 2 kW/K. Inlet temperatures are 100 and 20 °C. It transfers 120 kW. Identify possible flow direction from the outlet temperatures under passive exchange.",
+      "checks": [
+        "Both streams change by 60 K. The hot exit is 40 °C and the cold exit is 80 °C, giving effectiveness 0.75.",
+        "Parallel operation would require crossed temperatures. Counterflow gives positive differences of 20 K at each end."
+      ]
+    },
+    {
       "title": "Recovering heat from a test cell",
       "targets": [
         "film",
@@ -557,6 +595,175 @@
         {
           "prompt": "For a positive length $L$ in metres derive the torque magnitude at each limit under the stated axial stress. Find the largest length allowing $480$ N m. Which limit takes over for very short tubes?",
           "solution": "Twist gives $|T|\\le0.020GJ/L=600/L$ N m. First yield occurs at shear $\\sqrt{(120^2-90^2)/3}=\\sqrt{2100}$ MPa, or torque $16\\sqrt{2100}\\approx733.2$ N m from $J/r$. Respect the smaller bound. The $480$ N m demand is below first yield and requires $L\\le600/480=1.25$ m. At $1.25$ m the twist is exactly $0.020$. As length shrinks, the fixed yield threshold governs."
+        }
+      ]
+    }
+  ],
+  "me-fluids": [
+    {
+      "title": "Reading a layered tank",
+      "targets": [
+        "hydrostatic",
+        "layers",
+        "centre"
+      ],
+      "task": "An open tank holds 1 m of oil above water. Weight densities are 8 and 10 kN/m³. A vertical rectangular window extends downward from their interface by 3 m and is 2 m wide. Air acts behind it. Find net force and moment about its top.",
+      "checks": [
+        "Oil supplies a uniform 8 kPa over 6 m², giving 48 kN. Water adds a triangle rising to 30 kPa for another 90 kN. Total is 138 kN.",
+        "Uniform force acts 1.5 m down and triangular force 2 m down. Moment is $48(1.5)+90(2)=252$ kN m. Using the window midpoint for all pressure would underestimate it."
+      ]
+    },
+    {
+      "title": "Testing a tube change",
+      "targets": [
+        "pipe-resistance",
+        "split",
+        "pump"
+      ],
+      "task": "A pump supplies 20 kPa to two identical horizontal tubes in parallel. Each carries 2 litres per second. Replace one with a tube twice as long and twice the radius. Keep pressure fixed and assume the same fully developed Newtonian laminar model. How does fluid power change? Name a condition to recheck.",
+      "checks": [
+        "The replacement flow factor is $2^4/2=8$. Together they carry 18 litres per second instead of four.",
+        "At fixed pressure fluid power rises by $18/4=4.5$. The increased mean speed and radius raise Reynolds number, so verify that flow remains laminar."
+      ]
+    },
+    {
+      "title": "Reconciling a nozzle support",
+      "targets": [
+        "continuity",
+        "bernoulli",
+        "momentum",
+        "thrust"
+      ],
+      "task": "A horizontal straight nozzle discharges steadily to air towards the right. Water has density 1000 kg/m³. Areas are 0.02 m² at entry and 0.01 m² at exit. Inlet speed is 2 m/s. Use uniform section velocities and gauge pressure.",
+      "parts": [
+        {
+          "prompt": "Find mass rate and outlet speed.",
+          "solution": "Volume flow is 0.04 m³/s, giving 40 kg/s and outlet speed 4 m/s."
+        },
+        {
+          "prompt": "Derive inlet pressure for negligible losses.",
+          "solution": "With no machine, kinetic gain requires $1000(16-4)/2=6000$ Pa above ambient."
+        },
+        {
+          "prompt": "A student calls the momentum change the force on the nozzle. Test the claim.",
+          "solution": "Net fluid force is $40(4-2)=80$ N right. Inlet pressure supplies 120 N right. Wall force on fluid is 40 N left, so the nozzle feels 40 N right."
+        },
+        {
+          "prompt": "How would an extra pressure loss of 2 kPa change the force at the same flow?",
+          "solution": "Inlet pressure rises by 2000 Pa, adding 40 N of pressure thrust. Momentum change stays fixed. The force on the nozzle becomes 80 N right."
+        }
+      ]
+    }
+  ],
+  "me-manufacturing": [
+    {
+      "title": "A changing blank",
+      "targets": [
+        "casting",
+        "shrink",
+        "forming"
+      ],
+      "task": "A casting with modulus 2 cm freezes in 16 min. A second has modulus 1.5 cm under the same conditions with exponent two. Its length before cooling is 250 mm and linear contraction is 2%. A later forming pass reduces area to 70% at fixed volume. Find freezing time and final length.",
+      "checks": [
+        "Time scales as squared modulus, giving $16(1.5/2)^2=9$ minutes.",
+        "After contraction the length is 245 mm. Dividing by 0.70 gives 350 mm after forming."
+      ]
+    },
+    {
+      "title": "Is the measurement close enough?",
+      "targets": [
+        "offset",
+        "correction",
+        "fit"
+      ],
+      "task": "A constant indication error of +0.04 mm affects a shaft reading of 20.02 mm. A separate unknown tilt up to 0.2 milliradians acts at a 30 mm offset. Determine the largest plausible shaft diameter under the first-order model and check minimum clearance in a 20.00 mm opening.",
+      "checks": [
+        "Correct the reading to 19.98 mm. Tilt can add up to 0.006 mm. The upper size is 19.986 mm.",
+        "Subtract from 20.00 to obtain minimum positive clearance 0.014 mm under these assumptions."
+      ]
+    },
+    {
+      "title": "Diagnosing lost output",
+      "targets": [
+        "turning",
+        "removal",
+        "cycle",
+        "capability"
+      ],
+      "task": "A machine reduces diameter from 24 to 20 mm over 120 mm length per part. It uses 500 turns per minute at 0.12 mm per turn, then one minute of handling. Setup takes 15 minutes in a 105 minute run.",
+      "parts": [
+        {
+          "prompt": "How long is one complete cycle?",
+          "solution": "Axial speed is 60 mm/min. Two minutes of cutting plus one for handling gives three minutes."
+        },
+        {
+          "prompt": "What volume is removed per part?",
+          "solution": "The removed area is $44\\pi$ mm². Multiply by 120 to get $5280\\pi$ mm³."
+        },
+        {
+          "prompt": "A schedule promises 35 parts. What invalidates it?",
+          "solution": "Only 90 minutes remain after setup, enough for 30 cycles. The schedule overlooks setup."
+        },
+        {
+          "prompt": "Would faster feed alone guarantee acceptable output with limits 19.9 and 20.1 mm, mean 20.06 mm and standard deviation 0.02 mm?",
+          "solution": "The present nearer gap is 0.04 mm, giving index $0.04/0.06=2/3$. A speed change gives no evidence that the new output distribution meets the limits."
+        }
+      ]
+    }
+  ],
+  "me-machines": [
+    {
+      "title": "An intermediate shaft",
+      "targets": [
+        "pulley",
+        "gears",
+        "compound",
+        "efficiency"
+      ],
+      "task": "A belt reduces 1200 turns per minute using driver and driven diameters 100 and 200 mm. Two external gear stages follow with driver and follower tooth counts 15 and 45, then 20 and 40. The second driver shares the first follower's shaft. Find speed and torque delivered from 10 N m input at 80% overall efficiency.",
+      "checks": [
+        "Speed after the belt is 600. Gear reductions give 200 then 100 turns per minute.",
+        "The ratio of input to output speed is 12, giving output torque $10(12)(0.8)=96$ N m. Losses reduce torque below the ideal value."
+      ]
+    },
+    {
+      "title": "A screw and a clamped stack",
+      "targets": [
+        "screw",
+        "thread",
+        "joint"
+      ],
+      "task": "A screw with two starts at pitch 3 mm delivers 36 J of useful work per turn against a steady load. Apply a separating force equal to that load to a joint with 5 kN preload and bolt share 0.2. Does contact persist?",
+      "checks": [
+        "Lead is 6 mm, giving force $36/0.006=6000$ N.",
+        "Compression lost is $0.8(6)=4.8$ kN. The remaining 0.2 kN is positive, so the contact assumption holds."
+      ]
+    },
+    {
+      "title": "A belt and its bearing",
+      "targets": [
+        "belt-drive",
+        "reactions",
+        "bearing",
+        "duty"
+      ],
+      "task": "A pulley sits midway between two bearings. Parallel belt tensions of 500 and 300 N both pull down. Belt speed is 5 m/s. Ignore shaft weight and use each radial reaction as its bearing's equivalent load.",
+      "parts": [
+        {
+          "prompt": "Find transmitted power.",
+          "solution": "The tension difference is 200 N, giving 1000 W at the belt speed."
+        },
+        {
+          "prompt": "Calculate the bearing reactions.",
+          "solution": "Total pull is 800 N. Symmetry gives 400 N at each support."
+        },
+        {
+          "prompt": "Test a life estimate using the tension difference as the total transverse load. Both ball bearings have a rating of 1600 N.",
+          "solution": "Actual life is $(1600/400)^3=64$ million turns. The difference method gives only 100 N at each bearing and inflates life by a factor of 64."
+        },
+        {
+          "prompt": "A repeated cycle now contains 8 million turns at the original load and 1 million at twice that bearing load. Find predicted cycles by linear damage.",
+          "solution": "The second rating life is 8 million turns. Each block consumes one eighth of life, giving four cycles in total."
         }
       ]
     }

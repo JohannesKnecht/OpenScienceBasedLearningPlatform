@@ -1050,6 +1050,43 @@
         }
       },
       {
+        "id": "select",
+        "title": "Choosing between two data inputs",
+        "source": "https://en.wikipedia.org/wiki/Multiplexer",
+        "lesson": "The expression $\\bar S A+SB$ implements that choice. With S fixed, one product is disabled and the other passes its data input unchanged.",
+        "cards": [
+          [
+            "What does a multiplexer do with its data inputs?",
+            "It routes the selected input to one output."
+          ],
+          [
+            "What does the select bit determine in a two-input multiplexer?",
+            "Which one of the two inputs reaches the output."
+          ]
+        ],
+        "task": "A selector chooses X at S equal to zero and the complement of X at one. Give the four output bits for SX in the order 00, 01, 10, 11.",
+        "answers": [
+          "0110"
+        ],
+        "solution": "At zero pass 0 then 1. At one invert 0 then 1.",
+        "tutorial": {
+          "primer": "A multiplexer, also called a selector, routes one of several inputs to a single output. For two inputs A and B, a select bit S chooses A at zero and B at one.",
+          "insight": "To implement a desired truth table, first fix S at zero and express those rows as a function of the remaining inputs. Repeat at one to obtain the second data input.",
+          "prompt": "For inputs S and X, build an output that is high exactly when the bits differ. What should the two data inputs be?",
+          "steps": [
+            [
+              "Set S to zero. The answer must be X.",
+              "Only X equal to one differs from zero."
+            ],
+            [
+              "Set S to one. The second input must be $\\bar X$.",
+              "The unequal case now requires X equal to zero."
+            ]
+          ],
+          "check": "Both equal-input rows produce zero. Each unequal row selects a high input."
+        }
+      },
+      {
         "id": "arithmetic",
         "title": "Binary addition and signed overflow",
         "source": "https://en.wikipedia.org/wiki/Two%27s_complement",
@@ -1088,6 +1125,47 @@
             ]
           ],
           "check": "Widen the second pair to $00110$ and $00011$. Their sum $01001$ represents $9$, exactly $16$ above the wrapped reading. This difference is one full four-bit range."
+        }
+      },
+      {
+        "id": "checkbit",
+        "title": "What parity can detect",
+        "source": "https://en.wikipedia.org/wiki/Parity_bit",
+        "lesson": "Each flip changes the count of ones by one in either direction. An odd number of flips reverses parity. Any even number preserves it.",
+        "cards": [
+          [
+            "What purpose does an appended parity bit serve?",
+            "It sets the parity of the complete transmitted word."
+          ],
+          [
+            "Which bit changes always escape a single even parity check on a valid word?",
+            "Any even number of flips."
+          ],
+          [
+            "What is the effect of one bit flip on the count of ones?",
+            "The count changes by one."
+          ]
+        ],
+        "task": "A sender appends a bit for even parity. Six data bits 100101 arrive intact but the added bit flips. Enter the complete received seven-bit string with the check bit last.",
+        "answers": [
+          "1001010"
+        ],
+        "solution": "Three data ones require a transmitted one. Its reversal gives a received zero.",
+        "tutorial": {
+          "primer": "A parity bit is an extra bit chosen to control the number of ones in a transmitted word. With even parity that total including the extra bit must be even. A bit flip swaps zero and one.",
+          "insight": "A failed check identifies corruption but gives no position. A passing check cannot distinguish an intact word from one with two altered bits.",
+          "prompt": "Protect 10111 with even parity at the right. Then flip the second bit from the left and the parity bit. Does a check catch this?",
+          "steps": [
+            [
+              "Append zero to obtain 101110.",
+              "Four ones already meet the even total."
+            ],
+            [
+              "Receive 111111, which passes.",
+              "Both altered bits add one, leaving an even count."
+            ]
+          ],
+          "check": "Either change by itself would make five ones and fail the check."
         }
       },
       {
@@ -1132,6 +1210,84 @@
         }
       },
       {
+        "id": "arrival",
+        "title": "Timing with a shifted receiving clock",
+        "source": "https://en.wikipedia.org/wiki/Clock_skew",
+        "lesson": "Measured from launch, the next sampling instant is $T+s$ and the present one is s. Let the earliest and latest new arrivals be e and l. Require $l+t_{setup}\\le T+s$ and $e\\ge s+t_{hold}$.",
+        "cards": [
+          [
+            "What does positive timing slack indicate?",
+            "Time remains before the stated constraint is violated."
+          ],
+          [
+            "Which simultaneous-edge constraint tightens as the receiving clock arrives later?",
+            "Hold."
+          ]
+        ],
+        "task": "Receiving edges arrive 0.4 ns earlier than launch edges. Latest arrival is 5.2 ns after launch and setup is 0.9 ns. Hold passes. Enter minimum period in ns.",
+        "answers": [
+          "6.5"
+        ],
+        "solution": "The next edge comes at period minus 0.4. This must reach at least 6.1 ns.",
+        "tutorial": {
+          "primer": "Take skew s as receiving edge time minus launch edge time. Positive skew gives the receiver extra time before its next edge. Its present edge also moves later.",
+          "insight": "Timing slack is the time left before a constraint fails. Setup slack grows with positive skew while hold slack shrinks by the same amount.",
+          "prompt": "At period 7 ns arrivals range from 1.1 to 6.7 ns. Setup is 0.8 ns and hold 0.3 ns. Which skew range passes both?",
+          "steps": [
+            [
+              "Setup needs $s\\ge6.7+0.8-7=0.5$ ns.",
+              "The data must settle before the receiving edge."
+            ],
+            [
+              "Hold needs $s\\le1.1-0.3=0.8$ ns.",
+              "New data must stay away until after the present edge."
+            ]
+          ],
+          "check": "At 0.6 ns of skew, setup and hold have positive slack of 0.1 and 0.2 ns respectively."
+        }
+      },
+      {
+        "id": "pipeline",
+        "title": "Overlapping work across clock cycles",
+        "source": "https://en.wikipedia.org/wiki/Instruction_pipelining",
+        "lesson": "At zero skew, the longest stage logic delay plus register overhead sets the minimum period if hold passes. Overhead here means launch delay plus setup. With s stages each taking one period T, latency is sT.",
+        "cards": [
+          [
+            "How are successive logic stages separated in a synchronous pipeline?",
+            "By registers."
+          ],
+          [
+            "Which interval is a computation's latency?",
+            "From accepting an input to producing its result."
+          ],
+          [
+            "What does throughput count in a full pipeline?",
+            "Completed results per unit time."
+          ]
+        ],
+        "task": "At zero skew a two-stage pipeline has logic delays 4 and 7 ns, each with 1 ns additional register overhead. Hold passes. At minimum period what is the latency of one result in ns?",
+        "answers": [
+          "16"
+        ],
+        "solution": "Both stages run at the common period of 8 ns. One input takes two cycles.",
+        "tutorial": {
+          "primer": "A pipeline divides a computation into stages separated by registers. Each stage works on a different input during a cycle. Latency is elapsed time from accepting one input to producing its result. Throughput counts completed results per second.",
+          "insight": "For independent inputs accepted every cycle, the first answer emerges after s cycles. Each further answer needs just one more cycle while the pipeline stays full.",
+          "prompt": "Three stages take 3, 5 and 2 ns of logic plus 1 ns of register overhead per stage. At zero skew with hold satisfied, how soon can eight independent results emerge?",
+          "steps": [
+            [
+              "Use a 6 ns period.",
+              "The stage with 5 ns of logic controls."
+            ],
+            [
+              "Count $3+7=10$ periods, or 60 ns.",
+              "The first result fills three cycles and seven more follow."
+            ]
+          ],
+          "check": "The first result arrives at 18 ns. Seven further gaps of 6 ns reach 60 ns."
+        }
+      },
+      {
         "id": "states",
         "title": "Finite state machines and overlap",
         "source": "https://en.wikipedia.org/wiki/Finite-state_machine",
@@ -1171,6 +1327,51 @@
           ],
           "check": "List the five consecutive triples directly. They are $001,010,101,010,100$. Only the second and fourth triples match, ending at positions four and six."
         }
+      },
+      {
+        "id": "counter",
+        "title": "Recovering from unused count patterns",
+        "source": "https://en.wikipedia.org/wiki/Ring_counter",
+        "lesson": "In a one-hot code exactly one bit is high. A ring of n bits in this code visits n states. Rotation preserves the number of high bits, so an invalid pattern cannot recover by rotation alone.",
+        "cards": [
+          [
+            "What does each active counting edge do in a free-running counter?",
+            "It advances to the next state of a fixed sequence."
+          ],
+          [
+            "What happens to the departing bit in a ring counter?",
+            "It re-enters at the opposite end."
+          ],
+          [
+            "How many bits are high in a valid one-hot code?",
+            "Exactly one."
+          ],
+          [
+            "What does a synchronous reset load on its active clock edge?",
+            "A designated starting state."
+          ]
+        ],
+        "task": "A five-bit ring rotates left one place per clock, wrapping the leftmost bit to the right. It starts at 00100. Enter its pattern after seven edges.",
+        "answers": [
+          "10000"
+        ],
+        "solution": "Five edges return to the start, then two left rotations move the one to the first position.",
+        "tutorial": {
+          "primer": "A counter is a state machine that advances through a fixed sequence on successive clock edges. A ring counter rotates a bit pattern, moving the bit leaving one end back to the other.",
+          "insight": "A reset loads a designated state. A recovery rule can load a valid starting pattern on the next edge whenever the current count of ones differs from one.",
+          "prompt": "A four-bit ring rotates left each edge and starts at 0100. Trace two steps, then consider loss of its single one.",
+          "steps": [
+            [
+              "The next two states are 1000 and 0001.",
+              "The leftmost bit re-enters on the right."
+            ],
+            [
+              "Losing the one gives 0000, which stays fixed.",
+              "Every bit available to rotate is zero."
+            ]
+          ],
+          "check": "Over every valid four-step tour the one visits all four positions before returning."
+        }
       }
     ]
   },
@@ -1182,7 +1383,7 @@
         "id": "superposition",
         "title": "Testing a system model",
         "source": "https://en.wikipedia.org/wiki/Linear_time-invariant_system",
-        "lesson": "Linearity requires $T(ax+by)=aT(x)+bT(y)$ for arbitrary signals and scalars. Time invariance means shifting the input shifts the output equally. Test separately. For $y[n]=nx[n]$, doubling the input doubles the output and sums pass through. Yet a unit pulse at index two gives amplitude two while a pulse at index three gives amplitude three. The observation clock enters the gain. A fixed offset instead breaks linearity immediately because zero input gives nonzero output.",
+        "lesson": "Linearity requires $T(ax+by)=aT(x)+bT(y)$ for arbitrary signals and scalars. Time invariance means shifting the input shifts the output equally. Test separately. For $y[n]=nx[n]$, doubling the input doubles the output and sums pass through. Yet a unit pulse at index two gives amplitude two while a pulse at index three gives amplitude three. The observation clock enters the gain. A fixed offset instead breaks linearity immediately because zero input gives nonzero output. Additivity means that applying the system to a sum gives the sum of the individual outputs. Compatibility with scalar multiplication means a common scale factor passes through unchanged.",
         "cards": [
           [
             "What algebraic identity expresses superposition for a signal operator $T$?",
@@ -1191,6 +1392,22 @@
           [
             "What output must a linear signal operator give for an identically zero input?",
             "An identically zero signal."
+          ],
+          [
+            "Which two operations must commute with a linear signal system?",
+            "Adding signals and scaling them by constants."
+          ],
+          [
+            "What is the amplitude of an isolated positive pulse on a zero baseline?",
+            "Its height above zero."
+          ],
+          [
+            "What does time invariance require of a system when the entire input is delayed?",
+            "The output must undergo exactly the same delay."
+          ],
+          [
+            "Which two properties together define linearity of a system?",
+            "Additivity and compatibility with scalar multiplication."
           ]
         ],
         "task": "For $T(x)[n]=x[n-2]^2$, a pulse of amplitude $3$ reaches the output after two samples. Enter $T(2x)-2T(x)$ at that output peak as a number.",
@@ -1199,7 +1416,7 @@
         ],
         "solution": "Squaring the doubled pulse gives $36$, while doubling the original output gives $18$. The difference $18$ disproves linearity despite a fixed delay.",
         "tutorial": {
-          "primer": "A signal records a value as time passes. A sample is one recorded value. Write $x[n]$ for the sample at integer index $n$. A system $T$ turns the input sequence $x$ into an output $T(x)$. A scalar is one number used to scale every sample. For a delay of $d$ samples, the value arriving now is the earlier value $x[n-d]$. A unit pulse is 1 at one chosen index and 0 elsewhere.",
+          "primer": "A signal records a value as time passes. A sample is one recorded value. Write $x[n]$ for the sample at integer index $n$. A system $T$ turns the input sequence $x$ into an output $T(x)$. A scalar is one number used to scale every sample. For a delay of $d$ samples, the value arriving now is the earlier value $x[n-d]$. A unit pulse is 1 at one chosen index and 0 elsewhere. For an isolated positive pulse, amplitude is the height above zero. Superposition means that adding scaled inputs produces the same combination of their individual outputs.",
           "insight": "Try two experiments on paper. First mix inputs before the system and compare with mixing the outputs afterwards. Then slide the whole input along the clock and see whether the output just slides with it. One failed comparison disproves a property. A proof must work for every allowed signal and shift. Testing zero alone can expose a fixed offset but cannot establish linearity.",
           "prompt": "A sensor reports the change between two readings, $T(x)[n]=x[n]-x[n-1]$. A programmer replaces the previous reading by a fixed reference taken at index zero, giving $R(x)[n]=x[n]-x[0]$. Which properties survive? Assume sequences are defined at all integer indices.",
           "steps": [
@@ -1224,6 +1441,92 @@
         }
       },
       {
+        "id": "delays",
+        "title": "Which samples are needed now",
+        "source": "https://en.wikipedia.org/wiki/Causal_system",
+        "lesson": "For a sum of shifted inputs, combine terms with identical indices before testing. Any surviving future sample rules out computing the output from past and present inputs alone.",
+        "cards": [
+          [
+            "Which input values may a memoryless system use at the requested instant?",
+            "Only the input value at that instant."
+          ],
+          [
+            "Which input times are available to a causal system?",
+            "The present and the past."
+          ],
+          [
+            "What input index appears at index n after an advance of k samples?",
+            "$n+k$."
+          ],
+          [
+            "What does latency measure for a buffered signal output?",
+            "The wait from the labelled time until that output becomes available."
+          ]
+        ],
+        "task": "A recorder computes $x[n-4]-x[n+3]+2x[n]$. Samples arrive in index order one per tick. How many ticks after index n must it wait at minimum to guarantee the result?",
+        "answers": [
+          "3"
+        ],
+        "solution": "The future sample at n plus three has a nonzero coefficient. Earlier data cannot determine it.",
+        "tutorial": {
+          "primer": "Count one sample interval as one clock tick. A memoryless system uses only the input at the requested instant. A causal system may also use its past but needs no future value. An advance by k positive samples means reading $x[n+k]$ at index n.",
+          "insight": "An implementation may wait for a future input to arrive. This adds latency, the delay between the labelled output time and its availability.",
+          "prompt": "How much waiting is required for $x[n+2]-x[n+2]+4x[n-3]$ if past samples are stored?",
+          "steps": [
+            [
+              "Cancel the two terms at $n+2$.",
+              "Their coefficients sum to zero for every possible input."
+            ],
+            [
+              "Only $4x[n-3]$ remains, so no waiting is required.",
+              "The needed index occurred three samples earlier."
+            ]
+          ],
+          "check": "Two inputs agreeing up to now but differing tomorrow still produce the same current output."
+        }
+      },
+      {
+        "id": "convolution",
+        "title": "Building a discrete response one pulse at a time",
+        "source": "https://en.wikipedia.org/wiki/Convolution",
+        "lesson": "A pulse of height a at index k contributes $a h[n-k]$ at n. Adding these contributions gives the convolution $y[n]=\\sum_k x[k]h[n-k]$. List only terms for which both factors can be nonzero.",
+        "cards": [
+          [
+            "Where is the only one in a discrete unit impulse?",
+            "At index zero."
+          ],
+          [
+            "Which test input produces the discrete impulse response from rest?",
+            "A unit impulse."
+          ],
+          [
+            "Which index pairs contribute to a discrete convolution at n?",
+            "Input and response indices whose sum is n."
+          ]
+        ],
+        "task": "For discrete convolution, x is $[3,-1,2]$ starting at −1 and h is $[4,5]$ starting at 1. Both vanish elsewhere. Enter output at index 1.",
+        "answers": [
+          "11"
+        ],
+        "solution": "Pair indices −1 and 2, then 0 and 1. The products 15 and −4 give 11.",
+        "tutorial": {
+          "primer": "A discrete unit impulse is a pulse of height one at index zero. For a linear time-invariant system starting from rest, call its output h the impulse response. Starting from rest excludes a contribution from previously stored values.",
+          "insight": "The earliest nonzero output index is the sum of the earliest nonzero input and response indices for finite nonempty records. Only one product reaches that index.",
+          "prompt": "Take $x=[2,3]$ starting at 1 and $h=[4,-2,1]$ starting at 0, both zero elsewhere. Find the output at index 2.",
+          "steps": [
+            [
+              "Use input at 1 with response at 1, giving $2(-2)=-4$.",
+              "The indices of a contributing pair sum to 2."
+            ],
+            [
+              "Add input at 2 times response at 0 to obtain $-4+12=8$.",
+              "The input has no further nonzero samples."
+            ]
+          ],
+          "check": "The complete response is $[8,8,-4,3]$ starting at 1. Its sum 15 equals the product of the two record sums."
+        }
+      },
+      {
         "id": "continuous",
         "title": "Impulse response as an integral",
         "source": "https://en.wikipedia.org/wiki/Impulse_response",
@@ -1236,6 +1539,10 @@
           [
             "What does the delay variable in a causal convolution integral measure?",
             "How far back the contributing input occurred."
+          ],
+          [
+            "What change defines a unit step applied at time zero?",
+            "A jump from zero to one followed by a constant one."
           ]
         ],
         "task": "A causal averaging system weights each of the past $4\\,\\mathrm{s}$ uniformly at $0.25$ per second. Its input jumps from zero to $12\\,\\mathrm{V}$ at zero. Enter the output voltage in volts at $1.5\\,\\mathrm{s}$.",
@@ -1270,6 +1577,198 @@
         }
       },
       {
+        "id": "bounded",
+        "title": "A guaranteed limit on a filter output",
+        "source": "https://en.wikipedia.org/wiki/BIBO_stability",
+        "lesson": "For a finite impulse response and $|x[n]|\\le M$, each product is bounded in magnitude by M times the absolute response coefficient. Thus $|y[n]|\\le M\\sum_k |h[k]|$.",
+        "cards": [
+          [
+            "What condition makes a sequence bounded?",
+            "A single finite number limits the magnitude of all its samples."
+          ],
+          [
+            "What must a bounded-input bounded-output stable system guarantee from rest?",
+            "Every bounded input produces a bounded output."
+          ],
+          [
+            "What is a bounded signal?",
+            "One finite number bounds the absolute value of every sample."
+          ]
+        ],
+        "task": "An initially resting filter has response coefficients $-2,1,4$ at indices 0 through 2 and zero elsewhere. Any input sample can lie from −3 to 3. Enter the greatest attainable positive output.",
+        "answers": [
+          "21"
+        ],
+        "solution": "Use −3 with −2 and 3 with both positive coefficients to get $6+3+12$.",
+        "tutorial": {
+          "primer": "A bounded signal has a finite ceiling on its absolute value at all indices. Bounded-input bounded-output stability means every bounded input yields a bounded output from rest.",
+          "insight": "This bound is attainable at one chosen instant by selecting input signs to match the corresponding coefficient signs. A constant test input may hide a large response through cancellation.",
+          "prompt": "A filter has response $[1,-3,2]$ starting at zero. Inputs have magnitude at most 2. Compare a constant input with the largest output possible.",
+          "steps": [
+            [
+              "For constant 2 over all three used indices, output is $2(1-3+2)=0$.",
+              "The coefficients sum to zero."
+            ],
+            [
+              "Choose present and two previous values $2,-2,2$ for output 12.",
+              "Each term now has the same sign."
+            ]
+          ],
+          "check": "The absolute coefficient sum is six, so the magnitude cannot exceed twelve."
+        }
+      },
+      {
+        "id": "echo",
+        "title": "Stability of an endlessly repeated echo",
+        "source": "https://en.wikipedia.org/wiki/Geometric_series",
+        "lesson": "When $|a|<1$, the absolute weights form a geometric series with sum $1/(1-|a|)$. Every partial sum lies below or at this limit, so the bounded input argument works for an endless response.",
+        "cards": [
+          [
+            "What earlier information does a signal recurrence reuse?",
+            "Previously calculated outputs."
+          ],
+          [
+            "How does one term of a geometric series generate the next?",
+            "Multiply by the same ratio."
+          ]
+        ],
+        "task": "With $y[n]=x[n]+0.75y[n-1]$ from rest, apply a unit impulse at zero. What fraction of the full response sum remains from index 2 onward, including index 2? Give a decimal.",
+        "answers": [
+          "0.5625"
+        ],
+        "solution": "The tail is a copy of the complete geometric sum scaled by $0.75^2$.",
+        "tutorial": {
+          "primer": "A recurrence computes a new output from earlier outputs. For $y[n]=x[n]+a y[n-1]$ starting from rest, a unit impulse leaves an echo of height $a^k$ after k ticks.",
+          "insight": "For $a=1$ the impulse response stays at one. A sustained unit input makes the output grow by one each tick, disproving stability despite a bounded impulse response.",
+          "prompt": "Use $a=-0.5$ with inputs of magnitude at most 3. Bound the output and find its value after the three samples 3, −3, 3 from rest.",
+          "steps": [
+            [
+              "The absolute sum bound gives $3/(1-0.5)=6$.",
+              "The signs disappear in a guarantee valid for arbitrary inputs."
+            ],
+            [
+              "The outputs are 3, −4.5 and 5.25.",
+              "Each previous output re-enters multiplied by −0.5."
+            ]
+          ],
+          "check": "The last value also equals $3(1+0.5+0.25)$, approaching the bound from below."
+        }
+      },
+      {
+        "id": "period",
+        "title": "When does the whole signal repeat?",
+        "source": "https://en.wikipedia.org/wiki/Fundamental_frequency",
+        "lesson": "For two distinct positive whole-number frequencies, divide both by their greatest common divisor. This is the largest integer dividing each without a remainder. The resulting cycle counts have no shared factor above one, so no shorter repeat can fit whole cycles of both. The divisor is the fundamental frequency. For components at 18 and 30 Hz, the counts are 3 and 5 in one sixth of a second.",
+        "cards": [
+          [
+            "What unit describes a frequency of one oscillation per second?",
+            "One hertz."
+          ],
+          [
+            "What is the period of a waveform?",
+            "A positive time shift that repeats the entire waveform."
+          ],
+          [
+            "What is the fundamental frequency of a periodic waveform with shortest period $P$ seconds?",
+            "$1/P$ hertz."
+          ],
+          [
+            "What frequency does harmonic number $n$ have for fundamental frequency $f_0$?",
+            "$nf_0$."
+          ],
+          [
+            "For two distinct nonzero sinusoids at positive integer frequencies in hertz, what gives their fundamental frequency?",
+            "The greatest common divisor of those frequencies, in hertz."
+          ],
+          [
+            "How many milliseconds make up one second?",
+            "1000."
+          ],
+          [
+            "How is the amplitude of a sinusoid measured from its central level?",
+            "It is the distance from that level to a peak."
+          ]
+        ],
+        "task": "A signal contains just two nonzero sine components at 90 and 150 Hz. Enter its fundamental frequency in hertz.",
+        "answers": [
+          "30"
+        ],
+        "solution": "The ratio $90:150=3:5$ gives the smallest possible cycle counts. The common period is $3/90=1/30$ second, giving 30 Hz.",
+        "tutorial": {
+          "primer": "A waveform is the shape of a signal plotted against time. A sinusoid follows a sine or cosine. Amplitude is the peak distance from the central level of a sinusoid. One complete cycle is an oscillation. Frequency counts cycles per second, measured in hertz (Hz). One second is 1000 milliseconds (ms). A periodic signal repeats after a time $P$. The fundamental frequency is $1/P$ cycles per second for the shortest positive period. Harmonics are positive whole-number multiples of this frequency.",
+          "insight": "Each distinct sinusoid must complete a whole number of cycles before their sum repeats. A constant offset never changes the period. Even when the fundamental sets the timing, the signal need not contain a sinusoid at that frequency.",
+          "prompt": "A signal adds sinusoids at 8 and 12 Hz, both of nonzero amplitude. Does it repeat after one cycle of the slower one? Find the earliest repeat.",
+          "steps": [
+            [
+              "At $1/8$ second the faster wave has completed $12/8=1.5$ cycles.",
+              "A half cycle reverses a sinusoid. Returning to one equal height is insufficient to repeat the whole shape."
+            ],
+            [
+              "The largest whole number dividing both 8 and 12 is 4.",
+              "At any common period the cycle counts have the ratio $8:12=2:3$. Their smallest positive pair is 2 and 3."
+            ],
+            [
+              "The period is $2/8=3/12=1/4$ second.",
+              "Divide the required number of cycles by the corresponding frequency."
+            ]
+          ],
+          "check": "The repeat rate is 4 Hz, even though neither component has frequency 4 Hz."
+        }
+      },
+      {
+        "id": "heating",
+        "title": "Why can zero mean voltage still produce heat?",
+        "source": "https://en.wikipedia.org/wiki/Root_mean_square",
+        "lesson": "When voltage is $a$ for fraction $p$ of the time and $b$ otherwise, the mean square is $pa^2+(1-p)b^2$. The weights sum to one. The RMS voltage has the same unit as voltage, and its square divided by resistance gives average power. For a fixed resistor the RMS voltage lies between the smallest and largest voltage magnitudes.",
+        "cards": [
+          [
+            "What property of a resistor is expressed in ohms?",
+            "Its electrical resistance."
+          ],
+          [
+            "What is one watt in joules and seconds?",
+            "One joule per second."
+          ],
+          [
+            "How is the root mean square voltage obtained from the voltage over a period?",
+            "Square the voltage, average over the period and take the nonnegative square root."
+          ],
+          [
+            "For a fixed resistance $R$, how does RMS voltage determine average heating power?",
+            "$V_{\\mathrm{RMS}}^2/R$."
+          ],
+          [
+            "Why do equal positive and negative voltages heat a fixed resistor equally?",
+            "The power depends on the square of the voltage."
+          ]
+        ],
+        "task": "A voltage is 6 V for one quarter of each period and −2 V for the rest. A resistor dissipates 3 W on average. Enter its resistance in ohms.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The mean square is $36/4+3(4)/4=12$ in squared volts. Dividing by 3 W gives 4 ohms.",
+        "tutorial": {
+          "primer": "A voltage is an electrical potential difference measured in volts (V). A resistor converts electrical energy into heat. Its resistance $R$ is measured in ohms. Power is energy transferred per second. One watt (W) is one joule of energy per second. With voltage $v$ across a fixed positive resistance the heating power is $v^2/R$. The mean square is the time average of the squared voltage. Its square root is the root mean square (RMS) voltage.",
+          "insight": "The sign disappears when the voltage is squared. Two opposite voltages can cancel in the mean while continuing to heat the resistor. To average uneven intervals, multiply each squared voltage by the fraction of time it acts.",
+          "prompt": "A voltage alternates between 4 V and −4 V for equal times across a 2 ohm resistor. What constant positive voltage gives the same average heating power?",
+          "steps": [
+            [
+              "The arithmetic mean is zero, but each squared reading is 16.",
+              "Both signs produce the same square, so the two contributions add."
+            ],
+            [
+              "The average power is $16/2=8$ W.",
+              "The resistance stays fixed and can be divided out after averaging."
+            ],
+            [
+              "The required positive voltage is $\\sqrt{16}=4$ V.",
+              "Squaring this constant gives the same mean square as the original input."
+            ]
+          ],
+          "check": "A constant zero voltage would deliver no power at all. The ordinary mean fails this check."
+        }
+      },
+      {
         "id": "series",
         "title": "Harmonics and average power",
         "source": "https://en.wikipedia.org/wiki/Fourier_series",
@@ -1282,6 +1781,18 @@
           [
             "What mean square does a nonconstant sinusoidal voltage of peak amplitude $A$ contribute over a full period?",
             "$A^2/2$."
+          ],
+          [
+            "What does a periodic signal do after each period?",
+            "It repeats the same values."
+          ],
+          [
+            "Which period sets the fundamental frequency of a nonconstant periodic signal?",
+            "The shortest positive repetition period."
+          ],
+          [
+            "Which functions appear alongside the mean in a real Fourier series?",
+            "Sines and cosines at harmonic frequencies."
           ]
         ],
         "task": "A $2\\,\\Omega$ resistor sees $v(t)=2+4\\sin(10t)+2\\cos(30t)$ volts with $t$ in seconds. Enter the average power over one period in watts.",
@@ -1290,7 +1801,7 @@
         ],
         "solution": "Orthogonality gives a mean square voltage of $4+8+2=14\\,\\mathrm{V}^2$. Divide by $2\\,\\Omega$ to obtain $7\\,\\mathrm{W}$.",
         "tutorial": {
-          "primer": "A periodic signal repeats after a time $P$. One complete rise and fall of a sine wave is an oscillation. The fundamental frequency is $1/P$ cycles per second for the shortest positive period. Harmonics are whole-number multiples of it. Amplitude means peak height above the centre of an oscillation. The mean is the constant part. A mean square averages the squared values, and its square root is the root mean square, abbreviated RMS. A resistor turns electrical energy into heat. Divide mean square voltage by its resistance in ohms to get average heating power in watts.",
+          "primer": "A Fourier series represents a repeating waveform by its mean and harmonic sinusoids. The mean is the constant part. Two contributions to the same harmonic may reinforce or cancel. To predict average heating, combine contributions at each frequency before squaring.",
           "insight": "Square the sum before averaging. A constant times a sine averages to zero over a full period. Distinct harmonic frequencies also give zero average products, a property called orthogonality. At the same frequency, two copies can reinforce or cancel. Combine them first. In a resistor of resistance $R$, the mean of $v^2/R$ is the heating power.",
           "prompt": "Two sources contribute $3\\cos t$ and $2\\cos(t+\\pi)$ volts. A third adds $2\\sin(2t)$ volts. A meter also sees a steady 1 V. What steady voltage of positive sign would produce the same heating in a resistor?",
           "steps": [
@@ -1323,6 +1834,14 @@
           [
             "How does a pure time delay affect a signal's Fourier magnitude?",
             "It leaves every magnitude unchanged."
+          ],
+          [
+            "What fraction of a second is one millisecond of delay?",
+            "One thousandth."
+          ],
+          [
+            "Which two quantities describe one complex frequency component?",
+            "Magnitude and phase."
           ]
         ],
         "task": "A filter adds only a $4\\,\\mathrm{ms}$ delay. Using the negative-exponent Fourier convention, enter its unwrapped phase shift at $500\\,\\mathrm{Hz}$ in degrees.",
@@ -1349,6 +1868,43 @@
             ]
           ],
           "check": "At 100 Hz the rotating factor is $-j$. Doubling frequency squares this factor to $-1$, a half turn. Tripling cubes it to $+j$, a positive quarter turn on the display. Each has magnitude one."
+        }
+      },
+      {
+        "id": "pair",
+        "title": "Frequencies cancelled by an echo",
+        "source": "https://en.wikipedia.org/wiki/Comb_filter",
+        "lesson": "When fd is an integer both copies agree in phase, doubling the amplitude. When fd is a half-integer they oppose, giving a null, a frequency of zero response.",
+        "cards": [
+          [
+            "What does a linear time-invariant system's frequency response specify for one sinusoid?",
+            "Its complex multiplier including magnitude and phase."
+          ],
+          [
+            "What happens to a steady sinusoidal component at a response null?",
+            "Its output amplitude is zero."
+          ]
+        ],
+        "task": "A signal is added to an equal copy delayed by 5 ms. Enter the second positive frequency of complete cancellation in hertz.",
+        "answers": [
+          "300"
+        ],
+        "solution": "The second opposite phase occurs at one and a half cycles. Divide 1.5 by 0.005.",
+        "tutorial": {
+          "primer": "A two-path signal adds a waveform to a copy delayed by d seconds. Its frequency response, the complex multiplier at frequency f, is $H(f)=1+e^{-j2\\pi fd}$.",
+          "insight": "A scaled echo of amplitude ratio a changes the multiplier to $1+a e^{-j2\\pi fd}$. For positive a the minimum magnitude is $|1-a|$, reached when the copies oppose.",
+          "prompt": "A second copy arrives 2 ms late. Find the first positive null and the next frequency of full agreement.",
+          "steps": [
+            [
+              "Set $fd=0.5$ to find 250 Hz.",
+              "A delay of half a cycle reverses the second copy."
+            ],
+            [
+              "Set $fd=1$ to find 500 Hz.",
+              "A whole cycle reproduces the original value."
+            ]
+          ],
+          "check": "At 250 Hz one period is 4 ms and the specified delay is exactly half of it."
         }
       },
       {
@@ -1394,6 +1950,43 @@
             ]
           ],
           "check": "The answer starts at $6-1=5$. Its derivative is $4e^{-4t}$. Substituting into the original equation gives $4e^{-4t}+4(6-e^{-4t})=24$, the required input term at every positive time."
+        }
+      },
+      {
+        "id": "transient",
+        "title": "Separating the starting value from the final level",
+        "source": "https://en.wikipedia.org/wiki/First-order_system",
+        "lesson": "Subtract the steady equation from the original. The difference obeys $z'=-az$, giving $y(t)=Y_f+(y(0)-Y_f)e^{-at}$. The time constant $1/a$ is the duration for the difference to fall to $1/e$ of its initial value.",
+        "cards": [
+          [
+            "Which part of the stable first-order response is transient?",
+            "The decaying difference from the steady level."
+          ],
+          [
+            "How much of a first-order deviation remains after one time constant?",
+            "A fraction $1/e$."
+          ]
+        ],
+        "task": "For $y'+4y=36$, the output starts at 1. Enter its value when $e^{-4t}=1/8$.",
+        "answers": [
+          "8"
+        ],
+        "solution": "The final level is 9. The initial deviation −8 shrinks to −1.",
+        "tutorial": {
+          "primer": "A transient is the part of a response that dies away. For $y'+ay=bX$ with constant input X and positive a, the steady level is $Y_f=bX/a$ because its derivative is zero.",
+          "insight": "For a finite step here the output begins at the previous value. Only the deviation from the final level decays by the exponential factor.",
+          "prompt": "A system follows $y'+2y=12$ and starts at 10. Find the output when $e^{-2t}=1/4$.",
+          "steps": [
+            [
+              "Set the derivative to zero to find 6.",
+              "This constant satisfies the sustained forcing."
+            ],
+            [
+              "Retain one quarter of $10-6=4$, yielding 7.",
+              "The excess decays independently of the final level."
+            ]
+          ],
+          "check": "At this value the equation gives slope $12-14=-2$, matching the slope of the remaining unit deviation."
         }
       }
     ]
@@ -5646,6 +6239,47 @@
     "outcome": "Specify a conversion chain that preserves a signal band within stated error limits.",
     "units": [
       {
+        "id": "grid",
+        "title": "Counting samples and gaps",
+        "source": "https://en.wikipedia.org/wiki/Sampling_(signal_processing)",
+        "lesson": "A record of N samples beginning at zero has indices 0 through $N-1$. Its last measurement occurs at $(N-1)T$. The next record begins at NT if the grid continues uninterrupted.",
+        "cards": [
+          [
+            "What is a sampled signal record?",
+            "The ordered list of measured values."
+          ],
+          [
+            "Which times define one regular sample interval?",
+            "The times of two consecutive readings."
+          ],
+          [
+            "How many intervening time intervals separate the first and last of N consecutive samples?",
+            "$N-1$."
+          ]
+        ],
+        "task": "A record of 201 equally spaced readings starts at 5 ms and ends at 105 ms. Enter the sample interval in milliseconds.",
+        "answers": [
+          "0.5"
+        ],
+        "solution": "Divide 100 ms by the 200 gaps.",
+        "tutorial": {
+          "primer": "A sample is a measurement at one time. A record is the ordered list of these values. The sample interval T is the elapsed time between successive measurements on a regular grid.",
+          "insight": "Counting both endpoints of a time span adds a value compared with excluding the right endpoint. State the convention before converting a duration to a count.",
+          "prompt": "A recorder takes a reading every 4 milliseconds starting at zero. How many readings occur strictly before 30 milliseconds?",
+          "steps": [
+            [
+              "Find the last integer multiple of 4 below 30, which is 28.",
+              "The next possible time is 32 milliseconds."
+            ],
+            [
+              "Count indices 0 through 7 to get eight.",
+              "Seven gaps separate the first and last readings."
+            ]
+          ],
+          "check": "The two neighbouring sample times 28 and 32 lie on opposite sides of the stopping time."
+        }
+      },
+      {
         "id": "bandlimit",
         "title": "Uniqueness and the band edge",
         "source": "https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem",
@@ -5658,6 +6292,18 @@
           [
             "Which phase choice makes a sine at half the sample rate invisible to uniform sampling?",
             "A zero crossing at the first sample."
+          ],
+          [
+            "Which time intervals are equal under uniform sampling?",
+            "The gaps between consecutive sample times."
+          ],
+          [
+            "What does the sampling rate count?",
+            "Samples per second."
+          ],
+          [
+            "Where in frequency does a baseband signal have components?",
+            "Near zero frequency."
           ]
         ],
         "task": "A vibration recorder must preserve frequencies through $7\\,\\mathrm{kHz}$ and leave at least $3\\,\\mathrm{kHz}$ between adjacent spectral copies. Enter the lowest suitable sample rate in kilohertz.",
@@ -5687,6 +6333,43 @@
         }
       },
       {
+        "id": "alias",
+        "title": "Distinct tones with identical samples",
+        "source": "https://en.wikipedia.org/wiki/Aliasing",
+        "lesson": "Adding or removing a whole multiple of the sample rate changes each angle by whole turns. Cosine is also even. The folded frequency from zero to $f_s/2$ is the distance to the nearest multiple of $f_s$.",
+        "cards": [
+          [
+            "What makes two sampled tones aliases of one another?",
+            "Their frequencies differ but their sample sequences coincide."
+          ],
+          [
+            "Which distance gives the folded frequency of a cosine starting at its peak?",
+            "The distance to the nearest integer multiple of the sampling rate."
+          ]
+        ],
+        "task": "A zero-phase 47 kHz cosine is sampled at 18 kHz. Enter its apparent frequency between zero and 9 kHz in kilohertz.",
+        "answers": [
+          "7"
+        ],
+        "solution": "The nearest multiple of 18 is 54, seven away.",
+        "tutorial": {
+          "primer": "An alias is a different frequency that gives the same recorded samples. For a cosine starting at its positive peak, frequency f gives $\\cos(2\\pi fn/f_s)$ at index n.",
+          "insight": "For a sine starting at zero and rising, reflecting a negative frequency to a positive one reverses the sign. Frequency alone can miss this distinction.",
+          "prompt": "A recorder runs at 12 kHz. Find the apparent frequency of a 21 kHz cosine and the sign for a rising sine of the same frequency.",
+          "steps": [
+            [
+              "Subtract 24 kHz to obtain −3 kHz.",
+              "Two extra turns per sample leave every value unchanged."
+            ],
+            [
+              "Cosine appears at 3 kHz and sine becomes the negative of the 3 kHz rising sine.",
+              "Cosine is even and sine is odd."
+            ]
+          ],
+          "check": "At the first interval the 21 kHz sine completes one and three quarter turns. Its value is −1 for unit amplitude."
+        }
+      },
+      {
         "id": "prefilter",
         "title": "Specifying an analog rejection band",
         "source": "https://en.wikipedia.org/wiki/Anti-aliasing_filter",
@@ -5699,6 +6382,22 @@
           [
             "How can a sampler suppress unwanted analog tones before they fold into the useful band?",
             "Apply an analog anti-aliasing filter before sampling."
+          ],
+          [
+            "When does an analog input filter modify the signal in a sampler?",
+            "Before taking the samples."
+          ],
+          [
+            "Which frequency range should a front-end filter preserve?",
+            "Its passband."
+          ],
+          [
+            "What must an input filter do in its stopband?",
+            "Reduce unwanted frequency components."
+          ],
+          [
+            "Where is the transition band of an input filter located?",
+            "Between the passband and stopband."
           ]
         ],
         "task": "A recorder samples at $30\\,\\mathrm{kHz}$ and keeps only $0$ through $11\\,\\mathrm{kHz}$. Enter the available analog transition width in kilohertz between the passband and the first unwanted interval that aliases into it.",
@@ -5769,6 +6468,88 @@
         }
       },
       {
+        "id": "hold",
+        "title": "A staircase between measurements",
+        "source": "https://en.wikipedia.org/wiki/Zero-order_hold",
+        "lesson": "To average a held waveform over a time window, multiply each held value by the part of its interval inside the window. Sum these areas and divide by the window duration.",
+        "cards": [
+          [
+            "Which sample sets the output of a zero-order hold between updates?",
+            "The most recent sample."
+          ],
+          [
+            "What weight does a held value receive in a time average?",
+            "Its duration in the window divided by the full window duration."
+          ]
+        ],
+        "task": "A hold updates at 0, 3 and 6 ms to 4, −2 and 8 V respectively. Find the average held voltage from 1 through 7 ms in volts as a reduced fraction.",
+        "answers": [
+          "5/3"
+        ],
+        "solution": "Areas are 8, −6 and 8 volt milliseconds. Divide their sum by 6.",
+        "tutorial": {
+          "primer": "A zero-order hold presents the latest sample unchanged until a new one arrives. Its waveform consists of flat segments. At an update instant use the new value.",
+          "insight": "This rule uses no later sample. For a steadily rising input of slope m, the deficit grows from zero toward mT during each interval T.",
+          "prompt": "Readings at 0, 2 and 4 ms are 3, 9 and 6 V. Find the mean held output from 1 through 5 ms.",
+          "steps": [
+            [
+              "The contributions are $3(1)+9(2)+6(1)=27$ volt milliseconds.",
+              "The window includes half of the first and last intervals."
+            ],
+            [
+              "Divide by four to obtain 6.75 V.",
+              "Time weights must sum to the window length."
+            ]
+          ],
+          "check": "Half the time is at 9 V and the other half averages 4.5 V, giving their midpoint."
+        }
+      },
+      {
+        "id": "levels",
+        "title": "Voltage cells and binary codes",
+        "source": "https://en.wikipedia.org/wiki/Analog-to-digital_converter",
+        "lesson": "Divide the input range from L inclusive to U exclusive into N equal cells of width $q=(U-L)/N$. Number the cells from zero. Cell k starts at $L+kq$ and includes its lower edge.",
+        "cards": [
+          [
+            "How many values can one binary bit represent?",
+            "Two."
+          ],
+          [
+            "What identifies a digital converter code?",
+            "A particular pattern of bits."
+          ],
+          [
+            "What is a voltage cell in an analog to digital converter?",
+            "The input interval assigned to one output code."
+          ],
+          [
+            "Which voltage represents a cell in a midpoint converter?",
+            "The average of its two limits."
+          ]
+        ],
+        "task": "A four-bit converter divides −8 to 8 V into equal cells numbered from zero. Each cell includes its lower edge only. Enter the cell number for 3 V.",
+        "answers": [
+          "11"
+        ],
+        "solution": "Cell width is 1 V and 3 V lies eleven cell widths above −8.",
+        "tutorial": {
+          "primer": "A bit can be zero or one. A code is a pattern of bits. With b bits there are $2^b$ distinct codes. A converter can assign one code to each of that many voltage intervals called cells.",
+          "insight": "A midpoint converter reports $L+(k+1/2)q$ for cell k. Spacing here divides the range by the number of cells. A list of N points spanning both endpoints would have only $N-1$ gaps.",
+          "prompt": "A three-bit midpoint converter covers −4 to 4 V. Locate an input of −0.2 V.",
+          "steps": [
+            [
+              "Eight cells each span 1 V.",
+              "Three independent bit positions give eight patterns."
+            ],
+            [
+              "The input lies between −1 and 0, in cell 3. Report −0.5 V.",
+              "The first cell starts at −4 and carries number zero."
+            ]
+          ],
+          "check": "The cell limits lie half a volt either side of the reported centre."
+        }
+      },
+      {
         "id": "quantization",
         "title": "The quantization noise model",
         "source": "https://en.wikipedia.org/wiki/Quantization_(signal_processing)",
@@ -5781,6 +6562,14 @@
           [
             "Which quantizer condition can violate the half-step rounding error bound?",
             "Overload beyond the available levels."
+          ],
+          [
+            "What operation selects the nearest available digitizer level?",
+            "Quantization."
+          ],
+          [
+            "What determines the reported value of a nearest-level quantizer?",
+            "The available level closest to the input."
           ]
         ],
         "task": "A digitizer's uniform spacing is $4\\,\\mathrm{mV}$. Assume independent uniform rounding errors without overload. Enter the error variance in squared millivolts as a reduced fraction.",
@@ -5789,7 +6578,7 @@
         ],
         "solution": "The error lies between $-2$ and $2\\,\\mathrm{mV}$. Averaging its square gives $4^2/12=4/3$ in squared millivolts.",
         "tutorial": {
-          "primer": "A digitizer must store one of a finite set of numbers. Choosing the nearest permitted level is called quantization. The spacing between adjacent levels is a step. Overload occurs when the input extends beyond the usable range. Define error as stored value minus input. A uniform error model gives equal chances to equal-width parts of the error interval.",
+          "primer": "A digitizer must store one of a finite set of numbers. Choosing the nearest permitted level is called quantization. The spacing between adjacent levels is a step. Overload occurs when the input extends beyond the usable range. Define error as stored value minus input. A uniform error model gives equal chances to equal-width parts of the error interval. A quantizer performs this rounding step for each input.",
           "insight": "For a symmetric uniform error, the mean is zero, so variance, the average squared distance from the mean, equals mean square. To see the factor twelve, average $e^2$ from $-q/2$ to $q/2$. Integrating gives $[e^3/3]_{-q/2}^{q/2}=q^3/12$. Divide by the width $q$. Taking the square root gives the root mean square error. A small bound alone does not guarantee this distribution.",
           "prompt": "A converter rounds to the nearest multiple of 10 mV. Four inputs in mV are 22, 32, 42 and 52. Find the mean error, the RMS error and the variance of these four errors, weighting the readings equally. Does averaging the four readings remove the error?",
           "steps": [
@@ -5810,6 +6599,43 @@
         }
       },
       {
+        "id": "saturation",
+        "title": "When a larger input gives the same code",
+        "source": "https://en.wikipedia.org/wiki/Clipping_(signal_processing)",
+        "lesson": "Check the rails before applying an average rounding model. At a clipped sample the signed error equals the rail value minus the actual input.",
+        "cards": [
+          [
+            "What happens to larger inputs once output clipping begins at the upper limit?",
+            "The output stays at its maximum."
+          ],
+          [
+            "What is a converter rail in a saturation model?",
+            "A limiting output level."
+          ]
+        ],
+        "task": "A converter rounds to the nearest whole volt with limits −3 and 3 V and clips outside. It receives −5.5 V. Enter stored minus input in volts.",
+        "answers": [
+          "2.5"
+        ],
+        "solution": "The stored level is −3 V. Subtracting −5.5 gives a positive 2.5 V.",
+        "tutorial": {
+          "primer": "Saturation means limiting the reported output to the allowed range. A saturating converter reports its highest level for all larger inputs and its lowest level for all smaller ones. This flattening is clipping. A rail is one of these limiting output levels.",
+          "insight": "An output at the upper rail supplies only a lower bound for the input when arbitrarily large inputs are possible. Ordinary rounding of an in-range sample can also select the rail.",
+          "prompt": "Nearest levels are the integers from −2 to 2 V, with saturation. Compare signed errors at 1.8 and 5 V.",
+          "steps": [
+            [
+              "The first reading is 2 V with error $2-1.8=0.2$ V.",
+              "The nearest level is inside the allowed list."
+            ],
+            [
+              "The second reading is also 2 V but error is −3 V.",
+              "No larger code exists."
+            ]
+          ],
+          "check": "Only the second error exceeds half a level spacing, despite the identical output."
+        }
+      },
+      {
         "id": "jitter",
         "title": "Timing error on steep signals",
         "source": "https://en.wikipedia.org/wiki/Jitter",
@@ -5822,6 +6648,14 @@
           [
             "Which points on a sine wave are most sensitive to small sampling time errors?",
             "The zero crossings."
+          ],
+          [
+            "What varies when a digitizer has sampling jitter?",
+            "The actual sample times relative to their intended values."
+          ],
+          [
+            "How long is a one nanosecond timing slip in seconds?",
+            "One billionth of a second."
           ]
         ],
         "task": "A sample is taken $3\\,\\mathrm{ns}$ late while a waveform slopes downward at $2\\,\\mathrm{V}/\\,\\mu\\mathrm{s}$. Enter the signed first-order error, measured minus intended, in millivolts.",

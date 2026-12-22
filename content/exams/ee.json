@@ -108,6 +108,43 @@
       ]
     },
     {
+      "title": "A misleading staircase",
+      "targets": [
+        "grid",
+        "alias",
+        "hold"
+      ],
+      "task": "A 1 V peak cosine of frequency 125 Hz starts at its peak. Record every 2 ms from 0 through 8 ms inclusive. A second source has frequency 375 Hz at the same amplitude and phase. Compare the records and the mean of a zero-order hold from 1 to 5 ms.",
+      "checks": [
+        "At 500 Hz sampling the two frequencies differ in sign after removing one whole turn per sample. Both five-value records are 1, 0, −1, 0, 1 V.",
+        "The hold spends 1 ms at 1 V, 2 ms at zero and 1 ms at −1 V. Both averages vanish and cannot identify the original."
+      ]
+    },
+    {
+      "title": "Two readings at the upper limit",
+      "targets": [
+        "levels",
+        "saturation"
+      ],
+      "task": "A two-bit midpoint converter covers 0 through just below 8 V and clips outside. Each cell includes its lower edge. Inputs of 6 and 11 V yield identical codes. Determine both signed errors. Would adding a bit at the same range reveal the overload reliably for arbitrary inputs?",
+      "checks": [
+        "Four cells span 2 V each. The highest reports 7 V, so errors are +1 and −4 V.",
+        "With eight cells these two inputs separate, but 7.5 and 11 V again share a code. Overload identification in general needs additional information."
+      ]
+    },
+    {
+      "title": "A lone nonzero reading",
+      "targets": [
+        "interpolation",
+        "hold"
+      ],
+      "task": "Only the sample at index zero is nonzero, at 2 V. With interval T, compare normalized sinc synthesis and a zero-order hold at one half interval before and after that sample. Do these values disagree at the actual sample times?",
+      "checks": [
+        "Sinc is even, giving $2(2/\\pi)=4/\\pi$ V at both times. The hold gives zero before the update and 2 V after.",
+        "At grid points the two agree. The centre has value 2 V and the remaining integer offsets are zeros of sinc."
+      ]
+    },
+    {
       "title": "Qualifying a replacement acquisition board",
       "targets": [
         "bandlimit",
@@ -271,6 +308,31 @@
         "The words mean $-6$ and $-5$, summing to $-11$. Four-bit addition gives $10101$, leaving $0101$ or $5$. Negative operands with a positive stored result show overflow.",
         "The five-bit inputs $11010$ and $11011$ retain their values because the leading weights $-16+8$ replace $-8$. The stored sum $10101$ means $-16+4+1=-11$. The extra carry may be discarded here.",
         "The wider path meets hold since $0.5\\ge0.4$. Setup requires a period of at least $7.4+0.8=8.2$ ns. At $125$ MHz the period is $8$ ns, short by $0.2$ ns."
+      ]
+    },
+    {
+      "title": "Routing a safeguarded word",
+      "targets": [
+        "select",
+        "checkbit",
+        "counter"
+      ],
+      "task": "A three-bit one-hot ring rotates left with wraparound, starting at 001. A selector chooses this word or the fixed word 111. Both are sent with one appended even parity bit. Can parity alone identify an incorrect selection? Trace the possibilities after two rotations and propose an additional test for the intended ring output.",
+      "checks": [
+        "After two rotations the ring holds 100. The two possible transmissions are 1001 and 1111, both valid under even parity.",
+        "Checking that exactly one of the three data bits is high catches the wrong selection. It would miss selection of the wrong valid ring position."
+      ]
+    },
+    {
+      "title": "Unequal stages on a shared clock",
+      "targets": [
+        "arrival",
+        "pipeline"
+      ],
+      "task": "A two-stage path has maximum data arrivals 7 and 5 ns after their respective launches. Earliest arrivals are 2 and 0.6 ns. Each receiver needs setup 1 ns and hold 0.4 ns. The middle clock alone arrives 1 ns late. Can this improve the common period if stages start every cycle?",
+      "checks": [
+        "Skews are +1 and −1 ns. Setup requires at least 7 ns for each stage, compared with a simultaneous-clock minimum of 8 ns.",
+        "Hold needs earliest arrivals of at least 1.4 and −0.6 ns, both satisfied. Throughput improves from one result per 8 ns to one per 7 ns."
       ]
     },
     {
@@ -736,6 +798,65 @@
         {
           "prompt": "A $100$ ohm section of length $0.5$ m feeds $200$ ohms. What does the $50$ ohm source line see at $200$ and $300$ MHz? Give all positive frequencies at which this ideal section repeats its quarter-wave match.",
           "solution": "The section becomes half a wavelength at $200$ MHz. Voltage and current both change sign, so their ratio repeats the $200$ ohm load. At $300$ MHz one half-wave plus a quarter-wave again gives $100^2/200=50$ ohms. Each additional half-wave repeats the result, giving $(2k+1)100$ MHz for integers $k\\ge0$. With unequal end resistances the two reflected contributions cancel only at these odd quarter-wave lengths."
+        }
+      ]
+    }
+  ],
+  "ee-signals": [
+    {
+      "title": "A faulty claim about an echo",
+      "targets": [
+        "superposition",
+        "delays",
+        "convolution",
+        "bounded",
+        "echo"
+      ],
+      "task": "A channel obeys $y[n]=x[n]-x[n-1]$. A technician sees no output after a constant signal settles and claims no bounded signal can produce a large reading. Check causality and linearity, derive the impulse response and replace the claim by a sharp bound for inputs of magnitude at most 5. Would feeding back the last output in place of the delayed input preserve the bound?",
+      "checks": [
+        "Present and past samples enter linearly with fixed coefficients. The impulse response is $[1,-1]$, giving a sharp bound of ten, attained by adjacent opposite extremes.",
+        "Replacing the delayed input gives $y[n]=x[n]-y[n-1]$. Alternating 5 and −5 from rest produces magnitudes 5, 10, 15 and beyond."
+      ]
+    },
+    {
+      "title": "A cable with two paths",
+      "targets": [
+        "period",
+        "heating",
+        "series",
+        "spectrum",
+        "pair"
+      ],
+      "task": "A voltage has mean 1 V and peak amplitudes 2 and 4 V at 50 and 100 Hz. Find the shortest positive period. Add a complete copy delayed by 10 ms and drive a 2 ohm resistor with the result. Predict heating and explain the error in simply doubling the original heating.",
+      "checks": [
+        "Both components repeat after 20 ms, the first possible full cycle of the 50 Hz component. The delay reverses 50 Hz and preserves 100 Hz. The mean is now 2 V and the remaining peak 8 V, giving $(4+32)/2=18$ W.",
+        "The original power was $11/2$ W. Same-frequency contributions combine with a fixed phase, so the two copies cannot be treated as independent power contributions."
+      ]
+    },
+    {
+      "title": "A recorder with a nonzero initial reading",
+      "targets": [
+        "continuous",
+        "laplace",
+        "transient"
+      ],
+      "task": "A sensor follows $y'+3y=6x$ with time in seconds. A constant input of 4 begins at zero, with initial output 2. Its zero-state impulse response is $6e^{-3t}$ for nonnegative times and zero earlier.",
+      "parts": [
+        {
+          "prompt": "Transform the equation and evaluate the output transform at s equal to 3.",
+          "solution": "$(s+3)Y=24/s+2$, giving $Y(3)=10/6=5/3$."
+        },
+        {
+          "prompt": "Find the driven part from the response area.",
+          "solution": "Integrate from zero to t and multiply by four to obtain $8(1-e^{-3t})$."
+        },
+        {
+          "prompt": "Include the starting output and predict the reading when the decaying factor is one third.",
+          "solution": "Add $2e^{-3t}$ to get $8-6e^{-3t}$. The specified reading is 6."
+        },
+        {
+          "prompt": "A second test starts at 10 with the same input. When do the readings agree exactly?",
+          "solution": "Their difference is $8e^{-3t}$, positive at every finite time. Both approach 8."
         }
       ]
     }
