@@ -104,6 +104,10 @@ jobs:
         working-directory: frontend
       - run: npm run test:browser
         working-directory: frontend
+      - name: End-to-end learner journeys (Chromium phone and desktop)
+        working-directory: frontend
+        timeout-minutes: 5
+        run: npm run test:e2e
       - name: Check catalog clicks and open tabs across a Pages update (Chromium)
         working-directory: frontend
         timeout-minutes: 10
@@ -176,6 +180,12 @@ jobs:
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git rev-parse --show-toplevel
+      - name: End-to-end learner journeys (WebKit phone and desktop)
+        working-directory: frontend
+        timeout-minutes: 5
+        env:
+          OSBLP_TEST_ENGINE: webkit
+        run: npm run test:e2e
       - name: Check catalog and offline Pages in WebKit
         working-directory: frontend
         timeout-minutes: 10

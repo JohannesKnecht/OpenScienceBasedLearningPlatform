@@ -27,6 +27,7 @@ Follow the [parallel review protocol](docs/topic-to-course.md#split-the-work-and
 ## Development and publication
 
 - Open pull requests against `main`. GitHub Actions checks every push. Only a checked push to `main` publishes the platform.
+- Protect core learner journeys with real end-to-end browser tests against the production build (`npm --prefix frontend run test:e2e`); run them in Chromium and WebKit in CI. A change to selection, session navigation, lesson completion, flashcards or persistence needs a browser regression test that observes the user-facing result, not only a store or component test.
 - Keep the public app local-first and the Python tools separately usable. Authentication and synchronization belong to external hosts. Keep private lessons, credentials and learner data out of this repository.
 - For a topic request, follow [the authoring workflow](docs/topic-to-course.md). Run `python -m osblp.course_studio brief` with the topic, audience and shared workspace. Use Wikipedia for discovery, verify claims in direct references and follow the [source guide](docs/source-guide.md). Research determines scope. Never copy a course or use its syllabus as a template.
 - Organize courses around school or university subjects. Put tools, programming fundamentals and projects inside subject modules. Write the graph, examples, diagrams, lessons, assessment items and feedback independently.
