@@ -262,7 +262,7 @@
         "id": "empirical",
         "title": "Quantiles and skewed observations",
         "source": "https://en.wikipedia.org/wiki/Empirical_distribution_function",
-        "lesson": "The empirical distribution function $F_n(x)$ gives the sample fraction at or below $x$. Define the empirical quantile at probability $0<q\\le1$ as the smallest observation where $F_n$ reaches $q$. For sorted durations $2,2,3,7,40$, the $0.8$ quantile is $7$. Moving $40$ to $400$ leaves this quantile unchanged while lifting the mean by $72$. Interpolation conventions in software can produce different quantiles on small samples.",
+        "lesson": "The empirical distribution function $F_n(x)$ gives the sample fraction at or below $x$. Define the empirical quantile at probability $0<q\\le1$ as the smallest observation where $F_n$ reaches or exceeds $q$. For sorted durations $2,2,3,7,40$, the $0.8$ quantile is $7$. Moving $40$ to $400$ leaves this quantile unchanged while lifting the mean by $72$. Some software estimates values between observations, a method called interpolation. It can produce different quantiles on small samples.",
         "cards": [
           [
             "What does an empirical distribution function report at a threshold?",
@@ -273,11 +273,31 @@
             "$\\lceil nq\\rceil$ counting from one."
           ]
         ],
-        "task": "Durations in minutes are $12,3,8,2,9,7,22,4$. Enter the smallest observed duration whose cumulative sample fraction reaches $0.75$, in minutes.",
+        "task": "Durations in minutes are $12,3,8,2,9,7,22,4$. Enter the smallest observed duration whose cumulative sample fraction reaches or exceeds $0.75$, in minutes.",
         "answers": [
           "9"
         ],
-        "solution": "Sorting gives $2,3,4,7,8,9,12,22$. Rank $\\lceil8(0.75)\\rceil=6$ gives $9$ minutes."
+        "solution": "Sorting gives $2,3,4,7,8,9,12,22$. Rank $\\lceil8(0.75)\\rceil=6$ gives $9$ minutes.",
+        "tutorial": {
+          "primer": "A probability measures chance from zero to one. A random variable assigns a number to each possible outcome. Its distribution gives the chances of the different values. A sample is the collection of observations at hand. Give every recorded observation equal weight, including repeats. Percent counts parts per hundred. For example, $15\\%$ corresponds to the fraction $15/100=0.15$. Let $n$ be the sample size. A cumulative fraction at $x$ counts all values up to and including $x$, then divides by $n$. As $x$ increases this fraction jumps at observed values. A percentile specifies a target fraction, such as $0.9$ for the 90th percentile. We choose the first recorded value at which the jump reaches or passes that target.",
+          "insight": "Rank means position starting at one in a list sorted from smallest to largest. For a target share $0<q\\le1$, the rank is $\\lceil nq\\rceil$. The ceiling signs mean round up to the nearest integer, keeping an integer unchanged. This rule always selects an observation, while interpolation may estimate a value between observations. The sample mean divides the sum of the observations by their count.",
+          "prompt": "A team records delivery days $2,6,2,9,3,2,8$. Which value marks the 40th percentile? By how much does the cumulative fraction jump there?",
+          "steps": [
+            [
+              "Sort the list to $2,2,2,3,6,8,9$.",
+              "Repeated deliveries count separately even when their durations match."
+            ],
+            [
+              "Calculate $7(0.40)=2.8$ and take rank three, giving two days.",
+              "Two observations would supply less than the requested 40 percent. Three suffice."
+            ],
+            [
+              "The fraction jumps from zero to $3/7$ at two days.",
+              "All three ties enter at once and there is no smaller observation."
+            ]
+          ],
+          "check": "Choose a delivery uniformly from the seven. The chance of two days or less exceeds 0.4. Any shorter deadline has zero chance of success, which checks that this deadline is the first possible one."
+        }
       },
       {
         "id": "histograms",
@@ -294,11 +314,31 @@
             "Divide by the total count and the bin width."
           ]
         ],
-        "task": "A histogram of $250$ journeys has height $0.04$ per minute throughout the bin from $5$ up to $12$ minutes. Enter that bin’s count.",
+        "task": "A density histogram of $250$ journeys has height $0.04$ per minute throughout the bin from $5$ up to $12$ minutes. Enter that bin’s count.",
         "answers": [
           "70"
         ],
-        "solution": "The area is $7(0.04)=0.28$. Multiplying by $250$ journeys gives $70$."
+        "solution": "The area is $7(0.04)=0.28$. Multiplying by $250$ journeys gives $70$.",
+        "tutorial": {
+          "primer": "A histogram groups numerical observations into adjacent intervals called bins. Each bin gets a rectangle above it. The notation $[a,b)$ includes $a$ and excludes $b$, so a shared endpoint belongs to the next bin. Its width is $b-a$. To represent a fraction by area, choose height so width times height gives that fraction. The resulting height is a density, a share per unit of the horizontal scale. A tall bar can cover very little area.",
+          "insight": "Recover a count by multiplying the rectangle's area by the entire sample size. If part of a bin is hidden by a cutoff, the chart gives no exact count on each side inside that bin.",
+          "prompt": "A chart of 60 journey times uses $[0,1)$, $[1,4)$ and $[4,10)$ minutes. The first two density heights are 0.10 and 0.20 per minute. All journeys are shown. What height must the last bar have? Which bar holds the most journeys?",
+          "steps": [
+            [
+              "Use areas $1(0.10)=0.10$ and $3(0.20)=0.60$.",
+              "The first two bars span different widths, so compare areas before comparing counts."
+            ],
+            [
+              "Reserve $1-0.10-0.60=0.30$ for the final six minutes. Its height is $0.30/6=0.05$ per minute.",
+              "The full set of bars must represent the entire sample."
+            ],
+            [
+              "The middle bar contains $60(0.60)=36$ journeys, the largest count.",
+              "Its area exceeds each other area, even though its width is less than the last bin's width."
+            ]
+          ],
+          "check": "The first bar has six journeys and the last has eighteen. Together with 36 in the middle they give 60. The last bar is half as tall as the first but covers six times the width."
+        }
       },
       {
         "id": "scaling",
@@ -319,13 +359,33 @@
         "answers": [
           "1"
         ],
-        "solution": "The shift disappears on centering. The variance becomes $(-0.25)^2(16)=1$."
+        "solution": "The shift disappears on centering. The variance becomes $(-0.25)^2(16)=1$.",
+        "tutorial": {
+          "primer": "For a random variable $X$, write $P(X=x)$ for the probability of value $x$. Its expected value $E[X]$, also written $\\mu$, is a probability-weighted mean. For finitely many values multiply each value by its chance and sum. Expectation is another name for the expected value. The variance $\\operatorname{Var}(X)$ is the expected squared deviation from the mean. Its positive or zero square root is the standard deviation $\\sigma$. Centering means subtracting the mean from each value. Under $Y=aX+b$ the centered difference is $a(X-\\mu)$ because both the reading and its mean shift by $b$. Calibration checks how a sensor reading relates to a known reference. A constant offset adds the same amount to each reading.",
+          "insight": "Squaring this difference multiplies its expected square by $a^2$. The new standard deviation uses $|a|$, the nonnegative size of $a$. A negative scale factor reverses high and low readings. At $a=0$ all outputs are identical. The second moment is the expected square $E[X^2]$. Expanding $(X-\\mu)^2$ and averaging gives variance $E[X^2]-\\mu^2$.",
+          "prompt": "A sensor reports error $X$ in millimetres. It takes values $-1$ and $3$ with equal probability. A controller displays $Y=6-2X$. Find the display mean and standard deviation.",
+          "steps": [
+            [
+              "Find the mean $(-1+3)/2=1$ mm.",
+              "The two possible readings get equal weight."
+            ],
+            [
+              "Both readings lie two millimetres from the mean, so variance is four and standard deviation is two millimetres.",
+              "Each squared deviation is four. Their average remains four."
+            ],
+            [
+              "The display mean is $6-2(1)=4$ and its standard deviation is $2(2)=4$ display units.",
+              "The offset moves the centre and the factor of negative two doubles distances from that centre."
+            ]
+          ],
+          "check": "Transform the individual values directly. The display shows eight or zero with equal chances. Both lie four units from their midpoint of four."
+        }
       },
       {
         "id": "counts",
         "title": "Counts over an exposure interval",
         "source": "https://en.wikipedia.org/wiki/Poisson_distribution",
-        "lesson": "A Poisson count with mean $\\mu>0$ has probability $e^{-\\mu}\\mu^k/k!$ at a nonnegative integer $k$ and variance $\\mu$. It models events occurring independently at a constant rate over an exposure. For $2$ calls per hour over three hours, $\\mu=6$. The ratio of probabilities at $4$ and $3$ calls is $6/4$, obtained by cancelling the common exponential and factorial terms. Bursts of related calls can produce greater variability than this model allows.",
+        "lesson": "A Poisson count with mean $\\mu>0$ has probability $e^{-\\mu}\\mu^k/k!$ at a nonnegative integer $k$ and variance $\\mu$. Here the count comes from individual arrivals at a constant rate, with independent counts in disjoint time intervals. For $2$ calls per hour over three hours, $\\mu=6$. The ratio of probabilities at $4$ and $3$ calls is $6/4$, obtained by cancelling the common exponential and factorial terms. Bursts of related calls can produce greater variability than this model allows.",
         "cards": [
           [
             "What relation between mean and variance characterizes the spread of a Poisson count?",
@@ -341,13 +401,33 @@
           "0.6",
           "3/5"
         ],
-        "solution": "A quarter hour gives mean $3$. The probability ratio is $3/5=0.6$."
+        "solution": "A quarter hour gives mean $3$. The probability ratio is $3/5=0.6$.",
+        "tutorial": {
+          "primer": "An exposure is the length of time or amount of space over which you count events. With rate $r$ per hour and duration $t$ hours the mean count is $\\mu=rt$. In a Poisson process individual arrivals have a constant rate and counts on nonoverlapping intervals are independent, meaning learning one leaves the chances for another unchanged. The model excludes simultaneous batches. Disjoint intervals share no times. To count an arrival at a shared boundary just once, include each starting time and exclude each ending time. A factorial written $k!$ means the product of integers from one through $k$, with $0!=1$. The exponential function raises the constant $e$, about 2.718, to a chosen power. A negative power $e^{-u}$ means $1/e^u$.",
+          "insight": "To move from $k$ events to $k+1$, one more factor of $\\mu$ enters the numerator and one more factor of $k+1$ enters the denominator. The new probability grows when $\\mu>k+1$ and shrinks when $\\mu<k+1$.",
+          "prompt": "At a steady rate of ten arrivals per hour, a Poisson counter runs for 15 minutes. Which individual count is most likely? Show why higher counts cannot overtake it.",
+          "steps": [
+            [
+              "Convert to $15/60=1/4$ hour and get a mean of $10/4=2.5$.",
+              "The exposure must use the same time unit as the rate."
+            ],
+            [
+              "From zero to one the probability factor is $2.5$. From one to two it is $2.5/2=1.25$.",
+              "Each factor is above one, so the count probabilities rise through two."
+            ],
+            [
+              "From two to three the factor is $2.5/3<1$. Choose two.",
+              "Later denominators only increase, so all later probabilities keep falling."
+            ]
+          ],
+          "check": "Drop the common positive factor $e^{-2.5}$. The first four weights are $1,2.5,3.125$ and about $2.604$. The peak occurs at two even though the mean is halfway between two and three."
+        }
       },
       {
         "id": "waiting",
         "title": "Continuous waiting times",
         "source": "https://en.wikipedia.org/wiki/Exponential_distribution",
-        "lesson": "An exponential wait $T$ of rate $\\lambda>0$ has survival probability $P(T>t)=e^{-\\lambda t}$ for $t\\ge0$. The mean wait is $1/\\lambda$, from integrating that tail over positive time. Dividing $P(T>s+t)$ by $P(T>s)$ gives $e^{-\\lambda t}$. Already waiting $s$ adds no information about the remaining time. If half of arrivals require more than five minutes, a quarter require more than ten. Scheduled arrivals rarely have this memoryless behavior.",
+        "lesson": "An exponential wait $T$ of rate $\\lambda>0$ has survival probability $P(T>t)=e^{-\\lambda t}$ for $t\\ge0$. The mean wait is $1/\\lambda$, from integrating that tail over positive time. Dividing $P(T>s+t)$ by $P(T>s)$ gives $e^{-\\lambda t}$. The remaining wait has the same probabilities as a fresh wait, a property called memorylessness. If half of arrivals require more than five minutes, a quarter require more than ten. Scheduled arrivals rarely have this memoryless behavior.",
         "cards": [
           [
             "How does an exponential waiting time’s mean depend on its positive rate?",
@@ -362,13 +442,33 @@
         "answers": [
           "0.64"
         ],
-        "solution": "The existing wait drops out by memorylessness. Survival for two more two-minute intervals is $(0.8)^2=0.64$."
+        "solution": "The existing wait drops out by memorylessness. Survival for two more two-minute intervals is $(0.8)^2=0.64$.",
+        "tutorial": {
+          "primer": "Let $T$ be the time to the next arrival. For a continuous waiting time, probabilities come from intervals and any one exact time has probability zero. The survival probability $P(T>t)$ is the chance of still waiting after $t$. With Poisson arrivals at rate $\\lambda$, still waiting means a count of zero in time $t$. Put $k=0$ and $\\mu=\\lambda t$ in the count formula to get $e^{-\\lambda t}$. To condition on already waiting $s$, restrict the denominator to the cases lasting past $s$.",
+          "insight": "The numerator for another $t$ of waiting counts cases lasting past $s+t$. The factor $e^{-\\lambda s}$ cancels in the ratio. This memorylessness comes from the constant rate and independence of future arrivals. Each wait contributes a strip of height one until it ends. Averaging strips gives the survival curve. Its area gives the mean wait, since each strip has area equal to its duration. Up to time $b$ the area is $(1-e^{-\\lambda b})/\\lambda$. Differentiating with respect to $b$ gives the survival curve and the area starts at zero. As $b$ grows without bound, the exponential term approaches zero.",
+          "prompt": "An exponential wait has chance 0.6 of lasting longer than three minutes. A customer has already waited nine minutes. What is the chance that service begins within the next six minutes?",
+          "steps": [
+            [
+              "Keep only waits longer than nine minutes.",
+              "These customers form the group described by the new information."
+            ],
+            [
+              "Surviving each further three-minute block has chance $0.6$. Surviving both has chance $0.6^2=0.36$.",
+              "After each completed block the same waiting law starts afresh."
+            ],
+            [
+              "Take $1-0.36=0.64$.",
+              "The customer either begins service in those six minutes or continues waiting."
+            ]
+          ],
+          "check": "Separate the paths to service. The chance of starting in the first block is $0.4$ and the chance of surviving it then starting in the second is $0.6(0.4)=0.24$. Adding gives $0.64$."
+        }
       },
       {
         "id": "normal",
         "title": "Normal probabilities and reference scores",
         "source": "https://en.wikipedia.org/wiki/Standard_score",
-        "lesson": "A standard score $z=(x-\\mu)/\\sigma$ records distance from the mean in standard deviations when $\\sigma>0$. Under a normal law, the standardized variable has the standard normal distribution. Let $\\Phi(z)$ denote its cumulative probability through $z$. If a process has mean $80$ and standard deviation $5$, a reading of $90$ has score $2$. Given $\\Phi(2)=0.9772$, the upper tail is about $0.0228$. Standardization alone does not make a skewed distribution normal.",
+        "lesson": "A standard score $z=(x-\\mu)/\\sigma$ records distance from the mean in standard deviations when $\\sigma>0$. Under a normal law, the standardized variable has the standard normal distribution. Let $\\Phi(z)$ denote its cumulative probability through $z$. If a process has mean $80$ and standard deviation $5$, a reading of $90$ has score $2$. Given $\\Phi(2)=0.9772$, the upper tail is about $0.0228$. A skewed distribution has an uneven shape, often with one tail longer than the other. Standardization preserves that asymmetry.",
         "cards": [
           [
             "What units express a standard score?",
@@ -383,7 +483,27 @@
         "answers": [
           "0.6826"
         ],
-        "solution": "The standardized endpoints are $-1$ and $1$. Subtract their cumulative probabilities to obtain $0.8413-0.1587=0.6826$."
+        "solution": "The standardized endpoints are $-1$ and $1$. Subtract their cumulative probabilities to obtain $0.8413-0.1587=0.6826$.",
+        "tutorial": {
+          "primer": "A normal distribution has a smooth bell-shaped density symmetric about its mean $\\mu$. Symmetry means that the two sides are mirror images. Equally wide intervals at matching distances on opposite sides have equal probabilities. Density is probability per unit of the reading, so the area below the curve between two cutoffs gives the probability of that interval. Dividing the centered reading by its standard deviation $\\sigma>0$ expresses a signed distance in units of typical spread. For a normal variable this gives a common reference distribution with mean zero and standard deviation one. Its cumulative probability at a cutoff includes everything to the left.",
+          "insight": "Subtract the cumulative probabilities at two ordered endpoints to isolate the area between them. The two tails beyond equally distant cutoffs have equal area by symmetry. A single endpoint has zero area. When measuring volume, a millilitre, written mL, is one thousandth of a litre.",
+          "prompt": "Fill volumes are normal with mean 250 mL and standard deviation 4 mL. Bottles below 242 mL or above 254 mL are rejected. Given $\\Phi(1)=0.8413$ and $\\Phi(2)=0.9772$, estimate the expected number rejected in 10,000 fills.",
+          "steps": [
+            [
+              "Calculate the two scores $(242-250)/4=-2$ and $(254-250)/4=1$.",
+              "The limits lie unequal distances from the centre, so each side needs a separate tail."
+            ],
+            [
+              "Use $1-0.9772=0.0228$ below the lower limit and $1-0.8413=0.1587$ above the upper limit.",
+              "The area left of negative two equals the area right of positive two. The other area is already on the right."
+            ],
+            [
+              "Add to get $0.1815$, giving about 1,815 rejected fills.",
+              "The two rejection cases cannot overlap. Each fill contributes its probability to the expected count."
+            ]
+          ],
+          "check": "The accepted area is $0.8413-0.0228=0.8185$. The corresponding 8,185 accepted and 1,815 rejected add to 10,000."
+        }
       }
     ]
   },
@@ -395,7 +515,7 @@
         "id": "schema",
         "title": "Checking table constraints",
         "source": "https://en.wikipedia.org/wiki/Referential_integrity",
-        "lesson": "A primary key uniquely identifies each row and cannot contain missing values. A foreign key links rows to a candidate key in a related table. For each completed sale, require a nonmissing product code found in the product catalog. If the catalog contains only P and Q, a sale tagged R is an orphan. Two sales tagged P may be entirely legitimate. Check identifiers as text when leading zeros distinguish codes.",
+        "lesson": "A primary key uniquely identifies each row and cannot contain missing values. A foreign key links rows to a candidate key in a related table. For each completed sale, require a nonmissing product code found in the product catalog. An orphan has a recorded link with no matching parent row. If the catalog contains only P and Q, a sale tagged R is an orphan. Two sales tagged P may be entirely legitimate. Check identifiers as text when leading zeros distinguish codes.",
         "cards": [
           [
             "What must be true of each primary key value within a table?",
@@ -410,7 +530,27 @@
         "answers": [
           "3"
         ],
-        "solution": "Both D3 rows lack a registry match, and the missing code violates the required-value rule. Repeated D2 codes represent separate valid events."
+        "solution": "Both D3 rows lack a registry match, and the missing code violates the required-value rule. Repeated D2 codes represent separate valid events.",
+        "tutorial": {
+          "primer": "A table holds records as rows and named fields as columns. An identifier, often shortened to ID, labels the item described by a record. A table’s schema declares what one row represents, what each column may store and which rules, or constraints, the rows must satisfy. A key uses one or more columns to identify a row. A candidate key is a minimal set of columns required to identify each row uniquely, with every part present. Minimal means that removing any part would lose that guarantee. Referential integrity means every required link from one table reaches a matching record in the other.",
+          "insight": "Check uniqueness on the table that supplies the identities. On the table using them, check whether a match exists. A good test for a new key is to imagine two different permitted records with the same proposed key.",
+          "prompt": "An archive labels boxes from 1 inside each room. A box can contain many files. Rooms R and S each have a box 1 and only S has a box 2. Which columns identify a box? Test links from three files labelled R1, R2 and S1.",
+          "steps": [
+            [
+              "Reject box number alone and room alone.",
+              "Both rooms have a 1. Room S has more than one box."
+            ],
+            [
+              "Use room and box number together as a candidate key.",
+              "The number is unique inside a room by the numbering rule. Removing either part would admit duplicates."
+            ],
+            [
+              "Accept the links R1 and S1. Set aside R2 as an orphan.",
+              "Checking both parts of the link prevents box 2 in S from being mistaken for box 2 in R."
+            ]
+          ],
+          "check": "A lookup that checks only the set of numbers would accept every file because both 1 and 2 occur. Counting the two distinct boxes actually referenced by valid files finds the unmatched file."
+        }
       },
       {
         "id": "reshape",
@@ -431,7 +571,27 @@
         "answers": [
           "170"
         ],
-        "solution": "There are $17(2)(5)=170$ scheduled combinations. Missing measurements occupy rows with empty values."
+        "solution": "There are $17(2)(5)=170$ scheduled combinations. Missing measurements occupy rows with empty values.",
+        "tutorial": {
+          "primer": "A measurement often has an identity, a time and a value. In a wide table, values for different times sit in separate columns of the same row. In a long table each row holds one time and value alongside the identity. To reshape wide data, keep the identifying columns, copy a measurement column's heading into the time field and put its entry into the value field. Repeat even for an empty scheduled entry if the schedule must survive. A pivot makes distinct labels into column headings.",
+          "insight": "Check that each proposed output cell has at most one source value. Aggregation means combining several records into a summary such as an average. That step may erase distinctions needed to reverse a pivot.",
+          "prompt": "Years 1 and 2 are the measurement columns. Plot P has values 4 and 6. Plot Q has an empty value and 5. After reshaping, another device contributes 8 for P in year 2. Can you restore the original layout without losing any readings?",
+          "steps": [
+            [
+              "Create rows (P,1,4), (P,2,6), (Q,1,empty) and (Q,2,5).",
+              "The columns in each triple give plot, year and value. The empty slot records the scheduled visit."
+            ],
+            [
+              "Add (P,2,8). Now two values compete for P's year 2 cell.",
+              "Plot and year together no longer identify a single observation."
+            ],
+            [
+              "Label readings by device. Use one output row per plot and device before making years into columns.",
+              "Keeping the source identity creates distinct cells for the original six and the extra eight."
+            ]
+          ],
+          "check": "If the two values had been replaced by seven, the different pair five and nine would give exactly the same result. An average cannot reconstruct which pair was observed."
+        }
       },
       {
         "id": "nulls",
@@ -452,7 +612,27 @@
         "answers": [
           "10"
         ],
-        "solution": "The nine recorded amounts contribute to the mean. Their total divided by nine is $10$ credits."
+        "solution": "The nine recorded amounts contribute to the mean. Their total divided by nine is $10$ credits.",
+        "tutorial": {
+          "primer": "SQL is a language for asking questions of tables. A query specifies the result to return. In `SELECT amount FROM sales`, the first part names the desired column and the second names the input table. An aggregate combines rows into a single result. `SUM(amount)` adds the known amounts. A missing entry means its value is unknown. A recorded zero is a known amount. If a group has no recorded amounts, its sum and average in SQL are both missing. The arithmetic mean, or average, divides the sum of known values by their count when this count is positive.",
+          "insight": "With a missing entry an ordinary comparison such as `amount = 0` cannot establish either true or false. To count missing entries, subtract the number of known values from the number of rows. That difference is defined even when the average is missing. A deviation from a proposed mean is the value minus that mean. If the mean is right, these differences sum to zero.",
+          "prompt": "Two deposit books report SQL summaries. Book A has four rows, three known amounts and an average of 12. Book B has five rows, two known amounts and an average of 7. What average would a query return over all recorded deposits together?",
+          "steps": [
+            [
+              "Recover recorded sums of $3(12)=36$ and $2(7)=14$.",
+              "Each average was computed over the known amounts in that book."
+            ],
+            [
+              "Use $3+2=5$ as the number of observations. Four of the nine rows have missing amounts.",
+              "Only a recorded value contributes to the denominator for the combined average."
+            ],
+            [
+              "Compute $(36+14)/5=10$ credits.",
+              "The two books receive weight in proportion to the recorded deposits they supply."
+            ]
+          ],
+          "check": "One matching example has three recorded deposits of 12 and two of 7. Relative to the proposed average of ten the deviations add to $3(2)+2(-3)=0$."
+        }
       },
       {
         "id": "groups",
@@ -473,7 +653,27 @@
         "answers": [
           "2"
         ],
-        "solution": "There remain $4,4,1$ orders. A and B meet the inclusive threshold."
+        "solution": "There remain $4,4,1$ orders. A and B meet the inclusive threshold.",
+        "tutorial": {
+          "primer": "A filter keeps only records satisfying a stated condition. In SQL a clause is a named part of a query. Write `WHERE status = 'paid'` to keep rows marked paid. Single quotes delimit text. A false or unknown condition removes the row. Write `GROUP BY site` to collect the remaining rows by site and `HAVING COUNT(*) >= 2` to keep collections with at least two rows. The symbol `>=` includes the stated limit.",
+          "insight": "A grouped result may show a grouping column beside a summary. For instance, `SELECT site, SUM(amount) FROM sales GROUP BY site` returns the known total at each represented site. A filter on individual amounts answers a different question from a filter on totals.",
+          "prompt": "A table named trips has route, fare and status columns. Paid fares are A with 4 and 6, B with 11, and C with 5 and 5. Route A also has a cancelled fare of 20. Return routes whose paid fare total exceeds ten.",
+          "steps": [
+            [
+              "Begin with `SELECT route, SUM(fare) FROM trips` and add `WHERE status = 'paid'`.",
+              "The status belongs to each trip. Removing cancellations first prevents their amounts from entering any total."
+            ],
+            [
+              "Add `GROUP BY route`. The totals are 10, 11 and 10.",
+              "This gives one sum for each remaining route. Combining all trips would lose the comparison between routes."
+            ],
+            [
+              "Finish with `HAVING SUM(fare) > 10`. Only B with 11 remains.",
+              "Exceeds means strictly greater. Exactly ten fails this test."
+            ]
+          ],
+          "check": "The five paid fares sum to 31, matching the three intermediate totals. Using at least ten instead would keep all three routes."
+        }
       },
       {
         "id": "windows",
@@ -494,7 +694,27 @@
         "answers": [
           "18"
         ],
-        "solution": "The order is $8,3,5$. Through identifier $3$ the included changes are $12$ and $6$, so the balance is $18$."
+        "solution": "The order is $8,3,5$. Through identifier $3$ the included changes are $12$ and $6$, so the balance is $18$.",
+        "tutorial": {
+          "primer": "A transaction records a change, such as a payment into an account. A ledger lists those changes. The timestamp records when each happened. A running total adds all changes from the start through the chosen row. Separate records into partitions, groups that should be accumulated independently. Within a partition sort first by time and then by a unique identifier when times tie. That tie rule chooses which changes the current total already includes.",
+          "insight": "In SQL, `OVER` attaches a calculation to related rows while retaining one result for each row. Inside it, `PARTITION BY account` restarts by account and `ORDER BY time, id` sets the sequence. `ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` specifies the range from the first row through this one.",
+          "prompt": "A ledger starts each account at zero. Rows give account, time, ID and amount. They are (A,2,5,4), (B,1,2,30), (A,2,1,-7) and (A,1,9,10). In increasing time and then ID order, which balance first falls below five after a transaction?",
+          "steps": [
+            [
+              "Split off B. Its only balance is 30.",
+              "Transactions for B cannot change A's balance."
+            ],
+            [
+              "Order A's IDs as 9, 1, 5.",
+              "The event with ID 9 occurs first. Among the two events at time 2, the smaller identifier wins the tie."
+            ],
+            [
+              "Compute A's balances as 10, 3 and 7. ID 1 produces the first balance below five.",
+              "Each row adds its own signed amount to the previous balance. The starting zero is outside the question."
+            ]
+          ],
+          "check": "Reverse only the tied rows as a test. The balances become 10, 14 and 7. The final sum agrees but the low balance disappears, showing why the tie rule matters."
+        }
       },
       {
         "id": "audits",
@@ -515,7 +735,27 @@
         "answers": [
           "15"
         ],
-        "solution": "The expected retained amount is $2450-110-90=2250$. The excess is $2265-2250=15$ credits."
+        "solution": "The expected retained amount is $2450-110-90=2250$. The excess is $2265-2250=15$ credits.",
+        "tutorial": {
+          "primer": "A transformation changes records into a new table. An audit checks the result against the starting records and documents how it was produced. Assign each input row one disposition, its final status. Retain accepted rows, quarantine uncertain rows by keeping them apart for inspection, and discard confirmed unwanted rows. These groups are mutually exclusive when no row has two statuses and exhaustive when every row has one. Preserve the source ID even for a rejected row. Disjoint groups have no rows in common. A split into disjoint groups counts each row at most once.",
+          "insight": "A join pairs matching rows across tables. An inner join keeps only matching pairs. A left join also keeps unmatched left rows once with missing right fields. If the right table contains several matches, either join repeats the left row. Compare counts, source IDs and amounts before and after each step.",
+          "prompt": "Charges with IDs A, B and C are 6, 6 and 9 credits. The output shows A twice and C once, for 21 credits. No exclusions were authorized. Which checks detect the error?",
+          "steps": [
+            [
+              "Compare the three input rows and three output rows. Both sums are $6+6+9=21$.",
+              "Replacing a row by another of equal value preserves both summaries."
+            ],
+            [
+              "Group output rows by ID. A appears twice and B never appears.",
+              "With no exclusions each input ID should appear exactly once."
+            ],
+            [
+              "Restore B and retain A once. Compare amounts separately for each ID.",
+              "Matching IDs alone would miss a value overwritten during repair."
+            ]
+          ],
+          "check": "Try changing A from six to seven and B from six to five after the repair. Count, total and ID checks still pass, yet comparison of each amount against its source catches both changes."
+        }
       }
     ]
   },

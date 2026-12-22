@@ -3164,7 +3164,27 @@
         "answers": [
           "20"
         ],
-        "solution": "Four full buffers carry $128$ bytes and the remaining two bytes need one more call. The five calls cost $5\\times4=20$ microseconds."
+        "solution": "Four full buffers carry $128$ bytes and the remaining two bytes need one more call. The five calls cost $5\\times4=20$ microseconds.",
+        "tutorial": {
+          "primer": "An operating system manages processor time, memory and devices for running programs. A process is one running instance of a program together with its resources. A processor mode controls which operations the processor allows. In user mode a program faces limits, such as having to request device access. Privileged execution allows additional operations needed to manage the machine. The kernel is the trusted part of the operating system that performs these services in kernel mode. A microsecond is one millionth of a second. Buffering collects bytes in temporary storage so a program can send them together in one batch.",
+          "insight": "A buffer is temporary storage for data awaiting transfer. If every full buffer causes one successful call and any last partial buffer is sent once, divide total bytes by capacity and round the number of calls up. An empty buffer needs no transfer. Each ordinary returning system call crosses the mode boundary twice, once in each direction. Check whether a quoted cost covers one crossing or both.",
+          "prompt": "A writer sends 18 bytes, empties its buffer on request, then sends another 14 bytes and empties it again. The buffer holds eight bytes. Entry and return each cost one microsecond. Find the transition cost.",
+          "steps": [
+            [
+              "Split the first 18 bytes into $8+8+2$.",
+              "The requested emptying forces the two-byte tail out early."
+            ],
+            [
+              "Split the next 14 into $8+6$. Count five calls across the two batches.",
+              "The second batch starts with a fresh buffer."
+            ],
+            [
+              "Charge $5(1+1)=10$ microseconds.",
+              "Each call includes an entry and a return."
+            ]
+          ],
+          "check": "Pooling all 32 bytes would require four calls. The two forced batches waste six and two slots in their final calls, exactly the extra eight-byte buffer of capacity."
+        }
       },
       {
         "id": "states",
@@ -3185,13 +3205,33 @@
         "answers": [
           "3"
         ],
-        "solution": "A wakes at time $11$ ms. B finishes at time $8$ ms. Neither thread runs in the three milliseconds between those events."
+        "solution": "A wakes at time $11$ ms. B finishes at time $8$ ms. Neither thread runs in the three milliseconds between those events.",
+        "tutorial": {
+          "primer": "A process's address space is the collection of memory addresses it can use. A thread is one path of execution within that process. Threads can share the same address space while each keeps its own program counter, working registers and stack of active calls. A processor core executes one instruction stream at a time in this model. A millisecond, abbreviated ms, is one thousandth of a second or 1000 microseconds.",
+          "insight": "A running thread that needs unavailable input blocks. When the input arrives it becomes ready, even if another thread keeps running. A core is idle only when no thread runs. For each blocking interval add its length to the time blocking began to find the wake time. Account separately for intervals spent ready and intervals spent blocked.",
+          "prompt": "A runs from zero to two ms and blocks for five ms. B runs from two to ten. The system lets B finish before A resumes. How long does A spend ready after it wakes, and is the core ever idle before ten?",
+          "steps": [
+            [
+              "Mark A's return to readiness at $2+5=7$ ms.",
+              "Input completion makes the thread eligible for selection."
+            ],
+            [
+              "Label the interval from seven to ten as ready waiting for A.",
+              "B still occupies the single core under the stated rule."
+            ],
+            [
+              "Compute three ms of ready waiting and zero idle time.",
+              "A covers the first two ms and B covers the next eight."
+            ]
+          ],
+          "check": "A spends the ten elapsed ms as two running, five blocked and three ready. B runs during both kinds of waiting."
+        }
       },
       {
         "id": "scheduling",
         "title": "Preemption and waiting time",
         "source": "https://en.wikipedia.org/wiki/Shortest_remaining_time",
-        "lesson": "Shortest remaining time scheduling always runs a ready job with least unfinished processor work. A new shorter job can preempt the current one. Suppose a six-millisecond job starts at time zero and a one-millisecond job arrives at time two. The shorter job finishes at three and the first at seven. With only CPU work, each waiting time equals completion minus arrival minus required work. This policy needs duration estimates and can keep postponing long jobs.",
+        "lesson": "Shortest remaining time scheduling selects the job with the least unfinished processor work among all runnable jobs, including the one currently running. A new shorter job can preempt the current one. Suppose a six-millisecond job starts at time zero and a one-millisecond job arrives at time two. The shorter job finishes at three and the first at seven. With only CPU work, each waiting time equals completion minus arrival minus required work. This policy needs duration estimates and can keep postponing long jobs.",
         "cards": [
           [
             "Which job does shortest remaining time scheduling select?",
@@ -3206,7 +3246,27 @@
         "answers": [
           "1"
         ],
-        "solution": "B runs from $1$ to $2$, waits for C until $3$, then finishes at $6$. B waits $6-1-4=1$ ms."
+        "solution": "B runs from $1$ to $2$, waits for C until $3$, then finishes at $6$. B waits $6-1-4=1$ ms.",
+        "tutorial": {
+          "primer": "A scheduler chooses which ready thread receives the processor. Runnable threads include the currently running thread and all ready threads. Treat each request for CPU work as a job. Its arrival is when it first becomes ready. A preemption stops an unfinished running job to run another and leaves the stopped job ready. With free switching, a job's turnaround from arrival to completion includes its running, ready waiting and blocked time. Measure waiting by adding just the intervals in the ready state.",
+          "insight": "When a new job arrives, subtract the time already run from the old job's remaining work. Compare the updated values. After each completion repeat the choice among all ready jobs. A tie requires an explicit rule if it could change the result. A steady stream of short arrivals can delay a long job indefinitely. To find a mean, sum the times for all jobs and divide by the number of jobs.",
+          "prompt": "Jobs A and B arrive together needing seven and four ms, respectively. C arrives at three ms needing two. Use shortest remaining time and free switches. Find C's waiting time and the mean turnaround.",
+          "steps": [
+            [
+              "Run B first. At three it has one ms left, so it finishes at four.",
+              "Compare C with B's remaining one, even though B originally needed four."
+            ],
+            [
+              "Run C to six and A to 13. C waits one ms.",
+              "C enters at three but starts at four."
+            ],
+            [
+              "Average turnarounds of $13,4,6-3$ to obtain $20/3$ ms.",
+              "Each turnaround starts at that job's own arrival."
+            ]
+          ],
+          "check": "Ready waits sum to $6+0+1=7$ ms. Adding the 13 ms of actual work gives the same total turnaround of 20."
+        }
       },
       {
         "id": "paging",
@@ -3227,7 +3287,27 @@
         "answers": [
           "6272"
         ],
-        "solution": "Virtual address $3200=3\\times1024+128$. Replace page three by frame six while retaining the offset to obtain $6144+128=6272$."
+        "solution": "Virtual address $3200=3\\times1024+128$. Replace page three by frame six while retaining the offset to obtain $6144+128=6272$.",
+        "tutorial": {
+          "primer": "Virtual memory lets a process use its own addresses while the machine locates the actual bytes elsewhere. A page is a fixed-size consecutive group of virtual bytes. A frame holds one page in physical memory. A resident page currently occupies a frame. Number both pages and frames from zero. The offset counts bytes from the start of the page, so it ranges from zero to one less than the page size.",
+          "insight": "The floor symbol $\\lfloor a/P\\rfloor$ gives the whole number of pages before the byte. The remainder $a\\bmod P$ gives its position inside the page. Translate each page separately and check the permission for the operation. Two consecutive virtual bytes on opposite sides of a boundary may lie far apart physically.",
+          "prompt": "A four-byte read starts at virtual byte 126 on a machine with 64-byte pages. Page one maps to frame seven and page two to frame three. Both allow reading. Which physical bytes does it need?",
+          "steps": [
+            [
+              "Split the read after bytes 126 and 127.",
+              "Page one spans virtual addresses 64 through 127."
+            ],
+            [
+              "Translate the offsets 62 and 63 to $7(64)+62=510$ and 511.",
+              "The two bytes share the same frame."
+            ],
+            [
+              "Translate virtual bytes 128 and 129 to $3(64)=192$ and 193.",
+              "Page two starts over at offset zero in its own frame."
+            ]
+          ],
+          "check": "Dividing physical addresses 511 and 192 by 64 gives remainders 63 and zero, exactly the offset change at a page boundary. Four bytes have been accounted for."
+        }
       },
       {
         "id": "translation",
@@ -3248,13 +3328,33 @@
         "answers": [
           "60"
         ],
-        "solution": "There are $1+0.05\\times4=1.2$ reads per access on average. Multiplication by $50$ ns gives $60$ ns."
+        "solution": "There are $1+0.05\\times4=1.2$ reads per access on average. Multiplication by $50$ ns gives $60$ ns.",
+        "tutorial": {
+          "primer": "A cache keeps recently used information in a faster store. A hit means the needed entry is available there and a miss requires looking elsewhere. A page table walk follows one or more table entries to recover a translation. Each level gives the location of the next table or the final frame. A page fault interrupts ordinary access so the operating system can respond, for example when a valid page is absent. A cached entry also carries access permissions.",
+          "insight": "For allowed accesses with no faults, count one data reference per access. A walk adds one table reference per level in the simple model here. Multiply this extra cost by the fraction of misses and add the shared costs once. A nanosecond, abbreviated ns, is one billionth of a second. A microsecond is one thousand ns.",
+          "prompt": "A TLB lookup takes two ns. A memory reference takes 30 ns. One in four accesses misses and walks three levels. No work overlaps. All pages are present and readable. Find the average read time.",
+          "steps": [
+            [
+              "Set the hit time to $2+30=32$ ns.",
+              "Both lookup and data read are required."
+            ],
+            [
+              "Add $3(30)=90$ ns to get 122 ns on a miss.",
+              "A walk visits all three levels before reading data."
+            ],
+            [
+              "Average $(3(32)+122)/4=54.5$ ns.",
+              "Three hits accompany each miss on average."
+            ]
+          ],
+          "check": "Four accesses need four lookups and seven memory references. Their combined time is $4(2)+7(30)=218$ ns, or 54.5 each."
+        }
       },
       {
         "id": "replacement",
         "title": "Demand paging and recency",
         "source": "https://en.wikipedia.org/wiki/Page_replacement_algorithm",
-        "lesson": "Demand paging loads an absent but valid page when first accessed. A full allocation requires a victim. Least recently used replacement discards the resident page whose most recent reference lies furthest in the past. With two empty frames, references $A,B,A,C$ fault three times. The third reference refreshes $A$, so $C$ displaces $B$. A first-in first-out policy would evict $A$. Exact recency tracking can be expensive, motivating approximate reference bits.",
+        "lesson": "Demand paging loads an absent but valid page when first accessed. A full allocation requires a victim. Least recently used replacement discards the resident page whose most recent reference lies furthest in the past. With two empty frames, references $A,B,A,C$ fault three times. The third reference refreshes $A$, so $C$ displaces $B$. A first-in first-out policy, which removes the earliest loaded resident page, would evict $A$. Exact recency tracking can be expensive, motivating approximate reference bits.",
         "cards": [
           [
             "Which page does least recently used replacement evict from a full allocation?",
@@ -3269,7 +3369,27 @@
         "answers": [
           "6"
         ],
-        "solution": "The first three references fault. The hit on $A$ makes $B$ oldest. The next two faults remove $B$ then $C$. Another hit on $A$ precedes a final fault on $C$."
+        "solution": "The first three references fault. The hit on $A$ makes $B$ oldest. The next two faults remove $B$ then $C$. Another hit on $A$ precedes a final fault on $C$.",
+        "tutorial": {
+          "primer": "An allocation of frames limits how many pages can be resident at once. In demand paging a first reference to an absent, valid page triggers a fault that loads the page. A victim is the resident page removed to free a frame. A hit here means the page is resident, even if its translation must be looked up. A reference bit is a flag set when a page is used. Reading and clearing such flags periodically reveals recent use without recording the exact order.",
+          "insight": "Keep a list from oldest to newest. For least recently used replacement, move a page to the newest end on every reference. For first-in first-out replacement, append only when loading. On a fault with no spare frame, remove the oldest entry first. Count the initial loads as faults even when they require no removals.",
+          "prompt": "Two empty frames receive requests $A,B,A,C,A,B$. Which of the two rules gives fewer faults?",
+          "steps": [
+            [
+              "Load A then B. On the third request, record the lists as BA for recent use and AB for load order.",
+              "The hit on A changes its time of last use while preserving its original load time."
+            ],
+            [
+              "Load C. Recent use leaves AC. Load order leaves BC.",
+              "The oldest entries are now B and A respectively."
+            ],
+            [
+              "For the final A and B, recent use hits A and loads B. Load order must load both. Totals are four and five faults.",
+              "After the second rule removes A, bringing it back forces out B."
+            ]
+          ],
+          "check": "Each policy finishes with A and B. The first filled two frames and removed two pages. The second filled two and removed three, accounting for the difference."
+        }
       },
       {
         "id": "allocation",
@@ -3290,7 +3410,27 @@
         "answers": [
           "6"
         ],
-        "solution": "The first request leaves $5,6,12$. Only the last hole fits the next request, leaving $5,6,3$. The largest is $6$ KiB."
+        "solution": "The first request leaves $5,6,12$. Only the last hole fits the next request, leaving $5,6,3$. The largest is $6$ KiB.",
+        "tutorial": {
+          "primer": "An allocator assigns memory to requests and tracks the space still available. A contiguous allocation needs one uninterrupted run of addresses. An available run is called a hole. Keep holes in address order, splitting off exactly the requested amount when possible. A kibibyte, written KiB, is 1024 bytes. When a region is released, coalescing joins touching free regions into one larger hole. Free runs separated by even one live region remain distinct.",
+          "insight": "Record the sizes after each request. Total space measures how much remains, while the largest hole limits a single contiguous request. With fixed-size blocks, round each request up to a whole number of blocks separately. The gap between reserved and requested space belongs inside each allocation.",
+          "prompt": "Two separated holes contain seven and six KiB in that order. Try requests of four, three and six KiB without releases. Can choosing the smallest fitting hole prevent success here?",
+          "steps": [
+            [
+              "Use first fit. Taking four from seven leaves three and six, then taking three leaves six.",
+              "The first two requests exactly fill the earlier hole together."
+            ],
+            [
+              "Allocate the last six. Now restart with best fit. The first request leaves seven and two.",
+              "Best fit first uses the smaller six-KiB hole."
+            ],
+            [
+              "Take three from seven, leaving four and two. The last six cannot fit.",
+              "Best fit preserves the larger hole initially but splits the six remaining KiB between two runs."
+            ]
+          ],
+          "check": "The requests total 13 KiB, equal to the initial free space. For all to succeed, each original hole must be filled exactly. Only the six-KiB request can fill the smaller hole by itself."
+        }
       },
       {
         "id": "deadlock",
@@ -3311,7 +3451,27 @@
         "answers": [
           "3"
         ],
-        "solution": "The owner links form $A\\to B\\to C\\to A$. D waits behind the cycle but no arrow leads back to D."
+        "solution": "The owner links form $A\\to B\\to C\\to A$. D waits behind the cycle but no arrow leads back to D.",
+        "tutorial": {
+          "primer": "An exclusive lock gives one thread at a time the right to use a shared resource. Taking it is acquisition. Releasing it lets another thread become the owner. In this model a thread requesting a busy lock blocks and keeps all locks it already owns. A wait-for graph uses threads as vertices and points each edge from the waiting thread to the thread holding the requested lock.",
+          "insight": "Follow the arrows from a waiter. Reaching an owner able to finish can allow progress. Returning to a thread already on that path identifies a cycle. Deadlock means the participants can make no progress because each needs another to act first. To enforce a lock order, assign each lock a distinct rank and permit a request only above every rank currently held. A helper function called while a lock is held must respect the same order. Asking for a lower rank reverses the order, a lock order inversion.",
+          "prompt": "P owns lock two. Q owns lock five. R needs two. P needs five. Q is running and will release five. Is anyone deadlocked, and what change would create a cycle?",
+          "steps": [
+            [
+              "Draw $R\\to P\\to Q$.",
+              "R needs P's lock and P needs Q's. Q is free to finish."
+            ],
+            [
+              "Let Q release five. P can proceed and later release two for R.",
+              "Blocking alone need not cause deadlock."
+            ],
+            [
+              "Instead let Q request two before releasing five. This adds $Q\\to P$, trapping P and Q.",
+              "Each now requires the other to release a lock before either can run."
+            ]
+          ],
+          "check": "Ranks two and five permit P's request. Q's new request decreases rank. Removing that one inversion also removes the cycle. R remains outside the cycle because no one waits for R."
+        }
       },
       {
         "id": "filesystem",
@@ -3332,7 +3492,27 @@
         "answers": [
           "5"
         ],
-        "solution": "Event four removes the last name, leaving one open reference. Event five closes that reference, bringing both counts to zero."
+        "solution": "Event four removes the last name, leaving one open reference. Event five closes that reference, bringing both counts to zero.",
+        "tutorial": {
+          "primer": "A file system organizes stored data. Unix is a family of operating systems. Here a disk stores data in fixed-size blocks. In a Unix-style system a directory is a collection of named entries. An inode is a record identifying a file. Its metadata describes properties such as length, and its block references locate the chunks of stored data. A hard link is a name pointing to that inode. Making another hard link adds a name for the existing file. Opening a file returns a descriptor, a number the process can use to refer to its open file.",
+          "insight": "Keep one count for names and another for open references. Creating or removing a name changes only the first count. Opening or closing a descriptor changes the second in this simple model. Reclamation means making storage available for reuse. For these regular files both counts must be zero before reclamation. Creating a new file under a removed name gives it a separate identity.",
+          "prompt": "File P contains the word red. A reader opens it and another process creates a hard link Q to P, removes P, then creates a new file named P containing blue. What does the reader see if it reads from the beginning?",
+          "steps": [
+            [
+              "Record one open reference and two names for the red file after creating Q.",
+              "Both entries identify the same original inode."
+            ],
+            [
+              "After removing P, record one name and one open reference for the red file.",
+              "The descriptor still identifies the already opened file."
+            ],
+            [
+              "Assign the new P its own inode. The reader sees red.",
+              "The descriptor follows the original open reference. A fresh lookup of P would find blue."
+            ]
+          ],
+          "check": "Reading Q still gives red. Even removing Q now would leave one open reference to the original until the reader closes it."
+        }
       },
       {
         "id": "journal",
@@ -3353,7 +3533,27 @@
         "answers": [
           "3"
         ],
-        "solution": "The commit record authorizes all three images including the already installed block $2$. Repeating that write is safe. The other transaction contributes no writes."
+        "solution": "The commit record authorizes all three images including the already installed block $2$. Repeating that write is safe. The other transaction contributes no writes.",
+        "tutorial": {
+          "primer": "An allocation map records which storage blocks are in use. A transaction groups changes meant to take effect together. A journal is a separate record used after a crash. In a redo journal, a block image is the desired replacement content for one block. The ordinary location of the block is its home. A write is durable once it will survive a crash. A commit record marks a transaction whose changes recovery must complete. To replay a committed change, write its saved image to the home location again. This installs the new content if the crash came before the first home write. To persist data is to store it durably.",
+          "insight": "Keep the committed images available until the home writes are durable. Replay in the original order when several transactions replace the same block. Repeating an operation with the same effect as doing it once is called idempotence. A replacement image has this property. An instruction to increment a counter may change it again after every restart.",
+          "prompt": "Two committed transactions remain in a journal. The first sets block X to 12 and block Y to 20. The second sets X to 14. A crash leaves 14 at X and an old value at Y. What happens if recovery writes the transactions in reverse?",
+          "steps": [
+            [
+              "Apply the later image first and then the earlier pair. X ends at 12 and Y at 20.",
+              "The older replacement overwrites X even though the later change was committed."
+            ],
+            [
+              "Restart from the complete journal. Write X as 12 and Y as 20, then X as 14.",
+              "Commit order restores the last agreed value of each block."
+            ],
+            [
+              "Keep the journal until all three writes have reached durable storage.",
+              "A crash after temporarily restoring 12 must leave enough information to restore 14."
+            ]
+          ],
+          "check": "For each block inspect only its last committed image. Those values are 14 and 20, matching the complete forward replay independently of the starting contents."
+        }
       }
     ]
   },
@@ -5338,7 +5538,7 @@
         "id": "requirements",
         "title": "Requirements and acceptance criteria",
         "source": "https://en.wikipedia.org/wiki/Acceptance_testing",
-        "lesson": "An acceptance criterion specifies an observable outcome under stated conditions. Replace “fast search” with a workload, a timing boundary and a threshold. For example, require at least $95\\%$ of $200$ representative searches to return correct results within $300$ ms from submission. This permits ten failures, with incorrect answers counted even when fast. Measuring only successful requests can silently exclude the cases that matter most to the user.",
+        "lesson": "An acceptance criterion specifies an observable outcome under stated conditions. Replace “fast search” with a workload, a defined start and stop time and a threshold. For example, require at least $95\\%$ of $200$ searches typical of actual use to return correct results within $300$ ms from submission. This permits ten failures, with incorrect answers counted even when fast. Measuring only successful requests can silently exclude the cases that matter most to the user.",
         "cards": [
           [
             "What makes an acceptance criterion testable?",
@@ -5353,7 +5553,27 @@
         "answers": [
           "2"
         ],
-        "solution": "At least $0.98\\times350=343$ requests must pass. Seven failures are allowed overall. The five timeouts leave room for two more failures."
+        "solution": "At least $0.98\\times350=343$ requests must pass. Seven failures are allowed overall. The five timeouts leave room for two more failures.",
+        "tutorial": {
+          "primer": "A software requirement states something the system must achieve. A release is a version offered to users. To decide whether to accept it, define a workload, the set of requests to try, and specify which requests count. Latency is elapsed time between a defined start and end. A millisecond, written ms, is one thousandth of a second. A timeout ends a wait when its limit is reached without a timely response. A threshold sets the minimum or maximum allowed value. Percent means parts per hundred. Divide by 100 for the corresponding fraction, so $85\\%=0.85$.",
+          "insight": "The success fraction has the count of passing requests on top and the count of all attempts as its denominator, the number below the line. To reach a fraction $q$ of $n$ attempts, round $qn$ up to a whole number of successes. For a combined rule each request succeeds only if all the stated conditions hold. Count any one failing request once even if it breaks several conditions.",
+          "prompt": "At least 96 percent of 125 searches must return the right result within one second. Four are slow and three return wrong results. Two are both slow and wrong. Every other search succeeds. Should this workload pass?",
+          "steps": [
+            [
+              "Find the required count $0.96(125)=120$.",
+              "The denominator includes every attempted search in the workload."
+            ],
+            [
+              "Compute $4+3-2=5$ distinct failures.",
+              "The two common searches have been included twice."
+            ],
+            [
+              "Accept at exactly $125-5=120$ successes.",
+              "The words at least include equality."
+            ]
+          ],
+          "check": "There are two slow-only cases, one wrong-only case and two with both faults. Summing these separate groups again gives five."
+        }
       },
       {
         "id": "contracts",
@@ -5374,13 +5594,33 @@
         "answers": [
           "2"
         ],
-        "solution": "The intersection covers $2$ through $100$. Both zero and one are lost. Extra support above $100$ cannot satisfy those callers."
+        "solution": "The intersection covers $2$ through $100$. Both zero and one are lost. Extra support above $100$ cannot satisfy those callers.",
+        "tutorial": {
+          "primer": "An interface describes operations available to a caller. The implementation is the code that performs them. A contract states obligations on both sides. A precondition defines what must be true before a call. A postcondition defines what must hold after a valid call finishes. A tolerance is an allowed error bound. If a promise concerns distance from a true quantity, check the magnitude of the error regardless of its sign.",
+          "insight": "To justify substitution, imagine every existing caller continuing unchanged. A weaker precondition accepts at least the old inputs. A stronger postcondition excludes outcomes formerly allowed while keeping all remaining outcomes within the old guarantee. Check both obligations. One originally permitted call that can now fail is enough to reject a general replacement claim.",
+          "prompt": "A routine accepts nonnegative integers and must return an integer within two of the input. Its replacement accepts every integer $x$ and always returns $x+3$. Can it be used by every original caller?",
+          "steps": [
+            [
+              "Compare the sets of allowed inputs. The replacement accepts every original input.",
+              "It also accepts negative numbers, which adds no obligation for existing callers."
+            ],
+            [
+              "Try $x=0$. The old contract allows only returns from $-2$ to two.",
+              "Zero lies inside the original input range, so the promise applies."
+            ],
+            [
+              "Reject the replacement since it returns three.",
+              "One allowed call violates the result bound."
+            ]
+          ],
+          "check": "For every valid $x$, the error is $(x+3)-x=3$. This failure persists even for large inputs."
+        }
       },
       {
         "id": "modules",
         "title": "Information hiding and change impact",
         "source": "https://en.wikipedia.org/wiki/Information_hiding",
-        "lesson": "A module can expose a stable operation while keeping storage and algorithms private. Clients of a catalog might call a lookup operation rather than reading a particular file layout directly. A breaking change to the operation affects direct callers, and changes can propagate further if their public contracts also change. Trace dependency arrows from clients to providers, then walk backward from a changed provider to identify potentially affected clients. Shared dependencies require counting each module once.",
+        "lesson": "A module can expose a stable operation while keeping storage and algorithms private. Clients of a catalog might use a lookup operation so the catalog can change how it stores records without changing callers. A breaking change to the operation affects direct callers, and changes can propagate further if their public contracts also change. Trace dependency arrows from clients to providers, then walk backward from a changed provider to identify potentially affected clients. Shared dependencies require counting each module once.",
         "cards": [
           [
             "What design decision does information hiding keep behind a stable interface?",
@@ -5395,7 +5635,27 @@
         "answers": [
           "4"
         ],
-        "solution": "B and C directly depend on D. A depends on both and E depends on C. Counting A once gives four clients."
+        "solution": "B and C directly depend on D. A depends on both and E depends on C. Counting A once gives four clients.",
+        "tutorial": {
+          "primer": "A module groups related code behind an interface. A client uses an operation provided by another module, the provider. A dependency means that one module relies on another. Draw $A\\to B$ when A relies on B. Information hiding means exposing the operation while concealing design choices a client can do without. A breaking change violates something the interface promised.",
+          "insight": "Starting at a changed provider, follow incoming arrows to find direct clients. Continue backward from each newly reached client. Reachability in this search means that a chain of backward steps connects the changed provider to that client. Record visited modules to avoid duplicate counts and to stop even on a cycle. Keep the starting provider marked but exclude it when counting other clients. Reachability shows possible effects. A client that preserves its public behavior can shield those farther away.",
+          "prompt": "A depends on B, B depends on C, C depends on B and D depends on A. E is independent. If B changes its interface, which other modules may need review?",
+          "steps": [
+            [
+              "Mark B. Reverse the arrows entering it to find A and C.",
+              "Those clients rely directly on B."
+            ],
+            [
+              "From A reach D, and from C encounter B again.",
+              "D relies on A. Returning to the starting provider adds no new client."
+            ],
+            [
+              "List A, C and D.",
+              "E has no path to B and B itself was excluded."
+            ]
+          ],
+          "check": "Following the original arrows confirms the result. A and C reach B in one step and D reaches B in two."
+        }
       },
       {
         "id": "composition",
@@ -5416,7 +5676,27 @@
         "answers": [
           "10"
         ],
-        "solution": "Three unrestricted formats allow $3\\times3=9$ combinations. The restricted one contributes one more."
+        "solution": "Three unrestricted formats allow $3\\times3=9$ combinations. The restricted one contributes one more.",
+        "tutorial": {
+          "primer": "An object groups data with operations. Composition builds a larger component by supplying other components it uses, called collaborators. A strategy is an interchangeable way to perform one task behind a shared interface. The surrounding component can call that interface without knowing the details of the chosen strategy. A configuration is one complete selection of compatible collaborators. For example, a renderer converts data into a display or document. A layout determines where the parts appear. Validation checks that a selection meets every restriction before use.",
+          "insight": "Draw a row for each choice at the first interface. Count legal continuations in each row and add them. When every row has the same number of choices the total reduces to a product. Check behavior as well as input types. Matching types can conceal incompatible units, formats or timing promises.",
+          "prompt": "A chart tool offers line and bar plots. It saves files as small, medium or large images. It can also include a key explaining each color. Small images cannot fit a key. How many configurations work, and where should the restriction be checked?",
+          "steps": [
+            [
+              "Count one small option, two medium and two large for a given plot.",
+              "Only the last two sizes allow the key to be either present or absent."
+            ],
+            [
+              "Multiply five by two to obtain ten.",
+              "Plot type adds an independent choice."
+            ],
+            [
+              "Validate the size and key together when building the chart.",
+              "Each option alone is legal, so a separate check of each would miss an invalid pair."
+            ]
+          ],
+          "check": "The unrestricted product is $2(3)(2)=12$. Removing the two small charts with keys also yields ten."
+        }
       },
       {
         "id": "partitions",
@@ -5437,13 +5717,33 @@
         "answers": [
           "5"
         ],
-        "solution": "The lower boundary gives $9,10,11$. The upper gives $11,12,13$. Since $11$ is shared, five distinct inputs suffice."
+        "solution": "The lower boundary gives $9,10,11$. The upper gives $11,12,13$. Since $11$ is shared, five distinct inputs suffice.",
+        "tutorial": {
+          "primer": "A test supplies an input and checks an observable outcome. A test suite is a collection of these input and result checks. An equivalence class here is a group expected to elicit the same kind of response, such as a low-value warning. Partition the input domain, the set of possible inputs, into nonoverlapping classes covering every case. A representative is one chosen member of a class. A boundary is a value at which the expected behavior can change.",
+          "insight": "Inclusive endpoints belong to the stated interval. Strict comparisons exclude equality. A three-value check at an integer endpoint uses the previous integer, the endpoint and the next integer. When intervals touch or overlap, combine these sets before counting. Write the expected result beside each value to make errors visible. An inclusive range contains both endpoints.",
+          "prompt": "A ticket machine accepts groups of one through four at a standard rate and five through nine at a reduced rate. Other integers are rejected. Which cases check the price change around the two adjoining endpoints?",
+          "steps": [
+            [
+              "At four take three, four and five.",
+              "These lie immediately around the largest standard group."
+            ],
+            [
+              "At five take four, five and six.",
+              "These surround the first reduced group."
+            ],
+            [
+              "Combine into three and four at the standard rate and five and six at the reduced rate.",
+              "Repeated requests for four and five would add no new boundary inputs."
+            ]
+          ],
+          "check": "An incorrect rule granting the reduction only above five fails at five. This set probes that transition. It leaves the lower and upper rejection limits untested."
+        }
       },
       {
         "id": "properties",
         "title": "Oracles and metamorphic tests",
         "source": "https://en.wikipedia.org/wiki/Metamorphic_testing",
-        "lesson": "A test oracle distinguishes acceptable outcomes from failures. Computing an exact expected output can be difficult, but a relation between two executions can still reveal faults. For an integer sorting routine, sorting twice should match sorting once. Yet a routine returning an empty list every time passes that property. Add a check that each input value retains its multiplicity and another that adjacent outputs are ordered. Together they characterize ascending sorting of integers.",
+        "lesson": "A test oracle is a rule or procedure for distinguishing acceptable outcomes from failures. Computing an exact expected output can be difficult, but a relation between two executions can still reveal faults. For an integer sorting routine, sorting twice should match sorting once. Yet a routine returning an empty list every time passes that property. Add a check that each input value retains its multiplicity and another that adjacent outputs are ordered. Together they characterize ascending sorting of integers.",
         "cards": [
           [
             "What does a metamorphic test compare?",
@@ -5458,7 +5758,27 @@
         "answers": [
           "3"
         ],
-        "solution": "The input contains two copies of $2$ and three of $4$. The output lacks one copy of $2$ and two of $4$, totaling three."
+        "solution": "The input contains two copies of $2$ and three of $4$. The output lacks one copy of $2$ and two of $4$, totaling three.",
+        "tutorial": {
+          "primer": "A property states something every correct result must satisfy. A metamorphic test changes the input in a specified way and checks how the output changes. For example, permuting a list rearranges its entries. A sum of integers should stay the same under every such rearrangement. One successful relation gives evidence for the property on that pair. An implementation returning zero for every list would also pass this check. For sorting, the multiplicity of a value counts how often it occurs.",
+          "insight": "A multiset records all values and their multiplicities but ignores order. To specify an ascending integer sort, require the same multiset and check that each element is no larger than the next. The order fixes where each block of equal values goes, and the counts fix its length.",
+          "prompt": "A routine should return the largest number in a nonempty integer list. A tester adds five to every entry and expects the result to increase by five. Does this test expose a routine that always returns the first entry?",
+          "steps": [
+            [
+              "Use the lists $[2,7]$ and $[7,12]$. The correct results are seven and 12.",
+              "Adding the same amount preserves every ordering comparison."
+            ],
+            [
+              "The faulty results are two and seven. Their difference is still five.",
+              "Taking just the first entry preserves the same relation."
+            ],
+            [
+              "Reverse the first list. The correct maximum stays seven while the faulty result changes from two to seven.",
+              "The correct maximum is independent of position, so this second relation reveals the fault."
+            ]
+          ],
+          "check": "Requiring the output to occur in the input and be at least as large as every input also isolates the correct result. The first output of two fails the second check."
+        }
       },
       {
         "id": "mutation",
@@ -5479,7 +5799,27 @@
         "answers": [
           "84"
         ],
-        "solution": "There are $60-10=50$ scorable mutants. The suite kills $42/50=84\\%$ of them."
+        "solution": "There are $60-10=50$ scorable mutants. The suite kills $42/50=84\\%$ of them.",
+        "tutorial": {
+          "primer": "A mutant is a version of a program with one deliberate change. Run the same suite against the original and the mutant. A test that passes on the original and fails on the mutant distinguishes them. An equivalent mutant behaves identically on every allowed input, so it requires an argument about the domain. A surviving mutant simply passed the tests run so far. It could still be distinguishable elsewhere.",
+          "insight": "The mutation score among distinguishable changes divides the number of killed mutants by the total number of nonequivalent mutants. Express this ratio as a percentage by multiplying by 100. If the denominator is zero the ratio is undefined. Count each killed mutant once even when several tests expose it.",
+          "prompt": "A predicate is a rule that returns true or false. For integers a correct predicate here returns true exactly when $x\\le5$. Three mutants use $x<5$, $x<6$ and $x\\le6$. A suite checks four and five against their expected results. Assess the suite.",
+          "steps": [
+            [
+              "At five the first mutant returns false, killing it.",
+              "The original accepts equality with five."
+            ],
+            [
+              "Exclude the second mutant as equivalent.",
+              "For integers the greatest value below six is five."
+            ],
+            [
+              "The last mutant survives four and five. Add six to kill it. The score rises from $1/2$ to $2/2$.",
+              "Only the last mutant also accepts six."
+            ]
+          ],
+          "check": "Restrict attention to the integers around the cut. At four all agree, at five only the first mutant differs and at six only the last differs. No change farther away creates another disagreement."
+        }
       },
       {
         "id": "integration",
@@ -5500,7 +5840,27 @@
         "answers": [
           "2"
         ],
-        "solution": "There are seven attempts yet only five successful saves. The observed total exceeds the contract by $7-5=2$ events."
+        "solution": "There are seven attempts yet only five successful saves. The observed total exceeds the contract by $7-5=2$ events.",
+        "tutorial": {
+          "primer": "An interaction is a call or message exchanged between components. An event is a message announcing something that happened. A handler is the code that responds to an event. A protocol defines the allowed exchanges, including the order and meaning of messages. In an isolated test one can replace a collaborator to force a particular response or observe an otherwise hidden call. An integration test connects real components to check that their expectations match at the boundary.",
+          "insight": "A retry is a repeated attempt after a failed one. Write expected calls beside each attempt, including failures and retries. Check order, arguments and which attempt caused each message. Totals can agree even if the wrong users receive confirmations. A substitute component exercises assumptions built into it, which may omit behavior of the deployed system.",
+          "prompt": "An order service must notify the customer exactly once after a successful reservation and never after failure. The first reservation fails, the retry succeeds and the mock records one notification before the retry. Does the test pass?",
+          "steps": [
+            [
+              "Make a stub return failure, then success, for the two attempts.",
+              "This fixes the sequence of events that the service must handle."
+            ],
+            [
+              "Expect zero notifications after failure and one after success.",
+              "The rule refers to the result of each attempt."
+            ],
+            [
+              "Reject the observed trace. Its one notification was too early.",
+              "The mock records the order of interactions as well as their total number."
+            ]
+          ],
+          "check": "If the retry had also failed, that first notification would still have gone out. A real integration test can now check that the actual reservation service communicates failure in the form the stub assumed."
+        }
       },
       {
         "id": "versioning",
@@ -5521,7 +5881,27 @@
         "answers": [
           "6"
         ],
-        "solution": "Revisions $21$ through $53$ give $33$ possible first failures. Five binary results distinguish at most $32$ cases. Six balanced tests suffice."
+        "solution": "Revisions $21$ through $53$ give $33$ possible first failures. Five binary results distinguish at most $32$ cases. Six balanced tests suffice.",
+        "tutorial": {
+          "primer": "A revision is one recorded version of a program. A linear history places revisions in one sequence. A regression occurs when a previously working behavior fails after a change. A reproducible test gives the same answer when repeated on a fixed revision under the same conditions. A permanent transition means all earlier revisions pass and all revisions starting at the first failure fail this test.",
+          "insight": "For passing revision $L$ and failing revision $H$ with consecutive integer numbering, the first failure is one of $L+1$ through $H$. There are $H-L$ candidates. Each test has two outcomes, so $k$ tests can separate at most $2^k$ cases. Testing near the middle leaves at most half the candidates rounded up. Repeating this reaches one within the smallest $k$ with $2^k\\ge H-L$.",
+          "prompt": "Revision four passes and 13 fails. With one permanent transition, revision eight fails and six passes. Which test settles the first failure?",
+          "steps": [
+            [
+              "After the failure at eight retain five through eight.",
+              "Every revision later than eight already has a failing predecessor."
+            ],
+            [
+              "After the pass at six retain seven and eight.",
+              "A permanent transition precludes an earlier failure followed by a pass."
+            ],
+            [
+              "Test seven. A failure identifies seven and a pass identifies eight.",
+              "Both remaining possibilities agree on every other revision."
+            ]
+          ],
+          "check": "The bracket now has width $8-6=2$. One binary result can separate two possibilities and neither endpoint can provide new information."
+        }
       },
       {
         "id": "risk",
@@ -5542,7 +5922,27 @@
         "answers": [
           "6"
         ],
-        "solution": "The expected rework saving is $(0.16-0.04)\\times50=6$ staff-hours. A review of that duration consumes exactly the expected saving."
+        "solution": "The expected rework saving is $(0.16-0.04)\\times50=6$ staff-hours. A review of that duration consumes exactly the expected saving.",
+        "tutorial": {
+          "primer": "A rollback restores an earlier version after a release problem. A staff-hour measures one person's work for one hour. Probability measures chance from zero to one. For mutually exclusive outcomes, meaning only one can occur, multiply the effort of each outcome by its probability and sum. Include every possibility, even a zero-effort one. This expected effort is a long-run average across repeated comparable decisions. Rework is extra effort to correct a fault. Accessibility means that people with disabilities can use the software. For example, a user may need to complete a task using a keyboard alone.",
+          "insight": "A fixed review cost is incurred even when no failure occurs. Add it once to the expected remaining effort. Compare only choices satisfying mandatory requirements. When a probability is uncertain, solve for the value that makes two choices tie. An estimate on either side of that threshold may change the decision.",
+          "prompt": "Without review, small repairs costing six hours occur with probability 0.3 and major repairs costing 40 with probability 0.1. The outcomes exclude each other. A two-hour review halves both probabilities. Otherwise no repair is needed. Should a team minimizing expected effort review?",
+          "steps": [
+            [
+              "Compute $0.3(6)+0.1(40)=5.8$ hours.",
+              "The remaining probability of 0.6 contributes zero hours."
+            ],
+            [
+              "After review expected repairs cost $0.15(6)+0.05(40)=2.9$ hours.",
+              "Each type of repair becomes half as likely."
+            ],
+            [
+              "Add two hours for the review. Choose review at 4.9 expected hours.",
+              "This saves 0.9 hours per release under the stated assumptions."
+            ]
+          ],
+          "check": "Across 100 comparable releases the team expects to avoid 15 small repairs and five major ones. Saving $15(6)+5(40)=290$ hours covers 200 review hours with 90 left over."
+        }
       }
     ]
   },

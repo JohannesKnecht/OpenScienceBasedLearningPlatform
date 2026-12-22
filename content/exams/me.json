@@ -273,5 +273,115 @@
         }
       ]
     }
+  ],
+  "me-similitude": [
+    {
+      "title": "What vanished from the variable list?",
+      "targets": [
+        "pi-groups",
+        "drag"
+      ],
+      "task": "An engineer models the drag $D$ of a fixed shape using fluid density $\\rho$, speed $U$ and diameter $L$ only. The reference area is $L^2$. Derive a dimensionless force group. At fixed density and diameter, doubling speed increases measured drag from $12$ to $36$ N. Can a constant coefficient fit both trials? If dynamic viscosity $\\mu$ matters, propose an additional group and a discriminating measurement.",
+      "checks": [
+        "Try $D\\rho^aU^bL^c$. Mass requires $1+a=0$, time requires $-2-b=0$, and length requires $1-3a+b+c=0$. Hence $a=-1$, $b=c=-2$. The group $D/(\\rho U^2L^2)$ is half the chosen drag coefficient.",
+        "Constant coefficient predicts $48$ N. The observed coefficient ratio is $(36/12)/4=0.75$. These exact trials contradict the prediction at fixed shape.",
+        "Dynamic viscosity has dimensions of mass per length per time, so $\\rho UL/\\mu$ is dimensionless. Change viscosity at fixed speed, size and density while controlling surface condition. A reproducible coefficient change would reject the shorter list. The original two trials alone cannot establish the cause."
+      ]
+    },
+    {
+      "title": "One frequency law or two?",
+      "targets": [
+        "shedding",
+        "drag"
+      ],
+      "task": "Three geometrically similar bodies are tested in the same fluid. Their widths, speeds and shedding frequencies in metres, metres per second and hertz are $(0.10,5,10)$, $(0.20,8,8)$ and $(0.15,12,20)$. Test the claim of one common Strouhal number for exact data. Use the first two runs to predict the third frequency. If the drag coefficients match between the first two runs, find the ratio of their drag forces, second divided by first.",
+      "checks": [
+        "The three dimensionless frequencies are $10(0.10)/5=0.20$, $8(0.20)/8=0.20$ and $20(0.15)/12=0.25$. The third run disagrees.",
+        "The first two predict $0.20(12)/0.15=16$ Hz. The measured $20$ Hz is $25$ percent above that prediction. Repeating the third measurement and checking the definition of width would test whether the discrepancy persists.",
+        "The second body has four times the area. Its speed-squared ratio is $(8/5)^2$, so the force ratio is $4(8/5)^2=10.24$. Equal dimensionless frequency alone would give no guarantee of equal drag coefficients."
+      ]
+    },
+    {
+      "title": "Choose a model fluid",
+      "targets": [
+        "pi-groups",
+        "gravity",
+        "drag",
+        "shedding"
+      ],
+      "task": "A model of a floating structure is one sixteenth of full size in every length. The full structure is $8$ m wide and the flow speed is $12$ m/s. Its fluid has density $1000$ kilograms per cubic metre and kinematic viscosity $1.6\\times10^{-6}$ square metres per second. Take the same gravity in both settings. Assume the effects of gravity and viscosity both matter. Ignore surface tension and density changes within each flow.",
+      "parts": [
+        {
+          "prompt": "Use $U,L,g,\\nu$ as the speed, width, gravity and kinematic viscosity variables. Count the independent dimensionless groups and show that the Froude and Reynolds numbers can serve as such a pair.",
+          "solution": "The dimensions involve length and time. Width and speed give two independent directions, so four variables leave two groups. $U/\\sqrt{gL}$ and $UL/\\nu$ both cancel length and time. Only the first includes $g$ and only the second includes $\\nu$, so neither is determined by the other."
+        },
+        {
+          "prompt": "Find the model speed for gravity similarity. At that speed, what viscosity would also match Reynolds number? Verify the two Reynolds numbers directly.",
+          "solution": "The model width is $8/16=0.5$ m and speed is $12/\\sqrt{16}=3$ m/s. To keep $UL/\\nu$ fixed, viscosity must fall by a factor $4(16)=64$, giving $2.5\\times10^{-8}$ square metres per second. The full value is $96/(1.6\\times10^{-6})=6\\times10^7$. The model gives $1.5/(2.5\\times10^{-8})=6\\times10^7$ too."
+        },
+        {
+          "prompt": "A proposed run uses the full-scale fluid in the $0.5$ m model. Find the speed that preserves viscous similarity. Quantify the resulting error in Froude number and assess a claim of complete similarity.",
+          "solution": "At unchanged viscosity the speed would have to be $12(16)=192$ m/s. Meanwhile the gravity speed scale falls to one quarter, giving a model Froude number $16(4)=64$ times the target. No single speed in that fluid meets both conditions at this length ratio."
+        },
+        {
+          "prompt": "For a model length fraction $s$ at equal gravity, derive model-to-full ratios for speed, required viscosity, shedding frequency and drag. Assume matched Strouhal and drag coefficients, equal fluid densities and consistent area definitions. Test $s=1/16$ and $s=1$.",
+          "solution": "Gravity similarity sets speed ratio $\\sqrt{s}$. Viscosity must scale as $UL$, giving $s^{3/2}$. Frequency scales as $U/L$, giving $1/\\sqrt{s}$. Drag scales as $U^2L^2$, giving $s^3$. At $1/16$ these ratios are $1/4$, $1/64$, $4$ and $1/4096$. At full size every ratio returns to one."
+        }
+      ]
+    }
+  ],
+  "me-solids": [
+    {
+      "title": "Equal stiffness with unequal initial forces",
+      "targets": [
+        "compatibility"
+      ],
+      "task": "Two parallel rods connect rigid plates that translate without rotation. Both lengths are $1000$ mm. Rod A has area $100$ square millimetres and modulus $200$ GPa. Rod B has area $250$ square millimetres and modulus $80$ GPa. Initially A carries $2$ kN in tension and B carries $2$ kN in compression. Add a total tensile force of $16$ kN to the plates. Assume linear elastic response with no loss of contact or sideways instability. Find the plate movement, final forces and final stresses.",
+      "checks": [
+        "Use moduli $200000$ and $80000$ MPa. Both values of $EA/L$ are $20000$ N/mm, so the pair adds $40$ kN of force per millimetre of common extension.",
+        "The added movement is $16/40=0.4$ mm. Each force increases by $8$ kN. The initial forces give final totals $2+8=10$ kN in A and $-2+8=6$ kN in B. They sum to $16$ kN.",
+        "Final stresses are $10000/100=100$ MPa and $6000/250=24$ MPa in tension. Equal stiffness gives equal force increments here. Ignoring the initial forces would give incorrect final stresses."
+      ]
+    },
+    {
+      "title": "Can the largest normal stress decide?",
+      "targets": [
+        "principal",
+        "yielding"
+      ],
+      "task": "A thin plate has $\\sigma_x=90$, $\\sigma_y=0$ and $\\tau_{xy}=60$ MPa. Its isotropic metal has uniaxial yield strength $130$ MPa. An engineer expects elastic behaviour because every in-plane normal stress is below $130$ MPa. Check the numerical premise and the conclusion under the von Mises model.",
+      "checks": [
+        "The circle centre is $45$ MPa and its radius is $\\sqrt{45^2+60^2}=75$ MPa. The extreme normal stresses are $120$ and $-30$ MPa, so even the largest magnitude is below $130$ MPa.",
+        "The trial equivalent stress is $\\sqrt{90^2+3(60)^2}=\\sqrt{18900}$ MPa, about $137.5$ MPa. The model predicts that first yield is reached before this loading is attained elastically.",
+        "The principal values give a second calculation. With zero third stress, $120^2-120(-30)+(-30)^2=18900$ square MPa. A check using only the largest normal stress misses the effect of stress differences."
+      ]
+    },
+    {
+      "title": "Choose a shaft length",
+      "targets": [
+        "twist",
+        "principal",
+        "yielding"
+      ],
+      "task": "A uniform circular tube has outer radius $25$ mm and polar second moment $J=4\\times10^{-7}$ metres to the fourth power. Its shear modulus is $75$ GPa and uniaxial yield strength $120$ MPa. The applied axial force creates uniform tensile stress $90$ MPa. A torque of $480$ N m acts along the tube. Assume small elastic strains, no local stress peaks and no other stresses. The assembly permits at most $0.020$ radians of end-to-end twist.",
+      "parts": [
+        {
+          "prompt": "Identify the location to check for first yield. Find the torsional shear there and the in-plane principal stresses. Verify their sum.",
+          "solution": "The normal stress is uniform and the shear grows with radius, so the outer surface is critical. Use $r=0.025$ m. The shear is $480(0.025)/(4\\times10^{-7})=30$ MPa. With the other normal stress zero, the centre is $45$ MPa and radius $\\sqrt{45^2+30^2}\\approx54.08$ MPa. The principal pair is about $99.08$ and $-9.08$ MPa, summing to $90$ MPa."
+        },
+        {
+          "prompt": "For a length of $2$ m test both the twist and yield requirements independently. State which requirement governs the decision.",
+          "solution": "Here $GJ=30000$ N square metres. Twist is $480(2)/30000=0.032$ radians, exceeding $0.020$. With surface shear $30$ MPa the equivalent stress is $\\sqrt{90^2+3(30)^2}\\approx103.9$ MPa. The material remains below first yield in this model, but the assembly fails the twist requirement."
+        },
+        {
+          "prompt": "A colleague proposes halving the length and claims this halves every stress because the twist halves. Test the proposal at fixed torque and axial load.",
+          "solution": "The $1$ m tube twists through $480/30000=0.016$ radians, which fits. Shear is still $Tr/J=30$ MPa at the surface. The axial area and force are unchanged, so axial stress stays $90$ MPa too. Shortening reduces the accumulated angle while leaving both stress components unchanged."
+        },
+        {
+          "prompt": "For a positive length $L$ in metres derive the torque magnitude at each limit under the stated axial stress. Find the largest length allowing $480$ N m. Which limit takes over for very short tubes?",
+          "solution": "Twist gives $|T|\\le0.020GJ/L=600/L$ N m. First yield occurs at shear $\\sqrt{(120^2-90^2)/3}=\\sqrt{2100}$ MPa, or torque $16\\sqrt{2100}\\approx733.2$ N m from $J/r$. Respect the smaller bound. The $480$ N m demand is below first yield and requires $L\\le600/480=1.25$ m. At $1.25$ m the twist is exactly $0.020$. As length shrinks, the fixed yield threshold governs."
+        }
+      ]
+    }
   ]
 }

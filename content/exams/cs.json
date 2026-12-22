@@ -336,5 +336,121 @@
         }
       ]
     }
+  ],
+  "cs-os": [
+    {
+      "title": "Following pages through a tiny machine",
+      "targets": [
+        "paging",
+        "translation",
+        "replacement"
+      ],
+      "task": "Pages have 128 bytes. At the start virtual page one is in frame six and page two is in frame one. Page three is valid but absent. These are the only available frames. Reads use least recently used replacement and a one-entry TLB, initially empty. Each TLB miss walks the page table once. If a page is absent, load it and fill the TLB without a second walk. Follow reads of virtual bytes 159, 260, 150, 386 and 270. Report physical addresses, page walks and page faults. How would a proposed write to byte 159 immediately after its first read fare if page one permitted reads only?",
+      "checks": [
+        "The page sequence is $1,2,1,3,2$ and the offsets are $31,4,22,2,14$. For the first three reads the physical addresses are $6(128)+31=799$, $128+4=132$ and $6(128)+22=790$.",
+        "Reading page one again makes page two the victim. Page three enters frame one, giving byte 130. Next page two displaces page one in frame six, giving byte 782. There are two absent-page faults. Every consecutive pair differs and the TLB begins empty, so there are five walks.",
+        "The hypothetical write could find the translation in the TLB. The cached permission must still prevent the write. Reusing an address translation gives no additional rights."
+      ]
+    },
+    {
+      "title": "Space for two jobs",
+      "targets": [
+        "allocation",
+        "deadlock"
+      ],
+      "task": "Two separated holes contain 12 and seven KiB in that address order. Job A requests six KiB followed by job B requesting 11 KiB. They retain their regions and need contiguous allocations with exact splitting. Compare first fit and best fit. Next assume both jobs have succeeded and share two exclusive locks. A locks the printer and asks for the queue. B locks the queue and asks for the printer. Diagnose the result, prescribe a rule and test it against a helper function that asks for the printer while the queue is held.",
+      "checks": [
+        "First fit leaves six and seven KiB. B fails despite 13 free KiB. Best fit leaves 12 and one, so B succeeds and two separate one-KiB gaps remain. This example alone cannot rank the policies on every request sequence.",
+        "The wait graph has arrows from A to B and from B to A. With no interruption and no releases while blocked this is a deadlock, independent of how much free space remains.",
+        "For example rank the printer first and queue second. Every path that needs both must take the printer before the queue. A helper called while holding only the queue cannot then request the printer. Obtain both first or restructure the work. A cycle would require strictly increasing ranks to return to the starting rank."
+      ]
+    },
+    {
+      "title": "A worker waiting for stored output",
+      "targets": [
+        "kernel",
+        "states",
+        "scheduling",
+        "filesystem",
+        "journal"
+      ],
+      "task": "One core selects the ready thread with the shortest remaining time until its next block or finish. Switching costs zero. Thread A starts at zero and needs two ms of CPU, then waits four ms for a file request, then needs three ms of CPU. The system call's processing time is already included. Thread B arrives at one ms needing three ms and C arrives at four ms needing five ms. Neither blocks. The file system uses a simple redo journal.",
+      "parts": [
+        {
+          "prompt": "Give the execution intervals up to the last completion. Identify one preemption and explain why entering the kernel to issue A's request need not by itself switch threads.",
+          "solution": "A runs from zero to two. At time one its remaining one ms beats B's three. A then blocks until six. B runs from two to five, beating C at four. C runs from five to six. A wakes and preempts C since three is less than C's remaining four. A finishes at nine and C runs to 13. A change of processor privilege can execute kernel code for A itself. Blocking makes a different ready thread necessary for progress."
+        },
+        {
+          "prompt": "Find the ready waiting time and turnaround of each thread, and reconcile total elapsed time with useful processor work.",
+          "solution": "A turns around in nine ms with five running and four blocked, hence zero ready waiting. B turns around in four ms and waits one. C turns around in nine ms and waits four, one before its first run and three after preemption. The core supplies $5+3+5=13$ ms, so the four blocked ms add no idle time."
+        },
+        {
+          "prompt": "In a run without a crash the file has names P and Q and an open descriptor. A removes P. B opens Q, removes Q, then closes its descriptor. No other references exist. Determine when the data blocks can be reclaimed and explain what A could still do before then.",
+          "solution": "The name count falls from two to one and then zero. B's open raises the descriptor count to two and its close leaves one. A retains access through its own descriptor subject to its original rights. Only after A also closes it do both counts reach zero."
+        },
+        {
+          "prompt": "In a separate run A's file creation replaces a directory block, an inode block and an allocation map block. All three journal images and a commit record persist before the directory block reaches home. A crash follows. Specify recovery and prove safety if a second crash strikes halfway through replay. What goes wrong if the directory could reach home before commitment?",
+          "solution": "Replay all three images while keeping the committed journal available until installation is durable. Replacing a block by the same final image repeatedly leaves that image unchanged. A restart can therefore replay the complete transaction again. With an early home write and no durable commit, recovery might ignore the transaction while the directory already points to an inode still recorded as free. A redo-only journal cannot undo that early write."
+        }
+      ]
+    }
+  ],
+  "cs-engineering": [
+    {
+      "title": "Can a new renderer take over?",
+      "targets": [
+        "contracts",
+        "modules",
+        "composition"
+      ],
+      "task": "Apps A and B use report module R. A also uses preview P. Both R and P use renderer K. Each arrow of dependence goes from caller to provider. K promises to render any list of up to 100 rows, including empty lists, with no change in row order. A candidate accepts one to 200 rows and sorts them by label. Determine the possible impact, give two independent witnesses against substitution, and identify what could change internally without breaking the contract. R combines three rendering strategies with four delivery strategies. One renderer supports only two delivery methods. Another excludes one. How many legal configurations remain?",
+      "checks": [
+        "R and P depend directly on K. A and B depend indirectly. A counts once even though two paths reach K. These four are candidates for review. Actual failures depend on which behavior they use.",
+        "An empty list is valid for K and rejected by the replacement. A two-row list with labels Z then A is accepted by both but the candidate reverses its order. Keeping row order while extending the limit to 200 and retaining zero would satisfy these stated obligations. The storage layout could change privately.",
+        "The three rendering strategies permit two, three and four delivery methods, giving nine combinations. Validate each selected pair before constructing a report. A raw product of 12 assumes independence that the restrictions rule out."
+      ]
+    },
+    {
+      "title": "A test that always passes",
+      "targets": [
+        "partitions",
+        "properties",
+        "mutation"
+      ],
+      "task": "A routine accepts lists of two through six integers inclusive and reports an error on every other length. For valid inputs it returns the list in reverse order. A test checks whether calling the routine twice restores the input. Design a three-value boundary suite for length. Assess that test against two mutants, one that returns a valid input unchanged and another that accepts lengths $n$ satisfying $1<n<7$ while reversing as usual. Give the mutation score before and after adding a single exact test for the first mutant. Assume the original suite checks acceptance at the boundary lengths and uses only the double-call relation to check valid output.",
+      "checks": [
+        "For length two take one, two, three. For six take five, six, seven. Lengths one and seven should yield errors. The valid lists need at least one pair of unequal elements if they are to reveal a failure to reverse.",
+        "Doing nothing twice also restores the input. The changed acceptance rule takes exactly the same integer lengths as the original and is equivalent for this domain. Only the identity mutant is distinguishable, so the original score is zero out of one.",
+        "For input $[4,9]$ require output $[9,4]$ directly. The original passes and the identity mutant returns $[4,9]$. The revised score is one out of one. A perfect score on this pair of mutants leaves other possible faults unexamined."
+      ]
+    },
+    {
+      "title": "Tracing intermittent failures in a release",
+      "targets": [
+        "requirements",
+        "integration",
+        "versioning",
+        "risk"
+      ],
+      "task": "A team requires at least 97 percent of 250 attempted saves to store correct data and send exactly one receipt within two seconds. A timeout counts as a failure. Four attempts time out. Three more produce incorrect data and two produce duplicate receipts. Exactly one of the incorrect attempts also duplicates a receipt. No timeout belongs to either of those groups. All other attempts meet the requirement.",
+      "parts": [
+        {
+          "prompt": "Does this release pass? Compute the smallest number of distinct failing attempts that must be fully fixed to meet the threshold on the same workload.",
+          "solution": "At least $0.97(250)=242.5$ successes means 243 whole attempts, permitting seven failures. Distinct failures total $4+3+2-1=8$. Only 242 pass. Fixing every issue on any one failing attempt suffices."
+        },
+        {
+          "prompt": "A storage stub returns one success per call. A mock checks that the caller requests a receipt once per success. Both tests pass. Propose a real integration test if a storage service might send its success message twice for one save. Specify what to observe and why total receipt count alone is insufficient.",
+          "solution": "Use the actual storage service and receipt sender in a controlled environment. Deliver a second copy of a success message with the same save identifier. Record stored data, receipt identifiers, counts and times per attempted save. A repeat handler might send a second receipt despite correct behavior on single messages. A missing receipt on one save can offset a duplicate on another in the total."
+        },
+        {
+          "prompt": "A repeatable test for this duplicate message passes at revision eight and fails at revision 26. Assume one permanent transition. Revision 17 passes and 22 fails. List the remaining candidates and give the smallest worst-case number of further tests. Explain why this reasoning might fail with the original live workload.",
+          "solution": "Possible first failures are 18 through 22. Two binary outcomes distinguish at most four possibilities. Three balanced tests suffice. For example test 19, then split the remaining two or three candidates. If a live run sometimes lacks duplicate messages, the same revision might pass or fail on different runs. A passing result could then discard the actual first faulty revision."
+        },
+        {
+          "prompt": "After the threshold is met, shipping immediately has a 0.15 probability of rework costing 80 staff-hours. An extra check costs five staff-hours and lowers the probability to 0.06. Choose by expected effort, derive the largest remaining probability at which the check is worthwhile, and explain whether this calculation could justify shipping a release that still fails a mandatory acceptance rule.",
+          "solution": "Immediate expected rework is 12 staff-hours. Checking brings expected effort to $5+0.06(80)=9.8$. Choose the check. It is at least as good when $5+80p\\le12$, or $p\\le0.0875$. A mandatory rule first determines which releases are eligible. Expected effort ranks only permitted choices."
+        }
+      ]
+    }
   ]
 }

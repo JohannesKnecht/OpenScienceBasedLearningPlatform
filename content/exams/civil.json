@@ -278,5 +278,115 @@
         }
       ]
     }
+  ],
+  "civil-concrete": [
+    {
+      "title": "A missing fraction in a blend",
+      "targets": [
+        "grading"
+      ],
+      "task": "A representative dry sample of $800$ g from stock A leaves $80$, $200$ and $320$ g on sieves with openings of $8$, $4$ and $2$ mm. The pan reads $184$ g. An independent lab confirms that $25\\%$ of stock B passes $4$ mm. A blend needs $45\\%$ passing $4$ mm. A technician divides by the recovered mass and proceeds. Judge that choice. Then assume a reweighing corrects only the pan reading. Find the corrected reading and the dry masses from A and B in $600$ kg of blend.",
+      "checks": [
+        "The stack recovers $784$ g, leaving $16$ g unaccounted for. Dividing by $784$ forces the observed fractions to sum to one. It gives no evidence about the size of the missing particles or which reading failed.",
+        "The corrected pan mass is $800-80-200-320=200$ g. Stock A has $320+200=520$ g passing $4$ mm, or $65\\%$.",
+        "With $x$ the dry mass fraction from A, require $0.65x+0.25(1-x)=0.45$. This gives $x=0.5$, hence $300$ kg each. The two stocks supply $195+75=270$ kg below the opening, exactly $45\\%$ of the blend."
+      ]
+    },
+    {
+      "title": "What the press cannot isolate",
+      "targets": [
+        "hardened",
+        "shrinkage"
+      ],
+      "task": "A concrete cylinder of diameter $100$ mm fails at $240$ kN after $28$ days of moist curing. A second mix gives $480$ kN on a $150$ mm cylinder tested at $14$ days after drier curing. Someone calls the second mix twice as strong and proposes using that value as its resistance to drying cracks. Evaluate both claims. A separate direct tension test gives $3$ MPa for the second mix at the age of interest. For free shortening of $0.6$ mm in $3$ m and modulus $25$ GPa, estimate the threshold fraction of shortening prevented at first cracking. Ignore creep.",
+      "checks": [
+        "Loaded areas are $2500\\pi$ and $5625\\pi$ square millimetres. Nominal compressive strengths are about $30.56$ and $27.16$ MPa. Their ratio is $2/1.5^2=8/9$.",
+        "The second measured stress is lower despite its higher force. Age, specimen size and curing differ as well as mix. Use repeated samples of both mixes under matched conditions to isolate a mix effect.",
+        "Restrained drying puts the member in tension. With full restraint the elastic prediction is $25000(0.6/3000)=5$ MPa. A prevented fraction $f$ gives $5f$ MPa up to the tensile threshold. It reaches $3$ MPa at $f=0.60$. A compressive result alone cannot set this threshold."
+      ]
+    },
+    {
+      "title": "Reconcile a trial batch",
+      "targets": [
+        "grading",
+        "fresh-yield",
+        "hardened",
+        "shrinkage"
+      ],
+      "task": "A trial uses $350$ kg of cement, $500$ kg of dry sand solids and $1250$ kg of dry stone carrying no water and absorbing none in the trial. A representative dry $2$ kg sample of the sand leaves $0.10$ and $0.50$ kg on the two coarsest sieves. The lower sieves and pan together hold $1.40$ kg. The sand has total moisture $6\\%$ and absorption $2\\%$ by dry mass. The target water–cement ratio is $0.50$. No mass escapes. A representative $10$ litre measure weighs $4$ kg empty and $27$ kg full.",
+      "parts": [
+        {
+          "prompt": "Check the sieve balance and infer the dry mass of sand in the trial passing the second sieve. Why would weighing this fraction wet complicate the comparison?",
+          "solution": "The recovered mass is $0.10+0.50+1.40=2$ kg. The fraction passing is $1.40/2=0.70$, hence $350$ kg of the dry sand. A wet fraction includes water. Uneven moisture across sizes would change the observed mass shares."
+        },
+        {
+          "prompt": "Find the wet sand charge and the water to add. Check the target against the combined water supply, identifying any water excluded.",
+          "solution": "The wet charge is $500(1.06)=530$ kg. Its $30$ kg of water includes $10$ kg absorbed. Free water is $20$ kg. Target effective water is $350(0.50)=175$ kg, requiring $155$ kg added. Of $185$ kg total water, excluding $10$ kg leaves $175$ kg as required."
+        },
+        {
+          "prompt": "Calculate fresh yield to three decimal places in cubic metres. A foreman expects this batch to fill exactly one cubic metre. Determine the excess or shortage to the nearest litre.",
+          "solution": "Density is $(27-4)/0.010=2300$ kg per cubic metre. Total mass is $350+530+1250+155=2285$ kg. The yield is $2285/2300\\approx0.993$ cubic metres. The shortfall is $1000(15/2300)\\approx6.52$ litres, or $7$ litres rounded. Both absorbed and free water contribute to total mass."
+        },
+        {
+          "prompt": "A cylinder from this batch has original loaded area $12000$ square millimetres and fails at $360$ kN. A separate member has modulus $24$ GPa and tensile capacity $2.4$ MPa. It could shorten freely by $0.75$ mm over $5$ m. Ignoring creep, find the compressive result and the least shortening the supports must allow to keep elastic tension at or below capacity. Explain which test value controls this movement.",
+          "solution": "Compression gives $360000/12000=30$ MPa. The limiting tensile strain is $2.4/24000=0.0001$, allowing at most $5000(0.0001)=0.50$ mm prevented shortening. Allow at least $0.75-0.50=0.25$ mm movement. At full restraint the trial tension is $3.6$ MPa, beyond the tensile capacity, so the compressive value cannot justify full restraint."
+        }
+      ]
+    }
+  ],
+  "civil-earthworks": [
+    {
+      "title": "Separate a tape reading from a route station",
+      "targets": [
+        "grade"
+      ],
+      "task": "A straight proposed route rises $5$ m between two marks. A tape along the proposed surface reads $\\sqrt{10025}$ m between them. The ground at the first mark is $1.8$ m above the proposed route. At the second it is $1.2$ m below it. Both lines have constant grade. Find the route grade, the ground grade, and the horizontal and sloping distances from the first mark to the change of earthwork. What error would using the tape reading as the horizontal run introduce?",
+      "checks": [
+        "The horizontal run is $\\sqrt{10025-25}=100$ m. The proposed grade is $5/100=5\\%$. Ground rises by $5-1.2-1.8=2$ m, so its grade is $2\\%$.",
+        "The ground minus route gap decreases by $0.03$ m per horizontal metre. Cut ends and fill begins at $1.8/0.03=60$ m. The rise to this point is $3$ m, so the distance on the slope is $\\sqrt{60^2+3^2}\\approx60.075$ m.",
+        "Taking the tape reading as the run would reduce both calculated grades by the factor $100/\\sqrt{10025}$. The crossing is still three fifths of the way along either straight line, but the reported horizontal distance would be too large by about $0.075$ m."
+      ]
+    },
+    {
+      "title": "A width limit in a narrow strip",
+      "targets": [
+        "cross-section",
+        "prismoid"
+      ],
+      "task": "A fill on level transverse ground has a $4$ m wide crest fixed in position. Beyond the crest edges there is space for $4$ m to the left and $7$ m to the right. Left and right side slopes run $1.5$ and $2.5$ horizontal metres per vertical metre. The height grows linearly from $1$ to $3$ m over $60$ m. Locate the first width limit, then calculate the volume from the start up to that limit. Would testing just the total width identify the same point?",
+      "checks": [
+        "The left limit is $h=4/1.5=8/3$ m. The right is $h=7/2.5=2.8$ m. The left side reaches the boundary first, at $60((8/3)-1)/2=50$ m.",
+        "Area in square metres is $A=4h+2h^2$. Over the first $50$ m, heights at start, middle and end are $1$, $11/6$ and $8/3$ m. Their areas are $6$, $253/18$ and $224/9$. The volume is $50(6+4(253/18)+224/9)/6$, or $19600/27$ cubic metres.",
+        "The total side allowance is $11$ m. A test of $4h\\le11$ alone would permit $h=2.75$ m, reached at $52.5$ m. Because the crest cannot shift, spare width on the right cannot compensate for a left overrun."
+      ]
+    },
+    {
+      "title": "Match two soil sources to one fill",
+      "targets": [
+        "grade",
+        "cross-section",
+        "prismoid",
+        "soil-volume"
+      ],
+      "task": "Over $100$ horizontal metres the ground elevation minus the proposed elevation changes linearly from $+2$ m to $-3$ m. Ground is level across each section. Both cut and fill have a $6$ m central width. Their side slopes run $1$ horizontal unit per vertical unit on the left and $3$ on the right. Use all excavated soil for fill, with no loss of solids. Its bank dry density is $1.8$ tonnes per cubic metre. Target compacted dry density is $1.9$. Imported soil supplies the balance.",
+      "parts": [
+        {
+          "prompt": "Locate the transition. Derive a common unsigned area formula for cut depth or fill height $h$. Check it against the footprint at the deepest fill.",
+          "solution": "The gap closes at $5/100=0.05$ m per horizontal metre. The first $40$ m are cut and the remaining $60$ m are fill. Adding a rectangle and two triangles gives $A=6h+2h^2$. At $h=3$ m the footprint is $6+3+9=18$ m. Average width $(6+18)/2=12$ m times height $3$ m gives $36$ square metres, matching the formula."
+        },
+        {
+          "prompt": "Compute the two volumes separately. Justify your integration rule and quantify the overstatement of fill if only the fill end areas are averaged.",
+          "solution": "Each height is linear in distance and the area is quadratic on each side of the crossing. The prismoidal formula with weights $1,4,1$ is exact here. Cut areas $20,8,0$ give $40(20+32)/6=1040/3$ cubic metres. Fill areas $0,13.5,36$ give $60(54+36)/6=900$ cubic metres. The end average gives $60(36)/2=1080$, high by $180$ cubic metres."
+        },
+        {
+          "prompt": "How many dry tonnes must be imported? A planner subtracts the cut volume directly from the fill volume, then multiplies by compacted density. Show how that affects the result.",
+          "solution": "The cut supplies $(1040/3)(1.8)=624$ dry tonnes. The fill needs $900(1.9)=1710$, leaving $1086$ dry tonnes to import. The shortcut assigns the bank soil a density of $1.9$ and overstates its mass by $(1040/3)(0.1)=104/3$ tonnes. It understates imports by that amount."
+        },
+        {
+          "prompt": "Both sources are trucked separately at loose dry density $1.5$ tonnes per cubic metre and water content $10\\%$ of dry mass. Each truck can carry $12$ cubic metres and at most $16.5$ tonnes including water. Partial loads are allowed. Find the minimum number of trips. Explain whether combining sources on a truck, if permitted, would change it.",
+          "solution": "By volume each load could carry $12(1.5)=18$ dry tonnes. By payload it carries at most $16.5/1.1=15$ dry tonnes. The cut requires $42$ trips and imports require $73$, for $115$ trips. With mixing, $1710/15=114$ trips suffice. The two last partial loads of $9$ and $6$ dry tonnes together fit one truck."
+        }
+      ]
+    }
   ]
 }

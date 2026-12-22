@@ -216,3 +216,70 @@ class AssessmentRegressions(unittest.TestCase):
         self.assertIn("force divided by projected contact area", item["task"])
         increase = (Fraction(15, 8) / Fraction(9, 6) - 1) * 100
         self.assertEqual(str(increase), item["answers"][0])
+
+    def test_paging_hits_change_lru_order_but_not_fifo(self):
+        def replay(refs, recent):
+            queue, faults, hits = [], 0, []
+            for index, page in enumerate(refs, 1):
+                if page in queue:
+                    hits.append(index)
+                    if not recent:
+                        continue
+                    queue.remove(page)
+                else:
+                    faults += 1
+                    if len(queue) == 3:
+                        queue.pop(0)
+                queue.append(page)
+            return faults, hits
+
+        item = practice("cs-os", "replacement")
+        self.assertIn("A,B,C,A,D,B,A,C", item["task"])
+        # Forgetting to refresh A on its second use incorrectly gives 7 faults.
+        faults, hits = replay("ABCADBAC", True)
+        self.assertEqual(hits, [4, 7])
+        self.assertEqual([str(faults)], item["answers"])
+        review = self.review["cs-os:replacement"]
+        self.assertIn("A,B,A,C,D,B,A,C", review["task"])
+        self.assertIn("minus", review["task"])
+        lru, fifo = (replay("ABACDBAC", recent)[0] for recent in (True, False))
+        self.assertEqual((lru, fifo), (7, 5))
+        self.assertEqual(int(review["answers"][0]), lru - fifo)
+
+    def test_patch_choice_compares_rates_including_new_travel_each_visit(self):
+        item = self.review["bio-behaviour:patches"]
+        self.assertIn("whole number", item["task"])
+        self.assertIn("travel plus feeding", item["task"])
+        self.assertIn("strictly", item["task"])
+        gains = [int(g) for g in re.findall(r"\$(\d+)\$", item["task"])]
+        self.assertEqual(gains, [8, 14, 18])
+
+        def best(travel):
+            rates = [Fraction(g, travel + t) for t, g in enumerate(gains, 1)]
+            return rates[2] > max(rates[:2])
+
+        self.assertFalse(best(Fraction(3, 2)))  # two and three minutes tie
+        self.assertTrue(best(Fraction(8, 5)))  # ruling out a fractional minimum matters
+        self.assertEqual(next(t for t in range(10) if best(t)), int(item["answers"][0]))
+
+    def test_unobserved_pairs_are_present_before_reshape_filtering(self):
+        item = self.review["data-joins:reshape"]
+        self.assertIn("exactly one row for every person and week pair", item["task"])
+        self.assertIn("at most one", item["task"])
+        # Without the per-person constraints seven losses could affect seven people.
+        affected = {two + one for two in range(19) for one in range(19 - two)
+                    if two == 2 and 2 * two + one == 18 * 4 - 65}
+        self.assertEqual(affected, {5})
+        self.assertEqual([str(18 - affected.pop())], item["answers"])
+
+    def test_saturation_boundary_states_current_convention_and_gate_supply(self):
+        example = practice("ee-analog", "mosfet")
+        review = self.review["ee-analog:mosfet"]
+        for item in (example, review):
+            self.assertIn("KV_o^2/2", item["task"])
+            self.assertIn(r"V_{DS}\ge V_o", item["task"])
+        self.assertIn("independent supply", review["task"])
+        self.assertEqual(int(example["answers"][0]), (5 - 1) / (2 * 1**2 / 2))
+        overdrive = Fraction(review["answers"][0]) - 2
+        self.assertGreater(overdrive, 0)
+        self.assertEqual(8 * overdrive ** 2 / 2, 1)

@@ -1078,7 +1078,23 @@
         "answers": [
           "50"
         ],
-        "solution": "Cumulative retained mass is $1.25$ kg. The other $1.25$ kg passes, which is $100(1.25/2.5)=50\\%$."
+        "solution": "Cumulative retained mass is $1.25$ kg. The other $1.25$ kg passes, which is $100(1.25/2.5)=50\\%$.",
+        "tutorial": {
+          "primer": "Concrete contains aggregate, grains of sand or stone held together by a paste of cement and water. Cement is a powder that reacts with water and hardens. A stock is one supply of aggregate. Grading describes how the dry aggregate mass is divided among particle sizes. A sieve is a screen with openings of a specified size. Stack the coarser screens, those with larger openings, above the finer ones. Material retained on one screen has passed all screens above it. A solid pan catches everything that passes the finest screen. Weigh each fraction separately. A kilogram (kg) contains $1000$ grams (g).",
+          "insight": "Cumulative means added up to and including the chosen screen, starting at the top. Passing a fine screen implies passing every coarser one. The percent passing therefore cannot increase as the opening shrinks. Retention is the amount left on a screen. A blend combines stocks. Divide their total passing mass by their combined dry mass to get the passing fraction, then multiply by 100 for percent.",
+          "prompt": "A $1.2$ kg sample leaves $0.12$ kg on a $6$ mm screen and $0.48$ kg on a $3$ mm screen. The pan below receives $0.60$ kg. How much in grams passes $6$ mm but stays on $3$ mm? What percentage of the sample is this?",
+          "steps": [
+            [
+              "Check that $120+480+600=1200$ g.",
+              "One kilogram is $1000$ g. The three fractions recover the dry starting mass."
+            ],
+            [
+              "Read $480$ g on the lower screen. The share is $100(480/1200)=40\\%$.",
+              "This screen collects the grains that meet both size conditions. The denominator is the whole sample."
+            ]
+          ],
+          "check": "Compute the two passing percentages separately. At $6$ mm it is $90\\%$ and at $3$ mm it is $50\\%$. The difference recovers the same $40$ percentage points."
+        }
       },
       {
         "id": "fresh-yield",
@@ -1100,7 +1116,27 @@
           "1.5",
           "1.50"
         ],
-        "solution": "Net mass is $48$ kg, so density is $48/0.02=2400$ kg/m³. Batch yield is $3600/2400=1.5$ m³."
+        "solution": "Net mass is $48$ kg, so density is $48/0.02=2400$ kg/m³. Batch yield is $3600/2400=1.5$ m³.",
+        "tutorial": {
+          "primer": "A batch is one mixture prepared together. Fresh concrete can still flow into a container. Its density $\\rho=m/V$ is the mass of concrete per volume occupied, including air bubbles trapped in the mix. A calibrated measure is a container of known volume. The net mass of its contents equals the full reading minus the empty reading. One litre is $0.001$ cubic metres. With a representative sample, the same density applies to every portion of the batch. Entrained air consists of small bubbles deliberately incorporated into concrete.",
+          "insight": "For a dry aggregate mass $M$, total moisture $w$ means water mass $wM$, with percentages written as decimals. Absorption $a$ gives the amount held inside saturated grains per dry mass. Pores are spaces within a grain. If the pores are full and $w\\ge a$, free surface water is $(w-a)M$. This water counts toward mixing water. All the water, including absorbed water, contributes to batch mass.",
+          "prompt": "Sand solids weigh $400$ kg. Total moisture is $7\\%$, absorption is $2\\%$ and the pores are full. Other solids weigh $1600$ kg and exchange no water. A trial requires $180$ kg of effective mixing water. At measured density $2400$ kg per cubic metre, what volume does it produce?",
+          "steps": [
+            [
+              "Weigh $400(1.07)=428$ kg wet sand. It supplies $400(0.07-0.02)=20$ kg free water.",
+              "The remaining $8$ kg of water sits inside the grains and stays there during mixing."
+            ],
+            [
+              "Add $180-20=160$ kg of water. Total mass is $428+1600+160=2188$ kg.",
+              "The wet sand charge already includes its free water. Counting it again would inflate the mass."
+            ],
+            [
+              "The volume is $2188/2400\\approx0.912$ cubic metres.",
+              "Solving $\\rho=m/V$ for volume gives $V=m/\\rho$."
+            ]
+          ],
+          "check": "Count dry solids and water independently. The batch has $2000$ kg of solids, $180$ kg of effective water and $8$ kg of absorbed water. This gives the same $2188$ kg."
+        }
       },
       {
         "id": "hardened",
@@ -1122,7 +1158,23 @@
           "32.0",
           "32"
         ],
-        "solution": "Equal section areas permit averaging loads first. Mean load is $565000$ N, so the mean stress is $565000/(\\pi\\cdot75^2)\\approx32.0$ MPa."
+        "solution": "Equal section areas permit averaging loads first. Mean load is $565000$ N, so the mean stress is $565000/(\\pi\\cdot75^2)\\approx32.0$ MPa.",
+        "tutorial": {
+          "primer": "A specimen is a sample prepared for testing. Curing means maintaining moisture and temperature as concrete hardens. A compression test squeezes the specimen along its axis, the line through the centres of its end faces. A force is a push or pull. Its unit is the newton (N). The applied force is the axial load. The highest load reached before failure is the peak load. Dividing by the original end area gives a nominal stress, an average force per area. In these tests compressive strength is the magnitude of that stress at peak load. A cylinder has circular ends. Its diameter $D$ crosses the centre, twice the radius. A kilonewton (kN) is $1000$ newtons (N) of force. One newton per square millimetre equals one megapascal (MPa).",
+          "insight": "The circular end area is $\\pi r^2$ with radius $r=D/2$. A millimetre equals $10^{-3}$ m. One square millimetre covers $10^{-6}$ square metres, explaining the factor of a million in the megapascal. A mean strength gives equal weight to each specimen. Pooling loads and dividing by total area would give greater weight to larger specimens. Geometry describes shape and size. Age is time since the mix was prepared.",
+          "prompt": "Two research specimens have loaded areas $8000$ and $12000$ square millimetres. Failure loads are $256$ and $336$ kN. What mean of their two nominal strengths should be reported? Why is the result insufficient to establish a material difference?",
+          "steps": [
+            [
+              "Divide the individual loads by their areas. The results are $256000/8000=32$ and $336000/12000=28$ MPa.",
+              "The first specimen carries less total force but has the higher force per unit area."
+            ],
+            [
+              "Report $(32+28)/2=30$ MPa. Record the different sizes and seek repeated tests with matched geometry and curing.",
+              "Size and preparation may affect failure. One reading per condition also leaves ordinary specimen variation unresolved."
+            ]
+          ],
+          "check": "Pooling would give $592000/20000=29.6$ MPa. This value lies closer to the result for the larger specimen, as expected from weighting by area."
+        }
       },
       {
         "id": "shrinkage",
@@ -1143,7 +1195,23 @@
         "answers": [
           "3"
         ],
-        "solution": "Prevented shortening is $1.2-0.8=0.4$ mm. Elastic strain is $0.4/4000=0.0001$, so stress is $30000(0.0001)=3$ MPa."
+        "solution": "Prevented shortening is $1.2-0.8=0.4$ mm. Elastic strain is $0.4/4000=0.0001$, so stress is $30000(0.0001)=3$ MPa.",
+        "tutorial": {
+          "primer": "Drying shrinkage is shortening as moisture leaves the concrete. Restraint is a support or attachment that prevents some of that movement. A freely drying bar can shorten without developing an axial force. A fixture holds the bar. Holding it longer than its free length stretches it in tension. Strain is length change divided by the original length, both in the same units. For a small recoverable stretch, a linear elastic model gives tensile stress $\\sigma=E\\epsilon$ from elastic strain $\\epsilon$ and modulus $E$, a measure of stiffness. One gigapascal (GPa) equals $1000$ MPa.",
+          "insight": "If free shortening is $s$ and actual shortening is $u$, the elastic stretch relative to free drying is $s-u$. Tensile capacity is the greatest tensile stress the uncracked material can carry in this model. Treat a larger prediction as a warning that cracking changes the calculation. Creep is additional deformation over time under sustained stress. Deformation here means a change in length. With movement limited, creep can reduce the stress needed to maintain that movement.",
+          "prompt": "A $2$ m bar would shorten by $0.5$ mm freely. A fixture allows only $0.2$ mm of shortening. Modulus is $20$ GPa and tensile capacity $2.4$ MPa. Ignoring creep, will the uncracked model remain valid?",
+          "steps": [
+            [
+              "The fixture prevents $0.5-0.2=0.3$ mm. The elastic strain is $0.3/2000=0.00015$.",
+              "Use the stretch from the freely shortened state and convert the reference length to millimetres."
+            ],
+            [
+              "The trial tension is $20000(0.00015)=3$ MPa. Cracking is expected before that stress can be sustained.",
+              "The elastic estimate exceeds the stated capacity. It cannot give the stress after cracking."
+            ]
+          ],
+          "check": "Reverse the capacity calculation. The limiting stretch is $2000(2.4/20000)=0.24$ mm, less than the $0.3$ mm the fixture would demand."
+        }
       }
     ]
   },
@@ -1170,7 +1238,23 @@
         "answers": [
           "50"
         ],
-        "solution": "The vertical gap closes at $0.04-0.01=0.03$ m per horizontal metre. Dividing $1.5$ by $0.03$ gives $50$ m."
+        "solution": "The vertical gap closes at $0.04-0.01=0.03$ m per horizontal metre. Dividing $1.5$ by $0.03$ gives $50$ m.",
+        "tutorial": {
+          "primer": "A route profile shows elevation, the height above a reference level, against position along a route. A station locates a point by the horizontal distance from the start along the planned path, or alignment. The horizontal run is the change in station. An incline is a slope. On a straight slope, run $x$, rise $y$ and sloping length $s$ form a right triangle with $s^2=x^2+y^2$. A longitudinal measurement follows the route. A transverse measurement goes across it. Earthwork means moving soil. A cut removes soil and fill adds soil.",
+          "insight": "Use positive grade uphill and negative grade downhill, multiplying by $100$ to report a percentage. Write the gap as ground elevation minus proposed elevation. The change in gap per horizontal metre equals ground grade minus proposed grade, both as decimals. A straight line between opposite signs crosses zero once. If both grades are equal, the gap stays constant.",
+          "prompt": "At station $30$ m the proposed route is $1.4$ m above ground. Ahead, the route falls at $3\\%$ while ground rises at $1\\%$. Both grades stay constant for $60$ m. At which station does cut begin?",
+          "steps": [
+            [
+              "Take the initial gap as $-1.4$ m. Its rate of change is $0.01-(-0.03)=0.04$.",
+              "The ground is initially lower. The rising ground and falling route both close the gap."
+            ],
+            [
+              "The gap reaches zero after $1.4/0.04=35$ m. The crossing is at station $30+35=65$ m.",
+              "The distance travelled lies within the interval. A positive gap immediately beyond the crossing indicates cut."
+            ]
+          ],
+          "check": "After $35$ m the route has fallen $1.05$ m and ground has risen $0.35$ m. These two changes account for the original separation exactly."
+        }
       },
       {
         "id": "cross-section",
@@ -1191,7 +1275,27 @@
         "answers": [
           "37.5"
         ],
-        "solution": "The central rectangle contributes $15$ m². The side triangles add $(6+9)3/2=22.5$ m², giving $37.5$ m²."
+        "solution": "The central rectangle contributes $15$ m². The side triangles add $(6+9)3/2=22.5$ m², giving $37.5$ m².",
+        "tutorial": {
+          "primer": "A cross-section is a vertical slice across the route. An embankment is a raised body of fill. Its crest is the level top in this model. A battered side slopes outward from a narrow edge toward a wider base. The toe is where that slope meets the ground. The footprint spans the ground between the two toes. If a side runs $m$ horizontal metres for each vertical metre, its horizontal reach over height $h$ is $mh$.",
+          "insight": "For left and right slope ratios $m_l,m_r$, the two side triangles have areas $m_lh^2/2$ and $m_rh^2/2$. Add the central rectangle $bh$. For a cut of depth $h$ in level ground, the central rectangle is measured from the bottom width and the sides flare outward toward ground level. The same unsigned area calculation applies. A side overrun is the distance by which the toe extends beyond the available width on that side.",
+          "prompt": "A $2$ m high fill has a $7$ m wide crest and level ground. The left side runs $2$ horizontal metres per metre of height. The section area is $24$ square metres. Find the right side ratio and total footprint width.",
+          "steps": [
+            [
+              "The rectangle takes $7(2)=14$ square metres. The left triangle adds $(4)(2)/2=4$ square metres.",
+              "The left side extends $2(2)=4$ m beyond the crest edge. A triangle has half the area of its enclosing rectangle."
+            ],
+            [
+              "The remaining $24-14-4=6$ square metres require a right reach of $2(6)/2=6$ m.",
+              "Divide twice the triangular area by the known height to recover its base."
+            ],
+            [
+              "The right ratio is $6/2=3$. The footprint width is $7+4+6=17$ m.",
+              "Each reach adds width at ground level. The ratio expresses the right reach per unit height."
+            ]
+          ],
+          "check": "The section has straight sides, so its average width is halfway between $7$ and $17$ m. Multiplying $12$ m by $2$ m returns the surveyed area."
+        }
       },
       {
         "id": "prismoid",
@@ -1212,7 +1316,27 @@
         "answers": [
           "40"
         ],
-        "solution": "End averaging gives $30(4+16)/2=300$ m³. The midpoint-weighted estimate is $30(4+32+16)/6=260$ m³. Their difference is $40$ m³."
+        "solution": "End averaging gives $30(4+16)/2=300$ m³. The midpoint-weighted estimate is $30(4+32+16)/6=260$ m³. Their difference is $40$ m³.",
+        "tutorial": {
+          "primer": "Each thin slice of thickness $\\Delta x$ contributes approximately its cross-sectional area $A(x)$ times $\\Delta x$ to the volume. Integrating adds the slices in the limit of vanishing thickness. An end average uses length times the mean of the two end areas. It is exact for area changing at a constant rate. A quadratic area contains a distance-squared term. Its graph bends as the rate of change varies. A straight line between end values misses this curvature. A midpoint section measures area halfway along the run.",
+          "insight": "To check the weights, let $t=x/L$ vary from zero to one. The mean values of $1,t,t^2$ are $1,1/2,1/3$ by integration. The weighted average for $t^2$ is $(0+4/4+1)/6=1/3$, and the constant and linear terms also agree. Thus any sum of these terms works. Split at cut and fill crossings before computing volumes or testing the area law. For example, substituting a linear height $h=a+bx$ in $h^2$ gives $a^2+2abx+b^2x^2$. Multiplying by the fixed slope ratio keeps the area quadratic.",
+          "prompt": "On a $24$ m cut the area in square metres is $A=3+6t+12t^2$ with $t=x/24$. How much volume would an end average add to the exact result?",
+          "steps": [
+            [
+              "At $t=0,1/2,1$, the areas are $3,9,21$ square metres.",
+              "The central section is measured at $12$ m. The square term contributes only $3$ square metres there."
+            ],
+            [
+              "Use the weights to obtain $24(3+4(9)+21)/6=240$ cubic metres.",
+              "The area is quadratic throughout, so the weighted estimate is exact."
+            ],
+            [
+              "The end average gives $24(3+21)/2=288$ cubic metres. It adds $48$ cubic metres.",
+              "The line through the ends has midpoint area $12$, greater than the actual $9$ square metres."
+            ]
+          ],
+          "check": "Integrating the three terms separately gives mean area $3+6/2+12/3=10$ square metres. Multiplication by $24$ recovers $240$ cubic metres."
+        }
       },
       {
         "id": "soil-volume",
@@ -1233,7 +1357,27 @@
         "answers": [
           "50"
         ],
-        "solution": "The fill needs $450(1.8)=810$ dry tonnes. Each truck delivers $12(1.35)=16.2$ dry tonnes. Thus $810/16.2=50$ trips suffice."
+        "solution": "The fill needs $450(1.8)=810$ dry tonnes. Each truck delivers $12(1.35)=16.2$ dry tonnes. Thus $810/16.2=50$ trips suffice.",
+        "tutorial": {
+          "primer": "Bank volume is soil volume in the ground before excavation, the removal of material. Loose volume is the space it occupies after digging. Grains are the solid particles. Compaction presses grains closer, reducing the void space between them. These voids can contain air or water. Dry density is the mass of soil solids divided by the entire volume, including voids. A tonne (t) is $1000$ kg. Keep track of which state each density describes.",
+          "insight": "Water content $w$ is water mass divided by dry mass. A truck carrying $M$ dry tonnes therefore carries $M(1+w)$ tonnes including water. The payload is the permitted mass of the load. Compare payload divided by $1+w$ with loose volume capacity times loose dry density. The smaller value limits dry soil per trip. Round the number of trips upward when even a partial load is needed. Imports are material brought from outside the site to make up a shortage. If loads from different sources must stay separate, round each trip count up separately.",
+          "prompt": "A $72$ cubic metre cut has bank dry density $1.75$ tonnes per cubic metre. Trucks hold $10$ cubic metres or $15$ tonnes including water, whichever is reached first. Loose dry density is $1.4$ tonnes per cubic metre and water content is $20\\%$. How many trips are needed with no soil loss?",
+          "steps": [
+            [
+              "The cut supplies $72(1.75)=126$ dry tonnes.",
+              "Use bank density with the measured cut volume. Excavation changes the volume while retaining the solids."
+            ],
+            [
+              "Volume permits $10(1.4)=14$ dry tonnes. Payload permits $15/1.20=12.5$ dry tonnes.",
+              "Water occupies some of the payload allowance. The mass restriction binds first."
+            ],
+            [
+              "Require $126/12.5=10.08$ truckloads, hence $11$ trips.",
+              "Ten full legal loads would still leave one dry tonne to move."
+            ]
+          ],
+          "check": "The total wet mass is $126(1.2)=151.2$ tonnes. Ten trips can move only $150$ tonnes, and a full payload takes $12.5/1.4\\approx8.93$ cubic metres, within capacity."
+        }
       }
     ]
   },

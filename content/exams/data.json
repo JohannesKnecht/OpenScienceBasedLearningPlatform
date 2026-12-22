@@ -278,5 +278,116 @@
         }
       ]
     }
+  ],
+  "data-moments": [
+    {
+      "title": "Can a chart certify a waiting time?",
+      "targets": [
+        "empirical",
+        "histograms"
+      ],
+      "task": "A density histogram summarizes 40 waits. Its bins in minutes are $[0,2)$, $[2,6)$ and $[6,10)$, with respective heights $0.10$, $0.15$ and $0.05$ per minute. A manager claims the 75th percentile is under four minutes. Using the smallest observation whose cumulative fraction reaches 0.75, decide what can be certified. Demonstrate the limit of your conclusion.",
+      "checks": [
+        "Multiply the heights by widths $2,4,4$ to get fractions $0.2,0.6,0.2$. They sum to one. The counts are $8,24,8$.",
+        "The target rank is $40(0.75)=30$. It lies among ranks 9 to 32, so the percentile lies in $[2,6)$. The bin boundaries alone do not decide whether it is below four.",
+        "Take eight zeros, 24 threes and eight sevens. Then change all threes to fives. Both data sets give the same three bars and their 75th percentiles are three and five. Drawing the same flat top over a bin hides this distinction."
+      ]
+    },
+    {
+      "title": "A reversed instrument scale",
+      "targets": [
+        "scaling",
+        "normal"
+      ],
+      "task": "A dial reading $X$ is normal with mean 50 and standard deviation 5. A display shows $Y=140-2X$ in degrees. Its alarm sounds above 55 degrees. Find the mean and variance on the display and the alarm probability. Use $\\Phi(1.5)=0.9332$. Give a different law for $X$ with the same mean and standard deviation but a different alarm probability.",
+      "checks": [
+        "The mean becomes $140-2(50)=40$ degrees. The standard deviation becomes $2(5)=10$ degrees, so the variance is 100 squared degrees.",
+        "The display threshold is 1.5 standard deviations above its mean. Normal symmetry gives an upper probability of $1-0.9332=0.0668$. On the dial the inequality reverses to $X<42.5$, the same distance below its mean.",
+        "A dial taking only 45 and 55 with equal chances has mean 50 and variance 25. Its displayed readings are 50 and 30 degrees. This gives alarm probability zero despite the matching moments."
+      ]
+    },
+    {
+      "title": "Deciding when to send a second vehicle",
+      "targets": [
+        "counts",
+        "waiting"
+      ],
+      "task": "Calls arrive at a steady average of three per hour. Assume a Poisson process with this constant rate, independent counts over disjoint intervals and individual arrivals. A vehicle remains on site for 20 minutes. Send a second vehicle if at least two calls arrive during that time. Use $e^{-1}\\approx0.3679$ and $e^{-1/2}\\approx0.6065$.",
+      "parts": [
+        {
+          "prompt": "Choose a variable for the decision and predict whether zero calls or one call is more likely. Compute the chance of sending a second vehicle.",
+          "solution": "Count calls in the fixed interval. Its length is one third of an hour, so the Poisson mean is one. The one-call probability divided by the zero-call probability is one. Each equals $e^{-1}$. Sending has probability $1-2e^{-1}$, about $0.2642$."
+        },
+        {
+          "prompt": "Ten minutes pass without a call. Find the probability that the full visit ends without a call, given that observation. Explain why the chance of no call in the first 20 minutes before observing anything was different.",
+          "solution": "Only ten further minutes remain, giving mean $3(10/60)=0.5$. The next count is independent of the first, so the chance is $e^{-1/2}$, about $0.6065$. Before any observation both halves had to be quiet, giving $e^{-1/2}e^{-1/2}=e^{-1}$. The square of the remaining-time probability checks the calculation."
+        },
+        {
+          "prompt": "Keep the mean rate at three per hour but suppose calls come in simultaneous pairs. Pair arrivals follow a Poisson process of rate 1.5 per hour. Test whether the original dispatch probability still applies. Identify a visible discrepancy in the count data.",
+          "solution": "One pair triggers dispatch. The chance of at least one pair in 20 minutes is $1-e^{-1/2}$, about $0.3935$. The mean number of calls remains $2(1.5/3)=1$, while exactly one call is impossible. The original process predicted probability $e^{-1}$ for that count."
+        },
+        {
+          "prompt": "Return to individual Poisson arrivals. Let the rate be $r>0$ per hour and the visit length $t>0$ hours. Derive the dispatch probability. Prove what happens if the rate doubles and the visit halves. Check the behavior as the visit shrinks toward zero.",
+          "solution": "Write $m=rt$. Subtract the probabilities of zero and one from one to obtain $1-(1+m)e^{-m}$. Doubling $r$ while halving $t$ preserves their product, so the whole count distribution and the dispatch chance are unchanged. As $t$ shrinks to zero, $m$ tends to zero and the expression tends to $1-1=0$. A vanishing visit leaves no time for two calls."
+        }
+      ]
+    }
+  ],
+  "data-joins": [
+    {
+      "title": "Can the readings make a round trip?",
+      "targets": [
+        "schema",
+        "reshape"
+      ],
+      "task": "One table lists tanks A and B. A second table gives a day's readings as one row per tank and sensor, with separate noon and evening columns. Rows are A1 with $5,7$, A2 with $6$ and a missing evening value, and B1 with $9,8$. Both readings are scheduled for each sensor. Choose constraints and a long form that can reproduce the file. A colleague proposes one value per tank and time. Demonstrate what that proposal loses.",
+      "checks": [
+        "Require the tank code to match the tank table and be present. Require each tank and sensor pair to occur just once in the wide file. Sensor number alone repeats across tanks.",
+        "Make six long rows keyed by tank, sensor and time. The value in row A, sensor 2, evening is missing, while the key is present. The key permits exactly one slot for each original measurement.",
+        "Collapsing the two noon readings of A to one value loses at least the link between reading and sensor. Even an average of 5.5 fits both assignments of 5 and 6. To check a round trip, reshape back and compare the keys, the values and the location of the missing entry."
+      ]
+    },
+    {
+      "title": "The threshold for a published mean",
+      "targets": [
+        "nulls",
+        "groups"
+      ],
+      "task": "Each row of a table named readings records a site, a status and a value named amount. Complete rows at A have amounts 0, 6 and null. At B they have 8 and null. At C they have 3 and 5. B also has a cancelled row with amount 10. Write an SQL query for the mean at sites with at least two recorded amounts among complete rows. Predict its output. Which plausible change admits an extra site?",
+      "checks": [
+        "Use the query `SELECT site, AVG(amount) FROM readings WHERE status = 'complete' GROUP BY site HAVING COUNT(amount) >= 2`. The row test removes the cancellation before any count.",
+        "A has two observations with mean 3, C has two with mean 4. B has only one known amount. Zero is observed and contributes to the denominator.",
+        "Changing the group test to `COUNT(*)` counts B's missing row, admitting B with a reported mean of 8. Omitting the status filter would admit B for a different reason, averaging 8 and 10 to give 9."
+      ]
+    },
+    {
+      "title": "Rebuilding a credit history",
+      "targets": [
+        "schema",
+        "nulls",
+        "groups",
+        "windows",
+        "audits"
+      ],
+      "task": "Accounts A, B and C start at zero. A ledger gives account, event ID, time and amount in that order. Its rows are (A,7,2,8), (A,3,2,-5), (B,4,1,6), (A,1,1,10) and (D,9,3,7). IDs are unique. A separate table records two notes for event 7 and one for event 4. Keep rows for known accounts, setting aside the others. Notes are optional.",
+      "parts": [
+        {
+          "prompt": "Choose keys and validity checks. Produce a complete account summary even for an account with no events. Explain how to represent its balance and its number of events.",
+          "solution": "Use account as the key in the account table and event ID as the ledger key. Require each retained account to exist and each amount and time to be recorded. Set aside event 9 because D is absent. Group valid events by account, count rows and sum amounts. Left join from accounts to this summary. Give C zero events and zero balance under the empty-account rule. A has three events totaling 13 and B has one totaling 6."
+        },
+        {
+          "prompt": "Use just A's events from the original ledger. Sort by increasing time, breaking ties by increasing ID. Show the balance at each event. Explain how a second valid ordering by time alone can change one intermediate balance.",
+          "solution": "Partition by account, order by time and ID and sum from the first row through the current one. A's IDs are 1, 3, 7, giving balances 10, 5, 13. Time alone also permits 1, 7, 3, giving balances 10, 18, 13. The final total cannot verify intermediate balances."
+        },
+        {
+          "prompt": "Someone left joins valid events directly to notes by ID before totaling amounts. Compute the resulting amount and the correct one. Give a repair that preserves the number of notes for each event.",
+          "solution": "The join retains events without notes once, but it pairs event 7 with both of its notes. The total becomes $10-5+8+8+6=27$ instead of $19$. Count notes per event first. Left join those counts onto valid events and set the absent note count to zero. The four events now contribute once each and note counts sum to three."
+        },
+        {
+          "prompt": "For any similar run define an audit that detects a lost valid event replaced by a duplicate of equal value. Include a separate test for amounts and a record that lets another analyst repeat the work. Test the numeric parts on the original data.",
+          "solution": "Require every input ID to occur exactly once across retained and set-aside rows. Verify membership against the account list and compare the amount for each ID with its source. Check sums independently. Here $5=4+1$ rows and $26=19+7$ credits. Equal-value substitution could preserve both totals, but it would repeat one ID and omit another. Keep the two input versions for ledger and accounts, the notes version, the filter, tie rule, empty-account rule and the rejected IDs with reasons."
+        }
+      ]
+    }
   ]
 }

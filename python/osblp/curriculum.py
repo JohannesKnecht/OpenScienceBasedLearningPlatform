@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 from pathlib import Path
+from zlib import crc32
 
 from .content import validate_course, validate_flashcards
 from .graph import prerequisite_closure
@@ -176,6 +177,12 @@ def compile_workspace(manifest, read, *, learner=False):
     # lesson uses a grid. Check the lesson DAG, independent of course order.
     order = prerequisite_closure({row["id"]: row["prerequisites"] for row in authored})
     position = {key: i for i, key in enumerate(order)}
+    # Earlier releases rotated all later choices after each insertion. Preserve
+    # published positions only when they differ from the stable lesson ID rule.
+    offsets = read(manifest["legacyChoiceOffsets"]) if "legacyChoiceOffsets" in manifest else {}
+    if (not isinstance(offsets, dict) or offsets.keys() - order.keys()
+            or any(type(value) is not int or value not in range(3) for value in offsets.values())):
+        raise ValueError("legacyChoiceOffsets must map existing lesson IDs to 0, 1 or 2")
     for row in authored:
         example = row["example"]
         if "trace" not in example:
@@ -242,7 +249,7 @@ def compile_workspace(manifest, read, *, learner=False):
                 key = row["id"]
                 if key in seen:
                     raise ValueError(f"Duplicate lesson: {key}")
-                i = len(seen)
+                i = offsets.get(key, crc32(key.encode("utf-8")) % 3)
                 parents = row["prerequisites"]
                 if late := order[key].intersection(local_ids) - seen:
                     raise ValueError(f"{key}: teach prerequisites first, missing {late}")

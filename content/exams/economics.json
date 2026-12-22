@@ -27,6 +27,19 @@
       ]
     },
     {
+      "title": "Two prices for complete protection",
+      "targets": [
+        "dispersion",
+        "preferences"
+      ],
+      "task": "A family with 144 coins has a one-quarter chance of losing 80 coins. It uses expected utility with $u(w)=\\sqrt w$. A policy reimburses the full loss for a premium of 22. An insurer maximizes expected money, pays one coin in processing costs per policy and has no other costs. Derive the full range of prices acceptable to both sides, including ties. Evaluate the quote and decide whether an extra three coins of processing cost would end the possibility of trade.",
+      "checks": [
+        "The family's mean wealth without insurance is 124. Average utility is $(3(12)+8)/4=11$, giving a certainty equivalent of 121. The risk premium is $124-121=3$. Full coverage leaves $144-p$, so the family accepts $p\\le 23$.",
+        "The insurer expects to pay $80/4=20$ plus one in processing. Its minimum acceptable price is 21. The common range is $[21,23]$. At 22, certain wealth of 122 beats 121 and the insurer earns one in expectation.",
+        "Processing at four raises the insurer's minimum to 24 while the family's limit remains 23. Trade then fails. Processing costs have used up more than the family's gain from removing the risk."
+      ]
+    },
+    {
       "title": "Booking a concert after a weather report",
       "targets": [
         "signals",
@@ -268,6 +281,61 @@
         {
           "prompt": "Keep the original spending and tax rules. Replace imports by $mY$ for $0\\le m\\le0.4$. Derive the smallest nonnegative extra domestic order that places planned demand at or above 200 when output is 200. When does the original plan already reach that level? Test both extremes.",
           "solution": "At 200 the original plan demands $90+(0.6-m)200=210-200m$. If $m\\le0.05$, this already reaches 200, so the smallest extra order is zero. Otherwise the shortfall is $200m-10$, which the order must fill. At zero imports demand is 210 before any order. At $m=0.4$ it is 130 and the required order is 70. Excess demand at the ceiling does not imply higher possible production."
+        }
+      ]
+    }
+  ],
+  "econ-consumer": [
+    {
+      "title": "Changing the price of an ingredient",
+      "targets": [
+        "tradeoff",
+        "compensation"
+      ],
+      "task": "A cook chooses divisible amounts of two ingredients $x$ and $y$ with utility $xy$. Income is 96 coins. Each unit of $y$ costs two. The price of $x$ falls from eight to six. Derive the optimal quantities at both prices and split the change in $x$ into Slutsky substitution and income effects. Explain why keeping the old spending on $x$ unchanged would miss one of these effects.",
+      "checks": [
+        "At a positive optimum the marginal utility ratio $y/x$ equals $p_x/2$. Substitution into $p_x x+2y=96$ gives $p_x x=48$ and $y=24$. Both endpoints have zero utility. Along the budget the derivative changes from positive to negative at this unique interior candidate. The bundles are $(6,24)$ and $(8,24)$.",
+        "The original six units save $6(8-6)=12$ at the lower price. With income temporarily reduced to 84, the cook spends half, or 42, on $x$ and buys seven. Substitution adds one unit. Restoring income adds a second.",
+        "Keeping 48 for $x$ would give eight straight away. That calculation captures the total change but never isolates the choice at which the original basket just fits the new budget."
+      ]
+    },
+    {
+      "title": "When a tied choice matters",
+      "targets": [
+        "corners",
+        "observations"
+      ],
+      "task": "At prices $(2,1)$ a buyer with eight coins picks $A=(4,0)$ while $B=(0,8)$ is available. At prices $(1,1)$ and the same income the buyer picks $B$. Decide whether a stable locally nonsatiated ranking can explain this pair with no other constraints. A colleague proposes utility $2x+y$. Check the proposal at both prices, then exhibit a single change to the second price of $x$ that makes it work.",
+      "checks": [
+        "Both bundles cost eight at the first prices. The first choice requires $A$ to rank at least as high as $B$. At the second prices $A$ costs only four while $B$ costs eight. The second choice would require $B$ to rank strictly higher than $A$, a contradiction.",
+        "For $2x+y$ the first prices give one unit of utility per coin either way. At the second prices each coin spent on $x$ gives two units and each on $y$ gives one. Eight units of $x$ then beat $B$.",
+        "For example, set the second price of $x$ to three. Each coin spent on $x$ yields $2/3$ utility and spending everything on $y$ is optimal. The old bundle $A$ is now unaffordable."
+      ]
+    },
+    {
+      "title": "A worker considering a shift",
+      "targets": [
+        "tradeoff",
+        "corners",
+        "labor"
+      ],
+      "task": "A worker has 12 hours to split between leisure $\\ell$ and a paid shift of any length from zero to 12. Other income is 24 coins. Wages are six coins per hour. All income buys a divisible good priced at one coin, giving consumption $c$. The worker ranks choices by $c\\ell$. Treat hours as divisible.",
+      "parts": [
+        {
+          "prompt": "Derive the budget and find the best shift. Use both the slope condition and an endpoint check to justify the answer.",
+          "solution": "Consumption is $c=24+6(12-\\ell)=96-6\\ell$. Along this line utility has derivative $96-12\\ell$, positive before eight hours of leisure and negative after. The peak gives four hours of work, consumption 48 and utility 384. The utility values at zero and 12 leisure hours are zero and 288."
+        },
+        {
+          "prompt": "Suppose the employer requires a shift of at least six hours whenever the worker accepts. Determine the best feasible shift and compare it with declining.",
+          "solution": "Any accepted shift has $0\\le \\ell\\le6$. Utility rises throughout this range. Working six hours gives consumption 60 and utility 360, above the 288 from declining. A longer shift moves farther from the unconstrained peak."
+        },
+        {
+          "prompt": "Keep the six-hour minimum. A fixed commute cost of $F$ coins is due only when working, with $0\\le F\\le24$. Find the largest cost at which accepting can match declining. Explain whether a longer shift could rescue acceptance above that cost.",
+          "solution": "On accepted shifts the derivative becomes $96-F-12\\ell$, nonnegative through six hours of leisure for the entire specified cost range. The best accepted utility remains at six hours and equals $(60-F)6$. Matching 288 gives $F=12$. Above 12 no accepted shift is as good as declining."
+        },
+        {
+          "prompt": "Remove both shift restrictions and the fee. Replace the ranking with $\\min(c,4\\ell)$. Find the best shift and explain why the original slope calculation fails.",
+          "solution": "The consumption line falls while $4\\ell$ rises. Before their meeting the smaller value rises and afterwards it falls. Solving $96-6\\ell=4\\ell$ gives $\\ell=9.6$ and a shift of 2.4 hours. The smaller of the two lines changes at the peak, where the left and right slopes differ. A single derivative there is unavailable."
         }
       ]
     }

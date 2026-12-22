@@ -1139,7 +1139,27 @@
         "answers": [
           "0.208"
         ],
-        "solution": "The joint chance of rejection and clarification is $0.05(0.5)=0.025$. Divide by $0.025+0.95(0.10)=0.12$ to obtain $0.208$ after rounding."
+        "solution": "The joint chance of rejection and clarification is $0.05(0.5)=0.025$. Divide by $0.025+0.95(0.10)=0.12$ to obtain $0.208$ after rounding.",
+        "tutorial": {
+          "primer": "A state is one possible situation, such as a late delivery. A probability gives a chance from zero to one. The prior probability describes a state before a message arrives. A signal is the message observed. A conditional probability restricts attention to cases satisfying a stated condition. The likelihood of a signal in a state is the chance of that signal among cases in that state. Multiply prior by likelihood to get the joint probability of both. For example, if one order in five is late and half of those carry a mark, one in ten orders is both late and marked.",
+          "insight": "Bayes’ rule turns this calculation around. Divide the joint probability by the probability of the observed signal, provided that divisor is positive. Add contributions from all possible states, counted once each, to find that divisor. With a signal that can be present or absent, the chance of absence in each state is one minus the chance of presence there.",
+          "prompt": "One quarter of machines need service. A light comes on for three quarters of those needing service and one quarter of the rest. What fraction of machines with the light off still need service?",
+          "steps": [
+            [
+              "Imagine 16 machines. Four need service and 12 are sound.",
+              "Choosing a multiple of 16 lets each state split into whole quarters."
+            ],
+            [
+              "Count one unlit machine needing service and nine unlit sound machines.",
+              "The chance of an unlit lamp is one quarter in the first group and three quarters in the second."
+            ],
+            [
+              "Report $1/(1+9)=0.1$.",
+              "The ten unlit machines form the group for the updated probability."
+            ]
+          ],
+          "check": "Of the six lit machines, three need service. Combining three lit cases and one unlit case recovers the original four out of 16."
+        }
       },
       {
         "id": "dispersion",
@@ -1160,7 +1180,27 @@
         "answers": [
           "300"
         ],
-        "solution": "The mean before fees is $30$. Net receipts also deviate from their mean by $30$ or $-10$. Thus variance is $0.25(900)+0.75(100)=300$."
+        "solution": "The mean before fees is $30$. Net receipts also deviate from their mean by $30$ or $-10$. Thus variance is $0.25(900)+0.75(100)=300$.",
+        "tutorial": {
+          "primer": "A payoff is a monetary gain or loss assigned to each state. A loss enters with a minus sign. List states that are mutually exclusive, meaning no two hold together, and exhaustive, meaning one must occur. Their probabilities sum to one. The expected value or mean $\\mu$ is the sum of each payoff times its probability. This is the long-run average for many repetitions with unchanged chances and no influence from one trial on another. Expectation is another name for the expected value. The population here covers all possible payoffs with their assigned chances. The deviation of a payoff $x$ is $x-\\mu$. Population variance averages the squared deviations using those same probabilities. Its square root is the standard deviation, expressed in the original money units.",
+          "insight": "Multiplying every payoff by $a$ multiplies each deviation by $a$, variance by $a^2$ and standard deviation by $|a|$. A fixed addition or subtraction moves the payoffs and their mean together.",
+          "prompt": "An assistant receives a guaranteed 12 coins plus half of a project's net payoff. The project yields $-12$, zero or $20$ with probabilities $1/4,1/2,1/4$. Find the assistant's mean and variance.",
+          "steps": [
+            [
+              "Convert the three project payoffs into payments of $6,12,22$.",
+              "The fixed part applies even in the losing state."
+            ],
+            [
+              "Compute the mean as $(6+24+22)/4=13$ coins.",
+              "The middle state carries twice the weight of either extreme."
+            ],
+            [
+              "Use deviations $-7,-1,9$ to obtain $(49+2+81)/4=33$ squared coins.",
+              "Squaring prevents positive and negative surprises from cancelling."
+            ]
+          ],
+          "check": "The project's own mean is two and its variance is $(196+8+324)/4=132$. Half the payoff gives one quarter the variance, confirming 33."
+        }
       },
       {
         "id": "portfolios",
@@ -1181,7 +1221,27 @@
         "answers": [
           "12"
         ],
-        "solution": "Multiply the average’s variance by four to recover the sum’s variance. Then $124=36+64+2C$, giving $C=12$."
+        "solution": "Multiply the average’s variance by four to recover the sum’s variance. Then $124=36+64+2C$, giving $C=12$.",
+        "tutorial": {
+          "primer": "A portfolio combines several payoffs. A weight states how much of one payoff you hold. The expected value of a sum equals the sum of the expected values, since each state contributes both payoffs with the same probability. This rule for sums is called linearity of expectation. Independent events keep their probabilities when one learns whether the other occurred, so the chance of both is the product of their probabilities. Shared conditions can create dependence, making that multiplication unreliable.",
+          "insight": "For two payoffs write $d_A,d_B$ for deviations in the same state. Square $ad_A+bd_B$ to get $a^2d_A^2+2abd_Ad_B+b^2d_B^2$. Averaging gives portfolio variance $a^2V_A+2abC+b^2V_B$. Diversification means spreading exposure across investments. It can reduce risk when their deviations offset. Zero covariance can coexist with dependence if positive and negative products cancel.",
+          "prompt": "Contract A pays six in fog and 14 in sun. B pays 14 in fog and ten in sun. These are the only weather states. Split one coin of investment between A and B to obtain the same payoff in either state.",
+          "steps": [
+            [
+              "Let the share in A be $a$ and in B be $1-a$.",
+              "The two shares must sum to one."
+            ],
+            [
+              "Set $6a+14(1-a)=14a+10(1-a)$.",
+              "Zero variance requires equal payments in the two possible states when each has positive probability."
+            ],
+            [
+              "Solve $14-8a=10+4a$ to get $a=1/3$ and $1-a=2/3$.",
+              "A gains eight in sun while B loses four, so B needs twice the weight."
+            ]
+          ],
+          "check": "In fog the portfolio pays $(6+28)/3$ and in sun it pays $(14+20)/3$. Both equal $34/3$ even if weather probabilities change."
+        }
       },
       {
         "id": "preferences",
@@ -1202,7 +1262,27 @@
         "answers": [
           "21"
         ],
-        "solution": "Without insurance utility averages $0.75(11)+0.25(7)=10$. Full coverage leaves $121$ minus the premium. Setting guaranteed wealth equal to $10^2=100$ permits a premium of $21$."
+        "solution": "Without insurance utility averages $0.75(11)+0.25(7)=10$. Full coverage leaves $121$ minus the premium. Setting guaranteed wealth equal to $10^2=100$ permits a premium of $21$.",
+        "tutorial": {
+          "primer": "A prospect lists possible outcomes and the chance of each. Wealth $w$ is money left after losses and payments. A utility function $u(w)$ assigns a decision score to each possible wealth. In the expected utility model, rank risky choices by the probability-weighted average of these scores. The certainty equivalent is a sure amount giving that same score. Indifference means that two choices have the same expected utility. With $u(w)=\\sqrt w$, square the average score to recover this amount. Only nonnegative wealth is allowed in this model. Concavity means the utility at an average wealth is at least the corresponding average utility. Strict concavity means that for two different wealth amounts, each with positive probability, utility at their weighted mean exceeds the weighted mean of their utilities. An insurer promises a payment if a specified loss occurs. This reimbursement adds to wealth in the loss state.",
+          "insight": "For a square root the gain from one extra coin falls as wealth rises. This supports risk aversion, a preference for a sure mean over a varying prospect with that mean. An insurance premium is a price paid in every state. Full coverage repays the entire loss. The maximum premium leaves initial wealth minus that payment equal to the certainty equivalent. Since mean wealth already subtracts expected loss, the price limit is expected loss plus the risk premium.",
+          "prompt": "With equal chances of ending at 100 or 36 before insurance and $u(w)=\\sqrt w$, a buyer is offered 32 coins in the poor state for a premium of 19. Should the buyer accept?",
+          "steps": [
+            [
+              "Average the uninsured scores to get $(10+6)/2=8$.",
+              "This is the score the insurance offer needs to match."
+            ],
+            [
+              "Compute insured wealth of $100-19=81$ and $36-19+32=49$.",
+              "The premium is always due. Only a loss triggers reimbursement."
+            ],
+            [
+              "Average $(9+7)/2=8$. The buyer is indifferent.",
+              "A lower average wealth can be acceptable when payments vary less."
+            ]
+          ],
+          "check": "Both choices have a certainty equivalent of 64. Paying one coin more would reduce wealth in both states, so 19 is the highest acceptable price for this coverage."
+        }
       },
       {
         "id": "information",
@@ -1223,7 +1303,27 @@
         "answers": [
           "18"
         ],
-        "solution": "Launch has expected payoff $0.4(140)+0.6(20)=68$, the best uninformed choice. Information raises this to $0.4(140)+0.6(50)=86$. The difference is $18$."
+        "solution": "Launch has expected payoff $0.4(140)+0.6(20)=68$, the best uninformed choice. Information raises this to $0.4(140)+0.6(50)=86$. The difference is $18$.",
+        "tutorial": {
+          "primer": "A risk-neutral chooser ranks options by expected money. A forecast is a signal about which state will occur. Perfect information reveals the state exactly. A policy specifies an action for each possible message. First find the best single action without information. Then choose the best action conditional on each message and average its payoffs over the original probabilities. The difference is the value of the information before paying a fee.",
+          "insight": "For each message compare actions using amounts weighted by joint probabilities of states and that message. Dividing by the message probability gives conditional means, so the same positive divisor leaves the comparison intact. Add the winning weighted amounts to get expected profit. Ignoring a message is always available, and perfect information can do at least as well as a noisy message when options are unchanged.",
+          "prompt": "A seller earns 30 for certain or earns 80 in a busy market and zero in a quiet one. Busy and quiet are equally likely. A bell rings in three quarters of busy markets and one quarter of quiet ones. Find the bell's value to a risk-neutral seller before choosing.",
+          "steps": [
+            [
+              "Compute $80/2=40$ without the bell.",
+              "The market option beats the sure 30 before any signal."
+            ],
+            [
+              "For eight markets, expect three busy and one quiet with a ring, one busy and three quiet without it.",
+              "Four markets of each type split according to their respective ring chances."
+            ],
+            [
+              "Choose the market with a ring and take 30 otherwise. The expected return is $(3(80)+4(30))/8=45$.",
+              "Conditional market earnings are 60 and 20, on opposite sides of 30."
+            ]
+          ],
+          "check": "The fee limit is five. Only silence changes the original action. It occurs half the time and improves conditional earnings by ten, also giving five."
+        }
       }
     ]
   },
@@ -1235,7 +1335,7 @@
         "id": "tradeoff",
         "title": "Indifference curves and marginal substitution",
         "source": "https://en.wikipedia.org/wiki/Marginal_rate_of_substitution",
-        "lesson": "An indifference curve connects bundles ranked equally. For utility $u(x,y)=x^2y$ and positive amounts, small changes preserving utility satisfy $2xy\\,dx+x^2\\,dy=0$. The marginal rate of substitution, expressed as units of $y$ willingly given up for one more $x$, is $-dy/dx=2y/x$. At $(4,6)$ this is $3$. If the market requires only two units, moving toward more $x$ improves utility locally. This argument concerns small changes along a smooth curve.",
+        "lesson": "An indifference curve connects bundles ranked equally. For utility $u(x,y)=x^2y$ and positive amounts, to first order, changes preserving utility satisfy $2xy\\,dx+x^2\\,dy=0$. The marginal rate of substitution, expressed as units of $y$ willingly given up for one more $x$, is $-dy/dx=2y/x$. At $(4,6)$ this is $3$. If the market requires only two units, moving toward more $x$ improves utility locally. This argument concerns small changes along a smooth curve.",
         "cards": [
           [
             "What does the positive marginal rate of substitution of $x$ for $y$ measure?",
@@ -1250,7 +1350,27 @@
         "answers": [
           "4"
         ],
-        "solution": "The marginal utility ratio is $y^3/(3xy^2)=y/(3x)=1/2$. Therefore $p_x/8=1/2$, giving $p_x=4$."
+        "solution": "The marginal utility ratio is $y^3/(3xy^2)=y/(3x)=1/2$. Therefore $p_x/8=1/2$, giving $p_x=4$.",
+        "tutorial": {
+          "primer": "A bundle $(x,y)$ records quantities of two goods. Ordinal utility assigns larger numbers to preferred bundles and equal numbers to ties. With income $m$ and positive unit prices $p_x,p_y$, the budget line $p_x x+p_y y=m$ spends all income. A constraint limits the choices. Here the budget constraint allows $p_x x+p_y y\\le m$. An optimum is a permitted choice with the highest utility. Buying one extra $x$ on this line costs $p_x/p_y$ units of $y$. Marginal utility measures how fast utility changes with one quantity while the other stays fixed. To get $MU_x$ from $x^a y^b$, treat $y^b$ as constant and differentiate to get $ax^{a-1}y^b$. Reverse the roles for $MU_y$.",
+          "insight": "The symbols $dx,dy$ describe tiny quantity changes. To first order, their utility effects add to $MU_x\\,dx+MU_y\\,dy$. Along an indifference curve this sum is zero, giving $-dy/dx=MU_x/MU_y$ when $MU_y>0$. At an interior choice either direction along the budget is available. If this ratio exceeds $p_x/p_y$, buying a little more $x$ gains utility. If smaller, reversing the move helps. Equality is necessary at a smooth interior optimum. Check the whole feasible range to establish a maximum.",
+          "prompt": "A buyer has utility $x^2y$, prices three and six, and 54 coins. Find the best bundle of nonnegative divisible quantities.",
+          "steps": [
+            [
+              "Equate $2y/x=3/6$, giving $x=4y$.",
+              "A positive bundle beats either endpoint. At a positive choice both goods help, so the budget is spent."
+            ],
+            [
+              "Use $3(4y)+6y=54$ to obtain $y=3$ and $x=12$.",
+              "The slope condition and spending constraint must hold together."
+            ],
+            [
+              "Substitute $y=9-x/2$. The derivative of $x^2(9-x/2)$ is $1.5x(12-x)$.",
+              "Utility rises through positive values of $x$ up to 12 and falls thereafter, confirming the peak."
+            ]
+          ],
+          "check": "At $(12,3)$ each coin buys the same marginal utility through either good. The values are $2(12)(3)/3=24$ and $12^2/6=24$. Spending totals 54."
+        }
       },
       {
         "id": "corners",
@@ -1271,7 +1391,27 @@
         "answers": [
           "18"
         ],
-        "solution": "Balancing inputs gives $y=1.5x$, so cost is $4x+9x=13x$. Buying $x=6$ and $y=9$ achieves $18$ sheets."
+        "solution": "Balancing inputs gives $y=1.5x$, so cost is $4x+9x=13x$. Buying $x=6$ and $y=9$ achieves $18$ sheets.",
+        "tutorial": {
+          "primer": "A corner solution puts a quantity at its limit, often zero. Perfect substitutes exchange at a constant rate, as in utility $ax+by$ with positive constants. Divide each coefficient by its price to find the utility gained per coin. Favor the larger return until a limit binds. Equal returns make every full-budget mix optimal. A tangency is a meeting of smooth curves with equal slopes. A corner can be best even when slopes differ.",
+          "insight": "Perfect complements work in fixed proportions. With $\\min(ax,by)$ only the smaller of $ax$ and $by$ counts. To reach level $t$ as cheaply as possible, buy $x=t/a$ and $y=t/b$. Extra amounts of one good alone add cost without raising that level. Therefore the cost per unit of the target is $p_x/a+p_y/b$ for divisible goods with positive prices. A relaxation of a quantity cap raises that upper limit. For example, increasing a cap from four to six permits two additional units.",
+          "prompt": "Two goods cost four and three coins. The budget is 24 coins and a shop permits at most three units of $x$. Compare the best choices for $4x+2y$ and $\\min(4x,2y)$.",
+          "steps": [
+            [
+              "For the sum, compare $4/4=1$ with $2/3$. Buy three units of $x$.",
+              "Each coin spent on $x$ earns more utility until the cap prevents another purchase."
+            ],
+            [
+              "Spend the remaining 12 on four units of $y$.",
+              "The sum rewards all additional units, yielding 20 in total."
+            ],
+            [
+              "For the minimum, one utility unit costs $4/4+3/2=2.5$ coins. Buy $x=2.4$ and $y=4.8$.",
+              "The budget buys $24/2.5=9.6$ balanced units of utility and the cap permits this choice."
+            ]
+          ],
+          "check": "At $(3,4)$ the minimum is eight. Diverting 2.4 coins from $x$ to $y$ raises that minimum to 9.6 but lowers the sum to 19.2, confirming that the rankings differ."
+        }
       },
       {
         "id": "compensation",
@@ -1292,7 +1432,27 @@
         "answers": [
           "3.33"
         ],
-        "solution": "Initial consumption is $5$. Keeping the old bundle just affordable removes $5(6-3)=15$ from income. Compensated demand is $75/9$, so substitution adds $75/9-5\\approx3.33$ kilograms."
+        "solution": "Initial consumption is $5$. Keeping the old bundle just affordable removes $5(6-3)=15$ from income. Compensated demand is $75/9$, so substitution adds $75/9-5\\approx3.33$ kilograms.",
+        "tutorial": {
+          "primer": "Demand gives the quantity chosen at specified prices and income. A price change alters the exchange rate between goods and how much the budget buys. Slutsky compensation adjusts income temporarily so the old bundle just fits at the new prices. For one price moving from $p$ to $p'$ and an original quantity $x_0$, the adjustment is $(p'-p)x_0$ when all income was spent. Subtract the original quantity from demand at those new prices and temporary income to get the Slutsky substitution effect. A price fall makes the adjustment negative.",
+          "insight": "With several price changes, reprice the entire original basket. Evaluate demand at the new prices with this temporary income to get $x_c$. The substitution effect is $x_c-x_0$. The income effect is $x_1-x_c$, the change when actual final income replaces temporary income. Adding the two cancels $x_c$ and recovers the total change $x_1-x_0$.",
+          "prompt": "A household spends half its income on each good. It starts with 72 coins at prices three for $x$ and six for $y$. Prices become four and four. Split the change in $x$ into two effects at unchanged actual income.",
+          "steps": [
+            [
+              "Recover the original bundle $(12,6)$.",
+              "Each good initially absorbs 36 coins."
+            ],
+            [
+              "Reprice it at $4(12)+4(6)=72$. Temporary demand for $x$ is $36/4=9$.",
+              "The extra cost of $x$ exactly matches the saving on $y$ in the old basket."
+            ],
+            [
+              "Report substitution $9-12=-3$ and income effect $9-9=0$.",
+              "Restoring actual income makes no further change to the budget."
+            ]
+          ],
+          "check": "The new choice $(9,9)$ still costs 72. Its three extra units of $y$ cost exactly what is saved by giving up three units of $x$ at the new prices."
+        }
       },
       {
         "id": "observations",
@@ -1313,7 +1473,27 @@
         "answers": [
           "inconsistent"
         ],
-        "solution": "At the first prices, costs are $11$ and $9$. At the second, they are $7$ and $13$. Each chosen bundle excludes a cheaper alternative from being optimal in the other observation."
+        "solution": "At the first prices, costs are $11$ and $9$. At the second, they are $7$ and $13$. The first choice strictly ranks $(3,2)$ above $(1,6)$. The second strictly reverses that ranking.",
+        "tutorial": {
+          "primer": "Revealed preference uses purchases to infer rankings. If a buyer chooses $A$ when $B$ is affordable, $A$ must rank at least as high as $B$ under utility maximization. Write $A\\succeq B$ for this weak ranking, which permits ties. Locally nonsatiated preferences mean that arbitrarily close to any bundle there is one the buyer strictly prefers. With only a budget limit, an alternative strictly below budget can then be improved while remaining affordable. The chosen bundle must beat that cheaper alternative strictly. A contradiction occurs when two requirements cannot both hold, such as ranking A strictly above B and B at least as high as A. Such rankings are inconsistent.",
+          "insight": "A stable ranking applies in both observations. One strict comparison and an opposing weak comparison already clash. Two opposing weak comparisons alone permit a tie. Compute costs of both bundles at each period's own prices before comparing. If a separate rule such as a purchase limit makes one bundle unavailable, its low cost alone cannot establish the ranking.",
+          "prompt": "A shopper chooses $(2,6)$ at prices $(2,1)$ and $(4,2)$ at prices $(3,1)$. In each period income equals the cost of the chosen bundle. Can both choices maximize a stable locally nonsatiated ranking?",
+          "steps": [
+            [
+              "Call the first bundle $A$ and the second $B$. Each costs ten at the first prices.",
+              "Choosing $A$ then requires only $A\\succeq B$."
+            ],
+            [
+              "Compute costs of 12 for $A$ and 14 for $B$ at the second prices.",
+              "Choosing $B$ with two coins to spare on the alternative requires $B$ strictly above $A$."
+            ],
+            [
+              "Reject a common ranking under the assumptions.",
+              "A tie could explain the first choice, but it would fail the second."
+            ]
+          ],
+          "check": "At the second prices $(2,7)$ costs 13, illustrating the room to improve on $A$ if more $y$ helps. Local nonsatiation gives some affordable improvement even without knowing which direction helps."
+        }
       },
       {
         "id": "labor",
@@ -1335,7 +1515,27 @@
           "0",
           "zero"
         ],
-        "solution": "Utility along the budget is $(140-5\\ell)\\ell$. Its unrestricted peak at $14$ leisure hours is infeasible. Utility rises through the feasible range, so all $12$ hours go to leisure."
+        "solution": "Utility along the budget is $(140-5\\ell)\\ell$. Its unrestricted peak at $14$ leisure hours is infeasible. Utility rises through the feasible range, so all $12$ hours go to leisure.",
+        "tutorial": {
+          "primer": "Leisure here means all available time spent away from paid work. Paid work and leisure share a time budget of $T$ hours. Write $\\ell$ for leisure hours. Each displaces one hour of pay at wage $w>0$. Unearned income $b$ arrives regardless of work. Full income $M=b+wT$ is what the worker could spend by selling every available hour. With consumption $c$ measured in coins, the budget is $c=M-w\\ell$. Leisure therefore has a price even without a bill.",
+          "insight": "For utility $c\\ell$, substituting the budget gives $M\\ell-w\\ell^2$. The derivative $M-2w\\ell$ falls as leisure increases, so the unrestricted peak is at $M/(2w)$. Restrict that choice to the available interval $[0,T]$. Work is $T-\\ell$. If a job requires a minimum shift, compare the best accepted shift separately with declining.",
+          "prompt": "A worker has ten hours, 20 coins of other income and a wage of four coins. A job requires at least six hours if taken. Does a worker maximizing $c\\ell$ accept?",
+          "steps": [
+            [
+              "Find the unrestricted leisure peak $60/8=7.5$.",
+              "Selling all ten hours would provide $20+4(10)=60$ coins."
+            ],
+            [
+              "With the job, at most four hours remain free. The best accepted utility is $(20+24)4=176$.",
+              "Utility increases with leisure until the unrestricted peak, so the shortest permitted shift is best among accepted shifts."
+            ],
+            [
+              "Decline. The resulting utility is $20(10)=200$.",
+              "Rejecting the job restores the option of ten leisure hours."
+            ]
+          ],
+          "check": "Even the six-hour shift would require consumption of $200/4=50$ coins to tie declining. It provides only 44."
+        }
       }
     ]
   },

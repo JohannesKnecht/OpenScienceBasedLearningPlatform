@@ -7004,5 +7004,801 @@
       "fMRI"
     ],
     "solution": "The usual fMRI contrast depends on differences in blood oxygenation and can map them across regions. EEG tracks scalp electrical differences, a different physical quantity."
+  },
+  "cs-os:kernel": {
+    "task": "An empty writer has a buffer of unknown positive integer capacity in bytes. It writes 71 bytes and sends any final remainder. One call sends each full buffer and one sends a nonempty tail. The total transition time is 18 microseconds at three microseconds per complete call. Enter the largest possible capacity.",
+    "answers": [
+      "14"
+    ],
+    "solution": "Six calls require $5b<71\\le6b$ for capacity $b$. Fourteen works because five full buffers hold 70 bytes, leaving one. At 15, five buffers would already suffice."
+  },
+  "cs-os:states": {
+    "task": "Two threads start ready on one core. A runs two ms then blocks for six. B runs immediately for three ms then blocks for two. Each needs another four ms after waking. Each thread runs until it blocks or finishes. Switching is free and the core takes a ready thread immediately when free. Enter the time in ms when A resumes.",
+    "answers": [
+      "11"
+    ],
+    "solution": "B blocks at five and wakes at seven. A wakes at eight. The core is idle from five to seven, then B runs without interruption until 11. A spends three ms ready before resuming."
+  },
+  "cs-os:scheduling": {
+    "task": "A needs eight ms starting at zero. B arrives at two needing five. C arrives at three needing four. Use shortest remaining time, let a running job win any tie, and ignore switch costs. Enter the sum of ready waiting times for all three jobs in ms.",
+    "answers": [
+      "13"
+    ],
+    "solution": "A runs two ms before B starts. At three B and C both need four ms, so B finishes at seven. C finishes at 11 and A at 17. Waiting times are nine for A, zero for B and four for C, totaling 13 ms."
+  },
+  "cs-os:paging": {
+    "task": "With 32-byte pages, virtual pages three and four map to frames nine and two. Both can be read. An eight-byte read ends at physical byte 68 in frame two, after crossing from virtual page three to four. Enter the physical address of its first byte.",
+    "answers": [
+      "317"
+    ],
+    "solution": "Physical 68 has offset four in frame two, so the final five bytes use offsets zero through four there. The first three use offsets 29 through 31 in frame nine. The first address is $9(32)+29=317$."
+  },
+  "cs-os:translation": {
+    "task": "Reads take 44 ns on average. A TLB lookup always costs four ns and one memory reference costs 25 ns. A miss adds three table references before the data read. There are no faults or overlaps. Enter the hit rate as a decimal.",
+    "answers": [
+      "0.8",
+      "0.80",
+      ".8",
+      "4/5"
+    ],
+    "solution": "Every access costs at least $4+25=29$ ns. The remaining 15 ns per access comes from walks costing 75 ns each. The miss fraction is $15/75=0.2$, so the hit fraction is 0.8."
+  },
+  "cs-os:replacement": {
+    "task": "Three empty frames handle $A,B,A,C,D,B,A,C$. Enter the number of faults under least recently used replacement minus the number under first-in first-out replacement.",
+    "answers": [
+      "2",
+      "+2"
+    ],
+    "solution": "Both initially load A, B and C. Recent use leaves BAC, then ACD, CDB, DBA and BAC. All four final requests fault. Load order leaves ABC, then BCD. B hits, A evicts B and C hits. The difference is $7-5=2$."
+  },
+  "cs-os:allocation": {
+    "task": "A free run of five KiB, a live region of three KiB, a free run of four KiB, another live region of two KiB and a free run of eight KiB appear consecutively. Release just the three-KiB region, coalesce and allocate seven KiB by first fit with exact splitting. Enter the largest free run in KiB.",
+    "answers": [
+      "8"
+    ],
+    "solution": "The newly released region touches both neighboring holes, giving $5+3+4=12$ KiB. First fit leaves five there. The two-KiB live region still separates it from the eight-KiB hole, which is now largest."
+  },
+  "cs-os:deadlock": {
+    "task": "A library requires lock A before C, B before C, and D before B. A helper must acquire D while already holding A. With distinct increasing ranks one through four, enter the rank that B must have.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The helper adds A before D. Combining constraints gives A before D before B before C. The extra A before C rule already follows from the chain. B must occupy rank three."
+  },
+  "cs-os:filesystem": {
+    "task": "A file starts with names M and N and one open descriptor. Remove M, create a different file under M, open the new M, remove N, then close the original descriptor. How many of the two files are still ineligible for reclamation immediately after these actions?",
+    "answers": [
+      "1",
+      "one"
+    ],
+    "solution": "The original loses both names and then its last open reference. It is eligible. The new file still has a name and a descriptor, so exactly one file remains protected from reclamation."
+  },
+  "cs-os:journal": {
+    "task": "A system starts replaying a retained journal. Committed T replaces blocks A and B. Later committed U replaces B and C. Uncommitted V replaces A. After replaying all of T and the first image of U the system crashes. On restart it replays every committed image from the beginning, without combining writes. Enter the total image writes made across both recovery attempts.",
+    "answers": [
+      "7"
+    ],
+    "solution": "The first attempt performs two writes for T and one for U. The second performs two for T and two for U. V has no commit and contributes none. The total is $3+4=7$. U's version of B is installed last."
+  },
+  "cs-engineering:requirements": {
+    "task": "A test has 81 attempts. At least 94 percent must finish correctly within 50 ms. Three are slow and four incorrect, with all others successful. Enter the smallest number of attempts that must be both slow and incorrect for this workload to pass.",
+    "answers": [
+      "3"
+    ],
+    "solution": "At least $0.94(81)=76.14$ means 77 successes, allowing only four distinct failures. If $k$ attempts have both faults then $3+4-k\\le4$. Hence all three slow attempts must also be incorrect."
+  },
+  "cs-engineering:contracts": {
+    "task": "An operation accepts integers from zero through ten and promises a result between zero and twice the input, inclusive. A proposed implementation accepts them all and returns $x+3$ on input $x$. Enter the number of originally valid inputs on which it breaks the promise.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The lower bound always holds. The upper bound needs $x+3\\le2x$, or $x\\ge3$. Exactly zero, one and two fail."
+  },
+  "cs-engineering:modules": {
+    "task": "Dependencies are $P\\to Q$, $Q\\to R$, $S\\to Q$, $S\\to R$ and $T\\to S$. R changes. Q adapts privately and preserves its complete interface, so stop propagation there. Excluding R itself but counting the module that adapts, enter the number of modules still needing review.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Q and S both use R directly. P is shielded by Q. S still has its own path to R, so T may be affected through S. Count Q, S and T once each."
+  },
+  "cs-engineering:composition": {
+    "task": "A tool chooses one of three layouts, one of two color schemes and a paper or screen destination. Layout A requires screen. Layout B requires the first color scheme. The second color scheme works only on screen. Enter the number of valid configurations.",
+    "answers": [
+      "7"
+    ],
+    "solution": "A permits both schemes on screen, giving two. B permits the first scheme at both destinations, also two. C allows two destinations with the first scheme and screen with the second, giving three. The total is seven."
+  },
+  "cs-engineering:partitions": {
+    "task": "A controller accepts integer values from two through four or from six through seven. All other integers are rejected. Test each of the four endpoints and its immediate neighbors. Enter the number of distinct rejected inputs in that combined set.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The combined values run from one through eight. One lies below both intervals, five lies in the gap and eight lies above both. The gap belongs to both nearby boundary checks but counts once."
+  },
+  "cs-engineering:properties": {
+    "task": "A routine should return the same sum for the same integer list every time. It returns 13 on $[5,2,6]$, 13 on $[6,5,2]$, 19 on $[7,4,8]$ and 25 on $[5,2,6,5,2,6]$. Compare each later call with the first using reordering, adding two per entry and duplicating the list respectively. Enter the number of violated relations.",
+    "answers": [
+      "1",
+      "one"
+    ],
+    "solution": "Reordering preserves 13. Adding two to each of three values adds six, so 19 fits. Duplication should double 13 to 26. The observed 25 breaks only this last relation."
+  },
+  "cs-engineering:mutation": {
+    "task": "A program accepts integers $1\\le x\\le4$. Three mutants accept $0\\le x\\le4$, $1\\le x<4$ and $0<x<5$. For tests at two and five with correct expected results, enter the smallest number of additional distinct inputs needed to kill every distinguishable mutant.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "The first mutant differs only at zero, the second only at four. Neither original test hits those inputs. The third accepts exactly one through four for integers. Adding zero and four is necessary and sufficient."
+  },
+  "cs-engineering:integration": {
+    "task": "A sender must emit exactly one receipt after each successful save and none after a failure. Outcomes are success, failure, success, success. A mock records receipt counts of two, zero, zero and one for the respective attempts. Enter the fewest individual insertions or deletions of receipts needed to repair the record. A move requires one deletion and one insertion.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "The expected counts are one, zero, one and one. Delete the extra receipt on the first attempt and insert one for the third. The original totals already agree, so a total-only test would miss both errors."
+  },
+  "cs-engineering:versioning": {
+    "task": "Revision 42 passes and 71 fails. A single permanent transition is known. Tests then show that 56 fails and 51 passes. A final test at 54 fails. Enter the minimum worst-case number of further tests needed.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "The remaining candidates are 52, 53 and 54. A single binary result cannot distinguish three cases. Test 53. If it passes the answer is 54, and if it fails one test at 52 completes the search."
+  },
+  "cs-engineering:risk": {
+    "task": "Skipping a check costs nine staff-hours in expectation. Performing it always takes three staff-hours. Afterwards a minor repair costing ten hours occurs with probability 0.2 and a major repair costing 50 hours occurs with probability $p$. The events are mutually exclusive. Otherwise no repair is needed. Enter the largest $p$ for which checking is at least as good as skipping, as a decimal.",
+    "answers": [
+      "0.08",
+      ".08",
+      "2/25"
+    ],
+    "solution": "The fixed check and expected minor repair cost total $3+0.2(10)=5$. Require $5+50p\\le9$, giving $p\\le4/50=0.08$. At that limit the choices tie."
+  },
+  "physics-optics:refraction": {
+    "task": "A transparent block in air of index one has a critical angle of $30^\\circ$ for light leaving the block. A ray from air enters the block at $30^\\circ$ to the normal. What is the sine of its refracted angle in the block?",
+    "answers": [
+      "0.25",
+      "1/4",
+      "0.250"
+    ],
+    "solution": "The critical sine is $1/n=1/2$, so the block has index $2$. In the new direction the incident sine is $1/2$ and the transmitted sine is $(1/2)/2=1/4$."
+  },
+  "physics-optics:imaging": {
+    "task": "A real object and its upright virtual image are on the same side of a thin converging lens. The image is three times as tall as the object and $24$ cm farther from the lens. Enter the focal length in centimetres.",
+    "answers": [
+      "18"
+    ],
+    "solution": "Upright means $-v/u=3$, so $v=-3u$. Their separation is $3u-u=24$, giving $u=12$ and $v=-36$ cm. Thus $1/f=1/12-1/36=1/18$ per centimetre."
+  },
+  "physics-optics:interference": {
+    "task": "Two mutually coherent beams of equal polarization give extrema $36$ and $4$ watts per square metre as phase changes. If the stronger beam is blocked, what intensity in watts per square metre remains?",
+    "answers": [
+      "4"
+    ],
+    "solution": "The amplitude sum is $6$ and the larger minus the smaller is $2$. Their difference $6-2=4$ is twice the smaller amplitude. Its square is $2^2=4$ watts per square metre."
+  },
+  "physics-optics:polarization": {
+    "task": "Unpolarized light of intensity $160$ watts per square metre passes three ideal filters at $0^\\circ$, $30^\\circ$ and $60^\\circ$. The middle filter is removed. By how many watts per square metre does the final intensity decrease?",
+    "answers": [
+      "25"
+    ],
+    "solution": "With all three filters the factors are $1/2$, $3/4$ and $3/4$, giving $45$ watts per square metre. Without the middle filter the factors are $1/2$ and $1/4$, giving $20$. The decrease is $45-20=25$ watts per square metre."
+  },
+  "physics-optics:diffraction": {
+    "task": "A grating is a row of equally spaced slits. One has centre spacing $3.2$ micrometres and identical slits of width $0.8$ micrometres. For normal illumination at wavelength $0.4$ micrometres, bright orders satisfy $d\\sin\\theta=m\\lambda$, where $d$ is spacing. Which positive order coincides with the first single-slit dark direction? Enter its integer number.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The first dark direction has $\\sin\\theta=0.4/0.8=0.5$. The grating order there would be $m=3.2(0.5)/0.4=4$. The finite slit width suppresses this geometrically allowed order."
+  },
+  "physics-relativity:interval": {
+    "task": "A clock in uniform motion records $40$ ns between two ticks. The laboratory assigns $50$ ns to the same ticks. At $c=0.30$ metres per ns, how far does the clock move in the laboratory? Enter metres.",
+    "answers": [
+      "9"
+    ],
+    "solution": "The clock is at rest in its own frame, giving squared interval $(0.30\\cdot40)^2=144$ square metres. In the laboratory the time term is $15^2=225$. The distance squared is $225-144=81$, giving $9$ m."
+  },
+  "physics-relativity:lorentz": {
+    "task": "A frame moves at $+0.8c$ relative to the laboratory. In that frame two flashes are simultaneous with signed spatial separation $+9$ m. Enter the signed laboratory value of $c\\Delta t$ in metres, using the same order of subtraction.",
+    "answers": [
+      "12",
+      "+12"
+    ],
+    "solution": "To go from moving coordinates to laboratory coordinates use the inverse transformation with a plus sign. The factor is $5/3$, giving $(5/3)(0+0.8\\cdot9)=12$ m."
+  },
+  "physics-relativity:length": {
+    "task": "A uniformly moving rod parallel to its motion has rest length $25$ m. Simultaneous laboratory records of its ends are $15$ m apart. What is its speed divided by $c$? Enter a positive decimal.",
+    "answers": [
+      "0.8",
+      "0.80",
+      "4/5"
+    ],
+    "solution": "The ratio $15/25=0.6$ equals $1/\\gamma=\\sqrt{1-\\beta^2}$. Squaring gives $\\beta^2=0.64$. Speed is the positive root, $0.8c$."
+  },
+  "physics-relativity:velocities": {
+    "task": "A spacecraft travels at $+0.5c$ in a laboratory. The laboratory tracks a probe travelling at $+0.2c$ along the same axis. What signed velocity divided by $c$ does the spacecraft assign to the probe? Enter a reduced fraction.",
+    "answers": [
+      "-1/3"
+    ],
+    "solution": "The spacecraft frame follows the faster object. Use $(0.2-0.5)/(1-0.2\\cdot0.5)=-0.3/0.9=-1/3$. The probe falls behind in those coordinates."
+  },
+  "physics-relativity:energy": {
+    "task": "Two photons travel in opposite directions and together have energy $25$ eV and invariant mass energy $20$ eV. Enter the energy of the weaker photon in eV.",
+    "answers": [
+      "5"
+    ],
+    "solution": "The net momentum magnitude times $c$ is $\\sqrt{25^2-20^2}=15$ eV. The energies have sum $25$ and difference $15$. Half their difference from the total, $(25-15)/2$, gives $5$ eV for the weaker photon."
+  },
+  "ee-analog:carriers": {
+    "task": "At a fixed low electric field a semiconductor carries $10$ mA. The electron density doubles while both mobilities, the hole density and geometry stay fixed. Current rises to $16$ mA. What was the original hole current in mA?",
+    "answers": [
+      "4"
+    ],
+    "solution": "Only the electron contribution doubles. The $6$ mA increase is therefore the original electron current. Holes originally supplied $10-6=4$ mA and still supply that amount."
+  },
+  "ee-analog:diode": {
+    "task": "Two identical forward diodes in series carry a common bias current. At fixed temperature each has $nV_T=36$ mV. A total small voltage rise of $1.2$ mV should produce a current increase of $50$ microamperes in the tangent model. Enter the required bias current in mA.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The pair needs incremental resistance $0.0012/0.000050=24$ ohms. In series the two equal resistances add, so each needs $12$ ohms. Its current is $36$ mV divided by $12$ ohms, or $3$ mA."
+  },
+  "ee-analog:bjt": {
+    "task": "A common-emitter amplifier has $g_m=30$ mS and a $4$ kilohm collector resistor. The emitter is at signal ground and device output resistance is infinite. What signal load in kilohms, connected from collector to signal ground, reduces the gain magnitude to $80$?",
+    "answers": [
+      "8"
+    ],
+    "solution": "The needed effective resistance is $80/0.030=8000/3$ ohms. With load $R$ in kilohms, $1/4+1/R=3/8$, so $1/R=1/8$ and $R=8$ kilohms."
+  },
+  "ee-analog:mosfet": {
+    "task": "A grounded-source NMOS has $K=8$ mA per square volt and gate threshold $0.7$ V. A $2$ kilohm resistor feeds its drain. The gate has an independent supply. In ideal saturation, $I_D=KV_o^2/2$ for overdrive $V_o>0$ and $V_{DS}\\ge V_o$. What is the least drain supply voltage in volts that permits $1$ mA?",
+    "answers": [
+      "2.5",
+      "2.50"
+    ],
+    "solution": "From $1=8V_o^2/2$, the positive overdrive is $0.5$ V. The drain must retain at least this voltage. The resistor drops $1(2)=2$ V, so the supply must provide at least $2.5$ V."
+  },
+  "ee-analog:bandwidth": {
+    "task": "A sine output must reach $4$ V peak-to-peak at $60$ kHz. Assume sufficient swing and bandwidth. Available slew rates increase in steps of $0.01$ volts per microsecond from zero. Enter the smallest sufficient setting in volts per microsecond.",
+    "answers": [
+      "0.76",
+      ".76"
+    ],
+    "solution": "The peak is half the full swing, $2$ V. The required slope is $2\\pi(60000)(2)$ volts per second, or about $0.754$ volts per microsecond. The $0.75$ setting falls short, so choose $0.76$."
+  },
+  "ee-lines:fields": {
+    "task": "A sinusoidal plane wave delivers $3.2$ W on average through a perpendicular area of $0.25$ square metres. Its uniform RMS electric field is $64$ V/m. Enter the wave impedance in ohms for this lossless medium.",
+    "answers": [
+      "320"
+    ],
+    "solution": "Average flux is $3.2/0.25=12.8$ watts per square metre. The electric field is already RMS, so $\\eta=64^2/12.8=320$ ohms."
+  },
+  "ee-lines:distributed": {
+    "task": "A uniform lossless line has one-way delay $24$ ns and impedance $60$ ohms. An identical line of the same length is connected alongside it in parallel along both ends. Assume no coupling between them and identical incident voltages. What is the combined forward-wave voltage-to-total-current ratio in ohms?",
+    "answers": [
+      "30"
+    ],
+    "solution": "For voltage $V$, each path carries $V/60$. Their equal delays keep the waves aligned, so total current is $2V/60$. The voltage-to-total-current ratio is $30$ ohms."
+  },
+  "ee-lines:launch": {
+    "task": "A voltage step enters an initially unenergized lossless line with an open far end. The open-circuit source step is $10$ V. The first voltage across the open end is $8$ V, and the line itself has characteristic impedance $80$ ohms. Enter the source series resistance in ohms.",
+    "answers": [
+      "120"
+    ],
+    "solution": "The first open-end voltage doubles the incident wave, so the launch was $4$ V. Solve $4=10(80)/(R_s+80)$ to obtain $R_s+80=200$ and $R_s=120$ ohms."
+  },
+  "ee-lines:standing": {
+    "task": "On a lossless line a passive load absorbs $48$ W while $27$ W travels back toward the source. What voltage standing wave ratio would a scan along the line measure?",
+    "answers": [
+      "4"
+    ],
+    "solution": "Forward power must supply both amounts, giving $75$ W. The amplitude ratio is $\\sqrt{27/75}=0.6$, so the standing wave ratio is $1.6/0.4=4$."
+  },
+  "ee-lines:quarter-wave": {
+    "task": "A lossless section of fixed physical length first matches two unequal resistances at $40$ MHz using the shortest quarter-wave design. Wave speed and all impedances stay fixed. What is the smallest higher frequency in MHz that gives the same match?",
+    "answers": [
+      "120"
+    ],
+    "solution": "One added half-wavelength restores the quarter-wave inversion. The next match spans three quarters of a wavelength, requiring three times the original frequency, $120$ MHz. At $80$ MHz the load would simply repeat."
+  },
+  "me-similitude:pi-groups": {
+    "task": "A model lists distance, time, speed and acceleration. A revision adds mass, force and a measured angle in radians. By how many does the number of independent dimensionless groups increase?",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "Initially the columns span length and time, so there are $4-2=2$ groups. Mass adds one independent direction. Force already combines mass, length and time, and the angle has no dimensions. The revised list gives $7-3=4$ groups, an increase of two."
+  },
+  "me-similitude:drag": {
+    "task": "A model has half the full length in every direction. Its fluid is twice as dense and its drag coefficient is one half the full value. What model speed divided by full speed makes the two drag forces equal? Enter the positive ratio.",
+    "answers": [
+      "2"
+    ],
+    "solution": "Density and coefficient changes cancel. Area falls to one quarter. Speed squared must therefore rise by four, requiring twice the speed."
+  },
+  "me-similitude:gravity": {
+    "task": "A model must match the prototype Froude and Reynolds numbers at the same gravity. The available model fluid has one eighth of the prototype kinematic viscosity. What model length divided by prototype length permits both matches? Enter a decimal.",
+    "answers": [
+      "0.25",
+      "0.250",
+      "1/4"
+    ],
+    "solution": "Let the length fraction be $s$. Speed must scale by $\\sqrt{s}$, so matching Reynolds requires $s\\sqrt{s}=1/8$. The positive solution is $s=1/4$ since $(1/4)(1/2)=1/8$."
+  },
+  "me-similitude:shedding": {
+    "task": "A sensor registers every alternating release on the left and right of a body. One full cycle consists of one release on each side. In $5$ s it counts $120$ releases in complete cycles. The width is $0.15$ m and speed $9$ m/s. Enter the Strouhal number based on full cycles.",
+    "answers": [
+      "0.2",
+      "0.20",
+      "1/5"
+    ],
+    "solution": "There are $120/2=60$ cycles in five seconds, giving $12$ Hz. The dimensionless frequency is $12(0.15)/9=0.2$. Treating every release as a complete cycle would double the result."
+  },
+  "me-solids:compatibility": {
+    "task": "Two initially unloaded parallel rods share a $30$ kN tensile load between translating rigid plates. Their extensions are equal. Rod A carries $18$ kN and has stiffness $9$ kN/mm. What stiffness in kN/mm does rod B have?",
+    "answers": [
+      "6"
+    ],
+    "solution": "The common movement is $18/9=2$ mm. Rod B supplies the remaining $30-18=12$ kN. Its stiffness is $12/2=6$ kN/mm."
+  },
+  "me-solids:twist": {
+    "task": "Two identical linearly elastic circular shaft segments are rigidly joined end to end. Each has length $0.5$ m, outer radius $10$ mm and $G=40$ GPa. With equal torque along both segments, the assembly twists $0.012$ radians in total. Enter the outer shear stress in MPa.",
+    "answers": [
+      "4.8",
+      "4.80"
+    ],
+    "solution": "The total length is $1$ m and both segments have the same twist per metre. Surface shear strain is $0.010(0.012)/1=0.00012$. Multiplication by $40000$ MPa gives $4.8$ MPa."
+  },
+  "me-solids:principal": {
+    "task": "A plane stress state has in-plane principal stresses $80$ and $-20$ MPa. A cut with an in-plane normal has normal stress $60$ MPa. Enter the magnitude of the shear on that cut in MPa.",
+    "answers": [
+      "40"
+    ],
+    "solution": "The two principal intercepts give centre $30$ MPa and radius $50$ MPa. A normal coordinate of $60$ lies $30$ from the centre. The remaining distance in the shear direction is $\\sqrt{50^2-30^2}=40$ MPa."
+  },
+  "me-solids:yielding": {
+    "task": "A metal obeying the von Mises criterion first yields at $180$ MPa in a uniaxial test. A surface point has only a fixed shear of $60$ MPa and a variable normal stress. Enter the largest normal stress magnitude at or below first yield in MPa, rounded to one decimal place.",
+    "answers": [
+      "147.0",
+      "147"
+    ],
+    "solution": "Only the normal term can change. Its square is bounded by $180^2-3(60)^2=21600$ square MPa. The square root is approximately $146.969$ MPa, which rounds to $147.0$."
+  },
+  "chem-analysis:composition": {
+    "task": "Two reports on one component represent $0.30$ L at $10$ mg/L and $0.20$ L at $25$ mg/L. The combined volume is $0.50$ L. Given a molar mass of $80$ g/mol, enter the combined concentration in micromoles per litre.",
+    "answers": [
+      "200"
+    ],
+    "solution": "The portions contribute $3$ mg and $5$ mg. Their sum is $0.008$ g, or $0.008/80=0.0001$ mol. Those $100$ micromoles in half a litre give $200$ micromoles per litre. The implied $16$ mg/L falls between the original values."
+  },
+  "chem-analysis:calibration": {
+    "task": "A straight line gives signals $12$ and $36$ at concentrations $2$ and $8$ mg/L. A later reading of $27$ includes the same added offset now seen at a reference of $5$ mg/L, which reads $28$. The slope stays fixed. Enter the unknown concentration in mg/L.",
+    "answers": [
+      "4.75"
+    ],
+    "solution": "Each mg/L changes signal by $(36-12)/(8-2)=4$. The unknown is one signal unit below the new reference so it lies $1/4$ mg/L below $5$. The old signal at $5$ was $24$, confirming a four-unit shift."
+  },
+  "chem-analysis:chromatography": {
+    "task": "Two peaks at $4.0$ and $5.2$ minutes have baseline widths of $0.5$ and $0.7$ minutes. Their centres stay fixed as both widths increase by the same percentage. What is the greatest percentage increase compatible with resolution at least $1.6$? Enter a number.",
+    "answers": [
+      "25"
+    ],
+    "solution": "Initially the mean width is $0.6$ minute and resolution is $1.2/0.6=2$. With the gap fixed, the largest permitted mean width is $1.2/1.6=0.75$ minute. Multiplying both widths by $0.75/0.6=1.25$ gives a $25$ percent increase."
+  },
+  "chem-analysis:mixture": {
+    "task": "A uniform mixture contains only X and Y as absorbers. Their concentrations in mg/L satisfy $3x+2y=18$. A second channel reads $x+4y$. What is the largest possible second reading if each concentration is at least $2$ mg/L? Enter a number.",
+    "answers": [
+      "26"
+    ],
+    "solution": "Each unit of Y in the first reading buys more of the second reading than a unit of X. Substitution gives $x+4y=x+2(18-3x)=36-5x$. Its largest value occurs at $x=2$, giving $y=6$ and a second reading of $26$."
+  },
+  "bio-energetics:energy-coupling": {
+    "task": "A model cycle uses two ATP molecules, each supplying $39$ kJ per mole of ATP, and pays a fixed cost of $18$ kJ per mole of cycles. Each particle carried adds $12$ kJ per mole of particles. Enter the greatest whole number carried per cycle that still gives a negative total change.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The energy left after the fixed cost is $2(39)-18=60$ kJ per mole of cycles. Five particles would use all $60$. Carrying four leaves $12$ kJ available and a total change of $-12$ kJ per mole of cycles."
+  },
+  "bio-energetics:light": {
+    "task": "A diagram assigns new carbon to seven six-carbon sugars and eight three-carbon products. These account for three quarters of all newly fixed carbon. All starting acceptors have been regenerated. Enter how many carbon dioxide molecules must have supplied the total new carbon.",
+    "answers": [
+      "88"
+    ],
+    "solution": "The two groups contain $7(6)+8(3)=66$ carbons. Each quarter therefore holds $66/3=22$. The full input is $4(22)=88$ carbons, one per carbon dioxide molecule. The unlisted quarter holds the other $22$."
+  },
+  "bio-energetics:respiration": {
+    "task": "A steady carbon account fully splits $14$ glucose molecules into pyruvates. The citric acid cycle releases $40$ carbon dioxide molecules on balance. All pyruvates that form acetyl groups supply that cycle and the rest remain unchanged. Enter the number of carbon atoms retained in unchanged pyruvates.",
+    "answers": [
+      "24"
+    ],
+    "solution": "Forty released carbons require $20$ turns and therefore $20$ pyruvates. Of the original $28$, eight remain, holding $24$ carbon atoms. The $40$ released by the cycle and the $20$ from forming acetyl groups account for the other $60$ of $84$ atoms."
+  },
+  "bio-energetics:assimilation": {
+    "task": "Two grazers each ingest $360$ kJ. The first loses one third in feces and uses $150$ kJ in costs after assimilation. The second assimilates three quarters of ingestion. How many kJ in costs after assimilation would leave the second with the same production as the first? Enter a number.",
+    "answers": [
+      "180"
+    ],
+    "solution": "The first assimilates $240$ kJ and stores $240-150=90$ kJ. The second assimilates $270$ kJ, so the costs must be $270-90=180$ kJ. The extra $30$ kJ absorbed covers the extra $30$ spent."
+  },
+  "bio-behaviour:impulses": {
+    "task": "A neuron fires steadily at three quarters of its maximum rate. During $0.4$ seconds it produces $60$ impulses, representative of its long-run frequency. Assume the sole limit is the minimum time between impulse starts. Enter this minimum time in ms.",
+    "answers": [
+      "5"
+    ],
+    "solution": "The observed rate is $60/0.4=150$ impulses per second. Its ceiling is $150/(3/4)=200$ per second. The shortest interval is $1{,}000/200=5$ ms. At full rate the same time would contain $80$ impulses."
+  },
+  "bio-behaviour:habituation": {
+    "task": "In an early series an animal responds on $21$ of $28$ opportunities. In a later series of $40$ opportunities, the response proportion falls by one third of its early value. Enter how many later responses occurred.",
+    "answers": [
+      "20"
+    ],
+    "solution": "The early proportion is $21/28=0.75$. A relative fall of one third leaves $(2/3)(0.75)=0.50$, a decline of $25$ percentage points. Half of $40$ is $20$ responses."
+  },
+  "bio-behaviour:patches": {
+    "task": "Feeding for one, two or three minutes yields cumulative net gains of $8$, $14$ and $18$ units per fresh patch. Each new patch needs the same whole number of travel minutes. Choose the same stay each time to maximize net gain per minute of travel plus feeding over repeated visits. Enter the smallest travel time in minutes for which a three-minute stay beats both shorter stays strictly.",
+    "answers": [
+      "2"
+    ],
+    "solution": "With travel $t$, beating two minutes requires $18(t+2)>14(t+3)$, so $4t>6$. Beating one minute requires $18(t+1)>8(t+3)$, so $10t>6$. Two is the first whole number satisfying both. The rates then are $8/3$, $14/4$ and $18/5$."
+  },
+  "bio-behaviour:social-fitness": {
+    "task": "Helping one relative with relatedness $0.5$ adds three expected surviving offspring for that relative. Helping another at the same time adds two. The helper’s combined cost is $2.1$ expected offspring. At what relatedness to the second recipient does the combined advantage exactly vanish? Enter a decimal.",
+    "answers": [
+      "0.3"
+    ],
+    "solution": "The first contribution is $0.5(3)=1.5$. The second must supply $2.1-1.5=0.6$ at a tie. Its benefit is two, so the required relatedness is $0.6/2=0.3$."
+  },
+  "med-levers:skeleton": {
+    "task": "A shoulder diagram keeps only direct joints among sternum, clavicle, scapula and humerus. A label covers the name of the bone that directly meets the axial skeleton and also meets the other shoulder girdle bone. Enter its anatomical name.",
+    "answers": [
+      "clavicle",
+      "collarbone"
+    ],
+    "solution": "The only axial bone listed is the sternum. The clavicle meets it at one end and the scapula at the other. The scapula can slide over the chest wall without forming a direct joint with the sternum."
+  },
+  "med-levers:joints": {
+    "task": "A hinge diagram starts at $60^\\circ$ of flexion from straight. It then extends by $25^\\circ$ and finally ends with an included angle of $95^\\circ$. Enter the amount of flexion during the last movement in degrees.",
+    "answers": [
+      "50"
+    ],
+    "solution": "Extension leaves $60^\\circ-25^\\circ=35^\\circ$ of flexion from straight. The final included angle corresponds to $180^\\circ-95^\\circ=85^\\circ$ of flexion. The last movement therefore adds $50^\\circ$."
+  },
+  "med-levers:motor-units": {
+    "task": "A stationary muscle model has nine active units. Some supply $3$ N each and the others $7$ N each, all along one line. The total is $43$ N. Enter how many units supply $7$ N each.",
+    "answers": [
+      "4"
+    ],
+    "solution": "If all nine supplied $3$ N, the total would be $27$ N. Each replacement by a stronger unit adds $4$ N. The extra $16$ N needs four replacements. Four at seven and five at three give $28+15=43$ N."
+  },
+  "med-levers:elasticity": {
+    "task": "Two uniform tendons in a linear model have the same material. The second has $1.5$ times the original length and twice the area of the first. The first extends $4$ mm under $30$ N. What force in N must the second carry to extend $6$ mm? Enter a number.",
+    "answers": [
+      "60"
+    ],
+    "solution": "The extension ratio $6/4=1.5$ matches the ratio of lengths, so strains are equal. Equal modulus then requires the same stress. Twice the area needs twice the force, or $60$ N. This also follows from the stiffness ratio $2/1.5$."
+  },
+  "med-ventilation:airways": {
+    "task": "A model starts with two passages, each of which divides into pairs three times. Four of the final branches each have an open cross-sectional area of $3$ square millimetres. All others have equal area. If the total final area is $36$ square millimetres, enter the area of one of those other branches in square millimetres.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The final count is $2(2^3)=16$. Four branches account for $4(3)=12$ square millimetres. The other $12$ branches share $36-12=24$, giving $2$ square millimetres each."
+  },
+  "med-ventilation:pressure": {
+    "task": "A sealed gas parcel expands isothermally by one quarter of its starting volume. The absolute pressure falls by $18$ kPa. Enter its starting absolute pressure in kPa.",
+    "answers": [
+      "90"
+    ],
+    "solution": "Final volume is $5/4$ of the start, so final pressure is $4/5$ of the start. The $18$ kPa fall is the remaining fifth. Starting pressure was $90$ kPa and final pressure $72$ kPa. Their ratio reverses the volume ratio."
+  },
+  "med-ventilation:partial": {
+    "task": "An air space contains humidified gas at total pressure $98$ kPa with water vapour at $6$ kPa. Oxygen pressure exceeds the blood value of $11$ kPa by $2.8$ kPa. What percentage of the dry gas is oxygen? Enter the percentage as a number.",
+    "answers": [
+      "15"
+    ],
+    "solution": "The gas must supply $11+2.8=13.8$ kPa of oxygen. Dry gases share $98-6=92$ kPa. The oxygen fraction is $13.8/92=0.15$, or $15\\%$. Reapplying that fraction gives the required $2.8$ kPa difference."
+  },
+  "med-ventilation:binding": {
+    "task": "A model litre contains $3$ mL of dissolved oxygen. At saturation $0.75$ its total oxygen content is $138$ mL. A second model has the same maximum bound capacity, saturation $0.90$ and $4$ mL dissolved. Enter its total oxygen content in mL per litre.",
+    "answers": [
+      "166"
+    ],
+    "solution": "The first binds $138-3=135$ mL. Its full capacity is $135/0.75=180$ mL. The second binds $0.90(180)=162$ mL and carries another $4$ mL dissolved, for $166$ mL per litre."
+  },
+  "civil-concrete:grading": {
+    "task": "Stock A has $80\\%$ passing one screen and stock B has $20\\%$ passing it. A dry blend of $250$ kg contains $110$ kg passing that screen. How many kilograms of stock A are in the blend?",
+    "answers": [
+      "100"
+    ],
+    "solution": "If the whole blend were B, $50$ kg would pass. Each kilogram of A replacing B adds $0.80-0.20=0.60$ kg passing. The missing $110-50=60$ kg requires $60/0.60=100$ kg of A."
+  },
+  "civil-concrete:fresh-yield": {
+    "task": "A batch weighing $2820$ kg occupies $1.2$ cubic metres. A representative $8$ litre measure reads $22.3$ kg full. What should the empty measure weigh in kilograms?",
+    "answers": [
+      "3.5",
+      "3.50"
+    ],
+    "solution": "Density is $2820/1.2=2350$ kg per cubic metre. The sample occupies $0.008$ cubic metres and weighs $2350(0.008)=18.8$ kg. The container accounts for $22.3-18.8=3.5$ kg."
+  },
+  "civil-concrete:hardened": {
+    "task": "One cylinder of diameter $120$ mm fails at $360$ kN. A second cylinder of diameter $180$ mm reaches only $80\\%$ of the first nominal compressive strength. Enter its peak load in kN.",
+    "answers": [
+      "648"
+    ],
+    "solution": "The area ratio is $(180/120)^2=2.25$. Load is strength times area, so the larger cylinder reaches $360(0.80)(2.25)=648$ kN."
+  },
+  "civil-concrete:shrinkage": {
+    "task": "A $6$ m strip would shorten freely by $1.8$ mm. Its modulus is $30$ GPa. Ignore creep and assume linear response until cracking at $3.5$ MPa. What minimum shortening in millimetres must be allowed to keep tension at or below $3$ MPa?",
+    "answers": [
+      "1.2",
+      "1.20"
+    ],
+    "solution": "The stress limit corresponds to elastic strain $3/30000=0.0001$, below the cracking threshold. At most $6000(0.0001)=0.6$ mm may be prevented. At least $1.8-0.6=1.2$ mm must be allowed."
+  },
+  "civil-earthworks:grade": {
+    "task": "Ground rises at $1.5\\%$ from station $40$ m to station $120$ m. At the first station the design is $2$ m below ground. The two straight profiles meet at the second station. Enter the design grade in percent without a percent sign.",
+    "answers": [
+      "4",
+      "4.0",
+      "4.00"
+    ],
+    "solution": "The run is $120-40=80$ m. Ground rises $0.015(80)=1.2$ m. The proposed profile must rise $1.2+2=3.2$ m, so its grade is $100(3.2/80)=4\\%$."
+  },
+  "civil-earthworks:cross-section": {
+    "task": "A cut has bottom width $8$ m, depth $3$ m and total top width $23$ m on level ground. The left slope runs $1.5$ horizontal units per vertical unit. How far horizontally in metres does the right side extend beyond the bottom edge?",
+    "answers": [
+      "10.5",
+      "10.50"
+    ],
+    "solution": "The two slopes account for $23-8=15$ m. The left uses $1.5(3)=4.5$ m, which leaves $15-4.5=10.5$ m on the right."
+  },
+  "civil-earthworks:prismoid": {
+    "task": "A $36$ m fill has end areas $6$ and $18$ square metres. Its area varies quadratically. The exact volume is $384$ cubic metres. Find the midpoint area in square metres.",
+    "answers": [
+      "10"
+    ],
+    "solution": "The weighted area sum is $6(384)/36=64$. The two ends contribute $24$, leaving $40$ for four times the midpoint area. The midpoint therefore has area $10$ square metres."
+  },
+  "civil-earthworks:soil-volume": {
+    "task": "A compacted fill occupies $270$ cubic metres at dry density $1.8$ tonnes per cubic metre. A nearby bank supplies $200$ cubic metres at dry density $1.65$. Imported loose soil has dry density $1.3$. With all densities in tonnes per cubic metre and no loss, how many cubic metres of loose imports are needed?",
+    "answers": [
+      "120"
+    ],
+    "solution": "The fill needs $270(1.8)=486$ dry tonnes. The bank provides $200(1.65)=330$. The remaining $156$ dry tonnes take $156/1.3=120$ cubic metres in the loose state."
+  },
+  "data-moments:empirical": {
+    "task": "In an ordered sample of 20 measurements, exactly four values are below 8 and exactly seven equal 8. Using the smallest observation whose cumulative fraction reaches or exceeds the requested level, what is the highest whole-number percentile whose value is 8? Enter the percentile number.",
+    "answers": [
+      "55"
+    ],
+    "solution": "The cumulative fraction at 8 is $(4+7)/20=0.55$. Immediately below 8 it is only $4/20=0.20$. Thus percentiles above 20 through 55 select 8. The 56th needs at least twelve observations."
+  },
+  "data-moments:histograms": {
+    "task": "Two adjacent bins of a density histogram cover $[0,2)$ and $[2,8)$ metres. Their heights are $0.12$ and $0.04$ per metre. Merge them while preserving their combined share. Other bins stay unchanged. Enter the new height per metre as a decimal.",
+    "answers": [
+      "0.06",
+      ".06",
+      "3/50"
+    ],
+    "solution": "The two areas are $2(0.12)=0.24$ and $6(0.04)=0.24$. Divide the combined area $0.48$ by the new width eight to get $0.06$. Averaging heights directly ignores the unequal widths."
+  },
+  "data-moments:scaling": {
+    "task": "For a random reading $X$ the transformed value $Y=9-3X$ has mean zero and standard deviation six. Find $E[X^2]$, the expected square of the original reading. Enter one number.",
+    "answers": [
+      "13"
+    ],
+    "solution": "The original mean is three and its standard deviation is $6/3=2$. Expanding the mean squared deviation gives $\\operatorname{Var}(X)=E[X^2]-(E[X])^2$. Thus the second moment is $2^2+3^2=13$."
+  },
+  "data-moments:counts": {
+    "task": "On a constant-rate Poisson line, exactly two and exactly three arrivals are equally likely during a 20-minute interval. The rate is positive. What is the expected number of arrivals in one hour?",
+    "answers": [
+      "9"
+    ],
+    "solution": "The probability of three divided by the probability of two is the interval mean divided by three. Equality forces a mean of three per 20 minutes. An hour has three such intervals, giving nine expected arrivals."
+  },
+  "data-moments:waiting": {
+    "task": "A waiting time is equally likely to be 2, 4 or 8 minutes. A planner assumes memorylessness and quotes the original probability of waiting over two minutes as the chance of waiting over two more minutes after already waiting more than three. Enter the actual conditional probability as a reduced fraction.",
+    "answers": [
+      "1/2",
+      "0.5"
+    ],
+    "solution": "After three minutes only waits of four or eight remain possible and they have equal conditional weight. More than two additional minutes requires a total above five, so only eight qualifies. The actual probability is one half. The original chance $2/3$ would overstate it."
+  },
+  "data-moments:normal": {
+    "task": "A normal measurement has its middle 95 percent between 12.16 and 27.84, leaving equal tails. In the standard normal law the middle 95 percent lies between $-1.96$ and $1.96$. Treat these values as exact. Enter the measurement's standard deviation.",
+    "answers": [
+      "4"
+    ],
+    "solution": "Symmetry puts the mean at $(12.16+27.84)/2=20$. The upper endpoint is $7.84$ above the mean, equal to 1.96 standard deviations. Dividing gives four. The lower endpoint is the same distance below 20."
+  },
+  "data-joins:schema": {
+    "task": "Each room contains several lockers numbered from one, and each locker has several shelves numbered from one. Every room has at least two lockers and every locker has at least two shelves. There are several rooms with unique room codes. Using only room code, locker number and shelf number, what is the minimum number of columns needed for a candidate key of a table with one row per shelf?",
+    "answers": [
+      "3"
+    ],
+    "solution": "The full triple locates a shelf. Removing the room merges first shelves of first lockers in different rooms. Removing the locker merges first shelves within a room. Removing the shelf merges the shelves inside one locker. No smaller subset works."
+  },
+  "data-joins:reshape": {
+    "task": "All 18 people are scheduled for each of four weeks. A long table records exactly one row for every person and week pair. Removing rows with missing values leaves 65 rows. Exactly two people lost two rows each. Everyone else lost at most one row. How many people still have all four rows?",
+    "answers": [
+      "13"
+    ],
+    "solution": "There were 72 scheduled rows, so seven were removed. The two people missing two readings each account for four. The remaining three losses must belong to three other people. That leaves $18-5=13$ people with complete records."
+  },
+  "data-joins:nulls": {
+    "task": "An SQL group has ten rows. The average over recorded amounts is 15. After every missing amount is replaced by zero, the average is 9. How many rows originally had missing amounts?",
+    "answers": [
+      "4"
+    ],
+    "solution": "Replacing missing amounts by zero leaves the sum unchanged at $10(9)=90$. The original average of 15 therefore used $90/15=6$ known amounts. The other four were missing."
+  },
+  "data-joins:groups": {
+    "task": "In a table of orders, store A has paid amounts 3, 5 and null. B has paid amounts 0 and 8. C has one paid amount of 6 and one cancelled amount of 9. Keep only paid rows, group by store and require both a sum of at least 8 and exactly two rows including missing amounts. Which single store remains? Enter its letter.",
+    "answers": [
+      "B"
+    ],
+    "solution": "A totals eight but has three rows. B totals eight with exactly two rows because zero is a recorded value. C loses the cancelled order before grouping and has one row left. Counting known amounts instead of rows would incorrectly admit A."
+  },
+  "data-joins:windows": {
+    "task": "An account begins at zero. Its transactions occur at increasing times with changes $7$, $-5$, $4$ and $-3$. A query sums the current row and at most one preceding row, restarting for each account. In how many rows does its result differ from the full running balance?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The two-row sums are $7,2,-1,1$. Full balances are $7,2,6,3$. Both methods cover the whole history for the first two rows. Only the last two exclude an earlier amount."
+  },
+  "data-joins:audits": {
+    "task": "An input contains one row per order. A valid left join to notes gives one output row per matching pair and one for any order without notes. Exactly four orders have three notes each, five have two each and every other order has at most one note. The result has 53 rows. How many orders were in the input?",
+    "answers": [
+      "40"
+    ],
+    "solution": "Each of the four orders with three notes contributes two extra rows. Each of the five with two contributes one extra. Orders with zero or one contribute exactly one row each. Subtract $4(2)+5=13$ from 53 to recover 40."
+  },
+  "econ-risk:signals": {
+    "task": "An inspector flags $60\\%$ of defective goods and $10\\%$ of sound goods. Across all goods the flag rate is $20\\%$. Among flagged goods, what fraction are defective? Enter a decimal.",
+    "answers": [
+      "0.6",
+      "0.60",
+      ".6",
+      "3/5"
+    ],
+    "solution": "Let $p$ be the original defective fraction. The flag rate $0.6p+0.1(1-p)=0.2$ gives $p=0.2$. Defective and flagged goods make up $0.12$ of all goods, hence $0.12/0.2=0.6$ of flagged goods."
+  },
+  "econ-risk:dispersion": {
+    "task": "An agreement pays a low amount four times as often as it pays a high amount. Its mean is 10 coins and its standard deviation is six coins. Enter the higher payoff in coins.",
+    "answers": [
+      "22"
+    ],
+    "solution": "Write the lower amount as $10-d$ with $d>0$. Deviations must average to zero, so the high amount is $10+4d$. Variance is $(4d^2+16d^2)/5=36$, giving $d=3$. The high amount is $22$."
+  },
+  "econ-risk:portfolios": {
+    "task": "Two tickets each pay 20 coins on success and zero otherwise. The first succeeds with probability 0.3 and the second with probability 0.4. Both succeed with probability 0.1. Enter the variance of their total payoff in squared coins.",
+    "answers": [
+      "164"
+    ],
+    "solution": "Both pay with chance 0.1, exactly one with $0.2+0.3=0.5$, and neither with 0.4. The total averages $4+10=14$. Variance is $0.1(26^2)+0.5(6^2)+0.4(14^2)=164$. Multiplying the two success probabilities would change the joint chance."
+  },
+  "econ-risk:preferences": {
+    "task": "A buyer with 196 coins faces a one-quarter chance of losing 132 coins. An insurer charges 27 coins in every state and reimburses a fixed amount only if the loss occurs. Under expected utility with $u(w)=\\sqrt w$, enter the smallest reimbursement the buyer would accept, including a tie.",
+    "answers": [
+      "84"
+    ],
+    "solution": "Uninsured utility averages $(3(14)+8)/4=12.5$. With insurance, wealth is 169 or $37+R$. Indifference requires $3(13)+\\sqrt{37+R}=50$, so $37+R=121$ and $R=84$. Smaller payments lower utility."
+  },
+  "econ-risk:information": {
+    "task": "A buyer can skip a purchase for zero or earn 60 on a sound unit and lose 40 on a faulty one. Of 100 equally likely units, 30 are sound. A test passes 24 sound and 14 faulty units. The buyer maximizes expected money. Enter the extra value per unit of a perfect test over this test before choosing.",
+    "answers": [
+      "9.2",
+      "9.20",
+      "46/5"
+    ],
+    "solution": "Only the passed group merits purchase. It yields $24(60)-14(40)=880$ across 100 units. Among failures the six sound units cannot offset the 56 faulty ones. Perfect testing yields $30(60)=1800$, so the extra value is $(1800-880)/100=9.2$."
+  },
+  "econ-consumer:tradeoff": {
+    "task": "A buyer with utility $xy^2$ faces prices five for $x$ and three for $y$. The optimum is interior and the buyer spends 12 coins more on $y$ than on $x$. Enter total income in coins.",
+    "answers": [
+      "36"
+    ],
+    "solution": "The marginal utility ratio $y/(2x)$ must equal $5/3$, giving $3y=2(5x)$. Spending on $y$ is twice spending on $x$, so their difference of 12 is exactly the amount spent on $x$. Total spending is 36."
+  },
+  "econ-consumer:corners": {
+    "task": "A buyer values goods by $\\min(2x,5y)$. Prices are three for $x$ and five for $y$. The buyer has 60 coins and can obtain at most ten units of $x$. What is the smallest spending in coins that attains the best feasible utility?",
+    "answers": [
+      "50"
+    ],
+    "solution": "The cap limits utility to 20. Ten units of $x$ and four units of $y$ attain it at cost $30+20=50$. Either smaller purchase would lower utility. The remaining ten coins cannot overcome the cap."
+  },
+  "econ-consumer:compensation": {
+    "task": "A household spends one third of income on $x$ and the rest on $y$. Income stays at 90 coins. Prices change from $(3,6)$ to $(5,7)$. Enter the Slutsky substitution effect on units of $x$ as a signed number.",
+    "answers": [
+      "-2"
+    ],
+    "solution": "Original purchases are $(10,10)$. Repricing gives $5(10)+7(10)=120$. The compensated purchase is $120/(3\\cdot5)=8$. The substitution effect is $8-10=-2$. The remaining fall to six comes from removing the temporary income."
+  },
+  "econ-consumer:observations": {
+    "task": "A household chooses $(5,1)$ at prices $(1,1)$, then $(1,5)$ at prices $(p,4)$. Each choice exhausts income. Assume only budget limits and stable locally nonsatiated preferences. Enter the largest positive integer $p$ for which these comparisons force a contradiction.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Both cost six initially, requiring the first bundle to rank at least as high. A contradiction follows if the first costs strictly less than the second later. Solve $5p+4<p+20$ to get $p<4$. At four a tie works, so three is the largest integer forcing a contradiction."
+  },
+  "econ-consumer:labor": {
+    "task": "With 14 hours and unearned income of 48 coins, a worker freely chooses any paid hours from zero to 14 to maximize consumption times leisure. An observer records four hours of work. Enter the hourly wage in coins.",
+    "answers": [
+      "8"
+    ],
+    "solution": "Ten hours of leisure are interior. The peak condition is $48+14w=2w(10)$, so $w=8$. Consumption is then $48+4(8)=80$, consistent with valuing the tenth leisure hour at eight coins."
+  },
+  "psych-detection:vision": {
+    "task": "In a two-part display an observer first distinguishes two closely spaced bright blue and green marks at the centre of gaze. The second task is to detect one very dim grey flash slightly to the side. Which receptor class gains the advantage in the second task compared with the first? Enter rods or cones.",
+    "answers": [
+      "rods",
+      "rod"
+    ],
+    "solution": "Fine central colour discrimination primarily recruits cones. The second task removes the need to compare colours or positions and places a faint light away from the rod-free centre, favouring rods."
+  },
+  "psych-detection:hearing": {
+    "task": "A steady tone completes $135$ cycles in $0.25$ seconds. A second tone must have a higher frequency to peak nearer the cochlear base. Enter the smallest whole number of cycles the second could complete in $0.40$ seconds to meet this condition.",
+    "answers": [
+      "217"
+    ],
+    "solution": "The first tone is $135/0.25=540$ Hz. Matching that rate for $0.40$ seconds gives $540(0.40)=216$ cycles. Exceeding it requires at least $217$ whole cycles in that interval."
+  },
+  "psych-detection:grouping": {
+    "task": "Observers see a grid of marks. All marks are grey. Horizontal gaps are half as large as vertical gaps. After the horizontal gaps widen to equal the vertical ones, a preference for rows disappears. Which of the two tested cues lost its ability to favour rows? Enter proximity or similarity.",
+    "answers": [
+      "proximity"
+    ],
+    "solution": "The marks match in colour throughout, so similarity gives no special advantage to either direction. The initial advantage for horizontal neighbours disappears when the spacing becomes equal. The cue that lost its effect was proximity."
+  },
+  "psych-detection:weber": {
+    "task": "At a reference of $250$ Hz a listener needs a $10$ Hz increment to reach the chosen performance level. At a second reference the listener reaches that level when the comparison tone is $624$ Hz. Assume the same Weber fraction and a higher comparison tone. Enter the second reference frequency in Hz.",
+    "answers": [
+      "600"
+    ],
+    "solution": "The fraction is $10/250=0.04$. The comparison includes both the reference and the increment. It equals $1.04$ times the reference, so the reference is $624/1.04=600$ Hz. The $24$ Hz gap is four percent of $600$."
+  },
+  "psych-detection:errors": {
+    "task": "A stricter rule misses $30\\%$ of signals and gives false alarms on $5\\%$ of silent trials. A more lenient rule misses $10\\%$ and gives false alarms on $15\\%$ of silent trials. A miss costs twice as much as a false alarm. At which signal base rate do their expected costs tie? Enter a percentage as a number.",
+    "answers": [
+      "20"
+    ],
+    "solution": "Using one point per false alarm, the lenient rule saves $2(0.30-0.10)=0.40$ point per signal trial and adds $0.15-0.05=0.10$ per silent trial on average. Four silent trials balance one signal trial, so the signal fraction is $1/5=20\\%$."
+  },
+  "psych-conditioning:contingency": {
+    "task": "A symbol precedes a reward in $16$ of $20$ symbol intervals. Its measured contingency is $-0.1$. There are $30$ comparable intervals without the symbol. Enter the number of those intervals containing a reward.",
+    "answers": [
+      "27"
+    ],
+    "solution": "The symbol rate is $16/20=0.8$. Subtracting the no-symbol rate must give $-0.1$, so the latter must be $0.9$. Among $30$ intervals this means $27$ rewards. Checking gives $0.8-27/30=-0.1$."
+  },
+  "psych-conditioning:error": {
+    "task": "One rewarded trial raises a single cue’s prediction from $0.2$ to $0.5$ with outcome one. The next trial omits the reward. Assuming the same learning rate, enter the new prediction after the omission as a decimal.",
+    "answers": [
+      "0.3125"
+    ],
+    "solution": "The first change was $0.3$ from an initial error of $1-0.2=0.8$, so $\\alpha=0.3/0.8=0.375$. Omission gives error $-0.5$. Subtracting $0.375(0.5)=0.1875$ from $0.5$ gives $0.3125$."
+  },
+  "psych-conditioning:extinction": {
+    "task": "Two groups learn a sound–picture association in room A. The sound alone then produces a decline in looking in room B. At the same later time, looking returns in A while remaining low in B. Which pattern describes the extra response associated with leaving B? Enter renewal or spontaneous recovery.",
+    "answers": [
+      "renewal"
+    ],
+    "solution": "Both tests occur after the same delay. The extra return occurs when the setting changes away from the one where responding declined. This is renewal. Recovery attributable to time alone would have the same delay available in both rooms."
+  },
+  "psych-conditioning:schedules": {
+    "task": "Responses occur at minutes $1,2,3,7,8,14,15,16,24$ after a task starts at zero. Rule A awards every third response. Rule B awards the first response after a five-minute wait from the start or last award. Enter the number of response times that earn a token under both rules.",
+    "answers": [
+      "2"
+    ],
+    "solution": "Rule A rewards response numbers three, six and nine, at $3$, $14$ and $24$. Rule B awards at $7$, $14$ and $24$ as the successive waits end at $5$, $12$ and $19$. Only $14$ and $24$ are shared, giving two response times."
+  },
+  "psych-conditioning:models": {
+    "task": "A group of $40$ learners sees an action demonstrated. Another group of $60$ sees only its outcome. In the outcome group $18$ learners copy the action. The demonstration group’s copying rate exceeds that rate by $25$ percentage points. Enter how many in the demonstration group copy the action.",
+    "answers": [
+      "22"
+    ],
+    "solution": "The outcome group rate is $18/60=30\\%$. A difference of $25$ percentage points puts the demonstration group at $55\\%$. Multiplying $0.55(40)$ gives $22$ learners. The larger group has fewer copies despite having more observers."
   }
 }

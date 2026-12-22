@@ -1421,7 +1421,27 @@
         "answers": [
           "80"
         ],
-        "solution": "The conductivity is $1.6\\times10^{-19}\\times10^{21}\\times0.1=16\\,\\mathrm{S}/m$. Multiplying by the field gives $80\\,\\mathrm{A}/m^2$."
+        "solution": "The conductivity is $1.6\\times10^{-19}\\times10^{21}\\times0.1=16\\,\\mathrm{S}/m$. Multiplying by the field gives $80\\,\\mathrm{A}/m^2$.",
+        "tutorial": {
+          "primer": "A semiconductor is a material whose ability to conduct can be changed by varying how many charges are free to move. A mobile electron carries charge $-q$. A hole is a missing electron that behaves like a mobile positive charge $+q$ as neighbouring electrons fill the gap. Carrier density counts mobile charges of one kind per volume. Drift is their average motion under an electric field. Mobility is drift speed divided by field magnitude at low field. Conventional current follows positive charge motion. Current density $J$ is current per area perpendicular to the flow. Conductivity is $J$ divided by field strength.",
+          "insight": "For a uniform bar of length $L$ and cross-sectional area $A$, a voltage drop $V$ gives field $E=V/L$ and current $I$ gives current density $J=I/A$. In one second the net charge passing a section equals the charge in a slice whose length is the drift distance in one second. For each carrier type multiply its number per volume, drift speed and charge magnitude to obtain the size of its contribution to $J$. Conductivity $J/E$ is measured in siemens per metre (S/m), with one siemens equal to one ampere per volt.",
+          "prompt": "A bar of area $2$ square millimetres carries $0.48$ mA in a field of $4$ V/m. Electrons supply $45$ S/m. What conductivity and current come from holes?",
+          "steps": [
+            [
+              "Convert the area to $2\\times10^{-6}$ square metres and find $J=0.00048/(2\\times10^{-6})=240$ amperes per square metre.",
+              "The millimetre conversion enters twice for an area."
+            ],
+            [
+              "Total conductivity is $240/4=60$ S/m. Subtract $45$ to leave $15$ S/m for holes.",
+              "Both carrier types produce current in the same conventional direction under the stated field."
+            ],
+            [
+              "The hole current is $15(4)(2\\times10^{-6})=0.00012$ A, or $0.12$ mA.",
+              "The hole conductivity times field gives its current per area."
+            ]
+          ],
+          "check": "Compute the electron share as $45/60=3/4$. The remaining quarter of $0.48$ mA is $0.12$ mA, agreeing with the direct calculation."
+        }
       },
       {
         "id": "diode",
@@ -1442,7 +1462,27 @@
         "answers": [
           "100"
         ],
-        "solution": "The tangent resistance is $50\\,\\mathrm{mV}/5\\,\\mathrm{mA}=10\\,\\Omega$. Dividing $1\\,\\mathrm{mV}$ by that resistance gives $0.1\\,\\mathrm{mA}=100\\,\\mu\\mathrm{A}$."
+        "solution": "The tangent resistance is $50\\,\\mathrm{mV}/5\\,\\mathrm{mA}=10\\,\\Omega$. Dividing $1\\,\\mathrm{mV}$ by that resistance gives $0.1\\,\\mathrm{mA}=100\\,\\mu\\mathrm{A}$.",
+        "tutorial": {
+          "primer": "A junction joins regions of semiconductor rich in opposite carrier types. A diode uses a junction to pass current much more readily in one direction, called forward conduction. Bias sets a steady voltage and current before a signal is added. The ideality factor $n$ multiplies the temperature-dependent thermal voltage $V_T$. Each rise of $nV_T$ multiplies forward current by $e$ in the exponential model. The saturation current $I_s$ sets the scale of that model. Incremental resistance means the ratio of a tiny voltage change to the resulting current change near the bias. It is the reciprocal of the current-versus-voltage slope.",
+          "insight": "Differentiating $e^{V/a}$ multiplies it by $1/a$, so the local slope is $I_0/(nV_T)$. For a finite voltage change $\\Delta V$, the exponential model gives $I_1/I_0=e^{\\Delta V/(nV_T)}$. The natural logarithm $\\ln$ undoes this exponential, so $\\Delta V=nV_T\\ln(I_1/I_0)$. A perturbation is a change from bias. The tangent approximation requires voltage changes small compared with $nV_T$. One microampere is $10^{-6}$ A or $0.001$ mA.",
+          "prompt": "A diode carries $1$ mA with $nV_T=30$ mV. A voltage rise of $30\\ln 2$ mV is proposed. Compare the tangent estimate with the exponential model, using $\\ln 2\\approx0.693$.",
+          "steps": [
+            [
+              "Find the local resistance $30$ mV divided by $1$ mA, or $30$ ohms.",
+              "The tangent slope is set by the current before the disturbance."
+            ],
+            [
+              "The tangent predicts a rise of $20.79/30=0.693$ mA, giving $1.693$ mA in total.",
+              "Dividing a voltage change by incremental resistance predicts a current change. Add the starting current."
+            ],
+            [
+              "The exponential ratio is $e^{\\ln 2}=2$, so the final current is $2$ mA. The tangent underestimates it by $0.307$ mA.",
+              "The true slope grows with current throughout this positive voltage change."
+            ]
+          ],
+          "check": "At the final current the incremental resistance would be $15$ ohms. The observed ratio of total changes, $20.79$ mV per mA, lies between the initial and final resistances."
+        }
       },
       {
         "id": "bjt",
@@ -1463,7 +1503,27 @@
         "answers": [
           "-40"
         ],
-        "solution": "Both resistors terminate at signal ground, giving $3\\,\\mathrm{k}\\Omega\\parallel6\\,\\mathrm{k}\\Omega=2\\,\\mathrm{k}\\Omega$. The gain is $-0.020(2000)=-40$."
+        "solution": "Both resistors terminate at signal ground, giving $3\\,\\mathrm{k}\\Omega\\parallel6\\,\\mathrm{k}\\Omega=2\\,\\mathrm{k}\\Omega$. The gain is $-0.020(2000)=-40$.",
+        "tutorial": {
+          "primer": "A bipolar junction transistor has three terminals called base, emitter and collector. The emitter supplies carriers, the thin base controls their flow and the collector receives most of them. In forward active operation, the base-emitter junction conducts forward and the base-collector junction has the opposite bias. The collector current then rises approximately exponentially with base-emitter voltage. A common-emitter amplifier uses the emitter as the shared voltage reference for input and output. Signal ground means a point whose voltage stays fixed during small changes. Voltage gain is the signed ratio of output change to input change.",
+          "insight": "Differentiating a current proportional to $e^{V_{BE}/V_T}$ gives the slope $I_C/V_T$ in amperes per volt. With the supply fixed, a rise $\\Delta I$ in collector current changes the collector voltage by $-R\\Delta I$. Inversion means output falls when input rises. A load and collector resistor returned to fixed voltages act in parallel for signals. Ignore changes in device current caused by the output voltage itself when output resistance is effectively infinite. Its reciprocal is output conductance. A kilohm is $1000$ ohms.",
+          "prompt": "An emitter is grounded and a collector connects to $9$ V through $4$ kilohms. At $I_C=1$ mA and $V_T=25$ mV, a load of $4$ kilohms acts only on signal changes. What collector voltage follows a $+1$ mV base change in the local active model?",
+          "steps": [
+            [
+              "The steady collector voltage is $9-1(4)=5$ V.",
+              "The load carries no steady current. Milliamperes times kilohms give volts."
+            ],
+            [
+              "Compute $g_m=1/25=0.04$ S, so current increases by $0.04(0.001)=40$ microamperes.",
+              "The fixed emitter transfers the full base change to the input junction."
+            ],
+            [
+              "Use $4$ kilohms in parallel with $4$ kilohms, giving $2$ kilohms. The change is $-0.080$ V, leaving $4.92$ V.",
+              "Both paths supply extra current when the collector voltage falls."
+            ]
+          ],
+          "check": "The $80$ mV fall supplies $20$ microamperes from each $4$ kilohm path. Together they supply the required $40$ microamperes."
+        }
       },
       {
         "id": "mosfet",
@@ -1480,11 +1540,31 @@
             "It quadruples."
           ]
         ],
-        "task": "A grounded-source NMOS has overdrive $1\\,\\mathrm{V}$ and $K=2\\,\\mathrm{mA}/\\,\\mathrm{V}^2$. A resistor connects the drain to $5\\,\\mathrm{V}$. Ignoring channel length modulation, enter the largest resistance preserving saturation in kilohms.",
+        "task": "A grounded-source NMOS has overdrive $V_o=1\\,\\mathrm{V}$ and $K=2\\,\\mathrm{mA}/\\mathrm{V}^2$. A resistor connects the drain to $5\\,\\mathrm{V}$. Use the ideal saturation model $I_D=KV_o^2/2$ with $V_{DS}\\ge V_o$. Enter the largest resistance preserving saturation in kilohms.",
         "answers": [
           "4"
         ],
-        "solution": "The saturation model gives $1\\,\\mathrm{mA}$. The resistor can drop at most $5-1=4\\,\\mathrm{V}$, placing its limit at $4\\,\\mathrm{k}\\Omega$."
+        "solution": "The saturation model gives $1\\,\\mathrm{mA}$. The resistor can drop at most $5-1=4\\,\\mathrm{V}$, placing its limit at $4\\,\\mathrm{k}\\Omega$.",
+        "tutorial": {
+          "primer": "A metal-oxide-semiconductor field-effect transistor (MOSFET) uses an insulated gate to control a conducting channel between source and drain. MOS stands for metal, oxide and semiconductor. The oxide is an insulating layer. In an enhancement NMOS device, electrons form the channel when gate voltage relative to source $V_{GS}$ exceeds a threshold $V_{th}$. The drain voltage relative to source is $V_{DS}$. In this ideal model, saturation means current levels off as $V_{DS}$ increases. Channel length modulation is the residual change of current with drain voltage there. We neglect it.",
+          "insight": "The parameter $K$ sets how much current a given gate setting supports. First predict current in saturation. Then compute the drain voltage from the supply minus the resistor drop. If the region condition fails, the assumed current was inconsistent and another model is needed. A grounded source fixes source voltage at zero.",
+          "prompt": "A grounded-source NMOS has $K=2$ mA per square volt and threshold $1$ V. A $1$ kilohm drain resistor connects it to $6$ V. Which of the proposed gate voltages $2$, $3$ and $3.5$ V permits saturation?",
+          "steps": [
+            [
+              "Subtract threshold to obtain overdrives $1$, $2$ and $2.5$ V. The predicted currents are $1$, $4$ and $6.25$ mA.",
+              "The factor $K/2$ is one mA per square volt, so square each positive overdrive."
+            ],
+            [
+              "The corresponding drain voltages would be $5$, $2$ and $-0.25$ V.",
+              "Every milliampere drops one volt across the resistor. These values still need a consistency test."
+            ],
+            [
+              "The $2$ V gate setting works and $3$ V is just on the boundary. The $3.5$ V gate setting fails the assumed saturation test.",
+              "The first two drain voltages meet or exceed the corresponding overdrives. The third cannot."
+            ]
+          ],
+          "check": "Write the entire voltage budget as $V_o^2+V_o\\le6$ in the given units. Factoring gives $(V_o-2)(V_o+3)\\le0$, so the greatest positive overdrive is $2$ V."
+        }
       },
       {
         "id": "bandwidth",
@@ -1505,7 +1585,27 @@
         "answers": [
           "4.77"
         ],
-        "solution": "Set $2\\pi fA=600000\\,\\mathrm{V}/\\,\\mathrm{s}$. Thus $A=600000/(40000\\pi)\\,\\mathrm{V}\\approx4.77\\,\\mathrm{V}$. A peak-to-peak specification would be twice as large."
+        "solution": "Set $2\\pi fA=600000\\,\\mathrm{V}/\\,\\mathrm{s}$. Thus $A=600000/(40000\\pi)\\,\\mathrm{V}\\approx4.77\\,\\mathrm{V}$. A peak-to-peak specification would be twice as large.",
+        "tutorial": {
+          "primer": "An operational amplifier, or op amp, amplifies the difference between its positive and negative input voltages. Open-loop gain describes operation without feedback. Negative feedback returns part of the output to oppose the input difference. Closed-loop gain includes that return path. Noninverting operation preserves the input sign. Compensation shapes the gain so one dominant time scale describes its fall in the single-pole model. Unity-gain frequency is where open-loop gain magnitude reaches one. Bandwidth here ends where the gain magnitude falls to $1/\\sqrt2$ of its low-frequency value. A sine wave repeats at a frequency in cycles per second (Hz). A kilohertz (kHz) is $10^3$ Hz and a megahertz (MHz) is $10^6$ Hz. A slew limit caps output slope.",
+          "insight": "Slew rate is the greatest achievable magnitude of output voltage change per second. Differentiating $A\\sin(2\\pi ft)$ gives $2\\pi fA\\cos(2\\pi ft)$, steepest at a zero crossing. Peak voltage is measured from the centre of a sine. Peak-to-peak voltage spans both extremes. The available swing is the allowed range of outputs. Clipping occurs when the output flattens at either limit. A microsecond is $10^{-6}$ s, so one volt per microsecond equals $10^6$ volts per second.",
+          "prompt": "An amplifier has unity-gain frequency $3$ MHz, noninverting gain $15$, slew rate $0.9$ volts per microsecond and swing of $\\pm4$ V. Which limit is reached first as frequency rises for a requested $3$ V peak sine centred on zero?",
+          "steps": [
+            [
+              "The small-signal frequency limit is about $3$ MHz divided by $15$, or $200$ kHz.",
+              "The dominant-pole approximation trades gain for bandwidth."
+            ],
+            [
+              "For the slope limit solve $2\\pi f(3)=900000$. This gives about $47.75$ kHz.",
+              "The required peak slope rises with both frequency and amplitude."
+            ],
+            [
+              "The peak fits within $4$ V. The slope limit comes first at about $47.75$ kHz.",
+              "All three requirements must hold at the same operating point."
+            ]
+          ],
+          "check": "Test $50$ kHz directly. The slope is about $0.942$ volts per microsecond, already too fast even though the frequency is well below the small-signal limit."
+        }
       }
     ]
   },
@@ -1743,7 +1843,27 @@
         "answers": [
           "5"
         ],
-        "solution": "The RMS field squared is $50^2/2$. Dividing by $250\\,\\Omega$ gives $5\\,\\mathrm{W}/m^2$."
+        "solution": "The RMS field squared is $50^2/2$. Dividing by $250\\,\\Omega$ gives $5\\,\\mathrm{W}/m^2$.",
+        "tutorial": {
+          "primer": "A plane wave has the same field values everywhere on a plane perpendicular to its travel direction. Consider a dielectric, an insulating material with no energy loss here. The material is homogeneous, with uniform properties, and responds equally in all directions. Permittivity $\\epsilon$ measures electric response and permeability $\\mu$ magnetic response. Write $E$ for electric field in volts per metre and $H$ for magnetic field strength in amperes per metre. Here both fields follow the same sine wave, rising and falling together. Root mean square (RMS) means square the signal, average over one period and take the square root. Energy flux here means power crossing each square metre normal to travel.",
+          "insight": "A sine of peak $A$ has mean square $A^2/2$, so its RMS value is $A/\\sqrt2$. For the two fields in phase, the average of their product equals the product of their RMS values. Multiply the flux by a uniformly illuminated perpendicular area to obtain watts. Dividing volts per metre by amperes per metre gives volts per ampere, or ohms.",
+          "prompt": "A plane wave has peak magnetic field $0.40$ A/m and impedance $300$ ohms. What average power crosses a perpendicular rectangle $20$ cm by $50$ cm?",
+          "steps": [
+            [
+              "The peak electric field is $300(0.40)=120$ V/m.",
+              "The field ratio is the same for two peak values as it is for two RMS values."
+            ],
+            [
+              "Average the product to get $120(0.40)/2=24$ watts per square metre.",
+              "The fields oscillate in phase and the product contains the square of a sine."
+            ],
+            [
+              "The area is $0.20(0.50)=0.10$ square metres. Total average power is $24(0.10)=2.4$ W.",
+              "Uniform flux distributes power in proportion to the intercepted area."
+            ]
+          ],
+          "check": "Using only the magnetic reading, the flux is $\\eta H_{\\rm rms}^2=300(0.40^2/2)=24$ watts per square metre. This also follows from ohms times amperes squared giving watts."
+        }
       },
       {
         "id": "distributed",
@@ -1765,7 +1885,27 @@
           "19.0",
           "19"
         ],
-        "solution": "Delay per metre is $\\sqrt{400\\times10^{-9}\\times100\\times10^{-12}}\\approx6.325\\,\\mathrm{ns}/m$. Tripling gives $18.97\\,\\mathrm{ns}$, or $19.0\\,\\mathrm{ns}$."
+        "solution": "Delay per metre is $\\sqrt{400\\times10^{-9}\\times100\\times10^{-12}}\\approx6.325\\,\\mathrm{ns}/m$. Tripling gives $18.97\\,\\mathrm{ns}$, or $19.0\\,\\mathrm{ns}$.",
+        "tutorial": {
+          "primer": "An interconnect is a conducting path and its return path. A transmission line models voltage and current as functions of position and time along that pair. Each short length $\\Delta x$ contributes inductance $L^{\\prime}\\Delta x$ in series and capacitance $C^{\\prime}\\Delta x$ between conductors. Primes here mean per metre. A travelling change must build magnetic and electric fields in successive lengths. A lossless line stores and transports energy without dissipating any. Its characteristic impedance $Z_0$ is the voltage divided by current for a forward wave alone. A nanohenry (nH) is $10^{-9}$ H, a picofarad (pF) is $10^{-12}$ F and a nanosecond (ns) is $10^{-9}$ s.",
+          "insight": "A front advancing at speed $v$ charges length $v$ per second, requiring current $I=C^{\\prime}vV$. Building the magnetic field likewise requires $V=L^{\\prime}vI$. Combining gives $L^{\\prime}C^{\\prime}v^2=1$. A lumped model treats the line as one instantaneous connection. Compare the travel delay with the rise time, the duration of a signal edge. A comparable delay calls for a line model. Charge equals capacitance times voltage. One picofarad at one volt holds one picocoulomb, or $10^{-12}$ C. The one-way delay is travel time from source to load. A returning wave needs another such delay to reach the source.",
+          "prompt": "A lossless cable has $Z_0=75$ ohms. A pulse takes $30$ ns to cross $6$ m. Recover the inductance and capacitance per metre.",
+          "steps": [
+            [
+              "Delay per metre is $30/6=5$ ns/m. The wave speed is $1/(5\\times10^{-9})=2\\times10^8$ m/s.",
+              "The measured time covers one complete trip along the cable."
+            ],
+            [
+              "Use $L^{\\prime}=Z_0/v=375$ nH/m.",
+              "The moving-front voltage relation gives $Z_0=L^{\\prime}v$. A nanohenry is $10^{-9}$ henry."
+            ],
+            [
+              "Use $C^{\\prime}=1/(Z_0v)\\approx66.67$ pF/m.",
+              "The moving-front current gives $1/Z_0=C^{\\prime}v$. A picofarad is $10^{-12}$ farad."
+            ]
+          ],
+          "check": "A $1$ V step charges $6$ m holding about $400$ pF. Its charge is $400$ picocoulombs. A current of $1/75$ A flowing for $30$ ns supplies that charge."
+        }
       },
       {
         "id": "launch",
@@ -1786,7 +1926,27 @@
         "answers": [
           "4"
         ],
-        "solution": "The divider launches $6(50)/(100+50)=2\\,\\mathrm{V}$. The open doubles that voltage at the first arrival. Subsequent source reflections can change it."
+        "solution": "The divider launches $6(50)/(100+50)=2\\,\\mathrm{V}$. The open doubles that voltage at the first arrival. Subsequent source reflections can change it.",
+        "tutorial": {
+          "primer": "A voltage step is a sudden change to a new level. The source voltage $V_s$ is its change with the output disconnected, before the drop across its series resistance $R_s$. Start with zero line current and voltage. At a load, a returning wave called a reflection can be needed to satisfy the load’s current rule. Write incident and reflected voltage changes as $V_i,V_r$. Their voltage changes add. Taking current positive toward the load, their currents are $V_i/Z_0$ and $-V_r/Z_0$ because the reflected wave travels backward.",
+          "insight": "For a resistance $R$, impose $V_i+V_r=R(V_i-V_r)/Z_0$. Thus the voltage reflection coefficient is $\\Gamma=V_r/V_i=(R-Z_0)/(R+Z_0)$. A match gives zero, a short gives $-1$ and an open gives $+1$. When a wave reaches a source held at constant voltage behind $R_s$, use that resistance in the same coefficient for the returning change.",
+          "prompt": "A $9$ V source step behind $75$ ohms drives a $75$ ohm line with $8$ ns delay and a $25$ ohm load. Find the first change at the load and decide whether a second one follows.",
+          "steps": [
+            [
+              "The source launches $9(75)/(75+75)=4.5$ V.",
+              "Before any return the line draws the same current as a $75$ ohm resistor."
+            ],
+            [
+              "At $8$ ns the load coefficient is $(25-75)/(25+75)=-0.5$. The load rises to $4.5(1-0.5)=2.25$ V.",
+              "The reflected change is negative because the low resistance needs more current for the arriving voltage."
+            ],
+            [
+              "The $-2.25$ V return reaches the source at $16$ ns. Its source coefficient is zero, so the load receives no further step.",
+              "The source resistance matches the line."
+            ]
+          ],
+          "check": "Steady state gives a direct $75$ and $25$ ohm divider. The predicted $9(25)/100=2.25$ V agrees with the very first load voltage."
+        }
       },
       {
         "id": "standing",
@@ -1807,7 +1967,27 @@
         "answers": [
           "96"
         ],
-        "solution": "Solving $r=(1.5-1)/(1.5+1)$ gives $0.2$. Reflected power is $100(0.2)^2=4\\,\\mathrm{W}$, leaving $96\\,\\mathrm{W}$."
+        "solution": "Solving $r=(1.5-1)/(1.5+1)$ gives $0.2$. Reflected power is $100(0.2)^2=4\\,\\mathrm{W}$, leaving $96\\,\\mathrm{W}$.",
+        "tutorial": {
+          "primer": "A standing wave is a pattern with maxima and minima at fixed positions as waves travel in opposite directions. A maximum occurs where the voltage oscillations line up and their amplitudes add. A minimum occurs where the oscillations oppose and the amplitudes subtract. Write $r=|\\Gamma|$ for the reflected-to-incident amplitude ratio. A passive load supplies no power of its own. On a lossless line, its net absorbed power equals forward power minus returning power. The maxima and minima together are called extrema. A scan measures voltage amplitude at successive positions along the line.",
+          "insight": "Let the measured ratio be $S$. Solving $S=(1+r)/(1-r)$ gives $r=(S-1)/(S+1)$. Amplitudes alone give no sign for a real reflection. For $r=1$ the minimum vanishes and the ratio becomes unbounded. For $r=0$ every position has the same amplitude.",
+          "prompt": "At a single frequency the largest and smallest RMS voltages on a $50$ ohm lossless line are $18$ V and $6$ V. What forward and reflected powers produce them?",
+          "steps": [
+            [
+              "Write $V_f+V_r=18$ and $V_f-V_r=6$ for nonnegative RMS amplitudes.",
+              "The extrema correspond to addition and subtraction of the two wave amplitudes."
+            ],
+            [
+              "Adding gives $V_f=12$ V, then $V_r=6$ V.",
+              "The half-sum isolates the forward amplitude and the half-difference isolates the reflected one."
+            ],
+            [
+              "Forward power is $12^2/50=2.88$ W. Returning power is $6^2/50=0.72$ W.",
+              "For each travelling wave the RMS current magnitude is its RMS voltage divided by $Z_0$."
+            ]
+          ],
+          "check": "The ratio $18/6=3$ gives $r=1/2$, hence a reflected fraction of $1/4$. The inferred powers give exactly $0.72/2.88=1/4$."
+        }
       },
       {
         "id": "quarter-wave",
@@ -1828,7 +2008,27 @@
         "answers": [
           "128"
         ],
-        "solution": "Invert the transformation to get $R_L=80^2/50=128\\,\\Omega$. The transformer impedance lies between the two resistances."
+        "solution": "Invert the transformation to get $R_L=80^2/50=128\\,\\Omega$. The transformer impedance lies between the two resistances.",
+        "tutorial": {
+          "primer": "Wavelength $\\lambda=v/f$ is the distance travelled during one cycle at frequency $f$. Electrical length measures how much of a cycle the section spans. Matching makes an attached network present the same input resistance as the feeding line, removing its input reflection. A quarter-wave transformer is a section used for this purpose. Its forward voltage and backward voltage acquire opposite quarter-cycle phase shifts when compared from one end to the other. The round-trip shift of half a cycle reverses the sign of their voltage ratio.",
+          "insight": "At the load end the ratio of reflected to incident voltages is $(R_L-Z_t)/(R_L+Z_t)$. Reverse its sign at the input and substitute into $R=Z_t(1+\\Gamma)/(1-\\Gamma)$ to obtain $Z_t^2/R_L$. The geometric mean of positive resistances is the square root of their product. A half-wave section repeats the load because the reflected wave accumulates one complete extra cycle. Impedance inversion means input resistance varies as the reciprocal of load resistance. Every odd quarter-wave repeats it. A megahertz (MHz) is $10^6$ cycles per second.",
+          "prompt": "Match a $144$ ohm resistor to a $36$ ohm line at $75$ MHz. A matching section propagates at $1.8\\times10^8$ m/s. Find its impedance, shortest length and input resistance if the frequency doubles.",
+          "steps": [
+            [
+              "Take $Z_t=\\sqrt{36(144)}=72$ ohms.",
+              "Impedance inversion must produce the $36$ ohms seen by the feeding line."
+            ],
+            [
+              "The wavelength is $180/75=2.4$ m. The shortest matching section is $0.60$ m.",
+              "One quarter of a wavelength supplies the required half-cycle shift over a round trip."
+            ],
+            [
+              "At $150$ MHz the wavelength is $1.2$ m. The section now spans half a wavelength and presents $144$ ohms.",
+              "The round trip uses a full cycle, preserving the original reflection sign."
+            ]
+          ],
+          "check": "At the design frequency the coefficient at the end of the section is $(144-72)/(144+72)=1/3$. Reversing the sign gives input resistance $72(1-1/3)/(1+1/3)=36$ ohms as required."
+        }
       }
     ]
   },

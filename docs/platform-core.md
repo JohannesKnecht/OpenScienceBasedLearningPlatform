@@ -2,16 +2,16 @@
 
 The [public website](../frontend/src/public/options.ts) and external apps use the same workspace API. OSBLP provides the study session, graph, review scheduling and content compiler. Your application supplies course data, branding and storage. It can add authentication and database synchronization.
 
-## Install version 0.4.5
+## Install version 0.4.6
 
-The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.4.5** with the Python compiler **0.4.5**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
+The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.4.6** with the Python compiler **0.4.6**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.5/osblp_core-0.4.5-py3-none-any.whl"
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.5/osblp-workspace-0.4.5.tgz"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.6/osblp_core-0.4.6-py3-none-any.whl"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.6/osblp-workspace-0.4.6.tgz"
 ```
 
-Version 0.4.5 adds independent practice, worked explanations and transfer tasks across thirteen courses, including six new lessons on measuring material properties. The compiler can reuse local language parsing while reevaluating lesson order and prerequisite evidence.
+Version 0.4.6 adds worked instruction and separate delayed practice for 108 lessons in 21 courses. Inserting a lesson no longer rearranges answer choices elsewhere in the catalog.
 
 ## Mount an independent course
 

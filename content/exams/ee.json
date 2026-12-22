@@ -300,5 +300,114 @@
         }
       ]
     }
+  ],
+  "ee-analog": [
+    {
+      "title": "What the current tells you",
+      "targets": [
+        "carriers",
+        "diode"
+      ],
+      "task": "A uniform semiconductor bar is $2$ mm long with area $0.50$ square millimetres. A voltage of $10$ mV across it drives $0.30$ mA. At this low field, electrons contribute $90$ siemens per metre. Infer the hole contribution. A forward diode carrying the same steady current has $n=1.5$ and $V_T=24$ mV. Would a further $0.10$ mA through both devices in series require more voltage across the bar or the diode? Use local slopes and assess the approximation.",
+      "checks": [
+        "The field is $0.010/0.002=5$ V/m and current density is $0.00030/(0.50\\times10^{-6})=600$ amperes per square metre. Conductivity is $120$ S/m. Holes supply $120-90=30$ S/m.",
+        "The bar resistance is $10/0.30=33.33$ ohms approximately. The diode has incremental resistance $36/0.30=120$ ohms. The extra current needs about $3.33$ mV across the bar and $12$ mV across the diode.",
+        "The diode estimate is one third of $nV_T$, so the slope may change appreciably. The exponential model instead gives $36\\ln(4/3)$ mV, about $10.36$ mV. The local estimate is high, but the diode still needs more voltage."
+      ]
+    },
+    {
+      "title": "One resistor, two operating limits",
+      "targets": [
+        "bjt",
+        "mosfet"
+      ],
+      "task": "A $5$ V supply feeds a $3$ kilohm resistor. Consider two alternative devices below that resistor. A bipolar stage holds $I_C=1$ mA and $V_T=25$ mV, with its emitter at signal ground and a $6$ kilohm load for changes only. A grounded-source NMOS has $K=4$ mA per square volt and overdrive $1$ V. Ignore device output conductance. Find the bipolar collector bias and small-signal gain. Can the NMOS sustain the assumed saturation current? Bound its allowable resistance.",
+      "checks": [
+        "Only the $3$ kilohm resistor carries steady collector current, so the collector rests at $5-3=2$ V. The signal sees $3$ in parallel with $6$, or $2$ kilohms. Assuming forward active operation, $g_m=1/25=0.04$ S gives gain $-80$.",
+        "The NMOS saturation law predicts $2$ mA. Its resistor would need a $6$ V drop, leaving $V_{DS}=-1$ V. That violates $V_{DS}\\ge1$ V, so this proposed operating point fails.",
+        "To leave at least $1$ V across the device the resistor may drop at most $4$ V. At $2$ mA this means at most $2$ kilohms. At the endpoint the device just reaches the saturation boundary."
+      ]
+    },
+    {
+      "title": "Approve a sensor gain setting",
+      "targets": [
+        "bjt",
+        "bandwidth"
+      ],
+      "task": "A common-emitter stage drives an amplifier whose input draws negligible current. The transistor operates in its forward active region with its emitter at signal ground. It has $I_C=0.5$ mA, $V_T=25$ mV and an effective collector resistance of $2$ kilohms for signals. Ignore transistor output conductance. The second stage is noninverting with adjustable gain $G\\ge1$, unity-gain frequency $2$ MHz, slew rate $0.60$ volts per microsecond and maximum output magnitude $3$ V. Its output is centred at zero. Use nominal low-frequency gain for requested amplitudes. Treat bandwidth, slope and swing as separate design tests.",
+      "parts": [
+        {
+          "prompt": "For a sinusoidal base-emitter change of $2$ mV peak, derive the signed first-stage gain, output peak magnitude and direction of the initial voltage change when the input rises. State the local approximation.",
+          "solution": "The slope is $0.5/25=0.020$ S. The collector gain is $-0.020(2000)=-40$, so the peak change has magnitude $0.080$ V. More current pulls the collector down. This uses a nearly fixed slope over $2/25=0.08$ thermal voltages and assumes the device stays active."
+        },
+        {
+          "prompt": "The second stage receives $0.080$ V peak at $50$ kHz. At $G=20$, compare the requested output with each limit. Is the request excluded by any test?",
+          "solution": "The output request is $1.6$ V peak, below $3$ V. The bandwidth estimate is $2$ MHz divided by $20$, or $100$ kHz. The slope demand is $2\\pi(50000)(1.6)\\approx0.503$ volts per microsecond. All three tests pass. A bandwidth test alone gives no exact amplitude accuracy."
+        },
+        {
+          "prompt": "A colleague chooses $G=30$ with the same $0.080$ V input at $50$ kHz because the requested peak and frequency seem acceptable. Find the missing constraint and explain what the waveform would do.",
+          "solution": "The requested $2.4$ V peak fits the swing and $50$ kHz is below the estimated $66.7$ kHz bandwidth. But the sine would require $0.754$ volts per microsecond near each zero crossing. The output cannot rise or fall that quickly. The requested full sine cannot be reproduced."
+        },
+        {
+          "prompt": "Require $0.080$ V input peak at any frequency up to $50$ kHz. Under the three tests, find the largest integer $G$. Justify using the upper frequency and check the next integer.",
+          "solution": "Swing needs $G\\le3/0.080=37.5$. Bandwidth needs $G\\le2000/50=40$. Slope needs $G\\le600000/(2\\pi\\cdot50000\\cdot0.080)\\approx23.87$. Frequency increases slope demand and approaches the bandwidth limit, so use $50$ kHz. The maximum integer is $23$. Its slope is about $0.578$ volts per microsecond, while $24$ demands $0.603$."
+        }
+      ]
+    }
+  ],
+  "ee-lines": [
+    {
+      "title": "Read two instruments consistently",
+      "targets": [
+        "fields"
+      ],
+      "task": "A uniform sinusoidal plane wave in a lossless medium crosses a flat area of $0.40$ square metres at right angles. The electric field meter reports $60$ V/m peak. A magnetic meter reports $0.10$ A/m RMS. Find the wave impedance and the average power through the area. A technician multiplies the displayed numbers and the area to report $2.4$ W. Explain the discrepancy and predict the average power if both fields double.",
+      "checks": [
+        "Convert the electric reading to $60/\\sqrt2$ V/m RMS. The impedance is then $(60/\\sqrt2)/0.10=300\\sqrt2$ ohms. The field readings must use the same amplitude convention.",
+        "Mean power per area is $(60/\\sqrt2)(0.10)=3\\sqrt2$ watts per square metre. Multiplying by $0.40$ gives $1.2\\sqrt2$ W, about $1.70$ W. The direct product was too large by $\\sqrt2$.",
+        "Doubling both fields leaves their ratio unchanged. Their product quadruples, so the power becomes about $6.79$ W. The squared electric field divided by impedance gives the same scaling."
+      ]
+    },
+    {
+      "title": "A step that comes back twice",
+      "targets": [
+        "distributed",
+        "launch"
+      ],
+      "task": "A lossless $2.4$ m line has $L^{\\prime}=250$ nH/m and $C^{\\prime}=100$ pF/m. It starts unenergized. A $6$ V step behind $25$ ohms drives a $150$ ohm load. Predict the first two changes in load voltage and their arrival times. Check where the voltage should settle after many reflections.",
+      "checks": [
+        "The parameter ratio gives $Z_0=50$ ohms and the product gives $5$ ns per metre. The first arrival is at $12$ ns. The launched voltage is $6(50)/(25+50)=4$ V.",
+        "The load coefficient is $(150-50)/(150+50)=1/2$. The first load rise is $4(1+1/2)=6$ V. The returning $2$ V reaches the source at $24$ ns. Its coefficient there is $(25-50)/(25+50)=-1/3$, sending $-2/3$ V back.",
+        "At $36$ ns the load changes by $(-2/3)(1+1/2)=-1$ V, leaving $5$ V. The steady lossless line acts as a wire, so the final divider gives $6(150)/175=36/7$ V. Each round trip reverses the correction and reduces its magnitude by a factor of six."
+      ]
+    },
+    {
+      "title": "Match a load with an uncertain sign",
+      "targets": [
+        "distributed",
+        "launch",
+        "standing",
+        "quarter-wave"
+      ],
+      "task": "A lossless $50$ ohm line carries a sinusoid toward an unknown positive resistor. The standing wave ratio is $4$. The forward power is $25$ W. A test section with wave speed $2\\times10^8$ m/s can be inserted for matching at $100$ MHz. Treat all lines as lossless with frequency-independent speed and impedance. Assume steady single-frequency operation except in the pulse test.",
+      "parts": [
+        {
+          "prompt": "Find every load resistance consistent with the standing wave ratio. Explain why the measurement leaves a choice.",
+          "solution": "The reflection magnitude is $(4-1)/(4+1)=0.6$. A positive real load allows signed coefficients $+0.6$ and $-0.6$. In $R=50(1+\\Gamma)/(1-\\Gamma)$ these give $200$ and $12.5$ ohms. The ratio of extremes loses the reflection sign."
+        },
+        {
+          "prompt": "The initial line carries $25$ W forward with reflection magnitude $0.6$. Find the net delivered power. In a separate pulse test on that line, a $1$ V incident pulse gives $1.6$ V across the load at first arrival. Which resistor is present?",
+          "solution": "Reflected power is $25(0.6)^2=9$ W and delivered power is $16$ W. The pulse adds a reflected $+0.6$ V, selecting $\\Gamma=+0.6$. Solving $(R-50)/(R+50)=0.6$ yields $200$ ohms."
+        },
+        {
+          "prompt": "For a $200$ ohm load, design the shortest quarter-wave matching section for the stated frequency. A colleague instead chooses the impedance appropriate to $12.5$ ohms. Evaluate that choice at the design frequency.",
+          "solution": "The correct section has impedance $\\sqrt{50(200)}=100$ ohms and length $(2\\times10^8)/(4\\times10^8)=0.5$ m. The alternate design has $25$ ohms. Across $200$ ohms it presents $25^2/200=3.125$ ohms. This is farther from a match, with reflection magnitude $15/17$ at the input."
+        },
+        {
+          "prompt": "A $100$ ohm section of length $0.5$ m feeds $200$ ohms. What does the $50$ ohm source line see at $200$ and $300$ MHz? Give all positive frequencies at which this ideal section repeats its quarter-wave match.",
+          "solution": "The section becomes half a wavelength at $200$ MHz. Voltage and current both change sign, so their ratio repeats the $200$ ohm load. At $300$ MHz one half-wave plus a quarter-wave again gives $100^2/200=50$ ohms. Each additional half-wave repeats the result, giving $(2k+1)100$ MHz for integers $k\\ge0$. With unequal end resistances the two reflected contributions cancel only at these odd quarter-wave lengths."
+        }
+      ]
+    }
   ]
 }

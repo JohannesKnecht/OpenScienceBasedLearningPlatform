@@ -998,7 +998,27 @@
         "answers": [
           "0.3"
         ],
-        "solution": "The amount is $9/120=0.075$ mol. Divide by $0.250$ L to obtain $0.30$ mol/L."
+        "solution": "The amount is $9/120=0.075$ mol. Divide by $0.250$ L to obtain $0.30$ mol/L.",
+        "tutorial": {
+          "primer": "A solution is a uniform mixture. Pick one ingredient, called a component. Its mass $m$ in grams (g) and chemical amount $n$ in moles (mol) tell different stories. A mole always counts the same number of specified particles. Larger molecules can therefore give more mass for the same count. With molar mass $M$ in g/mol, $m=nM$. A concentration tells how much of the component occurs per unit volume $V$ of the whole solution. Mass concentration means $m/V$. A litre (L) is a unit of volume. The symbol $c$ will count moles per litre (L), also called molar concentration. One litre contains $1{,}000$ millilitres (mL), and one gram contains $1{,}000$ milligrams (mg). A micromole is one millionth of a mole.",
+          "insight": "Multiply a concentration by the represented volume to undo division by volume. Check the surviving unit. For instance, mg/L times L leaves mg, which must be turned into g before dividing by a molar mass in g/mol. To compare numbers of molecules, compare the amounts left after that division.",
+          "prompt": "One report covers $150$ mL containing X at $12$ mg/L. Another covers $200$ mL containing Y at $8$ mg/L. Molar masses are $90$ g/mol for X and $64$ g/mol for Y. Which report represents more molecules, and by what factor?",
+          "steps": [
+            [
+              "Recover $12(0.150)=1.8$ mg of X and $8(0.200)=1.6$ mg of Y.",
+              "The reports cover different volumes, so comparing the two readings alone would miss a factor."
+            ],
+            [
+              "Find $0.0018/90=0.000020$ mol of X and $0.0016/64=0.000025$ mol of Y.",
+              "These are the masses in grams divided by the mass of one mole of each substance."
+            ],
+            [
+              "Y has $25$ micromoles against $20$ for X, a factor of $25/20=1.25$.",
+              "The common number of molecules per mole cancels when the amounts are divided."
+            ]
+          ],
+          "check": "Imagine $20$ micromoles of each. Y would weigh $20\\times10^{-6}(64)$ g, or $1.28$ mg. Its reported $1.6$ mg is one quarter more, even though X weighs more overall."
+        }
       },
       {
         "id": "calibration",
@@ -1019,7 +1039,27 @@
         "answers": [
           "5"
         ],
-        "solution": "Sensitivity is $20/4=5$. The intercept is $14-5(2)=4$, giving $(29-4)/5=5$ mg/L."
+        "solution": "Sensitivity is $20/4=5$. The intercept is $14-5(2)=4$, giving $(29-4)/5=5$ mg/L.",
+        "tutorial": {
+          "primer": "A measuring instrument turns a property into a number, its signal $y$. A graph places one point for each pair of measurements. The horizontal axis is the scale for concentration. The vertical axis gives the signal. Place zero concentration at the crossing of the two axes. Even a sample with none of the component can give a signal. That background is the baseline or intercept $b$, where a graph of signal against concentration crosses its vertical axis. A straight line has constant slope, the change in signal divided by the corresponding change in concentration. For a concentration measurement this slope is the sensitivity $m$. A value of three signal units per mg/L means an extra $2$ mg/L raises the reading by six. A shift that adds the same number to every signal is called an offset.",
+          "insight": "Subtract readings at two known concentrations. The background cancels, leaving $y_2-y_1=m(c_2-c_1)$. Once the slope is known, one point fixes the intercept. To recover an unknown, remove the background that applied at the time of its reading and then divide by the slope. A zero slope would leave the concentration undetermined.",
+          "prompt": "Yesterday a line gave $8$ signal units at $1$ mg/L and $26$ at $7$ mg/L. Today the slope is unchanged and the reading for zero concentration is between $4$ and $7$ units inclusive. What range of concentrations could now give signal $19$?",
+          "steps": [
+            [
+              "Calculate $m=(26-8)/(7-1)=3$ signal units per mg/L.",
+              "The two old readings share a background, so they determine the slope that still applies today."
+            ],
+            [
+              "Allow the component to contribute from $19-7=12$ to $19-4=15$ units.",
+              "The largest possible background leaves the smallest possible share of the reading for the component."
+            ],
+            [
+              "Divide by three to obtain $4\\le c\\le5$ in mg/L.",
+              "Every intermediate background is allowed and the slope is positive, so this covers the whole interval."
+            ]
+          ],
+          "check": "At $4$ mg/L the signal would need a background of $7$ and at $5$ it would need $4$. Both are allowed. A value of $6$ mg/L would need only $1$ unit of background, outside the new limits."
+        }
       },
       {
         "id": "chromatography",
@@ -1040,7 +1080,27 @@
         "answers": [
           "0.9"
         ],
-        "solution": "Rearrange to $\\Delta t=R_s(w_1+w_2)/2=1.5(1.2)/2=0.9$ minutes."
+        "solution": "Rearrange to $\\Delta t=R_s(w_1+w_2)/2=1.5(1.2)/2=0.9$ minutes.",
+        "tutorial": {
+          "primer": "Imagine following two components on a journey. A moving phase carries material forward while a stationary phase stays in place. A phase here is a region of material with uniform properties. A component that spends more time held by the stationary material travels more slowly on average. A chromatogram plots the arriving signal against time. Each local rise and fall is a peak. Its retention time runs from the common start to the highest point, called the peak maximum. The area between the peak and the background line measures its accumulated signal. A baseline width is the time span assigned to the peak at that line, often by extending the steep sides down to it. Overlapping peaks make it hard to assign the shared area to one component.",
+          "insight": "Read $\\Delta t$ as later retention time minus earlier. The formula divides this distance by the average of the two widths. All three times must use the same units, which cancel. A rule requiring $R_s\\ge1.5$ would demand a gap at least one and a half average widths. Such a cutoff is a stated decision rule. Tails extending beyond the assigned widths could still overlap.",
+          "prompt": "A report places two peak maxima at $120$ and $174$ seconds. The first baseline width is $0.5$ min. Under a rule requiring $R_s\\ge1.5$, how wide can the second peak be? State the limit in seconds.",
+          "steps": [
+            [
+              "Convert $0.5$ minute to $30$ seconds and find a gap of $174-120=54$ seconds.",
+              "A minute contains sixty seconds. The widths must be compared with the time difference on the same scale."
+            ],
+            [
+              "The largest allowed average width is $54/1.5=36$ seconds.",
+              "Increasing the average width lowers the ratio, so equality sets the upper limit."
+            ],
+            [
+              "Double $36$ and subtract $30$ to leave $42$ seconds for the other peak.",
+              "The two widths together must fit within twice their allowed average."
+            ]
+          ],
+          "check": "With a width of $42$ seconds the ratio is $108/72=1.5$. Widening the second peak by six seconds would give $108/78$, already below the rule."
+        }
       },
       {
         "id": "mixture",
@@ -1061,7 +1121,27 @@
         "answers": [
           "3"
         ],
-        "solution": "Doubling the second equation gives $2x+6y=26$. Subtracting the first leaves $5y=15$, so $y=3$ and $x=4$."
+        "solution": "Doubling the second equation gives $2x+6y=26$. Subtracting the first leaves $5y=15$, so $y=3$ and $x=4$.",
+        "tutorial": {
+          "primer": "Sketch a light wave as a repeating rise and fall. A crest is one high point in the drawing. An optical channel measures light at a chosen wavelength, the distance between successive crests of the light wave. A beam is light travelling together in a particular direction. Light intensity is the energy arriving per unit area per unit time. Call the incoming light incident and the light that passes through transmitted. Transmittance $T$ is the fraction of incident intensity that passes. Absorption takes energy from the beam. In a model with no other losses, absorbance $A$ records the number of tenfold reductions, so $T=10^{-A}$. For example, $A=2$ means one hundredth passes. If two components act independently, their transmitted fractions multiply. Multiplying powers of ten adds the exponents, so their absorbances add. In a dilute solution the dissolved component has a low concentration. With a fixed path length, the distance light travels through a uniform dilute solution, each component’s contribution can be proportional to its concentration. Its multiplier is called a response coefficient.",
+          "insight": "After removing any background, write one equation per channel. Match the coefficients of one unknown by multiplying an entire equation by a suitable number, then subtract. If both unknowns cancel, a false statement means inconsistent readings and an identity such as $0=0$ means the second equation adds no constraint. Check any proposed concentrations against both readings and the requirement that each be at least zero. Substitution replaces a quantity by an equal expression. For example, $x+2y=8$ gives $2y=8-x$, so $3x+2y$ becomes $3x+(8-x)$.",
+          "prompt": "Two channels imply $2x+y=12$ and $4x+2y=24$ for concentrations in mg/L. A report gives $x=3$ and $y=6$ as the only possible answer. Test the claim and decide what would follow if the second reading alone changed to $25$.",
+          "steps": [
+            [
+              "Double the first equation to obtain $4x+2y=24$.",
+              "The two channels respond in the same proportions, so the second reading merely repeats the first constraint."
+            ],
+            [
+              "Compare the reported pair with $x=4$, $y=4$. Both give $12$ in the first equation and $24$ in the second.",
+              "Two distinct nonnegative pairs are enough to disprove uniqueness."
+            ],
+            [
+              "For the changed reading, subtract twice the first equation from the second. This gives $0=1$, so there is no solution.",
+              "Every pair satisfying the first relation must produce exactly $24$ in the second channel."
+            ]
+          ],
+          "check": "Write $y=12-2x$. Every $x$ from zero through six gives a permitted pair for the original readings. Substituting this expression into the second channel gives $4x+2(12-2x)=24$ across that entire range."
+        }
       }
     ]
   },
@@ -2015,7 +2095,7 @@
         "id": "propagation",
         "title": "Uncertainty of a calculated concentration",
         "source": "https://en.wikipedia.org/wiki/Propagation_of_uncertainty",
-        "lesson": "For a ratio $c=m/V$ with small independent uncertainties, linearization gives relative standard uncertainty $u_c/c\\approx\\sqrt{(u_m/m)^2+(u_V/V)^2}$. Squaring removes the minus sign from the volume sensitivity. A mass uncertainty of $3\\%$ and volume uncertainty of $4\\%$ combine to $5\\%$. A shared calibration error changes the expression through covariance. The approximation can also fail if the denominator is poorly separated from zero.",
+        "lesson": "Covariance measures whether paired deviations from their means tend to have the same sign or opposite signs. Independent errors with finite variances have zero covariance. At a point on a smooth curve, the tangent line matches both the value and the slope. A partial derivative is the slope obtained by changing one input while holding the others fixed. For a surface, the tangent plane matches the value and both partial derivatives. Linearization replaces a smooth relation near a chosen point by its tangent line or plane. The result is a local approximation, accurate only for small enough changes. For a ratio $c=m/V$ with small independent uncertainties, linearization gives relative standard uncertainty $u_c/c\\approx\\sqrt{(u_m/m)^2+(u_V/V)^2}$. Volume sensitivity measures how fast the concentration changes as volume increases with mass fixed. Here $\\partial c/\\partial V=-m/V^2$. Squaring removes that minus sign. A mass uncertainty of $3\\%$ and volume uncertainty of $4\\%$ combine to $5\\%$. A shared calibration error changes the expression through covariance. The approximation can also fail if the denominator is poorly separated from zero.",
         "cards": [
           [
             "How are small independent relative standard uncertainties combined for a quotient?",
@@ -2024,6 +2104,22 @@
           [
             "What relationship between input errors invalidates the independent-input uncertainty formula?",
             "Nonzero covariance."
+          ],
+          [
+            "What does linearization use to estimate the local effect of a small input change?",
+            "The tangent line or tangent plane at the chosen point."
+          ],
+          [
+            "What does positive covariance mean for two measurement errors?",
+            "Their deviations from their means tend to have the same sign."
+          ],
+          [
+            "What must a tangent line match at the chosen point?",
+            "The value and the slope of the curve."
+          ],
+          [
+            "What stays fixed when taking a partial derivative with respect to volume?",
+            "All inputs other than volume."
           ]
         ],
         "task": "An estimated concentration is $50$ mg/L from a mass divided by a volume. Independent relative standard uncertainties are $1.5\\%$ and $2\\%$. Use first-order propagation. Enter absolute standard uncertainty in mg/L as a decimal.",
@@ -2603,7 +2699,7 @@
         "id": "time",
         "title": "Converting relaxation times to rate constants",
         "source": "https://en.wikipedia.org/wiki/Exponential_decay",
-        "lesson": "A perturbation $\\delta(t)$ relaxing as $\\delta_0 e^{-t/\\tau}$ has characteristic time $\\tau$. The time to halve the deviation is $\\tau\\ln2$. A signal approaching baseline four from twenty has deviation sixteen initially. After two half-times it has deviation four and measured value eight. Halving the total signal would give five and violate the model. Estimating the limiting baseline is essential for interpreting a logarithmic decay plot.",
+        "lesson": "A perturbation is a departure from a steady value. A system is relaxing when this departure shrinks toward zero. The return toward that value is called relaxation. A perturbation $\\delta(t)$ relaxing as $\\delta_0 e^{-t/\\tau}$ has characteristic time $\\tau$. The time to halve the deviation is $\\tau\\ln2$. The baseline is the reading approached as the deviation dies away. A signal approaching baseline four from twenty has deviation sixteen initially. After two half-times it has deviation four and measured value eight. Halving the total signal would give five and violate the model. Estimating the limiting baseline is essential for interpreting a logarithmic decay plot.",
         "cards": [
           [
             "Which quantity halves in each relaxation half-time when the equilibrium baseline is nonzero?",
@@ -2612,6 +2708,10 @@
           [
             "How is relaxation half-time related to an exponential time constant $\\tau$?",
             "It equals $\\tau\\ln2$."
+          ],
+          [
+            "What shrinks during a simple relaxation toward a steady value?",
+            "The magnitude of the departure from that steady value."
           ]
         ],
         "task": "A signal relaxes from $37$ to a baseline of five with a half-time of three seconds. Enter the measured signal after nine seconds.",

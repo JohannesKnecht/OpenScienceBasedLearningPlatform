@@ -1075,7 +1075,27 @@
           "3",
           "three"
         ],
-        "solution": "All six variables count, including relative roughness. The null space of the dimension matrix has dimension $6-3=3$."
+        "solution": "All six variables count, including relative roughness. The null space of the dimension matrix has dimension $6-3=3$.",
+        "tutorial": {
+          "primer": "A dimension records a physical kind of quantity, such as mass $M$, length $L$ or time $T$. A dimensionless group is a product whose unit powers all cancel. Put each variable’s exponents into one column of a dimension matrix, a table with one row per base dimension. Speed contributes $(0,1,-1)$ in the order $M,L,T$. Raising speed to power $a$ multiplies that column by $a$. A product is dimensionless when its weighted columns sum to zero. The set of power choices that do this is called the null space. The columns span the directions made by multiplying them by numbers and adding. Each independent direction fixes one power. A pendulum swings about a fixed support. Its period is the time for one complete swing back and forth.",
+          "insight": "Rank counts independent columns, meaning columns that cannot be made from one another by scaling and addition. The dimension of the null space counts freely chosen powers. A dimensionless variable contributes a zero column and adds one free choice. For example, pendulum length has power pair $(1,0)$ and acceleration $(1,-2)$ in length and time. Together they span both directions. In a flow model, drag is the opposing force, density is mass per volume and dynamic viscosity measures resistance to sliding between fluid layers. Relative roughness divides a typical surface bump height by a reference length. A circular body’s diameter is its width through the centre.",
+          "prompt": "A model uses travel distance $x$, elapsed time $t$, speed $U$ and acceleration $g$. Show how to find two independent dimensionless groups by choosing the powers of $U$ and $g$ freely.",
+          "steps": [
+            [
+              "Write $x^a t^b U^c g^d$. Length cancellation needs $a+c+d=0$ and time cancellation needs $b-c-2d=0$.",
+              "Speed supplies length over time and acceleration supplies length over time squared. The distance and time columns already span both dimensions."
+            ],
+            [
+              "Choose $c=1,d=0$. The equations give $a=-1,b=1$, producing $Ut/x$.",
+              "This choice isolates speed and sets the acceleration factor to one."
+            ],
+            [
+              "Choose $c=0,d=1$. Then $a=-1,b=2$, giving $gt^2/x$.",
+              "Varying the acceleration power creates a second group that cannot be obtained by raising the first one to a power."
+            ]
+          ],
+          "check": "Every allowed product can be rebuilt as $(Ut/x)^c(gt^2/x)^d$. Its powers of $x$ and $t$ are exactly $-c-d$ and $c+2d$, showing the two groups suffice."
+        }
       },
       {
         "id": "drag",
@@ -1096,7 +1116,27 @@
         "answers": [
           "80"
         ],
-        "solution": "Area contributes a factor of $9$, speed squared contributes $1/9$ and density contributes $2$. Their product doubles the force to $80$ N."
+        "solution": "Area contributes a factor of $9$, speed squared contributes $1/9$ and density contributes $2$. Their product doubles the force to $80$ N.",
+        "tutorial": {
+          "primer": "Drag is the component of fluid force opposing relative motion. Density $\\rho$ is mass per volume. Dynamic pressure $\\rho U^2/2$ is the kinetic energy per volume of flow approaching at speed $U$. Multiplying by a reference area produces a force scale. Geometric similarity means all corresponding lengths have the same model-to-full ratio, so corresponding areas scale with its square. A boundary layer is the region near a solid where the fluid speed changes toward that of the surface. Changes there can alter the force even at fixed shape.",
+          "insight": "Use a consistent area, such as the shape viewed head-on, for both measurements. In a force ratio the factor of two cancels. Changes in density, speed squared, area and coefficient must each be included. Equal measured force need not mean equal dimensionless behaviour.",
+          "prompt": "A full object is twice as long in every direction as a model. Its fluid density is $1.5$ times the model’s and its speed is $0.75$ times the model’s. Measured forces are $54$ N full scale and $20$ N on the model. Is the coefficient unchanged?",
+          "steps": [
+            [
+              "Predict the full-to-model force ratio for equal coefficients as $1.5(0.75)^2(2)^2=3.375$.",
+              "The full reference area is four times larger and the speed enters twice."
+            ],
+            [
+              "The equal-coefficient prediction is $20(3.375)=67.5$ N, above the measured $54$ N.",
+              "The comparison uses the same force definition in each test."
+            ],
+            [
+              "The actual coefficient ratio is $54/67.5=0.8$.",
+              "The force prediction already accounts for all other factors, leaving the coefficient as the remaining multiplier."
+            ]
+          ],
+          "check": "Undo the changes in the opposite direction. Dividing $54$ by $4$, $1.5$, $0.75^2$ and $0.8$ recovers $20$ N. Omitting the last factor would give only $16$ N."
+        }
       },
       {
         "id": "gravity",
@@ -1117,7 +1157,27 @@
         "answers": [
           "27"
         ],
-        "solution": "The prototype speed is $\\sqrt{9}=3$ times the model speed. Multiplying by the length ratio gives $3(9)=27$."
+        "solution": "The prototype speed is $\\sqrt{9}=3$ times the model speed. Multiplying by the length ratio gives $3(9)=27$.",
+        "tutorial": {
+          "primer": "A free surface is a movable boundary between a liquid and the gas above it. A prototype is the full-size object being represented. A gravity wave is a surface disturbance restored by gravity. Surface tension is the tendency of a liquid surface to contract. Compressibility describes volume changes under pressure. Acceleration $g$ times length $L$ has the units of speed squared. Inertia describes resistance to changes in motion. Viscosity transfers momentum, mass times velocity, between neighbouring layers. Shear force acts along a surface. Dynamic viscosity $\\mu$ measures shear force per area divided by the rate of velocity change across the layers. It has units $\\mathrm{kg/(m\\,s)}$. Kinematic viscosity $\\nu=\\mu/\\rho$ is dynamic viscosity divided by density.",
+          "insight": "Kinematic viscosity $\\nu=\\mu/\\rho$ measures how quickly momentum spreads. Its unit in the International System of Units (SI) is square metres per second. The Reynolds number compares inertia with viscosity and can also be written $\\rho UL/\\mu$. Skin friction is the force along the body due to shear at its surface. To check similarity, form the model-to-prototype ratio of each relevant group and require each ratio to be one. The ratio of the pressure scale $\\rho U^2$ to the shear stress scale $\\mu U/L$ gives $\\rho UL/\\mu$.",
+          "prompt": "An eighth-length model runs at twice the prototype gravity. What ratios of speed and kinematic viscosity would match both gravity and viscous effects?",
+          "steps": [
+            [
+              "The model-to-prototype gravity speed ratio is $\\sqrt{2(1/8)}=1/2$.",
+              "Equal Froude numbers require the actual speeds to scale with $\\sqrt{gL}$."
+            ],
+            [
+              "The product $UL$ falls to $(1/2)(1/8)=1/16$ of its prototype value.",
+              "This product is the numerator of the Reynolds number."
+            ],
+            [
+              "Choose a kinematic viscosity one sixteenth of the prototype value.",
+              "Dividing numerator and denominator by the same factor preserves viscous similarity."
+            ]
+          ],
+          "check": "With speeds $8$ and $4$ m/s and lengths $8$ and $1$ m, $U^2/(gL)$ agrees if model gravity doubles. The products $64$ and $4$ require precisely the predicted viscosity ratio."
+        }
       },
       {
         "id": "shedding",
@@ -1139,7 +1199,27 @@
           "0.3",
           "0.30"
         ],
-        "solution": "The test gives $St=30(0.1)/15=0.2$. Rearranging $St=fL/U$ gives $L=0.2(12)/8=0.3$ m."
+        "solution": "The test gives $St=30(0.1)/15=0.2$. Rearranging $St=fL/U$ gives $L=0.2(12)/8=0.3$ m.",
+        "tutorial": {
+          "primer": "The wake is the disturbed flow behind a body. A vortex is a rotating region of fluid. Shedding occurs when vortices detach and move away. Define a repeatable event, such as the release of a vortex from the same side each cycle. Frequency $f$ counts complete cycles per second, measured in hertz (Hz). Advection means transport by the moving fluid. Dividing distance by speed gives the travel time to compare with the cycle time.",
+          "insight": "If data from different trials give the same value of $fL/U$, the frequencies collapse onto one dimensionless value. A flow regime is a range with the same kind of flow behaviour. Treat the observed relation as a model to test when speed, size or fluid properties change. Always count cycles the same way.",
+          "prompt": "A sensor records $36$ full cycles in $3$ s behind a body $0.20$ m wide at $8$ m/s. A second body is $0.50$ m wide at $15$ m/s. Predict the number of cycles in $4$ s if the dimensionless frequency is unchanged.",
+          "steps": [
+            [
+              "The first frequency is $36/3=12$ Hz. Its Strouhal number is $12(0.20)/8=0.30$.",
+              "The measured duration covers whole cycles, so the count divided by duration gives the frequency."
+            ],
+            [
+              "The second frequency is $0.30(15)/0.50=9$ Hz.",
+              "Keep the same ratio of the advection time to the shedding period."
+            ],
+            [
+              "The predicted count is $9(4)=36$ cycles.",
+              "A longer observation can produce the same count from a lower frequency."
+            ]
+          ],
+          "check": "The fluid travels $8(3)/0.20=120$ body widths in the first test and $15(4)/0.50=120$ in the second. Equal cycles per body width therefore require identical counts."
+        }
       }
     ]
   },
@@ -1166,7 +1246,27 @@
         "answers": [
           "24"
         ],
-        "solution": "At its limit the softer rod stretches $9/3=3$ mm. The other rod then carries $5(3)=15$ kN, giving $24$ kN in total."
+        "solution": "At its limit the softer rod stretches $9/3=3$ mm. The other rod then carries $5(3)=15$ kN, giving $24$ kN in total.",
+        "tutorial": {
+          "primer": "A tensile force pulls a bar longer. Elongation is the increase in length. Compression pushes it shorter. For a uniform bar pulled along its axis, normal stress $\\sigma=F/A$ is force per cross-sectional area. Axial strain $\\epsilon=\\delta/L$ measures extension relative to original length. In linear elasticity, unloading reverses the extension and $\\sigma=E\\epsilon$ with Young’s modulus $E$, the stress per unit strain. Combining these equations gives $F=(EA/L)\\delta$. The stiffness $k$ is the force change per unit extension. A preload is a force present before the additional load is applied. A kilonewton (kN) is $1000$ N and a millimetre (mm) is $10^{-3}$ m.",
+          "insight": "Compatibility requires connected parts to move consistently. Translation moves every point of a plate by the same amount, so attached parallel rods change length equally. Use $\\Delta F_i=k_i\\delta$ for each rod and add the force changes to match the external increment. One pascal (Pa) is one newton per square metre. One newton per square millimetre gives $10^6$ Pa, one megapascal (MPa). One gigapascal (GPa) equals $1000$ MPa. Positive force denotes tension. Sideways instability is a sudden bend of a compressed slender bar. We assume the bar stays straight.",
+          "prompt": "An initially unloaded rod has $E=100$ GPa, area $60$ square millimetres and length $500$ mm. A second rod of stiffness $8$ kN/mm joins it between nonrotating plates. The total tensile load is $15$ kN. Which rod has the larger force, and what is the stress in the first?",
+          "steps": [
+            [
+              "The first stiffness is $100000(60)/500=12000$ N/mm, or $12$ kN/mm.",
+              "Using MPa for the modulus keeps area and length in millimetres."
+            ],
+            [
+              "The common extension is $15/(12+8)=0.75$ mm. The forces are $9$ and $6$ kN.",
+              "Each rod extends through the same distance. The stiffer first rod supplies the greater force."
+            ],
+            [
+              "The first stress is $9000/60=150$ MPa.",
+              "Average axial stress uses the force carried by that rod and its own area."
+            ]
+          ],
+          "check": "Compute first-rod strain independently from the shared movement. Multiplying $0.75/500$ by $100000$ MPa again gives $150$ MPa."
+        }
       },
       {
         "id": "twist",
@@ -1187,7 +1287,23 @@
         "answers": [
           "200"
         ],
-        "solution": "Use $G=80\\times10^9$ Pa. Rearrangement gives $T=GJ\\theta/L=40000(0.01)/2=200$ N·m."
+        "solution": "Use $G=80\\times10^9$ Pa. Rearrangement gives $T=GJ\\theta/L=40000(0.01)/2=200$ N·m.",
+        "tutorial": {
+          "primer": "Torsion is twisting under a turning moment, or torque, about a shaft’s axis. A shaft transmits torque along its length. Imagine a fibre as a thin line of material parallel to the axis. At radius $r$, rotation by $\\theta$ radians (rad) shifts its end along an arc of length $r\\theta$. Dividing that shift by shaft length $L$ gives the small shear strain $r\\theta/L$. Shear stress acts parallel to a cut face. In linear elasticity it equals shear modulus $G$ times shear strain. A small area $dA$ contributes torque equal to shear stress times $dA$ times its radius.",
+          "insight": "Adding the small torques gives $T=(G\\theta/L)\\int r^2\\,dA$. The integral $J$ is the polar second moment of area. The factor $r^2$ contributes two length powers and $dA$ contributes two more. In metres use $G$ in pascals, with $1$ GPa equal to $10^9$ Pa. A noncircular face can warp, meaning points move out of its original plane.",
+          "prompt": "A circular shaft has $J=2\\times10^{-7}$ metres to the fourth, outer radius $20$ mm, length $0.8$ m and $G=40$ GPa. Does $120$ N m meet a twist limit of $0.015$ radians and a shear limit of $14$ MPa?",
+          "steps": [
+            [
+              "Compute $GJ=8000$ N square metres and $\\theta=120(0.8)/8000=0.012$ radians.",
+              "The total angular change over the length lies below the allowed value."
+            ],
+            [
+              "The outer shear is $120(0.020)/(2\\times10^{-7})=12$ million Pa, or $12$ MPa.",
+              "The linear rise with radius places the greatest stress at the outer surface. Both limits pass."
+            ]
+          ],
+          "check": "Surface shear strain from the rotation is $0.020(0.012)/0.8=0.0003$. Multiplying by $40000$ MPa recovers $12$ MPa, connecting the two calculations."
+        }
       },
       {
         "id": "principal",
@@ -1208,7 +1324,27 @@
         "answers": [
           "-20"
         ],
-        "solution": "The centre is $30$ MPa and radius $\\sqrt{30^2+40^2}=50$ MPa. The left intercept is $30-50=-20$ MPa. The shear produces a compressive principal stress."
+        "solution": "The centre is $30$ MPa and radius $\\sqrt{30^2+40^2}=50$ MPa. The left intercept is $30-50=-20$ MPa. The shear produces a compressive principal stress.",
+        "tutorial": {
+          "primer": "Plane stress models a thin plate with negligible stress perpendicular to its broad faces. On cuts whose normals point along $x$ and $y$, write normal stresses $\\sigma_x,\\sigma_y$ and shared shear component $\\tau_{xy}$. Traction means force per area on a chosen cut, resolved into a perpendicular part and a sliding part. A principal plane has zero sliding part. As the cut rotates, plot normal stress horizontally and shear stress vertically. The two perpendicular cuts appear at $(\\sigma_x,\\tau_{xy})$ and $(\\sigma_y,-\\tau_{xy})$, opposite ends of a diameter, a segment across a circle through its centre.",
+          "insight": "The midpoint halfway between those points gives the centre. Write $a=(\\sigma_x-\\sigma_y)/2$. Resolving traction on a cut turned by $\\theta$ gives coordinates relative to the centre $(a\\cos2\\theta+\\tau_{xy}\\sin2\\theta,\\tau_{xy}\\cos2\\theta-a\\sin2\\theta)$. Squaring and adding cancels the mixed terms, leaving $a^2+\\tau_{xy}^2=R^2$. The horizontal intercepts, where the circle crosses the zero-shear axis, give the largest and smallest normal stresses in the plane. The top and bottom give the largest in-plane shear magnitude. The principal values must sum to $\\sigma_x+\\sigma_y$, since the two radius contributions cancel.",
+          "prompt": "A plate carries $\\sigma_x=-10$, $\\sigma_y=30$ and $\\tau_{xy}=-15$ MPa. Is there a cut with no shear and tensile stress above $30$ MPa?",
+          "steps": [
+            [
+              "The centre lies at $(-10+30)/2=10$ MPa.",
+              "The two input normal stresses are the horizontal coordinates at opposite ends of a diameter."
+            ],
+            [
+              "The radius is $\\sqrt{(-10-10)^2+(-15)^2}=25$ MPa.",
+              "Use the distance from the centre to one of the measured points."
+            ],
+            [
+              "The zero-shear values are $10+25=35$ and $10-25=-15$ MPa. The positive one exceeds $30$ MPa.",
+              "At the horizontal intercepts the full radius contributes to the normal stress."
+            ]
+          ],
+          "check": "The two values sum to $20$ MPa as required. Their product is $-525$ square MPa, matching $\\sigma_x\\sigma_y-\\tau_{xy}^2=(-10)(30)-225$. This follows by expanding $(c+R)(c-R)$."
+        }
       },
       {
         "id": "yielding",
@@ -1229,7 +1365,23 @@
         "answers": [
           "100"
         ],
-        "solution": "Set $200^2=100^2+3\\tau^2$. The remaining squared contribution is $30000$ MPa², giving $\\tau=100$ MPa."
+        "solution": "Set $200^2=100^2+3\\tau^2$. The remaining squared contribution is $30000$ MPa², giving $\\tau=100$ MPa.",
+        "tutorial": {
+          "primer": "Deformation is a change of size or shape. Yielding starts when part of that change remains after unloading. A ductile metal can deform permanently before breaking. Isotropic means its properties are independent of direction. A uniaxial test applies just one normal stress to a specimen, a sample of the material. The stress at which yielding begins in this test is the yield strength $Y$. Distortion energy stores the part of elastic energy associated with shape change. For an isotropic metal the von Mises criterion predicts first yield by comparing this part with the uniaxial test. Fatigue is damage from repeated loads, which can occur below this threshold.",
+          "insight": "With in-plane principal stresses $a,b$ and zero third stress, the squared equivalent stress is $[(a-b)^2+b^2+a^2]/2=a^2-ab+b^2$. With one normal stress and shear the two intercepts are $\\sigma/2\\pm\\sqrt{(\\sigma/2)^2+\\tau^2}$. Hence $a+b=\\sigma$ and $ab=-\\tau^2$. Thus $(a+b)^2-3ab=\\sigma^2+3\\tau^2$. Use the stress predicted by elasticity as a trial. Beyond first yield the elastic calculation alone cannot predict the final deformation. First yield occurs when equivalent stress reaches $Y$.",
+          "prompt": "A specimen has uniaxial yield strength $150$ MPa. Its only stresses are normal tension $60$ MPa and shear $30$ MPa. Both rise by a common positive factor. What factor brings the specimen to first yield?",
+          "steps": [
+            [
+              "At the starting load the squared equivalent stress is $60^2+3(30)^2=6300$ square MPa.",
+              "The shear contribution is weighted by three in this stress state."
+            ],
+            [
+              "For a common multiplier $k$, solve $6300k^2=150^2$. The positive root is $k=5/\\sqrt7$, about $1.89$.",
+              "Both stress components scale linearly before yield, so the squared measure scales by $k^2$."
+            ]
+          ],
+          "check": "Try the neighbouring factors $1.8$ and $1.9$. Their squared measures are $20412$ and $22743$ square MPa, bracketing the required $22500$."
+        }
       }
     ]
   },
@@ -2776,7 +2928,7 @@
         "id": "orthotropy",
         "title": "Reciprocity in a unidirectional ply",
         "source": "https://en.wikipedia.org/wiki/Orthotropic_material",
-        "lesson": "In an orthotropic ply the longitudinal and transverse moduli $E_1,E_2$ generally differ. Let $\\nu_{12}$ describe transverse contraction under longitudinal tension. Symmetry of the elastic compliance matrix requires $\\nu_{12}/E_1=\\nu_{21}/E_2$. With $E_1=120$ GPa, $E_2=8$ GPa and $\\nu_{12}=0.3$, the reverse ratio is $0.02$. Assigning equal Poisson ratios in both directions here would violate energy reciprocity.",
+        "lesson": "A composite combines distinct materials so they share the load. A lamina, or ply, is one thin layer of a composite. Each fibre is a reinforcing strand held in the surrounding material, called the matrix. An orthotropic layer has distinct material directions at right angles. Here longitudinal means along the fibres and transverse means across them. The moduli $E_1,E_2$ measure stress per strain along and across the fibres. Each GPa equals $1000$ MPa. Under stress along direction 1 alone, Poisson’s ratio $\\nu_{12}=-\\epsilon_2/\\epsilon_1$ measures transverse contraction. Exchange the indices under stress along direction 2. One microstrain is $10^{-6}$ strain. Stress and strain are work-conjugate when stress times a small strain change gives work per volume. A quadratic elastic energy has symmetric second derivatives, giving a symmetric stiffness matrix. Its inverse, the compliance matrix, converts stresses to strains and is also symmetric. This reciprocity equates the two cross terms, $\\nu_{12}/E_1=\\nu_{21}/E_2$. With $E_1=120$ GPa, $E_2=8$ GPa and $\\nu_{12}=0.3$, the reverse ratio is $0.02$.",
         "cards": [
           [
             "What symmetry follows from a quadratic elastic strain energy in work-conjugate stress and strain coordinates?",
@@ -2797,7 +2949,7 @@
         "id": "off-axis",
         "title": "Transforming stress into fibre axes",
         "source": "https://en.wikipedia.org/wiki/Stress_transformation",
-        "lesson": "A lamina under global uniaxial stress $\\sigma$ has its fibre axis at angle $\\theta$ to the load. Projecting twice gives local normal stresses $\\sigma_1=\\sigma\\cos^2\\theta$, $\\sigma_2=\\sigma\\sin^2\\theta$ and shear magnitude $\\lvert\\tau_{12}\\rvert=\\lvert\\sigma\\sin\\theta\\cos\\theta\\rvert$. At $45^\\circ$ all three magnitudes are equal. A strong longitudinal ply can therefore reach its lower shear limit first. Opposite ply angles reverse local shear while preserving local normal stresses.",
+        "lesson": "The fibre axis is the common direction of the aligned strands. To resolve a force along this axis, multiply by the cosine of its angle to the axis. Resolving both the force and the loaded area introduces two angle factors. A lamina under global uniaxial stress $\\sigma$ has its fibre axis at angle $\\theta$ to the load. Projecting twice gives local normal stresses $\\sigma_1=\\sigma\\cos^2\\theta$, $\\sigma_2=\\sigma\\sin^2\\theta$ and shear magnitude $\\lvert\\tau_{12}\\rvert=\\lvert\\sigma\\sin\\theta\\cos\\theta\\rvert$. At $45^\\circ$ all three magnitudes are equal. A strong longitudinal ply can therefore reach its lower shear limit first. Opposite ply angles reverse local shear while preserving local normal stresses.",
         "cards": [
           [
             "How do the local normal stresses change when a uniaxially loaded ply angle reverses sign?",
@@ -2818,7 +2970,7 @@
         "id": "laminate",
         "title": "Extensional and bending coupling",
         "source": "https://en.wikipedia.org/wiki/Classical_laminate_theory",
-        "lesson": "For one in-plane stiffness component $\\bar Q(z)$ through a laminate thickness, membrane stiffness is $A=\\int\\bar Q\\,dz$, coupling is $B=\\int z\\bar Q\\,dz$ and bending stiffness is $D=\\int z^2\\bar Q\\,dz$. A symmetric stack gives $B=0$ about its mid-plane by cancellation of odd contributions. Moving stiff plies from near the middle to both faces can raise $D$ while keeping $A$ unchanged. Symmetry alone does not ensure isotropic in-plane response.",
+        "lesson": "A laminate is a stack of bonded layers. Its thickness is the distance from one outer face to the other, measured at right angles to the layers. For one in-plane stiffness component $\\bar Q(z)$ through a laminate thickness, membrane stiffness is $A=\\int\\bar Q\\,dz$, coupling is $B=\\int z\\bar Q\\,dz$ and bending stiffness is $D=\\int z^2\\bar Q\\,dz$. A symmetric stack has plies of the same material, thickness and orientation at equal distances above and below its middle plane. Then $\\bar Q(z)=\\bar Q(-z)$ when $z$ is measured from that plane. Such a stack gives $B=0$ about its mid-plane by cancellation of odd contributions. Moving stiff plies from near the middle to both faces can raise $D$ while keeping $A$ unchanged. A symmetric stack alone does not ensure isotropic in-plane response.",
         "cards": [
           [
             "Which laminate stiffness integral accounts for extension–bending coupling?",
