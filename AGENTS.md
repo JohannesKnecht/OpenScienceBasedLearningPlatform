@@ -12,6 +12,8 @@ Set independent, observable learning outcomes before revising a course. Run the 
 
 Follow the [course factory guide](docs/lesson-evaluation.md). Before drafting, fix a scope of observable decisions and reserve a fresh challenge per decision. Keep private questions, solutions, learner data and outside benchmarks away from the writer. Compare the same outcomes across revisions. Preserve every demonstrated skill and inspect first failures, delayed review tasks, direct definition cards and transfer separately. A solved prompt can still require an unexplained idea. A course title or a high lesson count cannot close a missing outcome. Report remaining gaps.
 
+The [course inventory](docs/lesson-evaluation.md#check-breadth-on-every-release) requires ten lessons as a first milestone for a new course. Use independent outcomes and novel tasks to decide where further teaching is needed. Treat reference sizes only as an editorial signal. Keep local comparison statistics out of generation inputs. Rebuild the tracked inventory and teaching coverage after every bank change. Preserve all released IDs and retire structural gaps as you fix them.
+
 ## Teach before demonstrating
 
 Write the actual lesson first. Ask the learner to reason about a new example using two to five small moves with a reason for each move. Finish with an independent check. Every new study unit needs a [guided example](docs/content-model.md#guided-examples). Retire IDs from `content/compact-lessons.json` as you expand them. Never add a new lesson to that backlog. Confirm that the first explanation also covers the terms in the primer and intermediate steps. Read the lesson on a phone and try the delayed exercise with the example hidden.

@@ -1,6 +1,6 @@
 import unittest
 
-from osblp.path_terms import review_queue
+from osblp.path_terms import changed_nodes, review_queue
 from osblp.term_revision import reconcile
 
 
@@ -57,3 +57,20 @@ class ReviewChanges(unittest.TestCase):
         current.update(candidates=[self.new], errors=[self.old])
         with self.assertRaisesRegex(ValueError, "unrelated"):
             reconcile(self.before, self.queue, self.policy, current, decisions, resolve_open=True)
+
+    def test_imported_review_retires_only_the_identical_open_occurrence(self):
+        # A reviewed module can land after the catalog baseline was taken.
+        self.policy["decisions"].append({"id": "a", "reason": "The diagram defines the width."})
+        result = self.run_review([self.old, self.new])
+        self.assertEqual(result["queue"], {})
+        self.assertEqual(result["pending"], [self.new])
+        self.assertEqual(result["decisions"], self.policy["decisions"][1:])
+        self.assertEqual(changed_nodes([], self.queue), ["area"])
+
+    def test_a_merged_decision_does_not_remove_other_mentions_on_the_same_node(self):
+        self.before["candidates"].append(self.new)
+        self.queue = review_queue(self.before["candidates"])
+        self.policy["decisions"].append({"id": "a", "reason": "The diagram defines the width."})
+        result = self.run_review([self.old, self.new])
+        self.assertEqual(result["queue"], review_queue([self.new]))
+        self.assertEqual(changed_nodes([self.new], result["queue"]), [])

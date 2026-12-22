@@ -2454,6 +2454,88 @@
         }
       },
       {
+        "id": "balance",
+        "title": "Can the proposed terms be added?",
+        "source": "https://en.wikipedia.org/wiki/Dimensional_analysis",
+        "lesson": "In a force law $F=aU+bU^2$, divide force by each speed factor separately. The units of $a$ are N s/m and those of $b$ are N s²/m².",
+        "cards": [
+          [
+            "What does dimensional homogeneity demand of added terms?",
+            "Each term must have the same dimensions."
+          ],
+          [
+            "How does a coefficient respond when the numerical factor it multiplies doubles under a unit change?",
+            "It halves if the output unit stays fixed."
+          ]
+        ],
+        "task": "A speed law contains $kt^n$. If $k$ has units m/s⁴, what exponent n gives dimensional homogeneity?",
+        "answers": [
+          "3"
+        ],
+        "solution": "Matching the power of seconds gives $-4+n=-1$.",
+        "tutorial": {
+          "primer": "Dimensional homogeneity means that every term added in an equation has the same physical dimensions. A coefficient can carry units even when its numerical value is one.",
+          "insight": "A unit change can expose a hidden constant. Passing this check establishes consistency but leaves the numerical law open to experiment.",
+          "prompt": "A distance follows $s=At+Bt^3$ with time in seconds. How does the number for B change when time is measured in minutes?",
+          "steps": [
+            [
+              "Assign B the units m/s³.",
+              "The product with cubed time must be a distance."
+            ],
+            [
+              "Multiply its number by $60^3=216000$.",
+              "One minute represents sixty seconds in each of the three factors."
+            ]
+          ],
+          "check": "At one minute the cubic contribution must equal the original value computed at sixty seconds."
+        }
+      },
+      {
+        "id": "repeats",
+        "title": "Building a group by cancelling units",
+        "source": "https://en.wikipedia.org/wiki/Buckingham_%CF%80_theorem",
+        "lesson": "For density $\\rho$, speed $U$ and length $L$, the product $\\rho U^2 L^2$ has units of force. Divide force by this product to obtain a pure number.",
+        "cards": [
+          [
+            "How much power does a watt represent in mechanical units?",
+            "One newton metre per second."
+          ],
+          [
+            "What makes a set of repeating variables suitable?",
+            "Independent dimensions spanning the dimensions of the full variable list."
+          ],
+          [
+            "What power scale follows from density, speed and length?",
+            "$\\rho U^3L^2$."
+          ],
+          [
+            "What effect does a torque describe?",
+            "The turning effect of a force."
+          ]
+        ],
+        "task": "Make $p/(\\rho U^a L^b)$ dimensionless for pressure p measured in N/m². Enter b.",
+        "answers": [
+          "0"
+        ],
+        "solution": "Dividing the force scale by area removes both length factors, leaving $\\rho U^2$.",
+        "tutorial": {
+          "primer": "Repeating variables are a dimensionally independent set used to cancel the units of each remaining variable. They must span the dimensions of the complete list. Power is work per unit time. One watt (W) is one newton metre per second. Torque is a turning effect, measured in newton metres.",
+          "insight": "Start with a dimension carried by only one repeating variable. Mass fixes the density power, time fixes the speed power and length sets the remaining exponent.",
+          "prompt": "Use the same repeating variables to divide out the units of power in watts.",
+          "steps": [
+            [
+              "Power is force times speed. Use $\\rho U^2 L^2$ for the force.",
+              "Multiplying force by speed gives work per unit time."
+            ],
+            [
+              "Multiply by U to obtain $\\rho U^3 L^2$.",
+              "The extra speed converts the force scale to a power scale."
+            ]
+          ],
+          "check": "The denominator reduces to kg m²/s³, exactly the units of a watt."
+        }
+      },
+      {
         "id": "drag",
         "title": "Transferring aerodynamic forces",
         "source": "https://en.wikipedia.org/wiki/Drag_coefficient",
@@ -2536,6 +2618,84 @@
         }
       },
       {
+        "id": "capillary",
+        "title": "When surface tension matters",
+        "source": "https://en.wikipedia.org/wiki/Weber_number",
+        "lesson": "The Weber number $We=\\rho U^2 L/\\sigma$ is the ratio of these scales. Larger values mean a weaker relative effect from surface tension.",
+        "cards": [
+          [
+            "How many millinewtons make one newton?",
+            "One thousand."
+          ],
+          [
+            "Which two effects does the Weber number compare?",
+            "Inertia and surface tension."
+          ],
+          [
+            "Which change to surface tension raises the Weber number at unchanged density, length and speed?",
+            "A decrease."
+          ]
+        ],
+        "task": "At unchanged density and surface tension, a model is one twenty-fifth length. Which speed factor preserves the Weber number?",
+        "answers": [
+          "5"
+        ],
+        "solution": "The squared speed ratio must be 25.",
+        "tutorial": {
+          "primer": "Surface tension $\\sigma$ is a force per unit length along a liquid surface. A millinewton (mN) is one thousandth of a newton. A surface force of scale $\\sigma L$ competes with an inertial force of scale $\\rho U^2 L^2$.",
+          "insight": "A small water model matching gravity effects can distort the shape of drops. Reducing both length and speed reduces the Weber number twice over.",
+          "prompt": "Scale a water model to one fourth length and half speed. Compare Weber numbers.",
+          "steps": [
+            [
+              "The speed factor squared is one quarter.",
+              "The inertial force depends on squared speed."
+            ],
+            [
+              "Multiply by the length ratio for $We_m/We_p=1/16$.",
+              "Density and surface tension are unchanged."
+            ]
+          ],
+          "check": "Direct force ratios give $1/64$ for inertia and $1/4$ for the surface force, again a ratio of one sixteenth."
+        }
+      },
+      {
+        "id": "elastic",
+        "title": "Matching pressure wave effects",
+        "source": "https://en.wikipedia.org/wiki/Mach_number",
+        "lesson": "A pressure disturbance takes $L/a$ to travel length L in still fluid. The flow crosses the same length in $L/U$. Their time ratio is M.",
+        "cards": [
+          [
+            "What travels at the sound speed relative to a fluid?",
+            "A small pressure disturbance."
+          ],
+          [
+            "What is the Mach number of a flow?",
+            "The ratio of flow speed to local sound speed."
+          ]
+        ],
+        "task": "A test flow moves at 204 m/s with Mach number 0.6. Enter sound speed in m/s.",
+        "answers": [
+          "340"
+        ],
+        "solution": "Divide flow speed by Mach number.",
+        "tutorial": {
+          "primer": "The sound speed $a$ is the travel speed of small pressure disturbances relative to the fluid. The Mach number $M=U/a$ compares flow speed with this communication speed.",
+          "insight": "The model gas can change both viscosity and sound speed. Matching Reynolds number alone leaves the pressure wave comparison unresolved.",
+          "prompt": "A vehicle travels at 180 m/s with sound speed 300 m/s. A model gas has sound speed 250 m/s. Match Mach number.",
+          "steps": [
+            [
+              "Compute $180/300=0.6$.",
+              "This fixes the relative propagation time."
+            ],
+            [
+              "Use $0.6(250)=150$ m/s.",
+              "The ratio must remain unchanged in the model gas."
+            ]
+          ],
+          "check": "Over a metre in the model, dividing $1/250$ by $1/150$ recovers 0.6."
+        }
+      },
+      {
         "id": "shedding",
         "title": "Testing frequency collapse",
         "source": "https://en.wikipedia.org/wiki/Strouhal_number",
@@ -2575,6 +2735,85 @@
             ]
           ],
           "check": "The fluid travels $8(3)/0.20=120$ body widths in the first test and $15(4)/0.50=120$ in the second. Equal cycles per body width therefore require identical counts."
+        }
+      },
+      {
+        "id": "exponent",
+        "title": "Reading an exponent from two trials",
+        "source": "https://en.wikipedia.org/wiki/Power_law",
+        "lesson": "Taking the ratio cancels C, giving $y_2/y_1=(x_2/x_1)^n$. Identify a familiar power or divide the logarithm of the response ratio by that of the input ratio.",
+        "cards": [
+          [
+            "What stays fixed when a single power law relates positive measurements?",
+            "Its coefficient and exponent."
+          ],
+          [
+            "Why divide two measurements when estimating a power law exponent?",
+            "Their shared coefficient cancels."
+          ]
+        ],
+        "task": "At fixed speed a power law relates positive power to length. Length increases by a factor of four and power by eight. Find the exponent.",
+        "answers": [
+          "1.5",
+          "3/2"
+        ],
+        "solution": "Four to the power three halves equals eight.",
+        "tutorial": {
+          "primer": "A power law $y=Cx^n$ assumes one constant C and one exponent n across trials. Use positive inputs and responses here.",
+          "insight": "Distinct inputs are essential. Repeating one setting can reveal variation but supplies no new information about the exponent.",
+          "prompt": "A measured force falls from 36 to 4 N when length triples. Infer n.",
+          "steps": [
+            [
+              "Form the ratio $4/36=1/9$.",
+              "Holding the other conditions fixed cancels the scale coefficient."
+            ],
+            [
+              "Solve $3^n=1/9$ to obtain $n=-2$.",
+              "A reciprocal square has exponent negative two."
+            ]
+          ],
+          "check": "The product of force and squared length stays fixed, since the ninefold area factor offsets the fall in force."
+        }
+      },
+      {
+        "id": "collapse",
+        "title": "Testing a scale prediction on fresh data",
+        "source": "https://en.wikipedia.org/wiki/Relative_change",
+        "lesson": "A relative residual is measured minus predicted, divided by the nonzero prediction. Multiply by 100 for a percent. A positive residual indicates an underestimate for a positive prediction.",
+        "cards": [
+          [
+            "What does data collapse mean across scale trials?",
+            "Measurements agree after rescaling as predicted."
+          ],
+          [
+            "Which difference forms the numerator of a relative residual?",
+            "Measured value minus predicted value."
+          ],
+          [
+            "What does an acceptance band specify before a scale test?",
+            "The range of discrepancies judged acceptable."
+          ]
+        ],
+        "task": "A model predicts 120 Hz and the measured frequency is 111 Hz. Enter the signed relative residual as a percent.",
+        "answers": [
+          "-7.5"
+        ],
+        "solution": "Divide −9 by 120 and multiply by 100.",
+        "tutorial": {
+          "primer": "Data collapse occurs when measurements from different scales agree after the predicted rescaling. Reserve at least one observation outside the trials used to choose the scaling law.",
+          "insight": "An acceptance band fixes the allowed discrepancy before inspecting the new observation. Repeated departures of one sign can suggest a missing effect.",
+          "prompt": "A force model predicts 80 N. The test gives 84 N. Is this inside an inclusive 4% band about the prediction?",
+          "steps": [
+            [
+              "The relative residual is $4/80=0.05$.",
+              "The reference value is the prediction."
+            ],
+            [
+              "Reject agreement at this tolerance since 5% exceeds 4%.",
+              "The limit was fixed in advance."
+            ]
+          ],
+          "check": "The largest acceptable reading is $80(1.04)=83.2$ N, below the observation."
         }
       }
     ]
@@ -2625,6 +2864,125 @@
         }
       },
       {
+        "id": "series",
+        "title": "Adding stretches along a bar",
+        "source": "https://en.wikipedia.org/wiki/Stiffness",
+        "lesson": "Compliance is extension per force, the reciprocal of stiffness. For two linear bars $1/k=1/k_1+1/k_2$ because the total extension is $F/k_1+F/k_2$.",
+        "cards": [
+          [
+            "What do bars in series transmit equally with no load at the joint?",
+            "Axial force."
+          ],
+          [
+            "What does axial compliance measure?",
+            "Extension per unit axial force."
+          ]
+        ],
+        "task": "Two bars in series have stiffnesses 10 and 15 kN/mm. No force acts at the joint. Find the end load in kN producing 3 mm total extension.",
+        "answers": [
+          "18"
+        ],
+        "solution": "Total compliance is $1/10+1/15=1/6$ mm/kN. Divide the extension by this value.",
+        "tutorial": {
+          "primer": "Bars in series connect end to end. Without a load at their joint they transmit the same axial force. Their extensions add.",
+          "insight": "The softer bar contributes more extension. The assembly must be less stiff than either bar alone because each contributes some stretch.",
+          "prompt": "Two bars of stiffness 6 and 12 kN/mm carry 24 kN in series. Find their combined stiffness.",
+          "steps": [
+            [
+              "Add the extensions $24/6+24/12=6$ mm.",
+              "The same force passes through both parts."
+            ],
+            [
+              "Divide 24 by 6 to obtain 4 kN/mm.",
+              "Stiffness compares force with total extension."
+            ]
+          ],
+          "check": "The two compliances add to $1/6+1/12=1/4$ mm/kN."
+        }
+      },
+      {
+        "id": "heat",
+        "title": "Expansion against a stop",
+        "source": "https://en.wikipedia.org/wiki/Thermal_expansion",
+        "lesson": "With tension positive, total strain is $\\epsilon=\\sigma/E+\\alpha\\Delta T$. A rigid stop can prevent free expansion and develop compression.",
+        "cards": [
+          [
+            "Which instability can deflect a compressed bar sideways?",
+            "Buckling."
+          ],
+          [
+            "Which temperature difference in Celsius matches a rise of one kelvin?",
+            "One degree Celsius."
+          ],
+          [
+            "What does free thermal strain measure?",
+            "Length change divided by initial length during unrestrained heating or cooling."
+          ],
+          [
+            "What does the linear expansion coefficient give per kelvin?",
+            "Free thermal strain."
+          ]
+        ],
+        "task": "A straight elastic bar with $E=200000$ MPa and expansion coefficient 0.000012 per kelvin is held at fixed length. It warms by 25 K. Enter signed stress in MPa with tension positive.",
+        "answers": [
+          "-60"
+        ],
+        "solution": "Thermal strain is 0.0003. Opposite elastic strain produces −60 MPa.",
+        "tutorial": {
+          "primer": "Thermal strain is the fractional length change caused by heating a free bar. A constant expansion coefficient $\\alpha$ gives thermal strain $\\alpha\\Delta T$ for temperature change $\\Delta T$. A temperature difference of one kelvin (K) equals a difference of one degree Celsius.",
+          "insight": "Check whether the bar touches the stop first. Only the expansion beyond an initial gap produces elastic stress. Assume uniform heating and no buckling, a sideways bending instability under compression.",
+          "prompt": "A metre bar would expand 1.2 mm freely. A stop permits 0.7 mm. Use $E=80000$ MPa and find signed stress.",
+          "steps": [
+            [
+              "Elastic shortening is $1.2-0.7=0.5$ mm.",
+              "The stop removes this part of free expansion."
+            ],
+            [
+              "Compute $\\sigma=-80000(0.5/1000)=-40$ MPa.",
+              "Elastic shortening gives negative strain."
+            ]
+          ],
+          "check": "Adding elastic strain −0.0005 to thermal strain 0.0012 gives the allowed 0.0007."
+        }
+      },
+      {
+        "id": "energy",
+        "title": "Work stored in a tie",
+        "source": "https://en.wikipedia.org/wiki/Strain_energy",
+        "lesson": "For a linear bar the force versus extension graph is a straight line. Its triangular area is work $U=F\\delta/2=k\\delta^2/2$ stored in the bar.",
+        "cards": [
+          [
+            "What is strain energy in an elastic bar?",
+            "Energy stored by temporarily changing the shape or length of the bar."
+          ],
+          [
+            "Why does the final force enter with a factor of one half in linear elastic work from rest?",
+            "The mean force during loading is half the final force."
+          ]
+        ],
+        "task": "An initially relaxed linear bar stores 48 J when extended by 6 mm. Find the final load in kN.",
+        "answers": [
+          "16"
+        ],
+        "solution": "Twice the stored work divided by extension gives $96/6=16$ kN.",
+        "tutorial": {
+          "primer": "Strain energy is energy stored in an elastic change of shape. A slowly applied tensile force increases from zero as a straight bar stretches.",
+          "insight": "At fixed force, a softer bar stores more because it stretches farther. At fixed extension, the stiffer bar stores more because its final force is greater.",
+          "prompt": "Two separate ties reach 10 kN. Their extensions are 2 and 5 mm. Find the difference in stored energy.",
+          "steps": [
+            [
+              "Compute $10(2)/2=10$ J and $10(5)/2=25$ J.",
+              "One kilonewton millimetre equals one joule."
+            ],
+            [
+              "The difference is 15 J.",
+              "The longer extension adds area under the rising force."
+            ]
+          ],
+          "check": "The mean force of 5 kN through the extra 3 mm also gives 15 J."
+        }
+      },
+      {
         "id": "twist",
         "title": "Torsion of round shafts",
         "source": "https://en.wikipedia.org/wiki/Torsion_(mechanics)",
@@ -2637,6 +2995,26 @@
           [
             "How does elastic shear stress vary with radius in a solid circular shaft under pure torque?",
             "It increases linearly from zero at the centre."
+          ],
+          [
+            "What does torsional stiffness measure in a uniform circular shaft?",
+            "Torque per radian of twist, equal to $GJ/L$."
+          ],
+          [
+            "What is torsion in a shaft?",
+            "Twisting under torque about its axis."
+          ],
+          [
+            "What does a fibre represent in the shaft model?",
+            "A thin material line initially parallel to the shaft axis."
+          ],
+          [
+            "What does the shear modulus relate in linear elasticity?",
+            "Shear stress to shear strain."
+          ],
+          [
+            "How is the small shear strain at a shaft radius r obtained?",
+            "Divide the arc shift at that radius by shaft length."
           ]
         ],
         "task": "A uniform circular shaft has $G=80$ GPa and $J=5\\times10^{-7}$ m⁴. Over $2$ m the permitted elastic twist is $0.01$ rad. Enter the limiting torque in N·m.",
@@ -2646,19 +3024,147 @@
         "solution": "Use $G=80\\times10^9$ Pa. Rearrangement gives $T=GJ\\theta/L=40000(0.01)/2=200$ N·m.",
         "tutorial": {
           "primer": "Torsion is twisting under a turning moment, or torque, about a shaft’s axis. A shaft transmits torque along its length. Imagine a fibre as a thin line of material parallel to the axis. At radius $r$, rotation by $\\theta$ radians (rad) shifts its end along an arc of length $r\\theta$. Dividing that shift by shaft length $L$ gives the small shear strain $r\\theta/L$. Shear stress acts parallel to a cut face. In linear elasticity it equals shear modulus $G$ times shear strain. A small area $dA$ contributes torque equal to shear stress times $dA$ times its radius.",
-          "insight": "Adding the small torques gives $T=(G\\theta/L)\\int r^2\\,dA$. The integral $J$ is the polar second moment of area. The factor $r^2$ contributes two length powers and $dA$ contributes two more. In metres use $G$ in pascals, with $1$ GPa equal to $10^9$ Pa. A noncircular face can warp, meaning points move out of its original plane.",
+          "insight": "Adding the small torques gives $T=(G\\theta/L)\\int r^2\\,dA$. The integral $J$ is the polar second moment of area. The factor $r^2$ contributes two length powers and $dA$ contributes two more. In metres use $G$ in pascals, with $1$ GPa equal to $10^9$ Pa. A noncircular face can warp, meaning points move out of its original plane. Torsional stiffness is torque per radian of twist. It equals $GJ/L$ for this uniform circular shaft.",
           "prompt": "A circular shaft has $J=2\\times10^{-7}$ metres to the fourth, outer radius $20$ mm, length $0.8$ m and $G=40$ GPa. Does $120$ N m meet a twist limit of $0.015$ radians and a shear limit of $14$ MPa?",
           "steps": [
             [
+              "Identify torsion and use the polar second moment of area.",
+              "The moment acts around the shaft axis. Its resistance depends on how far the material lies from that axis."
+            ],
+            [
               "Compute $GJ=8000$ N square metres and $\\theta=120(0.8)/8000=0.012$ radians.",
               "The total angular change over the length lies below the allowed value."
+            ],
+            [
+              "Watch a fibre at the outer radius. Its end moves $0.020(0.012)=0.00024$ m.",
+              "For a fixed turn, a larger radius gives a longer arc. The outside therefore has the largest shear strain."
             ],
             [
               "The outer shear is $120(0.020)/(2\\times10^{-7})=12$ million Pa, or $12$ MPa.",
               "The linear rise with radius places the greatest stress at the outer surface. Both limits pass."
             ]
           ],
-          "check": "Surface shear strain from the rotation is $0.020(0.012)/0.8=0.0003$. Multiplying by $40000$ MPa recovers $12$ MPa, connecting the two calculations."
+          "check": "Divide the shift by $0.8$ m to get shear strain $0.0003$. Multiplying by the shear modulus $40000$ MPa gives $12$ MPa, the same as the torque calculation."
+        }
+      },
+      {
+        "id": "tube",
+        "title": "Moving shaft material outward",
+        "source": "https://en.wikipedia.org/wiki/Polar_moment_of_inertia",
+        "lesson": "Removing the core reduces cross-sectional area in proportion to $(r/R)^2$ of the original but removes only $(r/R)^4$ of J.",
+        "cards": [
+          [
+            "What is the bore of a hollow circular shaft?",
+            "The inner cylindrical opening."
+          ],
+          [
+            "How is the polar second moment of a hollow circular shaft built from two solid disks?",
+            "Subtract the bore's polar second moment from the outer disk's value."
+          ],
+          [
+            "Which radius power sets the fractional loss of polar second moment for a concentric bore?",
+            "The fourth power of the inner to outer radius ratio."
+          ]
+        ],
+        "task": "A circular tube has inner to outer radius ratio 0.8. What percent of the original solid shaft's polar second moment remains?",
+        "answers": [
+          "59.04"
+        ],
+        "solution": "Retain $1-0.8^4=0.5904$ of the original value.",
+        "tutorial": {
+          "primer": "A hollow circular shaft consists of an outer disk with a circular hole called a bore cut about the same centre. Its polar second moment is $J=\\pi(R^4-r^4)/2$ for outer radius R and inner radius r.",
+          "insight": "Torsional stiffness is torque per radian of twist. Compare shafts at the same torque, outer radius, material and length. Twist and maximum shear stress both increase in inverse proportion to the remaining J.",
+          "prompt": "Bore a hole of half the outer radius through a solid shaft. What fractions of mass and torsional stiffness remain?",
+          "steps": [
+            [
+              "Keep $1-(1/2)^2=3/4$ of the mass.",
+              "Uniform mass per unit length follows the remaining area."
+            ],
+            [
+              "Keep $1-(1/2)^4=15/16$ of torsional stiffness.",
+              "Torque per radian is $GJ/L$."
+            ]
+          ],
+          "check": "Dividing the stiffness fraction by the mass fraction gives 1.25, consistent with removing material near the axis."
+        }
+      },
+      {
+        "id": "bending",
+        "title": "Stresses across a bent section",
+        "source": "https://en.wikipedia.org/wiki/Bending",
+        "lesson": "For a uniform elastic rectangular beam whose sections stay plane, strain varies linearly with signed height y from the middle. Stress magnitude is $M|y|/I$, with bending moment magnitude M and $I=bh^3/12$ for width b and depth h.",
+        "cards": [
+          [
+            "Which transverse force accompanies pure bending?",
+            "Zero net transverse force."
+          ],
+          [
+            "What vanishes along the neutral axis in pure bending?",
+            "Axial strain."
+          ],
+          [
+            "How does peak elastic bending stress scale with rectangular depth at fixed moment and width?",
+            "Inversely with the square of the depth."
+          ]
+        ],
+        "task": "A rectangular elastic beam has peak bending stress 60 MPa. Its width doubles and depth triples at the same moment. Enter new peak stress in MPa as a fraction.",
+        "answers": [
+          "10/3"
+        ],
+        "solution": "The denominator grows by $2(3^2)=18$, giving $60/18=10/3$ MPa.",
+        "tutorial": {
+          "primer": "In pure bending, equal opposite end moments curve a beam without a net transverse force. The neutral axis is the line of zero axial strain across the section.",
+          "insight": "At the extreme edge $|y|=h/2$, so maximum stress is $6M/(bh^2)$. Doubling depth quarters stress if width and moment stay fixed.",
+          "prompt": "A rectangle is 20 mm wide and 30 mm deep. A moment of 60000 N mm bends it about its central horizontal axis. Find the peak stress.",
+          "steps": [
+            [
+              "Use $I=20(30^3)/12=45000$ mm⁴.",
+              "Depth is measured across the strain variation."
+            ],
+            [
+              "Calculate $60000(15)/45000=20$ MPa.",
+              "The outer edge lies 15 mm from the neutral axis."
+            ]
+          ],
+          "check": "At half that height the same formula gives 10 MPa, as the linear stress diagram requires."
+        }
+      },
+      {
+        "id": "lateral",
+        "title": "Measuring sideways contraction",
+        "source": "https://en.wikipedia.org/wiki/Poisson%27s_ratio",
+        "lesson": "For positive $\\nu$, stretching the bar narrows it. Use the original length and width as separate denominators when computing strains.",
+        "cards": [
+          [
+            "What does lateral strain measure under a uniaxial pull?",
+            "The fractional change in a dimension perpendicular to the pull."
+          ],
+          [
+            "Which signed strain ratio defines Poisson’s ratio?",
+            "Negative lateral strain divided by axial strain."
+          ]
+        ],
+        "task": "A bar 200 mm long and 20 mm wide extends 0.4 mm and narrows 0.01 mm under a uniaxial pull. Find Poisson’s ratio.",
+        "answers": [
+          "0.25",
+          "1/4"
+        ],
+        "solution": "Divide transverse contraction $0.01/20$ by axial extension fraction $0.4/200$.",
+        "tutorial": {
+          "primer": "Lateral strain is the fractional change of width perpendicular to a pull. In a straight uniaxial elastic test, Poisson’s ratio is $\\nu=-\\epsilon_{\\rm lateral}/\\epsilon_{\\rm axial}$.",
+          "insight": "With equal small lateral strains the fractional volume change is approximately $(1-2\\nu)\\epsilon_{\\rm axial}$. Multiply the three length factors and discard products of small strains.",
+          "prompt": "A bar stretches by 0.2%. With $\\nu=0.3$, estimate its percentage volume change.",
+          "steps": [
+            [
+              "Lateral strain on each side direction is $-0.3(0.2\\%)=-0.06\\%$.",
+              "Transverse dimensions shrink in proportion to the axial strain."
+            ],
+            [
+              "Add $0.2-0.06-0.06=0.08$ percent.",
+              "Three small fractional dimension changes add to first order."
+            ]
+          ],
+          "check": "The volume factor from direct multiplication is $1.002(0.9994)^2$, close to 1.0008."
         }
       },
       {

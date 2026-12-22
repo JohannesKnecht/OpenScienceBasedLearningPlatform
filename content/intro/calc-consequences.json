@@ -1,0 +1,465 @@
+[
+  {
+    "id": "calc-mean",
+    "title": "Turn a secant slope into a guarantee inside an interval",
+    "shortTitle": "Mean value theorem",
+    "objective": "Check the hypotheses of Rolle's and the mean value theorems and use a derivative bound to control total change.",
+    "prerequisites": [
+      "calc-guarantees",
+      "calc-powers"
+    ],
+    "estimatedMinutes": 18,
+    "source": {
+      "label": "Mean value theorem · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Mean_value_theorem"
+    },
+    "definitions": [
+      {
+        "term": "Local extremum",
+        "meaning": "A local extremum is a largest or smallest attained value among nearby inputs. At an interior differentiable local extremum the derivative must vanish.",
+        "question": "What comparisons define a local extremum?",
+        "answer": "Compare with all sufficiently nearby allowed inputs."
+      },
+      {
+        "term": "Rolle's theorem",
+        "meaning": "Rolle's theorem assumes continuity on $[a,b]$, differentiability on $(a,b)$ and equal endpoint heights with $a<b$. It gives an interior point with derivative zero.",
+        "question": "What does Rolle's theorem guarantee under its hypotheses?",
+        "answer": "At least one interior point with zero derivative."
+      },
+      {
+        "term": "Mean value theorem",
+        "meaning": "The mean value theorem assumes continuity on $[a,b]$ and differentiability on $(a,b)$ with $a<b$. Some interior derivative equals the secant slope over the whole interval.",
+        "question": "Which slope does the mean value theorem guarantee somewhere inside the interval?",
+        "answer": "The secant slope between its endpoints."
+      }
+    ],
+    "introduction": "Climbing a winding road, look for a short stretch as steep as the straight line joining the endpoints. A sharp corner can break the guarantee.",
+    "explanation": [
+      "At a local maximum, right difference quotients are nonpositive and left ones nonnegative. Their common limit, if it exists, must be zero. At a local minimum the inequalities reverse.",
+      "For Rolle's theorem, a constant function works everywhere inside. Otherwise a highest or lowest value differs from the equal endpoint heights. The extreme value theorem gives that value somewhere inside, where the preceding argument forces a zero derivative.",
+      "For unequal endpoint heights, subtract the secant line from the graph. The difference has equal endpoint values and satisfies Rolle's hypotheses. Its zero derivative gives $f'(c)=(f(b)-f(a))/(b-a)$ for some interior c.",
+      "If all interior slopes lie between m and M, then so does the secant slope. Multiply by the positive interval width to bound the change. Strictly positive slopes force strict increase, so no height can occur twice."
+    ],
+    "example": {
+      "prompt": "A differentiable function on the real line has $f(2)=7$ and $-1\\le f'(x)\\le3$ between two and six. What values can $f(6)$ take?",
+      "steps": [
+        "Differentiability gives continuity at both endpoints. The interval has width four.",
+        "Multiply the slope restrictions by the width.",
+        "Add seven. Lines through the starting point with any allowed slope show every value in this range is possible."
+      ],
+      "trace": [
+        {
+          "instruction": "Establish an interior slope",
+          "label": "Secant expression",
+          "result": "$(f(6)-7)/4$",
+          "alternative": "$(f(6)-7)/6$"
+        },
+        {
+          "instruction": "Bound the change",
+          "label": "Possible changes",
+          "result": "From negative four to twelve",
+          "alternative": "From negative one to three"
+        },
+        {
+          "instruction": "Restore the starting height",
+          "label": "Final range",
+          "result": "Three through nineteen",
+          "alternative": "Four through twelve"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $f(x)=x^2$ on $[1,5]$, where does the derivative equal the secant slope?",
+        "choices": [
+          "3",
+          "6",
+          "2"
+        ],
+        "explanation": "The secant slope is six. Set the derivative $2x$ equal to six and obtain the interior input three."
+      },
+      {
+        "prompt": "Which hypothesis fails for Rolle's theorem on $[-1,1]$ for $f(x)=\\lvert x\\rvert$?",
+        "choices": [
+          "Interior differentiability",
+          "Equal endpoint heights",
+          "Continuity"
+        ],
+        "explanation": "The endpoints both have height one. The corner at zero prevents the needed derivative."
+      },
+      {
+        "prompt": "A differentiable function has strictly positive slope at every real input. How many different zeros can it have at most?",
+        "choices": [
+          "1",
+          "2",
+          "Unboundedly many"
+        ],
+        "explanation": "Two zeros would give a zero derivative somewhere between them by Rolle's theorem."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A continuous function has equal endpoint values. What extra condition allows Rolle's theorem on this interval of positive length?",
+      "choices": [
+        "Differentiability everywhere inside",
+        "Positive endpoint values",
+        "An increasing graph"
+      ],
+      "explanation": "The theorem needs derivatives in the interior. Endpoint derivatives are unnecessary."
+    },
+    "review": {
+      "prompt": "A function is continuous on $[0,3]$ and has derivative four throughout the interior. What is $f(3)-f(0)$?",
+      "choices": [
+        "12",
+        "4",
+        "7"
+      ],
+      "explanation": "Every available interior slope is four. Its matching secant over width three gives change twelve."
+    }
+  },
+  {
+    "id": "calc-shape",
+    "title": "Tell a turn from a change of curvature",
+    "shortTitle": "Shape of a graph",
+    "objective": "Use derivative signs on intervals to distinguish local extrema from changes in concavity.",
+    "prerequisites": [
+      "calc-mean"
+    ],
+    "estimatedMinutes": 17,
+    "source": {
+      "label": "Concave function · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Concave_function"
+    },
+    "definitions": [
+      {
+        "term": "Critical point",
+        "meaning": "A critical point here is an interior point of the domain where the first derivative is zero or fails to exist.",
+        "question": "Which interior inputs are critical points?",
+        "answer": "Those where the derivative is zero or missing."
+      },
+      {
+        "term": "Second derivative",
+        "meaning": "The second derivative $f''$ is the derivative of $f'$. It measures how the slope itself changes.",
+        "question": "What is the second derivative of a function?",
+        "answer": "The derivative of its first derivative."
+      },
+      {
+        "term": "Concavity",
+        "meaning": "Concavity describes how slopes vary. On a differentiable interval the graph is concave up when slopes are nondecreasing and concave down when they are nonincreasing.",
+        "question": "How do slopes vary on a differentiable concave up interval?",
+        "answer": "They stay constant or increase as the input increases."
+      },
+      {
+        "term": "Inflection point",
+        "meaning": "An inflection point is a point on a continuous graph where concavity changes from one direction to the other.",
+        "question": "Which change establishes an inflection point?",
+        "answer": "A change in concavity across a point of the continuous graph."
+      }
+    ],
+    "introduction": "A road can still climb as it becomes less steep. The sign of the first derivative tells the direction of travel in height, while changes in that slope determine the bend.",
+    "explanation": [
+      "Mark all critical inputs and any gaps in the domain. Test derivative signs on the intervening intervals. A positive derivative gives increase by the mean value theorem. A negative derivative gives decrease. Across a continuous join, decrease followed by increase gives a local minimum.",
+      "Apply the same reasoning to the derivative. A positive second derivative makes the slopes increase. A negative second derivative makes them decrease. Look for an actual switch across the point.",
+      "The graph $x^3$ has slope zero at zero but rises on each side. Its second derivative $6x$ changes sign there. For $x^4$, the second derivative $12x^2$ vanishes at zero without changing sign, so no inflection occurs there."
+    ],
+    "example": {
+      "prompt": "Read the turning points and bend of $f(x)=x^3-3x$.",
+      "steps": [
+        "The derivative factors as $3(x-1)(x+1)$ and exists everywhere.",
+        "The slope is positive outside the two roots and negative between. The graph rises, falls and rises.",
+        "The second derivative $6x$ changes from negative to positive at zero. The first derivative there is negative three, so the graph is falling through this bend."
+      ],
+      "trace": [
+        {
+          "instruction": "Locate possible turns",
+          "label": "Critical inputs",
+          "result": "$-1,1$",
+          "alternative": "0"
+        },
+        {
+          "instruction": "Test the three sign intervals",
+          "label": "Order of turns",
+          "result": "Maximum then minimum",
+          "alternative": "Minimum then maximum"
+        },
+        {
+          "instruction": "Inspect the second derivative",
+          "label": "Inflection input",
+          "result": "0",
+          "alternative": "1"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "At a continuous point, the first derivative is negative immediately to its left and positive immediately to its right. What occurs?",
+        "choices": [
+          "Local minimum",
+          "Local maximum",
+          "No local extremum"
+        ],
+        "explanation": "Approaching from the left the graph falls. To the right it rises."
+      },
+      {
+        "prompt": "Which is a critical input of $f(x)=\\lvert x-2\\rvert$?",
+        "choices": [
+          "2",
+          "0",
+          "$-2$"
+        ],
+        "explanation": "The graph exists at two but the left and right derivatives differ there."
+      },
+      {
+        "prompt": "A twice differentiable function has $f'>0$ and $f''<0$ throughout an interval. How does it behave?",
+        "choices": [
+          "Rises with decreasing slope",
+          "Falls with decreasing slope",
+          "Rises with increasing slope"
+        ],
+        "explanation": "A positive slope gives increase. The negative second derivative makes the slope diminish."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "The second derivative vanishes at an input. What remains to establish an inflection point on a smooth graph?",
+      "choices": [
+        "A change in concavity",
+        "A zero height",
+        "A horizontal tangent"
+      ],
+      "explanation": "The fourth power has zero second derivative at zero without changing its concavity."
+    },
+    "review": {
+      "prompt": "On the entire real line $f'(x)=(x-2)^2$. What kind of point does the graph have at input two?",
+      "choices": [
+        "Inflection without a local extremum",
+        "Local minimum",
+        "Local maximum"
+      ],
+      "explanation": "The first derivative stays positive on both sides. Its derivative $2(x-2)$ changes sign."
+    }
+  },
+  {
+    "id": "calc-optimize",
+    "title": "Translate a design problem into a one-variable decision",
+    "shortTitle": "Optimization",
+    "objective": "Form a feasible interval, check endpoints and interior candidates and justify an absolute optimum.",
+    "prerequisites": [
+      "calc-shape"
+    ],
+    "estimatedMinutes": 16,
+    "source": {
+      "label": "Mathematical optimization · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Mathematical_optimization"
+    },
+    "definitions": [
+      {
+        "term": "Objective function",
+        "meaning": "An objective function is the quantity to maximize or minimize, expressed using the chosen variables.",
+        "question": "What does the objective function measure?",
+        "answer": "The quantity whose largest or smallest value is sought."
+      },
+      {
+        "term": "Feasible set",
+        "meaning": "The feasible set contains exactly the choices satisfying all the problem restrictions, called constraints.",
+        "question": "Which choices belong to a feasible set?",
+        "answer": "Exactly those that satisfy every constraint."
+      }
+    ],
+    "introduction": "A sketch with labels for all lengths can reveal which resource is being spent twice. Write that accounting rule before differentiating.",
+    "explanation": [
+      "Optimization means choosing a permitted input that gives the largest or smallest possible objective. In a rectangle, opposite sides have equal lengths. Its perimeter adds all four side lengths and its area multiplies two adjacent lengths.",
+      "Write the objective and each constraint separately. Use the constraint to eliminate a variable. Translate restrictions on both original variables into conditions on the one that remains.",
+      "A continuous function on a closed bounded interval attains its largest and smallest values. Any interior extremum with a derivative has slope zero. This leaves endpoints and critical inputs as the candidates. Compare objective values and translate the winning input back into the original quantities.",
+      "If an endpoint is excluded, an approaching value there may never be attained. If some choices must be integers, compare actual permitted choices using the increase and decrease intervals."
+    ],
+    "example": {
+      "prompt": "A garden uses 40 metres of fence along three sides of a rectangle by a wall. The two sides perpendicular to the wall have length x. Find the largest area among positive-length designs.",
+      "steps": [
+        "Two equal sides consume twice their individual length. Positivity gives $0<x<20$.",
+        "Area is $40x-2x^2$. The derivative $40-4x$ vanishes at ten.",
+        "The extended endpoints both give zero. The interior design uses lengths ten, twenty and ten, accounting for all forty metres."
+      ],
+      "trace": [
+        {
+          "instruction": "Write the remaining length",
+          "label": "Along the wall",
+          "result": "$40-2x$",
+          "alternative": "$40-x$"
+        },
+        {
+          "instruction": "Differentiate the area",
+          "label": "Interior candidate",
+          "result": "10",
+          "alternative": "20"
+        },
+        {
+          "instruction": "Compare and interpret",
+          "label": "Largest area",
+          "result": "200 square metres",
+          "alternative": "100 square metres"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For a rectangle with perimeter 30 and one side x, what is its area?",
+        "choices": [
+          "$x(15-x)$",
+          "$x(30-x)$",
+          "$2x(15-x)$"
+        ],
+        "explanation": "Both lengths occur twice in the perimeter. Their sum is fifteen and their product gives area."
+      },
+      {
+        "prompt": "On $[0,4]$, where is $f(x)=(x-1)^2$ largest?",
+        "choices": [
+          "4",
+          "1",
+          "0"
+        ],
+        "explanation": "Values at the endpoints are one and nine. The only interior critical input gives zero."
+      },
+      {
+        "prompt": "What is the greatest value of $f(x)=x$ for $0\\le x<3$?",
+        "choices": [
+          "No greatest value",
+          "3",
+          "0"
+        ],
+        "explanation": "Every permitted input has a larger permitted input halfway to three."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which expression is the objective in a request to minimize cost while using exactly twelve metres of cable?",
+      "choices": [
+        "Total cost",
+        "Fixed cable length",
+        "Number of variables"
+      ],
+      "explanation": "Cost is the quantity compared among allowed choices. The fixed length restricts the choices."
+    },
+    "review": {
+      "prompt": "For positive integers n at most ten, which n maximizes $30-(n-4.3)^2$?",
+      "choices": [
+        "4",
+        "5",
+        "10"
+      ],
+      "explanation": "The smallest squared distance to 4.3 is achieved at four. The nearest competing integer five is farther away."
+    }
+  },
+  {
+    "id": "calc-approximate",
+    "title": "Use a tangent estimate and check the remaining error",
+    "shortTitle": "Local estimates",
+    "objective": "Construct a linear approximation, take one Newton step and validate its error with a slope bound.",
+    "prerequisites": [
+      "calc-mean"
+    ],
+    "estimatedMinutes": 16,
+    "source": {
+      "label": "Newton's method · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Newton's_method"
+    },
+    "definitions": [
+      {
+        "term": "Linearization",
+        "meaning": "The linearization of differentiable f at a is the tangent rule $L(x)=f(a)+f'(a)(x-a)$. It gives a local estimate of the function.",
+        "question": "Which line gives the linearization of a differentiable function at a?",
+        "answer": "Its tangent line at a."
+      },
+      {
+        "term": "Newton step",
+        "meaning": "A Newton step replaces a current input a by $a-f(a)/f'(a)$ when the slope exists and is nonzero. The new input is where the tangent line reaches zero.",
+        "question": "Which input does a Newton step from a select?",
+        "answer": "The zero of the tangent line at a."
+      },
+      {
+        "term": "Residual",
+        "meaning": "The residual of an approximate solution x to $f(x)=0$ is the signed output $f(x)$ still left over.",
+        "question": "What is the residual when solving $f(x)=0$ at a trial input b?",
+        "answer": "The output $f(b)$."
+      }
+    ],
+    "introduction": "A short straight edge against a curved graph can predict nearby values or show where the tangent meets the horizontal axis. A distant prediction needs an independent check.",
+    "explanation": [
+      "At a small step h, the difference between the true change and $f'(a)h$ divided by h tends to zero by the derivative definition. For instance, near three the square has estimate $9+6h$ and exact error $h^2$.",
+      "Solving the tangent equation $0=f(a)+f'(a)(x-a)$ gives the Newton step. The estimate can leave the allowed domain or move away from a desired zero. Check the new input and its residual.",
+      "Suppose a root r and a trial input b lie in an interval where the mean value theorem applies and $\\lvert f'\\rvert\\ge m>0$. Then $\\lvert b-r\\rvert\\le\\lvert f(b)\\rvert/m$. This follows by writing the secant slope as an interior derivative. A tiny slope can make a tiny residual misleading."
+    ],
+    "example": {
+      "prompt": "Estimate the positive square root of ten using one Newton step from three. Bound the error of the new input.",
+      "steps": [
+        "The residual at three is negative one and the slope is six. Subtracting a negative correction moves right.",
+        "The square is $361/36$, just above ten. The root is between three and the estimate.",
+        "Slopes are at least six. Divide the residual magnitude by six. This bound can also be checked by factoring the difference of the squares."
+      ],
+      "trace": [
+        {
+          "instruction": "Use $f(x)=x^2-10$",
+          "label": "Tangent zero",
+          "result": "$19/6$",
+          "alternative": "$17/6$"
+        },
+        {
+          "instruction": "Square the new estimate",
+          "label": "Residual",
+          "result": "$1/36$",
+          "alternative": "$1/6$"
+        },
+        {
+          "instruction": "Use the least slope on that interval",
+          "label": "Input error at most",
+          "result": "$1/216$",
+          "alternative": "$1/432$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Linearize $x^2$ at two. What value does the tangent predict at 2.1?",
+        "choices": [
+          "4.4",
+          "4.41",
+          "4.2"
+        ],
+        "explanation": "Add slope four times the step 0.1 to four. The exact square also includes the smaller squared step."
+      },
+      {
+        "prompt": "For $f(x)=x^2-6$, what Newton step results from starting at two?",
+        "choices": [
+          "2.5",
+          "1.5",
+          "3"
+        ],
+        "explanation": "The residual is negative two and slope four. The correction moves half a unit to the right."
+      },
+      {
+        "prompt": "When $f(a)=1$ and $f'(a)=0$, why is the usual Newton step unavailable?",
+        "choices": [
+          "The tangent never reaches zero",
+          "The point is already a root",
+          "The residual is negative"
+        ],
+        "explanation": "The tangent remains horizontal at height one. No division by the zero slope is possible."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which quantity measures the residual of trial b for $f(x)=0$?",
+      "choices": [
+        "$f(b)$",
+        "$f'(b)$",
+        "$b$"
+      ],
+      "explanation": "The function value gives the remaining output, while a derivative measures the local rate of change."
+    },
+    "review": {
+      "prompt": "A root and trial point are joined by an interval where the mean value theorem applies and slopes are at least five. The residual magnitude is 0.2. What is the smallest listed error bound justified by these data?",
+      "choices": [
+        "0.04",
+        "1",
+        "25"
+      ],
+      "explanation": "The magnitude of the secant slope is at least five. Divide the output discrepancy by five."
+    }
+  }
+]

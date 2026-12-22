@@ -1,0 +1,1114 @@
+[
+  {
+    "id": "disc-sets",
+    "title": "Membership and sets",
+    "objective": "Use membership tests to distinguish inclusion, overlap and difference.",
+    "prerequisites": [
+      "disc-statements",
+      "school-inequality"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Oscar Levin · Sets (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_intro-sets.html"
+    },
+    "definitions": [
+      {
+        "term": "Set",
+        "meaning": "A collection of distinct objects called elements. A finite set has a fixed whole-number count of elements, possibly zero.",
+        "question": "How does repeating an element affect a set?",
+        "answer": "It leaves the set unchanged."
+      },
+      {
+        "term": "Membership",
+        "meaning": "The statement x ∈ A says that x is an element of A.",
+        "question": "What does x ∈ A assert?",
+        "answer": "The object x belongs to A."
+      },
+      {
+        "term": "Empty set",
+        "meaning": "The empty set ∅ has no elements.",
+        "question": "How many elements does ∅ contain?",
+        "answer": "Zero."
+      },
+      {
+        "term": "Subset",
+        "meaning": "A ⊆ B means every element of A belongs to B.",
+        "question": "What is required for A ⊆ B?",
+        "answer": "Every element of A must belong to B."
+      },
+      {
+        "term": "Union",
+        "meaning": "A ∪ B contains the elements in A or B, including those in both.",
+        "question": "When does an element belong to A ∪ B?",
+        "answer": "When it belongs to at least one of the two sets."
+      },
+      {
+        "term": "Intersection",
+        "meaning": "A ∩ B contains exactly the elements in both A and B.",
+        "question": "Which elements belong to A ∩ B?",
+        "answer": "Those belonging to both sets."
+      },
+      {
+        "term": "Set difference",
+        "meaning": "A ∖ B contains the elements of A that are absent from B.",
+        "question": "Which elements survive the set difference A ∖ B?",
+        "answer": "Those in A but outside B."
+      },
+      {
+        "term": "Cardinality",
+        "meaning": "The cardinality |A| of a finite set A counts its distinct elements.",
+        "question": "What does |A| count for a finite set A?",
+        "answer": "The distinct elements of A."
+      }
+    ],
+    "introduction": "Two microscopes report the same specimen. How many distinct specimens were seen, and which belong to only one report?",
+    "explanation": [
+      "Braces group the elements. The sets {a,b,a} and {b,a} are equal because their elements match. Write x ∉ A when x does not belong to A.",
+      "Test one proposed element at a time. Membership in a union uses “or”. Membership in an intersection uses “and”. For a difference, require membership in the left set and negate membership in the right.",
+      "A subset test compares collections. With A = {2,5}, the number 2 belongs to A, while the collection {2} is a subset of A. A set is a subset of itself. The empty set is a subset of every set because it has no element that can fail the test.",
+      "A whole set may itself be one element of a larger set. In $\\{\\{a,b\\},c\\}$ the outer braces enclose two objects. The inner set is one object, and the letter $c$ is the other. The letters $a$ and $b$ appear only inside the inner set."
+    ],
+    "example": {
+      "prompt": "Microscope A records {r,s,r,t} and B records {s,t,u}. Determine the common specimens and how many distinct specimens appear on just one machine.",
+      "steps": [
+        "The label r refers to one specimen even though it appears twice. A contains r, s and t.",
+        "Only s and t occur in both. The labels r and u each occur on one machine.",
+        "The union is {r,s,t,u}. Removing {s,t} leaves {r,u}, so two specimens remain."
+      ],
+      "trace": [
+        {
+          "instruction": "Remove duplicate observations from A",
+          "label": "|A|",
+          "result": "3",
+          "alternative": "4"
+        },
+        {
+          "instruction": "Check each label for membership in both reports",
+          "label": "A ∩ B",
+          "result": "{s,t}",
+          "alternative": "{r,u}"
+        },
+        {
+          "instruction": "Remove the overlap from the union",
+          "label": "Number on exactly one machine",
+          "result": "2",
+          "alternative": "3"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Let A = {1,3,7}. Which expression is true?",
+        "choices": [
+          "{1,7} ⊆ A",
+          "{1,7} ∈ A",
+          "{1,5} ⊆ A"
+        ],
+        "explanation": "Both 1 and 7 belong to A. Its listed elements are numbers. The collection {1,7} is a subset, while {1,5} contains a missing element."
+      },
+      {
+        "prompt": "For X = {b,d} and Y = {a,b}, which set equals Y ∖ X?",
+        "choices": [
+          "{a}",
+          "{d}",
+          "{b}"
+        ],
+        "explanation": "Begin with Y. Removing b because it also occurs in X leaves a. Reversing the difference would leave d."
+      },
+      {
+        "prompt": "A drawer holds one envelope. The envelope is empty. If the contents are represented by {∅}, what is the cardinality?",
+        "choices": [
+          "1",
+          "0",
+          "2"
+        ],
+        "explanation": "The outer braces enclose one element, the empty set. Its own size is zero."
+      }
+    ],
+    "review": {
+      "prompt": "A = {a,c} and B = {b,c}. Which labels belong to A ∪ B but lie outside A ∩ B?",
+      "choices": [
+        "{a,b}",
+        "{c}",
+        "{a,b,c}"
+      ],
+      "explanation": "The union contains all three labels. Remove c, the only common label."
+    },
+    "diagnostic": {
+      "prompt": "Which claim holds for every set S, even when S is empty?",
+      "choices": [
+        "∅ ⊆ S",
+        "∅ ∈ S",
+        "S ∩ ∅ = S"
+      ],
+      "explanation": "There is no element of ∅ missing from S. The empty set has no members itself, and intersecting any set with it gives ∅."
+    }
+  },
+  {
+    "id": "disc-universe",
+    "title": "State what counts as outside a collection",
+    "shortTitle": "Relative complement",
+    "objective": "Choose the relevant universe before taking a complement and explain what changes when the universe grows.",
+    "prerequisites": [
+      "disc-sets"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Universal set · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Universal_set"
+    },
+    "definitions": [
+      {
+        "term": "Universal set",
+        "meaning": "The universal set $U$ is the collection of all objects currently under consideration. Every set in the problem is taken inside it.",
+        "question": "What does a universal set specify?",
+        "answer": "All objects being considered in the problem."
+      },
+      {
+        "term": "Set complement",
+        "meaning": "The set complement of $A$ in $U$ contains precisely the objects of $U$ outside $A$. Write $A^c=U\\setminus A$.",
+        "question": "Which elements belong to the complement of A in U?",
+        "answer": "Members of U that do not belong to A."
+      }
+    ],
+    "introduction": "A class list marks who signed up for music. The unmarked names depend on whether the list covers one class or the entire school.",
+    "explanation": [
+      "Draw a box for the chosen universe. Put a dot inside for each possible object. Circle the dots in A. The complement contains every uncircled dot inside the box. Dots beyond the box never enter the calculation.",
+      "For a fixed U, no element is both in A and outside A. Every element of U meets one of these descriptions. Thus $A\\cap A^c=\\varnothing$ and $A\\cup A^c=U$.",
+      "For two sets A and B in U, an object lies outside their union precisely when it lies outside both. Checking one object at a time gives $(A\\cup B)^c=A^c\\cap B^c$. The same logic turns the complement of an intersection into a union of complements."
+    ],
+    "example": {
+      "prompt": "From $U=\\{1,2,3,4,5\\}$, Ana chooses 1 and 4. Ben chooses 2 and 4. Which numbers are chosen by neither?",
+      "steps": [
+        "A selection by either person is enough. Including only 4 would require both.",
+        "Both 3 and 5 are available and untouched. Each of 1 and 2 was selected once.",
+        "The newly admitted object lies in neither selection. The original two also remain."
+      ],
+      "trace": [
+        {
+          "instruction": "Combine the two selections",
+          "label": "Union",
+          "result": "$\\{1,2,4\\}$",
+          "alternative": "$\\{4\\}$"
+        },
+        {
+          "instruction": "Remove this union from U",
+          "label": "Neither selection",
+          "result": "$\\{3,5\\}$",
+          "alternative": "$\\{1,2\\}$"
+        },
+        {
+          "instruction": "Expand U to include 6 without changing the choices",
+          "label": "Number now chosen by neither",
+          "result": "3",
+          "alternative": "2"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $U=\\{a,b,c\\}$ and $A=\\{a,c\\}$, what is $A^c$?",
+        "choices": [
+          "$\\{b\\}$",
+          "$\\{a,c\\}$",
+          "$\\{b,d\\}$"
+        ],
+        "explanation": "Only b is in U and outside A. An object d outside U cannot enter the complement."
+      },
+      {
+        "prompt": "Which expression describes being in U and outside at least one of A and B?",
+        "choices": [
+          "$(A\\cap B)^c$",
+          "$(A\\cup B)^c$",
+          "$A\\cap B$"
+        ],
+        "explanation": "Failing at least one membership means failing to belong to the intersection. The complement of the union would require both failures."
+      },
+      {
+        "prompt": "The chosen universe is empty. Which set is the complement of the empty set there?",
+        "choices": [
+          "The empty set",
+          "A set containing the empty set",
+          "An infinite set"
+        ],
+        "explanation": "There are no objects in the universe to include. Braces around the empty set would introduce one object."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "In a fixed universe, where can an element belong to both a set and its complement?",
+      "choices": [
+        "Nowhere",
+        "Anywhere in the universe",
+        "Only in the original set"
+      ],
+      "explanation": "The requirements are that the element belongs and fails to belong to the same set. They cannot coincide."
+    },
+    "review": {
+      "prompt": "A survey initially has 40 people, 15 of whom chose morning sessions. Ten people join, including four choosing mornings. How much does the number outside the morning group increase?",
+      "choices": [
+        "6",
+        "10",
+        "4"
+      ],
+      "explanation": "Count only new people outside the selected group. Ten minus four gives six. The original complement remains counted."
+    }
+  },
+  {
+    "id": "disc-subsets",
+    "title": "Prove equality by checking both inclusions",
+    "shortTitle": "Mutual inclusion",
+    "objective": "Distinguish a missing member from a missing subset and justify a set identity for every allowed input.",
+    "prerequisites": [
+      "disc-universe",
+      "disc-inference"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Subset · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Subset"
+    },
+    "definitions": [
+      {
+        "term": "Set inclusion",
+        "meaning": "A set inclusion $A\\subseteq B$ says every member of A belongs to B. One element of A outside B disproves it.",
+        "question": "Which object disproves an asserted set inclusion from A into B?",
+        "answer": "An element of A outside B."
+      },
+      {
+        "term": "Proper subset",
+        "meaning": "A proper subset of B is a subset different from B. Write $A\\subsetneq B$ when also some element of B lies outside A.",
+        "question": "How does a proper subset differ from an arbitrary subset?",
+        "answer": "It omits at least one member of the containing set."
+      },
+      {
+        "term": "Singleton set",
+        "meaning": "A singleton set contains exactly one object. That object may itself be a set.",
+        "question": "How many elements does a singleton set contain?",
+        "answer": "Exactly one."
+      }
+    ],
+    "introduction": "A clerk says two guest lists agree. Reading the first list against the second catches omitted names. It cannot catch extra names on the second list.",
+    "explanation": [
+      "To establish $A\\subseteq B$, start with any member of A. Use only its membership and the given conditions to deduce that it belongs to B. Starting with an especially convenient member leaves other members unchecked.",
+      "For equality, perform the same test from B back to A. These arguments guarantee identical membership for every object. If one set is empty, the inclusion from it holds because there is no possible failing member.",
+      "For example, every element of $A\\cap B$ belongs to A. The reverse requires every element of A to belong to B as well. Thus $A\\cap B=A$ exactly when $A\\subseteq B$."
+    ],
+    "example": {
+      "prompt": "Is $A\\setminus(A\\setminus B)$ always equal to $A\\cap B$? Check both directions.",
+      "steps": [
+        "Set difference keeps only members of its first set.",
+        "If x were outside B, its membership in A would put it in the excluded inner set. Thus x belongs to both sets.",
+        "Membership in B keeps x out of the inner difference. It remains in A, establishing the reverse inclusion.",
+        "The inner difference becomes A itself, leaving no object in the outer difference. Intersection with the empty set also leaves none."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose x in the left side",
+          "label": "First fact about x",
+          "result": "It belongs to A",
+          "alternative": "It lies outside A"
+        },
+        {
+          "instruction": "Use exclusion from the inner difference",
+          "label": "Membership in B",
+          "result": "Required",
+          "alternative": "Optional"
+        },
+        {
+          "instruction": "Start instead with x in both A and B",
+          "label": "Does x survive the outer difference?",
+          "result": "Yes",
+          "alternative": "No"
+        },
+        {
+          "instruction": "Check an empty B",
+          "label": "Both expressions",
+          "result": "Empty",
+          "alternative": "A in every case"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which relation holds for $A=\\{2,5\\}$ and $B=\\{5,2\\}$?",
+        "choices": [
+          "Equal sets",
+          "A is a proper subset of B",
+          "B is a proper subset of A"
+        ],
+        "explanation": "Their elements agree in both directions. The displayed order cannot make an inclusion proper."
+      },
+      {
+        "prompt": "To disprove $A\\subseteq B$, where must one find an object?",
+        "choices": [
+          "$A\\setminus B$",
+          "$B\\setminus A$",
+          "$A\\cap B$"
+        ],
+        "explanation": "Only an object in A and missing from B violates the stated direction."
+      },
+      {
+        "prompt": "Let $H=\\{\\{3\\},7\\}$. Which statement holds?",
+        "choices": [
+          "$\\{3\\}\\in H$",
+          "$3\\in H$",
+          "$\\{3\\}\\subseteq H$"
+        ],
+        "explanation": "The object listed in H is the singleton containing 3. The number 3 by itself is absent, so the proposed subset test fails."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "After establishing $A\\subseteq B$, what still suffices to show equality?",
+      "choices": [
+        "$B\\subseteq A$",
+        "$A\\subsetneq B$",
+        "A belongs to B"
+      ],
+      "explanation": "The reverse inclusion rules out extra elements on B's side. Proper inclusion would force a difference."
+    },
+    "review": {
+      "prompt": "A designer claims $A\\cup B=B$ for every pair of sets. What single extra condition is necessary and sufficient?",
+      "choices": [
+        "$A\\subseteq B$",
+        "$B\\subseteq A$",
+        "$A\\cap B=\\varnothing$"
+      ],
+      "explanation": "If the union adds nothing to B, every member of A is already in B. Conversely this inclusion leaves the union equal to B."
+    }
+  },
+  {
+    "id": "disc-powerset",
+    "title": "Count selections including empty and nested ones",
+    "shortTitle": "Sets of subsets",
+    "objective": "List a power set and derive a count by recording a separate membership decision for each element.",
+    "prerequisites": [
+      "disc-subsets"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Power set · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Power_set"
+    },
+    "definitions": [
+      {
+        "term": "Power set",
+        "meaning": "The power set $\\mathcal P(A)$ is the set of all subsets of A. It includes both the empty set and A itself.",
+        "question": "What are the elements of the power set of A?",
+        "answer": "All subsets of A."
+      },
+      {
+        "term": "Membership string",
+        "meaning": "A membership string lists a 1 for every included element and a 0 for every omitted one, in a fixed order of the original elements.",
+        "question": "What does a 1 indicate in a membership string?",
+        "answer": "The corresponding element is included."
+      }
+    ],
+    "introduction": "Put each tool on its own square on a workbench. A kit can be reconstructed from a photograph showing which squares are empty once the selected tools are removed.",
+    "explanation": [
+      "Fix an order of the distinct elements. Each subset gives exactly one string of choices. Conversely, reading the ones in any string selects exactly one subset. Different subsets differ at some position, so no two are counted by the same string.",
+      "Starting from the empty set gives one selection, the empty set itself. An added element lets every old selection extend in exactly two ways. This doubles the count once per element, giving $2^n$, also correct when $n=0$.",
+      "For a required element, allow only its included choice. For a forbidden element, allow only its omitted choice. Each remaining free element still doubles the count. Requiring and forbidding the same element leaves no selection."
+    ],
+    "example": {
+      "prompt": "Take $A=\\{\\varnothing,5\\}$ in the displayed order. Which subsets contain the empty set as an element?",
+      "steps": [
+        "The empty set is an object listed beside 5. Its own lack of elements does not remove its position.",
+        "The empty set must be included, so the first position is one. The second may vary.",
+        "The singleton contains the empty set as an element. The empty set itself contains no element.",
+        "The two strings beginning with zero complete the four possible strings of length two."
+      ],
+      "trace": [
+        {
+          "instruction": "Count the original elements",
+          "label": "Positions in each string",
+          "result": "2",
+          "alternative": "1"
+        },
+        {
+          "instruction": "Fix the first position",
+          "label": "Permitted strings",
+          "result": "10 and 11",
+          "alternative": "00 and 01"
+        },
+        {
+          "instruction": "Decode the two strings",
+          "label": "Selected subsets",
+          "result": "$\\{\\varnothing\\}$ and A",
+          "alternative": "$\\varnothing$ and $\\{5\\}$"
+        },
+        {
+          "instruction": "Count the unselected subsets too",
+          "label": "Total subsets",
+          "result": "4",
+          "alternative": "3"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What is the power set of the empty set?",
+        "choices": [
+          "$\\{\\varnothing\\}$",
+          "$\\varnothing$",
+          "$\\{\\{\\varnothing\\}\\}$"
+        ],
+        "explanation": "There is exactly one subset, namely the empty set. One pair of outer braces collects that subset."
+      },
+      {
+        "prompt": "With element order a, b, c, d, which string denotes $\\{b,c\\}$?",
+        "choices": [
+          "0110",
+          "1100",
+          "1001"
+        ],
+        "explanation": "Include the second and third positions only. Reversing the chosen and omitted roles would give 1001."
+      },
+      {
+        "prompt": "A four-element set loses one element. How many subsets of the original set disappear?",
+        "choices": [
+          "8",
+          "1",
+          "4"
+        ],
+        "explanation": "Exactly those containing the removed element disappear. The other three choices can vary freely, giving eight."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which test decides whether $B\\in\\mathcal P(A)$?",
+      "choices": [
+        "Every member of B belongs to A",
+        "B is listed directly as a member of A",
+        "B is smaller than A"
+      ],
+      "explanation": "Membership in the power set means inclusion. Equal sets satisfy that test as well."
+    },
+    "review": {
+      "prompt": "The power set of a finite collection has 32 elements. If one previously allowed element becomes mandatory, how many selections remain?",
+      "choices": [
+        "16",
+        "31",
+        "8"
+      ],
+      "explanation": "Pair each selection excluding the element with the corresponding selection including it. Exactly half meet the new requirement."
+    }
+  },
+  {
+    "id": "disc-product",
+    "title": "Count and test pairs drawn from two sets",
+    "shortTitle": "Ordered pairs",
+    "objective": "Distinguish a Cartesian product from a union and test how reversing the order affects it.",
+    "prerequisites": [
+      "disc-powerset"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Cartesian product · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Cartesian_product"
+    },
+    "definitions": [
+      {
+        "term": "Ordered pair",
+        "meaning": "An ordered pair $(a,b)$ records a first component $a$ and a second component $b$. Two pairs are equal exactly when both corresponding components agree.",
+        "question": "What makes two ordered pairs equal?",
+        "answer": "Their first components agree and their second components agree."
+      },
+      {
+        "term": "Cartesian product",
+        "meaning": "The Cartesian product $A\\times B$ contains all ordered pairs whose first component belongs to A and whose second belongs to B.",
+        "question": "Which pairs belong to the Cartesian product of A with B?",
+        "answer": "Pairs with first component in A and second component in B."
+      }
+    ],
+    "introduction": "A ticket gives a carriage and a seat. Carriage 2, seat 5 may be available even when carriage 5 has no seat 2.",
+    "explanation": [
+      "Draw one row per member of A and one column per member of B. Fill each cell with its row label first and column label second. Every allowed pair has exactly one such cell. With $m$ rows and $n$ columns, this gives $mn$ pairs.",
+      "If A or B is empty, no pair can supply both components. The product then has zero elements. When labels coincide across the two sets, the pair $(x,x)$ is allowed unless the problem imposes a restriction.",
+      "Reversing the factors preserves the count because the new grid interchanges rows and columns. It can change the pairs themselves. Test the first and second positions separately before accepting a proposed member."
+    ],
+    "example": {
+      "prompt": "Let $A=\\{1,2,3\\}$ and $B=\\{2,3\\}$. How many pairs belong to both $A\\times B$ and $B\\times A$?",
+      "steps": [
+        "In one grid the first component comes from A and in the other from B. It must belong to both.",
+        "The same two membership tests occur in the opposite order.",
+        "Each of two first choices permits two second choices. The equal pairs $(2,2)$ and $(3,3)$ both count.",
+        "The two cells beginning with 1 disappear. Removing them from six leaves four."
+      ],
+      "trace": [
+        {
+          "instruction": "Check what a first component must satisfy",
+          "label": "Choices for the first place",
+          "result": "2 and 3",
+          "alternative": "1, 2 and 3"
+        },
+        {
+          "instruction": "Check the second component",
+          "label": "Choices for the second place",
+          "result": "2 and 3",
+          "alternative": "Only 3"
+        },
+        {
+          "instruction": "Count the common cells",
+          "label": "Shared pairs",
+          "result": "4",
+          "alternative": "2"
+        },
+        {
+          "instruction": "Compare with the first grid",
+          "label": "Pairs lost from $A\\times B$",
+          "result": "2",
+          "alternative": "3"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which pair equals $(2+3,4)$?",
+        "choices": [
+          "$(5,4)$",
+          "$(4,5)$",
+          "$(5,5)$"
+        ],
+        "explanation": "The first component evaluates to five. The second remains four. Swapping the components changes their roles."
+      },
+      {
+        "prompt": "A has five elements and B has none. How many members does $B\\times A$ have?",
+        "choices": [
+          "0",
+          "5",
+          "1"
+        ],
+        "explanation": "The first component would have to belong to the empty set. No such choice exists."
+      },
+      {
+        "prompt": "Let $H=\\{a,b\\}$. Which object belongs to $H\\times H$?",
+        "choices": [
+          "$(b,b)$",
+          "$\\{a,b\\}$",
+          "$(a,c)$"
+        ],
+        "explanation": "Both positions may use b. The braces describe an ordinary set and c is unavailable."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "To test $(x,y)\\in A\\times B$, which two memberships are required?",
+      "choices": [
+        "$x\\in A$ and $y\\in B$",
+        "$x\\in B$ and $y\\in A$",
+        "Both numbers in both sets"
+      ],
+      "explanation": "The order of the factors assigns a separate membership test to each component. Shared membership is allowed but unnecessary."
+    },
+    "review": {
+      "prompt": "A printed grid for $A\\times B$ gains twelve cells when two new rows are added without changing B. How many elements are in B?",
+      "choices": [
+        "6",
+        "12",
+        "24"
+      ],
+      "explanation": "Each new row contributes one cell per element of B. Two equal row lengths total twelve."
+    }
+  },
+  {
+    "id": "disc-quantifiers",
+    "title": "Quantifiers and witnesses",
+    "objective": "Translate “every” and “some” into precise claims and test whether a single choice must work for all cases.",
+    "prerequisites": [
+      "disc-product",
+      "school-equation"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Oscar Levin · Mathematical Statements (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_intro-statements.html"
+    },
+    "definitions": [
+      {
+        "term": "Domain",
+        "meaning": "The collection of allowed values for a variable.",
+        "question": "What is the domain of a quantified variable?",
+        "answer": "The collection of values it may take."
+      },
+      {
+        "term": "Predicate",
+        "meaning": "A condition P(x) that becomes a statement once x is specified.",
+        "question": "What does assigning an allowed value to x produce from a predicate P(x)?",
+        "answer": "A statement with a truth value."
+      },
+      {
+        "term": "Universal quantifier",
+        "meaning": "The symbol ∀ asserts that a condition holds for every allowed value.",
+        "question": "What does ∀x P(x) assert?",
+        "answer": "P holds for every x in the domain."
+      },
+      {
+        "term": "Existential quantifier",
+        "meaning": "The symbol ∃ asserts that at least one allowed value meets a condition.",
+        "question": "How many values must satisfy P to make ∃x P(x) true?",
+        "answer": "At least one."
+      },
+      {
+        "term": "Witness",
+        "meaning": "A witness is an allowed value that makes the required condition true.",
+        "question": "What does a witness establish for an existence claim?",
+        "answer": "That at least one allowed value works."
+      },
+      {
+        "term": "Quantifier order",
+        "meaning": "In ∀x ∃y, the choice of y may depend on x.",
+        "question": "In ∃y ∀x R(x,y), what must be fixed before considering all x?",
+        "answer": "One value of y."
+      },
+      {
+        "term": "Universal negation",
+        "meaning": "Denial of a universal claim requires one case in which its condition fails.",
+        "question": "How do you negate ∀x P(x) without changing the domain?",
+        "answer": "∃x ¬P(x)."
+      }
+    ],
+    "introduction": "Every workshop may have a free seat somewhere. Does that mean one seat number is free at every workshop?",
+    "explanation": [
+      "Read ∀x ∈ D as “for every x in D” and ∃x ∈ D as “there exists an x in D”. With D = {2,3}, the predicate x > 2 holds for x = 3. That one witness establishes existence. The failing value 2 rules out the universal claim.",
+      "A predicate can take two inputs. If R(x,y) means y is a free seat in workshop x, read ∀x ∃y R(x,y) from left to right. Learn x first, then supply a suitable y. For ∃y ∀x R(x,y), supply one y that works even when x changes.",
+      "To negate a claim, swap ∀ with ∃ and negate what follows. Repeat at each quantifier. Denying ∀x (P(x) → Q(x)) gives ∃x (P(x) ∧ ¬Q(x)), because those are the conditions for the implication to fail.",
+      "An empty domain supplies no witness. Existence therefore fails. A universal claim over that domain holds because no member violates it.",
+      "Integers are the whole numbers, their negatives and zero. Restricting a domain to integers rules out fractional positions such as 1.5."
+    ],
+    "example": {
+      "prompt": "Let x and y both range over {1,2,3}. Compare ∀x ∃y (x + y = 4) and ∃y ∀x (x + y = 4).",
+      "steps": [
+        "The equation gives y = 4 − 1 = 3, which belongs to the domain.",
+        "For x = 2 choose y = 2, and for x = 3 choose y = 1. Each x has a suitable partner.",
+        "The first and last x require different partners. No fixed y works for both."
+      ],
+      "trace": [
+        {
+          "instruction": "Start with x = 1",
+          "label": "Required y",
+          "result": "3",
+          "alternative": "1"
+        },
+        {
+          "instruction": "Check whether a choice is possible for every x",
+          "label": "Truth of ∀x ∃y",
+          "result": "True",
+          "alternative": "False"
+        },
+        {
+          "instruction": "Try choosing y before seeing x",
+          "label": "Truth of ∃y ∀x",
+          "result": "False",
+          "alternative": "True"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For x ∈ {−2,1,3}, which number is a witness for ∃x (x² = 4)?",
+        "choices": [
+          "−2",
+          "2",
+          "1"
+        ],
+        "explanation": "Both signs of 2 square to 4, but only −2 belongs to the stated domain."
+      },
+      {
+        "prompt": "A claim says every registered bike has a light. What is its exact negation?",
+        "choices": [
+          "Some registered bike has no light",
+          "No registered bike has a light",
+          "Some unregistered bike has a light"
+        ],
+        "explanation": "One registered bike lacking a light defeats the universal implication. Other registered bikes may still have lights."
+      },
+      {
+        "prompt": "One tutor must be able to teach every course. Let R(t,c) mean tutor t can teach course c. Which formula captures the requirement?",
+        "choices": [
+          "∃t ∀c R(t,c)",
+          "∀c ∃t R(t,c)",
+          "∀t ∃c R(t,c)"
+        ],
+        "explanation": "Choose one tutor first. That same tutor must work for all courses. Choosing the course first would allow the tutor to vary."
+      }
+    ],
+    "review": {
+      "prompt": "There are no submitted reports. Which sentence is true?",
+      "choices": [
+        "Every submitted report is signed",
+        "Some submitted report is unsigned",
+        "Some submitted report is signed"
+      ],
+      "explanation": "No submitted report violates the universal statement. Neither claim of existence has a witness."
+    },
+    "diagnostic": {
+      "prompt": "What is the negation of ∀x ∃y R(x,y)?",
+      "choices": [
+        "∃x ∀y ¬R(x,y)",
+        "∀x ∃y ¬R(x,y)",
+        "∃x ∃y ¬R(x,y)"
+      ],
+      "explanation": "A failure needs one x for which every possible y fails. A single unsuccessful pair would leave other partners available."
+    }
+  },
+  {
+    "id": "disc-scope",
+    "title": "Tell which choices a quantifier actually controls",
+    "shortTitle": "Variable scope",
+    "objective": "Locate the occurrences controlled by a quantifier and rename a variable without changing a claim.",
+    "prerequisites": [
+      "disc-quantifiers"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Quantifier (logic) · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Quantifier_(logic)"
+    },
+    "definitions": [
+      {
+        "term": "Scope of a quantifier",
+        "meaning": "The scope of a quantifier is the part of a formula to which it applies. Use parentheses to mark the whole part precisely.",
+        "question": "What is the scope of a quantifier?",
+        "answer": "The part of the formula to which the quantifier applies."
+      },
+      {
+        "term": "Bound occurrence",
+        "meaning": "A bound occurrence of a variable lies under a quantifier naming that variable. When two apply, use the nearest enclosing one.",
+        "question": "What controls a bound occurrence of a variable?",
+        "answer": "The nearest enclosing quantifier naming that variable."
+      },
+      {
+        "term": "Free occurrence",
+        "meaning": "A free occurrence of a variable has no enclosing quantifier for that variable.",
+        "question": "Which variable occurrence is free?",
+        "answer": "One with no enclosing quantifier for its name."
+      }
+    ],
+    "introduction": "In a shop list, “check every carton on shelf X” may leave the shelf unspecified. Naming every carton still leaves one choice to supply.",
+    "explanation": [
+      "In $\\forall x\\,(x<y)$ the displayed quantifier controls x alone. To evaluate the comparison for each x, first supply y. Over the domain 1 and 2, choosing $y=2$ still leaves the failure $2<2$.",
+      "In $(\\exists x\\,P(x))\\land Q(x)$ the second x lies beyond the closing parenthesis. The existence claim can hold using a different input from the one supplied for that second x.",
+      "A free input supplied from outside is also called a parameter here. Keep its name when renaming a bound variable.",
+      "To rename a bound letter, choose a fresh name and replace only the occurrences controlled by that quantifier. Changing $\\exists x\\,(x<y)$ into $\\exists y\\,(y<y)$ would turn the originally free y into a bound one, changing the comparison."
+    ],
+    "example": {
+      "prompt": "Consider $(\\exists x\\,(x<y))\\land(x=4)$. Rename the bound x to t. Which inputs remain to be supplied?",
+      "steps": [
+        "The parenthesis before the conjunction ends the quantifier's reach.",
+        "The name y remains free. It was never the quantified variable.",
+        "The second x remains free. Supplying values of x and y is still necessary to evaluate the full rule in general.",
+        "The witness t equal to 1 works independently of the supplied x. Reusing the outside value 4 for the witness would wrongly fail."
+      ],
+      "trace": [
+        {
+          "instruction": "Mark the quantified part",
+          "label": "Comparison inside it",
+          "result": "$x<y$",
+          "alternative": "$x=4$"
+        },
+        {
+          "instruction": "Change only the controlled x",
+          "label": "New comparison",
+          "result": "$t<y$",
+          "alternative": "$t<t$"
+        },
+        {
+          "instruction": "Read the second comparison",
+          "label": "Final requirement",
+          "result": "$x=4$",
+          "alternative": "$t=4$"
+        },
+        {
+          "instruction": "Check with x equal to 4 and y equal to 2 over integers",
+          "label": "Whole rule",
+          "result": "True",
+          "alternative": "False"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In $\\exists a\\,(a+b=7)$ which letter occurs free?",
+        "choices": [
+          "b",
+          "a",
+          "Neither"
+        ],
+        "explanation": "The quantifier names a only. The expression leaves b to be supplied."
+      },
+      {
+        "prompt": "Which is a safe renaming of $\\forall x\\,(x\\le y)$ using a fresh t?",
+        "choices": [
+          "$\\forall t\\,(t\\le y)$",
+          "$\\forall t\\,(x\\le y)$",
+          "$\\forall y\\,(y\\le y)$"
+        ],
+        "explanation": "Change both the declared x and its controlled occurrence. Leave the external parameter y untouched."
+      },
+      {
+        "prompt": "In $(\\forall x\\,P(x))\\lor Q(x)$, which part uses an x outside the displayed quantifier?",
+        "choices": [
+          "$Q(x)$",
+          "$P(x)$",
+          "Neither part"
+        ],
+        "explanation": "The closing parenthesis confines the quantifier to the first predicate. The later occurrence is free."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which displayed formula has no free occurrences of x or y?",
+      "choices": [
+        "$\\forall x\\,\\exists y\\,(x<y)$",
+        "$\\exists x\\,(y<x)$",
+        "$(\\forall y\\,P(y))\\land Q(y)$"
+      ],
+      "explanation": "Both compared letters in the first expression have enclosing quantifiers. Each other expression leaves y free somewhere."
+    },
+    "review": {
+      "prompt": "Compare $\\exists x\\,(x<y)$ with $\\exists y\\,(y<y)$ over the integers. Which choice describes the values of y making the first true and the second false?",
+      "choices": [
+        "All integers",
+        "No integers",
+        "Only negative integers"
+      ],
+      "explanation": "For y equal to two, choose x equal to one. The second comparison always fails because no integer is less than itself. More generally, choose $x=y-1$ for any supplied integer y."
+    }
+  },
+  {
+    "id": "disc-nested",
+    "title": "Recover a nested statement from a rectangular table",
+    "shortTitle": "Choice order",
+    "objective": "Read dependent choices by rows and fixed choices by columns, then negate a failed guarantee.",
+    "prerequisites": [
+      "disc-scope"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Quantifier (logic) · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Quantifier_(logic)"
+    },
+    "definitions": [
+      {
+        "term": "Minimum",
+        "meaning": "A minimum is the smallest attainable value. To justify a minimum number of edits, give a way to achieve it and show why fewer edits fail.",
+        "question": "What does a minimum number of edits mean?",
+        "answer": "The fewest edits with which the requirement can be met."
+      },
+      {
+        "term": "Nested quantifiers",
+        "meaning": "Nested quantifiers place one quantified claim inside another. Read from the outside inward to see which choices are already known.",
+        "question": "In which order are nested quantifiers read?",
+        "answer": "From the outside inward."
+      },
+      {
+        "term": "Common witness",
+        "meaning": "A common witness is one fixed choice satisfying the requested condition for every allowed input.",
+        "question": "What makes a witness common to all inputs?",
+        "answer": "The same choice works for every input."
+      }
+    ],
+    "introduction": "Seat three people at separate desks. Each can see some clock. Can one clock be removed without leaving anyone unable to tell the time?",
+    "explanation": [
+      "Put the first input in the rows of a grid and possible replies in the columns. Write 1 where a reply works, 0 otherwise. One or more ones in every row establish $\\forall x\\,\\exists y\\,R(x,y)$. Different rows may use different columns.",
+      "A fixed reply chosen first requires an entire column of ones. One failed entry defeats that column alone. To rule out every fixed reply, find at least one failure in each column. Thus the negation of $\\exists y\\,\\forall x\\,R(x,y)$ is $\\forall y\\,\\exists x\\,\\neg R(x,y)$.",
+      "A common witness always supplies an individual reply for each row. The reverse can fail with just two rows, 10 and 01. Each row has an option but neither column works throughout."
+    ],
+    "example": {
+      "prompt": "Desks A, B and C see three clocks according to rows 110, 011 and 100. Which single clock can be removed while every desk still sees some clock?",
+      "steps": [
+        "C sees only the first clock, so the first clock must stay.",
+        "B still sees clock 3. The other desks still see clock 1.",
+        "B still sees clock 2. Either 2 or 3 may be removed individually.",
+        "The row for B starts with zero. Each possible removal can work separately without their combination working."
+      ],
+      "trace": [
+        {
+          "instruction": "Check each row's options",
+          "label": "Desk with just one option",
+          "result": "C",
+          "alternative": "B"
+        },
+        {
+          "instruction": "Check removal of clock 2",
+          "label": "Remaining rows",
+          "result": "10, 01, 10",
+          "alternative": "10, 00, 10"
+        },
+        {
+          "instruction": "Check removal of clock 3",
+          "label": "Remaining rows",
+          "result": "11, 01, 10",
+          "alternative": "11, 00, 10"
+        },
+        {
+          "instruction": "Try removing both optional clocks",
+          "label": "Does clock 1 suffice alone?",
+          "result": "No",
+          "alternative": "Yes"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A table has one row per customer and columns for permitted days. Which pattern shows every customer has a day?",
+        "choices": [
+          "At least one 1 in every row",
+          "At least one 1 in every column",
+          "At least one 1 in the whole table"
+        ],
+        "explanation": "Each row needs its own successful cell. A column condition alone could leave a row entirely empty."
+      },
+      {
+        "prompt": "Which statement negates “at least one route serves every town”?",
+        "choices": [
+          "Every route misses some town",
+          "Some town is missed by every route",
+          "Every route misses every town"
+        ],
+        "explanation": "Each route needs a failure, but the missed town may depend on the route. One fixed missed town would demand more."
+      },
+      {
+        "prompt": "A grid has rows 101, 001 and 011. Which column is a common witness, numbering from one?",
+        "choices": [
+          "3",
+          "1",
+          "2"
+        ],
+        "explanation": "Only the last entry in each row is one. Column one fails on the second row, and column two fails on the first."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which claim lets y depend on x?",
+      "choices": [
+        "$\\forall x\\,\\exists y\\,R(x,y)$",
+        "$\\exists y\\,\\forall x\\,R(x,y)$",
+        "$\\forall y\\,\\forall x\\,R(x,y)$"
+      ],
+      "explanation": "Reading from the left, x is supplied before a y can be chosen. A y chosen first must work for all x."
+    },
+    "review": {
+      "prompt": "A board has no request rows and two possible reply columns. Which statement about a fixed reply is correct?",
+      "choices": [
+        "Both replies work for every row",
+        "Neither reply works for every row",
+        "Exactly one reply works for every row"
+      ],
+      "explanation": "Each column has no failing row. Both choices exist and satisfy the universal requirement on the empty collection of requests."
+    }
+  },
+  {
+    "id": "disc-unique",
+    "title": "Separate existence from uniqueness",
+    "shortTitle": "A single solution",
+    "objective": "Prove that exactly one object meets a requirement and diagnose which half of the claim fails.",
+    "prerequisites": [
+      "disc-nested"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Uniqueness quantification · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Uniqueness_quantification"
+    },
+    "definitions": [
+      {
+        "term": "Uniqueness",
+        "meaning": "Uniqueness for a condition means that any two objects satisfying it must be equal. This alone permits there to be no such object.",
+        "question": "What comparison establishes that at most one object meets a condition?",
+        "answer": "Any two satisfying objects must be equal."
+      },
+      {
+        "term": "Unique existence",
+        "meaning": "Unique existence means exactly one object satisfies a condition. Write $\\exists!x\\,P(x)$ when there is such an x and no different one works.",
+        "question": "What does the symbol $\\exists!$ assert?",
+        "answer": "Exactly one object satisfies the specified condition."
+      }
+    ],
+    "introduction": "A lost-property desk promises exactly one key fits a cabinet. Finding one working key and ruling out a second key are separate jobs.",
+    "explanation": [
+      "First exhibit an object belonging to the required domain and test the condition directly. This proves existence. Then suppose two objects a and b each work. Derive $a=b$ using only what the condition gives for each.",
+      "For example, over integers the equation $3x+1=7$ has the solution 2. If a and b both solve it, then $3a+1=3b+1$. Subtract one and divide by three. Thus the two proposed solutions coincide.",
+      "A claim of exactly one solution fails in two ways. No solution exists, or two distinct solutions exist. The claim that any two solutions are equal passes automatically in the no-solution case because no pair violates it."
+    ],
+    "example": {
+      "prompt": "A shelf number x is a positive integer with $x^2=16$. Is the shelf uniquely determined? What if negative integers are permitted?",
+      "steps": [
+        "Four times four gives sixteen. Trying a candidate proves existence once it works.",
+        "For positive numbers, $a<b$ would give $a^2<ab<b^2$. Both squares equal sixteen, so that strict inequality is impossible.",
+        "The same reasoning with the letters exchanged rules out the reverse order. Thus a equals b.",
+        "Both four and negative four have square sixteen. They are distinct, so the earlier argument required positivity."
+      ],
+      "trace": [
+        {
+          "instruction": "Supply one shelf number",
+          "label": "A valid positive choice",
+          "result": "4",
+          "alternative": "8"
+        },
+        {
+          "instruction": "Compare two positive solutions a and b",
+          "label": "Can $a<b$ hold?",
+          "result": "No",
+          "alternative": "Yes"
+        },
+        {
+          "instruction": "Check the reverse order",
+          "label": "Could $b<a$ hold?",
+          "result": "No",
+          "alternative": "Yes"
+        },
+        {
+          "instruction": "Enlarge the domain to all integers",
+          "label": "Unique now?",
+          "result": "No",
+          "alternative": "Yes"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A condition has no solutions. Which claim is true?",
+        "choices": [
+          "At most one solution exists",
+          "Exactly one solution exists",
+          "At least one solution exists"
+        ],
+        "explanation": "Zero satisfies the limit of one. Both existence requirements fail."
+      },
+      {
+        "prompt": "An equation has a confirmed solution u. Which extra argument establishes unique existence?",
+        "choices": [
+          "Every solution equals u",
+          "Some values fail the equation",
+          "The value u passes a second check"
+        ],
+        "explanation": "Equality with u rules out every different solution. Neither checking selected failures nor retesting u excludes alternatives."
+      },
+      {
+        "prompt": "Which condition has a unique integer solution?",
+        "choices": [
+          "$x+5=0$",
+          "$x^2=1$",
+          "$2x=1$"
+        ],
+        "explanation": "Subtracting five forces negative five. The square admits two signs and the last equation requires a noninteger."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "To disprove that at most one integer satisfies P, what suffices?",
+      "choices": [
+        "Two different integers satisfying P",
+        "One integer failing P",
+        "No integer satisfying P"
+      ],
+      "explanation": "Only two distinct successes contradict the limit. An empty collection respects it."
+    },
+    "review": {
+      "prompt": "Every visitor has exactly one assigned chair. What can be inferred about two different visitors?",
+      "choices": [
+        "They might share a chair",
+        "They must sit on different chairs",
+        "They must share a chair"
+      ],
+      "explanation": "The requirement fixes one choice for each visitor. It neither imposes nor forbids agreement between different visitors."
+    }
+  }
+]

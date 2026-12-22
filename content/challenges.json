@@ -974,6 +974,223 @@
         ]
       },
       {
+        "title": "Recover a reading from two instruments",
+        "task": "A first device reports $u=(x-2)^2$. A second takes a reading $u\\ge1$ and displays $\\sqrt{u-1}$. Find every real input the pair accepts. Can a display of 4 identify the input uniquely? Restrict to the higher of the two allowed input intervals and derive a recovery rule. Find the secant slope of the pair from input 3 to input 7.",
+        "targets": {
+          "calc-secant": [
+            "school-slope",
+            "school-pieces"
+          ],
+          "calc-composition": [
+            "calc-secant",
+            "school-roots"
+          ],
+          "calc-inverse": [
+            "calc-composition",
+            "school-quadratic"
+          ]
+        },
+        "checks": [
+          "The square must reach one, so $x\\le1$ or $x\\ge3$. A display of 4 came from $u=17$, allowing $x=2\\pm\\sqrt{17}$.",
+          "The higher interval requires $x-2\\ge1$. Squaring a display $y\\ge0$ and adding one recovers $u$. Therefore $x=2+\\sqrt{y^2+1}$. Substituting returns the original nonnegative display.",
+          "The displays are zero and $\\sqrt{24}$. The secant slope is $\\sqrt{24}/4$, different from the slope between the intermediate readings."
+        ]
+      },
+      {
+        "title": "An error allowance for an incomplete rule",
+        "task": "A device returns $g(x)=(x^3-8)/(x-2)$ except at 2. A second device adds a disturbance of magnitude at most $(x-2)^2$. Determine the limit of each reading at 2 and supply one input radius that works for both for any positive tolerance $\\varepsilon$. Explain why sampling a hundred inputs would leave a gap.",
+        "targets": {
+          "calc-limit": [
+            "calc-secant"
+          ],
+          "calc-cancel": [
+            "calc-limit",
+            "school-difference-squares",
+            "school-roots"
+          ],
+          "calc-squeeze": [
+            "calc-cancel"
+          ],
+          "calc-control": [
+            "calc-squeeze"
+          ]
+        },
+        "checks": [
+          "Off the missing point, expand to check $g(x)=x^2+2x+4$. Its distance from 12 equals $\\lvert x-2\\rvert\\lvert x+4\\rvert$.",
+          "First restrict the distance from 2 to less than one. The second factor is then below seven, and the disturbance is at most the input distance. Both errors are bounded above by eight times the distance.",
+          "Take $\\delta=\\min(1,\\varepsilon/8)$. Both readings lie between 12 minus and 12 plus eight times the distance, so both tend to 12. All untested nearby inputs would remain unchecked by a finite sample."
+        ]
+      },
+      {
+        "title": "A gap in a proposed crossing",
+        "task": "A curve follows $y=(2x+1)/(x-1)$. The values at 0 and 2 have opposite signs. Does a zero occur between them? Determine both directions of approach at the missing input, the height approached far to the right and a closed interval on which the intermediate value theorem does guarantee a zero. Explain which maximum or minimum guarantees apply there.",
+        "targets": {
+          "calc-infinity": [
+            "calc-cancel"
+          ],
+          "calc-continuity": [
+            "calc-limit",
+            "calc-cancel"
+          ],
+          "calc-guarantees": [
+            "calc-continuity"
+          ]
+        },
+        "checks": [
+          "The numerator is positive throughout the open interval from 0 to 2. The denominator vanishes at 1, so a change of sign there need not involve a zero.",
+          "Write the rule as $2+3/(x-1)$. It decreases without bound on approach from the left and increases without bound on approach from the right. Far to the right the fraction tends to zero.",
+          "On $[-1,0]$ the denominator stays nonzero. The values are $1/2$ and $-1$. Continuity gives a zero between them and both extrema on this closed bounded interval. Substitution at $-1/2$ verifies the zero."
+        ]
+      },
+      {
+        "title": "Can a product repair a join?",
+        "task": "For $x<0$ a meter reports $x^2/(1+x^2)$ and otherwise reports $(2x+x^2)^2$. Verify the height and slope at the join directly. Find both derivative formulas away from zero. Would replacing the right rule by $2x+x^2$ preserve the same conclusions?",
+        "targets": {
+          "calc-derivative": [
+            "calc-limit",
+            "calc-cancel"
+          ],
+          "calc-differentiability": [
+            "calc-derivative",
+            "calc-continuity"
+          ],
+          "calc-powers": [
+            "calc-differentiability"
+          ],
+          "calc-product": [
+            "calc-powers"
+          ],
+          "calc-quotient": [
+            "calc-product"
+          ],
+          "calc-chain": [
+            "calc-composition",
+            "calc-product"
+          ]
+        },
+        "checks": [
+          "Both pieces approach zero, the assigned height. For negative h the difference quotient at zero is $h/(1+h^2)$. For positive h it is $h(2+h)^2$. Both tend to zero.",
+          "The quotient rule gives $2x/(1+x^2)^2$ for negative x after cancellation. The chain rule gives $2(2x+x^2)(2+2x)$ for positive x. Writing the square as a product gives the same answer.",
+          "With the replacement the right quotient is $2+h$. The height still agrees but the right slope becomes two, producing a corner."
+        ]
+      },
+      {
+        "title": "Find a rate from a hidden reading",
+        "task": "Time t is measured in seconds and a positive reading y satisfies $y^2=e^{2t}+\\sin(3t)$ near zero. Angles are in radians. Find the initial reading and rate. Check by writing the reading as a square root and explain what goes wrong if the positive condition is dropped.",
+        "targets": {
+          "calc-radians": [
+            "school-trig",
+            "school-pythagoras",
+            "calc-squeeze"
+          ],
+          "calc-trig": [
+            "calc-radians",
+            "calc-chain"
+          ],
+          "calc-exponential": [
+            "calc-inverse",
+            "calc-chain",
+            "school-exponential",
+            "school-log"
+          ],
+          "calc-implicit": [
+            "calc-inverse",
+            "calc-quotient",
+            "calc-chain"
+          ]
+        },
+        "checks": [
+          "At zero the right side is one. The positive branch gives $y=1$. Differentiation yields $2y\\,y^{\\prime}=2e^{2t}+3\\cos(3t)$.",
+          "The right derivative expression at zero gives five, so the rate is $5/2$ reading units per second.",
+          "The derivative of the positive square root divides the inner derivative by twice the root, again giving $5/2$. The negative branch starts at $-1$ and has rate $-5/2$."
+        ]
+      },
+      {
+        "title": "Which box actually holds the most?",
+        "task": "Remove a square of side x from every corner of a 12 by 12 sheet and fold up the sides. Include the collapsed endpoints for comparison. Prove which cut gives the greatest volume. Check whether the graph changes concavity within the allowed range. Justify the rise and fall using a theorem about slopes.",
+        "targets": {
+          "calc-mean": [
+            "calc-differentiability",
+            "calc-guarantees",
+            "calc-powers"
+          ],
+          "calc-shape": [
+            "calc-mean"
+          ],
+          "calc-optimize": [
+            "calc-shape"
+          ]
+        },
+        "checks": [
+          "The base side is $12-2x$, so $V=x(12-2x)^2$ with $0\\le x\\le6$. Both endpoints have volume zero.",
+          "$V^{\\prime}=12(x-2)(x-6)$. The polynomial is continuous and differentiable. By the mean value theorem the positive and negative derivative signs give strict increase up to two and strict decrease after it. The maximum is 128 cubic units.",
+          "$V^{\\prime\\prime}=24(x-4)$ changes from negative to positive at four. That change of concavity occurs during the decrease, so it supplies no additional maximum."
+        ]
+      },
+      {
+        "title": "Validate a proposed calibration",
+        "task": "An instrument must solve $x^2=17$ with positive input. Take a Newton step from four. Evaluate the residual exactly. Use a derivative bound to turn it into a bound on the error in the input, explaining why a residual by itself lacks the right units.",
+        "targets": {
+          "calc-approximate": [
+            "calc-mean",
+            "school-roots"
+          ]
+        },
+        "checks": [
+          "Use $f(x)=x^2-17$, with $f(4)=-1$ and $f^{\\prime}(4)=8$. The tangent predicts $4+1/8=33/8$.",
+          "The residual is $(33/8)^2-17=1/64$. The positive root lies between four and the estimate since the square increases there.",
+          "On that interval the derivative is at least eight. The mean value theorem makes the input error at most $1/512$. The derivative converts output differences into input differences through its output-per-input units."
+        ]
+      },
+      {
+        "title": "One route, two distance reports",
+        "task": "A cart has velocity $v(t)=2t-3$ metres per second on $0\\le t\\le4$. Use two equal time intervals and right endpoints for an estimate of displacement. Find the exact displacement, total distance and average velocity. Explain the discrepancies geometrically.",
+        "targets": {
+          "calc-integral": [
+            "calc-continuity",
+            "shape-triangle",
+            "calc-guarantees"
+          ],
+          "calc-distance": [
+            "calc-initial",
+            "calc-shape"
+          ]
+        },
+        "checks": [
+          "The right velocities are one and five, each weighted by two seconds, giving twelve metres. The increasing function makes these upper estimates.",
+          "The zero occurs at $3/2$. The first triangle has area $9/4$, the second $25/4$. The net change is four metres, giving an average velocity of one metre per second.",
+          "Distance adds both magnitudes to give $17/2$ metres. Reversing direction reduced the displacement without removing any travel."
+        ]
+      },
+      {
+        "title": "Compare moving windows two ways",
+        "task": "A running total W begins at $W(0)=4$ and has derivative $2t(1+t^2)^2$. Find W. For positive s define $D(s)=W(2s)-W(s)$. Determine $D(1)$ by substitution and find $D^{\\prime}(1)$ both from endpoint rates and from the explicit formula.",
+        "targets": {
+          "calc-fundamental": [
+            "calc-integral",
+            "calc-differentiability",
+            "calc-powers"
+          ],
+          "calc-moving": [
+            "calc-fundamental",
+            "calc-chain"
+          ],
+          "calc-initial": [
+            "calc-fundamental",
+            "calc-mean"
+          ],
+          "calc-substitute": [
+            "calc-moving",
+            "calc-initial"
+          ]
+        },
+        "checks": [
+          "With $u=1+t^2$, the differential $du=2t\\,dt$ gives $W(t)=4+((1+t^2)^3-1)/3$. This has the stated derivative and initial value.",
+          "The interval from one to two maps to the limits two and five, so $D(1)=(125-8)/3=39$.",
+          "The upper endpoint moves twice as fast. Thus $D^{\\prime}(1)=2W^{\\prime}(2)-W^{\\prime}(1)=200-8=192$. Differentiating $((1+4s^2)^3-(1+s^2)^3)/3$ gives the same result."
+        ]
+      },
+      {
         "title": "Can one misplaced point change an entire graph?",
         "task": "On $[0,3]$ a function follows two straight lines. Its value at $1$ is a real number $k$. $$f(t)=\\begin{cases}2t+1 & t<1\\\\ k & t=1\\\\ 5-2t & t>1\\end{cases}$$ A second graph records the accumulated signed area. $$A(x)=\\int_0^x f(t)\\,dt$$ Decide which features of the graphs depend on $k$. Justify each claim.",
         "targets": {
@@ -1408,6 +1625,10 @@
           "disc-quantifiers": [
             "disc-sets",
             "disc-implication"
+          ],
+          "disc-nested": [
+            "disc-scope",
+            "disc-demorgan"
           ]
         },
         "checks": [
@@ -1444,6 +1665,10 @@
           ],
           "disc-counting": [
             "disc-sets"
+          ],
+          "disc-nested": [
+            "disc-scope",
+            "disc-demorgan"
           ]
         },
         "checks": [
@@ -1452,6 +1677,199 @@
           "Write $1$ for dispatch and $0$ for hold in trial order. The correct policy gives $001$. $A$ gives $101$ because the empty set is a subset of every set. $B$ gives $011$ because one inspected heavy parcel suffices. $C$ gives $000$ because the inspected light parcel prevents equality in the last trial.",
           "$A$ differs from the correct policy only if $H$ is empty. $B$ differs only when some heavy parcels are inspected and others are missed. $C$ differs only when $H$ is nonempty, every heavy parcel is inspected and some light parcel is inspected. These three situations are disjoint. Each needs its own trial to distinguish that fault from the correct policy.",
           "The last two situations each require two distinct parcels. The first requires none, so four parcels suffice and fewer cannot work. If empty batches are forbidden, replace the first trial with one inspected light parcel. Its decisions are unchanged. The new minimum is three trials and five parcels."
+        ]
+      },
+      {
+        "title": "Diagnose two readings of a switch",
+        "task": "A light has three independent inputs. $A$ is a request from the door, $B$ a request from the desk, and $C$ permission to light the room. One technician wires $(A\\lor B)\\land C$. Another wires $A\\lor(B\\land C)$. Count all settings where their results differ. For each design test both directions of the claim that the lamp is lit exactly when permission is present.",
+        "targets": {
+          "disc-statements": [
+            "social-claim",
+            "measure-k-table"
+          ],
+          "disc-grouping": [
+            "disc-statements"
+          ],
+          "disc-rows": [
+            "disc-grouping",
+            "school-powers"
+          ],
+          "disc-implication": [
+            "disc-statements",
+            "disc-rows"
+          ],
+          "disc-iff": [
+            "disc-implication"
+          ]
+        },
+        "checks": [
+          "In the first design the outer operation requires permission. The second admits any door request even without permission. Split the eight rows according to $C$. With permission both designs return $A\\lor B$.",
+          "Without permission the first always returns false and the second returns $A$. They differ when $A$ holds, with either value of $B$. That gives two rows.",
+          "In the first design the light implies permission. In the second the two differing rows defeat that implication. Permission alone fails to imply light in either design because both requests can be absent."
+        ]
+      },
+      {
+        "title": "Check a report against its own rules",
+        "task": "A hall has a volunteer $V$, a technician $T$ and a guide $G$, each either present or absent. A report asserts $V\\lor T$, $V\\to G$ and $\\neg G$. Find every consistent attendance record. A supervisor says the first two statements alone would force $T$. Test that conclusion, then add a single observation making the full report inconsistent. Explain whether an impossible report counts as evidence of actual attendance.",
+        "targets": {
+          "disc-demorgan": [
+            "disc-iff"
+          ],
+          "disc-consistency": [
+            "disc-demorgan"
+          ],
+          "disc-inference": [
+            "disc-consistency"
+          ],
+          "disc-deduction": [
+            "disc-inference"
+          ]
+        },
+        "checks": [
+          "From $V\\to G$ and $\\neg G$, infer $\\neg V$. Then $V\\lor T$ forces $T$. The row with $T$ alone present satisfies every statement, so the three assertions are consistent and specify one record.",
+          "With only the first two premises, let $V$ and $G$ hold and $T$ fail. Both premises hold and the proposed conclusion fails. This one record defeats the inference.",
+          "Add the observation $\\neg T$. Together with $\\neg V$ it gives $\\neg(V\\lor T)$ by the negation law, contradicting the first premise. No row survives. Both a claim and its negation would now pass a search for a violating row, so actual attendance needs independent evidence."
+        ]
+      },
+      {
+        "title": "Build a rule for a rehearsal room",
+        "task": "Use the order $A,B,C$ for three independent switches, writing 1 for on and 0 for off. The lamp must light on exactly 001, 011, 100 and 101. Give a rule by listing its true rows and another by excluding its false rows. Shorten the first rule by joining rows that differ in only one switch. Justify the shorter rule even when $B$ and $C$ are both on.",
+        "targets": {
+          "disc-laws": [
+            "disc-deduction"
+          ],
+          "disc-minterms": [
+            "disc-laws"
+          ],
+          "disc-clauses": [
+            "disc-minterms"
+          ],
+          "disc-simplify": [
+            "disc-clauses"
+          ]
+        },
+        "checks": [
+          "For each true row require every listed switch value. For 001 the term is $\\neg A\\land\\neg B\\land C$. The next term is $\\neg A\\land B\\land C$. The last two are $A\\land\\neg B\\land\\neg C$ and $A\\land\\neg B\\land C$. Join all four by inclusive or.",
+          "To exclude 000, 010, 110 and 111, take the clauses $A\\lor B\\lor C$, $A\\lor\\neg B\\lor C$, $\\neg A\\lor\\neg B\\lor C$ and $\\neg A\\lor\\neg B\\lor\\neg C$. Require all four. Each fails on exactly its corresponding false row.",
+          "In the first two true rows $B$ can be either value, yielding $\\neg A\\land C$. In the last two $C$ can be either value, yielding $A\\land\\neg B$. Their disjunction covers exactly those rows. With $B,C$ both on it reduces to $\\neg A$, so 011 lights and 111 stays dark."
+        ]
+      },
+      {
+        "title": "Compare two descriptions of a kit",
+        "task": "The available tools are $U=\\{a,b,c\\}$. A kit is any subset, including the empty kit. A supplier calls a kit acceptable when it lies inside $\\{a,b\\}$. An inspector calls it acceptable when it has no member in $U\\setminus\\{a,b\\}$. Prove that the two collections of acceptable kits are equal. List the possible ordered pairs of a kit and one tool outside that kit, or count them by cases. Explain why multiplying by three overcounts.",
+        "targets": {
+          "disc-sets": [
+            "disc-statements",
+            "school-inequality"
+          ],
+          "disc-universe": [
+            "disc-sets"
+          ],
+          "disc-subsets": [
+            "disc-universe",
+            "disc-implication",
+            "disc-inference"
+          ],
+          "disc-powerset": [
+            "disc-subsets",
+            "school-powers"
+          ],
+          "disc-product": [
+            "disc-powerset"
+          ]
+        },
+        "checks": [
+          "Each supplier kit uses only $a$ and $b$, so it contains no element of the complement $\\{c\\}$. Conversely any subset of $U$ avoiding $c$ contains only $a,b$. Each description therefore includes the other.",
+          "The four kits form the power set of $\\{a,b\\}$. The empty kit permits three choices of an outside tool. Each one-tool kit permits two. The two-tool kit permits just $c$. This gives eight pairs.",
+          "The full Cartesian product of four kits and three tools includes pairs in which the named tool is already in its kit. Two singleton kits contribute one such pair each, and the two-tool kit contributes two. Removing four from twelve confirms eight."
+        ]
+      },
+      {
+        "title": "Decide whether a spare is genuinely unique",
+        "task": "Three workshops can borrow tools marked 1, 2 and 3. Workshop A accepts 1 and 2, B accepts 2 only, and C accepts 2 and 3. Translate and assess three claims. Every workshop has an acceptable tool. Each workshop has exactly one acceptable tool. There is exactly one tool acceptable to all workshops. Negate the last claim in ordinary language and show how deleting just one acceptance can make the negation true.",
+        "targets": {
+          "disc-quantifiers": [
+            "disc-sets",
+            "disc-implication",
+            "disc-product",
+            "school-equation"
+          ],
+          "disc-scope": [
+            "disc-quantifiers",
+            "disc-grouping"
+          ],
+          "disc-nested": [
+            "disc-scope",
+            "disc-demorgan"
+          ],
+          "disc-unique": [
+            "disc-nested",
+            "disc-iff"
+          ]
+        },
+        "checks": [
+          "Let $R(w,t)$ mean that workshop $w$ accepts tool $t$. The first statement is $\\forall w\\,\\exists t\\,R(w,t)$. Tool 2 works for every workshop, proving the claim.",
+          "The second is $\\forall w\\,\\exists!t\\,R(w,t)$. Workshop A has two distinct choices, so uniqueness fails. The third is $\\exists!t\\,\\forall w\\,R(w,t)$. Tool 2 works and B rules out every other tool.",
+          "The last claim fails if no tool works for all workshops or if at least two do. Deleting the acceptance of 2 by C destroys the only common choice, although each workshop still has some tool."
+        ]
+      },
+      {
+        "title": "Check the parity of a pair of totals",
+        "task": "For arbitrary integers $a,b$, prove that $a+b$ is even exactly when $a-b$ is even. A draft proof tests $a=7$ and $b=3$ and then assigns both odd inputs the same symbol $2r+1$. Identify each gap and provide a proof that also covers zero and negative integers.",
+        "targets": {
+          "disc-proof": [
+            "disc-quantifiers",
+            "disc-inference",
+            "school-distribute",
+            "school-sign-products",
+            "school-binomial"
+          ],
+          "disc-arbitrary": [
+            "disc-proof"
+          ],
+          "disc-parity": [
+            "disc-arbitrary"
+          ],
+          "disc-chains": [
+            "disc-parity"
+          ],
+          "disc-bothways": [
+            "disc-chains",
+            "disc-iff"
+          ]
+        },
+        "checks": [
+          "The numerical test proves one case. Representing both odd numbers with the same $r$ assumes equality. It also leaves all pairs outside that case untouched.",
+          "If $a+b=2k$ with integer $k$, then $a-b=(a+b)-2b=2(k-b)$. Since the difference of integers is an integer, this proves the required even form.",
+          "Conversely if $a-b=2s$, write $a+b=(a-b)+2b=2(s+b)$. Neither direction assumes a sign or size for the inputs. Each uses its own starting assumption, so together they establish equivalence."
+        ]
+      },
+      {
+        "title": "Find an exact limit for a row of lockers",
+        "task": "A row has eleven lockers numbered 1 through 11. No two occupied lockers may be consecutive. A designer argues that five occupied lockers are the maximum by pairing neighbors. Find the exact maximum. Give a proof by contradiction and express its key implication by contraposition. Explain how the answer changes for a row of ten.",
+        "targets": {
+          "disc-contrapose": [
+            "disc-bothways",
+            "disc-implication"
+          ],
+          "disc-cases": [
+            "disc-contrapose",
+            "disc-sets"
+          ],
+          "disc-contradiction": [
+            "disc-cases",
+            "disc-demorgan"
+          ],
+          "disc-bounds": [
+            "disc-contradiction",
+            "school-inequality",
+            "disc-nested"
+          ]
+        },
+        "checks": [
+          "Split the first ten positions into five consecutive pairs and keep position 11 as its own part. A valid selection uses at most one from each pair and at most one from the last part.",
+          "Assume seven or more are occupied without a consecutive pair. The six parts can supply at most six such positions, contradicting the assumption. The contrapositive of the bound says that at least seven occupied positions force two consecutive ones.",
+          "The odd positions 1 through 11 attain six. A row of ten ends after the five pairs. The same bound now gives five and the odd positions 1 through 9 attain it. The original argument had omitted the unpaired final position."
         ]
       },
       {

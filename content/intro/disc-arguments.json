@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "disc-proof",
+    "title": "Proof and counterexample",
+    "objective": "Choose a direct argument or its contrapositive and test a proposed universal claim against an explicit failure.",
+    "prerequisites": [
+      "disc-quantifiers",
+      "school-binomial"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Oscar Levin · Proofs (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_logic-proofs.html"
+    },
+    "definitions": [
+      {
+        "term": "Proof",
+        "meaning": "An argument establishing a claim from assumptions and justified deductions.",
+        "question": "What must a proof of a universal statement establish?",
+        "answer": "The claim holds for every allowed case."
+      },
+      {
+        "term": "Counterexample",
+        "meaning": "An allowed case that makes a universal claim false.",
+        "question": "What must a counterexample to ∀x (P(x) → Q(x)) satisfy?",
+        "answer": "P(x) is true and Q(x) is false."
+      },
+      {
+        "term": "Direct proof",
+        "meaning": "A direct proof of an implication starts with its premise and derives its conclusion.",
+        "question": "In a direct proof of P → Q, what do you assume initially?",
+        "answer": "That P holds."
+      },
+      {
+        "term": "Proof by contraposition",
+        "meaning": "This method establishes an implication by proving its contrapositive.",
+        "question": "Which implication must you prove to establish P → Q by contraposition?",
+        "answer": "¬Q → ¬P."
+      },
+      {
+        "term": "Even integer",
+        "meaning": "An integer of the form 2r for some integer r.",
+        "question": "How do you write an arbitrary even integer using an integer r?",
+        "answer": "2r."
+      },
+      {
+        "term": "Odd integer",
+        "meaning": "An integer of the form 2r + 1 for some integer r.",
+        "question": "How do you write an arbitrary odd integer using an integer r?",
+        "answer": "2r + 1."
+      }
+    ],
+    "introduction": "A program tested a rule on the first thousand positive integers. What would settle the rule for negative integers and every larger input?",
+    "explanation": [
+      "For a universal claim, start with an arbitrary member of the domain. You may use the stated assumptions about it. Choosing a convenient value proves only that case. One counterexample, however, disproves the whole claim.",
+      "An arbitrary integer is any whole number with either sign, including zero, chosen without extra restrictions. Its parity tells whether it is even or odd. A proof must allow every integer specified by its starting conditions.",
+      "Every integer is either even or odd. Group consecutive integers as 2r and 2r + 1, letting r range over all integers. This includes zero and negatives. Products, sums and differences of integers are integers.",
+      "To show directly that two odd numbers have an even sum, write them as 2r + 1 and 2s + 1. Their sum is 2(r + s + 1). The factor in parentheses is an integer. Reusing r for both numbers would quietly assume the numbers were equal.",
+      "For a claim with a difficult premise, try its contrapositive. If the goal is that an integer must be odd, assume it is even and derive the negation of the original premise."
+    ],
+    "example": {
+      "prompt": "Prove that for every integer n, if 5n + 2 is odd then n is odd.",
+      "steps": [
+        "Negate the original conclusion first. It remains to show that under this assumption the original premise is false.",
+        "Only the term 5n changes when we substitute. The constant stays 2.",
+        "The expression is 2(5r + 1). Thus even n forces an even result. By contraposition the original implication follows."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose the contrapositive",
+          "label": "Starting assumption",
+          "result": "n is even",
+          "alternative": "5n + 2 is even"
+        },
+        {
+          "instruction": "Substitute n = 2r with integer r",
+          "label": "Expression for 5n + 2",
+          "result": "10r + 2",
+          "alternative": "10r + 1"
+        },
+        {
+          "instruction": "Exhibit the required integer factor",
+          "label": "Integer doubled to obtain 5n + 2",
+          "result": "5r + 1",
+          "alternative": "5r + 2"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Two integers a and b are even but may differ. Which substitution keeps every allowed pair?",
+        "choices": [
+          "a = 2r, b = 2s with arbitrary integers r,s",
+          "a = 2r, b = 2r with the same r",
+          "a = 2r, b = 2r + 2 with the same r"
+        ],
+        "explanation": "Separate integers allow unrelated even numbers. The other choices force equality or a fixed difference."
+      },
+      {
+        "prompt": "Which integer disproves “If n² is at least 9, then n is at least 3”?",
+        "choices": [
+          "−4",
+          "2",
+          "3"
+        ],
+        "explanation": "For −4 the square is 16 but −4 is smaller than 3. The value 2 misses the premise and 3 satisfies the conclusion."
+      },
+      {
+        "prompt": "To prove that an even n² forces an even integer n, which argument proves the contrapositive?",
+        "choices": [
+          "Square 2r + 1 to obtain 2(2r² + 2r) + 1",
+          "Square 2r to obtain 4r²",
+          "Check that 1, 3 and 5 have odd squares"
+        ],
+        "explanation": "The first argument proves every odd integer has odd square. Squaring 2r proves the converse, and three checks cannot cover the integers."
+      }
+    ],
+    "review": {
+      "prompt": "For odd integers a = 2r + 1 and b = 2s + 1, which expression gives their difference in explicitly even form?",
+      "choices": [
+        "2(r − s)",
+        "2(r − s) + 1",
+        "2(r − s + 1)"
+      ],
+      "explanation": "Subtracting cancels both constant terms. The difference r − s is an integer."
+    },
+    "diagnostic": {
+      "prompt": "A claim about all integers survives every test from −100 to 100. What has been established?",
+      "choices": [
+        "The claim holds on the tested interval",
+        "The claim holds for all integers",
+        "The claim must fail outside that interval"
+      ],
+      "explanation": "The tests decide each checked case. Values outside the interval still need a general argument or further evidence."
+    }
+  },
+  {
+    "id": "disc-arbitrary",
+    "title": "Choose a variable without narrowing the claim",
+    "shortTitle": "Arbitrary inputs",
+    "objective": "Distinguish a general argument from a restricted example and construct a witness that works for an arbitrary input.",
+    "prerequisites": [
+      "disc-proof"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Direct proof · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Direct_proof"
+    },
+    "definitions": [
+      {
+        "term": "Arbitrary choice",
+        "meaning": "An arbitrary choice may be any object allowed by the assumptions. The reasoning must work without extra restrictions on that choice.",
+        "question": "What restrictions may be imposed on an arbitrary choice?",
+        "answer": "Only those justified by the given assumptions."
+      },
+      {
+        "term": "Theorem",
+        "meaning": "A theorem is a statement established by proof. To use one, check that its required conditions hold in the current problem.",
+        "question": "What turns a mathematical claim into a theorem?",
+        "answer": "A proof establishing it under its stated assumptions."
+      }
+    ],
+    "introduction": "A number is written on the back of a card. You can reason from a promise about it without turning the card over. If a step needs to know the actual number, check whether you silently added a condition.",
+    "explanation": [
+      "To establish a statement about every integer, choose an arbitrary integer n. List its known properties. Use those facts to reach the conclusion and explain why the same reasoning covers every permitted n.",
+      "The claim “every integer has a larger even integer” also asks you to provide a witness. Trying $2n$ fails at $n=0$ and at negative inputs. A failed proposed witness need not disprove the existence claim.",
+      "Try $2(n^2+1)$. For $n\\le0$ this is positive and exceeds n. For $n\\ge1$ the product $n(n-1)$ is nonnegative, so $n^2\\ge n$. Thus this even integer exceeds n throughout the domain."
+    ],
+    "example": {
+      "prompt": "For every integer n show that some odd integer exceeds $2n$. Can one fixed odd integer serve all n?",
+      "steps": [
+        "Negative integers and zero are part of the stated domain.",
+        "The candidate has the required odd form. The other expression is even.",
+        "Subtracting the full target leaves one. This proves the claim without any sign assumption.",
+        "At $n=r+1$ the required bound is $2r+2$, already larger than the fixed value. The witness must be allowed to depend on n."
+      ],
+      "trace": [
+        {
+          "instruction": "Start with arbitrary n",
+          "label": "Known restriction",
+          "result": "Integer only",
+          "alternative": "Positive integer"
+        },
+        {
+          "instruction": "Supply an odd number",
+          "label": "Candidate",
+          "result": "$2n+1$",
+          "alternative": "$2n$"
+        },
+        {
+          "instruction": "Compare with the bound",
+          "label": "Excess over $2n$",
+          "result": "1",
+          "alternative": "Depends on n"
+        },
+        {
+          "instruction": "Challenge a proposed fixed odd value $2r+1$",
+          "label": "A defeating n",
+          "result": "$r+1$",
+          "alternative": "r"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A claim concerns every even integer. Which starting expression covers exactly those integers?",
+        "choices": [
+          "$2r$ for arbitrary integer r",
+          "$2r$ for positive integer r",
+          "$4r$ for arbitrary integer r"
+        ],
+        "explanation": "A positive restriction misses zero and negatives. Multiples of four miss values such as two."
+      },
+      {
+        "prompt": "An attempted witness fails for one input. What does this alone disprove?",
+        "choices": [
+          "That the proposed witness works throughout",
+          "That any witness exists for that input",
+          "That the original claim is true"
+        ],
+        "explanation": "A different witness could work. To disprove existence for an input, exclude every possible witness at that input."
+      },
+      {
+        "prompt": "Which step requires an additional assumption when n is an arbitrary integer?",
+        "choices": [
+          "Divide both sides of an equation by n",
+          "Add n to both sides",
+          "Multiply both sides by n"
+        ],
+        "explanation": "Division needs nonzero n. Addition and multiplication preserve an equality even when n is zero."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A proof for all integers begins “Let n be a positive integer.” Which inputs are left untreated?",
+      "choices": [
+        "Zero and all negative integers",
+        "Only negative integers",
+        "Only zero"
+      ],
+      "explanation": "The word positive excludes zero as well as every negative integer."
+    },
+    "review": {
+      "prompt": "For each integer n, choose an integer k with $3k>3n+1$. Which rule works for every n?",
+      "choices": [
+        "$k=n+1$",
+        "$k=2n$",
+        "$k=n$"
+      ],
+      "explanation": "Three times the first candidate exceeds the target by two. At zero the doubled candidate fails and the unchanged candidate always falls short."
+    }
+  },
+  {
+    "id": "disc-parity",
+    "title": "Use parity to control an unknown integer",
+    "shortTitle": "Even and odd",
+    "objective": "Choose independent integer witnesses, expand an expression and justify the final even or odd form.",
+    "prerequisites": [
+      "disc-arbitrary"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Parity (mathematics) · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Parity_(mathematics)"
+    },
+    "definitions": [
+      {
+        "term": "Parity class",
+        "meaning": "A parity class contains the integers of one parity, either all even integers or all odd integers. Consecutive integers are in opposite classes.",
+        "question": "Which integers share a parity class?",
+        "answer": "Integers that are either all even or all odd."
+      },
+      {
+        "term": "Integer multiple",
+        "meaning": "An integer multiple of a number a has the form $ak$ for some integer k. Zero is a multiple of every integer.",
+        "question": "What form certifies an integer multiple of a?",
+        "answer": "$ak$ for an integer $k$."
+      }
+    ],
+    "introduction": "Arrange counters in pairs. Combining two piles with one spare in each makes another pair. Combining one pile with a spare and one without leaves one spare.",
+    "explanation": [
+      "To handle negative values as well, use integer witnesses. An even input is $2r$ and an odd one is $2s+1$. Their sum is $2(r+s)+1$, so it is odd. Using different letters permits independent choices.",
+      "If one factor is $2r$, multiplying it by any integer b gives $2(rb)$, which is even. For two odd factors expand $(2r+1)(2s+1)$. The result is $4rs+2r+2s+1$, one more than twice the integer $2rs+r+s$.",
+      "These alternatives cover all integer pairs. A product can be odd precisely when both inputs are odd. To use this fact on a longer product, combine two factors and repeat."
+    ],
+    "example": {
+      "prompt": "Show that $a^2+ab$ is even whenever a and b are both odd.",
+      "steps": [
+        "Multiplying a by each term gives exactly the target. A square would add more terms.",
+        "For $a=2r+1$ and $b=2s+1$, the sum equals twice $r+s+1$.",
+        "The extra two from the two odd remainders supplies the one inside the factor. The displayed half is an integer.",
+        "The factored expression gives negative three times two. Negative six is still twice an integer."
+      ],
+      "trace": [
+        {
+          "instruction": "Rewrite the expression",
+          "label": "Factored form",
+          "result": "$a(a+b)$",
+          "alternative": "$(a+b)^2$"
+        },
+        {
+          "instruction": "Classify the inner sum",
+          "label": "Parity of $a+b$",
+          "result": "Even",
+          "alternative": "Odd"
+        },
+        {
+          "instruction": "Exhibit a witness after multiplying",
+          "label": "Half the expression",
+          "result": "$a(r+s+1)$",
+          "alternative": "$a(r+s)$"
+        },
+        {
+          "instruction": "Test a sign change with $a=-3,b=5$",
+          "label": "Expression",
+          "result": "$-6$",
+          "alternative": "6"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which form proves that $9n+3$ is even for every odd $n=2r+1$?",
+        "choices": [
+          "$2(9r+6)$",
+          "$2(9r+3)$",
+          "$2(9r+6)+1$"
+        ],
+        "explanation": "Nine times the extra one contributes nine and the constant adds three more. The combined twelve contributes six inside the doubled expression."
+      },
+      {
+        "prompt": "Which property of integers a and b follows if their product is odd?",
+        "choices": [
+          "Both are odd",
+          "Exactly one is odd",
+          "Both are even"
+        ],
+        "explanation": "Even one even factor would supply a factor two to the whole product."
+      },
+      {
+        "prompt": "Two unknown odd integers may be different. Which representation allows every pair?",
+        "choices": [
+          "$2r+1,2s+1$ with independent integers",
+          "$2r+1,2r+1$",
+          "$2r+1,2r+3$"
+        ],
+        "explanation": "Separate witnesses can coincide or differ arbitrarily. Reusing the letter in the proposed alternatives fixes a difference."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "What proves that an integer expression is odd?",
+      "choices": [
+        "Writing it as twice an integer plus one",
+        "Showing it is positive",
+        "Testing it at five odd inputs"
+      ],
+      "explanation": "The required form supplies an integer witness. Sign and a few tests do not establish the parity of every case."
+    },
+    "review": {
+      "prompt": "For arbitrary integers a and b, which expression always has the same parity as a?",
+      "choices": [
+        "$a+2b$",
+        "$a+b$",
+        "$ab$"
+      ],
+      "explanation": "Adding an even integer changes only the paired part. The other two expressions can change parity, for instance with a odd and b even in the product."
+    }
+  },
+  {
+    "id": "disc-chains",
+    "title": "Audit the reasons linking one proof line to the next",
+    "shortTitle": "Chaining facts",
+    "objective": "Combine a result with its hypotheses, check a cancellation step and identify a gap hidden by a correct final conclusion.",
+    "prerequisites": [
+      "disc-parity"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Direct proof · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Direct_proof"
+    },
+    "definitions": [
+      {
+        "term": "Lemma",
+        "meaning": "A lemma is a proved statement used as a step toward another result.",
+        "question": "What is a lemma used for?",
+        "answer": "An established step in a further proof."
+      },
+      {
+        "term": "Hypothesis",
+        "meaning": "A hypothesis states a condition under which a result is guaranteed. Check every hypothesis of a lemma before applying it.",
+        "question": "What must you verify before applying a lemma?",
+        "answer": "Every hypothesis required by that lemma."
+      },
+      {
+        "term": "Circular reasoning",
+        "meaning": "Circular reasoning uses the desired conclusion, directly or indirectly, as support for itself.",
+        "question": "What makes an argument circular?",
+        "answer": "It relies on the conclusion it still has to establish."
+      }
+    ],
+    "introduction": "Cover the last line of a proof. Can each earlier line still be explained using information already available? If an explanation needs the covered line, the direction of support deserves another look.",
+    "explanation": [
+      "Suppose $ab=ac$ for integers. When a is nonzero, divide by a to get $b=c$. When a is zero both products vanish regardless of b and c. Forgetting the nonzero condition turns a correct lemma into an invalid step.",
+      "While planning a proof, you may work backwards to discover a useful starting fact. Then check each line forward. From a target $x=3$ you can guess that $x^2=9$ might help, yet that equality alone also permits $x=-3$.",
+      "Record the reason each time a hypothesis becomes available. If an earlier result needs positivity, the statement that a number is nonzero still permits negative numbers."
+    ],
+    "example": {
+      "prompt": "Assume integers m, x and y satisfy $m>2$ and $(m-2)x=(m-2)y$. Show $x=y$ and test the boundary $m=2$.",
+      "steps": [
+        "Subtracting the same amount preserves strict order.",
+        "The common factor is positive and therefore nonzero. Division recovers equality of the remaining factors.",
+        "At two the factor vanishes. Taking x zero and y one gives equal products without equal inputs."
+      ],
+      "trace": [
+        {
+          "instruction": "Subtract two from the inequality",
+          "label": "Known property",
+          "result": "$m-2>0$",
+          "alternative": "$m-2=0$"
+        },
+        {
+          "instruction": "Apply cancellation",
+          "label": "Conclusion",
+          "result": "$x=y$",
+          "alternative": "Only the products must agree"
+        },
+        {
+          "instruction": "Test the excluded boundary",
+          "label": "Can distinct values work?",
+          "result": "Yes",
+          "alternative": "No"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A lemma requires a positive integer k. Which fact suffices for an integer n to use the lemma with $k=n-3$?",
+        "choices": [
+          "$n\\ge4$",
+          "$n\\ge3$",
+          "$n\\ne3$"
+        ],
+        "explanation": "The first bound guarantees at least one. Equality at three gives zero and merely excluding three still admits smaller inputs."
+      },
+      {
+        "prompt": "To prove $a=b$, a writer starts by assuming $a=b$ and repeats the equality after adding and subtracting one. What is wrong?",
+        "choices": [
+          "The conclusion was assumed",
+          "Addition fails to preserve equality",
+          "Subtraction cannot undo addition"
+        ],
+        "explanation": "Both transformations preserve equality. They only return the unsupported starting claim."
+      },
+      {
+        "prompt": "For integers x and y, which equation guarantees $x=y$?",
+        "choices": [
+          "$7x=7y$",
+          "$0x=0y$",
+          "$x^2=y^2$"
+        ],
+        "explanation": "Seven is nonzero and cancels. Zero loses all information. Opposite integers can have equal squares."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A lemma is proved for odd inputs only. What must be established before applying it to an unknown integer z?",
+      "choices": [
+        "z is odd",
+        "z is nonzero",
+        "z is positive"
+      ],
+      "explanation": "The proof covered odd integers. A positive nonzero value such as two can fall outside that condition."
+    },
+    "review": {
+      "prompt": "A proof starts with $a^2=ab$ for integers. What is the strongest conclusion among these choices?",
+      "choices": [
+        "$a=0$ or $a=b$",
+        "Always $a=b$",
+        "Always $a=0$"
+      ],
+      "explanation": "For nonzero a, cancel a. For zero a the equality holds independently of b. Both possibilities must be retained."
+    }
+  },
+  {
+    "id": "disc-bothways",
+    "title": "Prove an exact characterization",
+    "shortTitle": "Both directions",
+    "objective": "Turn a necessary and sufficient condition into two independent tasks and test each direction separately.",
+    "prerequisites": [
+      "disc-chains"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "If and only if · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/If_and_only_if"
+    },
+    "definitions": [
+      {
+        "term": "Characterization",
+        "meaning": "A characterization gives a condition holding exactly for the objects with a specified property.",
+        "question": "Which two directions must a characterization establish?",
+        "answer": "The property implies the condition and the condition implies the property."
+      },
+      {
+        "term": "Forward direction",
+        "meaning": "For a displayed claim “P if and only if Q”, the forward direction derives Q from P.",
+        "question": "Which fact begins the forward direction of a displayed biconditional from P to Q?",
+        "answer": "P."
+      },
+      {
+        "term": "Reverse direction",
+        "meaning": "The reverse direction derives the left statement of a biconditional from the right one.",
+        "question": "What does the reverse direction of “P if and only if Q” assume?",
+        "answer": "Q."
+      }
+    ],
+    "introduction": "A device claims a green light identifies exactly the safe samples. Ask separately whether every safe sample lights up and whether every lit sample is safe.",
+    "explanation": [
+      "Name the two properties P and Q. Start a fresh line for each implication. When the second direction starts, release the assumption used only to justify the first. Carry over any lemmas already established for all allowed inputs.",
+      "For integers n, even n implies even square by multiplication. To prove the reverse direction, show that odd n gives an odd square. This is the contrapositive of the reverse implication.",
+      "If one direction fails, save the other one if it has a proof. To refute the full characterization, a single counterexample to either direction suffices. Identify which premise it satisfies and which conclusion it defeats."
+    ],
+    "example": {
+      "prompt": "For integer n, is n even exactly when $3n+2$ is even?",
+      "steps": [
+        "Tripling gives six r. Adding two contributes one inside the even form.",
+        "Expansion gives six s plus five. The displayed odd form rules out an even result for odd n.",
+        "All odd inputs have just been excluded. The two directions now give an exact test."
+      ],
+      "trace": [
+        {
+          "instruction": "Begin with even n",
+          "label": "Form of $3n+2$ for $n=2r$",
+          "result": "$2(3r+1)$",
+          "alternative": "$2(3r+2)$"
+        },
+        {
+          "instruction": "Take odd n to test the opposite direction indirectly",
+          "label": "Form for $n=2s+1$",
+          "result": "$2(3s+2)+1$",
+          "alternative": "$2(3s+1)$"
+        },
+        {
+          "instruction": "Relate this to the required reverse implication",
+          "label": "If the result is even",
+          "result": "n must be even",
+          "alternative": "n may be odd"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A writer proves $P\\to Q$ and $\\neg Q\\to\\neg P$. Which part of the biconditional still needs a proof?",
+        "choices": [
+          "$Q\\to P$",
+          "$P\\to Q$",
+          "No part"
+        ],
+        "explanation": "The second proof repeats the first implication in contrapositive form. The converse is still open."
+      },
+      {
+        "prompt": "Which observation refutes the claim that integer n is positive exactly when its square is positive?",
+        "choices": [
+          "$n=-2$",
+          "$n=0$",
+          "$n=3$"
+        ],
+        "explanation": "A negative input has positive square. This breaks the implication from positive square to positive input."
+      },
+      {
+        "prompt": "In proving “A is empty exactly when A has zero elements”, what starts the reverse direction?",
+        "choices": [
+          "A has zero elements",
+          "A is empty",
+          "A has at least one element"
+        ],
+        "explanation": "The displayed right side is the starting assumption for the reverse implication."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "How many distinct implication directions must be justified to prove P if and only if Q?",
+      "choices": [
+        "2",
+        "1",
+        "0"
+      ],
+      "explanation": "Both forward and reverse are required, even when one has already been proved elsewhere."
+    },
+    "review": {
+      "prompt": "An integer n is odd whenever $n+4$ is odd. Which statement supplies the missing direction for exact equivalence?",
+      "choices": [
+        "If n is odd then $n+4$ is odd",
+        "If n is even then $n+4$ is even",
+        "If $n+4$ is odd then n is odd"
+      ],
+      "explanation": "The original starts from the sum. The missing direction starts from n odd. The even-input assertion is the contrapositive of the original."
+    }
+  },
+  {
+    "id": "disc-contrapose",
+    "title": "Choose a clearer starting assumption by contraposition",
+    "shortTitle": "Contraposition",
+    "objective": "Prove an implication by negating the conclusion and tracing its consequences back to the original hypothesis.",
+    "prerequisites": [
+      "disc-bothways"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Contraposition · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Proof_by_contrapositive"
+    },
+    "definitions": [
+      {
+        "term": "Contrapositive proof",
+        "meaning": "A contrapositive proof of $P\\to Q$ assumes $\\neg Q$ and establishes $\\neg P$. It works because both implications have exactly the same failing row.",
+        "question": "What does a contrapositive proof aim to derive after negating the conclusion?",
+        "answer": "The negation of the original premise."
+      }
+    ],
+    "introduction": "A package is too heavy for a shelf. To prove some item exceeds the allowed share, first work out what could happen if every item were within that share.",
+    "explanation": [
+      "Real numbers are the numbers on the number line. They include values such as 4.5 between consecutive integers. A bound obtained by moving to the next integer may fail if fractional values are allowed.",
+      "For “if the sum exceeds twelve, at least one of three values exceeds four”, negate the conclusion carefully. All three are at most four. Their sum is at most twelve, exactly the negation of the premise.",
+      "This explains why a proof of an existence claim need not specify which item is too large. A bound on the total can rule out the absence of all suitable witnesses.",
+      "Pay attention to equality. The negation of “larger than” includes equality. Dropping that case can leave the very boundary that matters unchecked."
+    ],
+    "example": {
+      "prompt": "Two integers x and y have $x+y\\ge17$. Show that at least one is at least nine.",
+      "steps": [
+        "Neither value can reach nine if the existence claim fails.",
+        "An integer strictly below nine is at most eight.",
+        "This gives a total below seventeen. The negated conclusion implies the negated premise, proving the claim.",
+        "The total would meet sixteen with neither input at least nine."
+      ],
+      "trace": [
+        {
+          "instruction": "Deny the conclusion",
+          "label": "Restrictions",
+          "result": "Both below nine",
+          "alternative": "At least one below nine"
+        },
+        {
+          "instruction": "Convert to inclusive integer bounds",
+          "label": "Largest possible value of each",
+          "result": "8",
+          "alternative": "9"
+        },
+        {
+          "instruction": "Add the bounds",
+          "label": "Largest possible total",
+          "result": "16",
+          "alternative": "17"
+        },
+        {
+          "instruction": "Test the boundary pair 8 and 8",
+          "label": "Can the threshold fall to sixteen?",
+          "result": "No",
+          "alternative": "Yes"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which is the contrapositive of “if $x>4$, then $y\\ge2$”?",
+        "choices": [
+          "If $y<2$, then $x\\le4$",
+          "If $y\\ge2$, then $x>4$",
+          "If $x\\le4$, then $y<2$"
+        ],
+        "explanation": "Reverse the order and negate both comparisons. Equality moves to the formerly strict side."
+      },
+      {
+        "prompt": "To prove “if ab is odd then a is odd”, which assumption begins a contrapositive proof over integers?",
+        "choices": [
+          "a is even",
+          "ab is even",
+          "b is odd"
+        ],
+        "explanation": "Negate the conclusion about a first. An even factor then gives an even product."
+      },
+      {
+        "prompt": "What negates “at least one of four values is negative”?",
+        "choices": [
+          "All four are nonnegative",
+          "All four are positive",
+          "One value is nonnegative"
+        ],
+        "explanation": "An input equal to zero also avoids being negative. Denying every possible witness requires all four comparisons."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which pair of statements must always agree in truth value?",
+      "choices": [
+        "An implication and its contrapositive",
+        "An implication and its converse",
+        "A premise and its conclusion"
+      ],
+      "explanation": "The contrapositive rules out exactly the original failing row. The other pairs can differ."
+    },
+    "review": {
+      "prompt": "A claim about three real numbers says a sum of at least 13 forces one value at least 5. Which test exposes the integer-only step in the attempted proof?",
+      "choices": [
+        "All three equal 4.5",
+        "All three equal 4",
+        "One equals 5 and two equal 4"
+      ],
+      "explanation": "Three copies of 4.5 total 13.5 without reaching five individually. A value below five need not be at most four among real numbers."
+    }
+  },
+  {
+    "id": "disc-cases",
+    "title": "Split a proof without losing a possibility",
+    "shortTitle": "Exhaustive cases",
+    "objective": "Create an exhaustive list of cases and check that each case proves the same required conclusion.",
+    "prerequisites": [
+      "disc-contrapose"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Proof by exhaustion · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Proof_by_cases"
+    },
+    "definitions": [
+      {
+        "term": "Proof by cases",
+        "meaning": "A proof by cases splits the permitted inputs into groups and establishes the desired conclusion on every group.",
+        "question": "What must a proof by cases establish within each case?",
+        "answer": "The required conclusion for every input in that case."
+      },
+      {
+        "term": "Exhaustive cases",
+        "meaning": "Cases are exhaustive when every permitted input lies in at least one of them.",
+        "question": "When are cases exhaustive?",
+        "answer": "When they cover all permitted inputs."
+      }
+    ],
+    "introduction": "A floor plan uses several sheets. Overlapping sheets are fine when checking every door. A strip missing from all sheets could hide a door.",
+    "explanation": [
+      "Write the claim first. Then state the split and explain why it covers all inputs. For integers a split into positive and negative misses zero. A split into nonnegative and nonpositive covers everything and checks zero twice.",
+      "In each branch, retain the original hypotheses and add only that branch's condition. Finish the same goal in each branch. If you also count objects, an overlap may require a correction even when it causes no problem for a proof.",
+      "For example every integer square is nonnegative. For a nonnegative input, multiplying it by itself gives a nonnegative result. For a negative input write it as the negative of a positive number. The two negative signs in its square cancel."
+    ],
+    "example": {
+      "prompt": "Show that $n(n+1)$ is even for every integer n. Which case split makes a factor of two visible?",
+      "steps": [
+        "Each integer belongs to one parity class. Splitting strictly by sign would miss zero.",
+        "The first factor already equals twice an integer, so the product is even.",
+        "Adding one gives $2(r+1)$. Again the product has an even factor, finishing the proof.",
+        "Two negative factors give six. The odd branch also applies to negative integers."
+      ],
+      "trace": [
+        {
+          "instruction": "Cover the integer inputs",
+          "label": "Selected cases",
+          "result": "Even n or odd n",
+          "alternative": "Positive n or negative n"
+        },
+        {
+          "instruction": "Take $n=2r$",
+          "label": "Even factor",
+          "result": "n",
+          "alternative": "$n+1$"
+        },
+        {
+          "instruction": "Take $n=2r+1$",
+          "label": "Even factor",
+          "result": "$n+1$",
+          "alternative": "n"
+        },
+        {
+          "instruction": "Check $n=-3$",
+          "label": "Product",
+          "result": "6",
+          "alternative": "$-6$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which pair of cases covers every integer n?",
+        "choices": [
+          "$n\\le3$ or $n\\ge4$",
+          "$n<3$ or $n>3$",
+          "$n\\le2$ or $n\\ge4$"
+        ],
+        "explanation": "No integer lies strictly between three and four. Both other splits miss three."
+      },
+      {
+        "prompt": "Which statement describes an overlap in a valid proof by cases?",
+        "choices": [
+          "An input may be proved twice",
+          "The proof always fails",
+          "An overlapping case may be ignored entirely"
+        ],
+        "explanation": "Repeated coverage does no harm. A whole branch can be discarded only when all its inputs remain covered elsewhere."
+      },
+      {
+        "prompt": "A claim covers pairs of integers x and y. A proof treats $x<y$ and $x>y$. Which case remains?",
+        "choices": [
+          "$x=y$",
+          "Only $x=y=0$",
+          "No case remains"
+        ],
+        "explanation": "Equality includes every identical pair, such as five and five. Strict order covers none of them."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "What must be checked before combining the conclusions of separate cases?",
+      "choices": [
+        "Every allowed input belongs to a proved case",
+        "All cases have equal sizes",
+        "Exactly two cases were used"
+      ],
+      "explanation": "Coverage supplies the link from local arguments to the full claim. No particular number or size of cases is required."
+    },
+    "review": {
+      "prompt": "To prove $x^2\\ge x$ for every integer x, a writer handles $x\\le0$ and $x\\ge1$. Where does this split leave a gap if x can be any real number?",
+      "choices": [
+        "Strictly between zero and one",
+        "At zero alone",
+        "At one alone"
+      ],
+      "explanation": "The endpoints are included. A number such as one half lies in neither case and its square is smaller than itself."
+    }
+  },
+  {
+    "id": "disc-contradiction",
+    "title": "Trace an impossible conclusion back to an extra assumption",
+    "shortTitle": "Contradiction",
+    "objective": "Negate the target precisely, retain the original hypotheses and derive two incompatible facts.",
+    "prerequisites": [
+      "disc-cases"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Reductio ad absurdum · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Proof_by_contradiction"
+    },
+    "definitions": [
+      {
+        "term": "Proof by contradiction",
+        "meaning": "A proof by contradiction temporarily assumes the negation of the target and derives an impossibility from that assumption and the original hypotheses.",
+        "question": "What temporary assumption starts a proof by contradiction?",
+        "answer": "The negation of the claim to be proved."
+      },
+      {
+        "term": "Incompatible facts",
+        "meaning": "Two facts are incompatible when they cannot hold together. A statement and its negation are incompatible.",
+        "question": "When are two facts incompatible?",
+        "answer": "When no permitted situation makes them both true."
+      }
+    ],
+    "introduction": "Suppose a report says a crowded room still has a free seat. If the reported seating arrangement requires one chair to be both vacant and occupied, the report needs a correction.",
+    "explanation": [
+      "State the target separately from the facts already given. Keep all those facts. Add the precise negation of the target for this argument only. Derive consequences until an explicit conflict appears.",
+      "To rule out an object with a stated property, suppose one exists and give it a name. To show that something exists, assume every allowed candidate fails. Those are different starting points.",
+      "Failure to find a construction is no contradiction by itself. Name two conclusions that cannot both hold, or derive a numerical impossibility such as $0=1$. Then state exactly which assumption has been ruled out."
+    ],
+    "example": {
+      "prompt": "Prove that the positive integers have no greatest member.",
+      "steps": [
+        "The weaker suggestion says nothing about whether any member is greatest.",
+        "Adding one keeps the number positive. Subtracting one might give zero.",
+        "Every positive integer would have to be at most m if m were greatest.",
+        "Adding one gives a strictly larger number. The same construction defeats any proposed greatest positive integer."
+      ],
+      "trace": [
+        {
+          "instruction": "Negate the claim",
+          "label": "Temporary assumption",
+          "result": "There is a greatest positive integer m",
+          "alternative": "There is a positive integer"
+        },
+        {
+          "instruction": "Construct another permitted number",
+          "label": "Choice",
+          "result": "$m+1$",
+          "alternative": "$m-1$"
+        },
+        {
+          "instruction": "Apply the alleged greatest property",
+          "label": "Required comparison",
+          "result": "$m+1\\le m$",
+          "alternative": "$m+1>m$"
+        },
+        {
+          "instruction": "Compare with ordinary addition",
+          "label": "Result",
+          "result": "Contradiction",
+          "alternative": "A larger greatest number"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "To prove no integer satisfies a condition C by contradiction, how should the argument start?",
+        "choices": [
+          "Assume an integer satisfies C",
+          "Assume every integer satisfies C",
+          "Assume no integer satisfies C"
+        ],
+        "explanation": "Negating nonexistence requires just one proposed example. Requiring every integer would add an unjustified restriction."
+      },
+      {
+        "prompt": "Which pair gives a contradiction for the same integer x?",
+        "choices": [
+          "$x<4$ and $x\\ge4$",
+          "$x\\le4$ and $x\\ge4$",
+          "$x<4$ and $x>1$"
+        ],
+        "explanation": "The first comparisons conflict. Four satisfies the second pair and two satisfies the third."
+      },
+      {
+        "prompt": "To prove that some book is missing, what is the exact opposite assumption?",
+        "choices": [
+          "Every book is present",
+          "Some book is present",
+          "Every book is missing"
+        ],
+        "explanation": "If even one book is missing, the assumed opposite must fail. Requiring every book present expresses that denial."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A writer tries three examples and finds no solution. What is missing from a contradiction proof of impossibility?",
+      "choices": [
+        "A conflict forced by any proposed solution",
+        "A fourth example",
+        "A guess about the likely answer"
+      ],
+      "explanation": "Selected failures leave unchecked candidates. A conflict applying to an arbitrary proposed solution rules them all out."
+    },
+    "review": {
+      "prompt": "Suppose a positive integer m is claimed to be the smallest positive integer. Why does considering $m-1$ fail to refute the claim?",
+      "choices": [
+        "The new number may be zero",
+        "The new number is always larger",
+        "The new number need not be an integer"
+      ],
+      "explanation": "When m is one the smaller number lies outside the allowed domain. Decreasing a candidate works only when the new object remains permitted."
+    }
+  },
+  {
+    "id": "disc-bounds",
+    "title": "Prove a best possible bound with a construction",
+    "shortTitle": "Exact limits",
+    "objective": "Pair a universal limit with an attainable example and distinguish a merely valid upper bound from an exact maximum.",
+    "prerequisites": [
+      "disc-contradiction",
+      "disc-nested"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Upper and lower bounds · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Upper_and_lower_bounds"
+    },
+    "definitions": [
+      {
+        "term": "Upper bound",
+        "meaning": "An upper bound on a collection of numbers is a number at least as large as each member. It may lie outside the collection.",
+        "question": "How must an upper bound compare with every member of a numerical collection?",
+        "answer": "It must be at least as large as each member."
+      },
+      {
+        "term": "Lower bound",
+        "meaning": "A lower bound is at most every member of the collection.",
+        "question": "How must a lower bound compare with every member?",
+        "answer": "It must be at most each member."
+      },
+      {
+        "term": "Maximum",
+        "meaning": "A maximum of a collection of numbers is an upper bound that belongs to the collection.",
+        "question": "What extra condition makes an upper bound a maximum?",
+        "answer": "The bound itself belongs to the collection."
+      }
+    ],
+    "introduction": "A hall has room for ten tables. A drawing fits eight. The capacity and the drawing give two different kinds of evidence until the same number is supported both ways.",
+    "explanation": [
+      "To show the maximum is k, establish that every valid choice gives at most k. Separately exhibit a legal choice achieving k. A construction alone leaves open a better choice. A bound alone leaves open that every legal choice falls short.",
+      "A minimum is a lower bound that belongs to the collection. For a minimum, reverse the comparisons. Show every permitted choice needs at least k, then find one using exactly k. Check every constraint on the example, especially any condition involving adjacent positions.",
+      "A collection such as the positive numbers strictly below one has upper bound one but no maximum. Given any candidate, the number halfway between that candidate and one is still permitted and is larger."
+    ],
+    "example": {
+      "prompt": "In a row of nine hooks, two hooks next to each other cannot both hold coats. What is the greatest number of coats, assuming one per used hook?",
+      "steps": [
+        "Each adjacent pair contributes at most one occupied hook.",
+        "The final unpaired hook may contribute one more. Omitting it would leave a gap in the argument.",
+        "The five selected hooks are distinct and no two are adjacent. Achieving the upper bound proves maximal size."
+      ],
+      "trace": [
+        {
+          "instruction": "Group hooks into pairs 1–2, 3–4, 5–6 and 7–8",
+          "label": "Coats on those eight hooks",
+          "result": "At most four",
+          "alternative": "At most eight"
+        },
+        {
+          "instruction": "Include hook 9",
+          "label": "Overall bound",
+          "result": "Five",
+          "alternative": "Four"
+        },
+        {
+          "instruction": "Choose hooks 1, 3, 5, 7 and 9",
+          "label": "Is the bound attained?",
+          "result": "Yes",
+          "alternative": "No"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A factory can produce at most twenty items. A tested plan makes seventeen. Which conclusion follows about the largest achievable output?",
+        "choices": [
+          "Between seventeen and twenty inclusive",
+          "Exactly seventeen",
+          "Exactly twenty"
+        ],
+        "explanation": "The plan proves attainability of seventeen and the limit rules out more than twenty. Remaining values need further evidence."
+      },
+      {
+        "prompt": "Which number is an upper bound but not the maximum of $\\{1,4,8\\}$?",
+        "choices": [
+          "9",
+          "8",
+          "4"
+        ],
+        "explanation": "Nine exceeds every listed member but is absent from the collection. Eight belongs and is greatest."
+      },
+      {
+        "prompt": "To establish that the fewest required boxes is six, which pair of facts suffices?",
+        "choices": [
+          "Six boxes work and five or fewer cannot",
+          "Seven work and four cannot",
+          "Six and seven both work"
+        ],
+        "explanation": "A successful six-box choice and exclusion of every smaller count establish both parts of the minimum claim."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A legal design reaches an already proved upper bound. What does this establish?",
+      "choices": [
+        "The maximum",
+        "Only a lower estimate",
+        "The design is unique"
+      ],
+      "explanation": "The bound is both valid and attained. A different design might attain it too."
+    },
+    "review": {
+      "prompt": "An integer t must satisfy $3t<20$. Why is seven an upper bound but not the maximum?",
+      "choices": [
+        "Six is attainable and seven fails the constraint",
+        "Seven is too small to bound t",
+        "There is no maximum"
+      ],
+      "explanation": "Seven times three exceeds twenty. Six works, and every larger integer fails the strict inequality."
+    }
+  }
+]

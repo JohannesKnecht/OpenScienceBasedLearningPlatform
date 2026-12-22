@@ -1,0 +1,805 @@
+[
+  {
+    "id": "calc-limit",
+    "title": "How close is close enough?",
+    "shortTitle": "Limits and error",
+    "objective": "Prove a proposed limit by turning a required output accuracy into a sufficient input distance.",
+    "prerequisites": [
+      "calc-secant"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 2.5 The Precise Definition of a Limit",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/2-5-the-precise-definition-of-a-limit"
+    },
+    "definitions": [
+      {
+        "term": "Absolute value",
+        "meaning": "The absolute value |u| is the distance from u to zero on the number line.",
+        "question": "What expression gives the distance between two real numbers x and a?",
+        "answer": "|x − a|."
+      },
+      {
+        "term": "Limit",
+        "meaning": "The limit of f at a is L if nearby inputs distinct from a force outputs arbitrarily close to L.",
+        "question": "Which input is excluded when testing the limit of f as x approaches a?",
+        "answer": "x = a."
+      },
+      {
+        "term": "Tolerance",
+        "meaning": "An output tolerance ε is a positive bound on the allowed distance from a proposed limit L.",
+        "question": "Which strict inequality expresses output error smaller than a tolerance ε around L?",
+        "answer": "|f(x) − L| < ε."
+      },
+      {
+        "term": "Input radius",
+        "meaning": "The input radius δ sets the distance around a within which the output guarantee must hold.",
+        "question": "In a limit proof, what must be chosen first, the output tolerance or the input radius?",
+        "answer": "The output tolerance."
+      }
+    ],
+    "introduction": "A table of nearby values can suggest an answer. How could you guarantee it even for an accuracy that someone picks after seeing the table?",
+    "explanation": [
+      "A finite number here is an ordinary real value. The magnitude of a real number means its absolute value. A bound is a limit on size. An upper bound is at least as large as every value being considered. A lower bound is at most as large as every such value.",
+      "A theorem is a statement established by proof. Each required condition is called a hypothesis. The conclusion follows when every hypothesis is met. For instance, dividing by a common factor requires that factor to be nonzero.",
+      "Write lim (x → a) f(x) = L to say that f approaches L as x approaches a. We take inputs on both sides unless a direction is specified. We only test allowed inputs. The value at a itself may be missing.",
+      "The precise claim is this. For every ε > 0, choose a δ > 0 so that every x with 0 < |x − a| < δ satisfies |f(x) − L| < ε. The same δ must work for all those x. A finite list of samples cannot check every input.",
+      "Work backwards from the error. For f(x) = 3x near 2, the output error is |3x − 6| = 3|x − 2|. Choosing δ = ε/3 guarantees an error below ε. A smaller positive radius works too.",
+      "Nearby formulas can be simpler than the original. For x ≠ 2, the secant slope (x² − 4)/(x − 2) equals x + 2. Its distance from 4 is |x − 2|, so its limit is 4 even though the original fraction is undefined at 2."
+    ],
+    "example": {
+      "prompt": "Prove that f(x) = 7 − 2x approaches 1 as x approaches 3. Then choose a radius for error below 0.02.",
+      "steps": [
+        "The error is |6 − 2x|. Factoring out −2 gives 2|x − 3| because a distance is nonnegative.",
+        "If 0 < |x − 3| < ε/2, then 2|x − 3| < ε. This handles every allowed nearby input.",
+        "Half of 0.02 is 0.01. Every input strictly within that distance gives the required accuracy."
+      ],
+      "trace": [
+        {
+          "instruction": "Express the error as an input distance",
+          "label": "|f(x) − 1|",
+          "result": "2|x − 3|",
+          "alternative": "2|x + 3|"
+        },
+        {
+          "instruction": "Work backwards from any ε > 0",
+          "label": "A sufficient δ",
+          "result": "ε/2",
+          "alternative": "2ε"
+        },
+        {
+          "instruction": "Use the requested error",
+          "label": "Radius for ε = 0.02",
+          "result": "0.01",
+          "alternative": "0.04"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What is the limit of (x² − 25)/(x − 5) as x approaches 5?",
+        "choices": [
+          "10",
+          "0",
+          "No limit exists."
+        ],
+        "explanation": "For x ≠ 5 the fraction simplifies to x + 5. Its distance from 10 is |x − 5|."
+      },
+      {
+        "prompt": "If |f(x) − 9| = 4|x − 2|, which is the largest listed radius guaranteeing error below 0.12 for all real x strictly inside it?",
+        "choices": [
+          "0.03",
+          "0.12",
+          "0.48"
+        ],
+        "explanation": "Divide 0.12 by four. A larger radius admits x = 2.03, where the error is exactly 0.12."
+      },
+      {
+        "prompt": "A function equals 7 everywhere except at x = 1, where it equals −4. What is its limit at 1?",
+        "choices": [
+          "7",
+          "−4",
+          "3"
+        ],
+        "explanation": "Every nearby input distinct from 1 gives exactly 7. The isolated value at 1 plays no role."
+      }
+    ],
+    "review": {
+      "prompt": "A proposed limit is checked at the nearest 100 inputs in a spreadsheet. What remains to prove?",
+      "choices": [
+        "A guarantee for every sufficiently close input except the centre, at any requested accuracy",
+        "Agreement at the centre only",
+        "Agreement at one additional input"
+      ],
+      "explanation": "A limit controls every sufficiently close allowed input other than the centre, for every positive tolerance. A finite sample leaves gaps."
+    },
+    "diagnostic": {
+      "prompt": "As x approaches −1, which number does 5x + 2 approach?",
+      "choices": [
+        "−3",
+        "7",
+        "−5"
+      ],
+      "explanation": "The distance from −3 is |5x + 5| = 5|x + 1|. It becomes arbitrarily small."
+    }
+  },
+  {
+    "id": "calc-cancel",
+    "title": "Simplify a limit away from its missing input",
+    "shortTitle": "Missing values",
+    "objective": "Choose a factor or a conjugate to evaluate a limit that begins with zero divided by zero.",
+    "prerequisites": [
+      "calc-limit"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Limit of a function · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Limit_of_a_function"
+    },
+    "definitions": [
+      {
+        "term": "Polynomial",
+        "meaning": "A polynomial in x is a finite sum of constant multiples of nonnegative integer powers of x. The constant term can be written separately.",
+        "question": "Which powers of x may occur in a polynomial?",
+        "answer": "Nonnegative integer powers."
+      },
+      {
+        "term": "Indeterminate form",
+        "meaning": "An indeterminate form is a pattern of approaching values that fails to determine a limit by itself. The pattern $0/0$ says both parts approach zero.",
+        "question": "Why is the form $0/0$ indeterminate?",
+        "answer": "The limiting values of the parts alone cannot determine the quotient's limit."
+      },
+      {
+        "term": "Conjugate pair",
+        "meaning": "A conjugate pair here consists of $u+v$ and $u-v$. Their product $u^2-v^2$ can remove a square root from a difference.",
+        "question": "What product does a conjugate pair $u+v$ and $u-v$ give?",
+        "answer": "The difference of squares $u^2-v^2$."
+      }
+    ],
+    "introduction": "Cover the target point with your finger. Two rules agreeing everywhere else nearby give exactly the same approaching values.",
+    "explanation": [
+      "A constant keeps its value and x tends to a as x approaches a. Sums and products of functions with finite limits approach the sums and products of those limits. For a product, split its error as $(u-U)v+U(v-V)$. Near a finite limit V, the size of v stays below $\\lvert V\\rvert+1$, so both terms shrink to zero.",
+      "A nonzero denominator limit keeps the denominator away from zero nearby. Dividing by it then respects limits. With denominator tending to zero, inspect the expression first. As x approaches zero, $x/x$ tends to one and $x^2/x$ tends to zero.",
+      "For $x\\ne3$, divide $x^2-9$ by $x-3$ after factoring. The quotient equals $x+3$, giving limit six. The original quotient still lacks a value at three."
+    ],
+    "example": {
+      "prompt": "Find the limit of $(\\sqrt{x+5}-3)/(x-4)$ as x approaches four.",
+      "steps": [
+        "The square root tends to three, so the numerator tends to zero. This alone gives no answer.",
+        "The square of the root minus nine gives the missing factor. The multiplier is positive near four.",
+        "After cancellation the reciprocal denominator tends to three plus three. Multiplying the proposed limit by six checks the remaining numerator one."
+      ],
+      "trace": [
+        {
+          "instruction": "Test the two parts",
+          "label": "Form",
+          "result": "$0/0$",
+          "alternative": "$3/0$"
+        },
+        {
+          "instruction": "Multiply both parts by the conjugate",
+          "label": "New numerator",
+          "result": "$x-4$",
+          "alternative": "$x+14$"
+        },
+        {
+          "instruction": "Cancel for nearby inputs",
+          "label": "Limit",
+          "result": "$1/6$",
+          "alternative": "0"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $(x^2+bx-6)/(x-2)$ to have a finite limit at two, what must b equal?",
+        "choices": [
+          "1",
+          "$-1$",
+          "2"
+        ],
+        "explanation": "The denominator tends to zero, so a finite quotient requires the numerator to tend to zero. Solve $4+2b-6=0$. With b equal to one, factoring gives $(x-2)(x+3)$ and confirms a finite limit."
+      },
+      {
+        "prompt": "Which factor removes the root from $\\sqrt x-2$ near four by multiplication?",
+        "choices": [
+          "$\\sqrt x+2$",
+          "$\\sqrt x-2$",
+          "$x+4$"
+        ],
+        "explanation": "The conjugate product gives $x-4$. Squaring the difference would leave a root term."
+      },
+      {
+        "prompt": "At zero the two parts of a ratio both tend to zero. What follows?",
+        "choices": [
+          "Further information is needed",
+          "The ratio tends to zero",
+          "The ratio has no limit"
+        ],
+        "explanation": "Ratios $x/x$ and $x^2/x$ already give two different finite outcomes."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "As x approaches two, what is the limit of $(x+7)/(x+1)$?",
+      "choices": [
+        "3",
+        "9",
+        "Undefined"
+      ],
+      "explanation": "The denominator tends to three, so divide the two limiting values nine and three."
+    },
+    "review": {
+      "prompt": "As h approaches zero, what is the limit of $h/(\\sqrt{16+h}-4)$?",
+      "choices": [
+        "8",
+        "$1/8$",
+        "0"
+      ],
+      "explanation": "Multiplying by the conjugate leaves h in the denominator. Cancellation for nonzero h leaves a sum approaching eight."
+    }
+  },
+  {
+    "id": "calc-squeeze",
+    "title": "Determine a limit from two enclosing functions",
+    "shortTitle": "Squeeze theorem",
+    "objective": "Prove a limit without finding a formula for the quantity between two bounds.",
+    "prerequisites": [
+      "calc-cancel"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Squeeze theorem · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Squeeze_theorem"
+    },
+    "definitions": [
+      {
+        "term": "Squeeze theorem",
+        "meaning": "The squeeze theorem says that if $p(x)\\le f(x)\\le q(x)$ for every sufficiently close allowed input other than a, and both bounding functions tend to L at a, then f also tends to L.",
+        "question": "Which limits must agree to apply the squeeze theorem?",
+        "answer": "The limits of both bounding functions must equal the same finite value."
+      }
+    ],
+    "introduction": "Imagine two rails converging toward the same height. A tip free to move between them must approach that height even when it keeps changing direction.",
+    "explanation": [
+      "For any positive tolerance, take a radius for each rail. Use the smaller radius. Both rails then lie inside the required band and everything between them lies there too. This proves the theorem.",
+      "Often only a magnitude bound is supplied. For $\\lvert f(x)-3\\rvert\\le x^2$, subtract and add the bound to get $3-x^2\\le f(x)\\le3+x^2$. Both bounds approach three at zero.",
+      "Checking a few inputs cannot establish the enclosing inequalities. If two proposed bounds approach different numbers, a finer argument is needed even when f itself has a limit."
+    ],
+    "example": {
+      "prompt": "Near two, a reading is $r(x)=x+(x-2)b(x)$ where $\\lvert b(x)\\rvert\\le4$. Does r have a limit at two?",
+      "steps": [
+        "Subtracting two from the first x leaves its own error contribution.",
+        "The factor $1+b(x)$ lies between negative three and five. Both signs of the input difference are allowed.",
+        "The distance lies between zero and a bound tending to zero. The choice $b=4$ attains the upper error bound and confirms the factor five."
+      ],
+      "trace": [
+        {
+          "instruction": "Subtract the proposed height",
+          "label": "Error expression",
+          "result": "$(x-2)(1+b(x))$",
+          "alternative": "$(x-2)b(x)$"
+        },
+        {
+          "instruction": "Bound its magnitude",
+          "label": "Upper bound",
+          "result": "$5\\lvert x-2\\rvert$",
+          "alternative": "$4\\lvert x-2\\rvert$"
+        },
+        {
+          "instruction": "Squeeze the error",
+          "label": "Reading limit",
+          "result": "2",
+          "alternative": "5"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For nearby nonzero x, $-x^2\\le f(x)\\le3x^2$. What is the limit at zero?",
+        "choices": [
+          "0",
+          "3",
+          "Undetermined"
+        ],
+        "explanation": "The two bounding values approach zero together."
+      },
+      {
+        "prompt": "A function lies between one and two near zero. Which conclusion is justified by those bounds alone?",
+        "choices": [
+          "Its limit is undetermined",
+          "Its limit equals one",
+          "Its limit equals two"
+        ],
+        "explanation": "Either constant function satisfies the bounds, giving different limits."
+      },
+      {
+        "prompt": "If $\\lvert u(x)\\rvert\\le7$, what is the limit of $x^2u(x)$ at zero?",
+        "choices": [
+          "0",
+          "7",
+          "It requires the limit of u"
+        ],
+        "explanation": "The magnitude cannot exceed $7x^2$, which tends to zero."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A proposed lower bound for f fails at inputs arbitrarily close to a on the left. What needs repair in a two-sided squeeze proof?",
+      "choices": [
+        "The enclosing inequality",
+        "The value at a",
+        "The notation for f"
+      ],
+      "explanation": "A valid bound must hold throughout some nearby range on both sides, apart from a itself."
+    },
+    "review": {
+      "prompt": "If $\\lvert f(x)-2x\\rvert\\le(x-3)^2$ near three, what is the limit of f there?",
+      "choices": [
+        "6",
+        "0",
+        "3"
+      ],
+      "explanation": "Use the bounds $2x\\pm(x-3)^2$. The shrinking error leaves the moving centre, whose limit is six."
+    }
+  },
+  {
+    "id": "calc-control",
+    "title": "Keep both factors under control in a limit proof",
+    "shortTitle": "Choosing a radius",
+    "objective": "Choose a radius for an arbitrary tolerance and check the whole implication in the forward direction.",
+    "prerequisites": [
+      "calc-squeeze"
+    ],
+    "estimatedMinutes": 16,
+    "source": {
+      "label": "Limit of a function · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/(%CE%B5,_%CE%B4)-definition_of_limit"
+    },
+    "definitions": [
+      {
+        "term": "Local bound",
+        "meaning": "A local bound on the magnitude of a factor caps its absolute value by a fixed number for all inputs sufficiently close to the target.",
+        "question": "What makes a bound local in a limit proof?",
+        "answer": "It only has to hold throughout a chosen nearby range of inputs."
+      },
+      {
+        "term": "Minimum of two numbers",
+        "meaning": "The minimum $\\min(a,b)$ is the smaller value, or their common value if equal. Staying below this number enforces both restrictions.",
+        "question": "Which value is $\\min(a,b)$?",
+        "answer": "The smaller value, with equal inputs giving their common value."
+      }
+    ],
+    "introduction": "A narrow doorway and a low ceiling must both be cleared. Use whichever size restriction is tighter for the requested accuracy.",
+    "explanation": [
+      "To prove a limit, receive any positive output tolerance $\\varepsilon$. Select a positive radius $\\delta$ before seeing the test input. Then show every allowed input at distance strictly between zero and the radius meets the tolerance.",
+      "For a product error $\\lvert x-a\\rvert\\lvert b(x)\\rvert$, first work inside a convenient radius r. If $\\lvert b(x)\\rvert\\le M$ there with $M>0$, then $\\delta=\\min(r,\\varepsilon/M)$ works.",
+      "An expression containing the tested x in the proposed radius reverses the order of the choices. A valid radius may be smaller than necessary. Recheck the proof even for a very large tolerance."
+    ],
+    "example": {
+      "prompt": "Prove that $x^2$ tends to nine as x approaches three. Supply a radius for tolerance $0.14$.",
+      "steps": [
+        "Both sides must remain available.",
+        "The other factor is $x+3$, which can exceed six but stays below seven.",
+        "Use the smaller of one and $0.14/7$. Forward checking gives an error strictly below seven times 0.02."
+      ],
+      "trace": [
+        {
+          "instruction": "Restrict the input distance to less than one",
+          "label": "Range of x",
+          "result": "$2<x<4$",
+          "alternative": "$3<x<4$"
+        },
+        {
+          "instruction": "Factor the output error",
+          "label": "Bound",
+          "result": "$7\\lvert x-3\\rvert$",
+          "alternative": "$6\\lvert x-3\\rvert$"
+        },
+        {
+          "instruction": "Enforce both restrictions",
+          "label": "Radius",
+          "result": "0.02",
+          "alternative": "0.14"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For a positive tolerance e, which radius guarantees both $\\delta\\le2$ and $\\delta\\le e/9$?",
+        "choices": [
+          "$\\min(2,e/9)$",
+          "$2+e/9$",
+          "$\\min(2,9e)$"
+        ],
+        "explanation": "Taking the smaller value enforces both limits. Multiplying e by nine can exceed the required ratio."
+      },
+      {
+        "prompt": "To prove $x^2$ tends to four at two, which bound on $\\lvert x+2\\rvert$ holds whenever $\\lvert x-2\\rvert<1$?",
+        "choices": [
+          "5",
+          "4",
+          "3"
+        ],
+        "explanation": "The input lies between one and three. Adding two puts the factor between three and five."
+      },
+      {
+        "prompt": "A candidate radius uses the distance of the particular test input from a. Why is this a gap?",
+        "choices": [
+          "The radius must work for all nearby inputs at once",
+          "A radius must equal one",
+          "The tolerance must be an integer"
+        ],
+        "explanation": "The input is tested only after a radius has been selected for the supplied tolerance."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "The error is at most four times the input distance throughout radius one. Which proposed radius guarantees error below 0.1?",
+      "choices": [
+        "0.025",
+        "0.1",
+        "0.4"
+      ],
+      "explanation": "Distances strictly below 0.025 give error strictly below 0.1. The other radii allow larger errors under this bound."
+    },
+    "review": {
+      "prompt": "An error is bounded by $3\\lvert x-5\\rvert$ only inside radius $1/4$. For tolerance two, which radius is justified?",
+      "choices": [
+        "$1/4$",
+        "$2/3$",
+        "2"
+      ],
+      "explanation": "The error test alone would allow two thirds, beyond the region where the bound was established."
+    }
+  },
+  {
+    "id": "calc-infinity",
+    "title": "Distinguish a nearby blowup from a distant trend",
+    "shortTitle": "Infinite behavior",
+    "objective": "Use factor signs and dominant powers to distinguish vertical and horizontal asymptotes.",
+    "prerequisites": [
+      "calc-cancel"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Limit of a function · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Limit_of_a_function"
+    },
+    "definitions": [
+      {
+        "term": "Infinite limit",
+        "meaning": "A limit of $+\\infty$ means the output eventually exceeds every chosen positive height in the stated approach. For $-\\infty$ it eventually lies below every chosen negative height.",
+        "question": "What does a limit of positive infinity require?",
+        "answer": "Outputs eventually exceed any specified positive height in the stated approach."
+      },
+      {
+        "term": "Vertical asymptote",
+        "meaning": "A vertical asymptote is a line $x=a$ where the function has an infinite limit from at least one side.",
+        "question": "What behavior establishes a vertical asymptote at a?",
+        "answer": "An infinite limit as the input approaches a from at least one side."
+      },
+      {
+        "term": "Horizontal asymptote",
+        "meaning": "A horizontal asymptote $y=L$ means the function tends to the finite height L as inputs grow arbitrarily positive or arbitrarily negative.",
+        "question": "Which input behavior is tested for a horizontal asymptote?",
+        "answer": "Inputs growing arbitrarily positive or arbitrarily negative."
+      }
+    ],
+    "introduction": "Zoom in near a missing input, then step back to inspect very large inputs. These two views answer different questions.",
+    "explanation": [
+      "The notation $x\\to a^-$ uses smaller inputs and $x\\to a^+$ larger ones. For $1/(x-a)$ the two sides approach negative and positive infinity respectively. On the right, a height M is exceeded whenever $0<x-a<1/M$.",
+      "A zero denominator only suggests where to investigate. Cancel common factors away from the missing point first. Then check each side of the remaining denominator together with the numerator sign.",
+      "Far away, $1/x$ tends to zero since $x>1/\\varepsilon$ gives $0<1/x<\\varepsilon$. Divide numerator and denominator by the highest denominator power to expose the terms that survive. A horizontal asymptote can be crossed at finite inputs."
+    ],
+    "example": {
+      "prompt": "For $f(x)=(3x-8)/(x-2)$, find both approaches to two and the limit as x grows without bound.",
+      "steps": [
+        "Multiplying three by the denominator gives $3x-6$. The remainder is negative two.",
+        "A small negative denominator gives a large positive fraction after the negative sign. A small positive denominator reverses it.",
+        "The fraction tends to zero. Dividing both parts of the original rule by x also gives a limiting ratio of three to one."
+      ],
+      "trace": [
+        {
+          "instruction": "Isolate the singular term",
+          "label": "Equivalent rule",
+          "result": "$3-2/(x-2)$",
+          "alternative": "$3+2/(x-2)$"
+        },
+        {
+          "instruction": "Compare the signs",
+          "label": "Left then right",
+          "result": "$+\\infty,-\\infty$",
+          "alternative": "$-\\infty,+\\infty$"
+        },
+        {
+          "instruction": "Let x grow",
+          "label": "Limiting height",
+          "result": "3",
+          "alternative": "2"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $1/(x+1)^2$, what happens as x approaches negative one from the left?",
+        "choices": [
+          "Tends to positive infinity",
+          "Tends to negative infinity",
+          "Tends to zero"
+        ],
+        "explanation": "The square stays positive and shrinks toward zero from either side."
+      },
+      {
+        "prompt": "For $(x^2-1)/(x-1)$, what occurs at one?",
+        "choices": [
+          "A missing value with finite limit",
+          "A vertical asymptote",
+          "An infinite limit from the right"
+        ],
+        "explanation": "Cancel the common factor for nearby x. The remaining rule tends to two."
+      },
+      {
+        "prompt": "As x tends to positive infinity, what does $(5x^2+2)/(2x^2-1)$ approach?",
+        "choices": [
+          "$5/2$",
+          "$2/5$",
+          "Zero"
+        ],
+        "explanation": "Dividing both parts by the square leaves five over two as the smaller terms vanish."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which limit establishes the horizontal asymptote $y=7$?",
+      "choices": [
+        "$f(x)\\to7$ as $x\\to+\\infty$",
+        "$f(x)\\to+\\infty$ as $x\\to7$",
+        "$f(7)=0$"
+      ],
+      "explanation": "Faraway inputs must approach height seven. The second statement concerns a vertical line."
+    },
+    "review": {
+      "prompt": "For $f(x)=(x-4)/(x^2-16)$, where is the only vertical asymptote?",
+      "choices": [
+        "$x=-4$",
+        "$x=4$",
+        "$x=0$"
+      ],
+      "explanation": "Away from the excluded inputs the function equals $1/(x+4)$. Only the negative root causes an infinite limit."
+    }
+  },
+  {
+    "id": "calc-continuity",
+    "title": "Joining the two sides",
+    "shortTitle": "Continuity",
+    "objective": "Test a join using both approaching values and the actual height, then determine whether a single edit can repair it.",
+    "prerequisites": [
+      "calc-cancel"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 2.4 Continuity",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/2-4-continuity"
+    },
+    "definitions": [
+      {
+        "term": "One-sided limit",
+        "meaning": "A one-sided limit restricts the nearby inputs to just one side of the point.",
+        "question": "Which inputs are used for the left-hand limit at a?",
+        "answer": "Inputs x < a approaching a."
+      },
+      {
+        "term": "Continuity",
+        "meaning": "A function is continuous at an interior point a when its limit there exists and equals f(a).",
+        "question": "If the two-sided limit at a equals L, what value makes f continuous there?",
+        "answer": "f(a) = L."
+      },
+      {
+        "term": "Removable discontinuity",
+        "meaning": "A removable discontinuity occurs when a finite limit exists but the function value is missing or different.",
+        "question": "What type of discontinuity can be fixed by changing only the value at the point?",
+        "answer": "A removable discontinuity."
+      }
+    ],
+    "introduction": "Two pieces of a graph may aim at the same spot even if the point actually drawn there is somewhere else.",
+    "explanation": [
+      "For a left-hand limit use x < a, written x → a⁻. For a right-hand limit use x > a, written x → a⁺. A finite two-sided limit exists exactly when both sides approach the same finite value. Given an accuracy, the smaller of the two radii then works on both sides.",
+      "For a polynomial such as x² + 3x, substitution gives the approaching value. This follows because nearby sums and products approach the sums and products of their limits. A ratio works the same way when its denominator approaches a nonzero number.",
+      "At a join, first use the formula on each open side separately. Then read f(a) from the rule that includes equality. If the two approaching heights disagree, no choice of that single height can remove the jump."
+    ],
+    "example": {
+      "prompt": "A function equals 2x + 1 for x < 2, equals 7 − x for x > 2 and has f(2) = 9. Can one edit make it continuous?",
+      "steps": [
+        "The left formula approaches 2 × 2 + 1 = 5. The isolated value at 2 has not entered the calculation.",
+        "The right formula approaches 7 − 2 = 5. Both sides therefore give the same limit.",
+        "The marked height 9 differs from the limit. Moving only that point to height 5 repairs the graph."
+      ],
+      "trace": [
+        {
+          "instruction": "Approach from the left",
+          "label": "Left-hand limit",
+          "result": "5",
+          "alternative": "9"
+        },
+        {
+          "instruction": "Approach from the right",
+          "label": "Right-hand limit",
+          "result": "5",
+          "alternative": "−1"
+        },
+        {
+          "instruction": "Compare the point with the limit",
+          "label": "Required edit",
+          "result": "Set f(2) = 5",
+          "alternative": "Keep f(2) = 9"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For x < 0 take f(x) = x + 1. For x ≥ 0 take f(x) = 2 − x. What is the left-hand limit at 0?",
+        "choices": [
+          "1",
+          "2",
+          "0"
+        ],
+        "explanation": "Only negative inputs enter the left-hand limit, so use x + 1 near zero."
+      },
+      {
+        "prompt": "A graph approaches −2 from the left and 3 from the right at x = 1. Which value at 1 gives continuity?",
+        "choices": [
+          "No such value",
+          "−2",
+          "3"
+        ],
+        "explanation": "The two sides have different limits. Moving a single point cannot change either side."
+      },
+      {
+        "prompt": "The formula (x² − 1)/(x + 1) is missing a value at −1. Which height removes the gap?",
+        "choices": [
+          "−2",
+          "0",
+          "2"
+        ],
+        "explanation": "Away from −1 the expression is x − 1. Both sides approach −2, the required height."
+      }
+    ],
+    "review": {
+      "prompt": "For x ≤ 3 set f(x) = 4. For x > 3 set f(x) = mx − 2. Find m for continuity at 3.",
+      "choices": [
+        "2",
+        "4",
+        "6"
+      ],
+      "explanation": "The right-hand limit 3m − 2 must match 4. Solve 3m = 6."
+    },
+    "diagnostic": {
+      "prompt": "Both sides of a graph approach 8 at x = 2, but f(2) is undefined. Which description fits?",
+      "choices": [
+        "A removable discontinuity",
+        "A jump between the two sides",
+        "Continuity at 2"
+      ],
+      "explanation": "The finite limit exists. Assigning f(2) = 8 would make the function continuous there."
+    }
+  },
+  {
+    "id": "calc-guarantees",
+    "title": "Check the conditions for crossings and extreme values",
+    "shortTitle": "Interval guarantees",
+    "objective": "Identify when continuity guarantees a level crossing and when largest and smallest values must be attained.",
+    "prerequisites": [
+      "calc-continuity"
+    ],
+    "estimatedMinutes": 16,
+    "source": {
+      "label": "Intermediate value theorem · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Intermediate_value_theorem"
+    },
+    "definitions": [
+      {
+        "term": "Closed interval",
+        "meaning": "A closed interval $[a,b]$ here includes both finite endpoints and every number between. An open interval $(a,b)$ excludes the endpoints.",
+        "question": "Which endpoints belong to the closed interval $[a,b]$?",
+        "answer": "Both a and b."
+      },
+      {
+        "term": "Intermediate value theorem",
+        "meaning": "The intermediate value theorem guarantees that a function continuous on $[a,b]$ takes every value between its endpoint values.",
+        "question": "Which heights are guaranteed by the intermediate value theorem on a continuous interval?",
+        "answer": "Every height between the two endpoint values."
+      },
+      {
+        "term": "Absolute extremum",
+        "meaning": "An absolute extremum is a largest or smallest attained function value over the entire specified domain. The largest is the absolute maximum and the smallest the absolute minimum.",
+        "question": "What makes an extremum absolute on a specified domain?",
+        "answer": "It is a largest or smallest attained value over that whole domain."
+      },
+      {
+        "term": "Extreme value theorem",
+        "meaning": "The extreme value theorem guarantees that a continuous real function on a closed bounded interval attains both an absolute maximum and an absolute minimum.",
+        "question": "What hypotheses guarantee both extrema by the extreme value theorem?",
+        "answer": "Continuity on a nonempty closed bounded interval."
+      }
+    ],
+    "introduction": "Moving continuously from below a shelf to above it requires passing the shelf height. Returning to the original height can hide several crossings.",
+    "explanation": [
+      "A theorem states a proved conclusion under certain required conditions, called its hypotheses. Extrema is the plural of extremum. To attain a value means to produce it at some allowed input. The midpoint between a and b is $(a+b)/2$.",
+      "Continuity on a closed interval means interior continuity together with agreement at each endpoint from inside. A bounded interval fits between two finite numbers. A zero is an input giving output zero.",
+      "Opposite endpoint signs guarantee at least one interior zero of a continuous function. Repeating the test on smaller intervals can narrow its position. Neither the number of zeros nor the location of extrema follows from the theorems alone.",
+      "Keep each hypothesis. A jump from negative one to positive one can skip zero. On $0<x<1$ the rule $f(x)=x$ approaches both endpoint heights without attaining either. A candidate for a largest value must actually occur."
+    ],
+    "example": {
+      "prompt": "Show that $p(x)=x^3-x-1$ has a zero between one and two. Narrow its location and state what is guaranteed about extreme values on $[1,2]$.",
+      "steps": [
+        "The values are negative one and five. A sum of powers is continuous by the limit laws.",
+        "At 1.5 the output is 0.875. The first interval still has opposite endpoint signs.",
+        "Continuity holds on a closed bounded interval. These conditions give both extrema even without locating either."
+      ],
+      "trace": [
+        {
+          "instruction": "Evaluate the endpoints",
+          "label": "Signs",
+          "result": "Negative then positive",
+          "alternative": "Both positive"
+        },
+        {
+          "instruction": "Test the midpoint",
+          "label": "Smaller interval with a zero",
+          "result": "$[1,1.5]$",
+          "alternative": "$[1.5,2]$"
+        },
+        {
+          "instruction": "Check the original interval",
+          "label": "Guaranteed extrema",
+          "result": "Both attained",
+          "alternative": "Only the larger one"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A continuous function on $[1,4]$ has endpoint values two and eight. What must occur?",
+        "choices": [
+          "A value of five",
+          "Exactly one value of five",
+          "A value of zero"
+        ],
+        "explanation": "Five lies strictly between the endpoints. The graph may cross that height repeatedly."
+      },
+      {
+        "prompt": "A function rises from negative to positive by a jump. Which condition needs checking before invoking the crossing theorem?",
+        "choices": [
+          "Continuity throughout the interval",
+          "Equal endpoint values",
+          "Positive inputs only"
+        ],
+        "explanation": "An interior jump can skip the required height entirely."
+      },
+      {
+        "prompt": "Which extrema does $f(x)=x$ attain on $0<x\\le2$?",
+        "choices": [
+          "Maximum only",
+          "Both",
+          "Minimum only"
+        ],
+        "explanation": "Two is attained. Every allowed input has a smaller positive half in the domain."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "What must an absolute minimum be?",
+      "choices": [
+        "A value taken by the function",
+        "Any number below every output",
+        "The smallest input"
+      ],
+      "explanation": "A lower estimate that never occurs cannot be an attained extreme value."
+    },
+    "review": {
+      "prompt": "The rule $f(x)=x^2-1$ on $[-2,2]$ has equal positive endpoint values. How can the crossing theorem establish two distinct zeros?",
+      "choices": [
+        "Split at zero and use each half",
+        "Use the full interval once",
+        "Equal endpoints force two zeros"
+      ],
+      "explanation": "The middle value is negative. Each half has a zero in its interior, and those interiors do not overlap."
+    }
+  }
+]

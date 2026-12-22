@@ -1,27 +1,35 @@
 # Teaching coverage
 
+**379 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,992 additional lessons in total. 431 courses have fewer than 10 lessons with all four teaching components.
+
+The minimum sets a first milestone. A broad course needs its own independent list of learning goals and unfamiliar problems.
+
 A structural inventory and review suggestions. A clean row does not establish accuracy, sufficient scope or student mastery.
+
+| Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Courses | 379 | 56 | 17 | 6 | 0 | 0 | 0 |
 
 A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning.
 
-| Area | Courses | Lessons | Median | Range | With all four components |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| bio | 31 | 221 | 4 | 4–84 | 99 |
-| chem | 31 | 140 | 4 | 4–20 | 8 |
-| civil | 31 | 142 | 4 | 4–22 | 15 |
-| cs | 40 | 577 | 10 | 7–89 | 123 |
-| data | 27 | 184 | 6 | 6–28 | 21 |
-| economics | 32 | 169 | 5 | 4–23 | 15 |
-| ee | 31 | 229 | 5 | 4–72 | 92 |
-| materials | 31 | 148 | 4 | 4–22 | 10 |
-| math | 33 | 276 | 6 | 6–40 | 59 |
-| me | 31 | 170 | 4 | 4–32 | 43 |
-| med | 37 | 235 | 4 | 4–75 | 90 |
-| physics | 31 | 219 | 5 | 4–62 | 81 |
-| psychology | 32 | 169 | 5 | 4–25 | 18 |
-| school | 13 | 179 | 14 | 12–16 | 12 |
-| shared courses | 27 | 433 | 7 | 6–59 | 192 |
-| All | 458 | 3491 | 4.5 | 4–89 | 878 |
+| Area | Courses | Under 10 | Lessons needed to reach 10 | Lessons | Median | Range | With all four components |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bio | 31 | 29 | 173 | 221 | 4 | 4–84 | 99 |
+| chem | 31 | 27 | 162 | 163 | 4 | 4–20 | 35 |
+| civil | 31 | 29 | 174 | 148 | 4 | 4–22 | 21 |
+| cs | 40 | 17 | 45 | 577 | 10 | 7–89 | 123 |
+| data | 27 | 26 | 104 | 184 | 6 | 6–28 | 21 |
+| economics | 32 | 31 | 164 | 169 | 5 | 4–23 | 15 |
+| ee | 31 | 29 | 157 | 229 | 5 | 4–72 | 92 |
+| materials | 31 | 29 | 174 | 148 | 4 | 4–22 | 10 |
+| math | 33 | 30 | 117 | 276 | 6 | 6–40 | 59 |
+| me | 31 | 27 | 162 | 182 | 4 | 4–32 | 55 |
+| med | 37 | 32 | 192 | 253 | 4 | 4–75 | 108 |
+| physics | 31 | 29 | 157 | 219 | 5 | 4–62 | 81 |
+| psychology | 32 | 31 | 166 | 169 | 5 | 4–25 | 18 |
+| school | 13 | 0 | 0 | 179 | 14 | 12–16 | 12 |
+| shared courses | 27 | 13 | 45 | 482 | 14 | 6–59 | 247 |
+| All | 458 | 379 | 1992 | 3599 | 5 | 4–89 | 996 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -53,21 +61,21 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Systematic Conservation Planning | 4 | 0 | 0 | 0 | 13 | 0 | 0 | 0 |
 | Dynamic Models of Ecosystem Stocks | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Causal Ecology and Restoration Evaluation | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
-| Vegetation Sampling and Biological Statistics | 84 | 84 | 84 | 84 | 538 | 0 | 1 | 2 |
+| Vegetation Sampling and Biological Statistics | 84 | 84 | 84 | 84 | 538 | 0 | 0 | 2 |
 | Meta-Analysis and Heterogeneity in Ecology | 4 | 0 | 0 | 0 | 13 | 0 | 0 | 0 |
 | Ecosystem Science Thesis and Research Defence | 4 | 0 | 0 | 0 | 13 | 0 | 0 | 1 |
 | Genetics, Inheritance and Systematics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Plant Diversity, Reproduction and Floristics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Quantitative Analysis and Instrument Calibration | 4 | 4 | 4 | 4 | 12 | 1 | 0 | 22 |
+| Quantitative Analysis and Instrument Calibration | 10 | 10 | 10 | 10 | 25 | 1 | 0 | 22 |
 | Atomic Structure, Periodicity and Chemical Bonding | 20 | 20 | 20 | 0 | 44 | 0 | 0 | 3 |
 | Computational Chemistry and Numerical Error | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Conjugation, Aromaticity and Organic Functional Groups | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Solid State Thermodynamics and Defect Transport | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Electrochemistry and Chemical Energy Conversion | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Molecular Electronic Structure Theory | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
-| Chemical Thermodynamics and Phase Changes | 4 | 0 | 0 | 4 | 12 | 0 | 0 | 0 |
+| Chemical Thermodynamics and Phase Changes | 15 | 15 | 15 | 15 | 108 | 0 | 0 | 0 |
 | Chemical Equilibrium and Aqueous Speciation | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
-| Physical Chemistry of Gases and Condensed Phases | 4 | 4 | 4 | 4 | 12 | 0 | 0 | 7 |
+| Physical Chemistry of Gases and Condensed Phases | 10 | 10 | 10 | 10 | 25 | 0 | 0 | 7 |
 | Statistical Inference for Chemical Measurements | 4 | 0 | 0 | 0 | 16 | 0 | 0 | 1 |
 | Coordination Chemistry and Transition Metals | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Instrumental Analysis and Molecular Identification | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
@@ -101,7 +109,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Mechanics of Structural Members | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Fluid Mechanics and Water Distribution | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Structural Condition Assessment and Inspection Decisions | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
-| Structural Loads and Equilibrium | 4 | 4 | 4 | 4 | 12 | 2 | 0 | 16 |
+| Structural Loads and Equilibrium | 10 | 10 | 10 | 10 | 26 | 1 | 0 | 16 |
 | Structural Analysis of Beams and Trusses | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Indeterminate Structures and Frame Analysis | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Reinforced Concrete Mechanics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
@@ -149,7 +157,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Parallel Algorithm Design and Performance | 7 | 0 | 0 | 0 | 18 | 2 | 0 | 1 |
 | Instruction Pipelines, Hazards and Performance | 20 | 0 | 20 | 0 | 44 | 1 | 0 | 2 |
 | Probability and Statistical Reasoning for Computing | 10 | 10 | 10 | 4 | 24 | 0 | 0 | 3 |
-| Logic in Computer Science | 8 | 8 | 8 | 8 | 20 | 2 | 0 | 25 |
+| Logic in Computer Science | 8 | 8 | 8 | 8 | 20 | 1 | 0 | 25 |
 | Computer Science Research Project and Experimental Methods | 10 | 0 | 0 | 0 | 24 | 1 | 0 | 1 |
 | Experimental Design and Statistical Evidence in Computing | 7 | 0 | 0 | 0 | 18 | 1 | 0 | 0 |
 | Information Retrieval and Ranking Evaluation | 7 | 7 | 7 | 0 | 18 | 0 | 0 | 1 |
@@ -268,7 +276,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Microscopy and Materials Characterization | 4 | 0 | 0 | 0 | 12 | 1 | 0 | 1 |
 | Structural Integrity and Defect Assessment | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Phase Transformation Kinetics and Heat Treatment | 4 | 0 | 0 | 4 | 12 | 0 | 0 | 0 |
-| Interfaces, Nucleation and Solidification | 4 | 0 | 0 | 0 | 12 | 1 | 0 | 1 |
+| Interfaces, Nucleation and Solidification | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Thermodynamics and Phase Diagrams | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Linear Viscoelasticity and Polymer Rheology | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Experimental Design and Process Inference | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
@@ -282,7 +290,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Defect Chemistry and Statistical Thermodynamics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Statistical Fracture and Strength Distributions | 4 | 0 | 0 | 4 | 12 | 0 | 0 | 0 |
 | Probability Models and Limit Laws | 6 | 6 | 6 | 0 | 16 | 0 | 0 | 0 |
-| Calculus II: Differentiation, Integration and Series | 9 | 9 | 9 | 0 | 22 | 1 | 0 | 1 |
+| Calculus II: Differentiation, Integration and Series | 9 | 9 | 9 | 0 | 22 | 0 | 0 | 1 |
 | Combinatorics and Graph Theory | 6 | 6 | 6 | 0 | 16 | 0 | 0 | 1 |
 | Operator Theory and Spectral Decomposition | 6 | 0 | 0 | 0 | 16 | 1 | 0 | 0 |
 | Complex Analysis and Contour Methods | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 1 |
@@ -316,7 +324,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Calculus of Variations and Weak Solutions | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 2 |
 | Structural Analysis and Stability | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Computational Fluid Dynamics | 4 | 0 | 0 | 4 | 12 | 0 | 0 | 0 |
-| Anisotropic Elasticity and Laminate Mechanics | 4 | 0 | 0 | 0 | 12 | 1 | 0 | 6 |
+| Anisotropic Elasticity and Laminate Mechanics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 6 |
 | Continuum Kinematics and Constitutive Mechanics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 2 |
 | Dynamic Systems and Feedback Control | 4 | 0 | 0 | 0 | 12 | 1 | 0 | 1 |
 | Advanced Convective Heat Transfer | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
@@ -334,8 +342,8 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Constrained Mechanical Design Optimization | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 2 |
 | Mechanical Design and Experimental Validation | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Reliability and Maintenance Engineering | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Dimensional Analysis and Experimental Modelling | 4 | 4 | 4 | 4 | 12 | 1 | 0 | 25 |
-| Mechanics of Materials | 4 | 4 | 4 | 4 | 12 | 3 | 0 | 27 |
+| Dimensional Analysis and Experimental Modelling | 10 | 10 | 10 | 10 | 28 | 1 | 0 | 25 |
+| Mechanics of Materials | 10 | 10 | 10 | 10 | 33 | 2 | 0 | 22 |
 | Statics of Machines and Structures | 22 | 22 | 22 | 4 | 48 | 0 | 0 | 3 |
 | Integrated Mechanical Systems Design | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Heat Transfer and Thermal Systems | 4 | 0 | 0 | 4 | 12 | 1 | 0 | 0 |
@@ -366,7 +374,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Anatomical Imaging and Spatial Resolution | 4 | 0 | 0 | 4 | 12 | 0 | 0 | 0 |
 | Integrative Physiology of Oxygen and Energy Transport | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Neural Computation and Perceptual Decisions | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
-| Musculoskeletal Anatomy and Biomechanics | 4 | 4 | 4 | 4 | 12 | 2 | 0 | 28 |
+| Musculoskeletal Anatomy and Biomechanics | 10 | 10 | 10 | 10 | 28 | 2 | 0 | 26 |
 | Evidence Appraisal and Bayesian Reasoning | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Longitudinal Evidence and Event-Time Models | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Neuroanatomy and Sensorimotor Physiology | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
@@ -376,11 +384,11 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Renal Physiology and Body Fluid Balance | 75 | 75 | 75 | 75 | 664 | 4 | 0 | 5 |
 | Observational Research Design and Analysis | 4 | 0 | 0 | 4 | 12 | 0 | 0 | 0 |
 | Pulmonary Mechanics and Ventilation–Perfusion Matching | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Regional Anatomy and Tissue Organization | 4 | 4 | 4 | 4 | 12 | 2 | 0 | 22 |
+| Regional Anatomy and Tissue Organization | 10 | 10 | 10 | 10 | 26 | 2 | 0 | 22 |
 | Three-Dimensional Regional Anatomy and Spatial Reasoning | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Integrative Evidence Seminar in Medical Science | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Medical Education Systems and Service Operations | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Respiratory Anatomy and Gas Transport | 4 | 4 | 4 | 4 | 12 | 2 | 0 | 26 |
+| Respiratory Anatomy and Gas Transport | 10 | 10 | 10 | 10 | 30 | 2 | 0 | 25 |
 | Visual Optics, Retina and Neuroanatomy | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Classical and Analytical Mechanics | 5 | 5 | 5 | 4 | 14 | 0 | 0 | 0 |
 | Elasticity and Continuum Mechanics | 5 | 0 | 0 | 0 | 14 | 0 | 0 | 0 |
@@ -461,12 +469,12 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Human Anatomy I | 6 | 6 | 6 | 3 | 37 | 0 | 0 | 0 |
 | Artificial Intelligence | 28 | 28 | 28 | 8 | 136 | 0 | 0 | 3 |
 | Introduction to Biology | 7 | 7 | 7 | 5 | 32 | 0 | 0 | 0 |
-| Calculus I | 7 | 7 | 7 | 4 | 31 | 0 | 0 | 0 |
+| Calculus I | 30 | 30 | 30 | 30 | 166 | 0 | 0 | 0 |
 | Introduction to Chemistry | 7 | 7 | 7 | 3 | 34 | 0 | 0 | 0 |
 | Introduction to Civil Engineering | 6 | 6 | 6 | 3 | 25 | 0 | 0 | 0 |
 | Introduction to Computer Science | 47 | 47 | 47 | 20 | 196 | 0 | 0 | 1 |
 | Data Science I | 6 | 6 | 6 | 3 | 25 | 0 | 0 | 1 |
-| Discrete Mathematics | 7 | 7 | 7 | 4 | 49 | 0 | 0 | 0 |
+| Discrete Mathematics | 33 | 33 | 33 | 33 | 187 | 0 | 0 | 0 |
 | Principles of Economics | 6 | 6 | 6 | 3 | 24 | 0 | 0 | 0 |
 | Electrical Engineering I | 17 | 17 | 17 | 7 | 60 | 0 | 0 | 0 |
 | Engineering Mathematics | 8 | 8 | 8 | 5 | 28 | 0 | 0 | 0 |

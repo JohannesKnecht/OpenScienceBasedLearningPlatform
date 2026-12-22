@@ -2,16 +2,16 @@
 
 The [public website](../frontend/src/public/options.ts) and external apps use the same workspace API. OSBLP provides the study session, graph, review scheduling and content compiler. Your application supplies course data, branding and storage. It can add authentication and database synchronization.
 
-## Install version 0.5.2
+## Install version 0.5.3
 
-The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.5.2** with the Python compiler **0.5.2**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
+The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.5.3** with the Python compiler **0.5.3**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.2/osblp_core-0.5.2-py3-none-any.whl"
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.2/osblp-workspace-0.5.2.tgz"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.3/osblp_core-0.5.3-py3-none-any.whl"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.3/osblp-workspace-0.5.3.tgz"
 ```
 
-Version 0.5.2 expands thermodynamics and field biology with independently checkable examples, flashcards and applications.
+Version 0.5.3 expands eleven courses, including Calculus I and Discrete Mathematics. The teaching inventory now tracks individual gaps and checks each release for lost lessons.
 
 ## Mount an independent course
 

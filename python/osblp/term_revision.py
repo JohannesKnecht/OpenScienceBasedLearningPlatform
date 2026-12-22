@@ -32,7 +32,7 @@ def reconcile(previous, queue, policy, current, decisions, *, resolve_open=False
         "pending": [item for item in new_items if item["id"] not in decisions],
         "retired": sorted(existing.keys() - active),
         "decisions": [{"id": key, "reason": retained[key]} for key in sorted(retained)],
-        "queue": review_queue([item for item in open_items if item["id"] not in decisions]),
+        "queue": review_queue([item for item in open_items if item["id"] not in retained]),
     }
 
 

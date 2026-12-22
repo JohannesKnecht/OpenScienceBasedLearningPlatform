@@ -1,0 +1,467 @@
+[
+  {
+    "id": "calc-radians",
+    "title": "Turn distance around a circle into an angle",
+    "shortTitle": "Radians",
+    "objective": "Convert between degrees and radians and read the sine and cosine of a directed turn.",
+    "prerequisites": [
+      "school-trig",
+      "calc-squeeze"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Radian · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Radian"
+    },
+    "definitions": [
+      {
+        "term": "Radian",
+        "meaning": "A radian is the angle at the centre of a circle spanning an arc as long as the radius. An arc is a portion of the circular boundary.",
+        "question": "What arc length corresponds to one radian at a circle's centre?",
+        "answer": "An arc length equal to the radius."
+      },
+      {
+        "term": "Unit circle",
+        "meaning": "The unit circle is the circle of radius one centred at the coordinate origin. Its point at angle t is $(\\cos t,\\sin t)$, starting from the positive horizontal axis.",
+        "question": "What are the centre and radius of the unit circle?",
+        "answer": "The origin and radius one."
+      },
+      {
+        "term": "Pi",
+        "meaning": "Pi, written $\\pi$, is a circle's circumference divided by its diameter. The circumference is its full boundary length and the diameter is twice the radius.",
+        "question": "Which constant ratio defines $\\pi$?",
+        "answer": "A circle's circumference divided by its diameter."
+      }
+    ],
+    "introduction": "Mark a length of string equal to one radius. Lay it along the rim. From the centre the two ends mark a turn of one radian on every size of circle.",
+    "explanation": [
+      "A circle consists of points at a fixed distance, the radius, from its centre. Its disk includes the centre and all the space out to the circle. An angle measures a turn. In degrees a complete turn is 360 degrees. Clockwise follows the hands of a clock. Counterclockwise goes the other way.",
+      "With radius r and arc length s, the angle in radians is $s/r$. A full circuit has length $2\\pi r$, so a full turn of 360 degrees is $2\\pi$ radians. Multiply degrees by $\\pi/180$ to convert.",
+      "On the unit circle take counterclockwise turns as positive and clockwise turns as negative. The point starts at $(1,0)$. After a quarter turn it is $(0,1)$, after half a turn $(-1,0)$ and after three quarters $(0,-1)$.",
+      "For an acute angle the unit radius is the hypotenuse of a right triangle, so the coordinate definitions reproduce the familiar ratios. Reflection across the horizontal axis changes the sine sign and preserves cosine. The distance formula gives $\\cos^2 t+\\sin^2 t=1$."
+    ],
+    "example": {
+      "prompt": "A wheel of radius six turns clockwise through 90 degrees. Find its signed angle, the distance travelled along the rim by a marked dot and the unit-circle coordinates for that turn.",
+      "steps": [
+        "A quarter of a full turn has size half pi, with a negative sign for clockwise.",
+        "Multiply the radius by the positive angle size. This gives one quarter of the circumference.",
+        "Starting on the right, a clockwise quarter turn ends at the bottom. Its vertical coordinate gives sine negative one."
+      ],
+      "trace": [
+        {
+          "instruction": "Convert the signed turn",
+          "label": "Angle",
+          "result": "$-\\pi/2$",
+          "alternative": "$\\pi/2$"
+        },
+        {
+          "instruction": "Convert the magnitude to distance",
+          "label": "Arc length",
+          "result": "$3\\pi$",
+          "alternative": "$6\\pi$"
+        },
+        {
+          "instruction": "Follow the unit point",
+          "label": "Coordinates",
+          "result": "$(0,-1)$",
+          "alternative": "$(-1,0)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which angle in radians represents 60 degrees?",
+        "choices": [
+          "$\\pi/3$",
+          "$\\pi/6$",
+          "$3\\pi$"
+        ],
+        "explanation": "Sixty is one sixth of a full turn, so use one sixth of two pi."
+      },
+      {
+        "prompt": "A positive turn traces eight metres on a circle of radius two metres. How many radians is that?",
+        "choices": [
+          "4",
+          "16",
+          "2"
+        ],
+        "explanation": "Divide arc length by radius. The length units cancel."
+      },
+      {
+        "prompt": "Which value is $\\cos(\\pi)$?",
+        "choices": [
+          "$-1$",
+          "0",
+          "1"
+        ],
+        "explanation": "Half a positive turn ends at the leftmost point, whose horizontal coordinate is negative one."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Starting at the rightmost unit point, which direction is a positive turn?",
+      "choices": [
+        "Counterclockwise",
+        "Clockwise",
+        "Toward the centre"
+      ],
+      "explanation": "A positive quarter turn reaches the top of the circle."
+    },
+    "review": {
+      "prompt": "A point on the unit circle has vertical coordinate $3/5$ and lies left of the vertical axis. What is its horizontal coordinate?",
+      "choices": [
+        "$-4/5$",
+        "$4/5$",
+        "$-2/5$"
+      ],
+      "explanation": "Its square is one minus nine twenty-fifths. The side condition selects the negative root."
+    }
+  },
+  {
+    "id": "calc-trig",
+    "title": "Use a shrinking turn to find two derivatives",
+    "shortTitle": "Sine and cosine slopes",
+    "objective": "Derive the sine and cosine derivatives in radians and adjust a rate for a changing angle.",
+    "prerequisites": [
+      "calc-radians",
+      "calc-chain"
+    ],
+    "estimatedMinutes": 17,
+    "source": {
+      "label": "Differentiation of trigonometric functions · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Differentiation_of_trigonometric_functions"
+    },
+    "definitions": [
+      {
+        "term": "Small-angle limit",
+        "meaning": "The small-angle limit in radians is $\\sin h/h\\to1$ as h approaches zero. The related quotient $(\\cos h-1)/h$ tends to zero.",
+        "question": "What does $\\sin h/h$ approach as h tends to zero in radians?",
+        "answer": "One."
+      },
+      {
+        "term": "Sine derivative",
+        "meaning": "The sine derivative with respect to a radian input x is $\\cos x$.",
+        "question": "What is the derivative of sine with respect to its radian input?",
+        "answer": "Cosine of the same input."
+      },
+      {
+        "term": "Cosine derivative",
+        "meaning": "The cosine derivative with respect to a radian input x is $-\\sin x$.",
+        "question": "What is the derivative of cosine with respect to its radian input?",
+        "answer": "Negative sine of the same input."
+      }
+    ],
+    "introduction": "A point moving counterclockwise from the rightmost point of the unit circle initially rises almost vertically. At the top its instantaneous motion is leftward.",
+    "explanation": [
+      "A sector is the wedge of a disk swept out by a turning radius. A turn sweeping a fraction of a complete revolution covers that fraction of the area. For a disk of radius r use the area formula $\\pi r^2$. Thus the unit disk has area $\\pi$.",
+      "For $0<h<\\pi/2$, the wedge of the unit disk between two radii has area $h/2$. This uses the fraction $h/(2\\pi)$ of the disk area $\\pi$. The triangle joining the radii ends has area $\\sin h/2$. Extending the sloped radius to the vertical line through $(1,0)$ gives a containing triangle of area $\\sin h/(2\\cos h)$.",
+      "Comparing areas gives $\\cos h\\le\\sin h/h\\le1$. The straight distance between the unit points is at most the arc length h, so cosine tends to one. Reflection gives the same bounds for the ratio on the negative side. Also $(\\cos h-1)/h$ equals $-(\\sin h/h)\\sin h/(1+\\cos h)$ near zero and tends to zero.",
+      "A turn by h carries the horizontal unit direction to $(\\cos h,\\sin h)$ and the vertical one to $(-\\sin h,\\cos h)$. Combining their contributions gives $\\sin(x+h)=\\sin x\\cos h+\\cos x\\sin h$ and $\\cos(x+h)=\\cos x\\cos h-\\sin x\\sin h$. In each difference quotient the two small-angle limits leave just the stated derivative."
+    ],
+    "example": {
+      "prompt": "A point's vertical coordinate is $y(t)=3\\sin(2t)$ with angle in radians. Find its rate at $t=\\pi/2$.",
+      "steps": [
+        "The input to sine advances twice as fast as time.",
+        "The horizontal unit coordinate is negative one at half a turn. Multiplying by three gives negative three.",
+        "Multiply by the angle rate two. The point crosses the horizontal axis downward, agreeing with the sign."
+      ],
+      "trace": [
+        {
+          "instruction": "Find the current angle",
+          "label": "Angle",
+          "result": "$\\pi$",
+          "alternative": "$\\pi/2$"
+        },
+        {
+          "instruction": "Read the rate per radian",
+          "label": "Outer slope",
+          "result": "$-3$",
+          "alternative": "0"
+        },
+        {
+          "instruction": "Convert to the time rate",
+          "label": "Derivative",
+          "result": "$-6$",
+          "alternative": "$-3$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In radians, what is the derivative of $\\cos(4x)$?",
+        "choices": [
+          "$-4\\sin(4x)$",
+          "$4\\sin(4x)$",
+          "$-\\sin(4x)$"
+        ],
+        "explanation": "Cosine contributes the minus sign and the inner rule contributes four."
+      },
+      {
+        "prompt": "For radian input x, what is the slope of $\\sin x$ at zero?",
+        "choices": [
+          "1",
+          "0",
+          "$-1$"
+        ],
+        "explanation": "The derivative is cosine, the horizontal coordinate of the initial point."
+      },
+      {
+        "prompt": "For radians, what is the limit of $\\sin(5h)/h$ at zero?",
+        "choices": [
+          "5",
+          "1",
+          "0"
+        ],
+        "explanation": "Rewrite as five times $\\sin(5h)/(5h)$ for nonzero h and apply the small-angle limit."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "What must be checked before using the basic sine derivative without an angle conversion?",
+      "choices": [
+        "The angle is measured in radians",
+        "The sine is positive",
+        "The angle is acute"
+      ],
+      "explanation": "The small-angle quotient uses arc length divided by radius. Degrees introduce a conversion factor."
+    },
+    "review": {
+      "prompt": "A point has horizontal coordinate $4\\cos(3t)$ with angle in radians. What is its rate at $t=\\pi/6$?",
+      "choices": [
+        "$-12$",
+        "$-4$",
+        "0"
+      ],
+      "explanation": "The angle is half pi, where sine is one. Multiply negative one by the scale factor four and the inner rate three."
+    }
+  },
+  {
+    "id": "calc-exponential",
+    "title": "Relate a growth factor to its instantaneous rate",
+    "shortTitle": "Exponential rates",
+    "objective": "Differentiate natural exponential and logarithmic functions while respecting their domains and inner rates.",
+    "prerequisites": [
+      "calc-inverse",
+      "calc-chain",
+      "school-log"
+    ],
+    "estimatedMinutes": 17,
+    "source": {
+      "label": "Exponential function · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Exponential_function"
+    },
+    "definitions": [
+      {
+        "term": "Natural exponential",
+        "meaning": "The natural exponential $e^x$ is the continuous exponential with slope one at zero. Its base e is approximately 2.71828. It has positive values for all real inputs.",
+        "question": "Which slope at zero distinguishes the natural exponential from other exponential functions?",
+        "answer": "Its slope at zero is one."
+      },
+      {
+        "term": "Natural logarithm",
+        "meaning": "The natural logarithm $\\ln y$ is the real exponent to which e must be raised to obtain y. Its domain is the positive real numbers.",
+        "question": "What exponent does the natural logarithm of y return?",
+        "answer": "The exponent on e that gives y."
+      }
+    ],
+    "introduction": "A growing fund gains in proportion to its current balance. Choosing a time unit so the rate equals the amount gives the natural exponential model.",
+    "explanation": [
+      "Use the standard existence result that a unique exponential base above one has slope one at zero. Thus $(e^h-1)/h$ tends to one. The exponent law gives $e^{x+h}=e^x e^h$. Its difference quotient is $e^x$ times the same quotient at zero, proving the derivative formula.",
+      "For $x>0$ put $y=\\ln x$. A small change k in y makes the input change $e^{y+k}-e^y$. The exponential increases continuously, so its inverse changes continuously too. Divide k by that input change. The reciprocal quotient tends to $1/e^y=1/x$.",
+      "For any positive base b, $b^x=e^{x\\ln b}$. The inner derivative supplies the extra factor $\\ln b$. For $0<b<1$ that factor is negative, agreeing with decay.",
+      "For positive a and b, write them as exponentials of their logarithms. The exponent law gives $ab=e^{\\ln a+\\ln b}$, so $\\ln(ab)=\\ln a+\\ln b$."
+    ],
+    "example": {
+      "prompt": "A quantity follows $q(t)=7e^{-2t}$. Find its initial rate and the initial rate of its natural logarithm.",
+      "steps": [
+        "Seven times an exponential is always positive.",
+        "The inner slope is negative two. At zero the exponential equals one.",
+        "The chain rule gives $q'/q$. The direct rewrite $\\ln q=\\ln7-2t$ confirms the constant slope."
+      ],
+      "trace": [
+        {
+          "instruction": "Check the logarithm domain",
+          "label": "Valid times",
+          "result": "All real t",
+          "alternative": "Only positive t"
+        },
+        {
+          "instruction": "Differentiate the quantity",
+          "label": "Initial rate",
+          "result": "$-14$",
+          "alternative": "7"
+        },
+        {
+          "instruction": "Divide the rate by the quantity",
+          "label": "Initial logarithmic rate",
+          "result": "$-2$",
+          "alternative": "$-14$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which function is its own derivative?",
+        "choices": [
+          "$e^x$",
+          "$\\ln x$",
+          "$e^{2x}$"
+        ],
+        "explanation": "The natural exponential has slope equal to its current height. A doubled input contributes an extra factor two."
+      },
+      {
+        "prompt": "For positive x, what is the derivative of $\\ln(3x)$?",
+        "choices": [
+          "$1/x$",
+          "$1/(3x)$",
+          "$3/x$"
+        ],
+        "explanation": "The outer slope is the reciprocal of three x. The inner slope three cancels that factor."
+      },
+      {
+        "prompt": "Which real inputs are allowed for $\\ln(4-x)$?",
+        "choices": [
+          "$x<4$",
+          "$x\\le4$",
+          "$x>4$"
+        ],
+        "explanation": "Its input must be strictly positive. Four would send zero into the logarithm."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "What factor accompanies $5^x$ in its derivative?",
+      "choices": [
+        "$\\ln5$",
+        "5",
+        "$x-1$"
+      ],
+      "explanation": "Write five to the x as the natural exponential of x times the natural logarithm of five."
+    },
+    "review": {
+      "prompt": "For $r(t)=e^{t^2-4}$, find the derivative at negative two.",
+      "choices": [
+        "$-4$",
+        "0",
+        "4"
+      ],
+      "explanation": "The exponential equals one at the stated input. The inner slope there is negative four."
+    }
+  },
+  {
+    "id": "calc-implicit",
+    "title": "Differentiate a constraint without solving it first",
+    "shortTitle": "Linked rates",
+    "objective": "Recover a missing signed rate from a constraint and test the division required for an inverse derivative.",
+    "prerequisites": [
+      "calc-inverse",
+      "calc-quotient",
+      "calc-chain",
+      "school-pythagoras"
+    ],
+    "estimatedMinutes": 16,
+    "source": {
+      "label": "Implicit function · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Implicit_function"
+    },
+    "definitions": [
+      {
+        "term": "Implicit differentiation",
+        "meaning": "Implicit differentiation treats a dependent variable as a function even while it remains inside an equation. Differentiate both sides with respect to the same input.",
+        "question": "What contribution does a changing y make when differentiating $y^2$ with respect to x?",
+        "answer": "$2y\\,dy/dx$."
+      },
+      {
+        "term": "Related rates",
+        "meaning": "A related rates problem asks how rates of change are linked by a constraint that remains true throughout the motion.",
+        "question": "Which equation connects rates in a related rates problem?",
+        "answer": "The equation obtained by differentiating the continuing constraint with respect to time."
+      },
+      {
+        "term": "Inverse derivative rule",
+        "meaning": "The inverse derivative rule gives $(f^{-1})'(b)=1/f'(a)$ when $b=f(a)$, f is locally one-to-one, the inverse is continuous there and $f'(a)\\ne0$ exists.",
+        "question": "At which original input do you evaluate the slope to find an inverse derivative at b?",
+        "answer": "At the input a that gives b."
+      }
+    ],
+    "introduction": "A ladder of fixed length can move at both ends. Substituting its current position before differentiating would leave an equality of numbers with all information about motion removed.",
+    "explanation": [
+      "A right triangle has a right angle of 90 degrees. Its opposite side is the hypotenuse. The square of that length equals the sum of the squares of the other sides.",
+      "Write $dy/dx$ for the derivative of y with respect to x. In $x^2+y^2=25$, the derivative equation is $2x+2y\\,dy/dx=0$. Where $y\\ne0$, solve for the slope $-x/y$. If y is zero this division gives no finite answer.",
+      "For an inverse, increments trade places. The inverse quotient equals the reciprocal of the original quotient. Continuity of the inverse sends the recovered input to a, so a nonzero original derivative gives the reciprocal limit. For the positive square root this gives $1/(2\\sqrt{x})$ at $x>0$.",
+      "If both variables depend on time, neither is automatically changing at unit rate. The constraint differentiates to $2xx'+2yy'=0$ where primes now mean time rates. Insert the measured positions only after this step."
+    ],
+    "example": {
+      "prompt": "A five-metre ladder has its bottom three metres from a wall and its top four metres high. The bottom moves outward at two metres per second. Find the signed vertical rate.",
+      "steps": [
+        "The wall and ground form a right angle. The fixed ladder is the hypotenuse.",
+        "The horizontal rate two multiplies twice the horizontal distance.",
+        "The bottom moves away so the top must descend. Checking gives twelve minus twelve equal to zero."
+      ],
+      "trace": [
+        {
+          "instruction": "Write the continuing constraint",
+          "label": "Relation",
+          "result": "$x^2+y^2=25$",
+          "alternative": "$x+y=5$"
+        },
+        {
+          "instruction": "Differentiate and insert data",
+          "label": "Rate equation",
+          "result": "$12+8y'=0$",
+          "alternative": "$6+8y'=0$"
+        },
+        {
+          "instruction": "Isolate the vertical rate",
+          "label": "Metres per second",
+          "result": "$-1.5$",
+          "alternative": "1.5"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "If $x^2+y^2=13$ and y is a differentiable function of x near $(2,3)$, find the slope there.",
+        "choices": [
+          "$-2/3$",
+          "$-3/2$",
+          "$2/3$"
+        ],
+        "explanation": "The derivative equation gives four plus six times the slope equal to zero."
+      },
+      {
+        "prompt": "A differentiable function has a differentiable inverse, $f(4)=7$ and $f'(4)=5$. Find the inverse slope at seven.",
+        "choices": [
+          "$1/5$",
+          "5",
+          "$1/7$"
+        ],
+        "explanation": "Use the reciprocal of the slope at the original input four."
+      },
+      {
+        "prompt": "If differentiable positions satisfy $xy=20$ at all times, which rate equation follows?",
+        "choices": [
+          "$x'y+xy'=0$",
+          "$x'y'=0$",
+          "$x'+y'=20$"
+        ],
+        "explanation": "Apply the product rule and differentiate the constant right side to zero."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "During a motion with fixed $x^2+y^2$, which action retains both time rates?",
+      "choices": [
+        "Differentiate before inserting current positions",
+        "Insert both positions before differentiating",
+        "Assume both rates are equal"
+      ],
+      "explanation": "Replacing positions by numbers first removes their dependence on time."
+    },
+    "review": {
+      "prompt": "For the cube function on all reals, what prevents applying the inverse derivative rule at output zero?",
+      "choices": [
+        "The original slope vanishes",
+        "The original function lacks an inverse",
+        "The output is negative"
+      ],
+      "explanation": "The cube has a unique real inverse, but its slope at zero is zero, so a reciprocal is unavailable."
+    }
+  }
+]

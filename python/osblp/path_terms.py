@@ -287,7 +287,8 @@ def review_queue(items):
 
 
 def changed_nodes(items, debt):
-    return [node for node, state in review_queue(items).items() if debt.get(node) != state]
+    current = review_queue(items)
+    return sorted(node for node in current.keys() | debt.keys() if current.get(node) != debt.get(node))
 
 
 def main():
@@ -315,7 +316,7 @@ def main():
     for row in data["errors"][:25]:
         print(row["node"], row["field"], row["reason"], row["term"], row["context"])
     if data.get("changedNodes"):
-        print("Review new or changed first mentions:", ", ".join(data["changedNodes"][:25]))
+        print("Reconcile changed first mentions and retired entries:", ", ".join(data["changedNodes"][:25]))
         raise SystemExit(1)
     if data["errors"] or (args.require_reviewed and data["candidates"]):
         raise SystemExit(1)

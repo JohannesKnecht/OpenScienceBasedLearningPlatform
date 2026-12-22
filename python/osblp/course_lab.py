@@ -92,6 +92,20 @@ def compare(before, after):
     return changes
 
 
+def check_directory(folder, report):
+    """Load the catalog once while checking every independent course contract."""
+    results = {}
+    for file in sorted(folder.glob("*.json")):
+        goal = json.loads(file.read_text(encoding="utf-8"))
+        key = goal["course"]
+        if key in results:
+            raise ValueError(f"{file.name}: duplicate goal specification for {key}")
+        results[key] = evaluate(goal, report)
+    if not results:
+        raise ValueError("The goal directory is empty")
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("goal", type=Path)
@@ -99,6 +113,16 @@ def main():
     parser.add_argument("--before", type=Path, help="Earlier depth report, evaluated with the same goal")
     parser.add_argument("--strict", action="store_true", help="Require all five checks for every outcome")
     args = parser.parse_args()
+    if args.goal.is_dir():
+        if args.before:
+            parser.error("Choose one goal file when comparing two revisions")
+        results = check_directory(args.goal, json.loads(args.report.read_text(encoding="utf-8")))
+        gaps = {key: value["nextSteps"] for key, value in results.items() if value["nextSteps"]}
+        print(json.dumps({"courses": len(results), "outcomes": sum(v["outcomes"] for v in results.values()),
+                          "nextSteps": gaps}, indent=2))
+        if args.strict and gaps:
+            raise SystemExit(1)
+        return
     goal = json.loads(args.goal.read_text())
     result = evaluate(goal, json.loads(args.report.read_text()))
     if args.before:

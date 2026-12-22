@@ -1,13 +1,13 @@
 """Inspect every course and generate a review queue. Never estimate degree equivalence."""
 from collections import Counter, defaultdict
 from pathlib import Path
-from statistics import median
 import argparse
 import json
 
 from . import depth, lesson_checks, practice_checks, recall_checks
 from .audit import digest
 from .curriculum import compile_file
+from . import course_inventory as inventory
 
 # A missing component is observable. A possible teaching defect needs a reader.
 STRUCTURE = {
@@ -75,9 +75,7 @@ def report(courses, inspections):
 
 def totals(rows):
     return {
-        "courses": len(rows),
-        "lessons": sum(r["lessons"] for r in rows),
-        "medianLessons": median(r["lessons"] for r in rows),
+        **inventory.summary(rows),
         "shortest": min(r["lessons"] for r in rows),
         "most": max(r["lessons"] for r in rows),
         "completeRows": sum(len(r["withAllComponents"]) for r in rows),
@@ -109,14 +107,26 @@ def compare(before, after):
 def markdown(data, detail=False):
     yield "# Teaching coverage"
     yield ""
+    stats = data["totals"]
+    yield (f"**{stats['underFloor']} of {stats['courses']} courses have fewer than {inventory.FLOOR} lessons.** "
+           f"Those courses need at least {stats['lessonsToFloor']:,} additional lessons in total. "
+           f"{stats['belowEvidenceFloor']} courses have fewer than {inventory.FLOOR} lessons with all four teaching components.")
+    yield ""
+    yield "The minimum sets a first milestone. A broad course needs its own independent list of learning goals and unfamiliar problems."
+    yield ""
     yield data["scope"]
+    yield ""
+    yield "| Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |"
+    yield "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+    yield "| Courses | " + " | ".join(map(str, stats["sizeBands"])) + " |"
     yield ""
     yield "A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning."
     yield ""
-    yield "| Area | Courses | Lessons | Median | Range | With all four components |"
-    yield "| --- | ---: | ---: | ---: | ---: | ---: |"
+    yield "| Area | Courses | Under 10 | Lessons needed to reach 10 | Lessons | Median | Range | With all four components |"
+    yield "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
     for field, counts in [*data["fields"].items(), ("All", data["totals"])]:
-        yield (f"| {field.removeprefix('field-')} | {counts['courses']} | {counts['lessons']} | "
+        yield (f"| {field.removeprefix('field-')} | {counts['courses']} | "
+               f"{counts['underFloor']} | {counts['lessonsToFloor']} | {counts['lessons']} | "
                f"{counts['medianLessons']:g} | {counts['shortest']}–{counts['most']} | {counts['completeRows']} |")
     if not detail:
         return

@@ -1,0 +1,698 @@
+[
+  {
+    "id": "calc-integral",
+    "title": "What do finer rectangles measure?",
+    "shortTitle": "Definite integrals",
+    "objective": "Construct a signed rectangle sum and justify what happens as every interval gets shorter.",
+    "prerequisites": [
+      "shape-triangle",
+      "calc-guarantees"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 5.2 The Definite Integral",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/5-2-the-definite-integral"
+    },
+    "definitions": [
+      {
+        "term": "Partition",
+        "meaning": "A partition divides an interval into adjacent pieces that overlap only at shared endpoints.",
+        "question": "How can you partition an interval of length L into n equal pieces?",
+        "answer": "Place division points L/n apart."
+      },
+      {
+        "term": "Sample point",
+        "meaning": "A sample point is an input chosen in a partition piece to set its rectangle’s height.",
+        "question": "For a right endpoint sum, where is the sample point in each piece?",
+        "answer": "At its right endpoint."
+      },
+      {
+        "term": "Riemann sum",
+        "meaning": "A Riemann sum adds the signed rectangle contributions from all pieces of a partition.",
+        "question": "What does a piece of width Δx sampled at c contribute to a Riemann sum of f?",
+        "answer": "f(c) × Δx."
+      },
+      {
+        "term": "Definite integral",
+        "meaning": "A definite integral is the common limit of Riemann sums as the largest piece width tends to zero.",
+        "question": "Which width must tend to zero to refine a partition for the definite integral?",
+        "answer": "The widest piece’s width."
+      },
+      {
+        "term": "Average value",
+        "meaning": "The average value of a continuous function on $[a,b]$ with $a<b$ is its definite integral divided by $b-a$.",
+        "question": "What divides the integral in the formula for a function's average value?",
+        "answer": "The positive length of the interval."
+      }
+    ],
+    "introduction": "One drawing has a narrow region above the axis and a wider region below it. A rectangle count can tell you which contribution wins.",
+    "explanation": [
+      "For a < b, write [a, b] for all inputs from a to b including both ends. Split this interval into pieces. In each piece choose a sample point c and use f(c) as the height. Multiply by the positive width Δx. A sample below the horizontal axis contributes a negative number. A diagonal cuts a rectangle into two matching right triangles. Each triangle has half the area of that rectangle, so multiply its base by its height and divide by two.",
+      "Add these contributions. The notation ∫ₐᵇ f(x) dx stands for the value approached if every choice of sample points and partitions gives the same limit as the widest piece shrinks. A function for which this limit exists is called integrable. A rectangle paired with its chosen sample point is also called a tagged rectangle.",
+      "Continuous functions on a closed interval always have this integral. Geometrically it adds areas above the axis and subtracts areas below. Split the integral at a crossing to use ordinary areas. A triangle contributes half its base times its height, with the sign set by the side of the axis.",
+      "Integrals over adjacent intervals add. For a ≤ b ≤ c, integrate from a to b and from b to c, then add to get the integral from a to c. Reversing the bounds reverses the sign. Equal bounds give zero.",
+      "Changing the height at one point by a fixed amount D can affect at most two neighbouring rectangles in a sum. If their widths are at most w, the sum changes by at most 2w|D|. This tends to zero, so a change at just one point leaves the integral unchanged."
+    ],
+    "example": {
+      "prompt": "For f(x) = x − 1 on [0, 3], compare a right endpoint sum with three equal pieces to the exact integral.",
+      "steps": [
+        "The width is (3 − 0)/3 = 1. The pieces end at 1, 2 and 3.",
+        "The heights are 0, 1 and 2. Each width is 1, so the sum is 0 + 1 + 2 = 3.",
+        "A triangle of area 0.5 lies below the axis. The larger one above has area 2 × 2/2 = 2. The signed result is 2 − 0.5 = 1.5."
+      ],
+      "trace": [
+        {
+          "instruction": "Mark the right ends of the pieces",
+          "label": "Sample points",
+          "result": "1, 2, 3",
+          "alternative": "0, 1, 2"
+        },
+        {
+          "instruction": "Add signed heights times width",
+          "label": "Rectangle sum",
+          "result": "3",
+          "alternative": "6"
+        },
+        {
+          "instruction": "Split the graph at x = 1",
+          "label": "Exact signed area",
+          "result": "1.5",
+          "alternative": "2.5"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "On [0, 4], take two equal pieces and sample f(x) = x² at each midpoint. What is the sum?",
+        "choices": [
+          "20",
+          "10",
+          "40"
+        ],
+        "explanation": "The midpoints are 1 and 3. Their heights are 1 and 9, each across a width of 2. The sum is 2(1 + 9) = 20."
+      },
+      {
+        "prompt": "A graph has area 6 above the axis and area 9 below it between a and b, where a < b. Find the integral from b to a.",
+        "choices": [
+          "3",
+          "−3",
+          "15"
+        ],
+        "explanation": "The forward integral is 6 − 9 = −3. Reversing the bounds changes the sign."
+      },
+      {
+        "prompt": "A sequence of partitions keeps [0, 1] intact while splitting [1, 2] ever more finely. What blocks the usual refinement guarantee?",
+        "choices": [
+          "The largest width stays at least 1.",
+          "The number of rectangles increases.",
+          "The pieces have different widths."
+        ],
+        "explanation": "The number of pieces alone does not force the largest width to approach zero. Unequal widths are allowed."
+      }
+    ],
+    "review": {
+      "prompt": "A function is 4 throughout [1, 3] except at x = 2 where it is −100. What is its integral from 1 to 3?",
+      "choices": [
+        "8",
+        "−96",
+        "4"
+      ],
+      "explanation": "The constant function contributes 4 × 2 = 8. The effect of one exceptional point goes to zero with the largest width."
+    },
+    "diagnostic": {
+      "prompt": "A rectangle has width 0.5 and sampled height −6. What is its signed contribution?",
+      "choices": [
+        "−3",
+        "3",
+        "−12"
+      ],
+      "explanation": "Multiply the positive width by the negative height. The contribution lies below the axis."
+    }
+  },
+  {
+    "id": "calc-fundamental",
+    "title": "Why area has a slope",
+    "shortTitle": "Fundamental theorem",
+    "objective": "Relate the local height of a continuous graph to the derivative of its accumulated area and evaluate an integral by endpoint values.",
+    "prerequisites": [
+      "calc-integral",
+      "calc-powers"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 5.3 The Fundamental Theorem of Calculus",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/5-3-the-fundamental-theorem-of-calculus"
+    },
+    "definitions": [
+      {
+        "term": "Accumulation function",
+        "meaning": "An accumulation function A(x) records the signed integral from a fixed starting point a to x.",
+        "question": "What is A(a) when A(x) = ∫ₐˣ f(t) dt?",
+        "answer": "Zero."
+      },
+      {
+        "term": "Antiderivative",
+        "meaning": "An antiderivative F of f satisfies F′(x) = f(x) throughout the interval.",
+        "question": "Which operation verifies that a proposed F is an antiderivative of f?",
+        "answer": "Differentiate F and compare the result with f."
+      },
+      {
+        "term": "Fundamental theorem of calculus",
+        "meaning": "For continuous f, the fundamental theorem links the derivative of accumulated area to the current height f(x).",
+        "question": "For continuous f and interior x, what is the derivative of A(x) = ∫ₐˣ f(t) dt?",
+        "answer": "A′(x) = f(x)."
+      },
+      {
+        "term": "Endpoint evaluation",
+        "meaning": "For continuous f with antiderivative F, the integral from a to b is F(b) − F(a).",
+        "question": "For continuous f with antiderivative F, which endpoint difference equals ∫ₐᵇ f(t) dt?",
+        "answer": "F(b) − F(a)."
+      }
+    ],
+    "introduction": "The height of a curve is zero at one input. Must the area accumulated so far also be zero? The answer depends on the earlier part of the curve.",
+    "explanation": [
+      "In A(x) = ∫ₐˣ f(t) dt the letter t runs through the interval. The upper endpoint x controls how much of the graph is included. For a small nonzero h, the change A(x + h) − A(x) equals the integral from x to x + h.",
+      "Divide by h. The quotient is the average height over that short interval. For h < 0 both the integral and h reverse signs compared with measuring left to right. Thus the average still lies between the lowest and highest heights on the interval.",
+      "If f is continuous at x, sufficiently close heights differ from f(x) by less than any requested positive tolerance. Their average does too, from both sides. The quotient therefore approaches f(x). This proves A′(x) = f(x) at interior points of continuity for an integrable f.",
+      "The other part of the theorem gives a way to calculate. For continuous f, choose an antiderivative F. Then ∫ₐᵇ f(t) dt = F(b) − F(a). Adding a constant to F has no effect because that constant cancels.",
+      "For a line f(t) = mt + b, try F(t) = mt²/2 + bt. Its difference quotient is mt + mh/2 + b, which approaches mt + b. This verifies the formula directly. If a height jumps at a point, compare the two one-sided averages before claiming an area slope there."
+    ],
+    "example": {
+      "prompt": "Let A(x) = ∫₁ˣ (2t − 4) dt. Find the value and slope of A at x = 3.",
+      "steps": [
+        "The quotient for t² approaches 2t. Subtracting 4t contributes −4 to the slope, giving 2t − 4.",
+        "At 3 the antiderivative is 9 − 12 = −3. At 1 it is 1 − 4 = −3. The difference is zero.",
+        "The height 2t − 4 is continuous. At t = 3 it equals 2. The accumulated area is zero there but its slope is positive."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose a function whose derivative gives the height",
+          "label": "Antiderivative",
+          "result": "t² − 4t",
+          "alternative": "t² − 4"
+        },
+        {
+          "instruction": "Subtract the starting value from the ending value",
+          "label": "A(3)",
+          "result": "0",
+          "alternative": "−3"
+        },
+        {
+          "instruction": "Use the current height",
+          "label": "A′(3)",
+          "result": "2",
+          "alternative": "0"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Let G(x) = ∫₂ˣ (t² + 1) dt. What is G′(−2)?",
+        "choices": [
+          "5",
+          "−5",
+          "0"
+        ],
+        "explanation": "The integrand, meaning the function inside the integral, is continuous. Its height at −2 is 4 + 1 = 5, even though the endpoint lies left of 2."
+      },
+      {
+        "prompt": "A continuous f has antiderivative F with F(1) = −3 and F(4) = 8. Find the integral of f from 1 to 4.",
+        "choices": [
+          "11",
+          "5",
+          "−11"
+        ],
+        "explanation": "Subtract the lower endpoint value from the upper one. This gives 8 − (−3) = 11."
+      },
+      {
+        "prompt": "A(x) = ∫₀ˣ f(t) dt, where f(t) = 1 for t < 0 and f(t) = 4 for t ≥ 0. What is A′(0)?",
+        "choices": [
+          "It does not exist.",
+          "4",
+          "2.5"
+        ],
+        "explanation": "The average height from the left is 1 and from the right is 4. Their disagreement rules out a derivative."
+      }
+    ],
+    "review": {
+      "prompt": "For continuous f, let B(x) be the integral from x to 5 of f(t). If f(2) = −6, find B′(2).",
+      "choices": [
+        "6",
+        "−6",
+        "0"
+      ],
+      "explanation": "Reversing the bounds writes B as the negative of an accumulation function. The derivative is −f(2) = 6."
+    },
+    "diagnostic": {
+      "prompt": "An antiderivative F is replaced by F + 9 when computing a definite integral with fixed endpoints. How much does the result change?",
+      "choices": [
+        "0",
+        "9",
+        "18"
+      ],
+      "explanation": "Both endpoint values increase by 9. Their difference stays the same."
+    }
+  },
+  {
+    "id": "calc-moving",
+    "title": "Track both endpoints of an accumulated amount",
+    "shortTitle": "Moving endpoints",
+    "objective": "Differentiate an integral with two moving limits and check the signs when the endpoints cross.",
+    "prerequisites": [
+      "calc-fundamental",
+      "calc-chain"
+    ],
+    "estimatedMinutes": 16,
+    "source": {
+      "label": "Fundamental theorem of calculus · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Fundamental_theorem_of_calculus"
+    },
+    "definitions": [
+      {
+        "term": "Moving endpoint rule",
+        "meaning": "The moving endpoint rule gives the rate of $\\int_{a(x)}^{b(x)}f(t)\\,dt$ for continuous f and differentiable endpoints. It is $f(b(x))b'(x)-f(a(x))a'(x)$.",
+        "question": "What contribution comes from a moving lower endpoint a in the moving endpoint rule?",
+        "answer": "Subtract the height at a times the derivative of a."
+      }
+    ],
+    "introduction": "Imagine two marks sliding along a measuring strip. Advancing the right mark adds a thin piece while advancing the left removes one. Their rates can differ.",
+    "explanation": [
+      "An integrand is the function being integrated. For a fixed starting point c define $A(u)=\\int_c^u f(t)\\,dt$. Additivity and the sign reversal for switched endpoints give $\\int_a^b f=A(b)-A(a)$ even if a exceeds b.",
+      "Apply the chain rule to each term, using $A'=f$ from the fundamental theorem. This gives a separate height times rate for each moving endpoint. The lower contribution carries a minus sign even when its rate is negative.",
+      "Two equal endpoints give zero accumulated value at that instant. Their rates of motion may still differ. The formula requires an integrand depending only on the integration variable in this form."
+    ],
+    "example": {
+      "prompt": "Let $G(x)=\\int_{x^2}^{2x}(1+t)\\,dt$. Find the value and rate at two.",
+      "steps": [
+        "Both endpoints equal four, so no interval remains.",
+        "Its height is five and its rate is two.",
+        "Subtract five times four. Just above two the lower argument exceeds the upper, consistent with a decreasing signed integral."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare endpoint inputs",
+          "label": "Integral value",
+          "result": "0",
+          "alternative": "5"
+        },
+        {
+          "instruction": "Follow the upper mark",
+          "label": "Upper contribution",
+          "result": "10",
+          "alternative": "5"
+        },
+        {
+          "instruction": "Include the lower mark",
+          "label": "Full rate",
+          "result": "$-10$",
+          "alternative": "0"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $F(x)=\\int_0^{3x}t^2\\,dt$, what is $F'(x)$?",
+        "choices": [
+          "$27x^2$",
+          "$9x^2$",
+          "$3x^2$"
+        ],
+        "explanation": "The upper height is nine times the square and its inner slope contributes three."
+      },
+      {
+        "prompt": "For $G(x)=\\int_x^4(2+t)\\,dt$, find $G'(1)$.",
+        "choices": [
+          "$-3$",
+          "3",
+          "6"
+        ],
+        "explanation": "The fixed upper mark contributes zero. Subtract the lower height three times its rate one."
+      },
+      {
+        "prompt": "For $H(x)=\\int_x^{x+2}5\\,dt$, what is the derivative?",
+        "choices": [
+          "0",
+          "10",
+          "5"
+        ],
+        "explanation": "Both contributions have height five and rate one. The interval length stays fixed."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which factor multiplies the upper height when an integral ends at $x^2$?",
+      "choices": [
+        "$2x$",
+        "$x^2$",
+        "1"
+      ],
+      "explanation": "The endpoint rate follows from the chain rule."
+    },
+    "review": {
+      "prompt": "For $F(x)=\\int_{-x}^{x}(t+2)\\,dt$, find $F'(3)$.",
+      "choices": [
+        "4",
+        "6",
+        "0"
+      ],
+      "explanation": "The upper contribution is five. The lower product is negative one times negative one, so subtract one."
+    }
+  },
+  {
+    "id": "calc-initial",
+    "title": "Recover a quantity from its rate and one reading",
+    "shortTitle": "Initial values",
+    "objective": "Construct an antiderivative with the correct additive constant and check both the rate and starting data.",
+    "prerequisites": [
+      "calc-fundamental",
+      "calc-mean"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Fundamental theorem of calculus · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Fundamental_theorem_of_calculus"
+    },
+    "definitions": [
+      {
+        "term": "Initial condition",
+        "meaning": "An initial condition specifies a value at a known input, such as $Q(2)=7$. It fixes the vertical position left undetermined by a derivative.",
+        "question": "What does an initial condition specify for a quantity reconstructed from its rate?",
+        "answer": "The value of the quantity at a known input."
+      },
+      {
+        "term": "Constant of integration",
+        "meaning": "The constant of integration is the arbitrary additive constant in a family of antiderivatives on an interval.",
+        "question": "Why may an arbitrary constant be added to an antiderivative?",
+        "answer": "The derivative of the added constant is zero."
+      }
+    ],
+    "introduction": "Two tanks can gain water at identical rates but contain different amounts. One reading distinguishes their starting levels.",
+    "explanation": [
+      "When $Q'=r$ is continuous, integrate from a known input a. Endpoint evaluation gives $Q(x)=Q(a)+\\int_a^x r(t)\\,dt$. The integral supplies the change. Adding the reading gives the level.",
+      "An equivalent approach is to find any antiderivative F and solve $F(a)+C=Q(a)$. All such solutions on an interval differ by a constant since their difference has zero derivative. Apply the mean value theorem between any two inputs.",
+      "For a nonnegative integer power, raise the exponent by one and divide by that new exponent. Differentiating this term recovers the original power. Apply the procedure separately to each polynomial term.",
+      "A cubic polynomial has highest power three. Differentiating a fourth power yields a cubic term."
+    ],
+    "example": {
+      "prompt": "A machine records $Q'(t)=6t-2$ and $Q(1)=8$. Reconstruct Q and find its value at three.",
+      "steps": [
+        "Differentiate to check both terms. The constant rate negative two needs a linear term.",
+        "At one the two variable terms already contribute one.",
+        "The change from one to three is twenty. Adding eight gives twenty-eight, agreeing with direct substitution."
+      ],
+      "trace": [
+        {
+          "instruction": "Reverse the power rule",
+          "label": "Possible formula",
+          "result": "$3t^2-2t+C$",
+          "alternative": "$6t^2-2+C$"
+        },
+        {
+          "instruction": "Apply the reading",
+          "label": "Constant",
+          "result": "7",
+          "alternative": "8"
+        },
+        {
+          "instruction": "Compute the requested level",
+          "label": "Value at three",
+          "result": "28",
+          "alternative": "21"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A function has derivative five on the real line and value two at zero. Which rule fits?",
+        "choices": [
+          "$5x+2$",
+          "$2x+5$",
+          "$5x$"
+        ],
+        "explanation": "The slope gives the coefficient five and the initial value supplies two."
+      },
+      {
+        "prompt": "Which function is an antiderivative of $4x^3$?",
+        "choices": [
+          "$x^4+8$",
+          "$12x^2$",
+          "$4x^4$"
+        ],
+        "explanation": "Differentiating the first gives the required cubic. Its extra constant disappears."
+      },
+      {
+        "prompt": "A level begins at twelve and the integral of its rate over the next hour is negative five. What is the final level?",
+        "choices": [
+          "7",
+          "$-5$",
+          "17"
+        ],
+        "explanation": "The signed change reduces the starting value by five."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "What extra information selects one antiderivative on an interval?",
+      "choices": [
+        "One function value at a specified input",
+        "One more derivative value",
+        "The name of the variable"
+      ],
+      "explanation": "An additive constant disappears from every derivative value."
+    },
+    "review": {
+      "prompt": "If $Q'(t)=2t+1$ for every real t and $Q(3)=2$, find $Q(0)$.",
+      "choices": [
+        "$-10$",
+        "2",
+        "14"
+      ],
+      "explanation": "The change from zero to three is twelve. Subtract it from the later reading to recover negative ten."
+    }
+  },
+  {
+    "id": "calc-substitute",
+    "title": "Recognize a chain rule inside a definite integral",
+    "shortTitle": "Substitution",
+    "objective": "Transform a definite integral with a matched inner derivative and convert both endpoints in their original order.",
+    "prerequisites": [
+      "calc-moving",
+      "calc-initial"
+    ],
+    "estimatedMinutes": 17,
+    "source": {
+      "label": "Integration by substitution · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Integration_by_substitution"
+    },
+    "definitions": [
+      {
+        "term": "Integration by substitution",
+        "meaning": "Integration by substitution replaces an inner expression $u=g(x)$ and its matching factor $g'(x)\\,dx$ by u and $du$. For definite integrals the new endpoints are the corresponding values of g.",
+        "question": "Which factor becomes $du$ when $u=g(x)$ in an integral?",
+        "answer": "$g'(x)\\,dx$."
+      },
+      {
+        "term": "Differential",
+        "meaning": "A differential in $du=g'(x)\\,dx$ records the linear part of the change in u for a change $dx$ in x. In substitution it identifies the entire matching factor.",
+        "question": "Which expression gives the differential of u for $u=g(x)$?",
+        "answer": "The derivative of g multiplied by $dx$."
+      }
+    ],
+    "introduction": "Look for a repeated expression and a nearby factor describing how fast it changes. Both pieces belong to the same change of input.",
+    "explanation": [
+      "Suppose g has a continuous derivative on $[a,b]$ and f is continuous on an interval containing all values of g there. Let F be an antiderivative of f. By the chain rule, $(F(g(x)))'=f(g(x))g'(x)$.",
+      "Endpoint evaluation gives $F(g(b))-F(g(a))$, precisely the integral of f from $g(a)$ to $g(b)$. This proves the rule. A decreasing inner function can reverse the endpoint order.",
+      "If the required derivative differs by a constant factor, account for that constant separately. At the end every variable and bound in the transformed integral should refer to the same input."
+    ],
+    "example": {
+      "prompt": "Evaluate $\\int_0^2 x(5-x^2)^2\\,dx$ by substitution.",
+      "steps": [
+        "For $u=5-x^2$ the inner derivative is negative twice x. The original factor becomes $-du/2$.",
+        "At zero the inner value is five and at two it is one. Keep this order while retaining the negative factor.",
+        "The result is $-(1-125)/6$. Its sign is positive as required by the original heights."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose the new input",
+          "label": "Differential",
+          "result": "$du=-2x\\,dx$",
+          "alternative": "$du=2x\\,dx$"
+        },
+        {
+          "instruction": "Convert the limits",
+          "label": "New order",
+          "result": "Five to one",
+          "alternative": "One to five"
+        },
+        {
+          "instruction": "Evaluate the cube difference",
+          "label": "Integral",
+          "result": "$62/3$",
+          "alternative": "$-62/3$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For $u=1+3x^2$, which factor equals $du$?",
+        "choices": [
+          "$6x\\,dx$",
+          "$3x\\,dx$",
+          "$6\\,dx$"
+        ],
+        "explanation": "Differentiate the inner rule, retaining the factor x and the differential."
+      },
+      {
+        "prompt": "Transform $\\int_1^3 2x(x^2+2)^4\\,dx$ using $u=x^2+2$. What are the new endpoints?",
+        "choices": [
+          "Three to eleven",
+          "One to three",
+          "One to nine"
+        ],
+        "explanation": "Apply the new input to each old endpoint, including the offset two."
+      },
+      {
+        "prompt": "For $u=x^2$ and $0\\le x\\le2$, what replaces $x\\,dx$?",
+        "choices": [
+          "$du/2$",
+          "$2\\,du$",
+          "$du$"
+        ],
+        "explanation": "The derivative is twice x. Dividing the entire differential by two leaves the desired factor."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which feature suggests using $u=g(x)$ in $\\int f(g(x))g'(x)\\,dx$?",
+      "choices": [
+        "The matching inner derivative",
+        "Equal endpoint values",
+        "A constant integrand"
+      ],
+      "explanation": "The adjacent derivative supplies the complete differential for the inner substitution."
+    },
+    "review": {
+      "prompt": "Under $u=4-2x$, which integral equals $\\int_0^1 2(4-2x)^3\\,dx$?",
+      "choices": [
+        "$\\int_2^4 u^3\\,du$",
+        "$\\int_4^2 u^3\\,du$",
+        "$\\int_0^1 u^3\\,du$"
+      ],
+      "explanation": "The substitution gives a negative sign and bounds four to two. Reverse the bounds to absorb that sign."
+    }
+  },
+  {
+    "id": "calc-distance",
+    "title": "Distinguish a trip's length from its net change",
+    "shortTitle": "Change and distance",
+    "objective": "Split at direction reversals to recover total distance, displacement and mean velocity from a signed rate.",
+    "prerequisites": [
+      "calc-initial",
+      "calc-shape"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Mean of a function · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Mean_of_a_function"
+    },
+    "definitions": [
+      {
+        "term": "Velocity",
+        "meaning": "Motion in one dimension takes place along a line. Velocity in one dimension is the signed rate of change of position. Its sign indicates the direction of motion.",
+        "question": "What does the sign of a nonzero velocity indicate on a line?",
+        "answer": "Direction relative to the chosen positive direction."
+      },
+      {
+        "term": "Speed",
+        "meaning": "Speed is the magnitude of velocity. It is always nonnegative.",
+        "question": "How is speed obtained from a signed velocity?",
+        "answer": "Take its absolute value."
+      },
+      {
+        "term": "Displacement",
+        "meaning": "Displacement is final position minus initial position. For continuous velocity it equals the signed integral of velocity.",
+        "question": "How is displacement calculated from endpoint positions?",
+        "answer": "Subtract the initial position from the final position."
+      }
+    ],
+    "introduction": "Walk three metres forward and return one metre. You are two metres from the start after travelling four. Opposite directions cancel only in the signed record.",
+    "explanation": [
+      "The duration is elapsed time, found by subtracting the starting time from the ending time. A signed rate over time can be positive, zero or negative.",
+      "Draw time horizontally and velocity vertically. Above the axis the position increases. Below it the position decreases. Split the time interval at every sign change when there are finitely many.",
+      "Integrate each piece. Sum the signed changes for displacement. For total distance, integrate speed, equivalently adding magnitudes of changes over pieces with fixed direction. A zero without a sign change needs no reversal.",
+      "Average velocity is displacement divided by elapsed time. Average speed is distance divided by that same time. A constant function of the average height has the same integral as the original because width times mean height restores the integral."
+    ],
+    "example": {
+      "prompt": "Take $v(t)=t-2$ metres per second over the first six seconds. Find displacement, distance and average velocity.",
+      "steps": [
+        "The rate is negative before two and positive after. Splitting halfway would mix directions.",
+        "The first triangle lies below the axis and has base and height two. The second has base and height four.",
+        "The net change gives average velocity one metre per second. Its product with six seconds recovers the signed change."
+      ],
+      "trace": [
+        {
+          "instruction": "Locate the direction change",
+          "label": "Time",
+          "result": "Two seconds",
+          "alternative": "Three seconds"
+        },
+        {
+          "instruction": "Measure the signed triangles",
+          "label": "Changes in metres",
+          "result": "Negative two then eight",
+          "alternative": "Two then eight"
+        },
+        {
+          "instruction": "Combine and check",
+          "label": "Displacement and distance",
+          "result": "Six and ten metres",
+          "alternative": "Ten and six metres"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Velocity stays at negative three metres per second for four seconds. What is the displacement in metres?",
+        "choices": [
+          "$-12$",
+          "12",
+          "$-3$"
+        ],
+        "explanation": "Multiply signed rate by duration. Twelve without a sign describes the distance."
+      },
+      {
+        "prompt": "A cart moves five metres east then two west. What is the total distance in metres?",
+        "choices": [
+          "7",
+          "3",
+          "5"
+        ],
+        "explanation": "Distance includes both parts of the trip with positive signs."
+      },
+      {
+        "prompt": "A continuous rate has integral 18 over the interval from two to eight. What is its average value?",
+        "choices": [
+          "3",
+          "6",
+          "9"
+        ],
+        "explanation": "The interval has length six. Dividing the integral by six gives three."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A moving object returns to its starting point after ten seconds. Which quantity must vanish over the trip?",
+      "choices": [
+        "Average velocity",
+        "Total distance",
+        "Average speed"
+      ],
+      "explanation": "Displacement is zero because the endpoint positions match. The travelled length may be positive."
+    },
+    "review": {
+      "prompt": "A cart moves at positive two metres per second for three seconds and at negative one metre per second for one second. Find its average speed in metres per second.",
+      "choices": [
+        "1.75",
+        "1.25",
+        "1.5"
+      ],
+      "explanation": "The total distance is seven metres in four seconds. The displacement is only five, and the times are unequal."
+    }
+  }
+]

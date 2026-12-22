@@ -73,9 +73,16 @@ jobs:
         run: |
           python -m osblp.course_audit content/workspace.json --markdown --out teaching-review.json >> "$GITHUB_STEP_SUMMARY"
           python -m osblp.depth content/workspace.json > course-depth.json
-          for goal in examples/course-authoring/goals/*.json; do
-            python -m osblp.course_lab "$goal" course-depth.json --strict
-          done
+          python -m osblp.course_lab examples/course-authoring/goals course-depth.json --strict
+      - name: Protect lesson coverage in every course
+        shell: bash
+        run: |
+          previous=()
+          if git cat-file -e HEAD^:content/course-inventory.json 2>/dev/null; then
+            git show HEAD^:content/course-inventory.json > previous-course-inventory.json
+            previous=(--previous previous-course-inventory.json)
+          fi
+          python -m osblp.course_inventory teaching-review.json content/course-inventory.json "${previous[@]}"
       - uses: actions/upload-artifact@v7
         with:
           name: course-depth

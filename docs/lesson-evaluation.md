@@ -4,6 +4,27 @@ Can a student reach the answer using only what this path has taught? Can the stu
 
 The [catalog inventory](teaching-coverage.md) describes the existing material. The [course factory](../python/osblp/course_factory.py) tackles a different problem. It can find an outcome completely absent from a proposal by comparing it with an independent specification. Both are needed. A tidy collection of short lessons can leave a large part of the subject untouched.
 
+## Check breadth on every release
+
+The [inventory](teaching-coverage.md) reports course sizes, missing lessons and the number of courses with fewer than ten fully supported lessons. Every new course needs at least ten lessons. Ten is the first milestone. A broad subject can require hundreds of distinct decisions, including selecting a method when a problem gives no hint about which one to use.
+
+Each lesson needs a stable identifier, a recorded first explanation, a worked example with reasons, an independent review and a transfer task that actually uses the skill. The compiler checks the lesson and its recall questions. The inventory separately tracks the four forms of teaching evidence. An additional lesson in one course cannot make up for deleting an existing lesson in another. Every old gap stays visible until it is fixed. The release check compares each lesson to the preceding inventory and rejects any new gap.
+
+Run these commands after reviewing the current draft. They write the public summary and retire resolved entries. Inspect the changes before committing the inventory with the source banks. The audit JSON stays in a private working directory.
+
+```sh
+work=$(mktemp -d)
+python -m osblp.course_audit content/workspace.json --out "$work/audit.json" --markdown --details > "$work/coverage.md"
+python -m osblp.course_inventory "$work/audit.json" content/course-inventory.json --advance
+cp "$work/coverage.md" docs/teaching-coverage.md
+python -m osblp.depth content/workspace.json > "$work/depth.json"
+python -m osblp.course_lab examples/course-authoring/goals "$work/depth.json" --strict
+```
+
+The optional `--reference` argument to `course_inventory` reads only a local numerical summary. Its only fields are `sample`, `minimum`, `maximum`, `mean` and `quartiles` (an ordered array of the lower quartile, median and upper quartile). It rejects outlines, names, item records and extra keys. The comparison reports how many of the project's courses fall below, inside or above that middle range. Keep it outside the repository. No values are sent to the writer.
+
+If a broad course is unusually short, try its hardest tasks with just the prerequisite explanations visible. Locate the first transition where a student must invent a missing technique. Teach that technique with its own examples, recall and independent problem. Check whether it transfers to a new context. Record a narrower scope when the subject genuinely needs fewer decisions. Never multiply a task by changing constants to reach a target. The practice audit catches some identical decisions across lessons even when notation changes.
+
 ## Decide what the course owes the student
 
 1. Investigate the topic using the [research workflow](topic-to-course.md). Check any applicable curriculum requirements. Compare recurring skills across independent programs and look inside modules. Record the scope and uncertainty. Write original explanations, tasks and examples. Keep external teaching material and private comparison data out of prompts and releases.

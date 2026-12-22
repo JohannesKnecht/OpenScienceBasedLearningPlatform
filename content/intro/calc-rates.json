@@ -1,0 +1,655 @@
+[
+  {
+    "id": "calc-derivative",
+    "title": "From two points to one slope",
+    "shortTitle": "Derivative definition",
+    "objective": "Build and simplify a difference quotient to prove a derivative at a point.",
+    "prerequisites": [
+      "calc-cancel"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 3.1 Defining the Derivative",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/3-1-defining-the-derivative"
+    },
+    "definitions": [
+      {
+        "term": "Difference quotient",
+        "meaning": "The difference quotient (f(a + h) − f(a))/h is the secant slope for a nonzero step h.",
+        "question": "What is the numerator of the difference quotient for a step h starting at a?",
+        "answer": "f(a + h) − f(a)."
+      },
+      {
+        "term": "Derivative",
+        "meaning": "The derivative f′(a) is the finite limit of the difference quotient as h approaches zero.",
+        "question": "Which limit defines f′(a) at an interior point?",
+        "answer": "The limit of (f(a + h) − f(a))/h as h → 0."
+      },
+      {
+        "term": "Tangent line",
+        "meaning": "At a point with finite derivative, the tangent line passes through (a, f(a)) with slope f′(a).",
+        "question": "Which slope determines the tangent line at a point with a finite derivative?",
+        "answer": "f′(a)."
+      }
+    ],
+    "introduction": "Two points define a secant. If you slide one point towards the other, what slope does the line approach?",
+    "explanation": [
+      "To differentiate a function means to find its derivative. Differentiation therefore turns a height rule into a slope rule on those inputs where the slopes exist.",
+      "A constraint is a condition the variables must keep satisfying. For example, a test step used to form a difference quotient must be nonzero.",
+      "Fix the point (a, f(a)) and move the second input to a + h. Form the quotient with h still nonzero. The derivative, read “f prime at a”, exists if both positive and negative steps give the same finite limiting slope.",
+      "For f(x) = x², the height change is (a + h)² − a² = 2ah + h². Divide by h to get 2a + h. Its distance from 2a is |h|, which tends to zero. The derivative is therefore 2a.",
+      "A vertical shift adds the same constant to both heights and cancels in the subtraction. The tangent line still needs the actual height. Its equation is y = f(a) + f′(a)(x − a)."
+    ],
+    "example": {
+      "prompt": "Use the definition to find the tangent line to f(x) = x² − 3x at x = 2.",
+      "steps": [
+        "At x = 2 the value is 4 − 6 = −2. The moving height is f(2 + h) = −2 + h + h².",
+        "Subtracting −2 leaves h + h². The factor h cancels against the denominator.",
+        "The limiting slope is 1. The line through (2, −2) is y = −2 + (x − 2) = x − 4."
+      ],
+      "trace": [
+        {
+          "instruction": "Fix the starting point",
+          "label": "f(2)",
+          "result": "−2",
+          "alternative": "2"
+        },
+        {
+          "instruction": "Subtract f(2), then divide by h ≠ 0",
+          "label": "Difference quotient",
+          "result": "1 + h",
+          "alternative": "h + h²"
+        },
+        {
+          "instruction": "Let h approach zero and anchor the line",
+          "label": "Tangent equation",
+          "result": "y = x − 4",
+          "alternative": "y = x − 2"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For f(x) = 3x², what is the difference quotient at a = 1 before taking the limit?",
+        "choices": [
+          "6 + 3h",
+          "6",
+          "3h"
+        ],
+        "explanation": "The change is 3(1 + h)² − 3 = 6h + 3h². Divide by h without dropping the remaining term."
+      },
+      {
+        "prompt": "For every sufficiently small nonzero h the difference quotient at a is 5 − 2h. Find f′(a).",
+        "choices": [
+          "5",
+          "−2",
+          "0"
+        ],
+        "explanation": "The distance from 5 is 2|h|, which tends to zero as h shrinks."
+      },
+      {
+        "prompt": "A tangent has slope −2 and touches the graph at (3, 5). Where does that line meet the vertical axis?",
+        "choices": [
+          "(0, 11)",
+          "(0, −1)",
+          "(0, 5)"
+        ],
+        "explanation": "Set x = 0 in y = 5 − 2(x − 3). The height is 5 + 6 = 11."
+      }
+    ],
+    "review": {
+      "prompt": "A function satisfies f(4 + h) = 7 − 3h + 2h² for all h near zero, including zero. What is f′(4)?",
+      "choices": [
+        "−3",
+        "7",
+        "2"
+      ],
+      "explanation": "The value f(4) is 7. Subtract it, divide by h and take the limit of −3 + 2h."
+    },
+    "diagnostic": {
+      "prompt": "A student sets h = 0 in (f(a + h) − f(a))/h before simplifying. What does that substitution produce?",
+      "choices": [
+        "An undefined quotient",
+        "A zero slope",
+        "The derivative by definition"
+      ],
+      "explanation": "It produces 0/0. Work with nonzero steps first and then take a limit."
+    }
+  },
+  {
+    "id": "calc-differentiability",
+    "title": "Does a smooth join exist?",
+    "shortTitle": "Differentiability",
+    "objective": "Decide whether a join admits a derivative and justify why matching heights alone cannot settle the question.",
+    "prerequisites": [
+      "calc-derivative",
+      "calc-continuity"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "OpenStax Calculus Volume 1 · 3.2 The Derivative as a Function",
+      "url": "https://openstax.org/books/calculus-volume-1/pages/3-2-the-derivative-as-a-function"
+    },
+    "definitions": [
+      {
+        "term": "One-sided derivative",
+        "meaning": "A one-sided derivative is the limit of the difference quotient using steps of one sign.",
+        "question": "Which steps enter the right-hand derivative at a?",
+        "answer": "Positive steps h approaching zero."
+      },
+      {
+        "term": "Differentiability",
+        "meaning": "Differentiability at an interior point requires a single finite derivative there.",
+        "question": "What must the two one-sided derivatives do for differentiability at an interior point?",
+        "answer": "Exist as equal finite numbers."
+      },
+      {
+        "term": "Corner",
+        "meaning": "A corner is a continuous join with unequal finite slopes from the two sides.",
+        "question": "What prevents a continuous graph from having a derivative at a corner?",
+        "answer": "Its one-sided slopes differ."
+      }
+    ],
+    "introduction": "A pencil can follow a V without leaving the page. At the tip, though, which direction should its tangent take?",
+    "explanation": [
+      "A derivative forces continuity. For h ≠ 0, the change in height equals h times the difference quotient. If the quotient tends to a finite number, the product tends to zero. Thus f(a + h) approaches f(a).",
+      "The converse fails. At zero, f(x) = |x| is continuous. Its difference quotient |h|/h equals −1 for negative h and +1 for positive h. The two sides of the V approach different slopes.",
+      "For a join, check heights first. If they match, compute each one-sided quotient using the same actual height at the join. A different formula on each side need not produce a corner."
+    ],
+    "example": {
+      "prompt": "Take f(x) = x² for x ≤ 1 and f(x) = 1 + m(x − 1) for x > 1. Which m gives a derivative at 1?",
+      "steps": [
+        "The left tends to 1 and f(1) = 1. The right tends to 1 because m multiplies a term tending to zero.",
+        "For negative h the quotient is ((1 + h)² − 1)/h = 2 + h. It approaches 2.",
+        "For positive h the quotient is (1 + mh − 1)/h = m. The two derivatives agree only at m = 2."
+      ],
+      "trace": [
+        {
+          "instruction": "Test the heights",
+          "label": "Approaching values",
+          "result": "Both 1 for every m",
+          "alternative": "Equal only for m = 1"
+        },
+        {
+          "instruction": "Approach with h < 0",
+          "label": "Left-hand derivative",
+          "result": "2",
+          "alternative": "1"
+        },
+        {
+          "instruction": "Match the positive steps",
+          "label": "Required m",
+          "result": "2",
+          "alternative": "0"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Let f(x) = |2x| near zero. What are its left-hand and right-hand derivatives at zero, in that order?",
+        "choices": [
+          "−2 and 2",
+          "2 and 2",
+          "−1 and 1"
+        ],
+        "explanation": "For h < 0, |2h|/h = −2. For h > 0, the quotient is 2."
+      },
+      {
+        "prompt": "A graph has a jump at x = 4. What follows about a finite derivative there?",
+        "choices": [
+          "It cannot exist.",
+          "It must be zero.",
+          "It equals the slope on the right."
+        ],
+        "explanation": "A finite derivative forces continuity. The jump contradicts that condition."
+      },
+      {
+        "prompt": "Let f(x) = x² for x < 0 and f(x) = 0 otherwise. What is f′(0)?",
+        "choices": [
+          "0",
+          "1",
+          "It does not exist."
+        ],
+        "explanation": "With f(0) = 0, the left quotient is h and the right quotient is zero. Both limits are zero."
+      }
+    ],
+    "review": {
+      "prompt": "At a join, both formulas approach 6 and both lines have slope 3. The actual value is 7. What prevents differentiability?",
+      "choices": [
+        "The marked point breaks continuity.",
+        "The two slopes differ.",
+        "A positive slope is impossible at a join."
+      ],
+      "explanation": "Approaching heights of 6 cannot match the marked value 7. The difference quotients must use that marked point."
+    },
+    "diagnostic": {
+      "prompt": "Which property is guaranteed at an interior point where a finite derivative exists?",
+      "choices": [
+        "Continuity",
+        "A horizontal tangent",
+        "A positive function value"
+      ],
+      "explanation": "A finite limiting slope multiplied by a shrinking step gives a height change tending to zero."
+    }
+  },
+  {
+    "id": "calc-powers",
+    "title": "Differentiate a polynomial term by term",
+    "shortTitle": "Power rule",
+    "objective": "Derive the positive integer power rule and apply it with constant, sum and scale rules.",
+    "prerequisites": [
+      "calc-differentiability"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Power rule · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Power_rule"
+    },
+    "definitions": [
+      {
+        "term": "Power rule",
+        "meaning": "For an integer $n\\ge2$ the power rule gives $(x^n)'=nx^{n-1}$. The derivative of x is one. A constant has derivative zero.",
+        "question": "What derivative does the power rule give for $x^n$ when n is an integer at least two?",
+        "answer": "$nx^{n-1}$."
+      },
+      {
+        "term": "Sum rule for derivatives",
+        "meaning": "The sum rule for derivatives says the derivative of a sum of differentiable functions is the sum of their derivatives.",
+        "question": "How is a sum of differentiable functions differentiated?",
+        "answer": "Add the separate derivatives."
+      }
+    ],
+    "introduction": "A vertical shift leaves every secant slope unchanged. Stretching all heights by three stretches the height difference by three as well.",
+    "explanation": [
+      "A constant difference quotient has numerator zero. For the identity rule $f(x)=x$, the numerator is h and the quotient is one. Subtraction and addition of heights distribute through the quotient, proving the sum and constant factor rules by taking limits.",
+      "To see the power rule, write u for the approaching input and a for the fixed one. For a cube, $(u^3-a^3)/(u-a)$ equals $u^2+ua+a^2$ away from a. Each term approaches $a^2$.",
+      "For the nth power, list n products starting with $u^{n-1}$. Replace one u by a at each step, ending with $a^{n-1}$. Multiplication of the sum by $u-a$ cancels all interior terms and leaves $u^n-a^n$. All n products tend to $a^{n-1}$."
+    ],
+    "example": {
+      "prompt": "Find the slope of $p(x)=2x^4-3x+7$ at negative one.",
+      "steps": [
+        "Multiplication by four counts four surviving terms of the quotient. The original factor two remains.",
+        "The linear term contributes its coefficient and the constant contributes zero.",
+        "A negative input cubed stays negative. Both terms in the derivative are negative here."
+      ],
+      "trace": [
+        {
+          "instruction": "Differentiate the highest power",
+          "label": "Leading term",
+          "result": "$8x^3$",
+          "alternative": "$2x^3$"
+        },
+        {
+          "instruction": "Include both other terms",
+          "label": "Derivative",
+          "result": "$8x^3-3$",
+          "alternative": "$8x^3+4$"
+        },
+        {
+          "instruction": "Evaluate at the specified input",
+          "label": "Slope",
+          "result": "$-11$",
+          "alternative": "5"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which expression is the derivative of $x^5$?",
+        "choices": [
+          "$5x^4$",
+          "$x^4$",
+          "$5x^5$"
+        ],
+        "explanation": "The old exponent multiplies the term and decreases by one."
+      },
+      {
+        "prompt": "What is the derivative of $9-6x$?",
+        "choices": [
+          "$-6$",
+          "3",
+          "9"
+        ],
+        "explanation": "The constant contributes zero. The slope of the line is negative six."
+      },
+      {
+        "prompt": "Which rule is a polynomial in x?",
+        "choices": [
+          "$x^3-4$",
+          "$1/x$",
+          "$\\sqrt x$"
+        ],
+        "explanation": "Only the first is made exclusively from nonnegative integer powers."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "What is the derivative of $3x^2$ at zero?",
+      "choices": [
+        "0",
+        "3",
+        "6"
+      ],
+      "explanation": "The derivative is $6x$. Substituting zero gives zero."
+    },
+    "review": {
+      "prompt": "The slopes of $f(x)=ax^3+4x$ and $g(x)=10x-1$ agree at one. Find a.",
+      "choices": [
+        "2",
+        "6",
+        "3"
+      ],
+      "explanation": "Set $3a+4=10$. Matching slopes does not require the heights to agree."
+    }
+  },
+  {
+    "id": "calc-product",
+    "title": "Track both contributions when two quantities change",
+    "shortTitle": "Product rule",
+    "objective": "Derive the product rule from a difference quotient and test a numerical rate using units.",
+    "prerequisites": [
+      "calc-powers"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Product rule · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Product_rule"
+    },
+    "definitions": [
+      {
+        "term": "Product rule",
+        "meaning": "For differentiable functions u and v, the product rule gives $(uv)'=u'v+uv'$. Each term changes one factor and keeps the other at its current value.",
+        "question": "What is the derivative of a product of differentiable functions u and v?",
+        "answer": "$u'v+uv'$."
+      }
+    ],
+    "introduction": "Widening and lengthening a rectangle produces two strips and a tiny corner. At first order the strips account for the area change.",
+    "explanation": [
+      "A metre is a unit of length and a centimetre is one hundredth of a metre. A square metre is the area of a square whose sides each measure one metre. Multiplying two lengths measured in the same unit gives area in that squared unit. A rate per second divides change by elapsed time in seconds. A minute has sixty seconds.",
+      "At a fixed input call the current values u and v. Let $\\Delta u$ and $\\Delta v$ mean their changes after step h. Multiply the new values and subtract the old product. The change is $v\\Delta u+u\\Delta v+\\Delta u\\Delta v$.",
+      "Divide by h. The first two terms tend to $vu'$ and $uv'$. The last is $(\\Delta u/h)\\Delta v$. Its first factor has a finite limit and the second tends to zero by continuity. This proves the rule.",
+      "In a product of lengths, multiplying two length rates would give area per time squared. Each correct term has area per time because it multiplies one length by one rate."
+    ],
+    "example": {
+      "prompt": "A rectangle has sides five and eight metres. The first grows at two metres per minute while the second shrinks at one metre per minute. Find the instantaneous area rate.",
+      "steps": [
+        "Each extra metre in the first direction spans the current eight metres in the other.",
+        "The second rate is negative one and multiplies the current first length five.",
+        "A short time h at constant rates gives area $(5+2h)(8-h)=40+11h-2h^2$. The limiting quotient confirms eleven."
+      ],
+      "trace": [
+        {
+          "instruction": "Hold the second side fixed",
+          "label": "First contribution",
+          "result": "16",
+          "alternative": "10"
+        },
+        {
+          "instruction": "Account for shrinkage",
+          "label": "Second contribution",
+          "result": "$-5$",
+          "alternative": "$-8$"
+        },
+        {
+          "instruction": "Combine the strips",
+          "label": "Square metres per minute",
+          "result": "11",
+          "alternative": "21"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "If $u=4,v=3,u'=2,v'=5$ at one input, what is $(uv)'$ there?",
+        "choices": [
+          "26",
+          "10",
+          "23"
+        ],
+        "explanation": "Multiply two by three and add four times five. The product of rates omits both current values."
+      },
+      {
+        "prompt": "Which expression differentiates $x(x^2+1)$?",
+        "choices": [
+          "$(x^2+1)+2x^2$",
+          "$2x$",
+          "$x^2+2x$"
+        ],
+        "explanation": "The two contributions sum to $3x^2+1$, also obtained by expanding first."
+      },
+      {
+        "prompt": "At a point where $v=0$ and $v'=7$, what is $(uv)'$ for differentiable u and v?",
+        "choices": [
+          "$7u$",
+          "0",
+          "$7u'$"
+        ],
+        "explanation": "Only the term multiplying v itself vanishes automatically."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which product has derivative $2x$ on the whole real line?",
+      "choices": [
+        "$x\\cdot x$",
+        "$2\\cdot x$",
+        "$x\\cdot x^2$"
+      ],
+      "explanation": "Each copy of x contributes x. A constant times x instead gives constant slope."
+    },
+    "review": {
+      "prompt": "Two positive factors both equal six. Their rates are three and negative three. What is the product rate?",
+      "choices": [
+        "0",
+        "$-9$",
+        "36"
+      ],
+      "explanation": "Their two contributions are eighteen and negative eighteen. The product may still change at later times."
+    }
+  },
+  {
+    "id": "calc-quotient",
+    "title": "Keep track of a changing denominator",
+    "shortTitle": "Quotient rule",
+    "objective": "Differentiate a ratio at an allowed input and preserve its original domain after simplification.",
+    "prerequisites": [
+      "calc-product"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Quotient rule · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Quotient_rule"
+    },
+    "definitions": [
+      {
+        "term": "Quotient rule",
+        "meaning": "For differentiable u and v with $v\\ne0$, the quotient rule gives $(u/v)'=(u'v-uv')/v^2$.",
+        "question": "What is the derivative of a quotient u over v where v is nonzero?",
+        "answer": "$(u'v-uv')/v^2$."
+      }
+    ],
+    "introduction": "A fixed amount spread among more recipients gives less per person. A rising denominator contributes a minus sign when the numerator is positive.",
+    "explanation": [
+      "First consider $1/v$. Over a step h the change in this reciprocal is $-\\Delta v/[v(v+\\Delta v)]$. Here v denotes the current value. The next value stays nonzero for sufficiently small h because v is continuous and nonzero now.",
+      "Divide by h and take the limit. The numerator becomes the negative derivative of v and the denominator approaches $v^2$. Apply the product rule to u times this reciprocal, then combine the fractions.",
+      "Check your sign by taking $u=v$. The derivative must be zero wherever the ratio is defined. A simplified formula for a derivative cannot restore an input excluded by the original quotient."
+    ],
+    "example": {
+      "prompt": "Find the slope of $(x+1)/(x-2)$ at three, and check its sign at every allowed input.",
+      "steps": [
+        "The numerator derivative comes first. Both linear factors have derivative one.",
+        "The denominator is positive wherever defined. Every slope is therefore negative.",
+        "The denominator is one. Rewriting the rule as one plus three times a reciprocal gives the same negative rate."
+      ],
+      "trace": [
+        {
+          "instruction": "Form the ordered difference",
+          "label": "Numerator",
+          "result": "$(x-2)-(x+1)$",
+          "alternative": "$(x+1)-(x-2)$"
+        },
+        {
+          "instruction": "Divide by the squared denominator",
+          "label": "Derivative",
+          "result": "$-3/(x-2)^2$",
+          "alternative": "$-3/(x-2)$"
+        },
+        {
+          "instruction": "Check at three",
+          "label": "Slope",
+          "result": "$-3$",
+          "alternative": "3"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "What is the derivative of $1/x$ for nonzero x?",
+        "choices": [
+          "$-1/x^2$",
+          "$1/x^2$",
+          "$-1/x$"
+        ],
+        "explanation": "The reciprocal rule negates the derivative of x and divides by its square."
+      },
+      {
+        "prompt": "At an input where $u=6,v=2,u'=5,v'=1$, find $(u/v)'$.",
+        "choices": [
+          "1",
+          "2",
+          "5"
+        ],
+        "explanation": "The ordered difference is ten minus six and the denominator is four."
+      },
+      {
+        "prompt": "For $(x^2-1)/(x-1)$, what is the derivative at one?",
+        "choices": [
+          "Undefined",
+          "1",
+          "0"
+        ],
+        "explanation": "Cancellation leaves a line away from one. The original function lacks a point at one for its derivative."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which denominator appears in the quotient rule for $u/v$ before simplification?",
+      "choices": [
+        "$v^2$",
+        "$(v')^2$",
+        "$u^2$"
+      ],
+      "explanation": "Two nearby denominator factors approach the square of the current denominator."
+    },
+    "review": {
+      "prompt": "The rule $r(x)=x/(1+x^2)$ has which slope at one?",
+      "choices": [
+        "0",
+        "$1/2$",
+        "1"
+      ],
+      "explanation": "The derivative numerator is $1+x^2-2x^2$. It vanishes at one while the denominator is four."
+    }
+  },
+  {
+    "id": "calc-chain",
+    "title": "Convert rates through an intermediate input",
+    "shortTitle": "Chain rule",
+    "objective": "Identify inner and outer rules, evaluate each derivative at its proper input and combine their rates.",
+    "prerequisites": [
+      "calc-composition",
+      "calc-product"
+    ],
+    "estimatedMinutes": 16,
+    "source": {
+      "label": "Chain rule · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Chain_rule"
+    },
+    "definitions": [
+      {
+        "term": "Chain rule",
+        "meaning": "The chain rule gives $(g\\circ f)'(x)=g'(f(x))f'(x)$ when f is differentiable at x and g is differentiable at the resulting value.",
+        "question": "At which input must the outer derivative be evaluated in the chain rule?",
+        "answer": "At the output of the inner function."
+      }
+    ],
+    "introduction": "If a dial moves three marks per second and the display changes two degrees per mark, the displayed rate is six degrees per second. The intermediate marks cancel in the units.",
+    "explanation": [
+      "Call the change in f over step h by the name k, and put $a=f(x)$. For nonzero k, set $m(k)=(g(a+k)-g(a))/k$. Give $m(0)$ the value $g'(a)$. This makes m continuous at zero by the derivative definition.",
+      "The output change is always $m(k)k$, even when the intermediate change vanishes. Divide by h. Continuity of f gives $k\\to0$, while $k/h\\to f'(x)$. Taking the product limit proves the rule without dividing by a possibly zero change.",
+      "In a nested expression, mark one layer at a time. Differentiate the outer rule while leaving its input intact, then multiply by the derivative of that input. A sum inside a power still counts as a single input."
+    ],
+    "example": {
+      "prompt": "Let $y=(2x^2-1)^3$. Find the rate at $x=-1$.",
+      "steps": [
+        "The square makes the first term positive. Subtract one after doubling.",
+        "The derivative of the cube is three times the square, evaluated at the inner value one.",
+        "The inner derivative $4x$ is negative four here. Expansion gives $8x^6-12x^4+6x^2-1$, whose derivative confirms the result."
+      ],
+      "trace": [
+        {
+          "instruction": "Name the inner value",
+          "label": "At negative one",
+          "result": "1",
+          "alternative": "$-3$"
+        },
+        {
+          "instruction": "Differentiate the outer cube",
+          "label": "Rate per inner unit",
+          "result": "3",
+          "alternative": "1"
+        },
+        {
+          "instruction": "Apply the inner rate",
+          "label": "Final slope",
+          "result": "$-12$",
+          "alternative": "3"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which expression differentiates $(5x-2)^4$?",
+        "choices": [
+          "$20(5x-2)^3$",
+          "$4(5x-2)^3$",
+          "$20x^3$"
+        ],
+        "explanation": "The outer derivative supplies four times the intact cube and the inner slope supplies five."
+      },
+      {
+        "prompt": "Suppose $f(2)=3,f'(2)=-1,g'(2)=6,g'(3)=8$. What is $(g\\circ f)'(2)$?",
+        "choices": [
+          "$-8$",
+          "$-6$",
+          "8"
+        ],
+        "explanation": "Use the outer slope at three and multiply by the inner slope at two."
+      },
+      {
+        "prompt": "For $f(x)=x^2$ and differentiable g on the real line, what is $(g\\circ f)'(0)$?",
+        "choices": [
+          "0",
+          "$g(0)$",
+          "It cannot be determined"
+        ],
+        "explanation": "The inner slope is zero. It multiplies a finite outer slope, giving zero."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "In $(1+3x)^2$, which input goes into the outer square?",
+      "choices": [
+        "$1+3x$",
+        "$3x$",
+        "$x^2$"
+      ],
+      "explanation": "The entire parenthesized expression is the input supplied to the square."
+    },
+    "review": {
+      "prompt": "For $r(x)=((x+1)^2+2)^2$, what is the derivative at zero?",
+      "choices": [
+        "12",
+        "6",
+        "4"
+      ],
+      "explanation": "The inner square has slope two. The next square receives three and contributes six, yielding twelve."
+    }
+  }
+]

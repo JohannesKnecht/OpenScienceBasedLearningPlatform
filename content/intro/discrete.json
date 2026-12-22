@@ -7,7 +7,7 @@
       "social-claim",
       "measure-k-table"
     ],
-    "estimatedMinutes": 8,
+    "estimatedMinutes": 12,
     "source": {
       "label": "Oscar Levin · Propositional Logic (Discrete Mathematics, 3rd ed.)",
       "url": "https://discrete.openmathbooks.org/dmoi3/sec_propositional.html"
@@ -48,6 +48,7 @@
     "explanation": [
       "“The door is open now” can be true or false even before you look. “Open the door” is a command and has no truth value. Letters such as P and Q stand for statements.",
       "Read ¬ as “not”, ∧ as “and” and ∨ as “or”. The usual mathematical “or” includes the case where both are true. To demand exactly one, also rule out both together.",
+      "Parentheses are the curved marks ( and ). They group part of a statement into one unit. In (P ∨ Q) ∧ R, decide the grouped or first. Then combine its result with R using and.",
       "With two statements the possible rows are true/true, true/false, false/true and false/false. A truth table checks all four. Two rules agree in every case only if their results match in every row.",
       "Negate the whole claim by finding what makes it fail. For P ∨ Q to fail, both must be false. Thus ¬(P ∨ Q) says exactly what (¬P) ∧ (¬Q) says."
     ],
@@ -128,148 +129,266 @@
     }
   },
   {
-    "id": "disc-sets",
-    "title": "Membership and sets",
-    "objective": "Use membership tests to distinguish inclusion, overlap and difference.",
+    "id": "disc-grouping",
+    "title": "Find the last operation in a compound statement",
+    "shortTitle": "Grouping conditions",
+    "objective": "Translate a sentence into a fully grouped expression and show when moving a pair of parentheses changes its value.",
     "prerequisites": [
-      "disc-statements",
-      "school-inequality"
+      "disc-statements"
     ],
-    "estimatedMinutes": 8,
+    "estimatedMinutes": 12,
     "source": {
-      "label": "Oscar Levin · Sets (Discrete Mathematics, 3rd ed.)",
-      "url": "https://discrete.openmathbooks.org/dmoi3/sec_intro-sets.html"
+      "label": "Propositional logic · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Propositional_calculus"
     },
     "definitions": [
       {
-        "term": "Set",
-        "meaning": "A collection of distinct objects called elements.",
-        "question": "How does repeating an element affect a set?",
-        "answer": "It leaves the set unchanged."
+        "term": "Connective",
+        "meaning": "A connective combines statements or changes one statement to form another. Examples include $\\land$ for and and $\\neg$ for negation.",
+        "question": "What does a logical connective do?",
+        "answer": "It forms a new statement from one or more statements."
       },
       {
-        "term": "Membership",
-        "meaning": "The statement x ∈ A says that x is an element of A.",
-        "question": "What does x ∈ A assert?",
-        "answer": "The object x belongs to A."
+        "term": "Formula",
+        "meaning": "Here a formula is a statement written using symbols.",
+        "question": "What does a logical formula express?",
+        "answer": "A statement in symbolic form."
       },
       {
-        "term": "Empty set",
-        "meaning": "The empty set ∅ has no elements.",
-        "question": "How many elements does ∅ contain?",
-        "answer": "Zero."
+        "term": "Subformula",
+        "meaning": "A subformula is a complete expression occurring within a formula. Each statement letter is already complete.",
+        "question": "What is a subformula?",
+        "answer": "A complete expression occurring within a formula."
       },
       {
-        "term": "Subset",
-        "meaning": "A ⊆ B means every element of A belongs to B.",
-        "question": "What is required for A ⊆ B?",
-        "answer": "Every element of A must belong to B."
+        "term": "Compound formula",
+        "meaning": "A compound formula builds a new statement by applying a connective to smaller statements.",
+        "question": "What makes a formula compound?",
+        "answer": "It applies a connective to one or more simpler statements."
       },
       {
-        "term": "Union",
-        "meaning": "A ∪ B contains the elements in A or B, including those in both.",
-        "question": "When does an element belong to A ∪ B?",
-        "answer": "When it belongs to at least one of the two sets."
-      },
-      {
-        "term": "Intersection",
-        "meaning": "A ∩ B contains exactly the elements in both A and B.",
-        "question": "Which elements belong to A ∩ B?",
-        "answer": "Those belonging to both sets."
-      },
-      {
-        "term": "Set difference",
-        "meaning": "A ∖ B contains the elements of A that are absent from B.",
-        "question": "Which elements survive the set difference A ∖ B?",
-        "answer": "Those in A but outside B."
-      },
-      {
-        "term": "Cardinality",
-        "meaning": "The cardinality |A| of a finite set A counts its distinct elements.",
-        "question": "What does |A| count for a finite set A?",
-        "answer": "The distinct elements of A."
+        "term": "Main connective",
+        "meaning": "The main connective is the operation combining the largest parts of a compound formula. It produces the final truth value.",
+        "question": "Which operation is the main connective of a compound formula?",
+        "answer": "The one producing the final truth value."
       }
     ],
-    "introduction": "Two microscopes report the same specimen. How many distinct specimens were seen, and which belong to only one report?",
+    "introduction": "A sign says “Bring a ticket or a pass and a photo.” Does a ticket holder need a photo? Two possible answers suggest two possible readings.",
     "explanation": [
-      "Braces group the elements. The sets {a,b,a} and {b,a} are equal because their elements match. Write x ∉ A when x does not belong to A.",
-      "Test one proposed element at a time. Membership in a union uses “or”. Membership in an intersection uses “and”. For a difference, require membership in the left set and negate membership in the right.",
-      "A subset test compares collections. With A = {2,5}, the number 2 belongs to A, while the collection {2} is a subset of A. A set is a subset of itself. The empty set is a subset of every set because it has no element that can fail the test."
+      "Let $T$ mean ticket, $P$ pass and $F$ photo. Use $(T\\lor P)\\land F$ to require a photo with either kind of entry. Use $T\\lor(P\\land F)$ when a ticket alone suffices.",
+      "Work from the smallest complete parts outwards. A pair of parentheses holds one result together for the next operation. Replace each inner part by its truth value, then read the enclosing operation.",
+      "A negation applies to the single complete part immediately after it. In $\\neg T\\lor P$, only the ticket condition changes. In $\\neg(T\\lor P)$ both alternatives lie inside the part being reversed. A person with a pass makes the first reading true and the second false."
     ],
     "example": {
-      "prompt": "Microscope A records {r,s,r,t} and B records {s,t,u}. Determine the common specimens and how many distinct specimens appear on just one machine.",
+      "prompt": "A gate checks $G=\\neg(A\\land B)\\lor C$. Both A and B hold. C fails. Does the gate admit this case?",
       "steps": [
-        "The label r refers to one specimen even though it appears twice. A contains r, s and t.",
-        "Only s and t occur in both. The labels r and u each occur on one machine.",
-        "The union is {r,s,t,u}. Removing {s,t} leaves {r,u}, so two specimens remain."
+        "The grouped requirement succeeds because both of its inputs hold.",
+        "The negation sits outside the parentheses and reverses the combined answer.",
+        "The final operation is inclusive or. Both of its inputs now fail.",
+        "The final or must then pass regardless of A and B. Reversing the entire formula would fail this check."
       ],
       "trace": [
         {
-          "instruction": "Remove duplicate observations from A",
-          "label": "|A|",
-          "result": "3",
-          "alternative": "4"
+          "instruction": "Evaluate the grouped part",
+          "label": "$A\\land B$",
+          "result": "True",
+          "alternative": "False"
         },
         {
-          "instruction": "Check each label for membership in both reports",
-          "label": "A ∩ B",
-          "result": "{s,t}",
-          "alternative": "{r,u}"
+          "instruction": "Reverse that result",
+          "label": "$\\neg(A\\land B)$",
+          "result": "False",
+          "alternative": "True"
         },
         {
-          "instruction": "Remove the overlap from the union",
-          "label": "Number on exactly one machine",
-          "result": "2",
-          "alternative": "3"
+          "instruction": "Combine with C",
+          "label": "Gate result",
+          "result": "False",
+          "alternative": "True"
+        },
+        {
+          "instruction": "Change only C to true",
+          "label": "New gate result",
+          "result": "True",
+          "alternative": "False"
         }
       ]
     },
     "practice": [
       {
-        "prompt": "Let A = {1,3,7}. Which expression is true?",
+        "prompt": "Which operation combines the two largest parts of $(P\\lor Q)\\land\\neg R$?",
         "choices": [
-          "{1,7} ⊆ A",
-          "{1,7} ∈ A",
-          "{1,5} ⊆ A"
+          "Conjunction",
+          "Disjunction",
+          "Negation"
         ],
-        "explanation": "Both 1 and 7 belong to A. Its listed elements are numbers. The collection {1,7} is a subset, while {1,5} contains a missing element."
+        "explanation": "The grouped or supplies the left input and the negation supplies the right. The and combines their results."
       },
       {
-        "prompt": "For X = {b,d} and Y = {a,b}, which set equals Y ∖ X?",
+        "prompt": "A rule accepts a badge B alone or the combination of ticket T and photo F. Which formula states the rule?",
         "choices": [
-          "{a}",
-          "{d}",
-          "{b}"
+          "$B\\lor(T\\land F)$",
+          "$(B\\lor T)\\land F$",
+          "$(B\\land T)\\lor F$"
         ],
-        "explanation": "Begin with Y. Removing b because it also occurs in X leaves a. Reversing the difference would leave d."
+        "explanation": "A badge must work without a photo. A photo alone must fail. These two tests eliminate the alternatives."
       },
       {
-        "prompt": "A drawer holds one envelope. The envelope is empty. If the contents are represented by {∅}, what is the cardinality?",
+        "prompt": "With P true and Q false, which formula is true?",
         "choices": [
-          "1",
-          "0",
-          "2"
+          "$\\neg(P\\land Q)$",
+          "$\\neg P\\land Q$",
+          "$\\neg(P\\lor Q)$"
         ],
-        "explanation": "The outer braces enclose one element, the empty set. Its own size is zero."
+        "explanation": "The conjunction fails because Q fails. Reversing that whole result gives true. Negating P alone cannot rescue the conjunction."
       }
     ],
-    "review": {
-      "prompt": "A = {a,c} and B = {b,c}. Which set of labels belongs to A ∪ B but lies outside A ∩ B?",
-      "choices": [
-        "{a,b}",
-        "{c}",
-        "{a,b,c}"
-      ],
-      "explanation": "The union contains all three labels. Remove c, the only common label."
-    },
     "diagnostic": {
-      "prompt": "Which claim holds for every set S, even when S is empty?",
+      "prompt": "In $\\neg((P\\lor Q)\\land R)$, what is the last operation?",
       "choices": [
-        "∅ ⊆ S",
-        "∅ ∈ S",
-        "S ∩ ∅ = S"
+        "Negate the complete conjunction",
+        "Combine with R",
+        "Form the disjunction"
       ],
-      "explanation": "There is no element of ∅ missing from S. The empty set has no members itself, and intersecting any set with it gives ∅."
+      "explanation": "The outer negation waits for the entire parenthesized expression."
+    },
+    "review": {
+      "prompt": "Which input distinguishes $A\\lor(B\\land C)$ from $(A\\lor B)\\land C$?",
+      "choices": [
+        "A true, B false, C false",
+        "A false, B true, C true",
+        "A true, B false, C true"
+      ],
+      "explanation": "With C false the second reading fails. A true still makes the first reading succeed. With C true both reduce to the same or."
+    }
+  },
+  {
+    "id": "disc-rows",
+    "title": "Build a complete table without skipped inputs",
+    "shortTitle": "Systematic tables",
+    "objective": "Organize independent truth values into disjoint rows and classify a claim by checking its full result column.",
+    "prerequisites": [
+      "disc-grouping",
+      "school-powers"
+    ],
+    "estimatedMinutes": 13,
+    "source": {
+      "label": "Truth table · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Truth_table"
+    },
+    "definitions": [
+      {
+        "term": "Truth assignment",
+        "meaning": "A truth assignment gives each statement letter one truth value. Reusing the same letter reuses its value throughout that row.",
+        "question": "What does a truth assignment specify?",
+        "answer": "One truth value for every statement letter."
+      },
+      {
+        "term": "Tautology",
+        "meaning": "A tautology is a formula that is true for every truth assignment.",
+        "question": "What makes a formula a tautology?",
+        "answer": "It is true on every assignment."
+      },
+      {
+        "term": "Contradiction",
+        "meaning": "A contradiction in a truth table is a formula false for every assignment.",
+        "question": "How many truth assignments make a contradiction true?",
+        "answer": "None."
+      },
+      {
+        "term": "Contingent statement",
+        "meaning": "A contingent statement is true on some assignments and false on others.",
+        "question": "What pattern of results identifies a contingent statement?",
+        "answer": "At least one true result and at least one false result."
+      }
+    ],
+    "introduction": "Make one card for each possible setting. Adding one new switch requires two copies of every old card, one for each setting of the switch.",
+    "explanation": [
+      "Begin with a single blank row. Add the letters one at a time. For each existing row, make a copy for true and one for false. Every new row comes from exactly one old row by erasing the last letter's value. This accounts for all rows without repetition.",
+      "For three letters write 1 for true and 0 for false. The first four rows in order are 000, 001, 010 and 011. Repeat those last two positions with a leading 1 to obtain 100, 101, 110 and 111. Eight rows are needed even if a particular result ignores one input.",
+      "A single true row rules out a contradiction. A single false row rules out a tautology. To claim all rows agree, check each one or explain why every row must agree."
+    ],
+    "example": {
+      "prompt": "Classify $(P\\lor Q)\\land\\neg P$ using the two-letter table in order 00, 01, 10, 11.",
+      "steps": [
+        "Both true still satisfies inclusive or. Only the first row fails this column.",
+        "P stays false in the first two rows, then true in the final two.",
+        "Only row 01 has a 1 in both columns. The statement is contingent.",
+        "The negation forces P false, so Q alone must supply the true part of the disjunction."
+      ],
+      "trace": [
+        {
+          "instruction": "Fill the inclusive or column",
+          "label": "$P\\lor Q$",
+          "result": "0111",
+          "alternative": "0110"
+        },
+        {
+          "instruction": "Reverse the first input in each row",
+          "label": "$\\neg P$",
+          "result": "1100",
+          "alternative": "1010"
+        },
+        {
+          "instruction": "Compare matching column positions",
+          "label": "Final column",
+          "result": "0100",
+          "alternative": "1111"
+        },
+        {
+          "instruction": "Look for a passing row without using the table",
+          "label": "Only possible inputs",
+          "result": "P false, Q true",
+          "alternative": "P true, Q false"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A formula uses the distinct independent letters P, Q and R, with P written three times. How many input rows belong in its full table?",
+        "choices": [
+          "8",
+          "32",
+          "6"
+        ],
+        "explanation": "There are three independent letters. The repeated appearances of P reuse its value, leaving two choices three times."
+      },
+      {
+        "prompt": "Which formula is a tautology?",
+        "choices": [
+          "$P\\lor\\neg P$",
+          "$P\\land\\neg P$",
+          "$P\\land P$"
+        ],
+        "explanation": "Exactly one of P and its negation always holds. Their conjunction never holds, while repeating P just recovers P."
+      },
+      {
+        "prompt": "One row of a formula has been checked and found false. Which classification can already be excluded?",
+        "choices": [
+          "Tautology",
+          "Contradiction",
+          "Contingent statement"
+        ],
+        "explanation": "One false case contradicts truth on every assignment. Other rows could still be all false or a mixture."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A formula has a true row and a false row. Which classification is forced?",
+      "choices": [
+        "Contingent statement",
+        "Tautology",
+        "Contradiction"
+      ],
+      "explanation": "Both outcomes occur, excluding each constant column."
+    },
+    "review": {
+      "prompt": "Two different assignments to P and Q make a rule true. A third independent switch R is added. The new rule requires the old rule and R. How many settings of all three switches pass?",
+      "choices": [
+        "2",
+        "4",
+        "1"
+      ],
+      "explanation": "Each passing old row has two extensions. Exactly the extension with R true survives the new condition. There are two such extensions."
     }
   },
   {
@@ -277,9 +396,9 @@
     "title": "Implication and its converse",
     "objective": "Test whether a case breaks an if–then rule and identify a logically equivalent replacement.",
     "prerequisites": [
-      "disc-statements"
+      "disc-rows"
     ],
-    "estimatedMinutes": 8,
+    "estimatedMinutes": 12,
     "source": {
       "label": "Oscar Levin · Mathematical Statements (Discrete Mathematics, 3rd ed.)",
       "url": "https://discrete.openmathbooks.org/dmoi3/sec_intro-statements.html"
@@ -324,7 +443,7 @@
     ],
     "introduction": "A ticket promises a refund if a train is cancelled. Does receiving a refund tell you that the train was cancelled?",
     "explanation": [
-      "Divide cases by the premise. If P is true, the rule requires Q. If P is false, this rule makes no demand on Q. The only violation has P true and Q false. Thus P → Q has the same truth values as ¬P ∨ Q.",
+      "A conditional is another name for an implication. Divide cases by the premise. If P is true, the rule requires Q. If P is false, this rule makes no demand on Q. The only violation has P true and Q false. Thus P → Q has the same truth values as ¬P ∨ Q.",
       "A refund after an ordinary delay leaves the promise intact. The converse, “if refunded, then cancelled”, would forbid it. Exchanging the conditions can change what a rule means.",
       "Read the original promise backwards with both facts negated. If there is no refund, the train cannot have been cancelled without breaking the promise. The contrapositive fails on exactly the original violating case, so it is logically equivalent to the original."
     ],
@@ -405,92 +524,1040 @@
     }
   },
   {
-    "id": "disc-quantifiers",
-    "title": "Quantifiers and witnesses",
-    "objective": "Translate “every” and “some” into precise claims and test whether a single choice must work for all cases.",
+    "id": "disc-iff",
+    "title": "Separate what is required from what is enough",
+    "shortTitle": "Two-way rules",
+    "objective": "Recover the direction of each conditional in ordinary language and test whether a two-way promise is justified.",
     "prerequisites": [
-      "disc-sets",
       "disc-implication"
     ],
-    "estimatedMinutes": 10,
+    "estimatedMinutes": 14,
     "source": {
-      "label": "Oscar Levin · Mathematical Statements (Discrete Mathematics, 3rd ed.)",
-      "url": "https://discrete.openmathbooks.org/dmoi3/sec_intro-statements.html"
+      "label": "Logical biconditional · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Logical_biconditional"
     },
     "definitions": [
       {
-        "term": "Domain",
-        "meaning": "The collection of allowed values for a variable.",
-        "question": "What is the domain of a quantified variable?",
-        "answer": "The collection of values it may take."
+        "term": "Sufficient condition",
+        "meaning": "A sufficient condition for Q is a statement P whose truth guarantees Q. The rule is $P\\to Q$.",
+        "question": "What does it mean for P to be sufficient for Q?",
+        "answer": "Whenever P holds, Q holds."
       },
       {
-        "term": "Predicate",
-        "meaning": "A condition P(x) that becomes a statement once x is specified.",
-        "question": "What does assigning an allowed value to x produce from a predicate P(x)?",
-        "answer": "A statement with a truth value."
+        "term": "Necessary condition",
+        "meaning": "A necessary condition for Q is a statement P required whenever Q holds. The rule is $Q\\to P$.",
+        "question": "What does it mean for P to be necessary for Q?",
+        "answer": "Whenever Q holds, P holds."
       },
       {
-        "term": "Universal quantifier",
-        "meaning": "The symbol ∀ asserts that a condition holds for every allowed value.",
-        "question": "What does ∀x P(x) assert?",
-        "answer": "P holds for every x in the domain."
-      },
-      {
-        "term": "Existential quantifier",
-        "meaning": "The symbol ∃ asserts that at least one allowed value meets a condition.",
-        "question": "How many values must satisfy P to make ∃x P(x) true?",
-        "answer": "At least one."
-      },
-      {
-        "term": "Witness",
-        "meaning": "A witness is an allowed value that makes the required condition true.",
-        "question": "What does a witness establish for an existence claim?",
-        "answer": "That at least one allowed value works."
-      },
-      {
-        "term": "Quantifier order",
-        "meaning": "In ∀x ∃y, the choice of y may depend on x.",
-        "question": "In ∃y ∀x R(x,y), what must be fixed before considering all x?",
-        "answer": "One value of y."
-      },
-      {
-        "term": "Universal negation",
-        "meaning": "Denial of a universal claim requires one case in which its condition fails.",
-        "question": "How do you negate ∀x P(x) without changing the domain?",
-        "answer": "∃x ¬P(x)."
+        "term": "Biconditional",
+        "meaning": "The biconditional $P\\leftrightarrow Q$ reads “P if and only if Q”. It asserts both $P\\to Q$ and $Q\\to P$.",
+        "question": "Which directions does a biconditional assert?",
+        "answer": "Both the implication and its converse."
       }
     ],
-    "introduction": "Every workshop may have a free seat somewhere. Does that mean one seat number is free at every workshop?",
+    "introduction": "A member may use a studio only with a reservation. Does holding a reservation automatically unlock the door? A guard might still need to see the member's card.",
     "explanation": [
-      "Read ∀x ∈ D as “for every x in D” and ∃x ∈ D as “there exists an x in D”. With D = {2,3}, the predicate x > 2 holds for x = 3. That one witness establishes existence. The failing value 2 rules out the universal claim.",
-      "A predicate can take two inputs. If R(x,y) means y is a free seat in workshop x, read ∀x ∃y R(x,y) from left to right. Learn x first, then supply a suitable y. For ∃y ∀x R(x,y), supply one y that works even when x changes.",
-      "To negate a claim, swap ∀ with ∃ and negate what follows. Repeat at each quantifier. Denying ∀x (P(x) → Q(x)) gives ∃x (P(x) ∧ ¬Q(x)), because those are the conditions for the implication to fail.",
-      "An empty domain supplies no witness. Existence therefore fails. A universal claim over that domain holds because no member violates it."
+      "Identify the outcome that has to happen first in your reasoning. “P if Q” promises P when Q holds, giving $Q\\to P$. “P only if Q” rules out P without Q, giving $P\\to Q$. The word only changes the direction.",
+      "For a biconditional, examine both ways an input pair can disagree. P true with Q false breaks one direction. Q true with P false breaks the other. When both are false neither direction makes an unmet demand.",
+      "Agreement on one observed assignment establishes the biconditional there. Logical equivalence of two formulas requires that agreement on every assignment. A single disagreement is decisive evidence against equivalence."
     ],
     "example": {
-      "prompt": "Let x and y both range over {1,2,3}. Compare ∀x ∃y (x + y = 4) and ∃y ∀x (x + y = 4).",
+      "prompt": "A printer starts only if paper is loaded. It sometimes remains idle with paper loaded. Which direction survives the idle case?",
       "steps": [
-        "The equation gives y = 4 − 1 = 3, which belongs to the domain.",
-        "For x = 2 choose y = 2, and for x = 3 choose y = 1. Each x has a suitable partner.",
-        "The first and last x require different partners. No fixed y works for both."
+        "Paper is required whenever the printer starts.",
+        "An idle printer has false S, so this row makes no unmet demand on P.",
+        "Paper is present and the printer stays idle. Paper alone cannot guarantee starting.",
+        "The printer starts but the required paper is absent. The converse starts from having paper and makes no demand here."
       ],
       "trace": [
         {
-          "instruction": "Start with x = 1",
-          "label": "Required y",
-          "result": "3",
-          "alternative": "1"
+          "instruction": "Name the starting event S and loaded paper P",
+          "label": "Stated rule",
+          "result": "$S\\to P$",
+          "alternative": "$P\\to S$"
         },
         {
-          "instruction": "Check whether a choice is possible for every x",
-          "label": "Truth of ∀x ∃y",
+          "instruction": "Test the idle observation",
+          "label": "$S\\to P$ here",
           "result": "True",
           "alternative": "False"
         },
         {
-          "instruction": "Try choosing y before seeing x",
-          "label": "Truth of ∃y ∀x",
+          "instruction": "Test the converse on that same row",
+          "label": "$P\\to S$ here",
+          "result": "False",
+          "alternative": "True"
+        },
+        {
+          "instruction": "Imagine a start without paper",
+          "label": "Which rule would break?",
+          "result": "The stated rule",
+          "alternative": "Its converse"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which formula expresses “the fan runs F if the room is hot H”?",
+        "choices": [
+          "$H\\to F$",
+          "$F\\to H$",
+          "$F\\leftrightarrow H$"
+        ],
+        "explanation": "The room being hot is sufficient to trigger the fan. Running for another reason remains possible."
+      },
+      {
+        "prompt": "What truth values make $A\\leftrightarrow B$ true?",
+        "choices": [
+          "Both true or both false",
+          "Only both true",
+          "Only different values"
+        ],
+        "explanation": "If both fail, neither conditional is violated. Different values violate exactly one direction."
+      },
+      {
+        "prompt": "A receipt R is necessary for a return T. Which observation breaks this requirement?",
+        "choices": [
+          "T true and R false",
+          "R true and T false",
+          "Both false"
+        ],
+        "explanation": "A completed return without a receipt violates $T\\to R$. A receipt without a return makes no such violation."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which implication follows from “P only if Q”?",
+      "choices": [
+        "$P\\to Q$",
+        "$Q\\to P$",
+        "$\\neg P\\to\\neg Q$"
+      ],
+      "explanation": "The forbidden situation is P true with Q false. The other options forbid the reverse mismatch."
+    },
+    "review": {
+      "prompt": "A workshop grants entry if a guest has both a ticket and a stamp. It also guarantees that every entrant has a ticket. Which claim is forced?",
+      "choices": [
+        "A ticket is necessary for entry",
+        "A ticket alone is sufficient for entry",
+        "Every entrant must have a stamp"
+      ],
+      "explanation": "The second guarantee requires every entrant to hold a ticket. A ticket without a stamp might lead either to entry or refusal."
+    }
+  },
+  {
+    "id": "disc-demorgan",
+    "title": "Move a negation through a grouped condition",
+    "shortTitle": "Negating a rule",
+    "objective": "Replace a negated compound rule with an equivalent test on individual statements.",
+    "prerequisites": [
+      "disc-iff"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "De Morgan's laws · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/De_Morgan's_laws"
+    },
+    "definitions": [
+      {
+        "term": "Double negation",
+        "meaning": "A double negation reverses a truth value twice, so $\\neg\\neg P$ agrees with $P$ on every row.",
+        "question": "What does a double negation do to a truth value?",
+        "answer": "It leaves it unchanged."
+      },
+      {
+        "term": "De Morgan's laws",
+        "meaning": "De Morgan's laws move a negation through a conjunction or disjunction. Reverse each input and exchange and with or.",
+        "question": "Which connective replaces a negated conjunction under De Morgan's laws?",
+        "answer": "Inclusive or."
+      }
+    ],
+    "introduction": "A cook needs both flour and water. An empty flour jar is already enough to break the plan. It tells us nothing about the water.",
+    "explanation": [
+      "A conjunction fails whenever at least one part fails. The combination of two failures also counts. This explains why negating a conjunction gives an inclusive or of the failures.",
+      "A disjunction fails only when both alternatives fail together. If even one remains true, the original disjunction still holds. This proves the other law by covering all possible cases.",
+      "For nested conditions, reverse one connective at a time. Keep parentheses around each part until the reversal reaches individual statements. A negation meeting a second negation cancels it."
+    ],
+    "example": {
+      "prompt": "A machine runs when $A\\land(B\\lor\\neg C)$ holds. Describe its failure using negations on letters only.",
+      "steps": [
+        "Either missing A or a failed second requirement stops the machine.",
+        "The two alternatives B and the negation of C must fail together.",
+        "Failure of the negated C condition requires C itself to hold.",
+        "The initial bracket has two false inputs. The rewritten second failure holds in exactly this situation."
+      ],
+      "trace": [
+        {
+          "instruction": "Reverse the outer operation",
+          "label": "First split",
+          "result": "$\\neg A\\lor\\neg(B\\lor\\neg C)$",
+          "alternative": "$\\neg A\\land\\neg(B\\lor\\neg C)$"
+        },
+        {
+          "instruction": "Reverse the inner operation",
+          "label": "Second failure",
+          "result": "$\\neg B\\land\\neg\\neg C$",
+          "alternative": "$\\neg B\\lor\\neg\\neg C$"
+        },
+        {
+          "instruction": "Remove the repeated reversal",
+          "label": "Failure condition",
+          "result": "$\\neg A\\lor(\\neg B\\land C)$",
+          "alternative": "$\\neg A\\lor(\\neg B\\land\\neg C)$"
+        },
+        {
+          "instruction": "Check A and C true with B false",
+          "label": "Machine",
+          "result": "Stopped",
+          "alternative": "Running"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which rule says that neither P nor Q holds?",
+        "choices": [
+          "$\\neg P\\land\\neg Q$",
+          "$\\neg P\\lor\\neg Q$",
+          "$\\neg P\\land Q$"
+        ],
+        "explanation": "Both must fail. An or would permit one to hold and the last rule actually requires Q."
+      },
+      {
+        "prompt": "An alarm stays quiet exactly when both windows are closed. Which observation guarantees noise?",
+        "choices": [
+          "At least one window is open",
+          "At least one window is closed",
+          "Both windows are closed"
+        ],
+        "explanation": "The negation of both closed is at least one open. A closed window by itself provides too little information."
+      },
+      {
+        "prompt": "Which expression equals $\\neg(\\neg P\\lor Q)$?",
+        "choices": [
+          "$P\\land\\neg Q$",
+          "$P\\lor\\neg Q$",
+          "$\\neg P\\land\\neg Q$"
+        ],
+        "explanation": "Both inputs must fail. The first input is already negated, so its failure means P holds."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "What must be true if $\\neg(P\\land Q)$ holds and P holds?",
+      "choices": [
+        "Q is false",
+        "Q is true",
+        "Q can be either value"
+      ],
+      "explanation": "At least one input must fail. P cannot supply the failure."
+    },
+    "review": {
+      "prompt": "A stamp is valid exactly when S holds and at least one of X or Y holds. Which rule rejects exactly the invalid stamps?",
+      "choices": [
+        "S fails or both X and Y fail",
+        "S fails and both X and Y fail",
+        "S fails or at least one of X and Y fails"
+      ],
+      "explanation": "Failure of S alone rejects a stamp. With S true only simultaneous failure of both alternatives causes rejection."
+    }
+  },
+  {
+    "id": "disc-consistency",
+    "title": "Find a row satisfying several reports at once",
+    "shortTitle": "Compatible reports",
+    "objective": "Test whether a collection of requirements can hold together and identify a smallest conflict.",
+    "prerequisites": [
+      "disc-demorgan"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Satisfiability · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Satisfiability"
+    },
+    "definitions": [
+      {
+        "term": "Satisfying assignment",
+        "meaning": "A satisfying assignment is a choice of truth values that makes the specified formula true.",
+        "question": "What makes an assignment satisfying for a formula?",
+        "answer": "The formula is true under it."
+      },
+      {
+        "term": "Consistent collection",
+        "meaning": "A consistent collection of formulas has at least one assignment making every formula in it true at once.",
+        "question": "What does a consistent collection of formulas admit?",
+        "answer": "One or more assignments satisfying all formulas together."
+      },
+      {
+        "term": "Inconsistent collection",
+        "meaning": "An inconsistent collection has no common satisfying assignment. The conjunction of all its formulas is a contradiction.",
+        "question": "How many common satisfying assignments does an inconsistent collection have?",
+        "answer": "Zero."
+      }
+    ],
+    "introduction": "A timetable manager can meet each of several requests separately. The harder question is whether one timetable could meet all of them together.",
+    "explanation": [
+      "Start with a formula that fixes one letter. Carry the value to every occurrence of that letter. If a disjunction then has one false input, its remaining input must be true. If an implication has true premise, its conclusion must be true.",
+      "When several choices remain, try each possible value of a free letter in turn. One successful completion proves consistency. A failed trial rules out only that trial. To show inconsistency, account for every assignment.",
+      "For a small conflict, remove one requirement and test again. If each single removal makes the remaining collection consistent, every smaller selection is consistent too. It is contained in at least one of those successful selections."
+    ],
+    "example": {
+      "prompt": "Can $P\\lor Q$, $P\\to R$, $Q\\to R$ and $\\neg R$ all hold? Check what happens if one report is dropped.",
+      "steps": [
+        "The negation must hold, so R itself fails.",
+        "With R false, either true premise would break its implication.",
+        "Neither option in the required disjunction holds.",
+        "Without the first, take all false. Without either implication, make only its premise true. Without the last, take all true."
+      ],
+      "trace": [
+        {
+          "instruction": "Use the final report",
+          "label": "R",
+          "result": "False",
+          "alternative": "True"
+        },
+        {
+          "instruction": "Apply both implications",
+          "label": "Allowed pair P,Q",
+          "result": "Both false",
+          "alternative": "Both true"
+        },
+        {
+          "instruction": "Check the first report",
+          "label": "All four together",
+          "result": "Impossible",
+          "alternative": "Possible"
+        },
+        {
+          "instruction": "Test dropping a report",
+          "label": "Does each removal help?",
+          "result": "Yes",
+          "alternative": "No"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which collection is consistent?",
+        "choices": [
+          "$P\\to Q,\\ \\neg P,\\ Q$",
+          "$P,\\ \\neg P$",
+          "$P\\to Q,\\ P,\\ \\neg Q$"
+        ],
+        "explanation": "In the first collection P can fail while Q holds. The other two contain incompatible demands."
+      },
+      {
+        "prompt": "A search finds no satisfactory row with A true. What remains to prove inconsistency?",
+        "choices": [
+          "Rule out all rows with A false",
+          "Find one failed row with A false",
+          "Check the same rows again"
+        ],
+        "explanation": "The unexamined half might contain a successful assignment. One failure there would leave the rest unresolved."
+      },
+      {
+        "prompt": "Reports $A\\lor B$ and $\\neg A$ both hold. Which value is forced?",
+        "choices": [
+          "B true",
+          "B false",
+          "Either value of B"
+        ],
+        "explanation": "The required disjunction has a false first input, leaving B as its only possible true input."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Two reports can each be satisfied separately. What can be concluded about satisfying both together?",
+      "choices": [
+        "Further information is needed",
+        "Always possible",
+        "Always impossible"
+      ],
+      "explanation": "The pair P and its negation conflicts. Repeating P twice permits a common assignment."
+    },
+    "review": {
+      "prompt": "Three reports are $P$, $P\\to Q$ and $\\neg Q$. What is the smallest number of these reports with no common satisfying assignment?",
+      "choices": [
+        "3",
+        "2",
+        "1"
+      ],
+      "explanation": "All three force Q and its failure. Each pair works by taking both letters true, both false, or just P true as appropriate."
+    }
+  },
+  {
+    "id": "disc-inference",
+    "title": "Check an argument by seeking a violating assignment",
+    "shortTitle": "Logical consequence",
+    "objective": "Use a truth table or a carefully constructed assignment to decide whether premises force a proposed conclusion.",
+    "prerequisites": [
+      "disc-consistency"
+    ],
+    "estimatedMinutes": 14,
+    "source": {
+      "label": "Logical consequence · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Logical_consequence"
+    },
+    "definitions": [
+      {
+        "term": "Argument",
+        "meaning": "An argument presents one or more premises in support of a conclusion.",
+        "question": "What does an argument seek to establish from its premises?",
+        "answer": "Its conclusion."
+      },
+      {
+        "term": "Assumption",
+        "meaning": "An assumption is a statement accepted for the current argument. Its conclusions can depend on it.",
+        "question": "What role does an assumption play in an argument?",
+        "answer": "It supplies a starting condition taken as true during that argument."
+      },
+      {
+        "term": "Inference",
+        "meaning": "An inference is the step of drawing a conclusion from stated premises.",
+        "question": "What does an inference do?",
+        "answer": "It draws a conclusion from premises."
+      },
+      {
+        "term": "Valid argument",
+        "meaning": "A valid argument has no assignment making all premises true and its conclusion false.",
+        "question": "What makes an argument valid?",
+        "answer": "Every assignment satisfying all premises also satisfies the conclusion."
+      },
+      {
+        "term": "Logical consequence",
+        "meaning": "A logical consequence of premises holds on every assignment on which all the premises hold.",
+        "question": "When is a claim a logical consequence of premises?",
+        "answer": "Every assignment satisfying those premises satisfies the claim."
+      },
+      {
+        "term": "Invalid argument",
+        "meaning": "An invalid argument admits an assignment with all premises true and the conclusion false.",
+        "question": "What does one assignment need to show to disprove an argument's validity?",
+        "answer": "True premises together with a false conclusion."
+      }
+    ],
+    "introduction": "A report can arrive at the right answer for a bad reason. Test what the stated evidence forces even under a different assignment.",
+    "explanation": [
+      "To challenge a proposed inference, first try making the conclusion false. Then make every premise true without changing that failure. A successful row defeats validity. If all possible attempts fail for a stated reason, the argument is valid.",
+      "This works because adding the negated conclusion to the premises asks for exactly the forbidden row. A table offers a second method. Keep only the rows where every premise holds, then inspect their conclusions.",
+      "If no rows survive even before testing the conclusion, the argument passes the validity test for any conclusion. This is a reason to check consistency separately. Conflicting readings cannot tell us the actual state of a machine."
+    ],
+    "example": {
+      "prompt": "A station reports $A\\to B$ and $B\\lor C$. A supervisor concludes $A\\lor C$. Is that valid?",
+      "steps": [
+        "A single true input would already make the proposed conclusion true.",
+        "C is unavailable, so B must supply the required true input.",
+        "A is false. No unmet promise remains in this assignment.",
+        "Both premises hold and the conclusion fails, showing that the premises permit this failure."
+      ],
+      "trace": [
+        {
+          "instruction": "Force the conclusion to fail",
+          "label": "A and C",
+          "result": "Both false",
+          "alternative": "Both true"
+        },
+        {
+          "instruction": "Satisfy the disjunction in the premises",
+          "label": "B",
+          "result": "True",
+          "alternative": "False"
+        },
+        {
+          "instruction": "Check the first premise",
+          "label": "$A\\to B$",
+          "result": "True",
+          "alternative": "False"
+        },
+        {
+          "instruction": "Compare the row with the validity test",
+          "label": "Argument",
+          "result": "Invalid",
+          "alternative": "Valid"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which row disproves the argument from $P\\to Q$ and $Q$ to $P$?",
+        "choices": [
+          "P false, Q true",
+          "P true, Q true",
+          "Both false"
+        ],
+        "explanation": "Q holds while P fails. The implication still holds because its premise is false. Both false would violate the second given premise."
+      },
+      {
+        "prompt": "An argument is valid and its conclusion is false in one row. What follows in that row?",
+        "choices": [
+          "At least one premise fails",
+          "Every premise holds",
+          "Every premise fails"
+        ],
+        "explanation": "A false conclusion cannot accompany entirely true premises. The test does not require every premise to fail."
+      },
+      {
+        "prompt": "What can formally follow from the two premises P and its negation?",
+        "choices": [
+          "Both Q and its negation",
+          "Only Q",
+          "Neither Q nor its negation"
+        ],
+        "explanation": "No row satisfies those premises together. Neither conclusion can meet a row that violates the validity test."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "Which assignment alone settles that an argument is invalid?",
+      "choices": [
+        "All premises true and conclusion false",
+        "Some premise false and conclusion false",
+        "All premises true and conclusion true"
+      ],
+      "explanation": "Only a row meeting all assumptions can test what they force. A successful row cannot rule out failures elsewhere."
+    },
+    "review": {
+      "prompt": "An argument has premises $P\\lor Q$ and $\\neg Q$ and conclusion P. Why is it valid?",
+      "choices": [
+        "A false P would force Q and its negation",
+        "P is true in every possible assignment",
+        "A disjunction requires both inputs true"
+      ],
+      "explanation": "Making P false forces Q by the first premise, conflicting with the second. P need not hold on rows outside the premises."
+    }
+  },
+  {
+    "id": "disc-deduction",
+    "title": "Build a chain of justified conclusions",
+    "shortTitle": "Inference rules",
+    "objective": "Apply a named inference rule to a matching pair of premises and expose an invalid reversal.",
+    "prerequisites": [
+      "disc-inference"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Modus ponens · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Modus_ponens"
+    },
+    "definitions": [
+      {
+        "term": "Inference rule",
+        "meaning": "An inference rule is a pattern for deriving a conclusion from premises. A valid rule preserves truth whenever its premises hold.",
+        "question": "What must a valid inference rule preserve?",
+        "answer": "Truth from jointly true premises to the conclusion."
+      },
+      {
+        "term": "Modus ponens",
+        "meaning": "Modus ponens takes $P\\to Q$ and $P$ as premises and derives $Q$.",
+        "question": "What does modus ponens infer from a conditional and its true premise?",
+        "answer": "The conclusion of the conditional."
+      },
+      {
+        "term": "Modus tollens",
+        "meaning": "Modus tollens takes $P\\to Q$ and $\\neg Q$ as premises and derives $\\neg P$.",
+        "question": "What does modus tollens infer when a true conditional has a false conclusion?",
+        "answer": "Its premise is false."
+      },
+      {
+        "term": "Affirming the consequent",
+        "meaning": "Affirming the consequent is the faulty inference from $P\\to Q$ and $Q$ to $P$. The consequent means the conclusion of the conditional.",
+        "question": "Which reversal is called affirming the consequent?",
+        "answer": "Inferring the premise of a conditional solely from its conclusion and the conditional."
+      }
+    ],
+    "introduction": "A light comes on when the door opens. A test switch can light it too. Seeing light gives weaker evidence than opening the door yourself.",
+    "explanation": [
+      "For modus ponens, a true P and a false Q would violate the given implication. For modus tollens, the same forbidden row rules out P when Q is false. Both rules use the original implication in a way that excludes its one failure.",
+      "You can use a whole expression in place of P. From $(A\\lor B)\\to C$ and $A\\lor B$ infer C. Knowing A alone also works because A establishes that disjunction. Record this extra step.",
+      "On a longer chain, underline the two statements used at each step. A gap occurs if the required premise is only a hoped-for result. Check a suspected error with an assignment where all earlier lines hold."
+    ],
+    "example": {
+      "prompt": "Assume $A\\to B$, $B\\to C$, $\\neg C$ and $D\\lor A$. Is D forced?",
+      "steps": [
+        "If B held, the second conditional would require C. Modus tollens excludes B.",
+        "The new fact that B fails now rules out A by another use of modus tollens.",
+        "The disjunction must hold. Its A alternative has failed, leaving only D.",
+        "Take D true and the other letters false. This checks that the chain describes a possible situation."
+      ],
+      "trace": [
+        {
+          "instruction": "Work backwards from the missing C",
+          "label": "B",
+          "result": "False",
+          "alternative": "True"
+        },
+        {
+          "instruction": "Use the first conditional",
+          "label": "A",
+          "result": "False",
+          "alternative": "True"
+        },
+        {
+          "instruction": "Check the final alternative",
+          "label": "D",
+          "result": "True",
+          "alternative": "Either value"
+        },
+        {
+          "instruction": "Verify the complete record",
+          "label": "Are the assumptions compatible?",
+          "result": "Yes",
+          "alternative": "No"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Given $R\\to S$ and R, what follows by modus ponens?",
+        "choices": [
+          "S",
+          "$\\neg S$",
+          "$\\neg R$"
+        ],
+        "explanation": "R supplies the premise the conditional requires. Denying S would create its unique violating row."
+      },
+      {
+        "prompt": "Which is an example of affirming the consequent?",
+        "choices": [
+          "From $P\\to Q$ and Q infer P",
+          "From $P\\to Q$ and P infer Q",
+          "From $P\\to Q$ and $\\neg Q$ infer $\\neg P$"
+        ],
+        "explanation": "The faulty direction lets Q identify its cause without justification. P false and Q true defeats it."
+      },
+      {
+        "prompt": "Given $(A\\land B)\\to C$ and $\\neg C$, what must hold?",
+        "choices": [
+          "At least one of A and B fails",
+          "Both A and B fail",
+          "A holds and B fails"
+        ],
+        "explanation": "Modus tollens gives failure of the conjunction. One failed input is enough, and no particular input is specified."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A writer uses $P\\to Q$ and $\\neg P$ to conclude $\\neg Q$. What defeats this inference?",
+      "choices": [
+        "P false, Q true",
+        "P true, Q false",
+        "Both false"
+      ],
+      "explanation": "With P false the implication allows either outcome. Q true then defeats the proposed conclusion."
+    },
+    "review": {
+      "prompt": "An argument starts with $V\\to W$, $W\\to X$ and $\\neg X$. A student claims V by reading both arrows backwards. Which statement actually follows?",
+      "choices": [
+        "$\\neg V$",
+        "V",
+        "Neither V nor its negation"
+      ],
+      "explanation": "Work back from the false final statement using modus tollens twice. The negation must travel with the reversed direction."
+    }
+  },
+  {
+    "id": "disc-laws",
+    "title": "Replace a part of a formula without changing its meaning",
+    "shortTitle": "Rewriting formulas",
+    "objective": "Justify an equivalent rewrite by an input argument and identify a misleading algebra analogy.",
+    "prerequisites": [
+      "disc-deduction"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Boolean algebra · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Boolean_algebra"
+    },
+    "definitions": [
+      {
+        "term": "Boolean value",
+        "meaning": "A Boolean value is one of the two truth values, often written 1 for true and 0 for false.",
+        "question": "Which values can a Boolean value take?",
+        "answer": "True and false, also written 1 and 0."
+      },
+      {
+        "term": "Idempotent law",
+        "meaning": "An idempotent law says repeating the same input leaves it unchanged. Both $P\\lor P$ and $P\\land P$ equal P in truth value.",
+        "question": "What happens when an idempotent operation combines a value with itself?",
+        "answer": "It returns that same value."
+      },
+      {
+        "term": "Distributive law",
+        "meaning": "A distributive law allows a shared input to act on each alternative. For example $A\\land(B\\lor C)$ agrees with $(A\\land B)\\lor(A\\land C)$.",
+        "question": "What does distributing and over or do to a shared requirement?",
+        "answer": "It places the shared requirement in each alternative."
+      },
+      {
+        "term": "Absorption law",
+        "meaning": "The absorption law gives $A\\lor(A\\land B)$ the same value as A. The extra alternative can succeed only when A already succeeds.",
+        "question": "What does the absorption law reduce $A\\lor(A\\land B)$ to?",
+        "answer": "A."
+      }
+    ],
+    "introduction": "Two routes into a building both require a badge. One sign can state the shared requirement at the entrance, or each route can repeat it.",
+    "explanation": [
+      "For distribution, split on A. When A fails, the joint requirement fails on the left and both alternatives fail on the right. When A holds, each side asks only for B or C. These cases prove the rewrite for all inputs.",
+      "The other distributive law interchanges and with or. To see it, compare $A\\lor(B\\land C)$ with $(A\\lor B)\\land(A\\lor C)$. True A makes both pass. False A leaves the same conjunction on each side.",
+      "With 1 representing true, ordinary addition gives two when adding two ones. Inclusive or still returns one. Justify symbolic rearrangements by truth values, even if a rule looks like one from arithmetic."
+    ],
+    "example": {
+      "prompt": "A rule reads $(A\\land B)\\lor(A\\land\\neg B)$. Can a technician remove the B switch?",
+      "steps": [
+        "The two alternatives both require A. Reversing distribution leaves an or between the remaining parts.",
+        "Either B holds or its negation holds, covering both possible settings.",
+        "A conjunction with an always-true input keeps the other input. With A false the original rule fails for both values of B."
+      ],
+      "trace": [
+        {
+          "instruction": "Take out the shared requirement",
+          "label": "Remaining alternative",
+          "result": "$B\\lor\\neg B$",
+          "alternative": "$B\\land\\neg B$"
+        },
+        {
+          "instruction": "Evaluate the remaining pair",
+          "label": "Truth value",
+          "result": "Always true",
+          "alternative": "Always false"
+        },
+        {
+          "instruction": "Check the last requirement",
+          "label": "Reduced rule",
+          "result": "A",
+          "alternative": "Always true"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which expression equals $X\\lor(X\\land Y)$?",
+        "choices": [
+          "X",
+          "Y",
+          "$X\\land Y$"
+        ],
+        "explanation": "When X holds the first alternative already passes. When X fails neither alternative passes. The result ignores Y."
+      },
+      {
+        "prompt": "Which expression follows by distributing $P\\lor(Q\\land R)$?",
+        "choices": [
+          "$(P\\lor Q)\\land(P\\lor R)$",
+          "$(P\\land Q)\\lor(P\\land R)$",
+          "$(P\\lor Q)\\lor R$"
+        ],
+        "explanation": "P must be able to satisfy both requirements by itself. If P fails, Q and R must hold together."
+      },
+      {
+        "prompt": "A circuit combines A with itself using inclusive or. What is the result?",
+        "choices": [
+          "A",
+          "Always true",
+          "Always false"
+        ],
+        "explanation": "The output is false on two false inputs and true on two true inputs. Repetition adds no new case."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A formula contains a smaller part replaced by an equivalent one. Which assignments can change the final result?",
+      "choices": [
+        "None",
+        "All assignments with true output",
+        "At least one assignment"
+      ],
+      "explanation": "Logical equivalence means each row supplies exactly the old value to the next operation."
+    },
+    "review": {
+      "prompt": "Which input demonstrates that $A\\land(B\\lor C)$ can differ from $(A\\land B)\\lor C$?",
+      "choices": [
+        "A false, B false, C true",
+        "All true",
+        "A true, B false, C true"
+      ],
+      "explanation": "The second formula lets C alone suffice. Setting A false prevents the first from accepting that row."
+    }
+  },
+  {
+    "id": "disc-minterms",
+    "title": "Describe exactly the accepted inputs with an or of tests",
+    "shortTitle": "Accept listed rows",
+    "objective": "Translate selected true rows into a formula and decide when leaving out a letter introduces extra inputs.",
+    "prerequisites": [
+      "disc-laws"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Disjunctive normal form · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Disjunctive_normal_form"
+    },
+    "definitions": [
+      {
+        "term": "Literal",
+        "meaning": "A literal is a statement letter or the negation of one letter.",
+        "question": "Which two forms can a literal have?",
+        "answer": "One statement letter or its negation."
+      },
+      {
+        "term": "Minterm",
+        "meaning": "A minterm is a conjunction using each input letter exactly once, either plain or negated. It selects a single row.",
+        "question": "How many assignments to the listed inputs satisfy one minterm?",
+        "answer": "One."
+      },
+      {
+        "term": "Disjunctive normal form",
+        "meaning": "Disjunctive normal form is an or of terms, each an and of literals. One literal may form a whole term. One term may form the whole formula.",
+        "question": "What is the outer operation combining several terms in disjunctive normal form?",
+        "answer": "Inclusive or."
+      }
+    ],
+    "introduction": "A visitor log lists exactly the combinations accepted yesterday. Make a separate test for each accepted combination, then allow any one of those tests to succeed.",
+    "explanation": [
+      "In letter order A, B, C the row 101 requires A true, B false and C true. Its minterm is $A\\land\\neg B\\land C$. Any different assignment changes at least one of these tests to false.",
+      "Make a minterm for every accepted row and join them by inclusive or. Each listed row satisfies its test. A row outside the list has no matching test and therefore fails. If the list is empty, the answer is the constant false.",
+      "A shorter disjunctive normal form may omit letters from a term. Omitting C from the example would also accept 100. That change is safe only when the added row is meant to pass too."
+    ],
+    "example": {
+      "prompt": "A sensor with two inputs P and Q accepts 00 and 10 only. Build its row tests and shorten the result.",
+      "steps": [
+        "To require a zero value, negate the corresponding letter.",
+        "The first position belongs to P. The requirement on Q stays unchanged.",
+        "Both accepted rows have Q false and they cover both values of P. Each row with Q true still fails."
+      ],
+      "trace": [
+        {
+          "instruction": "Require both zero inputs",
+          "label": "Test for 00",
+          "result": "$\\neg P\\land\\neg Q$",
+          "alternative": "$P\\land Q$"
+        },
+        {
+          "instruction": "Change only the first test",
+          "label": "Test for 10",
+          "result": "$P\\land\\neg Q$",
+          "alternative": "$\\neg P\\land Q$"
+        },
+        {
+          "instruction": "Join the accepted alternatives",
+          "label": "Equivalent single literal",
+          "result": "$\\neg Q$",
+          "alternative": "$\\neg P$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which expression is one literal?",
+        "choices": [
+          "$\\neg X$",
+          "$X\\lor Y$",
+          "$\\neg(X\\land Y)$"
+        ],
+        "explanation": "A literal mentions one letter directly or negates that single letter. Neither compound expression has that form."
+      },
+      {
+        "prompt": "With input order A, B, C, which row does $\\neg A\\land B\\land C$ select?",
+        "choices": [
+          "011",
+          "100",
+          "111"
+        ],
+        "explanation": "The first negated input requires zero. Both remaining letters must be true."
+      },
+      {
+        "prompt": "Which expression is already in disjunctive normal form?",
+        "choices": [
+          "$(A\\land B)\\lor\\neg C$",
+          "$(A\\lor B)\\land C$",
+          "$\\neg(A\\lor B)$"
+        ],
+        "explanation": "The first combines a conjunction and a single literal by or. The others have an and above an or or a negation above a compound part."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "A full minterm refers to four independent input letters. How often must each letter occur?",
+      "choices": [
+        "Once",
+        "Twice",
+        "At least twice"
+      ],
+      "explanation": "A single signed choice for each input fixes one row. Repetition adds no further requirement."
+    },
+    "review": {
+      "prompt": "For inputs P, Q and R a proposed term is $P\\land\\neg R$. Which pair of rows in that order does it admit?",
+      "choices": [
+        "100 and 110",
+        "100 and 101",
+        "010 and 110"
+      ],
+      "explanation": "P is fixed at one and R at zero. Only the middle position Q may vary."
+    }
+  },
+  {
+    "id": "disc-clauses",
+    "title": "Specify a permitted state by ruling out every failure",
+    "shortTitle": "Exclude failed rows",
+    "objective": "Construct a clause false on one selected row and explain why requiring several clauses excludes their combined failures.",
+    "prerequisites": [
+      "disc-minterms"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Conjunctive normal form · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Conjunctive_normal_form"
+    },
+    "definitions": [
+      {
+        "term": "Clause",
+        "meaning": "A clause is an inclusive or of literals. A single literal may stand alone as a clause.",
+        "question": "What is a clause in propositional logic?",
+        "answer": "An inclusive or of one or more literals."
+      },
+      {
+        "term": "Maxterm",
+        "meaning": "A maxterm is a clause using each input letter exactly once, either plain or negated. It fails on just one row.",
+        "question": "What distinguishes a maxterm from a general clause?",
+        "answer": "It includes every input letter exactly once, plain or negated."
+      },
+      {
+        "term": "Conjunctive normal form",
+        "meaning": "Conjunctive normal form combines clauses using and. One clause is allowed.",
+        "question": "What combines multiple clauses in conjunctive normal form?",
+        "answer": "Conjunction."
+      }
+    ],
+    "introduction": "A designer records forbidden settings. Each guard must fail on exactly its own forbidden setting and let every other setting pass.",
+    "explanation": [
+      "To make a clause false, make all its literals false. For an input that should be zero on the forbidden row, keep the letter plain. For an input that should be one, negate the letter. This reverses the choices used to select a true row with a minterm.",
+      "For the forbidden row 10 in order A, B, use $\\neg A\\lor B$. On 10 both parts fail. Any change to a position makes one part true. Joining guards with and insists that every forbidden row be avoided.",
+      "This gives a second route to a formula from a complete table. If there are fewer false rows than true rows, listing the failures may require fewer full tests. With no false rows, use the constant true."
+    ],
+    "example": {
+      "prompt": "Reject exactly 00 and 11 for inputs P and Q. Find two clauses whose conjunction does that.",
+      "steps": [
+        "Both plain letters are false on 00. The negated pair would block 11.",
+        "Both negated letters are false on 11. Using and inside the clause would also reject rows with just one true letter.",
+        "Each row supplies a true plain letter and a true negated letter, so both clauses hold together."
+      ],
+      "trace": [
+        {
+          "instruction": "Block the all-zero row",
+          "label": "First clause",
+          "result": "$P\\lor Q$",
+          "alternative": "$\\neg P\\lor\\neg Q$"
+        },
+        {
+          "instruction": "Block the all-one row",
+          "label": "Second clause",
+          "result": "$\\neg P\\lor\\neg Q$",
+          "alternative": "$\\neg P\\land\\neg Q$"
+        },
+        {
+          "instruction": "Test the two surviving rows",
+          "label": "10 and 01",
+          "result": "Both pass",
+          "alternative": "Both fail"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A maxterm must fail at 010 in letter order A, B, C. Which clause works?",
+        "choices": [
+          "$A\\lor\\neg B\\lor C$",
+          "$\\neg A\\lor B\\lor\\neg C$",
+          "$A\\lor B\\lor C$"
+        ],
+        "explanation": "Only the middle input is one in the forbidden row. Negating it leaves all three literals false there."
+      },
+      {
+        "prompt": "Which expression is written in conjunctive normal form?",
+        "choices": [
+          "$(P\\lor Q)\\land\\neg R$",
+          "$(P\\land Q)\\lor R$",
+          "$\\neg(P\\land Q)$"
+        ],
+        "explanation": "The two clauses are a disjunction and a single negated letter. The other expressions require rewriting."
+      },
+      {
+        "prompt": "A full table has sixteen rows and fourteen pass. How many different maxterms are needed to block each failure individually?",
+        "choices": [
+          "2",
+          "14",
+          "16"
+        ],
+        "explanation": "Only two rows fail. Each full maxterm excludes one of them."
+      }
+    ],
+    "diagnostic": {
+      "prompt": "What must happen for a nonempty clause to fail?",
+      "choices": [
+        "Every literal must be false",
+        "Some literal must be false",
+        "Every letter must be false"
+      ],
+      "explanation": "A single true literal suffices for the or. A negated letter can give a false literal even when the letter itself holds."
+    },
+    "review": {
+      "prompt": "Which input requirement is encoded by the two clauses $P\\lor Q$ and $P\\lor\\neg Q$, both required?",
+      "choices": [
+        "P must hold",
+        "Q must hold",
+        "Exactly one letter must hold"
+      ],
+      "explanation": "With P false the two clauses demand opposite truth values for Q. With P true both clauses hold for either Q."
+    }
+  },
+  {
+    "id": "disc-simplify",
+    "title": "Simplify a condition and prove that every accepted row survives",
+    "shortTitle": "Combining tests",
+    "objective": "Merge two tests only when all their other requirements agree and diagnose an unsafe simplification.",
+    "prerequisites": [
+      "disc-clauses"
+    ],
+    "estimatedMinutes": 15,
+    "source": {
+      "label": "Boolean algebra · Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Boolean_algebra"
+    },
+    "definitions": [
+      {
+        "term": "Redundant term",
+        "meaning": "A redundant term in a disjunction can be removed without changing which assignments satisfy the formula.",
+        "question": "When is a term redundant in a disjunction?",
+        "answer": "Removing it leaves exactly the same satisfying assignments."
+      },
+      {
+        "term": "Coverage of a term",
+        "meaning": "The coverage of a term is the collection of rows where that term holds. Terms may cover some of the same rows.",
+        "question": "What belongs to the coverage of a term?",
+        "answer": "Every assignment on which that term holds."
+      }
+    ],
+    "introduction": "Give each accepted row a small card. A shorter rule may replace several cards if it accepts exactly those settings or overlaps safely with other accepted cards.",
+    "explanation": [
+      "Suppose two terms share a requirement K and differ only between B and its negation. Their disjunction is $K\\land(B\\lor\\neg B)$ by distribution. The parentheses always hold, leaving K. The common requirement can itself involve several letters.",
+      "When terms differ in two positions, dropping both can introduce missing combinations. The rows 00 and 11 agree on no letters, yet together they omit 01 and 10. A rule accepting everything would lose that restriction.",
+      "You may use a row in two combinations. Repeating a true alternative never changes the truth value. To verify a proposed simplification, check that every original row is covered and every newly covered row was originally accepted."
+    ],
+    "example": {
+      "prompt": "In letter order A, B the accepted rows are 00, 01 and 11. Find a rule using only two literals.",
+      "steps": [
+        "Only B varies in this pair. A stays false.",
+        "Now the second position stays true and A can vary.",
+        "The merged alternatives cover all three requested rows. They both fail with A true and B false, so no extra row entered."
+      ],
+      "trace": [
+        {
+          "instruction": "Group 00 with 01",
+          "label": "Common test",
+          "result": "$\\neg A$",
+          "alternative": "$\\neg B$"
+        },
+        {
+          "instruction": "Reuse 01 with 11",
+          "label": "Common test",
+          "result": "B",
+          "alternative": "A"
+        },
+        {
+          "instruction": "Check the one unlisted row 10",
+          "label": "$\\neg A\\lor B$ there",
           "result": "False",
           "alternative": "True"
         }
@@ -498,441 +1565,50 @@
     },
     "practice": [
       {
-        "prompt": "For x ∈ {−2,1,3}, which number is a witness for ∃x (x² = 4)?",
+        "prompt": "Which minterm can combine with $P\\land Q$ to leave only Q?",
         "choices": [
-          "−2",
-          "2",
-          "1"
+          "$\\neg P\\land Q$",
+          "$P\\land\\neg Q$",
+          "$\\neg P\\land\\neg Q$"
         ],
-        "explanation": "Both signs of 2 square to 4, but only −2 belongs to the stated domain."
+        "explanation": "To retain Q, change only P. Changing Q in both terms would fail to keep the required common input."
       },
       {
-        "prompt": "A claim says every registered bike has a light. What is its exact negation?",
+        "prompt": "In $A\\lor(A\\land B)$, why can the second term be removed?",
         "choices": [
-          "Some registered bike has no light",
-          "No registered bike has a light",
-          "Some unregistered bike has a light"
+          "Every row it covers already satisfies A",
+          "It is false on every row",
+          "It shares no row with A"
         ],
-        "explanation": "One registered bike lacking a light defeats the universal implication. Other registered bikes may still have lights."
+        "explanation": "Whenever the second term holds, its first requirement A holds. Both terms can be true together."
       },
       {
-        "prompt": "One tutor must be able to teach every course. Let R(t,c) mean tutor t can teach course c. Which formula captures the requirement?",
+        "prompt": "A rule accepts only 000 and 011 in order A, B, C. Which row disproves the replacement $\\neg A$?",
         "choices": [
-          "∃t ∀c R(t,c)",
-          "∀c ∃t R(t,c)",
-          "∀t ∃c R(t,c)"
+          "001",
+          "000",
+          "111"
         ],
-        "explanation": "Choose one tutor first. That same tutor must work for all courses. Choosing the course first would allow the tutor to vary."
+        "explanation": "The replacement accepts 001, which the original rejects. Both versions already agree on 000 and 111."
       }
     ],
-    "review": {
-      "prompt": "There are no submitted reports. Which sentence is true?",
-      "choices": [
-        "Every submitted report is signed",
-        "Some submitted report is unsigned",
-        "Some submitted report is signed"
-      ],
-      "explanation": "No submitted report violates the universal statement. Neither claim of existence has a witness."
-    },
     "diagnostic": {
-      "prompt": "What is the negation of ∀x ∃y R(x,y)?",
+      "prompt": "When two terms overlap on a true row, how many times does the row count among distinct accepted settings?",
       "choices": [
-        "∃x ∀y ¬R(x,y)",
-        "∀x ∃y ¬R(x,y)",
-        "∃x ∃y ¬R(x,y)"
+        "Once",
+        "Twice",
+        "Zero times"
       ],
-      "explanation": "A failure needs one x for which every possible y fails. A single unsuccessful pair would leave other partners available."
-    }
-  },
-  {
-    "id": "disc-proof",
-    "title": "Proof and counterexample",
-    "objective": "Choose a direct argument or its contrapositive and test a proposed universal claim against an explicit failure.",
-    "prerequisites": [
-      "disc-quantifiers"
-    ],
-    "estimatedMinutes": 11,
-    "source": {
-      "label": "Oscar Levin · Proofs (Discrete Mathematics, 3rd ed.)",
-      "url": "https://discrete.openmathbooks.org/dmoi3/sec_logic-proofs.html"
+      "explanation": "A truth assignment occupies a single row even when more than one test succeeds there."
     },
-    "definitions": [
-      {
-        "term": "Proof",
-        "meaning": "An argument establishing a claim from assumptions and justified deductions.",
-        "question": "What must a proof of a universal statement establish?",
-        "answer": "The claim holds for every allowed case."
-      },
-      {
-        "term": "Counterexample",
-        "meaning": "An allowed case that makes a universal claim false.",
-        "question": "What must a counterexample to ∀x (P(x) → Q(x)) satisfy?",
-        "answer": "P(x) is true and Q(x) is false."
-      },
-      {
-        "term": "Direct proof",
-        "meaning": "A direct proof of an implication starts with its premise and derives its conclusion.",
-        "question": "In a direct proof of P → Q, what do you assume initially?",
-        "answer": "That P holds."
-      },
-      {
-        "term": "Proof by contraposition",
-        "meaning": "This method establishes an implication by proving its contrapositive.",
-        "question": "Which implication must you prove to establish P → Q by contraposition?",
-        "answer": "¬Q → ¬P."
-      },
-      {
-        "term": "Even integer",
-        "meaning": "An integer of the form 2r for some integer r.",
-        "question": "How do you write an arbitrary even integer using an integer r?",
-        "answer": "2r."
-      },
-      {
-        "term": "Odd integer",
-        "meaning": "An integer of the form 2r + 1 for some integer r.",
-        "question": "How do you write an arbitrary odd integer using an integer r?",
-        "answer": "2r + 1."
-      }
-    ],
-    "introduction": "A program tested a rule on the first thousand positive integers. What would settle the rule for negative integers and every larger input?",
-    "explanation": [
-      "For a universal claim, start with an arbitrary member of the domain. You may use the stated assumptions about it. Choosing a convenient value proves only that case. One counterexample, however, disproves the whole claim.",
-      "Every integer is either even or odd. Group consecutive integers as 2r and 2r + 1, letting r range over all integers. This includes zero and negatives. Products, sums and differences of integers are integers.",
-      "To show directly that two odd numbers have an even sum, write them as 2r + 1 and 2s + 1. Their sum is 2(r + s + 1). The factor in parentheses is an integer. Reusing r for both numbers would quietly assume the numbers were equal.",
-      "For a claim with a difficult premise, try its contrapositive. If the goal is that an integer must be odd, assume it is even and derive the negation of the original premise."
-    ],
-    "example": {
-      "prompt": "Prove that for every integer n, if 5n + 2 is odd then n is odd.",
-      "steps": [
-        "Negate the original conclusion first. It remains to show that under this assumption the original premise is false.",
-        "Only the term 5n changes when we substitute. The constant stays 2.",
-        "The expression is 2(5r + 1). Thus even n forces an even result. By contraposition the original implication follows."
-      ],
-      "trace": [
-        {
-          "instruction": "Choose the contrapositive",
-          "label": "Starting assumption",
-          "result": "n is even",
-          "alternative": "5n + 2 is even"
-        },
-        {
-          "instruction": "Substitute n = 2r with integer r",
-          "label": "Expression for 5n + 2",
-          "result": "10r + 2",
-          "alternative": "10r + 1"
-        },
-        {
-          "instruction": "Exhibit the required integer factor",
-          "label": "Integer doubled to obtain 5n + 2",
-          "result": "5r + 1",
-          "alternative": "5r + 2"
-        }
-      ]
-    },
-    "practice": [
-      {
-        "prompt": "Two integers a and b are even but may differ. Which substitution keeps every allowed pair?",
-        "choices": [
-          "a = 2r, b = 2s with arbitrary integers r,s",
-          "a = 2r, b = 2r with the same r",
-          "a = 2r, b = 2r + 2 with the same r"
-        ],
-        "explanation": "Separate integers allow unrelated even numbers. The other choices force equality or a fixed difference."
-      },
-      {
-        "prompt": "Which integer disproves “If n² is at least 9, then n is at least 3”?",
-        "choices": [
-          "−4",
-          "2",
-          "3"
-        ],
-        "explanation": "For −4 the square is 16 but −4 is smaller than 3. The value 2 misses the premise and 3 satisfies the conclusion."
-      },
-      {
-        "prompt": "To prove that an even n² forces an even integer n, which argument proves the contrapositive?",
-        "choices": [
-          "Square 2r + 1 to obtain 2(2r² + 2r) + 1",
-          "Square 2r to obtain 4r²",
-          "Check that 1, 3 and 5 have odd squares"
-        ],
-        "explanation": "The first argument proves every odd integer has odd square. Squaring 2r proves the converse, and three checks cannot cover the integers."
-      }
-    ],
     "review": {
-      "prompt": "For odd integers a = 2r + 1 and b = 2s + 1, which expression gives their difference in explicitly even form?",
+      "prompt": "A technician removes a term. No previously rejected setting becomes accepted. Is equivalence established?",
       "choices": [
-        "2(r − s)",
-        "2(r − s) + 1",
-        "2(r − s + 1)"
+        "No, some accepted settings might be lost",
+        "Yes, removal can never change a result",
+        "Yes, rejected settings are the only ones that matter"
       ],
-      "explanation": "Subtracting cancels both constant terms. The difference r − s is an integer."
-    },
-    "diagnostic": {
-      "prompt": "A claim about all integers survives every test from −100 to 100. What has been established?",
-      "choices": [
-        "The claim holds on the tested interval",
-        "The claim holds for all integers",
-        "The claim must fail outside that interval"
-      ],
-      "explanation": "The tests decide each checked case. Values outside the interval still need a general argument or further evidence."
-    }
-  },
-  {
-    "id": "disc-counting",
-    "title": "Counting without duplication",
-    "objective": "Choose between adding cases and multiplying stages, then correct for overlap or repeated descriptions.",
-    "prerequisites": [
-      "disc-sets",
-      "school-powers"
-    ],
-    "estimatedMinutes": 10,
-    "source": {
-      "label": "Oscar Levin · Additive and Multiplicative Principles (Discrete Mathematics, 3rd ed.)",
-      "url": "https://discrete.openmathbooks.org/dmoi3/sec_counting-addmult.html"
-    },
-    "definitions": [
-      {
-        "term": "Disjoint sets",
-        "meaning": "Disjoint sets have no shared element.",
-        "question": "What is the intersection of two disjoint sets?",
-        "answer": "The empty set."
-      },
-      {
-        "term": "Sum rule",
-        "meaning": "For disjoint cases, the total number of outcomes is the sum of their sizes.",
-        "question": "When may you add counts of alternative cases without counting anything twice?",
-        "answer": "When the cases are disjoint."
-      },
-      {
-        "term": "Product rule",
-        "meaning": "If each of m first choices permits n second choices, there are mn ordered outcomes.",
-        "question": "Each of m first choices allows n second choices. How many different ordered pairs result?",
-        "answer": "m·n."
-      },
-      {
-        "term": "Inclusion–exclusion",
-        "meaning": "Counting a union of two finite sets requires subtracting their overlap once from the sum.",
-        "question": "How do you calculate |A ∪ B| from the sizes of finite sets A, B and their intersection?",
-        "answer": "|A| + |B| − |A ∩ B|."
-      },
-      {
-        "term": "Division rule",
-        "meaning": "When each outcome has exactly r descriptions with r positive, divide the description count by r.",
-        "question": "When can you divide a description count by two to recover the outcome count?",
-        "answer": "When every outcome has exactly two descriptions."
-      }
-    ],
-    "introduction": "A research group can choose a lead and a deputy or send two equal delegates. The same people are available. Should the counts match?",
-    "explanation": [
-      "First define one outcome. A lead followed by a deputy gives an ordered pair. With five people, each first choice leaves four others, giving 5·4 = 20 pairs. The second options may change with the first choice, provided their number stays the same.",
-      "For two equal delegates each pair of people appears in both orders. Divide 20 by two to get ten groups. This correction works because the two people differ and every group appears equally often.",
-      "For alternatives, separate cases before adding. If A and B overlap, adding their sizes counts shared outcomes twice. Removing one copy of their intersection leaves every outcome counted once.",
-      "For a sequence of stages, multiply the number of options at each stage. If each of n positions allows two symbols freely, the total is 2^n, meaning n factors of two. When the number of options varies with earlier choices, split into cases first."
-    ],
-    "example": {
-      "prompt": "A badge has two different letters chosen from A, B, C and D. Count badges that start with A or end with D, including those meeting both conditions.",
-      "steps": [
-        "The second letter cannot repeat A. The options are B, C and D.",
-        "There are three badges ending in D. Exactly one of them, AD, starts with A.",
-        "The two counts of three include AD twice. Subtract its extra copy to obtain 3 + 3 − 1 = 5."
-      ],
-      "trace": [
-        {
-          "instruction": "Count badges that start with A",
-          "label": "Choices for the second letter",
-          "result": "3",
-          "alternative": "4"
-        },
-        {
-          "instruction": "Inspect badges ending with D",
-          "label": "Badges satisfying both conditions",
-          "result": "1",
-          "alternative": "0"
-        },
-        {
-          "instruction": "Combine the two counts",
-          "label": "Distinct accepted badges",
-          "result": "5",
-          "alternative": "6"
-        }
-      ]
-    },
-    "practice": [
-      {
-        "prompt": "A survey receives 14 morning replies and 9 evening replies from distinct people within each period. Four people replied in both. How many people replied?",
-        "choices": [
-          "19",
-          "23",
-          "15"
-        ],
-        "explanation": "Adding gives 23 appearances. Each of the four returning people contributed one extra appearance, so subtract four once."
-      },
-      {
-        "prompt": "Five sites can send a sample to any site except themselves. How many different ordered sender–receiver pairs exist?",
-        "choices": [
-          "20",
-          "10",
-          "25"
-        ],
-        "explanation": "Each of five senders has four possible receivers. Reversing the direction gives a different shipment."
-      },
-      {
-        "prompt": "A lab picks two distinct samples from six for a joint test. The order is irrelevant. How many pairs are possible?",
-        "choices": [
-          "15",
-          "30",
-          "18"
-        ],
-        "explanation": "There are 6·5 ordered selections. Each unordered pair has exactly two orders, so 30/2 = 15."
-      }
-    ],
-    "review": {
-      "prompt": "A kit is either a red case with one of two sensors or a blue case with one of five sensors. How many different kits can be made?",
-      "choices": [
-        "7",
-        "10",
-        "14"
-      ],
-      "explanation": "A kit has one case colour. The cases cannot overlap and the available sensor counts differ, so add 2 + 5."
-    },
-    "diagnostic": {
-      "prompt": "A sequence of four symbols uses A, B or C. Equal neighbours are forbidden. How many sequences are possible?",
-      "choices": [
-        "24",
-        "81",
-        "12"
-      ],
-      "explanation": "Choose any of three symbols first. Each next position excludes only the immediately preceding symbol, leaving two choices each time. The product is 3·2·2·2."
-    }
-  },
-  {
-    "id": "disc-induction",
-    "title": "Mathematical induction",
-    "objective": "Prove a formula for a recursively counted family and diagnose a missing starting case or a circular step.",
-    "prerequisites": [
-      "disc-proof",
-      "disc-counting",
-      "school-equation"
-    ],
-    "estimatedMinutes": 12,
-    "source": {
-      "label": "Oscar Levin · Induction (Discrete Mathematics, 3rd ed.)",
-      "url": "https://discrete.openmathbooks.org/dmoi3/sec_seq-induction.html"
-    },
-    "definitions": [
-      {
-        "term": "Recurrence",
-        "meaning": "A recurrence expresses a term of a sequence using earlier terms.",
-        "question": "What does a recurrence tell you about a sequence?",
-        "answer": "How to obtain a term from earlier terms."
-      },
-      {
-        "term": "Mathematical induction",
-        "meaning": "Induction establishes a starting case and shows that truth passes to the next integer.",
-        "question": "What lets mathematical induction extend a proof from a starting integer to every larger integer?",
-        "answer": "A valid step from each case to its successor."
-      },
-      {
-        "term": "Base case",
-        "meaning": "The base case verifies the claim at the first required index.",
-        "question": "Where must the base case start for a claim covering all integers n ≥ 3?",
-        "answer": "At n = 3."
-      },
-      {
-        "term": "Induction hypothesis",
-        "meaning": "The induction hypothesis temporarily assumes the claim at an arbitrary allowed index k.",
-        "question": "What do you assume when proving the step P(k) → P(k + 1)?",
-        "answer": "P(k) for an arbitrary allowed k."
-      },
-      {
-        "term": "Inductive step",
-        "meaning": "The inductive step derives the next case from the induction hypothesis.",
-        "question": "Which claim must you derive from P(k) in a one-step induction?",
-        "answer": "P(k + 1)."
-      }
-    ],
-    "introduction": "A recorder adds one switch per model. The number of usable settings changes each time. How could a finite argument establish a formula for every future model?",
-    "explanation": [
-      "A sequence lists values in order. Write aₙ for the value at position n, called its index. A recurrence needs starting data. For example, aₙ₊₁ = 2aₙ doubles each term but cannot tell us whether the sequence starts at one or five.",
-      "Let P(n) be the proposed formula at n. Verify the smallest required n separately. Then take an arbitrary k in range, assume P(k), and derive P(k + 1). A valid implication for each k carries the verified first case forward as far as needed.",
-      "A step alone can transfer a false starting formula. A base case alone says nothing about the next index. A jump from k to k + 2 needs starting cases for both even and odd indices.",
-      "For counting problems, first justify the recurrence. Split the larger objects into disjoint cases and count how many extensions each smaller object admits. During the proof, substitute the assumed formula only for the earlier count.",
-      "In plain text, 2^(k+1) means raising 2 to the power k + 1. Increasing this exponent by one doubles the result. The same change to the exponent of (−1) reverses its sign."
-    ],
-    "example": {
-      "prompt": "Each of n switches is on or off. A usable setting has at least one switch on. Let Uₙ count usable settings. Prove Uₙ = 2^n − 1 for n ≥ 1 by induction.",
-      "steps": [
-        "Only the on position is usable. The formula gives 2^1 − 1 = 1.",
-        "Each usable setting has two extensions. The single all-off setting has one usable extension, with its new switch on. These cases are disjoint.",
-        "The recurrence gives 2(2^k − 1) + 1 = 2^(k+1) − 1. This proves the next case. The verified start and the step cover every n ≥ 1."
-      ],
-      "trace": [
-        {
-          "instruction": "Check the first model directly",
-          "label": "U₁",
-          "result": "1",
-          "alternative": "2"
-        },
-        {
-          "instruction": "Extend a setting by one switch",
-          "label": "Recurrence for Uₖ₊₁",
-          "result": "2Uₖ + 1",
-          "alternative": "2Uₖ"
-        },
-        {
-          "instruction": "Assume Uₖ = 2^k − 1 for an arbitrary k ≥ 1",
-          "label": "Result of substitution",
-          "result": "2^(k+1) − 1",
-          "alternative": "2^(k+1) + 1"
-        }
-      ]
-    },
-    "practice": [
-      {
-        "prompt": "A particular proof establishes P(4) and P(k) → P(k + 2) for every integer k ≥ 4. Which indices does this justify?",
-        "choices": [
-          "All even indices from 4 onward",
-          "All indices from 4 onward",
-          "Only the indices 4 and 6"
-        ],
-        "explanation": "Repeated jumps of two from 4 reach every later even index. The odd indices would need their own start."
-      },
-      {
-        "prompt": "Suppose aₖ₊₁ = 3aₖ + 2. In an induction proof of aₙ = 3^n − 1, which line uses the induction hypothesis correctly?",
-        "choices": [
-          "aₖ₊₁ = 3(3^k − 1) + 2",
-          "aₖ₊₁ = 3(3^(k+1) − 1) + 2",
-          "aₖ₊₁ = 3·3^k − 1 + 2"
-        ],
-        "explanation": "Substitute only for aₖ. The factor three multiplies the entire expression 3^k − 1, so simplification yields 3^(k+1) − 1."
-      },
-      {
-        "prompt": "A sequence starts at b₀ = 4 and follows bₙ₊₁ = bₙ + 3. The proposal bₙ = 3n + 1 passes the inductive step. What blocks the proof?",
-        "choices": [
-          "The formula fails at zero",
-          "The recurrence is missing",
-          "Induction cannot start at zero"
-        ],
-        "explanation": "The proposed formula gives 1 at zero. Adding three preserves the original error. The correct formula starts from 4 and gives 3n + 4."
-      }
-    ],
-    "review": {
-      "prompt": "A proof of P(k + 1) begins by assuming P(k + 1), then rewrites it until it matches the goal. What is wrong?",
-      "choices": [
-        "The proof assumes the case it must establish",
-        "The proof needs a larger starting index",
-        "The proof should verify only one numerical example"
-      ],
-      "explanation": "Assuming the desired next case proves nothing about what follows from P(k). Begin with the earlier case and use justified deductions."
-    },
-    "diagnostic": {
-      "prompt": "Every permitted sequence of symbols has exactly three distinct extensions by one symbol. Removing the last symbol from any permitted longer sequence leaves a permitted sequence. With two permitted sequences of length one, which formula counts those of length n ≥ 1?",
-      "choices": [
-        "2·3^(n−1)",
-        "2·3^n",
-        "3·2^(n−1)"
-      ],
-      "explanation": "Every longer sequence comes from exactly one shorter sequence, so the count triples. Length n needs n − 1 extensions of the starting count of two."
+      "explanation": "Removing an alternative can lose the rows that only it accepted. Both directions of coverage must be checked."
     }
   }
 ]

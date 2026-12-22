@@ -931,6 +931,88 @@
         }
       },
       {
+        "id": "strip",
+        "title": "Sharing a one-way floor",
+        "source": "https://en.wikipedia.org/wiki/Structural_load",
+        "lesson": "The span is the distance between supports. An edge beam also receives the whole width of any floor projecting beyond it. Multiply the assigned width by the load per area to find force per metre along the beam.",
+        "cards": [
+          [
+            "What distance defines the span of a simply supported beam?",
+            "The distance between its two supports."
+          ],
+          [
+            "In which direction does a one-way slab carry most of its pressure?",
+            "Across the span between parallel supports."
+          ],
+          [
+            "Which part of an outward floor projection belongs to the edge beam in a strip model?",
+            "The complete projection."
+          ]
+        ],
+        "task": "A one-way slab projects 0.8 m past an edge beam. The next parallel beam lies 4 m inward. For 5 kN/m² and half sharing between beams, enter the edge line load in kN/m.",
+        "answers": [
+          "14"
+        ],
+        "solution": "The edge takes $0.8+2=2.8$ m of floor. Multiply by 5.",
+        "tutorial": {
+          "primer": "A one-way slab carries pressure mainly across one direction to parallel beams. In a simple strip model, each beam takes half of the width to its neighbour on either side.",
+          "insight": "Partition the full floor width once. Leaving out an edge projection loses weight, while assigning it twice adds weight.",
+          "prompt": "Three beams lie at 0, 4 and 10 m with no projections. Find the load per metre on the middle beam under 3 kN/m².",
+          "steps": [
+            [
+              "Assign $4/2+6/2=5$ m.",
+              "Both adjacent strips contribute."
+            ],
+            [
+              "Multiply by 3 to get 15 kN/m.",
+              "Each metre of beam receives 5 square metres of floor."
+            ]
+          ],
+          "check": "Edge widths 2 and 3 m plus the middle 5 m recover all 10 m."
+        }
+      },
+      {
+        "id": "triangle",
+        "title": "Locating a triangular load",
+        "source": "https://en.wikipedia.org/wiki/Centroid",
+        "lesson": "The centroid is the balance point of an area. For this triangle it lies two thirds of L from the zero end. Integrating $x(wx/L)$ gives turning effect $wL^2/3$, equal to total force times that distance.",
+        "cards": [
+          [
+            "Which quantity is plotted vertically on a beam load diagram?",
+            "Load intensity in force per length."
+          ],
+          [
+            "How much force does a triangular load with peak w exert over length L?",
+            "$wL/2$."
+          ],
+          [
+            "Where is the centroid of a triangular load diagram measured from the zero end?",
+            "Two thirds of the loaded length."
+          ]
+        ],
+        "task": "A load rises linearly from zero to 12 kN/m over 9 m. Find its moment magnitude in kN m about the zero end.",
+        "answers": [
+          "324"
+        ],
+        "solution": "The force is 54 kN acting 6 m from the zero end.",
+        "tutorial": {
+          "primer": "Load intensity is force per unit length along a beam. A load diagram plots this intensity against position. A triangular load increases uniformly from zero at one end to intensity w at the other. The total force equals the area of its load diagram, $wL/2$ over length L.",
+          "insight": "If the load decreases in the positive direction, measure one third from the large end. Sketching the heavy end helps check the position.",
+          "prompt": "A downward load decreases from 9 kN/m at the left to zero 6 m away. Find the turning effect about the left end.",
+          "steps": [
+            [
+              "The force is $9(6)/2=27$ kN.",
+              "The triangular diagram occupies half its bounding rectangle."
+            ],
+            [
+              "Use an arm of 2 m for a turning effect of 54 kN m.",
+              "The centroid is nearer the larger end."
+            ]
+          ],
+          "check": "The arm to the opposite end is 4 m. The two distances sum to 6 m."
+        }
+      },
+      {
         "id": "supports",
         "title": "Support models and rigid motion",
         "source": "https://en.wikipedia.org/wiki/Structural_support",
@@ -972,6 +1054,80 @@
         }
       },
       {
+        "id": "patch",
+        "title": "A load on part of a beam",
+        "source": "https://en.wikipedia.org/wiki/Simply_supported_beam",
+        "lesson": "With one pin at zero and a vertical roller at L, balance moments about zero. The roller force equals the patch force times its centre coordinate divided by L.",
+        "cards": [
+          [
+            "Where does a uniform patch load act for whole-beam equilibrium?",
+            "Halfway between the two loaded endpoints."
+          ],
+          [
+            "Which part of a patch enters equilibrium for a section cut?",
+            "Only the portion on the isolated side."
+          ]
+        ],
+        "task": "A horizontal beam has end supports 12 m apart. Only a uniform downward patch of 4 kN/m from 3 to 9 m acts. Find the left vertical reaction in kN.",
+        "answers": [
+          "12"
+        ],
+        "solution": "The 24 kN force is centred, so both supports take half.",
+        "tutorial": {
+          "primer": "A patch load acts over only a specified portion of a member. For uniform intensity w from coordinate a to b its force is $w(b-a)$ at coordinate $(a+b)/2$.",
+          "insight": "A cut through the patch requires only the part on the isolated side. Including the whole patch in a partial diagram shifts both force and moment.",
+          "prompt": "A beam spans 8 m. A 6 kN/m patch covers coordinates 1 through 5 m. Find the right support force.",
+          "steps": [
+            [
+              "Place 24 kN at coordinate 3 m.",
+              "All four loaded metres have equal intensity."
+            ],
+            [
+              "Balance moments to obtain $24(3)/8=9$ kN upward.",
+              "The left support has no arm about itself."
+            ]
+          ],
+          "check": "The left force of 15 kN gives $15(8)=24(5)$ about the right end."
+        }
+      },
+      {
+        "id": "couple",
+        "title": "Turning without net force",
+        "source": "https://en.wikipedia.org/wiki/Couple_(mechanics)",
+        "lesson": "Shifting the moment centre changes both arms equally. Because the forces are opposite the extra terms cancel. Keep clockwise and counterclockwise signs distinct.",
+        "cards": [
+          [
+            "What force system forms a pure couple?",
+            "Equal opposite parallel forces on separate lines."
+          ],
+          [
+            "How does changing the moment centre affect a couple's moment?",
+            "Its moment remains unchanged."
+          ]
+        ],
+        "task": "A clockwise couple of 30 kN m is applied to a horizontal beam spanning 5 m between vertical reactions. By how many kN does the right upward reaction increase?",
+        "answers": [
+          "6"
+        ],
+        "solution": "The support pair must add 30 kN m counterclockwise. Divide by the spacing five.",
+        "tutorial": {
+          "primer": "A couple consists of equal opposite parallel forces with perpendicular separation d. Their net force is zero, but their moment magnitude is $Fd$ about every point.",
+          "insight": "On a beam with end supports a clockwise applied couple increases the right upward reaction and reduces the left by the same amount.",
+          "prompt": "Two horizontal forces of 8 kN point in opposite directions 1.5 m apart vertically. The upper one points right. Find their net effect.",
+          "steps": [
+            [
+              "Add signed forces to get zero.",
+              "Their horizontal actions cancel."
+            ],
+            [
+              "Compute $8(1.5)=12$ kN m clockwise.",
+              "Taking moments at the lower line removes the lower force contribution."
+            ]
+          ],
+          "check": "Taking moments on the upper line gives the same clockwise result from the lower leftward force."
+        }
+      },
+      {
         "id": "eccentricity",
         "title": "Overturning and a reaction pair",
         "source": "https://en.wikipedia.org/wiki/Moment_(physics)",
@@ -1010,6 +1166,80 @@
             ]
           ],
           "check": "About the left foot, the clockwise demand is $70(2.5)+10(1)+20(2)=225$ kN m. The right reaction gives $45(5)=225$ kN m in the opposite direction."
+        }
+      },
+      {
+        "id": "influence",
+        "title": "Response to a unit moving force",
+        "source": "https://en.wikipedia.org/wiki/Influence_line",
+        "lesson": "The right influence value is therefore $x/L$, the reaction per unit downward force. The left value is $1-x/L$ by vertical balance.",
+        "cards": [
+          [
+            "What does an influence line show at each load position?",
+            "A chosen response to one unit of load there."
+          ],
+          [
+            "What do the two vertical reaction influence values sum to for a downward point load between end supports?",
+            "One."
+          ]
+        ],
+        "task": "The left reaction influence value at a point on a beam with end supports 12 m apart is 0.25. What is the point's coordinate from the left in m?",
+        "answers": [
+          "9"
+        ],
+        "solution": "The right value is 0.75. Multiply by twelve.",
+        "tutorial": {
+          "primer": "An influence line gives a chosen response to a unit load as its position varies. For a downward load P at x on a horizontal beam with end supports a distance L apart, moments give right reaction $Px/L$.",
+          "insight": "For several loads, multiply each by the value at its own position before adding. This requires a linear response with unchanged supports.",
+          "prompt": "Two loads of 6 and 10 kN lie at 2 and 7 m from the left of a 10 m beam. Find the right reaction.",
+          "steps": [
+            [
+              "Read influence values 0.2 and 0.7.",
+              "Each coordinate is divided by the span."
+            ],
+            [
+              "Add $6(0.2)+10(0.7)=8.2$ kN.",
+              "Each force contributes at its own location."
+            ]
+          ],
+          "check": "The complementary left values give $6(0.8)+10(0.3)=7.8$ kN. Both reactions sum to 16 kN."
+        }
+      },
+      {
+        "id": "travel",
+        "title": "Keeping moving loads together",
+        "source": "https://en.wikipedia.org/wiki/Moving_load",
+        "lesson": "For the right support of a beam with two end supports, each load's influence increases linearly while it is on the beam. A peak can occur immediately before a load leaves.",
+        "cards": [
+          [
+            "What geometric condition links the forces in a moving load group?",
+            "Their spacings remain fixed."
+          ],
+          [
+            "When should right support reaction be checked for downward loads travelling right on a simple beam?",
+            "Immediately before each load departs."
+          ]
+        ],
+        "task": "Two downward loads move right on an 8 m beam with end supports. The leading 15 kN force stays 2 m ahead of the following 20 kN force. Find peak right reaction in kN including endpoint positions.",
+        "answers": [
+          "30"
+        ],
+        "solution": "At first departure $15+20(6/8)=30$ kN. The follower alone reaches 20 kN.",
+        "tutorial": {
+          "primer": "A moving load group has fixed spacings while its position changes. A load outside the span contributes zero to the beam under study.",
+          "insight": "Check each departure separately. Placing every load at the maximum influence position simultaneously would break the spacing constraint.",
+          "prompt": "Loads of 8 kN then 12 kN move right 3 m apart across a 6 m beam. Find peak right reaction including loads exactly at an end.",
+          "steps": [
+            [
+              "At departure of the first, compute $8+12(3/6)=14$ kN.",
+              "The following load is halfway across."
+            ],
+            [
+              "At departure of the second, only 12 kN remains. Choose 14 kN.",
+              "The earlier load has left the beam."
+            ]
+          ],
+          "check": "Between departures the reaction rises, so no interior position beats both endpoints."
         }
       },
       {

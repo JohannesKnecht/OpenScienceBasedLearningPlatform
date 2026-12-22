@@ -1,0 +1,260 @@
+[
+  {
+    "id": "disc-counting",
+    "title": "Counting without duplication",
+    "objective": "Choose between adding cases and multiplying stages, then correct for overlap or repeated descriptions.",
+    "prerequisites": [
+      "disc-product"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Oscar Levin · Additive and Multiplicative Principles (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_counting-addmult.html"
+    },
+    "definitions": [
+      {
+        "term": "Disjoint sets",
+        "meaning": "Disjoint sets have no shared element.",
+        "question": "What is the intersection of two disjoint sets?",
+        "answer": "The empty set."
+      },
+      {
+        "term": "Sum rule",
+        "meaning": "For disjoint cases, the total number of outcomes is the sum of their sizes.",
+        "question": "When may you add counts of alternative cases without counting anything twice?",
+        "answer": "When the cases are disjoint."
+      },
+      {
+        "term": "Product rule",
+        "meaning": "If each of m first choices permits n second choices, there are mn ordered outcomes.",
+        "question": "Each of m first choices allows n second choices. How many different ordered pairs result?",
+        "answer": "m·n."
+      },
+      {
+        "term": "Inclusion–exclusion",
+        "meaning": "Counting a union of two finite sets requires subtracting their overlap once from the sum.",
+        "question": "How do you calculate |A ∪ B| from the sizes of finite sets A, B and their intersection?",
+        "answer": "|A| + |B| − |A ∩ B|."
+      },
+      {
+        "term": "Division rule",
+        "meaning": "When each outcome has exactly r descriptions with r positive, divide the description count by r.",
+        "question": "When can you divide a description count by two to recover the outcome count?",
+        "answer": "When every outcome has exactly two descriptions."
+      }
+    ],
+    "introduction": "A research group can choose a lead and a deputy or send two equal delegates. The same people are available. Should the counts match?",
+    "explanation": [
+      "First define one outcome. A lead followed by a deputy gives an ordered pair. With five people, each first choice leaves four others, giving 5·4 = 20 pairs. The second options may change with the first choice, provided their number stays the same.",
+      "For two equal delegates each pair of people appears in both orders. Divide 20 by two to get ten groups. This correction works because the two people differ and every group appears equally often.",
+      "For alternatives, separate cases before adding. If A and B overlap, adding their sizes counts shared outcomes twice. Removing one copy of their intersection leaves every outcome counted once.",
+      "For a sequence of stages, multiply the number of options at each stage. If each of n positions allows two symbols freely, the total is 2^n, meaning n factors of two. When the number of options varies with earlier choices, split into cases first.",
+      "The multiplicity of an outcome is the number of descriptions that give it. The division rule needs this count to be the same for every outcome. Two different descriptions of one pair can simply interchange the names of its members.",
+      "A prefix is a starting portion of a sequence. For example, the prefix of length two of ABC is AB. Counting extensions from shorter prefixes works if every finished sequence has exactly one such starting portion and every extension obeys the rules."
+    ],
+    "example": {
+      "prompt": "A badge has two different letters chosen from A, B, C and D. Count badges that start with A or end with D, including those meeting both conditions.",
+      "steps": [
+        "The second letter cannot repeat A. The options are B, C and D.",
+        "There are three badges ending in D. Exactly one of them, AD, starts with A.",
+        "The two counts of three include AD twice. Subtract its extra copy to obtain 3 + 3 − 1 = 5."
+      ],
+      "trace": [
+        {
+          "instruction": "Count badges that start with A",
+          "label": "Choices for the second letter",
+          "result": "3",
+          "alternative": "4"
+        },
+        {
+          "instruction": "Inspect badges ending with D",
+          "label": "Badges satisfying both conditions",
+          "result": "1",
+          "alternative": "0"
+        },
+        {
+          "instruction": "Combine the two counts",
+          "label": "Distinct accepted badges",
+          "result": "5",
+          "alternative": "6"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A survey receives 14 morning replies and 9 evening replies from distinct people within each period. Four people replied in both. How many people replied?",
+        "choices": [
+          "19",
+          "23",
+          "15"
+        ],
+        "explanation": "Adding gives 23 appearances. Each of the four returning people contributed one extra appearance, so subtract four once."
+      },
+      {
+        "prompt": "Five sites can send a sample to any site except themselves. How many different ordered sender–receiver pairs exist?",
+        "choices": [
+          "20",
+          "10",
+          "25"
+        ],
+        "explanation": "Each of five senders has four possible receivers. Reversing the direction gives a different shipment."
+      },
+      {
+        "prompt": "A lab picks two distinct samples from six for a joint test. The order is irrelevant. How many pairs are possible?",
+        "choices": [
+          "15",
+          "30",
+          "18"
+        ],
+        "explanation": "There are 6·5 ordered selections. Each unordered pair has exactly two orders, so 30/2 = 15."
+      }
+    ],
+    "review": {
+      "prompt": "A kit is either a red case with one of two sensors or a blue case with one of five sensors. How many different kits can be made?",
+      "choices": [
+        "7",
+        "10",
+        "14"
+      ],
+      "explanation": "A kit has one case colour. The cases cannot overlap and the available sensor counts differ, so add 2 + 5."
+    },
+    "diagnostic": {
+      "prompt": "A sequence of four symbols uses A, B or C. Equal neighbours are forbidden. How many sequences are possible?",
+      "choices": [
+        "24",
+        "81",
+        "12"
+      ],
+      "explanation": "Choose any of three symbols first. Each next position excludes only the immediately preceding symbol, leaving two choices each time. The product is 3·2·2·2."
+    }
+  },
+  {
+    "id": "disc-induction",
+    "title": "Mathematical induction",
+    "objective": "Prove a formula for a recursively counted family and diagnose a missing starting case or a circular step.",
+    "prerequisites": [
+      "disc-proof",
+      "disc-counting"
+    ],
+    "estimatedMinutes": 12,
+    "source": {
+      "label": "Oscar Levin · Induction (Discrete Mathematics, 3rd ed.)",
+      "url": "https://discrete.openmathbooks.org/dmoi3/sec_seq-induction.html"
+    },
+    "definitions": [
+      {
+        "term": "Recurrence",
+        "meaning": "A recurrence expresses a term of a sequence using earlier terms.",
+        "question": "What does a recurrence tell you about a sequence?",
+        "answer": "How to obtain a term from earlier terms."
+      },
+      {
+        "term": "Mathematical induction",
+        "meaning": "Induction establishes a starting case and shows that truth passes to the next integer. The successor of an integer is the next integer, obtained by adding one.",
+        "question": "What lets mathematical induction extend a proof from a starting integer to every larger integer?",
+        "answer": "A valid step from each case to its successor."
+      },
+      {
+        "term": "Base case",
+        "meaning": "The base case verifies the claim at the first required index.",
+        "question": "Where must the base case start for a claim covering all integers n ≥ 3?",
+        "answer": "At n = 3."
+      },
+      {
+        "term": "Induction hypothesis",
+        "meaning": "The induction hypothesis temporarily assumes the claim at an arbitrary allowed index k.",
+        "question": "What do you assume when proving the step P(k) → P(k + 1)?",
+        "answer": "P(k) for an arbitrary allowed k."
+      },
+      {
+        "term": "Inductive step",
+        "meaning": "The inductive step derives the next case from the induction hypothesis.",
+        "question": "Which claim must you derive from P(k) in a one-step induction?",
+        "answer": "P(k + 1)."
+      }
+    ],
+    "introduction": "A recorder adds one switch per model. The number of usable settings changes each time. How could a finite argument establish a formula for every future model?",
+    "explanation": [
+      "A sequence lists values in order. Write aₙ for the value at position n, called its index. A recurrence needs starting data. For example, aₙ₊₁ = 2aₙ doubles each term but cannot tell us whether the sequence starts at one or five.",
+      "Let P(n) be the proposed formula at n. Verify the smallest required n separately. Then take an arbitrary k in range, assume P(k), and derive P(k + 1). A valid implication for each k carries the verified first case forward as far as needed.",
+      "A step alone can transfer a false starting formula. A base case alone says nothing about the next index. A jump from k to k + 2 needs starting cases for both even and odd indices.",
+      "For counting problems, first justify the recurrence. Split the larger objects into disjoint cases and count how many extensions each smaller object admits. During the proof, substitute the assumed formula only for the earlier count.",
+      "In plain text, 2^(k+1) means raising 2 to the power k + 1. Increasing this exponent by one doubles the result. The same change to the exponent of (−1) reverses its sign."
+    ],
+    "example": {
+      "prompt": "Each of n switches is on or off. A usable setting has at least one switch on. Let Uₙ count usable settings. Prove Uₙ = 2^n − 1 for n ≥ 1 by induction.",
+      "steps": [
+        "Only the on position is usable. The formula gives 2^1 − 1 = 1.",
+        "Each usable setting has two extensions. The single all-off setting has one usable extension, with its new switch on. These cases are disjoint.",
+        "The recurrence gives 2(2^k − 1) + 1 = 2^(k+1) − 1. This proves the next case. The verified start and the step cover every n ≥ 1."
+      ],
+      "trace": [
+        {
+          "instruction": "Check the first model directly",
+          "label": "U₁",
+          "result": "1",
+          "alternative": "2"
+        },
+        {
+          "instruction": "Extend a setting by one switch",
+          "label": "Recurrence for Uₖ₊₁",
+          "result": "2Uₖ + 1",
+          "alternative": "2Uₖ"
+        },
+        {
+          "instruction": "Assume Uₖ = 2^k − 1 for an arbitrary k ≥ 1",
+          "label": "Result of substitution",
+          "result": "2^(k+1) − 1",
+          "alternative": "2^(k+1) + 1"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A particular proof establishes P(4) and P(k) → P(k + 2) for every integer k ≥ 4. Which indices does this justify?",
+        "choices": [
+          "All even indices from 4 onward",
+          "All indices from 4 onward",
+          "Only the indices 4 and 6"
+        ],
+        "explanation": "Repeated jumps of two from 4 reach every later even index. The odd indices would need their own start."
+      },
+      {
+        "prompt": "Suppose aₖ₊₁ = 3aₖ + 2. In an induction proof of aₙ = 3^n − 1, which line uses the induction hypothesis correctly?",
+        "choices": [
+          "aₖ₊₁ = 3(3^k − 1) + 2",
+          "aₖ₊₁ = 3(3^(k+1) − 1) + 2",
+          "aₖ₊₁ = 3·3^k − 1 + 2"
+        ],
+        "explanation": "Substitute only for aₖ. The factor three multiplies the entire expression 3^k − 1, so simplification yields 3^(k+1) − 1."
+      },
+      {
+        "prompt": "A sequence starts at b₀ = 4 and follows bₙ₊₁ = bₙ + 3. The proposal bₙ = 3n + 1 passes the inductive step. What blocks the proof?",
+        "choices": [
+          "The formula fails at zero",
+          "The recurrence is missing",
+          "Induction cannot start at zero"
+        ],
+        "explanation": "The proposed formula gives 1 at zero. Adding three preserves the original error. The correct formula starts from 4 and gives 3n + 4."
+      }
+    ],
+    "review": {
+      "prompt": "A proof of P(k + 1) begins by assuming P(k + 1), then rewrites it until it matches the goal. What is wrong?",
+      "choices": [
+        "The proof assumes the case it must establish",
+        "The proof needs a larger starting index",
+        "The proof should verify only one numerical example"
+      ],
+      "explanation": "Assuming the desired next case proves nothing about what follows from P(k). Begin with the earlier case and use justified deductions."
+    },
+    "diagnostic": {
+      "prompt": "Every permitted sequence of symbols has exactly three distinct extensions by one symbol. Removing the last symbol from any permitted longer sequence leaves a permitted sequence. With two permitted sequences of length one, which formula counts those of length n ≥ 1?",
+      "choices": [
+        "2·3^(n−1)",
+        "2·3^n",
+        "3·2^(n−1)"
+      ],
+      "explanation": "Every longer sequence comes from exactly one shorter sequence, so the count triples. Length n needs n − 1 extensions of the starting count of two."
+    }
+  }
+]

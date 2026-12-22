@@ -168,3 +168,57 @@ class PracticeChecks(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReusedDecisions(unittest.TestCase):
+    def repeated(self, first, second, *, cross=False, multiple_choice=False):
+        if multiple_choice:
+            doc = intro(first, ["1", "3", "7"])
+            test = deepcopy(doc["assessments"][1])
+            test["items"][0].update(skillId="next", id="item-2", prompt=second,
+                                    options=["0", "7", "cannot tell"])
+            doc["lessons"].append(dict(id="next", skillIds=["next"], moduleId="sets"))
+            doc["assessments"].append(test)
+        else:
+            doc = degree(first)
+            unit = degree(second)["degreeModules"][0]["units"][0]
+            unit["id"] = "next"
+            if cross:
+                doc["degreeModules"].append(dict(id="other", units=[unit]))
+            else:
+                doc["degreeModules"][0]["units"].append(unit)
+        return inspect(doc)
+
+    def test_same_limit_with_different_notation_and_distractors(self):
+        rows = self.repeated("What is the limit of (x² − 25)/(x − 5) as x approaches 5?",
+                             "As x approaches five, what does $(x^2-25)/(x-5)$ approach?",
+                             multiple_choice=True)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["rule"], "decision-reused")
+        self.assertIn("sums", rows[0]["evidence"])
+
+    def test_new_limit_point_direction_or_target_is_an_independent_problem(self):
+        for changed in ("As x approaches four, what does $(x^2-25)/(x-5)$ approach?",
+                        "As x approaches five from below, what does $(x^2-25)/(x-5)$ approach?",
+                        "As x approaches five, what does $(x^2+25)/(x-5)$ approach?",
+                        "If a finite limit exists as x approaches 5, find b for $(x^2-b)/(x-5)$."):
+            with self.subTest(changed=changed):
+                self.assertEqual(self.repeated(
+                    "What is the limit of (x² − 25)/(x − 5) as x approaches 5?", changed), [])
+
+    def test_identical_prompt_in_two_units_and_other_course_control(self):
+        task = "A bag contains seven red tiles and two blue tiles. What fraction is red?"
+        rows = self.repeated(task, task)
+        self.assertEqual([(r["rule"], r["node"]) for r in rows], [("decision-reused", "model:next")])
+        self.assertEqual(self.repeated(task, task, cross=True), [])
+
+    def test_short_multiple_choice_prompt_can_depend_entirely_on_its_options(self):
+        self.assertEqual(self.repeated("Which is even?", "Which is even?", multiple_choice=True), [])
+
+    def test_practice_and_review_in_separate_lessons_are_checked(self):
+        prompt = "Six pairs of laces cost eight coins. How many coins pay for nine pairs?"
+        doc = degree(prompt, "12")
+        other = degree("How many laces in two pairs?", review=prompt)["degreeModules"][0]["units"][0]
+        other["id"] = "other"
+        doc["degreeModules"][0]["units"].append(other)
+        self.assertIn("decision-reused", rules(doc))

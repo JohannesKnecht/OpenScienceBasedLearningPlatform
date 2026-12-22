@@ -357,12 +357,53 @@ def _issues(item, sources, steps):
     yield from _toggles(item)
 
 
+# Keep the requested quantity and point. Comparing just a formula conflates
+# evaluating a limit with finding a coefficient that makes it exist.
+_LIMIT_FORMS = (
+    re.compile(r"(?:what is|find|calculate|evaluate) the limit of (?P<body>.+?) as "
+               r"(?P<var>[a-z]) (?:approaches|tends to) (?P<point>\S+)", re.I),
+    re.compile(r"as (?P<var>[a-z]) (?:approaches|tends to) (?P<point>[a-z]+|[-+.\d]+), "
+               r"what does (?P<body>.+?) approach", re.I),
+)
+
+
+def _decision(item):
+    prompt = _plain(item.prompt)
+    for pattern in _LIMIT_FORMS:
+        match = pattern.fullmatch(prompt)
+        if match:
+            expression = "".join(match["body"].split())
+            point = _number(match["point"])
+            if point is not None and re.fullmatch(r"[a-zA-Z0-9.+*/()^-]+", expression):
+                return ("limit", match["var"], point, expression)
+    # "Which is true?" can ask about entirely different choices.
+    if len(prompt.split()) >= 5:
+        return ("full", prompt, tuple(sorted(item.options)))
+    return None
+
+
+def _reuse(seen, course, node, item):
+    key = _decision(item)
+    if key is not None:
+        earlier, first = seen.setdefault((course, key), (node, item))
+        if earlier != node:
+            return {
+                "course": course, "node": node, "rule": "decision-reused",
+                "evidence": f"{earlier} asks “{_clip(first.prompt)}”. {node} asks “{_clip(item.prompt)}”.",
+                "repair": "Check for intentional retrieval. For a new skill, change the unknown or require a different inference.",
+                "certainty": "review",
+            }
+
+
 def inspect(doc):
     """Return individual, reproducible prompts for human review, never a pass mark."""
     findings = []
+    seen = {}
     for course, node, examples, steps, practice, review in _nodes(doc):
         for group, sources in ((practice, examples), (review, examples + practice)):
             for item in group:
+                if repeated := _reuse(seen, course, node, item):
+                    findings.append(repeated)
                 for rule, evidence, repair in _issues(item, sources, steps):
                     findings.append({"course": course, "node": node, "rule": rule,
                                      "evidence": evidence, "repair": repair, "certainty": "review"})

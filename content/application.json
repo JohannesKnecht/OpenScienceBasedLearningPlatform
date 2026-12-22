@@ -3311,5 +3311,357 @@
       "15"
     ],
     "explanation": "The second column must be three times the first because its top entry is six. Thus $k=15$. The factors $(2,5)$ and $(1,3)$ realize the table."
+  },
+  "disc-grouping": {
+    "prompt": "Four independent statements A, B, C and D can each be true or false. With D fixed false, how many settings of A, B and C make $(A\\land B)\\lor(C\\land D)$ true?",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "The second conjunction always fails. A and B must both hold. Either value of C then works, giving two settings."
+  },
+  "disc-rows": {
+    "prompt": "Four letters can vary independently. A formula is $(A\\lor B)\\land(C\\lor D)$. How many rows of its full truth table make it false?",
+    "acceptedAnswers": [
+      "7"
+    ],
+    "explanation": "There are sixteen rows. For each pair, three of its four settings pass. Each passing first pair allows three passing second pairs, giving nine true rows. The remaining seven are false."
+  },
+  "disc-iff": {
+    "prompt": "Independent switches A, B and C take truth values. How many settings satisfy both $A\\leftrightarrow B$ and $B\\to C$?",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "When A and B are both false, C can take two values. When both are true, C must hold. Mismatched A and B never qualify, leaving three settings."
+  },
+  "disc-demorgan": {
+    "prompt": "A rule with independent inputs A, B and C is $\\neg(A\\lor(B\\land C))$. On how many truth assignments does it hold?",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "A must be false. B and C can have any of the four pairs except both true. This leaves three assignments."
+  },
+  "disc-consistency": {
+    "prompt": "Three independent switches satisfy $A\\lor B$, $A\\to C$ and $B\\to C$. How many assignments satisfy all three requirements?",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "At least one switch among A and B is on, forcing C on. Exactly three pairs for A and B meet the first condition."
+  },
+  "disc-inference": {
+    "prompt": "With independent P, Q and R, how many assignments show that $P\\to Q$ alone fails to imply $R\\to P$?",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "The proposed conclusion fails exactly when R holds and P fails. The premise then holds for either value of Q. These two assignments exhaust the failures."
+  },
+  "disc-deduction": {
+    "prompt": "Assume $A\\to B$, $B\\to C$, $C\\to D$ and $\\neg D$. Add the premise $A\\lor E$. Among A, B, C, D and E, how many letters are forced false?",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "From the failure of D, repeated modus tollens forces C, B and A false. The last premise requires E true. This assignment works and has four false letters."
+  },
+  "disc-laws": {
+    "prompt": "The independent inputs P, Q and R feed $(P\\lor Q)\\land(P\\lor\\neg Q)$. How many assignments to all three yield true?",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "Factoring out P gives P or the impossible conjunction of Q with its negation. P must hold. Q and R remain free, producing four rows."
+  },
+  "disc-minterms": {
+    "prompt": "A formula has five independent letters. One term requires the first two true and the final one false. No other restrictions apply. How many different full minterms describe exactly the rows accepted by this term, one per row?",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "The third and fourth letters are unrestricted. Each can take either value, producing four distinct rows and hence four minterms."
+  },
+  "disc-clauses": {
+    "prompt": "For independent P, Q and R require $P\\lor Q$ and $\\neg Q\\lor R$. How many assignments satisfy both clauses?",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "If Q is false, P is required and R is free. If Q is true, R is required and P is free. The two cases give two rows each."
+  },
+  "disc-simplify": {
+    "prompt": "A rule for independent inputs A, B and C accepts exactly 000, 001, 010, 011 and 111. Replacing the first four tests by $\\neg A$ is safe. Adding the term B instead of the final test 111 admits how many previously rejected settings?",
+    "acceptedAnswers": [
+      "1"
+    ],
+    "explanation": "B covers 010, 011, 110 and 111. The first two were already covered and the last was intended. Only 110 is a new acceptance."
+  },
+  "disc-universe": {
+    "prompt": "In a universe of 23 objects the complements of A and B share exactly seven objects. How many objects belong to $A\\cup B$?",
+    "acceptedAnswers": [
+      "16"
+    ],
+    "explanation": "The shared complement contains precisely the objects in neither set. Subtracting seven from twenty-three counts everything in their union."
+  },
+  "disc-subsets": {
+    "prompt": "Finite sets A and B have $A\\subseteq B$. Their union has 18 elements and their intersection has 11. How many elements show that the reverse inclusion fails?",
+    "acceptedAnswers": [
+      "7"
+    ],
+    "explanation": "The union is B and the intersection is A. Removing the eleven members of A from the eighteen of B leaves seven objects in B outside A."
+  },
+  "disc-powerset": {
+    "prompt": "From seven distinct tools, one must be included and two other named tools must be excluded. How many allowed kits contain at least one tool besides the mandatory one?",
+    "acceptedAnswers": [
+      "15"
+    ],
+    "explanation": "Four tools are free, giving sixteen candidate subsets. Remove the one where all four are omitted. Exactly fifteen remain."
+  },
+  "disc-product": {
+    "prompt": "Sets A and B have sizes six and four. Exactly three elements belong to both. How many pairs in $A\\times B$ have unequal components?",
+    "acceptedAnswers": [
+      "21"
+    ],
+    "explanation": "There are twenty-four pairs. An equal pair occurs once per shared element, so remove exactly three of them."
+  },
+  "disc-scope": {
+    "prompt": "Count only the variable occurrences inside predicates. In $(\\forall x\\,P(x,y))\\land(\\exists y\\,Q(x,y))$, how many such occurrences are free?",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "Inside P the occurrence of y is free. Inside Q the occurrence of x is free. The enclosing quantifiers control the other two occurrences locally."
+  },
+  "disc-nested": {
+    "prompt": "A grid has four rows 1010, 1001, 0011 and 1110. Each edit turns one zero into one. What is the minimum number of edits needed for some column to work for every row?",
+    "acceptedAnswers": [
+      "1"
+    ],
+    "explanation": "No column already works. The first column misses just the third row, so one edit there suffices. A zero-edit solution is impossible."
+  },
+  "disc-unique": {
+    "prompt": "For each integer $a$ from zero through nine, consider $x^2=a$ with $x$ a nonnegative integer. How many values of $a$ give exactly one solution?",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "The attainable squares are zero, one, four and nine. Larger nonnegative integers have larger squares, so each listed square has exactly one nonnegative root."
+  },
+  "disc-arbitrary": {
+    "prompt": "For every integer n a proposed witness is $k=n+c$, with the same integer c in each case. What is the smallest c guaranteeing $4k>4n+13$?",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "After substitution subtract $4n$ to get $4c>13$. Three gives twelve, four gives sixteen, and no smaller integer can meet the strict bound."
+  },
+  "disc-parity": {
+    "prompt": "Integers a and b independently have even or odd parity. Among the four ordered parity pairs, how many make $a^2+ab$ odd?",
+    "acceptedAnswers": [
+      "1"
+    ],
+    "explanation": "Factor as $a(a+b)$. Both factors must be odd. Thus a is odd and b must be even. That one parity pair works."
+  },
+  "disc-chains": {
+    "prompt": "Among the integers k from zero through ten, how many make $(k-2)(k-7)x=(k-2)(k-7)y$ force $x=y$ for all integers x and y?",
+    "acceptedAnswers": [
+      "9"
+    ],
+    "explanation": "The common factor vanishes at two and seven. At each of the other nine values it is nonzero and cancellation is valid."
+  },
+  "disc-bothways": {
+    "prompt": "Among integers from $-4$ through $4$, how many values disprove the proposed equivalence “n is positive exactly when $n^2>4$”?",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "One and two are positive but have squares at most four. Negative three and negative four have squares above four without being positive. All other values agree on both sides."
+  },
+  "disc-contrapose": {
+    "prompt": "Four integers have total at least T. Find the smallest integer T guaranteeing that some input is at least seven.",
+    "acceptedAnswers": [
+      "25"
+    ],
+    "explanation": "If all are smaller than seven, all are at most six and their total is at most twenty-four. Four sixes attain that bound, so twenty-five is necessary and sufficient."
+  },
+  "disc-cases": {
+    "prompt": "Integer n ranges from $-5$ through 8. A proof has checked $n\\le-2$ and $n>3$. How many permitted integer inputs still need to be covered?",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "The remaining inputs are minus one, zero, one, two and three. The strict comparison on the right leaves three untreated."
+  },
+  "disc-contradiction": {
+    "prompt": "An integer x must satisfy $3x\\ge20$ and $2x\\le10$. By how much does the smallest integer allowed by the first condition exceed the largest allowed by the second?",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "The first condition requires at least seven. The second permits at most five. Their difference is two, so no integer meets both."
+  },
+  "disc-bounds": {
+    "prompt": "Each box holds at most five jars and each of 23 jars must enter exactly one box. What minimum number of boxes suffices?",
+    "acceptedAnswers": [
+      "5"
+    ],
+    "explanation": "Four boxes hold at most twenty jars. Fill four with five each and put the remaining three into a fifth. Both necessity and attainability are checked."
+  },
+  "calc-composition": {
+    "prompt": "An instrument subtracts seven from a whole-number input, takes the real square root and then the reciprocal. What is the smallest positive input giving a defined reading?",
+    "acceptedAnswers": [
+      "8"
+    ],
+    "explanation": "The subtraction must produce a positive number. Seven would give a zero denominator. Eight gives one at both later stages."
+  },
+  "calc-inverse": {
+    "prompt": "A rule gives $y=20-(x-4)^2$ for $x\\le4$. Which input produced a reading of 11?",
+    "acceptedAnswers": [
+      "1"
+    ],
+    "explanation": "The squared difference is nine. The allowed difference is negative three, giving one. The alternative seven falls outside the domain."
+  },
+  "calc-cancel": {
+    "prompt": "Both readings $x^2-16$ and $x^2-3x-4$ approach zero at four. What is the limit of the first divided by the second? Give an exact fraction or decimal.",
+    "acceptedAnswers": [
+      "8/5",
+      "1.6"
+    ],
+    "explanation": "Factor out $x-4$ from both parts. The remaining ratio $(x+4)/(x+1)$ tends to eight fifths because its denominator tends to five."
+  },
+  "calc-squeeze": {
+    "prompt": "A signal is $s(t)=4t-1+(t+2)w(t)$ with $\\lvert w(t)\\rvert\\le10$ near negative two. What is the limit there?",
+    "acceptedAnswers": [
+      "-9",
+      "−9"
+    ],
+    "explanation": "The disturbance has magnitude at most ten times the distance from negative two. It tends to zero, so the remaining rule gives negative nine."
+  },
+  "calc-control": {
+    "prompt": "For $f(x)=x^2$ near five, use a preliminary radius one and bound the factor $x+5$ by eleven. With tolerance 0.33, what radius does the minimum rule give?",
+    "acceptedAnswers": [
+      "0.03",
+      "3/100",
+      ".03"
+    ],
+    "explanation": "The error is at most eleven times the input distance within radius one. Divide 0.33 by eleven and choose the smaller of that result and one."
+  },
+  "calc-infinity": {
+    "prompt": "A rule gives $(kx^2+1)/(3x^2+x)$ for positive x. Which k makes its limiting height four as x grows without bound?",
+    "acceptedAnswers": [
+      "12"
+    ],
+    "explanation": "Divide by the square to obtain a limiting ratio of k to three. Setting that ratio to four gives twelve."
+  },
+  "calc-guarantees": {
+    "prompt": "A continuous function takes values $3,-1,2,-4$ at inputs $0,1,2,3$ respectively. What is the smallest possible number of distinct zeros in $[0,3]$?",
+    "acceptedAnswers": [
+      "3"
+    ],
+    "explanation": "Each consecutive pair forces an interior zero. Straight segments between successive points give exactly one crossing each, proving three is attainable."
+  },
+  "calc-powers": {
+    "prompt": "A polynomial $p(x)=x^4+cx^2-5$ has slope 20 at two. What is c?",
+    "acceptedAnswers": [
+      "-3",
+      "−3"
+    ],
+    "explanation": "Differentiate to get $4x^3+2cx$. At two, $32+4c=20$. Solving gives negative three."
+  },
+  "calc-product": {
+    "prompt": "A rectangle measures seven by nine centimetres. The first side grows at three centimetres per second. Its area grows at thirteen square centimetres per second. Find the signed rate of the second side in centimetres per second.",
+    "acceptedAnswers": [
+      "-2",
+      "−2"
+    ],
+    "explanation": "The first contribution is twenty-seven. The second must be negative fourteen, so dividing by seven gives negative two."
+  },
+  "calc-quotient": {
+    "prompt": "A ratio $p/q$ is momentarily stationary, meaning its derivative is zero. At that input $p=8$, $q=4$ and $q'=3$. What is the value of $p'$?",
+    "acceptedAnswers": [
+      "6"
+    ],
+    "explanation": "The derivative numerator must vanish because the denominator is nonzero. Solving $4p'-24=0$ gives six."
+  },
+  "calc-chain": {
+    "prompt": "Let $q(x)=(2-x^2)^5$. At which positive input is the inner value one, and what is the derivative there? Enter only the derivative.",
+    "acceptedAnswers": [
+      "-10",
+      "−10"
+    ],
+    "explanation": "The positive solution of $2-x^2=1$ is one. The outer slope is five and the inner derivative is negative two. Their product is negative ten."
+  },
+  "calc-radians": {
+    "prompt": "A point travels a quarter circle counterclockwise and then a half circle clockwise around the same centre. Give its net signed turn in degrees.",
+    "acceptedAnswers": [
+      "-90",
+      "−90"
+    ],
+    "explanation": "The turns contribute positive ninety and negative one hundred eighty degrees. The resulting position is one clockwise quarter turn from the start."
+  },
+  "calc-trig": {
+    "prompt": "For $y(t)=5\\sin(2t)+3\\cos(4t)$ in radians, find its instantaneous rate at time zero.",
+    "acceptedAnswers": [
+      "10"
+    ],
+    "explanation": "Differentiate each term to give $10\\cos(2t)-12\\sin(4t)$. At zero the first cosine is one and the sine vanishes."
+  },
+  "calc-exponential": {
+    "prompt": "A positive quantity is $q(t)=4e^{3t}+2$. Evaluate the derivative of $\\ln(q(t))$ at zero.",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "The rate is twelve at zero and the quantity is six. The logarithm derivative divides the former by the latter."
+  },
+  "calc-implicit": {
+    "prompt": "A rectangle keeps area 48 square metres. Its width is six metres and growing at three metres per second. Find the signed length rate in metres per second.",
+    "acceptedAnswers": [
+      "-4",
+      "−4"
+    ],
+    "explanation": "The length is eight. Differentiating the area gives $3(8)+6L'=0$. The length must shrink at four metres per second."
+  },
+  "calc-mean": {
+    "prompt": "A continuous reading starts at 11 and reaches 39 after four seconds. It is differentiable at every intermediate time. What rate in units per second is guaranteed at some intermediate instant?",
+    "acceptedAnswers": [
+      "7"
+    ],
+    "explanation": "The secant slope is the change twenty-eight divided by four. The mean value theorem supplies that derivative inside the interval."
+  },
+  "calc-shape": {
+    "prompt": "A polynomial has derivative $f'(x)=x(x-3)(x+2)$. How many distinct local minima does it have on the real line?",
+    "acceptedAnswers": [
+      "2"
+    ],
+    "explanation": "The roots in order are negative two, zero and three. The derivative signs in sequence are negative, positive, negative and positive. The two negative-to-positive changes give the minima."
+  },
+  "calc-optimize": {
+    "prompt": "A rectangle needs 54 metres of ordinary fencing in total. Two equal full-length interior dividers run parallel to one pair of sides. Counting every outer side and both dividers, what length in metres should each divider have for maximum area? Give a decimal.",
+    "acceptedAnswers": [
+      "6.75"
+    ],
+    "explanation": "With divider length x the fence uses four x lengths and two other lengths of $27-2x$. Area $27x-2x^2$ has decreasing derivative $27-4x$ and vanishes at the two collapsed endpoints. Its maximum occurs at 6.75."
+  },
+  "calc-approximate": {
+    "prompt": "One Newton step starts at three for the equation $x^3=20$. Give the new input as a reduced fraction.",
+    "acceptedAnswers": [
+      "74/27"
+    ],
+    "explanation": "For $f(x)=x^3-20$, the residual is seven and the slope is twenty-seven. Subtract seven twenty-sevenths from three to obtain $74/27$."
+  },
+  "calc-moving": {
+    "prompt": "A sensor reports $\\int_{a(t)}^{b(t)}h(u)\\,du$ with continuous h and differentiable endpoints. At one instant the report increases at rate 30. The lower height is $h(a(t))=9$, the lower endpoint rate is $-2$ and the upper height is $h(b(t))=3$. Find the signed upper endpoint rate.",
+    "acceptedAnswers": [
+      "4"
+    ],
+    "explanation": "The lower contribution is positive eighteen because the endpoint moves backward. The upper endpoint must supply the remaining twelve. Divide twelve by its height three to obtain rate four."
+  },
+  "calc-initial": {
+    "prompt": "A quantity satisfies $Q'(t)=3t^2-4$ for all t and $Q(-1)=9$. Find $Q(2)$.",
+    "acceptedAnswers": [
+      "6"
+    ],
+    "explanation": "An antiderivative is $t^3-4t$. It has value three at negative one, so the added constant is six. At two the variable terms cancel."
+  },
+  "calc-substitute": {
+    "prompt": "Calculate $\\int_0^2 2x(1+x^2)^2\\,dx$. Enter an exact fraction.",
+    "acceptedAnswers": [
+      "124/3"
+    ],
+    "explanation": "Set $u=1+x^2$ with differential $2x\\,dx$. The endpoints become one and five. The cube difference divided by three is $124/3$."
+  },
+  "calc-distance": {
+    "prompt": "Velocity in metres per second is $v(t)=2t-4$ for $0\\le t\\le5$. Find total distance in metres.",
+    "acceptedAnswers": [
+      "13"
+    ],
+    "explanation": "Split at two seconds. The triangle below the axis has area four and the triangle above has area nine. Their magnitudes add to thirteen, while the net change is just five."
   }
 }
