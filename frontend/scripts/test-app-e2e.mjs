@@ -1,0 +1,238 @@
+import { strict as assert } from 'node:assert'
+import { after, before, test } from 'node:test'
+import { chromium, webkit } from 'playwright-core'
+import { preview } from 'vite'
+
+// Exercise the real compiled public app from a new, isolated browser profile.
+// Do not inject a learner state, mock the scheduler, or call Vue internals.
+const engine = process.env.OSBLP_TEST_ENGINE === 'webkit' ? webkit : chromium
+const base = '/OpenScienceBasedLearningPlatform/'
+const url = `http://127.0.0.1:4181${base}`
+let browser, server
+before(async () => {
+  server = await preview({ base, preview: { host: '127.0.0.1', port: 4181, strictPort: true } })
+  browser = await engine.launch({
+    executablePath:
+      engine === chromium ? process.env.CHROME_BIN || '/usr/bin/google-chrome' : undefined,
+  })
+})
+after(async () => {
+  await browser?.close()
+  await server?.close()
+})
+
+async function journey(width, run) {
+  const mobile = width < 600
+  const context = await browser.newContext({
+    viewport: { width, height: 844 },
+    isMobile: mobile,
+    hasTouch: mobile,
+    timezoneId: 'Europe/Berlin',
+  })
+  const page = await context.newPage()
+  page.setDefaultTimeout(10000)
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.on('response', (response) => {
+    if (response.status() >= 400 && response.url().startsWith(url)) errors.push(response.url())
+  })
+  const press = async (control) => {
+    if (mobile) await control.tap()
+    else await control.click()
+  }
+  const tab = async (name) => {
+    await press(
+      page
+        .getByRole('navigation', { name: 'Primary navigation' })
+        .getByRole('link', { name, exact: true }),
+    )
+    await page.waitForURL(`**/#/${name.toLowerCase()}`)
+  }
+  const widthCheck = async () => {
+    assert(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      'Page overflows viewport',
+    )
+  }
+  try {
+    await run({ page, press, tab, widthCheck })
+    assert.deepEqual(errors, [], 'Browser errors')
+  } finally {
+    await context.close()
+  }
+}
+
+for (const width of [320, 1280]) {
+  test(`${engine.name()} ${width}px: select, mix, remove and reset courses and programs`, async () => {
+    await journey(width, async ({ page, press, tab, widthCheck }) => {
+      await page.goto(url + '#/learn')
+      const all = page.getByText('All study programs selected', { exact: true })
+      await all.waitFor()
+      const labels = await page.locator('.course-pill span').allTextContents()
+      assert(labels.includes('Physics') && labels.includes('Computer Science'))
+      // Leave the default lesson unfinished before changing the plan. A stale
+      // daily lesson used to prevent a newly selected course from starting.
+      await press(page.getByRole('link', { name: 'Start Learning Session' }))
+      await page.getByText('Run ON').first().waitFor()
+      await tab('Learn')
+      await press(page.getByRole('link', { name: 'Manage →' }))
+      const fields = page.getByRole('region', { name: 'Study programs' }).locator('[data-field]')
+      await fields.first().waitFor()
+      assert.equal(
+        labels.length,
+        await fields.count(),
+        'Every program must appear in the default study plan',
+      )
+      const search = page.getByRole('searchbox', { name: 'Search courses and topics' })
+      await search.fill('a-nonexistent-course-e2e')
+      await page.getByText('No courses match these filters.').waitFor()
+      await press(page.getByRole('button', { name: 'Clear filters' }))
+      assert.equal(await search.inputValue(), '')
+      await search.fill('Physics I · Mechanics')
+      const physics = page.getByRole('article', { name: 'Physics I · Mechanics', exact: true })
+      await press(physics.getByRole('button', { name: 'Add course, Physics I · Mechanics' }))
+      await physics
+        .getByRole('button', { name: 'Remove course, Physics I · Mechanics', pressed: true })
+        .waitFor()
+      await tab('Learn')
+      const selected = page.getByRole('region', { name: 'Selected courses', exact: true })
+      await selected.getByText('Physics I · Mechanics', { exact: true }).waitFor()
+      assert.equal(await selected.locator('.course-pill').count(), 1)
+      await page.reload()
+      await selected.getByText('Physics I · Mechanics', { exact: true }).waitFor()
+      // A selected course must result in actual teachable material, not a 0-step session.
+      await press(page.getByRole('link', { name: 'Start Learning Session' }))
+      await page.getByRole('link', { name: /Start practice/ }).waitFor()
+      assert.equal(await page.getByText('You’re caught up').count(), 0)
+      await tab('Courses')
+      await press(page.getByRole('link', { name: 'Physics', exact: true }))
+      const bulk = page.getByRole('group', { name: 'Entire study program' })
+      await press(bulk.getByRole('button', { name: 'Add entire program' }))
+      await bulk.getByRole('button', { name: 'Remove program courses', pressed: true }).waitFor()
+      await page.reload()
+      await bulk.getByRole('button', { name: 'Remove program courses', pressed: true }).waitFor()
+      await tab('Learn')
+      const program = page.getByRole('region', { name: 'Selected programs', exact: true })
+      await program.getByText('Physics', { exact: true }).waitFor()
+      assert.equal(await program.locator('.course-pill').count(), 1)
+      await tab('Courses')
+      await search.fill('Introduction to Biology')
+      await press(page.getByRole('button', { name: 'Add course, Introduction to Biology' }))
+      await tab('Learn')
+      const mixed = page.getByRole('region', { name: 'Selected programs and courses' })
+      await mixed.getByText('Physics', { exact: true }).waitFor()
+      await mixed.getByText('Introduction to Biology', { exact: true }).waitFor()
+      assert.equal(await mixed.locator('.course-pill').count(), 2)
+      await widthCheck()
+      await tab('Courses')
+      await press(page.getByRole('link', { name: 'Physics', exact: true }))
+      await press(bulk.getByRole('button', { name: 'Remove program courses' }))
+      await tab('Learn')
+      await selected.getByText('Introduction to Biology', { exact: true }).waitFor()
+      assert.equal(await selected.locator('.course-pill').count(), 1)
+      await page.reload()
+      await selected.getByText('Introduction to Biology', { exact: true }).waitFor()
+      await tab('Courses')
+      await press(page.getByRole('button', { name: 'Clear selection' }))
+      await tab('Learn')
+      await all.waitFor()
+      assert.deepEqual(await page.locator('.course-pill span').allTextContents(), labels)
+      await widthCheck()
+      // The default all-program selection must also be focusable directly.
+      await tab('Courses')
+      await press(page.getByRole('link', { name: 'Physics', exact: true }))
+      await press(bulk.getByRole('button', { name: 'Focus this program' }))
+      await bulk.getByRole('button', { name: 'Remove program courses', pressed: true }).waitFor()
+      // Removing one course turns the complete program back into individual courses.
+      await press(physics.getByRole('button', { name: 'Remove course, Physics I · Mechanics' }))
+      await bulk.getByRole('button', { name: 'Add entire program', pressed: false }).waitFor()
+      await tab('Learn')
+      await selected.getByText('Physics II · Fields', { exact: true }).waitFor()
+      assert.equal(await selected.getByText('Physics I · Mechanics', { exact: true }).count(), 0)
+      assert.equal(await selected.locator('[data-selection-kind=program]').count(), 0)
+      await widthCheck()
+    })
+  })
+}
+
+test(`${engine.name()}: lesson, wrong then correct answers, flashcards, progress and next study day`, async () => {
+  await journey(390, async ({ page, press, tab, widthCheck }) => {
+    await page.clock.setFixedTime(new Date('2026-01-12T12:00:00+01:00'))
+    await page.goto(url + '#/learn')
+    await tab('Courses')
+    await page
+      .getByRole('searchbox', { name: 'Search courses and topics' })
+      .fill('Introduction to Computer Science')
+    await press(page.getByRole('button', { name: 'Add course, Introduction to Computer Science' }))
+    await tab('Learn')
+    await press(page.getByRole('link', { name: 'Start Learning Session' }))
+    const progress = page.getByRole('region', { name: 'Learning session progress' })
+    const active = progress.locator('[aria-current=step]')
+    await page.getByText('Run ON').first().waitFor()
+    assert.match(await active.innerText(), /Lesson/)
+    assert.equal(await page.getByRole('region', { name: 'Current flashcard' }).count(), 0)
+    await press(page.getByRole('button', { name: /^Run ON/ }))
+    await press(page.getByRole('button', { name: /^Run OFF/ }))
+    await press(page.getByRole('button', { name: /^Run ON/ }))
+    await page.getByRole('radio', { name: 'The program', exact: true }).check()
+    await press(page.getByRole('button', { name: 'Check answer', exact: true }))
+    await press(page.getByRole('link', { name: /Continue the lesson/ }))
+    await page.locator('.term-list').waitFor()
+    await press(page.getByRole('link', { name: /Start practice/ }))
+    // Deliberately fail the first question. One answer must NEVER finish the lesson.
+    await page.getByRole('radio', { name: 'The plastic toy', exact: true }).check()
+    await press(page.getByRole('button', { name: 'Check answer', exact: true }))
+    await page.getByText('0 of 2 correct in a row').waitFor()
+    assert.equal(await page.getByRole('button', { name: /Continue learning/ }).count(), 0)
+    await press(page.getByRole('button', { name: /Next question/ }))
+    for (const answer of ['Lit', 'Pause']) {
+      await page.getByRole('radio', { name: answer, exact: true }).check()
+      await press(page.getByRole('button', { name: 'Check answer', exact: true }))
+      if (answer === 'Lit') {
+        await page.getByText('1 of 2 correct in a row').waitFor()
+        await press(page.getByRole('button', { name: /Next question/ }))
+      }
+    }
+    await press(page.getByRole('button', { name: /Continue learning/ }))
+    const card = page.getByRole('region', { name: 'Current flashcard' })
+    await card.waitFor()
+    assert.match(await active.innerText(), /New cards/)
+    const bar = progress.getByRole('progressbar', { name: 'Session steps completed' })
+    assert.equal(await bar.getAttribute('value'), '1')
+    assert.equal(await bar.getAttribute('max'), '5')
+    const prompt = await card.getByRole('heading', { level: 2 }).innerText()
+    // Back from recall must not expose the practice or lesson, or skip the active card.
+    await page.goBack()
+    await card.getByRole('button', { name: 'Reveal answer' }).waitFor()
+    assert.equal(await card.getByRole('heading', { level: 2 }).innerText(), prompt)
+    assert.equal(await page.locator('.term-list,.practice').count(), 0)
+    for (let i = 0; i < 4; i++) {
+      assert.equal(await card.getByRole('heading', { name: 'Answer', exact: true }).count(), 0)
+      await press(card.getByRole('button', { name: 'Reveal answer' }))
+      await card.getByRole('heading', { name: 'Answer', exact: true }).waitFor()
+      await press(card.getByRole('button', { name: /^Good\b/ }))
+      assert.equal(await bar.getAttribute('value'), String(i + 2))
+      await widthCheck()
+    }
+    await page.getByRole('heading', { name: 'Session complete', exact: true }).waitFor()
+    assert.equal(await bar.getAttribute('value'), await bar.getAttribute('max'))
+    await press(page.getByRole('link', { name: 'Done', exact: true }))
+    await page.getByText('1 of 1 lesson done today').waitFor()
+    await page.reload()
+    await page.getByText('1 of 1 lesson done today').waitFor()
+    await page.getByRole('button', { name: /4 card ratings, 3 answers$/ }).waitFor()
+    await press(page.getByRole('link', { name: 'Start Learning Session' }))
+    await page.getByRole('heading', { name: 'You’re caught up' }).waitFor()
+    await press(page.getByRole('link', { name: 'Done', exact: true }))
+    // Advance the browser clock, not the database: the real scheduler makes reviews due.
+    await page.clock.setFixedTime(new Date('2026-02-12T12:00:00+01:00'))
+    await page.reload()
+    await page.getByText('0 of 1 lesson done today').waitFor()
+    const plan = page.getByLabel('Daily study plan')
+    assert.match(await plan.innerText(), /[1-9]\d*\s*Cards due/)
+    await press(page.getByRole('link', { name: 'Start Learning Session' }))
+    await page.getByRole('link', { name: /Start practice/ }).waitFor()
+    assert.match(await active.innerText(), /Lesson/)
+    assert.equal(await card.count(), 0, 'Teach the new lesson before recall even on a review day')
+  })
+})
