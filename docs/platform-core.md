@@ -2,16 +2,16 @@
 
 The [public website](../frontend/src/public/options.ts) and external apps use the same workspace API. OSBLP provides the study session, graph, review scheduling and content compiler. Your application supplies course data, branding and storage. It can add authentication and database synchronization.
 
-## Install version 0.5.5
+## Install version 0.5.6
 
-The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.5.5** with the Python compiler **0.5.5**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
+The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.5.6** with the Python compiler **0.5.6**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.5/osblp_core-0.5.5-py3-none-any.whl"
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.5/osblp-workspace-0.5.5.tgz"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.6/osblp_core-0.5.6-py3-none-any.whl"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.6/osblp-workspace-0.5.6.tgz"
 ```
 
-Version 0.5.5 teaches the daily lesson before its flashcards, shows remaining review and card counts throughout the session, and displays selected courses on Learn. Existing storage adapters and learner snapshots remain compatible.
+Version 0.5.6 displays illustrated programs or individual courses on Learn. By default, the study plan includes all program modules and foundation courses; explicit course selections narrow it. The storage adapters and learner snapshots remain compatible.
 
 ## Mount an independent course
 

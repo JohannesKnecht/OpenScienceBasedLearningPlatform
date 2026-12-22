@@ -72,7 +72,7 @@ The first skill review comes two days after mastery. Flashcards follow their own
 
 ## Studying more than one subject
 
-Choose **Add course** in as many fields as you like, or open a study program and choose **Add entire program** to include all of its courses. Shared courses are selected once. For example, combine computer science and biology. After a successful lesson, the next course with a ready skill gets a turn. This is a form of **interleaving**. The first lesson in each course can be completely different, yet the session keeps both moving. If courses share a prerequisite, you learn it once.
+By default, the study plan includes all programs and their courses. Choose **Add course** or focus an entire program to narrow the plan, then add other courses or programs as desired. Shared courses are selected once. Learn shows whole programs with their illustrations and only additional individual courses. For example, combine computer science and biology. After a successful lesson, the next course with a ready skill gets a turn. This is a form of **interleaving**. The first lesson in each course can be completely different, yet the session keeps both moving. If courses share a prerequisite, you learn it once.
 
 The daily goal is shared across all courses. Returning to Learn preserves the active lesson. If you remove its course from your plan, the next session starts an eligible lesson from the new selection without losing completed work. Removing a course preserves completed work and scheduled reviews. Browse freely outside a study session. In the recall round, returning to the lesson is blocked.
 

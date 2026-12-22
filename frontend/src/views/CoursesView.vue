@@ -45,6 +45,10 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
           {{ unit.title }} <span aria-hidden="true">×</span>
         </button>
       </div>
+      <p v-else class="muted default-plan">
+        All study programs are included by default. Choose a course or program to focus your
+        sessions.
+      </p>
     </header>
     <FieldPicker v-slot="{ field }">
       <h2>{{ field?.title ?? 'All courses' }}</h2>
@@ -111,5 +115,8 @@ h2 {
 }
 .catalog-heading {
   margin-bottom: 0;
+}
+.default-plan {
+  margin-top: 12px;
 }
 </style>

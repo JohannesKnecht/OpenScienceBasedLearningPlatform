@@ -216,6 +216,22 @@ describe('guided session planner', () => {
     expect(w.progress.selectedModules.value).toEqual([])
   })
 
+  it('starts on a foundation by default and includes program modules without an explicit selection', () => {
+    const w = workspace()
+    const now = Date.now()
+    expect(w.progress.hasExplicitSelection.value).toBe(false)
+    expect(selectStudyStep(w, {}, now)).toMatchObject({ kind: 'lesson', lesson: { id: 'program' } })
+    passProgram(w)
+    w.progress.progressState.lastStudyFormat = 'lesson'
+    // The unrestricted selection also includes the prerequisite-free school unit.
+    expect(selectStudyStep(w, {}, now)).toMatchObject({
+      kind: 'module',
+      module: { id: 'school-grade-0' },
+    })
+    w.progress.setLearningGoal(w.catalog.getOrderedCourseLessons('physics-1').map((l) => l.id))
+    expect(w.progress.hasExplicitSelection.value).toBe(true)
+    expect(selectStudyStep(w, {}, now)).toMatchObject({ kind: 'lesson' })
+  })
   it('allows one lesson per session and preserves the plan on exit', () => {
     const w = workspace()
     w.session.start()

@@ -15,12 +15,27 @@ export type StudyStep =
 /** The dashboard and the session use the same eligibility and ordering rules. */
 export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule, now: number) {
   const { catalog, progress, deck } = workspace
-  const modules = progress.selectedModules.value
+  const hasGoal = progress.hasExplicitSelection.value
+  const modules = hasGoal
+    ? progress.selectedModules.value
+    : (catalog.curriculum.degreeModules ?? [])
   const statuses = new Map(modules.map((m) => [m.id, courseStatus(m, progress.progressState)]))
   const pending = new Set(modules.filter((m) => !statuses.get(m.id)?.done).map((m) => m.id))
   for (const path of progress.selectedPaths.value) {
     if (path.targets.some((id) => progress.getLessonState(id) !== 'mastered'))
       pending.add(path.courseId)
+  }
+  if (!hasGoal) {
+    // All programs include their shared foundation courses too. A module
+    // must not jump ahead of an unfinished selected prerequisite course.
+    for (const course of catalog.allCourses) {
+      if (
+        catalog
+          .getOrderedCourseLessons(course.id)
+          .some((lesson) => progress.getLessonState(lesson.id) !== 'mastered')
+      )
+        pending.add(course.id)
+    }
   }
   // Use prerequisite order among selected modules. A learner with prior
   // knowledge can also choose a single advanced topic directly.
@@ -28,7 +43,6 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
   const unit = modules
     .filter((m) => pending.has(m.id) && m.requires.every((id) => !pending.has(id)))
     .sort((a, b) => statuses.get(a.id)!.latest - statuses.get(b.id)!.latest)[0]
-  const hasGoal = progress.targetLessonIds.value.length > 0 || modules.length > 0
   const paths = progress.selectedPaths.value
   const lessons = hasGoal
     ? [...new Set(paths.flatMap((path) => path.ids))].flatMap((id) => catalog.getLesson(id) ?? [])
@@ -64,7 +78,9 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
     ? undefined
     : pinned
       ? modules.find((m) => pending.has(m.id) && keyFor(m) === pinned)
-      : readyLesson && progress.progressState.lastStudyFormat === 'module'
+      : readyLesson &&
+          (progress.progressState.lastStudyFormat === 'module' ||
+            (!hasGoal && !progress.progressState.lastStudyFormat))
         ? undefined
         : unit
   const nextLesson = paused

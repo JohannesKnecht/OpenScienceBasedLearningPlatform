@@ -100,10 +100,19 @@ describe('guided learning', () => {
   it('teaches first, introduces all four cards and blocks the lesson during recall', async () => {
     const { el, router, workspace, click, answer, cardSnapshot } = await open('/')
     expect(el.textContent).toContain('Start Learning Session')
-    expect(el.querySelector('[aria-label="Selected courses"]')?.textContent).toContain(
-      'All courses selected',
+    expect(el.querySelector('[aria-label="Selected programs"]')?.textContent).toContain(
+      'All study programs selected',
     )
-    expect(el.querySelector('.course-scroll')?.children.length).toBeGreaterThan(1)
+    const programs = workspace.catalog.allTracks.filter((field) =>
+      field.tags.includes('first-semester'),
+    )
+    expect(el.querySelectorAll('.course-pill[data-selection-kind=program]')).toHaveLength(
+      programs.length,
+    )
+    expect(el.querySelectorAll('.course-pill svg')).toHaveLength(programs.length)
+    expect(el.querySelector('[data-selection-id=field-physics]')?.getAttribute('data-art')).toBe(
+      'physics-1',
+    )
     expect(el.querySelector('.assessment-runner')).toBeNull()
     expect(el.querySelector('nav[aria-label="Study modes"]')).toBeNull()
     expect(el.textContent).not.toContain('Choose a study mode')
@@ -217,6 +226,31 @@ describe('guided learning', () => {
     expect(el.textContent).toContain('Start Learning Session')
   })
 
+  it('groups a fully selected program and displays only additional courses with matching artwork', async () => {
+    const { el, workspace, router, click } = await open('/courses?field=field-physics')
+    await click('Focus this program')
+    expect(workspace.progress.programSelection('field-physics').all).toBe(true)
+    await router.push('/learn')
+    await settle()
+    expect(el.querySelector('[aria-label="Selected programs"]')).not.toBeNull()
+    expect(el.querySelectorAll('.course-pill')).toHaveLength(1)
+    expect(el.querySelector('.course-pill')?.textContent).toContain('Physics')
+    expect(el.querySelector('.course-pill')?.getAttribute('data-art')).toBe('physics-1')
+    expect(el.querySelector('.course-pill svg')).not.toBeNull()
+    workspace.progress.toggleSelection(['program'])
+    await settle()
+    expect(el.querySelector('[aria-label="Selected programs and courses"]')).not.toBeNull()
+    expect(el.querySelectorAll('.course-pill')).toHaveLength(2)
+    expect(
+      el.querySelector('[data-selection-id=computer-science] [aria-hidden=true]'),
+    ).not.toBeNull()
+    const first = workspace.progress.programSelection('field-physics').modules[0]!
+    workspace.progress.toggleModule(first)
+    await settle()
+    expect(el.querySelector('[aria-label="Selected courses"]')).not.toBeNull()
+    expect(el.querySelector('[data-selection-id=field-physics]')).toBeNull()
+    expect(el.querySelector('[data-selection-id=physics-1] svg')).not.toBeNull()
+  })
   it('opens old lesson and practice links in the complete course reader', async () => {
     const { router } = await open('/learn/assignment')
     expect(router.currentRoute.value.path).toBe('/courses/computer-science')
