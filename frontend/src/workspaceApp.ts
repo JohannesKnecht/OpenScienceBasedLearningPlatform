@@ -28,6 +28,17 @@ export function createLearningApp(
     })
   }
   router.beforeEach((to) => {
+    const currentPhase = workspace.session.state.phase
+    // Browser Back and direct lesson URLs must not reveal teaching during recall.
+    // Leaving via the main navigation still ends the session normally.
+    if (
+      workspace.session.state.active &&
+      (currentPhase === 'review' || currentPhase === 'newCards') &&
+      ['lesson', 'lesson-legacy', 'practice', 'practice-legacy', 'module'].includes(String(to.name))
+    ) {
+      return { name: 'learn', query: { session: 'active' }, replace: true }
+    }
+
     const course = to.query.course
     if (to.name === 'graph' && typeof course === 'string') {
       const target = options.courseAliases?.[course]

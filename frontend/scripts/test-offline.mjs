@@ -60,6 +60,7 @@ export async function checkOffline(browser) {
   const errors = []
   context.on('page', (page) => page.on('pageerror', (err) => errors.push(err.message)))
   try {
+    console.log('Offline: install previous app shell')
     const first = await context.newPage()
     // Ordinary local and privately hosted builds must never auto-install.
     await first.goto(site + '#/backup')
@@ -85,13 +86,22 @@ export async function checkOffline(browser) {
     await first.reload()
     await first.getByText(/Ready offline/).waitFor()
     assert.equal(
-      await first.evaluate(async () => (await navigator.serviceWorker.ready).scope),
+      await first.evaluate(async () => {
+        const registration = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Service worker not ready')), 25000),
+          ),
+        ])
+        return registration.scope
+      }),
       site,
     )
     await first.close()
     disconnected = true
     await context.setOffline(true)
 
+    console.log('Offline: open new tab and resume persisted state')
     // Start from a new tab, change the study plan offline and reload twice.
     const page = await context.newPage()
     const result = await page.goto(site + '#/courses/module/cs-pipelines')
@@ -106,6 +116,16 @@ export async function checkOffline(browser) {
     await page.locator('.chapter').first().waitFor()
     assert.deepEqual((await progress(page)).selectedModules, plan)
     await page.getByRole('link', { name: 'Learn', exact: true }).click()
+    // A recall-only learner with one previously introduced, overdue card.
+    // The test checks offline persistence without requiring an unrelated lesson.
+    await page.getByRole('combobox', { name: 'Daily goal' }).selectOption('0')
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'osblp.flashcards.schedule.v1',
+        JSON.stringify({ 'fact-program': { streak: 1, dueAt: Date.now() - 1 } }),
+      )
+    })
+    await page.reload()
     await page.getByRole('link', { name: 'Start Learning Session' }).click()
     await page.getByRole('button', { name: 'Reveal answer' }).click()
     await page.getByRole('button', { name: /^Easy/ }).click()
@@ -122,6 +142,7 @@ export async function checkOffline(browser) {
       await (await download).saveAs(file)
       return file
     }
+    console.log('Offline: export backup and standalone app')
     const backup = await save('Download backup file', 'progress.json')
     const snapshot = JSON.parse(await readFile(backup, 'utf8'))
     assert.deepEqual(snapshot.learning.selectedModules, plan)
@@ -158,7 +179,12 @@ export async function checkOffline(browser) {
     // session keeps its document until navigation, including its hash route.
     const update = async (target) => {
       await page.evaluate(async () => {
-        const registration = await navigator.serviceWorker.ready
+        const registration = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Service worker not ready')), 25000),
+          ),
+        ])
         window.offlineUpdate = null
         registration.addEventListener(
           'updatefound',
@@ -170,10 +196,16 @@ export async function checkOffline(browser) {
           },
           { once: true },
         )
-        await registration.update()
+        await Promise.race([
+          registration.update(),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error('Service worker update hung')), 25000),
+          ),
+        ])
       })
       await page.waitForFunction((state) => window.offlineUpdate === state, target)
     }
+    console.log('Offline: activate the next release')
     deployed = 'latest'
     await update('activated')
     assert.equal(await page.locator('meta[name=previous-release]').count(), 1)

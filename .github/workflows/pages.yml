@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   terminology:
+    timeout-minutes: 15
     if: github.event_name != 'push' || !github.event.deleted
     runs-on: ubuntu-latest
     env:
@@ -43,6 +44,7 @@ jobs:
           retention-days: 7
 
   check:
+    timeout-minutes: 30
     if: github.event_name != 'push' || !github.event.deleted
     runs-on: ubuntu-latest
     steps:
@@ -102,11 +104,12 @@ jobs:
         working-directory: frontend
       - run: npm run test:browser
         working-directory: frontend
-      - name: Check catalog clicks and open tabs across a Pages update
+      - name: Check catalog clicks and open tabs across a Pages update (Chromium)
         working-directory: frontend
-        run: |
-          ./node_modules/.bin/playwright-core install --with-deps webkit
-          npm run test:pages
+        timeout-minutes: 10
+        env:
+          OSBLP_TEST_ENGINE: chromium
+        run: npm run test:pages
       - run: npm run build:framework && npm run test:consumer
         working-directory: frontend
       - run: |
@@ -124,8 +127,64 @@ jobs:
         with:
           path: frontend/dist
 
+  # WebKit's system packages and browser binaries are already installed in
+  # Playwright's official image. Keep the image aligned with the lockfile so
+  # dependency updates cannot silently introduce a different browser version.
+  browser-image:
+    timeout-minutes: 5
+    if: github.event_name != 'push' || !github.event.deleted
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.version.outputs.image }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Resolve the exact Playwright image from the lockfile
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("frontend/package-lock.json"))["packages"]["node_modules/playwright-core"]["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "image=mcr.microsoft.com/playwright:v${version}-noble" >> "$GITHUB_OUTPUT"
+
+  webkit:
+    timeout-minutes: 20
+    needs: browser-image
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ needs.browser-image.outputs.image }}
+      options: --init --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 8
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build-only
+        working-directory: frontend
+      # The fresh checkout is owned by the host runner; trust only this
+      # repository inside the ephemeral container for the history-based tests.
+      - name: Trust the checked-out Git workspace inside the container
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          git rev-parse --show-toplevel
+      - name: Check catalog and offline Pages in WebKit
+        working-directory: frontend
+        timeout-minutes: 10
+        env:
+          OSBLP_TEST_ENGINE: webkit
+        run: npm run test:pages
+
   publish:
-    needs: [check, terminology]
+    needs: [check, terminology, webkit]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -139,7 +198,7 @@ jobs:
         id: deploy
 
   release-framework:
-    needs: [check, terminology]
+    needs: [check, terminology, webkit]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

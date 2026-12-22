@@ -3,6 +3,7 @@ import { ZodError } from 'zod'
 import { describe, expect, it } from 'vitest'
 import { curriculum } from '../../content'
 import { parseBackup, decode, encode } from '../../public/transfer'
+import { rateFlashcard, type FlashcardSchedule } from '../flashcardEngine'
 import { flashcards } from '../flashcards'
 import type { LearningProgress } from '../learningEngine'
 import { selectStudyStep, studyPlan } from '../studySession'
@@ -39,7 +40,17 @@ function pass(w: ReturnType<typeof fresh>, lesson: string, passed = true) {
 describe('personal lesson goal', () => {
   it('pins cards and failed practice until mastery, then rotates subjects up to the daily goal', () => {
     const w = fresh()
-    const plan = () => studyPlan(w, {}, now)
+    let schedule: FlashcardSchedule = {}
+    const plan = () => studyPlan(w, schedule, now)
+    const finishCards = () => {
+      for (const card of plan().taughtFresh) {
+        expect(selectStudyStep(w, schedule, now)).toMatchObject({
+          kind: 'card',
+          card: { id: card.id },
+        })
+        schedule = rateFlashcard(schedule, card.id, 'easy', now, flashcards)
+      }
+    }
     w.progress.toggleSelection(['program', 'input-output'])
     w.progress.toggleSelection(['bio-cell', 'bio-tissue'])
     expect(plan().daily.goal).toBe(1)
@@ -51,14 +62,16 @@ describe('personal lesson goal', () => {
     expect(plan().key).toBe('lesson:program')
     pass(w, 'program')
     expect(plan().daily.completed).toBe(1)
+    finishCards()
     expect(plan().key).toBe('lesson:life-living')
     w.progress.startDailyLesson(plan().key!, now)
     pass(w, 'life-living')
+    finishCards()
     expect(plan().daily.completed).toBe(2)
     expect(plan().fresh).toEqual([])
     expect(plan().key).toBeUndefined()
-    expect(studyPlan(w, {}, later).daily).toMatchObject({ goal: 2, completed: 0 })
-    expect(studyPlan(w, {}, later).key).toBe('lesson:input-output')
+    expect(studyPlan(w, schedule, later).daily).toMatchObject({ goal: 2, completed: 0 })
+    expect(studyPlan(w, schedule, later).key).toBe('lesson:input-output')
   })
   it('keeps new cards, due reviews and in-progress units separate across a backup and goal changes', async () => {
     const w = fresh({ selectedModules: ['ee-two-port'] })

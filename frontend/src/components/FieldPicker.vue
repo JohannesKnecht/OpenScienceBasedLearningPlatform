@@ -4,7 +4,7 @@ import { useLearningWorkspace } from '../lib/workspace'
 import { useRoute } from 'vue-router'
 import SubjectArt, { fieldArt } from './SubjectArt.vue'
 
-const { catalog } = useLearningWorkspace()
+const { catalog, progress } = useLearningWorkspace()
 const route = useRoute()
 const fields = catalog.allTracks.filter((track) => track.tags.includes('first-semester'))
 const count = (id: string) =>
@@ -15,6 +15,9 @@ const count = (id: string) =>
     .getTrackCourses(id)
     .reduce((n, course) => n + catalog.getOrderedCourseLessons(course.id).length, 0)
 const selected = computed(() => fields.find((track) => track.id === route.query.field))
+const selection = computed(() =>
+  selected.value ? progress.programSelection(selected.value.id) : null,
+)
 const courses = computed(() =>
   selected.value ? catalog.getTrackCourses(selected.value.id) : catalog.allCourses,
 )
@@ -29,6 +32,29 @@ const courses = computed(() =>
     <p class="muted">
       Choose a program or search all courses below. You can mix subjects in the same session.
     </p>
+    <div
+      v-if="selected && selection"
+      class="program-selection"
+      role="group"
+      aria-label="Entire study program"
+    >
+      <div>
+        <strong>{{ selection.selected }} / {{ selection.total }} courses selected</strong>
+        <p class="muted">
+          Select every course in {{ selected.title }}, including all stages. Shared courses are
+          selected once.
+        </p>
+      </div>
+      <button
+        type="button"
+        class="ui-button"
+        :class="{ primary: !selection.all }"
+        :aria-pressed="selection.all"
+        @click="progress.toggleProgram(selected.id)"
+      >
+        {{ selection.all ? 'Remove program courses' : 'Add entire program' }}
+      </button>
+    </div>
     <div class="fields">
       <RouterLink
         v-for="field in fields"
@@ -75,6 +101,21 @@ h2 {
 .muted {
   margin: 6px 0 15px;
   font-size: 14px;
+}
+.program-selection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  margin-bottom: 14px;
+}
+.program-selection p {
+  margin: 4px 0 0;
 }
 .fields {
   --columns: 4;

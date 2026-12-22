@@ -49,6 +49,7 @@ describe('university modules', () => {
     const key = 'cs-structures:contract'
     const due = w.progress.progressState.unitReviews![key]!.dueAt
     w.progress.clearTargetLessons()
+    w.progress.setDailyLessonGoal(0)
     expect(selectStudyStep(w, {}, due)).toMatchObject({ kind: 'exercise', key })
     w.progress.reviewUnit(key, false, due)
     expect(w.progress.progressState.unitReviews![key]!.dueAt).toBeGreaterThan(due)
@@ -97,7 +98,9 @@ describe('university modules', () => {
     const w = create({ selectedModules: [child.id, unitId] })
     expect(studyPlan(w, {}, now).nextModule?.id).toBe(unitId)
     const units = curriculum.degreeModules!.find((m) => m.id === unitId)!.units!
-    expect(studyPlan(w, {}, now).newCard?.id).toBe('unit:' + unitId + ':' + units[0]!.id + ':1')
+    expect(studyPlan(w, {}, now).plannedFresh[0]?.id).toBe(
+      'unit:' + unitId + ':' + units[0]!.id + ':1',
+    )
     w.progress.toggleSelection(['program', 'input-output'])
     w.progress.completeModule(unitId)
     w.progress.completeModule(unitId)
@@ -142,8 +145,8 @@ describe('university modules', () => {
     expect(copy.progress.progressState.solvedUnits).toEqual(['cs-structures:stack'])
     expect(copy.progress.progressState.dailyLesson?.key).toBe('module:' + unitId)
     expect(copy.progress.selectedModules.value.map((m) => m.id)).toEqual([unitId])
-    expect(selectStudyStep(copy, deck, now).kind).toBe('done')
-    expect(studyPlan(copy, deck, tomorrow).newCard?.id).toMatch(/^unit:ee-estimation:/)
+    expect(selectStudyStep(copy, deck, now).kind).toBe('card')
+    expect(studyPlan(copy, deck, tomorrow).plannedFresh[0]?.id).toMatch(/^unit:ee-estimation:/)
     copy.progress.resetProgress()
     expect(copy.progress.progressState.completedModules).toEqual([])
     expect(copy.progress.selectedModules.value).toEqual([])

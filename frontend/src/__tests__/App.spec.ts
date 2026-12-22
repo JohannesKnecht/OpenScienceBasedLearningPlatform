@@ -97,25 +97,25 @@ describe('guided learning', () => {
       ).toEqual(expect.arrayContaining(['assignment', 'cs-bfs', 'unit-tests']))
     },
   )
-  it('introduces all four cards for the first lesson and stops after practice', async () => {
+  it('teaches first, introduces all four cards and blocks the lesson during recall', async () => {
     const { el, router, workspace, click, answer, cardSnapshot } = await open('/')
     expect(el.textContent).toContain('Start Learning Session')
+    expect(el.querySelector('[aria-label="Selected courses"]')?.textContent).toContain(
+      'All courses selected',
+    )
+    expect(el.querySelector('.course-scroll')?.children.length).toBeGreaterThan(1)
     expect(el.querySelector('.assessment-runner')).toBeNull()
     expect(el.querySelector('nav[aria-label="Study modes"]')).toBeNull()
     expect(el.textContent).not.toContain('Choose a study mode')
     await click('Start Learning Session')
-    expect(el.textContent).toContain('Daily card')
-    expect(el.textContent).toContain('Definition')
-    await click('Reveal answer')
-    vi.mocked(window.scrollTo).mockClear()
-    await click('Good')
-    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 })
-    expect(Object.values(cardSnapshot())[0]?.memory?.reps).toBe(1)
-    while (el.querySelector('.flashcard')) {
-      await click('Reveal answer')
-      await click('Easy')
-    }
-    expect(el.textContent).toContain('Step 1 of 1')
+    expect(el.querySelector('.flashcard')).toBeNull()
+    expect(cardSnapshot()).toEqual({})
+    expect(workspace.session.state.phase).toBe('lesson')
+    expect(workspace.session.state.remaining.newCards).toBe(4)
+    expect(el.querySelector('.session-phases [aria-current=step]')?.textContent).toContain('Lesson')
+    expect(
+      el.querySelector('progress[aria-label="Session steps completed"]')?.getAttribute('max'),
+    ).toBe('5')
     expect(el.textContent).toContain('What is a program?')
     expect(el.textContent).toContain('Run ON to light the lamp')
     expect(el.textContent).not.toContain('Run OFF')
@@ -153,6 +153,25 @@ describe('guided learning', () => {
     await click('Next question')
     await answer(correct(bank.items[1]!))
     await click('Continue learning')
+    expect(workspace.session.state.phase).toBe('newCards')
+    expect(el.textContent).toContain('Daily card')
+    await router.push('/learn/program')
+    await settle()
+    expect(router.currentRoute.value.fullPath).toBe('/learn?session=active')
+    expect(el.querySelector('.flashcard')).not.toBeNull()
+    await click('Reveal answer')
+    vi.mocked(window.scrollTo).mockClear()
+    await click('Good')
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 })
+    expect(Object.values(cardSnapshot())[0]?.memory?.reps).toBe(1)
+    expect(workspace.session.state.remaining.newCards).toBe(3)
+    expect(el.querySelector('.session-phases [aria-current=step]')?.textContent).toContain(
+      'New cards',
+    )
+    while (el.querySelector('.flashcard')) {
+      await click('Reveal answer')
+      await click('Easy')
+    }
     expect(el.textContent).toContain('Session complete')
     expect(Object.keys(cardSnapshot())).toHaveLength(4)
     expect(router.currentRoute.value.path).toBe('/learn')
@@ -170,6 +189,7 @@ describe('guided learning', () => {
         .map((item) => ({ itemId: item.id, skillId: item.skillId, correct: true })),
     })
     workspace.progress.progressState.skillProgress.program!.reviewDueAt = '2020-01-01T00:00:00.000Z'
+    workspace.progress.setDailyLessonGoal(0)
     expect(el.querySelector('.inline-review')).toBeNull()
     await click('Start Learning Session')
     expect(el.querySelector('.inline-review')).not.toBeNull()
@@ -177,7 +197,7 @@ describe('guided learning', () => {
     await answer(correct(question))
     await click('Continue')
     expect(el.querySelector('.inline-review')).toBeNull()
-    expect(el.querySelector('.flashcard')).not.toBeNull()
+    expect(el.querySelector('.flashcard')).toBeNull()
     expect(router.currentRoute.value.path).toBe('/learn')
   })
 
@@ -192,6 +212,8 @@ describe('guided learning', () => {
     await click('Add lesson')
     expect(router.currentRoute.value.path).toBe('/learn')
     expect(workspace.progress.targetLessonIds.value).toEqual(['unit-tests'])
+    expect(el.querySelector('.course-scroll')?.textContent).toContain('Computer Science')
+    expect(el.querySelector('.selected-courses')?.textContent).not.toContain('All courses selected')
     expect(el.textContent).toContain('Start Learning Session')
   })
 
@@ -278,7 +300,7 @@ it('sets an engineering goal and navigates to the lab and back', async () => {
   expect(el.querySelector('.courses .active h2')?.textContent).toBe('Electrical Engineering I')
 })
 
-it('uses the selected course and its prerequisites while keeping the daily card first', async () => {
+it('uses the selected course and its prerequisites while keeping the lesson first', async () => {
   const { el, workspace, router, click, lessonSnapshot } = await open('/courses')
   const article = el.querySelector('[aria-labelledby="course-electrical-engineering"]')!
   expect(article.querySelector('a[href*="course=electrical-engineering"]')).not.toBeNull()
@@ -291,9 +313,9 @@ it('uses the selected course and its prerequisites while keeping the daily card 
     workspace.progress.targetLessonIds.value.length,
   )
   await click('Start learning')
-  expect(router.currentRoute.value.fullPath).toBe('/learn?session=active')
+  expect(workspace.session.state.phase).toBe('lesson')
   expect(workspace.session.state.active).toBe(true)
-  expect(el.querySelector('.flashcard')).not.toBeNull()
+  expect(el.querySelector('.flashcard')).toBeNull()
   await router.push('/courses')
   await settle()
   expect(workspace.session.state.active).toBe(false)
@@ -305,6 +327,7 @@ it('uses the selected course and its prerequisites while keeping the daily card 
 it('asks for a written answer on the second spaced check and separates the retry', async () => {
   const { el, workspace, click } = await open('/learn')
   const state = workspace.progress.progressState.skillProgress.program!
+  workspace.progress.setDailyLessonGoal(0)
   state.reviewCount = 1
   state.lastAssessedAt = new Date(Date.now() - 3 * 86400000).toISOString()
   state.reviewDueAt = new Date(Date.now() - 1000).toISOString()

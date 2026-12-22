@@ -112,7 +112,7 @@ async function checkBackupTab(page) {
   })
   assert(visible, 'All tabs must be inside the viewport and tappable')
 }
-async function checkPlan(page, ratings) {
+async function checkPlan(page, ratings, answers = 0) {
   await page.getByRole('link', { name: 'Start Learning Session' }).waitFor()
   assert.equal(await page.getByRole('region', { name: 'Available courses' }).count(), 0)
   assert.equal(await page.getByRole('button', { name: /^Set goal/ }).count(), 0)
@@ -120,7 +120,7 @@ async function checkPlan(page, ratings) {
   assert.equal(await days.count(), 7)
   assert.match(
     await days.last().getAttribute('aria-label'),
-    new RegExp(`, ${ratings} card ratings?, 0 answers$`),
+    new RegExp(`, ${ratings} card ratings?, ${answers} answers?$`),
   )
   await checkWidth(page)
 }
@@ -218,6 +218,29 @@ async function checkReader() {
   assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
   await page.close()
 }
+async function finishLesson(page, id) {
+  const curriculum = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
+  if (id === 'program') {
+    await page.getByText('Run ON').first().waitFor()
+    await page.getByRole('button', { name: /^Run ON/ }).click()
+    await page.getByRole('button', { name: /^Run OFF/ }).click()
+    await page.getByRole('button', { name: /^Run ON/ }).click()
+    await page.getByRole('radio', { name: 'The program', exact: true }).check()
+    await page.getByRole('button', { name: 'Check answer', exact: true }).click()
+    await page.getByRole('link', { name: /Continue the lesson/ }).click()
+  }
+  assert.equal(await page.locator('.flashcard').count(), 0)
+  await page.getByRole('link', { name: /Start practice/ }).click()
+  const bank = curriculum.assessments.find((a) => a.id === id + '-check')
+  for (let i = 0; i < bank.passRule.minCorrect; i++) {
+    await page.getByRole('radio', { name: bank.items[i].correctAnswer, exact: true }).check()
+    await page.getByRole('button', { name: 'Check answer', exact: true }).click()
+    if (i + 1 < bank.passRule.minCorrect)
+      await page.getByRole('button', { name: /Next question/ }).click()
+  }
+  await page.getByRole('button', { name: /Continue learning/ }).click()
+}
+
 async function checkSchoolStart() {
   const page = await device(320)
   await page.goto(url + '#/courses?field=field-school')
@@ -230,6 +253,8 @@ async function checkSchoolStart() {
   await openTab(page, 'Learn')
   await page.getByRole('heading', { name: 'What might be alive?' }).waitFor()
   await page.getByRole('link', { name: 'Start Learning Session' }).tap()
+  await page.getByText(/A toy duck moves across a pond/).waitFor()
+  await finishLesson(page, 'life-living')
   for (const prompt of [
     'What do we call a single living thing?',
     'What do we call a living thing building more of itself and getting bigger?',
@@ -241,8 +266,60 @@ async function checkSchoolStart() {
     await page.getByRole('button', { name: 'Reveal answer' }).tap()
     await page.getByRole('button', { name: /^Easy/ }).tap()
   }
-  await page.getByText(/A toy duck moves across a pond/).waitFor()
+  await page.getByRole('heading', { name: 'Session complete' }).waitFor()
   await checkWidth(page)
+  await page.close()
+}
+async function checkSelectionSwitch() {
+  const page = await device(320)
+  const progress = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('osblp.learning.progress.v1')))
+  const curriculum = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
+  const field = curriculum.tracks.find((t) => t.id === 'field-physics')
+  await page.goto(url + '#/learn')
+  await page.getByRole('link', { name: 'Start Learning Session' }).tap()
+  await page.getByText('Run ON').first().waitFor()
+  assert.equal((await progress()).dailyLesson.key, 'lesson:program')
+  await openTab(page, 'Courses')
+  await page.getByRole('link', { name: 'Physics', exact: true }).tap()
+  const physics = page.locator('[data-program=physics-1]')
+  await physics.locator('.toggle').tap()
+  await physics.getByRole('link', { name: 'Start learning' }).tap()
+  await page.waitForURL(/#\/learn\//)
+  const replacement = (await progress()).dailyLesson.key
+  assert.notEqual(replacement, 'lesson:program')
+  assert.equal(await page.getByText('You’re caught up').count(), 0)
+  await checkWidth(page)
+  await page.reload()
+  await openTab(page, 'Courses')
+  await page.getByRole('link', { name: 'Physics', exact: true }).tap()
+  const add = page.getByRole('button', { name: 'Add entire program' })
+  await add.tap()
+  const expectedModules = curriculum.degreeModules
+    .filter((m) => m.fieldId === field.id)
+    .map((m) => m.id)
+    .sort()
+  const state = await progress()
+  assert.deepEqual([...state.selectedModules].sort(), expectedModules)
+  assert.equal(state.targetLessonIds.length, new Set(state.targetLessonIds).size)
+  for (const id of field.courseIds) {
+    const course = curriculum.courses.find((c) => c.id === id)
+    for (const moduleId of course.moduleIds) {
+      const module = curriculum.modules.find((m) => m.id === moduleId)
+      assert(module.lessonIds.every((lesson) => state.targetLessonIds.includes(lesson)))
+    }
+  }
+  await page.getByRole('button', { name: 'Remove program courses' }).waitFor()
+  await checkWidth(page)
+  await page.reload()
+  await page.getByRole('button', { name: 'Remove program courses' }).waitFor()
+  await openTab(page, 'Learn')
+  await page.getByRole('region', { name: 'Selected courses' }).waitFor()
+  await checkWidth(page)
+  await page.getByRole('link', { name: 'Start Learning Session' }).tap()
+  await page.waitForURL(/#\/learn\//)
+  assert.equal((await progress()).dailyLesson.key, replacement)
+  assert.equal(await page.getByText('You’re caught up').count(), 0)
   await page.close()
 }
 async function checkFullPath() {
@@ -277,22 +354,23 @@ async function checkDailyGoal() {
   await checkWidth(page)
   await page.getByRole('link', { name: 'Start Learning Session' }).tap()
   for (const id of ['node-balance', 'floating-source']) {
+    await page.waitForURL('**/#/courses/module/ee-two-port?session=active')
+    await page.getByRole('button', { name: 'Try the problem' }).tap()
+    assert.equal(await page.locator('.flashcard').count(), 0)
+    await page.getByLabel('Your answer', { exact: true }).fill('6')
+    await page.getByRole('button', { name: 'Check answer', exact: true }).tap()
+    await page.getByRole('button', { name: 'Save & continue' }).tap()
     for (let i = 0; i < 2; i++) {
       await page.getByRole('button', { name: 'Reveal answer' }).tap()
       await page.getByRole('button', { name: /^Easy/ }).tap()
       if (id === 'floating-source' && i === 0) await page.reload()
     }
-    await page.waitForURL('**/#/courses/module/ee-two-port?session=active')
     assert.deepEqual(
       Object.keys(JSON.parse(await cards(page))).filter((k) =>
         k.startsWith('unit:ee-two-port:' + id + ':'),
       ),
       ['unit:ee-two-port:' + id + ':1', 'unit:ee-two-port:' + id + ':2'],
     )
-    await page.getByRole('button', { name: 'Try the problem' }).tap()
-    await page.getByLabel('Your answer', { exact: true }).fill('6')
-    await page.getByRole('button', { name: 'Check answer', exact: true }).tap()
-    await page.getByRole('button', { name: 'Save & continue' }).tap()
   }
   await page.getByText(/Daily goal reached/).waitFor()
   await page.getByRole('link', { name: 'Done', exact: true }).tap()
@@ -304,7 +382,7 @@ async function checkDailyGoal() {
   await goal.selectOption('3')
   await page.getByText('2 of 3 lessons done today').waitFor()
   await page.getByRole('link', { name: 'Start Learning Session' }).tap()
-  await page.getByRole('button', { name: 'Reveal answer' }).waitFor()
+  await page.getByRole('button', { name: 'Try the problem' }).waitFor()
   const day = await page.evaluate(
     () => JSON.parse(localStorage.getItem('osblp.learning.progress.v1')).dailyLesson,
   )
@@ -323,11 +401,6 @@ async function checkModule() {
     .waitFor()
   await openTab(page, 'Learn')
   await page.getByRole('link', { name: 'Start Learning Session' }).tap()
-  for (let i = 0; i < 2; i++) {
-    await page.getByRole('button', { name: 'Reveal answer' }).tap()
-    await page.getByRole('button', { name: /^Easy/ }).tap()
-    if (i === 0) await page.reload()
-  }
   await page.waitForURL('**/#/courses/module/ee-two-port?session=active')
   const attempt = page.getByRole('button', { name: 'Try the problem' })
   await attempt.waitFor()
@@ -353,6 +426,11 @@ async function checkModule() {
   await check.tap()
   await checkWidth(page)
   await page.getByRole('button', { name: 'Save & continue' }).tap()
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole('button', { name: 'Reveal answer' }).tap()
+    await page.getByRole('button', { name: /^Easy/ }).tap()
+    if (i === 0) await page.reload()
+  }
   await page.getByRole('heading', { name: 'Session complete' }).waitFor()
   assert.deepEqual(Object.keys(JSON.parse(await cards(page))), [
     'unit:ee-two-port:node-balance:1',
@@ -379,7 +457,7 @@ async function checkModule() {
   await page.getByRole('heading', { name: 'Worked solution' }).waitFor()
   await checkWidth(page)
   await page.getByRole('button', { name: 'Continue', exact: true }).tap()
-  await page.getByRole('heading', { name: 'You’re caught up' }).waitFor()
+  await page.getByRole('heading', { name: 'Session complete' }).waitFor()
   await page.close()
 }
 async function checkNarrowScreen() {
@@ -479,6 +557,7 @@ try {
   await checkMathLayout()
   await checkReader()
   await checkSchoolStart()
+  await checkSelectionSwitch()
   await checkFullPath()
   await checkModule()
   await checkDailyGoal()
@@ -516,17 +595,18 @@ try {
   await phone.getByRole('button', { name: 'Clear selection' }).click()
   await openTab(phone, 'Learn')
   await phone.getByText('Start Learning Session').click()
+  await finishLesson(phone, 'program')
   for (let i = 0; i < 4; i++) {
     await phone.getByText('Reveal answer').click()
     await phone.getByText('Good', { exact: true }).click()
   }
-  await phone.getByText('Run ON').first().waitFor()
+  await phone.getByRole('heading', { name: 'Session complete' }).waitFor()
   await openTab(phone, 'Learn')
-  await checkPlan(phone, 4)
+  await checkPlan(phone, 4, 2)
   await phone.getByRole('button', { name: 'Previous seven days' }).click()
   await checkPlan(phone, 0)
   await phone.getByRole('button', { name: 'Next seven days' }).click()
-  await checkPlan(phone, 4)
+  await checkPlan(phone, 4, 2)
   await checkBackupTab(phone)
   const downloading = phone.waitForEvent('download')
   await phone.getByText('Download backup file').click()
@@ -563,10 +643,10 @@ try {
       receiver.getByText('Replace local progress').click(),
     ])
     assert.deepEqual(JSON.parse(await cards(receiver)), JSON.parse(await cards(phone)))
-    await checkPlan(receiver, 4)
+    await checkPlan(receiver, 4, 2)
     assert.equal(new URL(receiver.url()).hash, '#/learn')
     await receiver.getByText('Start Learning Session').click()
-    await receiver.getByText('Run ON').first().waitFor()
+    await receiver.getByRole('heading', { name: 'You’re caught up' }).waitFor()
   }
   const invalid = await device(320)
   await invalid.goto(url + '#transfer=invalid!')

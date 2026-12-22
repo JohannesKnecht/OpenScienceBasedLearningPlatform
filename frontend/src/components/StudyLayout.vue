@@ -16,6 +16,8 @@ defineProps<{ eyebrow?: string; title: string; subtitle: string }>()
 <style scoped>
 .study-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 23px;
 }
 .study-layout > header {

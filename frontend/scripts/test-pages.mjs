@@ -13,6 +13,7 @@ const curriculum = JSON.parse(await readFile('src/content/curriculum.json', 'utf
 
 async function checkBrowser(engine, width) {
   const mobile = width < 600
+  console.log(engine.name(), width, 'starting Pages catalog checks')
   const browser = await engine.launch({
     executablePath:
       engine === chromium
@@ -326,6 +327,7 @@ async function checkBrowser(engine, width) {
     await offline.getByRole('button', { name: 'try again' }).waitFor()
     assert.equal(failures, 2)
     await offline.close()
+    console.log(engine.name(), width, 'checking offline backup and update')
     if (engine === chromium) await checkOffline(browser)
     else await checkStandalone(browser)
     assert.deepEqual(errors, [])
@@ -341,7 +343,22 @@ async function checkBrowser(engine, width) {
   }
 }
 try {
-  await Promise.all([checkBrowser(chromium, 1366), checkBrowser(webkit, 390)])
+  const browsers = [
+    [chromium, 1366],
+    [webkit, 390],
+  ].filter(
+    ([engine]) => !process.env.OSBLP_TEST_ENGINE || engine.name() === process.env.OSBLP_TEST_ENGINE,
+  )
+  assert(browsers.length, 'Unknown OSBLP_TEST_ENGINE')
+  const results = await Promise.allSettled(
+    browsers.map(([engine, width]) => checkBrowser(engine, width)),
+  )
+  const failed = results.filter((result) => result.status === 'rejected')
+  if (failed.length)
+    throw new AggregateError(
+      failed.map((result) => result.reason),
+      'Pages browser tests failed',
+    )
 } finally {
   await server.close()
 }
