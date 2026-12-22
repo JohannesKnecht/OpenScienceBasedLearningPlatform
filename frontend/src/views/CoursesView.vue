@@ -56,11 +56,16 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
 <style scoped>
 .active-courses {
   display: flex;
-  flex-wrap: wrap;
+  overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+  padding: 3px 0;
   gap: 6px;
   margin-top: 12px;
 }
 .active-courses button {
+  flex: 0 0 auto;
   cursor: pointer;
   background: #e4f5ea;
   border: 1px solid #cce4d5;
@@ -82,6 +87,8 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
   max-width: 56rem;
   margin: auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 24px;
 }
 .catalog-heading {

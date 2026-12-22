@@ -42,12 +42,24 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
   // Keep the current lesson across reloads. Only a completed lesson opens
   // the next slot, and review work always remains independent of the goal.
   const daily = progress.dailyPlan(now)
-  const pinned = daily.current
   const paused = daily.remaining === 0
   function keyFor(course: DegreeModule) {
     const next = statuses.get(course.id)?.next
     return next ? 'unit:' + course.id + ':' + next.id : 'module:' + course.id
   }
+  // A pinned lesson stays pinned while it is in the current selection.
+  // Removing its course must not strand the remaining daily slot until midnight.
+  const pinned =
+    daily.current &&
+    (modules.some((m) => pending.has(m.id) && keyFor(m) === daily.current) ||
+      lessons.some(
+        (l) =>
+          'lesson:' + l.id === daily.current &&
+          ['ready', 'learning'].includes(progress.getLessonState(l.id)),
+      ))
+      ? daily.current
+      : undefined
+  const replacePinned = !!daily.current && !pinned
   const nextModule = paused
     ? undefined
     : pinned
@@ -130,6 +142,7 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
     due,
     newCard,
     daily,
+    replacePinned,
     taughtFresh,
     plannedFresh,
     resumeRecall,

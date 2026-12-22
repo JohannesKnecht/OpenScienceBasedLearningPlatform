@@ -145,6 +145,77 @@ describe('guided session planner', () => {
       newCard: true,
     })
   })
+  it('starts the selected physics path when an unfinished daily lesson belongs to a removed course', () => {
+    const w = workspace()
+    const now = Date.now()
+    w.progress.setLearningGoal(['program'])
+    w.progress.startDailyLesson('lesson:program', now)
+    w.progress.setLearningGoal(w.catalog.getOrderedCourseLessons('physics-1').map((l) => l.id))
+    const next = selectStudyStep(w, {}, now)
+    expect(next.kind).toBe('lesson')
+    expect(studyPlan(w, {}, now).key).not.toBe('lesson:program')
+    const plan = studyPlan(w, {}, now)
+    expect(plan.replacePinned).toBe(true)
+    w.progress.startDailyLesson(plan.key!, now, plan.replacePinned)
+    expect(w.progress.dailyPlan(now)).toMatchObject({ current: plan.key, completed: 0 })
+    expect(studyPlan(w, {}, now).replacePinned).toBe(false)
+    expect(studyPlan(w, {}, now).key).toBe(plan.key)
+    expect(w.progress.dailyPlan(now).completed).toBe(0)
+  })
+  it('replaces an abandoned module slot while preserving the number of earlier completed lessons', () => {
+    const w = workspace()
+    const now = Date.now()
+    w.progress.setDailyLessonGoal(2)
+    w.progress.setLearningGoal(['program'])
+    w.progress.startDailyLesson('lesson:program', now)
+    passProgram(w)
+    w.progress.toggleModule('ee-two-port')
+    let plan = studyPlan(w, {}, now)
+    expect(plan.key).toBe('unit:ee-two-port:node-balance')
+    w.progress.startDailyLesson(plan.key!, now)
+    w.progress.clearTargetLessons()
+    w.progress.setLearningGoal(['bio-cell'])
+    plan = studyPlan(w, {}, now)
+    expect(plan.key).toBe('lesson:life-living')
+    expect(plan.replacePinned).toBe(true)
+    w.progress.startDailyLesson(plan.key!, now, plan.replacePinned)
+    expect(w.progress.dailyPlan(now)).toMatchObject({
+      current: 'lesson:life-living',
+      completed: 1,
+      remaining: 1,
+    })
+  })
+
+  it('adds every course and university module of a study program, and retains unrelated selections', () => {
+    const w = workspace()
+    w.progress.setLearningGoal(['program'])
+    const field = w.catalog.getTrack('field-physics')!
+    const allModules = w.catalog.curriculum.degreeModules!.filter((m) => m.fieldId === field.id)
+    const allLessons = w.catalog
+      .getTrackCourses(field.id)
+      .flatMap((c) => w.catalog.getOrderedCourseLessons(c.id).map((l) => l.id))
+    w.progress.toggleProgram(field.id)
+    expect(w.progress.programSelection(field.id)).toMatchObject({
+      selected: field.courseIds.length + allModules.length,
+      total: field.courseIds.length + allModules.length,
+      all: true,
+    })
+    expect(w.progress.targetLessonIds.value).toEqual(expect.arrayContaining(allLessons))
+    expect(w.progress.selectedModules.value.map((m) => m.id).sort()).toEqual(
+      allModules.map((m) => m.id).sort(),
+    )
+    const now = Date.now()
+    expect(selectStudyStep(w, {}, now).kind).not.toBe('done')
+    // Removing a member makes the program partial; re-adding restores the union.
+    w.progress.toggleModule(allModules[0]!.id)
+    expect(w.progress.programSelection(field.id).all).toBe(false)
+    w.progress.toggleProgram(field.id)
+    expect(w.progress.programSelection(field.id).all).toBe(true)
+    w.progress.toggleProgram(field.id)
+    expect(w.progress.targetLessonIds.value).toEqual(['program'])
+    expect(w.progress.selectedModules.value).toEqual([])
+  })
+
   it('allows one lesson per session and preserves the plan on exit', () => {
     const w = workspace()
     w.session.start()

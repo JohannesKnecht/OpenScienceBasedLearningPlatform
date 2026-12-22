@@ -94,7 +94,7 @@ async function advance() {
     const next = selectStudyStep(workspace, schedule.value, clock.value)
     if (next.kind === 'module' || next.kind === 'lesson') {
       const key = today.value.key
-      if (key) progress.startDailyLesson(key, clock.value)
+      if (key) progress.startDailyLesson(key, clock.value, today.value.replacePinned)
     }
     const plan = today.value
     session.plan({
@@ -389,6 +389,8 @@ function reset() {
   overflow-x: auto;
   overscroll-behavior-inline: contain;
   max-width: 100%;
+  width: 100%;
+  min-width: 0;
   padding: 0.5rem 0;
   scrollbar-width: thin;
 }

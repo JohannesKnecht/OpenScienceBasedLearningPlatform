@@ -233,9 +233,9 @@ export function createLearningProgress(
     }
   }
 
-  function startDailyLesson(key: string, at = Date.now()) {
+  function startDailyLesson(key: string, at = Date.now(), replaceUnselected = false) {
     const { remaining, current, completed } = dailyPlan(at)
-    if (current || !remaining) return
+    if (!remaining || (current && !replaceUnselected)) return
     progressState.dailyLesson = {
       date: localDate(at),
       key,
@@ -555,6 +555,52 @@ export function createLearningProgress(
     (progressState.selectedModules ?? []).flatMap((id) => modules.get(id) ?? []),
   )
 
+  function programSelection(fieldId: string) {
+    const field = catalog.getTrack(fieldId)
+    if (!field) return { lessons: [], modules: [], total: 0, selected: 0, all: false }
+    const courseLessons = catalog
+      .getTrackCourses(fieldId)
+      .map((course) => catalog.getOrderedCourseLessons(course.id).map((lesson) => lesson.id))
+      .filter((ids) => ids.length > 0)
+    const lessons = [...new Set(courseLessons.flat())]
+    const courseModules = [...modules.values()]
+      .filter((m) => m.fieldId === fieldId)
+      .map((m) => m.id)
+    const chosenLessons = new Set(targetLessonIds.value)
+    const chosenModules = new Set(progressState.selectedModules)
+    const total = courseLessons.length + courseModules.length
+    const selected =
+      courseLessons.filter((ids) => ids.every((id) => chosenLessons.has(id))).length +
+      courseModules.filter((id) => chosenModules.has(id)).length
+    return {
+      lessons,
+      modules: courseModules,
+      total,
+      selected,
+      all: total > 0 && selected === total,
+    }
+  }
+
+  // Add or remove all listed courses in a program atomically. Shared courses
+  // are a single selection; the same lesson is never counted or studied twice.
+  function toggleProgram(fieldId: string) {
+    const plan = programSelection(fieldId)
+    if (!plan.total) return
+    const lessons = new Set(targetLessonIds.value)
+    const chosenModules = new Set(progressState.selectedModules)
+    for (const id of plan.lessons) {
+      if (plan.all) lessons.delete(id)
+      else lessons.add(id)
+    }
+    for (const id of plan.modules) {
+      if (plan.all) chosenModules.delete(id)
+      else chosenModules.add(id)
+    }
+    progressState.targetLessonIds = [...lessons]
+    progressState.selectedModules = [...chosenModules]
+    persist()
+  }
+
   // Include the complete path only on request. Standalone study and read-only
   // browsing remain available to people who already know the material.
   function addCoursePath(id: string) {
@@ -842,6 +888,8 @@ export function createLearningProgress(
     selectedPaths,
     selectedModules,
     toggleModule,
+    programSelection,
+    toggleProgram,
     addCoursePath,
     completeModule,
     solveUnit,

@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   terminology:
+    timeout-minutes: 15
     if: github.event_name != 'push' || !github.event.deleted
     runs-on: ubuntu-latest
     env:
@@ -43,6 +44,7 @@ jobs:
           retention-days: 7
 
   check:
+    timeout-minutes: 30
     if: github.event_name != 'push' || !github.event.deleted
     runs-on: ubuntu-latest
     steps:
@@ -102,11 +104,14 @@ jobs:
         working-directory: frontend
       - run: npm run test:browser
         working-directory: frontend
+      - name: Install WebKit for Pages browser tests
+        working-directory: frontend
+        timeout-minutes: 5
+        run: ./node_modules/.bin/playwright-core install --with-deps webkit
       - name: Check catalog clicks and open tabs across a Pages update
         working-directory: frontend
-        run: |
-          ./node_modules/.bin/playwright-core install --with-deps webkit
-          npm run test:pages
+        timeout-minutes: 15
+        run: npm run test:pages
       - run: npm run build:framework && npm run test:consumer
         working-directory: frontend
       - run: |

@@ -270,6 +270,58 @@ async function checkSchoolStart() {
   await checkWidth(page)
   await page.close()
 }
+async function checkSelectionSwitch() {
+  const page = await device(320)
+  const progress = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem('osblp.learning.progress.v1')))
+  const curriculum = JSON.parse(await readFile('src/content/curriculum.json', 'utf8'))
+  const field = curriculum.tracks.find((t) => t.id === 'field-physics')
+  await page.goto(url + '#/learn')
+  await page.getByRole('link', { name: 'Start Learning Session' }).tap()
+  await page.getByText('Run ON').first().waitFor()
+  assert.equal((await progress()).dailyLesson.key, 'lesson:program')
+  await openTab(page, 'Courses')
+  await page.getByRole('link', { name: 'Physics', exact: true }).tap()
+  const physics = page.locator('[data-program=physics-1]')
+  await physics.locator('.toggle').tap()
+  await physics.getByRole('link', { name: 'Start learning' }).tap()
+  await page.waitForURL(/#\/learn\//)
+  const replacement = (await progress()).dailyLesson.key
+  assert.notEqual(replacement, 'lesson:program')
+  assert.equal(await page.getByText('You’re caught up').count(), 0)
+  await checkWidth(page)
+  await page.reload()
+  await openTab(page, 'Courses')
+  await page.getByRole('link', { name: 'Physics', exact: true }).tap()
+  const add = page.getByRole('button', { name: 'Add entire program' })
+  await add.tap()
+  const expectedModules = curriculum.degreeModules
+    .filter((m) => m.fieldId === field.id)
+    .map((m) => m.id)
+    .sort()
+  const state = await progress()
+  assert.deepEqual([...state.selectedModules].sort(), expectedModules)
+  assert.equal(state.targetLessonIds.length, new Set(state.targetLessonIds).size)
+  for (const id of field.courseIds) {
+    const course = curriculum.courses.find((c) => c.id === id)
+    for (const moduleId of course.moduleIds) {
+      const module = curriculum.modules.find((m) => m.id === moduleId)
+      assert(module.lessonIds.every((lesson) => state.targetLessonIds.includes(lesson)))
+    }
+  }
+  await page.getByRole('button', { name: 'Remove program courses' }).waitFor()
+  await checkWidth(page)
+  await page.reload()
+  await page.getByRole('button', { name: 'Remove program courses' }).waitFor()
+  await openTab(page, 'Learn')
+  await page.getByRole('region', { name: 'Selected courses' }).waitFor()
+  await checkWidth(page)
+  await page.getByRole('link', { name: 'Start Learning Session' }).tap()
+  await page.waitForURL(/#\/learn\//)
+  assert.equal((await progress()).dailyLesson.key, replacement)
+  assert.equal(await page.getByText('You’re caught up').count(), 0)
+  await page.close()
+}
 async function checkFullPath() {
   const page = await device(320)
   await page.goto(url + '#/courses/module/cs-pipelines')
@@ -505,6 +557,7 @@ try {
   await checkMathLayout()
   await checkReader()
   await checkSchoolStart()
+  await checkSelectionSwitch()
   await checkFullPath()
   await checkModule()
   await checkDailyGoal()
