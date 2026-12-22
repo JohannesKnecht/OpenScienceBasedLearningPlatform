@@ -217,5 +217,61 @@
         }
       ]
     }
+  ],
+  "psych-neuron": [
+    {
+      "title": "The same messenger at two connections",
+      "targets": [
+        "synapse",
+        "integration"
+      ],
+      "task": "A model nerve ending releases the same amount of chemical messenger onto two receiving cells. Both have a voltage of $-64$ mV just before the message and a firing threshold of $-55$ mV. Binding adds $+10$ mV in A and $-4$ mV in B. Predict which cell fires. Could the difference arise after release? Name an observation that would distinguish failure of release from failure of binding.",
+      "checks": [
+        "In A the sum reaches $-54$ mV, above threshold. In B it reaches $-68$ mV, farther from threshold. Only A fires in the additive model.",
+        "Different receptor types or differences in ion distribution across the membrane can produce different effects of the same messenger. The change could therefore arise on the receiving side.",
+        "In a record of the model, a messenger appearing in the gap and remaining unbound despite reaching the receiving surface shows that release occurred. If no messenger enters the gap after the pulse, even briefly, failure of release is a possible explanation."
+      ]
+    },
+    {
+      "title": "One sound, two summaries",
+      "targets": [
+        "measurement"
+      ],
+      "task": "After a sound, a simulated cell fires at $20$, $40$, $60$ and $80$ ms in one trial and at $20$, $120$, $140$ and $160$ ms in another. Compare mean rates over the first $100$ and $200$ ms. A separate study seeks the timing of a fast electrical difference across many cells and the location of a slower blood oxygenation difference. Which method suits each question? Can a region showing a difference be declared necessary for hearing?",
+      "checks": [
+        "The first $100$ ms give $4/0.1=40$ and $1/0.1=10$ Hz. Over $200$ ms both give $4/0.2=20$ Hz. The longer average discards the timing difference.",
+        "Scalp EEG supplies the fast electrical record. A blood oxygenation contrast from fMRI can show where the slower change occurs. These signals pool activity over many cells, so the four pulse times come from the separate cell model.",
+        "A region could respond to attention drawn by the sound. Activity associated with hearing leaves open whether hearing could occur without that region’s involvement."
+      ]
+    },
+    {
+      "title": "A correction during a moving task",
+      "targets": [
+        "pathways",
+        "integration",
+        "conduction",
+        "synapse",
+        "measurement"
+      ],
+      "task": "A model tracks a grip correction after an object shifts. A signal travels $0.6$ m from a skin receptor to the spinal cord at $30$ m/s. A second signal travels $0.9$ m from the cord to muscle at $45$ m/s. If the correction occurs, all other delays in this sequence total $35$ ms. A receiving cell in the cord starts at $-70$ mV with threshold $-55$ mV. Two chemical inputs would each add $+9$ mV at full strength. In this model the correction needs the cell to fire.",
+      "parts": [
+        {
+          "prompt": "Classify both paths by direction. Describe how a pulse reaching a sending nerve ending can produce one of the modelled changes in the receiving cell.",
+          "solution": "The first path is afferent because it carries sensory information into the spinal cord. The second is efferent because the command goes out to muscle. At a chemical junction the arriving pulse opens calcium channels. Calcium entry helps vesicles fuse, releasing messenger that can bind to receptors and change the receiving cell’s voltage."
+        },
+        {
+          "prompt": "If both inputs arrive together, decide whether the cell fires and calculate the time from the shift to the correction. Show each contribution in ms.",
+          "solution": "The combined change is $18$ mV. The model reaches $-52$ mV and crosses threshold. The two travel times are $0.6/30=0.020$ s and $0.9/45=0.020$ s. Each takes $20$ ms. Adding the other $35$ ms gives $75$ ms."
+        },
+        {
+          "prompt": "A different record shows a correction after $85$ ms. Construct two explanations using the same path lengths with the cell still firing. Would an fMRI contrast alone distinguish which delay changed?",
+          "solution": "With the original speeds, changing other delays from $35$ to $45$ ms gives $85$ ms. Alternatively, slowing just the incoming path to $20$ m/s gives $30+20+35=85$ ms. A slow blood oxygenation difference cannot locate the source of a ten millisecond delay in this sequence."
+        },
+        {
+          "prompt": "Now only a fraction of the first $+9$ mV change remains when the second arrives at full strength. Derive the permitted fractions for firing. Test one value on each side of the boundary and state an assumption needed for your rule.",
+          "solution": "The first change alone is below the required rise of $15$ mV. If fraction $f$ remains, the combined change is $9f+9$. Reaching $15$ needs $9f\\ge6$, or $2/3\\le f\\le1$. At one half the rise is only $13.5$ mV. At three quarters it is $15.75$ mV. The rule assumes additive inputs, a fixed threshold and no other voltage change."
+        }
+      ]
+    }
   ]
 }

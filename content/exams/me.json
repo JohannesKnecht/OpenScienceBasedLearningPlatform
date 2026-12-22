@@ -220,5 +220,58 @@
         }
       ]
     }
+  ],
+  "me-thermodynamics": [
+    {
+      "title": "What the endpoint record leaves out",
+      "targets": [
+        "piston"
+      ],
+      "task": "A fixed mass of ideal gas starts at $100$ kPa and $0.20$ cubic metres and ends at $200$ kPa and $0.10$ cubic metres. Pressures are absolute. One slow path first compresses at the initial pressure, then raises pressure at fixed volume. Another raises pressure first, then compresses at the final pressure. Compare endpoint temperatures, work out and net heat in. Assume only piston work, unchanged bulk speed and height, and internal energy depending only on temperature.",
+      "checks": [
+        "Both endpoints have $pV=20$ kJ. With the same mass and gas constant, their absolute temperatures agree. The stated energy model therefore gives $\\Delta U=0$.",
+        "Only the changing volume contributes work. Compression at $100$ kPa gives $100(-0.10)=-10$ kJ. Compression at $200$ kPa gives $-20$ kJ.",
+        "The first law gives $Q=W$ for each complete path here. Heat leaves in amounts of $10$ and $20$ kJ. The difference equals the rectangle between the paths, $100(0.10)=10$ kJ."
+      ]
+    },
+    {
+      "title": "A wet outlet reading",
+      "targets": [
+        "quality",
+        "flow-energy"
+      ],
+      "task": "A steady insulated turbine takes $2$ kg/s at $900$ kJ/kg of enthalpy. The outlet is a saturated mixture at one pressure. The table gives liquid and vapour values $v_f=0.002$, $v_g=0.502$ in cubic metres per kilogram and $h_f=200$, $h_g=800$ in kJ/kg. Outlet volume flow is $0.754$ cubic metres per second. Speeds are $20$ m/s in and $120$ m/s out. At equal heights, is a shaft reading of $500$ kW consistent? Treat the mixture as one uniform stream.",
+      "checks": [
+        "The outgoing mass rate equals the incoming rate, so $v=0.754/2=0.377$ cubic metres per kilogram. The vapour mass fraction is $(0.377-0.002)/0.500=0.75$.",
+        "Mass averaging gives $h=200+0.75(800-200)=650$ kJ/kg. The enthalpy drop supplies $250$ kJ/kg before accounting for motion.",
+        "The speed increase costs $(120^2-20^2)/2=7000$ J/kg, or $7$ kJ/kg. The predicted shaft output is $2(250-7)=486$ kW. The proposed reading misses the $14$ kW carried away as additional motion."
+      ]
+    },
+    {
+      "title": "Test a heat recovery claim",
+      "targets": [
+        "flow-energy",
+        "entropy"
+      ],
+      "task": "A steady stream loses $80$ kJ/kg of enthalpy at $3$ kg/s while heating a reservoir held at $600$ K. No shaft work, other heat transfer, speed change or height change occurs in this heater. A cyclic engine takes all that heat from the reservoir and rejects heat only to a $300$ K reservoir. Report rates averaged over complete cycles. Assess the engine and its two reservoirs separately from the heater.",
+      "parts": [
+        {
+          "prompt": "Choose a boundary for finding heat available to the engine. Explain which terms cancel in the heater and calculate the heat rate.",
+          "solution": "Enclose the heater. Steady operation prevents storage and one stream carries equal mass in and out per second. Motion and height make no net contribution. With no shaft work, the enthalpy loss must supply heat at $3(80)=240$ kW. The hot reservoir passes this rate on to the engine."
+        },
+        {
+          "prompt": "For an engine supplied with $240$ kW and delivering $96$ kW, derive the rejected heat rate, efficiency and entropy produced per second by the engine and its reservoirs.",
+          "solution": "The engine returns to its state each cycle, so rejection is $240-96=144$ kW. Efficiency is $96/240=0.40$. The cold reservoir gains $144/300=0.48$ kW/K and the hot one loses $240/600=0.40$ kW/K in the engine exchange. The net production is $0.08$ kW/K."
+        },
+        {
+          "prompt": "A second proposal takes $240$ kW, rejects $108$ kW to the same sink and delivers $132$ kW. Explain how one balance can pass while another fails.",
+          "solution": "Energy balances because $108+132=240$. Entropy production would be $108/300-240/600=-0.04$ kW/K. The negative sign rules the proposal out. The reversible limit here is $120$ kW of work."
+        },
+        {
+          "prompt": "Keep the hot side at $600$ K and the input at $240$ kW. Find the largest positive sink temperature that permits $132$ kW of work under the two laws. Check the boundary with reservoir entropy changes and state the significance of equality.",
+          "solution": "Rejection must be $108$ kW. For $T_c>0$ the inequality $108/T_c\\ge240/600$ gives $T_c\\le270$ K. At $270$ K the cold gain is $0.40$ kW/K and just cancels the hot loss. This limiting engine would have to be reversible. The bound alone gives no practical design."
+        }
+      ]
+    }
   ]
 }

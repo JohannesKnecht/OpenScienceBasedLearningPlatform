@@ -245,5 +245,60 @@
         }
       ]
     }
+  ],
+  "ee-logic": [
+    {
+      "title": "An unwanted low pulse",
+      "targets": [
+        "levels",
+        "boolean"
+      ],
+      "task": "A driver guarantees at most $0.35$ V low and at least $2.6$ V high. Its receiver accepts lows through $0.8$ V and highs from $2.2$ V. A disturbance can raise or lower the voltage by up to $0.35$ V. For the steady signal, test both levels. The driver implements $F=AS+B\\bar S$. With $A=B=1$, the old product falls at $2$ ns and the new one rises at $5$ ns when $S$ changes. Can the voltage test alone rule out a false low? Repair the logic and justify the change.",
+      "checks": [
+        "A disturbed low reaches at most $0.70$ V. A disturbed high reaches at least $2.25$ V. Both satisfy the receiver limits.",
+        "The two products can both be zero for $3$ ns. A gate that passes this interval along can present a real low to the receiver. The voltage guarantees apply once the driver has settled.",
+        "Add the product $AB$. It stays one through the change. When $AB=0$ the extra path changes nothing. When $AB=1$, either selection of $S$ already gives one in the settled circuit."
+      ]
+    },
+    {
+      "title": "Widen a signed sum",
+      "targets": [
+        "arithmetic",
+        "timing"
+      ],
+      "task": "A four-bit circuit adds $1010$ and $1011$ as signed words. Compare the stored result with a five-bit addition that copies each old sign into a new leading position. Can the wider version run at $125$ MHz? From the launching edge to the receiving input its delay ranges from $0.5$ to $7.4$ ns. Setup is $0.8$ ns, hold is $0.4$ ns and skew is zero. Give the shortest safe period under these bounds.",
+      "checks": [
+        "The words mean $-6$ and $-5$, summing to $-11$. Four-bit addition gives $10101$, leaving $0101$ or $5$. Negative operands with a positive stored result show overflow.",
+        "The five-bit inputs $11010$ and $11011$ retain their values because the leading weights $-16+8$ replace $-8$. The stored sum $10101$ means $-16+4+1=-11$. The extra carry may be discarded here.",
+        "The wider path meets hold since $0.5\\ge0.4$. Setup requires a period of at least $7.4+0.8=8.2$ ns. At $125$ MHz the period is $8$ ns, short by $0.2$ ns."
+      ]
+    },
+    {
+      "title": "Count overlapping markers",
+      "targets": [
+        "states",
+        "arithmetic",
+        "timing"
+      ],
+      "task": "A receiver samples one bit per rising edge. For each completed $11011$, including overlaps, it adds one to a three-bit signed count that starts at zero. The detector starts empty. It uses the current input and stored history to decide whether to count at that edge. The data are stable whenever sampled.",
+      "parts": [
+        {
+          "prompt": "Name the histories you need to store. Give the next history for each state on inputs zero and one and identify the transition that counts.",
+          "solution": "Keep the longest suffix that is a proper prefix of $11011$. Write $E$ for empty. In zero, one order, $E$ goes to $(E,1)$, $1$ to $(E,11)$, $11$ to $(110,11)$, $110$ to $(E,1101)$ and $1101$ to $(E,11)$. Only the last state on a one completes a match. Its retained $11$ starts another possible match."
+        },
+        {
+          "prompt": "For $11011011011011$, list the ending positions starting at one. Give the final stored word and signed reading. Does the count still represent the number of matches?",
+          "solution": "Matches occupy positions $1$ to $5$, $4$ to $8$, $7$ to $11$ and $10$ to $14$. The additions give $001,010,011,100$. The fourth addition crosses the signed upper limit of $3$, so the stored reading is $-4$ despite four events."
+        },
+        {
+          "prompt": "A proposed detector forgets all history on a match. Give a shortest stream where it loses a count. Justify why a shorter stream cannot exhibit that fault.",
+          "solution": "Use $11011011$. The two events end at positions $5$ and $8$. A reset after bit five leaves only three new bits. A shorter example would require the first and second copies to share at least three bits. Neither the last three bits $011$ nor the last four $1011$ match the corresponding prefixes."
+        },
+        {
+          "prompt": "For the path updating the count, the earliest and latest arrivals after launch are $0.25$ and $6.8$ ns. Setup is $0.7$ ns and hold is $0.5$ ns with zero skew. Add a fixed delay $d\\ge0$ to both arrivals. Which delays work for an $8$ ns period? Find the shortest feasible period if you can choose $d$.",
+          "solution": "Hold needs $0.25+d\\ge0.5$, hence $d\\ge0.25$ ns. Setup needs $6.8+d+0.7\\le8$, giving $d\\le0.5$ ns. Every delay from $0.25$ to $0.5$ ns works in this ideal model. Choose $0.25$ ns to minimize the period to $7.75$ ns. At that choice the first arrival meets hold exactly."
+        }
+      ]
+    }
   ]
 }

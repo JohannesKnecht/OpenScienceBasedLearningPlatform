@@ -221,5 +221,62 @@
         }
       ]
     }
+  ],
+  "data-events": [
+    {
+      "title": "Choosing two jars",
+      "targets": [
+        "sample",
+        "replacement",
+        "mixtures"
+      ],
+      "task": "Shelf A holds one cracked jar and three sound ones. Shelf B holds three cracked and three sound jars. A shopper chooses a shelf with equal chances, then takes two jars uniformly without replacement from that shelf. Predict whether the first jar is more likely to be cracked under this rule or under a uniform draw across all jars. Under the shelf rule, find the probability that exactly one of the two jars is cracked. Check it by another count.",
+      "checks": [
+        "A uniform jar draw gives $4/10$. The shelf rule gives $(1/4+3/6)/2=3/8$. The shelf with fewer cracks per jar gets half the weight despite holding only four of ten jars. Pooling jars gives the higher chance.",
+        "On A the two orders give $(1/4)(3/3)+(3/4)(1/3)=1/2$. On B they give $2(3/6)(3/5)=3/5$. Weight these results by the shelf chances to obtain $11/20$.",
+        "Count pairs without regard to order. A has $4\\cdot3/2=6$ pairs, three mixed. B has $6\\cdot5/2=15$ pairs, nine mixed. Half of $3/6$ plus half of $9/15$ confirms $11/20$. Combining the pair counts directly would give unequal weight to the shelves."
+      ]
+    },
+    {
+      "title": "Two routes and one delay report",
+      "targets": [
+        "tables",
+        "mixtures"
+      ],
+      "task": "A carrier reports 400 trips, of which 100 used the coast route and the rest used the hill route. Exactly 50 trips were late and 270 were on time on the hill route. Reconstruct the four counts. A reviewer samples uniformly from late trips. Are route and lateness independent? Quantify the change in the coast share. Forecast the late share if the routes each carry half of future trips and keep their own rates.",
+      "checks": [
+        "The hill route had $300-270=30$ late trips. That leaves $50-30=20$ late coast trips and $100-20=80$ on time there. The on-time total $270+80=350$ accounts for all other trips.",
+        "The coast share rises from $100/400=25\\%$ to $20/50=40\\%$, a rise of 15 percentage points. Under independence the expected overlap at those margins would be $400(1/4)(1/8)=12.5$, below 20.",
+        "The two late rates are $20/100=0.20$ and $30/300=0.10$. With half of trips on each, $0.5(0.20)+0.5(0.10)=0.15$. The former mix would reproduce $50/400=0.125$."
+      ]
+    },
+    {
+      "title": "Which parcels need inspection?",
+      "targets": [
+        "tables",
+        "mixtures",
+        "alerts",
+        "decision"
+      ],
+      "task": "A free scanner flags $90\\%$ of damaged parcels and clears $95\\%$ of sound ones. Damage affects $2\\%$ of arrivals. Inspection costs six credits per parcel and prevents any further loss. Sending a parcel unchecked costs 30 credits if damaged and zero otherwise. Choose actions to minimize expected loss. Assume scanner rates stay fixed when the damage share changes.",
+      "parts": [
+        {
+          "prompt": "Predict whether most flagged parcels are damaged. Build a table of expected counts for 10,000 arrivals and find the probability of damage for a randomly selected flagged parcel and for a cleared one.",
+          "solution": "Sound parcels are so common that even a small false alarm rate can dominate. Of 200 damaged parcels, 180 trigger alerts and 20 clear. Of 9,800 sound parcels, 490 trigger alerts and 9,310 clear. The required probabilities are $180/670=18/67$ and $20/9330=2/933$. The 670 alerts include more sound parcels than damaged ones."
+        },
+        {
+          "prompt": "For a lot with 670 alerts including 180 damaged parcels and 9,330 clearances including 20 damaged parcels, choose an action for each group. Compare the total expected cost with sending everything unchecked.",
+          "solution": "At damage probability $p$ inspection wins if $6<30p$, or $p>1/5$. Among alerts $180>670/5$, while among clearances $20<9330/5$. Inspect only alerts. Expected costs are $670(6)+20(30)=4620$ credits. Sending all unchecked costs $200(30)=6000$, so the saving is 1,380 credits."
+        },
+        {
+          "prompt": "An operator argues that the scanner's high sensitivity makes inspecting alerts worthwhile at every positive damage rate. Try one damaged parcel in every 200 arrivals. Use 4,000 arrivals to test the claim.",
+          "solution": "With these shares, there are 20 damaged parcels and 3,980 sound ones. Expect 18 true alerts and 199 false alarms. Inspecting all 217 costs 1,302 credits, while sending that group unchecked costs only $18(30)=540$. High sensitivity describes a share of damaged parcels. The inspection bill includes every false alarm."
+        },
+        {
+          "prompt": "Let $q$ denote the damage share among all arrivals. Find the full range of $q$ for which inspecting only alerts is optimal, allowing ties. Verify each endpoint by comparing costs.",
+          "solution": "Among alerts compare inspecting for $6[0.9q+0.05(1-q)]$ per arrival with accepting loss $30(0.9q)$. Inspection is at least as good when $0.3\\le21.9q$, or $q\\ge1/73$. Among clearances, sending wins or ties when $30(0.1q)\\le6[0.1q+0.95(1-q)]$, or $q\\le19/27$. Both conditions hold from $1/73$ through $19/27$. At the low end the damaged fraction among alerts is $0.9/(0.9+3.6)=1/5$. At the high end the damaged fraction among clearances is $1.9/(1.9+7.6)=1/5$. Either tied group costs six credits per parcel under both actions."
+        }
+      ]
+    }
   ]
 }

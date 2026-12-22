@@ -1,6 +1,6 @@
 # <img src="frontend/src/assets/osblp.svg" width="38" alt=""> Open Science Based Learning Platform
 
-**[Open the learning platform](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn)** and start a free study session in your browser.
+**[Open the learning platform](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn)** and start a free study session in your browser. Once the app has loaded, you can learn completely offline in the open tab. You need no account or learning server. [Download or share your progress](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/backup) to back it up or continue on another device.
 
 *Note: This is an open project. I built it from the ground up for schools and universities. Teachers, students and institutions are welcome to use it in their classes and courses.*
 

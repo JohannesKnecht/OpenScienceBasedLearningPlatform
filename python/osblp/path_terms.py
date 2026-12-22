@@ -131,7 +131,7 @@ def occurrence(block, start, end, term, kind, sources):
     }
 
 
-def audit_paths(doc, policy, *, nlp=None, require_coverage=False):
+def audit_paths(doc, policy, *, nlp=None, require_coverage=False, parse_cache=None):
     """Check declared definitions exactly. Discovery never asserts that prose teaches a skill."""
     graph, blocks = path_blocks(doc)
     paths = {key: set(value) for key, value in prerequisite_closure(graph).items()}
@@ -218,7 +218,7 @@ def audit_paths(doc, policy, *, nlp=None, require_coverage=False):
                 or decision["id"] in decisions):
             raise ValueError("A decision needs one occurrence ID and a specific reason")
         decisions[decision["id"]] = decision["reason"]
-    suggestions = list(discover(blocks, texts, paths, matches, nlp)) if nlp else []
+    suggestions = list(discover(blocks, texts, paths, matches, nlp, parse_cache)) if nlp else []
     def unresolved(items):
         for item in items:
             if item["id"] in decisions:
@@ -234,18 +234,31 @@ def audit_paths(doc, policy, *, nlp=None, require_coverage=False):
             "discovery": "spaCy" if nlp else "off", "candidates": open_items}
 
 
-def discover(blocks, texts, paths, known, nlp):
-    """Find unknown nouns at point of use, including those absent from the glossary."""
-    mentions, teaching = [], defaultdict(set)
-    for i, parsed in enumerate(parse_texts(nlp, texts)):
+def noun_spans(nlp, texts):
+    """Extract candidates only. The same text can play different roles in two lessons."""
+    for text, parsed in zip(texts, parse_texts(nlp, texts), strict=True):
+        spans = []
         for t in parsed:
             if (t.pos_ not in {"NOUN", "PROPN"} or not t.is_alpha or len(t.text) < 2
-                    or t.is_stop or task_verb(texts[i], t) or is_common_noun(t, "en")):
-                continue
-            start, end = t.idx, t.idx + len(t.text)
-            if any(left <= start and end <= right for left, right in known[i]):
+                    or t.is_stop or task_verb(text, t) or is_common_noun(t, "en")):
                 continue
             term = t.text if t.text.isupper() else t.lemma_.casefold()
+            spans.append((t.idx, t.idx + len(t.text), term))
+        yield spans
+
+
+def discover(blocks, texts, paths, known, nlp, parse_cache=None):
+    """Find unknown nouns at point of use, including those absent from the glossary."""
+    mentions, teaching = [], defaultdict(set)
+    if parse_cache is None:
+        parsed = noun_spans(nlp, texts)
+    else:
+        from .parse_cache import cache_profile, cached_nouns
+        parsed = cached_nouns(parse_cache, cache_profile(nlp), texts, lambda batch: noun_spans(nlp, batch))
+    for i, spans in enumerate(parsed):
+        for start, end, term in spans:
+            if any(left <= start and end <= right for left, right in known[i]):
+                continue
             block = blocks[i]
             if block.teaches:
                 teaching[term].add((block.node, i, start))
@@ -281,6 +294,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--nlp", action="store_true")
+    parser.add_argument("--parse-cache", type=Path, help="Local SQLite file for repeated spaCy scans")
     parser.add_argument("--report", type=Path)
     parser.add_argument("--require-reviewed", action="store_true")
     parser.add_argument("--all-courses", action="store_true", help="Require a teaching anchor in every course")
@@ -289,8 +303,8 @@ def main():
     manifest = json.loads(args.manifest.read_text())
     policy = json.loads((args.manifest.parent / manifest["terminology"]).read_text())
     data = audit_paths(compile_file(args.manifest, learner=True), policy,
-                       require_coverage=args.all_courses,
-                       nlp=load_nlp("en") if args.nlp or args.require_reviewed or args.open_queue else None)
+                       require_coverage=args.all_courses, parse_cache=args.parse_cache,
+                       nlp=load_nlp("en") if args.nlp or args.require_reviewed or args.open_queue or args.parse_cache else None)
     if args.open_queue:
         data["changedNodes"] = changed_nodes(data["candidates"], json.loads(args.open_queue.read_text()))
     if args.report:

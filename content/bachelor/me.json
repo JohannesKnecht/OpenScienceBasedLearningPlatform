@@ -903,7 +903,27 @@
         "answers": [
           "-12"
         ],
-        "solution": "The trapezoid has mean pressure $200$ kPa. Thus $W=200(0.04-0.10)=-12$ kJ. Work enters during compression."
+        "solution": "The trapezoid has mean pressure $200$ kPa. Thus $W=200(0.04-0.10)=-12$ kJ. Work enters during compression.",
+        "tutorial": {
+          "primer": "A piston is a sliding wall enclosing gas. Its area $A$ turns a pressure $p$ into a force $pA$. Pressure is force per area, measured in pascals (Pa), with $1$ Pa equal to one newton per square metre. A small outward movement $dx$ adds volume $dV=A\\,dx$ and does work $pA\\,dx=p\\,dV$ against the resisting pressure. In a quasistatic, frictionless process the wall moves slowly enough to use the gas pressure at each stage. Expansion gives positive work out and compression negative work out. One kilopascal (kPa) is $1000$ Pa and one kilojoule (kJ) is $1000$ J. Multiplying $1$ kPa by $1$ cubic metre gives $1000$ newton metres, or $1$ kJ. Absolute pressure uses a vacuum, a space free of matter, as zero. Absolute temperature uses kelvin (K), starting at the lowest possible temperature. An ideal gas model neglects particle volume and attractions. Its specific gas constant $R$ is fixed for that gas and relates pressure times volume to mass times absolute temperature.",
+          "insight": "A state records properties at an instant. A gauge reading relative to the air needs the surrounding pressure added. For a fixed mass of one ideal gas, $mR$ is constant, so temperature ratios equal ratios of $pV$. Under a straight sloping pressure line, the region between the two volumes and the zero pressure axis forms a trapezoid. Its signed area is the mean of the endpoint pressures times the signed volume change.",
+          "prompt": "A fixed ideal gas at $300$ K expands slowly from $0.02$ to $0.05$ cubic metres while absolute pressure falls linearly from $300$ to $180$ kPa. It then cools at fixed volume to $120$ kPa. Find total work out and the final temperature.",
+          "steps": [
+            [
+              "The expansion gives $W=(300+180)(0.05-0.02)/2=7.2$ kJ.",
+              "Pressure varies linearly with volume, so its average is the arithmetic mean."
+            ],
+            [
+              "The cooling stage adds zero work. Total work out remains $7.2$ kJ.",
+              "The wall stays fixed even though the force on it changes."
+            ],
+            [
+              "Compare the endpoint products $300(0.02)=6$ and $120(0.05)=6$ kJ. The final temperature is $300$ K.",
+              "The fixed mass and gas constant leave the same absolute temperature at equal $pV$."
+            ]
+          ],
+          "check": "Split the area into a rectangle and triangle. They give $180(0.03)=5.4$ and $120(0.03)/2=1.8$ kJ. The sum agrees with the work found above."
+        }
       },
       {
         "id": "quality",
@@ -924,7 +944,27 @@
         "answers": [
           "1"
         ],
-        "solution": "Specific volume is $0.804/4=0.201$ m³/kg. Interpolation gives $x=(0.201-0.001)/(0.801-0.001)=0.25$, so vapour mass is $4x=1$ kg."
+        "solution": "Specific volume is $0.804/4=0.201$ m³/kg. Interpolation gives $x=(0.201-0.001)/(0.801-0.001)=0.25$, so vapour mass is $4x=1$ kg.",
+        "tutorial": {
+          "primer": "A pure substance has a single chemical identity throughout, as in a system containing only water. It can take two different physical forms here, or phases. Boiling changes liquid to gas, called vapour here, as bubbles form inside the liquid. At equilibrium neither phase gains mass overall. A saturated mixture contains both phases at these shared conditions. The boiling temperature at a chosen pressure is called the saturation temperature. At a chosen pressure, a saturation table lists the properties of the coexisting phases at their common boiling temperature. Use both entries from the same pressure. A specific property is measured per unit mass. Thus specific volume is total volume divided by total mass, $v=V/m$. If liquid mass $m_f$ and vapour mass $m_g$ occupy volumes $m_fv_f$ and $m_gv_g$, adding volumes and dividing by total mass gives a weighted mean.",
+          "insight": "For $v_f<v_g$, subtract the all-liquid value and divide by the gap to get $x=(v-v_f)/(v_g-v_f)$. This straight-line calculation is interpolation. Only $0\\le x\\le1$ describes these two phases, including the pure endpoints. The same mass weights apply to other properties obtained by adding each phase’s contribution before dividing by mass.",
+          "prompt": "A vessel contains $5$ kg at a pressure where $v_f=0.002$ and $v_g=0.402$ cubic metres per kilogram. Its two phases fill $0.41$ cubic metres. Which phase occupies more space, and how much mass is liquid?",
+          "steps": [
+            [
+              "Divide to obtain $v=0.41/5=0.082$ cubic metres per kilogram.",
+              "The table lists volume per kilogram, so comparing it with the total volume would mix unlike quantities."
+            ],
+            [
+              "Compute $x=(0.082-0.002)/(0.402-0.002)=0.20$. The liquid mass is $5(1-0.20)=4$ kg.",
+              "The location between the two table entries fixes the vapour fraction by mass."
+            ],
+            [
+              "The $1$ kg of vapour occupies $0.402$ cubic metres, much more than the liquid.",
+              "Each kilogram of vapour occupies $201$ times the space taken by a kilogram of liquid here."
+            ]
+          ],
+          "check": "Compute liquid volume separately as $4(0.002)=0.008$ cubic metres. Adding it to $0.402$ recovers the measured $0.41$ cubic metres."
+        }
       },
       {
         "id": "flow-energy",
@@ -945,7 +985,27 @@
         "answers": [
           "120"
         ],
-        "solution": "The fluid retains $42-6=36$ kJ each second. Dividing by $0.3$ kg each second gives $120$ kJ/kg."
+        "solution": "The fluid retains $42-6=36$ kJ each second. Dividing by $0.3$ kg each second gives $120$ kJ/kg.",
+        "tutorial": {
+          "primer": "A control surface is an imaginary boundary around a device. In steady operation mass and energy inside stay constant. A fluid is a liquid or gas. It enters through the inlet and leaves through the outlet as exhaust. A single steady stream brings in as many kilograms per second as leave. The mass flow rate $\\dot m$ is this throughput in kilograms per second. Each kilogram carries microscopic energy, called internal energy $u$ per mass, plus energy of motion and height. Pushing one kilogram across the boundary adds pressure times its volume, $pv$. A shaft is a rotating rod that transfers work. A turbine delivers work by turning a shaft. A compressor receives shaft work to raise pressure. Heat is energy crossing because of a temperature difference. An insulated or adiabatic device exchanges no heat in this model. Power is energy transferred per second. One kilowatt (kW) is one kJ per second.",
+          "insight": "Write heat rate in as $\\dot Q$ and shaft power out as $\\dot W$. At equal heights conservation gives $\\dot W=\\dot Q+\\dot m(h_{\\rm in}-h_{\\rm out})$ plus the loss of motion energy per second. A speed $c$ in metres per second carries $c^2/2$ joules per kilogram. Divide by $1000$ to use kJ/kg.",
+          "prompt": "A steady turbine loses $8$ kW of heat. Flow is $0.5$ kg/s, with enthalpy falling from $720$ to $500$ kJ/kg. Speed rises from $40$ to $160$ m/s at the same height. Find shaft power out.",
+          "steps": [
+            [
+              "The enthalpy drop supplies $0.5(720-500)=110$ kW.",
+              "The mass rate converts an energy difference per kilogram into an energy rate."
+            ],
+            [
+              "The faster exit takes $(160^2-40^2)/2000=12$ kJ/kg, or $6$ kW.",
+              "More energy of motion leaves than enters, reducing what can reach the shaft."
+            ],
+            [
+              "The available shaft output is $110-6-8=96$ kW.",
+              "Heat flowing outward gives a negative contribution to heat in."
+            ]
+          ],
+          "check": "Per kilogram the shaft takes $96/0.5=192$ kJ and heat loss takes $8/0.5=16$ kJ. With $12$ kJ of extra motion they account for the original $220$ kJ drop."
+        }
       },
       {
         "id": "entropy",
@@ -967,7 +1027,27 @@
           "0.2",
           "0.20"
         ],
-        "solution": "The rejected heat is $900-480=420$ kJ. Reservoir entropy rises by $420/300-900/750=0.2$ kJ/K. The positive result is consistent with irreversibility."
+        "solution": "The rejected heat is $900-480=420$ kJ. Reservoir entropy rises by $420/300-900/750=0.2$ kJ/K. The positive result is consistent with irreversibility.",
+        "tutorial": {
+          "primer": "A cycle returns a device to its initial state. For a fixed mass at unchanged speed and height, the first law of thermodynamics gives internal energy change $\\Delta U=Q-W$, with heat in and work out positive. Over a cycle the change vanishes. An engine converts part of the heat received into net work. Its efficiency is work divided by heat received. A reservoir is a body modelled as staying at one temperature during heat exchange. The hot source loses heat and the cold sink gains it. Heat rejection means passing heat out to the sink. Entropy is a state quantity whose change in a constant-temperature reservoir is signed heat received divided by absolute temperature. Work carries no entropy. Reversibility means a process can be undone with no net change in the device and its surroundings. For the device and surroundings together as an isolated whole, the second law requires the total entropy to stay constant in this ideal limit or increase. The increase in total entropy measures irreversibility.",
+          "insight": "To reach the upper limit on work, set the total entropy change to zero. Then $Q_c/T_c=Q_h/T_h$, so the fraction of heat passed to the sink is $T_c/T_h$. Irreversibility makes this fraction larger and leaves less work from the same heat input. For steady rates divide each cycle total by the same elapsed time.",
+          "prompt": "Each cycle an engine takes $1200$ kJ from a $900$ K reservoir and rejects heat to one at $360$ K. A proposed $750$ kJ of work balances energy with $450$ kJ of rejection. Is it feasible?",
+          "steps": [
+            [
+              "Compute the hot loss $1200/900=4/3$ kJ/K and cold gain $450/360=5/4$ kJ/K.",
+              "The engine’s entropy returns to its starting value. Each reservoir contributes with its own heat sign and absolute temperature."
+            ],
+            [
+              "The net change is $5/4-4/3=-1/12$ kJ/K. Reject the proposal.",
+              "The cold gain is too small to replace the hot loss, violating the second law."
+            ],
+            [
+              "For zero production the sink needs $360(4/3)=480$ kJ. At most $1200-480=720$ kJ can appear as work.",
+              "Any additional production requires even greater rejection at the same temperature."
+            ]
+          ],
+          "check": "The temperature bound gives efficiency at most $1-360/900=0.60$. The claimed $750/1200=0.625$ exceeds this by $0.025$, corresponding to $30$ kJ too much work."
+        }
       }
     ]
   },

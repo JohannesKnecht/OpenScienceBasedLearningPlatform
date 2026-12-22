@@ -1225,7 +1225,27 @@
           "-0.5",
           "-1/2"
         ],
-        "solution": "The time dimension of $k^b$ is $\\mathrm{s}^{-2b}$, so $-2b=1$. Thus $b=-0.5$ and mass cancellation gives $a=0.5$."
+        "solution": "The time dimension of $k^b$ is $\\mathrm{s}^{-2b}$, so $-2b=1$. Thus $b=-0.5$ and mass cancellation gives $a=0.5$.",
+        "tutorial": {
+          "primer": "A dimension describes what a unit measures. Use $M,L,T$ for mass, length and time. Brackets mean “dimensions of”, so a speed has $[v]=LT^{-1}$ and acceleration has $[g]=LT^{-2}$. In a product add exponents of the same base. Raising a quantity to a power multiplies all its exponents. A dimensionless factor has zero powers of every base. In a power law, leave the powers unknown and match each base on both sides. A mismatch would make the prediction depend on the units chosen. For a gravity wave on water the pull of gravity tends to return the surface to its level position. Wavelength is the distance between successive peaks of a repeating wave. The volume of a box is base area times depth, with dimensions $L^3$. Force is mass times acceleration, with dimensions $MLT^{-2}$.",
+          "insight": "A period is the time for one repeat. Dividing a wavelength by a depth cancels length. Even perfect unit matching can miss a dependence on that ratio, so specify which range of depths the model describes. A front view of a moving body gives its frontal area. For fluid of mass per volume $\\rho$, the mass inside a volume $V$ is $\\rho V$. Momentum is mass times velocity. A change of momentum per second has the units of force.",
+          "prompt": "A model uses only a body’s mass $m$, frontal area $A$, fluid mass per volume $\\rho$ and speed $u$ to estimate a resisting force. Suppose tests justify omitting $m$. Which powers in $F=C\\rho^a A^b u^c$ survive? What does doubling speed predict?",
+          "steps": [
+            [
+              "Write $[F]=MLT^{-2}$ and $[\\rho^a A^b u^c]=M^aL^{-3a+2b+c}T^{-c}$.",
+              "Force is mass times acceleration. Area contributes two length powers and volume contributes three."
+            ],
+            [
+              "Set $a=1$ and $c=2$.",
+              "Only density supplies mass and only speed supplies time."
+            ],
+            [
+              "Solve $-3+2b+2=1$ to get $b=1$. At fixed $C,\\rho,A$, doubling speed multiplies force by four.",
+              "The length constraint completes the law $F=C\\rho A u^2$."
+            ]
+          ],
+          "check": "The quantity $\\rho A u$ is mass crossing the area per second. Multiplying by speed gives momentum per second, the units of force. A unit check cannot verify that ignoring body mass was justified."
+        }
       },
       {
         "id": "gradient",
@@ -1246,7 +1266,27 @@
         "answers": [
           "2"
         ],
-        "solution": "The unit direction is $(3/5,4/5)$. The dot product is $6(3/5)-2(4/5)=2\\,\\mathrm{K}/m$."
+        "solution": "The unit direction is $(3/5,4/5)$. The dot product is $6(3/5)-2(4/5)=2\\,\\mathrm{K}/m$.",
+        "tutorial": {
+          "primer": "A scalar field assigns one number to each position. To take a partial derivative $\\partial_x T$, vary $x$ while holding the other coordinates fixed. For $T=x^2y$, the two partial derivatives are $2xy$ and $x^2$. Differentiability means that for a sufficiently short step $(dx,dy)$, the change to first order is $\\partial_xT\\,dx+\\partial_yT\\,dy$. This sum of matching products is a dot product. Divide a nonzero direction $(a,b)$ by its length $\\sqrt{a^2+b^2}$ to get a unit vector. The slope along it is called the directional derivative. A kelvin (K) is a unit of temperature. A change of one kelvin over one metre gives a slope of $1$ K per metre. Write $\\nabla T$ for the vector of the coordinate slopes and $\\cdot$ for the dot product.",
+          "insight": "The dot product of $\\nabla T$ with a unit direction equals the length of $\\nabla T$ times the cosine of the angle between them. This is the signed part along the walk. Parallel gives the steepest rise, perpendicular gives zero. At a zero gradient every directional rate vanishes. A probe is a device that reads the local temperature. For a moving probe use its velocity in the dot product to get the rate per second.",
+          "prompt": "On a plate $T=300+xy-y^2$ in kelvins with coordinates in metres. Starting at $(3,1)$, walk toward $(4,0)$. Will a zero initial slope keep the temperature constant?",
+          "steps": [
+            [
+              "Compute $\\nabla T=(y,x-2y)$, which gives $(1,1)$ at the start.",
+              "Each partial derivative counts a change along just one coordinate."
+            ],
+            [
+              "Use direction $(1,-1)/\\sqrt2$. The rate is $(1-1)/\\sqrt2=0$ kelvins per metre.",
+              "The target minus the start gives the displacement. Its two components cancel in the dot product."
+            ],
+            [
+              "Write the path as $(3+s,1-s)$. Substitution gives $T=302-2s^2$.",
+              "The linear change cancels, leaving a term that matters over a finite walk."
+            ]
+          ],
+          "check": "Evaluate the original field directly at $(4,0)$. Its $300$ K reading is $2$ K below the initial $302$ K, agreeing with the path at $s=1$."
+        }
       },
       {
         "id": "flux",
@@ -1267,7 +1307,27 @@
         "answers": [
           "8"
         ],
-        "solution": "The derivative sum is $3+2-4=1\\,\\mathrm{s}^{-1}$. Multiplication by the cube's $8\\,\\mathrm{m}^3$ volume gives $8\\,\\mathrm{m}^3/\\,\\mathrm{s}$."
+        "solution": "The derivative sum is $3+2-4=1\\,\\mathrm{s}^{-1}$. Multiplication by the cube's $8\\,\\mathrm{m}^3$ volume gives $8\\,\\mathrm{m}^3/\\,\\mathrm{s}$.",
+        "tutorial": {
+          "primer": "A vector field assigns an arrow to each point. For a small patch of area $dA$, choose a unit vector $\\mathbf n$ perpendicular to the patch and pointing outward. This is the outward normal. The signed volume crossing per second is approximately $\\mathbf v\\cdot\\mathbf n\\,dA$. Adding these contributions over a surface gives volume flux. Inward motion counts negatively. A closed surface encloses a volume. In Cartesian coordinates the three axes $x,y,z$ are perpendicular. On opposite faces of a tiny box the two $x$ flows differ by about $\\partial_x v_x$ times its volume, since the faces point opposite ways. A cube is a box with all edges of equal length $s$. Its volume is $s^2$ times $s$, or $s^3$.",
+          "insight": "Adding the three pairs of faces gives the sum of the three matching partial derivatives. The divergence theorem adds this local rate over the interior. For a varying rate, split the region into slices, multiply each rate by slice volume and integrate. SI units here use metres and seconds. The cross section is the face exposed by a cut. Its area times slice thickness gives slice volume in a box. The expression being integrated is the integrand.",
+          "prompt": "Take $\\mathbf v=(x^2,3,-z)$ in SI units. A box spans $1\\le x\\le3$, $0\\le y\\le2$ and $0\\le z\\le1$ in metres. How much more volume leaves than enters each second?",
+          "steps": [
+            [
+              "Calculate $\\nabla\\cdot\\mathbf v=2x+0-1$.",
+              "This notation sums each component’s slope along its own axis. A constant through-flow contributes no local excess."
+            ],
+            [
+              "Use a slice of volume $2\\,dx$ and integrate $\\int_1^3 2(2x-1)\\,dx$.",
+              "The rate varies only along $x$. Every slice has cross section $2$ square metres."
+            ],
+            [
+              "Evaluate $2(x^2-x)$ at $3$ and subtract its value at $1$ to get $12$ cubic metres per second.",
+              "The derivative of that expression is the slice integrand. A positive result means net outward flow."
+            ]
+          ],
+          "check": "The two $x$ faces give $2(9-1)=16$, the $y$ faces cancel and the top contributes $-4$ while the bottom gives zero. These face flows sum to $12$ cubic metres per second."
+        }
       },
       {
         "id": "modes",
@@ -1288,7 +1348,27 @@
         "answers": [
           "-7"
         ],
-        "solution": "Multiplication gives $(-7,7)=-7(1,-1)$. Its amplitude falls as $e^{-7t}$ with time in seconds."
+        "solution": "Multiplication gives $(-7,7)=-7(1,-1)$. Its amplitude falls as $e^{-7t}$ with time in seconds.",
+        "tutorial": {
+          "primer": "Coupled variables change at rates that can depend on one another. Put their values into a column $\\mathbf x=(x,y)$ and write a dot for a time derivative. A matrix $A$ lists one row of coefficients for each rate. In $A\\mathbf x$, row $(p,q)$ contributes $px+qy$. Look for a nonzero direction $\\mathbf u$ whose rate is a multiple of itself. The amplitude $a(t)$ tells how much of the direction $\\mathbf u$ is present at time $t$. For a solution $a(t)\\mathbf u$, that multiple $\\lambda$ makes the amplitude obey $a^{\\prime}=\\lambda a$. The exponential $e^{\\lambda t}$ has derivative $\\lambda e^{\\lambda t}$ and starts at one, so $a(t)=a(0)e^{\\lambda t}$.",
+          "insight": "Each fixed direction with its own time factor is a mode. For a constant matrix, multiplying and differentiating both distribute over sums. Add two mode solutions after choosing their starting weights so their components match the two initial values. A negative rate means decay. The more negative the rate, the faster it fades.",
+          "prompt": "Two readings obey $\\dot x=-3x+y$ and $\\dot y=x-3y$ in seconds. They start at $(8,2)$. At a time when the equal-component mode has halved, what are the readings?",
+          "steps": [
+            [
+              "Test $(1,1)$ and $(1,-1)$. Their rates are $(-2,-2)$ and $(-4,4)$ respectively.",
+              "The symmetric equations preserve equality and preserve equal but opposite readings. Their multipliers are $-2$ and $-4$ per second."
+            ],
+            [
+              "Solve $a+b=8$ and $a-b=2$ to get $a=5$ and $b=3$.",
+              "These are the starting weights of the equal and opposite directions."
+            ],
+            [
+              "Use $e^{-2t}=1/2$ and $e^{-4t}=(1/2)^2=1/4$. The new readings are $(2.5+0.75,2.5-0.75)=(3.25,1.75)$.",
+              "The faster mode has twice the decay rate, so its multiplier is the square of the slower one."
+            ]
+          ],
+          "check": "Adding the original equations gives $(x+y)^{\\prime}=-2(x+y)$. The predicted sum is half the initial $10$. Subtraction gives a difference of one quarter the initial $6$. Both checks agree."
+        }
       },
       {
         "id": "separation",
@@ -1309,7 +1389,27 @@
         "answers": [
           "5"
         ],
-        "solution": "Mode three has nine times the first mode's decay rate, so its decay time is $45/9=5\\,\\mathrm{s}$."
+        "solution": "Mode three has nine times the first mode's decay rate, so its decay time is $45/9=5\\,\\mathrm{s}$.",
+        "tutorial": {
+          "primer": "Diffusion spreads a quantity by smoothing differences. A rod is a long, thin solid. Take it to be uniform and let $T$ mean temperature above a fixed reference. Thermal diffusivity $D>0$ measures how rapidly a bend in the profile changes temperature. Curvature here means the second derivative with respect to position. In $\\partial_tT=D\\partial_x^2T$ the right side uses this spatial derivative, so a rounded peak with negative curvature cools. Separation tries a product of an amplitude and a fixed shape. For a sine $\\sin(kx)$ the first derivative is $k\\cos(kx)$ and the second is $-k^2\\sin(kx)$. The wave number $k$ measures angle per length in radians. A half-wave covers $\\pi$ radians. Superposing modes means adding their temperatures point by point.",
+          "insight": "Fitting $n$ half-waves into length $L$ requires $kL=n\\pi$. The amplitude factor $e^{-Dk^2t}$ falls to $1/e$ at the decay time $\\tau=1/(Dk^2)$. A sum of modes still solves this linear equation because each derivative acts on every term separately. Sine is the height on a circle of radius one, starting at the right and turning counterclockwise. Successive quarter turns give heights $0,1,0,-1,0$ including the start. At $\\pi/4$ and $3\\pi/4$ the two coordinates have equal magnitude, so the positive height is $1/\\sqrt{2}$ by Pythagoras.",
+          "prompt": "A rod starts with $T=4\\sin(\\pi x/L)+8\\sin(3\\pi x/L)$ K. Once the first amplitude has halved, how far above the reference is the centre? Did the centre start above it?",
+          "steps": [
+            [
+              "At $x=L/2$ the two sines are $1$ and $-1$, giving $4-8=-4$ K initially.",
+              "A positive amplitude can contribute negatively where its sine is negative."
+            ],
+            [
+              "The first factor is $1/2$, so the third is $(1/2)^9=1/512$.",
+              "Squaring the wave number multiplies the decay rate by nine."
+            ],
+            [
+              "The centre now has $2-8/512=1.984375$ K of excess temperature.",
+              "The faster contribution has almost disappeared, exposing the slower positive part."
+            ]
+          ],
+          "check": "The predicted change of sign fits the initial curvature. At the centre the second derivative starts at $(-4+72)(\\pi/L)^2>0$, so the heat equation initially warms that point."
+        }
       }
     ]
   },

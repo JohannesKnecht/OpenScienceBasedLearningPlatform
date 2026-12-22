@@ -22,7 +22,27 @@
         "answers": [
           "1/15"
         ],
-        "solution": "The studio has chance $1/3$ and the member has conditional chance $1/5$. Multiplying gives $1/15$. A uniform draw across members would give $1/30$."
+        "solution": "The studio has chance $1/3$ and the member has conditional chance $1/5$. Multiplying gives $1/15$. A uniform draw across members would give $1/30$.",
+        "tutorial": {
+          "primer": "A random procedure specifies what can happen and how likely each result is. A single possible result is an elementary outcome. Its probability is a weight from zero to one, with all weights adding to one. The population is the collection under study. The sampling unit is the kind of object chosen, such as a room or a person. A draw is one selection. A uniform choice gives each of $n$ available objects weight $1/n$. For two stages, multiply the first choice's chance by the conditional chance of the second, meaning its chance given the first choice. A fair coin gives each of its two sides probability $1/2$.",
+          "insight": "Write $P(A)$ for the chance of event $A$. Think of splitting one unit of weight among the first choices. Each choice passes its share to its possible next choices. Add the final shares for different ways to achieve the event. To reduce a fraction, divide its numerator (top) and denominator (bottom) by their largest common positive factor. For a sum, first express both fractions in the same-sized parts. For instance, $1/3+1/6=2/6+1/6=3/6$.",
+          "prompt": "Two racks hold two and six bicycles. Each rack has one red bicycle. The shop flips a fair coin to pick a rack, then chooses a bicycle uniformly there. How likely is a red bicycle? Compare this with choosing uniformly among all bicycles.",
+          "steps": [
+            [
+              "Give each rack a weight of $1/2$.",
+              "A fair coin has two equally likely sides, one assigned to each rack."
+            ],
+            [
+              "Give the first red bicycle weight $(1/2)(1/2)=1/4$ and the second $(1/2)(1/6)=1/12$.",
+              "The coin's weight is shared equally within the chosen rack."
+            ],
+            [
+              "Add $1/4+1/12=1/3$. A uniform bicycle draw would give $2/8=1/4$.",
+              "One choice cannot produce both red bicycles. The coin rule gives the little rack more weight than its share of all bicycles."
+            ]
+          ],
+          "check": "Model the coin rule with 12 equally likely tickets. Assign six to each rack. Each bicycle in the smaller rack gets three tickets and each in the larger gets one. Four of 12 tickets select red."
+        }
       },
       {
         "id": "tables",
@@ -43,7 +63,27 @@
         "answers": [
           "35"
         ],
-        "solution": "At least one request appears on $240-60=180$ registrations. The overlap is $120+95-180=35$."
+        "solution": "At least one request appears on $240-60=180$ registrations. The overlap is $120+95-180=35$.",
+        "tutorial": {
+          "primer": "To describe two yes-or-no events, use one row per answer to the first question and one column per answer to the second. Enter each observation exactly once, where its answers meet. Counts for “first only”, “second only”, “both” and “neither” then have no overlap. Recover a missing count by subtracting known entries from their row or column total. An impossible negative count warns that the reports conflict. Percent means parts per hundred. Divide by 100 to get a fraction, so $35\\%=35/100=0.35$. Multiply a share by 100 to report its percentage.",
+          "insight": "For a uniform draw within one row, divide the desired cell count by that row total. Conditioning on a column changes the denominator. The difference between two shares written as percentages is measured in percentage points.",
+          "prompt": "Of 90 tickets, 50 are for the morning and the rest for the evening. There are 36 student tickets. Twenty-eight evening tickets belong to other visitors. What fraction of students attend in the morning? What fraction of morning visitors are students?",
+          "steps": [
+            [
+              "Find $90-50=40$ evening visitors and $40-28=12$ evening students.",
+              "Everyone has exactly one time and one visitor category."
+            ],
+            [
+              "Place $36-12=24$ students in the morning, leaving $50-24=26$ other morning visitors.",
+              "The student column and the morning row must each add to their reported totals."
+            ],
+            [
+              "Compute $24/36=2/3$ for students and $24/50=12/25$ for morning visitors.",
+              "The same intersection is being compared to two different groups."
+            ]
+          ],
+          "check": "The other visitors add to $26+28=54$, matching $90-36$. Also, morning attendance among students must be one minus the evening student share, giving $1-12/36=2/3$."
+        }
       },
       {
         "id": "replacement",
@@ -65,7 +105,27 @@
           "0.6",
           "3/5"
         ],
-        "solution": "Both are intact with probability $(4/6)(3/5)=0.4$. The complementary probability is $0.6$."
+        "solution": "Both are intact with probability $(4/6)(3/5)=0.4$. The complementary probability is $0.6$.",
+        "tutorial": {
+          "primer": "After drawing one item from a collection, decide whether it goes back before the next draw. With replacement you return it and mix again, restoring the original chances on the next uniform draw. Without replacement you keep it out. Write the chance of each next draw as a fraction. The numerator counts available items that would succeed and the denominator counts all available items. Take care when the first draw misses, since only the denominator then falls for the target group.",
+          "insight": "Write one path for each possible order of outcomes. Multiply along a path and add across disjoint paths. An event and its complement divide all possibilities into success and failure, so their probabilities add to one.",
+          "prompt": "A bag holds three blue counters and two yellow ones. Draw twice uniformly without replacement. Before calculating, predict whether the order blue then yellow is likelier than yellow then blue. Find the chance of one of each color.",
+          "steps": [
+            [
+              "For blue then yellow, multiply $(3/5)(2/4)=3/10$.",
+              "Three counters could start this path. All yellow counters remain among the four left."
+            ],
+            [
+              "For yellow then blue, multiply $(2/5)(3/4)=3/10$.",
+              "The rarer first color leaves more successful second choices. The two products agree."
+            ],
+            [
+              "Add the paths to get $6/10=3/5$.",
+              "The orders cannot occur together and exhaust the ways to get both colors."
+            ]
+          ],
+          "check": "Count failures. Two blue counters have chance $(3/5)(2/4)=3/10$ and two yellow have chance $(2/5)(1/4)=1/10$. Removing these from one gives $3/5$."
+        }
       },
       {
         "id": "mixtures",
@@ -87,7 +147,27 @@
           "0.4",
           "2/5"
         ],
-        "solution": "Writing its share as $w$, the mixture is $0.01(1-w)+0.06w=0.03$. Hence $0.05w=0.02$ and $w=0.4$."
+        "solution": "Writing its share as $w$, the mixture is $0.01(1-w)+0.06w=0.03$. Hence $0.05w=0.02$ and $w=0.4$.",
+        "tutorial": {
+          "primer": "A rate is the fraction of cases meeting a condition. A group's share measures its size relative to the whole. Pooling rates means rebuilding the overall rate from groups. Use mutually exclusive groups, so no case belongs to two of them, and include every case. Imagine 100 cases divided among the groups. Applying each rate to its own group size gives counts that can be added. In probability language a joint probability measures how often two conditions hold together. To multiply two decimal shares, write each as a fraction first. A group containing $0.30$ of the population with success rate $0.50$ contributes $(30/100)(50/100)=0.15$ of all cases.",
+          "insight": "For two groups let $w$ be the share of the second, and $a,b$ their respective rates. The pooled rate $a(1-w)+bw$ is $a+(b-a)w$. For distinct rates divide the change from $a$ by the gap $b-a$ to recover $w$. A result outside zero to one signals incompatible inputs.",
+          "prompt": "A nursery grows 60 percent of seedlings indoors and the rest outside. Survival rates are 90 percent indoors and 65 percent outside. Among surviving seedlings, what fraction grew outside?",
+          "steps": [
+            [
+              "Find the outdoor share $1-0.60=0.40$.",
+              "Each seedling belongs to exactly one growing location."
+            ],
+            [
+              "Compute $0.40(0.65)=0.26$ outside and $0.60(0.90)=0.54$ inside.",
+              "Both numbers measure fractions of the entire starting population that survive."
+            ],
+            [
+              "Divide $0.26$ by $0.26+0.54$ to obtain $13/40$.",
+              "Restricting to survivors removes all seedlings that failed in either location."
+            ]
+          ],
+          "check": "In 100 seedlings with these exact shares, six inside and fourteen outside fail. That leaves 80 survivors, 26 from outside. The outdoor share drops from 40 percent to 32.5 percent because its survival rate is lower."
+        }
       },
       {
         "id": "alerts",
@@ -108,7 +188,27 @@
         "answers": [
           "78"
         ],
-        "solution": "The detector flags an expected $50(0.8)=40$ faults and $950(0.04)=38$ sound units. Together that gives $78$ alerts."
+        "solution": "The detector flags an expected $50(0.8)=40$ faults and $950(0.04)=38$ sound units. Together that gives $78$ alerts.",
+        "tutorial": {
+          "primer": "A detector gives either an alert, also called a flag, or a clearance. Compare its result with the actual condition of each item. A true alert flags a fault. A false alarm flags a sound item. A missed fault receives a clearance. The base rate is the share with a fault before testing. An expected count is the average count over many repetitions of the same procedure. Find it by multiplying the number exposed to a chance by that chance. Precision is the probability of a real fault given an alert.",
+          "insight": "Divide the expected true alerts by all expected alerts when the latter count is positive. For a clearance, divide missed faults by all clearances. Reversing the condition changes which total belongs underneath.",
+          "prompt": "A reader scans 2,000 labels, of which 100 contain an error. Sensitivity is $0.96$ and specificity is $0.98$. A clerk plans to trust all clearances. How often would a randomly chosen cleared label still contain an error under these rates?",
+          "steps": [
+            [
+              "Expect $100(1-0.96)=4$ missed errors.",
+              "Among erroneous labels the fraction cleared is the complement of sensitivity."
+            ],
+            [
+              "Expect $(2000-100)(0.98)=1862$ correct labels to clear.",
+              "Specificity applies to the 1,900 correct labels."
+            ],
+            [
+              "Use $4/(1862+4)=2/933$.",
+              "The requested probability is restricted to the clearance group, which includes both kinds of label."
+            ]
+          ],
+          "check": "The reader flags 96 errors and expects $1900(0.02)=38$ false alarms. Subtracting these 134 alerts from 2,000 independently gives the same 1,866 clearances."
+        }
       },
       {
         "id": "decision",
@@ -130,7 +230,27 @@
           "0.125",
           "1/8"
         ],
-        "solution": "Waiting costs $50p+2(1-p)=2+48p$ on average. Equating to $8$ gives $p=6/48=0.125$."
+        "solution": "Waiting costs $50p+2(1-p)=2+48p$ on average. Equating to $8$ gives $p=6/48=0.125$.",
+        "tutorial": {
+          "primer": "A state is a possible underlying condition, such as faulty or sound. A loss is the cost of taking an action in a given state. Put every loss in the same units. Expected loss is the average cost under the stated probabilities. Multiply each possible loss by its state's probability and add, keeping any fee paid in every state. If the goal is to minimize this average, compare the actions at the probability supported by the available evidence. A threshold is a probability where the preferred action switches.",
+          "insight": "Set the expected losses equal and test a value on each side. If a proposed crossing lies outside zero to one, it cannot be a switch for any actual probability.",
+          "prompt": "A delay has probability $p$. Standard delivery costs 2 credits plus 20 if delayed. Priority delivery costs 8 plus 5 if delayed. The delay chance is the same under both services. At which probabilities is priority strictly cheaper on average?",
+          "steps": [
+            [
+              "Write the expected costs as $2+20p$ and $8+5p$.",
+              "Each fee is certain. Only the extra charge depends on the delay."
+            ],
+            [
+              "For a tie solve $2+20p=8+5p$, giving $15p=6$ and $p=0.4$.",
+              "Every delay costs 15 more under standard service. Its expected extra charge must offset the six-credit fee difference."
+            ],
+            [
+              "Choose priority when $p>0.4$.",
+              "Its extra fee is then smaller than its expected saving on delay charges."
+            ]
+          ],
+          "check": "At zero delay chance, standard costs 2 versus 8. With certain delay, standard costs 22 versus 13. At $p=0.4$ both cost 10, consistent with the direction of the switch."
+        }
       }
     ]
   },
@@ -996,7 +1116,7 @@
         ],
         "solution": "The allocation scores are $1.5$ and $2.5$. The second stratum receives $160(2.5/4)=100$ interviews.",
         "tutorial": {
-          "primer": "Heterogeneity means differences between groups, here in the spread of their values. With a fixed number of equally costly interviews, the aim is to make the variance of the estimated overall mean as small as possible.",
+          "primer": "Better survey precision means less variation in an estimate over repeated samples. Heterogeneity means differences between groups, here in the spread of their values. With a fixed number of equally costly interviews, the aim is to make the variance of the estimated overall mean as small as possible.",
           "insight": "Two things make another interview valuable. A group can have a large influence on the overall mean, or its individual values can vary widely. Multiply the population share by the standard deviation to balance these effects.",
           "prompt": "Large groups A and B have shares $0.8,0.2$ and standard deviations 2 and 8. How should 100 equal-cost interviews be split for precision?",
           "steps": [
@@ -3291,7 +3411,7 @@
         "id": "stepup",
         "title": "Applying a false discovery step-up rule",
         "source": "https://en.wikipedia.org/wiki/Benjamini–Hochberg_procedure",
-        "lesson": "For $m$ tests and desired false discovery rate $q$, sort p-values and find the largest rank $k$ with $p_{(k)}\\le kq/m$. Reject all ranks through $k$, or none if no rank passes. Under independent valid null p-values independent of the alternatives, the procedure controls the target rate. With $q=0.1,m=4$ and values $0.03,0.04,0.11,0.6$, rank one fails but rank two passes. Both leading hypotheses are rejected.",
+        "lesson": "A threshold is the cutoff used to decide whether a test result passes. For $m$ tests and desired false discovery rate $q$, sort p-values and find the largest rank $k$ with $p_{(k)}\\le kq/m$. Reject all ranks through $k$, or none if no rank passes. Under independent valid null p-values independent of the alternatives, the procedure controls the target rate. With $q=0.1,m=4$ and values $0.03,0.04,0.11,0.6$, rank one fails but rank two passes. Both leading hypotheses are rejected.",
         "cards": [
           [
             "Which rank determines the Benjamini–Hochberg rejection boundary?",

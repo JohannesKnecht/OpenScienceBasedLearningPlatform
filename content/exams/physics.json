@@ -215,5 +215,59 @@
         }
       ]
     }
+  ],
+  "physics-methods": [
+    {
+      "title": "What the probe misses",
+      "targets": [
+        "gradient",
+        "flux"
+      ],
+      "task": "A box fills $0\\le x\\le2$, $0\\le y,z\\le1$ in metres. In SI units its temperature is $T=290+x^2-2y$ and its velocity field is $\\mathbf v=(x^2,-2y,0)$. A probe at $(1,0.5,0.5)$ starts along $(1,1,0)$. Does its initial temperature rate per metre predict the change all the way to $(1.5,1,0.5)$? Find net outward volume flow through the box by two methods.",
+      "checks": [
+        "The temperature gradient starts at $(2,-2,0)$ in kelvins per metre. Its dot product with $(1,1,0)/\\sqrt2$ is zero. At the endpoint the temperature is $290.25$ K, a rise of $0.25$ K. The rising $x$ slope breaks the initial cancellation.",
+        "The divergence is $2x-2$ in inverse seconds. The cross section perpendicular to $x$ has area $1$ square metre, so the integral reduces to $\\int_0^2(2x-2)\\,dx=0$.",
+        "The right face sends out $4(1)=4$ cubic metres per second. The top face at $y=1$ takes in $2(2)=4$ cubic metres per second. All remaining faces have zero normal speed. The net flow vanishes despite local expansion and contraction."
+      ]
+    },
+    {
+      "title": "Two readings and a hidden difference",
+      "targets": [
+        "modes"
+      ],
+      "task": "Two sensors read excess temperatures $x,y$ in kelvins. In seconds, $\\dot x=-4x+2y$ and $\\dot y=2x-4y$. The initial readings are $9$ and $1$. Give both histories. Can a recorder that stores only their mean distinguish this run from one starting at $5,5$? Propose one extra reading that can.",
+      "checks": [
+        "Adding the rate equations gives $(x+y)^{\\prime}=-2(x+y)$. Subtracting gives $(x-y)^{\\prime}=-6(x-y)$. The half-sum starts at $5$ and the half-difference starts at $4$.",
+        "Recover $x=5e^{-2t}+4e^{-6t}$ and $y=5e^{-2t}-4e^{-6t}$. The initial slopes are $-34$ and $14$ kelvins per second, also obtained directly from the equations.",
+        "Both means equal $5e^{-2t}$ for all times. A single initial difference reads $8$ K in the first run and zero in the second. Averaging discards the entire fast component."
+      ]
+    },
+    {
+      "title": "Choose a cooling test",
+      "targets": [
+        "scaling",
+        "gradient",
+        "separation"
+      ],
+      "task": "An insulated sleeve lets heat spread only along a uniform rod of length $L$. Both ends stay at the same fixed temperature. The excess temperature $T$ follows $\\partial_tT=D\\partial_x^2T$ with constant $D>0$. Initially $T=6\\sin(\\pi x/L)+3\\sin(2\\pi x/L)$ in kelvins. A technician can move a probe anywhere on the rod.",
+      "parts": [
+        {
+          "prompt": "Assume a characteristic cooling time depends only on $L$ and $D$. Derive its scaling from the equation and predict the effect of doubling the length. What remains unknown?",
+          "solution": "The left side has units of temperature per time. Two spatial derivatives contribute inverse length squared, so $D$ has units of length squared per time. Matching time in $CL^aD^b$ gives $b=-1$, then $a=2$. The time $CL^2/D$ quadruples at fixed $D$ for the same scaled profile and criterion. Dimensions leave $C$ undetermined."
+        },
+        {
+          "prompt": "Derive the two amplitudes at time $t$ and the initial signed temperature slope at the left end into the rod.",
+          "solution": "Each sine vanishes at both ends and gains a factor $-(n\\pi/L)^2$ from two spatial derivatives. Setting $r=D\\pi^2/L^2$, the amplitudes in kelvins are $6e^{-rt}$ and $3e^{-4rt}$. At $x=0$ the two cosine factors in the first derivative are both one, so the slope is $(6\\pi+6\\pi)/L=12\\pi/L$ kelvins per unit length."
+        },
+        {
+          "prompt": "A centre probe records a single exponential. Does this show that a model using only the first sine is correct? Give a numerical test at another location at time zero.",
+          "solution": "The second sine vanishes at $L/2$, so both profiles give $6e^{-rt}$ there. At $L/4$ the full initial reading is $3\\sqrt2+3$ K. The one-term model gives only $3\\sqrt2$ K, missing $3$ K."
+        },
+        {
+          "prompt": "Allow arbitrary initial amplitudes for these two sines. Combine readings at $L/4$ and $3L/4$ to isolate the second amplitude. If it is initially nonzero, when does its magnitude fall to $1/e$ of its initial value? Check the method on a pure first sine.",
+          "solution": "The first sine has equal values at these points. The second takes values $1$ and $-1$. Subtract the second reading from the first and divide by two to recover the second amplitude. Its factor is $e^{-4D\\pi^2t/L^2}$, so the time is $L^2/(4D\\pi^2)$. A pure first sine gives zero difference throughout."
+        }
+      ]
+    }
   ]
 }

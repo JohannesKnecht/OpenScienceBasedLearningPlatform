@@ -44,3 +44,16 @@ class ReviewChanges(unittest.TestCase):
         self.before["candidates"] = []
         with self.assertRaisesRegex(ValueError, "matching"):
             self.run_review([])
+
+    def test_reviewing_an_existing_mention_never_clears_an_unrelated_new_one(self):
+        current = dict(candidates=[self.old, self.new], discovery="spaCy", errors=[])
+        decisions = {"a": "The box is measured from the left to the right edge."}
+        with self.assertRaisesRegex(ValueError, "unrelated"):
+            reconcile(self.before, self.queue, self.policy, current, decisions)
+        result = reconcile(self.before, self.queue, self.policy, current, decisions, resolve_open=True)
+        self.assertEqual(result["queue"], {})
+        self.assertEqual(result["decisions"], [dict(id="a", reason=decisions["a"])])
+        self.assertEqual(result["pending"], [self.new])
+        current.update(candidates=[self.new], errors=[self.old])
+        with self.assertRaisesRegex(ValueError, "unrelated"):
+            reconcile(self.before, self.queue, self.policy, current, decisions, resolve_open=True)

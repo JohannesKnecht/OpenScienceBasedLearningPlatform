@@ -83,6 +83,12 @@ Open the report's `errors`, `changedNodes` and `candidates`. The English pipelin
 3. The versioned [open queue](../content/open-terms.json) records outstanding discovery work at rollout. Each entry holds a count and a fingerprint for a node. These are **unreviewed candidates**, never approvals. New or changed fingerprints block publication. For a touched node resolve its whole queue and remove its entry. Never regenerate the baseline. Use `--require-reviewed` to fail on every remaining candidate, including the historical ones.
 4. Check the CI artifact `terminology-report` for context. A clean deployment means the registered path contracts hold and the open queue did not grow. Independent review is still needed for the curriculum's scope, depth, facts, mathematical notation and applications.
 
+### Iterate on a large catalog
+
+For local edits, add `--parse-cache /tmp/osblp-nouns.sqlite` to both `path_terms` and `term_revision`. The first run parses the whole catalog. Later runs reuse noun positions for identical text with the same model, pipeline, vocabulary policy and extraction code. Moving a prerequisite or changing a definition still reruns the path checks. Use a private, disposable cache outside the repository. CI verifies the catalog from scratch.
+
+To close older findings alongside new ones, add `--resolve-open` to `term_revision`. Inspect the baseline as well as the new report. Supply an individual explanation for each remaining false alarm using its current occurrence ID. A changed case needs fresh review. A missing declared introduction still requires a correction. Unresolved old entries stay visible in the queue.
+
 ### Check what a new learner needs
 
 Assume only short English reading, addition, subtraction and small multiplication tables. Use an ordinary school course for a missing skill. Include a short explanation, a worked example, practice, a separate retrieval prompt and an application. A catalog label such as “Semester 1” supplies no prerequisite. Check the first card before the first worked example.

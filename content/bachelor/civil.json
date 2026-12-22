@@ -908,7 +908,27 @@
         "answers": [
           "272"
         ],
-        "solution": "Each floor contributes $12(0.20)(25)+8=68$ kN. The four levels deliver $4(68)=272$ kN at the base."
+        "solution": "Each floor contributes $12(0.20)(25)+8=68$ kN. The four levels deliver $4(68)=272$ kN at the base.",
+        "tutorial": {
+          "primer": "An action is a cause of load on a structure. A slab is a horizontal floor plate. Beams are horizontal supports that carry the slab across gaps. Columns are upright supports that carry the beams’ loads down to the ground. A plan view looks straight down. The floor area covered by a slab is its footprint. A column’s tributary area is the part of the floor plan whose load is assigned to it. Self-weight means the force of gravity on the material itself. Unit weight $\\gamma$ is weight per volume. One kilonewton (kN) is $1000$ newtons of force. A uniform slab covering area $A$ to thickness $t$ contains volume $At$. Pressure is force per area. Each metre (m) contains $1000$ millimetres (mm).",
+          "insight": "On a column’s assigned patch, multiply slab pressure by the area of actual material. Subtract openings once. For a beam carrying a strip, its tributary width is the width it serves. Multiplying pressure by this width gives force per metre along the beam, called a line load.",
+          "prompt": "Two floors each assign a column a $4$ m by $5$ m slab patch. Only the upper patch has a $2$ square metre opening. Thickness is $0.16$ m and unit weight is $25$ kN per cubic metre. Beams deliver an additional $7$ kN per floor to this column. What reaches the base from these sources?",
+          "steps": [
+            [
+              "Count $20+18=38$ square metres of slab.",
+              "The opening removes material from the upper patch only."
+            ],
+            [
+              "Multiply $25(0.16)=4$ kN per square metre by $38$ to obtain $152$ kN.",
+              "Each square metre carries the same thickness and unit weight."
+            ],
+            [
+              "Add the separate beam contributions, $152+2(7)=166$ kN.",
+              "The beam figures are already forces assigned to the column."
+            ]
+          ],
+          "check": "Two uncut floors would deliver $2(20\\cdot4+7)=174$ kN. The missing volume $2(0.16)=0.32$ cubic metres weighs $8$ kN, leaving $166$ kN."
+        }
       },
       {
         "id": "supports",
@@ -929,7 +949,27 @@
         "answers": [
           "-7"
         ],
-        "solution": "The roller cannot resist a horizontal force. Equilibrium requires $R_x+12-5=0$, so $R_x=-7$ kN."
+        "solution": "The roller cannot resist a horizontal force. Equilibrium requires $R_x+12-5=0$, so $R_x=-7$ kN.",
+        "tutorial": {
+          "primer": "Isolate the structure and draw every external force on it. A support reaction is the force a support exerts when it prevents motion. Treat the structure as rigid, keeping all distances fixed. A planar model allows motion in a single plane. A rigid object can translate horizontally, translate vertically or rotate in this plane. Translation moves every point the same way. A force acts along a straight line called its line of action. Its moment about a point is force times the perpendicular distance to that line. Clockwise turns follow the hands of a clock, with the top moving right. Counterclockwise turns move the top toward the left. Choose one turn direction as positive. Normal means perpendicular to a surface. Equilibrium requires zero total horizontal force, vertical force and moment.",
+          "insight": "A frictionless contact can push in the normal direction. A pin allows rotation about itself, so it supplies no independent moment. Taking moments about the pin eliminates its two unknown forces. A uniform load on a straight length has the same total force and moment as a single force at its midpoint, halfway along. Equal loads at equal distances on opposite sides have cancelling moments about that point.",
+          "prompt": "A beam runs $6$ m from a pin at A to a roller on level ground at B. A $15$ kN downward force acts $2$ m from A. A $4$ kN horizontal force acts right along the beam through A. What reactions maintain equilibrium?",
+          "steps": [
+            [
+              "Assign a horizontal and vertical reaction at A and an upward one at B. Balance horizontally to get $4$ kN left at A.",
+              "Only the pin can oppose the applied horizontal force."
+            ],
+            [
+              "Count counterclockwise moments about A as positive. Solve $6R_B-15(2)=0$ for $R_B=5$ kN upward.",
+              "All other force lines pass through A. The distant upward reaction turns opposite to the downward load."
+            ],
+            [
+              "The pin must supply $15-5=10$ kN upward.",
+              "Vertical reactions together carry the applied load."
+            ]
+          ],
+          "check": "About B, the applied force turns counterclockwise by $15(4)=60$ kN m. The pin supplies $10(6)=60$ kN m clockwise. The moments balance at this second point too."
+        }
       },
       {
         "id": "eccentricity",
@@ -950,7 +990,27 @@
         "answers": [
           "40"
         ],
-        "solution": "The applied moment is $30(4)=120$ kN·m, shifting $120/6=20$ kN from one support to the other. The lighter support carries $60-20=40$ kN."
+        "solution": "The applied moment is $30(4)=120$ kN·m, shifting $120/6=20$ kN from one support to the other. The lighter support carries $60-20=40$ kN.",
+        "tutorial": {
+          "primer": "Eccentricity is the signed offset of a force line from a chosen centre. A downward load to the right of a base centre and a rightward force above it both turn clockwise. A horizontal restraint prevents sliding. A restraint at base level has zero moment about that centre when its force is horizontal. For two vertical supports a distance $B$ apart, let $P$ be total downward load. With centred loading each carries $P/2$. Moving an amount $s$ of upward reaction from left to right preserves the sum and changes the resisting moment by $s(B/2)+s(B/2)=sB$. Each support point under the platform is called a foot. Unanchored feet can push up only. Tensile restraint is a connection that can also pull.",
+          "insight": "Call the net clockwise applied moment $M$. The right reaction is $P/2+M/B$ and the left is $P/2-M/B$. A push-only contact is just unloaded at zero. A negative upward reaction requires tensile restraint. Without one, recompute using a physically possible contact arrangement.",
+          "prompt": "A platform rests on two feet $5$ m apart. Its centred weight is $70$ kN. An extra $10$ kN is placed $1.5$ m left of centre. A horizontal $20$ kN force acts right $2$ m above the base and is balanced horizontally at base level. Which foot carries more?",
+          "steps": [
+            [
+              "The total downward load is $80$ kN. Start with $40$ kN per foot.",
+              "This shares the vertical load equally before allowing for turning."
+            ],
+            [
+              "Compute the net clockwise moment $20(2)-10(1.5)=25$ kN m.",
+              "The offset weight opposes the turn produced by the horizontal force."
+            ],
+            [
+              "Transfer $25/5=5$ kN from left to right. The right foot takes $45$ kN and the left $35$ kN.",
+              "The extra upward force on the right generates the needed counterclockwise moment."
+            ]
+          ],
+          "check": "About the left foot, the clockwise demand is $70(2.5)+10(1)+20(2)=225$ kN m. The right reaction gives $45(5)=225$ kN m in the opposite direction."
+        }
       },
       {
         "id": "combinations",
@@ -971,7 +1031,27 @@
         "answers": [
           "87"
         ],
-        "solution": "The first combination gives $52+35=87$ kN·m. The greatest second combination gives $40+12.5+32=84.5$ kN·m. The occupancy-dominated case governs."
+        "solution": "The first combination gives $52+35=87$ kN·m. The greatest second combination gives $40+12.5+32=84.5$ kN·m. The occupancy-dominated case governs.",
+        "tutorial": {
+          "primer": "A load case specifies which actions act together. Variable actions can change as people enter a floor or wind reverses. Occupancy load is the force from people and their belongings. A load combination multiplies selected actions by prescribed factors. In a linear model, doubling a force doubles its effect and effects from separate forces add. This addition is superposition. Linearity is this ability to scale and add effects. At a cut through a beam, called a section, a bending moment is the internal turning effect needed to balance the forces on one side. Choose a positive bending direction and preserve all signs.",
+          "insight": "An envelope keeps the largest and smallest signed results at each section. The case giving the extreme relevant to a limit governs that check. Try each permitted wind direction separately. Recheck a model if a support loses contact, since adding responses assumes the same supports remain active. All factors here are for practice.",
+          "prompt": "Moments at a section are $G=18$, $Q=-10$ and $W=\\pm24$ kN m from permanent load, occupancy and wind. Compare $1.2G+1.5Q$ and $G+0.5Q+W$. Which case tests a lower limit of $-10$ kN m most severely?",
+          "steps": [
+            [
+              "For the first case find $1.2(18)+1.5(-10)=6.6$ kN m.",
+              "The occupancy effect bends the section in the opposite direction to the permanent load."
+            ],
+            [
+              "For the second case find $18-5+24=37$ and $18-5-24=-11$ kN m.",
+              "The two wind directions define separate allowed cases."
+            ],
+            [
+              "The envelope spans $-11$ to $37$ kN m. Negative wind takes the moment $1$ kN m below the lower limit.",
+              "The minimum signed value controls this particular check."
+            ]
+          ],
+          "check": "With half occupancy, the moment before wind is $13$ kN m. A drop of $23$ kN m would reach the limit. The allowed $24$ kN m drop exceeds that by exactly one."
+        }
       }
     ]
   },
@@ -1207,7 +1287,7 @@
         "id": "hinge",
         "title": "Internal hinges and suspended spans",
         "source": "https://en.wikipedia.org/wiki/Hinge",
-        "lesson": "An ideal internal hinge transfers force but permits relative rotation. The bending moment at the hinge is zero, so a compound beam can be separated into simpler bodies. A suspended $6$ m span pinned at both ends carries a $30$ kN load $2$ m from the left. The right hinge force on that span is $30(2)/6=10$ kN upward. The adjoining beam receives $10$ kN downward at the same hinge.",
+        "lesson": "A span is the length of beam between two supports. An ideal internal hinge transfers force but permits relative rotation. The bending moment at the hinge is zero, so a compound beam can be separated into simpler bodies. A suspended $6$ m span pinned at both ends carries a $30$ kN load $2$ m from the left. The right hinge force on that span is $30(2)/6=10$ kN upward. The adjoining beam receives $10$ kN downward at the same hinge.",
         "cards": [
           [
             "Which internal action vanishes at an ideal moment-free beam hinge?",

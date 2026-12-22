@@ -994,7 +994,23 @@
         "answers": [
           "300"
         ],
-        "solution": "The low margin is $0.5\\,\\mathrm{V}$ and the high margin is $0.3\\,\\mathrm{V}$. A high level therefore limits the common tolerance to $300\\,\\mathrm{mV}$."
+        "solution": "The low margin is $0.5\\,\\mathrm{V}$ and the high margin is $0.3\\,\\mathrm{V}$. A high level therefore limits the common tolerance to $300\\,\\mathrm{mV}$.",
+        "tutorial": {
+          "primer": "One bit has two possible values, zero and one. Digital logic represents them by low and high voltage ranges. A driver sends a voltage from its output to a receiver input. This connection is the logic interface. Noise is an unwanted change in that voltage. A threshold marks the edge of a range the receiver promises to recognize. Between the two thresholds either decision may occur. A static noise margin asks how far a settled signal could move in the harmful direction before it leaves its accepted range. The letters $O,I$ stand for output and input, and $L,H$ stand for low and high.",
+          "insight": "Pair the highest possible low with the low input limit and the lowest possible high with the high input limit. Equality at a stated inclusive limit passes. Check upward and downward noise separately if the two bounds differ. One volt (V) is $1000$ millivolts (mV).",
+          "prompt": "A source sends at most $0.2$ V low and at least $1.9$ V high. A receiver accepts lows through $0.55$ V and highs from $1.6$ V. Noise can add $0.33$ V or subtract $0.32$ V, or anything between. Which promise fails?",
+          "steps": [
+            [
+              "An upward disturbance has room for $0.55-0.2=0.35$ V on a low.",
+              "The largest low starts closest to the uncertain range. A $0.33$ V rise fits."
+            ],
+            [
+              "A high has room to fall by $1.9-1.6=0.30$ V.",
+              "The weakest high may lose $0.32$ V. That exceeds its allowance by $0.02$ V."
+            ]
+          ],
+          "check": "Push the endpoints directly. The low reaches $0.53$ V and still qualifies. The high can reach $1.58$ V, where the receiver gives no guarantee. Actual failure on every connection would be a stronger claim."
+        }
       },
       {
         "id": "boolean",
@@ -1015,7 +1031,23 @@
         "answers": [
           "QR"
         ],
-        "solution": "The vulnerable case has $Q=R=1$. The product $QR$ stays high independently of $P$, and whenever it is high the original function is already true."
+        "solution": "The vulnerable case has $Q=R=1$. The product $QR$ stays high independently of $P$, and whenever it is high the original function is already true.",
+        "tutorial": {
+          "primer": "A logic gate computes a bit from input bits. AND gives one only when every input is one. OR gives one when at least one input is one. Inversion, also called a complement, swaps zero and one. Boolean algebra describes these operations on bits. A product means AND. Writing two input letters side by side, called juxtaposition, forms their product. A truth table lists the output for every input combination. Combinational logic has a settled output fixed by the present inputs. A two-level product circuit forms products first, then combines them with OR. A change travels through each gate with some delay.",
+          "insight": "A static high hazard is the possibility of a short low pulse between two settled highs. Inspect a change in just one bit. If the high output must transfer from one product to another, seek a third product that stays true throughout. Verify it by checking every case where that third product is true.",
+          "prompt": "Build $Y=\\bar X A+X\\bar B$ with two product paths. If $X$ changes while $A=1$ and $B=0$, can a slow path cause a pulse? Find a product that prevents it.",
+          "steps": [
+            [
+              "For $X=0$, the first product is one. For $X=1$, the second is one.",
+              "The required high value comes from different paths on the two sides of the change."
+            ],
+            [
+              "Allow the first product to fall before the second rises. Add $A\\bar B$ to the OR gate.",
+              "Both original paths can be briefly low. The new path uses only inputs that remain fixed and high after the indicated inversion."
+            ]
+          ],
+          "check": "Check the added path against every settled case. When $A\\bar B=1$, the old expression reduces to $\\bar X+X=1$. Otherwise the added path is zero and cannot change the answer."
+        }
       },
       {
         "id": "arithmetic",
@@ -1036,7 +1068,27 @@
         "answers": [
           "-8"
         ],
-        "solution": "The operands are $-5$ and $-3$. Their bit sum is $11000$, leaving $1000$, the representable lower endpoint $-8$."
+        "solution": "The operands are $-5$ and $-3$. Their bit sum is $11000$, leaving $1000$, the representable lower endpoint $-8$.",
+        "tutorial": {
+          "primer": "A binary word is a row of bits. For an unsigned value, weights from right to left are $1,2,4,8,\\ldots$, doubling at each place. The numbers being added are the operands. Add columns from right to left. A column total of $0,1,2,3$ writes $0,1,0,1$ respectively and sends a carry of $0,0,1,1$ to the next place. The written bit records parity, one for an odd total. In the signed convention below the leftmost bit has a negative weight. A leading one signals a negative value. Keeping only $n$ bits discards any carry beyond them. Signed overflow occurs if the true sum is outside the range the available bits can represent. The stored value can then wrap from one end of the range to the other.",
+          "insight": "The signed range runs from $-2^{n-1}$ through $2^{n-1}-1$. Dropping a carry changes the unsigned total by $2^n$. For a negative signed word, copying its leading one when widening it preserves its value because the two leading weights add to the old negative weight.",
+          "prompt": "Compare four-bit additions $1110+0101$ and $0110+0011$. Which loses a carry, and which fails as a signed calculation?",
+          "steps": [
+            [
+              "Decode $1110=-8+4+2=-2$ and $0101=5$. The true sum is $3$.",
+              "The leading bit changes the interpretation before addition."
+            ],
+            [
+              "The low columns add to $11$ in binary. The two fours send a carry into the eights, giving $10011$ before trimming. Keep $0011$.",
+              "Two eights send one carry out of the word. The retained value is still $3$."
+            ],
+            [
+              "For $0110+0011$, the two twos send a carry to the fours, which send a carry to the eights. Keeping $1001$ gives $-7$.",
+              "The true sum $6+3=9$ exceeds the four-bit maximum $7$ even though there is no final carry."
+            ]
+          ],
+          "check": "Widen the second pair to $00110$ and $00011$. Their sum $01001$ represents $9$, exactly $16$ above the wrapped reading. This difference is one full four-bit range."
+        }
       },
       {
         "id": "timing",
@@ -1057,7 +1109,27 @@
         "answers": [
           "125"
         ],
-        "solution": "The shortest period is $8\\,\\mathrm{ns}$. Its reciprocal is $125\\,\\mathrm{MHz}$. A faster clock would expose data before setup is complete."
+        "solution": "The shortest period is $8\\,\\mathrm{ns}$. Its reciprocal is $125\\,\\mathrm{MHz}$. A faster clock would expose data before setup is complete.",
+        "tutorial": {
+          "primer": "A clock repeats a voltage pattern. Its period $T$ runs from one low-to-high transition, called a rising edge, to the next. A register samples a word at the edge and holds it until its next update. The sending register launches a new word after a clock-to-output delay. More delay through intervening logic determines when it reaches the receiving register. Setup time is the required stable interval before sampling. Hold time is the stable interval after sampling. Clock skew measures the difference in arrival times of the clock edge at the two registers. A nanosecond (ns) is $10^{-9}$ seconds. A picosecond is one thousandth of a nanosecond, or $10^{-12}$ seconds.",
+          "insight": "With a common edge, the earliest new data must arrive at or after the end of hold. The latest must arrive by $T$ minus setup. Frequency counts cycles per second. One megahertz (MHz) is a million cycles per second. For a period of $T$ ns, divide $10^9/T$ cycles per second by $10^6$ to get $1000/T$ MHz.",
+          "prompt": "The launch delay ranges from $0.3$ to $1.1$ ns and the logic delay from $0.2$ to $3.8$ ns. Setup is $0.9$ ns, hold is $0.7$ ns and skew is zero. Could a path that adds exactly $0.3$ ns permit a $6.2$ ns clock period?",
+          "steps": [
+            [
+              "Find the original arrival limits, $0.3+0.2=0.5$ and $1.1+3.8=4.9$ ns.",
+              "Fastest and slowest travel times give different tests. The original fastest arrival would violate hold."
+            ],
+            [
+              "Delay both limits by $0.3$ ns to get $0.8$ and $5.2$ ns.",
+              "The fixed delay protects the old word longer and leaves less time for the new word to settle."
+            ],
+            [
+              "Compare with the allowed window $[0.7,6.2-0.9]=[0.7,5.3]$ ns. Both limits fit.",
+              "The earliest arrival passes hold and the latest passes setup, each with $0.1$ ns to spare."
+            ]
+          ],
+          "check": "Work backward for the allowable added delay. Hold requires at least $0.7-0.5=0.2$ ns and setup allows at most $5.3-4.9=0.4$ ns. The proposed $0.3$ ns lies inside."
+        }
       },
       {
         "id": "states",
@@ -1078,7 +1150,27 @@
         "answers": [
           "3"
         ],
-        "solution": "Matches end at positions $3$, $6$ and $8$. The sixth bit finishes one occurrence and starts the next."
+        "solution": "Matches end at positions $3$, $6$ and $8$. The sixth bit finishes one occurrence and starts the next.",
+        "tutorial": {
+          "primer": "A synchronous circuit updates on clock edges. A finite state machine stores one of a limited set of summaries of the past, called states. A transition rule picks the next state for each input bit. A pattern detector reports a match with a one for that step, called a pulse. A prefix is a beginning of a bit string. A suffix is an ending. A proper prefix or suffix is shorter than the whole string. The empty string has length zero. Overlap means a bit belongs to more than one match.",
+          "insight": "To build a transition, append the input to the remembered bits. Report a match if the target now ends there. Then keep the longest suffix that is a proper prefix of the target. All shorter possible starts are already endings of that suffix, so keeping just the longest loses no useful history.",
+          "prompt": "Find every $010$ in $0010100$. Start empty. Why does the second zero help, and what must the detector keep after each pulse?",
+          "steps": [
+            [
+              "After the first two bits the states are $0$ and $0$.",
+              "The second zero ends a new possible start. The pair $00$ cannot begin $010$."
+            ],
+            [
+              "Bit three gives $01$. Bit four completes $010$. Emit a pulse and retain $0$.",
+              "The final zero is the longest proper ending that can also start the target."
+            ],
+            [
+              "Bits five and six take the detector through $01$ to another match. Bit seven leaves the state $0$.",
+              "The retained bit at position four participates in both matches."
+            ]
+          ],
+          "check": "List the five consecutive triples directly. They are $001,010,101,010,100$. Only the second and fourth triples match, ending at positions four and six."
+        }
       }
     ]
   },
@@ -4354,7 +4446,7 @@
         "id": "serial",
         "title": "Framing and throughput",
         "source": "https://en.wikipedia.org/wiki/Universal_asynchronous_receiver-transmitter",
-        "lesson": "An asynchronous serial frame can consist of one start bit, eight data bits and one stop bit. At one bit per symbol this consumes ten symbol intervals per payload byte. A link at $9600$ symbols per second then carries at most $960$ payload bytes per second with back-to-back frames. Headers and pauses reduce the application rate further. Compare this limit with bytes per sample multiplied by sample rate.",
+        "lesson": "Payload means the useful data carried for the receiver. A header is extra information placed before those data. A serial link sends one bit after another. A frame groups the bits of a message. An optional parity bit records whether the number of ones in the data is odd or even. Without that check, only the stated start, data and stop bits take time. An asynchronous serial frame can consist of one start bit, eight data bits and one stop bit. At one bit per symbol this consumes ten symbol intervals per payload byte. A link at $9600$ symbols per second then carries at most $960$ payload bytes per second with back-to-back frames. Headers and pauses reduce the application rate further. Compare this limit with bytes per sample multiplied by sample rate.",
         "cards": [
           [
             "How many transmitted bits carry an eight-bit byte with one start bit, one stop bit and no parity?",
@@ -4375,7 +4467,7 @@
         "id": "utilization",
         "title": "Processor demand from periodic tasks",
         "source": "https://en.wikipedia.org/wiki/Earliest_deadline_first_scheduling",
-        "lesson": "A periodic task requiring worst-case execution $C$ every period $T$ uses fraction $C/T$ of one processor. For independent preemptible tasks with deadlines equal to periods and negligible overhead, earliest-deadline-first scheduling is feasible exactly when total utilization is at most one. Demands $1/4$ and $2/5$ leave $0.35$ capacity. Blocking, context switching or deadlines shorter than periods require a more detailed test.",
+        "lesson": "Scheduling is choosing which task runs next. A preemptible task can be paused to let another run. Its deadline is the time by which it must finish. Processor utilization is the share of processor time needed for work. Overhead is time spent managing that work. Earliest-deadline-first always runs a ready task with the closest deadline. Context switching means saving the state of one task and restoring the state of another. The time for this change is unavailable to the tasks. A periodic task requiring worst-case execution $C$ every period $T$ uses fraction $C/T$ of one processor. For independent preemptible tasks with deadlines equal to periods and negligible overhead, earliest-deadline-first scheduling is feasible exactly when total utilization is at most one. Demands $1/4$ and $2/5$ leave $0.35$ capacity. Blocking, context switching or deadlines shorter than periods require a more detailed test.",
         "cards": [
           [
             "What fraction of one processor does a periodic task of execution time $C$ and period $T$ require?",

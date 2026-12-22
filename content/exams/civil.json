@@ -222,5 +222,61 @@
         }
       ]
     }
+  ],
+  "civil-loads": [
+    {
+      "title": "An opening near one end",
+      "targets": [
+        "actions",
+        "supports"
+      ],
+      "task": "A horizontal beam spans $8$ m from a pin at A to a roller on level ground at B. It carries a $2$ m wide strip of floor, thickness $0.12$ m and unit weight $25$ kN per cubic metre. Between $1$ and $3$ m from A the entire strip is missing. The beam itself weighs $1$ kN per metre throughout. Find both vertical reactions and test a proposal to split the remaining total equally.",
+      "checks": [
+        "The floor adds $25(0.12)(2)=6$ kN per metre where present. Start with $7(8)=56$ kN at midspan for the whole beam plus the uncut strip. Subtract $6(2)=12$ kN at $2$ m for the opening. The beam weight still crosses the gap.",
+        "Moments about A give $8R_B=56(4)-12(2)=200$ kN m, so $R_B=25$ kN. Vertical balance gives $R_A=44-25=19$ kN.",
+        "Equal reactions would give only $22(8)=176$ kN m about A. Removing weight close to A relieves that end more, even though the original strip was uniform."
+      ]
+    },
+    {
+      "title": "Three supports and a free turn",
+      "targets": [
+        "supports",
+        "eccentricity"
+      ],
+      "task": "A rigid horizontal bar in the plane has three ideal roller contacts. Each contact can exert force only along a line through the same point O. A horizontal $8$ kN force acts to the right $2$ m above O. All other applied forces pass through O. Can the three contacts maintain equilibrium? Consider replacing them with a pin at O and one vertical roller reaction $4$ m to its right on level ground. Find the required roller force.",
+      "checks": [
+        "Every original reaction has zero moment about O. The applied force produces a clockwise $8(2)=16$ kN m. No choice of reaction magnitudes can balance that moment.",
+        "The revised pin resists translation and the distant roller can oppose clockwise turning. Take moments about O to get $4R=16$, so the required roller reaction is $4$ kN upward.",
+        "The roller can push upward as required and the pin supplies the remaining force balance. Returning the roller line to O would reduce its moment to zero at any finite force."
+      ]
+    },
+    {
+      "title": "Will both feet stay down?",
+      "targets": [
+        "actions",
+        "supports",
+        "eccentricity",
+        "combinations"
+      ],
+      "task": "A rigid frame has two feet at the same level, $4$ m apart. Both contacts can push up only. A separate horizontal restraint at the base prevents sliding without resisting rotation. A centred slab of area $12$ square metres, thickness $0.2$ m and unit weight $25$ kN per cubic metre is the only permanent weight $G$. A movable load $Q=20$ kN sits $1$ m right of centre. Wind $W$ acts horizontally either way at height $5$ m. Use only the illustrative cases $G+Q$ and $G+0.5Q+W$. Ignore other loads.",
+      "parts": [
+        {
+          "prompt": "Draw or describe the forces on the isolated frame. Derive a test on total downward force $P$ and net clockwise moment $M$ of the applied loads about the base centre for both contacts to be possible.",
+          "solution": "Use upward forces $R_L,R_R$ at distances $2$ m left and right. The base restraint cancels the horizontal wind with no moment about the centre. Vertical balance gives $R_L+R_R=P$. Moment balance gives $2(R_R-R_L)=M$ in kN and metres. Thus $R_L=P/2-M/4$ and $R_R=P/2+M/4$. Both can be nonnegative exactly when $|M|\\le2P$ in these units."
+        },
+        {
+          "prompt": "For a wind magnitude of $24$ kN, compute both reactions for every prescribed case. Which foot carries the least force overall?",
+          "solution": "The slab weighs $12(0.2)(25)=60$ kN. For $G+Q$, $P=80$ and $M=20$, giving $(R_L,R_R)=(35,45)$ kN. With half the movable load, $P=70$ kN. Rightward wind gives $M=10+120=130$ kN m and reactions $(2.5,67.5)$ kN. Leftward wind gives $M=10-120=-110$ kN m and $(62.5,7.5)$ kN. The left foot at $2.5$ kN governs loss of contact."
+        },
+        {
+          "prompt": "A colleague checks only leftward wind at $28$ kN and reports that both feet can stay down. Test that conclusion using both directions in the wind case and interpret any negative result.",
+          "solution": "With $P=70$ kN, leftward wind gives $M=10-140=-130$ kN m. The smaller reaction is $35-130/4=2.5$ kN. Rightward wind gives $M=10+140=150$ kN m. The left reaction would be $35-150/4=-2.5$ kN. A foot that can only push cannot supply this downward pull. The assumed two-contact equilibrium fails."
+        },
+        {
+          "prompt": "Keep the wind height and all vertical loads fixed. Derive the largest wind magnitude allowed in both directions if each foot must carry at least $5$ kN in every prescribed case. Verify the limiting direction directly.",
+          "solution": "The no-wind case gives at least $35$ kN. For wind magnitude $w\\ge0$ the largest absolute moment is $10+5w$, since the rightward wind augments the movable load. Require $35-(10+5w)/4\\ge5$, hence $w\\le22$ kN. At $22$ kN rightward the pair is $(5,65)$ kN, summing to $70$ kN and producing $2(65-5)=120$ kN m."
+        }
+      ]
+    }
   ]
 }

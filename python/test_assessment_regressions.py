@@ -124,3 +124,95 @@ class AssessmentRegressions(unittest.TestCase):
         self.assertNotEqual(current + critical * charge, 0)
         self.assertGreater(fast, critical)
         self.assertRegex(solution, r"cancel.*slow mode")
+
+    def test_literal_is_atomic_even_when_a_proposition_is_compound(self):
+        item = practice("cs-program-logic", "cnf")
+        self.assertIn("A literal is a propositional variable or its negation.", item["tutorial"]["primer"])
+        self.assertIn("cannot serve as one literal", item["lesson"])
+        # A conjunction is a proposition but treating it as one literal would give just one clause.
+        self.assertIn(r"(A\land B\land C)\lor(D\land E)", item["task"])
+        pairs = {(a, b) for a in "ABC" for b in "DE"}
+        self.assertEqual(item["answers"], [str(len(pairs))])
+        for bits in range(32):
+            values = dict(zip("ABCDE", [bool(bits & (1 << i)) for i in range(5)]))
+            formula = all(values[x] for x in "ABC") or all(values[x] for x in "DE")
+            self.assertEqual(formula, all(values[x] or values[y] for x, y in pairs))
+
+    def test_speed_comparison_names_its_thermal_model(self):
+        item = practice("chem-gases", "kinetic")
+        # A directed beam at this temperature can also have a mean drift velocity.
+        self.assertIn("at rest in thermal equilibrium", item["task"])
+        self.assertIn("ideal gas", item["task"].lower())
+        ratio_squared = Fraction(200 * 18, 400 * 4)
+        self.assertEqual(ratio_squared, Fraction(item["answers"][0]) ** 2)
+        self.assertNotEqual(ratio_squared + 1, Fraction(item["answers"][0]) ** 2)
+
+    def test_leg_diameter_multiplier_has_an_explicit_reference(self):
+        case = next(c for c in bank("programs/bio.json") if c["id"] == "bio-comparative-form")
+        self.assertIn("relative to the smaller model’s leg diameter", case["task"].lower())
+        # Measured from the current larger leg the answer would instead be sqrt(3).
+        self.assertIn(f"{27 ** 0.5:.2f}", case["solution"])
+        self.assertNotIn(f"{(27 / 9) ** 0.5:.2f}", case["solution"])
+
+    def test_six_arm_reflections_need_radial_alignment(self):
+        item = practice("bio-comparative-form", "body-axes")
+        # Six positions measured in 10-degree ticks. A reflection through ray a/2
+        # exchanges +tilt and -tilt relative to each local radius.
+        def reflections(tilt):
+            arms = {(p, (p + tilt) % 36) for p in range(0, 36, 6)}
+            return sum({((a - p) % 36, (a - d) % 36) for p, d in arms} == arms
+                       for a in range(36))
+        self.assertEqual(reflections(2), 0)
+        self.assertIn("radially", item["task"])
+        self.assertIn("symmetric about its radius", item["task"])
+        self.assertIn(str(reflections(0)), item["answers"])
+
+    def test_equal_areas_and_lengths_need_a_shape_and_alignment(self):
+        wall = practice("school-grade-3", "area")
+        self.assertRegex(wall["task"], "(?i)rectangular wall")
+        self.assertRegex(wall["task"], "(?i)(square|rectangular) window")
+        # A triangular opening with the same bounding dimensions removes half as much.
+        self.assertEqual(9 * 4 - 2 * 2, int(wall["answers"][0]))
+        self.assertNotEqual(9 * 4 - 2 * 2 // 2, int(wall["answers"][0]))
+        garden = self.review["school-grade-3:area"]
+        self.assertIn("rectangular garden", garden["task"])
+        self.assertEqual(8 * 5 - 3 * 2, int(garden["answers"][0]))
+        strip = self.review["school-grade-3:equivalent"]
+        self.assertIn("left half", strip["task"])
+        self.assertIn("from left to right", strip["task"])
+        # If the upper half were painted, every vertical piece would contain blue.
+        self.assertEqual(10 // 2, int(strip["answers"][0]))
+
+    def test_price_ceiling_fixes_the_starting_allowance(self):
+        basket = self.review["econ-accounts:baskets"]
+        self.assertIn("exactly covers", basket["task"])
+        def maximum(allowance):
+            return (allowance * Fraction(11, 10) - 5 * 7) / 2
+        self.assertEqual(maximum(5 * 8 + 2 * 10), Fraction(basket["answers"][0]))
+        self.assertEqual(maximum(70), 21)
+
+    def test_equal_load_bar_ratio_needs_linearity(self):
+        item = practice("materials-elasticity", "modulus")
+        self.assertIn("uniform bars", item["task"])
+        self.assertIn("linearly elastic", item["task"])
+        self.assertIn("axial", item["task"])
+        def extension(exponent):
+            return 50 * Fraction(90, 60) * Fraction(12, 30) ** exponent
+        # A reversible material could have strain proportional to stress squared.
+        self.assertEqual(extension(2), 12)
+        self.assertEqual(str(extension(1)), item["answers"][0])
+
+    def test_compliance_measurements_span_both_deforming_parts(self):
+        item = self.review["materials-elasticity:compliance"]
+        self.assertIn("whole specimen", item["task"])
+        self.assertIn("Only the frame and specimen deform", item["task"])
+        extra = 1200 * (Fraction(1, 24000) - Fraction(1, 60000)) * 1000
+        self.assertEqual(str(extra), item["answers"][0])
+        # Five micrometres of separate grip movement would change the frame answer.
+        self.assertEqual(extra - 5, 25)
+
+    def test_indentation_comparison_defines_the_measured_area(self):
+        item = self.review["materials-elasticity:hardness"]
+        self.assertIn("force divided by projected contact area", item["task"])
+        increase = (Fraction(15, 8) / Fraction(9, 6) - 1) * 100
+        self.assertEqual(str(increase), item["answers"][0])

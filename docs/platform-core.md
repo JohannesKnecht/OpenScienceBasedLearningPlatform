@@ -2,16 +2,16 @@
 
 The [public website](../frontend/src/public/options.ts) and external apps use the same workspace API. OSBLP provides the study session, graph, review scheduling and content compiler. Your application supplies course data, branding and storage. It can add authentication and database synchronization.
 
-## Install version 0.4.4
+## Install version 0.4.5
 
-The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.4.4** with the Python compiler **0.4.4**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
+The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.4.5** with the Python compiler **0.4.5**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.4/osblp_core-0.4.4-py3-none-any.whl"
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.4/osblp-workspace-0.4.4.tgz"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.5/osblp_core-0.4.5-py3-none-any.whl"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.5/osblp-workspace-0.4.5.tgz"
 ```
 
-Version 0.4.4 adds guided examples and new review problems in mathematics, computer science, physics and electrical engineering. Lessons in two courses can depend on one another’s earlier material. The combined lesson graph must be acyclic. The compiler emits lessons in prerequisite order while the course reader retains the authored section order. The optional `grades` mapping on `field-school` assigns each shared course an integer from 0 (kindergarten) through 12. When extending a program that already declares `semesters`, assign a term to each new course in its `courseIds` array. The compiler checks the complete plan. Older manifests without this field remain valid.
+Version 0.4.5 adds independent practice, worked explanations and transfer tasks across thirteen courses, including six new lessons on measuring material properties. The compiler can reuse local language parsing while reevaluating lesson order and prerequisite evidence.
 
 ## Mount an independent course
 

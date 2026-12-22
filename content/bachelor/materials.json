@@ -900,6 +900,96 @@
     "outcome": "Distinguish stiffness, permanent deformation and energy absorption in mechanical tests.",
     "units": [
       {
+        "id": "stress",
+        "title": "How much load crosses a cut?",
+        "source": "https://en.wikipedia.org/wiki/Stress_(mechanics)",
+        "lesson": "Imagine cutting a loaded strip across its length and holding one half still. The missing half must have pulled on the cut with the same force $F$ as the end of the strip. Engineering stress $\\sigma=F/A_0$ spreads this force over the original cross-sectional area $A_0$. It is a mean value. A narrow part carries the same force through less area, so its stress rises. Near a hole the local stress can be larger still.",
+        "cards": [
+          [
+            "Which force crosses a strip in static tension when each end is pulled with $F$?",
+            "The magnitude is $F$ across each transverse cut."
+          ],
+          [
+            "What stress in MPa does one newton per square millimetre represent?",
+            "One megapascal."
+          ],
+          [
+            "Why can a mean tensile stress miss a dangerous local load near a hole?",
+            "The force can be distributed unevenly over the remaining material."
+          ]
+        ],
+        "task": "A flat strip starts $15$ mm wide and $2$ mm thick. A slot removes $5$ mm of width at one cross section. Under a pull of $900$ N, by how many MPa does the mean stress on the remaining section exceed the mean on the uncut section? Ignore local variations.",
+        "answers": [
+          "15"
+        ],
+        "solution": "The full area is $15(2)=30$ mm². The slot leaves $10(2)=20$ mm². The mean stresses are $900/30=30$ MPa and $900/20=45$ MPa. Their difference is $15$ MPa.",
+        "tutorial": {
+          "primer": "A specimen is the piece of material being tested. A flat test specimen is often called a coupon. Tension means a pull that stretches a specimen. A cross section is the shape you see on cutting straight across it. The pull acts along the long axis, called the axial direction. A transverse cut goes across it. A flat strip of width $w$ and thickness $t$ has area $wt$ at that cut. Load means the applied force, measured in newtons (N). One pascal (Pa) is one newton per square metre. A megapascal (MPa) is a million pascals. Since a square millimetre is one millionth of a square metre, $1$ N/mm² equals $1$ MPa.",
+          "insight": "In a strip pulled steadily at both ends, either half needs just one end force to balance the force across a cut. Adding the two end forces would count the same transmitted load twice.",
+          "prompt": "Two strips are joined end to end. Each outer end is pulled with $600$ N and the strips are at rest. The first strip has area $12$ mm² and the second $30$ mm². Which carries the larger mean stress?",
+          "steps": [
+            [
+              "Trace $600$ N through both strips.",
+              "At the join, equal and opposite pulls keep the join at rest."
+            ],
+            [
+              "The first strip carries $600/12=50$ MPa.",
+              "Only twelve square millimetres share the transmitted force."
+            ],
+            [
+              "The second carries $600/30=20$ MPa.",
+              "The larger area reduces the force per unit area. The first strip has the larger stress."
+            ]
+          ],
+          "check": "Multiply each stress by its own area. Both products must recover the same $600$ N."
+        }
+      },
+      {
+        "id": "modulus",
+        "title": "Separate the material from the shape",
+        "source": "https://en.wikipedia.org/wiki/Young%27s_modulus",
+        "lesson": "Tensile strain is the fractional increase in gauge length, $\\epsilon=\\Delta L/L_0$. It has no units because both lengths use the same unit. In linear elasticity, doubling the stress doubles the strain and the change is reversible. Young’s modulus $E$ is the slope of stress against strain in that range. With zero initial stress, $E=\\sigma/\\epsilon$. Substitute the two definitions to obtain $F/\\Delta L=EA_0/L_0$. This last ratio is the stiffness of the whole specimen. Length and area affect it even when the material stays the same.",
+        "cards": [
+          [
+            "What units remain after dividing a gauge extension by its initial length?",
+            "None, provided both lengths use the same unit."
+          ],
+          [
+            "Which slope gives Young’s modulus during linear elastic tension?",
+            "Change in tensile stress divided by change in tensile strain."
+          ],
+          [
+            "What happens to axial stiffness if a uniform bar doubles in length at fixed area and modulus?",
+            "The stiffness halves."
+          ]
+        ],
+        "task": "Two straight uniform bars of the same linearly elastic material carry the same axial load. Bar A has length $60$ mm and area $12$ mm². Bar B has length $90$ mm and area $30$ mm². A extends by $50$ micrometres. Enter the extension of B in micrometres.",
+        "answers": [
+          "30"
+        ],
+        "solution": "At fixed force and modulus the extension scales as $L_0/A_0$. The ratio B to A is $(90/30)/(60/12)=3/5$. Multiplying by $50$ gives $30$ micrometres.",
+        "tutorial": {
+          "primer": "Mark two points on a uniform strip before pulling. Their initial separation is the gauge length $L_0$. The extension $\\Delta L$ is the new separation minus the original one. One micrometre is $0.001$ mm. One gigapascal (GPa) equals $1000$ MPa. An elastic change disappears when you remove the load. A slope on a straight graph is a change in vertical value divided by the corresponding change in horizontal value.",
+          "insight": "A longer sample includes more short pieces that each stretch a little. Dividing by the original length removes this dependence when the stretch is uniform.",
+          "prompt": "A strip with area $10$ mm² carries $800$ N. Marks originally $25$ mm apart move apart by another $0.010$ mm. What modulus fits a linear elastic response from zero?",
+          "steps": [
+            [
+              "Divide the load by area to get $80$ MPa.",
+              "The raw force alone depends on the strip width and thickness."
+            ],
+            [
+              "The strain is $0.010/25=0.0004$.",
+              "The marks isolate the length actually measured. Both distances are in millimetres."
+            ],
+            [
+              "Divide to obtain $80/0.0004=200000$ MPa, or $200$ GPa.",
+              "The stress per unit strain is the slope through the origin."
+            ]
+          ],
+          "check": "At twice the load, a continued linear response would produce an extension of $0.020$ mm. The modulus calculated from that point would be unchanged."
+        }
+      },
+      {
         "id": "lateral",
         "title": "Axial and lateral strain",
         "source": "https://en.wikipedia.org/wiki/Poisson%27s_ratio",
@@ -918,13 +1008,33 @@
         "answers": [
           "9"
         ],
-        "solution": "Transverse strain is $-0.30(0.0015)=-0.00045$. The diameter change is $-0.009$ mm, a reduction of $9$ micrometres."
+        "solution": "Transverse strain is $-0.30(0.0015)=-0.00045$. The diameter change is $-0.009$ mm, a reduction of $9$ micrometres.",
+        "tutorial": {
+          "primer": "The axis runs along the pull. Axial strain measures change along that axis. Lateral or transverse strain measures fractional change across it, for instance in the width. A uniaxial test applies load along just one axis and leaves the sides free. In a round rod the diameter is the full width through the centre. Write a decrease as a negative change and an increase as positive.",
+          "insight": "Each strain needs its own starting dimension. A change in width divided by the original length would vary if you simply marked a different pair of points along the specimen.",
+          "prompt": "A strip has an original length of $40$ mm and width of $5$ mm. Under a small uniaxial pull, the length increases by $0.080$ mm and the width increases by $0.003$ mm. What sign and value does the ratio take?",
+          "steps": [
+            [
+              "Compute $\\epsilon_a=0.080/40=0.002$.",
+              "The extension is along the load."
+            ],
+            [
+              "Compute $\\epsilon_t=0.003/5=0.0006$.",
+              "The strip widens, so the transverse strain is positive."
+            ],
+            [
+              "The ratio is $-0.0006/0.002=-0.30$.",
+              "The minus sign in the definition keeps track of whether the two changes have opposite signs."
+            ]
+          ],
+          "check": "Substitute back into $\\epsilon_t=-\\nu\\epsilon_a$. It predicts widening by $0.0006$ of the width, exactly the observation."
+        }
       },
       {
         "id": "shear",
         "title": "Modulus under shape change",
         "source": "https://en.wikipedia.org/wiki/Shear_modulus",
-        "lesson": "Tangential force $F$ applied over area $A$ gives average shear stress $\\tau=F/A$. A layer of height $h$ whose top shifts by $u$ relative to its base undergoes engineering shear strain $\\gamma\\approx u/h$ at small angles. The elastic shear modulus is $G=\\tau/\\gamma$. A stress of $12$ MPa at $\\gamma=0.0004$ gives $G=30$ GPa. Unlike a uniform pressure test, this test probes resistance to shape change.",
+        "lesson": "Tangential force $F$ applied over area $A$ gives average shear stress $\\tau=F/A$. A layer of height $h$ whose top shifts by $u$ relative to its base undergoes engineering shear strain $\\gamma\\approx u/h$ at small angles. The elastic shear modulus is $G=\\tau/\\gamma$. A stress of $12$ MPa at $\\gamma=0.0004$ gives $G=30$ GPa. This test probes resistance to changes in shape as one face slides across the other.",
         "cards": [
           [
             "What displacement ratio estimates small engineering shear strain in a uniformly sheared layer?",
@@ -939,13 +1049,78 @@
         "answers": [
           "8"
         ],
-        "solution": "Shear stress is $600/300=2$ MPa and strain is $2/2000=0.001$. Multiplying by $8$ mm gives $0.008$ mm or $8$ micrometres."
+        "solution": "Shear stress is $600/300=2$ MPa and strain is $2/2000=0.001$. Multiplying by $8$ mm gives $0.008$ mm or $8$ micrometres.",
+        "tutorial": {
+          "primer": "Shear slides parallel faces sideways relative to one another. A tangential force acts along a face. Think of shifting the top card of a deck while holding the bottom one still. The sideways shift is a displacement, a change in position. The lateral shift alone does not determine the change in shape. The distance separating the faces matters too. A homogeneous material has the same properties in every part. An isotropic material has the same properties in all directions.",
+          "insight": "For a homogeneous isotropic material in linear elasticity, tension and shear are linked by $E=2G(1+\\nu)$. Independent tests can therefore check a proposed model. Large mismatches can indicate an error in the measurement or a direction-dependent material.",
+          "prompt": "A material has $E=72$ GPa and $\\nu=0.20$. A $6$ mm thick layer shifts sideways by $3$ micrometres under $15$ MPa shear stress. Do these values agree with the isotropic model?",
+          "steps": [
+            [
+              "From tension, predict $G=72/[2(1.20)]=30$ GPa.",
+              "An isotropic model leaves no extra freedom to choose a different shear modulus."
+            ],
+            [
+              "Convert $3$ micrometres to $0.003$ mm. Then $\\gamma=0.003/6=0.0005$.",
+              "The top and bottom must be separated by the actual thickness, measured in matching units."
+            ],
+            [
+              "From shear, $G=15/0.0005=30000$ MPa, or $30$ GPa.",
+              "The measured ratio matches the prediction. This single comparison supports the model in the tested directions."
+            ]
+          ],
+          "check": "If the measured shift had been twice as large at the same stress, the inferred shear modulus would have been only half as large."
+        }
+      },
+      {
+        "id": "compliance",
+        "title": "Account for movement outside the gauge",
+        "source": "https://en.wikipedia.org/wiki/Compliance_(mechanics)",
+        "lesson": "Compliance $C$ measures displacement per unit force. For a linear specimen $C_s=L_0/(EA_0)$. A machine frame with compliance $C_f$ moves too. Under a common load the measured travel is $F(C_s+C_f)$, because both displacements happen one after the other. Frame compliance makes an apparent modulus based on travel too small. Two specimens that differ only in length allow you to remove a constant frame contribution by subtraction.",
+        "cards": [
+          [
+            "Which mechanical quantity is displacement divided by force in the linear range?",
+            "Compliance."
+          ],
+          [
+            "How do the compliances of two elastic parts carrying the same force in series combine?",
+            "Add them."
+          ],
+          [
+            "How does extra positive frame travel bias a modulus inferred from total travel?",
+            "The inferred modulus is too small."
+          ]
+        ],
+        "task": "Two specimens share the same area, material, load and grip conditions. The $30$ mm specimen gives $0.070$ mm travel. The $90$ mm specimen gives $0.130$ mm. Assume linear elasticity and identical extra motion in both tests. Enter the extra motion in micrometres.",
+        "answers": [
+          "40"
+        ],
+        "solution": "The extra $60$ mm of length accounts for $0.060$ mm of travel. The first $30$ mm therefore stretches $0.030$ mm. The remaining $0.070-0.030=0.040$ mm is extra, or $40$ micrometres.",
+        "tutorial": {
+          "primer": "The grips hold the specimen. The frame carries the grips and transmits the load. Machine travel measures the total displacement, or change in position, between the moving and fixed ends. Parts arranged in series carry the same force in a steady test, one part after another. The grips and frame together are the test fixtures.",
+          "insight": "Calculate the displacement added by the frame at the actual load. Subtracting a correction measured at another load without rescaling it can leave an error even in a perfectly repeatable machine.",
+          "prompt": "The frame moves $0.020$ mm per $1000$ N. A specimen under $1500$ N gives total travel $0.080$ mm. How much does a modulus based on uncorrected travel differ from the true modulus? Give the ratio of apparent to true modulus.",
+          "steps": [
+            [
+              "The frame moves $1.5(0.020)=0.030$ mm.",
+              "Linear frame compliance makes the motion proportional to load."
+            ],
+            [
+              "The specimen itself extends by $0.080-0.030=0.050$ mm.",
+              "The recorded travel includes the frame and the specimen."
+            ],
+            [
+              "The modulus ratio is $0.050/0.080=0.625$.",
+              "Stress and original length are identical in both calculations. Only the extension in the denominator changes."
+            ]
+          ],
+          "check": "An exaggerated extension gives an exaggerated strain. At fixed stress, the inferred modulus must fall below the true value, as $0.625$ does."
+        }
       },
       {
         "id": "unloading",
         "title": "Separating permanent and recoverable strain",
         "source": "https://en.wikipedia.org/wiki/Plasticity_(physics)",
-        "lesson": "After plastic deformation, unloading may still follow an approximately elastic straight line. With unloading modulus $E$, a specimen at tensile stress $\\sigma$ recovers strain $\\sigma/E$ when stress returns to zero. At total strain $0.012$ and stress $250$ MPa with $E=100000$ MPa, the recovered part is $0.0025$ and permanent strain is $0.0095$. An offset proof stress identifies the stress associated with a specified permanent strain under this idealization.",
+        "lesson": "After plastic deformation, unloading may still follow an approximately elastic straight line. With unloading modulus $E$, a specimen at tensile stress $\\sigma$ recovers strain $\\sigma/E$ when stress returns to zero. At total strain $0.012$ and stress $250$ MPa with $E=100000$ MPa, the recovered part is $0.0025$ and permanent strain is $0.0095$.",
         "cards": [
           [
             "Which strain remains after complete elastic unloading from a plastically deformed state?",
@@ -960,7 +1135,72 @@
         "answers": [
           "0.003"
         ],
-        "solution": "Recovered strain is $360/180000=0.002$. Subtracting from $0.005$ leaves $0.003$, equivalent to $0.3\\%$ extension."
+        "solution": "Recovered strain is $360/180000=0.002$. Subtracting from $0.005$ leaves $0.003$, equivalent to $0.3\\%$ extension.",
+        "tutorial": {
+          "primer": "Deformation is a change of size or shape. Plastic deformation leaves a change after the load returns to zero. That lasting change is called permanent set. Unloading means reducing the applied force. On a plot with strain horizontal and stress vertical, a straight unloading path returns to the horizontal axis at the permanent strain. This point where stress reaches zero is the strain-axis intercept. The strain left there is also called residual strain.",
+          "insight": "Do not assume that the ratio of the highest stress to the highest strain is the unloading slope. A straight line need not pass through the origin. Read its slope from two points on the same straight segment.",
+          "prompt": "As a strip unloads, the graph passes through strain $0.010$ at $300$ MPa and strain $0.009$ at $200$ MPa. If the path stays straight, how much strain remains at zero stress?",
+          "steps": [
+            [
+              "The drop of $100$ MPa recovers $0.001$ strain.",
+              "The difference of the two measurements gives one step along the same line."
+            ],
+            [
+              "Two more such steps remove the remaining $200$ MPa.",
+              "Equal stress drops have equal strain changes on a straight unloading segment."
+            ],
+            [
+              "The intercept is $0.009-2(0.001)=0.007$.",
+              "The intercept here is where the line meets zero stress. That strain is permanent in this model."
+            ]
+          ],
+          "check": "Start again at $0.007$. Restoring $300$ MPa along the measured slope adds $0.003$, returning exactly to $0.010$."
+        }
+      },
+      {
+        "id": "proof",
+        "title": "Choose an offset when yielding is gradual",
+        "source": "https://en.wikipedia.org/wiki/Yield_(engineering)",
+        "lesson": "For offset strain $e_0$, the line $\\sigma=E(\\epsilon-e_0)$ contains every point that would unload to $e_0$ with slope $E$. Slide along the measured loading curve until it meets this line. Their intersection defines the proof stress at that offset. A $0.2\\%$ offset means $e_0=0.002$, not that total strain equals $0.002$. A test with a different offset can give a different result.",
+        "cards": [
+          [
+            "Where does the proof line for offset $e_0$ meet the strain axis?",
+            "At strain $e_0$."
+          ],
+          [
+            "Which slope defines the conventional offset line for tensile proof stress?",
+            "The initial elastic modulus."
+          ],
+          [
+            "What decimal strain corresponds to a $0.2\\%$ offset?",
+            "$0.002$."
+          ]
+        ],
+        "task": "After a first elastic segment of slope $100000$ MPa, a loading curve follows $\\sigma=180+10000\\epsilon$ MPa from strain $0.002$ to $0.010$. Find the proof stress for an offset of $0.0018$. Enter MPa.",
+        "answers": [
+          "220"
+        ],
+        "solution": "Equate $180+10000\\epsilon=100000(\\epsilon-0.0018)$. Then $90000\\epsilon=360$, so $\\epsilon=0.004$, inside the segment. Substitution gives $220$ MPa. Its recovered strain is $0.0022$, leaving the specified offset.",
+        "tutorial": {
+          "primer": "Yielding is the onset of permanent deformation. It may be gradual, making a single first departure from a straight elastic line hard to measure. An offset is a chosen horizontal shift in strain. A line shifted to the right by this amount keeps its original slope. Here we use the initial elastic slope for unloading.",
+          "insight": "One can locate the crossing without drawing any lines. Compute $\\epsilon-\\sigma/E$ at each observation. The target lies between two adjacent observations if this residual crosses the chosen offset there and varies continuously.",
+          "prompt": "Two successive points on a straight loading segment are $(0.003,200)$ and $(0.006,300)$, with strain first and stress in MPa. If $E=100$ GPa, where does the $0.2\\%$ proof line cross this segment?",
+          "steps": [
+            [
+              "The first point would leave $0.003-200/100000=0.001$.",
+              "The elastic recovery is only the stress divided by the unloading modulus."
+            ],
+            [
+              "The second would leave $0.006-300/100000=0.003$.",
+              "This places the target $0.002$ between the two calculated values."
+            ],
+            [
+              "Halfway along the segment, the stress is $250$ MPa and strain is $0.0045$.",
+              "The residual is linear along the given segment, so its midpoint occurs at the midpoint of both readings."
+            ]
+          ],
+          "check": "Subtract $250/100000$ from $0.0045$. The result is $0.002$, the chosen permanent fraction."
+        }
       },
       {
         "id": "energy",
@@ -981,7 +1221,121 @@
         "answers": [
           "6.2"
         ],
-        "solution": "The elastic triangle contributes $200(0.002)/2=0.2$ MJ/m³. The plateau adds $200(0.032-0.002)=6$ MJ/m³, giving $6.2$ MJ/m³."
+        "solution": "The elastic triangle contributes $200(0.002)/2=0.2$ MJ/m³. The plateau adds $200(0.032-0.002)=6$ MJ/m³, giving $6.2$ MJ/m³.",
+        "tutorial": {
+          "primer": "As a force moves one end of a specimen, it does work. A constant force gives work equal to force times displacement along that force. Divide by original volume, area times length, to obtain stress times strain change. For changing stress add contributions over successive portions of the strain axis. The units are joules per cubic metre. One megapascal times unit strain equals one megajoule per cubic metre (MJ/m³). Fracture is separation by breaking.",
+          "insight": "A plateau is a level stretch of the curve. Its work is a rectangle. A straight rising stretch contributes its width in strain times the average of its two endpoint stresses. Subtract the area below the unloading line to find the work that is not returned.",
+          "prompt": "Stress climbs linearly from zero to $150$ MPa at strain $0.003$. It then rises along a straight segment to $210$ MPa at strain $0.013$. Unload to zero along a line of slope $50000$ MPa. How much work per original volume is not recovered?",
+          "steps": [
+            [
+              "The first segment contributes $150(0.003)/2=0.225$ MJ/m³.",
+              "Stress starts at zero, making the area triangular."
+            ],
+            [
+              "The second adds $180(0.010)=1.8$ MJ/m³.",
+              "The endpoint mean is $(150+210)/2=180$ MPa. Only the extra strain counts here."
+            ],
+            [
+              "The recovered strain is $210/50000=0.0042$. Its triangle returns $210(0.0042)/2=0.441$ MJ/m³.",
+              "The unloading path starts above a positive permanent strain. Its triangle uses just the recovered width."
+            ],
+            [
+              "The unrecovered work is $2.025-0.441=1.584$ MJ/m³.",
+              "The input work splits into a returned part and a remainder."
+            ]
+          ],
+          "check": "The recovered area is smaller than the supplied area and the remaining strain is positive. Both checks are consistent with the idealized plastic loading."
+        }
+      },
+      {
+        "id": "hardness",
+        "title": "What does an indentation measure?",
+        "source": "https://en.wikipedia.org/wiki/Indentation_hardness",
+        "lesson": "For a specified probe shape and test procedure, indentation hardness $H$ here means force divided by the projected contact area under load, $H=F/A_c$. The smaller the area at a given force, the larger the pressure needed to make the impression. A material that resists a local indentation can still fracture after little tensile extension. The contact is local and compressed. A tensile curve describes a specimen being stretched.",
+        "cards": [
+          [
+            "Which area divides force in the projected-contact definition of indentation hardness?",
+            "The projected contact area under load."
+          ],
+          [
+            "What happens to projected-contact hardness if area doubles at the same force?",
+            "It halves."
+          ],
+          [
+            "Why can two specimens with equal indentation hardness have different tensile toughness?",
+            "Hardness does not determine the tensile work to fracture."
+          ]
+        ],
+        "task": "Under $12$ N a square projected contact has side $0.080$ mm. A second surface needs $27$ N to give the same hardness. Enter the side of its square contact in micrometres.",
+        "answers": [
+          "120"
+        ],
+        "solution": "At equal hardness, area scales as force. The area ratio is $27/12=2.25$. Side lengths scale by the positive square root, $1.5$. The new side is $1.5(0.080)=0.120$ mm, or $120$ micrometres.",
+        "tutorial": {
+          "primer": "An indentation is a small hollow pressed into a surface. An indenter is the hard probe making that hollow. The projected contact area is its footprint as seen straight down along the loading direction. A square footprint of side $a$ covers $a^2$. Compression is loading that pushes material together. Pressure measures compressive force per area.",
+          "insight": "The footprint may shrink when the force is removed. Different procedures use different definitions of area, so record which area is measured before comparing hardness values.",
+          "prompt": "At a force of $18$ N the contact area under load is $0.009$ mm². The permanent mark covers $0.006$ mm² after unloading. How large an error would come from using the permanent mark in the under-load formula?",
+          "steps": [
+            [
+              "The stated measurement gives $18/0.009=2000$ MPa.",
+              "One newton per square millimetre equals one megapascal."
+            ],
+            [
+              "The permanent mark would give $18/0.006=3000$ MPa.",
+              "The same force has been assigned to a smaller area."
+            ],
+            [
+              "The excess is $1000/2000=0.50$, or $50\\%$.",
+              "Use the true under-load value as the starting point for the percentage error."
+            ]
+          ],
+          "check": "A footprint two thirds of the intended size multiplies the calculated pressure by $3/2$. This gives the same error without computing either pressure."
+        }
+      },
+      {
+        "id": "limits",
+        "title": "Make a claim that survives measurement error",
+        "source": "https://en.wikipedia.org/wiki/Interval_arithmetic",
+        "lesson": "For positive force and area with independent bounds, the smallest possible ratio is the lowest force divided by the highest area. The largest uses the opposite extremes. To guarantee a requirement such as $H\\ge H_{\\min}$, compare its threshold with the lower bound. If a single allowable combination fails, the data do not establish the guarantee. Some combinations might be impossible when the errors share a cause.",
+        "cards": [
+          [
+            "Which pair of positive force and area bounds gives the smallest possible mean stress?",
+            "Lowest force and highest area."
+          ],
+          [
+            "When can extreme measured values be combined freely for a worst-case bound?",
+            "When all combinations within their respective bounds are possible."
+          ],
+          [
+            "What does overlap between two possible hardness ranges imply about a strict ranking from those ranges alone?",
+            "A strict ranking is not guaranteed."
+          ]
+        ],
+        "task": "A load can be anywhere from $196$ to $204$ N. A square cross section has side between $1.9$ and $2.0$ mm, independently of load. What minimum mean stress in MPa can you guarantee?",
+        "answers": [
+          "49"
+        ],
+        "solution": "The greatest possible area is $2.0^2=4$ mm². With the smallest force this gives $196/4=49$ MPa. Both extreme readings can occur together.",
+        "tutorial": {
+          "primer": "A bound is a limit that a value cannot cross. An interval contains the values between two bounds. Here the symbol $\\pm$ gives a range including both ends. For example, $8\\pm0.2$ allows every value from $7.8$ to $8.2$. Independent bounds here mean that any permitted value of one reading can occur with any permitted value of the other.",
+          "insight": "A central reading can pass a requirement while its full interval does not. When a measurement leaves a choice unresolved, ask what better precision would settle it.",
+          "prompt": "A probe applies exactly $30$ N. Its contact area is $(0.014\\pm0.002)$ mm². Is a hardness of at least $2000$ MPa guaranteed? How small must the area uncertainty become at this same centre to settle the claim?",
+          "steps": [
+            [
+              "The central value is about $2143$ MPa.",
+              "This is the result at $0.014$ mm², only one of the allowed values."
+            ],
+            [
+              "The largest area gives $30/0.016=1875$ MPa.",
+              "This allowed case falls below the threshold, so the guarantee fails."
+            ],
+            [
+              "Require the upper area to be at most $30/2000=0.015$ mm². The allowed uncertainty is at most $0.001$ mm².",
+              "At the threshold the largest possible area determines the weakest result."
+            ]
+          ],
+          "check": "At exactly $0.015$ mm² the force gives $2000$ MPa. Every smaller allowed area makes the result higher."
+        }
       }
     ]
   },

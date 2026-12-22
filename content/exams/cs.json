@@ -280,5 +280,61 @@
         }
       ]
     }
+  ],
+  "cs-program-logic": [
+    {
+      "title": "A launch that cannot happen",
+      "targets": [
+        "semantics",
+        "cnf",
+        "resolution"
+      ],
+      "task": "A launch $L$ requires both a valid ticket $T$ and a free seat $S$. A valid ticket requires a booking $B$. The desk reports $S$ and $\\neg B$. Write the rules as clauses. Can the report stand by itself with the rules? Can a launch also be true? Justify each verdict. Test whether a booking alone would guarantee a ticket if the desk withdrew its report.",
+      "checks": [
+        "Use $\\neg L\\lor T$, $\\neg L\\lor S$ and $\\neg T\\lor B$. With the report, make only $S$ true. Both requirements with $L$ on the left hold because no launch takes place, and the ticket rule holds because $T$ is false.",
+        "Add $L$. Resolve it with $\\neg L\\lor T$ to obtain $T$, then with $\\neg T\\lor B$ to obtain $B$. The report supplies $\\neg B$, giving the empty clause. A free seat cannot repair this conflict.",
+        "With the report removed, make only $B$ true. That satisfies all three clauses while $B\\to T$ is false. A booking can exist before a ticket is issued."
+      ]
+    },
+    {
+      "title": "One reader per file",
+      "targets": [
+        "predicates",
+        "deduction"
+      ],
+      "task": "For every file $f$ and person $p$, permission $R(f,p)$ implies training $T(p)$, and training implies a badge $B(p)$. Every file has someone with permission. Prove an implication connecting permission to a badge. Write the resulting guarantee about badge holders with permission using quantifiers. Does one badge holder necessarily have permission for every file? Give evidence.",
+      "checks": [
+        "Choose arbitrary $f,p$. Temporarily assume $R(f,p)$. Apply the first rule to obtain $T(p)$ and the second to obtain $B(p)$. Discharge the assumption to conclude $R(f,p)\\to B(p)$. The choices were unrestricted, so this holds for every pair.",
+        "For each file choose someone with permission. The implication gives that same person a badge, proving $\\forall f\\,\\exists p\\,(R(f,p)\\land B(p))$.",
+        "Take two files and two people, both trained and wearing badges. Give each person permission for a different file only. Both rows contain a witness, yet neither person covers both files. This refutes the claim with $\\exists p$ first."
+      ]
+    },
+    {
+      "title": "Budget for a broadcast",
+      "targets": [
+        "fixed-point",
+        "induction",
+        "hoare"
+      ],
+      "task": "A station sends a message to every station reachable from it, including itself. The message is a finite expression made of leaves and binary joins. The sender pays once to build it, one credit per leaf and two per join, then one credit per reached station. An integer balance $x$ first receives four credits. Each command finishes and arithmetic is exact.",
+      "parts": [
+        {
+          "prompt": "Take stations $A,B,C,D,E$, starting at $A$. The only links are $A\\to B$, $A\\to C$, $C\\to B$, $B\\to D$, $D\\to B$ and $E\\to E$. Specify one simultaneous update, trace it and justify why its result is the least closed set containing $A$.",
+          "solution": "Keep the current set and add destinations of links from its members at the start of the round. From $\\{A\\}$ we get $\\{A,B,C\\}$, then $\\{A,B,C,D\\}$, then no change. Any closed set containing $A$ must include $B,C$ by their links and then $D$ by the link from $B$. Our set contains only these required members and is closed."
+        },
+        {
+          "prompt": "Prove a formula for the build charge using only the number $j$ of joins, for every shape of message.",
+          "solution": "Claim $3j+1$. A single leaf costs one with $j=0$. If two children with $a,b$ joins cost $3a+1$ and $3b+1$, their parent costs $(3a+1)+(3b+1)+2$. This equals $3(a+b+1)+1$ with $a+b+1$ joins. The two construction rules exhaust the finite expressions."
+        },
+        {
+          "prompt": "Four stations are reachable and a fifth has only a link to itself. For a message made from three leaves and two joins and a starting balance of seven, test the claim that any fixed point containing the sender gives the right affordability verdict.",
+          "solution": "The full set is unchanged by the update because every destination is already in it. The message costs $3+4=7$ to build. Actual delivery leaves $7+4-7-4=0$, so it is affordable. Counting all five would leave $-1$ and reject the message. Self-support alone supplies no path from the sender."
+        },
+        {
+          "prompt": "For $s$ reached stations and a build charge of $3j+1$, require at least $r$ credits left, where $r$ is a nonnegative integer. Derive the weakest starting condition by reasoning backward. Prove it exact and check the smallest possible broadcast. Allow any integer starting balance.",
+          "solution": "Before delivery the balance must be at least $r+s$. Before building it must be at least $r+s+3j+1$. Undoing the four-credit addition gives $x\\ge r+s+3j-3$. Starting at this bound leaves exactly $r$. Each credit less at the start also removes one at the end. For a single leaf sent only to its sender and $r=0$, the bound is $-2$. Adding four and paying two leaves zero."
+        }
+      ]
+    }
   ]
 }

@@ -8943,13 +8943,33 @@
         "answers": [
           "4"
         ],
-        "solution": "Writing false as zero and true as one, satisfying triples cannot decrease from left to right. The possibilities are $000,001,011,111$."
+        "solution": "Writing false as zero and true as one, satisfying triples cannot decrease from left to right. The possibilities are $000,001,011,111$.",
+        "tutorial": {
+          "primer": "A propositional variable such as $P$ stands for a statement. Its Boolean value is either true (1) or false (0). Build a formula by joining statements. Negation $\\neg P$ flips the value, $P\\land Q$ needs both true, and $P\\lor Q$ needs at least one true. Read the material implication $P\\to Q$ as a rule applying whenever $P$ is true. When $P$ is false the rule puts no restriction on $Q$. List one row per possible choice of values and keep rows that pass every rule.",
+          "insight": "To test whether one rule forces another, look for a row that passes the first and breaks the second. One such row settles the question. To prove the second follows, rule out every such row.",
+          "prompt": "A lamp lights ($L$) only if a door opens ($D$). An engineer proposes that an open door guarantees light. Which rows does the proposal exclude beyond the original rule?",
+          "steps": [
+            [
+              "Write $L\\to D$ and order pairs as $(L,D)$.",
+              "The words “only if” tell us what must happen whenever the lamp lights."
+            ],
+            [
+              "Keep $00,01,11$ under the original rule.",
+              "Of the four possibilities only $10$ shows a lit lamp behind a closed door."
+            ],
+            [
+              "Apply $D\\to L$ and remove $01$ alone.",
+              "The proposal requires a lit lamp whenever the door is open."
+            ]
+          ],
+          "check": "Imagine opening the door with the lamp unplugged. This gives exactly the disputed row. Closing the door with the lamp off or opening it with the lamp on satisfies both rules."
+        }
       },
       {
         "id": "cnf",
         "title": "Clauses and normal forms",
         "source": "https://en.wikipedia.org/wiki/Conjunctive_normal_form",
-        "lesson": "A literal is a proposition or its negation. A clause joins literals by OR, and conjunctive normal form joins clauses by AND. Convert $A\\to(B\\land C)$ to $\\neg A\\lor(B\\land C)$ and distribute OR across AND. The result $(\\neg A\\lor B)\\land(\\neg A\\lor C)$ shows that enabling A creates two independent obligations. Direct distribution can multiply clause counts rapidly.",
+        "lesson": "The formula $B\\land C$ is a proposition, but it contains a connective joining two variables. It cannot serve as one literal. Convert $A\\to(B\\land C)$ to $\\neg A\\lor(B\\land C)$ and distribute OR across AND. The result $(\\neg A\\lor B)\\land(\\neg A\\lor C)$ shows that enabling A creates two independent obligations. Direct distribution can multiply clause counts rapidly.",
         "cards": [
           [
             "What is a literal in propositional logic?",
@@ -8964,7 +8984,31 @@
         "answers": [
           "6"
         ],
-        "solution": "Each of the three left literals pairs with each of the two right literals. The six clauses include $A\\lor D$ through $C\\lor E$."
+        "solution": "Each of the three left literals pairs with each of the two right literals. The six clauses include $A\\lor D$ through $C\\lor E$.",
+        "tutorial": {
+          "primer": "A statement with a definite truth value is called a proposition. A literal is a propositional variable or its negation. A clause lists alternatives joined by OR. Each clause forbids the rows in which all its alternatives are false. Conjunctive normal form (CNF) requires all the clauses to hold together. To put an OR of two AND groups into this form, pair each literal on the left with every one on the right. If both groups fail, a false literal from each makes a false pair. If a group succeeds, every pair has a true member.",
+          "insight": "A single variable can form a whole clause. A pair like $X\\lor\\neg X$ accepts every row, so dropping that clause from an AND preserves the rule.",
+          "prompt": "A switch works when both $P,Q$ are true or when $P$ is false and $R$ is true. Write this rule in CNF. Drop clauses true on every row and explain whether any further clause can go.",
+          "steps": [
+            [
+              "Start with $(P\\land Q)\\lor(\\neg P\\land R)$.",
+              "Each working setting requires both of its tests. Either setting suffices."
+            ],
+            [
+              "List $P\\lor\\neg P$, $P\\lor R$, $Q\\lor\\neg P$ and $Q\\lor R$.",
+              "Each of two choices on the left pairs with both alternatives on the right."
+            ],
+            [
+              "Discard $P\\lor\\neg P$. Also discard $Q\\lor R$.",
+              "The first always holds. When $P$ is true the other retained clause $Q\\lor\\neg P$ forces $Q$. When $P$ is false, $P\\lor R$ forces $R$."
+            ],
+            [
+              "Keep $(P\\lor R)\\land(Q\\lor\\neg P)$.",
+              "With $P$ false only the first test constrains the switch. With $P$ true only the second does."
+            ]
+          ],
+          "check": "Try $(P,Q,R)=(0,1,0)$ and $(1,0,1)$. The switch fails both times. Removing the first remaining clause admits the first bad row and removing the second admits the second."
+        }
       },
       {
         "id": "resolution",
@@ -8985,7 +9029,27 @@
         "answers": [
           "3"
         ],
-        "solution": "The first step derives $B$, the second derives $C$, and the third combines $C$ with $\\neg C$ to derive the empty clause."
+        "solution": "The first step derives $B$, the second derives $C$, and the third combines $C$ with $\\neg C$ to derive the empty clause.",
+        "tutorial": {
+          "primer": "Call the clauses you start with premises. A rule is sound if each row satisfying its premises also satisfies the result. A complementary pair consists of $P$ and $\\neg P$. Choose two clauses containing opposite members of one such pair. Cross out the chosen pair only, join the leftovers with OR and write the result as an additional clause. A repeated alternative counts once. If no alternatives remain, there is no way to satisfy the result. Premises are inconsistent if no row makes all of them true. A contradiction arises when the same assumptions force both a statement and its denial, such as $P$ and $\\neg P$.",
+          "insight": "To show a conclusion is forced, add its denial and seek the empty clause. A failed search alone settles nothing. A row passing the premises and the denial would settle the issue against the conclusion.",
+          "prompt": "Given $P\\lor Q$, $\\neg P\\lor R$ and $\\neg Q\\lor R$, must $R$ be true? Give a contradiction using the denial of $R$.",
+          "steps": [
+            [
+              "Add $\\neg R$. Resolve it with $\\neg P\\lor R$ to get $\\neg P$.",
+              "If the $R$ alternative fails, only $\\neg P$ can meet this requirement."
+            ],
+            [
+              "Resolve $\\neg P$ with $P\\lor Q$ to obtain $Q$.",
+              "One of $P,Q$ must hold and $P$ is excluded."
+            ],
+            [
+              "Resolve $Q$ with $\\neg Q\\lor R$ to get $R$, then combine $R$ with $\\neg R$.",
+              "The last step produces the empty clause. The three original premises cannot all hold with $R$ false."
+            ]
+          ],
+          "check": "Try either value of $P$ directly. True forces $R$ by the second clause. False forces $Q$ and hence $R$ by the third. The all-true row also confirms the original requirements can hold."
+        }
       },
       {
         "id": "predicates",
@@ -9006,7 +9070,27 @@
         "answers": [
           "2"
         ],
-        "solution": "Every entry must be false in a witnessing row. Only the second and fourth rows consist entirely of zeros."
+        "solution": "Every entry must be false in a witnessing row. Only the second and fourth rows consist entirely of zeros.",
+        "tutorial": {
+          "primer": "Write $R(x,y)$ for a yes-or-no test on an ordered pair of inputs, also called arguments. A relation records which pairs pass. Draw a row for each allowed $x$ and a column for each allowed $y$, putting 1 for a pass and 0 for a failure. The symbol $\\forall$ means “for every” and $\\exists$ means “for at least one”. Read from the outside inward. In $\\forall x\\,\\exists y$, the choice of column may change with the row.",
+          "insight": "To deny a claim about every row, exhibit one failing row. To deny the existence of a successful column, explain why each column fails. Moving a negation through two quantifiers requires making both changes.",
+          "prompt": "Three shifts have possible drivers A, B and C. With this column order their rows are $110,011,101$. Can one driver cover every shift? State the denial of that claim and give evidence.",
+          "steps": [
+            [
+              "Write the claim as $\\exists d\\,\\forall s\\,R(s,d)$, where $R$ means driver $d$ can cover shift $s$.",
+              "Choosing $d$ first fixes one driver for all shifts."
+            ],
+            [
+              "Write its denial as $\\forall d\\,\\exists s\\,\\neg R(s,d)$.",
+              "For each driver one unavailable shift defeats the claim. Different drivers may miss different shifts."
+            ],
+            [
+              "Use shift 2 for A, shift 3 for B and shift 1 for C.",
+              "Each listed entry is zero. This supplies every failure that the denial requires."
+            ]
+          ],
+          "check": "The sets of drivers for the first two shifts share only B. The last shift excludes B, so the intersection of all three sets is empty even though each shift has two choices."
+        }
       },
       {
         "id": "deduction",
@@ -9027,7 +9111,27 @@
         "answers": [
           "5"
         ],
-        "solution": "Four applications derive $B,C,D,E$ in turn. One implication introduction discharges $A$, giving five applications altogether."
+        "solution": "Four applications derive $B,C,D,E$ in turn. One implication introduction discharges $A$, giving five applications altogether.",
+        "tutorial": {
+          "primer": "In a deduction, write what is given and track which later lines depend on extra assumptions. For $P\\to Q$, call $P$ the antecedent and $Q$ the consequent. If the implication and $P$ have both been established, the row with $Q$ false is excluded. If instead the goal is the implication itself, open a temporary argument with $P$ assumed. Once $Q$ follows, close the argument and keep $P\\to Q$. Closing removes the right to use that temporary $P$ on its own.",
+          "insight": "Closing an argument is called discharging its assumption. Implication introduction lets you infer an implication once you have proved its consequent under its antecedent. For nested arguments close the most recently opened one first. A claim is a logical consequence of the premises if every row that satisfies them also satisfies the claim.",
+          "prompt": "Given $A\\to(B\\to C)$ and $C\\to D$, prove $B\\to(A\\to D)$. Track which assumptions are still open.",
+          "steps": [
+            [
+              "Assume $B$ and then assume $A$ inside that argument.",
+              "The outer goal asks what follows if $B$ holds. The inner goal asks what follows under the additional condition $A$."
+            ],
+            [
+              "Derive $B\\to C$ from $A$, then $C$ from $B$, then $D$ from $C$.",
+              "Each use of modus ponens has a matching implication available while both assumptions remain open."
+            ],
+            [
+              "Close the $A$ argument to obtain $A\\to D$. Then close the $B$ argument to obtain $B\\to(A\\to D)$.",
+              "The intermediate line may still use $B$. The final line relies only on the two original premises."
+            ]
+          ],
+          "check": "A false conclusion would require $B$ and $A$ true with $D$ false. Then $C$ must be false by the second premise, which breaks the first. No such row survives."
+        }
       },
       {
         "id": "induction",
@@ -9048,7 +9152,27 @@
         "answers": [
           "19"
         ],
-        "solution": "Let $i$ be the internal count. The total is $i+(i+1)=37$, so $i=18$ and the leaf count is nineteen."
+        "solution": "Let $i$ be the internal count. The total is $i+(i+1)=37$, so $i=18$ and the leaf count is nineteen.",
+        "tutorial": {
+          "primer": "An expression tree shows how a calculation is built. Each position is a node. A single input is a leaf. A binary operator such as addition joins two expressions underneath a new internal node. Each attached expression is a subtree and its top node is a child of the new node. Each of the two expressions joined in one step is an immediate subexpression of the result. A constructor is one allowed way to build an expression. The list of construction rules is its grammar. To prove a claim for every finite tree, prove it for a leaf and prove each joining rule preserves it when it holds for the children.",
+          "insight": "Use a separate induction hypothesis for each child. Their sizes can differ. The argument works because repeatedly passing to a child of a finite tree eventually reaches a leaf.",
+          "prompt": "A printer writes each leaf as one letter. It writes each binary join as a left parenthesis, the first expression, one sign, the second expression and a right parenthesis. Prove a length formula in terms of the number $j$ of joins, counting no spaces.",
+          "steps": [
+            [
+              "Try $4j+1$ characters. A single letter has length one.",
+              "The first join turns two letters into five characters, a gain of four over a single letter. The claim needs a proof for every shape."
+            ],
+            [
+              "Suppose the two expressions have $a,b$ joins and lengths $4a+1,4b+1$.",
+              "Both children are smaller expressions built by the same rules."
+            ],
+            [
+              "Add the lengths and three more characters to obtain $4(a+b+1)+1$.",
+              "The sign and two parentheses take three positions. Combining the children adds exactly one join to $a+b$."
+            ]
+          ],
+          "check": "Count independently. With $j$ joins there are $j+1$ letters, $j$ signs and $2j$ parentheses. Their sum is $4j+1$. In particular two joins give nine characters even if both lie along a single branch."
+        }
       },
       {
         "id": "hoare",
@@ -9069,7 +9193,27 @@
         "answers": [
           "5"
         ],
-        "solution": "Work backward from $4(x+3)\\ge30$. The intermediate value must be at least eight, so the input must be at least five. Four would produce only $28$."
+        "solution": "Work backward from $4(x+3)\\ge30$. The intermediate value must be at least eight, so the input must be at least five. Four would produce only $28$.",
+        "tutorial": {
+          "primer": "A program state records current variable values. A command changes that state. Termination means that a command finishes after finitely many steps. A command that repeats forever has no final state. In an assignment $x\\gets E$, evaluate expression $E$ using the old values, then replace $x$ by that result. A precondition describes allowed starting states and a postcondition describes desired ending states. In a condition a free occurrence of $x$ refers to the stored value, outside any quantifier that gives $x$ a local meaning. Replace those occurrences by the expression in parentheses when reasoning backward. We use conditions without quantifiers and integers with no size limit.",
+          "insight": "The weakest precondition accepts every start that works. For these terminating assignments substitution is exact because it describes the actual final values. Divide an inequality by a negative number only if you reverse its direction. An inclusive interval contains its two endpoints and the values between them.",
+          "prompt": "Initially $y=4$ and $x$ is any integer. Execute $y\\gets y+x$ followed by $x\\gets 3y-x$. Which starts ensure $x\\ge21$ at the end?",
+          "steps": [
+            [
+              "Require $3y-x\\ge21$ just before the second command.",
+              "The second command reads the updated $y$ and the still unchanged $x$."
+            ],
+            [
+              "Replace $y$ by $y+x$ to obtain $3(y+x)-x\\ge21$.",
+              "The first command changes only $y$. Parentheses make the factor three apply to its whole new value."
+            ],
+            [
+              "Insert $y=4$ to get $12+2x\\ge21$, hence $x\\ge5$ for integers.",
+              "The exact boundary is $9/2$. Five is the first allowed integer and the final value increases by two per step."
+            ]
+          ],
+          "check": "Run forward from $x=4$ to get $y=8$ and final $x=20$. From $x=5$ get $y=9$ and final $x=22$. The two adjacent starts fall on opposite sides."
+        }
       },
       {
         "id": "fixed-point",
@@ -9090,7 +9234,27 @@
         "answers": [
           "3"
         ],
-        "solution": "The first three rounds add B, C and D respectively. D points back to an existing vertex. E has no reachable predecessor and never enters."
+        "solution": "The first three rounds add B, C and D respectively. D points back to an existing vertex. E has no reachable predecessor and never enters.",
+        "tutorial": {
+          "primer": "A directed graph consists of points called vertices and one-way links called edges. An edge $A\\to B$ makes $B$ a successor of $A$ and $A$ a predecessor of $B$. A path follows links in order. A vertex is reachable from a source if some path gets there, allowing zero links to reach the source itself. A cycle follows one or more links back to its start. A set is successor-closed if it contains every successor of its members. An operator takes a set as input and returns another set.",
+          "insight": "A synchronous round uses only the old set to find additions. Round $k$ therefore includes exactly the vertices reached in at most $k$ links, starting with round zero. The least closed set containing the source is contained in every other such set.",
+          "prompt": "Starting at $U$, use only the edges $U\\to V$, $U\\to W$, $V\\to W$, $W\\to U$ and $Z\\to Z$. Keep old members and add all their successors. How many fixed points contain $U$? Which one describes reachability? The four named vertices form the entire graph.",
+          "steps": [
+            [
+              "Start with $\\{U\\}$ and obtain $\\{U,V,W\\}$ in one round.",
+              "Both destinations of links out of $U$ enter simultaneously."
+            ],
+            [
+              "Run one further round. No vertex enters, so the set is fixed.",
+              "All outgoing links of its members end inside the set. Every closed set containing $U$ must already include $V$ and $W$."
+            ],
+            [
+              "Count two fixed points containing $U$, with and without $Z$. Only the smaller one describes reachability.",
+              "The only remaining choice is $Z$. Its own edge keeps it inside a set that includes it, but no path from $U$ can introduce it."
+            ]
+          ],
+          "check": "Work backward from $Z$. Its only predecessor is itself. A shortest path from a different vertex therefore cannot end there, since deleting the final link would already reach $Z$."
+        }
       }
     ]
   },

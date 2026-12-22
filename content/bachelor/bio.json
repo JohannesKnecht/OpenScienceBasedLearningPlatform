@@ -819,11 +819,31 @@
             "Concentration of sensory and nervous structures at the head end."
           ]
         ],
-        "task": "Six identical straight arms with individually symmetric outlines point out from a circular disk at equal intervals. Count all mirror planes containing the central axis. Enter an integer.",
+        "task": "Six identical straight arms extend radially from a plain circular disk at equal intervals. Each arm is mirror-symmetric about its radius. Count all mirror planes containing the central axis. Enter an integer.",
         "answers": [
           "6"
         ],
-        "solution": "Three planes contain opposite arms. Three more bisect opposite gaps. Each reflection preserves the entire pattern."
+        "solution": "Three planes contain opposite arms. Three more pass through the middles of opposite gaps. Each reflection preserves the entire pattern.",
+        "tutorial": {
+          "primer": "Imagine a flat mirror cutting through a model animal. A mirror plane is a flat division for which every feature on one side has an identical partner the same distance across the plane. Features on the plane must match their own reflections. A line through the centre can serve as an axis, a reference direction. In a view looking along that line, a plane containing it appears as a straight line through the centre. Bilateral symmetry gives a single left and right pairing. A radial arrangement repeats parts around a central axis like spokes. On a circular disk a radius runs from the centre to the rim. A rotation is a turn about an axis. A clockwise turn takes the top of a drawing toward the right. The anterior end is the front. Cephalization means that structures for sensing the surroundings and processing signals are concentrated at the head end.",
+          "insight": "Try folding a drawing along each proposed line. Match markings, bends and gaps as well as arms. A turn can put a bent arm on another bent arm while a reflection reverses the bend. Count a line through the centre only once, even though it points two ways. An integer has no fractional part. A count of mirror planes can be zero.",
+          "prompt": "A round model has four straight arms pointing up, right, down and left on the page. Each arm is symmetric along its length. Only the upper arm bears a single round spot centred near its tip. Which mirror planes through the upright axis of the disk survive?",
+          "steps": [
+            [
+              "Keep the spot fixed.",
+              "A lone spot would need a partner if it moved under reflection. The proposed line must therefore pass through it."
+            ],
+            [
+              "Draw the line through the spot and the centre of the disk.",
+              "Only one straight line passes through two distinct points. This one also runs along the lower arm."
+            ],
+            [
+              "Match the right arm with the left arm and fold each of the other arms along itself.",
+              "All four outlines and the centred spot now coincide, confirming one plane."
+            ]
+          ],
+          "check": "A second plane through the centre would move the upper spot away from its original place. Adding a matching lower spot would let the horizontal line work too, showing which feature restricts the count."
+        }
       },
       {
         "id": "germ-layers",
@@ -848,13 +868,33 @@
         "answers": [
           "mesoderm"
         ],
-        "solution": "The muscle lineage traces to mesoderm. The surface sheet instead traces to ectoderm, despite covering the same region."
+        "solution": "The muscle lineage traces to mesoderm. The surface sheet instead traces to ectoderm, despite covering the same region.",
+        "tutorial": {
+          "primer": "An embryo is an animal early in development. A germ layer is a sheet of cells at that stage whose descendants can form several adult tissues. Following a cell and its descendants gives its lineage. In vertebrates, animals with a backbone, three broad origins help us read an organ drawing. The outer sheet is ectoderm, the middle sheet is mesoderm and the inner sheet is endoderm. The epidermis forms the surface of the skin. Nervous tissue carries signals. Skeletal muscle pulls on the skeleton, while smooth muscle can squeeze the wall of an internal organ. A skeletal muscle fibre is a long muscle cell. A contraction can shorten a muscle and produce a pull. Connective tissue supports or joins other parts. As the body grows, sheets bend and cells move, so a present position alone can be misleading.",
+          "insight": "To assign origins, first ask which cells perform each job. Two neighbouring tissues can have different histories. Two widely separated tissues can come from the same early sheet.",
+          "prompt": "A vertebrate body drawing shows three labels on the trunk. One points to the epidermis, one to a nerve cell deep inside and the third to a muscle fibre that pulls on the skeleton. How many distinct germ layers supplied these cells?",
+          "steps": [
+            [
+              "Group the epidermis and the nerve cell together under ectoderm.",
+              "Both trace back to the same early sheet despite their different depths in the drawing."
+            ],
+            [
+              "Place the muscle fibre under mesoderm.",
+              "Pulling on the skeleton identifies the labelled fibre as skeletal muscle."
+            ],
+            [
+              "Count two distinct origins.",
+              "The first two labels contribute one origin between them and the third adds a second."
+            ]
+          ],
+          "check": "Remove the epidermis label in thought. The nerve cell still represents ectoderm, so the count stays at two. Removing only the muscle label would leave one origin."
+        }
       },
       {
         "id": "tissue-design",
         "title": "Architecture of an exchange surface",
         "source": "https://en.wikipedia.org/wiki/Epithelium",
-        "lesson": "An epithelium is a connected sheet of closely packed cells. A simple epithelium has one layer. A stratified one has several, allowing worn surface cells to be replaced from below. In a flat diffusion model the flux per area is proportional to the concentration difference divided by barrier thickness. Doubling thickness halves flux at a fixed difference. A thin lining over capillaries suits gas exchange, whereas many layers help a mouth lining withstand friction.",
+        "lesson": "An epithelium is a connected sheet of closely packed cells. A simple epithelium has one layer. A stratified one has several, allowing worn surface cells to be replaced from below. In a flat diffusion model the flux is proportional to the concentration difference divided by barrier thickness. Doubling thickness halves flux at a fixed difference. A thin lining over capillaries suits gas exchange, whereas many layers help a mouth lining withstand friction.",
         "cards": [
           [
             "What distinguishes a stratified epithelium from a simple one?",
@@ -869,7 +909,27 @@
         "answers": [
           "2"
         ],
-        "solution": "Flux per area falls to one third. Multiplying by the area factor gives $6/3=2$."
+        "solution": "Flux falls to one third. Multiplying by the area factor gives $6/3=2$.",
+        "tutorial": {
+          "primer": "Some organs need to resist rubbing, while others need rapid exchange. A lining made of one cell layer can give particles a short route across it. Extra layers can protect deeper cells from wear. In a flat model let $A$ be usable surface area, $d$ the distance across the sheet and $C$ the concentration on the richer side minus that on the poorer side. For steady diffusion, where the flow stays constant over time, diffusivity $D$ describes how easily particles spread through this material. The amount crossing per unit area per unit time is the flux $DC/d$. Multiplying by area gives total transfer per unit time, $ADC/d$. Separate patches exposed to the same two fluids can carry material side by side, so add their individual rates.",
+          "insight": "A thicker barrier stretches the same concentration change over more distance. That reduces the change per unit distance driving diffusion. Increasing area adds routes, while increasing thickness lengthens each route. Decide which change the question describes.",
+          "prompt": "An exchange surface has three equal patches. Under fixed conditions each normally transfers $12$ units per minute. One patch doubles in thickness and another triples in thickness. How much does the whole surface now transfer per minute?",
+          "steps": [
+            [
+              "Leave the unchanged patch at $12$ units per minute.",
+              "Its material, area, thickness and concentration difference all remain fixed."
+            ],
+            [
+              "Calculate $12/2=6$ and $12/3=4$ units per minute for the changed patches.",
+              "Each route faces only its own increase in thickness."
+            ],
+            [
+              "Add $12+6+4=22$ units per minute.",
+              "The patches transfer material at the same time and their amounts join on the other side."
+            ]
+          ],
+          "check": "The original rate was $36$. The thicker patches lost $6$ and $8$ units per minute. A loss of $14$ leaves $22$. Using the average thickness would give $18$, missing the contribution of the thinnest patch."
+        }
       },
       {
         "id": "joints",
@@ -890,7 +950,27 @@
         "answers": [
           "80"
         ],
-        "solution": "Both turning effects equal $120$ N cm. The muscle must supply $120/1.5=80$ N."
+        "solution": "Both turning effects equal $120$ N cm. The muscle must supply $120/1.5=80$ N.",
+        "tutorial": {
+          "primer": "A force is a push or pull measured in newtons (N). Picture a stiff lower jaw free to turn about a fixed joint, the pivot. Extend a straight line in the direction of a force through the point where it acts. A perpendicular line meets another at a right angle. The moment arm is the shortest distance from the pivot to the force line, measured along this perpendicular. Torque measures the turning effect, force times moment arm. With arms measured in centimetres (cm), torque has units of N cm. Opposing torques balance when their sizes match. Dividing the muscle torque by the bite’s moment arm gives the force the jaw can hold there. Through the same turn a tooth twice as far from the joint traces twice the distance because its circular path has twice the radius, the distance from the centre.",
+          "insight": "Reserve the distance to the tooth for a force acting at right angles to the jaw. If the force line points straight through the joint the moment arm is zero. When comparing sizes, a cross section is a flat cut across a part. Scaling every length by $s$ scales its area by $s\\times s=s^2$ and the volume by $s^2\\times s=s^3$. Gravity pulls on a body and gives it weight. At the same place twice the mass gives twice the weight. At fixed density, the mass per unit volume, and with unchanged gravity, weight scales with volume. For circular cuts, doubling the diameter, the distance across the centre, quadruples area. To recover a diameter factor take the square root of the area factor, the positive number that squares to it.",
+          "prompt": "A model jaw has two teeth at $3$ and $9$ cm from the pivot. The muscle can supply up to $180$ N cm of torque. Each tooth can press at right angles to the jaw. Which tooth can hold a $30$ N resistance, and what travel does that choice give up? Use one tooth at a time and ignore jaw weight.",
+          "steps": [
+            [
+              "Divide $180$ by $3$ and $9$ to obtain maximum forces of $60$ and $20$ N.",
+              "Each tooth has to oppose the same turning effect. Its distance is its moment arm here."
+            ],
+            [
+              "Choose the near tooth.",
+              "The required $30$ N lies within the near tooth’s capacity and exceeds the far tooth’s capacity."
+            ],
+            [
+              "Compare distances travelled as $3/9=1/3$.",
+              "The near tooth sweeps only one third as far for the same turn."
+            ]
+          ],
+          "check": "The load would demand $90$ N cm at the near tooth and $270$ N cm at the far tooth. The available $180$ N cm falls between those requirements."
+        }
       }
     ]
   },
