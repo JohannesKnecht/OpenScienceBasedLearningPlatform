@@ -2,16 +2,16 @@
 
 The [public website](../frontend/src/public/options.ts) and external apps use the same workspace API. OSBLP provides the study session, graph, review scheduling and content compiler. Your application supplies course data, branding and storage. It can add authentication and database synchronization.
 
-## Install version 0.4.9
+## Install version 0.5.0
 
-The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.4.9** with the Python compiler **0.4.9**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
+The [workspace release](https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases) pairs the npm package **0.5.0** with the Python compiler **0.5.0**. Use Node.js 24 and a Vue application with Vue Router. Run these commands from your application root with a Python environment active.
 
 ```sh
-python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.9/osblp_core-0.4.9-py3-none-any.whl"
-npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.4.9/osblp-workspace-0.4.9.tgz"
+python -m pip install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.0/osblp_core-0.5.0-py3-none-any.whl"
+npm install "https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/releases/download/osblp-v0.5.0/osblp-workspace-0.5.0.tgz"
 ```
 
-Version 0.4.9 expands abstract algebra, analog electronics and renal physiology, adds direct definition and condition recall to Linear Algebra I and keeps previous card identities.
+Version 0.5.0 adds an offline course builder, blind learner and critic checks, and a cross-course teaching audit. Four lessons introduce MOS transistor concepts before bias calculations.
 
 ## Mount an independent course
 

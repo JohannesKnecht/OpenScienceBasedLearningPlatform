@@ -43,6 +43,17 @@ async function checkMethodTab(page) {
   await page
     .getByRole('heading', { level: 1, name: 'How this learning app works', exact: true })
     .waitFor()
+  const principles = page.getByRole('region', { name: 'What helps an idea stick?' })
+  await principles.waitFor()
+  assert.deepEqual(await principles.locator('dt').allTextContents(), [
+    'Retrieval practice',
+    'Spaced repetition',
+    'Cognitive load',
+    'Prior knowledge',
+    'Mastery learning',
+    'Interleaving',
+  ])
+  await checkWidth(page)
   await page.getByRole('button', { name: 'The same', exact: true }).tap()
   await page.getByText('4% less').waitFor()
   await page
@@ -58,6 +69,17 @@ async function checkMethodTab(page) {
   await page.getByText(/Next review in/).waitFor()
   await page.getByRole('button', { name: 'Reset demo' }).tap()
   await page.getByRole('button', { name: 'Reveal answer', exact: true }).waitFor()
+  const guide = page.getByRole('navigation', { name: 'In this guide' })
+  await guide.getByRole('button', { name: /FAQ/ }).tap()
+  const faq = page.getByRole('region', { name: 'What makes this approach different?' })
+  assert(await faq.getByRole('heading').evaluate((heading) => document.activeElement === heading))
+  for (const question of await faq.locator('summary').all()) {
+    await question.tap()
+    await checkWidth(page)
+  }
+  await faq.getByText(/still needs testing/).waitFor()
+  await faq.getByText(/exam readiness/).waitFor()
+  await page.getByRole('button', { name: /Back to top/ }).tap()
   await checkWidth(page)
   assert.equal(await page.evaluate(() => JSON.stringify(localStorage)), before)
 }

@@ -71,7 +71,7 @@ jobs:
           python -m osblp.course_quality content/workspace.json --strict --markdown | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Record course depth and outstanding practice gaps
         run: |
-          python -m osblp.depth content/workspace.json --markdown >> "$GITHUB_STEP_SUMMARY"
+          python -m osblp.course_audit content/workspace.json --markdown --out teaching-review.json >> "$GITHUB_STEP_SUMMARY"
           python -m osblp.depth content/workspace.json > course-depth.json
           for goal in examples/course-authoring/goals/*.json; do
             python -m osblp.course_lab "$goal" course-depth.json --strict
@@ -79,7 +79,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: course-depth
-          path: course-depth.json
+          path: |
+            course-depth.json
+            teaching-review.json
           retention-days: 14
       - run: python -m unittest discover -s python
       - run: python -m unittest discover -s examples
@@ -88,6 +90,8 @@ jobs:
       - run: npm audit --audit-level=high
         working-directory: frontend
       - run: npm run check
+        working-directory: frontend
+      - run: npm run test:lab
         working-directory: frontend
       - run: npm run test:browser
         working-directory: frontend

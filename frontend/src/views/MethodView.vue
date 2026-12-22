@@ -8,12 +8,14 @@ import { useLearningWorkspace } from '../lib/workspace'
 const { catalog } = useLearningWorkspace()
 const hasBackup = useRouter().hasRoute('backup')
 const sections = [
+  'Principles',
   'Daily plan',
   'Flashcards',
   'Learning path',
   'Mastery',
   'Interleaving',
   'Transfer',
+  'FAQ',
 ]
 const choices = [
   {
@@ -46,8 +48,8 @@ function jump(id: string) {
         <p class="eyebrow">The learning method</p>
         <h1 class="page-title">How this learning app works</h1>
         <p>
-          Can you recall an idea, use it on your own and spot it in an unfamiliar problem a week
-          later? Each takes a different kind of practice. Here’s how they fit together.
+          Why recall an answer before revealing it? Why come back days later? The design starts with
+          what research tells us about learning. Try the principles on one problem.
         </p>
       </div>
       <MethodArt class="illustration" />
@@ -66,6 +68,59 @@ function jump(id: string) {
         </button>
       </nav>
       <div class="chapters">
+        <section class="principles" aria-labelledby="part-0">
+          <p class="eyebrow">01 · Learning principles</p>
+          <h2 id="part-0" tabindex="-1">What helps an idea stick?</h2>
+          <dl>
+            <div>
+              <dt>Retrieval practice</dt>
+              <dd>
+                Try to produce an answer from memory. That’s why a flashcard shows the question
+                first and asks about one fact at a time.
+              </dd>
+            </div>
+            <div>
+              <dt>Spaced repetition</dt>
+              <dd>
+                Recall takes fresh effort after a gap. Each card gets its own schedule. A
+                calculation can come back sooner than its definition.
+              </dd>
+            </div>
+            <div>
+              <dt>Cognitive load</dt>
+              <dd>
+                Working memory can hold only so much at once. Predict one step of a guided example
+                and check the reason before tackling the next.
+              </dd>
+            </div>
+            <div>
+              <dt>Prior knowledge</dt>
+              <dd>
+                New ideas build on earlier ones. Follow the knowledge graph back to the skill you
+                need, even if it belongs to another course.
+              </dd>
+            </div>
+            <div>
+              <dt>Mastery learning</dt>
+              <dd>
+                Use feedback to fix a mistake before moving on. Passing a skill check takes
+                independent practice. Rating a card can’t do it.
+              </dd>
+            </div>
+            <div>
+              <dt>Interleaving</dt>
+              <dd>
+                Mix related problems to practise choosing a method. In a challenge, decide for
+                yourself which of several skills fits.
+              </dd>
+            </div>
+          </dl>
+          <p>
+            The real test is <strong>transfer</strong>. Can you use what you learned in a different
+            setting? Start with a price below. Later, try the same idea on a photograph.
+          </p>
+        </section>
+
         <section class="prediction panel" aria-label="Percentage experiment">
           <p class="eyebrow">Make a prediction</p>
           <h2>A price goes up 20%, then down 20%. What do you pay compared with the start?</h2>
@@ -98,8 +153,8 @@ function jump(id: string) {
         </section>
 
         <section>
-          <p class="eyebrow">01 · Daily plan</p>
-          <h2 id="part-0" tabindex="-1">What happens when you press Start?</h2>
+          <p class="eyebrow">02 · Daily plan</p>
+          <h2 id="part-1" tabindex="-1">What happens when you press Start?</h2>
           <p>
             The app checks what’s due again after each step. If a difficult card comes back while
             you study, it can move ahead of the next lesson.
@@ -135,8 +190,8 @@ function jump(id: string) {
         </section>
 
         <section>
-          <p class="eyebrow">02 · Flashcards</p>
-          <h2 id="part-1" tabindex="-1">Can you remember it before you see it?</h2>
+          <p class="eyebrow">03 · Flashcards</p>
+          <h2 id="part-2" tabindex="-1">Can you remember it before you see it?</h2>
           <p>
             An answer can look obvious as soon as it appears. <strong>Retrieval practice</strong>
             means producing it while it’s hidden. Say it aloud or write it down. A short question
@@ -173,8 +228,8 @@ function jump(id: string) {
         </section>
 
         <section>
-          <p class="eyebrow">03 · Learning path</p>
-          <h2 id="part-2" tabindex="-1">What needs to make sense first?</h2>
+          <p class="eyebrow">04 · Learning path</p>
+          <h2 id="part-3" tabindex="-1">What needs to make sense first?</h2>
           <p>
             Imagine learning percentage change while also trying to remember how to divide and
             convert decimals. Holding every step in mind at once increases
@@ -220,8 +275,8 @@ function jump(id: string) {
         </section>
 
         <section>
-          <p class="eyebrow">04 · Mastery learning</p>
-          <h2 id="part-3" tabindex="-1">What counts as knowing a skill?</h2>
+          <p class="eyebrow">05 · Mastery learning</p>
+          <h2 id="part-4" tabindex="-1">What counts as knowing a skill?</h2>
           <p>
             A card rating only changes that card’s review date. For a lesson, practice opens when
             its direct prerequisites are mastered. Getting
@@ -262,8 +317,8 @@ function jump(id: string) {
         </section>
 
         <section>
-          <p class="eyebrow">05 · Interleaving</p>
-          <h2 id="part-4" tabindex="-1">How do you choose the right method?</h2>
+          <p class="eyebrow">06 · Interleaving</p>
+          <h2 id="part-5" tabindex="-1">How do you choose the right method?</h2>
           <p>
             Ten discount questions in a row tell you which operation to repeat. Now compare a
             discount with an election result that moves from 40% to 50%. Did support grow by 10% or
@@ -284,15 +339,15 @@ function jump(id: string) {
             study program.
           </p>
           <p>
-            Each day’s new cards belong to the same lesson. Due cards from every subject keep their
-            priority. The rotation keeps several subjects moving. To practise choosing between
-            similar methods, try a mixed course challenge without looking at the lesson title.
+            Each new lesson starts with its own cards. Due cards from every subject take priority.
+            The rotation keeps several subjects moving. To practise choosing between similar
+            methods, try a mixed course challenge without looking at the lesson title.
           </p>
         </section>
 
         <section>
-          <p class="eyebrow">06 · Transfer</p>
-          <h2 id="part-5" tabindex="-1">Can you use the idea somewhere new?</h2>
+          <p class="eyebrow">07 · Transfer</p>
+          <h2 id="part-6" tabindex="-1">Can you use the idea somewhere new?</h2>
           <p>
             A photograph is reduced to 80% of its original width. The editor now treats the smaller
             image as 100%. By what percentage must you increase its width to restore the original?
@@ -337,6 +392,62 @@ function jump(id: string) {
               devices or clearing site data, open <RouterLink to="/backup">Backup</RouterLink>. Save
               a file or use a transfer link or QR code for a small backup. Restoring replaces
               progress on the receiving device. Keep your file and link private.
+            </p>
+          </details>
+        </section>
+        <section aria-labelledby="part-7">
+          <p class="eyebrow">08 · FAQ</p>
+          <h2 id="part-7" tabindex="-1">What makes this approach different?</h2>
+          <p>
+            Retrieval practice tests a fact. Transfer tests where to use it. Imagine getting the
+            flashcard right and the photograph wrong. You remember what “percentage base” means. You
+            still need practice spotting which width is the base.
+            <strong>Those two answers should lead to different next steps.</strong>
+          </p>
+          <p>
+            Spaced repetition lets the card wait longer. Mastery checks keep the calculation in
+            practice. If dividing 20 by 80 is the obstacle, the knowledge graph can take you back to
+            division. A worked example reduces the load while you learn the step. Then mix discounts
+            and price increases to practise choosing the base yourself.
+          </p>
+          <details>
+            <summary>Which parts have scientific support?</summary>
+            <p>
+              Research on retrieval practice finds that trying to recall an answer can improve later
+              memory. Spreading attempts over time helps too. Worked examples can help beginners by
+              showing where each step comes from. Mixing similar problems can help you tell methods
+              apart, though the benefit varies with the material.
+            </p>
+            <p>
+              These studies investigate individual techniques. The full sequence in this app,
+              including the number of correct answers required to move on, still needs testing with
+              learners.
+            </p>
+          </details>
+          <details>
+            <summary>How can I tell whether I’m learning?</summary>
+            <p>
+              Try a new problem a few days later with the example closed. Before calculating,
+              explain why you chose that method. If you can compute 25% but can’t explain why you
+              divided by 80, practise identifying the base in a different setting.
+            </p>
+            <p>
+              In Learn, compare your first attempts and later answers. A long streak shows regular
+              practice. Your ability to solve a new problem after a delay tells you something more.
+            </p>
+          </details>
+          <details>
+            <summary>How are gaps in a course found?</summary>
+            <p>
+              Authors can start with a problem a learner should eventually solve, then trace each
+              required skill back to its first explanation. Checks look for missing steps, terms
+              used too early and definitions without a direct recall question. A separate reviewer
+              can try the problem without seeing the answer key.
+            </p>
+            <p>
+              Courses vary in depth. AI-generated material can contain errors, and a passing score
+              here cannot guarantee exam readiness. Compare unfamiliar problems from your own course
+              with what you can solve unaided.
             </p>
           </details>
         </section>
@@ -445,6 +556,27 @@ section > a {
   justify-self: start;
   padding: 8px 0;
   font-weight: 650;
+}
+.principles {
+  padding-top: 12px;
+}
+.principles dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 20px 24px;
+}
+.principles dl div {
+  padding-left: 14px;
+  border-left: 3px solid var(--color-accent);
+}
+.principles dt {
+  color: var(--color-heading);
+  font-size: 17px;
+  font-weight: 720;
+}
+.principles dd {
+  margin: 4px 0 0;
+  line-height: 1.55;
 }
 section.prediction {
   padding: clamp(18px, 2.8vw, 32px);
@@ -614,7 +746,7 @@ footer {
   }
   nav {
     position: static;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     padding: 0;
   }
   nav p {

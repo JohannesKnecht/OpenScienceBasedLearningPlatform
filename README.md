@@ -6,9 +6,29 @@
 
 *I generated the learning materials with large language models (LLMs). I took care to avoid copyright infringement, but I cannot guarantee that the materials are free of copyright issues or that they are factually correct. Please review them before using them in class.*
 
-**Can you use an idea a few days later, when the example is gone and the problem looks different?**
+## The learning science behind OSBLP
 
-Choose one or more courses in the [course catalog](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses). The [knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph) shows which ideas you need first. The platform gives you practice with each one and brings it back later in a different form.
+**What helps someone remember an idea, use it without help and recognise it in a new problem weeks later?** I built OSBLP around that question. Each part of a study session follows from a learning principle.
+
+| Learning principle | Why it matters | How it shapes the app |
+| --- | --- | --- |
+| **Retrieval practice** | Recognising an answer can feel like knowing it. Trying to produce it from memory reveals what you can actually recall. | Each lesson starts with short flashcards. Recall one fact before you reveal the answer. |
+| **Spaced repetition** | A gap between attempts gives you practice retrieving an idea after it has started to fade. | Due reviews come first. Each card gets its own schedule. Solving problems has a separate review schedule. |
+| **Cognitive load reduction** | Beginners can lose track of a new idea when too many unfamiliar steps compete for attention. | In guided examples, predict one move at a time and see why it works. Then put the example away. |
+| **Prior knowledge** | A missing earlier skill can make a new explanation hard to follow. | A shared [knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph) connects ideas across subjects. Authors check where each required term first gets explained. |
+| **Mastery learning** | Feedback is most useful when you can act on it before moving on. | Practise, correct mistakes and show you can solve different questions. Rating a definition *Easy* cannot pass the skill check. |
+| **Interleaving** | Mixing related problems can help you learn which method to choose. | Challenges combine skills. You can also rotate among several courses in one study plan. |
+| **Transfer** | Knowing a familiar example leaves an open question. Can you spot the same idea in a different setting? | Try an unfamiliar application and explain your reasoning before opening the solution. |
+
+### How the principles work together
+
+Suppose a photograph shrinks from 100 pixels to 80. Will enlarging it by 20% restore its width? You need 20 pixels, but the base is now 80. It takes a **25%** increase.
+
+**You can get the flashcard right and the problem wrong.** The definition can wait longer while the calculation gets more practice. If dividing 20 by 80 is the obstacle, the graph can take you back to division. Later, try the idea with a price instead of a photograph. Can you still identify the base?
+
+[Try the interactive guide](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/method) · [See the research and its limits](#what-the-evidence-supports) · [Choose courses](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses)
+
+I use the same principles to [build and review courses](docs/lesson-evaluation.md). An author can trace a difficult step to its first explanation, check for a direct recall question and give a separate solver an unfamiliar problem without the answer key.
 
 **Going offline?** Open **Backup**. Once you see *Ready offline*, you can reopen the site in the same browser as long as it keeps the saved data. You can also choose **Download offline app** and open the HTML file directly in a browser.
 
@@ -54,7 +74,7 @@ The first skill review comes two days after mastery. Flashcards follow their own
 
 Choose **Add course** in as many fields as you like. For example, combine computer science and biology. After a successful lesson, the next course with a ready skill gets a turn. This is a form of **interleaving**. The first lesson in each course can be completely different, yet the session keeps both moving. If courses share a prerequisite, you learn it once.
 
-The daily lesson is shared across all courses. Returning to Learn or changing the plan preserves the day’s selection. Removing a course preserves completed work and scheduled reviews. Browse freely at any time.
+The daily goal is shared across all courses. Returning to Learn or changing the plan preserves the day’s selection. Removing a course preserves completed work and scheduled reviews. Browse freely at any time.
 
 ## Why the learning path crosses courses
 
@@ -195,7 +215,33 @@ For a longer investigation, [build a campus route planner](examples/transit/READ
 
 [Roediger and Karpicke (2006)](https://pubmed.ncbi.nlm.nih.gov/16507066/) found that students who practised retrieving passages remembered more on delayed tests than students who reread them. [Cepeda and colleagues (2006)](https://pubmed.ncbi.nlm.nih.gov/16719566/) found that the benefit of spacing study sessions depends partly on how long learners need to retain the material.
 
-These findings motivate retrieval practice and spaced review. The daily lesson limit, mastery threshold and exact sequence are design choices. Their effects in OSBLP still need to be evaluated with learners.
+[Research on cognitive load](https://doi.org/10.1207/s15516709cog1202_4) helps explain why a novice can get lost searching for a solution. [Sweller and Cooper (1985)](https://doi.org/10.1207/s1532690xci0201_3) studied how worked examples helped beginners learn algebra. A [meta-analysis of interleaving](https://doi.org/10.1037/bul0000209) found that the benefit depends on the materials and how similar they are. Deliberately contrasting two easy-to-confuse methods is a different task from alternating biology and mathematics to keep both courses moving.
+
+[Research on prior knowledge](https://doi.org/10.1080/00461520.2021.1939700) motivates checking what a lesson assumes. The knowledge graph is how I represent those assumptions. [Kulik, Kulik and Bangert-Drowns (1990)](https://doi.org/10.3102/00346543060002265) found benefits across mastery learning programs, with results varying by subject and procedure.
+
+[Research on transfer](https://doi.org/10.1037/bul0000151) also shows that the benefits of retrieval practice vary when the final task changes. That’s why I want to know whether a student can solve a **new** problem **after a delay**. The precise combination of techniques, daily goal and mastery threshold in OSBLP still needs evaluation with learners.
+
+## FAQ
+
+### Why combine these principles?
+
+Spaced repetition addresses **when** to practise. Retrieval practice determines **what you do** when an idea returns. Cognitive load guides **how much to introduce at once**. The knowledge graph helps identify **what comes first**. Mastery checks ask **when to move on**. Interleaving and transfer test **which method to use** when a problem gives you fewer clues.
+
+### Why keep flashcards if the goal is solving unfamiliar problems?
+
+A short question makes it easy to isolate a missing fact. If “What is the percentage base?” is easy but the photograph is hard, work on identifying the base. When the fact itself is missing, a separate review schedule lets you practise it without repeating an entire lesson.
+
+### How do I know if I’m getting better?
+
+Compare the first answer you give without help with what you can do several days later. Try a challenge before opening its solution. Explain the decision that connects the problem to the method. The app can check many short answers automatically. You still need to judge a longer argument or ask someone to review it.
+
+### Does the app cover my entire degree?
+
+Coverage varies by course. The [coverage inventory](docs/teaching-coverage.md) shows which lessons have a recorded introduction, guided example, separate review and explicit application. It cannot detect every missing topic or replace a university’s assessment. Use your program’s required outcomes and unfamiliar problems as independent checks.
+
+### Can a teacher inspect the material before using it?
+
+Yes. Open **Courses** and select a title. Browse its lessons, flashcards, exercises and solutions without adding it to a plan. The **How it works** tab also includes an interactive example and an FAQ. The public app keeps your learning history on your device.
 
 ## Technical details
 

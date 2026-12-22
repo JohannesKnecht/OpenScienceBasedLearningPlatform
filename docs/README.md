@@ -31,6 +31,8 @@ Open the URL Vite prints. The Vue and TypeScript app runs entirely in the browse
 
 ## Build and check a course
 
+Use the [course factory and blind evaluation guide](lesson-evaluation.md) to set an independent scope, add missing prerequisite lessons, test unseen problems and compare revisions. The [teaching inventory](teaching-coverage.md) shows where the current catalog needs work.
+
 Start with the [topic-to-course workflow](topic-to-course.md). It covers Wikipedia discovery, direct reference checks, scope, teaching order, worked reasoning, misconceptions, blind review and projects. See the [source guide](source-guide.md) for reuse constraints. Write original lessons and diagrams. Keep private material, learner data, research drafts and blind submissions out of public assets.
 
 Edit the [source banks](../content/) and follow the [curriculum workflow](curriculum-workflow.md) and [schema](content-model.md). The [quality guide](course-quality.md) documents how to write an end task, test its prerequisite path, review unfamiliar terminology and assess a change across subjects.

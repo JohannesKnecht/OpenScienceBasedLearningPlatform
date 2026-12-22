@@ -1,5 +1,5 @@
 import { scheduleRetrieval, type FlashcardSchedule } from './flashcardEngine'
-import { computed, reactive } from 'vue'
+import { computed, reactive, toRaw } from 'vue'
 import {
   activityWindow,
   countActivity,
@@ -187,7 +187,7 @@ export function createLearningProgress(
   const progressState = reactive<LearningProgress>(loadProgress())
 
   function persist(): void {
-    persistence.save(JSON.parse(JSON.stringify(progressState)) as LearningProgress)
+    persistence.save(JSON.parse(JSON.stringify(toRaw(progressState))) as LearningProgress)
   }
 
   function getSkillProgressRecord(skillId: string): SkillProgress {

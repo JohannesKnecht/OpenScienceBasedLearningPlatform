@@ -134,24 +134,33 @@ def course_cards(key, course):
         raise ValueError(f"{key}: expected a title, outcome and at least four units")
     ids = set()
     for i, unit in enumerate(course["units"], 1):
-        if (not isinstance(unit, dict) or unit.keys() - {"tutorial"} != _TEXT | {"cards", "answers"}
-                or not all(_text(unit[k]) for k in _TEXT)):
-            raise ValueError(f"{key}: invalid unit at position {i}")
-        uid = unit["id"]
-        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", uid) or uid in ids:
-            raise ValueError(f"{key}: invalid or duplicate unit ID {uid}")
-        ids.add(uid)
-        prefix = f"unit:{key}:{uid}"
-        _validate_source(prefix, unit["source"])
-        answers = unit["answers"]
-        if (not isinstance(answers, list) or not answers
-                or not all(_text(a) and len(a) <= 120 and "$" not in a for a in answers)):
-            raise ValueError(f"{prefix}: provide short plain-text answers")
-        yield from _cards(unit["cards"], prefix, 2)
-        visible = [course["title"], course["outcome"], *[unit[k] for k in _TEXT - {"source"}],
-                   *answers, *(side for pair in unit["cards"] for side in pair)]
-        if any(re.search(r"https?://|www\.", text, re.I) for text in visible):
-            raise ValueError(f"{prefix}: links belong in the source field only")
+        yield from validate_unit(key, unit, i)
+        if unit["id"] in ids:
+            raise ValueError(f"{key}: invalid or duplicate unit ID {unit['id']}")
+        ids.add(unit["id"])
+    if any(re.search(r"https?://|www\.", text, re.I) for text in (course["title"], course["outcome"])):
+        raise ValueError(f"{key}: links belong in the source field only")
+
+
+def validate_unit(key, unit, position=0):
+    """Validate a single course unit, including draft units awaiting their siblings."""
+    if (not isinstance(unit, dict) or unit.keys() - {"tutorial"} != _TEXT | {"cards", "answers"}
+            or not all(_text(unit[k]) for k in _TEXT)):
+        raise ValueError(f"{key}: invalid unit at position {position}")
+    uid = unit["id"]
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", uid):
+        raise ValueError(f"{key}: invalid or duplicate unit ID {uid}")
+    prefix = f"unit:{key}:{uid}"
+    _validate_source(prefix, unit["source"])
+    answers = unit["answers"]
+    if (not isinstance(answers, list) or not answers
+            or not all(_text(a) and len(a) <= 120 and "$" not in a for a in answers)):
+        raise ValueError(f"{prefix}: provide short plain-text answers")
+    yield from _cards(unit["cards"], prefix, 2)
+    visible = [*[unit[k] for k in _TEXT - {"source"}],
+               *answers, *(side for pair in unit["cards"] for side in pair)]
+    if any(re.search(r"https?://|www\.", text, re.I) for text in visible):
+        raise ValueError(f"{prefix}: links belong in the source field only")
 
 
 def exam_tasks(course, tasks):
