@@ -102,6 +102,14 @@ The OSBLP [mark](../frontend/src/assets/osblp.svg), [map](../frontend/src/compon
 
 ### Keeping open tabs working across releases
 
+### Offline access
+
+The public build writes a self-contained `offline.html` with the curriculum, fonts and license notices. **Backup → Download offline app** saves that file. Progress stays separate. Local file storage depends on the browser, so export a JSON backup before closing the file. The website can also transfer state via a link or QR code.
+
+Only the public Pages app registers the service worker at its own project path. It checks the complete HTML file against a build digest before replacing the previous cache. It uses the network first for the app homepage and falls back to the saved file on connection failure. It never saves progress, user URLs or API responses in that cache. The reusable workspace package does not register a worker. The Pages tests disconnect the server, simulate an interrupted update, open the standalone file and restore a backup.
+
+### Updating GitHub Pages
+
 A Pages deployment replaces all files. The public Vite build ships all routes in the initial script and stylesheet. Each open tab can keep using its own version. If a cached document points to a missing entry file, it retries once with a fresh URL and preserves the requested route.
 
 During the transition, the [Pages test](../frontend/scripts/test-pages.mjs) also prepares the publication directory with assets from the last three split builds while those revisions are among the eight most recent commits. The [compatibility step](../frontend/scripts/prepare-pages.mjs) checks each entry filename against its published hash and tests the old documents against the new directory. Remove this step once the three revisions leave the window. An old tab that already failed to import a missing module may need one reload. Keep browser storage intact.

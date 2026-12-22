@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { offlineBuild } from './scripts/offline-build.ts'
 
 export default defineConfig({
   base: './',
@@ -12,7 +13,7 @@ export default defineConfig({
     rolldownOptions: { output: { codeSplitting: false } },
     cssCodeSplit: false,
   },
-  plugins: [vue()],
+  plugins: [vue(), offlineBuild()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -1,6 +1,6 @@
 # <img src="frontend/src/assets/osblp.svg" width="38" alt=""> Open Science Based Learning Platform
 
-**[Open the learning platform](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn)** and start a free study session in your browser. Once the app has loaded, you can learn completely offline in the open tab. You need no account or learning server. [Download or share your progress](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/backup) to back it up or continue on another device.
+**[Open the learning platform](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn)** in your browser or **[save the complete app](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/backup)** to study offline. All courses, flashcards and exercises work without an account or a server. You can [download or share your progress](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/backup) and continue on another device.
 
 *Note: This is an open project. I built it from the ground up for schools and universities. Teachers, students and institutions are welcome to use it in their classes and courses.*
 
@@ -10,7 +10,9 @@
 
 Choose one or more courses in the [course catalog](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses). The [knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph) shows which ideas you need first. The platform gives you practice with each one and brings it back later in a different form.
 
-No account required. Progress stays in your browser. Open the **[Backup tab](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/backup)** to download a file, create a transfer link or scan a QR code on another device. Anyone with the file or link can read your progress.
+**Going offline?** Open **Backup**. Once you see *Ready offline*, you can reopen the site in the same browser as long as it keeps the saved data. You can also choose **Download offline app** and open the HTML file directly in a browser.
+
+**Taking your progress with you?** The app file contains no personal history. Save a separate JSON backup and import it in the new copy. From the website you can also create a transfer link or a QR code for a short link. Keep backups private. Anyone with the file or link can read your progress.
 
 ## Try a lesson in 30 seconds
 

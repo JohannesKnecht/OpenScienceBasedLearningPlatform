@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { chromium, webkit } from 'playwright-core'
 import { preview } from 'vite'
+import { checkOffline, checkStandalone } from './test-offline.mjs'
 import { retainPreviousBuilds } from './prepare-pages.mjs'
 
 const oldDocuments = retainPreviousBuilds()
@@ -325,6 +326,8 @@ async function checkBrowser(engine, width) {
     await offline.getByRole('button', { name: 'try again' }).waitFor()
     assert.equal(failures, 2)
     await offline.close()
+    if (engine === chromium) await checkOffline(browser)
+    else await checkStandalone(browser)
     assert.deepEqual(errors, [])
     console.log(
       engine.name(),

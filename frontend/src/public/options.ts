@@ -1,3 +1,4 @@
+import { localFile } from './offline'
 import BackupControl from './BackupControl.vue'
 import SensorLab from './SensorLab.vue'
 import ThresholdLab from './ThresholdLab.vue'
@@ -19,7 +20,9 @@ export const publicOptions: LearningWorkspaceOptions = {
   progress: {
     backupView: BackupControl,
     label: 'Local progress',
-    description: 'No account. Progress is saved in this browser.',
+    description: localFile
+      ? 'Use Backup to save your progress before closing the file.'
+      : 'No account. Progress is saved in this browser.',
   },
   courseAliases: {
     'programming-basics': 'computer-science',

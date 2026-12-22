@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
+import { hasDownload, localFile, offline } from './offline'
 import { takeIncoming } from './incoming'
 import type { Backup } from './transfer'
 
@@ -93,12 +94,35 @@ onMounted(() => {
   }, 'Invalid transfer link. Try the backup file.')
 })
 
-function download() {
+function saveFile(blob: Blob, name: string) {
   const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([snapshot()], { type: 'application/json' }))
-  a.download = 'osblp-' + new Date().toISOString().slice(0, 10) + '.json'
+  a.href = URL.createObjectURL(blob)
+  a.download = name
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
+}
+
+function download() {
+  saveFile(
+    new Blob([snapshot()], { type: 'application/json' }),
+    'osblp-' + new Date().toISOString().slice(0, 10) + '.json',
+  )
+}
+
+function downloadApp() {
+  // Native URL downloads can bypass a service worker. Request the static file
+  // from this page first so a saved copy also works without a connection.
+  run(async () => {
+    const response = await fetch('./offline.html', {
+      credentials: 'omit',
+      cache: 'no-store',
+      redirect: 'error',
+      referrerPolicy: 'no-referrer',
+    })
+    if (!response.ok || !response.headers.get('Content-Type')?.startsWith('text/html'))
+      throw Error()
+    saveFile(await response.blob(), 'OSBLP.html')
+  }, 'Offline copy unavailable. Connect to the site and try the download again.')
 }
 
 function share() {
@@ -144,7 +168,7 @@ function apply() {
     if (!preview.value) return
     const { restore } = await import('./transfer')
     restore(preview.value, localStorage)
-    history.replaceState(null, '', location.pathname + '#/learn')
+    history.replaceState(null, '', localFile ? '#/learn' : location.pathname + '#/learn')
     location.reload()
   }, 'Could not save. Check available browser storage.')
 }
@@ -156,7 +180,7 @@ function apply() {
       <h1 ref="title" tabindex="-1" class="page-title">
         {{ preview ? 'Restore progress?' : 'Backup & transfer' }}
       </h1>
-      <p class="muted" v-if="!preview">
+      <p class="muted" v-if="!preview && !localFile">
         Your progress lives in this browser. Save a copy or move it to another device.
       </p>
     </header>
@@ -227,7 +251,7 @@ function apply() {
         </button>
         <input ref="fileInput" hidden type="file" accept=".json,application/json" @change="load" />
       </section>
-      <section class="panel transfer" aria-labelledby="transfer-title">
+      <section v-if="!localFile" class="panel transfer" aria-labelledby="transfer-title">
         <h2 id="transfer-title">
           <span class="icon">
             <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
@@ -280,6 +304,32 @@ function apply() {
     >
       {{ busy ? 'Working…' : notice }}
     </p>
+    <section
+      v-if="!preview && (hasDownload || localFile)"
+      class="panel offline"
+      aria-labelledby="offline-title"
+    >
+      <h2 id="offline-title">Study offline</h2>
+      <p v-if="localFile">
+        This file contains the app and courses. File storage varies by browser. Download a JSON
+        backup before closing the file, and open it here to restore your progress.
+      </p>
+      <template v-else>
+        <p v-if="offline === 'saving'" aria-live="polite">
+          Saving the app in this browser. Keep this tab open until the copy is ready.
+        </p>
+        <p v-else-if="offline === 'ready'" aria-live="polite">
+          Ready offline. You can reopen this site in the same browser while it keeps the saved data.
+        </p>
+        <p>
+          Download the app and all courses as one HTML file. Open it in a browser without a
+          connection. To bring your progress along, download a backup file and open it in the copy.
+        </p>
+        <button type="button" class="ui-button" :disabled="busy" @click="downloadApp">
+          Download offline app
+        </button>
+      </template>
+    </section>
     <p v-if="!preview" class="privacy muted">
       <strong>Keep backups private.</strong> Anyone with the file or link can read your history.
       Links can appear in browser history. No account or upload is required.

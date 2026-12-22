@@ -1,0 +1,265 @@
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { preview } from 'vite'
+
+const base = '/OpenScienceBasedLearningPlatform/'
+const progress = (page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('osblp.learning.progress.v1')))
+const cards = (page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem('osblp.flashcards.schedule.v1')))
+const hash = (data) => 'sha256-' + createHash('sha256').update(data).digest('base64')
+
+export async function checkOffline(browser) {
+  // Start one release back, then replace it with the real production artifact.
+  // Never edit dist or rely on GitHub, external endpoints or a proxy.
+  const worker = await readFile('dist/offline-worker.js', 'utf8')
+  const app = await readFile('dist/offline.html', 'utf8')
+  const previous = app.replace('<head>', '<head><meta name="previous-release">')
+  const olderWorker = worker.replace(hash(app), hash(previous))
+  assert.notEqual(worker, olderWorker)
+  let deployed = 'previous'
+  let disconnected = false
+  const server = await preview({
+    base,
+    preview: { host: '127.0.0.1', port: 4191, strictPort: true },
+    plugins: [
+      {
+        name: 'previous-release',
+        configurePreviewServer(server) {
+          server.middlewares.use((req, res, next) => {
+            // Browser download managers can bypass simulated offline mode.
+            if (disconnected) {
+              req.destroy()
+              return
+            }
+            if (deployed === 'latest') return next()
+            if (req.url === base + 'offline-worker.js') {
+              res.setHeader('content-type', 'text/javascript')
+              res.end(
+                deployed === 'previous'
+                  ? olderWorker
+                  : worker.replace(hash(app), hash('incomplete')),
+              )
+            } else if (req.url === base + 'offline.html') {
+              res.setHeader('content-type', 'text/html')
+              res.end(previous)
+            } else next()
+          })
+        },
+      },
+    ],
+  })
+  const site = 'http://127.0.0.1:4191' + base
+  const context = await browser.newContext({ viewport: { width: 320, height: 800 } })
+  context.setDefaultTimeout(25000)
+  const dir = await mkdtemp(join(tmpdir(), 'osblp-offline-'))
+  const errors = []
+  context.on('page', (page) => page.on('pageerror', (err) => errors.push(err.message)))
+  try {
+    const first = await context.newPage()
+    // Ordinary local and privately hosted builds must never auto-install.
+    await first.goto(site + '#/backup')
+    await first.getByText('Download offline app').waitFor()
+    assert.equal(
+      await first.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length),
+      0,
+    )
+    const direct = first.waitForEvent('download')
+    await first.getByRole('button', { name: 'Download offline app' }).click()
+    assert.equal(hash(await readFile(await (await direct).path())), hash(previous))
+    await first.evaluate(async () => {
+      await caches.open('another-project-cache')
+      await caches.open('osblp-public-shell:' + location.origin + '/unrelated/:earlier')
+    })
+    await context.addInitScript(() => {
+      document.addEventListener(
+        'readystatechange',
+        () => document.documentElement.setAttribute('data-offline-preview', ''),
+        { once: true },
+      )
+    })
+    await first.reload()
+    await first.getByText(/Ready offline/).waitFor()
+    assert.equal(
+      await first.evaluate(async () => (await navigator.serviceWorker.ready).scope),
+      site,
+    )
+    await first.close()
+    disconnected = true
+    await context.setOffline(true)
+
+    // Start from a new tab, change the study plan offline and reload twice.
+    const page = await context.newPage()
+    const result = await page.goto(site + '#/courses/module/cs-pipelines')
+    assert(result?.fromServiceWorker())
+    assert.equal(await page.locator('meta[name=previous-release]').count(), 1)
+    await page.locator('.preparation > summary').click()
+    await page.getByRole('button', { name: 'Add course with all prerequisites' }).click()
+    await page.getByText('Full path added to your study plan.').waitFor()
+    const plan = (await progress(page)).selectedModules
+    assert(plan.includes('cs-pipelines') && plan.includes('cs-number-systems'))
+    await page.reload()
+    await page.locator('.chapter').first().waitFor()
+    assert.deepEqual((await progress(page)).selectedModules, plan)
+    await page.getByRole('link', { name: 'Learn', exact: true }).click()
+    await page.getByRole('link', { name: 'Start Learning Session' }).click()
+    await page.getByRole('button', { name: 'Reveal answer' }).click()
+    await page.getByRole('button', { name: /^Easy/ }).click()
+    const schedule = await cards(page)
+    assert.equal(Object.keys(schedule).length, 1)
+    await page.reload()
+    assert.deepEqual(await cards(page), schedule)
+    await page.getByRole('link', { name: 'Backup', exact: true }).click()
+    await page.getByText(/Ready offline/).waitFor()
+    const save = async (label, name) => {
+      const file = join(dir, name)
+      const download = page.waitForEvent('download')
+      await page.getByText(label, { exact: true }).click()
+      await (await download).saveAs(file)
+      return file
+    }
+    const backup = await save('Download backup file', 'progress.json')
+    const snapshot = JSON.parse(await readFile(backup, 'utf8'))
+    assert.deepEqual(snapshot.learning.selectedModules, plan)
+    assert.deepEqual(snapshot.cards, schedule)
+    const file = await save('Download offline app', 'OSBLP.html')
+    assert.equal(hash(await readFile(file)), hash(previous))
+
+    const missed = await page.evaluate(async () => {
+      const tests = [
+        ['../another-project/'],
+        ['./private.json'],
+        ['./?query=private'],
+        ['./offline.html?private'],
+        ['./offline.html', { method: 'POST' }],
+        ['./offline.html', { headers: { authorization: 'test' } }],
+      ]
+      return Promise.all(
+        tests.map(([url, opts]) =>
+          fetch(url, opts).then(
+            () => false,
+            () => true,
+          ),
+        ),
+      )
+    })
+    assert(missed.every(Boolean))
+    const unrelated = await context.newPage()
+    await assert.rejects(unrelated.goto(site + '?private=1'))
+    await unrelated.close()
+
+    disconnected = false
+    await context.setOffline(false)
+    // A successful deployment replaces only this app cache. The existing
+    // session keeps its document until navigation, including its hash route.
+    const update = async (target) => {
+      await page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.ready
+        window.offlineUpdate = null
+        registration.addEventListener(
+          'updatefound',
+          () => {
+            const candidate = registration.installing
+            candidate.addEventListener('statechange', () => {
+              window.offlineUpdate = candidate.state
+            })
+          },
+          { once: true },
+        )
+        await registration.update()
+      })
+      await page.waitForFunction((state) => window.offlineUpdate === state, target)
+    }
+    deployed = 'latest'
+    await update('activated')
+    assert.equal(await page.locator('meta[name=previous-release]').count(), 1)
+    await page.reload()
+    await page.getByText('Download offline app').waitFor()
+    assert.equal(await page.locator('script[type=module][src]').count(), 1)
+    const keys = await page.evaluate(async () => {
+      const names = await caches.keys()
+      const urls = []
+      for (const name of names) {
+        for (const request of await (await caches.open(name)).keys()) urls.push(request.url)
+      }
+      return { names, urls }
+    })
+    assert.deepEqual(keys.urls, [site + 'offline.html'])
+    assert.equal(keys.names.length, 3)
+    assert(
+      keys.names.includes('osblp-public-shell:' + new URL(site).origin + '/unrelated/:earlier'),
+    )
+    assert(keys.names.includes('another-project-cache'))
+    assert(keys.names.some((name) => name.endsWith(hash(app))))
+    // If a CDN supplies a mismatched release the previous copy must survive.
+    deployed = 'incomplete'
+    await update('redundant')
+    assert((await page.evaluate(() => caches.keys())).some((name) => name.endsWith(hash(app))))
+    disconnected = true
+    await context.setOffline(true)
+    await page.goto(site + 'index.html#/courses/computer-science?view=flashcards')
+    await page.locator('.reader a[aria-current="page"]').filter({ hasText: 'Flashcards' }).waitFor()
+    assert.equal(await page.locator('meta[name=previous-release]').count(), 0)
+    assert.equal(await page.locator('script[type=module][src]').count(), 0)
+    assert.deepEqual((await progress(page)).selectedModules, plan)
+    assert.deepEqual(await cards(page), schedule)
+    await page.goto(site + '?refresh=1700000000000#/backup')
+    await page.getByText(/Ready offline/).waitFor()
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320)
+    assert.deepEqual(errors, [])
+    console.log('Offline tabs, cache scope, updates, study schedule and file downloads passed')
+  } finally {
+    await context.close()
+    await server.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+}
+
+// Open the same bytes from disk, with no server, worker or previous browser data.
+export async function checkStandalone(browser) {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
+  page.setDefaultTimeout(25000)
+  const network = []
+  const errors = []
+  const app = pathToFileURL(join('dist', 'offline.html')).href
+  const dir = await mkdtemp(join(tmpdir(), 'osblp-backup-'))
+  page.on('request', (r) => {
+    if (/^https?:/.test(r.url())) network.push(r.url())
+  })
+  page.on('pageerror', (error) => errors.push(error.message))
+  try {
+    await page.route(/^https?:/, (route) => route.abort('internetdisconnected'))
+    await page.goto(app + '#/courses/module/cs-pipelines')
+    await page.locator('.preparation > summary').click()
+    await page.getByRole('button', { name: 'Add course with all prerequisites' }).click()
+    await page.getByText('Full path added to your study plan.').waitFor()
+    const plan = (await progress(page)).selectedModules
+    await page.getByRole('link', { name: 'Backup', exact: true }).click()
+    await page.getByText(/File storage varies/).waitFor()
+    assert.equal(await page.getByText('Create link & QR code').count(), 0)
+    const saved = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Download backup file' }).click()
+    const backup = join(dir, 'backup.json')
+    await (await saved).saveAs(backup)
+    assert.deepEqual(JSON.parse(await readFile(backup, 'utf8')).learning.selectedModules, plan)
+    await page.evaluate(() => localStorage.clear())
+    await page.reload()
+    await page.getByText(/File storage varies/).waitFor()
+    assert(!(await progress(page))?.selectedModules?.length)
+    await page.locator('input[type=file]').setInputFiles(backup)
+    await page.getByRole('button', { name: 'Replace local progress' }).click()
+    await page.waitForURL(app + '#/learn')
+    await page.reload()
+    assert.deepEqual((await progress(page)).selectedModules, plan)
+    assert.deepEqual(network, [])
+    assert.deepEqual(errors, [])
+    console.log('Single HTML download, local backup and restore passed with networking off')
+  } finally {
+    await page.close()
+    await rm(dir, { recursive: true, force: true })
+  }
+}
