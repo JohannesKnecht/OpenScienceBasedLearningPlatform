@@ -221,7 +221,16 @@
       "title": "What the probe misses",
       "targets": [
         "gradient",
-        "flux"
+        "flux",
+        "coordinates",
+        "fields",
+        "partials",
+        "linearization",
+        "observer",
+        "level",
+        "face",
+        "divergence",
+        "slices"
       ],
       "task": "A box fills $0\\le x\\le2$, $0\\le y,z\\le1$ in metres. In SI units its temperature is $T=290+x^2-2y$ and its velocity field is $\\mathbf v=(x^2,-2y,0)$. A probe at $(1,0.5,0.5)$ starts along $(1,1,0)$. Does its initial temperature rate per metre predict the change all the way to $(1.5,1,0.5)$? Find net outward volume flow through the box by two methods.",
       "checks": [
@@ -233,7 +242,12 @@
     {
       "title": "Two readings and a hidden difference",
       "targets": [
-        "modes"
+        "modes",
+        "rates",
+        "directions",
+        "eigenvalues",
+        "weights",
+        "observation"
       ],
       "task": "Two sensors read excess temperatures $x,y$ in kelvins. In seconds, $\\dot x=-4x+2y$ and $\\dot y=2x-4y$. The initial readings are $9$ and $1$. Give both histories. Can a recorder that stores only their mean distinguish this run from one starting at $5,5$? Propose one extra reading that can.",
       "checks": [
@@ -243,11 +257,224 @@
       ]
     },
     {
+      "title": "Can one test stand in for another?",
+      "targets": [
+        "dimensions",
+        "powers",
+        "scaling",
+        "groups",
+        "rescale"
+      ],
+      "task": "A moving body experiences force $F=C\\rho v^2L^2$. A model with the same shape has one quarter the length, twice the fluid density and three times the speed. Predict the force ratio for unchanged $C$. A suspended instrument also has to reproduce $X''+\\gamma X'+X=0$, with $\\gamma=b/\\sqrt{mk}$. Model mass is one eighth and stiffness one half of the original. Find the damping coefficient and time scale ratios. Explain what could still spoil the comparison.",
+      "checks": [
+        "The proposed force scale has dimensions $MLT^{-2}$. The ratio is $2(3^2)(1/4)^2=9/8$.",
+        "To match $\\gamma$ use a coefficient ratio $\\sqrt{(1/8)(1/2)}=1/4$. The time scale ratio is $\\sqrt{(1/8)/(1/2)}=1/2$.",
+        "Match scaled starting position and velocity as well. If the measured force ratio differs from $9/8$, some unmodelled influence may have changed the dimensionless coefficient."
+      ]
+    },
+    {
+      "title": "A calibration that can hide motion",
+      "targets": [
+        "product",
+        "chain",
+        "sinusoid",
+        "substitution",
+        "parts"
+      ],
+      "task": "In scaled time an instrument records $y(t)=t\\sin(t^2)$ from zero to $b=\\sqrt{\\pi/2}$. Find the reading rate at the end and the accumulated reading. An archive instead stored $\\int_0^b t y'(t)\\,dt$. Recover its value without a second long integration.",
+      "checks": [
+        "The product and chain rules give $y'=\\sin(t^2)+2t^2\\cos(t^2)$. At $b$ the rate is 1 although the sine factor alone is at its maximum.",
+        "Substitute $u=t^2$ to obtain half the integral of $\\sin u$ from zero to $\\pi/2$, giving $1/2$.",
+        "Integration by parts gives $by(b)-1/2=b^2-1/2=(\\pi-1)/2$. The lower endpoint contributes zero."
+      ]
+    },
+    {
+      "title": "How far can a tangent be trusted?",
+      "targets": [
+        "series",
+        "remainder",
+        "curvature-test"
+      ],
+      "task": "Let $U(x)=3x^2+x^3$ in scaled coordinates. Classify the equilibrium at zero. Compare the tangent approximation to the exact force. A controller accepts an absolute force error at most 0.12. Find the largest symmetric interval about zero meeting this condition, then check it using a derivative bound.",
+      "checks": [
+        "$F=-6x-3x^2$. The linear stiffness is 6, giving a stable equilibrium with restoring linear force $-6x$.",
+        "The omitted force has magnitude $3x^2$. The inequality $3x^2\\le0.12$ gives $|x|\\le0.2$.",
+        "The second derivative of force is $-6$. The tangent error bound $6x^2/2$ is attained everywhere and proves no larger interval works."
+      ]
+    },
+    {
+      "title": "Can two routes have different work?",
+      "targets": [
+        "line-work",
+        "potential",
+        "rectangle",
+        "curl",
+        "circulation"
+      ],
+      "task": "In scaled coordinates a field has components $(ay,2x+y)$. From $(0,0)$ to $(2,1)$, work along the horizontal-first rectangular route exceeds work along the vertical-first route by 2. Infer $a$, check by an area integral and decide whether a smooth potential can represent this field. Find the work on a third path $(2s,s^2)$ from $s=0$ to $1$.",
+      "checks": [
+        "The horizontal-first work is $4+1/2$. Vertical-first work is $1/2+2a$. Thus $4-2a=2$ and $a=1$.",
+        "Curl is $2-a=1$. The first route followed by the reverse second route encloses area 2 counterclockwise, giving circulation 2. A smooth negative gradient would have zero circulation.",
+        "On the third path the dot product is $2s^2+(4s+s^2)2s=10s^2+2s^3$. Integration gives $10/3+1/2=23/6$."
+      ]
+    },
+    {
+      "title": "A signed account of production",
+      "targets": [
+        "slices",
+        "balance",
+        "flux"
+      ],
+      "task": "A fixed region runs from $x=0$ to $x=2$ with section area $1+x$. In consistent units a substance is produced at rate $2x$ per volume. Its smooth mass flux density has divergence $x$. A report says the total stored amount is rising at rate 5. Check this by two balances and infer the missing outward flux through one surface patch if all remaining patches have combined outward flux −2.",
+      "checks": [
+        "The production rate is $\\int_0^2 2x(1+x)\\,dx=28/3$. The full outward rate is half this, $14/3$. Storage rises at $14/3$, so the report is too high by $1/3$.",
+        "The local storage rate is $2x-x=x$. Its section-weighted integral independently gives $14/3$.",
+        "The missing patch must supply $14/3+2=20/3$ outward. Adding the remaining signed flow restores the whole outward rate."
+      ]
+    },
+    {
+      "title": "The unobserved centre",
+      "targets": [
+        "polar",
+        "area-factor",
+        "radial",
+        "singular"
+      ],
+      "task": "A planar velocity field has radial component $f(r)=ar+b/r$ at positive radius and zero angular component. Circle fluxes toward larger radius are $10\\pi$ at radius 1 and $22\\pi$ at radius 2. Recover both constants. Check the net annular flux by integration. A technician also integrates the regular divergence across the disk of radius 2. Which contribution will be missed?",
+      "checks": [
+        "Each circle gives $2\\pi(ar^2+b)$. Hence $a+b=5$ and $4a+b=11$, giving $a=2$ and $b=3$.",
+        "Divergence away from zero is $2a=4$. Multiplying by the annulus area $3\\pi$ yields $12\\pi$, the measured difference.",
+        "The regular interior integral gives $16\\pi$. The remaining $6\\pi$ equals the limiting flux of the $3/r$ term around the excluded centre. Smoothness fails there."
+      ]
+    },
+    {
+      "title": "Which sensor distinguishes the stores?",
+      "targets": [
+        "state",
+        "rates",
+        "directions",
+        "modes",
+        "weights",
+        "observation"
+      ],
+      "task": "Two stores exchange at rates $2x$ and $y$ with no losses. One recorder returns $x+y$ and a second can report $2x-y$. Their starting values are 12 and 6. Write the matrix and determine both store histories. Explain why the first recorder alone can never recover the initial amounts.",
+      "checks": [
+        "The rows are $(-2,1)$ and $(2,-1)$. Their column sums vanish, so the first recorder remains at 12.",
+        "The stationary pattern is $(1,2)$ and the difference pattern $(1,-1)$ has eigenvalue $-3$. The second recorder kills the first pattern and returns three times the weight of the second.",
+        "The state is $4(1,2)+2e^{-3t}(1,-1)$. Initially it is $(6,6)$. The different state $(4,8)$ has the same constant total but no decaying component."
+      ]
+    },
+    {
+      "title": "A repeated rate with two different records",
+      "targets": [
+        "eigenvalues",
+        "repeated"
+      ],
+      "task": "Two rate matrices have rows $(-2,0),(0,-2)$ and $(-2,3),(0,-2)$ respectively. Both start from $(0,4)$. Test a claim that matching characteristic equations force identical first-component histories. Locate any positive-time peak and verify it directly from the rates.",
+      "checks": [
+        "Both equations are $(\\lambda+2)^2=0$. The first matrix admits all directions. In the second, the equation $3y=0$ leaves one independent eigenvector.",
+        "Both second components equal $4e^{-2t}$. The first component stays zero for the first matrix. For the second, $(e^{2t}x)'=12$ and $x=12te^{-2t}$.",
+        "The derivative $12(1-2t)e^{-2t}$ changes from positive to negative at $t=1/2$. There $2x=3y$, confirming zero rate from the original equation."
+      ]
+    },
+    {
+      "title": "Switching off a decaying drive",
+      "targets": [
+        "step-response",
+        "integrating-factor"
+      ],
+      "task": "For $t\\ge0$ a signal starts at zero and satisfies $y'+y=e^{-t}$ until time 2. The drive then becomes zero. Determine both pieces, the global maximum and the two one-sided rates at the switch. Can the signal jump?",
+      "checks": [
+        "For the first piece $(e^t y)'=1$, so $y=t e^{-t}$. Its derivative is $(1-t)e^{-t}$ and its largest value is $1/e$ at time 1.",
+        "The finite switch leaves $y(2)=2e^{-2}$. The second piece is $2e^{-t}$ and decreases thereafter.",
+        "The left rate is $-e^{-2}$ and the right rate $-2e^{-2}$. The rate jump equals the input change. Integrating a bounded rate over an interval shrinking to zero rules out a state jump."
+      ]
+    },
+    {
+      "title": "The same drive in two instruments",
+      "targets": [
+        "harmonic",
+        "resonance"
+      ],
+      "task": "A drive $20\\cos(2t)$ feeds both $y'+y=20\\cos(2t)$ and $x''+4x=20\\cos(2t)$. Determine the first system’s periodic response and peak magnitude. Starting the second system at rest at zero, predict its motion and compare the readings at times $\\pi/4$ and $5\\pi/4$.",
+      "checks": [
+        "For $y=a\\cos(2t)+b\\sin(2t)$ solve $a+2b=20$, $b-2a=0$. This gives $a=4$, $b=8$ and peak $4\\sqrt5$.",
+        "The second input matches the natural frequency. The solution $x=5t\\sin(2t)$ has zero starting displacement and speed. Differentiating twice gives $x''+4x=20\\cos(2t)$.",
+        "The periodic reading is 8 both times. The other readings are $5\\pi/4$ and $25\\pi/4$. Equal drive phase need not give equal response when energy continues to enter an undamped oscillator."
+      ]
+    },
+    {
+      "title": "An end thermometer fails",
+      "targets": [
+        "heat-balance",
+        "boundary",
+        "shape",
+        "wave-number",
+        "separation"
+      ],
+      "task": "An insulated-sided uniform rod has length 3, conductivity 2 and volumetric heat capacity 4 in scaled units. The left end is held at zero excess temperature. A measured shape is $X(x)=\\sin(\\pi x/6)$. Decide whether the right end better fits zero excess temperature or insulation for a nonzero amplitude. Derive its time law and check the initial heat balance for amplitude 6.",
+      "checks": [
+        "At the right end the sine is one and its derivative is zero. Insulation fits. At the left end the sine vanishes.",
+        "The diffusivity is $1/2$. The shape curvature is $-(\\pi/6)^2X$, giving amplitude $6e^{-\\pi^2t/72}$.",
+        "At the left the initial slope is $\\pi$ and the outward heat flux is $2\\pi$. The right loses none. Stored excess energy per unit area starts at $4(6)(6/\\pi)=144/\\pi$, whose loss rate is $(\\pi^2/72)(144/\\pi)=2\\pi$."
+      ]
+    },
+    {
+      "title": "One fit, two different omissions",
+      "targets": [
+        "orthogonality",
+        "coefficients",
+        "profile",
+        "late-time"
+      ],
+      "task": "On $[0,2]$ the initial excess temperature is 4 on the left half and zero on the right, with both endpoints fixed at zero. Compute its first two Fourier sine coefficients. Find the integrated squared residual after fitting just those two terms. Once the first amplitude halves, what is the ratio of the second amplitude to the first?",
+      "checks": [
+        "Each squared sine norm is one. Integrating $4\\sin(n\\pi x/2)$ from 0 to 1 gives $8(1-\\cos(n\\pi/2))/(n\\pi)$. Both requested coefficients are $8/\\pi$.",
+        "The initial squared integral is 16. Orthogonality removes two contributions of $64/\\pi^2$, leaving $16-128/\\pi^2$.",
+        "The second mode decays at four times the first rate, so it retains $1/16$ when the first retains $1/2$. The new ratio is $1/8$."
+      ]
+    },
+    {
+      "title": "Two boundary choices in a heated rod",
+      "targets": [
+        "lifting",
+        "insulated",
+        "source-rod",
+        "dissipation"
+      ],
+      "task": "A uniform rod has length 2, conductivity 1, volumetric heat capacity 2 and internal heating 4 throughout in scaled units. The endpoints stay at 3 and 7. Find the steady profile. If the deviation from it is $u=x(2-x)$ at one instant, find the rate of its squared contrast. Repeat the steady-state decision if both ends are insulated instead.",
+      "checks": [
+        "The steady curvature is $-4$. Matching the two endpoints gives $S=3+6x-2x^2$. Substitution gives $S(2)=7$.",
+        "Subtracting the steady balance removes the source and fixes both end deviations at zero. With $D=1/2$ the contrast rate is $-(1/2)\\int_0^2(2-2x)^2dx=-4/3$.",
+        "Two insulated ends prevent outward loss. The mean must rise at $4/2=2$ per time unit and a steady profile is impossible."
+      ]
+    },
+    {
+      "title": "Can a finer grid make a simulation worse?",
+      "targets": [
+        "difference",
+        "stencil",
+        "step-limit"
+      ],
+      "task": "A periodic row with an even number of cells uses forward Euler heat updates with $D=1$, spacing 1 and step 0.4. Compare the range guarantee and the signed multiplier of alternating error before and after halving the spacing at fixed step. Find the largest safe new step under the nonnegative weight rule. Does a conserved sum prove stability?",
+      "checks": [
+        "Originally $r=0.4$. The centre weight is 0.2, the neighbour weights are 0.4 and the alternating multiplier is $-0.6$. The range is preserved.",
+        "At half spacing the ratio becomes 1.6 and the alternating multiplier is $1-4(1.6)=-5.4$. The safe upper limit is $0.5^2/2=0.125$.",
+        "The paired exchanges cancel in the total at either step size. An alternating error has sum zero even as its magnitude grows, so the conserved sum cannot certify stability."
+      ]
+    },
+    {
       "title": "Choose a cooling test",
       "targets": [
         "scaling",
         "gradient",
-        "separation"
+        "separation",
+        "dimensions",
+        "powers",
+        "boundary",
+        "shape",
+        "wave-number",
+        "late-time"
       ],
       "task": "An insulated sleeve lets heat spread only along a uniform rod of length $L$. Both ends stay at the same fixed temperature. The excess temperature $T$ follows $\\partial_tT=D\\partial_x^2T$ with constant $D>0$. Initially $T=6\\sin(\\pi x/L)+3\\sin(2\\pi x/L)$ in kelvins. A technician can move a probe anywhere on the rod.",
       "parts": [

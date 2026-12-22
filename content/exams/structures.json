@@ -1,45 +1,359 @@
 {
   "cs-structures": [
     {
+      "title": "Two ticket readers agree on the easy test",
+      "targets": [
+        "contract",
+        "invariant",
+        "witnesses"
+      ],
+      "task": "Two readers store a sequence of paper tickets. Taking a ticket must return the oldest and remove it. Taking from an empty reader must report empty and leave it unchanged. Each reader starts empty and stores a separate count. Reader A removes the oldest. Reader B removes the newest. Both update the count correctly. Give the shortest distinguishing sequence and prove its length is necessary. A third reader returns the oldest without decreasing its count. Can one count check distinguish all three?",
+      "checks": [
+        "Insert distinct tickets J and K, then take one. A returns J and B returns K. With fewer than three actions no take can see two distinct waiting tickets. An empty take also agrees.",
+        "Both A and B have one remaining ticket and report one. A count check alone misses the behavior error in B.",
+        "The third reader removes J and reports two while only K remains. Check the returned ticket as well as the actual contents and count after each operation. Each observation catches a different failure."
+      ]
+    },
+    {
+      "title": "Recover one damaged seat label",
+      "targets": [
+        "slots",
+        "addresses",
+        "records",
+        "grid",
+        "slice"
+      ],
+      "task": "Each seat in a rectangular display has a record with two bytes of colour followed by one of status. Each record occupies four bytes including padding. Each row has five seats and four more padding bytes at the end. Rows run consecutively from byte address 80, starting at row and column zero. The first status byte is at address 82. Decode address 142. List the addresses of status bytes in columns one through three of that row. Explain a faulty decoder that treats every four bytes as another seat.",
+      "checks": [
+        "The row stride is $5(4)+4=24$ bytes. The offset $142-80=62$ contains two complete rows and 14 extra bytes. The 14 consists of three records and two bytes, identifying row two, column three, status.",
+        "Row two begins at 128. For the half-open slice of columns $[1,4)$ the status addresses are 134, 138 and 142. Their spacing is four and the slice has three entries.",
+        "A decoder ignoring row padding sees record number 15, interpreted as row three, column zero. It also invents a sixth seat in each row. Reject offsets of 20 through 23 inside a row."
+      ]
+    },
+    {
+      "title": "Two spot checks with the same deadline",
+      "targets": [
+        "costs",
+        "growth",
+        "sums",
+        "halve",
+        "space"
+      ],
+      "task": "A routine checks each unordered pair of $n$ distinct records exactly once, stopping on the first mismatch. A backup routine always reads all $n$ records once and then halves a positive integer counter from $n$ down to zero, discarding fractions. Count one step per pair test, record read or halving. For $n=16$, which can finish sooner and which has the safer worst case? Give tight worst-case bounds. The backup stores one extra flag per input record and a single counter. The pair routine uses three counters only. Compare extra space.",
+      "checks": [
+        "A mismatch on the first pair costs one step. With none, the sum is $15+14+\\cdots+1=120$. Each of the $n(n-1)$ ordered pairs gives the same test as its reverse, so the worst case costs $n(n-1)/2$ steps.",
+        "Halving 16 visits $16,8,4,2,1$ before zero. The backup costs $16+5=21$. Reading all entries gives a linear lower bound and at most $n$ halvings give a linear upper bound, hence $\\Theta(n)$. For $n\\ge2$ the pair count lies between $n^2/4$ and $n^2/2$, hence $\\Theta(n^2)$.",
+        "The backup has the smaller worst-case count at 16 but pays $\\Theta(n)$ extra flags. The three counters use $\\Theta(1)$ extra words when each counter fits in a word."
+      ]
+    },
+    {
+      "title": "Edit a lane of reserved places",
+      "targets": [
+        "scan",
+        "insert",
+        "erase",
+        "unordered"
+      ],
+      "task": "A lane contains A, B, C, D, E in that order, with two free slots at the end. Find C by scanning from the start, insert X immediately before it, then remove B. Count equality tests in the first search and array item writes in the two edits. Positions after that search are known. Ignore counter updates and clearing the unused tail. Preserve order first. If the second edit may reorder the survivors, what work can be saved?",
+      "checks": [
+        "The search needs three equality tests. Move E, D and C right in that order, then write X. This costs four writes, giving A, B, X, C, D, E. Moving C first would overwrite D.",
+        "Removing B while preserving order writes X, C, D and E one place left. The result is A, X, C, D, E and the edits cost eight writes in total.",
+        "With no order promise on the second edit, move E into the hole and shorten the lane. The result A, E, X, C, D contains exactly the same survivors. Five writes in total save three."
+      ]
+    },
+    {
+      "title": "Refund a band of fares",
+      "targets": [
+        "sorted",
+        "bisect",
+        "bounds",
+        "prefix"
+      ],
+      "task": "Fares in cents are sorted as $[2,4,4,7,7,7,10]$. Each fare from four through seven inclusive gets a refund of the amount above three cents. Use two boundary searches and a table of prefix sums beginning with zero. Explain how to answer arbitrary bands with both endpoints at least three without visiting the whole band. What happens when the new band is five through six?",
+      "checks": [
+        "The first index with value at least four is one. The first with value greater than seven is six. Finding any copy of a boundary value could miss other equal fares. Halving the candidate interval can locate each first qualifying position.",
+        "The prefix totals are $0,2,6,10,17,24,31,41$. Their difference $31-2=29$ covers five fares. The refund is $29-3(5)=14$. Directly, two fares each give one cent and three give four.",
+        "For a band with endpoints at least three, locate its two indices $l,r$. Subtract totals at $r$ and $l$ and deduct $3(r-l)$. The table costs linear work once and each pair of searches costs $O(\\log_2(n+1))$ for a nonempty array. Both indices for five through six are three, giving zero."
+      ]
+    },
+    {
+      "title": "Avoid repeated copies near the middle",
+      "targets": [
+        "resize",
+        "doubling",
+        "credit",
+        "shrinking"
+      ],
+      "task": "An array of capacity eight holds four items. A proposed policy halves capacity whenever a removal leaves it exactly half full. Appending to a full array doubles capacity. Perform one append, then one removal, and repeat that pair twice more. Count copies of existing items only. Compare a policy that waits for one-quarter occupancy before halving. Derive a bound on the total copies for a sequence of appends from an empty one-slot array using doubling. Why does that bound alone fail to justify the first policy under mixed updates?",
+      "checks": [
+        "The first append uses the fifth slot. Removing it shrinks to capacity four, copying four items. Each later pair copies four on growth and four on shrinkage. Three pairs cost $4+8+8=20$ copies.",
+        "With the later shrink threshold, four items stay above the two-item trigger, so the same sequence makes zero copies. Each individual change uses existing storage.",
+        "If the last growth copies $m$ old items, total copies are $1+2+\\cdots+m=2m-1$. There are at least $m+1$ appends. Two credits per append therefore cover these copies. Alternating growth and shrinkage at one boundary can spend the same large copy cost again without a new run of appends."
+      ]
+    },
+    {
+      "title": "Audit two nested calculations",
+      "targets": [
+        "operands",
+        "stack",
+        "audit-stack",
+        "brackets",
+        "frames"
+      ],
+      "task": "A machine calls a helper to evaluate the postfix expression 8, 3, 5, plus, minus. The caller has saved 11 and will subtract the returned value from 11. Show the largest operand count in the helper, the returned value and the final result. A faulty stream reads 8, minus, 3, 5, plus. Explain why counting all operators and operands cannot detect the error. A bracket reader sees round-open, square-open, round-close, square-close. What similar mistake could it make?",
+      "checks": [
+        "The helper reaches three operands. Adding 3 and 5 gives 8. Subtract the new 8 from the original 8 to return zero. The saved caller state restores 11 as the left operand, giving 11.",
+        "The faulty stream has three operands and two operators, just like the valid one. Its first minus finds only one operand, so evaluation must reject there.",
+        "The bracket stream has equal numbers of openings and closings. At the first close the most recent unmatched opening is square. A round close cannot match it. Both readers must check the state at each step."
+      ]
+    },
+    {
+      "title": "Which edits can a second reader see?",
+      "targets": [
+        "references",
+        "links",
+        "reach",
+        "cycle"
+      ],
+      "task": "Nodes follow $J\\to K\\to L\\to M$, then stop. One reader retains the head J and a second holds a reference to K. Another node X is a shallow copy of K, retaining the same successor. Redirect K to M, then set the successor of L to X. Describe what each reader and a third reader starting at X can reach. Give a test that detects a repeated node even when different nodes store equal values.",
+      "checks": [
+        "Initially K and X are distinct nodes pointing to the same L. Changing the link stored at K leaves the one stored at X unchanged.",
+        "The head reader reaches J, K and M. The second reader reaches K and M. The third follows X, L, X repeatedly. The link change at L creates a cycle only on that route.",
+        "Keep the identities of visited nodes or advance two references at different speeds, checking for a meeting at the same node. Comparing stored values alone could reject distinct nodes holding the same record."
+      ]
+    },
+    {
+      "title": "Transfer a waiting block between two lines",
+      "targets": [
+        "linked-list",
+        "head-tail",
+        "unlink",
+        "splice",
+        "double",
+        "sentinel"
+      ],
+      "task": "Two doubly linked lines have permanent boundary nodes at both ends. Ordinary nodes are $A,B,C,D$ in one line and $P,Q$ in the other. You hold references to B, C and Q. Move the entire consecutive block B through C to immediately before Q. Describe every changed link, the updated data endpoints and the cost when lengths are also stored. What changes if the block size is unknown?",
+      "checks": [
+        "Save the three outside neighbors A, D and P before overwriting any links. Replace the old boundary links by the two directions between A and D.",
+        "Connect P to B in both directions. Connect C to Q in both directions. These six link writes retain the internal pair B and C. Reading backwards gives D, A and Q, C, B, P.",
+        "The endpoints are A and D, then P and Q. Decrease the first length by two and increase the second by two. With known boundary nodes and count this is constant work. If the count is unknown, walking the moved block takes work proportional to its length unless extra information is maintained."
+      ]
+    },
+    {
       "title": "The last five alarm events",
-      "targets": ["ring", "linked-list"],
-      "task": "A sensor must remember the five newest events in arrival order. Memory is allocated only at startup. After A through H arrive, show the physical array and the reading order. Give pseudocode for both operations and a test that would catch an off-by-one error after the first wrap.",
+      "targets": [
+        "wrap",
+        "ring",
+        "ends"
+      ],
+      "task": "A sensor must remember the five newest events in arrival order. Memory is allocated only at startup. Use a five-slot circular array with the first write at slot zero. On overflow overwrite the oldest event. After A through H arrive, show the physical array and the reading order. Give instructions for recording an event and for reading all stored events. Test the first wrap and explain how a queue that rejects arrivals when full would behave instead.",
       "checks": [
         "Keep a five-slot array, a next-write index $w$ initially zero, and count $c$ initially zero. Store in slot $w$, set $w=(w+1)\\bmod 5$ and $c=\\min(c+1,5)$. Each arrival costs constant time regardless of history.",
         "The array reads F, G, H, D, E in memory. The oldest slot is $(w-c+5)\\bmod 5=3$. For offsets $0$ through $c-1$ read from that slot plus the offset modulo five. The output must be D, E, F, G, H.",
-        "After E, $w=0$ but all five slots are valid. After F, the output starts with B and ends with F. Treating a zero write index as empty fails the first test. Starting one slot too far fails the second."
+        "After E, $w=0$ but all five slots are valid. After F, the output starts with B and ends with F. Treating a zero write index as empty fails the first test. Starting one slot too far fails the second. A rejecting queue would keep A through E and refuse all three later arrivals."
+      ]
+    },
+    {
+      "title": "A quick arrival and a long delay",
+      "targets": [
+        "deque",
+        "two-stacks",
+        "ends",
+        "stack"
+      ],
+      "task": "Empty stacks A and B implement an arrival-order waiting line. Push arrivals onto A. To serve a request, move all of A to B only if B is empty, then pop B. Arrivals J through N enter in alphabetical order. Serve twice, let P and Q join, then serve once more. Show both stacks from bottom to top. Count each push and pop once. Bound the total cost of any valid sequence of arrivals and services starting empty. A new requirement places an urgent arrival at the front. Give an alternative based on a fixed circular array that also avoids a long single transfer.",
+      "checks": [
+        "The first service reverses A into B, leaving N, M, L, K after removing J. Then K leaves. P and Q enter A. The third service takes L without moving A. Final stacks are A containing P, Q and B containing N, M. The line reads M, N, P, Q.",
+        "Seven arrivals cost seven pushes. Moving the original five costs ten more actions. Three service pops bring the total to twenty. Each arrival can move between stacks at most once, so at most four stack actions per arrival cover the entire history. A single service can still cost twice the current length plus one.",
+        "Use a deque with a front index and count. When space remains, move the front index back one modulo capacity and write the urgent item there. Increase the count. Ordinary arrivals still use the back. Reject on full. Each permitted edit now takes constant work."
+      ]
+    },
+    {
+      "title": "Separate an attendance check from a name lookup",
+      "targets": [
+        "universe",
+        "bits",
+        "collisions",
+        "chaining",
+        "expected"
+      ],
+      "task": "A hall issues numbers zero through 127. Eight people currently inside have numbers 0, 8, 16, 24, 1, 9, 3 and 4. Entry staff need a yes or no test. A second desk must also retrieve names. Compare a packed membership table with an eight-bucket dictionary using the number modulo eight. Store each chain in arrival order, with the numbers above arriving in the order shown. For a lookup compare keys from the start. Give the load factor, the exact cost of finding 24, and the mean cost of an unsuccessful search if its bucket is equally likely to be any bucket. Explain the effect of directing all misses to bucket zero.",
+      "checks": [
+        "One bit per possible number needs 128 bits or sixteen bytes. Each number has a unique bit position. That bit records membership alone. The name desk needs stored values as well, perhaps a direct array of 128 name slots if room permits.",
+        "The chain at zero contains 0, 8, 16, 24 so finding 24 takes four equality tests. At one the chain has two entries. At three and four there is one each. Other buckets are empty. Eight keys in eight buckets give a load factor of one.",
+        "A uniform missing bucket costs the sum of all eight chain lengths divided by eight, which is one comparison. Concentrating every miss at zero costs four each time, even at the same load factor. Storing only bucket numbers would lose which people are actually present."
       ]
     },
     {
       "title": "A dictionary that forgets a key",
-      "targets": ["probing", "chaining"],
-      "task": "Use a seven-slot table with home index $k\\bmod 7$ and circular linear probing. Insert 12, 19, 26, 6 in that order. A teammate removes 19 by marking its slot empty. Trace a failed lookup for a key still present. Repair deletion and explain what must happen when an existing key is updated.",
+      "targets": [
+        "probing",
+        "markers",
+        "rebuild",
+        "chaining"
+      ],
+      "task": "Use a seven-slot table with home index $k\\bmod 7$ and circular linear probing. Insert 12, 19, 26, 6 in that order. A teammate removes 19 by marking its slot empty. Trace a failed lookup for a key still present. Repair deletion and explain what must happen when an existing key is updated. After repairing deletion and updating the value at 26, rebuild with eleven slots and remainder modulo eleven. Insert the survivors in the order 12, 26, 6. Explain why copying physical slot numbers would fail. Compare unlinking from a chain.",
       "checks": [
         "12 occupies 5, 19 occupies 6, 26 wraps to 0 and 6 occupies 1. Looking for 26 checks 5, sees a newly empty 6 and stops. It misses slot 0.",
         "A deleted marker lets searches continue until a matching key, a never-used slot or a full cycle. A full table without a cycle bound could loop forever.",
-        "Remember the first deleted position during insertion. Continue probing to rule out an existing copy. Updating 26 must change slot 0, not create another 26 at 6. Rebuild if deleted markers accumulate."
+        "Remember the first deleted position during insertion. Continue probing to rule out an existing copy. Updating 26 must change slot 0 and leave a single copy. Reuse a remembered position only after proving absence.",
+        "Under the new rule the survivors occupy slots 1, 4 and 6. Looking up 26 begins at 4. Copying physical indices would leave 4 empty and hide 26 at 0. With separate chaining, unlinking 19 keeps the remaining nodes of its bucket connected, so the same failure cannot arise."
+      ]
+    },
+    {
+      "title": "Recover a branching record",
+      "targets": [
+        "tree-language",
+        "depth",
+        "preorder",
+        "inorder",
+        "postorder",
+        "rebuild-tree"
+      ],
+      "task": "A binary tree has distinct labels. Its preorder is M, A, B, D, L, N and its inorder is A, B, M, L, D, N. Reconstruct the children, including any missing ones. Give the root height in edges and the postorder. Show how a stack that stores pending subtree roots visits in preorder. Can preorder alone identify which side holds the lone child?",
+      "checks": [
+        "M leads preorder, so it is the root. Inorder places A and B on its left and L, D and N on its right. A leads the left part and has no left child, with B on its right. D leads the right part and has children L and N. The other three nodes are leaves. The longest path has two edges.",
+        "Postorder finishes both child subtrees before each parent, giving B, A, L, N, D, M. For iterative preorder pop and visit the top, then push the right child followed by the left whenever present. After M the stack reads D, A from bottom to top. After A it reads D, B. After B only D remains.",
+        "D adds N then L. Removing L then N completes the record. Moving B from the right to the left of A leaves preorder unchanged. The inorder record would instead start B, A, which identifies the missing side."
+      ]
+    },
+    {
+      "title": "Keep the owner with a search key",
+      "targets": [
+        "ordered-tree",
+        "insert-tree",
+        "search-tree",
+        "validate-tree"
+      ],
+      "task": "A binary search tree with distinct keys stores a name at each key. Root 30 has children 10 and 60. Node 60 has left child 45 and right child 80. Node 45 has right child 50. All unmentioned child positions are empty. Insert a new record at 20, change the name at 45 to Iris, then delete 30 by using its inorder successor. Give the search route to 50. A later edit changes 20 to 48 in place. Which test catches the problem even though every immediate child comparison still passes?",
+      "checks": [
+        "The search for 20 goes left at 30 and right at 10. Place it in that gap. The search for 45 goes right at 30 and left at 60. Replace the name at 45 while preserving a single entry for that key.",
+        "The successor of 30 is 45. Transfer its entire record, including Iris, to the root. Remove the old copy under 60 and promote its right child 50. Lookup now follows 45, 60, 50. Inorder reads 10, 20, 45, 50, 60, 80.",
+        "The replacement 48 exceeds its parent 10, as a right child should. But it lies under the left branch of 45. The permitted open interval there is between 10 and 45. An ancestor-bound check rejects 48. An ordinary lookup for 48 would wrongly go right from the root."
+      ]
+    },
+    {
+      "title": "Restore balance with a middle subtree",
+      "targets": [
+        "rotation",
+        "rotations",
+        "zigzag",
+        "avl-height"
+      ],
+      "task": "A distinct-key AVL tree has root 30 with children 10 and 40. Node 10 has children 5 and 20. No other nodes are present. Insert 15. Use edge heights and height minus one for empty. Locate the first imbalance on the path back up, explain why a right rotation alone is insufficient and show the final attachment of 15 after repair. Find the smallest node count that could support an AVL tree of height three.",
+      "checks": [
+        "Place 15 to the left of 20. The heights of 20 and 10 become one and two. At 30 the left height is two and the right height zero. Node 10 leans toward its right child. Rotating only right would leave 10 with left height zero and right height two.",
+        "First rotate left at 10, taking 15 as its new right child. Then rotate right at 30. The new root is 20. Its left branch is 10 with children 5 and 15. Its right branch is 30 with right child 40. Both branches have height one and inorder still increases.",
+        "Minimum counts for heights minus one and zero are zero and one. For each higher level add the root and the minimum counts for the two preceding heights. The next counts are two, four and seven. Six nodes therefore cannot support AVL height three."
+      ]
+    },
+    {
+      "title": "Find the first stale count",
+      "targets": [
+        "sizes",
+        "select",
+        "rank"
+      ],
+      "task": "An ordered tree stores the number of nodes in each subtree. Root 12 has children 7 and 20. Node 7 has children 3 and 10. Node 20 has children 16 and 25. Node 16 has right child 18. Other positions are empty. Insert 17 in the usual search position. Only the new node gets a fresh count. Locate the first wrong count while returning from the new node. How could this make zero-based selection of position six return 20? Repair all counts and verify the true answer by ranking it.",
+      "checks": [
+        "17 belongs left of 18. At 18 the stored size one should become two. Next repair 16 to three, 20 to five and 12 to nine. The size of the subtree at 7 remains three.",
+        "Selection at position six skips three smaller entries and root 12. It seeks position two within the subtree at 20. A stale size of two for the left subtree falsely identifies 20 itself. The corrected size three sends the search left.",
+        "At 16 skip that node, leaving position one at 18. Its left size one confirms 18. The smaller keys are 3, 7, 10, 12, 16 and 17. Rank six therefore reverses the selection."
+      ]
+    },
+    {
+      "title": "Repair a deadline and its location record",
+      "targets": [
+        "levels",
+        "heap",
+        "rise",
+        "build-heap",
+        "handles",
+        "tie"
+      ],
+      "task": "Jobs A through F arrived in that order with deadlines 7, 2, 5, 2, 4 and 1. Earlier arrivals win equal deadlines. Heapify this arrival array into a zero-based binary min-heap by sifting down from the last parent through the root. Always choose the smaller child. Count comparisons of two job priorities, first between children if both exist, then with the current parent. Use the saved position of E to change its deadline to 1 while preserving its original arrival number. Show the final array and the reverse index for every job. Why can a location record require repair even if all parent comparisons pass?",
+      "checks": [
+        "Indices two, one and zero are the parents. C exchanges with F at the only-child step. At B, compare D with E, then B with D. The earlier B wins the tie. At A, F wins over B and replaces A. Compare A with its sole child C and swap. The finished order is F, B, C, D, E, A.",
+        "The three repairs cost one, two and three priority comparisons, giving six. Decreasing E at index four raises it over B, then over F because E arrived earlier. The final array is E, F, C, D, B, A.",
+        "The reverse positions of A through F are 5, 4, 2, 3, 0 and 1 respectively. Checking the five parent relations cannot detect a stale record for B that still names slot one. Looking up B would change F there. Verify the location record after each exchange."
+      ]
+    },
+    {
+      "title": "Choose an index for short stock labels",
+      "targets": [
+        "trie",
+        "prefix-count",
+        "pages",
+        "split"
+      ],
+      "task": "Distinct labels ANT, BAT and CAR are stored in alphabetical order. Add BAY. Compare two designs. In the first, follow one letter per link in a trie with one node per distinct nonempty prefix plus a root. Each node stores a count of complete labels below or ending there. In the second, a B-tree starts with one leaf page containing all three labels. Each page holds at most three labels. Split a full root before descending. Show both updates. Explain how each design can list the labels beginning BA. Assume a letter link in memory is cheap, but reading a new storage page is expensive.",
+      "checks": [
+        "The trie already has a route B then A. Create only the new Y node under it and mark the end. Raise the counts along the route, including the root. The root count is four. The BA count is two, from BAT and BAY. Following that route and visiting both endings lists the matches. Counting distinct prefixes gives ten nonempty nodes plus the root.",
+        "The full page splits about BAT. Promote BAT to a new root, leave ANT on the left and CAR on the right, then insert BAY before CAR in the right page. All leaves have the same depth. Listing the BA labels requires including BAT from the root as well as BAY on the right.",
+        "A direct prefix route with maintained counts gives the number without listing the results. A search organized into pages can compare several labels after a single expensive page read. The page layout is attractive for ordered labels kept outside fast memory. Choosing between them depends on which accesses cost most."
+      ]
+    },
+    {
+      "title": "Reconstruct an eight-station partition",
+      "targets": [
+        "groups",
+        "connections",
+        "sets",
+        "weight",
+        "compress"
+      ],
+      "task": "Stations A through H begin in separate groups, each represented by its own parent. Join AB, CD, EF, GH, AC, EG and AE in that order. Each pair joins its two roots by size, making the alphabetically earlier root the parent on ties. Use no compression yet. Write the parent of each station. Then find the representative of H with full path compression. Repeat join DH and count the groups. Prove a bound on the depth reachable by size alone and explain what goes wrong if every requested join is counted as a merge.",
+      "checks": [
+        "The first four joins make A, C, E and G roots of pairs. The next two attach C to A and G to E. The final equal-size join attaches E to A. In station order the parents are A, A, A, C, A, E, E, G.",
+        "H reaches G then E then A. Compression makes H and G point straight to A. E already does. D still reaches A through C. Joining D and H therefore leaves one group. Counting the redundant join as another merge would give zero groups for eight present stations.",
+        "Each time the depth of a station increases, its old group joins one of at least its own size. After three such increases the size must reach at least eight, so there can be no fourth increase here. The original route from H shows three can occur. Compression shortens existing routes without changing the partition."
+      ]
+    },
+    {
+      "title": "Store a directed shuttle network",
+      "targets": [
+        "graphs",
+        "directed",
+        "compressed",
+        "breadth"
+      ],
+      "task": "Stop labels are A through F. One-way rides run from A to B and C, from B to D, from C to B and D, from D back to D and from E to A. F has no rides. Write outgoing neighbors in a packed array with zero-based row offsets in alphabetical order. Describe the equivalent zero-one matrix. Start a breadth-first search at A, inspecting outgoing neighbors alphabetically and marking a stop as soon as it enters the queue. Show the queue, the minimum ride counts and the number of neighbor positions inspected in each representation. Count only the rows processed by the search.",
+      "checks": [
+        "The six rows have lengths 2, 1, 2, 1, 1 and 0. The offsets including the final end are 0, 2, 3, 5, 6, 7, 7. The entries are B, C, D, B, D, D, A. Matrix rows in order read 011000, 000100, 010100, 000100, 100000 and 000000. D contributes exactly one self-loop.",
+        "After taking A the queue is B, C. Taking B leaves C, D. Taking C leaves D alone since B and D are marked. The last row adds nothing. The ride counts for A, B, C and D are 0, 1, 1 and 2. Neither E nor F is reached. The ride from E to A gives no route in the opposite direction.",
+        "Processing four packed rows examines six entries. Scanning the corresponding four matrix rows examines twenty-four cells. Testing for the single ride from E to A would instead take exactly one matrix lookup. A queue that marks stops only on removal can enqueue D twice before either copy is processed."
       ]
     },
     {
       "title": "Design a cancellable dispatch queue",
-      "targets": ["heap", "chaining", "search-tree", "rotations"],
-      "task": "A dispatcher schedules jobs by deadline, breaking ties by arrival sequence. Every job has a unique ID. Support insert, peek earliest, remove earliest and cancel by ID. Deadlines can repeat, and cancellation must immediately free the job. Assume a fixed allocation for at most $N$ live jobs. Work with $n$ live jobs and constant-time comparisons.",
+      "targets": [
+        "heap",
+        "rise",
+        "handles",
+        "tie",
+        "chaining",
+        "expected",
+        "search-tree",
+        "rotations",
+        "avl-height"
+      ],
+      "task": "A dispatcher schedules jobs by deadline, breaking ties by arrival sequence. Every job has a unique ID. Support insert, peek earliest, remove earliest and cancel by ID. Deadlines can repeat, and cancellation must immediately free the job. Assume a fixed allocation for at most $N$ live jobs. Work with $n$ live jobs and constant-time comparisons. Treat freeing a job as returning its slot for immediate reuse. The arrival number fits in one word and never repeats during the run. State a distribution assumption if a lookup cost depends on it. Use one job record per live job and allow additional index entries.",
       "parts": [
         {
           "prompt": "Choose a representation supporting constant-time peek and expected logarithmic updates. State the invariants precisely enough to check them after each operation.",
-          "solution": "Use an array min-heap ordered lexicographically by deadline and a unique increasing arrival number. Store ID to heap index in a hash table with bounded load and good dispersion. Every child has a key at least its parent's. Every live ID occurs once in each structure, and looking up the ID at heap index $i$ must give exactly $i$. The root is therefore the earliest job."
+          "solution": "Order a binary min-heap first by deadline, then by the unique increasing arrival number. Each parent precedes its children. Use a separate-chaining dictionary with at least $N$ buckets to map each ID to its heap index. Assume independent uniform bucket choices for distinct IDs and a request sequence independent of these choices. Load stays at most one. Every live ID appears exactly once in each structure and its stored position leads to its record. The root is earliest. Appending and sifting up preserves the rules if both positions are updated at each swap."
         },
         {
           "prompt": "Give an algorithm for cancellation, prove which direction needs repair and derive its expected cost. Cover cancellation of the last element.",
-          "solution": "Look up the index, delete the ID, move the last entry into the hole and shrink. If the hole was last, stop. Record the moved index. When the replacement is smaller than its parent, it is smaller than the old children by the previous heap order, so sift up. Otherwise sift down, choosing the smaller child. Update both map entries on every swap. Only one path changes. At most $\\lfloor\\log_2 n\\rfloor$ swaps cost expected constant time each with the stated hashing assumptions."
+          "solution": "Find and erase the ID entry. If the record is last, release it and stop. Otherwise fill its position with the last record, update that ID position immediately and free the final slot. If the replacement precedes the parent, it also precedes the old children by the previous heap order. Sift up. Otherwise only downward tests can fail. Sift down through the smaller child. Update both position entries on each swap. Each path costs at most one plus the heap height in steps, each with expected constant dictionary work. This gives expected $O(1+\\log_2 n)$ time for $n\\ge1$."
         },
         {
-          "prompt": "Show why a downward-only repair can fail. The valid heap has breadth-first deadlines $[1,8,2,9,10,3,4]$. Cancel the job due at 9. Also identify a failure that a heap-order test alone would miss.",
-          "solution": "Moving 4 into the former slot of 9 gives a leaf below 8. It has no children, so a downward repair does nothing. Swapping with 8 gives $[1,4,2,8,10,3]$. A stale table entry for the job due at 8 could still point to the slot now holding 4, causing the next cancellation to remove the wrong job. Verify the inverse map after every swap."
+          "prompt": "Show why a downward-only repair can fail. The valid heap has deadlines in level order $[1,8,2,9,10,3,4]$. Cancel the job due at 9. Also identify a failure that a heap-order test alone would miss.",
+          "solution": "Moving 4 into the former slot of 9 gives a leaf below 8. It has no children, so a downward repair does nothing. Swapping with 8 gives $[1,4,2,8,10,3]$. A stale table entry for the job due at 8 could still point to the slot now holding 4, causing the next cancellation to remove the wrong job. After each swap, check that each moved job's recorded position leads back to that job."
         },
         {
           "prompt": "Now IDs are arbitrary comparable strings with constant comparison cost. Require worst-case logarithmic updates while retaining constant peek. Give a design and explain a tempting substitution that would only give a weaker bound.",
-          "solution": "Use two balanced search trees. Index one by the unique scheduling pair and the other by ID with the pair as its value. Cache the minimum of the first tree, recomputing it on updates if necessary. A constant number of searches, insertions, deletions and left-spine traversals cost $O(\\log(n+1))$ worst case. Merely replacing the heap's index table by a tree and looking up IDs on each swap yields only an $O(\\log^2(n+1))$ bound. Direct handles could avoid those repeated searches."
+          "solution": "Keep one balanced search tree ordered by the unique scheduling pair and another by ID with that pair as its value. Entries can refer to the same job. Save a reference to the smallest pair. After an edit, walk left from the scheduling root to refresh that reference, or clear it if the tree is empty. A fixed number of balanced searches, edits and downward walks takes $O(\\log_2(n+2))$ worst-case time. Reading the saved minimum takes constant time. A heap using a balanced tree lookup for both positions at every swap gives only an $O(\\log_2^2(n+2))$ bound. Direct references to mutable index entries would remove these repeated searches."
         }
       ]
     }

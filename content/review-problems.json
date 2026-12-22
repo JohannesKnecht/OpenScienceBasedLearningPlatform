@@ -14,7 +14,7 @@
     "solution": "The first change shortens the chain from $A$ but leaves $p$ valid. Its successor is still $D$. Redirecting that link leaves $C\\to D\\to B\\to E$, four nodes."
   },
   "cs-structures:ring": {
-    "task": "An eight-slot circular queue starts empty with the next write at slot $6$. Enqueue five items, remove three, then enqueue four. Slots are numbered from zero. At which slot will the next removal take place?",
+    "task": "An eight-slot circular queue moves forward through increasing indices, wrapping to zero. It starts empty with the next write at slot $6$. Enqueue five items, remove three, then enqueue four. Slots are numbered from zero. At which slot will the next removal take place?",
     "answers": [
       "1"
     ],
@@ -28,35 +28,35 @@
     "solution": "The thresholds for $8,16,32$ buckets are $6,12,24$ keys. Inserts seven, thirteen and twenty-five each force a doubling."
   },
   "cs-structures:probing": {
-    "task": "A five-slot table uses home index $k\\bmod 5$ and linear probing. Insert $4,9,14$. Delete $9$ with a tombstone. How many slots does a search for the absent key $19$ inspect, including the first never-used slot?",
+    "task": "An initially empty five-slot table numbered from zero uses home index $k\\bmod 5$ and linear probing. Insert $4,9,14$. Delete $9$ with a tombstone. How many slots does a search for the absent key $19$ inspect, including the first never-used slot?",
     "answers": [
       "4"
     ],
     "solution": "The probe sequence sees key $4$ in slot four, a tombstone in zero, key $14$ in one and a never-used slot in two. Stopping at the tombstone would miss keys beyond it."
   },
   "cs-structures:search-tree": {
-    "task": "Insert $30,12,40,35,42,37$ into an empty binary search tree. Replace the deleted root by its in-order successor and reconnect the successor’s old subtree. Which key is now the left child of $40$?",
+    "task": "Insert $30,12,40,35,42,37$ into an empty binary search tree without rotating existing nodes. Replace the deleted root by its in-order successor and reconnect the successor’s old subtree. Which key is now the left child of $40$?",
     "answers": [
       "37"
     ],
     "solution": "The successor is $35$. Its only child, $37$, takes its old place under $40$. The new root is $35$ and every remaining key to its right is larger."
   },
   "cs-structures:rotations": {
-    "task": "An AVL tree has root $12$ with children $6$ and $25$. Node $25$ has children $19$ and $32$. Insert $16$ as a leaf. What is the root after rebalancing?",
+    "task": "An AVL tree has root $12$ with children $6$ and $25$. Node $25$ has children $19$ and $32$. All other children are absent. Insert $16$ as a leaf by search order and use the standard AVL repair at the first unbalanced ancestor. What is the root after rebalancing?",
     "answers": [
       "19"
     ],
     "solution": "The heavy path at $12$ turns right then left. Rotate right at $25$ and left at $12$. The middle key $19$ rises, and $16$ becomes the right child of $12$."
   },
   "cs-structures:heap": {
-    "task": "Start with the zero-indexed min-heap $[2,5,4,11,8,7]$. Insert $1$ by appending and sifting up. Then remove the minimum and restore heap order. What key is at index $2$ now?",
+    "task": "Start with the zero-indexed min-heap $[2,5,4,11,8,7]$. Insert $1$ by appending and sifting up. Then remove the minimum by replacing it with the last key and sifting down along the smaller child. What key is at index $2$ now?",
     "answers": [
       "4"
     ],
     "solution": "Insertion yields $[1,5,2,11,8,7,4]$. Move the last key to the root and swap it with $2$, the smaller child. The final array is $[2,5,4,11,8,7]$."
   },
   "cs-structures:sets": {
-    "task": "Start with nine singleton elements. Perform the unions $(1,2),(2,3),(4,5),(3,1),(6,7),(5,7),(1,4)$. How many disjoint sets remain?",
+    "task": "Start with nine singleton elements. Perform the unions $(1,2)$, $(2,3)$, $(4,5)$, $(3,1)$, $(6,7)$, $(5,7)$ and $(1,4)$. How many disjoint sets remain?",
     "answers": [
       "3"
     ],
@@ -1466,10 +1466,10 @@
     "answers": [
       "3"
     ],
-    "solution": "After three removals both quantities equal nine. The insertions raise occupancy to eleven while the counter stays nine. The last removal leaves ten items and a counter of seven. Add three."
+    "solution": "After three removals both quantities equal nine. The insertions raise the number of items to eleven while the counter stays nine. The last removal leaves ten items and a counter of seven. Add three."
   },
   "cs-structures:slots": {
-    "task": "An array has $18$ slots indexed from zero. The first unused slot is index $11$ and all earlier slots are occupied. Remove the last three items, then append five. Enter the number of free slots remaining.",
+    "task": "An array has 18 slots indexed from zero. It holds a packed sequence beginning at zero and the first unused slot is index 11. Remove the last three items, then append five. Enter the number of free slots remaining.",
     "answers": [
       "5"
     ],
@@ -9097,5 +9097,1133 @@
       "0.5"
     ],
     "solution": "Initially $V_{DS}=2.8$ V and $V_{OV}=1.3$ V. A gate rise of $x$ reduces the difference by $2x+x$. The boundary is $3x=1.5$ V. At $x=0.5$ V the drain and gate sit at 2.3 and 3.2 V, leaving $V_{DS}=V_{OV}=1.8$ V."
+  },
+  "cs-structures:witnesses": {
+    "task": "Two empty trays promise to remove the newest item. One removes the oldest. Add A, add B, remove once, add C, remove twice. Number requests from one. Enter the number of the first request where the returned letters differ.",
+    "answers": [
+      "3"
+    ],
+    "solution": "After two additions the promised tray returns B and the faulty tray returns A. Neither earlier request returns a letter."
+  },
+  "cs-structures:addresses": {
+    "task": "Three occupied slots with zero-based indices 2, 5 and 8 start at byte addresses 94, 109 and 124 in one fixed-width array. Enter the base address.",
+    "answers": [
+      "84"
+    ],
+    "solution": "Advancing three slots adds 15 bytes, so each slot has width five. Moving back two widths from address 94 gives 84. Advancing eight widths then gives 124."
+  },
+  "cs-structures:records": {
+    "task": "A hundred records have fields of widths 1, 4 and 1 bytes. Every field begins at a multiple of its width and every record begins at a multiple of four. Count a full aligned slot per record. Using the smallest legal spacing, how many bytes does changing field order to 4, 1, 1 save in total?",
+    "answers": [
+      "400"
+    ],
+    "solution": "The original has field offsets 0, 4 and 8 and a width of 12. The revised offsets are 0, 4 and 5 with width eight. The four saved bytes per record give 400."
+  },
+  "cs-structures:grid": {
+    "task": "A table has four rows, seven columns and no padding. Its entries each occupy two bytes. Number both axes from zero. For row one, column five, subtract the row-major byte offset from the column-major byte offset. Enter the result.",
+    "answers": [
+      "18"
+    ],
+    "solution": "Column-major order skips five full columns and one entry, or 21 entries. Row-major order skips seven entries and five more, or 12. Nine entries separate the positions, giving 18 bytes."
+  },
+  "cs-structures:slice": {
+    "task": "A packed array contains the integers 0 through 11 in order. Make a slice copy of $[3,9)$ and a writable view of $[5,11)$. Using zero-based indices, replace local entry one of the view by 40. How many entries of the copy still equal the values now at the original positions they came from?",
+    "answers": [
+      "5"
+    ],
+    "solution": "The copied positions are 3 through 8. The only modified original position is six. Its copy still contains six, and the other five copied values agree with the originals."
+  },
+  "cs-structures:sums": {
+    "task": "A triangular display has one lamp in its first row and one extra lamp in each successive row. All 78 lamps are lit. How many rows are there?",
+    "answers": [
+      "12"
+    ],
+    "solution": "For $n$ rows, pairing the sum with its reverse gives $n(n+1)=156$. The consecutive factors 12 and 13 work. Each new row strictly increases the count, so this is unique."
+  },
+  "cs-structures:halve": {
+    "task": "A file has 513 entries. A summary replaces each adjacent pair by one entry and keeps any unpaired entry. Repeat on the summaries. How many rounds produce just one entry?",
+    "answers": [
+      "10"
+    ],
+    "solution": "Each round halves the current length rounded up. Nine rounds could cover at most $2^9=512$ originals in one result. Ten rounds cover up to 1024, enough for this file."
+  },
+  "cs-structures:space": {
+    "task": "An input occupies 50 words. A required output of 30 words remains allocated throughout alongside four counter words. The total memory limit is 120 words. A helper requires two simultaneous temporary arrays of the same length, one word per slot. Enter the largest legal length of each.",
+    "answers": [
+      "18"
+    ],
+    "solution": "The non-temporary arrays and counters use $50+30+4=84$ words. The remaining 36 must be split between the two arrays, so each can have eighteen slots."
+  },
+  "cs-structures:scan": {
+    "task": "A forward search reports that index six is the first match in an eight-item row. You have already verified that position six matches and positions zero, two and five fail. Without assumptions on order, how many additional equality checks are necessary to certify this answer?",
+    "answers": [
+      "3"
+    ],
+    "solution": "Indices one, three and four could still contain an earlier match. All three must be excluded. Position seven cannot invalidate a first match at six."
+  },
+  "cs-structures:insert": {
+    "task": "In a packed array with spare slots, inserting at zero-based position three by shifting each displaced item once requires nine item writes including the new entry. Immediately afterwards insert at the very front. How many item writes does the second insertion need?",
+    "answers": [
+      "13"
+    ],
+    "solution": "Eight entries moved on the first insertion. With three preceding them the original size was eleven. The second insertion shifts all twelve current entries and writes one new item."
+  },
+  "cs-structures:erase": {
+    "task": "A stable removal from a packed array with 11 occupied slots uses four writes in total. Exactly one clears the retired slot and all others shift items. Which zero-based index was removed?",
+    "answers": [
+      "7"
+    ],
+    "solution": "Three later items moved left. They originally occupied indices eight, nine and ten, so the gap began at seven."
+  },
+  "cs-structures:unordered": {
+    "task": "A packed row of six tags uses zero-based indexing. Remove a nonfinal item by overwriting it once with the final item. Leave retired slots untouched. Removing the final item costs no item write. Remove indices five, one, three and zero in that order, using current indices. Enter the total number of item writes.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The last occupied indices before the four deletions are five, four, three and two. Only the removals at one and zero leave internal holes."
+  },
+  "cs-structures:sorted": {
+    "task": "A value already in a nondecreasing row admits exactly five insertion gaps that preserve sorting. An insertion before all its equals would move eleven old entries one place right. How many moves does stable insertion of that value save?",
+    "answers": [
+      "4"
+    ],
+    "solution": "A consecutive run of four equal values has five gaps beside and inside it. Inserting after the run leaves those four items in place, reducing eleven moves to seven."
+  },
+  "cs-structures:bisect": {
+    "task": "A search for the first entry at least 9 in a nondecreasing array of size 12 has unclassified indices $[5,8)$. The entries there are 7, 8 and 8. All earlier entries are below 9. All entries from index eight onward are at least 9. Using floor midpoints of the half-open boundaries, how many further comparisons with entries are needed to return the gap?",
+    "answers": [
+      "2"
+    ],
+    "solution": "Index six contains eight, moving the left boundary to seven. Index seven also falls short. The answer is gap eight without reading index eight again."
+  },
+  "cs-structures:bounds": {
+    "task": "A sorted row has size 24. Five entries are below 3, nine are at most 3, fifteen are below 8 and twenty are at most 8. How many entries equal either 3 or 8?",
+    "answers": [
+      "9"
+    ],
+    "solution": "There are nine minus five copies of three and twenty minus fifteen copies of eight. These are separate runs of four and five."
+  },
+  "cs-structures:prefix": {
+    "task": "An unchanged array of length 80 supports repeated requests, each for a sum over ten entries. A direct scan uses nine additions per request. A table costs 80 additions once and one subtraction per request. Counting each addition or subtraction as one, what is the least whole number of requests for which the table costs strictly less?",
+    "answers": [
+      "11"
+    ],
+    "solution": "Each request saves eight operations after building. Ten requests just recover the initial eighty operations. The eleventh is the first to give a strict saving."
+  },
+  "cs-structures:resize": {
+    "task": "An array of four-byte slots occupies 32 bytes and is full. A copying resize must keep both old and new blocks until all items are copied. With 84 bytes total for these two blocks, what is the largest possible number of spare slots just after the resize and one new append?",
+    "answers": [
+      "4"
+    ],
+    "solution": "The old block holds eight items. The new block may use at most 52 bytes, or thirteen slots. Nine slots are occupied after the append, leaving four."
+  },
+  "cs-structures:doubling": {
+    "task": "Grow from one slot by doubling only immediately before an append to a full array, copying every existing item once per growth. A copy counter starts at zero and the array starts empty. After some appends the counter reads 63, excluding writes for new arrivals. What is the smallest possible current size?",
+    "answers": [
+      "33"
+    ],
+    "solution": "With last copied capacity $m$, the count is $2m-1=63$. The growth from 32 to 64 first occurs on arrival 33."
+  },
+  "cs-structures:credit": {
+    "task": "An empty one-slot array starts with zero credit. Double capacity only immediately before an append to a full array. Charge two writes per append. Each append writes one new item and each expansion copies each old item once. At what positive size does the balance first become negative?",
+    "answers": [
+      "5"
+    ],
+    "solution": "One unit per append remains for copies. Through sizes one, two, three and four the cumulative copies are zero, one, three and three. The fifth arrival brings copies to seven with only five units available."
+  },
+  "cs-structures:shrinking": {
+    "task": "A full 64-slot array doubles and then accepts one additional item. After each later removal the array halves once if at most one quarter full. With no further appends, how many removals occur up to and including the first shrink?",
+    "answers": [
+      "33"
+    ],
+    "solution": "There are 65 items in 128 slots after the append. The threshold is now 32 occupied slots. It takes 33 removals to get there."
+  },
+  "cs-structures:audit-stack": {
+    "task": "A binary postfix evaluator begins empty, stores only pending values and frees both input slots before storing an operator result. What is the minimum value-slot capacity needed for 9, 2, 3, plus, 5, 6, minus, times, plus?",
+    "answers": [
+      "4"
+    ],
+    "solution": "After the first plus there are two values. Reading five and six raises the depth to four. The last three operators reduce it to one, so four slots suffice and three fail."
+  },
+  "cs-structures:brackets": {
+    "task": "An unfinished bracket sequence reads round-open, square-open, square-close, square-open, round-open, round-close, square-open. Append only closing brackets to complete it with proper nesting. Enter their kinds in order, S for square and R for round, without spaces.",
+    "answers": [
+      "SSR"
+    ],
+    "solution": "The second and third cancel, as do the fifth and sixth. The remaining openings from bottom to top are round, square, square. Closing reverses that order."
+  },
+  "cs-structures:frames": {
+    "task": "A function on a positive integer $k$ returns immediately for $k=1$. Otherwise it waits for one call on $\\lfloor k/2\\rfloor$ before finishing. Starting at 25, each active call occupies three storage words, including the base case. With no other storage counted, how many words are live at the peak?",
+    "answers": [
+      "15"
+    ],
+    "solution": "The simultaneous frames have inputs 25, 12, 6, 3 and 1 before the first return. Five frames of three words require fifteen."
+  },
+  "cs-structures:reach": {
+    "task": "Two starts lead to $A\\to B\\to C\\to D$ and $Y\\to C\\to D$, where equal labels identify the same nodes. D points to null. Each walk reads each next field once, even at the last node. How many more next-field reads do both complete walks perform than the number of distinct visited nodes?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The walks use four and three reads. Five distinct nodes occur across the paths. Reading C and D once on each walk costs two extra reads."
+  },
+  "cs-structures:cycle": {
+    "task": "A finite chain with one fixed next field per node starts at S. The first repeated identity occurs after eleven advances from S and is the node first visited after four advances. Starting at that repeated node, how many next advances make the shortest positive return to it?",
+    "answers": [
+      "7"
+    ],
+    "solution": "The first four advances reach the cycle entry. The remaining seven return there. Any shorter return would have produced an earlier repetition."
+  },
+  "cs-structures:head-tail": {
+    "task": "A singly linked list stores its size and its head but has no saved tail. It begins with four items. To append, start at the head and advance to the last node using the known size. Three appends are performed in succession. How many total advances along next links would a saved tail avoid?",
+    "answers": [
+      "12"
+    ],
+    "solution": "The old lengths are four, five and six. Reaching their last nodes requires three, four and five advances from the head. A maintained tail saves all twelve."
+  },
+  "cs-structures:unlink": {
+    "task": "Start with $P\\to Q\\to R\\to S\\to T$ ending at null and a separate reference to R. A faulty removal clears R's next field first, then copies that cleared field to Q's next. How many intended survivors are now unreachable from the head?",
+    "answers": [
+      "2"
+    ],
+    "solution": "P still reaches Q but Q now points to null. The intended survivors are P, Q, S and T. S and T are both missing from the head route."
+  },
+  "cs-structures:splice": {
+    "task": "A strictly interior block of thirteen nodes moves between disjoint singly linked lists, after a known interior node. The block's endpoints, predecessor and size are supplied. Count only changed next fields and writes to the two stored size counters, with each required field written once. How many writes suffice?",
+    "answers": [
+      "5"
+    ],
+    "solution": "One next field closes the source gap. Two join the block to the destination. Both counters must change, giving five writes regardless of block length."
+  },
+  "cs-structures:double": {
+    "task": "In a doubly linked list with distinct consecutive interior nodes A, B, C and D, fully detach B and C as separate isolated nodes, joining A to D. Count only changed next and previous fields, each written once, including fields cleared to null. How many writes are needed?",
+    "answers": [
+      "6"
+    ],
+    "solution": "The survivors require A's next and D's previous to change. Each detached node had two nonnull links and both must be cleared. Two plus four gives six."
+  },
+  "cs-structures:sentinel": {
+    "task": "Each of three doubly linked lists has two permanent sentinel nodes and a stored data count. Counting every node, the three lists together have 24 nodes. Move four consecutive data nodes from the first to the second, then fully remove one data node from the third. All operations are valid. What should the three stored counts now sum to?",
+    "answers": [
+      "17"
+    ],
+    "solution": "Six sentinels leave eighteen original items. Moving four changes the distribution alone. Removing one reduces the combined count to seventeen."
+  },
+  "cs-structures:ends": {
+    "task": "Two queues of capacity three start in arrival order J, K, L. One rejects arrivals when full. The other admits them by dropping the oldest. Each receives M, removes one front item, then receives N and P. How many labels are present in both final queues?",
+    "answers": [
+      "1"
+    ],
+    "solution": "Rejection leaves K, L, N. Overwrite first leaves K, L, M, then L, M after service. Adding N and P gives M, N, P. Only N occurs in both."
+  },
+  "cs-structures:deque": {
+    "task": "A circular deque of capacity eight moves forward through increasing indices, wrapping to zero. It has five items. Its last occupied slot is zero-based slot one. Remove the front twice and add a new front once. Which zero-based slot now holds the first item?",
+    "answers": [
+      "6"
+    ],
+    "solution": "Counting four slots back from one gives the original front at five. Two forward steps reach seven and one backward step gives six."
+  },
+  "cs-structures:two-stacks": {
+    "task": "A two-stack queue has output stack 7, 5, 2 and input stack 9, 4, both listed bottom to top. Enqueue 6 onto input. On a dequeue, transfer input to output only if output is empty. Which value will the fourth successive dequeue return?",
+    "answers": [
+      "9"
+    ],
+    "solution": "The current output supplies 2, 5 and 7. The next transfer reverses input 9, 4, 6, exposing 9 as the oldest remaining value."
+  },
+  "cs-structures:universe": {
+    "task": "Direct addressing maps consecutive integer keys to consecutive slots numbered from zero in increasing order. Key 154 is at index 19. The table contains 60 slots for all permitted keys. What is the greatest permitted key?",
+    "answers": [
+      "194"
+    ],
+    "solution": "Index zero holds the place for 154 minus 19, or 135. The last index is 59, so the final key is 194."
+  },
+  "cs-structures:bits": {
+    "task": "Direct membership for consecutive integer keys starting at zero uses bytes numbered from zero and bit positions zero through seven. Byte three has ones at positions one and six. Delete the smaller of those two keys. What key is represented by the one that remains in that byte?",
+    "answers": [
+      "30"
+    ],
+    "solution": "Byte three begins at key 24. Its two positions represent 25 and 30. Deleting the smaller leaves 30."
+  },
+  "cs-structures:expected": {
+    "task": "Four buckets in order contain 4, 2, 0 and 0 entries. Every search misses and scans its entire selected list. Half of the requests select the first bucket, one quarter the second and the rest select empty buckets. Give the expected number of equality comparisons as a decimal.",
+    "answers": [
+      "2.5",
+      "5/2"
+    ],
+    "solution": "Half the requests cost four and a quarter cost two. The rest contribute zero. The weighted mean is two plus half, or 2.5."
+  },
+  "cs-structures:markers": {
+    "task": "A full five-slot linear probing table numbered from zero contains keys 10, 15, 20, 3 and 4 in that order. Home is $k\\bmod5$. Delete 15 with a marker, update 20 in place and then insert 25. Reuse the earliest marker on an unsuccessful full circuit. Which slot holds 25?",
+    "answers": [
+      "1"
+    ],
+    "solution": "Updating twenty passes the marker at one and finds twenty at two. No unused slot exists for twenty-five, so its scan completes one circuit and reuses the saved slot one."
+  },
+  "cs-structures:rebuild": {
+    "task": "A linear probing table has twelve slots with five live entries and six deletion markers. Rebuild the live entries into an empty table of the same size, then delete two distinct current entries with markers. How many slots have never been used since the rebuild began?",
+    "answers": [
+      "7"
+    ],
+    "solution": "Reinsertion uses five slots and discards the old markers. The two deletions create new markers, leaving the seven untouched slots unchanged."
+  },
+  "cs-structures:depth": {
+    "task": "A binary tree's root has two nonempty child subtrees of heights four and two in edges. Delete the entire taller subtree and leave the other one unchanged. By how many edges does the height of the whole tree fall?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The original height was five. The remaining longest path has one edge to the surviving child and two below it, giving three. The decrease is two."
+  },
+  "cs-structures:preorder": {
+    "task": "Binary preorder visits the root, left subtree and right subtree. The visit order is H, C, A, B, E, T, Z. The root's left subtree contains four nodes. Which label is the root of the right subtree?",
+    "answers": [
+      "T"
+    ],
+    "solution": "H comes before both branches. The four consecutive labels C, A, B and E exhaust the left branch. The first remaining label T must root the right one."
+  },
+  "cs-structures:inorder": {
+    "task": "A binary tree has distinct labels and inorder sequence J, B, N, A, Z, R. The root is A, and the root of A's left subtree is J. How many nodes lie in J's right subtree?",
+    "answers": [
+      "2"
+    ],
+    "solution": "J, B and N all occur before A and form its left subtree. J begins that part, so both later members B and N are on its right."
+  },
+  "cs-structures:postorder": {
+    "task": "A binary tree on distinct labels emits postorder A, C, B, F, E, D by visiting left, right, then root. The root's left subtree contains three nodes. What label roots its right subtree?",
+    "answers": [
+      "E"
+    ],
+    "solution": "The first three visits complete the left subtree. F and E complete the right before final root D. The last label of that right part, E, is its root."
+  },
+  "cs-structures:rebuild-tree": {
+    "task": "A binary tree with distinct labels has postorder P, M, C, Z, X, T and inorder P, C, M, T, Z, X. Both traversals take left before right. Which label is the right child of the root of the entire tree?",
+    "answers": [
+      "X"
+    ],
+    "solution": "T finishes postorder so T roots the tree. The right inorder part contains Z and X. Their postorder finishes at X, so X is T's right child."
+  },
+  "cs-structures:insert-tree": {
+    "task": "Insert seven distinct keys into an empty binary search tree without rearranging existing nodes. A later unsuccessful search for a key larger than all seven visits seven stored nodes. How many of the seven nodes must have a right child?",
+    "answers": [
+      "6"
+    ],
+    "solution": "The search follows only right links and visits every node. The first six therefore have a right child, while the last one lacks one."
+  },
+  "cs-structures:validate-tree": {
+    "task": "A binary tree has root 50. Its right child is 90, whose left child is 70. The right child of 70 is 80. Every unmentioned child is absent. If the key 90 alone is changed to 76, which other node now violates the upper limit inherited from 76? Enter its key.",
+    "answers": [
+      "80"
+    ],
+    "solution": "Both 70 and 80 lie in the left subtree of the changed node. The direct comparison with 70 passes, but 80 exceeds 76, breaking the inherited bound."
+  },
+  "cs-structures:zigzag": {
+    "task": "In an AVL tree root 40 has children 20 and 60. Node 20 has children 10 and 30, and there are no other nodes. Delete leaf 60. With empty height minus one, rotate once toward the shorter side if the taller child has equal child heights. What key becomes the root?",
+    "answers": [
+      "20"
+    ],
+    "solution": "The height gap at 40 becomes two and 20 has equal child heights. Rotating right at 40 raises 20 and leaves 30 to the left of 40."
+  },
+  "cs-structures:avl-height": {
+    "task": "An AVL tree measures height in edges with empty height minus one. Its tallest child subtree has height five. To minimize the number of nodes under the AVL rule, what is the least possible number of nodes in the other child subtree?",
+    "answers": [
+      "12"
+    ],
+    "solution": "The shorter allowed height is four. Its minimum node count follows from the sequence zero, one, two, four, seven, twelve starting at height minus one."
+  },
+  "cs-structures:sizes": {
+    "task": "A binary search tree with correct subtree counts receives one new leaf at depth five, measured in edges from the root. Existing nodes do not move. The new leaf's count is initialized correctly. How many previously stored counts must change?",
+    "answers": [
+      "5"
+    ],
+    "solution": "Exactly the ancestors acquire one new descendant. The five edges from the root to the leaf pass through five existing ancestors."
+  },
+  "cs-structures:select": {
+    "task": "In a distinct-key binary search tree, a selection for zero-based position 17 goes right at the root and seeks position six in that right subtree. How many nodes are in the root's left subtree?",
+    "answers": [
+      "10"
+    ],
+    "solution": "Eleven earlier positions were skipped. One holds the root. The other ten belong to its left subtree."
+  },
+  "cs-structures:rank": {
+    "task": "A tree contains 25 distinct keys. Exactly nine are larger than a stored key $x$. Two keys smaller than $x$ are deleted, and a new larger key is inserted. What is the new zero-based sorted position of $x$?",
+    "answers": [
+      "13"
+    ],
+    "solution": "Initially nine keys lie above and one equals the target, leaving fifteen below. The two deletions remove two smaller keys. The new larger item keeps the remaining count at thirteen."
+  },
+  "cs-structures:rise": {
+    "task": "In a min-heap the keys along the path from the root to the parent of a new leaf are $1,4,6,11$ in that order. Append key 5 at that leaf. How many key comparisons does sifting up perform, counting one per parent test?",
+    "answers": [
+      "3"
+    ],
+    "solution": "Five beats eleven and six. It then loses to four. That final comparison causes no swap, giving three comparisons in total."
+  },
+  "cs-structures:build-heap": {
+    "task": "Build a min-heap bottom up from $[4,6,8,9,10,12]$. At each parent compare both children if present, then compare the smaller or only child with the parent. Count just these key comparisons. How many occur?",
+    "answers": [
+      "5"
+    ],
+    "solution": "The final parent has one child and costs one comparison. Each earlier parent has two children and costs two. No swap is needed, so no additional levels are visited."
+  },
+  "cs-structures:handles": {
+    "task": "A binary min-heap contains $[1,7,3,10,9,5,4]$. Cancel the job with key 10 and move the final job into its place. Repair heap order. Give the final zero-based index of key 4.",
+    "answers": [
+      "1"
+    ],
+    "solution": "Four starts its repair at three. Its parent seven is larger, so the two exchange positions. The next parent one is smaller, keeping four at one."
+  },
+  "cs-structures:tie": {
+    "task": "A min-heap stores three jobs A, B, C in that array order with equal deadlines. A arrived first and C last. Serve A by moving the last job to the root. With stable service by original arrival, how many swaps must the downward repair perform?",
+    "answers": [
+      "1"
+    ],
+    "solution": "C at the root has the later arrival number. Its only child B must go ahead, so one swap restores the pair order."
+  },
+  "cs-structures:trie": {
+    "task": "A trie contains only the paths for AT, ATOM and AX. It stores exactly these three strings with one character per edge. A faulty lookup accepts every path that consumes all queried characters, ignoring end markers. How many different nonempty strings does it wrongly accept?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The existing nonempty paths spell A, AT, ATO, ATOM and AX. Only A and ATO lack end markers, so the error admits two extra strings."
+  },
+  "cs-structures:prefix-count": {
+    "task": "A trie of distinct strings reports a prefix count of twelve at CAR. Its only child branches have counts four and seven. After inserting CAR, what prefix count should CAR have?",
+    "answers": [
+      "12"
+    ],
+    "solution": "The two child counts sum to eleven. The twelfth match must be the end marker on CAR itself. Inserting a duplicate keeps the count at twelve."
+  },
+  "cs-structures:pages": {
+    "task": "A page holds at most 136 bytes. A full internal node stores one eight-byte child link for each range around its distinct sorted keys. Each key uses eight bytes. No other bytes are needed. How many keys fit at most?",
+    "answers": [
+      "8"
+    ],
+    "solution": "Eight keys plus nine links use seventeen groups of eight bytes, exactly 136. A ninth key would also need another link."
+  },
+  "cs-structures:split": {
+    "task": "A full B-tree root contains keys 20, 40 and 60 with four nonempty leaf children. Split only this root by promoting the median into a fresh root. Counting the new root and all descendants, how many nodes does the resulting tree contain?",
+    "answers": [
+      "7"
+    ],
+    "solution": "The four old leaves remain. The old root is replaced by two internal nodes and a new root. Four plus two plus one gives seven."
+  },
+  "cs-structures:weight": {
+    "task": "A forest starts with singletons and performs union by size without shortcuts. What is the smallest possible group size containing an item at depth five, measured in parent edges?",
+    "answers": [
+      "32"
+    ],
+    "solution": "Each gain in depth at least doubles the member count. Five gains require at least 32. Repeated equal-size joins can attach the tracked tree at sizes one, two, four, eight and sixteen, attaining 32."
+  },
+  "cs-structures:compress": {
+    "task": "A chain has $P\\to Q\\to R\\to S$ with root S pointing to itself. U points to Q. Perform full path compression during finds from P, U and P in order. Count parent edges traversed on the three upward walks in total, excluding checks at the root.",
+    "answers": [
+      "6"
+    ],
+    "solution": "The first walk traverses three edges and makes Q and P point to S. U then follows two edges through Q. The last walk from P uses one edge, for six overall."
+  },
+  "cs-structures:directed": {
+    "task": "A directed graph on four vertices has outdegrees $2,3,1,1$. Three of its indegrees are $1,2,1$. A loop contributes one at each end. What is the remaining indegree?",
+    "answers": [
+      "3"
+    ],
+    "solution": "The departure counts total seven edges. Four incoming edges are already accounted for. The missing indegree is three."
+  },
+  "cs-structures:compressed": {
+    "task": "Packed outgoing lists for vertices 0 through 4 have offsets $[0,3,3,4,6,8]$ including an end offset. Delete two entries from vertex 0 and add one to vertex 3. After repacking in vertex order, what is the new zero-based start offset of vertex 4?",
+    "answers": [
+      "5"
+    ],
+    "solution": "The old start was six. Two deletions and one insertion occur earlier in the packed order, shifting the start back one to five."
+  },
+  "cs-structures:breadth": {
+    "task": "A directed graph has only the edges AB, AC, BD, DE, EF, CE and FC, where XY goes from X to Y. Delete CE and start a breadth-first search at A. What is the shortest distance in edges to F?",
+    "answers": [
+      "4"
+    ],
+    "solution": "After deleting CE, C has no outgoing edge. The only route for first reaching F follows A, B, D, E, F. The edge from F back to C cannot be used in reverse."
+  },
+  "physics-methods:dimensions": {
+    "task": "A physical constant has dimensions $ML^{-2}T^{-1}$. Change to a unit of length one half as long and a unit of time twice as long. Keep the mass unit fixed. By what decimal factor does its numerical value change?",
+    "answers": [
+      "0.5",
+      "1/2"
+    ],
+    "solution": "Each numerical length doubles and each numerical time halves. The inverse square contributes $1/4$ and the inverse time contributes $2$, for a total of $1/2$."
+  },
+  "physics-methods:powers": {
+    "task": "A positive signal follows $y=Cx^p$ with unknown $C,p$. Its readings at settings 2 and 8 are 18 and 6. What reading does it predict at setting 32?",
+    "answers": [
+      "2"
+    ],
+    "solution": "Both setting changes multiply the input by four. The first divides the response by three. Dividing 6 by three gives 2."
+  },
+  "physics-methods:groups": {
+    "task": "A test body moves at twice the speed in a fluid with half the density. Its size stays fixed but its measured force triples. By what decimal factor does $F/(\\rho v^2L^2)$ change?",
+    "answers": [
+      "1.5",
+      "3/2"
+    ],
+    "solution": "The denominator changes by $(1/2)2^2=2$. The measured ratio of three gives a coefficient ratio $3/2$, so equal coefficients would fail."
+  },
+  "physics-methods:rescale": {
+    "task": "Two scaled spring runs share the same initial scaled velocity. In the second run displacement scale doubles, mass quadruples and stiffness falls to a quarter. Both use $t_0=\\sqrt{m/k}$. For a first starting speed of 1.8 m/s, find the second in m/s.",
+    "answers": [
+      "0.9"
+    ],
+    "solution": "The time scale grows by $\\sqrt{4/(1/4)}=4$. Each unit of scaled speed now represents half the former physical speed. Half of 1.8 is 0.9."
+  },
+  "physics-methods:product": {
+    "task": "A sample has mass 24 kg in 4 cubic metres. The mass grows at 2 kg/s while the volume increases at 1 cubic metre per second. Find the signed rate of change of its mean density in kilograms per cubic metre per second.",
+    "answers": [
+      "-1"
+    ],
+    "solution": "The density is 6. The incoming mass is too small to keep density fixed. From $m=\\rho V$ obtain $2=4\\rho'+6(1)$ and hence $\\rho'=-1$ in the stated units."
+  },
+  "physics-methods:chain": {
+    "task": "A point moves at 4 m/s along the positive axis. Its distance coordinate is $x$ in metres. Two sensors read $a=x^2$ and $b=(x-3)^2$ in the same units. At what positive $x$ in metres does their sum have zero rate of change?",
+    "answers": [
+      "1.5",
+      "3/2"
+    ],
+    "solution": "The rate is $4(2x+2(x-3))$. Setting it to zero gives $4x=6$. The two sensor slopes cancel at 1.5 m."
+  },
+  "physics-methods:sinusoid": {
+    "task": "Two points have positions $x=4\\cos(3t)$ m and $y=2\\sin(3t)$ m with $t$ in seconds. When $t=\\pi/6$ s, find the signed rate of $x-y$ in m/s.",
+    "answers": [
+      "-12"
+    ],
+    "solution": "The shared phase is $\\pi/2$. Then $x'=-12$ and $y'=6\\cos(\\pi/2)=0$, giving $-12$ m/s."
+  },
+  "physics-methods:substitution": {
+    "task": "A recorder integrates $t(1+t^2)$ from zero to an unknown positive end time $b$ in seconds. The accumulated value is 6. Find $b$ in seconds.",
+    "answers": [
+      "2"
+    ],
+    "solution": "Put $u=1+t^2$. The integral equals $((1+b^2)^2-1)/4=6$, giving $1+b^2=5$ and $b=2$."
+  },
+  "physics-methods:parts": {
+    "task": "A differentiable signal $u$ has $u(1)=2$, $u(4)=5$ and $\\int_1^4 t u(t)\\,dt=12$. Find $\\int_1^4 t^2 u'(t)\\,dt$.",
+    "answers": [
+      "54"
+    ],
+    "solution": "The boundary contribution is $16(5)-1(2)=78$. Differentiating $t^2$ supplies $2t$, so subtract twice the given integral to get 54."
+  },
+  "physics-methods:series": {
+    "task": "A third-order Taylor polynomial in $h$ gives $P(1)=11$ and $P(-1)=3$. Its first derivative at zero is 2. Find its third derivative at zero.",
+    "answers": [
+      "12"
+    ],
+    "solution": "In $P(1)-P(-1)=8$ the constant and quadratic terms cancel. The linear term contributes 4, so twice the cubic coefficient is 4. The third derivative is $3!(2)=12$."
+  },
+  "physics-methods:remainder": {
+    "task": "A sensor changes from an interval with permitted acceleration magnitude 3 m/s² to one with 12 m/s². Its allowable tangent error also falls to one quarter. If the original largest guaranteed interval was 0.8 s, what is the new interval in seconds?",
+    "answers": [
+      "0.2"
+    ],
+    "solution": "Since the guarantee scales as $Mh^2$, quadrupling $M$ and dividing the tolerance by four requires dividing $h^2$ by 16. Divide 0.8 by four."
+  },
+  "physics-methods:curvature-test": {
+    "task": "A particle of mass 2 kg has $U(x)=a(x-3)^2+7$ in SI units. Its measured small-oscillation angular frequency is 3 radians per second. Find $a$ in N/m.",
+    "answers": [
+      "9"
+    ],
+    "solution": "The needed stiffness is $m\\omega^2=2(9)=18$ N/m. Since $U''=2a$, the coefficient is 9 N/m."
+  },
+  "physics-methods:coordinates": {
+    "task": "A force $(a,4,2)$ N does zero work on a straight displacement from $(1,1,3)$ to $(4,-2,0)$ m. Find $a$ in newtons.",
+    "answers": [
+      "6"
+    ],
+    "solution": "The displacement is $(3,-3,-3)$ m. Set $3a-12-6=0$ to obtain $a=6$ N."
+  },
+  "physics-methods:fields": {
+    "task": "A steady velocity field has values $(y,-2x)$ m/s at position $(x,y)$ in metres. A sensor reports $(6,4)$ m/s. Find the sensor's signed horizontal coordinate in metres.",
+    "answers": [
+      "-2"
+    ],
+    "solution": "The vertical velocity supplies $-2x=4$, so $x=-2$ m. The first reading independently gives $y=6$ m."
+  },
+  "physics-methods:partials": {
+    "task": "A smooth scaled field satisfies $\\partial_x f=3xy^2+5$. At $(2,-1)$ find $\\partial_x\\partial_y f$.",
+    "answers": [
+      "-12"
+    ],
+    "solution": "Smoothness permits swapping the order. The derivative of the given horizontal rate with respect to $y$ is $6xy$, equal to $-12$."
+  },
+  "physics-methods:linearization": {
+    "task": "For $f(x,y)=x^2+xy$, move by $(0.2,-0.5)$ from $(1,2)$. Find the signed remainder, exact change minus linear prediction, as a decimal.",
+    "answers": [
+      "-0.06",
+      "-3/50"
+    ],
+    "solution": "The gradient is $(4,1)$, giving 0.3. The value changes from 3 to $1.44+1.8=3.24$. Subtraction gives $0.24-0.30=-0.06$."
+  },
+  "physics-methods:observer": {
+    "task": "At one point two probes read the same changing field. A stationary probe records 1 K/s. One moving at $(2,1)$ m/s records 4 K/s. If the vertical partial derivative is −1 K/m, find the horizontal partial in K/m.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The moving rate exceeds the local one by 3. Therefore $2T_x-1=3$, giving $T_x=2$ K/m."
+  },
+  "physics-methods:level": {
+    "task": "A probe must hold its reading where $\\nabla T=(6,8)$ K/m and the fixed-position rate is 30 K/s. It must also move at 4 m/s along the tangent. Find its required total speed in m/s.",
+    "answers": [
+      "5"
+    ],
+    "solution": "The normal speed is $-30/10=-3$ m/s. Perpendicular components give speed $\\sqrt{3^2+4^2}=5$ m/s."
+  },
+  "physics-methods:line-work": {
+    "task": "A force $(y,2x)$ N acts on a path from $(0,0)$ to $(2,3)$ m. Path A moves horizontally first and then vertically. Path B uses the opposite order. Find work on A minus work on B in joules.",
+    "answers": [
+      "6"
+    ],
+    "solution": "On A the first leg gives zero and the second gives $4(3)=12$ J. On B the vertical leg gives zero and the horizontal leg gives $3(2)=6$ J. The difference is 6 J."
+  },
+  "physics-methods:potential": {
+    "task": "A conservative force does 7 J of work from A to B and −3 J from A to C. Find the work in joules on a curved return from C to B.",
+    "answers": [
+      "10"
+    ],
+    "solution": "Taking C through A gives $3+7=10$ J. Path independence gives the same result on the curved path."
+  },
+  "physics-methods:rectangle": {
+    "task": "Three adjacent rectangular cells form a larger rectangle in one row. The outside circulation is 11 counterclockwise. The left cell has clockwise circulation 4 and the right cell has counterclockwise circulation 6. Enter the middle cell's counterclockwise circulation in the same units.",
+    "answers": [
+      "9"
+    ],
+    "solution": "Convert the left cell to $-4$ counterclockwise. Then $-4+C+6=11$, giving $C=9$."
+  },
+  "physics-methods:curl": {
+    "task": "A small clockwise rectangle of area 0.02 in scaled units gives circulation −0.12. The field has the form $(2y,bx)$ with constant $b$. Find $b$.",
+    "answers": [
+      "8"
+    ],
+    "solution": "Counterclockwise circulation is 0.12. The linear field gives exactly $b-2$ per unit area. Thus $b-2=0.12/0.02=6$, giving 8."
+  },
+  "physics-methods:circulation": {
+    "task": "A smooth field on a ring and its edges has total curl integral 14 over the ring. Its counterclockwise circulation around the outer edge is 20. Find its counterclockwise circulation around the hole.",
+    "answers": [
+      "6"
+    ],
+    "solution": "In the positive boundary orientation the inner path goes clockwise. Subtract the requested inner value from 20 to obtain 14. The missing value is 6."
+  },
+  "physics-methods:face": {
+    "task": "One part of a face carries 6 cubic metres per second inward. Across the remaining 3 m², uniform flow makes the total outward flux 9 cubic metres per second. Find that remaining part's outward normal speed in m/s.",
+    "answers": [
+      "5"
+    ],
+    "solution": "For normal speed $v_n$ the signed sum is $-6+3v_n=9$. The second part therefore carries 15 outward, giving $v_n=5$ m/s."
+  },
+  "physics-methods:divergence": {
+    "task": "A scaled velocity field is $(x^2,xy,-3z)$. A small box shrinks around an unknown point. Its outward flux per volume tends to 9. Find the point's $x$ coordinate.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The divergence equals $2x+x-3$. Setting this to 9 gives $3x=12$, hence $x=4$."
+  },
+  "physics-methods:slices": {
+    "task": "A solid of volume 10 has measured outward flux 22. In a subregion of volume 4 the average divergence is 1. Assuming the divergence theorem applies, find the average divergence in the rest.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The known part accounts for $4(1)=4$ of the total integral. The remaining 18 is spread over volume 6, giving 3."
+  },
+  "physics-methods:balance": {
+    "task": "A steady flow without sources runs along a tube with uniform density and speed on each section. The exit area is one third of the inlet area. Density doubles from inlet to exit. If the entrance speed is 8 m/s, find the exit speed in m/s.",
+    "answers": [
+      "12"
+    ],
+    "solution": "Equal mass flow requires equal products of density, area and speed. The exit density times area is two thirds of the inlet value. Multiply 8 by $3/2$ to get 12 m/s."
+  },
+  "physics-methods:polar": {
+    "task": "A point at $(5,12)$ m moves at $(1,-2)$ m/s. Find the signed rate of change of its radius in m/s as a reduced fraction.",
+    "answers": [
+      "-19/13"
+    ],
+    "solution": "Divide the position by its length 13 to obtain the outward direction. The velocity projection is $(5-24)/13=-19/13$."
+  },
+  "physics-methods:area-factor": {
+    "task": "A circular film has mass per unit area proportional to distance from its centre. Given outer radius 10 cm, which inner disk radius in cm encloses one eighth of the total mass?",
+    "answers": [
+      "5"
+    ],
+    "solution": "Ring mass scales as $r^2\\,dr$, so enclosed mass scales as radius cubed. One half the radius gives one eighth of the mass."
+  },
+  "physics-methods:radial": {
+    "task": "A scaled planar radial field has outward component 5 on the circle of radius 2. Its total outward flux from the annulus with radii 2 and 4 is $12\\pi$. Find its signed radial component on the outer circle.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The inner boundary contributes $-20\\pi$. Thus $8\\pi f(4)=32\\pi$, giving $f(4)=4$."
+  },
+  "physics-methods:singular": {
+    "task": "A scaled planar field has radial component $f(r)=2/r+3r$. For a disk of radius 2 centred at the origin, subtract the integral of the regular divergence over the interior with the centre omitted from the outward circle flux. Enter the result divided by $\\pi$.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The circle carries $2\\pi(2)(1+6)=28\\pi$. Away from zero the divergence is 6. Its integral tends to $6(4\\pi)=24\\pi$. The difference is $4\\pi$."
+  },
+  "physics-methods:state": {
+    "task": "Two closed stores exchange at rates $ax$ and $by$ with positive constants. At steady state they hold 8 and 24 units respectively. When each holds 16 units the first loses a net 4 units per second. Find $a$ in inverse seconds as a decimal.",
+    "answers": [
+      "0.375",
+      "3/8"
+    ],
+    "solution": "Steady balance gives $8a=24b$ and thus $a=3b$. At equal amounts $16(a-b)=4$, giving $b=1/8$ and $a=3/8$ per second."
+  },
+  "physics-methods:rates": {
+    "task": "A rate matrix has rows $(-2,3)$ and $(1,-5)$ in inverse minutes. At one instant the first amount is stationary while the total falls by 14 units per minute. Find the second amount.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The first rate gives $2x=3y$. The sum rate gives $-x-2y=-14$. Thus $3.5y=14$, so $y=4$."
+  },
+  "physics-methods:directions": {
+    "task": "A single mode of a constant real rate matrix starts at $(8,-12)$ and reaches $(2,-3)$ after 5 seconds. What is its second component at 10 seconds as a decimal?",
+    "answers": [
+      "-0.75",
+      "-3/4"
+    ],
+    "solution": "Every five seconds the exponential multiplier repeats the factor $1/4$. The second component becomes $-3/4=-0.75$."
+  },
+  "physics-methods:eigenvalues": {
+    "task": "A real two-by-two matrix has determinant 18. One eigenvalue is twice the other and both are negative. Find its trace.",
+    "answers": [
+      "-9"
+    ],
+    "solution": "If the two values are $r,2r$, then $2r^2=18$ and the negative choice is $r=-3$. The sum is $-9$."
+  },
+  "physics-methods:weights": {
+    "task": "A system starts at $(10,-2)$. The equal-component pattern stays fixed. The opposite-component pattern $(1,-1)$ falls to one third of its starting amplitude. What is the new second component?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The starting half-sum is 4 and half-difference is 6. The second component becomes $4-6/3=2$."
+  },
+  "physics-methods:observation": {
+    "task": "Two visible modes contribute to a reading of 22. During one measurement interval their contributions are multiplied by $1/2$ and $1/4$ respectively. The next reading is 8. Find the first mode's original contribution.",
+    "answers": [
+      "10"
+    ],
+    "solution": "Subtract one quarter of 22 from 8 to isolate one quarter of the first contribution. Multiplying $2.5$ by four gives 10."
+  },
+  "physics-methods:repeated": {
+    "task": "For $\\dot x=-3x+c y$ and $\\dot y=-3y$, let $x(0)=2$ and $y(0)=1$. At $t=2$ the ratio $x/y$ is 12. Find $c$.",
+    "answers": [
+      "5"
+    ],
+    "solution": "Both components share $e^{-3t}$. Their ratio is $2+ct$, so $2+2c=12$, giving 5."
+  },
+  "physics-methods:step-response": {
+    "task": "A device starts at zero and moves halfway to its active equilibrium each second. Its equilibrium is 16 for 2 s, zero for 1 s and then 10 for 1 s. What is the final reading?",
+    "answers": [
+      "8"
+    ],
+    "solution": "During the first two seconds the reading reaches 8 then 12. It falls to 6 and ends halfway from 6 to 10, at 8."
+  },
+  "physics-methods:integrating-factor": {
+    "task": "A differentiable signal satisfies $y'+2y/t=c$ for $t>0$ with $y(1)=1$ and $y(2)=2$. Find the constant drive $c$.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Multiplying by $t^2$ and integrating gives $4(2)-1=c(8-1)/3$. Both sides contain the factor 7, giving $c=3$."
+  },
+  "physics-methods:harmonic": {
+    "task": "For $y'+2y=10\\cos(t)$ the initial reading is 9. Find the coefficient multiplying the transient $e^{-2t}$ in the full response.",
+    "answers": [
+      "5"
+    ],
+    "solution": "For the periodic part solve $2a+b=10$ and $2b=a$. This gives $a=4$ and $b=2$. At zero the transient must supply $9-4=5$."
+  },
+  "physics-methods:resonance": {
+    "task": "An undamped system starts from rest at zero with $x''+25x=B\\cos(5t)$. At $t=\\pi/10$ the displacement is $3\\pi/10$. Find $B$.",
+    "answers": [
+      "30"
+    ],
+    "solution": "The resonant response is $(B/10)t\\sin(5t)$. At the specified time the sine is one. Equating the coefficient of $\\pi/10$ to 3 gives $B=30$."
+  },
+  "physics-methods:heat-balance": {
+    "task": "A rod slice of thickness 0.5 m and constant cross section receives heat flux 30 and releases 18 joules per square metre per second. No heat enters through the sides or arises inside. Its volumetric heat capacity is 6 joules per cubic metre per kelvin. Find the mean warming rate in K/s.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The difference is 12 joules per square metre per second. Divide by the thickness to get 24 per cubic metre per second, then by 6 to obtain 4 K/s."
+  },
+  "physics-methods:boundary": {
+    "task": "In scaled coordinates an initial profile $T(x)=5+a x+x^2$ on $0\\le x\\le2$ already satisfies insulation at the right end. With conductivity 3, find the signed outward heat flux at the left end.",
+    "answers": [
+      "-12"
+    ],
+    "solution": "Insulation gives $a+4=0$. At zero the derivative along positive $x$ is $-4$, so the outward derivative is 4. The outward flux is $-3(4)=-12$."
+  },
+  "physics-methods:shape": {
+    "task": "A smooth separated heat solution has $T=6$ and $T_{xx}=-24$ at one point. At another point at the same time $T=-3$. With scaled diffusivity 2, find $T_t$ at the second point.",
+    "answers": [
+      "24"
+    ],
+    "solution": "The spatial ratio is $-24/6=-4$ for the common shape. At the second point the curvature is $(-4)(-3)=12$. Twice that gives 24."
+  },
+  "physics-methods:wave-number": {
+    "task": "Two rods have equal diffusivity. Mode 3 on rod A and mode 5 on rod B have equal decay times. If A is 9 m long, find the length of B in metres.",
+    "answers": [
+      "15"
+    ],
+    "solution": "Equal decay times require equal positive wave numbers. Solve $3/9=5/L_B$ to get $L_B=15$ m."
+  },
+  "physics-methods:orthogonality": {
+    "task": "On a rod of length 10 the profile $a\\sin(\\pi x/10)+4\\sin(3\\pi x/10)$ has squared integral norm 125. Find the positive coefficient $a$.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Orthogonality gives $5(a^2+16)=125$, so $a^2=9$. The positive choice is 3."
+  },
+  "physics-methods:coefficients": {
+    "task": "A measured profile on a rod of length 6 has best first-sine coefficient −2 and minimum integrated squared error 7. What integrated squared error results from using coefficient 1 instead?",
+    "answers": [
+      "34"
+    ],
+    "solution": "The coefficient changes by 3. Orthogonality adds $3^2(6/2)=27$ to the minimum 7, giving 34."
+  },
+  "physics-methods:profile": {
+    "task": "Two halves of a rod have constant initial excess temperatures. The left half is 9 K. The second sine coefficient for the full rod is $6/\\pi$ K using $\\sin(2\\pi x/L)$. Find the right-half excess in kelvins.",
+    "answers": [
+      "6"
+    ],
+    "solution": "Each half contributes its temperature times $2/\\pi$ with opposite signs. Solve $2(9-H)/\\pi=6/\\pi$ to obtain $H=6$ K."
+  },
+  "physics-methods:late-time": {
+    "task": "On a 12 m rod only the second and third fixed-end sine modes are present, both nonzero. The first mode would have decay time 90 s. What decay time in seconds does a probe at the centre record?",
+    "answers": [
+      "10"
+    ],
+    "solution": "The second sine vanishes at the centre. The third is $-1$ there, so the recorded signal follows mode three alone. Its decay time is $90/9=10$ s."
+  },
+  "physics-methods:lifting": {
+    "task": "A uniform rod with constant end temperatures has no sources. At one third of the length from the left a probe reads 13 K initially and 10 K when the sole decaying mode halves. The left end is at 4 K. Find the right end temperature in kelvins.",
+    "answers": [
+      "13"
+    ],
+    "solution": "The difference from steady state halves, so the steady reading is $2(10)-13=7$ K. The full end-to-end rise is $3(7-4)=9$ K. Add this to 4 K."
+  },
+  "physics-methods:insulated": {
+    "task": "An insulated rod with no sources has mean excess 8 K. Initially its only nonconstant component is the first cosine with amplitude 6 K. After a while the two end readings differ by 3 K. Find the warmer end reading in kelvins at that time.",
+    "answers": [
+      "9.5",
+      "19/2"
+    ],
+    "solution": "The cosine still gives equal and opposite deviations at the ends. The warmer end exceeds the mean by $3/2$ K and reads 9.5 K."
+  },
+  "physics-methods:source-rod": {
+    "task": "In scaled coordinates a heated rod of length 3 has $k=2$ and $q=4$. The left end stays at zero excess and the right end is insulated. Find the steady excess temperature at the right.",
+    "answers": [
+      "9"
+    ],
+    "solution": "Steady curvature is $-4/2=-2$. The slope must vanish at 3, so $T'=6-2x$. With $T(0)=0$ obtain $T=6x-x^2$, giving 9 at the right."
+  },
+  "physics-methods:dissipation": {
+    "task": "A smooth unforced heat solution on $[0,L]$ has $D=2$. At one instant $\\int_0^L u_x^2dx=7$, $u(0)u_x(0)=3$ and $u(L)u_x(L)=5$. Find the signed time derivative of $\\frac12\\int_0^L u^2dx$.",
+    "answers": [
+      "-10"
+    ],
+    "solution": "The boundary contribution is $2(5-3)=4$ and the interior loss is $2(7)=14$. Their difference is $-10$."
+  },
+  "physics-methods:difference": {
+    "task": "An error of +0.03 K affects only the middle measurement of a centred second-difference estimate with spacing 0.1 m. Find the signed error this causes in the curvature estimate in kelvins per square metre.",
+    "answers": [
+      "-6"
+    ],
+    "solution": "Only the centre coefficient changes the result. It contributes $-2(0.03)/0.1^2=-6$."
+  },
+  "physics-methods:stencil": {
+    "task": "A row of four equal cells has insulated outer faces and no sources. Initially its temperatures are 2, 14, 8 and 4. After a simultaneous heat exchange the first three readings are 5, 9.5 and 8.5. Find the fourth reading.",
+    "answers": [
+      "5"
+    ],
+    "solution": "The sum must stay 28. The known new readings add to 23, leaving 5."
+  },
+  "physics-methods:step-limit": {
+    "task": "An alternating error on an even periodic grid evolves by the three-point forward Euler heat scheme. After two equal steps its signed amplitude is nine times the initial nonzero amplitude. For positive step ratio $r$, find $r$.",
+    "answers": [
+      "1"
+    ],
+    "solution": "The two-step factor is $(1-4r)^2=9$. The root $1-4r=3$ would require negative $r$. The other gives $r=1$."
+  },
+  "bio-survey:population": {
+    "task": "A valley contains 72 June plots. Five are absent from a frame listing each remaining plot once. A sample represents 50 different listed plots. Of the targets absent from the sample, how many were available on the frame?",
+    "answers": [
+      "17"
+    ],
+    "solution": "The frame includes $72-5=67$ targets. Of these, $67-50=17$ remain unsampled. Together with the five omitted ones that accounts for all 22 unobserved plots."
+  },
+  "bio-survey:records": {
+    "task": "A table has 18 rows, including three extra copies of known plot-date observations. Two distinct remaining rows contain missing counts. Every other row has its own plot-date key and four known counts are zero. How many known observations enter a mean by plot and date?",
+    "answers": [
+      "13"
+    ],
+    "solution": "Removing the three extra copies leaves fifteen keys. Two are unknown, leaving thirteen known observations. The four zeros remain in the denominator."
+  },
+  "bio-survey:counting": {
+    "task": "Two separate patches together contain 18 distinct genets. Their local lists contain twelve and fourteen genets. How many of the 18 are confined to exactly one patch?",
+    "answers": [
+      "10"
+    ],
+    "solution": "The two lists have $12+14-18=8$ shared genets. Removing those from the distinct total gives $18-8=10$, also the sum of four confined to the first and six to the second."
+  },
+  "bio-survey:quadrats": {
+    "task": "A record combines five equal quadrats with 24 shoots in total and one larger quadrat with six shoots on two square metres. Combined density is five shoots per square metre. What area in square metres does each of the five equal quadrats occupy?",
+    "answers": [
+      "0.8"
+    ],
+    "solution": "The combined area is $(24+6)/5=6$ square metres. Subtract the larger plot’s two, then divide the remaining four by five. Each equal plot occupies $0.8$ square metres."
+  },
+  "bio-survey:frequency": {
+    "task": "All counts are complete. A map of twenty plots has frequency $0.75$. Each of its empty plots then receives a single shoot from a different plot that had exactly one. How many plots remain empty after all the moves?",
+    "answers": [
+      "5"
+    ],
+    "solution": "Five plots were empty. Each filled plot replaces one formerly occupied plot because the source loses its only shoot. The empty count stays five."
+  },
+  "bio-survey:cover": {
+    "task": "A map contains 40 equal squares. Ground cover is exactly $35\\%$. Nine squares are fully covered, ten others each have the same partial cover, and all remaining squares are bare. What fraction of each partial square is covered? Enter a decimal.",
+    "answers": [
+      "0.5"
+    ],
+    "solution": "The projection equals $0.35(40)=14$ squares. After the nine whole squares there are five units spread equally over ten squares, or half of each."
+  },
+  "bio-survey:overlap": {
+    "task": "Two flat horizontal layers without overlap within either layer lie over a 20 square metre plot. Their leaf area index together is $1.35$. If all ground is available for their projections, what is the smallest area in square metres that must lie under both?",
+    "answers": [
+      "7"
+    ],
+    "solution": "Total one-sided leaf area is $1.35(20)=27$ square metres. At most twenty can occupy distinct ground. Seven must overlap. For instance, two layers of thirteen and fourteen square metres can cover the plot with seven shared."
+  },
+  "bio-survey:grain": {
+    "task": "Fifteen occupied small plots occur among twenty-four equal plots. Four small plots form each of six larger plots. Under the any-presence rule, what is the largest possible number of completely empty larger plots?",
+    "answers": [
+      "2"
+    ],
+    "solution": "Three groups can hold at most twelve occupied small plots. Four groups can hold all fifteen, for example $4,4,4,3$. This leaves at most two of the six groups empty."
+  },
+  "bio-survey:weighting": {
+    "task": "Two separate zones have ground cover $10\\%$ and $70\\%$. Their union has cover $46\\%$. What fraction of combined area lies in the higher-cover zone? Enter a decimal.",
+    "answers": [
+      "0.6"
+    ],
+    "solution": "The union is $46-10=36$ out of a possible rise of $70-10=60$. The higher-cover zone therefore occupies $36/60=0.6$ of the ground. The weighted mean $0.4(10)+0.6(70)$ confirms 46."
+  },
+  "bio-survey:totals": {
+    "task": "A report projects 180 trees on the unreported part of a 90-plot map. Its 30 reported plots are assumed representative and have the same area as every other plot. What total count must those 30 plots contain for this projection?",
+    "answers": [
+      "90"
+    ],
+    "solution": "Sixty unreported plots share a projected mean $180/60=3$. The recorded mean must also be three, giving $30(3)=90$. The full projection is 270."
+  },
+  "bio-survey:changes": {
+    "task": "Cover fell by $25\\%$ of its initial value, then rose by six percentage points to $33\\%$. What was the original cover in percent? Enter only the number.",
+    "answers": [
+      "36"
+    ],
+    "solution": "Undoing the last step gives $33-6=27$. The fall had left three quarters of the original. Dividing 27 by $0.75$ recovers 36 percent."
+  },
+  "bio-survey:missing": {
+    "task": "Earlier records allow any overall cover from $42\\%$ to $52\\%$. Later records show mean cover $60\\%$ on nine tenths of the area and no information on the remaining tenth. What increase in percentage points is guaranteed even in the least favourable case?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The later map has at least $0.9(60)=54$ percent cover. Even the largest allowed earlier value is 52 percent, leaving a guaranteed increase of two points."
+  },
+  "bio-survey:order": {
+    "task": "Eight ordered plot counts are $0,1,1,4,6,7,9,12$. The largest is revised to 52. By how much does the mean increase exceed the increase in the interquartile range, using medians of halves?",
+    "answers": [
+      "5"
+    ],
+    "solution": "The mean gains $(52-12)/8=5$. Both quartiles stay fixed at one and eight, since the last position enters neither middle pair. Their difference stays seven, so its increase is zero."
+  },
+  "bio-survey:deviations": {
+    "task": "An archive gives $\\sum_{i=1}^{8}(x_i-15)=24$. Each $x_i$ is a plot count. The first seven plots together contain 121 shoots. Find the count on plot eight.",
+    "answers": [
+      "23"
+    ],
+    "solution": "Restoring fifteen to each departure gives total $24+8(15)=144$. Removing the first seven counts leaves $144-121=23$."
+  },
+  "bio-survey:spread": {
+    "task": "A complete set of six plots has population standard deviation five. If those six records were treated as a sample, what sample variance would be reported?",
+    "answers": [
+      "30"
+    ],
+    "solution": "The sum of squares must be $6(5^2)=150$. The sample convention divides this by five, giving variance thirty in squared units."
+  },
+  "bio-survey:groups": {
+    "task": "Mean cover in two habitats changes from 25 and 70 percent to 37 and 66 percent respectively. The earlier list has one record of the first habitat for every three of the second, a ratio reversed later. Standardize both dates to the earlier record shares. Enter the signed change in percentage points.",
+    "answers": [
+      "0"
+    ],
+    "solution": "The fixed weights are one quarter and three quarters. The changes are twelve and negative four. Their weighted mean is $0.25(12)+0.75(-4)=0$ points. The later record proportions do not enter this comparison."
+  },
+  "bio-survey:chance": {
+    "task": "Every plot has a single label except one meadow, which has four. The archive chooses uniformly among labels and the meadow has probability $0.4$. How many distinct plots does the archive contain?",
+    "answers": [
+      "7"
+    ],
+    "solution": "Four labels account for four tenths of all labels, so there are ten labels. Six belong to other plots, one apiece. Adding the meadow gives seven plots."
+  },
+  "bio-survey:events": {
+    "task": "For two map conditions, the chance of neither is $0.15$ and the chance of exactly one is $0.55$. What is the sum of their two separate event probabilities? Enter a decimal.",
+    "answers": [
+      "1.15"
+    ],
+    "solution": "The union is $0.85$. Subtracting $0.55$ gives $0.30$ for both. Adding the two event probabilities counts that shared part twice, giving $0.85+0.30=1.15$. This sum itself is no single event probability."
+  },
+  "bio-survey:conditional": {
+    "task": "A map model picks a wet plot with probability $0.2$ and a dry one otherwise. Moss occurs with probability $0.8$ given wet and $0.3$ given dry. Given moss, find the probability of a wet plot. Enter a decimal.",
+    "answers": [
+      "0.4"
+    ],
+    "solution": "Joint wet and moss probability is $0.2(0.8)=0.16$. Joint dry and moss probability is $0.8(0.3)=0.24$. Moss has total probability $0.40$, so the wet share given moss is $0.16/0.40=0.4$."
+  },
+  "bio-survey:independent": {
+    "task": "Three plots each have moss with probability $0.5$. Mutual independence would give a certain chance of moss somewhere. If instead all three always agree about moss, by how much does that chance fall? Enter a decimal.",
+    "answers": [
+      "0.375"
+    ],
+    "solution": "Independence gives $1-0.5^3=0.875$. With perfect agreement, moss occurs somewhere exactly when it occurs on the first plot, with probability $0.5$. The fall is $0.375$."
+  },
+  "bio-survey:replacement": {
+    "task": "One plot out of eight is labelled P. Two selections use fresh uniform draws with replacement. By how much is the probability of seeing P at least once smaller than for two uniform draws without replacement? Enter a reduced fraction.",
+    "answers": [
+      "1/64"
+    ],
+    "solution": "Without replacement the probability is $1-(7/8)(6/7)=1/4$. With replacement it is $1-(7/8)^2=15/64$. The lost chance is $1/64$, exactly the chance of selecting P twice with replacement."
+  },
+  "bio-survey:design": {
+    "task": "Blocks of eight map positions repeat, with only phase seven wooded. A record begins uniformly among the first four positions and includes that start and the next three positions spaced four apart. The strip is long enough. What is the probability of seeing woodland at least once? Give a decimal.",
+    "answers": [
+      "0.25"
+    ],
+    "solution": "The four starts generate phase pairs $1,5$ and $2,6$ and $3,7$ and $4,8$. Later observations repeat the pair. Only start three finds the wooded position, giving probability $1/4$."
+  },
+  "bio-survey:inclusion": {
+    "task": "A design selects exactly one pair from AB, AC and BC with probabilities $0.20$, $0.35$ and $0.45$. Given that B is selected, what is the probability that A is also selected? Enter a reduced fraction.",
+    "answers": [
+      "4/13"
+    ],
+    "solution": "B appears with probability $0.20+0.45=0.65$. The pair AB has probability $0.20$. Conditional on inclusion of B the desired probability is $0.20/0.65=4/13$."
+  },
+  "bio-survey:unequal": {
+    "task": "An estimator of a total divides each distinct sampled count by its inclusion probability and adds the results. Only plots A and B appear. The estimate is 32. A contributes a count of six with inclusion probability $0.5$. B has count five. What inclusion probability for B produced this estimate? Enter a decimal.",
+    "answers": [
+      "0.25"
+    ],
+    "solution": "The first plot contributes $6/0.5=12$, leaving twenty for B. Since $5/\\pi_B=20$, the required probability is $5/20=0.25$."
+  },
+  "bio-survey:expectation": {
+    "task": "Two counts $X,Y$ may depend on one another. A score $3X-2Y$ has expectation eleven. The expected value of $Y$ is five. What is the expected value of $X$?",
+    "answers": [
+      "7"
+    ],
+    "solution": "By linearity, $3E[X]-2(5)=11$. Adding ten and dividing by three gives seven. The dependence does not change this calculation."
+  },
+  "bio-survey:variance": {
+    "task": "A transformed score $7-2X$ has standard deviation six. The original count $X$ has mean five. What is $E[X^2]$?",
+    "answers": [
+      "34"
+    ],
+    "solution": "The original standard deviation is $6/2=3$. The variance is nine, so the mean square is $9+5^2=34$. The constant seven changes only the centre."
+  },
+  "bio-survey:sampling": {
+    "task": "Plots A through D have counts $0,2,4,6$. A design chooses only AB, AD or BC, with respective probabilities $0.5,0.2,0.3$. Find the variance of the resulting sample mean.",
+    "answers": [
+      "1"
+    ],
+    "solution": "Possible means are one from AB and three from either AD or BC. Their probabilities are one half each, giving expected mean two and squared departures one in either case. The sampling variance is one."
+  },
+  "bio-survey:bias": {
+    "task": "A model produces estimate eight with probability $0.4$ and one other estimate with probability $0.6$. What must that second estimate be for an unbiased estimate of fourteen?",
+    "answers": [
+      "18"
+    ],
+    "solution": "The expected estimate must equal fourteen. The first contribution is $0.4(8)=3.2$, leaving $10.8$ for the other. Divide by $0.6$ to recover eighteen."
+  },
+  "bio-survey:risk": {
+    "task": "An unbiased rule has variance 34. A second rule has variance nine and an unknown negative bias. What signed bias would give equal mean squared errors?",
+    "answers": [
+      "-5"
+    ],
+    "solution": "The second rule needs squared bias $34-9=25$. The negative solution is $-5$, giving $9+25=34$."
+  },
+  "bio-survey:covariance": {
+    "task": "Four possible score pairs $(X,Y)$, all equally likely, are $(0,4),(1,1),(3,1),(4,4)$. Find the population covariance. Then enter 1 if the variables are independent, 2 if dependent with zero covariance, or 3 if dependent with nonzero covariance.",
+    "answers": [
+      "2"
+    ],
+    "solution": "Both ends of the first list give the high second value. Means are two and $2.5$. The products of deviations are $-3,1.5,-1.5,3$, averaging zero. Given $X=0$, the chance of $Y=4$ rises from one half to one. The variables are dependent."
+  },
+  "bio-survey:sum": {
+    "task": "A model reports $\\operatorname{Var}(X+Y)=14$ and $\\operatorname{Var}(X-Y)=30$. Enter the covariance between $X$ and $Y$.",
+    "answers": [
+      "-4"
+    ],
+    "solution": "The sum of the individual variances is the same in both formulas. Subtract the second from the first to obtain four times covariance. Thus covariance is $(14-30)/4=-4$."
+  },
+  "bio-survey:mean-variance": {
+    "task": "Nine independent plot values share one distribution. The expected sum of squared deviations around their sample mean is 144. What is the variance of their mean?",
+    "answers": [
+      "2"
+    ],
+    "solution": "There are eight free deviations, so $8\\sigma^2=144$ and $\\sigma^2=18$. Divide by nine independent values to obtain two for the variance of the mean."
+  },
+  "bio-survey:uncertainty": {
+    "task": "An archive has 25 independent plots from a common population with assumed standard deviation 14 points. How many additional independent plots from that population would be required for a mean standard error at most two points?",
+    "answers": [
+      "24"
+    ],
+    "solution": "The total must reach $(14/2)^2=49$. The archive already has 25 plots, leaving $49-25=24$."
+  },
+  "bio-survey:finite": {
+    "task": "A simple random sample without replacement covers nine of eighteen equal plots. Its sample standard deviation is six points. What is the estimated variance of the sample mean in squared points?",
+    "answers": [
+      "2"
+    ],
+    "solution": "From sample variance 36 the initial ratio is $36/9=4$. The estimated mean variance uses the factor $1-9/18=0.5$, leaving two squared points."
+  },
+  "bio-survey:replicate": {
+    "task": "A file has four readings per plot on sixteen independent plots. The plot means have sample standard deviation eight points and are assumed independent draws from one distribution. A storage error makes three copies of every row. What is the estimated standard error of the equal-plot mean after copying, in points?",
+    "answers": [
+      "2"
+    ],
+    "solution": "Each plot mean still has its original value. There are sixteen independent plot means, so the estimate remains $8/\\sqrt{16}=2$ points. Additional stored copies change neither the spread nor the divisor."
+  },
+  "bio-survey:cluster": {
+    "task": "A study summary gives design effect three for equal groups of five plots compared with the same number of independent plots. Groups are independent. Each plot has variance twenty and each pair within a group has the same covariance. Find that covariance.",
+    "answers": [
+      "10"
+    ],
+    "solution": "The ratio must satisfy $3=1+4c/20$. Subtracting one and multiplying by five gives $c=10$. The group mean variance is twelve, three times the independent reference of four."
+  },
+  "bio-survey:strata": {
+    "task": "Two strata split the population into 40 and 60 percent of equally sized plots. The first mean is fixed at ten. An update raises the estimated overall mean from 16 to 19. By how much did the second stratum mean rise?",
+    "answers": [
+      "5"
+    ],
+    "solution": "The overall increase of three comes entirely through weight $0.6$. Dividing by that weight gives an increase of five in the second mean, from twenty to 25."
+  },
+  "bio-survey:stratum-error": {
+    "task": "Two independent stratum means have weights $0.6$ and $0.4$. Their combined standard error is five points. The first mean has standard error five points. Find the standard error of the second mean in points.",
+    "answers": [
+      "10"
+    ],
+    "solution": "Total variance is 25. The first stratum contributes $(0.6(5))^2=9$, leaving sixteen. The second weighted standard error is four, so its original standard error is $4/0.4=10$."
+  },
+  "bio-survey:paired-plots": {
+    "task": "Earlier covers are A 20, B 45, C 75 and D 40 percent. Later records read D 34, E 80, C 66 and A 26 percent. Enter the mean signed change in percentage points over complete pairs.",
+    "answers": [
+      "-3"
+    ],
+    "solution": "The shared names A, C and D give changes six, negative nine and negative six. Their sum is negative nine across three plots. The unpaired records B and E do not determine changes."
+  },
+  "bio-survey:pair-spread": {
+    "task": "Four plots are independent draws from a common population. Earlier counts are $4,10,15,20$ and later counts are $5,13,20,23$ in matching order. Find the estimated variance of the mean paired difference. Give a reduced fraction.",
+    "answers": [
+      "2/3"
+    ],
+    "solution": "Differences are $1,3,5,3$ with mean three and squared deviations summing to eight. Divide by three for the sample variance $8/3$, then by four for the mean variance $2/3$."
   }
 }

@@ -35,10 +35,12 @@ describe('university modules', () => {
     expect(status().done).toBe(false)
     expect(status().caseStudied).toBe(true)
     const plan = studyPlan(w, {}, now)
-    expect(plan.fresh.map((c) => c.id)).toEqual([
-      'unit:cs-structures:contract:1',
-      'unit:cs-structures:contract:2',
-    ])
+    const opening = current.units![0]!
+    expect(opening.id).toBe('contract')
+    expect(opening.cards.length).toBeGreaterThanOrEqual(6)
+    expect(plan.fresh.map((c) => c.id)).toEqual(
+      opening.cards.map((_, i) => `unit:cs-structures:contract:${i + 1}`),
+    )
     const unit = status().next!
     w.progress.solveUnit(current.id, unit.id)
     w.progress.solveUnit(current.id, unit.id)

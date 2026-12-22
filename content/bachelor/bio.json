@@ -1970,88 +1970,2520 @@
     "outcome": "Estimate vegetation abundance and quantify uncertainty using the actual sampling design.",
     "units": [
       {
-        "id": "quadrats",
-        "title": "Density, cover and frequency",
-        "source": "https://en.wikipedia.org/wiki/Quadrat",
-        "lesson": "A quadrat marks a known ground area. Density counts individuals per unit area. Frequency measures the fraction of plots occupied by a species. Cover measures the fraction of ground overlain by its projected foliage. Four equal plots containing $0,0,2,6$ plants have frequency $1/2$. If each spans two square metres, density is one plant per square metre. Without information on foliage size and overlap, neither count determines cover.",
+        "id": "population",
+        "title": "Which ground does the claim describe?",
+        "source": "https://en.wikipedia.org/wiki/Statistical_population",
+        "lesson": "A sampling frame is the list of units available for selection. Give each plot a distinct name. Compare the names on the frame with those in the target population. An omitted plot has no route into the sample. Two entries for the same plot can give it more chances. A plot from a different date can answer a different question even if its location is correct.",
         "cards": [
           [
-            "What denominator gives plot frequency for a plant species?",
-            "The total number of plots examined."
+            "What does vegetation mean?",
+            "The plant life of an area."
           ],
           [
-            "What is projected cover of a plant species?",
-            "The fraction of ground beneath its foliage projection."
+            "What is a plot in a vegetation map?",
+            "A patch of ground with a specified boundary."
+          ],
+          [
+            "What is a statistical population?",
+            "The complete set of units a question concerns."
+          ],
+          [
+            "What is a sample from a population?",
+            "The subset represented by selected observations."
+          ],
+          [
+            "What is a census?",
+            "A complete account of all population units."
+          ],
+          [
+            "What is a sampling frame?",
+            "The list of units available for selection."
+          ],
+          [
+            "Why can a census of a frame miss target plots?",
+            "The frame itself may omit them."
+          ]
+        ],
+        "task": "A June map contains 40 distinct plots. A list has 39 entries. One refers to a July entry only and two other entries name the same June plot. Every other entry identifies a different June plot with no further repeats. How many June plots are absent from the list?",
+        "answers": [
+          "3"
+        ],
+        "solution": "Remove the July entry and one extra copy. The list represents 37 distinct June plots, leaving three of the forty absent.",
+        "tutorial": {
+          "primer": "Vegetation means the plant life of an area. A plot is a patch of ground with a specified boundary. A statistical population is the complete set of units a question describes. Its units might be all plots on a particular map in June, including bare ground. A sample consists of selected observations representing population units. A census includes every population unit.",
+          "insight": "Split the population into three groups. Some plots appear in the sample. Others are listed but were left out. A third group is absent from the frame altogether. The three groups together give the target count. Even a census of a faulty list leaves the third group out.",
+          "prompt": "The target is every June plot A through F. A frame reads A, B, B, D, F and G for June. The available sample consists of A, D and F. How many targets are absent from the frame, and how many listed targets went unsampled?",
+          "steps": [
+            [
+              "Cross out G and one copy of B, leaving A, B, D and F.",
+              "G belongs to another area. The two entries for B describe one target."
+            ],
+            [
+              "Compare the four names with A through F. C and E are absent.",
+              "A frame of six entries can still omit two of six target plots."
+            ],
+            [
+              "Compare the four listed targets with the three sampled names. Only B went unsampled.",
+              "An eligible plot can be left out when just part of the list is represented."
+            ]
+          ],
+          "check": "Sort the six targets into three sampled, one listed but unsampled and two unlisted. The counts add to six."
+        }
+      },
+      {
+        "id": "records",
+        "title": "How many observations are in the file?",
+        "source": "https://en.wikipedia.org/wiki/Statistical_unit",
+        "lesson": "A duplicate is an extra copy of a record for the same observation. A missing value means the record gives no known value for the variable. A recorded zero means the count is known and equals zero. When the total is known only for the observed values, the corresponding mean divides that total by the number of known values, including zeros.",
+        "cards": [
+          [
+            "What is an observational unit?",
+            "The person, object or place described by one observation."
+          ],
+          [
+            "What is a record?",
+            "A stored entry describing an observation."
+          ],
+          [
+            "What is a variable in a table of records?",
+            "A property whose value can differ among units."
+          ],
+          [
+            "What is a record key?",
+            "A label or combination of labels identifying the intended unit."
+          ],
+          [
+            "What is a duplicate record?",
+            "An extra copy of the same observation."
+          ],
+          [
+            "What does a missing value indicate?",
+            "The value of the variable is unknown in that record."
+          ],
+          [
+            "What does a recorded count of zero mean?",
+            "The unit has a known count of zero."
+          ],
+          [
+            "Which counts enter the denominator of a mean over known values?",
+            "Every known count, including zero."
+          ]
+        ],
+        "task": "Tree records for June give counts P 4, Q 0, R missing, P 4 again as a copy, and S 8. What is the mean across June plots with known counts?",
+        "answers": [
+          "4"
+        ],
+        "solution": "P contributes once. Q contributes a known zero and R an unknown. The mean is $(4+0+8)/3=4$ trees per recorded plot.",
+        "tutorial": {
+          "primer": "An observational unit is the person, object or place a value describes. A record is a stored entry. A variable is a property whose value can differ among units, such as a tree count. In a map with several dates, a plot on a particular date may be the observational unit. The plot name and date here form a key, a label identifying that unit.",
+          "insight": "Fix the question before resolving a repeated label. The same plot name on two dates represents two observations of that plot. For a count of distinct locations those two observations share a single location. If two entries with the same key disagree, the key alone cannot tell which value is correct.",
+          "prompt": "A file reads A May 0, A June 4, B May missing, A June 4 again as a copy, B June 2. How many distinct plots and known plot-date values does it represent? What is the mean of the known values?",
+          "steps": [
+            [
+              "Count the plot names once each to get two places, A and B.",
+              "The month changes the observation but leaves the location fixed."
+            ],
+            [
+              "Keep four distinct plot-date keys. Exclude B May from the mean.",
+              "One row is a duplicate and one distinct key has an unknown count."
+            ],
+            [
+              "Average the three known values as $(0+4+2)/3=2$.",
+              "A May contributes one known value just like each June observation."
+            ]
+          ],
+          "check": "The known observations fall two below the mean, two above and exactly at it. These differences cancel."
+        }
+      },
+      {
+        "id": "counting",
+        "title": "Are the shoots separate individuals?",
+        "source": "https://en.wikipedia.org/wiki/Clonal_colony",
+        "lesson": "A grass map can report a hundred shoots without revealing how many separate origins they represent. Even if each recorded shoot is a ramet, several may share an origin. Suppose the map supplies a genet label for every ramet. Count each label once for genet abundance, including a label shared between plots only once across their union, the area they jointly occupy.",
+        "cards": [
+          [
+            "What does abundance specify in a plant count?",
+            "The number of chosen biological units in a stated area."
+          ],
+          [
+            "What is a plant shoot?",
+            "A stem together with its leaves or buds."
+          ],
+          [
+            "What is a ramet?",
+            "A member formed by growth that is capable of separate life."
+          ],
+          [
+            "What is a genet?",
+            "All members descended by growth from one original individual."
+          ],
+          [
+            "What is the union of two mapped patches?",
+            "All ground belonging to either patch or both."
+          ],
+          [
+            "Why can shoot count exceed genet count?",
+            "Several shoots can belong to a single genet."
+          ],
+          [
+            "How do two local genet counts give the distinct total when the shared count is known?",
+            "Add the local counts and subtract the shared count once."
+          ],
+          [
+            "Which genets remain after removing the shared set from each plot?",
+            "Those confined to exactly one plot."
+          ]
+        ],
+        "task": "Two adjacent plots contain eight and eleven genets of one grass. Four genet labels occur in both. How many different genets occur across the plots together?",
+        "answers": [
+          "15"
+        ],
+        "solution": "The sum of local counts is nineteen. Each of four shared genets contributed one extra count, leaving fifteen distinct origins.",
+        "tutorial": {
+          "primer": "Abundance is the amount of a chosen biological unit in a specified area. Here it is a count. A shoot includes a stem with its leaves or buds. A plant can produce several shoots. In a plant that can form new connected plants, a ramet is a member capable of living separately. A genet comprises all members derived by growth from one original individual.",
+          "insight": "If the map gives distinct genets per plot and the number shared by two plots, subtract the shared count once from the sum. Every shared genet contributed twice and should contribute once. To find the count confined to exactly one plot, subtract the shared count a second time.",
+          "prompt": "Each recorded shoot is one ramet. Plot A gives genet labels P, P, Q, R and plot B gives Q, R, R, S, T. Find the ramet count, the total number of distinct genets and the number confined to one plot.",
+          "steps": [
+            [
+              "Count the listed ramets to obtain $4+5=9$.",
+              "Repeated labels can describe different ramets of one genet."
+            ],
+            [
+              "List local genets as P, Q, R and Q, R, S, T. Subtract the two shared labels from $3+4$ to get five.",
+              "Q and R each represent one origin spanning both plots."
+            ],
+            [
+              "Remove Q and R from the five distinct labels, leaving three restricted to one plot.",
+              "A genet confined to one plot appears in just one local list."
+            ]
+          ],
+          "check": "List the three separate groups directly. P occurs only in A, S and T only in B, and Q and R in both. The five origins account for all nine shoots."
+        }
+      },
+      {
+        "id": "quadrats",
+        "title": "What area belongs under a count?",
+        "source": "https://en.wikipedia.org/wiki/Quadrat",
+        "lesson": "Density is the number of specified units per unit area. Add the counts, then divide by the total area they describe. An empty plot contributes its full area and a zero count. If the count is incomplete for one plot, a mean over the other plots uses just their area. Describe exactly which ground the result covers.",
+        "cards": [
+          [
+            "What is a quadrat?",
+            "A plot marking a known area of ground."
+          ],
+          [
+            "What is one square metre?",
+            "The area of a square with sides of one metre."
+          ],
+          [
+            "How is rectangular plot area obtained from lengths in metres?",
+            "Multiply length by width to get square metres."
+          ],
+          [
+            "What is density for a specified plant unit?",
+            "Its count per unit ground area."
+          ],
+          [
+            "How does an empty quadrat enter density?",
+            "It contributes all its area and zero to the count."
+          ],
+          [
+            "Which area supports a density calculated from just the plots with known counts?",
+            "The total ground area of those plots."
+          ],
+          [
+            "How do count and positive density determine sampled area?",
+            "Divide count by density."
           ]
         ],
         "task": "Eight equal plots of $0.5$ square metres contain $0,2,1,0,3,1,0,5$ shoots. Enter mean shoot density in shoots per square metre.",
         "answers": [
           "3"
         ],
-        "solution": "There are twelve shoots across $8(0.5)=4$ square metres. Include empty plots in the sampled area."
+        "solution": "There are twelve shoots across $8(0.5)=4$ square metres. Include empty plots in the sampled area.",
+        "tutorial": {
+          "primer": "A quadrat marks a known ground area. Here each quadrat is a plot on a map and the plots occupy separate ground. A square metre, written $\\mathrm{m}^2$, is the area of a square one metre on each side. Multiplying the length and width of a rectangular plot in metres gives its area in square metres.",
+          "insight": "The equation $D=C/A$ says density $D$ times area $A$ recovers count $C$. If positive density and count are known, recover area by $A=C/D$. For equal plots split that area evenly among them. For unequal plots the ratio of totals still works, although a simple mean of local densities can give a different result.",
+          "prompt": "Three quadrats each measure two metres by half a metre. Their shoot counts are zero, two and ten. Find density. A fourth has eight shoots. How large must that quadrat be to keep the combined density unchanged?",
+          "steps": [
+            [
+              "Compute $2(0.5)=1$ square metre per quadrat and three square metres in total.",
+              "The empty plot occupies as much area as the others."
+            ],
+            [
+              "Divide $0+2+10=12$ shoots by three square metres to obtain four shoots per square metre.",
+              "The numerator and denominator describe exactly the same ground."
+            ],
+            [
+              "The new quadrat must add $8/4=2$ square metres.",
+              "Adding count and area in the existing ratio leaves the combined ratio unchanged."
+            ]
+          ],
+          "check": "The enlarged map has twenty shoots on five square metres. Its density is again four shoots per square metre."
+        }
+      },
+      {
+        "id": "frequency",
+        "title": "How widespread is a species?",
+        "source": "https://en.wikipedia.org/wiki/Species_distribution",
+        "lesson": "Plot frequency is the number of occupied plots divided by the number assessed. Give each plot one vote. Express the result as a fraction or multiply by 100 for a percentage. With $n$ assessed and $e$ empty plots, frequency is $(n-e)/n$. For a frequency $f$ written as a fraction, the occupied count is $nf$. Subtract that from all plots to find $e=n-nf=n(1-f)$.",
+        "cards": [
+          [
+            "What does species refer to in these records?",
+            "A named group of organisms treated as a distinct branch of life."
+          ],
+          [
+            "What is a plot’s occupancy for a species?",
+            "Its status as occupied or unoccupied under the given presence rule."
+          ],
+          [
+            "What is plot frequency for a species?",
+            "The fraction of assessed plots occupied by the species."
+          ],
+          [
+            "How many votes does one occupied plot give to plot frequency?",
+            "One, irrespective of how many shoots it contains."
+          ],
+          [
+            "How does frequency $f$ determine the empty count among $n$ assessed plots?",
+            "The empty count is $n(1-f)$."
+          ],
+          [
+            "What happens to density if shoots only move among fixed plots?",
+            "It stays unchanged."
+          ]
+        ],
+        "task": "Seven equally sized plots contain $0,0,1,1,1,3,6$ shoots. A revised map moves the only shoot from the third plot to the sixth. What fraction of the seven plots is now occupied? Enter a reduced fraction.",
+        "answers": [
+          "4/7"
+        ],
+        "solution": "Five plots started occupied. The third becomes empty and the sixth was already occupied. Four occupied plots remain out of seven.",
+        "tutorial": {
+          "primer": "A species is a named group of organisms treated as a distinct branch of life. The map already assigns species names. Call a plot occupied when the chosen species is present under a stated rule. Here at least one recorded shoot establishes presence and every plot has a complete count. Occupancy is this yes-or-no status for each plot. A single shoot and a hundred shoots both give one occupied plot.",
+          "insight": "Moving a shoot to an empty plot raises frequency only if its original plot stays occupied. A move can also leave two occupied plots reduced to one. The total shoot count and total area can remain fixed throughout. Density alone therefore gives no unique frequency.",
+          "prompt": "Ten quadrats have frequency $0.6$. A correction moves two of five shoots from one quadrat, one to each of two empty quadrats. Find the new frequency and describe any density change.",
+          "steps": [
+            [
+              "Find $10(0.6)=6$ occupied and $10-6=4$ empty plots.",
+              "Frequency counts occupied plots regardless of shoot abundance."
+            ],
+            [
+              "Add the two newly occupied plots and keep the original one, obtaining $8/10=0.8$.",
+              "Three shoots remain at the source, so it still gives one vote."
+            ],
+            [
+              "Keep the density fixed.",
+              "Moving the two shoots leaves both the combined count and area unchanged."
+            ]
+          ],
+          "check": "Two plots remain empty. Their share $2/10=0.2$ and the occupied share $0.8$ add to one."
+        }
+      },
+      {
+        "id": "cover",
+        "title": "What fraction of ground lies beneath foliage?",
+        "source": "https://en.wikipedia.org/wiki/Vegetation_cover",
+        "lesson": "On a map divided into equal small squares, suppose the projection fills each square either completely or not at all. Count the distinct covered squares and divide by the number of squares. If leaves cover only part of a square, include just the area beneath them. Express a half square as $0.5$ in square units.",
+        "cards": [
+          [
+            "What is foliage?",
+            "The leaves of a plant or group of plants."
+          ],
+          [
+            "What is a vertical leaf projection?",
+            "The ground directly beneath the leaf when viewed from above."
+          ],
+          [
+            "What is vegetation ground cover?",
+            "The fraction of ground beneath at least one projected leaf."
+          ],
+          [
+            "How much ground area does a patch under two leaves contribute to cover?",
+            "Its area once."
+          ],
+          [
+            "How can a partly covered square enter a cover calculation?",
+            "Include just its covered area in the numerator."
+          ],
+          [
+            "What does cover reveal beyond a plot’s occupied status?",
+            "How much ground lies beneath foliage."
+          ]
+        ],
+        "task": "A plot of twenty equal squares has foliage above six whole squares and half of each of four others. The rest are bare. Enter cover as a percentage of the plot, giving only the number.",
+        "answers": [
+          "40"
+        ],
+        "solution": "The covered area equals $6+4(0.5)=8$ squares. This is $8/20=0.40$ of the ground, or forty percent.",
+        "tutorial": {
+          "primer": "Foliage means the leaves of a plant or group of plants. Imagine viewing them from directly above. A vertical projection assigns each leaf point to the ground directly beneath it. Ground cover is the fraction of ground within at least one projected leaf area. Each piece of ground contributes at most once.",
+          "insight": "The same projection can occupy many plots in narrow strips or fill fewer plots completely. Even a small strip can make a plot count as occupied under a foliage presence rule. Occupancy asks whether any is present. Cover asks how much ground lies beneath it.",
+          "prompt": "Twelve equal squares include three fully and two half covered. The rest are bare. Calculate cover and the additional bare area in square units needed to bring cover to half by spreading foliage onto that area while retaining all existing cover.",
+          "steps": [
+            [
+              "Turn the two halves into one whole area unit. The combined projection is four square units.",
+              "Ground area adds across separate patches."
+            ],
+            [
+              "Divide by twelve for cover $4/12=1/3$.",
+              "The complete plot supplies the denominator."
+            ],
+            [
+              "Half the plot is six units. Find $6-4=2$ additional square units.",
+              "Each newly covered bare unit adds one to the covered area."
+            ]
+          ],
+          "check": "Initially seven whole and two half squares are bare, giving eight square units. After covering two more units of ground, six of the twelve units remain bare."
+        }
+      },
+      {
+        "id": "overlap",
+        "title": "Can projected areas be added?",
+        "source": "https://en.wikipedia.org/wiki/Leaf_area_index",
+        "lesson": "Let layer projections occupy fractions $a$ and $b$ of one plot, with overlap fraction $h$. The combined cover is $a+b-h$. Recover unknown overlap by subtracting combined cover from $a+b$. The overlap can be at most the smaller layer fraction. If $a+b$ exceeds one, the excess must overlap because the whole plot has area fraction one.",
+        "cards": [
+          [
+            "What is the intersection of two leaf projections?",
+            "The ground common to both."
+          ],
+          [
+            "What is the overlap fraction of two projections?",
+            "The share of total ground in their intersection."
+          ],
+          [
+            "What combined cover follows from layer fractions $a,b$ and overlap $h$?",
+            "$a+b-h$."
+          ],
+          [
+            "Which area limits the largest possible overlap?",
+            "The smaller of the two projected areas."
+          ],
+          [
+            "What forces a positive overlap of two projections on one plot?",
+            "A sum of projected fractions greater than one."
+          ],
+          [
+            "What is the leaf area index for flat leaves?",
+            "Total one-sided leaf area divided by ground area."
+          ],
+          [
+            "When does each layer’s projected area equal its one-sided leaf area?",
+            "Its flat leaves are horizontal and do not overlap one another within the layer."
+          ]
+        ],
+        "task": "Two layers cover $65\\%$ and $55\\%$ of one plot. Their combined cover is $92\\%$. What percentage of the plot lies under both? Enter the number only.",
+        "answers": [
+          "28"
+        ],
+        "solution": "Individual shares add to 120 percent. The combined cover is 92 percent. The difference of 28 percent represents the shared area counted a second time.",
+        "tutorial": {
+          "primer": "Two foliage layers overlap where both project onto the same ground. Think of one outline coloured blue and the other yellow. The intersection is the ground in both outlines. The union is all the ground coloured at least once. Counting each colour separately counts the intersection twice.",
+          "insight": "Leaf area index divides total one-sided leaf area by ground area. Suppose each layer consists of flat horizontal leaves without overlap within that layer. Its one-sided leaf area then equals its projection. Adding $a+b$ counts all leaves, including those over shared ground, so leaf area index can exceed one. Inclined leaves can have smaller projections than their actual areas.",
+          "prompt": "Flat horizontal leaves in two layers occupy eight and seven square metres over ten square metres of ground. Leaves within each layer never overlap. Six square metres lie under both layers. Find combined cover, leaf area index and the least overlap possible if the two projections shift within the same plot.",
+          "steps": [
+            [
+              "Add the two areas and subtract six to get nine square metres. Combined cover is $9/10=0.9$.",
+              "The same ground below two leaves counts once."
+            ],
+            [
+              "Keep both leaf areas for leaf area index, giving $(8+7)/10=1.5$.",
+              "Each horizontal layer contributes its full projected area as leaf area."
+            ],
+            [
+              "Subtract ten from fifteen to get at least five square metres of overlap.",
+              "Even a projection covering every bit of the plot cannot use more than ten distinct square metres."
+            ]
+          ],
+          "check": "At the original positions, two square metres lie under the first layer alone and one under the second alone. With six shared and one bare this accounts for all ten."
+        }
+      },
+      {
+        "id": "grain",
+        "title": "Which map quantities survive regrouping?",
+        "source": "https://en.wikipedia.org/wiki/Spatial_scale",
+        "lesson": "Assume a plot is occupied whenever any of its parts is occupied. Then a larger plot is empty only if every one of its smaller plots is empty. With equal numbers of small plots per group, frequency cannot fall. Each group contributes either zero or one in the larger map. This equals or exceeds its fraction of occupied parts in the smaller map.",
+        "cards": [
+          [
+            "What is spatial grain?",
+            "The size of one reporting unit on a map."
+          ],
+          [
+            "What is spatial extent?",
+            "The total area represented by the map."
+          ],
+          [
+            "When is a group of small plots empty under an any-presence rule?",
+            "Every smaller plot in the group is empty."
+          ],
+          [
+            "How can grouping equal numbers of plots change frequency under an any-presence rule?",
+            "Frequency can rise or stay unchanged."
+          ],
+          [
+            "What remains fixed about shoot density when regrouping complete counts on identical ground?",
+            "The total shoot count and area, hence their ratio."
+          ],
+          [
+            "Why can regrouping leave ground cover unchanged?",
+            "The distinct projected area and total ground area remain fixed."
+          ]
+        ],
+        "task": "Six equal plots with counts $0,0,0,1,1,4$ are grouped into three consecutive pairs. Presence means at least one shoot. What is the new frequency minus the old frequency? Enter a reduced fraction.",
+        "answers": [
+          "1/6"
+        ],
+        "solution": "Three of six small plots are occupied. Pair counts are zero, one and five, so two of three pairs are occupied. The difference is $2/3-1/2=1/6$.",
+        "tutorial": {
+          "primer": "Spatial grain is the size of the unit used to report mapped observations. Spatial extent is the entire area the map describes. Combining four adjacent small plots into each larger plot increases the grain. The extent stays fixed when the new plots together account for exactly the original ground.",
+          "insight": "Grouping preserves the total number of shoots, provided every shoot belongs to exactly one small plot. It also preserves distinct covered area. Divide those unchanged totals by unchanged ground area and both density and cover stay the same. Frequency can rise sharply because even a single occupied part can give a whole group one vote.",
+          "prompt": "Twelve equal plots contain five occupied plots. Three adjacent plots form each of four larger plots. With only this count known, find the smallest and largest possible number of occupied groups. Can grouping by itself change total density?",
+          "steps": [
+            [
+              "Fill one group with three occupied plots. The remaining two need a second group.",
+              "A single group has capacity three, so two is the minimum possible."
+            ],
+            [
+              "Put one occupied plot in each group and the fifth in one of those groups.",
+              "Four groups are available and each needs only one occupied part."
+            ],
+            [
+              "Leave the combined density unchanged in each case.",
+              "Reporting boundaries conserve the total number of shoots and the total ground area."
+            ]
+          ],
+          "check": "The occupied counts per group can be $3,2,0,0$ or $2,1,1,1$. Each list sums to five with no entry above three."
+        }
+      },
+      {
+        "id": "weighting",
+        "title": "Should every plot carry equal weight?",
+        "source": "https://en.wikipedia.org/wiki/Weighted_arithmetic_mean",
+        "lesson": "Mean cover per plot gives every plot equal weight. Overall ground cover gives each plot its area as weight. Multiplying a plot’s cover fraction by its area recovers covered area. The sum of those products divided by total area is therefore exactly the fraction of all ground covered. This argument assumes the plots occupy separate ground.",
+        "cards": [
+          [
+            "What does a weight describe in an average?",
+            "The influence assigned to one value."
+          ],
+          [
+            "What does nonnegative mean?",
+            "Greater than or equal to zero."
+          ],
+          [
+            "How is a weighted mean calculated?",
+            "Divide the sum of value times weight by the total weight."
+          ],
+          [
+            "Which weight should a plot receive for fraction of all ground covered?",
+            "Its ground area."
+          ],
+          [
+            "Which weights give mean cover per plot?",
+            "Equal positive weights."
+          ],
+          [
+            "What is a normalized weight?",
+            "A weight divided by the total weight."
+          ],
+          [
+            "What do normalized weights add to?",
+            "One."
+          ],
+          [
+            "How far from the lower of two values is their weighted mean?",
+            "The gap times the higher value’s normalized weight."
+          ]
+        ],
+        "task": "A two-square-metre plot has cover $80\\%$ and a six-square-metre plot has cover $20\\%$. They occupy separate ground. By how many percentage units out of 100 does their simple plot average exceed overall ground cover?",
+        "answers": [
+          "15"
+        ],
+        "solution": "The simple plot average is 50. Area shares are one quarter and three quarters, giving $0.25(80)+0.75(20)=35$ percent. The difference is fifteen.",
+        "tutorial": {
+          "primer": "A weight states how much influence a value has on an average. For a weighted mean, multiply each value by its weight, add the products and divide by the sum of the weights. We use nonnegative weights, meaning zero or larger, with a positive sum. A weight of three acts like three copies of a value. A weight of zero leaves it out.",
+          "insight": "Normalized weights divide each weight by the sum of all weights. They add to one, so only the products need to be added. If there are two areas with distinct covers, the combined result lies closer to the cover of the larger one. Its distance from one endpoint is the other area’s share times the gap between the endpoints.",
+          "prompt": "Half of one plot and one tenth of a second plot are covered. Their areas are three and seven square metres. Find ground cover for their union and contrast it with the mean of the two plot covers.",
+          "steps": [
+            [
+              "Recover $3(0.5)=1.5$ and $7(0.1)=0.7$ square metres of covered ground.",
+              "Percentage cover applies to each plot’s own area."
+            ],
+            [
+              "Divide $1.5+0.7$ by $3+7$ for ground cover $0.22$.",
+              "The summed areas represent ten square metres of separate ground."
+            ],
+            [
+              "Give the plots equal weight for $(0.5+0.1)/2=0.3$.",
+              "A mean per plot treats large and small plots alike."
+            ]
+          ],
+          "check": "The higher cover applies to three tenths of the ground. Starting at $0.1$ and moving three tenths of the gap $0.4$ gives $0.22$ again."
+        }
+      },
+      {
+        "id": "totals",
+        "title": "When can a local mean give a regional total?",
+        "source": "https://en.wikipedia.org/wiki/Ratio_estimator",
+        "lesson": "Let capital $N$ count all plots, lowercase $n$ count the sampled plots and $s$ be their observed total. With $n$ positive, the sample mean is $s/n$. Multiplying by $N$ gives $N(s/n)=(N/n)s$. The expansion factor $N/n$ is the number of plots each observation represents. An estimate can be nonintegral, meaning between whole numbers.",
+        "cards": [
+          [
+            "What is a population parameter?",
+            "A fixed numerical feature of the population."
+          ],
+          [
+            "What is a sample statistic?",
+            "A number calculated from sample data."
+          ],
+          [
+            "What is an estimate?",
+            "A value used to approximate a target parameter."
+          ],
+          [
+            "What is a representative sample?",
+            "A sample reflecting the population for the quantity of interest."
+          ],
+          [
+            "What is an expansion factor for a sample of equal plots?",
+            "The number of population plots each sampled plot represents."
+          ],
+          [
+            "Which count does capital $N$ represent on a plot map?",
+            "The total number of population units."
+          ],
+          [
+            "Which count does lowercase $n$ represent for a plot sample?",
+            "The number of sampled units."
+          ],
+          [
+            "Which expansion factor applies to a representative sample of $n$ among $N$ equal plots?",
+            "$N/n$."
+          ],
+          [
+            "Why can an estimated count be nonintegral?",
+            "A prediction can lie between possible whole-number counts."
+          ],
+          [
+            "Which assumption justifies extending a plot mean to the region?",
+            "The plot mean represents the region’s mean on the same unit basis."
+          ],
+          [
+            "How does representative shoot density give a regional total?",
+            "Multiply it by the region’s ground area."
+          ]
+        ],
+        "task": "Twelve distinct plots from a map of 150 equal plots contain 42 trees in total. Assume their mean represents the map. What is the estimated total tree count across all 150 plots?",
+        "answers": [
+          "525"
+        ],
+        "solution": "The sample mean is $42/12=3.5$ per plot. Multiplying by 150 gives an estimated 525 trees, including those already recorded.",
+        "tutorial": {
+          "primer": "A parameter is a fixed numerical feature of the population, such as a regional tree total. A statistic is a number computed from sample data. An estimate is a value used to approximate a target parameter. A representative sample reflects the population for the quantity at issue. If its mean represents the mean across all equally sized plots, multiply the sample mean by the population plot count to estimate the total.",
+          "insight": "When area is the basis of comparison, the same reasoning multiplies an observed density by total area. A large archive confined to wooded parts of a mixed landscape can greatly overstate a region’s tree total. More records from the same unrepresentative patches do little to address this concern.",
+          "prompt": "A map covers 24 equal plots. A sample of six contains 18 trees in total. This statistic is used to estimate a parameter, the regional total. Assuming their mean applies to the whole region, estimate the regional count and the count in the plots still unreported.",
+          "steps": [
+            [
+              "Compute $24/6=4$ and multiply 18 by four to get 72.",
+              "Six reported plots represent a quarter of all plots, so their total is scaled to four such groups."
+            ],
+            [
+              "Subtract the eighteen known trees to get 54 in the unreported part.",
+              "The regional estimate already includes the six reported plots."
+            ]
+          ],
+          "check": "Eighteen plots are unreported. The reported mean is three trees per plot, which gives $18(3)=54$ for those plots alone."
+        }
+      },
+      {
+        "id": "changes",
+        "title": "Did cover rise by ten percent or ten points?",
+        "source": "https://en.wikipedia.org/wiki/Percentage_point",
+        "lesson": "Relative change divides the signed change by the baseline. For a positive baseline of $b$ percent and change of $d$ percentage points, relative change as a percentage is $100d/b$. A rise from zero has a definite point change but division by zero leaves its relative change undefined.",
+        "cards": [
+          [
+            "What is a baseline for change?",
+            "The reference value used in the comparison."
+          ],
+          [
+            "How is signed change calculated?",
+            "Subtract the baseline from the later value."
+          ],
+          [
+            "What is a percentage point?",
+            "One unit on the scale from zero to one hundred percent."
+          ],
+          [
+            "What is relative change from a positive baseline?",
+            "Signed change divided by the baseline."
+          ],
+          [
+            "Why is relative change from a zero baseline undefined?",
+            "It would require division by zero."
+          ],
+          [
+            "What factor represents a relative increase of fraction $r$?",
+            "$1+r$."
+          ],
+          [
+            "How are successive relative change factors combined?",
+            "Multiply them."
+          ]
+        ],
+        "task": "Meadow cover rises from $32\\%$ to $40\\%$. By what percent of its starting value did it rise? Enter just the number.",
+        "answers": [
+          "25"
+        ],
+        "solution": "The rise is eight percentage points. Relative to the baseline of 32, the increase is $100(8/32)=25$ percent.",
+        "tutorial": {
+          "primer": "A baseline is the reference value used for comparison, usually the earlier value. A signed change is the later value minus that baseline. A positive change indicates a rise and a negative one a fall. One percentage point means one unit on the scale from zero to one hundred percent. The difference between two percentages on this scale is measured in percentage points.",
+          "insight": "If the relative increase is given as a fraction $r$, the later value is $b+rb=b(1+r)$. Dividing the later value by $1+r$ recovers the baseline whenever this factor is positive. Two successive changes act on different baselines. Multiply their factors to see how much of the original value remains.",
+          "prompt": "Cover rises from 40 to 50 percent, then falls by twenty percent of its new value. Compare the point changes with the two relative changes. Where does cover finish?",
+          "steps": [
+            [
+              "Subtract 40 from 50 to obtain ten points. Divide ten by 40 to get $0.25$, a relative rise of 25 percent.",
+              "The difference of the two percentages belongs on the point scale. Their relative comparison uses the starting value."
+            ],
+            [
+              "Use 50 as the next baseline. A fifth of 50 is ten, leaving 40 percent cover.",
+              "A relative fall of twenty percent now removes ten points."
+            ],
+            [
+              "Multiply the factors $1.25(0.8)=1$.",
+              "Successive relative changes scale the preceding value, so the final value equals the original."
+            ]
+          ],
+          "check": "Undo the last fall by dividing the final 40 by $0.8$ to get 50. Undo the first rise by dividing 50 by $1.25$ to recover 40."
+        }
+      },
+      {
+        "id": "missing",
+        "title": "How far can incomplete records support a claim?",
+        "source": "https://en.wikipedia.org/wiki/Missing_data",
+        "lesson": "When area is known but some cover is missing, find the smallest overall cover by assigning every unknown area zero cover. Use full cover for the largest. With observed area share $f$ and known mean cover $c$ in percent on that area, the two endpoints are $fc$ and $fc+100(1-f)$. They follow from area weighting because the unknown share is $1-f$.",
+        "cards": [
+          [
+            "What is an inequality between two values?",
+            "A comparison of the values by size."
+          ],
+          [
+            "What is a bound?",
+            "A limit that a value cannot cross in a specified direction."
+          ],
+          [
+            "What is an upper bound?",
+            "A value at least as large as every possible value under consideration."
+          ],
+          [
+            "What is a lower bound?",
+            "A value at most as large as every possible value under consideration."
+          ],
+          [
+            "How is $a\\le b$ read?",
+            "$a$ is less than or equal to $b$."
+          ],
+          [
+            "How is $b\\ge a$ read?",
+            "$b$ is greater than or equal to $a$."
+          ],
+          [
+            "How can unknown cover contribute to the smallest possible overall cover?",
+            "Assign it zero and keep its area in the denominator."
+          ],
+          [
+            "How can unknown cover contribute to the largest possible overall cover?",
+            "Treat its entire area as covered."
+          ],
+          [
+            "Which two endpoints give the smallest possible signed change when both dates vary freely?",
+            "The lowest later value minus the highest earlier one."
+          ]
+        ],
+        "task": "Three quarters of a valley’s area has known mean cover $48\\%$. Cover on the remainder is completely unknown. The earlier complete map had $40\\%$ cover. Enter the greatest possible rise in percentage points.",
+        "answers": [
+          "21"
+        ],
+        "solution": "Known ground contributes $0.75(48)=36$ points and the missing quarter can contribute 25 more. The largest change is $61-40=21$ points.",
+        "tutorial": {
+          "primer": "An inequality compares values by size. A bound is a limit a value cannot cross. An upper bound is at least as large as every possible value. A lower bound is at most as large as every possible value. We write $a\\le b$ for “$a$ is less than or equal to $b$” and $b\\ge a$ for the same relation read from the other side. Ground cover $c$ in percent satisfies $0\\le c\\le100$.",
+          "insight": "If the earlier mean is known, subtract it from both bounds to constrain the signed change. If the earlier mean is also uncertain, the smallest change pairs the lowest possible later value with the highest possible earlier value. The largest uses the opposite pair. These extremes can be attained if the two unknown values can vary freely.",
+          "prompt": "An earlier map allows any whole-region cover from 30 to 40 percent. In the later map, four fifths of the area has cover 45 percent. The rest can have any cover regardless of the earlier map. Find the full range of possible signed changes.",
+          "steps": [
+            [
+              "Find $0.8(45)=36$ points from the reported area. The remaining fifth can add zero to twenty points.",
+              "Cover at the later date lies between 36 and 56 percent."
+            ],
+            [
+              "Compute $36-40=-4$ points for the lowest change.",
+              "For the smallest difference use the highest possible earlier value."
+            ],
+            [
+              "Compute $56-30=26$ points for the highest change.",
+              "The largest later value can occur together with the smallest earlier value."
+            ]
+          ],
+          "check": "The later range spans twenty points and the earlier one ten. Moving both ends in opposite directions changes the difference by thirty, matching $26-(-4)=30$."
+        }
+      },
+      {
+        "id": "order",
+        "title": "What does a typical plot look like?",
+        "source": "https://en.wikipedia.org/wiki/Quartile",
+        "lesson": "The interquartile range, or IQR, is the upper quartile minus the lower quartile. This measures the width of the middle part of the list. A large value at one end may affect the arithmetic mean strongly without changing the IQR. Other ways of defining quartiles can differ for short lists, so the convention matters.",
+        "cards": [
+          [
+            "What is an ordered list of vegetation measurements here?",
+            "All recorded values arranged from smallest to largest, with repetitions kept."
+          ],
+          [
+            "What is a rank in an ordered list?",
+            "A position in the ordered list."
+          ],
+          [
+            "How is the median found for an even number of observations?",
+            "Average the two central ordered values."
+          ],
+          [
+            "What is the lower quartile under the halves convention?",
+            "The median of the lower half."
+          ],
+          [
+            "What is the upper quartile under the halves convention?",
+            "The median of the upper half."
+          ],
+          [
+            "What is excluded before finding half-list quartiles for an odd list here?",
+            "The single middle observation."
+          ],
+          [
+            "What is the interquartile range?",
+            "The upper quartile minus the lower quartile."
+          ],
+          [
+            "How does increasing one of $n$ observations by $d$ change the mean?",
+            "The mean increases by $d/n$."
+          ]
+        ],
+        "task": "Canopy heights in metres are $6,1,7,9,2,2,20$. Use medians of the two halves, excluding the central observation. Enter the interquartile range in metres.",
+        "answers": [
+          "7"
+        ],
+        "solution": "Ordering gives $1,2,2,6,7,9,20$. Below six the middle value is two and above six it is nine. The gap is seven metres.",
+        "tutorial": {
+          "primer": "An ordered list puts values from smallest to largest, retaining every repeated value. Its median is the central value, or the mean of the two central values for an even list length. Quartiles describe positions around the median. Here the lower quartile is the median of the lower half and the upper quartile the median of the upper half. Leave out the central value when the original list has odd length.",
+          "insight": "The arithmetic mean gives every recorded plot its share of the total. The median depends on rank, a position in the ordered list. If the single largest observation rises by $d$ in a list of $n$ values, the total rises by $d$ and the mean rises by $d/n$. For at least three observations the middle positions stay unchanged in this example.",
+          "prompt": "Seven plot counts read $4,2,1,9,15,2,2$. Find the median and IQR. A correction raises the largest count by fourteen. Compare the effects on mean, median and IQR.",
+          "steps": [
+            [
+              "Order the counts as $1,2,2,2,4,9,15$. Keep the central two as median.",
+              "Each repeated observation occupies a separate position."
+            ],
+            [
+              "Take medians of $1,2,2$ and $4,9,15$. Obtain $9-2=7$ for the IQR.",
+              "Removing the fourth entry leaves two halves of size three."
+            ],
+            [
+              "Add $14/7=2$ to the mean and leave both positional summaries unchanged.",
+              "Only the value at position seven changes. Positions two, four and six determine these quartiles and median."
+            ]
+          ],
+          "check": "The original sum is 35 and the revised sum is 49. Dividing by seven gives five and seven, confirming the two-unit mean increase."
+        }
+      },
+      {
+        "id": "deviations",
+        "title": "Why does the mean balance all departures?",
+        "source": "https://en.wikipedia.org/wiki/Mean",
+        "lesson": "A deviation is an observed value minus a reference value, here the mean. Sum the deviations $x_i-\\bar x$. The first terms sum to $n\\bar x$ and the subtractions total $n\\bar x$. Their difference is zero. This also shows that if the known deviations add to seven, the remaining deviation must be negative seven.",
+        "cards": [
+          [
+            "What does the index $i$ in $x_i$ identify?",
+            "Which observation the symbol denotes."
+          ],
+          [
+            "What does the capital sigma in $\\sum_{i=1}^{n}x_i$ request?",
+            "Add the observations indexed from one through $n$."
+          ],
+          [
+            "What does $\\bar x$ represent for plot values?",
+            "Their sample mean."
+          ],
+          [
+            "What is a deviation from the plot mean?",
+            "One value minus the mean."
+          ],
+          [
+            "Why do deviations from the sample mean sum to zero?",
+            "The values and the subtracted copies of their mean have equal totals."
+          ],
+          [
+            "What sum results from subtracting the same reference $a$ from each of $n$ observations?",
+            "$n(\\bar x-a)$."
+          ],
+          [
+            "What reference makes the signed departures from a nonempty list sum to zero?",
+            "Its arithmetic mean."
+          ]
+        ],
+        "task": "Four plots have mean count eleven. Three deviations from that mean are $-4,2,5$. What was the count on the remaining plot?",
+        "answers": [
+          "8"
+        ],
+        "solution": "The reported deviations sum to three. The missing deviation must be negative three, so the plot count is $11-3=8$.",
+        "tutorial": {
+          "primer": "Write $x_i$ for the value on plot number $i$. The small index $i$ names which observation to use. The Greek capital sigma in $\\sum_{i=1}^{n} x_i$ means add the indicated terms as $i$ runs from one to $n$. For example, $\\sum_{i=1}^{3}x_i=x_1+x_2+x_3$. A bar over $x$ denotes the sample mean $\\bar x=(\\sum_{i=1}^{n}x_i)/n$.",
+          "insight": "Try a different reference $a$. The sum of departures is then $\\sum_{i=1}^{n}(x_i-a)=n(\\bar x-a)$. Division by $n$ gives the amount to add to $a$ to recover the mean. A negative result moves the reference down. This works even if the original observations are unavailable.",
+          "prompt": "Six values have signed departures totalling $-12$ from a proposed mean of 20. Recover the actual mean. Five deviations from that actual mean are $3,-1,4,-2,1$. Recover the last observation.",
+          "steps": [
+            [
+              "Divide $-12$ by six to find $-2$ and add it to 20, giving 18.",
+              "The mean departure from a reference is the actual mean minus that reference."
+            ],
+            [
+              "Sum the five deviations to obtain five. The sixth is $-5$, giving $18-5=13$.",
+              "All six deviations from the actual mean must balance."
+            ]
+          ],
+          "check": "The values are $21,17,22,16,19,13$. Their sum is 108, twelve below $6(20)=120$, as required by the original report."
+        }
+      },
+      {
+        "id": "spread",
+        "title": "Which denominator belongs under squared deviations?",
+        "source": "https://en.wikipedia.org/wiki/Variance",
+        "lesson": "A distribution describes how values and their frequencies are arranged. If the records are a sample of $n$ independent observations with a common distribution, their sample variance $s^2$ estimates the spread of that distribution. For $n\\ge2$ use $s^2=\\sum_{i=1}^{n}(x_i-\\bar x)^2/(n-1)$. Once the mean is fitted, the final deviation must balance the others, leaving $n-1$ freely variable deviations. These are the degrees of freedom for this sum of squares.",
+        "cards": [
+          [
+            "What is the sum of squares around the mean?",
+            "The sum of squared deviations from that mean."
+          ],
+          [
+            "How is population variance defined for a complete map?",
+            "Average the squared departures from the population mean."
+          ],
+          [
+            "What is population standard deviation?",
+            "The nonnegative square root of population variance."
+          ],
+          [
+            "What is a distribution of observed plot values?",
+            "The arrangement of values and their frequencies."
+          ],
+          [
+            "Which denominator gives the usual sample variance about a fitted sample mean?",
+            "The sample size minus one."
+          ],
+          [
+            "What are degrees of freedom for squared deviations about a fitted mean?",
+            "The number of deviations free to vary while satisfying the zero-sum condition."
+          ],
+          [
+            "Why are there $n-1$ free deviations about a sample mean?",
+            "The last deviation is forced by the sum of zero."
+          ],
+          [
+            "How can the sum of squares be recovered from sample standard deviation $s$?",
+            "Multiply $s^2$ by $n-1$."
+          ]
+        ],
+        "task": "A sample of five plots has counts $1,1,3,5,5$. Compute the sample variance in squared count units.",
+        "answers": [
+          "4"
+        ],
+        "solution": "The mean is three. The deviations are $-2,-2,0,2,2$ and their squares sum to sixteen. Division by four free deviations gives four.",
+        "tutorial": {
+          "primer": "The sum of squares around the mean adds all the squared deviations from it. Squaring prevents positive and negative departures from cancelling. If the records are the entire population of $N$ plots, the population variance is the mean squared departure from the population mean. Its denominator is $N$. The population standard deviation is the nonnegative square root of this variance.",
+          "insight": "Sample standard deviation $s$ returns to the original units. Given $s$, square it and multiply by $n-1$ to recover the sum of squares. A later calculation will show exactly how using the sample’s own mean shrinks the expected sum and why this correction works.",
+          "prompt": "Plot counts are two, four and six. Compute their population variance if they form a complete map. Compute the sample standard deviation if they are instead a sample from a larger population.",
+          "steps": [
+            [
+              "Find the mean four and squared deviations four, zero and four.",
+              "Both calculations start from the same three recorded values."
+            ],
+            [
+              "Divide the sum eight by three for population variance $8/3$.",
+              "The complete map gives all three values of interest and each receives equal weight."
+            ],
+            [
+              "Divide eight by two and take the square root to obtain sample standard deviation two.",
+              "Fitting the sample mean leaves two free deviations, and taking a square root restores count units."
+            ]
+          ],
+          "check": "From the sample standard deviation recover $(3-1)(2^2)=8$. The complete-map variance also gives $3(8/3)=8$."
+        }
+      },
+      {
+        "id": "groups",
+        "title": "Can every group improve while the overall mean falls?",
+        "source": "https://en.wikipedia.org/wiki/Simpson%27s_paradox",
+        "lesson": "A change in the mixture of habitats can reverse a comparison. Even if both habitat means rise, a later list dominated by the lower values can have a smaller pooled mean. This kind of reversal is called Simpson’s paradox. The mathematics is consistent because the two pooled means give different influence to the groups.",
+        "cards": [
+          [
+            "What is a habitat?",
+            "A kind of place with particular living conditions."
+          ],
+          [
+            "What is a pooled mean across groups of records?",
+            "The mean of all individual records considered together."
+          ],
+          [
+            "How is a group total recovered from its count and mean?",
+            "Multiply the count by the mean."
+          ],
+          [
+            "Which weights combine group means into a pooled record mean?",
+            "Each group’s share of all records."
+          ],
+          [
+            "What is Simpson’s paradox in a comparison by habitat?",
+            "A pooled comparison reverses the direction seen within each habitat."
+          ],
+          [
+            "What is direct standardization for comparing two dates?",
+            "Combining group means with the same reference weights at both dates."
+          ],
+          [
+            "How can standardized change be calculated directly from group changes?",
+            "Take their weighted mean using the fixed reference weights."
+          ]
+        ],
+        "task": "Two habitats have earlier mean counts 30 and 10 with record counts eight and two. Later means are 32 and 12 with record counts two and eight. Enter the signed change in the pooled record mean, later minus earlier.",
+        "answers": [
+          "-10"
+        ],
+        "solution": "The pooled means are $(8(30)+2(10))/10=26$ and $(2(32)+8(12))/10=16$. Both habitats gain two, yet the changed mixture gives $16-26=-10$.",
+        "tutorial": {
+          "primer": "A habitat is a kind of place with particular living conditions, such as a shaded slope. A pooled mean combines the records of several groups. If group $j$ has $n_j$ plots with mean $m_j$, then $n_jm_j$ is its total. Add the group totals and divide by the combined number of plots. Thus each group’s weight is its fraction of all records.",
+          "insight": "Direct standardization compares groups of records using the same chosen weights at both dates. If $w$ is a fixed share given to the first of two habitats, combine their changes $d_1,d_2$ as $wd_1+(1-w)d_2$. Expanding both weighted date means and subtracting gives this formula. With positive changes in every habitat and the same weights throughout, the standardized mean must rise.",
+          "prompt": "Meadow and woodland cover start at 20 and 80 percent in one and three records respectively. Later means are 30 and 84 percent in three and one records. Compare the pooled change with change standardized to equal habitat shares.",
+          "steps": [
+            [
+              "Recover the earlier total $20+3(80)=260$ and divide by four for 65 percent.",
+              "Each woodland record has a vote in the pooled mean."
+            ],
+            [
+              "Recover the later total $3(30)+84=174$. The mean is $43.5$ percent, a fall of $21.5$ points.",
+              "The lower-cover habitat now has three of the four votes."
+            ],
+            [
+              "Average the two changes ten and four for a standardized rise of seven points.",
+              "Holding habitat shares at one half each removes the change in representation."
+            ]
+          ],
+          "check": "The equal-weight means at the two dates are 50 and 57 percent. Subtracting them confirms the seven-point increase."
+        }
+      },
+      {
+        "id": "chance",
+        "title": "Which outcomes carry the chances?",
+        "source": "https://en.wikipedia.org/wiki/Probability_space",
+        "lesson": "An event is a set of outcomes meeting some condition. Write $P(A)$ for the probability of event $A$. Add the probabilities of its individual outcomes. A uniform choice gives every outcome the same chance. With $m$ equally likely outcomes, each has probability $1/m$ and an event containing $k$ of them has probability $k/m$.",
+        "cards": [
+          [
+            "What is a random selection?",
+            "A choice governed by specified chances."
+          ],
+          [
+            "What is an outcome of a selection?",
+            "One possible result."
+          ],
+          [
+            "What is a sample space?",
+            "The collection of all possible outcomes."
+          ],
+          [
+            "What does finite mean for a sample space?",
+            "It contains only a limited number of outcomes."
+          ],
+          [
+            "What is probability in a finite model?",
+            "A numerical share of chance between zero and one."
+          ],
+          [
+            "What is an event in a plot selection model?",
+            "A set of outcomes meeting a condition."
+          ],
+          [
+            "What does $P(A)$ denote?",
+            "The probability of event $A$."
+          ],
+          [
+            "What makes a finite random choice uniform?",
+            "All outcomes have equal probability."
+          ],
+          [
+            "Why do probabilities of all distinct outcomes sum to one?",
+            "Exactly one outcome must occur."
+          ],
+          [
+            "How is event probability found from individual outcome probabilities?",
+            "Add the probabilities of the outcomes belonging to the event."
+          ]
+        ],
+        "task": "Ten tickets are equally likely. Plots A and B have one and three tickets respectively and plot C has the rest. A and C contain trees. Enter the probability of selecting a plot with trees as a decimal.",
+        "answers": [
+          "0.7"
+        ],
+        "solution": "C has six tickets, so seven of ten lead to trees. The three plots have unequal selection chances.",
+        "tutorial": {
+          "primer": "A random selection is a choice governed by specified chances. An outcome is one possible result of that choice. The sample space is the collection of all possible outcomes. In a finite model, meaning one with a limited number of possibilities, probability assigns each outcome a number from zero to one. The probabilities sum to one because exactly one outcome occurs.",
+          "insight": "An archive may assign several equally likely tickets to a single plot. In that case the ticket names are the equally likely outcomes. Count all tickets that lead to the requested plot. A list of plot names alone loses information about their chances. A plot can have probability zero if it has no ticket.",
+          "prompt": "An archive chooses uniformly among eight labels. Two lead to plot P, five to Q and one to R. P and R are shaded. Find the chance of shade. Compare with choosing uniformly among the three plot names.",
+          "steps": [
+            [
+              "Count the shaded outcomes as $2+1=3$. Divide by eight to obtain $3/8$.",
+              "Each label has the same chance and three lead to shade."
+            ],
+            [
+              "Give each plot name a third of the chance in the second model. Shade now has probability $2/3$.",
+              "Two of the three named plots are shaded regardless of their ticket counts."
+            ]
+          ],
+          "check": "The unshaded plot Q has chances $5/8$ and $1/3$ respectively. Each combines with its shaded share to give one."
+        }
+      },
+      {
+        "id": "events",
+        "title": "How often does either condition hold?",
+        "source": "https://en.wikipedia.org/wiki/Inclusion%E2%80%93exclusion_principle",
+        "lesson": "Adding $P(A)$ and $P(B)$ counts every outcome in the intersection twice. Subtract one copy for the addition rule $P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$. This is the same correction that removed shared ground from a pair of projected leaf areas. Disjoint events have no shared outcome, so their probabilities add directly.",
+        "cards": [
+          [
+            "When does $A\\cap B$ occur?",
+            "When both events occur."
+          ],
+          [
+            "When does $A\\cup B$ occur?",
+            "When at least one event occurs."
+          ],
+          [
+            "What is the complement $A^c$?",
+            "The event that $A$ fails."
+          ],
+          [
+            "What is the complement rule for probability?",
+            "$P(A^c)=1-P(A)$."
+          ],
+          [
+            "What is the probability addition rule for two events?",
+            "$P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$."
+          ],
+          [
+            "What are disjoint events?",
+            "Events sharing no possible outcome."
+          ],
+          [
+            "How is the chance of exactly one of two events obtained from their union?",
+            "Subtract the probability of their intersection."
+          ],
+          [
+            "What event describes neither $A$ nor $B$ happening?",
+            "The complement of their union."
+          ]
+        ],
+        "task": "A map model gives $P(A)=0.7$, $P(B)=0.5$ and $P(A\\cap B)=0.3$. What is the probability of neither event? Enter a decimal.",
+        "answers": [
+          "0.1"
+        ],
+        "solution": "The union has probability $0.7+0.5-0.3=0.9$. Its complement has probability $1-0.9=0.1$.",
+        "tutorial": {
+          "primer": "Suppose event $A$ means a plot is shaded and event $B$ means it has trees. The event intersection $A\\cap B$ means both conditions hold. The event union $A\\cup B$ means at least one holds, including both. The complement $A^c$ means $A$ fails. Its probability is $1-P(A)$ because every outcome belongs to exactly one of $A$ and $A^c$.",
+          "insight": "Exactly one condition holds when at least one holds but both do not. Subtract the intersection once more from the union. Neither holds on the complement of the union. A useful check is to separate the space into four disjoint pieces, only $A$, both, only $B$ and neither, and confirm their probabilities sum to one.",
+          "prompt": "Of twenty equally likely plot labels, twelve have shade, nine have grass and five have both. Find the chances of at least one condition, exactly one and neither.",
+          "steps": [
+            [
+              "Recover $12+9-5=16$ labels in the union, with probability $16/20=0.8$.",
+              "The five shared labels enter both counts."
+            ],
+            [
+              "Remove those five labels again to get $11/20=0.55$.",
+              "A label with both properties fails the exactly-one condition."
+            ],
+            [
+              "Take the complement of the union to obtain $1-0.8=0.2$ for neither.",
+              "Only labels outside both lists qualify."
+            ]
+          ],
+          "check": "Seven labels have shade alone, five both, four grass alone and four neither. Their sum recovers twenty."
+        }
+      },
+      {
+        "id": "conditional",
+        "title": "Which group is now the denominator?",
+        "source": "https://en.wikipedia.org/wiki/Conditional_probability",
+        "lesson": "The probability of both events occurring is their joint probability. Only outcomes in both can now satisfy $A$. For $P(B)>0$, meaning $P(B)$ is greater than zero, this gives $P(A\\mid B)=P(A\\cap B)/P(B)$. A zero-probability condition leaves this finite calculation undefined. Multiplication by $P(B)$ gives the product rule $P(A\\cap B)=P(B)P(A\\mid B)$.",
+        "cards": [
+          [
+            "What is conditional probability?",
+            "Probability after restricting attention to a specified event."
+          ],
+          [
+            "What is the condition in $P(A\\mid B)$?",
+            "The event $B$."
+          ],
+          [
+            "What does $p>0$ mean?",
+            "$p$ is greater than zero."
+          ],
+          [
+            "How is $P(A\\mid B)$ calculated when $P(B)>0$?",
+            "Divide $P(A\\cap B)$ by $P(B)$."
+          ],
+          [
+            "Why does this calculation require a positive conditioning probability?",
+            "Division by a zero conditioning probability is undefined."
+          ],
+          [
+            "What is the product rule for $P(A\\cap B)$ given positive $P(B)$?",
+            "$P(B)P(A\\mid B)$."
+          ],
+          [
+            "What stays fixed when two events exchange roles in a conditional probability ratio?",
+            "Their joint probability in the numerator."
+          ],
+          [
+            "What is the joint probability of two events?",
+            "The probability both events occur."
+          ]
+        ],
+        "task": "Of 100 equally likely plot labels, 40 are shaded and 25 have grass. Fifteen meet both conditions. Given that a label has grass, what is the probability of shade? Enter a decimal.",
+        "answers": [
+          "0.6"
+        ],
+        "solution": "The conditioning group contains 25 grass labels. Fifteen of them are shaded, giving $15/25=0.6$. Dividing by forty would answer the reverse question.",
+        "tutorial": {
+          "primer": "Conditional probability measures chance after restricting attention to an event. Read $P(A\\mid B)$ as “probability of $A$ given $B$”. Here $B$ is the conditioning event, the restriction applied to the original sample space. If $B$ occurs, only outcomes in $B$ are possible. Their previous probabilities add to $P(B)$. Divide them all by that total to make their new probabilities add to one.",
+          "insight": "Reversing the condition changes the denominator. The chance of shade among grass plots can differ from the chance of grass among shaded plots. The numerator remains the probability of both. If the conditioning groups are disjoint and together include everyone, add their separate joint probabilities to recover the overall chance.",
+          "prompt": "Half the landscape lies on a slope. A uniform ground point has grass with probability $0.6$ given a slope and $0.2$ given level ground. Find the overall grass probability and the probability of a slope given grass.",
+          "steps": [
+            [
+              "Multiply the slope share by its grass probability, $0.5(0.6)=0.3$. The level contribution is $0.5(0.2)=0.1$.",
+              "The product rule recovers each joint probability using its own conditioning group."
+            ],
+            [
+              "Add the contributions for $P(\\text{grass})=0.4$.",
+              "Every ground point belongs to exactly one of the two groups."
+            ],
+            [
+              "Divide the slope contribution $0.3$ by the new denominator $0.4$, giving $0.75$.",
+              "Among points with grass, only those on slopes meet the new condition of interest."
+            ]
+          ],
+          "check": "Think of ten equal shares of ground. Three shares contain grass on slopes and one has grass on level ground. Three of the four grass shares lie on slopes."
+        }
+      },
+      {
+        "id": "independent",
+        "title": "Does one event change the chance of another?",
+        "source": "https://en.wikipedia.org/wiki/Independence_(probability_theory)",
+        "lesson": "Disjoint events with positive probabilities are dependent. Their joint probability is zero because they cannot both happen. Their product is positive. Independent events with positive probabilities can occur together. On the other hand, a zero-probability event passes the product test with every other event because both sides equal zero.",
+        "cards": [
+          [
+            "What is the product test for independence of events $A$ and $B$?",
+            "$P(A\\cap B)=P(A)P(B)$."
+          ],
+          [
+            "When are two events dependent?",
+            "Their joint probability differs from the product of their individual probabilities."
+          ],
+          [
+            "What does independence imply for $P(A\\mid B)$ if $P(B)>0$?",
+            "It equals $P(A)$."
+          ],
+          [
+            "Why must disjoint events of positive probability be dependent?",
+            "Their joint probability is zero while their product is positive."
+          ],
+          [
+            "How does an event of probability zero fare under the independence product test?",
+            "It passes with every other event."
+          ],
+          [
+            "What does mutual independence require for each pattern of occurrences and failures?",
+            "The pattern probability equals the product of the corresponding individual probabilities."
+          ],
+          [
+            "For $n$ mutually independent events of probability $p$, what is the probability none occurs?",
+            "$(1-p)^n$."
+          ],
+          [
+            "How does the probability of no successes give the chance of at least one?",
+            "Subtract it from one."
+          ]
+        ],
+        "task": "In a plot model $P(A)=0.6$, $P(B)=0.5$ and $P(A\\mid B)=0.4$. By how much does the joint probability fall below the value independence would predict? Enter a decimal.",
+        "answers": [
+          "0.1"
+        ],
+        "solution": "The observed joint probability is $0.5(0.4)=0.2$. Independence would give $0.6(0.5)=0.3$, a gap of $0.1$.",
+        "tutorial": {
+          "primer": "Events $A$ and $B$ are independent events when $P(A\\cap B)=P(A)P(B)$. Otherwise they are dependent. For $P(B)>0$, division by $P(B)$ turns this product test into $P(A\\mid B)=P(A)$. Learning that $B$ occurred then leaves the probability of $A$ unchanged.",
+          "insight": "For several mutually independent events, the probability of every combination of occurrences and failures is the product of the corresponding individual probabilities. For example, three independent events with probability $p$ each all fail with probability $(1-p)^3$. Subtract that result from one to obtain the chance of at least one success.",
+          "prompt": "In a model of adjacent plots, each of two plots has grass with probability $0.4$ and both have grass with probability $0.24$. Compare that joint probability with independence. Under a different model of three mutually independent plots with the same individual chances, find the chance of grass in at least one.",
+          "steps": [
+            [
+              "Compare $0.4(0.4)=0.16$ with $0.24$. The joint event is more likely by $0.08$.",
+              "Two events are independent exactly when the joint and product probabilities agree."
+            ],
+            [
+              "In the second model find the chance $0.6^3=0.216$ of three absences.",
+              "Mutual independence permits multiplication of all three failure probabilities."
+            ],
+            [
+              "Subtract from one for $0.784$.",
+              "Every outcome outside the all-absent event includes grass somewhere."
+            ]
+          ],
+          "check": "The first model gives conditional probability $0.24/0.4=0.6$, above $0.4$. In the second, the first grass plot can be first, second or third, giving $0.4+0.6(0.4)+0.6^2(0.4)=0.784$."
+        }
+      },
+      {
+        "id": "replacement",
+        "title": "Can the same plot appear twice?",
+        "source": "https://en.wikipedia.org/wiki/Simple_random_sample",
+        "lesson": "For two uniform draws without replacement among $N$ labels, a specified order of distinct labels has probability $(1/N)(1/(N-1))$. Two orders give the same unordered pair. More generally, a simple random sample without replacement gives every group of a specified size the same chance. Successive uniform draws without replacement achieve this because every order of distinct labels has the same chance and each group admits equally many orders.",
+        "cards": [
+          [
+            "What is a draw in a sample model?",
+            "One random selection."
+          ],
+          [
+            "What is sampling with replacement?",
+            "Each chosen unit remains available for later draws."
+          ],
+          [
+            "What is sampling without replacement?",
+            "Selected units are excluded from later draws."
+          ],
+          [
+            "What defines a simple random sample without replacement?",
+            "Each possible group of the required size has the same selection probability."
+          ],
+          [
+            "Which probability applies to a specific second remaining label after a uniform draw without replacement from $N$ labels?",
+            "$1/(N-1)$."
+          ],
+          [
+            "How many orders give the same unordered pair of distinct plots?",
+            "Two."
+          ],
+          [
+            "Why does a first miss change the second miss probability without replacement?",
+            "One potential miss and one available unit have both been removed."
+          ],
+          [
+            "Which event complements getting at least one plot of a given kind?",
+            "Missing that kind on every draw."
+          ]
+        ],
+        "task": "Four of ten plots have trees. Two plots are chosen uniformly without replacement. What is the probability of at least one with trees? Give a reduced fraction.",
+        "answers": [
+          "2/3"
+        ],
+        "solution": "Both draws miss with probability $(6/10)(5/9)=1/3$. Subtract that from one to leave $2/3$.",
+        "tutorial": {
+          "primer": "A draw is one random selection. Sampling with replacement leaves every unit available again. Assume each draw is fresh and uniform, so repeats are possible and knowing previous draws leaves all probabilities unchanged. Sampling without replacement removes selected units from later choices. A uniform draw then gives each remaining unit an equal chance.",
+          "insight": "To find the probability of at least one plot of a given kind, start by finding the probability of missing that kind on every draw. After a miss without replacement, one fewer plot remains overall and one fewer potential miss remains. A second miss therefore uses a changed ratio. With fresh replacement the original ratio applies again.",
+          "prompt": "A map contains two shaded plots among five. Compare the chance of at least one shaded result in two fresh uniform draws with replacement and two uniform draws without replacement.",
+          "steps": [
+            [
+              "Compute $1-(3/5)^2=16/25$ with replacement.",
+              "Three plots miss on either draw, and the fresh second selection is independent of the first."
+            ],
+            [
+              "After a first miss without replacement, count two misses among four remaining labels. Obtain $1-(3/5)(2/4)=7/10$.",
+              "The first unshaded label has left the available set."
+            ],
+            [
+              "Compare $0.64$ with $0.70$.",
+              "A first miss without replacement increases the chance of shade on the second draw."
+            ]
+          ],
+          "check": "Without replacement there are $5(4)=20$ ordered pairs and $3(2)=6$ pairs of misses, leaving fourteen favourable pairs out of twenty."
+        }
       },
       {
         "id": "design",
-        "title": "Protecting a spatial sample from periodic patterns",
+        "title": "Can a regular spacing hide a repeating pattern?",
         "source": "https://en.wikipedia.org/wiki/Systematic_sampling",
-        "lesson": "Systematic sampling chooses a random start and then records every $k$th location. This spreads effort across a long transect, a line along which observations are made. Suppose every fifth position falls on a raised bank. A step of five repeatedly follows one phase of the pattern. Randomizing the start gives each position a chance of inclusion, but one realized sample can still miss every bank. Independent starting phases help reveal this sensitivity.",
+        "lesson": "Systematic sampling chooses a random start and then records every $k$th location. In this map model the start is uniform among the first $k$ positions and $k$ is the spacing. When spacing is a multiple of the period, every selected position has the same phase. An entire sample can therefore miss a habitat even when every location has the same chance to enter.",
         "cards": [
           [
-            "What determines later locations once a systematic transect’s random start is fixed?",
-            "A constant spacing."
+            "What is a sampling design?",
+            "A rule giving the probability of each possible sample."
           ],
           [
-            "Which spatial pattern can make a regular transect spacing repeatedly select the same habitat?",
-            "A habitat pattern whose period divides the spacing."
+            "What is a transect in a vegetation map?",
+            "A line of mapped locations."
+          ],
+          [
+            "What is a periodic spatial pattern?",
+            "A pattern repeating after a fixed distance or number of positions."
+          ],
+          [
+            "What is its period in a strip of positions?",
+            "The length of one complete repeating block."
+          ],
+          [
+            "What is a phase on a repeating strip?",
+            "One position within the repeated block."
+          ],
+          [
+            "What is systematic sampling on a strip?",
+            "A random start followed by selections at fixed spacing."
+          ],
+          [
+            "What determines later systematic locations once the start is fixed?",
+            "The spacing."
+          ],
+          [
+            "When does a regular sample stay in the same phase of a repeated block?",
+            "When its spacing is a multiple of the period."
           ]
         ],
         "task": "A repeating strip has four equal positions per cycle, one of them wet. A sample takes every fourth position from one uniform random start. Across many complete cycles, enter the probability of missing all wet positions as a decimal.",
         "answers": [
           "0.75"
         ],
-        "solution": "Only one of four possible starts lands in the wet phase. The other three stay dry for the entire sample."
+        "solution": "Only one of four possible starts lands in the wet phase. The other three stay dry for the entire sample.",
+        "tutorial": {
+          "primer": "A sampling design gives a probability to each possible sample. A transect here is a line of mapped locations. A periodic pattern repeats after a fixed number of positions, its period. A phase describes one position within the repeated block. On a strip repeating dry, dry, wet, the period is three and only the third phase is wet.",
+          "insight": "Other spacings can visit some or all phases. Trace the repeated positions until the starting phase returns. Mark which starts give a hit within the stated sample length. For a uniform start, adding the chances of the successful starts gives the probability of seeing the habitat. Counting each observation as a fresh independent choice would change the design.",
+          "prompt": "A strip repeats blocks of six plots. Only phase one is wet. Compare missing all wet plots when the spacing is six or two, starting uniformly among the first six or two plots respectively. Each sample has at least three positions and fits on the strip.",
+          "steps": [
+            [
+              "For spacing six, follow phase one to phase one again. All five other starts repeat a dry phase. The miss probability is $5/6$.",
+              "A step of six advances one complete block."
+            ],
+            [
+              "For spacing two, start at one and list $1,3,5$. Starting at two instead gives $2,4,6$.",
+              "A step of two connects every other phase and the next step returns to the starting phase."
+            ],
+            [
+              "Only the second start misses wet ground, giving probability $1/2$.",
+              "The two starts are equally likely and three observations complete the phase pattern."
+            ]
+          ],
+          "check": "Think of two complete sets of six plots. A spacing of two covers either all six odd positions or all six even ones. Only the odd set contains wet plots."
+        }
+      },
+      {
+        "id": "inclusion",
+        "title": "How likely is a plot to appear at all?",
+        "source": "https://en.wikipedia.org/wiki/Inclusion_probability",
+        "lesson": "For a simple random sample of $n$ distinct plots among $N$, each inclusion probability is $n/N$. To see why, list all possible groups once. Each row of the list contains $n$ labels. Since all groups have the same chance and all labels occur equally often, the $n$ appearances per row are shared equally among $N$ labels on average.",
+        "cards": [
+          [
+            "What is the inclusion probability $\\pi_i$ of a plot?",
+            "The chance it appears at least once in the sample."
+          ],
+          [
+            "What does the Greek letter pi denote in $\\pi_i$?",
+            "A selection probability for the named plot."
+          ],
+          [
+            "What is joint inclusion probability $\\pi_{ij}$?",
+            "The chance both specified plots appear."
+          ],
+          [
+            "What is a plot’s inclusion probability under simple random sampling of $n$ distinct plots from $N$?",
+            "$n/N$."
+          ],
+          [
+            "Why are inclusion probabilities equal under simple random sampling without replacement?",
+            "Every group has equal probability and each label occurs in equally many groups."
+          ],
+          [
+            "Given plot $i$ is included, what chance has another plot in a simple random sample of size $n$ from $N$?",
+            "$(n-1)/(N-1)$ for $N\\ge2$."
+          ],
+          [
+            "What is joint inclusion for two distinct plots in a simple random sample without replacement of positive size?",
+            "$(n/N)((n-1)/(N-1))$ for $N\\ge2$."
+          ]
+        ],
+        "task": "A simple random sample contains four distinct plots from a map of ten. Find the probability that two particular different plots both appear. Enter a reduced fraction.",
+        "answers": [
+          "2/15"
+        ],
+        "solution": "The first named plot has chance $4/10$. Conditional on its inclusion the second has chance $3/9$. Multiplication gives $12/90=2/15$.",
+        "tutorial": {
+          "primer": "The inclusion probability $\\pi_i$ of plot $i$ is the chance it appears at least once in a sample. The Greek letter pi here labels this probability. We write AB for the unordered pair of plots A and B, and similarly for other labels. With repeated draws the chance on a single draw and the chance of any appearance can differ. Add the probabilities of all distinct sample outcomes containing the plot, counting each sample outcome only once.",
+          "insight": "Joint inclusion probability $\\pi_{ij}$ is the chance both distinct plots $i$ and $j$ appear. In a simple random sample without replacement, once $i$ is included, only $n-1$ places remain among $N-1$ other plots. The product rule gives $\\pi_{ij}=(n/N)((n-1)/(N-1))$ for $N\\ge2$ and $n\\ge1$. Equal individual chances can coexist with very different joint chances under another design.",
+          "prompt": "Four plots A through D are available. One design selects AB or CD, each with chance one half. A second chooses a simple random pair. Compare inclusion probabilities for A and joint inclusion probabilities for A with B and for A with C.",
+          "steps": [
+            [
+              "For the first design A appears in one of two outcomes, giving $1/2$. AB has probability $1/2$ and AC has probability zero.",
+              "Every appearance of A comes with B and excludes C."
+            ],
+            [
+              "For the random pair use $2/4=1/2$ for A. Given A, any particular partner has probability $1/3$.",
+              "One partner is chosen among three remaining plots without preference."
+            ],
+            [
+              "Calculate $(1/2)(1/3)=1/6$ for each of the two nominated pairs.",
+              "The product rule gives the chance that A and that partner both occur."
+            ]
+          ],
+          "check": "The six possible pairs are AB, AC, AD, BC, BD and CD. Three include A and exactly one includes each named pair."
+        }
+      },
+      {
+        "id": "unequal",
+        "title": "How can unequal inclusion chances be corrected?",
+        "source": "https://en.wikipedia.org/wiki/Horvitz%E2%80%93Thompson_estimator",
+        "lesson": "The Horvitz–Thompson estimator of a population total adds those contributions over distinct sampled plots. To see the balance, average one plot’s contribution over all sample outcomes using their probabilities. The plot contributes $y_i/\\pi_i$ with chance $\\pi_i$, so its average contribution is $y_i$. Adding these averages recovers the true total. Any one sample can still differ greatly from that total.",
+        "cards": [
+          [
+            "What is an estimator?",
+            "A rule for computing an estimate from sample data."
+          ],
+          [
+            "What is the inverse probability weight of plot $i$?",
+            "$1/\\pi_i$, with $\\pi_i$ its positive inclusion probability."
+          ],
+          [
+            "How is a Horvitz–Thompson total formed?",
+            "Sum each distinct sampled value divided by its inclusion probability."
+          ],
+          [
+            "Why is a repeated plot counted once in that total?",
+            "Its inclusion probability already counts any appearance in the sample."
+          ],
+          [
+            "What is the probability-weighted average contribution of plot $i$ to this total?",
+            "Its fixed value $y_i$."
+          ],
+          [
+            "Which inclusion probabilities must be known and positive for this total?",
+            "Those of every unit in the target population."
+          ],
+          [
+            "How does an estimated population total give mean per plot when population size is known?",
+            "Divide it by the population size."
+          ]
+        ],
+        "task": "A map of twelve plots has an archived sample containing P twice and Q once. P and Q have fixed counts six and twelve. Their positive inclusion probabilities are $0.25$ and $0.5$ respectively. What is the Horvitz–Thompson estimate of mean count per plot?",
+        "answers": [
+          "4"
+        ],
+        "solution": "P contributes $6/0.25=24$ once. Q contributes $12/0.5=24$. Divide the estimated total 48 by twelve population plots, giving four.",
+        "tutorial": {
+          "primer": "An estimator is a rule that turns sample data into an estimate. Suppose plot $i$ has a fixed value $y_i$ and a known positive inclusion probability $\\pi_i$. Its inverse probability weight is $1/\\pi_i$. Inclusion one time in four gives weight four. A sample containing the plot receives a contribution $y_i/\\pi_i$. A sample omitting the plot receives zero from it.",
+          "insight": "Divide the estimated total by a known population size to estimate the mean per plot. If all inclusion chances are $n/N$, every weight equals $N/n$ and the earlier expansion rule returns. A plot with inclusion probability zero never contributes its unknown value, so this correction cannot recover its contribution.",
+          "prompt": "One plot is selected from A and B. A has probability $0.75$ and value nine. B has probability $0.25$ and value five. Find both possible corrected totals and their probability-weighted average.",
+          "steps": [
+            [
+              "For a sample containing A compute $9/0.75=12$.",
+              "The observed contribution is divided by the chance of inclusion."
+            ],
+            [
+              "For a sample containing B compute $5/0.25=20$.",
+              "A rarer selection carries a larger weight and can produce a higher total from a smaller observation."
+            ],
+            [
+              "Combine the totals as $0.75(12)+0.25(20)=14$.",
+              "The average gives each possible sample its stated probability."
+            ]
+          ],
+          "check": "The two actual counts sum to fourteen. Equivalently, three copies of the first estimate and one of the second average to $(36+20)/4=14$."
+        }
+      },
+      {
+        "id": "expectation",
+        "title": "Can the average be an impossible outcome?",
+        "source": "https://en.wikipedia.org/wiki/Expected_value",
+        "lesson": "The expected value, or expectation, $E[X]$ is the probability-weighted average of those values. Multiply each possible $x$ by $P(X=x)$ and add the products. If $X$ takes values two and five with equal chance, $E[X]=3.5$. The average describes a balance across possibilities. It can fall between the only two values the variable can take.",
+        "cards": [
+          [
+            "What is a random variable?",
+            "A numerical value assigned to each possible outcome."
+          ],
+          [
+            "What does $P(X=x)$ mean?",
+            "The probability that the random variable $X$ takes value $x$."
+          ],
+          [
+            "What is a finite probability distribution of $X$?",
+            "Its distinct possible values together with their probabilities."
+          ],
+          [
+            "How is the expected value of a finite random variable defined?",
+            "Sum each value multiplied by its probability."
+          ],
+          [
+            "Must the expectation be a possible value of the random variable?",
+            "No, it can lie between possible values."
+          ],
+          [
+            "What is linearity of expectation for finite variables $X,Y$ and fixed $a,b$?",
+            "$E[aX+bY]=aE[X]+bE[Y]$."
+          ],
+          [
+            "Which independence assumption does linearity of expectation require?",
+            "None."
+          ],
+          [
+            "How does adding a constant to all values affect the expectation?",
+            "It shifts the expectation by that constant."
+          ]
+        ],
+        "task": "Four possible plots have recorded counts $0,3,3,9$ and selection probabilities $0.1,0.2,0.4,0.3$ in the same order. Enter the expected count of the selected plot.",
+        "answers": [
+          "4.5"
+        ],
+        "solution": "Count three occurs with probability $0.6$. The expectation is $0(0.1)+3(0.6)+9(0.3)=4.5$ shoots.",
+        "tutorial": {
+          "primer": "A random variable assigns a numerical value to each possible outcome. The selected plot label might be random, with $X$ the count recorded on that plot. Write $P(X=x)$ for the probability of getting value $x$. To make the probability distribution of $X$, list each distinct value and add the chances of all outcomes giving that value.",
+          "insight": "The linearity of expectation says $E[aX+bY]=aE[X]+bE[Y]$ for fixed factors $a,b$ and finite random variables $X,Y$. For each outcome multiply its probability by $aX+bY$. Splitting that product into two parts before adding recovers the right side. This proof works even if $X$ and $Y$ depend on each other. A fixed amount added to every value raises the expectation by the same amount.",
+          "prompt": "A selected plot has count $X$ equal to one, four or seven with probabilities $0.2,0.5,0.3$. A report uses score $Y=2X+1$. Find $E[X]$ and $E[Y]$. Could the single selected score equal its expected value?",
+          "steps": [
+            [
+              "Compute $0.2(1)+0.5(4)+0.3(7)=4.3$.",
+              "Probabilities already sum to one, so there is no further division."
+            ],
+            [
+              "Use $2(4.3)+1=9.6$ for the expected score.",
+              "Each count is doubled before the same constant is added, so linearity applies."
+            ],
+            [
+              "List scores three, nine and fifteen. None is $9.6$.",
+              "Only values assigned to actual outcomes can occur on a single draw."
+            ]
+          ],
+          "check": "Average the scores directly. The products $0.6,4.5,4.5$ add to $9.6$."
+        }
+      },
+      {
+        "id": "variance",
+        "title": "How widely do possible results vary?",
+        "source": "https://en.wikipedia.org/wiki/Variance",
+        "lesson": "Expand the square as $X^2-2\\mu X+\\mu^2$. Its expectation is $E[X^2]-2\\mu E[X]+\\mu^2$. Since $E[X]=\\mu$, the result simplifies to $E[X^2]-\\mu^2$. Here the mean square $E[X^2]$ averages the squares while $\\mu^2$ squares the average. Their difference cannot be negative because it also averages squared distances.",
+        "cards": [
+          [
+            "What does $\\mu$ represent in the variance formula for $X$?",
+            "The expected value $E[X]$."
+          ],
+          [
+            "What is the variance of a finite random variable?",
+            "The expected squared departure from its own mean."
+          ],
+          [
+            "What is the standard deviation of a random variable?",
+            "The nonnegative square root of its variance."
+          ],
+          [
+            "What is the mean square of a random variable?",
+            "The expectation of its squared value."
+          ],
+          [
+            "What is the variance identity using $E[X^2]$?",
+            "$\\operatorname{Var}(X)=E[X^2]-(E[X])^2$."
+          ],
+          [
+            "Why must variance be nonnegative?",
+            "It averages squared distances with nonnegative weights."
+          ],
+          [
+            "How does adding a fixed amount affect variance?",
+            "It leaves variance unchanged."
+          ],
+          [
+            "How does multiplying a finite random variable by $a$ affect variance?",
+            "It multiplies variance by $a^2$."
+          ],
+          [
+            "What does the absolute value $|a|$ measure?",
+            "The distance of $a$ from zero."
+          ],
+          [
+            "What happens to standard deviation under $Y=aX+b$ for fixed $a,b$?",
+            "It scales by $|a|$."
+          ]
+        ],
+        "task": "A selected spot has count two with probability $0.75$ and count ten otherwise. Find the variance of this count.",
+        "answers": [
+          "12"
+        ],
+        "solution": "The mean is four. The squared departures are four and 36. Weighting them by $0.75$ and $0.25$ gives $3+9=12$.",
+        "tutorial": {
+          "primer": "Write $\\mu=E[X]$, using the Greek letter mu for the expected value. The variance of a random variable, written $\\operatorname{Var}(X)$, is $E[(X-\\mu)^2]$, the expected squared distance from its own mean. The standard deviation is the nonnegative square root of that variance. Probability weights take the place of equal weights when some outcomes are more likely.",
+          "insight": "For a transformed value $Y=aX+b$, its departure from its own mean is $a(X-\\mu)$. The shift $b$ cancels and the variance becomes $a^2\\operatorname{Var}(X)$. Standard deviation scales by $|a|$, where the bars mean absolute value, the distance from zero. The same rules apply to counts or estimates with specified outcome probabilities.",
+          "prompt": "A plot score $X$ is zero, two or four with probabilities $0.25,0.50,0.25$. Find its variance, then find the variance of $Y=10-3X$.",
+          "steps": [
+            [
+              "Find $E[X]=2$ and $E[X^2]=0+0.5(4)+0.25(16)=6$.",
+              "The same probabilities apply to the value and its square."
+            ],
+            [
+              "Subtract $2^2$ from six to obtain variance two.",
+              "Squaring the mean and averaging the squares are separate operations."
+            ],
+            [
+              "Multiply by $(-3)^2$ to obtain $18$ for the new variance.",
+              "The shift of ten moves all values together and cancels in deviations."
+            ]
+          ],
+          "check": "The transformed scores are ten, four and negative two. Around their mean four the squared departures are 36, zero and 36. Their weighted mean is eighteen."
+        }
+      },
+      {
+        "id": "sampling",
+        "title": "Which quantities change across samples?",
+        "source": "https://en.wikipedia.org/wiki/Sampling_distribution",
+        "lesson": "The population is fixed in this argument. A sample statistic such as $\\bar X$, the mean of the values selected on a random draw of a sample, can vary. Lowercase $\\bar x$ denotes a particular observed mean. A sample’s internal spread describes the selected values themselves. Variation in $\\bar X$ concerns the means of different samples.",
+        "cards": [
+          [
+            "What is the sampling distribution of a statistic?",
+            "Its probability distribution over samples from a fixed population under a specified design."
+          ],
+          [
+            "What stays fixed when deriving a sampling distribution for a finite map?",
+            "The population and the rule assigning sample probabilities."
+          ],
+          [
+            "What does the random variable $\\bar X$ describe?",
+            "The sample mean before the sample is known."
+          ],
+          [
+            "What does $\\bar x$ denote after selection?",
+            "The particular mean of the observed sample."
+          ],
+          [
+            "How do samples with equal means enter the probability of that mean?",
+            "Their sample probabilities add."
+          ],
+          [
+            "What is sampling variance?",
+            "Variance of the statistic over possible samples."
+          ],
+          [
+            "What is the sampling variance of the mean if all population values are equal?",
+            "Zero."
+          ]
+        ],
+        "task": "Four different plots have counts $0,1,3,4$. A simple random pair is selected without replacement. What is the probability its mean equals two? Enter a reduced fraction.",
+        "answers": [
+          "1/3"
+        ],
+        "solution": "The six equally likely pairs include two whose sum is four. These are $0,4$ and $1,3$. Thus the mean equals two with probability $2/6=1/3$.",
+        "tutorial": {
+          "primer": "A sampling distribution is the probability distribution of a statistic under repeated sampling from the same population by the same design. Think of one row for each possible sample. Record the row’s probability and the statistic calculated there. Combine the probabilities of rows giving the same result. Its variance is called the sampling variance of the statistic. This list describes variation between possible samples.",
+          "insight": "Equal probability for samples need not give equal probability for distinct means. Two different groups of plots can have equal sums. Retaining each group’s probability avoids making a rare mean look as likely as a common one. When all plot values coincide, every sample mean is that common value and its sampling variance is zero.",
+          "prompt": "Four plots A through D have counts one, three, three and five. A simple random sample takes two different plots. List all possible means with probabilities and find the variance of the sample mean.",
+          "steps": [
+            [
+              "List AB, AC, AD, BC, BD and CD. Their means are $2,2,3,3,4,4$.",
+              "Each unordered pair has probability $1/6$ and equal counts on B and C still belong to separate plots."
+            ],
+            [
+              "Combine each equal pair of means. The values two, three and four each have probability $1/3$.",
+              "Two distinct samples produce each of the three results."
+            ],
+            [
+              "The expected mean is three. Average the squared departures $1,0,1$ to get $2/3$.",
+              "This variance describes all possible sample means and uses their probabilities."
+            ]
+          ],
+          "check": "Each plot occurs in three of the six samples. Its count receives average weight $(3/6)(1/2)=1/4$. The four plot counts average three, confirming the centre."
+        }
+      },
+      {
+        "id": "bias",
+        "title": "Does repeated sampling recover the target on average?",
+        "source": "https://en.wikipedia.org/wiki/Bias_of_an_estimator",
+        "lesson": "On a complete fixed frame, a simple random sample mean without replacement is unbiased for the plot mean. Each plot enters with probability $n/N$ and, when included, contributes its value divided by $n$. Multiplying those factors gives average weight $1/N$ for every plot. Summing the average contributions gives the population mean.",
+        "cards": [
+          [
+            "What does $\\theta$ label in an estimation problem?",
+            "The target parameter."
+          ],
+          [
+            "What does the hat on $\\hat\\theta$ indicate?",
+            "An estimator of the target parameter."
+          ],
+          [
+            "What is signed estimation error?",
+            "Estimate minus target."
+          ],
+          [
+            "What is statistical bias of an estimator?",
+            "Its expected value minus its target."
+          ],
+          [
+            "What is an unbiased estimator?",
+            "One whose expected value equals the target."
+          ],
+          [
+            "When is the simple random sample mean unbiased for the mean of a fixed map?",
+            "Under equal selection of all groups of the given size on a complete frame."
+          ],
+          [
+            "Why does each plot receive expected weight $1/N$ in a simple random mean?",
+            "Its inclusion probability $n/N$ multiplies its weight $1/n$."
+          ],
+          [
+            "What sampling variance has an estimator that always gives the same value?",
+            "Zero."
+          ]
+        ],
+        "task": "A design produces estimates ten, sixteen and twenty with probabilities $0.5,0.25,0.25$. The target is fifteen. Find the signed bias.",
+        "answers": [
+          "-1"
+        ],
+        "solution": "The expected estimate is $5+4+5=14$. Subtracting the target fifteen gives bias negative one. A single observed error need not equal that average.",
+        "tutorial": {
+          "primer": "Write $\\theta$, the Greek letter theta, for a target parameter. A hat above it, $\\hat\\theta$, marks an estimator. On a given sample the estimation error is $\\hat\\theta-\\theta$. The bias is its expected value over the sampling distribution, $E[\\hat\\theta]-\\theta$. An unbiased estimator has zero bias. Individual errors can still be large.",
+          "insight": "An estimator that always gives the same answer has no sampling variance. It can still have bias if that answer differs from the target. An estimator with zero bias can have substantial variance. A group of estimates centred too high requires attention to the selection probabilities or to the rule converting a sample into an estimate.",
+          "prompt": "A map has two plots with counts four and twelve. Their selection chances are three quarters and one quarter. Evaluate the bias of using the selected count to estimate the map mean. Would adding the same constant to every estimate remove that bias?",
+          "steps": [
+            [
+              "Find the target $(4+12)/2=8$.",
+              "Both plots have equal importance in the population mean regardless of their selection chances."
+            ],
+            [
+              "Compute $0.75(4)+0.25(12)=6$ and subtract eight, giving bias $-2$.",
+              "The estimator favours the smaller value because it is selected more often."
+            ],
+            [
+              "Add two to each estimate to centre this model at eight.",
+              "Adding a constant changes expectation by that constant. Such a correction requires knowing the bias."
+            ]
+          ],
+          "check": "The corrected values are six and fourteen. Their errors of negative two and positive six balance in three-to-one proportions."
+        }
+      },
+      {
+        "id": "risk",
+        "title": "When does a less variable estimate help?",
+        "source": "https://en.wikipedia.org/wiki/Mean_squared_error",
+        "lesson": "Let $T$ denote an estimator, $\\mu=E[T]$ and $b=\\mu-\\theta$ its bias for target $\\theta$. Split the error as $T-\\theta=(T-\\mu)+b$. Squaring gives $(T-\\mu)^2+2b(T-\\mu)+b^2$. The middle term averages to zero because $E[T-\\mu]=0$. The bias–variance identity follows, $\\mathrm{MSE}=\\operatorname{Var}(T)+b^2$.",
+        "cards": [
+          [
+            "What is mean squared error for an estimator?",
+            "The expected squared difference between the estimate and its target."
+          ],
+          [
+            "What does MSE abbreviate?",
+            "Mean squared error."
+          ],
+          [
+            "Which centre defines the sampling variance of an estimator?",
+            "Its own expected value."
+          ],
+          [
+            "What is the bias–variance identity for an estimator with finite variance?",
+            "MSE equals sampling variance plus squared bias."
+          ],
+          [
+            "Why does the middle term in the bias–variance expansion average to zero?",
+            "The estimator’s departure from its own expectation averages to zero."
+          ],
+          [
+            "When does a biased rule improve MSE over an unbiased one?",
+            "When the variance reduction exceeds its squared bias."
+          ],
+          [
+            "What is root mean squared error?",
+            "The nonnegative square root of MSE."
+          ],
+          [
+            "Which units does RMSE use?",
+            "The original estimation units."
+          ]
+        ],
+        "task": "An unbiased area estimator has variance 25. Another has variance nine and bias $-3$. By how much does the second reduce mean squared error?",
+        "answers": [
+          "7"
+        ],
+        "solution": "The first MSE is 25. The second is $9+(-3)^2=18$. Subtracting gives an improvement of seven squared units.",
+        "tutorial": {
+          "primer": "Mean squared error, abbreviated MSE, averages the squared estimation errors over repeated samples. It measures distance from the target. Sampling variance measures distance from the estimator’s own expected value. The two distances differ if there is bias. All three quantities refer to a particular population and design.",
+          "insight": "Under squared error, a reduction in variance can pay for an increase in squared bias. Compare the sizes of these two changes. The preferred rule can depend on the target. To compare in the same units as the estimate, take the nonnegative square root of MSE. This gives the root mean squared error, or RMSE.",
+          "prompt": "Two rules estimate a target of ten shoots per plot. Rule A gives six or fourteen with equal probability. Rule B always returns twelve. Compare their MSEs. What positive bias would just erase the advantage of a constant rule over A?",
+          "steps": [
+            [
+              "For A, average the two estimates to get ten. Its bias is zero and its variance is sixteen.",
+              "Both departures from ten have magnitude four and squared value sixteen."
+            ],
+            [
+              "For B, the constant value gives zero variance and bias two, so its MSE is four.",
+              "Its error never changes across samples."
+            ],
+            [
+              "To match A, a constant rule needs squared bias sixteen. The positive solution is four.",
+              "A constant rule has no variance term to contribute to MSE."
+            ]
+          ],
+          "check": "A constant value of fourteen misses by four every time. Rule A also misses by four every time, though its direction changes. Both give RMSE four."
+        }
+      },
+      {
+        "id": "covariance",
+        "title": "Do two errors tend to move together?",
+        "source": "https://en.wikipedia.org/wiki/Covariance",
+        "lesson": "Covariance is the expected product of the two deviations from their own means. Write $\\mu_X=E[X]$ and $\\mu_Y=E[Y]$. Then $\\operatorname{Cov}(X,Y)=E[(X-\\mu_X)(Y-\\mu_Y)]$. Deviations in the same direction have a positive product and opposite deviations a negative product. Zero covariance means the variables are uncorrelated.",
+        "cards": [
+          [
+            "What is a joint distribution for two finite random variables?",
+            "Each possible value pair with its probability."
+          ],
+          [
+            "How is population covariance of two random variables defined?",
+            "The expected product of their deviations from their respective means."
+          ],
+          [
+            "When do two nonzero deviations give a positive product?",
+            "When they have the same sign."
+          ],
+          [
+            "What does uncorrelated mean?",
+            "Covariance is zero."
+          ],
+          [
+            "How can covariance be calculated from the mean product?",
+            "Subtract the product of the two means from $E[XY]$."
+          ],
+          [
+            "What makes two finite random variables independent?",
+            "Each joint probability equals the product of the corresponding individual probabilities."
+          ],
+          [
+            "What covariance do independent finite random variables have?",
+            "Zero."
+          ],
+          [
+            "Why can zero covariance coexist with dependence?",
+            "Positive and negative products of deviations can cancel despite a dependence."
+          ]
+        ],
+        "task": "Three equally likely count pairs $(X,Y)$ are $(1,6),(3,2),(5,4)$. Give the population covariance as a reduced fraction.",
+        "answers": [
+          "-4/3"
+        ],
+        "solution": "The means are three and four. The deviation products are $(-2)(2)=-4$, zero and zero. Averaging over the three possible pairs gives $-4/3$.",
+        "tutorial": {
+          "primer": "A joint distribution lists the probabilities of each pair of possible values of two variables $X$ and $Y$. Think of the pair as two plot counts reported together. Values in the same row belong together. To find the mean of one variable, average its side of the rows with their probabilities.",
+          "insight": "Expanding the product and averaging gives $E[XY]-\\mu_X\\mu_Y$. Independent variables have joint probabilities that factor into individual probabilities, so summing the products gives $E[XY]=E[X]E[Y]$. Independence implies zero covariance for these finite models. Zero covariance alone gives no guarantee of independence. Opposing positive and negative products can cancel even when one variable determines the other.",
+          "prompt": "Two plot scores have equally likely pairs $(-1,1),(0,0),(1,1)$. Determine their covariance. Does observing the first score give information about the second?",
+          "steps": [
+            [
+              "The first values in the pairs average zero and the second values average $2/3$.",
+              "Each pair has probability one third."
+            ],
+            [
+              "Average the products $-1,0,1$ for zero. Subtract $0(2/3)$ and obtain covariance zero.",
+              "The mean product and the product of the means happen to agree."
+            ],
+            [
+              "Given a first score of zero, the second is certainly zero. Its original chance of zero was only $1/3$.",
+              "A changed conditional probability establishes dependence."
+            ]
+          ],
+          "check": "In the centred calculation the products are $-1/3,0,1/3$. They cancel despite the exact relation $Y=X^2$."
+        }
+      },
+      {
+        "id": "sum",
+        "title": "Why does covariance change sign in a difference?",
+        "source": "https://en.wikipedia.org/wiki/Variance",
+        "lesson": "Square the deviation and take its expectation. The squared terms contribute $a^2\\operatorname{Var}(X)$ and $b^2\\operatorname{Var}(Y)$. Multiplying the two different terms can be done in two orders, together giving the cross term $2ab\\operatorname{Cov}(X,Y)$. Add these three quantities for the variance of $aX+bY$. The sign of $ab$ matters even though the separate variances have squared factors.",
+        "cards": [
+          [
+            "What is a linear combination of random variables?",
+            "A sum of variables multiplied by fixed coefficients."
+          ],
+          [
+            "What does centring a variable mean?",
+            "Subtracting its mean."
+          ],
+          [
+            "What is the variance of $aX+bY$ with fixed coefficients and finite variances?",
+            "$a^2\\operatorname{Var}(X)+b^2\\operatorname{Var}(Y)+2ab\\operatorname{Cov}(X,Y)$."
+          ],
+          [
+            "Why does the covariance term carry a factor of two?",
+            "Both orders of multiplying the two deviations occur in the square."
+          ],
+          [
+            "How does covariance enter $\\operatorname{Var}(X-Y)$?",
+            "Subtract twice the covariance from the sum of variances."
+          ],
+          [
+            "Under which covariance condition do variances add for both a sum and a difference?",
+            "Zero covariance."
+          ],
+          [
+            "What variance has the sum of two identical copies of $X$?",
+            "Four times the variance of $X$."
+          ]
+        ],
+        "task": "A plot model gives variances nine and sixteen for $X$ and $Y$, with covariance four. What is the variance of $2X-Y$?",
+        "answers": [
+          "36"
+        ],
+        "solution": "The separate terms give $4(9)+16=52$. The cross term is $2(2)(-1)(4)=-16$. Their sum is 36.",
+        "tutorial": {
+          "primer": "A linear combination forms a sum of variables multiplied by fixed numbers. For $aX+bY$, centre each variable by subtracting its own mean. The combination’s deviation is $a(X-\\mu_X)+b(Y-\\mu_Y)$. This follows by subtracting $a\\mu_X+b\\mu_Y$ from the original combination.",
+          "insight": "For $X+Y$ the extra term is twice their covariance. For $X-Y$ it becomes minus twice their covariance. Shared variation tends to increase uncertainty in a sum and decrease it in a difference when covariance is positive. As a limit check, setting $Y=X$ gives variance zero for $X-Y$ and four times the original variance for $X+Y$.",
+          "prompt": "Two nearby plot scores have variances four and nine and covariance three. Compare the variance of their sum with that of their difference. Could the pair of combined variances recover the covariance?",
+          "steps": [
+            [
+              "For the sum add $4+9+2(3)=19$.",
+              "The two positive coefficients give a positive contribution from covariance."
+            ],
+            [
+              "For the difference add $4+9-2(3)=7$.",
+              "Changing the second coefficient to negative one reverses the shared term."
+            ],
+            [
+              "Subtract seven from nineteen and divide by four, recovering three.",
+              "The difference between the two combined variances is four times covariance because the separate terms cancel."
+            ]
+          ],
+          "check": "The average of the two combined variances is thirteen, the sum of the two original variances. The positive and negative cross terms cancel in the average."
+        }
+      },
+      {
+        "id": "mean-variance",
+        "title": "Why does averaging independent plots reduce variance?",
+        "source": "https://en.wikipedia.org/wiki/Variance",
+        "lesson": "A mean multiplies the sum by $1/n$. This multiplies variance by $1/n^2$, so $\\operatorname{Var}(\\bar X)=\\sigma^2/n$. The mean is unbiased for $\\mu$ by linearity. Therefore $E[(\\bar X-\\mu)^2]=\\sigma^2/n$. If the observations share variation, the products involving different observations can change this result.",
+        "cards": [
+          [
+            "Which population quantity does lowercase $\\sigma$ denote here?",
+            "Standard deviation."
+          ],
+          [
+            "What is the sum variance for $n$ mutually independent counts with common variance $\\sigma^2$?",
+            "$n\\sigma^2$."
+          ],
+          [
+            "Why does division of a random sum by $n$ divide variance by $n^2$?",
+            "Each deviation is divided by $n$ before squaring."
+          ],
+          [
+            "What is the mean variance for $n$ independent observations of common variance $\\sigma^2$?",
+            "$\\sigma^2/n$."
+          ],
+          [
+            "What expected value has a sample mean when every observation has mean $\\mu$?",
+            "$\\mu$."
+          ],
+          [
+            "How much larger is the squared-deviation total around $\\mu$ than around $\\bar X$?",
+            "$n(\\bar X-\\mu)^2$."
+          ],
+          [
+            "Why do the cross terms vanish when shifting from the sample mean to a constant?",
+            "Deviations from the sample mean sum to zero."
+          ],
+          [
+            "What is the expected sum of squares about the sample mean for independent observations sharing mean and variance?",
+            "$(n-1)\\sigma^2$."
+          ],
+          [
+            "When is the usual sample variance unbiased under independent sampling from one distribution?",
+            "For at least two observations and finite population variance."
+          ]
+        ],
+        "task": "Twenty independent plots share population standard deviation ten points. Find the variance of their mean in squared points.",
+        "answers": [
+          "5"
+        ],
+        "solution": "Each plot has variance one hundred. The mean has variance $100/20=5$. Dividing the individual standard deviation by twenty would scale the wrong quantity.",
+        "tutorial": {
+          "primer": "Consider $n$ mutually independent plot counts with the same mean $\\mu$ and variance $\\sigma^2$. The lowercase Greek sigma $\\sigma$ denotes population standard deviation. The variance of the count sum is $n\\sigma^2$. Expanding its squared deviation gives one square for each count, while all products of different deviations have zero expectation by independence.",
+          "insight": "The sum of squares around $\\mu$ equals the sum around $\\bar X$ plus $n(\\bar X-\\mu)^2$. Expand each departure as $(X_i-\\bar X)+(\\bar X-\\mu)$. The cross terms cancel because sample deviations sum to zero. On average, the total around $\\mu$ is $n\\sigma^2$ and the extra part is $\\sigma^2$. That leaves $(n-1)\\sigma^2$ around the sample mean, explaining division by $n-1$ for an unbiased variance estimate when $n\\ge2$.",
+          "prompt": "Six independent plots share a count distribution with variance twelve. Find the variance of their sum, the variance of their mean and the expected sum of squares about their sample mean.",
+          "steps": [
+            [
+              "Multiply six by twelve to get 72 for the sum variance.",
+              "Each individual variance enters once and all cross covariances vanish."
+            ],
+            [
+              "Divide 72 by $6^2$ to get two for the mean variance.",
+              "A factor of one sixth scales each departure and is squared in the variance."
+            ],
+            [
+              "Subtract $6(2)=12$ from 72 to get sixty for the expected sum of squares around the fitted mean.",
+              "Moving the centre from the fixed population mean to the sample mean removes this expected squared distance."
+            ]
+          ],
+          "check": "Divide the expected squared-deviation sum sixty by the five free deviations to get twelve. The original population variance is recovered."
+        }
       },
       {
         "id": "uncertainty",
-        "title": "Variation among plots and precision of a mean",
+        "title": "How precisely does a sample locate a mean?",
         "source": "https://en.wikipedia.org/wiki/Standard_error",
-        "lesson": "Plot values can vary widely even when their mean is precisely estimated. For $n$ independent plots drawn from the same distribution, estimate the mean’s standard error by $s/\\sqrt n$, where $s$ is the sample standard deviation. At $s=6$ and $n=9$, the estimate is $2$ in the original measurement units. Quadrupling independent replication halves that value. Nearby plots sharing conditions may contribute less information than this calculation assumes.",
+        "lesson": "For $n$ independent plots drawn from the same distribution, the mean has variance $\\sigma^2/n$. Its standard error is $\\sigma/\\sqrt{n}$. With at least two such plots, estimate this using $s/\\sqrt{n}$, where $s$ is sample standard deviation. For counts with $s=6$ and $n=9$ the estimate is two count units. The sample spread remains six.",
         "cards": [
           [
-            "What does the standard error of a plot mean describe?",
-            "Variation of the estimated mean across repeated samples."
+            "What is the standard error of an estimator?",
+            "Its standard deviation over repeated samples under the specified model."
+          ],
+          [
+            "What is precision of an estimate?",
+            "How tightly repeated estimates gather around their expected value."
+          ],
+          [
+            "What is the standard error of a mean from $n$ independent observations with common standard deviation $\\sigma$?",
+            "$\\sigma/\\sqrt{n}$."
+          ],
+          [
+            "What estimates this standard error from at least two independent plots with the same distribution?",
+            "$s/\\sqrt{n}$ using the sample standard deviation."
+          ],
+          [
+            "What does a small standard error establish about bias?",
+            "It gives no bound on bias."
+          ],
+          [
+            "What inequality determines sample size for mean standard error at most $e>0$ with independent plots sharing spread $\\sigma$?",
+            "$n\\ge(\\sigma/e)^2$."
           ],
           [
             "How does quadrupling independent plot count affect the mean’s standard error at fixed population variance?",
             "It halves it."
           ]
         ],
-        "task": "A pilot archive suggests a standard deviation of $12$ percentage points in plot cover. Assuming that value and independent plots, enter the minimum plot count for a standard error no larger than two points.",
+        "task": "A pilot archive suggests a common standard deviation of twelve percentage points in plot cover. Assuming that value and independent plots, enter the minimum plot count for a mean standard error no larger than two points.",
         "answers": [
           "36"
         ],
-        "solution": "Solve $12/\\sqrt n\\le2$. The square root must reach six, so $n\\ge36$."
+        "solution": "Solve $12/\\sqrt{n}\\le2$. The square root must reach six, so $n\\ge36$. At 36 independent plots the standard error is exactly two points.",
+        "tutorial": {
+          "primer": "The standard error of an estimator is its standard deviation over repeated samples under the stated model. Precision describes how tightly estimates gather around their expected value. A smaller standard error means greater precision in the same units. It does not bound the error of a particular estimate or reveal a persistent bias.",
+          "insight": "To require standard error at most a positive limit $e$ under an assumed fixed $\\sigma$, solve $\\sigma/\\sqrt{n}\\le e$. Multiply both sides by the positive square root and divide by $e$. Squaring both nonnegative sides gives $n\\ge(\\sigma/e)^2$. Choose the smallest positive whole number meeting this requirement. Keeping $\\sigma$ fixed while halving the limit requires four times the unrounded sample size.",
+          "prompt": "An archive has sixteen independent plots from one distribution with sample standard deviation ten points. Estimate the mean standard error. Assuming population standard deviation ten, find the smallest number of independent plots that would put the standard error at or below three points.",
+          "steps": [
+            [
+              "Divide ten by $\\sqrt{16}=4$ to get $2.5$ points.",
+              "Sample standard deviation estimates the individual spread, while the divisor accounts for averaging."
+            ],
+            [
+              "Calculate $(10/3)^2=100/9$, a little above eleven. Select twelve plots.",
+              "Rounding down would leave the predicted standard error above the limit."
+            ]
+          ],
+          "check": "At eleven plots the variance of the mean would be $100/11$, above nine. At twelve it is $100/12$, below nine. Comparing with the squared limit confirms twelve is minimal."
+        }
+      },
+      {
+        "id": "finite",
+        "title": "How much uncertainty remains near a census?",
+        "source": "https://en.wikipedia.org/wiki/Standard_error",
+        "lesson": "To derive this, imagine all $N$ plots in random order. Every position has variance $\\sigma^2$ and every two different positions share the same covariance $c$ because each ordered pair of plots is equally likely there. The sum is fixed, so $0=N\\sigma^2+N(N-1)c$. There are $N(N-1)$ ordered pairs of different positions in the expanded square. Hence $c=-\\sigma^2/(N-1)$. For the first $n$ positions use $n\\sigma^2+n(n-1)c$ for the sum variance, then divide by $n^2$.",
+        "cards": [
+          [
+            "What is the sampling fraction of a sample without replacement?",
+            "The number of distinct sampled units divided by population size."
+          ],
+          [
+            "What does a finite population correction account for?",
+            "Reduced uncertainty from sampling a portion of a fixed population without replacement."
+          ],
+          [
+            "Which design supports the finite population formulas here?",
+            "Simple random sampling without replacement from a fixed finite population."
+          ],
+          [
+            "What covariance links two distinct random positions in a random order of $N>1$ values of population variance $\\sigma^2$?",
+            "$-\\sigma^2/(N-1)$."
+          ],
+          [
+            "Why does a random ordering of all population values have a fixed sum?",
+            "Every ordering contains each value once per population unit."
+          ],
+          [
+            "What is the mean variance for a simple random sample without replacement using population variance with denominator $N>1$?",
+            "$(\\sigma^2/n)(N-n)/(N-1)$."
+          ],
+          [
+            "What estimates mean variance in a simple random sample without replacement of $n\\ge2$ of $N$ plots?",
+            "$(s^2/n)(1-n/N)$."
+          ],
+          [
+            "What standard error remains for a complete census mean of a fixed map?",
+            "Zero."
+          ]
+        ],
+        "task": "Five distinct plots form a simple random sample from 21. The population variance using denominator 21 is 25. Find the variance of the sample mean.",
+        "answers": [
+          "4"
+        ],
+        "solution": "Independent sampling would give $25/5=5$. The finite factor using known population variance is $(21-5)/(21-1)=16/20$. Multiplication gives four.",
+        "tutorial": {
+          "primer": "Consider a simple random sample of $n$ distinct plots from $N$ fixed plots with $N>1$. The sampling fraction is $n/N$. A finite population correction accounts for how little uncertainty remains when most plots are represented. Using population variance $\\sigma^2$ with denominator $N$, the mean variance is $(\\sigma^2/n)(N-n)/(N-1)$. At $n=N$ the entire map is known.",
+          "insight": "With only sample variance $s^2$ available, use $(s^2/n)(1-n/N)$ to estimate the mean variance for $n\\ge2$. Why the different factor? The expected squared-deviation sum around the fixed population mean is $n\\sigma^2$. Fitting the sample mean removes $n$ times its variance, leaving $(n-1)N\\sigma^2/(N-1)$. Thus $s^2$ estimates $N\\sigma^2/(N-1)$. Substitution gives the stated rule. Take a square root for standard error.",
+          "prompt": "Four plots form a simple random sample without replacement from ten. Suppose the population variance with denominator ten is eighteen. Find the true mean variance. If only a sample variance of 24 were known, what would the estimated mean variance be?",
+          "steps": [
+            [
+              "Compute $18/4$ and multiply by $(10-4)/(10-1)=6/9$, giving three.",
+              "The known population variance uses the complete-map denominator."
+            ],
+            [
+              "Compute $24/4$ and multiply by $1-4/10=0.6$, giving $3.6$.",
+              "The sample variance already estimates the population sum of squares divided by nine."
+            ]
+          ],
+          "check": "Check the first result using covariance. Each pair of distinct positions has covariance $-18/9=-2$. The sum variance is $4(18)+12(-2)=48$. Division by sixteen again gives three."
+        }
+      },
+      {
+        "id": "replicate",
+        "title": "How many independent observations are there?",
+        "source": "https://en.wikipedia.org/wiki/Pseudoreplication",
+        "lesson": "Suppose each plot has several archived cover readings. To estimate the mean across equally represented plots, first average the readings of each plot, then give each plot mean one vote. If the plot means can be treated as independent draws from a common distribution, their sample standard deviation divided by the square root of the number of plots estimates the standard error.",
+        "cards": [
+          [
+            "What is a sampling unit?",
+            "The entity selected by a sampling design."
+          ],
+          [
+            "What is an independent replicate?",
+            "A distinct unit supplying an independent occurrence of the variation being studied."
+          ],
+          [
+            "What is pseudoreplication in a plot comparison?",
+            "Treating related observations as independent replicates for the question under study."
+          ],
+          [
+            "Why are multiple readings of one plot insufficient as independent spatial replicates?",
+            "They share the same location."
+          ],
+          [
+            "How can unequal numbers of records per plot be given equal plot influence?",
+            "Average within each plot, then weight all plot means equally."
+          ],
+          [
+            "Which sample size belongs under the square root for a mean of independent plot averages?",
+            "The number of independent plots."
+          ],
+          [
+            "What does duplicating every recorded reading change about independent spatial information?",
+            "It adds none."
+          ]
+        ],
+        "task": "Three plots have cover readings A 10 and 14, B 30, C 12, 18 and 24, all in percent. Enter mean cover in percent when each plot has equal influence.",
+        "answers": [
+          "20"
+        ],
+        "solution": "The plot means are twelve, thirty and eighteen. Their mean is $60/3=20$ percent. Giving every row equal weight would favour plot C.",
+        "tutorial": {
+          "primer": "A sampling unit is the entity selected by a design. An independent replicate is a separate unit supplying an independent occurrence of the variation being studied. Repeated readings of the same plot can describe uncertainty in that plot’s reading. They still refer to one location. Pseudoreplication means treating related observations as independent replicates for a question they cannot independently answer.",
+          "insight": "If the number of readings varies, averaging every row gives plots with more rows more influence. That describes the mean recorded reading. Even with equal numbers of rows per plot, the overall mean can be right while its calculated uncertainty is wrong. Duplicating every record preserves the mean but creates no new independent plot.",
+          "prompt": "Independent plots A, B and C have pairs of readings $8,12$ and $16,12$ and $17,19$. Treat each plot mean as a draw from the same distribution. Find the mean and estimated variance of that mean. What if every row were stored twice?",
+          "steps": [
+            [
+              "Compute plot means ten, fourteen and eighteen and average them for fourteen.",
+              "Each independent plot receives one vote."
+            ],
+            [
+              "Find sample variance $(16+0+16)/2=16$ among those means. Divide by three for estimated mean variance $16/3$.",
+              "The three plot averages provide the independent replicates."
+            ],
+            [
+              "Keep both quantities unchanged if rows are copied.",
+              "Each plot average stays the same and there are still three plots."
+            ]
+          ],
+          "check": "Average all six original readings directly to get fourteen. The agreement follows from equal numbers of readings per plot. The three sample deviations, negative four, zero and four, also sum to zero."
+        }
+      },
+      {
+        "id": "cluster",
+        "title": "How does shared location affect a mean?",
+        "source": "https://en.wikipedia.org/wiki/Cluster_sampling",
+        "lesson": "Within a group the sum variance is $mv+m(m-1)c$. There are $m$ squared deviations and $m(m-1)$ ordered products of different deviations. Divide by $m^2$ for the group mean. Divide again by $g$ for the mean over independent groups. The result is $[v+(m-1)c]/(gm)$. With $c=0$ it agrees with independent plot arithmetic.",
+        "cards": [
+          [
+            "What is a cluster of observations?",
+            "A group of units handled together under a design."
+          ],
+          [
+            "What is a cluster sample?",
+            "Observations from groups selected as sampling units."
+          ],
+          [
+            "Which groups are independent in the equal-cluster model here?",
+            "The different clusters."
+          ],
+          [
+            "How many ordered products of distinct deviations occur for a group of $m$ observations?",
+            "$m(m-1)$."
+          ],
+          [
+            "What is the variance of a cluster mean with $m$ equal variances $v$ and common pair covariance $c$?",
+            "$[v+(m-1)c]/m$."
+          ],
+          [
+            "How does averaging $g$ independent equal-variance cluster means affect their variance?",
+            "Divide the common variance by $g$."
+          ],
+          [
+            "What is a design effect?",
+            "The ratio of design variance to a specified reference variance for the same target."
+          ],
+          [
+            "What mean variance remains across $g$ independent equal clusters if all within-cluster covariances equal plot variance $v$?",
+            "$v/g$."
+          ]
+        ],
+        "task": "Twelve plots form four independent clusters of three. Every plot has variance eighteen and all distinct pairs in one cluster have covariance three. Find the variance of the overall plot mean.",
+        "answers": [
+          "2"
+        ],
+        "solution": "Each cluster mean has variance $[18+2(3)]/3=8$. Averaging four independent cluster means gives $8/4=2$.",
+        "tutorial": {
+          "primer": "A cluster is a group of units handled together, such as plots from one meadow. A cluster sample selects groups and reports observations from them. Distinct plots in one group may share influences. Suppose there are $g$ independent groups, each with $m$ plots. Each plot has variance $v$ and every two distinct plots within the same group have covariance $c$.",
+          "insight": "The design effect is the variance under the given design divided by a stated reference variance for the same target. Against $gm$ independent plots of variance $v>0$ the ratio is $1+(m-1)c/v$. Shared positive covariance increases the ratio. When $c=v$, the mean has variance $v/g$. Additional identical plots inside each group then give no further reduction.",
+          "prompt": "Six independent meadows each contribute four plots. Plot variance is twelve and common within-meadow covariance is four. Find variance of the plot mean and design effect relative to 24 independent plots. What if the number of independent meadows doubles?",
+          "steps": [
+            [
+              "Find the meadow mean variance $[12+3(4)]/4=6$, then divide by six for overall variance one.",
+              "Covariance enters only for pairs in a shared meadow."
+            ],
+            [
+              "The independent-plot reference variance is $12/24=0.5$. The design effect is $1/0.5=2$.",
+              "This ratio compares two estimates of the same mean using the same plot count."
+            ],
+            [
+              "Twelve independent meadows reduce overall variance to $6/12=0.5$.",
+              "The within-meadow structure stays fixed while the independent group count doubles."
+            ]
+          ],
+          "check": "In the first case, the total variance of the plot sum is $24(12)+6(4)(3)(4)=576$. Dividing by $24^2$ returns one."
+        }
+      },
+      {
+        "id": "strata",
+        "title": "Which parts of a landscape must be represented?",
+        "source": "https://en.wikipedia.org/wiki/Stratified_sampling",
+        "lesson": "Let the stratum means be estimated from representative samples within each stratum. Estimate a whole-region plot mean by weighting each estimated mean by its population share of plots. For ground cover, choose shares of ground area and estimate mean cover on that area within each stratum. Equal numbers of sample records do not imply equal shares of the population.",
+        "cards": [
+          [
+            "What is a stratum in a sampling design?",
+            "A nonoverlapping group in the target population defined before selection."
+          ],
+          [
+            "What is the plural of stratum?",
+            "Strata."
+          ],
+          [
+            "What is stratified sampling?",
+            "Drawing a sample within each of the groups partitioning the population."
+          ],
+          [
+            "Which stratum weights estimate the mean across all population plots?",
+            "Population shares of plots."
+          ],
+          [
+            "Which weights combine estimated stratum covers into estimated regional ground cover?",
+            "Stratum shares of ground area."
+          ],
+          [
+            "What assumption supports combining sampled stratum means using population shares?",
+            "Each estimated stratum mean represents its own stratum."
+          ],
+          [
+            "Why can an empty sampled stratum cause uncertainty despite known population weights?",
+            "Its weight is known but its contribution per unit is unknown."
+          ]
+        ],
+        "task": "Of one hundred equally sized plots, fifteen lie beside a stream and the rest on a hill. Separate representative samples have mean counts 42 and 22 respectively. Enter the stratified estimate of mean count per plot.",
+        "answers": [
+          "25"
+        ],
+        "solution": "The two stratum contributions are $0.15(42)=6.3$ and $0.85(22)=18.7$. Their sum is 25.",
+        "tutorial": {
+          "primer": "A stratum is a nonoverlapping part of the target population defined before selection. Strata is the plural. Together the strata cover the population. Stratified sampling draws a sample within each stratum. A map might separate shaded and open ground so both enter the record even when one occupies little area.",
+          "insight": "A stratum with positive weight but no usable data leaves a gap. For instance, if a quarter of the region lacks a mean cover estimate, fixing the values for other strata still leaves up to 25 points of possible variation. Filling the missing part with a neighbouring stratum’s mean requires an assumption about similarity.",
+          "prompt": "A valley has thirty low plots and seventy high plots of equal area. Five records from each stratum give mean counts twenty and eight respectively. Find the stratified mean and the discrepancy from an unweighted record mean. How much does the estimate change if the high mean rises by three?",
+          "steps": [
+            [
+              "Compute $0.3(20)+0.7(8)=11.6$.",
+              "Population shares describe the valley’s mix of plots."
+            ],
+            [
+              "Compare the pooled record mean $(20+8)/2=14$. It exceeds the area estimate by $2.4$.",
+              "Equal sample sizes overrepresent low ground relative to its area."
+            ],
+            [
+              "Add $0.7(3)=2.1$ to get $13.7$ if the high mean rises.",
+              "The high stratum contributes seventy percent of the weight."
+            ]
+          ],
+          "check": "Expanding the revised counts gives $30(20)+70(11)=1370$. Dividing by 100 recovers the revised mean."
+        }
+      },
+      {
+        "id": "stratum-error",
+        "title": "How does each stratum affect precision?",
+        "source": "https://en.wikipedia.org/wiki/Stratified_sampling",
+        "lesson": "To obtain the combined standard error, take the square root of the total variance. If standard deviations of individual plots are given instead, first derive the variance of each stratum mean from its own sampling design. Finite population corrections then apply to the individual strata before their weighted contributions are added.",
+        "cards": [
+          [
+            "What is an independent stratum’s contribution to variance of a weighted mean?",
+            "Its mean variance multiplied by the squared population weight."
+          ],
+          [
+            "Which assumption removes covariance terms between estimated stratum means?",
+            "Independent selection across strata under the fixed-map model."
+          ],
+          [
+            "How are independent stratum contributions converted into a combined standard error?",
+            "Add the variance contributions and take a square root."
+          ],
+          [
+            "Where do finite population corrections enter a stratified estimate?",
+            "Separately in each stratum mean variance."
+          ],
+          [
+            "How is a reduction in one stratum mean variance converted to an overall reduction?",
+            "Multiply it by that stratum’s squared population weight."
+          ]
+        ],
+        "task": "Independent stratum means have standard errors four and three points, with population weights $0.25$ and $0.75$ in matching order. Enter the combined variance in squared points.",
+        "answers": [
+          "6.0625"
+        ],
+        "solution": "Weighted errors are one and $2.25$. Add their squares to obtain $1+5.0625=6.0625$ squared points.",
+        "tutorial": {
+          "primer": "The contribution to variance from an independent stratum mean is its variance multiplied by the square of its population weight. Suppose the fixed shares are $w_1,w_2$ and the mean estimates have standard errors $e_1,e_2$. With independent selection across strata the weighted mean has variance $w_1^2e_1^2+w_2^2e_2^2$. The covariance term vanishes.",
+          "insight": "A precise estimate in one stratum cannot eliminate uncertainty elsewhere. To compare two revisions, compute the reduction in each stratum mean variance and then multiply by the squared population weight. Compare absolute reductions in total variance. A high standard error can contribute little when the stratum is small.",
+          "prompt": "Independent estimates for strata with weights $0.2$ and $0.8$ have standard errors ten and five. Find combined variance. Compare halving the first standard error alone with halving the second alone.",
+          "steps": [
+            [
+              "Square the weighted errors $0.2(10)=2$ and $0.8(5)=4$. Add four and sixteen to get twenty.",
+              "Independent variances add after weighting."
+            ],
+            [
+              "Halve the first standard error to reduce its contribution to one. Combined variance falls to seventeen.",
+              "Halving a standard error divides its squared contribution by four."
+            ],
+            [
+              "Halve only the second instead. Its contribution falls to four and the total becomes eight.",
+              "The second stratum’s larger weight gives it the larger original contribution."
+            ]
+          ],
+          "check": "The two proposed reductions are three and twelve. Each equals three quarters of its original contribution, confirming both revisions."
+        }
       },
       {
         "id": "paired-plots",
-        "title": "Measuring change on revisited ground",
+        "title": "Which plots actually changed?",
         "source": "https://en.wikipedia.org/wiki/Paired_difference_test",
-        "lesson": "When a survey revisits the same plots, calculate change within each plot before estimating uncertainty. A consistently shady plot can have low cover both years and still change as much as a sunny one. If three plots change by $2,4,6$ percentage points, mean change is four and the sample standard deviation of changes is two. The standard error is $2/\\sqrt3$ points for independent plots. Treating six visits as independent loses the pairing.",
+        "lesson": "For $n$ complete pairs with earlier values $x_i$ and later values $y_i$, write $d_i=y_i-x_i$. Adding these differences and dividing by $n$ gives $\\bar d=\\bar y-\\bar x$ for these same plots. This identity follows because each later value enters once and each earlier value is subtracted once.",
         "cards": [
           [
-            "What is the observational unit for a paired change analysis of independently sampled plots?",
-            "One plot’s change across visits."
+            "What is a matched pair of observations?",
+            "Two observations linked for a specified comparison."
           ],
           [
-            "Which spread enters the standard error for a mean paired vegetation change?",
-            "The standard deviation of within-plot differences."
+            "What is a complete pair on a revisited plot?",
+            "Both the earlier and later value for the same plot."
+          ],
+          [
+            "What is a paired difference for change over time?",
+            "The later value minus the earlier value in the same pair."
+          ],
+          [
+            "What identifies matching records in a repeat survey of named plots?",
+            "The plot name."
+          ],
+          [
+            "When does the mean paired difference equal the difference of the two means?",
+            "When both means use the same complete pairs with equal pair weights."
+          ],
+          [
+            "What does the mean change across complete pairs directly describe?",
+            "Change on the plots with usable observations at both dates."
           ]
         ],
         "task": "Four independent plots have first covers $20,60,30,50$ percent and later covers $24,58,40,54$ percent in matching order. Enter mean later minus earlier change in percentage points.",
         "answers": [
           "4"
         ],
-        "solution": "The paired differences are $4,-2,10,4$. Their sum is $16$ over four plots, giving four points."
+        "solution": "The paired differences are $4,-2,10,4$. Their sum is $16$ over four plots, giving four points.",
+        "tutorial": {
+          "primer": "A matched pair consists of two observations deliberately linked for comparison. On a revisited map, join the earlier and later records by plot name. A complete pair gives both values. A paired difference is the second value minus the first in the same pair. This ordering makes positive differences indicate increases.",
+          "insight": "If a plot is missing at one date, averaging all available values at each date can compare different ground. A mean over complete pairs describes change on the plots observed twice. Extending it to all plots needs a reason why losses of records leave the change estimate representative.",
+          "prompt": "A map gives earlier covers A 10, B 40, C 90 percent. Later records read B 35, A 25, D 20 percent. Find mean change over complete pairs and compare with subtraction using every available record.",
+          "steps": [
+            [
+              "Identify A and B as the two complete pairs. Work out changes $25-10=15$ and $35-40=-5$.",
+              "Plot names establish correspondence even when row order changes."
+            ],
+            [
+              "Average the two changes for five points.",
+              "Both plots contribute a single comparison on unchanged ground."
+            ],
+            [
+              "Using all available records gives $(80-140)/3=-20$ points.",
+              "C enters only the earlier mean and D only the later one. Their different values can reverse the comparison."
+            ]
+          ],
+          "check": "For the common plots alone, earlier mean is 25 and later mean is 30. Subtracting these gives the same five-point increase."
+        }
+      },
+      {
+        "id": "pair-spread",
+        "title": "Does matching change the uncertainty?",
+        "source": "https://en.wikipedia.org/wiki/Paired_difference_test",
+        "lesson": "If one date has variance $v_X$, the other variance $v_Y$ and their within-pair covariance is $c$, a single difference has variance $v_X+v_Y-2c$. This follows from the variance rule for a difference. Across $n$ independent pairs of the same kind, the mean difference has variance $(v_X+v_Y-2c)/n$. Positive covariance helps a paired comparison by cancelling some shared variation.",
+        "cards": [
+          [
+            "What is the independent unit for estimating a mean change from independent matched plots?",
+            "One plot’s paired difference."
+          ],
+          [
+            "Which sample standard deviation enters a paired standard error?",
+            "The standard deviation of the within-pair differences."
+          ],
+          [
+            "What estimates mean-change standard error for $n$ independent differences sharing a distribution?",
+            "$s_d/\\sqrt n$ for $n\\ge2$."
+          ],
+          [
+            "What variance has one paired difference with component variances $v_X,v_Y$ and covariance $c$?",
+            "$v_X+v_Y-2c$."
+          ],
+          [
+            "How does positive within-pair covariance affect change variance at fixed component variances?",
+            "It reduces the variance of the difference."
+          ],
+          [
+            "Why can rearranging one complete list affect paired precision?",
+            "It changes which values occur together, potentially changing covariance."
+          ],
+          [
+            "Why is the mean paired change unchanged by rearranging a complete list?",
+            "The two totals and common divisor stay fixed."
+          ]
+        ],
+        "task": "Three independent paired plots share a distribution with earlier variance sixteen, later variance nine and within-pair covariance five. What is the variance of the mean change?",
+        "answers": [
+          "5"
+        ],
+        "solution": "Each difference has variance $16+9-2(5)=15$. Averaging three independent differences gives variance five.",
+        "tutorial": {
+          "primer": "Treat each paired difference as one observation of change. If the differences from distinct plots are independent with a common distribution, estimate the standard error of their mean by $s_d/\\sqrt{n}$. Here $n$ counts pairs and $s_d$ is the sample standard deviation of the differences. Both values within a pair may share the same local conditions.",
+          "insight": "Reordering the later list leaves its mean intact and also leaves the mean difference intact for complete lists. It can change which deviations occur together, altering the covariance and hence the uncertainty. The two separate lists of values alone cannot identify the precision of actual matched changes.",
+          "prompt": "Three independent plots from a common population have earlier counts $2,8,14$ and later counts $4,12,20$ in matching order. Estimate the variance of mean change. What if the later list were paired in reverse?",
+          "steps": [
+            [
+              "Subtract within plots for changes $2,4,6$ and mean four.",
+              "Each original plot contributes its own later value and its own earlier one."
+            ],
+            [
+              "Square the deviations from four. The sum is eight, giving $s_d^2=8/2=4$ and estimated mean variance $4/3$.",
+              "Two deviations are free among three independent differences."
+            ],
+            [
+              "Try the reversed pairing. Differences $18,4,-10$ still average four. Their squared deviations sum to 392. Estimated mean variance becomes $392/6=196/3$.",
+              "The same later total hides much more variation among these hypothetical differences."
+            ]
+          ],
+          "check": "For two equal but opposite nonzero deviations and a third of zero, the sample variance equals one squared nonzero deviation. Here the magnitudes are two and fourteen, confirming four and 196."
+        }
       }
     ]
   },
@@ -2895,7 +5327,7 @@
         "id": "budget",
         "title": "Testing efficiency against indivisible sites",
         "source": "https://en.wikipedia.org/wiki/Knapsack_problem",
-        "lesson": "A reserve’s benefit per unit cost can be useful for ranking small divisible investments. Whole sites are indivisible. With budget ten, a site costing six and yielding thirteen beats a five-cost site yielding ten in benefit per cost. Taking the first leaves four unused. Two independent five-cost sites would yield twenty. Integer selection requires comparing feasible combinations and respecting overlap if benefits are shared. A high ratio alone cannot certify optimality.",
+        "lesson": "Benefit overlap occurs when two sites protect some of the same benefits. Count that shared part only once. A reserve’s benefit per unit cost can be useful for ranking small divisible investments. Whole sites are indivisible. With budget ten, a site costing six and yielding thirteen beats a five-cost site yielding ten in benefit per cost. Taking the first leaves four unused. Two independent five-cost sites would yield twenty. Integer selection requires comparing feasible combinations and respecting overlap if benefits are shared. A high ratio alone cannot certify optimality.",
         "cards": [
           [
             "Which constraint makes fractional reserve purchases infeasible in a whole-site model?",
@@ -2904,6 +5336,10 @@
           [
             "How can ratio-based selection waste a reserve budget?",
             "An early choice leaves too little money for any remaining site."
+          ],
+          [
+            "What is benefit overlap between reserves?",
+            "A gain that both reserves provide, which would be counted twice by simple addition."
           ]
         ],
         "task": "Three indivisible sites have costs $7,6,5$ and independent additive benefits $16,13,11$ respectively. With budget $11$, enter maximum total benefit.",
@@ -3208,7 +5644,7 @@
         "id": "selection",
         "title": "What selective reporting could hide",
         "source": "https://en.wikipedia.org/wiki/Publication_bias",
-        "lesson": "Publication bias can arise when the probability of reporting depends on the result. A simple sensitivity exercise gives eight published studies a mean effect of three. If four equally weighted unpublished studies average zero, the expanded mean becomes $24/12=2$. This exercise explores an assumption. It cannot estimate how many studies are actually missing. Differences between small and large studies may also reflect ecological setting, design or measurement quality.",
+        "lesson": "A sensitivity analysis checks how a conclusion changes as an assumption varies. Publication bias can arise when the probability of reporting depends on the result. A simple sensitivity exercise gives eight published studies a mean effect of three. If four equally weighted unpublished studies average zero, the expanded mean becomes $24/12=2$. This exercise explores an assumption. It cannot estimate how many studies are actually missing. Differences between small and large studies may also reflect ecological setting, design or measurement quality.",
         "cards": [
           [
             "What dependency creates result-based publication bias?",
@@ -3217,6 +5653,10 @@
           [
             "What does a hypothetical missing-study calculation establish?",
             "How conclusions change under specified assumptions about missing results."
+          ],
+          [
+            "What does a sensitivity analysis vary to test a conclusion?",
+            "An uncertain input or assumption."
           ]
         ],
         "task": "Six equally weighted reports average $5$ units. Four additional reports are hypothesized. Enter the mean those four would need to bring the ten-report mean to $2$ units.",

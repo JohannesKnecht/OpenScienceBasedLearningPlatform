@@ -6,10 +6,10 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 
 | Area | Courses | Lessons | Median | Range | With all four components |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| bio | 31 | 141 | 4 | 4–20 | 15 |
+| bio | 31 | 177 | 4 | 4–40 | 55 |
 | chem | 31 | 140 | 4 | 4–20 | 8 |
 | civil | 31 | 142 | 4 | 4–22 | 15 |
-| cs | 40 | 514 | 10 | 7–31 | 40 |
+| cs | 40 | 577 | 10 | 7–89 | 123 |
 | data | 27 | 184 | 6 | 6–28 | 21 |
 | economics | 32 | 169 | 5 | 4–23 | 15 |
 | ee | 31 | 229 | 5 | 4–72 | 92 |
@@ -17,11 +17,11 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | math | 33 | 276 | 6 | 6–40 | 59 |
 | me | 31 | 142 | 4 | 4–22 | 15 |
 | med | 37 | 235 | 4 | 4–75 | 90 |
-| physics | 31 | 162 | 5 | 4–24 | 24 |
+| physics | 31 | 219 | 5 | 4–62 | 81 |
 | psychology | 32 | 169 | 5 | 4–25 | 18 |
 | school | 13 | 179 | 14 | 12–16 | 12 |
 | shared courses | 27 | 433 | 7 | 6–59 | 192 |
-| All | 458 | 3263 | 4 | 4–75 | 626 |
+| All | 458 | 3419 | 4 | 4–89 | 806 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -49,13 +49,13 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Forecasting and Predictive Validation in Ecology | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Spatial Ecology and Habitat Selection | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Landscape Connectivity and Spatial Movement Models | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Regional Biodiversity and Community Composition | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Systematic Conservation Planning | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
+| Regional Biodiversity and Community Composition | 4 | 0 | 0 | 0 | 13 | 0 | 0 | 0 |
+| Systematic Conservation Planning | 4 | 0 | 0 | 0 | 13 | 0 | 0 | 0 |
 | Dynamic Models of Ecosystem Stocks | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Causal Ecology and Restoration Evaluation | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
-| Vegetation Sampling and Biological Statistics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
-| Meta-Analysis and Heterogeneity in Ecology | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
-| Ecosystem Science Thesis and Research Defence | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
+| Vegetation Sampling and Biological Statistics | 40 | 40 | 40 | 40 | 308 | 0 | 0 | 1 |
+| Meta-Analysis and Heterogeneity in Ecology | 4 | 0 | 0 | 0 | 13 | 0 | 0 | 0 |
+| Ecosystem Science Thesis and Research Defence | 4 | 0 | 0 | 0 | 13 | 0 | 0 | 1 |
 | Genetics, Inheritance and Systematics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Plant Diversity, Reproduction and Floristics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Quantitative Analysis and Instrument Calibration | 4 | 4 | 4 | 4 | 12 | 1 | 0 | 22 |
@@ -125,7 +125,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Automata and Formal Languages | 31 | 0 | 31 | 4 | 66 | 1 | 0 | 7 |
 | Performance Engineering and Queueing Models | 7 | 0 | 0 | 0 | 18 | 1 | 0 | 1 |
 | Combinational Logic and Arithmetic Circuits | 21 | 0 | 21 | 0 | 46 | 0 | 0 | 9 |
-| Programming Languages and Compiler Construction | 11 | 0 | 0 | 0 | 26 | 0 | 0 | 3 |
+| Programming Languages and Compiler Construction | 11 | 0 | 0 | 0 | 27 | 0 | 0 | 3 |
 | Computational Complexity and Reductions | 8 | 0 | 0 | 0 | 20 | 0 | 0 | 2 |
 | Computability and Undecidability | 8 | 0 | 0 | 0 | 20 | 0 | 0 | 0 |
 | Concurrent Programming and Synchronization | 10 | 0 | 0 | 0 | 24 | 0 | 0 | 2 |
@@ -156,9 +156,9 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Sequential Logic, Timing and State Machines | 23 | 0 | 23 | 0 | 50 | 0 | 0 | 8 |
 | Statistical Learning Theory and Generalization | 7 | 7 | 7 | 0 | 18 | 0 | 0 | 1 |
 | Streaming Algorithms and Approximate Summaries | 7 | 0 | 0 | 0 | 18 | 0 | 0 | 2 |
-| Data Structures and Representation Invariants | 26 | 26 | 26 | 7 | 56 | 0 | 0 | 18 |
+| Data Structures and Representation Invariants | 89 | 89 | 89 | 89 | 431 | 0 | 0 | 0 |
 | Master’s Thesis in Computer Science | 7 | 0 | 0 | 0 | 18 | 2 | 0 | 2 |
-| Thesis Proposal and Research Design | 7 | 0 | 0 | 0 | 18 | 2 | 0 | 0 |
+| Thesis Proposal and Research Design | 7 | 0 | 0 | 0 | 19 | 2 | 0 | 0 |
 | Formal Verification of Programs and Protocols | 7 | 0 | 0 | 0 | 18 | 0 | 0 | 3 |
 | Causal Graphs and Observational Estimation | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 1 |
 | Bayesian Inference, Decisions and Prediction | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 0 |
@@ -395,7 +395,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Quantitative Imaging and Inverse Problems | 4 | 0 | 0 | 4 | 12 | 1 | 0 | 0 |
 | Optimal Experimental Design and Fisher Information | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Condensed Matter and Solid State Physics | 5 | 0 | 0 | 0 | 14 | 0 | 0 | 1 |
-| Mathematical Methods for Physics | 5 | 5 | 5 | 5 | 14 | 0 | 0 | 18 |
+| Mathematical Methods for Physics | 62 | 62 | 62 | 62 | 322 | 0 | 0 | 0 |
 | Computational Physics and Numerical Methods | 5 | 0 | 0 | 0 | 14 | 0 | 0 | 0 |
 | Geometrical and Physical Optics | 5 | 5 | 5 | 5 | 14 | 2 | 0 | 25 |
 | Nuclear and Particle Physics | 5 | 0 | 0 | 0 | 14 | 0 | 0 | 1 |

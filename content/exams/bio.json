@@ -384,5 +384,194 @@
         }
       ]
     }
+  ],
+  "bio-survey": [
+    {
+      "title": "A meadow ledger with a duplicate",
+      "targets": [
+        "population",
+        "records",
+        "counting",
+        "quadrats",
+        "frequency",
+        "totals",
+        "missing"
+      ],
+      "task": "A four-plot meadow has quadrats A through D of two square metres each. June records give A zero shoots, B three shoots with genet labels J, J, K and C four shoots with labels J, L, L, M. B also has an identical extra copy. D has only a May record. Find June shoot density and genet abundance on documented ground. Bound June plot frequency on the whole map. Estimate the regional shoot total if the documented area is representative and state a way the estimate could fail.",
+      "checks": [
+        "The target is all four June plots. Keep one B record and retain A. D has no June value. The documented area is $3(2)=6$ square metres, giving $7/6$ shoots per square metre.",
+        "The seven shoots represent J, K, L and M. The duplicate shoot labels on one plot and the shared J across two plots leave four distinct recorded genets.",
+        "Two plots are occupied, one empty and one unknown. Frequency can be $2/4$ or $3/4$. The whole-map frequency is therefore between one half and three quarters.",
+        "Expanding either the area or the three-plot total gives $8(7/6)=28/3$ shoots as an estimate. A richer or poorer plot D would give a different actual total. The May count alone cannot certify D’s June count."
+      ]
+    },
+    {
+      "title": "Two maps with different boundaries",
+      "targets": [
+        "cover",
+        "overlap",
+        "frequency",
+        "grain"
+      ],
+      "task": "Four quadrats of one square metre have grass shoot counts $0,1,0,3$. A second map groups consecutive pairs. Across the four square metres, two superposed foliage layers of all vegetation have flat horizontal leaf areas $2.4$ and $2.0$ square metres with no overlap within either layer. A square metre lies beneath both. Find grass frequency on both maps using shoot presence. Calculate combined ground cover, bare area and leaf area index. Evaluate a report claiming the second map proves grass spread.",
+      "checks": [
+        "Two of four quadrats have shoots, giving frequency one half. Pair counts are one and three, so both new plots are occupied. The new frequency is one.",
+        "The projected union is $2.4+2.0-1=3.4$ square metres. Combined cover is $3.4/4=0.85$. Bare area is $4-3.4=0.6$ square metres.",
+        "Leaf area index counts both layers in full and is $4.4/4=1.1$. Its excess over ground cover is $0.25$, the projected overlap fraction.",
+        "Neither the ground area nor the number of grass shoots changed. Every original shoot is accounted for and the larger units can explain the entire frequency increase."
+      ]
+    },
+    {
+      "title": "A change of records or a change of habitat?",
+      "targets": [
+        "weighting",
+        "changes",
+        "groups",
+        "strata",
+        "stratum-error"
+      ],
+      "task": "Shaded plots occupy a quarter of the area and open plots the rest. All plots have equal area. Shaded and open mean covers are 64 and 16 percent initially and 72 and 20 percent later. The record mix moves from three shaded records per open record to one shaded per three open. Assume each group represents its habitat. Compare the pooled and area-based changes. Express the area change relative to baseline. Later habitat estimates are independent with standard errors eight and four points respectively. Find the standard error of the later area estimate.",
+      "checks": [
+        "Pooled cover initially is $0.75(64)+0.25(16)=52$ percent. Later it is $0.25(72)+0.75(20)=33$ percent. Pooling suggests a fall of nineteen points because the low-cover habitat now has more records.",
+        "Use area weights throughout for $0.25(64)+0.75(16)=28$ initially and 33 later. The five-point increase also equals $0.25(8)+0.75(4)$.",
+        "Using the earlier area estimate as reference, relative increase is $100(5/28)$ percent. Only point changes can be averaged this way without first accounting for the different habitat baselines.",
+        "Independent variance contributions are $(0.25(8))^2=4$ and $(0.75(4))^2=9$. Take the square root of thirteen for the standard error in points."
+      ]
+    },
+    {
+      "title": "An extreme plot and a missing deviation",
+      "targets": [
+        "order",
+        "deviations",
+        "spread"
+      ],
+      "task": "An archive has seven plots with recorded counts $1,2,2,3,5,8,21$. A corrected total of 56 leaves the six smaller records unchanged. Which summaries among median, IQR and mean change? Reconstruct the largest deviation from the revised mean from the other six deviations. Calculate the revised sample variance and the variance if these seven plots are the whole population.",
+      "checks": [
+        "The first six counts sum to 21, so the final count becomes 35. The mean rises from $42/7=6$ to eight. The median stays three and the quartiles stay two and eight, giving IQR six under the convention excluding the centre.",
+        "The first six revised deviations are $-7,-6,-6,-5,-3,0$. Their sum is negative 27, so the last deviation must be 27. Adding eight recovers the corrected count.",
+        "The squared-deviation sum is $49+36+36+25+9+0+729=884$. Use $884/6$ for sample variance and $884/7$ for complete population variance. Both have squared count units."
+      ]
+    },
+    {
+      "title": "One start, several observations",
+      "targets": [
+        "chance",
+        "events",
+        "conditional",
+        "independent",
+        "design",
+        "inclusion"
+      ],
+      "task": "A map line repeats three blocks of four positions each. In every block positions one and two are shaded, and two and four have grass. Select a uniform starting position in the first block and take it and the corresponding position in both later blocks. Determine each plot’s inclusion probability, the chance of observing shade or grass, and the chance of grass given shade. Test independence of observing shade and grass. Are inclusion events for individual plots independent?",
+      "checks": [
+        "Each of the four possible samples occurs with probability $1/4$. Each plot appears in exactly one sample, giving it probability $1/4$ of inclusion.",
+        "Starts one and two give shade. Starts two and four give grass. The union covers three of four starts. Conditional on shade only start two among the two shaded starts gives grass, for probability $1/2$.",
+        "Before restricting attention to shade, grass has probability $1/2$. The joint probability $1/4$ equals $(1/2)(1/2)$, so these two habitat events are independent.",
+        "Inclusion of positions one and five occurs together with probability $1/4$, greater than the product $1/16$. Positions one and two have zero joint chance. Equal individual chances leave strong dependence between plot inclusions."
+      ]
+    },
+    {
+      "title": "An unequal pair draw",
+      "targets": [
+        "replacement",
+        "inclusion",
+        "unequal",
+        "expectation",
+        "bias"
+      ],
+      "task": "Three plots A, B and C have counts two, six and twelve. A design draws exactly one pair AB, AC or BC with probabilities $1/2,1/4,1/4$. Calculate the three inclusion probabilities and all possible Horvitz–Thompson totals. Compare expected values of this rule and the rule that multiplies each pair mean by three. Then compare the inclusion chance of C with two fresh uniform individual draws with replacement.",
+      "checks": [
+        "A appears in AB and AC and B in AB and BC, giving each probability $3/4$. C has probability $1/2$. These add to two, the fixed pair size.",
+        "Contributions from included labels are $2/(3/4)=8/3$, $6/(3/4)=8$ and $12/(1/2)=24$. The totals for AB, AC and BC are $32/3,80/3,32$.",
+        "The weighted average is $16/3+20/3+8=20$, equal to the true total. Multiplying pair means by three gives $12,21,27$ with expectation $6+5.25+6.75=18$. Its signed bias is negative two.",
+        "With replacement, missing C on both draws has chance $(2/3)^2=4/9$. The inclusion probability $5/9$ exceeds the pair design’s $1/2$ despite the possibility of a duplicate."
+      ]
+    },
+    {
+      "title": "A stable estimate that misses its target",
+      "targets": [
+        "sampling",
+        "expectation",
+        "variance",
+        "bias",
+        "risk"
+      ],
+      "task": "Three plots have counts zero, three and nine. For the map mean, compare the simple random pair mean without replacement with a rule always reporting five. List each sampling distribution and calculate each bias, variance and MSE. Find the constant estimate above the true mean that would tie the pair rule and show how the preference changes on either side.",
+      "checks": [
+        "The population mean is four. The three pairs are equally likely and their means are $1.5,4.5,6$. Averaging these gives four, so the pair mean is unbiased.",
+        "The squared errors are $6.25,0.25,4$. Their mean is $10.5/3=3.5$, both the sampling variance and MSE.",
+        "The constant five has a single possible estimate with probability one. Its variance is zero, bias one and MSE one, smaller in this population. A different population mean could reverse this ordering.",
+        "For a constant above four, solve $(a-4)^2=3.5$ for $a=4+\\sqrt{3.5}$. Between four and that value the constant has lower MSE. Beyond that value the pair mean has lower MSE."
+      ]
+    },
+    {
+      "title": "Which pairings remove shared variation?",
+      "targets": [
+        "covariance",
+        "sum",
+        "paired-plots",
+        "pair-spread",
+        "mean-variance"
+      ],
+      "task": "Four possible earlier and later counts are $(1,4),(1,8),(5,8),(5,12)$ with equal probability. Derive the covariance, variance of a sum, variance of a change and standard error of the mean of nine independent changes from this model. Give a different matching of the same two lists that keeps mean change fixed yet changes its variance.",
+      "checks": [
+        "The means are three and eight. Earlier deviations $-2,-2,2,2$ give variance four. Later deviations $-4,0,0,4$ give variance eight. Their paired products average $(8+0+0+8)/4=4$.",
+        "Adding twice the covariance to twelve gives twenty for the sum variance. Subtracting twice the covariance gives four for the change variance. Mean change is five from subtracting the means.",
+        "Nine independent changes give mean variance $4/9$ and hence standard error $2/3$. An arithmetic check on the original changes $3,7,3,7$ gives population variance four.",
+        "Reverse the later list for the hypothetical changes $11,7,3,-1$. Their average remains five and their population variance becomes $(36+4+4+36)/4=20$. The same single-date distributions can support different uncertainty in a change."
+      ]
+    },
+    {
+      "title": "What counts as a replicate?",
+      "targets": [
+        "replicate",
+        "uncertainty",
+        "cluster",
+        "finite"
+      ],
+      "task": "A record has six independent meadow groups of four plots each, with two identical stored copies of every reading. Plot variance is 24 and common covariance between distinct plots within a meadow is eight. Find the variance of the overall mean and compare it with two models treating either all plots or all stored rows as independent. Separately, a simple random sample without replacement of 24 from 48 plots has sample variance 24. Estimate the variance of that mean and explain why it differs.",
+      "checks": [
+        "There are six independent groups, 24 plots and 48 stored rows. A group mean has variance $[24+3(8)]/4=12$. Averaging six independent groups gives variance two and standard error $\\sqrt{2}$.",
+        "Independent plots would give $24/24=1$. The design effect relative to them is two. Treating copies as independent would give $24/48=0.5$. Copies provide no further independent information.",
+        "The separate simple random sample gives estimated variance $(24/24)(1-24/48)=0.5$. Here the 48 are distinct population plots. Sampling half that population without replacement reduces uncertainty. The identical arithmetic result from counting duplicate rows in the first case has no such justification."
+      ]
+    },
+    {
+      "title": "Two maps of a mountain meadow",
+      "targets": [
+        "weighting",
+        "totals",
+        "changes",
+        "missing",
+        "design",
+        "expectation",
+        "variance",
+        "bias",
+        "uncertainty",
+        "strata",
+        "stratum-error",
+        "paired-plots",
+        "pair-spread"
+      ],
+      "task": "A meadow map contains equally sized tiles. The western slope occupies a quarter of the area and the eastern slope the rest. Cover means the percentage of each tile under foliage. Treat each part as a separate report from this landscape.",
+      "parts": [
+        {
+          "prompt": "Two independent samples give western and eastern means of 60 and 20 percent. Their standard errors are four and two percentage points. The report gives both slopes equal weight. Find its discrepancy from the area estimate and the variance of the area estimate.",
+          "solution": "Equal weights give 40 percent. Weights of $1/4$ and $3/4$ give $15+15=30$ percent, so the report is ten points higher. Independence gives variance $(1/4)^2(4^2)+(3/4)^2(2^2)=3.25$ squared points. Using the weights only once would miss their effect on both factors of each square."
+        },
+        {
+          "prompt": "In another year, a complete western map gives 40 percent cover. Two thirds of the eastern area has known mean 30 percent. Bound the whole meadow mean. Does this information establish an increase over an earlier complete map showing 32 percent?",
+          "solution": "The known area contributes $(1/4)40+(3/4)(2/3)30=25$ points. The missing quarter of the meadow can add zero to 25 points. Both endpoints, 25 and 50 percent, are possible. They lie on opposite sides of 32, so even the direction is uncertain."
+        },
+        {
+          "prompt": "A separate strip has many complete repetitions of covers $0,0,60$. One of its first three tiles is chosen uniformly and the record then includes every third tile. Find the expected mean, its variance and the chance that the reported mean exceeds the true strip mean. Would more complete cycles remove the error?",
+          "solution": "Two starts give zero and one gives 60, so the expected mean is $60/3=20$ percent, also the strip mean. The variance is $[2(0-20)^2+(60-20)^2]/3=800$ squared points. Only the high start exceeds 20, with probability $1/3$. Additional cycles repeat the same positions and leave these probabilities unchanged."
+        },
+        {
+          "prompt": "Four independent tile pairs show earlier covers $10,20,30,40$ and later covers $14,24,32,46$ in corresponding order. Estimate mean change and its standard error. Explain what happens to each if the later list is read backwards.",
+          "solution": "The changes $4,4,2,6$ have mean four and sample variance $8/3$, giving standard error $\\sqrt{2/3}$ points. Reversing the second list gives $36,12,-6,-26$, still averaging four because both totals are fixed. The squared deviations now sum to $1024+64+100+900=2088$, giving standard error $\\sqrt{2088/12}=\\sqrt{174}$ points under that hypothetical pairing. The identifiers determine the valid pairing."
+        }
+      ]
+    }
   ]
 }
