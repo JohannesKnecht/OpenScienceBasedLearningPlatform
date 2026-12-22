@@ -70,17 +70,39 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
   const due = (deck?.cards ?? [])
     .filter((c) => cards[c.id] && cards[c.id]!.dueAt <= now)
     .sort((a, b) => cards[a.id]!.dueAt - cards[b.id]!.dueAt)
-  const courseId = nextLesson && catalog.getLessonModule(nextLesson.id)?.courseId
-  // Use exactly the cards shown in the reader, including indirect prerequisite cards.
-  const lessonCards = nextModule
-    ? deck?.cards.filter((card) => card.id.startsWith(key + ':'))
-    : courseId
-      ? courseContents(workspace, courseId).find((row) => row.lesson.id === nextLesson?.id)?.cards
+  function cardsFor(key: string | undefined) {
+    if (!key) return []
+    if (key.startsWith('unit:') || key.startsWith('module:'))
+      return deck?.cards.filter((card) => card.id.startsWith(key + ':')) ?? []
+    const lesson = catalog.getLesson(key.slice(7))
+    const courseId = lesson && catalog.getLessonModule(lesson.id)?.courseId
+    return courseId && lesson
+      ? (courseContents(workspace, courseId).find((row) => row.lesson.id === lesson.id)?.cards ??
+          [])
       : []
-  const fresh = (lessonCards ?? [])
-    .filter((card) => !cards[card.id])
-    .sort((a, b) => Number(!!b.preview) - Number(!!a.preview))
-  const newCard = fresh[0]
+  }
+  function unseen(key: string | undefined) {
+    return cardsFor(key)
+      .filter((card) => !cards[card.id])
+      .sort((a, b) => Number(!!b.preview) - Number(!!a.preview))
+  }
+  // The recorded daily lesson remains the anchor after its assessment passes,
+  // even when a reload, a goal change or the next daily slot changes the plan.
+  // Never introduce cards from the *next* lesson before it has been taught.
+  const previous = progress.progressState.dailyLesson?.key
+  const taughtKey =
+    previous &&
+    (previous.startsWith('lesson:')
+      ? progress.getLessonState(previous.slice(7)) === 'mastered'
+      : previous.startsWith('unit:')
+        ? progress.progressState.solvedUnits?.includes(previous.slice(5))
+        : previous.startsWith('module:') &&
+          progress.progressState.completedModules?.includes(previous.slice(7)))
+      ? previous
+      : undefined
+  const taughtFresh = unseen(taughtKey)
+  const plannedFresh = unseen(key)
+  const newCard = taughtFresh[0]
   const schedule = progress.progressState.unitReviews ?? {}
   const exercises = Object.entries(schedule)
     .filter(([, entry]) => entry && entry.dueAt <= now)
@@ -92,7 +114,27 @@ export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule
         ?.units?.find((u) => u.id === id)
       return unit ? [{ key, unit: unit.review ?? unit }] : []
     })
-  return { nextLesson, nextModule, reviews, exercises, key, fresh, due, newCard, daily }
+  const reviewCount = due.length + reviews.length + exercises.length
+  const resumeRecall =
+    taughtFresh.length > 0 ||
+    (!!taughtKey &&
+      (daily.completed > 0 || workspace.session.state.completed > 0) &&
+      reviewCount > 0)
+  return {
+    nextLesson,
+    nextModule,
+    reviews,
+    exercises,
+    key,
+    fresh: resumeRecall ? taughtFresh : plannedFresh,
+    due,
+    newCard,
+    daily,
+    taughtFresh,
+    plannedFresh,
+    resumeRecall,
+    reviewCount,
+  }
 }
 
 export function selectStudyStep(
@@ -101,28 +143,33 @@ export function selectStudyStep(
   now: number,
 ): StudyStep {
   const { catalog, progress } = workspace
-  const { nextLesson, nextModule, reviews, exercises, due, newCard } = studyPlan(
-    workspace,
-    cards,
-    now,
-  )
+  const plan = studyPlan(workspace, cards, now)
+  const { nextLesson, nextModule, reviews, exercises, due, newCard, resumeRecall } = plan
+  function newLesson(): StudyStep | undefined {
+    if (nextModule) return { kind: 'module', module: nextModule }
+    if (nextLesson) {
+      const warmup = catalog.curriculum.warmup
+      return {
+        kind: 'lesson',
+        lesson: nextLesson,
+        warmup: Boolean(
+          warmup &&
+          nextLesson.skillIds.includes(warmup.skillId) &&
+          !progress.progressState.lastLessonId &&
+          !progress.masteredSkillCount.value,
+        ),
+      }
+    }
+  }
+  // The first step on a new study day is teaching, not a recall prompt.
+  // Finish any interrupted recall round before opening the next lesson.
+  if (!resumeRecall) {
+    const next = newLesson()
+    if (next) return next
+  }
   if (due[0]) return { kind: 'card', card: due[0], newCard: false }
   if (reviews[0]) return { kind: 'review', skillId: reviews[0] }
   if (exercises[0]) return { kind: 'exercise', ...exercises[0] }
   if (newCard) return { kind: 'card', card: newCard, newCard: true }
-  if (nextModule) return { kind: 'module', module: nextModule }
-  if (nextLesson) {
-    const warmup = catalog.curriculum.warmup
-    return {
-      kind: 'lesson',
-      lesson: nextLesson,
-      warmup: Boolean(
-        warmup &&
-        nextLesson.skillIds.includes(warmup.skillId) &&
-        !progress.progressState.lastLessonId &&
-        !progress.masteredSkillCount.value,
-      ),
-    }
-  }
-  return { kind: 'done' }
+  return newLesson() ?? { kind: 'done' }
 }

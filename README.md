@@ -12,8 +12,8 @@
 
 | Learning principle | Why it matters | How it shapes the app |
 | --- | --- | --- |
-| **Retrieval practice** | Recognising an answer can feel like knowing it. Trying to produce it from memory reveals what you can actually recall. | Each lesson starts with short flashcards. Recall one fact before you reveal the answer. |
-| **Spaced repetition** | A gap between attempts gives you practice retrieving an idea after it has started to fade. | Due reviews come first. Each card gets its own schedule. Solving problems has a separate review schedule. |
+| **Retrieval practice** | Recognising an answer can feel like knowing it. Trying to produce it from memory reveals what you can actually recall. | After the lesson, recall one fact at a time before revealing the answer. |
+| **Spaced repetition** | A gap between attempts gives you practice retrieving an idea after it has started to fade. | Due reviews follow the new lesson. Each card gets its own schedule. Solving problems has a separate review schedule. |
 | **Cognitive load reduction** | Beginners can lose track of a new idea when too many unfamiliar steps compete for attention. | In guided examples, predict one move at a time and see why it works. Then put the example away. |
 | **Prior knowledge** | A missing earlier skill can make a new explanation hard to follow. | A shared [knowledge graph](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/graph) connects ideas across subjects. Authors check where each required term first gets explained. |
 | **Mastery learning** | Feedback is most useful when you can act on it before moving on. | Practise, correct mistakes and show you can solve different questions. Rating a definition *Easy* cannot pass the skill check. |
@@ -55,14 +55,14 @@ Both programs use the same four instructions. Changing their order changes the r
 
 **[Try the interactive guide](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/method)**. Predict what happens after a 20% price rise and a 20% discount. Then rate the same flashcard several times and see when the scheduler would bring it back. The demonstration leaves your learning record untouched.
 
-Open **Learn** and select **Start Learning Session**. First clear the reviews due across your plan. Then work toward your **Daily goal**. Start with one new lesson a day, change the pace or choose reviews only. Every new lesson includes all of its new flashcards. The daily count is shared across courses and resets at local midnight.
+Open **Learn** and select **Start Learning Session**. Start with a new lesson, then finish the due reviews and new flashcards for that lesson. The progress bar shows what is left in each phase. Start with one new lesson a day, change the pace or choose reviews only. Interrupted flashcard rounds resume before another lesson opens. The daily count is shared across courses and resets at local midnight.
 
 | When | What you do | What the platform learns |
 | --- | --- | --- |
-| **Due cards** | Recall the answer before revealing it. Rate how hard it was to remember. | The rating sets the next review date for that card. Overdue cards from every course come first, oldest first. |
-| **Problem reviews** | Attempt an earlier problem without the example. | A miss reveals the worked solution. Course problems have their own FSRS schedules. |
-| **New flashcards** | Learn each new fact used in today’s lesson. | Each card has its own interval. You can resume the same lesson after a reload or backup transfer. |
 | **Each lesson** | Learn the idea, trace a worked example, put it away and solve a different problem. | Two different correct answers in a row mark an assessed skill *Mastered*. A solved course exercise and a self-checked case are recorded separately. |
+| **Due cards** | Recall the answer before revealing it. Rate how hard it was to remember. | The rating sets the next review date for that card. After teaching, overdue cards from every course are reviewed oldest first. |
+| **Problem reviews** | Attempt an earlier problem without the example. | A miss reveals the worked solution. Course problems have their own FSRS schedules. |
+| **New flashcards** | Recall each new fact introduced in today’s lesson. | Each card has its own interval. You can resume the same lesson after a reload or backup transfer. |
 
 A card asks **“What is a computer?”** Its entire answer is **“A machine that follows steps to process information.”** The lamp experiment belongs in the lesson. The stamp machine asks you to apply the idea in a new setting. Keeping these separate makes it clear what you are rating.
 
@@ -74,7 +74,7 @@ The first skill review comes two days after mastery. Flashcards follow their own
 
 Choose **Add course** in as many fields as you like. For example, combine computer science and biology. After a successful lesson, the next course with a ready skill gets a turn. This is a form of **interleaving**. The first lesson in each course can be completely different, yet the session keeps both moving. If courses share a prerequisite, you learn it once.
 
-The daily goal is shared across all courses. Returning to Learn or changing the plan preserves the day’s selection. Removing a course preserves completed work and scheduled reviews. Browse freely at any time.
+The daily goal is shared across all courses. Returning to Learn or changing the plan preserves the day’s selection. Removing a course preserves completed work and scheduled reviews. Browse freely outside a study session. In the recall round, returning to the lesson is blocked.
 
 ## Why the learning path crosses courses
 

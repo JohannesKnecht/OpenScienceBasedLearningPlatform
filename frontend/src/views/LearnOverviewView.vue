@@ -36,6 +36,30 @@ onUnmounted(() => {
   unsubscribe?.()
 })
 const today = computed(() => studyPlan(workspace, schedule.value, clock.value))
+const selectedCourses = computed(() => {
+  const explicit = [
+    ...progress.selectedPaths.value.flatMap((path) => {
+      const course = catalog.getCourse(path.courseId)
+      return course ? [{ id: course.id, title: course.title }] : []
+    }),
+    ...progress.selectedModules.value.map((course) => ({ id: course.id, title: course.title })),
+  ]
+  return explicit.length
+    ? explicit
+    : catalog.allCourses.map((course) => ({ id: course.id, title: course.title }))
+})
+const allCoursesSelected = computed(
+  () =>
+    (!progress.targetLessonIds.value.length && !progress.selectedModules.value.length) ||
+    (catalog.allCourses.every((course) =>
+      catalog
+        .getOrderedCourseLessons(course.id)
+        .every((lesson) => progress.isTargetLesson(lesson.id)),
+    ) &&
+      (catalog.curriculum.degreeModules ?? []).every((module) =>
+        progress.selectedModules.value.some((selected) => selected.id === module.id),
+      )),
+)
 const step = shallowRef<StudyStep>()
 const currentHeading = ref<HTMLElement>()
 const warmupChecked = ref(false)
@@ -68,14 +92,20 @@ async function advance() {
     session.start(today.value.daily.remaining)
     warmupChecked.value = false
     const next = selectStudyStep(workspace, schedule.value, clock.value)
-    if (
-      (next.kind === 'card' && next.newCard) ||
-      next.kind === 'module' ||
-      next.kind === 'lesson'
-    ) {
+    if (next.kind === 'module' || next.kind === 'lesson') {
       const key = today.value.key
       if (key) progress.startDailyLesson(key, clock.value)
     }
+    const plan = today.value
+    session.plan({
+      lesson:
+        next.kind === 'done' ? 0 : plan.nextLesson || plan.nextModule ? plan.daily.remaining : 0,
+      review: plan.reviewCount,
+      newCards:
+        next.kind === 'lesson' || next.kind === 'module'
+          ? plan.plannedFresh.length
+          : plan.taughtFresh.length,
+    })
     step.value = next
     if (next.kind === 'done') session.select('Session complete')
     if (next.kind === 'exercise') session.select('Problem review')
@@ -116,7 +146,10 @@ function grade(rating: CardRating) {
   }
   schedule.value = rateFlashcard(schedule.value, active.card.id, rating, Date.now(), deck.cards)
   saveFailed.value = !deck.persistence.save(schedule.value)
-  if (!saveFailed.value) progress.recordCardRating(clock.value)
+  if (!saveFailed.value) {
+    progress.recordCardRating(clock.value)
+    session.record(active.newCard ? 'newCards' : 'review')
+  }
 
   void advance()
 }
@@ -136,12 +169,13 @@ watch(
 
 function finishReview() {
   if (advancing || step.value?.kind !== 'review') return
-
+  session.record('review')
   void advance()
 }
 
 function finishExercise() {
   if (advancing || step.value?.kind !== 'exercise') return
+  session.record('review')
   void advance()
 }
 
@@ -162,16 +196,35 @@ function reset() {
     :class="{ studying: step }"
     subtitle=""
   >
+    <section v-if="!step" class="selected-courses" aria-label="Selected courses">
+      <div class="course-selection-heading">
+        <h2>Selected courses</h2>
+        <RouterLink to="/courses">Manage →</RouterLink>
+      </div>
+      <p v-if="allCoursesSelected" class="muted">All courses selected</p>
+      <div class="course-scroll" tabindex="0" aria-label="Scroll selected courses">
+        <span v-for="course in selectedCourses" :key="course.id" class="course-pill">{{
+          course.title
+        }}</span>
+      </div>
+    </section>
     <article v-if="!step" class="hero learn-start">
       <div>
         <JourneyArt class="journey" />
         <p class="eyebrow">
           {{
-            today.nextModule ? today.nextModule.title : today.nextLesson ? 'Next lesson' : 'Review'
+            today.resumeRecall
+              ? 'Continue session'
+              : today.nextModule
+                ? today.nextModule.title
+                : today.nextLesson
+                  ? 'Next lesson'
+                  : 'Review'
           }}
         </p>
         <h2>
           {{
+            (today.resumeRecall ? 'Keep your skills fresh' : undefined) ??
             (today.nextModule &&
               (courseStatus(today.nextModule, progress.progressState).next?.title ??
                 today.nextModule.caseTitle ??
@@ -252,10 +305,10 @@ function reset() {
         >
       </section>
       <article v-else-if="step.kind === 'done'" class="panel study-card">
-        <h2>{{ session.state.completed ? 'Session complete' : 'You’re caught up' }}</h2>
-        <p v-if="session.state.completed" class="muted">
-          {{ session.state.completed }}
-          {{ session.state.completed === 1 ? 'step' : 'steps' }} completed.
+        <h2>{{ session.completedSteps ? 'Session complete' : 'You’re caught up' }}</h2>
+        <p v-if="session.completedSteps" class="muted">
+          {{ session.completedSteps }}
+          {{ session.completedSteps === 1 ? 'step' : 'steps' }} completed.
         </p>
         <p class="muted" v-if="today.daily.goal === 0">
           All due reviews are done. Choose a lesson goal on the Learn page to study new material.
@@ -310,6 +363,45 @@ function reset() {
 </template>
 
 <style scoped>
+.selected-courses {
+  width: 100%;
+  max-width: 46rem;
+  min-width: 0;
+  margin: 0 auto;
+}
+.course-selection-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.course-selection-heading h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.selected-courses p {
+  font-size: 0.82rem;
+  margin: 0.25rem 0 0;
+}
+.course-scroll {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  max-width: 100%;
+  padding: 0.5rem 0;
+  scrollbar-width: thin;
+}
+.course-pill {
+  flex: 0 0 auto;
+  max-width: 80vw;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-subtle);
+  font-size: 0.82rem;
+}
+
 .lesson-goal {
   max-width: 46rem;
   margin: 20px auto 0;

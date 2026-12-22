@@ -73,7 +73,20 @@ describe('guided session planner', () => {
     expect(studyPlan(w, {}, 0).nextLesson?.id).toBe('life-living')
   })
 
-  it('pins a lesson across new cards, reloads and course switches until local midnight', () => {
+  function passProgram(w: ReturnType<typeof workspace>) {
+    const bank = w.catalog.getAssessment('program-check')!
+    w.progress.completeAssessment(bank.id, {
+      passed: true,
+      correctCount: 2,
+      totalCount: 2,
+      itemResults: bank.items.slice(0, 2).map((item) => ({
+        itemId: item.id,
+        skillId: item.skillId,
+        correct: true,
+      })),
+    })
+  }
+  it('teaches before introducing cards and retains unreviewed new cards across midnight and course switches', () => {
     const w = workspace()
     w.deck!.cards = flashcards
     const now = new Date(2026, 1, 6, 23, 59).getTime()
@@ -85,25 +98,26 @@ describe('guided session planner', () => {
       'definition:program:Program',
       'fact-program',
     ])
+    expect(first.newCard).toBeUndefined()
+    expect(selectStudyStep(w, {}, now)).toMatchObject({ kind: 'lesson', lesson: { id: 'program' } })
     w.progress.startDailyLesson(first.key!, now)
+    passProgram(w)
+    w.progress.setLearningGoal(['bio-cell'])
     let schedule: FlashcardSchedule = {}
     for (const card of first.fresh) {
-      expect(selectStudyStep(w, schedule, now)).toMatchObject({
+      expect(selectStudyStep(w, schedule, now + 60_000)).toMatchObject({
         kind: 'card',
         card: { id: card.id },
+        newCard: true,
       })
-      schedule = rateFlashcard(schedule, card.id, 'easy', now, flashcards)
+      schedule = rateFlashcard(schedule, card.id, 'easy', now + 60_000, flashcards)
     }
-    expect(selectStudyStep(w, schedule, now)).toMatchObject({
+    expect(selectStudyStep(w, schedule, now + 60_000)).toMatchObject({
       kind: 'lesson',
-      lesson: { id: 'program' },
+      lesson: { id: 'life-living' },
     })
-    w.progress.setLearningGoal(['bio-cell'])
-    w.progress.startDailyLesson('lesson:bio-cell', now)
-    expect(selectStudyStep(w, schedule, now + 5000)).toEqual({ kind: 'done' })
-    expect(studyPlan(w, schedule, now + 60000).nextLesson?.id).toBe('life-living')
   })
-  it('keeps new cards attached to the next lesson and clears every overdue item first', () => {
+  it('teaches first, clears overdue reviews and only then introduces new cards', () => {
     const w = workspace()
     w.deck!.cards = flashcards
     const now = Date.now()
@@ -111,6 +125,12 @@ describe('guided session planner', () => {
     let schedule: FlashcardSchedule = {}
     for (const [i, c] of due.entries()) schedule[c.id] = { streak: 1, dueAt: now - 10 + i }
     w.progress.setLearningGoal(['program'])
+    expect(selectStudyStep(w, schedule, now)).toMatchObject({
+      kind: 'lesson',
+      lesson: { id: 'program' },
+    })
+    w.progress.startDailyLesson('lesson:program', now)
+    passProgram(w)
     for (const c of due) {
       expect(selectStudyStep(w, schedule, now)).toMatchObject({
         kind: 'card',

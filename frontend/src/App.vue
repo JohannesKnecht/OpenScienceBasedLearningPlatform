@@ -21,10 +21,11 @@ const showSession = computed(
     route.name !== 'method' &&
     !(route.name === 'learn' && route.query.session !== 'active'),
 )
-const recalling = computed(() =>
-  ['Daily card', 'Card review', 'Review', 'Problem review'].includes(session.state.label),
-)
-const stepNumber = computed(() => Math.min(session.state.completed + 1, session.limit))
+const phases = [
+  { id: 'lesson', title: 'Lesson' },
+  { id: 'review', title: 'Reviews' },
+  { id: 'newCards', title: 'New cards' },
+] as const
 const activePage = computed(() => (route.meta.workshop ? 'courses' : String(route.name)))
 const destinations = [
   {
@@ -130,18 +131,24 @@ const topbarTitle = computed(() => {
         <section v-if="showSession" class="session-progress" aria-label="Learning session progress">
           <div class="session-progress-meta">
             <strong>{{ session.state.label }}</strong>
-            <span v-if="recalling">Daily recall</span>
-            <span v-else-if="session.state.label !== 'Session complete'"
-              >Step {{ stepNumber }} of {{ session.limit }}</span
-            >
-            <span v-else>{{ session.state.completed }} completed</span>
+            <span>{{ session.completedSteps }} / {{ session.totalSteps }} steps</span>
           </div>
           <progress
-            v-if="!recalling"
-            :value="session.state.completed"
-            :max="session.limit"
+            :value="session.completedSteps"
+            :max="Math.max(1, session.totalSteps)"
             aria-label="Session steps completed"
           />
+          <ol class="session-phases">
+            <li
+              v-for="phase in phases"
+              :key="phase.id"
+              :aria-current="session.state.phase === phase.id ? 'step' : undefined"
+              :class="{ active: session.state.phase === phase.id }"
+            >
+              <strong>{{ phase.title }}</strong>
+              <span>{{ session.state.remaining[phase.id] }} left</span>
+            </li>
+          </ol>
         </section>
         <RouterView />
       </main>
@@ -165,6 +172,30 @@ const topbarTitle = computed(() => {
   padding: 0.1rem;
   gap: 0.5rem;
   font-size: 0.85rem;
+}
+.session-phases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  gap: 0.4rem;
+}
+.session-phases li {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  font-size: 0.72rem;
+  padding: 0.4rem;
+  border-radius: 0.45rem;
+  background: var(--color-surface-subtle);
+}
+.session-phases li.active {
+  outline: 2px solid var(--color-accent, #2b5b46);
+  color: var(--color-text);
+}
+.session-phases li span {
+  white-space: nowrap;
 }
 .session-progress progress {
   display: block;

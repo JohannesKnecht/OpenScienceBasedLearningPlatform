@@ -161,6 +161,11 @@ function jump(id: string) {
           </p>
           <ol class="plan">
             <li>
+              <strong>New lesson.</strong> Learn the idea, follow the worked example, then put the
+              example away to solve a different problem. Start with one new lesson a day or adjust
+              your goal in <RouterLink to="/learn">Learn</RouterLink>.
+            </li>
+            <li>
               <strong>Due flashcards.</strong> Retrieve each answer from memory, oldest due first.
               Scheduled reviews stay with you even when you change courses.
             </li>
@@ -170,22 +175,16 @@ function jump(id: string) {
               back sooner than one you solved without help.
             </li>
             <li>
-              <strong>Your daily goal.</strong> Start with one new lesson a day. Set a different
-              pace in <RouterLink to="/learn">Learn</RouterLink> or choose reviews only. The goal
-              counts completed lessons across all courses. If you stop, your current lesson waits
-              for you.
-            </li>
-            <li>
-              <strong>Worked example and practice.</strong> Follow the reasoning, put the example
-              away and try a different problem. Check the result and work through any mistakes.
+              <strong>New flashcards.</strong> Recall the facts taught in the completed lesson. Each
+              fact gets its own review schedule. The lesson cannot be reopened during recall.
             </li>
           </ol>
           <p>
-            Each lesson starts with all its new cards. Each fact gets its own review schedule.
-            Choose a pace that leaves time to solve problems and do tomorrow’s reviews. The daily
-            count resets at local midnight. You can read as much as you like in
-            <RouterLink to="/courses">Courses</RouterLink>, including every card and solution.
-            Previewing them leaves the schedule alone.
+            The progress bar shows the remaining steps. If you stop, your unfinished recall round or
+            lesson waits for you. The daily count resets at local midnight. You can choose reviews
+            only, or read as much as you like in
+            <RouterLink to="/courses">Courses</RouterLink> outside the session. Previewing lessons,
+            cards and solutions leaves the schedule alone.
           </p>
         </section>
 

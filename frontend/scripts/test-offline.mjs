@@ -106,6 +106,16 @@ export async function checkOffline(browser) {
     await page.locator('.chapter').first().waitFor()
     assert.deepEqual((await progress(page)).selectedModules, plan)
     await page.getByRole('link', { name: 'Learn', exact: true }).click()
+    // A recall-only learner with one previously introduced, overdue card.
+    // The test checks offline persistence without requiring an unrelated lesson.
+    await page.getByRole('combobox', { name: 'Daily goal' }).selectOption('0')
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'osblp.flashcards.schedule.v1',
+        JSON.stringify({ 'fact-program': { streak: 1, dueAt: Date.now() - 1 } }),
+      )
+    })
+    await page.reload()
     await page.getByRole('link', { name: 'Start Learning Session' }).click()
     await page.getByRole('button', { name: 'Reveal answer' }).click()
     await page.getByRole('button', { name: /^Easy/ }).click()
