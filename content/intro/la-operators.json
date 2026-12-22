@@ -1,0 +1,881 @@
+[
+  {
+    "id": "la-minors",
+    "title": "Why do the signs alternate?",
+    "shortTitle": "Determinants",
+    "objective": "Use the signed selection definition of a determinant to justify a cofactor expansion and evaluate a sparse table.",
+    "prerequisites": [
+      "la-transpose"
+    ],
+    "estimatedMinutes": 24,
+    "source": {
+      "label": "Determinant · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Determinant.html"
+    },
+    "definitions": [
+      {
+        "term": "Permutation",
+        "meaning": "A permutation rearranges a list of positions, using each position exactly once. Write $\\sigma(i)$ for the position assigned to $i$.",
+        "question": "How often must each position occur in a permutation?",
+        "answer": "Exactly once."
+      },
+      {
+        "term": "Inversion of order",
+        "meaning": "An inversion of order in a permutation is a pair of positions where the earlier entry is larger than the later entry.",
+        "question": "Which of the pairs in $(2,1,3)$ is inverted?",
+        "answer": "The pair $2,1$."
+      },
+      {
+        "term": "Sign of a permutation",
+        "meaning": "The sign of a permutation is $+1$ for an even number of inversions and $-1$ for an odd number.",
+        "question": "What sign belongs to a permutation with an odd number of inversions?",
+        "answer": "$-1$."
+      },
+      {
+        "term": "Determinant",
+        "meaning": "The determinant $\\det A$ of a square matrix is a signed sum of products. For each permutation $\\sigma$, take entry $A_{i,\\sigma(i)}$ in every row, multiply them and include the sign of $\\sigma$.",
+        "question": "How many entries from each column occur in one determinant product?",
+        "answer": "One."
+      },
+      {
+        "term": "Minor",
+        "meaning": "The minor $M_{ij}$ of entry $A_{ij}$ is the determinant left after deleting row $i$ and column $j$. For a one-entry matrix the empty minor is one.",
+        "question": "Which row and column do you delete to form $M_{ij}$?",
+        "answer": "Row $i$ and column $j$."
+      },
+      {
+        "term": "Cofactor",
+        "meaning": "The cofactor $C_{ij}$ is the signed minor $(-1)^{i+j}M_{ij}$.",
+        "question": "When does the cofactor use the negative of its minor?",
+        "answer": "When $i+j$ is odd."
+      },
+      {
+        "term": "Cofactor expansion",
+        "meaning": "Cofactor expansion computes a determinant by choosing one row or column and adding each of its entries times the corresponding cofactor.",
+        "question": "What do you multiply each entry by in a cofactor expansion?",
+        "answer": "Its cofactor."
+      }
+    ],
+    "introduction": "A square table gives many possible assignments of columns to rows. A determinant counts contributions from all assignments with signs. How can we avoid writing every one?",
+    "explanation": [
+      "For real rows $(a,b)$ and $(c,d)$ there are two assignments. Columns $(1,2)$ give $ad$ with positive sign. Columns $(2,1)$ give $bc$ with negative sign. Thus the determinant is $ad-bc$. A single-entry determinant is just its entry.",
+      "Exchanging adjacent entries of a permutation reverses the order of that pair and changes the inversion count by one. Exchanging any two entries $d$ positions apart takes $d$ adjacent swaps in one direction and $d-1$ back. The total is odd, so each exchange flips the sign.",
+      "Exchanging two rows of a matrix pairs each old selection with the same factors in a different row order, reversing one permutation sign. The same argument applies to two columns. Thus a swap negates the determinant. Transposing exchanges the roles of the rows and columns. Every inverted pair of assignments remains inverted when read backwards, so the determinant is unchanged.",
+      "Group the selections by their entry in row $i$. To bring a chosen entry $A_{ij}$ to the top left takes $i-1$ adjacent row swaps and $j-1$ adjacent column swaps. With that entry fixed, the remaining signed selections give its minor. Since the number of moves has the same parity, meaning even or odd status, as $i+j$, its contribution is $A_{ij}C_{ij}$.",
+      "Add those contributions across the chosen row. This is cofactor expansion. Transposition gives the same rule down a column. Choose a row or column with many zeros. Each zero skips an entire minor. The signs start with plus at the top left and alternate across and down."
+    ],
+    "example": {
+      "prompt": "Find the determinant of $$A=\\begin{pmatrix}0&3&0\\\\1&2&4\\\\2&0&1\\end{pmatrix}$$and check the result using the nonzero selections.",
+      "steps": [
+        "Only column two contributes. The index sum $1+2=3$ is odd, giving a minus sign.",
+        "The remaining rows are $(1,4)$ and $(2,1)$. Their determinant is $1(1)-4(2)=-7$.",
+        "The signed minor is $-(-7)=7$. Its coefficient is three, so the row contribution is $21$.",
+        "The order $(2,1,3)$ has one inversion and gives $-3$. The order $(2,3,1)$ has two and gives $24$. Their sum confirms $21$."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose the first row and locate the surviving entry",
+          "label": "Cofactor sign for the three",
+          "result": "Negative",
+          "alternative": "Positive"
+        },
+        {
+          "instruction": "Delete the first row and second column",
+          "label": "Minor",
+          "result": "$-7$",
+          "alternative": "$7$"
+        },
+        {
+          "instruction": "Include both the entry and cofactor sign",
+          "label": "Determinant",
+          "result": "$21$",
+          "alternative": "$-21$"
+        },
+        {
+          "instruction": "List the two nonzero column assignments",
+          "label": "Signed contributions",
+          "result": "$-3$ and $24$",
+          "alternative": "$3$ and $-24$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Each tuple lists $(\\sigma(1),\\sigma(2),\\sigma(3))$. Which permutation has positive sign?",
+        "choices": [
+          "$(3,1,2)$",
+          "$(1,3,2)$",
+          "$(3,2,1)$"
+        ],
+        "explanation": "In $(3,1,2)$ the three precedes both one and two, giving two inversions. The counts for $(1,3,2)$ and $(3,2,1)$ are one and three."
+      },
+      {
+        "prompt": "A square matrix has rows $(2,5)$ and $(-1,4)$. Find its determinant.",
+        "choices": [
+          "$13$",
+          "$3$",
+          "$8$"
+        ],
+        "explanation": "The main product is eight. Subtracting $5(-1)$ adds five. The sign of the entry and the permutation both matter."
+      },
+      {
+        "prompt": "Entry $(3,2)$ of a square matrix is $-4$ and its minor is $6$. What does it contribute to expansion along row three?",
+        "choices": [
+          "$24$",
+          "$-24$",
+          "$-6$"
+        ],
+        "explanation": "The index sum is odd, so the cofactor is $-6$. Multiplication by the entry gives $24$."
+      }
+    ],
+    "review": {
+      "prompt": "A technician transposes a $3\\times3$ matrix of determinant $-7$ and then exchanges the first and last columns. What is the new determinant?",
+      "choices": [
+        "$7$",
+        "$-7$",
+        "$0$"
+      ],
+      "explanation": "Transposition preserves the determinant. A single exchange of two distinct columns reverses its sign even when the columns are far apart."
+    },
+    "diagnostic": {
+      "prompt": "A nonzero determinant contribution in a three-row table uses columns one and three in its first two rows. Which column is used in row three?",
+      "choices": [
+        "Two",
+        "One",
+        "Three"
+      ],
+      "explanation": "A permutation uses each column exactly once. Only column two remains."
+    }
+  },
+  {
+    "id": "la-volume",
+    "title": "Track orientation through a sequence of maps",
+    "shortTitle": "Volume and recovery",
+    "objective": "Derive determinant multiplication, justify the inverse test and recover one unknown using a replaced column.",
+    "prerequisites": [
+      "la-minors",
+      "shape-volume"
+    ],
+    "estimatedMinutes": 25,
+    "source": {
+      "label": "Determinant Expansion by Minors · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/DeterminantExpansionbyMinors.html"
+    },
+    "definitions": [
+      {
+        "term": "Multilinear rule",
+        "meaning": "A rule of several vector inputs is multilinear when it is linear in each input separately with the others held fixed.",
+        "question": "What must you hold fixed when checking linearity in one input of a multilinear rule?",
+        "answer": "All the other inputs."
+      },
+      {
+        "term": "Alternating rule",
+        "meaning": "A multilinear rule is alternating if it gives zero whenever two inputs agree.",
+        "question": "Which repeated-input case must force an alternating rule to vanish?",
+        "answer": "Any two equal inputs."
+      },
+      {
+        "term": "Triangular matrix",
+        "meaning": "An upper triangular matrix has zeros below the main diagonal. A lower triangular matrix has zeros above it. Both are triangular matrices.",
+        "question": "Where are the required zeros in an upper triangular matrix?",
+        "answer": "Below the main diagonal."
+      },
+      {
+        "term": "Absolute value",
+        "meaning": "The absolute value $\\lvert a\\rvert$ of a real number $a$ is its distance from zero, also called its magnitude. Keep a nonnegative number unchanged and negate a negative number.",
+        "question": "What is $\\lvert a\\rvert$ when $a$ is negative?",
+        "answer": "$-a$."
+      },
+      {
+        "term": "Edge frame",
+        "meaning": "An edge frame lists edge vectors in a specified order, all starting at the same point. Use them as the columns of a matrix.",
+        "question": "What determines column order in the matrix of an edge frame?",
+        "answer": "The order of the edge vectors."
+      },
+      {
+        "term": "Orientation",
+        "meaning": "For an ordered basis in real coordinates, orientation records the sign of the determinant of its basis matrix. Positive sign agrees with the standard order.",
+        "question": "Which sign of a basis determinant agrees with the orientation of the standard basis?",
+        "answer": "Positive."
+      },
+      {
+        "term": "Signed volume",
+        "meaning": "In real three-space the signed volume of an ordered frame of three edges is its determinant. Its absolute value gives the volume of the possibly slanted box spanned by the edges. In the plane the corresponding quantity is signed area.",
+        "question": "What does the magnitude of the signed volume give?",
+        "answer": "The ordinary volume."
+      },
+      {
+        "term": "Cramer's rule",
+        "meaning": "For an invertible matrix $A$, Cramer's rule gives an entry $x_j$ of the solution of $Ax=b$. Divide the determinant with column $j$ replaced by $b$ by $\\det A$.",
+        "question": "Which column must be replaced by $b$ to recover $x_j$ using Cramer's rule?",
+        "answer": "Column $j$."
+      }
+    ],
+    "introduction": "A workshop transforms an ordered frame twice. Does composing the two transformations add their effects on volume or multiply them? A determinant argument explains both the size and the sign.",
+    "explanation": [
+      "Each term of a determinant uses each column once. Holding other columns fixed makes the result linear in that column. Repeated columns give zero because exchanging them leaves the table unchanged and negates its determinant. Here the entries are real. With other fields the cancelling pairs in the signed sum give the same conclusion.",
+      "Adding a multiple of another column leaves the determinant unchanged by multilinearity. The extra term has a repeated column. Scaling a column scales the determinant by that factor. Transposition gives the same rules for rows. For a triangular matrix the only selection that can contribute is the main diagonal. Its determinant is the product of those entries.",
+      "In the plane or real three-space, exchanging edges reverses orientation. Stretching one edge multiplies ordinary area or volume by the magnitude of the scale factor. Adding a multiple of another edge slides a side parallel to the base without changing its height. Starting from the standard unit frame, these are exactly the determinant rules for edge changes.",
+      "Reduction of a square matrix to $I$ uses only reversible moves, which preserve whether the determinant vanishes. The identity has determinant one. If reduction leaves a zero row the determinant is zero. Thus a square matrix is invertible exactly when its determinant is nonzero.",
+      "To derive the product rule, first let $A$ be invertible. Reduce $A$ to $I$ and make the same row moves on $AB$. Each move on $A$ makes that same move on the product, so the second table becomes $B$. Both determinants are multiplied by the same nonzero total factor, giving $\\det(AB)=\\det A\\det B$.",
+      "If $A$ is singular, reduction gives a zero row, and the same row of the transformed product vanishes. This proves the rule in that case too. Finally, replacing column $j$ of $A$ by $b=Ax$ contributes only $x_j\\det A$. All other terms repeat a column. Division by $\\det A$ proves Cramer's rule."
+    ],
+    "example": {
+      "prompt": "Two real controls produce outputs along $(2,1)$ and $(1,3)$. A second stage swaps the output coordinates and triples the first coordinate after the swap. Find the combined signed area factor. For a target $(4,7)$ before the second stage, recover the second control by replacing a column.",
+      "steps": [
+        "With the columns in control order the determinant is $2(3)-1(1)=5$.",
+        "Swapping negates the determinant. Tripling one output row multiplies it by three. The transformation reverses orientation.",
+        "The new determinant is $2(7)-4(1)=10$. Divide by five to recover the control value two.",
+        "Subtracting twice $(1,3)$ leaves $(2,1)$. The controls $(1,2)$ give the requested $(4,7)$. The transformed columns $(3,2)$ and $(9,1)$ also have determinant $3-18=-15$."
+      ],
+      "trace": [
+        {
+          "instruction": "Use the two output vectors as columns",
+          "label": "First signed factor",
+          "result": "$5$",
+          "alternative": "$7$"
+        },
+        {
+          "instruction": "Account for both actions of the second stage",
+          "label": "Combined factor",
+          "result": "$-15$",
+          "alternative": "$15$"
+        },
+        {
+          "instruction": "Replace the second column by the target before the swap",
+          "label": "Second control",
+          "result": "$2$",
+          "alternative": "$10$"
+        },
+        {
+          "instruction": "Recover the other setting and test both outputs",
+          "label": "First control",
+          "result": "$1$",
+          "alternative": "$3$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "An upper triangular matrix has diagonal entries $-2,3,4$. What is its determinant?",
+        "choices": [
+          "$-24$",
+          "$24$",
+          "$5$"
+        ],
+        "explanation": "Multiply the diagonal entries, retaining their signs. Every other permutation uses at least one forced zero."
+      },
+      {
+        "prompt": "A nonzero multiple of column two is added to column one. What happens to the determinant?",
+        "choices": [
+          "It remains unchanged.",
+          "It always increases.",
+          "It becomes zero."
+        ],
+        "explanation": "Expanding in column one adds a term with two identical columns. That term vanishes, leaving the old determinant."
+      },
+      {
+        "prompt": "Two real plane maps have determinants $-2$ and $-3$. What do they do together to ordinary area and orientation?",
+        "choices": [
+          "Multiply area by six and preserve orientation",
+          "Multiply area by five and reverse orientation",
+          "Multiply area by six and reverse orientation"
+        ],
+        "explanation": "The determinant of the product is $6$. Its magnitude sets the area factor and the positive sign records the two reversals cancelling."
+      }
+    ],
+    "review": {
+      "prompt": "The determinant of $A$ is $-8$. A student predicts that the determinant of its inverse is $8$. What is the correct value?",
+      "choices": [
+        "$-1/8$",
+        "$1/8$",
+        "$-8$"
+      ],
+      "explanation": "The product of $A$ and its inverse has determinant one. Dividing by $-8$ gives the reciprocal $-1/8$."
+    },
+    "diagnostic": {
+      "prompt": "Which determinant guarantees a square real matrix is singular?",
+      "choices": [
+        "$0$",
+        "$-1$",
+        "$1/2$"
+      ],
+      "explanation": "A zero determinant means reduction cannot reach the identity. Both other determinants are nonzero and allow inversion."
+    }
+  },
+  {
+    "id": "la-spectrum",
+    "title": "Which directions keep their line?",
+    "shortTitle": "Eigenvalue tests",
+    "objective": "Find eigenvalues from a determinant and recover every direction associated with each value.",
+    "prerequisites": [
+      "la-volume",
+      "school-quadratic"
+    ],
+    "estimatedMinutes": 22,
+    "source": {
+      "label": "Characteristic Polynomial · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/CharacteristicPolynomial.html"
+    },
+    "definitions": [
+      {
+        "term": "Eigenvector",
+        "meaning": "An eigenvector of a linear operator $A$ is a nonzero vector $v$ for which $Av=\\lambda v$ for some scalar $\\lambda$. The letter $\\lambda$ is read lambda.",
+        "question": "Which vector is always excluded from the eigenvectors?",
+        "answer": "The zero vector."
+      },
+      {
+        "term": "Eigenvalue",
+        "meaning": "An eigenvalue is a scalar $\\lambda$ for which some nonzero vector satisfies $Av=\\lambda v$. The value zero is permitted.",
+        "question": "What must exist for zero to be an eigenvalue?",
+        "answer": "A nonzero vector in the kernel."
+      },
+      {
+        "term": "Eigenspace",
+        "meaning": "The eigenspace for $\\lambda$ is $\\ker(A-\\lambda I)$. It contains zero and every eigenvector for that eigenvalue.",
+        "question": "Which kernel gives the eigenspace for $\\lambda$?",
+        "answer": "$\\ker(A-\\lambda I)$."
+      },
+      {
+        "term": "Spectrum",
+        "meaning": "The spectrum of a finite square matrix is the set of its eigenvalues in the chosen field. A set lists each value once.",
+        "question": "Which scalars make up the spectrum of a finite square matrix over a specified field?",
+        "answer": "All its eigenvalues in that field."
+      },
+      {
+        "term": "Polynomial root",
+        "meaning": "A root of a polynomial is a scalar at which its value is zero.",
+        "question": "What value does a polynomial take at each of its roots?",
+        "answer": "Zero."
+      },
+      {
+        "term": "Characteristic polynomial",
+        "meaning": "For a square matrix $A$, its characteristic polynomial here is $p_A(t)=\\det(tI-A)$. Its roots in the chosen field are its eigenvalues.",
+        "question": "Which determinant defines $p_A(t)$ in this course?",
+        "answer": "$\\det(tI-A)$."
+      },
+      {
+        "term": "Algebraic multiplicity",
+        "meaning": "The algebraic multiplicity of an eigenvalue $\\lambda$ counts how many copies of $t-\\lambda$ can be factored from the characteristic polynomial.",
+        "question": "What does the algebraic multiplicity of $\\lambda$ count?",
+        "answer": "Copies of the factor $t-\\lambda$ in the characteristic polynomial."
+      }
+    ],
+    "introduction": "A machine moves most arrows away from their original lines. Which arrows stay on their lines, perhaps reversing direction or collapsing to zero?",
+    "explanation": [
+      "For a square matrix $A$, the product $\\lambda I$ scales every entry of the identity by $\\lambda$. Subtract matrices of the same size entry by entry. Then $Av=\\lambda v$ means $(\\lambda I-A)v=0$. A nonzero solution exists exactly when $\\lambda I-A$ is singular.",
+      "Test the determinant at a variable $t$. A diagonal entry $a$ becomes $t-a$. An off-diagonal entry $b$ becomes $-b$. A root makes the determinant vanish. For each such value solve the homogeneous equations and keep the whole kernel as the eigenspace. Omit only zero when listing eigenvectors.",
+      "For a triangular matrix the polynomial is the product of $t$ minus each diagonal entry. Thus repeated diagonal entries give repeated roots. A repeated factor alone does not count how many independent eigenvectors exist.",
+      "The field matters. The real map $(x,y)\\mapsto(-y,x)$ gives $p(t)=t^2+1$. Every real square is nonnegative, so there is no real eigenvalue. The spectrum over the reals is therefore empty."
+    ],
+    "example": {
+      "prompt": "A real machine sends $(x,y)$ to $(2x+y,x+2y)$. Find both eigenvalues, describe their eigenspaces and predict the motion of $(2,-2)$.",
+      "steps": [
+        "The two diagonal entries are $t-2$. Both off-diagonal entries are $-1$, so subtract their product one.",
+        "The difference of squares factors as $(t-3)(t-1)$. Each root gives a singular matrix.",
+        "From $2x+y=\\lambda x$ obtain $y=(\\lambda-2)x$. The second equation holds on each resulting line, so the two lines are the full eigenspaces.",
+        "This vector lies on the first line. Directly its output is $(4-2,2-4)=(2,-2)$. The map fixes the entire line."
+      ],
+      "trace": [
+        {
+          "instruction": "Form the determinant of $tI-A$",
+          "label": "Polynomial",
+          "result": "$(t-2)^2-1$",
+          "alternative": "$(t-2)^2+1$"
+        },
+        {
+          "instruction": "Set the polynomial to zero",
+          "label": "Possible scale factors",
+          "result": "$1$ and $3$",
+          "alternative": "$-1$ and $-3$"
+        },
+        {
+          "instruction": "Solve the first output equation at each value",
+          "label": "Required second entry",
+          "result": "$y=-x$ at one, $y=x$ at three",
+          "alternative": "$y=x$ at one, $y=-x$ at three"
+        },
+        {
+          "instruction": "Check the prediction on $(2,-2)$",
+          "label": "Output",
+          "result": "$(2,-2)$",
+          "alternative": "$(6,-6)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "The diagonal entries of an upper triangular matrix are $3,3,-2$. What is the algebraic multiplicity of three?",
+        "choices": [
+          "Two",
+          "One",
+          "Three"
+        ],
+        "explanation": "The polynomial contains $(t-3)^2$ and $t+2$. The first factor contributes two copies of $t-3$."
+      },
+      {
+        "prompt": "For $A(x,y)=(0,y)$ which vector is an eigenvector with eigenvalue zero?",
+        "choices": [
+          "$(2,0)$",
+          "$(0,0)$",
+          "$(0,2)$"
+        ],
+        "explanation": "The vector $(2,0)$ is nonzero and maps to zero. The zero vector belongs to the kernel but is excluded from eigenvectors."
+      },
+      {
+        "prompt": "A real matrix sends $(1,-2)$ to $(-3,6)$. What is established?",
+        "choices": [
+          "$-3$ is an eigenvalue.",
+          "$3$ is necessarily an eigenvalue.",
+          "There can be no negative eigenvalues."
+        ],
+        "explanation": "Both output entries are $-3$ times their input entries. The nonzero input certifies that eigenvalue."
+      }
+    ],
+    "review": {
+      "prompt": "A real plane matrix has characteristic polynomial $t^2+4$. Which statement is forced over the reals?",
+      "choices": [
+        "There are no real eigenvectors.",
+        "Every nonzero vector is an eigenvector.",
+        "Zero is an eigenvalue."
+      ],
+      "explanation": "The polynomial is positive for every real $t$. No real scale factor makes the homogeneous system singular."
+    },
+    "diagnostic": {
+      "prompt": "If $Av=4v$ for a nonzero $v$, which number multiplies $v$ when $A$ acts once?",
+      "choices": [
+        "$4$",
+        "$1/4$",
+        "$0$"
+      ],
+      "explanation": "The given equality already identifies the eigenvalue. A reciprocal would instead describe undoing that action along this line."
+    }
+  },
+  {
+    "id": "la-eigenbasis",
+    "title": "Can every direction be built from eigenvectors?",
+    "shortTitle": "Diagonalization",
+    "objective": "Decide whether an eigenbasis exists and calculate repeated action by switching to that basis.",
+    "prerequisites": [
+      "la-spectrum"
+    ],
+    "estimatedMinutes": 25,
+    "source": {
+      "label": "Diagonalizable Matrix · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/DiagonalizableMatrix.html"
+    },
+    "definitions": [
+      {
+        "term": "Diagonal matrix",
+        "meaning": "A diagonal matrix is square and has zero entries outside its main diagonal.",
+        "question": "Which entries must vanish in a diagonal matrix?",
+        "answer": "Every entry off the main diagonal."
+      },
+      {
+        "term": "Eigenbasis",
+        "meaning": "An eigenbasis is a basis consisting of eigenvectors of the same operator.",
+        "question": "What property must each member of an eigenbasis have?",
+        "answer": "It must be an eigenvector of the operator."
+      },
+      {
+        "term": "Diagonalizable operator",
+        "meaning": "A linear operator is diagonalizable over its field when some basis gives a diagonal matrix. Finding such a basis is diagonalization.",
+        "question": "What kind of matrix must some basis give for a diagonalizable operator?",
+        "answer": "A diagonal matrix."
+      },
+      {
+        "term": "Geometric multiplicity",
+        "meaning": "The geometric multiplicity of an eigenvalue is the dimension of its eigenspace.",
+        "question": "What is counted by geometric multiplicity?",
+        "answer": "Independent directions in one eigenspace."
+      },
+      {
+        "term": "Matrix power",
+        "meaning": "A nonnegative integer power $A^k$ applies $A$ repeatedly $k$ times. Set $A^0=I$.",
+        "question": "Which matrix represents applying a square matrix zero times?",
+        "answer": "The identity matrix."
+      },
+      {
+        "term": "Trace",
+        "meaning": "The trace of a square matrix is the sum of its diagonal entries.",
+        "question": "What operation on the diagonal entries gives the trace?",
+        "answer": "Addition."
+      }
+    ],
+    "introduction": "A repeated update may be expensive to follow step by step. A basis of directions that only scale would turn one large problem into separate scalar powers. What certifies such a basis?",
+    "explanation": [
+      "Collect candidate eigenvectors as columns of $P$ and their eigenvalues in matching order on the diagonal of $D$. Then $AP=PD$ by columns. If $P$ is invertible, $P^{-1}AP=D$. Conversely a diagonal representation gives an eigenvector for every basis step. This proves the equivalence.",
+      "Eigenvectors for distinct values are independent. If some list with distinct values is dependent, choose a shortest dependent sublist. Every weight in its relation must be nonzero. Apply $A$ to the relation and subtract the original relation multiplied by the last eigenvalue.",
+      "The last term disappears. Each surviving weight is its old value times a nonzero difference of eigenvalues. Since a single nonzero vector cannot be dependent, some term survives. This contradicts shortest length.",
+      "Choose a basis in each eigenspace. A relation among them groups into one vector from each space. Any nonzero grouped vectors would contradict the distinct-value argument. Each group must vanish and then every weight vanishes. Thus an operator in dimension $n$ has an eigenbasis exactly when the geometric multiplicities add to $n$.",
+      "For a diagonalizable matrix, $A=PDP^{-1}$. In repeated products every internal $P^{-1}P$ cancels. This gives $A^k=PD^kP^{-1}$, with each diagonal entry raised to the same power. A repeated root allows diagonalization when its eigenspace provides enough directions.",
+      "Geometric multiplicity cannot exceed algebraic multiplicity. Start a basis with $g$ independent eigenvectors for the same $\\lambda$. In that basis the first $g$ columns of $tI-A$ are $(t-\\lambda)e_j$ for $j=1,\\ldots,g$. Factoring out one copy from each column proves the bound. Similarity preserves the polynomial, as shown next.",
+      "Similarity preserves the characteristic polynomial. The transformed expression is $P^{-1}(tI-A)P$, and the outer determinants cancel. Trace is also unchanged. In $\\operatorname{tr}(XY)$ each product $X_{ij}Y_{ji}$ is counted once, just as in $\\operatorname{tr}(YX)$. Move the leftmost factor of $P^{-1}AP$ to the end and cancel it."
+    ],
+    "example": {
+      "prompt": "The map $A(x,y)=(2x+y,3y)$ acts four times on $(2,1)$. Build an eigenbasis and compute the final result without expanding four full products.",
+      "steps": [
+        "The first becomes $(2,0)$ and the second $(3,3)$. Distinct eigenvalues give independence, so two such vectors form a plane basis.",
+        "The second entry requires one copy of $(1,1)$. The remaining vector is $(1,0)$.",
+        "The first contribution is $16(1,0)$. The second is $81(1,1)$, which contributes to both entries. The pair $(16,81)$ would give the weights only.",
+        "Under one update the difference becomes $2x+y-3y=2(x-y)$. Its initial value one doubles four times. The final output has difference $97-81=16$."
+      ],
+      "trace": [
+        {
+          "instruction": "Test the vectors $(1,0)$ and $(1,1)$",
+          "label": "Their eigenvalues in order",
+          "result": "$2,3$",
+          "alternative": "$3,2$"
+        },
+        {
+          "instruction": "Decompose $(2,1)$",
+          "label": "Basis weights",
+          "result": "$(1,1)$",
+          "alternative": "$(2,1)$"
+        },
+        {
+          "instruction": "Raise the two factors to power four and reconstruct",
+          "label": "Ordinary coordinates",
+          "result": "$(97,81)$",
+          "alternative": "$(16,81)$"
+        },
+        {
+          "instruction": "Check the difference of the two entries",
+          "label": "Final difference",
+          "result": "$16$",
+          "alternative": "$81$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A real $3\\times3$ matrix has three distinct real eigenvalues. What follows?",
+        "choices": [
+          "It has a real eigenbasis.",
+          "It must already be diagonal.",
+          "Its determinant must be nonzero."
+        ],
+        "explanation": "Three distinct eigenvalues supply three independent eigenvectors. The original matrix may use another basis and one eigenvalue can be zero."
+      },
+      {
+        "prompt": "A four-dimensional map has just two eigenvalues, with eigenspace dimensions one and two. Is it diagonalizable?",
+        "choices": [
+          "No, only three independent eigenvectors are available.",
+          "Yes, two values suffice.",
+          "Yes, by repeating a basis vector."
+        ],
+        "explanation": "The geometric multiplicities add to three. Repeating an eigenvector cannot supply an independent fourth direction."
+      },
+      {
+        "prompt": "A matrix has rows $(3,2)$ and $(1,4)$. A proposed similar matrix is diagonal with entries $2,6$. Why must the proposal fail?",
+        "choices": [
+          "The traces differ.",
+          "A diagonal matrix cannot be similar to a nondiagonal one.",
+          "Similarity forces each corresponding entry to agree."
+        ],
+        "explanation": "The traces are seven and eight. Since similarity preserves trace, that single discrepancy rules it out."
+      }
+    ],
+    "review": {
+      "prompt": "A plane operator has only eigenvalue five and its eigenspace is the entire plane. Which description follows?",
+      "choices": [
+        "It multiplies every vector by five.",
+        "It lacks an eigenbasis because the root repeats.",
+        "It has a one-dimensional kernel."
+      ],
+      "explanation": "Every nonzero vector is an eigenvector with that same scale factor. The zero vector also scales to zero. Any basis therefore works."
+    },
+    "diagnostic": {
+      "prompt": "If $Av=-2v$ with $v\\ne0$, what is $A^3v$?",
+      "choices": [
+        "$-8v$",
+        "$-6v$",
+        "$8v$"
+      ],
+      "explanation": "Successive applications multiply the current weight by $-2$. The third power is $-8$."
+    }
+  },
+  {
+    "id": "la-jordan",
+    "title": "Find the direction an eigenbasis misses",
+    "shortTitle": "Generalized vectors",
+    "objective": "Build a chain for a repeated eigenvalue, put the operator in a Jordan block and test its repeated action.",
+    "prerequisites": [
+      "la-eigenbasis"
+    ],
+    "estimatedMinutes": 24,
+    "source": {
+      "label": "Generalized Eigenvector · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/GeneralizedEigenvector.html"
+    },
+    "definitions": [
+      {
+        "term": "Mathematical induction",
+        "meaning": "Mathematical induction proves a claim for a succession of integers. Establish it for the first integer and prove that its truth at any step implies its truth at the next.",
+        "question": "After the starting case, which implication completes a proof by induction?",
+        "answer": "If the claim holds at any step, it holds at the next."
+      },
+      {
+        "term": "Shifted operator",
+        "meaning": "For a chosen scalar $\\lambda$, the shifted operator $N=A-\\lambda I$ removes the part that scales every vector by $\\lambda$.",
+        "question": "How does $N=A-\\lambda I$ act on a vector $x$?",
+        "answer": "$Nx=Ax-\\lambda x$."
+      },
+      {
+        "term": "Nilpotent operator",
+        "meaning": "An operator $N$ is nilpotent if some positive power of $N$ is the zero operator, the map sending every input to zero.",
+        "question": "What must some common positive power of a nilpotent operator do to all inputs?",
+        "answer": "Send every input to zero."
+      },
+      {
+        "term": "Generalized eigenvector",
+        "meaning": "A generalized eigenvector for $\\lambda$ is a nonzero vector killed by some positive power of $A-\\lambda I$. Killed means sent to zero.",
+        "question": "What must some positive power of $A-\\lambda I$ do to a generalized eigenvector for $\\lambda$?",
+        "answer": "Send it to zero."
+      },
+      {
+        "term": "Jordan chain",
+        "meaning": "A Jordan chain for $\\lambda$ is an ordered list of nonzero vectors starting with $Nv_1=0$ and continuing with $Nv_j=v_{j-1}$ for $j>1$. Here $N=A-\\lambda I$.",
+        "question": "Under the shifted operator, where does the third vector of a Jordan chain go?",
+        "answer": "To the second vector."
+      },
+      {
+        "term": "Jordan block",
+        "meaning": "A Jordan block has $\\lambda$ on the main diagonal, ones immediately above it and zeros elsewhere. In the chain order it describes the action of $A$ on those vectors.",
+        "question": "Where do the ones linking a Jordan chain occur in its block?",
+        "answer": "Immediately above the main diagonal."
+      }
+    ],
+    "introduction": "An update has the same scale factor twice but only one independent eigenvector. What extra information describes the motion away from that line?",
+    "explanation": [
+      "An ordinary eigenvector lies in the kernel of $N=A-\\lambda I$. Seek a second vector $v_2$ with $Nv_2=v_1$, where $v_1$ is a nonzero vector of that kernel. Then $N^2v_2=0$, so $v_2$ is a generalized eigenvector. A solution requires $v_1$ to be in the image of $N$.",
+      "A chain of length $k$ is independent. In a zero combination apply $N^{k-1}$. All terms vanish except the last weight times $v_1$, forcing that weight to be zero. Repeat on the shorter list until all weights vanish.",
+      "In the chain basis $Av_1=\\lambda v_1$ and $Av_2=v_1+\\lambda v_2$. The second column therefore has entries $(1,\\lambda)$. Longer chains give the same one-step contribution to the preceding position. This explains the block pattern.",
+      "If $N^2=0$ and $A=I+N$, the identity $A^k=I+kN$ holds for every nonnegative integer $k$. It starts at $k=0$. Multiplying $I+kN$ by $I+N$ adds one more $N$ and the remaining term $kN^2$ vanishes. This proof method is induction, establishing a starting case and the step to every next case."
+    ],
+    "example": {
+      "prompt": "A real map has $A(x,y)=(3x+2y,-2x-y)$. Use $\\lambda=1$ and choose $v_1=(2,-2)$. Find a chain of length two and predict $A^5(1,0)$.",
+      "steps": [
+        "Subtract $x$ from the first output and $y$ from the second. Both entries now depend on $x+y$.",
+        "The entries of $v_1$ add to zero so $Nv_1=0$. The input $(1,0)$ gives $v_1$, while $(1,-1)$ would give zero.",
+        "The first vector is fixed. The second gains a copy of the first on each update. Omitting that extra one would predict no motion.",
+        "Every output of $N$ has entries summing to zero, so $N^2=0$. The power formula gives $(11,-10)$. Directly $A$ preserves $x+y=1$ here, so each pass adds $(2,-2)$, confirming the prediction."
+      ],
+      "trace": [
+        {
+          "instruction": "Subtract the identity from $A$",
+          "label": "Shifted output",
+          "result": "$(2x+2y,-2x-2y)$",
+          "alternative": "$(2x+2y,-2x)$"
+        },
+        {
+          "instruction": "Test $N$ on $v_1$ and on $(1,0)$",
+          "label": "Possible second chain vector",
+          "result": "$(1,0)$",
+          "alternative": "$(1,-1)$"
+        },
+        {
+          "instruction": "Use the chain to write the matrix of $A$",
+          "label": "Its columns in chain order",
+          "result": "$(1,0)$ and $(1,1)$",
+          "alternative": "$(1,0)$ and $(0,1)$"
+        },
+        {
+          "instruction": "Add five copies of $v_1$ to $(1,0)$",
+          "label": "Final vector",
+          "result": "$(11,-10)$",
+          "alternative": "$(10,-10)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "$Nv_1=0$ and $Nv_2=v_1\\ne0$. Which statement holds about $v_2$ for $A=\\lambda I+N$?",
+        "choices": [
+          "It is generalized but fails the ordinary eigenvector equation for $\\lambda$.",
+          "It is an ordinary eigenvector for $\\lambda$.",
+          "No positive power of $N$ kills it."
+        ],
+        "explanation": "Applying $N$ once gives a nonzero vector. A second application gives zero. This is precisely the difference between the two tests."
+      },
+      {
+        "prompt": "If $N^2=0$ and $Nu=w\\ne0$, what is $(I+N)^7u$?",
+        "choices": [
+          "$u+7w$",
+          "$7u+w$",
+          "$u+w$"
+        ],
+        "explanation": "Each step adds $Nu=w$ and leaves every existing copy of $w$ unchanged, because $Nw=0$."
+      },
+      {
+        "prompt": "A nonzero $v$ lies in $\\ker N$ and outside the image of $N$. Can it be the first member of a two-vector chain for this shift?",
+        "choices": [
+          "No, $Nw=v$ has no solution.",
+          "Yes, choose $w=v$.",
+          "Yes, any vector outside the kernel works."
+        ],
+        "explanation": "A second member would have to map to $v$. Exclusion from the image rules this out even though $v$ is a valid eigenvector."
+      }
+    ],
+    "review": {
+      "prompt": "In the ordered basis $(u,v,w)$, $A$ has one upper triangular Jordan block with diagonal entries two and ones immediately above them. Which vector equals $Aw$?",
+      "choices": [
+        "$v+2w$",
+        "$u+2w$",
+        "$2w$"
+      ],
+      "explanation": "Column three has its linking one in row two. Equivalently $(A-2I)w=v$, which gives the required action."
+    },
+    "diagnostic": {
+      "prompt": "A nonzero $v$ satisfies $(A-3I)v=0$. What is $Av$?",
+      "choices": [
+        "$3v$",
+        "$v$",
+        "Zero"
+      ],
+      "explanation": "Move the term $3v$ to the opposite side. The shifted map vanishes on $v$, while the original map scales it by three."
+    }
+  },
+  {
+    "id": "la-chains",
+    "title": "Reconstruct a normal form from kernel growth",
+    "shortTitle": "Reading block sizes",
+    "objective": "Recover Jordan block lengths from successive kernel dimensions and justify a chain basis in the square-zero case.",
+    "prerequisites": [
+      "la-jordan"
+    ],
+    "estimatedMinutes": 32,
+    "source": {
+      "label": "Jordan Canonical Form · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/JordanCanonicalForm.html"
+    },
+    "definitions": [
+      {
+        "term": "Block diagonal matrix",
+        "meaning": "A block diagonal matrix has square tables along its main diagonal and zeros outside those tables. Each table acts on its own coordinates.",
+        "question": "Which entries of a block diagonal matrix must vanish?",
+        "answer": "All entries outside the diagonal blocks."
+      },
+      {
+        "term": "Jordan normal form",
+        "meaning": "A Jordan normal form represents an operator in a basis made of Jordan chains. Its matrix is block diagonal with one Jordan block per chain.",
+        "question": "Which part of a chain determines its Jordan block size?",
+        "answer": "The number of vectors in the chain."
+      },
+      {
+        "term": "Split polynomial",
+        "meaning": "A polynomial splits over a field if it is a nonzero constant times a product of linear factors with coefficients in that field. Repetitions are allowed.",
+        "question": "What factors must suffice for a nonconstant polynomial to split, apart from a constant?",
+        "answer": "Linear factors over the chosen field."
+      },
+      {
+        "term": "Generalized eigenspace",
+        "meaning": "For $\\lambda$, the generalized eigenspace contains zero and every generalized eigenvector for $\\lambda$. It consists of vectors sent to zero by some positive power of $N=A-\\lambda I$.",
+        "question": "What vectors besides zero belong to the generalized eigenspace for $\\lambda$?",
+        "answer": "Every generalized eigenvector for $\\lambda$."
+      },
+      {
+        "term": "Kernel growth",
+        "meaning": "For $N=A-\\lambda I$, write $d_j=\\dim\\ker N^j$ with $d_0=0$. Kernel growth at step $j$ is $d_j-d_{j-1}$.",
+        "question": "Why does $d_0$ equal zero?",
+        "answer": "$N^0$ is the identity, whose kernel contains only zero."
+      }
+    ],
+    "introduction": "Two updates have six coordinates and two independent eigenvectors for the same repeated value. One can retain a disturbance for more steps. How could a sequence of kernel measurements reveal the difference?",
+    "explanation": [
+      "Each kernel of $N^j$ lies inside the next one because another application preserves zero. If two successive kernels agree then all later ones agree. Indeed, if $N^{j+2}v=0$, then $Nv$ belongs to the kernel of $N^{j+1}$ and hence of $N^j$. This gives $N^{j+1}v=0$. In finite dimensions the increasing dimensions must eventually stop.",
+      "Assume a chain basis for a single eigenvalue. In a chain of length $s$, applying $N^j$ kills the first $j$ positions, or all $s$ if $j\\ge s$. The surviving vectors land on distinct earlier basis vectors. Thus no cancellation hides extra kernel directions.",
+      "Each chain contributes one to $d_j-d_{j-1}$ exactly when its length is at least $j$. Subtract the next growth number to count chains of length exactly $j$. This determines the block sizes up to order. The growth numbers cannot increase.",
+      "For $N^2=0$ one can construct the basis directly. The image lies in the kernel. Choose a basis $u_1,\\ldots,u_r$ of the image, extend it to a kernel basis and choose $w_i$ with $Nw_i=u_i$. Pair each $u_i$ with $w_i$ and keep each added kernel vector as a single chain.",
+      "In any relation, applying $N$ forces every weight on the $w_i$ to vanish because the $u_i$ are independent. Independence of the kernel basis removes the other weights. The count equals rank plus nullity, so this is a basis. This proves existence for every square-zero shift.",
+      "For a general nilpotent $N$ in finite dimension, argue by induction on dimension. In dimension zero the empty basis works. Otherwise $W=\\operatorname{im}N$ has smaller dimension. If $N$ reached every input, every power would too, whereas some power is zero. On $W$ the same map stays in $W$ and is nilpotent, so choose a chain basis there by induction.",
+      "For each last vector $z_i$ of a chain in $W$, choose $y_i$ with $Ny_i=z_i$ and append it. In $W$, applying $N$ reaches precisely the span of all the chain vectors except their last ones. Thus if a combination of the $y_i$ lies in $W$, applying $N$ makes a combination of last vectors from the other positions. Independence forces every weight on the $y_i$ to vanish.",
+      "The extended chains are therefore independent. Their images span $W$. Every vector has the same image as some combination of these chains and differs from it by a kernel vector. Extend the list with kernel vectors outside its span until it spans the whole space. Each addition is a chain of length one. This proves existence whenever the shift is nilpotent. For several eigenvalues, apply these counts within each generalized eigenspace.",
+      "When does the whole space have a chain basis? Suppose the characteristic polynomial splits. In positive dimension pick a root $\\lambda$. Write $N=A-\\lambda I$ and take $j$ large enough that the kernels have stopped growing. Set $U=\\ker N^j$ and $Z=\\operatorname{im}N^j$. A common vector $N^jx$ has $N^{2j}x=0$, so $N^jx=0$ because the kernels have stopped growing. Rank plus nullity now gives a direct sum of the whole space.",
+      "Both parts stay in themselves under $A$ because $A$ commutes with $N^j$. On $U$ the shift is nilpotent, so the construction gives chains. On $Z$ it has zero kernel because $U$ already contains the kernel. Thus $\\lambda$ cannot be an eigenvalue there.",
+      "Joining bases gives a block diagonal matrix. Its characteristic polynomial is the product for the two blocks because only selections within each block contribute to the determinant. The $U$ block contributes one factor $t-\\lambda$ per position. Removing these factors leaves a split polynomial for $Z$. Since $U$ contains an eigenvector, $Z$ has smaller dimension and we can repeat. Conversely, a Jordan matrix is triangular, so its characteristic polynomial splits."
+    ],
+    "example": {
+      "prompt": "A real operator has a chain basis with only eigenvalue four. For the shift $N=A-4I$, the dimensions $d_0,d_1,d_2,d_3,d_4$ are $0,3,5,6,6$. Which block sizes fit? Could two blocks of length three fit instead?",
+      "steps": [
+        "Three directions vanish immediately. The next steps add two, one and zero directions. Each addition counts chains still reaching that length.",
+        "There are $3-2=1$ ending after one, $2-1=1$ ending after two and $1-0=1$ ending after three.",
+        "The length-one block contributes one and the other two contribute two each. Their full sizes add to six, checking the final count as well.",
+        "Each such block contributes only its first direction at step one. Two blocks would contradict $d_1=3$ despite having the same total length."
+      ],
+      "trace": [
+        {
+          "instruction": "Take successive dimension differences",
+          "label": "Growth from steps one through four",
+          "result": "$3,2,1,0$",
+          "alternative": "$3,5,6,6$"
+        },
+        {
+          "instruction": "Count lengths exactly by subtracting successive growth numbers",
+          "label": "Numbers of blocks of lengths $1,2,3$",
+          "result": "$1,1,1$",
+          "alternative": "$3,2,1$"
+        },
+        {
+          "instruction": "Rebuild $d_2$ from the proposed lengths",
+          "label": "Predicted dimension",
+          "result": "$5$",
+          "alternative": "$6$"
+        },
+        {
+          "instruction": "Test two blocks of length three",
+          "label": "Immediate kernel dimension",
+          "result": "$2$",
+          "alternative": "$3$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A shift in dimension seven satisfies $N^2=0$ and has rank three. How many two-vector chains occur in the constructed basis?",
+        "choices": [
+          "Three",
+          "Four",
+          "Seven"
+        ],
+        "explanation": "Each image basis vector starts one two-vector chain, giving three. Nullity four leaves one extra one-vector chain."
+      },
+      {
+        "prompt": "A linear map $A$ has a basis of Jordan chains for its single eigenvalue $\\lambda$. Set $N=A-\\lambda I$. Starting at $j=1$, which sequence of increases from $\\dim\\ker N^{j-1}$ to $\\dim\\ker N^j$ is impossible?",
+        "choices": [
+          "$2,3,0$",
+          "$3,1,1,0$",
+          "$2,2,0$"
+        ],
+        "explanation": "Three chains reaching the second step would require at least three reaching the first. Growth cannot increase."
+      },
+      {
+        "prompt": "A basis consists of exactly two Jordan chains for the same eigenvalue $\\lambda$, of lengths four and two. For $N=A-\\lambda I$, what is $\\dim\\ker N^3$?",
+        "choices": [
+          "Five",
+          "Six",
+          "Three"
+        ],
+        "explanation": "The length-four chain contributes its first three positions and the length-two chain both positions. One vector still survives."
+      }
+    ],
+    "review": {
+      "prompt": "A shift $N$ in dimension eight has nullity five and $N^2=0$. How many length-one chains are needed?",
+      "choices": [
+        "Two",
+        "Three",
+        "Five"
+      ],
+      "explanation": "Rank is three by rank-nullity. The three length-two chains use three of the five kernel vectors, leaving two single chains."
+    },
+    "diagnostic": {
+      "prompt": "A chain has length three. How many of its vectors are sent to zero after two applications of the shift?",
+      "choices": [
+        "Two",
+        "One",
+        "Three"
+      ],
+      "explanation": "The first vanishes on the first step, the second on the next. The third is then at the first vector."
+    }
+  }
+]

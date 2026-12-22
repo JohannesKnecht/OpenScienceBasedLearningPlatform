@@ -1,0 +1,681 @@
+[
+  {
+    "id": "la-images",
+    "title": "What remains after forgetting the kernel?",
+    "shortTitle": "Maps and quotients",
+    "objective": "Decide whether a rule on classes is well-defined and prove that the quotient by a kernel describes the image exactly.",
+    "prerequisites": [
+      "la-quotients",
+      "la-kernel"
+    ],
+    "estimatedMinutes": 23,
+    "source": {
+      "label": "Rank-Nullity Theorem · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Rank-NullityTheorem.html"
+    },
+    "definitions": [
+      {
+        "term": "Codomain",
+        "meaning": "The codomain of a map is its declared output set. In $T:V\\to W$, the domain is $V$ and the codomain is $W$.",
+        "question": "In the notation $T:V\\to W$, which set is the codomain?",
+        "answer": "$W$."
+      },
+      {
+        "term": "Image",
+        "meaning": "The image $\\operatorname{im} T$ consists of all outputs actually attained. A single output $T(v)$ is also called the image of $v$.",
+        "question": "Which elements of a codomain belong to the image of a map?",
+        "answer": "Those reached by at least one input."
+      },
+      {
+        "term": "Kernel of a map",
+        "meaning": "For a linear map $T:V\\to W$, its kernel $\\ker T$ consists of all vectors sent to the zero vector of $W$.",
+        "question": "Which inputs belong to $\\ker T$?",
+        "answer": "Exactly those with $T(v)=0$."
+      },
+      {
+        "term": "Injective map",
+        "meaning": "A map is injective, or one-to-one, if equal outputs force equal inputs.",
+        "question": "What does $T(u)=T(v)$ imply when $T$ is injective?",
+        "answer": "$u=v$."
+      },
+      {
+        "term": "Surjective map",
+        "meaning": "A map is surjective, or onto, if it reaches every element of its declared codomain.",
+        "question": "Which set must equal the image for a map to be onto?",
+        "answer": "The codomain."
+      },
+      {
+        "term": "Isomorphism",
+        "meaning": "An isomorphism of vector spaces over the same field is an injective and surjective linear map. It preserves the vector operations and has a linear inverse.",
+        "question": "What two mapping properties turn a linear map into an isomorphism?",
+        "answer": "Injectivity and surjectivity."
+      },
+      {
+        "term": "Induced map",
+        "meaning": "A map induced on a quotient uses a rule on representatives to assign an output to each class. The rule must be well-defined.",
+        "question": "When can a rule on representatives define an induced map on classes?",
+        "answer": "When all representatives of each class give the same output."
+      }
+    ],
+    "introduction": "A test sees only the output of a linear map. Can each observable result name exactly one class of inputs, even when individual inputs cannot be recovered?",
+    "explanation": [
+      "A linear map between any two vector spaces preserves combinations. Hence its kernel and image are subspaces. Zero is mapped to zero. Combining inputs in the kernel still gives zero, and combining reached outputs gives the output of the combined inputs.",
+      "Equal outputs mean $T(v-w)=0$, and conversely. This proves injectivity exactly when $\\ker T=\\{0\\}$. Surjectivity depends on the declared output space. Restricting that space to the image makes the map onto without changing any input or its value.",
+      "For a subspace $U$, try to define $S([v])=T(v)$ on $V/U$. If $u$ belongs to $U$, then $[u]=[0]$, so we must have $T(u)=0$. This is sufficient too. Replacing $v$ by $v+u$ adds $T(u)$, which vanishes.",
+      "Choose $U=\\ker T$. The induced map from the quotient to the image is linear by the quotient operations. Each reached output comes from some class. Equal outputs force equal classes by the difference test. This gives an isomorphism, the first isomorphism theorem for vector spaces.",
+      "Its inverse is linear as well. If the outputs are $S(p),S(q)$, their weighted sum equals $S(ap+bq)$ for the corresponding weights $a,b$. The unique inverse value on that sum is $ap+bq$, as required."
+    ],
+    "example": {
+      "prompt": "Let $T$ send $(x,y,z)$ to $(x+z,2x+2z)$ in the real plane. A colleague suggests forgetting only changes in $y$. Does that make the induced map an isomorphism to the image?",
+      "steps": [
+        "Each output has the indicated form. Every $s$ occurs by using $(s,0,0)$, so the declared plane contains unreachable points.",
+        "Zero requires exactly that $x+z=0$. The middle entry is unconstrained and the first need not vanish.",
+        "Their difference is outside the proposed forgotten line. Both reach zero, so the induced rule is well-defined on that quotient yet fails injectivity.",
+        "For any original triple with $x+z=s$, subtracting $(s,0,0)$ gives $(-z,y,z)$ in the kernel. This checks that the proposed inverse returns the original class."
+      ],
+      "trace": [
+        {
+          "instruction": "Describe the image",
+          "label": "Reached outputs",
+          "result": "All $(s,2s)$",
+          "alternative": "All real pairs"
+        },
+        {
+          "instruction": "Find all invisible changes",
+          "label": "Kernel",
+          "result": "All $(t,u,-t)$",
+          "alternative": "Only $(0,u,0)$"
+        },
+        {
+          "instruction": "Compare two representatives $(1,0,-1)$ and zero",
+          "label": "After forgetting only the middle entry",
+          "result": "Distinct classes with equal output",
+          "alternative": "The same class"
+        },
+        {
+          "instruction": "Forget the entire kernel and reconstruct a class from $(s,2s)$",
+          "label": "Recovered class",
+          "result": "$[(s,0,0)]$",
+          "alternative": "$[(0,s,0)]$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "The rule $T(x)=(x,0)$ has codomain $\\mathbb R^2$. Which description is correct?",
+        "choices": [
+          "Injective but misses some outputs",
+          "Onto with a nonzero kernel",
+          "An isomorphism to the plane"
+        ],
+        "explanation": "The first entry recovers $x$. The pair $(0,1)$ has no source, so the declared plane is larger than the image."
+      },
+      {
+        "prompt": "A real map sends $(x,y)$ to $x-y$. Which line can be forgotten while keeping the result well-defined?",
+        "choices": [
+          "The span of $(1,1)$",
+          "The span of $(1,-1)$",
+          "The span of $(0,1)$"
+        ],
+        "explanation": "Equal shifts of both entries leave their difference unchanged. Each other proposed direction gives a nonzero reading and therefore changes the result."
+      },
+      {
+        "prompt": "Which observation proves a linear map fails injectivity?",
+        "choices": [
+          "A nonzero vector is sent to zero.",
+          "One vector is sent to itself.",
+          "Its declared codomain is larger than its image."
+        ],
+        "explanation": "The nonzero vector and zero then have identical outputs. A missing target would concern surjectivity instead."
+      }
+    ],
+    "review": {
+      "prompt": "Consider evaluation at $t=2$ on $P_2$. After taking the quotient by its kernel, which class is identical to the class of $t^2$?",
+      "choices": [
+        "The class of the constant four",
+        "The class of $2+t^2$",
+        "The class of zero"
+      ],
+      "explanation": "Two polynomials represent the same class exactly when their values at two agree. The three alternatives evaluate to four, six and zero."
+    },
+    "diagnostic": {
+      "prompt": "A linear map reaches precisely the line of all $(s,s)$ and declares that line as its codomain. Is it onto?",
+      "choices": [
+        "Yes, it reaches the declared codomain.",
+        "No, some points of the surrounding plane are missing.",
+        "Only if its kernel is zero."
+      ],
+      "explanation": "Being onto depends on the declared target. Every point on the stated line is reached, regardless of the kernel."
+    }
+  },
+  {
+    "id": "la-rank",
+    "title": "Count what survives a map",
+    "shortTitle": "Rank and nullity",
+    "objective": "Prove rank plus nullity equals input dimension and recover a basis of the original column space from reduction.",
+    "prerequisites": [
+      "la-images",
+      "la-unique",
+      "la-families"
+    ],
+    "estimatedMinutes": 24,
+    "source": {
+      "label": "Matrix Rank · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/MatrixRank.html"
+    },
+    "definitions": [
+      {
+        "term": "Rank",
+        "meaning": "The rank of a linear map is the dimension of its image. The rank of a matrix is the rank of the map it represents.",
+        "question": "Which space gives the rank of a linear map by its dimension?",
+        "answer": "The image."
+      },
+      {
+        "term": "Nullity",
+        "meaning": "The nullity of a linear map is the dimension of its kernel.",
+        "question": "Which space has dimension equal to the nullity?",
+        "answer": "The kernel."
+      },
+      {
+        "term": "Row rank",
+        "meaning": "The row rank of a matrix is the dimension of its row space.",
+        "question": "Which combinations are counted when computing row rank?",
+        "answer": "Independent directions spanned by the rows."
+      },
+      {
+        "term": "Column rank",
+        "meaning": "The column rank of a matrix is the dimension of its column space.",
+        "question": "Which space supplies the column rank?",
+        "answer": "The span of the matrix columns."
+      }
+    ],
+    "introduction": "A device has many input settings and fewer independent readings. How many settings could change while a reading stays fixed? Two arguments give the same count.",
+    "explanation": [
+      "Start with a basis of the kernel. Extend it to a basis of the finite-dimensional input space. The images of the added vectors span the image because the original kernel vectors contribute zero to every output.",
+      "If a combination of the added images vanishes, the same combination of added inputs lies in the kernel. It then has an expression in the kernel basis as well. Uniqueness in the extended basis forces all added weights to vanish. Their images are therefore independent.",
+      "We have counted the input basis in two groups. Thus rank plus nullity equals the input dimension. This rank-nullity theorem concerns the number of input positions. Surjectivity instead asks whether the rank equals the dimension of the declared output space.",
+      "For matrices, each nonzero row of RREF supplies a pivot. Those rows span the original row space and are independent because a pivot entry isolates each weight. Thus the row rank is the pivot count.",
+      "Row operations preserve every relation among columns. A combination equal to zero remains zero under each move and conversely by undoing it. In RREF each pivot column has its own single one. They are independent and every other column is a combination of them since the remaining rows are zero.",
+      "Transfer those relations back. The original columns at the pivot positions form a basis for the original image, proving that column and row rank agree. Row operations can change the columns themselves, so use the indices to return to the original table.",
+      "A quick check is to compare possible outputs before and after the row moves. Multiplying row two of a column $(3,1)$ by two gives $(3,2)$. Each matrix has rank one, yet the original output $(3,1)$ is missing from the new column space."
+    ],
+    "example": {
+      "prompt": "A matrix has columns $(1,2,1)$, $(2,4,2)$ and $(1,1,0)$. Its RREF has nonzero rows $(1,2,0)$ and $(0,0,1)$. Choose an image basis and find all invisible inputs.",
+      "steps": [
+        "The leading ones occur in positions one and three. Column two repeats the first with weight two.",
+        "The reduced columns give the pivot indices. The original vectors give the actual output directions, including their third entries.",
+        "Rank two leaves nullity one. The reduced rows require $x+2y=0$ and $z=0$, so choose $y=t$.",
+        "Column two cancels negative twice column one. Columns one and three are independent because their last entries first force the weight of column one to vanish. This checks both counts."
+      ],
+      "trace": [
+        {
+          "instruction": "Read the pivot indices",
+          "label": "Columns to retain",
+          "result": "One and three",
+          "alternative": "One and two"
+        },
+        {
+          "instruction": "Take the corresponding original columns",
+          "label": "Image basis",
+          "result": "$(1,2,1)$ and $(1,1,0)$",
+          "alternative": "$(1,0,0)$ and $(0,1,0)$"
+        },
+        {
+          "instruction": "Count and solve for the lost direction",
+          "label": "Kernel",
+          "result": "All $t(-2,1,0)$",
+          "alternative": "All $t(1,2,0)$"
+        },
+        {
+          "instruction": "Test directly in the original columns",
+          "label": "Effect of $(-2,1,0)$",
+          "result": "Zero",
+          "alternative": "Twice column one"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A linear map with input dimension nine has kernel dimension four and output dimension seven. What is its rank?",
+        "choices": [
+          "Five",
+          "Three",
+          "Seven"
+        ],
+        "explanation": "The kernel uses four of the nine input directions. The five remaining images span independently, leaving the map short of surjectivity."
+      },
+      {
+        "prompt": "A $3\\times5$ matrix has three pivot columns. Which conclusion holds over the reals?",
+        "choices": [
+          "It is onto $\\mathbb R^3$ with nullity two.",
+          "It is injective and onto.",
+          "It misses two output directions."
+        ],
+        "explanation": "The column rank is three, filling the codomain. The five input positions leave two independent kernel directions."
+      },
+      {
+        "prompt": "An RREF matrix has four nonzero rows. What is the dimension of the span of the original columns?",
+        "choices": [
+          "Four",
+          "The total number of rows in all cases",
+          "The number of nonpivot columns"
+        ],
+        "explanation": "Each nonzero reduced row supplies one pivot, and column relations survive reversible row operations. The original column rank is four."
+      }
+    ],
+    "review": {
+      "prompt": "A colleague substitutes reduced columns for the original image basis. The original table has a single column $(1,2)$ and its reduced column is $(1,0)$. What is preserved?",
+      "choices": [
+        "The rank alone among these alternatives",
+        "The exact column space",
+        "The entire column vector"
+      ],
+      "explanation": "Both columns span a line, so both ranks equal one. Their second entries show that the two lines are different."
+    },
+    "diagnostic": {
+      "prompt": "A linear map from $\\mathbb R^4$ sends only the zero input to zero. What is its rank?",
+      "choices": [
+        "Four",
+        "Zero",
+        "One"
+      ],
+      "explanation": "The kernel has dimension zero even though it contains one element. Subtract zero from the input dimension four."
+    }
+  },
+  {
+    "id": "la-change",
+    "title": "Keep the machine fixed and change its labels",
+    "shortTitle": "Changing coordinates",
+    "objective": "Construct a map matrix between two chosen bases and check the conversion by tracing a physical input.",
+    "prerequisites": [
+      "la-reversal",
+      "la-rank"
+    ],
+    "estimatedMinutes": 24,
+    "source": {
+      "label": "Change of Basis · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/ChangeofBasis.html"
+    },
+    "definitions": [
+      {
+        "term": "Coordinate map",
+        "meaning": "For an ordered basis $B$, the coordinate map sends a vector $v$ to its column $[v]_B$ of basis weights.",
+        "question": "What does the coordinate map for $B$ return on input $v$?",
+        "answer": "The column $[v]_B$."
+      },
+      {
+        "term": "Basis matrix",
+        "meaning": "In a coordinate space the basis matrix $P_B$ has the vectors of $B$ as its columns in standard coordinates. It converts $B$ coordinates to standard coordinates.",
+        "question": "Which way does $P_B$ convert a coordinate column?",
+        "answer": "From $B$ coordinates to standard coordinates."
+      },
+      {
+        "term": "Change of coordinates",
+        "meaning": "A change of coordinates rewrites a fixed vector using another ordered basis. The input and output labels can differ even when the vector stays fixed.",
+        "question": "What stays fixed during a change of coordinates?",
+        "answer": "The vector being described."
+      },
+      {
+        "term": "Matrix representation",
+        "meaning": "The matrix representation of a linear map in input basis $B$ and output basis $C$ sends $[v]_B$ to $[T(v)]_C$.",
+        "question": "What are the entries of column $j$ of this representation of $T$?",
+        "answer": "The $C$ coordinates of $T$ applied to basis vector $j$ of $B$."
+      },
+      {
+        "term": "Linear operator",
+        "meaning": "A linear operator here is a linear map from a vector space to itself.",
+        "question": "How are the domain and codomain of a linear operator related here?",
+        "answer": "They are the same vector space."
+      },
+      {
+        "term": "Similar matrices",
+        "meaning": "Square matrices $A,D$ are similar if $D=P^{-1}AP$ for some invertible $P$. They can describe one linear operator in different bases.",
+        "question": "Which condition on $P$ permits a similarity $D=P^{-1}AP$?",
+        "answer": "$P$ must be invertible."
+      }
+    ],
+    "introduction": "One team calls a step along a diagonal one unit of motion. A second team reports the same motion using horizontal and vertical steps. What would their different tables predict for the same object?",
+    "explanation": [
+      "The equation $v=P_B[v]_B$ writes the basis expansion in columns. The basis gives a unique expansion for every $v$, so $P_B$ is invertible. To go from $B$ coordinates to $C$ coordinates of the same vector, first multiply by $P_B$ and then by $P_C^{-1}$.",
+      "Suppose $A$ maps standard input coordinates to standard output coordinates. To accept labels from $B$ and give labels in $C$, use $$M=P_C^{-1} A P_B.$$Read this from the right. Reconstruct the input, operate on it, then read the result in $C$.",
+      "Equivalently, apply the map to each vector of $B$. Express the answers in $C$ and use those columns. This second route works even for abstract vector spaces such as polynomial spaces because each input basis step still selects a column.",
+      "For one operator with both old bases standard and both new bases $B$, the formula becomes $P_B^{-1} A P_B$. This is a similarity. Changing only the input labels would leave out the final conversion and need not give a similar matrix.",
+      "To catch a reversed conversion, try the first basis vector of $B$. Its label is $e_1$ in $B$. Multiplying $P_B e_1$ must recover the actual vector. Multiplying by $P_B^{-1}$ instead generally gives the wrong input to the machine."
+    ],
+    "example": {
+      "prompt": "The rule is $T(x,y)=(x+2y,x-y)$. Input basis $B$ consists of $(1,1)$ and $(0,1)$. Output basis $C$ consists of $(1,0)$ and $(1,1)$. Find the representing matrix and use it on the physical input $(1,3)$.",
+      "steps": [
+        "The second basis vector supplies the whole vertical entry and the same amount horizontally. The first must supply the remainder.",
+        "The physical outputs are $(3,0)$ and $(2,-1)$. The second has $C$ coordinates $(2-(-1),-1)$.",
+        "The input $(1,3)$ equals $(1,1)+2(0,1)$. Use weights one and two, giving $(3,0)+2(3,-1)$.",
+        "The $C$ description gives $9(1,0)-2(1,1)=(7,-2)$. Direct substitution into $T(1,3)$ agrees."
+      ],
+      "trace": [
+        {
+          "instruction": "Express an output $(s,t)$ in $C$",
+          "label": "Output coordinates",
+          "result": "$(s-t,t)$",
+          "alternative": "$(s,t-s)$"
+        },
+        {
+          "instruction": "Apply $T$ to both input basis vectors and convert",
+          "label": "Columns of $M$",
+          "result": "$(3,0)$ and $(3,-1)$",
+          "alternative": "$(3,0)$ and $(2,-1)$"
+        },
+        {
+          "instruction": "Rewrite the input in $B$ and apply the new columns",
+          "label": "Output in $C$",
+          "result": "$(9,-2)$",
+          "alternative": "$(12,-3)$"
+        },
+        {
+          "instruction": "Rebuild the physical output",
+          "label": "Standard coordinates",
+          "result": "$(7,-2)$",
+          "alternative": "$(9,-2)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "$B$ consists of $(2,0)$ and $(1,1)$. Which ordinary vector has $B$ coordinates $(3,-1)$?",
+        "choices": [
+          "$(5,-1)$",
+          "$(6,-1)$",
+          "$(2,-1)$"
+        ],
+        "explanation": "Multiply the first basis vector by three and subtract the second. Its horizontal contribution must also be subtracted."
+      },
+      {
+        "prompt": "A linear map obeys $y=Ax$ in standard coordinates. The columns of $P_B$ are the new input basis vectors in standard coordinates. Which matrix always gives standard outputs from $B$ coordinates?",
+        "choices": [
+          "$AP_B$",
+          "$P_B^{-1}A$",
+          "$P_B^{-1}AP_B$"
+        ],
+        "explanation": "Rebuild the standard input by $P_B$, then apply $A$. The output is already in the requested coordinates."
+      },
+      {
+        "prompt": "In $P_1$, $T(p)$ gives the constant polynomial $p(1)$. Use $(1,t-1)$ on both sides. What is the second column?",
+        "choices": [
+          "$(0,0)$",
+          "$(0,1)$",
+          "$(1,0)$"
+        ],
+        "explanation": "The second input vector vanishes at one. Its image is therefore the zero polynomial, with both basis weights zero."
+      }
+    ],
+    "review": {
+      "prompt": "The columns of $P_B,P_C$ list the vectors of bases $B,C$ in standard coordinates. Which formula always represents the identity operator from $B$ coordinates to $C$ coordinates?",
+      "choices": [
+        "$P_C^{-1}P_B$",
+        "$P_BP_C^{-1}$",
+        "Always $I$"
+      ],
+      "explanation": "There is no physical change. Convert $B$ coordinates to standard ones, then read them in $C$. If the bases differ the labels can change."
+    },
+    "diagnostic": {
+      "prompt": "The columns of $P_B$ are the vectors of basis $B$ in standard coordinates. Which matrix always converts standard coordinates to $B$ coordinates?",
+      "choices": [
+        "$P_B^{-1}$",
+        "$P_B$",
+        "$I$ for every $B$"
+      ],
+      "explanation": "Solving $P_B[v]_B=v$ for the unknown column requires the inverse."
+    }
+  },
+  {
+    "id": "la-dual",
+    "title": "Design a reading that isolates one control",
+    "shortTitle": "Dual spaces",
+    "objective": "Build dual basis readings, prove their uniqueness and characterize which readings vanish on a chosen subspace.",
+    "prerequisites": [
+      "la-images"
+    ],
+    "estimatedMinutes": 22,
+    "source": {
+      "label": "Dual Vector Space · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/DualVectorSpace.html"
+    },
+    "definitions": [
+      {
+        "term": "Linear functional",
+        "meaning": "A linear functional is a linear map from a vector space $V$ to its scalar field $F$. It gives one scalar per input.",
+        "question": "What kind of output does a linear functional return?",
+        "answer": "A scalar in the underlying field."
+      },
+      {
+        "term": "Dual space",
+        "meaning": "The dual space $V^*$ is the vector space of all linear functionals on $V$. Add and scale them pointwise.",
+        "question": "What objects are the vectors of $V^*$?",
+        "answer": "Linear functionals on $V$."
+      },
+      {
+        "term": "Dual basis",
+        "meaning": "For a finite ordered basis $(b_1,\\ldots,b_n)$, the dual basis consists of the functionals $f_i$ that return one on $b_i$ and zero on every other basis vector.",
+        "question": "What does dual basis functional $f_i$ return on $b_j$ for $j\\ne i$?",
+        "answer": "Zero."
+      },
+      {
+        "term": "Annihilator",
+        "meaning": "The annihilator of a subspace $U$ is the set of linear functionals on the containing space that vanish on every vector of $U$.",
+        "question": "Where must a functional in the annihilator of $U$ vanish?",
+        "answer": "On every vector in $U$."
+      }
+    ],
+    "introduction": "Two controls affect both displayed coordinates. A useful gauge would isolate the first control with a reading of one per unit and remain insensitive to the second. Can a linear rule do this?",
+    "explanation": [
+      "Use a finite-dimensional space $V$. A functional $f$ is fixed by its values on a basis. For $v=\\sum_i x_i b_i$, linearity gives $f(v)=\\sum_i x_i f(b_i)$. A sum without printed bounds here runs over every basis position. Conversely any assigned scalar values on a basis define one functional by this formula because coordinates are unique.",
+      "In particular $f_i(v)=x_i$ follows by inserting the defining ones and zeros. This coordinate rule is linear since adding vectors adds their coordinates and scaling scales their coordinates. The dual basis therefore exists even in spaces without an ordinary coordinate grid.",
+      "Every functional is the combination $\\sum_i f(b_i)f_i$. To check the identity evaluate at each $b_j$. For independence, evaluate a zero combination at $b_j$ to force weight $j$ to vanish. Thus $\\dim V^*=\\dim V$ when $V$ is finite-dimensional.",
+      "To describe the annihilator of $U$, extend a basis of $U$ to a basis of $V$. A functional vanishing on $U$ must have zero values on the original basis vectors. Its values on the added vectors are arbitrary. This leaves $\\dim V-\\dim U$ independent choices."
+    ],
+    "example": {
+      "prompt": "The movements from two controls are $b_1=(2,1)$ and $b_2=(1,1)$. Build the first dual reading and use it on $(7,5)$. Verify by recovering the control settings.",
+      "steps": [
+        "The first basis vector must produce one. The second must produce zero. The two coefficients specify any linear reading on real pairs by the standard steps.",
+        "Subtracting gives $a=1$, then $a+b=0$ gives $b=-1$. This difference isolates the first setting.",
+        "The reading is $7-5=2$. Any multiple of the second movement contributes equally to both coordinates and cancels.",
+        "Subtracting $(4,2)$ leaves $(3,3)$. This confirms independently that two units of the first control and three of the second reach the target."
+      ],
+      "trace": [
+        {
+          "instruction": "Write a functional as $f(x,y)=ax+by$",
+          "label": "Conditions for the first reading",
+          "result": "$2a+b=1$, $a+b=0$",
+          "alternative": "$2a+b=0$, $a+b=1$"
+        },
+        {
+          "instruction": "Subtract the conditions and recover $b$",
+          "label": "Functional",
+          "result": "$f(x,y)=x-y$",
+          "alternative": "$f(x,y)=y-x$"
+        },
+        {
+          "instruction": "Apply the reading to $(7,5)$",
+          "label": "First control",
+          "result": "$2$",
+          "alternative": "$12$"
+        },
+        {
+          "instruction": "Subtract two copies of $b_1$ from the target",
+          "label": "Remaining movement",
+          "result": "$3b_2$",
+          "alternative": "$5b_2$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which rule on real pairs is a linear functional?",
+        "choices": [
+          "$f(x,y)=3x-y$",
+          "$f(x,y)=xy$",
+          "$f(x,y)=x+1$"
+        ],
+        "explanation": "The expression $3x-y$ respects sums and scaling by distribution. Doubling both inputs quadruples $xy$, and $x+1$ moves zero."
+      },
+      {
+        "prompt": "A functional $g$ on $P_2$ has values $1,-2,3$ on $1,t,t^2$. What is $g(2+t-t^2)$?",
+        "choices": [
+          "$-3$",
+          "$3$",
+          "$7$"
+        ],
+        "explanation": "Preserve the weights of the polynomial. The reading is $2(1)+1(-2)-1(3)=-3$."
+      },
+      {
+        "prompt": "In a space of dimension five, a subspace has dimension two. How many independent dual coordinates remain in its annihilator?",
+        "choices": [
+          "Three",
+          "Two",
+          "Five"
+        ],
+        "explanation": "Extend a two-vector basis to five vectors. The first two readings must vanish and the remaining three are free."
+      }
+    ],
+    "review": {
+      "prompt": "A basis is changed from $(u,v)$ to $(u+v,v)$. The old dual readings are $f,g$ in that order. Which functional is the new second dual reading?",
+      "choices": [
+        "$g-f$",
+        "$g$",
+        "$f+g$"
+      ],
+      "explanation": "On $u+v$, the difference gives $1-1=0$. On $v$, it gives $1-0=1$. These two prescribed values determine it."
+    },
+    "diagnostic": {
+      "prompt": "The ordered basis is $(p,q,r)$. What is the value of its second dual reading on $4p-3q+2r$?",
+      "choices": [
+        "$-3$",
+        "$4$",
+        "$2$"
+      ],
+      "explanation": "The second dual reading extracts the weight of $q$ and ignores the other two."
+    }
+  },
+  {
+    "id": "la-transpose",
+    "title": "Why does a transpose reverse the order?",
+    "shortTitle": "Pulling readings back",
+    "objective": "Transport an output functional to the input space and verify the transpose rule for a product.",
+    "prerequisites": [
+      "la-dual",
+      "la-change"
+    ],
+    "estimatedMinutes": 21,
+    "source": {
+      "label": "Transpose · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Transpose.html"
+    },
+    "definitions": [
+      {
+        "term": "Transpose",
+        "meaning": "The transpose $A^{\\mathsf T}$ interchanges rows and columns. Its entry in row $j$, column $i$ is $A_{ij}$.",
+        "question": "What size is the transpose of an $m\\times n$ matrix?",
+        "answer": "$n\\times m$."
+      },
+      {
+        "term": "Dual map",
+        "meaning": "For $T:V\\to W$, the dual map takes each functional $g$ on $W$ to the functional $g\\circ T$ on $V$. This transport of a reading is called a pullback.",
+        "question": "Which functional on $V$ is obtained by pulling $g$ back along $T$?",
+        "answer": "$g\\circ T$."
+      },
+      {
+        "term": "Functional coordinates",
+        "meaning": "The functional coordinates of $g$ in a dual basis are its values on the corresponding original basis vectors, collected as a column $c$.",
+        "question": "What is position $i$ of the dual coordinate column of $g$?",
+        "answer": "The reading of $g$ on basis vector $i$."
+      }
+    ],
+    "introduction": "A device produces twenty readings from three controls. A report uses only one weighted total. Can we predict that total directly from the three controls?",
+    "explanation": [
+      "For coordinates $y$ and a functional with coefficient column $c$, the reading is $c^{\\mathsf T}y$. The transpose turns the column into a row. Its product gives one number, $\\sum_i c_i y_i$. This calculation is linear in each column. It uses no extra rule for measuring lengths.",
+      "Let $A$ be the matrix of $T$ from the input basis to the output basis. To find the pulled-back reading on input basis vector $j$, evaluate $g$ on column $j$ of $A$. This gives $\\sum_i A_{ij}c_i$. These are exactly the entries of $A^{\\mathsf T}c$.",
+      "For successive maps $B$ then $A$, pull a final reading back through $A$ first and $B$ second. Since this works for every reading, $$(AB)^{\\mathsf T}=B^{\\mathsf T}A^{\\mathsf T}.$$Transposing a second time restores the original matrix.",
+      "The columns of the transpose are the original rows. Equality of row and column rank therefore gives equal ranks for a matrix and its transpose, including rectangular ones."
+    ],
+    "example": {
+      "prompt": "A machine sends $(x,y)$ to $(x+2y,3x-y,y)$. A bill uses weights $(2,-1,4)$ on its three outputs. Find the two input weights and check the bill for $(3,2)$.",
+      "steps": [
+        "Multiply by the three bill weights. This gives $2-3+0=-1$. The negative sign of the middle weight matters.",
+        "The reading is $4+1+4=9$. Both negative entries in the middle product are needed.",
+        "The pulled-back reading is $-x+9y$, giving $-3+18=15$.",
+        "Direct substitution gives $(7,7,2)$. Billing those outputs gives $14-7+8=15$, the same result by the longer route."
+      ],
+      "trace": [
+        {
+          "instruction": "Apply the output reading to the first column $(1,3,0)$",
+          "label": "First input weight",
+          "result": "$-1$",
+          "alternative": "$5$"
+        },
+        {
+          "instruction": "Read the second column $(2,-1,1)$",
+          "label": "Second input weight",
+          "result": "$9$",
+          "alternative": "$7$"
+        },
+        {
+          "instruction": "Bill the two inputs directly",
+          "label": "Total for $(3,2)$",
+          "result": "$15$",
+          "alternative": "$25$"
+        },
+        {
+          "instruction": "Run the machine first",
+          "label": "Three outputs",
+          "result": "$(7,7,2)$",
+          "alternative": "$(5,7,2)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "If $A$ has rows $(1,2,3)$ and $(4,5,6)$, which vector is column two of its transpose?",
+        "choices": [
+          "$(4,5,6)$",
+          "$(2,5)$",
+          "$(1,2,3)$"
+        ],
+        "explanation": "Column two of the transpose is the entire second row of $A$, now read downwards."
+      },
+      {
+        "prompt": "A linear map takes a four-dimensional space to a two-dimensional one. Which way does its dual map go?",
+        "choices": [
+          "From dimension two to dimension four",
+          "From dimension four to dimension two",
+          "From dimension six to dimension one"
+        ],
+        "explanation": "A functional starts on the output space and becomes a functional on the input space. Dual spaces preserve finite dimensions."
+      },
+      {
+        "prompt": "For compatible matrices $A,B,C$, which product equals $(ABC)^{\\mathsf T}$?",
+        "choices": [
+          "$C^{\\mathsf T}B^{\\mathsf T}A^{\\mathsf T}$",
+          "$A^{\\mathsf T}B^{\\mathsf T}C^{\\mathsf T}$",
+          "$B^{\\mathsf T}C^{\\mathsf T}A^{\\mathsf T}$"
+        ],
+        "explanation": "Transport an output reading through $A$ first, then $B$, then $C$. In matrix notation the earliest action is on the right."
+      }
+    ],
+    "review": {
+      "prompt": "An output reading $g$ vanishes on the image of $T$. What is the pullback $g\\circ T$?",
+      "choices": [
+        "The zero functional",
+        "An injective functional whenever $T$ is injective",
+        "The original $g$ in all spaces"
+      ],
+      "explanation": "Every input is sent to a point where $g$ gives zero. Even a nonzero $g$ can disappear on a smaller image."
+    },
+    "diagnostic": {
+      "prompt": "A matrix has two rows and seven columns. How many rows does its transpose have?",
+      "choices": [
+        "Seven",
+        "Two",
+        "Fourteen"
+      ],
+      "explanation": "Its seven columns become seven rows."
+    }
+  }
+]

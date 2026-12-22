@@ -1,0 +1,974 @@
+[
+  {
+    "id": "la-forms",
+    "title": "Reconstruct a rule with two vector inputs",
+    "shortTitle": "Bilinear pairings",
+    "objective": "Build the matrix of a bilinear form, change both inputs to new coordinates and identify which data its quadratic form loses.",
+    "prerequisites": [
+      "la-transpose"
+    ],
+    "estimatedMinutes": 23,
+    "source": {
+      "label": "Bilinear Form · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/BilinearForm.html"
+    },
+    "definitions": [
+      {
+        "term": "Bilinear map",
+        "meaning": "A map of two vector inputs is bilinear if it is linear in either input while the other is held fixed.",
+        "question": "How do you test linearity of the first input in a bilinear map?",
+        "answer": "Hold the second input fixed and test all linear combinations in the first."
+      },
+      {
+        "term": "Bilinear form",
+        "meaning": "A pairing takes two vectors to a scalar. A bilinear form $B(x,y)$ on $V$ is such a pairing that is linear in each input separately.",
+        "question": "What kind of output does a bilinear form give?",
+        "answer": "A scalar."
+      },
+      {
+        "term": "Symmetric form",
+        "meaning": "A form is symmetric when $B(x,y)=B(y,x)$ for every pair of inputs.",
+        "question": "Which swap leaves a symmetric form unchanged?",
+        "answer": "Exchanging its two inputs."
+      },
+      {
+        "term": "Symmetric matrix",
+        "meaning": "A real square matrix $H$ is symmetric if $H^{\\mathsf T}=H$.",
+        "question": "What is the transpose of a symmetric matrix $H$?",
+        "answer": "$H$."
+      },
+      {
+        "term": "Quadratic form",
+        "meaning": "A quadratic form here is the real rule $q(x)=B(x,x)$ obtained by feeding one vector into both places of a bilinear form.",
+        "question": "How is $q(x)$ obtained from its bilinear form $B$?",
+        "answer": "Use $q(x)=B(x,x)$."
+      },
+      {
+        "term": "Mixed term",
+        "meaning": "In a quadratic form, a mixed term uses a product of two different coordinates, such as $6xy$.",
+        "question": "Which coordinate products give mixed terms in a quadratic form?",
+        "answer": "Products of two different coordinates."
+      },
+      {
+        "term": "Congruence of matrices",
+        "meaning": "A congruence transforms a form matrix $H$ to $P^{\\mathsf T}HP$ for invertible $P$. It describes changing the basis in both input positions.",
+        "question": "What factor appears on the left when changing a form matrix using basis matrix $P$?",
+        "answer": "The transpose $P^{\\mathsf T}$."
+      }
+    ],
+    "introduction": "A device assigns a score to two input signals together. If you know all scores on pairs of basis signals, what can you predict? Would measuring each signal only against itself suffice?",
+    "explanation": [
+      "Use real scalars and finite bases. Set $H_{ij}=B(e_i,e_j)$. Expand both inputs in basis vectors. Applying linearity twice gives $B(x,y)=\\sum_i\\sum_j x_i H_{ij}y_j$. This is the matrix product $x^{\\mathsf T}Hy$. A matrix of these pair scores therefore determines the whole form.",
+      "Replacing $x,y$ by $Pu,Pv$ gives $u^{\\mathsf T}P^{\\mathsf T}HPv$. Both slots receive vectors and the output is a scalar. This explains the transpose in a congruence. A linear operator instead outputs another vector, requiring inverse coordinate conversion.",
+      "Swapping arguments exchanges the two indices, so symmetry is equivalent to a symmetric matrix. On the diagonal $q(x)=x^{\\mathsf T}Hx$, a term involving $x_i x_j$ with distinct indices receives the sum $H_{ij}+H_{ji}$. Changing those entries by opposite amounts is invisible.",
+      "For a symmetric form, expanding $q(x+y)$ gives $q(x)+2B(x,y)+q(y)$. Subtract the two single-input values and divide by two to recover $B(x,y)$. The argument uses real scalars and would fail in a field where two is zero."
+    ],
+    "example": {
+      "prompt": "A symmetric pairing has $q(e_1)=3$, $q(e_2)=2$ and $q(e_1+e_2)=9$. Recover its real matrix and predict $B((1,2),(2,-1))$.",
+      "steps": [
+        "A standard step in both positions selects the matching diagonal entry. The combined reading also includes cross terms.",
+        "The leftover four equals twice the pairing because symmetry makes the two cross terms equal. The rows of $H$ are $(3,2)$ and $(2,2)$.",
+        "The output on $(2,-1)$ is $(4,2)$. Weighting by $(1,2)$ gives $4+4=8$.",
+        "The output on $(1,2)$ is $(7,6)$. Reading with $(2,-1)$ gives $14-6=8$, as symmetry requires."
+      ],
+      "trace": [
+        {
+          "instruction": "Read the diagonal",
+          "label": "Diagonal entries",
+          "result": "$3,2$",
+          "alternative": "$3,9$"
+        },
+        {
+          "instruction": "Remove the two diagonal contributions from nine",
+          "label": "Value of $B(e_1,e_2)$",
+          "result": "$2$",
+          "alternative": "$4$"
+        },
+        {
+          "instruction": "Apply $H$ to the second vector then pair with the first",
+          "label": "Predicted score",
+          "result": "$8$",
+          "alternative": "$4$"
+        },
+        {
+          "instruction": "Reverse the vectors and recalculate",
+          "label": "Reversed score",
+          "result": "$8$",
+          "alternative": "$20$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which rule on real pairs is bilinear in $u,v$?",
+        "choices": [
+          "$u_1v_2-u_2v_1$",
+          "$u_1+v_2$",
+          "$u_1^2v_1$"
+        ],
+        "explanation": "Each product in $u_1v_2-u_2v_1$ uses one entry from each input. A lone term may survive when the other input vanishes. A square fails scaling in its slot."
+      },
+      {
+        "prompt": "A symmetric matrix represents $q(x,y)=3x^2-8xy+y^2$. What is its entry in position $(1,2)$?",
+        "choices": [
+          "$-4$",
+          "$-8$",
+          "$4$"
+        ],
+        "explanation": "The two equal off-diagonal entries add to the coefficient $-8$. Divide by two."
+      },
+      {
+        "prompt": "A pairing has the standard identity matrix. New basis vectors are $(2,0)$ and $(0,1)$. What is its new first diagonal entry?",
+        "choices": [
+          "Four",
+          "Two",
+          "One"
+        ],
+        "explanation": "The new first vector enters both slots. The score is $2(2)+0(0)=4$. Treating the identity as an operator would leave it unchanged."
+      }
+    ],
+    "review": {
+      "prompt": "A real pairing $B$ gives $B(x,x)=0$ for every $x$ in the plane. Which additional condition guarantees $B$ vanishes on all pairs of inputs?",
+      "choices": [
+        "It is bilinear and symmetric.",
+        "It is bilinear, with no symmetry requirement.",
+        "One basis vector has zero self-pairing."
+      ],
+      "explanation": "For symmetric $B$, the expansion of $q(x+y)$ recovers twice the pairing. The rule $u_1v_2-u_2v_1$ shows that bilinearity alone cannot guarantee this."
+    },
+    "diagnostic": {
+      "prompt": "In $B(x,y)=x^{\\mathsf T}Hy$, which entry equals $B(e_2,e_1)$?",
+      "choices": [
+        "$H_{21}$",
+        "$H_{12}$",
+        "$H_{22}$"
+      ],
+      "explanation": "The first input selects row two and the second selects column one."
+    }
+  },
+  {
+    "id": "la-complex",
+    "title": "Why measurement needs conjugation",
+    "shortTitle": "Complex lengths",
+    "objective": "Compute a complex inner product, test its laws and explain why ordinary squares can mismeasure a nonzero vector.",
+    "prerequisites": [
+      "la-forms",
+      "eng-complex",
+      "eng-dot"
+    ],
+    "estimatedMinutes": 23,
+    "source": {
+      "label": "Hermitian Inner Product · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/HermitianInnerProduct.html"
+    },
+    "definitions": [
+      {
+        "term": "Complex coordinate space",
+        "meaning": "The complex coordinate space $\\mathbb C^n$ consists of $n$ complex entries with complex scalars. Write $i^2=-1$ and denote the conjugate of $z=a+ib$ by $\\overline z=a-ib$.",
+        "question": "What is the conjugate of $a+ib$ for real $a,b$?",
+        "answer": "$a-ib$."
+      },
+      {
+        "term": "Conjugate transpose",
+        "meaning": "The conjugate transpose $A^*$ is formed by transposing the matrix $A$ and conjugating every entry. For a column it gives a row.",
+        "question": "How do you form $A^*$ from $A^{\\mathsf T}$?",
+        "answer": "Conjugate every entry."
+      },
+      {
+        "term": "Conjugate linearity",
+        "meaning": "A conjugate-linear rule preserves sums and conjugates scalar weights. Thus $f(au)=\\overline a f(u)$.",
+        "question": "What factor leaves a conjugate-linear slot when the input is multiplied by $a$?",
+        "answer": "$\\overline a$."
+      },
+      {
+        "term": "Hermitian symmetry",
+        "meaning": "An inner pairing has Hermitian symmetry when exchanging inputs conjugates the value, so $\\langle v,u\\rangle=\\overline{\\langle u,v\\rangle}$.",
+        "question": "How does swapping the inputs affect a pairing with Hermitian symmetry?",
+        "answer": "It conjugates the value."
+      },
+      {
+        "term": "Positive definite pairing",
+        "meaning": "A pairing is positive definite when the value on two copies of any nonzero vector is real and strictly positive.",
+        "question": "What sign must the self-pairing of a nonzero vector have for positive definiteness?",
+        "answer": "Strictly positive."
+      },
+      {
+        "term": "Inner product",
+        "meaning": "A complex inner product here is a positive definite pairing with Hermitian symmetry, conjugate-linear in its first input and linear in its second. Real inner products are symmetric positive definite bilinear forms.",
+        "question": "Which input of a complex inner product carries the conjugation in our convention?",
+        "answer": "The first input."
+      },
+      {
+        "term": "Norm",
+        "meaning": "The norm induced by an inner product is the nonnegative length $\\lVert u\\rVert=\\sqrt{\\langle u,u\\rangle}$.",
+        "question": "What is the square of the norm induced by an inner product?",
+        "answer": "$\\langle u,u\\rangle$."
+      }
+    ],
+    "introduction": "A signal has two complex entries, $2$ and $2i$. Squaring and adding gives $4+4i^2=0$. A useful length must detect that the signal is present.",
+    "explanation": [
+      "For $z=a+ib$ the product $\\overline z z=a^2+b^2$ is the squared magnitude. Denote it by $\\lvert z\\rvert^2$. It vanishes exactly when both real components vanish. Complex conjugation preserves sums and products, as follows by expanding them and replacing $i$ by $-i$.",
+      "Use the standard product $\\langle u,v\\rangle=u^*v$. In coordinates, conjugate every entry of $u$, multiply each by the matching entry of $v$ and add. Pairing $u$ with itself gives the sum of squared magnitudes. This is positive for every nonzero vector and zero for the zero vector.",
+      "Exchanging the inputs conjugates each term, so the whole sum has Hermitian symmetry. A scalar on the first input emerges conjugated. A scalar on the second emerges unchanged. Some conventions reverse these roles. Use the first-input convention throughout this course.",
+      "Functional coordinates still use an ordinary transpose when a linear functional is specified by its values on the basis. Here the star in $u^*$ means conjugate transpose of a vector or matrix. The earlier $V^*$ names a dual space. Check what object carries the symbol."
+    ],
+    "example": {
+      "prompt": "Let $u=(1+i,2)$ and $v=(i,1-i)$. Compute $\\langle u,v\\rangle$ and check the answer by reversing the two inputs.",
+      "steps": [
+        "The conjugated entry is $1-i$. Its product with $i$ is $i-i^2=1+i$.",
+        "The second entry of $u$ is real. Its contribution is $2-2i$, giving $1+i+2-2i=3-i$.",
+        "The contributions are $(-i)(1+i)=1-i$ and $2(1+i)=2+2i$. They add to $3+i$, the conjugate of the original result."
+      ],
+      "trace": [
+        {
+          "instruction": "Conjugate the first vector and multiply its first entry by $i$",
+          "label": "First contribution",
+          "result": "$1+i$",
+          "alternative": "$-1+i$"
+        },
+        {
+          "instruction": "Add the second contribution",
+          "label": "Full product",
+          "result": "$3-i$",
+          "alternative": "$3+i$"
+        },
+        {
+          "instruction": "Compute directly with $v$ in the first slot",
+          "label": "Reversed value",
+          "result": "$3+i$",
+          "alternative": "$3-i$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In the standard complex inner product, what is the squared norm of $(1,i)$?",
+        "choices": [
+          "$2$",
+          "$0$",
+          "$\\sqrt{2}$"
+        ],
+        "explanation": "The two squared magnitudes are both one. Taking ordinary squares would cancel them. The square root is needed only for the norm itself."
+      },
+      {
+        "prompt": "A complex inner product is linear in its second input. Suppose $\\langle u,v\\rangle=2+i$. What is $\\langle iu,v\\rangle$?",
+        "choices": [
+          "$1-2i$",
+          "$-1+2i$",
+          "$2-i$"
+        ],
+        "explanation": "The first slot contributes the conjugate factor $-i$. Multiplying $-i(2+i)$ gives $1-2i$."
+      },
+      {
+        "prompt": "A proposed real pairing is $B(u,v)=u_1v_1-u_2v_2$. Which input disproves positive definiteness?",
+        "choices": [
+          "$(0,1)$ paired with itself",
+          "$(1,0)$ paired with itself",
+          "$(0,0)$ paired with itself"
+        ],
+        "explanation": "The self-pairing of $(0,1)$ is $-1$. The zero vector may give zero, so it cannot witness failure of strict positivity on nonzero vectors."
+      }
+    ],
+    "review": {
+      "prompt": "A complex matrix $A$ has entry $A_{12}=3-2i$. What is entry $(2,1)$ of its conjugate transpose $A^*$?",
+      "choices": [
+        "$3+2i$",
+        "$3-2i$",
+        "$-3+2i$"
+      ],
+      "explanation": "Transposition exchanges the two indices, then conjugation reverses the sign of the imaginary part only."
+    },
+    "diagnostic": {
+      "prompt": "For $z=2+3i$, what is $\\overline z z$?",
+      "choices": [
+        "$13$",
+        "$-5$",
+        "$5$"
+      ],
+      "explanation": "The product is $2^2+3^2=13$. It is a nonnegative real number."
+    }
+  },
+  {
+    "id": "la-unitary",
+    "title": "Choose axes that preserve length",
+    "shortTitle": "Unitary coordinates",
+    "objective": "Remove a complex component, construct an orthonormal basis and verify a unitary change of coordinates.",
+    "prerequisites": [
+      "la-complex",
+      "la-volume"
+    ],
+    "estimatedMinutes": 24,
+    "source": {
+      "label": "Unitary Matrix · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/UnitaryMatrix.html"
+    },
+    "definitions": [
+      {
+        "term": "Orthogonal vectors",
+        "meaning": "Write $u\\perp v$ when vectors $u$ and $v$ are orthogonal, meaning their inner product is zero. This extends perpendicularity to complex coordinates.",
+        "question": "In complex coordinates, when are $u$ and $v$ orthogonal?",
+        "answer": "When their inner product equals zero."
+      },
+      {
+        "term": "Orthonormal list",
+        "meaning": "A list is orthonormal if each member has norm one and distinct members are orthogonal.",
+        "question": "What length condition distinguishes an orthonormal list from an arbitrary orthogonal list?",
+        "answer": "Every vector must have norm one."
+      },
+      {
+        "term": "Normalization",
+        "meaning": "Normalization divides a nonzero vector by its norm to give a unit vector in the same direction.",
+        "question": "What divisor turns a nonzero vector into a unit vector along its direction?",
+        "answer": "Its norm."
+      },
+      {
+        "term": "Orthogonal projection",
+        "meaning": "The orthogonal projection of $x$ onto a line is its component along that line whose removal leaves an orthogonal remainder.",
+        "question": "How must the remainder after orthogonal projection relate to the line?",
+        "answer": "It must be orthogonal to the line."
+      },
+      {
+        "term": "Gram–Schmidt procedure",
+        "meaning": "The Gram–Schmidt procedure converts an independent list into an orthonormal list. For each new vector subtract its projections onto the preceding orthonormal vectors, then normalize the remainder.",
+        "question": "In Gram–Schmidt, which components do you remove from the new vector before normalizing?",
+        "answer": "Its projections onto all preceding orthonormal directions."
+      },
+      {
+        "term": "Unitary matrix",
+        "meaning": "A square complex matrix $U$ is unitary when $U^*U=I$. Its inverse is its conjugate transpose.",
+        "question": "What is the inverse of a unitary matrix $U$?",
+        "answer": "$U^*$."
+      },
+      {
+        "term": "Orthogonal matrix",
+        "meaning": "A real square matrix $Q$ is orthogonal when $Q^{\\mathsf T}Q=I$. This is the real version of the unitary condition.",
+        "question": "What inverse formula holds for a real orthogonal matrix $Q$?",
+        "answer": "$Q^{-1}=Q^{\\mathsf T}$."
+      }
+    ],
+    "introduction": "Two complex signals can share a direction. A change of coordinates should expose the shared component while preserving the original signal lengths.",
+    "explanation": [
+      "For nonzero $u$, remove $cu$ from $x$ and require $\\langle u,x-cu\\rangle=0$. Since the second input is linear, this determines $$c=\\frac{\\langle u,x\\rangle}{\\langle u,u\\rangle}.$$The projection is $cu$. The denominator is positive and becomes one for a unit vector.",
+      "Start with an independent list. Normalize its first vector. From each new vector subtract its projections onto every earlier normalized direction. Since those directions are orthogonal, each subtraction clears one component without restoring any cleared component. The remainder is nonzero because the original list was independent. Normalize it and continue. This is the Gram–Schmidt procedure.",
+      "In $U^*U$, entry $(i,j)$ is the inner product of columns $i$ and $j$. Thus the identity condition means those columns are orthonormal. For square $U$ the condition gives a left inverse, hence injectivity and full rank. The inverse works in both directions.",
+      "Applying $U$ preserves inner products because $(Ux)^*(Uy)=x^*U^*Uy=x^*y$. In particular the norm stays fixed. The determinant also has magnitude one. Conjugation of every matrix entry conjugates its determinant by the signed product formula. Thus $\\det(U^*)$ is the conjugate of $\\det U$ and their product is one."
+    ],
+    "example": {
+      "prompt": "For $u=(1,i)$ and $x=(1,0)$ in the standard complex plane, find the part of $x$ along $u$, remove it and normalize both directions.",
+      "steps": [
+        "The numerator $u^*x$ is one, while $u^*u=2$. Omitting the denominator would treat $u$ as a unit vector.",
+        "Subtract $(1/2,i/2)$ from $(1,0)$. The remainder has zero inner product with $u$ because $1/2+(-i)(-i/2)=0$.",
+        "Both unscaled pairs $(1,\\pm i)$ have squared norm two. The common factor of one half in the remainder disappears upon normalization.",
+        "The sum with these weights gives $(1,0)$ because the imaginary entries cancel. The squared magnitudes of the two weights add to one, equal to the original squared norm."
+      ],
+      "trace": [
+        {
+          "instruction": "Compute the projection coefficient",
+          "label": "Weight on $u$",
+          "result": "$1/2$",
+          "alternative": "$1$"
+        },
+        {
+          "instruction": "Subtract the projection",
+          "label": "Remainder",
+          "result": "$(1/2,-i/2)$",
+          "alternative": "$(1/2,i/2)$"
+        },
+        {
+          "instruction": "Normalize the two directions",
+          "label": "New unit columns",
+          "result": "$(1,i)/\\sqrt2$ and $(1,-i)/\\sqrt2$",
+          "alternative": "$(1,i)/2$ and $(1,-i)/2$"
+        },
+        {
+          "instruction": "Express the original $x$ in these unit columns",
+          "label": "Two coefficients",
+          "result": "Both $1/\\sqrt2$",
+          "alternative": "Both $1/2$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For standard complex coordinates, which vector is orthogonal to $(1,i)$?",
+        "choices": [
+          "$(i,1)$",
+          "$(1,i)$",
+          "$(0,1)$"
+        ],
+        "explanation": "The conjugated row is $(1,-i)$. Its product with $(i,1)$ is $i-i=0$. The other two give $2$ and $-i$."
+      },
+      {
+        "prompt": "A real matrix has columns $(3,0)$ and $(0,1)$. Why is it not an orthogonal matrix?",
+        "choices": [
+          "Its first column has length three.",
+          "Its two columns are perpendicular.",
+          "It has a nonzero determinant."
+        ],
+        "explanation": "Perpendicular columns still need unit length. The first diagonal entry of $Q^{\\mathsf T}Q$ would be nine."
+      },
+      {
+        "prompt": "A square matrix with orthonormal columns acts on a vector of norm five. What is the new squared norm?",
+        "choices": [
+          "$25$",
+          "$5$",
+          "$1$"
+        ],
+        "explanation": "The matrix preserves the norm of the input. It does not normalize every vector. The unchanged norm five has square twenty-five."
+      }
+    ],
+    "review": {
+      "prompt": "Removing all components along earlier orthonormal directions leaves zero in a proposed Gram–Schmidt step. What does this show?",
+      "choices": [
+        "The proposed vector was already in their span.",
+        "The earlier directions cannot be orthogonal.",
+        "The zero remainder should be normalized."
+      ],
+      "explanation": "Zero remainder means the removed projections add back to the full input. Dividing by the norm of zero would be undefined."
+    },
+    "diagnostic": {
+      "prompt": "Which scalar normalizes $(3,4)$ without reversing its direction?",
+      "choices": [
+        "$1/5$",
+        "$1/25$",
+        "$5$"
+      ],
+      "explanation": "Its length is $\\sqrt{9+16}=5$. Multiplying by the reciprocal gives unit length."
+    }
+  },
+  {
+    "id": "la-adjoints",
+    "title": "Move a map across an inner product",
+    "shortTitle": "Adjoints",
+    "objective": "Recover the adjoint from its defining identity, including when a weighted inner product changes the answer.",
+    "prerequisites": [
+      "la-unitary",
+      "la-spectrum"
+    ],
+    "estimatedMinutes": 24,
+    "source": {
+      "label": "Self-Adjoint Matrix · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Self-AdjointMatrix.html"
+    },
+    "definitions": [
+      {
+        "term": "Adjoint",
+        "meaning": "The adjoint $A^\\dagger$ moves a linear map to the other input of an inner product. It satisfies $\\langle Ax,y\\rangle=\\langle x,A^\\dagger y\\rangle$ for all allowed $x,y$.",
+        "question": "Which vector must occupy the second slot after $A$ moves off the first slot in $\\langle Ax,y\\rangle$?",
+        "answer": "$A^\\dagger y$."
+      },
+      {
+        "term": "Self-adjoint operator",
+        "meaning": "An operator is self-adjoint if it equals its adjoint for the chosen inner product.",
+        "question": "For a self-adjoint $A$, how can you rewrite $\\langle Ax,y\\rangle$ with $A$ in the second input?",
+        "answer": "$\\langle x,Ay\\rangle$."
+      },
+      {
+        "term": "Hermitian matrix",
+        "meaning": "A square complex matrix is Hermitian when $A^*=A$. This characterizes self-adjointness for the standard complex inner product.",
+        "question": "Which operation leaves a Hermitian matrix unchanged?",
+        "answer": "Conjugate transposition."
+      },
+      {
+        "term": "Orthogonal complement",
+        "meaning": "The orthogonal complement $U^\\perp$ consists of vectors orthogonal to every vector of $U$.",
+        "question": "How many vectors in $U$ must be orthogonal to a given member of $U^\\perp$?",
+        "answer": "All of them."
+      }
+    ],
+    "introduction": "A device scales one coordinate more heavily than another. Moving its action from the signal to the measuring direction depends on how the two coordinates are weighted.",
+    "explanation": [
+      "First use standard coordinates. Since conjugation preserves sums and products, $(Ax)^*=x^*A^*$. Thus $\\langle Ax,y\\rangle=x^*A^*y$ and the adjoint is $A^*$. For fixed $y$ the vector $A^*y$ is unique. If two candidates give the same reading against every $x$, their difference is orthogonal to itself and must be zero.",
+      "In one space use the weighted inner product $x^*Gy$, where $G$ is an invertible Hermitian matrix giving positive values on nonzero inputs paired with themselves. Expand the defining equality. It requires $A^*G=GA^\\dagger$, so $$A^\\dagger=G^{-1}A^*G.$$The extra factors cancel when $G$ commutes with $A^*$. For unequal weights this must be checked.",
+      "The adjoint records an orthogonality test. A vector $y$ is orthogonal to the whole image of $A$ exactly when $\\langle Ax,y\\rangle=0$ for every $x$. This says $A^\\dagger y$ is orthogonal to every $x$, hence zero. Therefore $(\\operatorname{im}A)^\\perp=\\ker A^\\dagger$.",
+      "For instance, if every weight doubles together, $G=2I$ commutes with every $A^*$. A swap then still has the same adjoint. Changing just one weight can break this equality, as the worked example will show.",
+      "For a self-adjoint operator, take $Av=\\lambda v$ with $v\\ne0$. Moving $A$ from the first input in $\\langle Av,v\\rangle$ to the second gives $\\overline\\lambda\\lVert v\\rVert^2=\\lambda\\lVert v\\rVert^2$. The positive squared norm cancels, so the eigenvalue is real.",
+      "For eigenvectors $v,w$ with distinct eigenvalues $\\lambda,\\mu$, repeat that move in $\\langle Av,w\\rangle$. The eigenvalues are real, so $(\\lambda-\\mu)\\langle v,w\\rangle=0$. The difference cannot vanish. Thus these vectors are orthogonal."
+    ],
+    "example": {
+      "prompt": "On real pairs use $\\langle x,y\\rangle=4x_1y_1+x_2y_2$. A map $A$ swaps entries. Find its adjoint and test whether the swap is self-adjoint for these weights.",
+      "steps": [
+        "The swap acts on $x$ before the first position is weighted. The multiplier four therefore belongs to $x_2y_1$.",
+        "The coefficient of $x_1$ forces $4z_1=y_2$. The coefficient of $x_2$ forces $z_2=4y_1$. This differs from a plain swap.",
+        "The left side pairs $(1,0)$ with itself and gives four. The plain swap on $y$ would give one. Our adjoint sends $y$ to $(0,4)$ and restores equality."
+      ],
+      "trace": [
+        {
+          "instruction": "Expand $\\langle Ax,y\\rangle$",
+          "label": "Expression",
+          "result": "$4x_2y_1+x_1y_2$",
+          "alternative": "$4x_1y_2+x_2y_1$"
+        },
+        {
+          "instruction": "Match $4x_1z_1+x_2z_2$ for all $x$",
+          "label": "Required vector $z=A^\\dagger y$",
+          "result": "$(y_2/4,4y_1)$",
+          "alternative": "$(4y_2,y_1/4)$"
+        },
+        {
+          "instruction": "Test $x=(0,1)$ and $y=(1,0)$",
+          "label": "Left side and side using the plain swap",
+          "result": "Four and one",
+          "alternative": "Four and four"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In standard complex coordinates, which operation gives the adjoint of a matrix?",
+        "choices": [
+          "Transpose and conjugate",
+          "Transpose only in all cases",
+          "Negate every diagonal entry"
+        ],
+        "explanation": "Moving the matrix across the standard product gives the conjugate transpose. Ordinary transposition suffices for real entries."
+      },
+      {
+        "prompt": "$A$ is self-adjoint on a complex inner product space. Which number cannot be an eigenvalue?",
+        "choices": [
+          "$2+i$",
+          "$-2$",
+          "$0$"
+        ],
+        "explanation": "Moving $A$ between the two slots on an eigenvector forces the eigenvalue to equal its conjugate. Only $2+i$ has a nonzero imaginary part."
+      },
+      {
+        "prompt": "$y$ lies in the kernel of $A^\\dagger$. Which vectors must be orthogonal to $y$?",
+        "choices": [
+          "Every output $Ax$",
+          "Only the zero output",
+          "Every input $x$ regardless of its space"
+        ],
+        "explanation": "The adjoint identity makes every $\\langle Ax,y\\rangle$ equal to $\\langle x,0\\rangle$. Even the input space can differ from the output space."
+      }
+    ],
+    "review": {
+      "prompt": "A self-adjoint operator has eigenvectors for the same eigenvalue. Must any two distinct such vectors be orthogonal?",
+      "choices": [
+        "No, take a vector and twice itself.",
+        "Yes, self-adjointness always forces it.",
+        "Yes, whenever the eigenvalue is nonzero."
+      ],
+      "explanation": "A nonzero eigenvector and twice it share the same eigenvalue. Their inner product equals twice the positive squared norm. The proof of orthogonality needs distinct eigenvalues."
+    },
+    "diagnostic": {
+      "prompt": "For the ordinary real dot product, a square matrix equals its transpose. Which property follows?",
+      "choices": [
+        "It is self-adjoint.",
+        "It is necessarily invertible.",
+        "It is necessarily orthogonal."
+      ],
+      "explanation": "The real adjoint in these coordinates is the transpose. Even the zero matrix meets the given symmetry condition."
+    }
+  },
+  {
+    "id": "la-spectral",
+    "title": "Find perpendicular eigenvectors systematically",
+    "shortTitle": "Spectral theorem",
+    "objective": "Prove orthonormal diagonalization for finite self-adjoint operators given complex root existence, and verify a candidate basis.",
+    "prerequisites": [
+      "la-adjoints",
+      "la-eigenbasis"
+    ],
+    "estimatedMinutes": 27,
+    "source": {
+      "label": "Spectral Theorem · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/SpectralTheorem.html"
+    },
+    "definitions": [
+      {
+        "term": "Invariant subspace",
+        "meaning": "A subspace $U$ is invariant under $A$ if $Au$ belongs to $U$ for every $u$ in $U$.",
+        "question": "Where must $Au$ lie when $u$ is in an invariant subspace $U$?",
+        "answer": "In $U$."
+      },
+      {
+        "term": "Restriction of an operator",
+        "meaning": "The restriction of $A$ to an invariant subspace $U$ uses the same rule with domain and codomain both limited to $U$.",
+        "question": "What happens to the formula of an operator on restriction?",
+        "answer": "The formula stays unchanged on the smaller domain."
+      },
+      {
+        "term": "Orthonormal eigenbasis",
+        "meaning": "An orthonormal eigenbasis consists of eigenvectors of unit length that are mutually orthogonal and span the space.",
+        "question": "What must an orthonormal list of eigenvectors also do to be an eigenbasis?",
+        "answer": "Span the space."
+      },
+      {
+        "term": "Spectral theorem",
+        "meaning": "The finite-dimensional spectral theorem used here says that every self-adjoint operator on a real or complex inner product space has an orthonormal eigenbasis.",
+        "question": "What basis does the finite-dimensional spectral theorem guarantee for a self-adjoint operator?",
+        "answer": "An orthonormal eigenbasis."
+      }
+    ],
+    "introduction": "A coupled motion looks simpler along perpendicular axes. Orthogonality of eigenvectors for distinct values helps, but how can we know that enough eigenvectors actually exist?",
+    "explanation": [
+      "Use one polynomial theorem without proof. The fundamental theorem of algebra guarantees a complex root for every nonconstant polynomial with complex coefficients. In positive dimension the characteristic polynomial has positive degree. In the determinant of $tI-A$ only the main diagonal can contribute the highest power $t^n$, with coefficient one.",
+      "In complex coordinates, a root gives a nonzero eigenvector. For a real symmetric matrix, first allow complex inputs. The matrix is then Hermitian, so its eigenvalues are real. With a real eigenvalue, the real and imaginary parts of a complex eigenvector separately satisfy the eigenvector equation. At least one part is nonzero and supplies a real eigenvector.",
+      "For an abstract space, first choose an orthonormal basis by Gram–Schmidt. In those coordinates the inner product has its standard formula, so the matrix argument applies. Normalize the resulting eigenvector $u$. Its line is invariant. To prove its orthogonal complement invariant, take $w$ with $\\langle u,w\\rangle=0$.",
+      "Self-adjointness gives $\\langle u,Aw\\rangle=\\langle Au,w\\rangle$. Since $Au=\\lambda u$, the right side vanishes. Thus $Aw$ remains perpendicular to $u$. The restriction to that complement is self-adjoint because the same equality holds there.",
+      "Removing the projection onto $u$ splits every vector into a multiple of $u$ and a perpendicular remainder. Their intersection is zero, so the complement has dimension one less. Repeat there until the dimension reaches zero. The collected vectors form an orthonormal eigenbasis. With columns $U$, the result is $U^*AU=D$ for real diagonal $D$."
+    ],
+    "example": {
+      "prompt": "A real symmetric matrix has rows $(5,2)$ and $(2,5)$. Construct a perpendicular pair of unit directions on which the motion separates. Use them to predict $A(2,0)$.",
+      "steps": [
+        "Both entries become $5+2=7$. Since the matrix is symmetric, the perpendicular line is invariant.",
+        "The image is $(3,-3)$, which scales the whole vector by positive three. Divide each direction by $\\sqrt2$ to obtain unit vectors.",
+        "Taking each dot product gives $2/\\sqrt2=\\sqrt2$. The alternative uses unnormalized directions.",
+        "The two contributions are $7(1,1)$ and $3(1,-1)$. Their sum agrees with twice the first matrix column, an independent calculation."
+      ],
+      "trace": [
+        {
+          "instruction": "Test the equal-entry direction",
+          "label": "Factor on $(1,1)$",
+          "result": "Seven",
+          "alternative": "Three"
+        },
+        {
+          "instruction": "Choose the perpendicular direction and calculate its factor",
+          "label": "Factor on $(1,-1)$",
+          "result": "Three",
+          "alternative": "Negative three"
+        },
+        {
+          "instruction": "Find the two coordinates of $(2,0)$ in this orthonormal basis",
+          "label": "Coordinates",
+          "result": "$(\\sqrt2,\\sqrt2)$",
+          "alternative": "$(1,1)$"
+        },
+        {
+          "instruction": "Scale the two coordinates and reconstruct",
+          "label": "Ordinary result",
+          "result": "$(10,4)$",
+          "alternative": "$(7,3)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "For a self-adjoint $A$ and a unit eigenvector $u$, which fact makes the perpendicular complement invariant?",
+        "choices": [
+          "$\\langle u,Aw\\rangle=\\langle Au,w\\rangle=0$ for $w\\perp u$.",
+          "Every vector perpendicular to $u$ has length one.",
+          "Every remaining eigenvalue differs from the first."
+        ],
+        "explanation": "Move $A$ onto $u$. The resulting multiple of $u$ is orthogonal to $w$. Repeated eigenvalues do not obstruct this step."
+      },
+      {
+        "prompt": "A real $2\\times2$ matrix has two distinct real eigenvalues but fails symmetry. Which property is guaranteed?",
+        "choices": [
+          "An eigenbasis",
+          "An orthonormal eigenbasis",
+          "No eigenvectors"
+        ],
+        "explanation": "Distinct values supply two independent directions. An orthonormal diagonalization would give $A=UDU^{\\mathsf T}$ with $D$ real diagonal, forcing symmetry."
+      },
+      {
+        "prompt": "A real symmetric matrix has an eigenvalue of algebraic multiplicity three. What is the dimension of that eigenspace?",
+        "choices": [
+          "Three",
+          "One",
+          "Any value from one to three"
+        ],
+        "explanation": "The spectral theorem gives a diagonal representation and similarity preserves the polynomial. Exactly three diagonal positions hold the given value."
+      }
+    ],
+    "review": {
+      "prompt": "A technician reports perpendicular eigenvectors $(3,4)$ and $(-4,3)$ but treats their column matrix as orthogonal. How should the columns be corrected?",
+      "choices": [
+        "Divide each by five.",
+        "Divide each by twenty-five.",
+        "No correction is needed."
+      ],
+      "explanation": "The dot product is zero, yet each length is five. The columns must have unit length for the transpose to invert the table."
+    },
+    "diagnostic": {
+      "prompt": "Which hypothesis gives the self-adjoint spectral theorem for a real square matrix with standard coordinates?",
+      "choices": [
+        "It equals its transpose.",
+        "Its diagonal entries are positive.",
+        "Its determinant is one."
+      ],
+      "explanation": "Equality with the transpose is the required symmetry. Positive diagonal entries or determinant one alone allow a nonzero entry on just one side of the diagonal."
+    }
+  },
+  {
+    "id": "la-axis",
+    "title": "Which directions maximize a quadratic form?",
+    "shortTitle": "Principal axes",
+    "objective": "Find principal axes, prove extreme values on the unit sphere and distinguish congruence from similarity.",
+    "prerequisites": [
+      "la-spectral"
+    ],
+    "estimatedMinutes": 25,
+    "source": {
+      "label": "Quadratic Form · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/QuadraticForm.html"
+    },
+    "definitions": [
+      {
+        "term": "Principal axes",
+        "meaning": "Principal axes of a real symmetric quadratic form are the mutually perpendicular lines of an orthonormal eigenbasis of its matrix. Using them removes mixed products between coordinates.",
+        "question": "Which directions supply principal axes for a real symmetric form?",
+        "answer": "The eigenvectors of an orthonormal eigenbasis."
+      },
+      {
+        "term": "Unit sphere",
+        "meaning": "The unit sphere consists of all vectors of norm one. In two dimensions this is the unit circle. A circle centered at zero with radius $r>0$ has norm $r$ at every point, so $x^2+y^2=r^2$.",
+        "question": "Which norm condition describes the unit sphere?",
+        "answer": "$\\lVert x\\rVert=1$."
+      },
+      {
+        "term": "Positive definite form",
+        "meaning": "A real quadratic form is positive definite if its value is strictly positive on every nonzero vector.",
+        "question": "Where must a positive definite quadratic form have positive value?",
+        "answer": "At every nonzero vector."
+      },
+      {
+        "term": "Negative definite form",
+        "meaning": "A real quadratic form is negative definite if its value is strictly negative for every nonzero vector.",
+        "question": "If $q$ is negative definite, what sign does $q(v)$ have for any nonzero $v$?",
+        "answer": "Strictly negative."
+      },
+      {
+        "term": "Indefinite form",
+        "meaning": "An indefinite real quadratic form takes both positive and negative values on different vectors.",
+        "question": "Which two signs must an indefinite form attain?",
+        "answer": "Both positive and negative."
+      },
+      {
+        "term": "Inertia",
+        "meaning": "The inertia of a real symmetric matrix counts its positive, negative and zero eigenvalues, in that order here, with multiplicity.",
+        "question": "Which count comes last in our inertia convention?",
+        "answer": "The number of zero eigenvalues with multiplicity."
+      }
+    ],
+    "introduction": "A score on a plane contains a mixed term $xy$. Does the score turn negative in some direction? The visible square terms alone may hide the answer.",
+    "explanation": [
+      "Write $q(x)=x^{\\mathsf T}Hx$ for a real symmetric $H$. Choose the columns of $U$ from the spectral theorem. In coordinates $x=Us$ the form becomes $s^{\\mathsf T}Ds=\\sum_j\\lambda_j s_j^2$. No product of different coordinates remains. Repeated eigenvalues can permit several choices of principal axes.",
+      "On the unit sphere, $\\sum_j s_j^2=1$ since $U$ preserves lengths. All these weights are nonnegative. Replacing each eigenvalue by the largest gives an upper bound equal to that largest value. Equality occurs on a corresponding unit eigenvector. The smallest value follows by the same reasoning.",
+      "Count the positive eigenvalues, say $p$. Their directions span a $p$-dimensional subspace where every nonzero vector has positive score. Any larger subspace must meet the span of the remaining directions in a nonzero vector by the dimension formula for a sum. That vector has score at most zero.",
+      "Thus $p$ is the largest dimension admitting strict positivity off zero. The negative count has the analogous description. An invertible change of variables carries subspaces to subspaces of the same dimension, preserving these sign tests. The zero count follows by subtraction. This proves that congruence preserves inertia.",
+      "A general congruence can change individual eigenvalues. For $H=I$ and $P=2I$, the form matrix becomes $4I$. An orthogonal change has $P^{\\mathsf T}=P^{-1}$ and is also a similarity, so its eigenvalues stay fixed.",
+      "The form $q(x,y)=x^2$ shows why a zero direction needs care. It vanishes on $(0,1)$, ruling out positive definiteness. Its values are never negative either, so it also fails the test for an indefinite form. On a circle of radius $r$, writing a point as $r$ times a unit vector multiplies the score by $r^2$."
+    ],
+    "example": {
+      "prompt": "For $q(x,y)=x^2+6xy+y^2$, identify the principal axes and determine the smallest and largest values on the unit circle. Can the form take both signs?",
+      "steps": [
+        "A symmetric matrix contributes the two off-diagonal entries to the coefficient of $xy$. The rows are $(1,3)$ and $(3,1)$.",
+        "The two images are $(4,4)$ and $(-2,2)$. The directions are perpendicular. Normalize both by dividing by $\\sqrt2$.",
+        "The unit directions attain the eigenvalues. Values on unnormalized directions would be multiplied by their squared length two. Opposite signs prove indefiniteness.",
+        "On the circle $x^2+y^2=1$. The inequalities $(x-y)^2\\ge0$ and $(x+y)^2\\ge0$ give $-1\\le2xy\\le1$. This independently bounds the score between $-2$ and $4$."
+      ],
+      "trace": [
+        {
+          "instruction": "Split the mixed coefficient evenly",
+          "label": "Two off-diagonal entries",
+          "result": "Three each",
+          "alternative": "Six each"
+        },
+        {
+          "instruction": "Test the equal and opposite coordinate lines",
+          "label": "Eigenvalues on $(1,1)$ and $(1,-1)$",
+          "result": "$4$ and $-2$",
+          "alternative": "$4$ and $2$"
+        },
+        {
+          "instruction": "Read the extreme scores",
+          "label": "Minimum and maximum",
+          "result": "$-2$ and $4$",
+          "alternative": "$-4$ and $8$"
+        },
+        {
+          "instruction": "Recheck by rewriting the original expression on the circle",
+          "label": "Equivalent expression",
+          "result": "$1+6xy$",
+          "alternative": "$1+3xy$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In principal coordinates a score is $7s^2+2t^2$. What is the minimum for $s^2+t^2=1$?",
+        "choices": [
+          "Two",
+          "Zero",
+          "Seven"
+        ],
+        "explanation": "Substitution gives $2+5s^2$. It reaches two at $s=0$, while the origin is outside the circle."
+      },
+      {
+        "prompt": "The eigenvalues of a real symmetric matrix are $3,0,-1,-1$. What is its inertia in positive, negative, zero order?",
+        "choices": [
+          "$(1,2,1)$",
+          "$(1,1,1)$",
+          "$(2,1,1)$"
+        ],
+        "explanation": "Count the negative entry twice. A repeated eigenvalue still occupies two independent diagonal positions."
+      },
+      {
+        "prompt": "A real symmetric form is given in an orthonormal basis. Which operation always preserves the eigenvalues of its matrix?",
+        "choices": [
+          "Changing to another orthonormal basis",
+          "Multiplying every basis vector by two",
+          "Applying any invertible congruence"
+        ],
+        "explanation": "For a real orthogonal change, the transpose equals the inverse. The congruence is a similarity and preserves eigenvalues. With $H=I$, doubling each basis vector changes the eigenvalues to four."
+      }
+    ],
+    "review": {
+      "prompt": "A real symmetric form has inertia $(2,3,1)$ in positive, negative, zero order. Could a three-dimensional subspace have positive score on every nonzero vector?",
+      "choices": [
+        "No, the largest possible dimension is two.",
+        "Yes, include the zero eigenvalue direction.",
+        "Yes, rescale one negative direction."
+      ],
+      "explanation": "Any three-dimensional subspace intersects the four-dimensional span of nonpositive directions nontrivially. Rescaling cannot reverse a quadratic sign."
+    },
+    "diagnostic": {
+      "prompt": "How many negative coefficients occur in $q(s,t)=4s^2-5t^2$?",
+      "choices": [
+        "One",
+        "Two",
+        "Zero"
+      ],
+      "explanation": "Only the coefficient of $t^2$ is negative. The square itself is nonnegative."
+    }
+  },
+  {
+    "id": "la-tensor",
+    "title": "Store a rule on pairs as a linear rule",
+    "shortTitle": "Tensor products",
+    "objective": "Build the finite tensor product from basis pairs, extend a bilinear map uniquely and distinguish one product from a sum.",
+    "prerequisites": [
+      "la-forms",
+      "la-volume"
+    ],
+    "estimatedMinutes": 26,
+    "source": {
+      "label": "Tensor Product · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/TensorProduct.html"
+    },
+    "definitions": [
+      {
+        "term": "Tensor product space",
+        "meaning": "For finite-dimensional spaces $V,W$ over one field with bases $e_i,f_j$, construct $V\\otimes W$ using one formal basis vector $e_i\\otimes f_j$ per ordered pair of basis positions. The symbol $\\otimes$ is read tensor product.",
+        "question": "How many basis vectors does this construction give for spaces of dimensions $m,n$?",
+        "answer": "$mn$."
+      },
+      {
+        "term": "Tensor",
+        "meaning": "A tensor in this space is a linear combination of the basis pairs. Its coefficients form a rectangular table with position $(i,j)$ belonging to $e_i\\otimes f_j$.",
+        "question": "Which basis vector receives the entry in position $(i,j)$ of a tensor table?",
+        "answer": "$e_i\\otimes f_j$."
+      },
+      {
+        "term": "Simple tensor",
+        "meaning": "For $u$ with coefficients $u_i$ and $v$ with coefficients $v_j$, the simple tensor $u\\otimes v$ has entries $u_i v_j$. We include zero among simple tensors.",
+        "question": "Which number occurs at $(i,j)$ in $u\\otimes v$?",
+        "answer": "$u_i v_j$."
+      },
+      {
+        "term": "Linear extension",
+        "meaning": "A linear extension from prescribed basis values assigns to every vector the same combination of those values as its basis expansion.",
+        "question": "What determines a linear extension from a basis?",
+        "answer": "The specified values on all basis vectors."
+      },
+      {
+        "term": "Universal property",
+        "meaning": "The universal property of a tensor product says that each bilinear map $B$ gives exactly one linear map $L$ on the tensor space satisfying $L(u\\otimes v)=B(u,v)$.",
+        "question": "How many linear maps realize a given bilinear map on every simple tensor?",
+        "answer": "Exactly one."
+      }
+    ],
+    "introduction": "A device receives one setting from each of two panels. Its response is linear in either panel when the other is held fixed. Can one table store enough information to combine many pairs of settings before predicting the total response?",
+    "explanation": [
+      "Two bases give independent row and column labels. A simple tensor places the product $u_i v_j$ in each position. The operation is bilinear because each component product distributes over a sum in either input. For instance $(u+w)\\otimes v$ equals $u\\otimes v+w\\otimes v$.",
+      "With arbitrary tensor coefficients $a_{ij}$, define $L$ by summing $a_{ij} B(e_i,f_j)$ over all positions. This works even for vector outputs. It is linear in the table. On a simple tensor the coefficients are $u_i v_j$, so bilinearity of $B$ gives exactly $B(u,v)$.",
+      "Any other such linear map must agree with $L$ on every basis pair and hence everywhere. This proves existence and uniqueness. It also explains why another choice of bases gives an isomorphic construction. Each product rule into the other construction is bilinear and therefore gives a linear map between the spaces. Both round trips fix every basis pair and hence every tensor. The maps are inverses.",
+      "A simple tensor has columns $v_j u$, all on one line unless all are zero. Conversely, if a table has rank one, take a nonzero column as $u$ and list the column multipliers as $v_j$. That reconstructs $u\\otimes v$. Rank greater than one therefore rules out a single product."
+    ],
+    "example": {
+      "prompt": "Two real two-entry panels use standard bases $e_i,f_j$. A bilinear score has basis values given by rows $(1,4)$ and $(-2,3)$. A record stores $u\\otimes v$ for $u=(2,-1)$ and $v=(1,3)$. Find the score. Could the record still be a single product after adding $e_2\\otimes f_1$?",
+      "steps": [
+        "Row one is twice the second panel vector. Row two is its negative. Reversing the panels would interchange the roles of the indices.",
+        "The four terms are $2+24+2-9=19$. The negative basis score multiplies the negative coefficient to give a positive contribution.",
+        "The lower left entry becomes zero. The rows are $(2,6)$ and $(0,-3)$. Their determinant is $-6$, so the rank is two. No single product represents the record.",
+        "The revised sum is $2+24+0-9=17$. This agrees with adding the basis score $-2$ to the old score, as linearity predicts."
+      ],
+      "trace": [
+        {
+          "instruction": "Build the two coefficient rows",
+          "label": "Stored table",
+          "result": "$(2,6)$ and $(-1,-3)$",
+          "alternative": "$(2,-1)$ and $(6,-3)$"
+        },
+        {
+          "instruction": "Weight each basis score by its table entry",
+          "label": "Original score",
+          "result": "$19$",
+          "alternative": "$15$"
+        },
+        {
+          "instruction": "Add the new basis pair",
+          "label": "New table determinant",
+          "result": "$-6$",
+          "alternative": "Zero"
+        },
+        {
+          "instruction": "Recompute the revised score from the new table",
+          "label": "New score",
+          "result": "$17$",
+          "alternative": "$21$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "The two input spaces have dimensions three and four. How many coefficients specify an arbitrary tensor in the product space?",
+        "choices": [
+          "Twelve",
+          "Seven",
+          "Four"
+        ],
+        "explanation": "Each of three row positions pairs with all four column positions. All twelve table entries may vary independently."
+      },
+      {
+        "prompt": "Which table is a simple tensor in real two-dimensional coordinates?",
+        "choices": [
+          "Rows $(1,3)$ and $(2,6)$",
+          "Rows $(1,0)$ and $(0,1)$",
+          "Rows $(0,1)$ and $(2,0)$"
+        ],
+        "explanation": "The rows $(1,3)$ and $(2,6)$ give $(1,2)\\otimes(1,3)$. The other two have nonzero determinants and rank two."
+      },
+      {
+        "prompt": "On basis pairs a bilinear score gives $B(e_1,f_1)=5$ and $B(e_1,f_2)=-1$. What is $B(2e_1,f_1+3f_2)$?",
+        "choices": [
+          "Four",
+          "Seven",
+          "Two"
+        ],
+        "explanation": "Linearity in the second input first gives $5+3(-1)=2$. Doubling the first input doubles this score to four."
+      }
+    ],
+    "review": {
+      "prompt": "Use real bases $(e_1,e_2)$ and $(f_1,f_2)$ for the two factors. Which sum disproves the claim that a sum of two simple tensors must be simple?",
+      "choices": [
+        "$e_1\\otimes f_1+e_2\\otimes f_2$",
+        "$e_1\\otimes f_1+e_1\\otimes f_2$",
+        "$e_1\\otimes f_2+e_2\\otimes f_2$"
+      ],
+      "explanation": "Pairing the two matching indices gives the identity table of size two, of rank two. The other sums share a factor and combine by bilinearity."
+    },
+    "diagnostic": {
+      "prompt": "For $u=(3,-1)$ and $v=(2,4)$, what is the entry $(2,1)$ of $u\\otimes v$?",
+      "choices": [
+        "$-2$",
+        "$12$",
+        "$-4$"
+      ],
+      "explanation": "Use entry two of the first vector and entry one of the second, giving $(-1)(2)=-2$."
+    }
+  }
+]

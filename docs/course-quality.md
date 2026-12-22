@@ -163,3 +163,7 @@ python -m osblp.course_review "$draft/workspace.json" electrical-foundations "$d
 Regenerate the curriculum and run the [build and tests](README.md#build-and-check-a-course). [GitHub Actions](../.github/workflows/pages.yml) runs the strict workspace audit in exact mode and publishes its summary. The compiler accepts simpler external workspaces. Public quality checks also flag missing glossaries, uncovered skills, missing guided predictions and missing written applications.
 
 A green build establishes structural checks. It cannot establish subject accuracy, educational effectiveness, independent review or reuse rights. Have a subject reviewer inspect sources, calculations, misconception feedback and transfer tasks. Record the date, scope, unresolved questions and any learner observations. Label unvalidated pilots clearly and check [source permissions](source-guide.md) before publishing.
+
+## Compare courses with different exercise formats
+
+Run `python -m osblp.depth content/workspace.json` to include both standalone courses and study modules in one report. A lesson with choice questions needs explanations for the worked steps, a separate review question and a written application. Renumbering the same question does not count as a new decision. A lesson gets transfer credit only when a challenge explicitly assesses it. Inspect the wording and solve the questions with the answers hidden before drawing conclusions about difficulty. The Linear Algebra I example in `examples/course-authoring/goals/linear-algebra-i.json` checks eighteen such outcomes.

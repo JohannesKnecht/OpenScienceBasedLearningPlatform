@@ -30,7 +30,14 @@ def validate_prompt(kind, question, *, source_language=None, target_language=Non
         if not q.startswith(("Translate ", "What is ")) or len(q.split()) < 2:
             raise ValueError("Use a direct translation prompt")
     elif kind in ("definition", "theorem"):
-        if not q.startswith(("What ", "How ", "Which ", "On which ")) or not q.endswith("?"):
+        # Put the hypothesis on the card. Otherwise a formula can depend on
+        # a convention or theorem condition only visible in the lesson.
+        interrogative = r"(?:what|how|which|on which|when|where|why)\s+"
+        direct = re.match(interrogative, q, re.IGNORECASE)
+        conditional = re.match(
+            r"(?:for|in|if|when)\s+[^?\n]+,\s+(?:exactly\s+)?" + interrogative,
+            q, re.IGNORECASE)
+        if not (direct or conditional) or q.count("?") != 1 or not q.endswith("?"):
             raise ValueError("Use a direct definition or theorem question")
     else:
         raise ValueError("Expected kind: translation, definition or theorem")

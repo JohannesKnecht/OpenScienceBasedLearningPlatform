@@ -1,0 +1,1190 @@
+[
+  {
+    "id": "la-spaces",
+    "title": "Discover the zero of an unfamiliar space",
+    "shortTitle": "Vector space laws",
+    "objective": "Check vector space laws by calculating with the proposed operations or by matching a familiar space.",
+    "prerequisites": [
+      "la-arrays"
+    ],
+    "estimatedMinutes": 23,
+    "source": {
+      "label": "Vector Space · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/VectorSpace.html"
+    },
+    "definitions": [
+      {
+        "term": "Axiom",
+        "meaning": "An axiom is a rule assumed in a mathematical description. To show that a model fits the description, verify its axioms.",
+        "question": "What must a proposed model satisfy to fit a given list of axioms?",
+        "answer": "Every axiom in the list."
+      },
+      {
+        "term": "Scalar action",
+        "meaning": "Scalar multiplication combines a scalar $a$ from a field $F$ and an object $v$ from a set $V$ into an object $av$ of $V$.",
+        "question": "What two kinds of input are needed for scalar multiplication?",
+        "answer": "A scalar and an object from the proposed space."
+      },
+      {
+        "term": "Vector space",
+        "meaning": "A vector space $V$ over $F$ is an abelian group under addition with scalar multiplication satisfying both distributive laws, $a(bv)=(ab)v$ and $1v=v$. Its elements are vectors.",
+        "question": "Which group law lets two vectors exchange places in a sum?",
+        "answer": "Commutativity of addition."
+      },
+      {
+        "term": "Pointwise operations",
+        "meaning": "Pointwise operations on functions use the ordinary operations on their values at each input. For instance $(f+g)(t)=f(t)+g(t)$.",
+        "question": "How do you evaluate the pointwise scalar multiple $af$ at $t$?",
+        "answer": "$a f(t)$."
+      },
+      {
+        "term": "Zero function",
+        "meaning": "The zero function returns zero at every input in its domain.",
+        "question": "What value does the zero function return at any allowed input?",
+        "answer": "Zero."
+      }
+    ],
+    "introduction": "A device stores a whole curve as a function. Another reports every reading with a fixed offset. Can both be treated as vectors?",
+    "explanation": [
+      "Choose the objects, the field, addition and scalar multiplication. Every proposed sum or multiple must stay in the set. Under addition check associativity, commutativity, a zero vector and an opposite for each vector. The zero vector is whichever object leaves every other one unchanged.",
+      "Besides $a(bv)=(ab)v$ and $1v=v$, check both distributions. Scaling a sum requires $a(u+v)=au+av$. Adding scalars requires $(a+b)v=av+bv$. Here $u,v$ are arbitrary vectors and $a,b$ are arbitrary scalars.",
+      "Real functions on one fixed input set form a vector space with pointwise operations. At each input the laws follow from real arithmetic. The zero function leaves each value unchanged and $-f$ cancels $f$ at every input. Two functions on the same domain agree exactly when all their values agree.",
+      "The objects need no particular shape. For example all real matrices of a fixed size form a vector space. Add matching entries and multiply every entry by the same scalar when scaling. Each law holds entry by entry in the real numbers. Mixing sizes would make addition undefined.",
+      "Some facts follow from the laws. Splitting $0+0$ gives $0v=0v+0v$. Add the opposite of $0v$ on both sides. The result says multiplying by scalar zero gives the vector zero. A proposed rule that fails this test cannot work.",
+      "Another way to check all the laws is to relabel objects by ordinary vectors. No two objects may share a label, and every label must occur. If both operations give precisely the usual operations on labels, both sides of each law have equal labels and hence are equal objects."
+    ],
+    "example": {
+      "prompt": "A display uses real readings. Define a new sum $x\\oplus y=x+y-5$ and a new scaling $a\\odot x=5+a(x-5)$. Does this give a vector space? Identify its zero and the opposite of $8$.",
+      "steps": [
+        "Each label occurs exactly once since adding five reverses the subtraction.",
+        "Subtracting five from $x+y-5$ gives $x+y-10$, the sum of the two labels.",
+        "The added five cancels on relabeling, leaving $a(x-5)$. Both operations match real vector arithmetic, so all laws hold.",
+        "The zero label corresponds to five. Eight has label three and its opposite has label $-3$, hence reading two. Directly $8\\oplus2=5$ and $x\\oplus5=x$."
+      ],
+      "trace": [
+        {
+          "instruction": "Relabel a reading $x$ by $h(x)=x-5$",
+          "label": "Rule recovering $x$ from label $r$",
+          "result": "$x=r+5$",
+          "alternative": "$x=r-5$"
+        },
+        {
+          "instruction": "Find the label of the new sum",
+          "label": "$h(x\\oplus y)$",
+          "result": "$h(x)+h(y)$",
+          "alternative": "$h(x)+h(y)+5$"
+        },
+        {
+          "instruction": "Find the label after scaling",
+          "label": "$h(a\\odot x)$",
+          "result": "$a h(x)$",
+          "alternative": "$a h(x)-5$"
+        },
+        {
+          "instruction": "Recover the zero and the opposite of $8$",
+          "label": "Display readings",
+          "result": "$5$ and $2$",
+          "alternative": "$0$ and $-8$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "On real functions use pointwise operations. Which function cancels $f(t)=2t+1$ at every input?",
+        "choices": [
+          "$g(t)=-2t-1$",
+          "$g(t)=-2t+1$",
+          "$g(t)=2t-1$"
+        ],
+        "explanation": "Each value must add to zero. Negating both terms gives $-2t-1$. Keeping the same constant would leave two."
+      },
+      {
+        "prompt": "Keep usual addition of real pairs but define $a\\odot(x,y)=(ax,y)$. Which calculation alone defeats the space laws?",
+        "choices": [
+          "$0\\odot(0,1)=(0,1)$",
+          "$1\\odot(2,3)=(2,3)$",
+          "$2\\odot(4,0)=(8,0)$"
+        ],
+        "explanation": "With ordinary addition the zero is $(0,0)$. A zero scalar must give that zero for every vector. Scaling $(0,1)$ by zero leaves its second entry unchanged, violating this condition."
+      },
+      {
+        "prompt": "What checks the distributive law involving a sum of scalars?",
+        "choices": [
+          "$(a+b)v=av+bv$",
+          "$a(u+v)=au+av$",
+          "$a(bv)=(ab)v$"
+        ],
+        "explanation": "The sum $a+b$ must act like the sum of two actions on the same vector. The law for $a(u+v)$ distributes over vectors."
+      }
+    ],
+    "review": {
+      "prompt": "A real display adds readings by $x\\oplus y=x+y+4$. Which reading would have to be its zero vector?",
+      "choices": [
+        "$-4$",
+        "$4$",
+        "$0$"
+      ],
+      "explanation": "Require $x\\oplus z=x$ for every $x$. This gives $z+4=0$. Finding that zero alone cannot verify the scaling laws."
+    },
+    "diagnostic": {
+      "prompt": "With pointwise operations, $f(3)=2$ and $g(3)=-5$. What is $(2f+g)(3)$?",
+      "choices": [
+        "$-1$",
+        "$-6$",
+        "$9$"
+      ],
+      "explanation": "Double the first function value and add the second, giving $4-5=-1$."
+    }
+  },
+  {
+    "id": "la-polynomials",
+    "title": "What can a sample distinguish?",
+    "shortTitle": "Polynomial vectors",
+    "objective": "Translate polynomials to coefficient lists and distinguish equality of expressions from agreement at sampled inputs.",
+    "prerequisites": [
+      "la-spaces"
+    ],
+    "estimatedMinutes": 17,
+    "source": {
+      "label": "Polynomial · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Polynomial.html"
+    },
+    "definitions": [
+      {
+        "term": "Polynomial",
+        "meaning": "A polynomial in $t$ is a finite sum of terms $a_jt^j$ with whole exponents $j\\ge0$. The coefficient $a_j$ belongs to the chosen field. The constant term is $a_0$.",
+        "question": "What coefficient gives the constant term of a polynomial in $t$?",
+        "answer": "$a_0$."
+      },
+      {
+        "term": "Polynomial degree",
+        "meaning": "The degree of a nonzero polynomial is the largest exponent whose coefficient is nonzero.",
+        "question": "Which exponent determines the degree of a nonzero polynomial?",
+        "answer": "The largest exponent with a nonzero coefficient."
+      },
+      {
+        "term": "Zero polynomial",
+        "meaning": "The zero polynomial has all coefficients zero. Include it whenever a space of polynomials of degree at most $n$ is specified.",
+        "question": "Which coefficients of the zero polynomial vanish?",
+        "answer": "All of them."
+      },
+      {
+        "term": "Polynomial space",
+        "meaning": "The polynomial space $P_n(F)$ consists of the zero polynomial and polynomials over $F$ of degree at most $n$. We use $P_n$ for real coefficients.",
+        "question": "Which nonzero real polynomials belong to $P_2$?",
+        "answer": "Those of degree at most two."
+      },
+      {
+        "term": "Evaluation",
+        "meaning": "Evaluation at $s$ substitutes the scalar $s$ for the variable of a polynomial and returns a scalar.",
+        "question": "What input is substituted when evaluating a polynomial at $s$?",
+        "answer": "The scalar $s$."
+      }
+    ],
+    "introduction": "A controller can save a curve by its coefficients or store a few readings on the curve. What information does each method retain?",
+    "explanation": [
+      "Regard a polynomial as a list of coefficients, starting with the constant term. Use zeros for missing powers. Thus $4-3t^2$ in $P_3$ gives $(4,0,-3,0)$. Terms of degree zero mean constants even at $t=0$.",
+      "Add lists position by position and scale each entry. These operations match collecting like powers and ordinary scaling. The zero list gives the zero polynomial. All space laws follow from the corresponding laws for lists of length $n+1$.",
+      "We will also multiply polynomials by distributing all terms. For nonzero polynomials of degrees $m,n$, the only way to reach power $m+n$ is to multiply the terms of highest exponent. Their nonzero coefficients have nonzero product in a field. Thus the product has degree $m+n$. A nonzero polynomial factor can be cancelled from an equality, since multiplying a nonzero difference by it could never give zero.",
+      "Two polynomials are equal as polynomials precisely when all coefficients agree, counting missing terms as zero. Equal polynomials agree at every test input. A few matching readings can hide a nonzero difference. For instance $t^3-t$ and zero agree at $0$ and $1$.",
+      "Evaluation preserves linear combinations because substitution respects addition and scaling. Over $F_2$, the two test values above exhaust the field. Thus even identical functions on that field can come from different polynomials. Specify whether the object is a coefficient list or a function."
+    ],
+    "example": {
+      "prompt": "A sensor uses $p(t)=2-t$ and $q(t)=3t^2+t$. It stores $p+2q$ in $P_3$. Recover its coefficient list and test it at $t=-1$.",
+      "steps": [
+        "We agreed to begin with the constant term and include the two unused higher powers.",
+        "Adding twice $(0,1,3,0)$ combines the linear terms to give $-1+2=1$.",
+        "The expression is $2+t+6t^2$, which gives $2-1+6=7$. Independently $p(-1)=3$ and $q(-1)=2$, giving $3+2(2)=7$."
+      ],
+      "trace": [
+        {
+          "instruction": "Supply all four positions for $p$",
+          "label": "List for $p$",
+          "result": "$(2,-1,0,0)$",
+          "alternative": "$(0,0,-1,2)$"
+        },
+        {
+          "instruction": "Double the list for $q$ and add",
+          "label": "Stored list",
+          "result": "$(2,1,6,0)$",
+          "alternative": "$(2,-1,6,0)$"
+        },
+        {
+          "instruction": "Substitute $-1$ into the stored expression",
+          "label": "Reading",
+          "result": "$7$",
+          "alternative": "$9$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which list in $P_3$ records $5t^3-2t$ in increasing order of exponent?",
+        "choices": [
+          "$(0,-2,0,5)$",
+          "$(-2,0,5,0)$",
+          "$(5,0,-2,0)$"
+        ],
+        "explanation": "The constant and square terms vanish. Their zeros keep the other two coefficients in the correct positions."
+      },
+      {
+        "prompt": "Which polynomial vanishes at both $-1$ and $2$ while having a nonzero coefficient?",
+        "choices": [
+          "$(t+1)(t-2)$",
+          "$(t-1)(t+2)$",
+          "$0$"
+        ],
+        "explanation": "The product $(t+1)(t-2)$ has one vanishing factor at each requested input and coefficient one on $t^2$. The zero polynomial lacks a nonzero coefficient."
+      },
+      {
+        "prompt": "A polynomial in $P_4$ has coefficient list $(3,0,-1,0,0)$ in increasing order of exponent. What is its degree?",
+        "choices": [
+          "Two",
+          "Four",
+          "Five"
+        ],
+        "explanation": "Its highest nonzero term is $-t^2$. The two trailing zeros increase the storage length without increasing the degree."
+      }
+    ],
+    "review": {
+      "prompt": "Over $F_2$, which expression gives a nonzero polynomial whose evaluation is zero at every input?",
+      "choices": [
+        "$t^2+t$",
+        "$t+1$",
+        "$1$"
+      ],
+      "explanation": "The polynomial $t^2+t$ has two nonzero coefficients. It evaluates to zero at zero and to $1+1=0$ at one, exhausting the field."
+    },
+    "diagnostic": {
+      "prompt": "When $t=0$, what is the value of $6-4t+2t^2$?",
+      "choices": [
+        "$6$",
+        "$0$",
+        "$4$"
+      ],
+      "explanation": "Every term with a positive power of $t$ vanishes. The constant six remains."
+    }
+  },
+  {
+    "id": "la-subspaces",
+    "title": "Which restrictions survive mixing?",
+    "shortTitle": "Subspace tests",
+    "objective": "Prove a restriction defines a subspace or exhibit an explicit failed closure test.",
+    "prerequisites": [
+      "la-polynomials"
+    ],
+    "estimatedMinutes": 18,
+    "source": {
+      "label": "Subspace · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Subspace.html"
+    },
+    "definitions": [
+      {
+        "term": "Closure",
+        "meaning": "A subset is closed under an operation if every allowed use of the operation on its members stays in the subset. This property is called closure.",
+        "question": "What must happen to sums of two members for closure under addition?",
+        "answer": "Every such sum must remain in the subset."
+      },
+      {
+        "term": "Subspace",
+        "meaning": "A subspace of a vector space is a subset that is itself a vector space over the same field with the original operations.",
+        "question": "Whose addition and scaling does a subspace use?",
+        "answer": "Those of the containing vector space."
+      },
+      {
+        "term": "Intersection",
+        "meaning": "The intersection $U\\cap W$ consists of elements belonging to both $U$ and $W$.",
+        "question": "What membership test defines $U\\cap W$?",
+        "answer": "Membership in both $U$ and $W$."
+      },
+      {
+        "term": "Union",
+        "meaning": "The union $U\\cup W$ consists of elements belonging to at least one of $U,W$.",
+        "question": "How many of the two sets must contain an element for it to belong to their union?",
+        "answer": "At least one."
+      },
+      {
+        "term": "Span of a set",
+        "meaning": "The span of any set of vectors consists of all finite linear combinations of its members. Taking no terms gives the zero vector.",
+        "question": "What restriction applies to each combination when spanning from an infinite set?",
+        "answer": "It must use only finitely many vectors."
+      }
+    ],
+    "introduction": "A device accepts polynomials that meet a calibration rule. If two corrections work, will a blend of them still work? A subspace test answers this for all possible blends.",
+    "explanation": [
+      "Check that zero belongs and that the subset is closed under addition and multiplication by any scalar. A missing zero immediately refutes the claim. With zero present, closure supplies each opposite by scaling by $-1$. The other vector space laws already hold for members of the containing space.",
+      "One calculation covers both closure tests. For arbitrary members $u,v$ and scalars $a,b$, prove $au+bv$ belongs. Choosing $a=b=1$ gives addition. Taking $b=0$ gives scalar multiplication.",
+      "A span is always a subspace. Adding two finite combinations gives another finite combination. Multiplication by a scalar just changes their weights. Any subspace containing the generators, the vectors used to form that span, must contain all such combinations.",
+      "The intersection of two subspaces is a subspace because zero belongs to both and each combination stays in both. The union can fail when one input comes from each side. In the plane the two coordinate axes together contain each standard step but miss their sum $(1,1)$."
+    ],
+    "example": {
+      "prompt": "A rule in $P_2$ requires $p(1)=2p(0)$. A revision adds one to the right side. Which rule defines a subspace?",
+      "steps": [
+        "The original gives $0=0$. The revision would require $0=1$, so it fails immediately.",
+        "Evaluation preserves the two weights. Factoring out two gives $2r(0)$, so every combination obeys the rule.",
+        "Substitution gives $u+v+w=2u$. Adding or scaling coefficient lists preserves $v+w=u$, an independent way to see the subspace property."
+      ],
+      "trace": [
+        {
+          "instruction": "Check zero against the two rules",
+          "label": "Rules accepting zero",
+          "result": "Only the original",
+          "alternative": "Both"
+        },
+        {
+          "instruction": "Take $p,q$ satisfying the original rule and put $r=ap+bq$",
+          "label": "Value of $r(1)$",
+          "result": "$2ap(0)+2bq(0)$",
+          "alternative": "$2p(0)+2q(0)$"
+        },
+        {
+          "instruction": "Check with coefficients $p(t)=u+vt+wt^2$",
+          "label": "Equivalent restriction",
+          "result": "$v+w=u$",
+          "alternative": "$v+w=2u$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which family of real pairs is a subspace?",
+        "choices": [
+          "$x=3y$",
+          "$x=3y+1$",
+          "$x=3y$ with $y>0$"
+        ],
+        "explanation": "The unrestricted line $x=3y$ contains zero and preserves the equality in every linear combination. The other two exclude zero."
+      },
+      {
+        "prompt": "Every vector in a real set has first coordinate at least zero, with all such vectors allowed. Which operation defeats the subspace claim?",
+        "choices": [
+          "Multiply $(1,0)$ by $-1$.",
+          "Add $(1,0)$ to $(2,0)$.",
+          "Multiply $(1,0)$ by zero."
+        ],
+        "explanation": "Negative scaling gives $(-1,0)$ outside the set. Addition here preserves nonnegative first entries, so checking only addition would miss the failure."
+      },
+      {
+        "prompt": "In $P_2$, let $U$ require $p(0)=0$ and $W$ require $p(1)=0$. Which nonzero polynomial is in $U\\cap W$?",
+        "choices": [
+          "$t(t-1)$",
+          "$t$",
+          "$t-1$"
+        ],
+        "explanation": "The product $t(t-1)$ vanishes at both points. Each of the other options meets just one condition, which suffices only for the union."
+      }
+    ],
+    "review": {
+      "prompt": "A subset consists of the zero polynomial and every polynomial of degree exactly two. What disproves closure under addition?",
+      "choices": [
+        "$t^2+(t-t^2)=t$",
+        "$t^2+t^2=2t^2$",
+        "$t^2-t^2=0$"
+      ],
+      "explanation": "Both $t^2$ and $t-t^2$ have degree two. Their sum has degree one, so it leaves the set. Zero itself was allowed."
+    },
+    "diagnostic": {
+      "prompt": "Which element must every subspace of $P_3$ contain?",
+      "choices": [
+        "The zero polynomial",
+        "The constant one",
+        "$t^3$"
+      ],
+      "explanation": "A subspace must have an additive identity. With the inherited operations this is the zero polynomial."
+    }
+  },
+  {
+    "id": "la-basis",
+    "title": "Why does an ordered basis give unique addresses?",
+    "shortTitle": "Basis coordinates",
+    "objective": "Prove that a list is a basis and recover coordinates in a different ordering.",
+    "prerequisites": [
+      "la-subspaces"
+    ],
+    "estimatedMinutes": 20,
+    "source": {
+      "label": "Basis · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Basis.html"
+    },
+    "definitions": [
+      {
+        "term": "Basis of a space",
+        "meaning": "A basis of $V$ is a linearly independent collection that spans $V$. Independence for an infinite collection means that each relation using finitely many members has only zero weights.",
+        "question": "Which two properties define a basis of a vector space?",
+        "answer": "Linear independence and spanning the space."
+      },
+      {
+        "term": "Ordered basis",
+        "meaning": "An ordered basis is a basis whose vectors have specified positions. Changing their order changes how coordinates are read.",
+        "question": "What extra information does an ordered basis supply?",
+        "answer": "The order of the basis vectors."
+      },
+      {
+        "term": "Coordinate column",
+        "meaning": "For a finite ordered basis $B$, the coordinate column $[v]_B$ lists the weights that express $v$ in that order. We may print its entries in a tuple.",
+        "question": "What is entry $j$ of $[v]_B$?",
+        "answer": "The weight on basis vector $j$."
+      },
+      {
+        "term": "Standard polynomial basis",
+        "meaning": "The standard basis of $F^n$ consists of $e_1,\\ldots,e_n$ in that order. In $P_n(F)$ use the powers $1,t,\\ldots,t^n$.",
+        "question": "In the standard basis of $P_2$, which weight belongs to the middle position?",
+        "answer": "The coefficient of $t$."
+      }
+    ],
+    "introduction": "A curved scale can store readings relative to an ordinary reference or to two custom reference curves. How can we tell whether the new numbers determine every correction uniquely?",
+    "explanation": [
+      "For any vector space, spanning supplies at least one expression. If two expressions for the same vector exist, subtract them. Collect the coefficients of each vector used. The result is a relation giving zero. Independence makes every coefficient difference zero. Thus all weights were identical.",
+      "Conversely, if every vector has one and only one expression, the collection spans. A relation with a nonzero weight would give zero a second expression. Therefore unique representation also implies the basis conditions.",
+      "For $P_1$, take $B=(1,t-2)$. To express an arbitrary $a+bt$, compare coefficients in $s+r(t-2)=a+bt$. This forces $r=b$ and $s=a+2b$. Substitution works for every $a,b$, so existence and uniqueness have both been proved.",
+      "The tuple $(s,r)$ is a description of a polynomial in this basis. To recover the polynomial, use the basis vectors themselves. In particular the coordinates of the second basis vector in its own basis are $(0,1)$, regardless of its ordinary coefficient list.",
+      "A list may span with extra vectors. In $P_1$, the list $1,t,1+t$ expresses $1+t$ both as the third member and as the sum of the first two. Writing a coordinate column without specifying a basis could therefore give conflicting answers."
+    ],
+    "example": {
+      "prompt": "In $P_2$, use $B=(1,t,t^2-t)$. Prove this is a basis and find the coordinates of $p(t)=4-3t+2t^2$ if the last two basis vectors trade places.",
+      "steps": [
+        "The third vector contributes a negative copy of $t$. The constant and square coefficients are $u$ and $w$.",
+        "Coefficient comparison forces $u=a$, $w=c$ and $v=b+w$. Substitution recovers the target, so the list is a basis.",
+        "The old weights are $4,-1,2$. When the vectors trade positions their weights must move with them.",
+        "The new expansion gives $4+2(1+1)+1=9$. Direct evaluation gives $4+3+2=9$, checking the placement of the weights."
+      ],
+      "trace": [
+        {
+          "instruction": "Expand $u+vt+w(t^2-t)$",
+          "label": "Coefficient of $t$",
+          "result": "$v-w$",
+          "alternative": "$v+w$"
+        },
+        {
+          "instruction": "Match a general target $a+bt+ct^2$",
+          "label": "Unique weights in $B$",
+          "result": "$(a,b+c,c)$",
+          "alternative": "$(a,b-c,c)$"
+        },
+        {
+          "instruction": "Use the revised order $(1,t^2-t,t)$",
+          "label": "Coordinates of $p$",
+          "result": "$(4,2,-1)$",
+          "alternative": "$(4,-1,2)$"
+        },
+        {
+          "instruction": "Evaluate the reconstruction at $t=-1$",
+          "label": "Value",
+          "result": "$9$",
+          "alternative": "$5$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In basis $B=((1,0),(2,1))$, what is $[(5,2)]_B$?",
+        "choices": [
+          "$(1,2)$",
+          "$(5,2)$",
+          "$(2,1)$"
+        ],
+        "explanation": "The second entry requires weight two on $(2,1)$. It already supplies four units horizontally, leaving one for the first vector."
+      },
+      {
+        "prompt": "A list spans every real pair but includes $(0,0)$. Why does it fail to be a basis?",
+        "choices": [
+          "One weight can vary without changing the target.",
+          "It necessarily misses a target.",
+          "It cannot contain two nonzero vectors."
+        ],
+        "explanation": "Changing the weight on zero changes no output. This defeats uniqueness even when the remaining vectors span the whole plane."
+      },
+      {
+        "prompt": "Which list is a basis for all real polynomials of degree at most one, including zero?",
+        "choices": [
+          "$(1+t,1-t)$",
+          "$(1,3)$",
+          "$(t,2t)$"
+        ],
+        "explanation": "To reach $a+bt$, the weights on $1+t,1-t$ are forced to be $(a+b)/2$ and $(a-b)/2$. The other lists each miss one type of term."
+      }
+    ],
+    "review": {
+      "prompt": "In a real vector space with basis $(u,v)$, a vector has coordinates $(3,-2)$. What are its coordinates in $(v,-u)$?",
+      "choices": [
+        "$(-2,-3)$",
+        "$(-2,3)$",
+        "$(3,2)$"
+      ],
+      "explanation": "The vector is $3u-2v$. The weight on $v$ comes first and the weight on $-u$ must reverse sign."
+    },
+    "diagnostic": {
+      "prompt": "What are the coordinates of $v$ in the ordered basis $(u,v,w)$?",
+      "choices": [
+        "$(0,1,0)$",
+        "$(1,0,0)$",
+        "$(0,0,1)$"
+      ],
+      "explanation": "Using exactly one copy of the middle basis vector produces $v$. Uniqueness rules out a second set of weights."
+    }
+  },
+  {
+    "id": "la-exchange",
+    "title": "How many coordinates can a basis need?",
+    "shortTitle": "Dimension and exchange",
+    "objective": "Replace vectors in a spanning list, prove the length bound and extend a chosen independent list to a basis.",
+    "prerequisites": [
+      "la-basis"
+    ],
+    "estimatedMinutes": 23,
+    "source": {
+      "label": "Dimension · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Dimension.html"
+    },
+    "definitions": [
+      {
+        "term": "Finite-dimensional space",
+        "meaning": "A vector space is finite-dimensional if some finite list spans it. A space with no such list is infinite-dimensional.",
+        "question": "What must exist for a space to be finite-dimensional?",
+        "answer": "A finite spanning list."
+      },
+      {
+        "term": "Redundant vector",
+        "meaning": "A vector in a list is redundant if it lies in the span of the other entries.",
+        "question": "What happens to the span when you remove a redundant vector?",
+        "answer": "The span stays the same."
+      },
+      {
+        "term": "Exchange step",
+        "meaning": "An exchange step replaces a member of a spanning list by a vector whose expression uses that member with a nonzero coefficient.",
+        "question": "Which coefficient lets you solve for a member being replaced in an exchange step?",
+        "answer": "Its own nonzero coefficient."
+      },
+      {
+        "term": "Dimension",
+        "meaning": "The dimension $\\dim V$ of a finite-dimensional space is the number of vectors in any basis. The exchange argument shows this number is fixed.",
+        "question": "Which count must two finite bases of one space share?",
+        "answer": "The vectors in a basis."
+      },
+      {
+        "term": "Basis extension",
+        "meaning": "A basis extension keeps a given independent list and adds vectors until the enlarged list is a basis.",
+        "question": "Which vectors must be retained in a basis extension?",
+        "answer": "Every vector of the original independent list."
+      }
+    ],
+    "introduction": "Two teams choose different coordinate systems for the same signals. Could one team need four basis signals and the other only three?",
+    "explanation": [
+      "Start with a finite spanning list. A dependence relation has a nonzero coefficient somewhere. Divide by it to solve for that vector using the others. Removing the vector leaves the span unchanged. Repeated removal stops at an independent spanning list, hence a basis. For the zero space this gives the empty list, with dimension zero.",
+      "Now keep a spanning list of length $n$ and choose an independent list $u_1,\\ldots,u_k$. Express $u_1$ using the spanning list. At least one coefficient is nonzero since $u_1$ cannot be zero. Replace that member by $u_1$. Solving the same equation backwards recovers the removed vector, so the new list still spans.",
+      "Suppose several chosen vectors are already in the list. Express the next one. Its expression must use an unreplaced member with nonzero weight. Otherwise this vector would lie in the span of earlier choices, contradicting independence. Make the exchange there. There are only $n$ available positions, so $k\\le n$.",
+      "Applying the bound in both directions to two bases proves equal lengths. Any independent list of length $n$ in dimension $n$ spans, since otherwise one could add a vector outside its span and stay independent. Any spanning list of that length is independent, since otherwise one could shorten it.",
+      "To extend a shorter independent list, scan a known finite spanning list and add each vector lying outside the current span. A relation with nonzero weight on the new vector would put it back in the old span. Thus each addition preserves independence. At the end every scanned vector is covered.",
+      "A subspace of a finite-dimensional space also has a finite basis. Start with the empty list and take a member outside its span whenever one exists. Each addition keeps independence. The length bound forces this to stop, and then the subspace is spanned. For the zero subspace the empty list already works."
+    ],
+    "example": {
+      "prompt": "In $P_2$, a designer must keep the signals $1+t$ and $t+t^2$. Scan $1,t,t^2$ in order to extend them to a basis. Which signals do you keep?",
+      "steps": [
+        "The constant coefficient forces the first weight to vanish. The square coefficient forces the second to vanish.",
+        "The constant and square terms force weights one and zero. That would leave a linear term of one, so the target lies outside the span.",
+        "The standard basis gives dimension three. The new list is independent and has length three, so it spans.",
+        "Subtracting the added constant from $1+t$ gives $t$. Subtract that from $t+t^2$ to recover $t^2$. This independently verifies coverage."
+      ],
+      "trace": [
+        {
+          "instruction": "Test a zero combination of the two supplied signals",
+          "label": "Forced weights",
+          "result": "Both zero",
+          "alternative": "Any opposite pair"
+        },
+        {
+          "instruction": "Try to write $1$ as a combination of the supplied signals",
+          "label": "Can it be done?",
+          "result": "No",
+          "alternative": "Yes"
+        },
+        {
+          "instruction": "Add $1$ and compare lengths",
+          "label": "Current status",
+          "result": "A basis already",
+          "alternative": "One more signal needed"
+        },
+        {
+          "instruction": "Recover the skipped powers",
+          "label": "Formula for $t^2$",
+          "result": "$(t+t^2)-(1+t)+1$",
+          "alternative": "$(t+t^2)+(1+t)-1$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A space has a spanning list of length six and an independent list of length five. What dimensions are possible?",
+        "choices": [
+          "Five or six",
+          "Only six",
+          "Any number up to eleven"
+        ],
+        "explanation": "Exchange puts the dimension between the two lengths. A redundant vector could enlarge a spanning list in dimension five. Five standard steps could also occur in dimension six."
+      },
+      {
+        "prompt": "In a basis $(u,v,w)$, which vector can replace $v$ and retain a basis?",
+        "choices": [
+          "$u-2v+w$ over the reals",
+          "$u+w$",
+          "$2w-u$"
+        ],
+        "explanation": "Only $u-2v+w$ contains $v$ with nonzero coefficient. Solving for $v$ preserves spanning, and the length is still the dimension."
+      },
+      {
+        "prompt": "A proposed basis of $P_3$ contains five polynomials. Which conclusion is forced?",
+        "choices": [
+          "They are dependent.",
+          "They span $P_3$.",
+          "They contain the zero polynomial."
+        ],
+        "explanation": "The standard list has four members. An independent list cannot have five. Dependence alone does not force any individual member to vanish."
+      }
+    ],
+    "review": {
+      "prompt": "The vector space of all real polynomials has no degree limit. Which argument defeats every proposed finite spanning list?",
+      "choices": [
+        "Pick a power higher than every degree in the list.",
+        "Count two unequal polynomials in the list.",
+        "Observe that the list could contain zero."
+      ],
+      "explanation": "Every finite list involves only finitely many powers. A higher power has coefficient zero in every combination of that list. This works even for an all-zero list."
+    },
+    "diagnostic": {
+      "prompt": "In a space of dimension four, an independent list has length three. How many vectors must a basis extension add?",
+      "choices": [
+        "One",
+        "Three",
+        "Four"
+      ],
+      "explanation": "Every basis has four entries. The extension retains all three current vectors."
+    }
+  },
+  {
+    "id": "la-sums",
+    "title": "How many adjustments are genuinely different?",
+    "shortTitle": "Sum and overlap",
+    "objective": "Compute the dimension of a sum and prove when its decomposition into two contributions is unique.",
+    "prerequisites": [
+      "la-exchange"
+    ],
+    "estimatedMinutes": 21,
+    "source": {
+      "label": "Direct Sum · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/DirectSum.html"
+    },
+    "definitions": [
+      {
+        "term": "Sum of subspaces",
+        "meaning": "The sum $U+W$ consists of vectors expressible as $u+w$ for $u\\in U$ and $w\\in W$.",
+        "question": "How must a vector in $U+W$ be expressible?",
+        "answer": "As a sum of one vector from each subspace."
+      },
+      {
+        "term": "Decomposition",
+        "meaning": "A decomposition of $v$ in $U+W$ specifies a pair $(u,w)$ from the two spaces with $v=u+w$.",
+        "question": "What equation must a decomposition of $v$ into $u$ and $w$ satisfy?",
+        "answer": "$v=u+w$."
+      },
+      {
+        "term": "Direct sum",
+        "meaning": "A sum is direct, written $U\\oplus W$, if every vector in the sum has exactly one such decomposition.",
+        "question": "What distinguishes a direct sum from a general sum of subspaces?",
+        "answer": "Uniqueness of the two contributions."
+      },
+      {
+        "term": "Complementary subspace",
+        "meaning": "A complementary subspace to $U$ in $V$ is a subspace $W$ with $V=U\\oplus W$.",
+        "question": "What must $U\\oplus W$ equal for $W$ to complement $U$ in $V$?",
+        "answer": "The whole space $V$."
+      }
+    ],
+    "introduction": "Two panels each control two directions in a room. Can four settings give four independent motions when the panels share a direction?",
+    "explanation": [
+      "The sum is a subspace. Combine two sums by grouping the contributions from $U$ and those from $W$. Both groups stay in their own subspace, and zero belongs. The sum allows contributions from both at once. For example, the sum of the two coordinate axes contains $(1,1)$, a point outside their union.",
+      "A shared vector $h$ can move between contributions. The pairs $(u,w)$ and $(u+h,w-h)$ give the same total. Conversely if $u+w=u'+w'$, then $u-u'=w'-w$ belongs to both subspaces. Uniqueness is therefore equivalent to $U\\cap W=\\{0\\}$.",
+      "In a finite-dimensional space, start with a basis of the intersection. Extend it separately to a basis of each subspace. Combining the two lists and including the common part once spans the sum.",
+      "To see independence, suppose a combination of the combined list is zero. The contribution from the extra vectors of $W$ also equals a vector in $U$, so it lies in the intersection. The basis of $W$ allows only zero extra weights for such a vector. Independence in $U$ forces every remaining weight to vanish.",
+      "Count the combined basis. Add the two dimensions and subtract the dimension counted twice. To build a complement to any subspace, extend its basis to a basis of the whole space and take the span of just the added vectors."
+    ],
+    "example": {
+      "prompt": "One panel moves any vector $(x,y,0)$ and another moves $(0,z,w)$ in real three-space. Find the dimension of their sum and every way to produce $(3,4,5)$.",
+      "steps": [
+        "A shared vector must have first and third entries zero. The middle entry is unrestricted.",
+        "Both panels span two directions. Subtracting the one shared direction gives $2+2-1=3$.",
+        "The first panel must give $(3,t,0)$. Matching the target requires $t+z=4$ and $w=5$, accounting for every decomposition.",
+        "The same four units can come entirely from either panel. These distinct decompositions directly show the sum is not direct."
+      ],
+      "trace": [
+        {
+          "instruction": "Identify the shared motions",
+          "label": "Intersection",
+          "result": "All $(0,t,0)$",
+          "alternative": "Only zero"
+        },
+        {
+          "instruction": "Count the dimensions",
+          "label": "Dimension of the sum",
+          "result": "$3$",
+          "alternative": "$4$"
+        },
+        {
+          "instruction": "Choose the first panel's middle setting $t$",
+          "label": "Second panel",
+          "result": "$(0,4-t,5)$",
+          "alternative": "$(0,4+t,5)$"
+        },
+        {
+          "instruction": "Test uniqueness using $t=0$ and $t=4$",
+          "label": "Middle entry after addition",
+          "result": "Four in both cases",
+          "alternative": "Different middle entries"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In $P_2$ let $U$ be the span of $1,t$ and $W$ the span of $t,t^2$. What is the dimension of $U\\cap W$?",
+        "choices": [
+          "One",
+          "Two",
+          "Zero"
+        ],
+        "explanation": "Every shared polynomial has zero constant and zero square coefficient. The shared multiples of $t$ form a line."
+      },
+      {
+        "prompt": "Which line complements the horizontal axis in the plane?",
+        "choices": [
+          "The span of $(1,1)$",
+          "The span of $(2,0)$",
+          "The span of $(0,0)$"
+        ],
+        "explanation": "The sloping line meets the horizontal axis only at zero. Together their directions reach every pair. A horizontal or zero contribution cannot reach a vertical step."
+      },
+      {
+        "prompt": "Two subspaces have dimensions five and four, with intersection of dimension two. Find the dimension of the sum.",
+        "choices": [
+          "Seven",
+          "Nine",
+          "Six"
+        ],
+        "explanation": "Add the dimensions and remove the two shared positions once. This gives $5+4-2=7$."
+      }
+    ],
+    "review": {
+      "prompt": "A team claims that its two subspaces form a direct sum. The zero vector has a decomposition $(h,-h)$ with $h\\ne0$. Which conclusion follows?",
+      "choices": [
+        "The sum is not direct.",
+        "The sum must contain every vector of the containing space.",
+        "Neither space contains zero."
+      ],
+      "explanation": "Zero also decomposes as $(0,0)$. Two different pairs for the same total defeat uniqueness regardless of whether all targets are covered."
+    },
+    "diagnostic": {
+      "prompt": "Two subspaces meet only at zero. A vector belongs to their sum. How many decompositions into one member of each does it have?",
+      "choices": [
+        "One",
+        "None",
+        "Infinitely many"
+      ],
+      "explanation": "Existence follows from membership in the sum. Two different decompositions would give a shared nonzero difference."
+    }
+  },
+  {
+    "id": "la-affine",
+    "title": "Separate the starting point from the allowed motion",
+    "shortTitle": "Affine sets",
+    "objective": "Describe the directions of an affine set, test membership and decide when two descriptions agree.",
+    "prerequisites": [
+      "la-sums",
+      "la-families"
+    ],
+    "estimatedMinutes": 19,
+    "source": {
+      "label": "Affine Space · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/AffineSpace.html"
+    },
+    "definitions": [
+      {
+        "term": "Translate",
+        "meaning": "A translate $p+U$ of a subspace $U$ is the set of all $p+u$ with $u\\in U$.",
+        "question": "How do you form a member of $p+U$?",
+        "answer": "Add a vector of $U$ to $p$."
+      },
+      {
+        "term": "Affine subspace",
+        "meaning": "An affine subspace is a translate of a vector subspace. The chosen starting point is called a base point.",
+        "question": "How is an affine subspace obtained from a vector subspace?",
+        "answer": "Translate the subspace by a fixed vector."
+      },
+      {
+        "term": "Direction space",
+        "meaning": "The direction space of an affine subspace consists of all differences of two of its points.",
+        "question": "How do two points of an affine subspace give a direction vector?",
+        "answer": "Subtract one point from the other."
+      },
+      {
+        "term": "Affine combination",
+        "meaning": "An affine combination is a linear combination whose weights add to one. The weights may be negative.",
+        "question": "What condition on its weights makes a linear combination affine?",
+        "answer": "Their sum equals one."
+      }
+    ],
+    "introduction": "A carriage starts above the origin and can slide along a track. The origin may lie off the track. Which part of the track description is independent of the chosen starting position?",
+    "explanation": [
+      "In $p+U$, any difference $(p+u)-(p+v)$ equals $u-v$ in $U$. Conversely, each $u$ occurs as the difference between $p+u$ and $p$. The direction space is exactly $U$. A one-dimensional direction space gives an affine line, and a two-dimensional one gives an affine plane.",
+      "Test a candidate $q$ by subtracting the base point. If $q-p$ belongs to $U$, then $q+U=p+U$ since adding any element of $U$ preserves that space. In particular $p+U$ is a vector subspace exactly when it contains zero.",
+      "In any affine combination of points in $p+U$, distributing the weights makes the coefficient of $p$ exactly one. The remaining terms stay in $U$. In $(1-t)(p+u)+t(p+v)$ the base point occurs with total weight one. What remains is a combination of directions in $U$. Values of $t$ outside the interval from zero to one can extend a line beyond the chosen points.",
+      "The solutions of a consistent real linear system form an affine subspace. Take any particular solution as base point and the kernel for the directions. For an intersection of two such sets, first look for a common point. If it exists, the shared directions are the intersection of the two direction spaces."
+    ],
+    "example": {
+      "prompt": "A track consists of points $(1,4)+t(2,-1)$ for real $t$. A second label uses start $(7,1)$ and direction $(-4,2)$. Is this the same track? Can it contain the origin?",
+      "steps": [
+        "The new direction is the original multiplied by a nonzero scalar. Each direction is recoverable from the other.",
+        "The displacement is $(6,-3)$, three times the old direction. The new start is on the old track, so the two descriptions coincide.",
+        "The first entry vanishes at $t=-1/2$. Then the second entry is $4+1/2$, so the origin is missed.",
+        "Both starts give nine and both directions contribute zero. This also separates the entire track from the origin."
+      ],
+      "trace": [
+        {
+          "instruction": "Compare the direction spaces",
+          "label": "Ratio of second direction to first",
+          "result": "$-2$",
+          "alternative": "$2$"
+        },
+        {
+          "instruction": "Test the new start",
+          "label": "Value of $t$ giving $(7,1)$",
+          "result": "$3$",
+          "alternative": "$-3$"
+        },
+        {
+          "instruction": "Test the origin by matching the first entry",
+          "label": "Second entry at that setting",
+          "result": "$9/2$",
+          "alternative": "$0$"
+        },
+        {
+          "instruction": "Find a constant reading along both descriptions",
+          "label": "Value of $x+2y$",
+          "result": "$9$",
+          "alternative": "$0$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A line is $(0,1)+t(1,2)$. Which point belongs to it?",
+        "choices": [
+          "$(2,5)$",
+          "$(2,4)$",
+          "$(0,0)$"
+        ],
+        "explanation": "An initial coordinate of two requires $t=2$. The second must then be $1+4=5$. At zero first entry the line starts at height one."
+      },
+      {
+        "prompt": "Which expression must stay in an affine subspace whenever $p,q$ belong to it?",
+        "choices": [
+          "$3p-2q$",
+          "$p+q$",
+          "$p-q$"
+        ],
+        "explanation": "The weights in $3p-2q$ add to one. For points on $y=1$, the other expressions have heights two and zero."
+      },
+      {
+        "prompt": "Two real systems have common solution $p$ and their kernels meet only at zero. What can be inferred about shared solutions?",
+        "choices": [
+          "Only $p$ is shared.",
+          "Every point in either kernel is shared.",
+          "There is a shared line."
+        ],
+        "explanation": "Any second common solution would give a nonzero difference in both kernels, violating the intersection condition."
+      }
+    ],
+    "review": {
+      "prompt": "What is the direction space of the affine plane $x-y+z=7$?",
+      "choices": [
+        "The solutions of $x-y+z=0$",
+        "The solutions of $x-y+z=7$",
+        "Only the zero vector"
+      ],
+      "explanation": "Differences of two points cancel the constant seven. Conversely any vector satisfying the zero equation can be added to $(7,0,0)$."
+    },
+    "diagnostic": {
+      "prompt": "Which affine set is also a vector subspace of the plane?",
+      "choices": [
+        "$x=2y$",
+        "$x=2y+1$",
+        "$x=2y-1$"
+      ],
+      "explanation": "Only $x=2y$ contains zero. Every affine subspace containing zero equals its direction space."
+    }
+  },
+  {
+    "id": "la-quotients",
+    "title": "Forget a direction without losing the arithmetic",
+    "shortTitle": "Quotient spaces",
+    "objective": "Construct a quotient by a subspace, verify its operations and decide which readings depend only on a class.",
+    "prerequisites": [
+      "la-sums"
+    ],
+    "estimatedMinutes": 23,
+    "source": {
+      "label": "Quotient Vector Space · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/QuotientVectorSpace.html"
+    },
+    "definitions": [
+      {
+        "term": "Equivalence relation",
+        "meaning": "An equivalence relation is a rule for treating objects as alike. Each object matches itself, a match can be reversed, and two successive matches imply a match of the endpoints.",
+        "question": "What property connects the endpoints of two successive matches in an equivalence relation?",
+        "answer": "They must also match."
+      },
+      {
+        "term": "Equivalence class",
+        "meaning": "An equivalence class consists of all objects matching one chosen object. Any member is a representative of that class.",
+        "question": "What does a representative of a class have to be?",
+        "answer": "A member of that class."
+      },
+      {
+        "term": "Coset",
+        "meaning": "For a subspace $U$ of $V$, the coset $v+U$ consists of vectors differing from $v$ by a vector in $U$. Write $[v]$ for it when $U$ is fixed.",
+        "question": "Which subspace must contain $v-w$ for the cosets of $v$ and $w$ to coincide?",
+        "answer": "$U$."
+      },
+      {
+        "term": "Quotient space",
+        "meaning": "The quotient space $V/U$ has cosets $[v]$ as its vectors. Its operations are $[v]+[w]=[v+w]$ and $a[v]=[av]$.",
+        "question": "What is the sum of $[v]$ and $[w]$ in a quotient space?",
+        "answer": "$[v+w]$."
+      },
+      {
+        "term": "Well-defined rule",
+        "meaning": "A rule using representatives is well-defined on classes when replacing any representative by another from its class leaves the result unchanged.",
+        "question": "What must stay fixed when you switch representatives in a well-defined rule?",
+        "answer": "The result of the rule."
+      }
+    ],
+    "introduction": "Two elevation readings may be reported relative to different starting heights. Can adding two pairs of readings make sense when each unknown starting height could shift both values?",
+    "explanation": [
+      "Call $v$ and $w$ equivalent when $v-w$ belongs to $U$. This defines an equivalence relation. The difference $v-v$ is zero, reversing a difference negates it, and adding $v-w$ to $w-z$ gives $v-z$. Each operation stays in $U$.",
+      "Change $v$ to $v+u$ and $w$ to $w+h$, with $u,h$ in $U$. The sum changes by $u+h$ and a scaled $v$ changes by $au$. Both changes lie in $U$, so neither resulting class changes. This proves the quotient operations are well-defined.",
+      "All vector space laws now follow by doing the operations on representatives. For instance, $[v]+[-v]=[0]$. The zero vector of the quotient is the whole coset $[0]=U$. The class notation $[v]$ names a set of vectors. Earlier $[v]_B$ named coordinates in a basis $B$.",
+      "For finite-dimensional $V$, extend a basis of $U$ to one of $V$. The classes of the added vectors span the quotient because the $U$ part disappears. A combination of the added vectors in $U$ would have two basis descriptions unless all added weights were zero. Their classes are independent. Hence $\\dim(V/U)=\\dim V-\\dim U$."
+    ],
+    "example": {
+      "prompt": "In $\\mathbb R^3$, forget any common shift $(s,s,s)$. Test whether the reading $x-2y+z$ is well-defined on classes. Find a representative of $[(5,1,3)]$ with final coordinate zero.",
+      "steps": [
+        "The additional terms give $s-2s+s=0$. Every representative gives the same reading.",
+        "Use $s=-3$. The shift must change all three coordinates by the same amount.",
+        "The original gives $5-2+3=6$. The new representative gives $2-2(-2)=6$. Dropping only the last coordinate would change the reading.",
+        "Every class has exactly one representative ending in zero. Its first two entries can vary freely. This agrees with dimension three minus the one forgotten direction."
+      ],
+      "trace": [
+        {
+          "instruction": "Compute the effect of a common shift",
+          "label": "Change in the reading",
+          "result": "$0$",
+          "alternative": "$s$"
+        },
+        {
+          "instruction": "Choose the shift that clears the final coordinate",
+          "label": "New representative",
+          "result": "$(2,-2,0)$",
+          "alternative": "$(5,1,0)$"
+        },
+        {
+          "instruction": "Compare readings directly",
+          "label": "Common reading",
+          "result": "$6$",
+          "alternative": "$2$"
+        },
+        {
+          "instruction": "Count the retained coordinates",
+          "label": "Dimension of the quotient",
+          "result": "Two",
+          "alternative": "One"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "In $\\mathbb R^2$ take $U$ to be the horizontal axis. Which pair represents the same class as $(2,5)$?",
+        "choices": [
+          "$(-3,5)$",
+          "$(2,-5)$",
+          "$(5,2)$"
+        ],
+        "explanation": "Only $(-3,5)$ differs from $(2,5)$ by a horizontal vector. The second coordinate identifies the class."
+      },
+      {
+        "prompt": "Let $U$ consist of multiples of $(1,-1)$. Which real reading is well-defined on $\\mathbb R^2/U$?",
+        "choices": [
+          "$x+y$",
+          "$x-y$",
+          "$y$"
+        ],
+        "explanation": "A change $(s,-s)$ adds zero to the sum. It changes the difference by $2s$ and the second entry by $-s$."
+      },
+      {
+        "prompt": "If every vector is identified with every other vector in $V/V$, how many vectors does the quotient contain?",
+        "choices": [
+          "One",
+          "Zero",
+          "As many as $V$ whenever $V$ is nonzero"
+        ],
+        "explanation": "All representatives belong to the zero class. The space therefore has one vector and dimension zero."
+      }
+    ],
+    "review": {
+      "prompt": "A basis of a space $V$ is $(u,v,w)$. The forgotten subspace $U$ is the span of $u+v$. Which equality holds in $V/U$?",
+      "choices": [
+        "$[v]=-[u]$",
+        "$[v]=[w]$",
+        "$[u]=[0]$"
+      ],
+      "explanation": "The class of $u+v$ is zero. Independence of the original basis rules out both $v-w$ and $u$ belonging to $U$."
+    },
+    "diagnostic": {
+      "prompt": "Which vectors represent the zero class in $V/U$?",
+      "choices": [
+        "Exactly the vectors in $U$",
+        "Only zero in every case",
+        "Every vector outside $U$"
+      ],
+      "explanation": "The zero class consists of all vectors differing from zero by a vector of $U$. This is precisely $U$."
+    }
+  },
+  {
+    "id": "la-unique",
+    "title": "Can two valid reductions disagree?",
+    "shortTitle": "Why RREF is unique",
+    "objective": "Recover the pivot positions from a row space and prove that they determine each reduced row uniquely.",
+    "prerequisites": [
+      "la-pivots",
+      "la-subspaces"
+    ],
+    "estimatedMinutes": 23,
+    "source": {
+      "label": "Reduced Row Echelon Form · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/ReducedRowEchelonForm.html"
+    },
+    "definitions": [
+      {
+        "term": "Row space",
+        "meaning": "The row space of a matrix is the span of its rows, viewed as tuples with one position per column.",
+        "question": "What vectors belong to the row space of a matrix?",
+        "answer": "All linear combinations of its rows."
+      },
+      {
+        "term": "Invariant",
+        "meaning": "An invariant is a property or object that stays unchanged under a specified collection of moves.",
+        "question": "What must an invariant do under every allowed move?",
+        "answer": "Stay unchanged."
+      },
+      {
+        "term": "Leading position",
+        "meaning": "The leading position of a nonzero row vector is the index of its first nonzero entry.",
+        "question": "Which position leads in the row $(0,-3,1)$?",
+        "answer": "Position two."
+      },
+      {
+        "term": "Canonical form",
+        "meaning": "A canonical form is a standard representative shared by all objects equivalent under the allowed moves.",
+        "question": "How many canonical forms can all matrices row equivalent to one fixed matrix share under a fixed convention?",
+        "answer": "One."
+      }
+    ],
+    "introduction": "Two people use different pivot choices on the same table. Both finish with reduced matrices. Could their pivot positions agree yet their remaining entries differ?",
+    "explanation": [
+      "Elementary row operations preserve the row space. Every new row is a combination of old ones, so the new space is contained in the old. The inverse operation gives the opposite inclusion. Apply this at every step.",
+      "Now take any RREF matrix $R$. In a combination of its nonzero rows, the entry in each pivot column is precisely the weight on its pivot row. This is because that column has a single one. In particular a row-space vector vanishing at every pivot position must be zero.",
+      "Which positions can lead a nonzero vector of the row space? Find the earliest pivot whose row has nonzero weight. Before that position all contributing rows have zeros. At the position itself the chosen weight survives. Conversely each pivot leads its own row. Thus the set of possible leading positions is exactly the pivot set.",
+      "Consider the reduced rows $(1,4,0)$ and $(0,0,1)$. Their combinations are $(a,4a,b)$. The middle entry may be nonzero, but only when the first entry is already nonzero. Column two can never be the first nonzero position of a combination.",
+      "Two reduced matrices of the same size with the same row space therefore have the same pivots, in the same increasing order. Corresponding pivot rows agree in every pivot column. Their difference lies in that row space and vanishes at all pivots, so it is zero. Any remaining rows in each matrix are zero rows at the bottom.",
+      "This proves uniqueness, even for the zero matrix, which has no pivots. Elimination supplies existence. Consequently two matrices of the same size are row equivalent exactly when their RREFs agree. For the reverse direction, reduce the first matrix and undo the reduction of the second."
+    ],
+    "example": {
+      "prompt": "A three-row table has row space spanned by $u=(1,2,1,-1)$ and $v=(0,0,1,3)$. A report lists $(1,2,0,-3)$ as its first reduced row. Check it without knowing the original table.",
+      "steps": [
+        "The first entry is $a$. When it vanishes the second vanishes too, and the third is then $b$. Both possible leading positions occur.",
+        "We need $a=1$ and $a+b=0$. Thus the first reduced row must be $u-v=(1,2,0,-4)$.",
+        "A zero first entry and a one in position three force $a=0,b=1$. There are just two possible pivots, so the third row is zero.",
+        "This difference would have to belong to the row space. It leads at position four, which we have ruled out. The report therefore fails an independent membership test."
+      ],
+      "trace": [
+        {
+          "instruction": "Examine $au+bv$ when $a$ is nonzero and when only $b$ is nonzero",
+          "label": "Possible leading positions",
+          "result": "One and three",
+          "alternative": "One and two"
+        },
+        {
+          "instruction": "Force the first pivot entry to be one and the other pivot entry to be zero",
+          "label": "Weights $(a,b)$",
+          "result": "$(1,-1)$",
+          "alternative": "$(1,0)$"
+        },
+        {
+          "instruction": "Recover the rest of the table",
+          "label": "Remaining rows",
+          "result": "$v$ and a zero row",
+          "alternative": "$u$ and $v$"
+        },
+        {
+          "instruction": "Subtract the required first row from the reported one",
+          "label": "Difference",
+          "result": "$(0,0,0,1)$",
+          "alternative": "$(0,0,0,0)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A nonzero row-space vector of an RREF matrix has entries $0,0,5$ in its three pivot columns. Which combination gives it?",
+        "choices": [
+          "Five times the third nonzero row",
+          "Five times the first nonzero row",
+          "The sum of all nonzero rows"
+        ],
+        "explanation": "Each pivot entry reads its own row weight directly. The first two weights vanish."
+      },
+      {
+        "prompt": "The row space consists of $(a,2a,b,3b)$ for real $a,b$. Which columns must contain pivots in RREF?",
+        "choices": [
+          "One and three",
+          "One and four",
+          "Two and four"
+        ],
+        "explanation": "When $a$ is nonzero the first position leads. Otherwise a nonzero $b$ leads in the third position. Both choices occur."
+      },
+      {
+        "prompt": "Why is a shared list of pivot positions alone insufficient to establish row equivalence?",
+        "choices": [
+          "Rows $(1,2)$ and $(1,3)$ lead in the same position but span different lines.",
+          "Equal pivot positions force identical rows.",
+          "Changing a nonpivot entry always leaves the row space unchanged."
+        ],
+        "explanation": "The two rows are already reduced. A multiplier preserving the first entry must equal one and cannot change two into three."
+      }
+    ],
+    "review": {
+      "prompt": "A matrix with two rows and another with five rows have the same row space and the same column count. How can their RREFs differ?",
+      "choices": [
+        "Only in the number of final zero rows",
+        "In the order of the pivot columns",
+        "In nonpivot entries of corresponding nonzero rows"
+      ],
+      "explanation": "The proof fixes all leading positions and the unique nonzero row for each pivot. Extra rows can only be zeros. Matrices of different sizes cannot be row equivalent by our moves."
+    },
+    "diagnostic": {
+      "prompt": "What proves that replacing a row by itself plus twice a different row preserves the entire row space?",
+      "choices": [
+        "Each old and new row can be recovered as a combination of the other list.",
+        "The number of entries stays fixed.",
+        "At least one row stays unchanged."
+      ],
+      "explanation": "The forward move gives one inclusion of spans. Subtracting twice the unchanged row gives the reverse inclusion."
+    }
+  }
+]

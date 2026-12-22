@@ -6,10 +6,9 @@
     "objective": "Compute a weighted sum of two real vectors and interpret a negative weight.",
     "prerequisites": [
       "shape-arrow",
-      "school-coordinates",
-      "school-variable"
+      "la-claims"
     ],
-    "estimatedMinutes": 9,
+    "estimatedMinutes": 13,
     "source": {
       "label": "Vectors · Interactive Linear Algebra, Georgia Tech",
       "url": "https://textbooks.math.gatech.edu/ila/vectors.html"
@@ -28,6 +27,24 @@
         "answer": "(cx, cy)"
       },
       {
+        "term": "Scalar multiplication",
+        "meaning": "Scalar multiplication scales a vector by a number. For a plane vector, multiply both entries by that number.",
+        "question": "When scaling a plane vector, which entries are multiplied by the scalar?",
+        "answer": "Both entries."
+      },
+      {
+        "term": "Zero vector",
+        "meaning": "The zero vector leaves each vector unchanged under addition. For a displacement in the plane it is $(0,0)$.",
+        "question": "Which plane vector leaves every other vector unchanged under addition?",
+        "answer": "$(0,0)$"
+      },
+      {
+        "term": "Weight",
+        "meaning": "A weight is the scalar multiplying one vector in a sum. In $au$ the vector is $u$ and the weight is $a$.",
+        "question": "In $au$, with $a$ a number and $u$ a vector, which symbol is the weight?",
+        "answer": "$a$"
+      },
+      {
         "term": "Linear combination",
         "meaning": "A linear combination is a sum of vectors multiplied by scalar weights.",
         "question": "How do you combine vectors u and v linearly with weights a and b?",
@@ -38,14 +55,16 @@
     "explanation": [
       "Take right and up as positive. Moving by (3, −2) means going three units right and two down. The pair describes a change. To find the endpoint, add that change to the starting position.",
       "Write ℝ² for the plane of all real pairs. In ℝ², add the horizontal entries together and the vertical entries together. For instance (1, 4) + (−3, 1) = (−2, 5). Only (0, 0), the zero vector, leaves every position unchanged.",
-      "A weight of 2 doubles both entries. A weight of −1 reverses both signs. A weight of 0 gives the zero vector. Evaluate each weighted arrow before adding. Subtraction is addition with weight −1."
+      "A weight of 2 doubles both entries. A weight of −1 reverses both signs. A weight of 0 gives the zero vector. Evaluate each weighted arrow before adding. Subtraction is addition with weight −1.",
+      "A fraction scales both entries too. Dividing $u$ by a nonzero number $c$ means multiplying by $1/c$. For $u=(4,6)$, the vector $u/2$ is $(2,3)$. Doubling it recovers $u$."
     ],
     "example": {
       "prompt": "A pen starts at (4, 1). It follows 2u − v with u = (1, 3) and v = (−2, 1). Where does it finish?",
       "steps": [
         "Both entries change twice. The first arrow contributes 2(1, 3) = (2, 6).",
         "The reverse of (−2, 1) is (2, −1). Add (2, 6) + (2, −1) = (4, 5).",
-        "The position becomes (4 + 4, 1 + 5) = (8, 6). Reporting (4, 5) would give only the displacement."
+        "The position becomes (4 + 4, 1 + 5) = (8, 6). Reporting (4, 5) would give only the displacement.",
+        "From $(8,6)$ add $v$ to reach $(6,7)$. Subtracting $2u$ then returns the pen to $(4,1)$."
       ],
       "trace": [
         {
@@ -65,6 +84,12 @@
           "label": "Endpoint",
           "result": "(8, 6)",
           "alternative": "(4, 5)"
+        },
+        {
+          "instruction": "Undo the moves in reverse order",
+          "label": "Recovered start",
+          "result": "$(4,1)$",
+          "alternative": "$(8,6)$"
         }
       ]
     },
@@ -125,7 +150,7 @@
       "la-combinations",
       "eng-linear"
     ],
-    "estimatedMinutes": 9,
+    "estimatedMinutes": 13,
     "source": {
       "label": "Vector Equations and Spans · Interactive Linear Algebra, Georgia Tech",
       "url": "https://textbooks.math.gatech.edu/ila/spans.html"
@@ -147,15 +172,18 @@
     "introduction": "A graphics tablet offers two adjustable directions. Having two sliders sounds sufficient for a plane. What if they move the pen along the same line?",
     "explanation": [
       "For a target (p, q), set au + bv = (p, q). Equal pairs must match in both entries. This gives two equations for a and b. A solution proves the target is reachable. A contradiction proves it is outside the span.",
-      "The zero vector is always reachable with all weights zero. Multiples of one nonzero vector trace a line through the origin (0, 0). If v = cu, then au + bv = (a + bc)u, so the second slider adds no new direction.",
-      "To prove coverage of the whole plane, solve for a general target. With u = (1, 0) and v = (1, 1), take b = q and a = p − q. This works for every (p, q). To disprove coverage, just one unreachable target suffices."
+      "Both entries must use the same weights. To make $(5,2)$ from $(1,2)$ and $(3,-2)$, solve $a+3b=5$ and $2a-2b=2$ together. Halve the second equation to obtain $a-b=1$. Subtract that from the first to get $4b=4$, so $b=1$ and $a=2$. Choosing $a=5,b=0$ matches the first entry alone.",
+      "The zero vector is always reachable with all weights zero. Multiples of one nonzero vector fill a line through the origin (0, 0). If v = cu, then au + bv = (a + bc)u, so the second slider adds no new direction.",
+      "To prove coverage of the whole plane, solve for a general target. With u = (1, 0) and v = (1, 1), take b = q and a = p − q. This works for every (p, q). To disprove coverage, just one unreachable target suffices.",
+      "To test a line restriction, first show that each allowed move obeys it and then check that every weighted sum does. For instance, if both moves have vertical change twice the horizontal change, every combination does too."
     ],
     "example": {
       "prompt": "Can any real weights on (2, −1) and (−4, 2) produce (6, −2)?",
       "steps": [
         "A weight stays with its vector. Combine first entries to get 2a − 4b = 6 and second entries to get −a + 2b = −2.",
         "The left side becomes 2a − 4b. The right side must also be multiplied by −2, giving 4.",
-        "The same expression cannot equal both 6 and 4. Every attainable pair with first entry 6 would instead have second entry −3."
+        "The same expression cannot equal both 6 and 4. Every attainable pair with first entry 6 would instead have second entry −3.",
+        "For each arrow, adding twice the vertical entry to the horizontal gives zero. The same holds for any weighted sum. The target instead gives $6+2(-2)=2$."
       ],
       "trace": [
         {
@@ -175,6 +203,12 @@
           "label": "Membership",
           "result": "Outside the span",
           "alternative": "Inside the span"
+        },
+        {
+          "instruction": "Test the rule that holds along both arrows",
+          "label": "Horizontal change plus twice the vertical change",
+          "result": "$2$ for the target",
+          "alternative": "$0$ for the target"
         }
       ]
     },
@@ -234,7 +268,7 @@
     "prerequisites": [
       "la-span"
     ],
-    "estimatedMinutes": 9,
+    "estimatedMinutes": 12,
     "source": {
       "label": "Linear Independence · Interactive Linear Algebra, Georgia Tech",
       "url": "https://textbooks.math.gatech.edu/ila/linear-independence.html"
@@ -256,15 +290,18 @@
     "introduction": "A stored drawing contains only the endpoint of two weighted moves. Could different weights land at that same point?",
     "explanation": [
       "Start with the zero target. The all-zero weights always work. The question is whether any other weights also cancel. For u = (2, 1) and v = (4, 2), the relation 2u − v = (0, 0) proves dependence.",
+      "Look for one weight list with at least one nonzero entry. Setting every weight to zero also works for an independent list, so that calculation alone gives no evidence of dependence.",
       "If au + bv = cu + dv, subtract the two descriptions. Then (a − c)u + (b − d)v = (0, 0). Independence forces a = c and b = d. Thus every target in the span has a unique representation.",
-      "Conversely, add a dependence relation to any representation. At least one weight changes but the target stays the same. This gives a second representation. One zero vector already creates dependence, since multiplying that vector by 1 contributes nothing."
+      "Conversely, add a dependence relation to any representation. At least one weight changes but the target stays the same. This gives a second representation. One zero vector already creates dependence, since multiplying that vector by 1 contributes nothing.",
+      "A list can have more than two vectors. A relation $u+v=w$ gives the weights $1,1,-1$ on $u,v,w$ after moving $w$ to the left. Those weights cancel to zero and prove dependence."
     ],
     "example": {
       "prompt": "Must a target in the span of u = (1, 2) and v = (2, 3) have unique weights?",
       "steps": [
         "The two entries of au + bv are a + 2b and 2a + 3b. Both must vanish.",
         "The a terms cancel. The coefficient on b is 3 − 4 = −1, so b = 0.",
-        "Now a = 0 as well. If two weight pairs produced one target, their difference would solve this zero problem. Both differences must vanish."
+        "Now a = 0 as well. If two weight pairs produced one target, their difference would solve this zero problem. Both differences must vanish.",
+        "For $u=(1,2)$ this calculation gives zero, and for $v=(2,3)$ it gives one. Thus it reads the weight on $v$ directly. Subtracting $2(2p-q)$ from $p$ then gives the only possible weight on $u$."
       ],
       "trace": [
         {
@@ -284,6 +321,12 @@
           "label": "Uniqueness",
           "result": "Every reachable target has unique weights",
           "alternative": "Some reachable target has two descriptions"
+        },
+        {
+          "instruction": "For a target $(p,q)$, subtract the second entry from twice the first",
+          "label": "Recovered weight on $v$",
+          "result": "$2p-q$",
+          "alternative": "$q-2p$"
         }
       ]
     },
@@ -341,20 +384,31 @@
     "shortTitle": "Linear maps",
     "objective": "Verify a linear rule for all inputs or disprove it with a single failed test.",
     "prerequisites": [
-      "la-combinations",
-      "school-function"
+      "la-combinations"
     ],
-    "estimatedMinutes": 9,
+    "estimatedMinutes": 12,
     "source": {
       "label": "Linear Transformations · Interactive Linear Algebra, Georgia Tech",
       "url": "https://textbooks.math.gatech.edu/ila/linear-transformations.html"
     },
     "definitions": [
       {
+        "term": "Map",
+        "meaning": "A map is a function. Write $u\\mapsto v$ to mean that the input $u$ gives output $v$.",
+        "question": "Which symbol in $u\\mapsto v$ stands for the output?",
+        "answer": "$v$"
+      },
+      {
         "term": "Linear map",
         "meaning": "A linear map T sends each combination au + bv to aT(u) + bT(v) for every choice of vectors and real weights.",
         "question": "For a linear map T, what is T(au + bv)?",
         "answer": "aT(u) + bT(v)"
+      },
+      {
+        "term": "Nonlinear rule",
+        "meaning": "A nonlinear rule fails to preserve at least one linear combination.",
+        "question": "How many failed tests of linear combinations suffice to prove a rule nonlinear?",
+        "answer": "One."
       },
       {
         "term": "Zero test",
@@ -367,14 +421,16 @@
     "explanation": [
       "A map takes an input and gives one output. Write T(x, y) for the output on the pair (x, y). For a linear map, adding inputs and then applying T gives the same answer as applying T first and adding. Scaling before or after must also agree.",
       "These two rules give T(au + bv) = aT(u) + bT(v). Taking both weights zero forces T(0, 0) = (0, 0). A single failed test disproves linearity. Passing a few checks cannot prove a rule for all inputs.",
-      "For example, the swap S(x, y) = (y, x) is linear. For u = (x, y) and v = (p, q), exchanging the entries of au + bv gives (ay + bq, ax + bp). This equals aS(u) + bS(v) for arbitrary weights and inputs."
+      "For example, the swap S(x, y) = (y, x) is linear. For u = (x, y) and v = (p, q), exchanging the entries of au + bv gives (ay + bq, ax + bp). This equals aS(u) + bS(v) for arbitrary weights and inputs.",
+      "A rule that adds a fixed vector to every input has an offset, the amount added. A nonzero offset moves the origin and fails the zero test."
     ],
     "example": {
       "prompt": "Does T(x, y) = (x, y²) preserve all linear combinations?",
       "steps": [
         "Both entries are zero. The zero test passes, but this leaves the other inputs unchecked.",
         "The doubled input is (2, 4). Squaring the second entry gives 16.",
-        "Here T(u) = (1, 4), so 2T(u) = (2, 8). The outputs disagree. Scaling fails, so this map is nonlinear."
+        "Here T(u) = (1, 4), so 2T(u) = (2, 8). The outputs disagree. Scaling fails, so this map is nonlinear.",
+        "The inputs $(0,1)$ and $(0,-1)$ sum to zero. Squaring either vertical entry gives one, so the outputs sum to $(0,2)$. Addition fails as well."
       ],
       "trace": [
         {
@@ -394,6 +450,12 @@
           "label": "2T(u)",
           "result": "(2, 8)",
           "alternative": "(2, 16)"
+        },
+        {
+          "instruction": "Compare the outputs on opposite vertical steps",
+          "label": "Sum of outputs",
+          "result": "$(0,2)$",
+          "alternative": "$(0,0)$"
         }
       ]
     },
@@ -452,14 +514,26 @@
     "objective": "Recover a linear map from two unit inputs and characterize its possible outputs.",
     "prerequisites": [
       "la-maps",
-      "la-span"
+      "la-independence"
     ],
-    "estimatedMinutes": 9,
+    "estimatedMinutes": 16,
     "source": {
       "label": "Matrix Equations · Interactive Linear Algebra, Georgia Tech",
       "url": "https://textbooks.math.gatech.edu/ila/matrix-equations.html"
     },
     "definitions": [
+      {
+        "term": "Basis",
+        "meaning": "A basis for the plane is a list of independent vectors spanning the plane. Its weights describe every vector uniquely.",
+        "question": "What must a list do besides span the plane to be a basis?",
+        "answer": "Be linearly independent."
+      },
+      {
+        "term": "Standard basis",
+        "meaning": "In the plane, the standard basis uses one step right and one step up in that order. Their weights are precisely the two entries of a vector.",
+        "question": "Which displacement comes first in the standard basis of the plane?",
+        "answer": "A single positive horizontal step."
+      },
       {
         "term": "Standard basis vectors",
         "meaning": "The standard basis vectors in ℝ² are the single steps e₁ = (1, 0) and e₂ = (0, 1).",
@@ -471,6 +545,24 @@
         "meaning": "A matrix is a rectangular table of numbers. A 2 × 2 matrix has two horizontal rows and two vertical columns.",
         "question": "In a matrix, which way does a column run?",
         "answer": "Vertically."
+      },
+      {
+        "term": "Matrix entry",
+        "meaning": "A matrix entry is the number at a specified row and column in a rectangular table. Rows run across and columns run down.",
+        "question": "Which direction does a row of a rectangular table run?",
+        "answer": "Across."
+      },
+      {
+        "term": "Square matrix",
+        "meaning": "A square matrix has the same number of rows and columns.",
+        "question": "What makes a matrix square?",
+        "answer": "Equal numbers of rows and columns."
+      },
+      {
+        "term": "Zero matrix",
+        "meaning": "The zero matrix has zero in every entry. Its output on any input of the right size is zero.",
+        "question": "What number occurs in every entry of the zero matrix?",
+        "answer": "Zero."
       },
       {
         "term": "Matrix columns",
@@ -487,17 +579,20 @@
     ],
     "introduction": "A simulation is expensive to run. Which two test inputs are enough to predict every output once linearity is guaranteed?",
     "explanation": [
+      "The two standard steps span the plane because a step of $x$ horizontally and $y$ vertically makes $(x,y)$. A return to zero requires both weights to be zero, proving independence.",
       "Let T be linear and set u = T(1, 0) and v = T(0, 1). Because (x, y) = xe₁ + ye₂, we have T(x, y) = xu + yv. The two measured vectors determine the rule.",
       "Store u and v side by side as columns of A. Write A = [u | v] and call A times the input vector z the product Az. For z = (x, y), calculate Az = xu + yv. The pair notation lists entries from top to bottom.",
       "For example, columns (2, 5) and (1, 0) make a top row of 2 and 1 and a bottom row of 5 and 0. The output is (2x + y, 5x). To check whether a reported result is possible, ask whether the two columns can make it.",
-      "Two probes determine the whole map only under the linearity assumption. A rule can agree at both probes and still change a third output."
+      "Two probes determine the whole map only under the linearity assumption. A rule can agree at both probes and still change a third output. Compare $(x,y)$ with $(x,y+xy)$. They agree at both standard inputs. At $(1,1)$ they return $(1,1)$ and $(1,2)$. The second rule therefore fails the required sum test.",
+      "A filter here is simply a map from input readings to output readings. Measure a missing column by subtracting contributions from all the known columns and dividing by the missing column’s weight if it is nonzero."
     ],
     "example": {
       "prompt": "A linear filter sends (1, 0) to (2, 3) and (0, 1) to (−4, −6). Predict its output at (3, 1). Can it produce (0, 1)?",
       "steps": [
         "The first input uses the first column with weight 1 and the second with weight 0. Its entire output is the first column.",
         "Compute 3(2, 3) + (−4, −6) = (6 − 4, 9 − 6) = (2, 3).",
-        "The second column equals −2 times the first. Every output is (x − 2y)(2, 3). A first entry of zero forces both entries to vanish, excluding (0, 1)."
+        "The second column equals −2 times the first. Every output is (x − 2y)(2, 3). A first entry of zero forces both entries to vanish, excluding (0, 1).",
+        "Both columns satisfy $2q=3p$, so every output does. The prediction $(2,3)$ passes this test. The requested $(0,1)$ fails."
       ],
       "trace": [
         {
@@ -517,6 +612,12 @@
           "label": "Shape of the column space",
           "result": "A line through (2, 3) and zero",
           "alternative": "The whole plane"
+        },
+        {
+          "instruction": "Find a ratio obeyed by both output directions",
+          "label": "Condition on an output $(p,q)$",
+          "result": "$2q=3p$",
+          "alternative": "$3q=2p$"
         }
       ]
     },
@@ -576,12 +677,18 @@
     "prerequisites": [
       "la-columns"
     ],
-    "estimatedMinutes": 9,
+    "estimatedMinutes": 14,
     "source": {
       "label": "Subspaces · Interactive Linear Algebra, Georgia Tech",
       "url": "https://textbooks.math.gatech.edu/ila/subspaces.html"
     },
     "definitions": [
+      {
+        "term": "Encoder",
+        "meaning": "An encoder maps an input to a stored record. An invisible change leaves that record unchanged.",
+        "question": "What does an invisible change preserve in an encoder?",
+        "answer": "The stored record."
+      },
       {
         "term": "Null space",
         "meaning": "The null space, also called the kernel, consists of every input z that satisfies Az = 0.",
@@ -605,7 +712,9 @@
     "explanation": [
       "The symbol 0 on the right of Az = 0 denotes the zero output. To find the kernel, set each output entry to zero and solve all equations together. The zero input always works. Keep any unrestricted variable to describe all solutions.",
       "If Au = Av, subtract to get A(u − v) = 0. Conversely, if h is in the kernel, then A(v + h) = Av + Ah = Av. Thus all inputs sharing the output of v are exactly v plus the kernel vectors.",
-      "First check whether the requested output belongs to the column space. Only after finding one input can you add kernel vectors to list the others. A nonzero kernel cannot make an impossible output reachable."
+      "First check whether the requested output belongs to the column space. Only after finding one input can you add kernel vectors to list the others. A nonzero kernel cannot make an impossible output reachable.",
+      "To list inputs sharing one record, start with any known input for it. Call this starting input the baseline. Add each change in the kernel to that same baseline.",
+      "For example, $A(x,y)=(x,0)$ has every vertical vector in its kernel. The output $(3,0)$ has inputs $(3,t)$ for every real $t$. The output $(3,1)$ has no inputs because the second entry of every result is zero."
     ],
     "example": {
       "prompt": "The recorder outputs T(x, y) = (2x + y, −4x − 2y). Find all inputs giving the same output as (1, 1).",
@@ -689,15 +798,20 @@
     "shortTitle": "Invertibility",
     "objective": "Decide whether a plane map has a two-sided inverse and recover it when possible.",
     "prerequisites": [
-      "la-kernel",
-      "la-independence"
+      "la-kernel"
     ],
-    "estimatedMinutes": 9,
+    "estimatedMinutes": 16,
     "source": {
       "label": "The Invertible Matrix Theorem · Interactive Linear Algebra, Georgia Tech",
       "url": "https://textbooks.math.gatech.edu/ila/invertible-matrix-thm.html"
     },
     "definitions": [
+      {
+        "term": "Decoder",
+        "meaning": "A decoder tries to recover an input from its stored record. Lossless storage allows recovery of every original input.",
+        "question": "What must lossless storage allow a decoder to recover?",
+        "answer": "Every original input."
+      },
       {
         "term": "Invertible map",
         "meaning": "A map of the plane is invertible when each output in the plane comes from exactly one input.",
@@ -712,7 +826,7 @@
       },
       {
         "term": "Invertibility test",
-        "meaning": "A square matrix is invertible exactly when its kernel contains only the zero vector.",
+        "meaning": "A square matrix is invertible exactly when its kernel contains only the zero vector. We prove this first for two columns in the plane and later for every square size.",
         "question": "Which null space makes a 2 × 2 matrix invertible?",
         "answer": "The set containing only (0, 0)."
       }
@@ -720,7 +834,9 @@
     "introduction": "A file format advertises lossless storage. Reconstructing one test file is weak evidence. Can you certify a decoder for every pair of real numbers?",
     "explanation": [
       "A matrix with as many rows as columns is square. For a plane map, the columns must span the plane so that every target can be decoded. They must be independent so that no target can have two decodings. Dependence is exactly a nonzero input in the kernel.",
-      "Why does independence alone suffice for two columns in the plane? Set the outputs to arbitrary p and q. Some entry must be nonzero. Swap equations or unknowns if needed, then eliminate the first unknown from the second equation. If no second coefficient remained, the zero target would leave a free parameter. Independence excludes this. Solve for the second unknown and then the first for every p and q.",
+      "Here is why independence suffices for two columns in the plane. Start with equations $ax+by=p$ and $cx+dy=q$. Independence forces a nonzero entry somewhere. Swap equations or exchange the names of $x$ and $y$ if needed so that $a$ is nonzero.",
+      "Eliminate $x$ from the second equation by subtracting $c/a$ times the entire first equation. The new equation is $$(d-cb/a)y=q-cp/a.$$Adding the same multiple back recovers the original. Thus the change preserves all solutions in both directions.",
+      "Could $d-cb/a$ vanish? For $p=q=0$ this would leave $y$ free. Taking $y=1$ and $x=-b/a$ then gives a nonzero input in the kernel, violating independence. The coefficient therefore stays nonzero. For every $p,q$, solve the new equation for $y$, then take $x=(p-by)/a$. Undo any earlier exchange of names.",
       "Find the inverse by solving for the original inputs in terms of p and q. Check both directions. Encoding a decoded pair must reproduce the pair. Decoding an encoded input must recover the input. If you divide by an expression, state when it is nonzero."
     ],
     "example": {
@@ -762,7 +878,7 @@
         "explanation": "The first equation gives y = p/2. Then q = x − y requires x = q + p/2. These values satisfy both equations uniquely."
       },
       {
-        "prompt": "A plane map has columns (2, −1) and (−6, 3). Which evidence disproves invertibility?",
+        "prompt": "A linear plane map has columns (2, −1) and (−6, 3). Which evidence disproves invertibility?",
         "choices": [
           "It sends (3, 1) to zero",
           "It sends (1, 0) to (2, −1)",

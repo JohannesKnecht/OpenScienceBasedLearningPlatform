@@ -1,0 +1,982 @@
+[
+  {
+    "id": "la-laws",
+    "title": "Which divisions can a calculation use?",
+    "shortTitle": "Scalar arithmetic",
+    "objective": "Decide whether a proposed scalar system supports cancellation, and solve a small system using different arithmetic.",
+    "prerequisites": [
+      "la-combinations"
+    ],
+    "estimatedMinutes": 22,
+    "source": {
+      "label": "Field · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Field.html"
+    },
+    "definitions": [
+      {
+        "term": "Integer",
+        "meaning": "An integer is zero or a positive or negative whole number. For example $-3$ is an integer and $1/2$ lies between consecutive integers.",
+        "question": "What kind of numbers are zero and the positive and negative whole numbers together?",
+        "answer": "The integers."
+      },
+      {
+        "term": "Finite set",
+        "meaning": "A finite set contains a whole number of elements that can all be listed and counted to a last one. The empty set has zero elements. A set that is not finite is infinite.",
+        "question": "What is the size of the empty set?",
+        "answer": "Zero."
+      },
+      {
+        "term": "Binary operation",
+        "meaning": "A binary operation on a set combines two elements of the set into one element of that same set.",
+        "question": "What does a binary operation on a set return?",
+        "answer": "One element of the same set."
+      },
+      {
+        "term": "Associative law",
+        "meaning": "An operation is associative when regrouping three inputs does not change the result. For addition this means $(a+b)+c=a+(b+c)$.",
+        "question": "What change does associativity allow in a sum of three terms?",
+        "answer": "Changing the grouping."
+      },
+      {
+        "term": "Commutative law",
+        "meaning": "An operation is commutative when exchanging the two inputs leaves the result unchanged.",
+        "question": "What does commutativity let you exchange in a product?",
+        "answer": "The order of the two factors."
+      },
+      {
+        "term": "Identity element",
+        "meaning": "An identity element leaves every input unchanged when combined with it on either side. The additive identity is written $0$.",
+        "question": "What does an identity element do on either side of an input?",
+        "answer": "It leaves the input unchanged."
+      },
+      {
+        "term": "Inverse element",
+        "meaning": "An inverse element combines with a given element on either side to give the identity for the operation. Call it an additive inverse for addition and a multiplicative inverse for multiplication.",
+        "question": "What must adding an element to its additive inverse give?",
+        "answer": "The additive identity."
+      },
+      {
+        "term": "Group",
+        "meaning": "A group is a set with an associative binary operation, an identity and an inverse for every element.",
+        "question": "In a group, which elements must have inverses?",
+        "answer": "Every element."
+      },
+      {
+        "term": "Abelian group",
+        "meaning": "An abelian group is a group whose operation is commutative.",
+        "question": "What extra law distinguishes an abelian group among groups?",
+        "answer": "Commutativity."
+      },
+      {
+        "term": "Ring",
+        "meaning": "A ring here has an abelian group under addition and associative multiplication with identity $1$. Multiplication distributes over addition on both sides.",
+        "question": "Which law connects addition and multiplication in a ring?",
+        "answer": "The distributive law on both sides."
+      },
+      {
+        "term": "Field",
+        "meaning": "A field is a ring with $0\\ne1$, commutative multiplication and a multiplicative inverse for each nonzero element. Write $F$ for a field of allowed scalars.",
+        "question": "Which elements must have multiplicative inverses in a field?",
+        "answer": "Every nonzero element."
+      }
+    ],
+    "introduction": "A calculation ends in $2x=0$. Can you divide by two? That depends on what adding one to itself means in the chosen arithmetic.",
+    "explanation": [
+      "For real numbers, addition forms an abelian group. The opposite of $a$ is $-a$. Nonzero real numbers form another abelian group under multiplication. The inverse of $a$ there is $1/a$. Ordinary distribution connects the two operations, making the reals a field.",
+      "Zero times $a$ is zero. Indeed, expand $(0+0)a$ as $0a+0a$ and subtract $0a$ from both sides. If $a$ is nonzero and $ax=ay$, multiply both sides by its inverse. Regrouping gives $x=y$. In a field this cancels any nonzero multiplier. A zero multiplier erases the information, since $0(1)=0(0)$.",
+      "Consider the two-element field $F_2=\\{0,1\\}$. Zero and one retain their usual roles. Use $1+1=0$. In a count, complete pairs give an even number. One left over gives an odd number. Adding a string of ones gives one for an odd count and zero for an even count, regardless of grouping or order. Both elements are their own additive inverse.",
+      "Multiplying by one leaves both values unchanged and multiplying by zero gives zero. These two cases prove distribution. A product is one exactly when every factor is one, so multiplication is associative and commutative. Its only nonzero element is its own inverse. Thus the field laws hold even though $2=0$ here."
+    ],
+    "example": {
+      "prompt": "A lamp has settings $x,y$ in $F_2$. A test reports $x+y=1$ and $x+y+y=0$. Recover both settings and compare the answer with ordinary real arithmetic.",
+      "steps": [
+        "Both $0+0$ and $1+1$ give zero, so the duplicate contribution disappears whatever $y$ is.",
+        "Zero plus $y$ equals one only when $y=1$.",
+        "Subtracting the first equation from the second gives $y=-1$ in ordinary arithmetic. Then $x=2$.",
+        "For the lamp $0+1+1=0$ in its own arithmetic. For real settings $2-1-1=0$. Both first reports are one."
+      ],
+      "trace": [
+        {
+          "instruction": "Combine the two copies of $y$ in the second test",
+          "label": "Second rule in $F_2$",
+          "result": "$x=0$",
+          "alternative": "$x=y$"
+        },
+        {
+          "instruction": "Use the first report",
+          "label": "Settings $(x,y)$",
+          "result": "$(0,1)$",
+          "alternative": "$(1,0)$"
+        },
+        {
+          "instruction": "Solve the same reports in the real field",
+          "label": "Real settings",
+          "result": "$(2,-1)$",
+          "alternative": "$(0,1)$"
+        },
+        {
+          "instruction": "Check the two answers by direct substitution",
+          "label": "Second report in each field",
+          "result": "Both give zero.",
+          "alternative": "The lamp gives two."
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which operation on the whole numbers $0,1,2,\\ldots$ can leave that set?",
+        "choices": [
+          "Subtraction",
+          "Addition",
+          "Multiplication"
+        ],
+        "explanation": "Subtracting $3$ from $1$ gives $-2$, outside the stated set. Sums and products of nonnegative whole numbers stay there."
+      },
+      {
+        "prompt": "Why do all real numbers together fail to form a group under multiplication?",
+        "choices": [
+          "Zero has no multiplicative inverse.",
+          "The identity is missing.",
+          "Multiplication changes when two factors are exchanged."
+        ],
+        "explanation": "Every product with zero is zero, so none can be the identity one. One is present and real multiplication allows either order."
+      },
+      {
+        "prompt": "In $F_2$, how many values of $x$ solve $(1+1)x=0$?",
+        "choices": [
+          "Two",
+          "One",
+          "None"
+        ],
+        "explanation": "The multiplier is zero, so both zero and one solve the equation. Dividing by the formal symbol $2$ would discard a solution."
+      }
+    ],
+    "review": {
+      "prompt": "For the integers, which field requirement fails with their usual arithmetic?",
+      "choices": [
+        "A multiplicative inverse for two",
+        "An additive inverse for two",
+        "An identity for multiplication"
+      ],
+      "explanation": "The only real number giving one when multiplied by two is $1/2$, outside the integers. The opposite $-2$ and identity $1$ are integers."
+    },
+    "diagnostic": {
+      "prompt": "In a field, you know $au=av$. Which condition guarantees cancellation of $a$?",
+      "choices": [
+        "$a\\ne0$",
+        "$a=0$",
+        "$u+v=0$"
+      ],
+      "explanation": "When $a$ has an inverse, multiplying by it leaves $u=v$. For $a=0$ even distinct real opposites can satisfy the equation."
+    }
+  },
+  {
+    "id": "la-arrays",
+    "title": "Read a matrix two ways",
+    "shortTitle": "Rectangular maps",
+    "objective": "Recover an output by columns and independently check a selected entry using a row.",
+    "prerequisites": [
+      "la-laws",
+      "la-columns"
+    ],
+    "estimatedMinutes": 16,
+    "source": {
+      "label": "Matrix · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/Matrix.html"
+    },
+    "definitions": [
+      {
+        "term": "Coordinate tuple",
+        "meaning": "A coordinate tuple is an ordered list of entries. Over a field $F$, the notation $F^n$ means all tuples with $n$ entries from $F$.",
+        "question": "How many entries does each vector in $F^n$ have?",
+        "answer": "$n$ entries."
+      },
+      {
+        "term": "Index",
+        "meaning": "An index labels a position. In $x_j$ the lower symbol $j$ selects entry $j$ of $x$. Count positions from one here.",
+        "question": "Which entry of a tuple does $x_3$ denote?",
+        "answer": "The third entry."
+      },
+      {
+        "term": "Matrix size",
+        "meaning": "A matrix of size $m\\times n$ has $m$ rows and $n$ columns. These two counts are its dimensions. In $A_{ij}$ the first index selects the row and the second selects the column.",
+        "question": "Which index in $A_{ij}$ selects the column?",
+        "answer": "$j$."
+      },
+      {
+        "term": "Standard step",
+        "meaning": "In $F^n$, the vector $e_j$ has a one at position $j$ and zeros elsewhere. These are the standard basis vectors in $n$ entries.",
+        "question": "What value occurs at position $j$ in $e_j$?",
+        "answer": "One."
+      },
+      {
+        "term": "Summation sign",
+        "meaning": "The summation sign $\\sum$ directs you to add terms. In $\\sum_{j=1}^n a_j$, use indices from one through $n$ once each.",
+        "question": "What does $\\sum_{j=1}^3 a_j$ expand to?",
+        "answer": "$a_1+a_2+a_3$."
+      },
+      {
+        "term": "Matrix-vector product",
+        "meaning": "For an $m\\times n$ matrix $A$, the matrix-vector product $Ax$ is the sum of its columns with weights given by the $n$ entries of $x$.",
+        "question": "How many entries are in $Ax$ when $A$ has $m$ rows and $n$ columns?",
+        "answer": "$m$ entries."
+      }
+    ],
+    "introduction": "Three recipes use two ingredients. A table lists the amounts for each recipe in one column. How can one calculation return both ingredient totals?",
+    "explanation": [
+      "Use real numbers unless a different field is named. Here $F^n$ collects ordered lists. The raised $n$ counts entries, while $a^n$ for a number $a$ means a power. Add tuples of the same length entry by entry. To multiply by a scalar, multiply every entry. Treat a tuple as one vertical column when multiplying it by a matrix, even when printed horizontally as $(x_1,x_2)$.",
+      "In the matrix $$A=\\begin{pmatrix}2&1&0\\\\1&0&3\\end{pmatrix}$$each line is a row. The entry $A_{23}=3$ is in row two, column three. Write $c_j$ for column $j$. For any input $x$ of length three the output is $x_1c_1+x_2c_2+x_3c_3$.",
+      "Why does this work? In any length $n$, the tuple $x$ is $\\sum_{j=1}^n x_je_j$. A linear map sends that sum to the same combination of the outputs on each $e_j$. Each output on $e_j$ is precisely column $j$ of its matrix.",
+      "To find just entry $i$ of $Ax$, use row $i$. Multiply its entries by the matching entries of $x$ and add. This gives $(Ax)_i=\\sum_{j=1}^n A_{ij}x_j$. In the table above an input $(2,0,1)$ needs $1(2)+0(0)+3(1)=5$ units of the second ingredient.",
+      "Compare the two readings of this table. Choosing the third input alone selects column three, $(0,3)$. Asking how the second output depends on all the inputs uses row two, $(1,0,3)$. The different list lengths help detect a reversal."
+    ],
+    "example": {
+      "prompt": "A warehouse records red, blue and green pieces in that order. A small box contains $(2,1,0)$, a large one $(1,0,4)$. Pack three small and two large boxes. Give the matrix size and totals.",
+      "steps": [
+        "Two box counts control three colour totals. There must be two columns, each with three entries.",
+        "The input $(3,2)$ gives the column weights in the stated order. Swapping them describes a different shipment.",
+        "The second position counts blue in both columns. The eight green pieces occupy the last position.",
+        "Each small box holds three pieces and each large box holds five. The total $3(3)+2(5)=19$ agrees with $8+3+8$."
+      ],
+      "trace": [
+        {
+          "instruction": "Put one box type in each column",
+          "label": "Matrix size",
+          "result": "$3\\times2$",
+          "alternative": "$2\\times3$"
+        },
+        {
+          "instruction": "Scale the contents of each box type",
+          "label": "Two contributions",
+          "result": "$(6,3,0)$ and $(2,0,8)$",
+          "alternative": "$(4,2,0)$ and $(3,0,12)$"
+        },
+        {
+          "instruction": "Add matching colours",
+          "label": "Totals",
+          "result": "$(8,3,8)$",
+          "alternative": "$(8,8,3)$"
+        },
+        {
+          "instruction": "Count all pieces by box type",
+          "label": "Overall count",
+          "result": "$19$",
+          "alternative": "$17$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A matrix has rows $(3,0,2)$ and $(-1,5,4)$. What is $Ae_2$?",
+        "choices": [
+          "$(0,5)$",
+          "$(-1,5,4)$",
+          "$(2,4)$"
+        ],
+        "explanation": "Only the weight of column two is one. Reading down that column gives zero and five."
+      },
+      {
+        "prompt": "Row three of $A$ is $(2,-1,4)$. Find entry three of $Ax$ for $x=(0,3,-2)$.",
+        "choices": [
+          "$-11$",
+          "$5$",
+          "$11$"
+        ],
+        "explanation": "The row gives $2(0)-3+4(-2)=-11$. A zero weight removes the first contribution."
+      },
+      {
+        "prompt": "An unknown linear map takes four readings to two numbers. How many inputs from its standard basis specify every column?",
+        "choices": [
+          "Four",
+          "Two",
+          "Eight"
+        ],
+        "explanation": "There are four input positions, so there are four columns of two entries each. The eight entries require four probes."
+      }
+    ],
+    "review": {
+      "prompt": "A three-column matrix sends $(1,1,1)$ to $(7,5)$. Its first two columns are $(2,1)$ and $(4,-3)$. Find the third.",
+      "choices": [
+        "$(1,7)$",
+        "$(1,1)$",
+        "$(13,3)$"
+      ],
+      "explanation": "All weights are one. Subtract the known sum $(6,-2)$ from the output to obtain $(1,7)$."
+    },
+    "diagnostic": {
+      "prompt": "Which product can be formed with a $4\\times2$ matrix on the left?",
+      "choices": [
+        "A matrix times a vector of length two",
+        "A matrix times a vector of length four",
+        "A matrix times a vector of length eight"
+      ],
+      "explanation": "The two columns need two weights. The output then has four entries."
+    }
+  },
+  {
+    "id": "la-products",
+    "title": "Which machine acts first?",
+    "shortTitle": "Order of action",
+    "objective": "Build a composite matrix column by column and detect an invalid or reversed order.",
+    "prerequisites": [
+      "la-arrays"
+    ],
+    "estimatedMinutes": 16,
+    "source": {
+      "label": "Matrix Multiplication · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/MatrixMultiplication.html"
+    },
+    "definitions": [
+      {
+        "term": "Composition",
+        "meaning": "The composition $S\\circ T$ first applies the map $T$ and then applies $S$ to that result.",
+        "question": "In the composition $S\\circ T$, which map acts first?",
+        "answer": "$T$."
+      },
+      {
+        "term": "Matrix product",
+        "meaning": "The matrix product $AB$ represents doing $B$ first and $A$ second. Each column of $AB$ is $A$ applied to the matching column of $B$.",
+        "question": "How do you obtain column $j$ of $AB$?",
+        "answer": "Apply $A$ to column $j$ of $B$."
+      },
+      {
+        "term": "Main diagonal",
+        "meaning": "The main diagonal of a square matrix consists of entries with equal row and column indices.",
+        "question": "Which indices select an entry on the main diagonal?",
+        "answer": "Equal row and column indices."
+      },
+      {
+        "term": "Identity matrix",
+        "meaning": "The identity matrix $I_n$ has size $n\\times n$, ones on the main diagonal and zeros elsewhere. It leaves every input unchanged.",
+        "question": "What is $I_nx$ for a vector $x$ of length $n$?",
+        "answer": "$x$."
+      },
+      {
+        "term": "Commuting matrices",
+        "meaning": "Two square matrices of the same size commute when their two products agree in opposite orders.",
+        "question": "What equation says that $A$ and $B$ commute?",
+        "answer": "$AB=BA$."
+      }
+    ],
+    "introduction": "One machine turns two controls into three settings. The next combines the three settings into a single reading. Can a single table do both jobs?",
+    "explanation": [
+      "Let $B$ have size $n\\times p$ and $A$ have size $m\\times n$. Each output column of $B$ fits into $A$, so $AB$ has $m$ rows and $p$ columns. In a product the inside sizes must match. The outside sizes give the result.",
+      "The input $e_j$ to the first machine picks out column $j$ of $B$. Applying $A$ explains the column rule. Reading entry $i$ of that column gives the row times column formula $$(AB)_{ij}=\\sum_{k=1}^n A_{ik}B_{kj}.$$The letter $k$ runs over the intermediate positions.",
+      "A product of three matrices can be grouped either way when sizes match. On every input, $(AB)C$ and $A(BC)$ both apply $C$, then $B$, then $A$. In particular they agree on all standard steps and therefore have identical columns.",
+      "Identity matrices can only fit their own size. With $A$ as above, $I_mA=A=AI_n$. To show two square matrices do not commute, one input giving different outputs in the two orders suffices.",
+      "Matching sizes permit multiplication in an order. They do not guarantee that the order is harmless. Let $H(x,y)=(x+y,y)$ and let $K(x,y)=(x,0)$. On $(2,3)$, $HK$ first clears the second entry, giving $(2,0)$ in the end. In $KH$, adding first gives $(5,3)$ and the result is $(5,0)$."
+    ],
+    "example": {
+      "prompt": "A machine $B$ sends $(x,y)$ to $(x,x+y,y)$. A reader $A$ sends $(u,v,w)$ to $(u-w,2v)$. Find $AB$ by columns and predict its output on $(3,-1)$.",
+      "steps": [
+        "Two controls become three settings and then two readings. The three intermediate entries are consumed by $A$.",
+        "The middle setting adds the controls, so either single step puts one in the middle.",
+        "The outer difference and twice the middle entry form one output column for each input. The alternative lists the rows.",
+        "The weighted sum gives $(3+1,6-2)$. Directly, $B(3,-1)=(3,2,-1)$ and $A$ gives $(4,4)$ as a separate check."
+      ],
+      "trace": [
+        {
+          "instruction": "Match the intermediate length",
+          "label": "Product size",
+          "result": "$2\\times2$",
+          "alternative": "$3\\times3$"
+        },
+        {
+          "instruction": "Follow $(1,0)$ and $(0,1)$ through $B$",
+          "label": "Intermediate columns",
+          "result": "$(1,1,0)$ and $(0,1,1)$",
+          "alternative": "$(1,0,1)$ and $(0,1,0)$"
+        },
+        {
+          "instruction": "Apply $A$ to both columns",
+          "label": "Columns of $AB$",
+          "result": "$(1,2)$ and $(-1,2)$",
+          "alternative": "$(1,-1)$ and $(2,2)$"
+        },
+        {
+          "instruction": "Weight the new columns by $3,-1$",
+          "label": "Prediction",
+          "result": "$(4,4)$",
+          "alternative": "$(1,-5)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "$A$ is $5\\times3$ and $B$ is $3\\times4$. Which statement holds?",
+        "choices": [
+          "Only $AB$ exists and has size $5\\times4$.",
+          "Only $BA$ exists and has size $3\\times3$.",
+          "Both products exist."
+        ],
+        "explanation": "The inner sizes of $AB$ are both three. In $BA$ the required match would be four with five."
+      },
+      {
+        "prompt": "Row two of $A$ is $(1,-2,3)$. Column one of $B$ is $(2,4,0)$. Find $(AB)_{21}$.",
+        "choices": [
+          "$-6$",
+          "$10$",
+          "$2$"
+        ],
+        "explanation": "Multiply matching positions and add. The result is $2-8+0=-6$. The last weight does not contribute."
+      },
+      {
+        "prompt": "$P$ swaps two entries and $D$ doubles just the first. Which input distinguishes $PD$ from $DP$?",
+        "choices": [
+          "$(1,0)$",
+          "$(0,0)$",
+          "No input distinguishes them."
+        ],
+        "explanation": "On $(1,0)$ the product $PD$ gives $(0,2)$ and $DP$ gives $(0,1)$. The zero vector hides the order."
+      }
+    ],
+    "review": {
+      "prompt": "A square matrix $M$ sends $e_1$ to $e_2$ and $e_2$ to $-e_1$ in the plane. What is the first column of $MM$?",
+      "choices": [
+        "$(-1,0)$",
+        "$(0,1)$",
+        "$(1,0)$"
+      ],
+      "explanation": "Apply $M$ twice to $e_1$. Its first output is $e_2$, whose next output is $-e_1$."
+    },
+    "diagnostic": {
+      "prompt": "Matrix $U$ takes a pair to five entries. Matrix $V$ turns those five entries into three. Which product represents the combined rule?",
+      "choices": [
+        "$VU$",
+        "$UV$",
+        "$U I_2$"
+      ],
+      "explanation": "Read the action from the right. $VU$ applies $U$ first. $UI_2$ still returns five entries."
+    }
+  },
+  {
+    "id": "la-operations",
+    "title": "Which changes keep every solution?",
+    "shortTitle": "Safe row moves",
+    "objective": "Translate equations to an augmented matrix and justify a row change by exhibiting its inverse.",
+    "prerequisites": [
+      "la-products"
+    ],
+    "estimatedMinutes": 17,
+    "source": {
+      "label": "Elementary Matrix · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/ElementaryMatrix.html"
+    },
+    "definitions": [
+      {
+        "term": "Coefficient matrix",
+        "meaning": "The coefficient matrix $A$ of $Ax=b$ lists the numbers multiplying the unknown entries of $x$. Each row corresponds to one equation.",
+        "question": "What does a zero in a coefficient matrix indicate about that unknown in that equation?",
+        "answer": "The unknown contributes nothing to that equation."
+      },
+      {
+        "term": "Augmented matrix",
+        "meaning": "An augmented matrix $[A\\mid b]$ appends a column of right sides $b$ to a coefficient matrix $A$. A divider separates the two parts.",
+        "question": "Which numbers follow the divider in $[A\\mid b]$?",
+        "answer": "The right sides of the equations."
+      },
+      {
+        "term": "Elementary row operation",
+        "meaning": "An elementary row operation swaps two rows, scales a row by a nonzero scalar, or adds a multiple of another row to it.",
+        "question": "Which scale factors are allowed when scaling an entire row by an elementary operation?",
+        "answer": "Any nonzero scalar."
+      },
+      {
+        "term": "Row equivalence",
+        "meaning": "Two matrices are row equivalent when a sequence of elementary row operations changes one into the other.",
+        "question": "Which operations establish row equivalence?",
+        "answer": "Elementary row operations."
+      },
+      {
+        "term": "Elementary matrix",
+        "meaning": "An elementary matrix results from performing one elementary row operation on an identity matrix.",
+        "question": "Which matrix do you start with to build an elementary matrix?",
+        "answer": "An identity matrix."
+      }
+    ],
+    "introduction": "Two receipts describe the same purchases at different quantities. Subtracting them can reveal a hidden price. Which details must survive the subtraction?",
+    "explanation": [
+      "Choose the order of the unknowns and hold it fixed. For $2x-y=4$ and $3y=9$ the augmented rows are $(2,-1\\mid4)$ and $(0,3\\mid9)$. In an augmented table the vertical mark separates the coefficients from the right sides, such as payments. In an ordinary table it may simply separate columns. A missing $x$ needs a zero.",
+      "Call row $i$ by the name $R_i$. The arrow in $R_2\\leftarrow R_2-3R_1$ says to replace row two while retaining row one. Apply the operation to every entry, including the payment. Any solution satisfies the new equation because equal amounts were subtracted on both sides.",
+      "To rule out extra solutions, reverse the step. Add $3R_1$ back. A swap reverses itself and nonzero scaling reverses by the reciprocal. Multiplying a row by zero can destroy an equation. Replacing two rows at once also needs an argument that both originals can be recovered.",
+      "For $m$ rows, make a matrix $E$ by applying the move to $I_m$. Multiplying a table by $E$ on the left carries out that row move. Each row of $E$ chooses the same combination of original rows in every column, including the right side."
+    ],
+    "example": {
+      "prompt": "A ticket booth reports $x+2y=11$ and $3x+5y=29$. A colleague subtracts three times the first equation from the second but keeps the right side $29$. Repair the row and recover the prices.",
+      "steps": [
+        "The coefficients give $3-3=0$ and $5-6=-1$. The total must change by the same rule, giving $29-33=-4$.",
+        "Adding three copies of the unchanged first row restores $(3,5\\mid29)$. The proposed unchanged payment would have given $62$ instead.",
+        "The negative of $y$ equals $-4$, so $y=4$. Then $x=11-8=3$. The original second receipt checks as $3(3)+5(4)=29$."
+      ],
+      "trace": [
+        {
+          "instruction": "Replace the second row, including its last entry",
+          "label": "New row",
+          "result": "$(0,-1\\mid-4)$",
+          "alternative": "$(0,-1\\mid29)$"
+        },
+        {
+          "instruction": "Undo the move without solving",
+          "label": "Restored total",
+          "result": "$29$",
+          "alternative": "$25$"
+        },
+        {
+          "instruction": "Read the second equation and use the first",
+          "label": "Prices $(x,y)$",
+          "result": "$(3,4)$",
+          "alternative": "$(19,-4)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "With unknowns ordered $u,v,w$, which row records $w-2u=9$?",
+        "choices": [
+          "$(-2,0,1\\mid9)$",
+          "$(1,0,-2\\mid9)$",
+          "$(-2,1,0\\mid9)$"
+        ],
+        "explanation": "Keep the column order fixed. The absent $v$ contributes zero and the coefficient of $w$ is one."
+      },
+      {
+        "prompt": "Which operation reverses $R_1\\leftarrow R_1+4R_2$ if row two stays fixed?",
+        "choices": [
+          "$R_1\\leftarrow R_1-4R_2$",
+          "$R_2\\leftarrow R_2-4R_1$",
+          "$R_1\\leftarrow4R_1$"
+        ],
+        "explanation": "Subtract the same multiple of the unchanged row. Changing the other row would leave row one unrepaired."
+      },
+      {
+        "prompt": "Both equations $x=2$ and $y=3$ are replaced by their sum. What proves the operation unsafe?",
+        "choices": [
+          "$(0,5)$ now satisfies both equations.",
+          "$(2,3)$ satisfies both new equations.",
+          "The sum is still a linear equation."
+        ],
+        "explanation": "Two copies of $x+y=5$ admit $(0,5)$, which breaks both original conditions. Keeping old solutions alone is insufficient."
+      }
+    ],
+    "review": {
+      "prompt": "A matrix $E$ has rows $(1,0)$ and $(3,1)$. If a two-row table $A$ has rows $u,v$, which rows does $EA$ have?",
+      "choices": [
+        "$u,3u+v$",
+        "$u+3v,v$",
+        "$3u,v$"
+      ],
+      "explanation": "Left multiplication takes row combinations. The first row selects $u$ and the second adds three copies of it to $v$."
+    },
+    "diagnostic": {
+      "prompt": "Scale $(6,-3\\mid9)$ to make its first entry one. What is the new right side?",
+      "choices": [
+        "$3/2$",
+        "$9$",
+        "$-3$"
+      ],
+      "explanation": "Divide the whole row by six. The right side becomes $9/6=3/2$."
+    }
+  },
+  {
+    "id": "la-pivots",
+    "title": "Turn a table into a staircase",
+    "shortTitle": "Row reduction",
+    "objective": "Reduce a rectangular matrix, skipping unusable columns and distinguishing echelon form from reduced form.",
+    "prerequisites": [
+      "la-operations"
+    ],
+    "estimatedMinutes": 19,
+    "source": {
+      "label": "Gaussian Elimination · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/GaussianElimination.html"
+    },
+    "definitions": [
+      {
+        "term": "Leading entry",
+        "meaning": "The leading entry of a nonzero row is its first nonzero number when read from the left.",
+        "question": "Where does the leading entry of a nonzero row occur?",
+        "answer": "At the first nonzero position from the left."
+      },
+      {
+        "term": "Row echelon form",
+        "meaning": "In row echelon form every zero row comes last, and each leading entry lies strictly farther right than the one above it.",
+        "question": "How do leading entries move down a matrix in row echelon form?",
+        "answer": "Strictly to the right."
+      },
+      {
+        "term": "Pivot",
+        "meaning": "A pivot is a leading entry used to clear its column during reduction. The pivot columns are the columns containing leading entries in echelon form.",
+        "question": "Which columns are pivot columns of an echelon matrix?",
+        "answer": "The columns containing leading entries."
+      },
+      {
+        "term": "Gaussian elimination",
+        "meaning": "Gaussian elimination uses elementary row operations to make zeros below successive pivots and produce row echelon form.",
+        "question": "Where does forward Gaussian elimination create zeros around a pivot?",
+        "answer": "Below it."
+      },
+      {
+        "term": "Reduced row echelon form",
+        "meaning": "In reduced row echelon form, abbreviated RREF, every pivot of an echelon matrix is one and is the only nonzero entry in its column.",
+        "question": "What must a pivot column of an RREF matrix look like?",
+        "answer": "One at the pivot and zeros everywhere else."
+      }
+    ],
+    "introduction": "A missing coefficient can look like a signal to divide by zero. The choice of pivot tells you when to swap rows and when to leave a column alone.",
+    "explanation": [
+      "Start with all rows available. Find the leftmost column containing a nonzero value among those rows. Swap such a row into the top available position. Its leading entry is the pivot. A column with only zeros in the available rows is skipped.",
+      "If the pivot is $p$ and a lower entry is $a$, subtract $a/p$ times the pivot row from that lower row. The entry becomes $a-(a/p)p=0$. Earlier pivot columns remain clear because the current rows already have zeros there.",
+      "Keep the pivot row in place. Repeat on the rows below until there are no available nonzero rows. Each step fixes one more row and moves right, so a finite table ends in echelon form.",
+      "For RREF work from the last pivot upwards. Divide each pivot row by its pivot. Use that one to remove every entry above it. Earlier pivot columns stay clear because this row has zeros to the left of its pivot. In an augmented matrix, even the right side can contain a pivot. A row $(0,0\\mid1)$ then states $0=1$."
+    ],
+    "example": {
+      "prompt": "Reduce the matrix with rows $(0,2,4)$ and $(1,3,7)$ to RREF. Explain why the two rows can change order.",
+      "steps": [
+        "A nonzero candidate lies in the lower row. A swap is reversible and puts the first leading entry in column one.",
+        "The two in column two scales the entire row. Division by two preserves its first zero.",
+        "Subtract three copies of the lower row. Its last entry contributes six, leaving one. Both pivot columns now meet the reduced conditions.",
+        "Add three copies of $(0,1,2)$ to $(1,0,1)$ to recover $(1,3,7)$. Doubling the lower row and undoing the swap restores the given table."
+      ],
+      "trace": [
+        {
+          "instruction": "Choose the pivot in column one",
+          "label": "Top row after swapping",
+          "result": "$(1,3,7)$",
+          "alternative": "$(0,2,4)$"
+        },
+        {
+          "instruction": "Divide the lower row by its pivot",
+          "label": "New lower row",
+          "result": "$(0,1,2)$",
+          "alternative": "$(0,1,4)$"
+        },
+        {
+          "instruction": "Clear above the second pivot",
+          "label": "New top row",
+          "result": "$(1,0,1)$",
+          "alternative": "$(1,0,5)$"
+        },
+        {
+          "instruction": "Rebuild the old top row after the swap",
+          "label": "Recovered third entry",
+          "result": "$7$",
+          "alternative": "$5$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "Which table is in echelon form but still needs work to reach RREF?",
+        "choices": [
+          "Rows $(1,3)$ and $(0,1)$",
+          "Rows $(1,0)$ and $(0,1)$",
+          "Rows $(0,1)$ and $(1,0)$"
+        ],
+        "explanation": "With rows $(1,3)$ and $(0,1)$ the pivots move right, yet a three remains above the second pivot. The identity is already reduced."
+      },
+      {
+        "prompt": "Rows are $(0,2,1)$ and $(0,4,0)$. Where is the first pivot column?",
+        "choices": [
+          "Column two",
+          "Column one",
+          "Column three"
+        ],
+        "explanation": "Column one contains only zeros. Column two has a nonzero available entry, so it is the first usable column."
+      },
+      {
+        "prompt": "A pivot is $-3$. A lower row has $6$ beneath it. What multiple of the pivot row should you add to the lower row?",
+        "choices": [
+          "$2$",
+          "$-2$",
+          "$1/2$"
+        ],
+        "explanation": "The new entry should be zero. Solving $6-3k=0$ gives $k=2$. Subtracting twice the pivot row would give twelve."
+      }
+    ],
+    "review": {
+      "prompt": "An RREF matrix has rows $(1,a,2)$ and $(0,1,4)$. A report says $a$ can be any real number. What is required?",
+      "choices": [
+        "$a=0$",
+        "$a=1$",
+        "Every real $a$ works."
+      ],
+      "explanation": "The second column contains the pivot of the lower row. All its other entries must be zero. The third column has no such restriction."
+    },
+    "diagnostic": {
+      "prompt": "In the nonzero row $(0,0,-5,2)$, where is the leading entry?",
+      "choices": [
+        "Column three",
+        "Column one",
+        "Column four"
+      ],
+      "explanation": "The first two positions are zero. The negative number in column three is the first nonzero entry."
+    }
+  },
+  {
+    "id": "la-families",
+    "title": "A parameter must cover every possibility",
+    "shortTitle": "All solutions",
+    "objective": "Use an augmented reduction to classify a system and justify that a parameter formula covers every solution exactly once.",
+    "prerequisites": [
+      "la-pivots",
+      "la-kernel"
+    ],
+    "estimatedMinutes": 18,
+    "source": {
+      "label": "Null Space · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/NullSpace.html"
+    },
+    "definitions": [
+      {
+        "term": "Consistent system",
+        "meaning": "A system is consistent if at least one input solves every equation. A system with no such input is inconsistent.",
+        "question": "What does consistency guarantee for a linear system?",
+        "answer": "At least one solution."
+      },
+      {
+        "term": "Pivot variable",
+        "meaning": "A pivot variable is an unknown whose coefficient column contains a pivot after reduction.",
+        "question": "Which unknowns are pivot variables in a reduced system?",
+        "answer": "Those with pivots in their coefficient columns."
+      },
+      {
+        "term": "Free variable",
+        "meaning": "A free variable belongs to a coefficient column without a pivot. In a consistent reduced system its value can be chosen freely.",
+        "question": "Which condition permits choosing any values of the free variables in a reduced system?",
+        "answer": "The system must be consistent."
+      },
+      {
+        "term": "Homogeneous system",
+        "meaning": "A homogeneous linear system has zero on every right side, so its solutions are precisely the kernel of its coefficient matrix.",
+        "question": "What is the right side of a homogeneous linear system?",
+        "answer": "The zero vector."
+      },
+      {
+        "term": "Particular solution",
+        "meaning": "A particular solution is one specified input satisfying the given system.",
+        "question": "What must a particular solution satisfy?",
+        "answer": "Every equation of the system."
+      }
+    ],
+    "introduction": "Several controls can produce the same reading. Finding one setting gets you started. Can you describe every setting without missing any?",
+    "explanation": [
+      "In the augmented table, look first for a pivot in the rightmost column. It would be the first nonzero entry of its row, requiring zero to equal a nonzero number. This contradiction proves inconsistency. A row of all zeros imposes no condition.",
+      "If there is no such contradiction in RREF, assign any value in the field to each free variable. Each pivot equation now has exactly one unknown left, with coefficient one. This constructs a solution and proves consistency. With no free variables the solution is unique.",
+      "In $Ax=b$ choose one solution $x_0$. Subtracting its equation from any other gives $A(x-x_0)=0$. Conversely, adding a kernel vector $h$ gives $A(x_0+h)=b$. Thus every solution and only a solution has the form $x_0+h$.",
+      "For several free variables, give each a separate parameter. In the homogeneous system, set one free variable to one and the others to zero to find its direction. Each choice can be read back from its own position in the answer, so two different choices give different solutions.",
+      "Over the reals one free variable gives infinitely many solutions. Over $F_2$ each free variable has just two choices. Two free variables in a consistent system then give exactly four solutions, one for each pair of choices."
+    ],
+    "example": {
+      "prompt": "A reduced system with unknowns $a,b,c,d$ gives $a+2b-d=3$ and $c+4d=2$. List every solution and find the one with $b=1$ and $d=-1$.",
+      "steps": [
+        "The leading ones occur in columns one and three. Columns two and four have no pivots.",
+        "Move each free term to the other side. The tuple is $(3-2s+t,s,2-4t,t)$. Every solution has its own $s,t$ in positions two and four.",
+        "The first entry is $3-2-1=0$ and the third is $2+4=6$. The free positions keep the supplied signs.",
+        "The first left side is $0+2+1=3$. The second is $6-4=2$. These totals check against the reported readings."
+      ],
+      "trace": [
+        {
+          "instruction": "Identify the two free positions",
+          "label": "Free variables",
+          "result": "$b,d$",
+          "alternative": "$a,c$"
+        },
+        {
+          "instruction": "Write $b=s$ and $d=t$",
+          "label": "Determined entries",
+          "result": "$a=3-2s+t$, $c=2-4t$",
+          "alternative": "$a=3+2s-t$, $c=2+4t$"
+        },
+        {
+          "instruction": "Set $s=1$ and $t=-1$",
+          "label": "Specified setting",
+          "result": "$(0,1,6,-1)$",
+          "alternative": "$(2,1,-2,-1)$"
+        },
+        {
+          "instruction": "Test the two equations separately",
+          "label": "Recovered right sides",
+          "result": "$(3,2)$",
+          "alternative": "$(1,10)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "A reduced augmented table contains $(0,0,0\\mid1)$. Two coefficient columns lack pivots. How many solutions exist?",
+        "choices": [
+          "None",
+          "Exactly two",
+          "Infinitely many"
+        ],
+        "explanation": "The displayed row asserts $0=1$. Free choices can help only after consistency is established."
+      },
+      {
+        "prompt": "A consistent real system has five unknowns and three pivot variables. How many independent parameter values must be supplied?",
+        "choices": [
+          "Two",
+          "Three",
+          "Five"
+        ],
+        "explanation": "Each of the two remaining coefficient columns supplies a free variable. The three pivot equations determine the rest."
+      },
+      {
+        "prompt": "For a real linear system, one solution is $(2,1)$ and the kernel consists of all multiples of $(3,-1)$. Which other input solves the system?",
+        "choices": [
+          "$(8,-1)$",
+          "$(6,-2)$",
+          "$(5,2)$"
+        ],
+        "explanation": "Subtract $(2,1)$ to test the difference. Only $(8,-1)$ gives a multiple of the kernel direction, namely $(6,-2)$."
+      }
+    ],
+    "review": {
+      "prompt": "Both $(4,-1,2)$ and $(0,3,1)$ solve $Ax=b$. Which vector must solve $Ax=0$?",
+      "choices": [
+        "$(4,-4,1)$",
+        "$(4,2,3)$",
+        "$(4,-1,2)$"
+      ],
+      "explanation": "Subtract the two equations. The difference of the inputs gives the zero right side. Their sum gives $2b$, which need not vanish."
+    },
+    "diagnostic": {
+      "prompt": "Which right side ensures that the zero vector solves $Ax=b$?",
+      "choices": [
+        "$b=0$",
+        "Any $b$",
+        "Any nonzero $b$"
+      ],
+      "explanation": "Every column has weight zero at the zero input. Their sum is therefore zero."
+    }
+  },
+  {
+    "id": "la-reversal",
+    "title": "Solve for a whole inverse at once",
+    "shortTitle": "Inverse by reduction",
+    "objective": "Compute a matrix inverse by reduction and distinguish a left inverse from a right inverse.",
+    "prerequisites": [
+      "la-families",
+      "la-inverse"
+    ],
+    "estimatedMinutes": 20,
+    "source": {
+      "label": "Matrix Inverse · Wolfram MathWorld",
+      "url": "https://mathworld.wolfram.com/MatrixInverse.html"
+    },
+    "definitions": [
+      {
+        "term": "Left inverse",
+        "meaning": "For a matrix $A$, a left inverse $L$ satisfies $LA=I$ on the input space. Applying $L$ after $A$ recovers every input.",
+        "question": "Which product must be the identity for $L$ to be a left inverse of $A$?",
+        "answer": "$LA$."
+      },
+      {
+        "term": "Right inverse",
+        "meaning": "A right inverse $R$ of $A$ satisfies $AR=I$ on the output space. Each target $b$ is reached by the input $Rb$.",
+        "question": "How does a right inverse $R$ of $A$ supply an input for target $b$?",
+        "answer": "Use $Rb$."
+      },
+      {
+        "term": "Inverse matrix",
+        "meaning": "An inverse matrix $A^{-1}$ undoes $A$ in both orders. The superscript $-1$ applies to the whole matrix.",
+        "question": "What must both $A^{-1}A$ and $AA^{-1}$ equal for a square matrix $A$?",
+        "answer": "The identity matrix."
+      },
+      {
+        "term": "Singular matrix",
+        "meaning": "A square matrix is singular if it has no inverse. A square matrix with an inverse is nonsingular.",
+        "question": "Which square matrices are called singular?",
+        "answer": "Those with no inverse."
+      }
+    ],
+    "introduction": "A square table gives two readings for two controls. A different target arrives every second. Can one calculation tell you how to recover the controls for every target?",
+    "explanation": [
+      "Begin with a square matrix $A$. To solve $AX=I$, solve for one column of $X$ at a time. Its column $j$ must give $e_j$ when acted on by $A$. The row moves can be shared. Write $[A\\mid I]$ and apply each move to every entry on both sides.",
+      "Suppose the left half becomes $I$ and the right half becomes $B$. Each row operation multiplies on the left by an elementary matrix. Their combined effect is multiplication by $B$, because it takes $I$ to $B$. Hence $BA=I$.",
+      "All those moves can be undone. On reversing them, $I$ on the left returns to $A$, so the reverse sequence multiplies by $A$. On the right it takes $B$ to $I$, proving $AB=I$. If a square left half lacks a pivot after reduction, a free input gives a nonzero kernel vector. Recovery then fails.",
+      "Rectangular matrices may allow just one direction. The map $J(x)=(x,0)$ and the map $L(u,v)=u$ give $LJ(x)=x$. But $JL(u,v)=(u,0)$, which can discard the second entry. If both a left and a right inverse exist, they coincide since $L=L(AR)=(LA)R=R$."
+    ],
+    "example": {
+      "prompt": "An invertible device has matrix rows $(2,1)$ and $(1,1)$. Compute its inverse by row operations and use it to reconstruct the input from $(7,5)$.",
+      "steps": [
+        "The left entries subtract to $(1,0)$. The right entries must also change, from $(1,0)$ to $(1,-1)$.",
+        "The left half becomes the identity. The right half now has rows $(1,-1)$ and $(-1,2)$, so these rows give the inverse.",
+        "The rows give $7-5=2$ and $-7+10=3$. The original rule checks both readings since $2(2)+3=7$ and $2+3=5$.",
+        "The input $(1,-1)$ gives $(1,0)$, while $(-1,2)$ gives $(0,1)$. These test the other product on a full set of standard steps."
+      ],
+      "trace": [
+        {
+          "instruction": "Append the identity and subtract row two from row one",
+          "label": "New top row",
+          "result": "$(1,0\\mid1,-1)$",
+          "alternative": "$(1,0\\mid1,0)$"
+        },
+        {
+          "instruction": "Subtract the new top row from the lower row",
+          "label": "New bottom row",
+          "result": "$(0,1\\mid-1,2)$",
+          "alternative": "$(0,1\\mid-1,1)$"
+        },
+        {
+          "instruction": "Apply that inverse to the readings",
+          "label": "Recovered input",
+          "result": "$(2,3)$",
+          "alternative": "$(2,-2)$"
+        },
+        {
+          "instruction": "Test the two inverse columns in the original rule",
+          "label": "Their outputs",
+          "result": "$(1,0)$ and $(0,1)$",
+          "alternative": "$(2,1)$ and $(1,1)$"
+        }
+      ]
+    },
+    "practice": [
+      {
+        "prompt": "An augmented reduction ends in $[I\\mid B]$ from $[A\\mid I]$ with square $A$. What does the second column of $B$ solve?",
+        "choices": [
+          "$Ax=e_2$",
+          "$Ax=0$",
+          "$Bx=e_2$ for every $A$"
+        ],
+        "explanation": "Column two gives the input for the second standard target because $AB=I$. It cannot solve the homogeneous system."
+      },
+      {
+        "prompt": "$T(x,y)=x+y$ and $R(t)=(0,t)$. Which property holds?",
+        "choices": [
+          "$R$ is a right inverse of $T$ only.",
+          "$R$ is a left inverse of $T$ only.",
+          "$R$ is a two-sided inverse."
+        ],
+        "explanation": "The product $TR$ returns $t$ while $RT$ sends $(1,0)$ to $(0,1)$. It can choose a valid input without recovering the original."
+      },
+      {
+        "prompt": "The left half of $[A\\mid I_3]$ has only two pivots after reduction. Why must the square matrix $A$ be singular?",
+        "choices": [
+          "A free variable gives a nonzero kernel vector.",
+          "All three columns must be zero.",
+          "Two pivots always make the original equations inconsistent."
+        ],
+        "explanation": "Set one free input to one and solve the pivot equations with zero right side. This nonzero input and the zero input give the same reading."
+      }
+    ],
+    "review": {
+      "prompt": "A technician reports two matrices $L,R$ satisfying $LA=I$ and $AR=I$. Which calculation proves they agree?",
+      "choices": [
+        "$L=L(AR)=(LA)R=R$",
+        "$L=AL=AR=R$",
+        "$L=LR=R$"
+      ],
+      "explanation": "Insert the appropriate identity and regroup the product. Neither a change in factor order nor $LR$ is justified by the data."
+    },
+    "diagnostic": {
+      "prompt": "A matrix $A$ sends two distinct inputs to the same output. Without knowing its dimensions, which type of inverse can be ruled out in every such case?",
+      "choices": [
+        "A left inverse",
+        "A right inverse",
+        "Neither type"
+      ],
+      "explanation": "A left inverse would have to turn the same output back into two different inputs. A right inverse can still exist. The matrix sending $(x,y)$ to $x$ has the right inverse $x\\mapsto(x,0)$."
+    }
+  }
+]

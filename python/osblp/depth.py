@@ -7,6 +7,7 @@ from pathlib import Path
 from statistics import median
 
 from .programs import prompt_shape
+from .intro_depth import inspect_intro
 from .curriculum import compile_file
 from .path_terms import audit_paths
 
@@ -52,7 +53,7 @@ def inspect(catalog, policy):
             "sameQuestionShape": sorted(numbered),
             "outsideTransfer": [i for i in ids if i not in targets],
         })
-    return courses
+    return courses + inspect_intro(catalog, policy)
 
 
 def summary(courses):
