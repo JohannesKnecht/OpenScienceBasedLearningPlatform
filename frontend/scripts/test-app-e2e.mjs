@@ -46,7 +46,12 @@ async function journey(width, run) {
         .getByRole('navigation', { name: 'Primary navigation' })
         .getByRole('link', { name, exact: true }),
     )
-    await page.waitForURL(`**/#/${name.toLowerCase()}`)
+    try {
+      await page.waitForURL(`**/#/${name.toLowerCase()}`)
+    } catch (cause) {
+      const state = `${name} tab did not open. URL: ${page.url()}. Browser errors: ${errors.join(', ') || 'none'}`
+      throw new Error(state, { cause })
+    }
   }
   const widthCheck = async () => {
     assert(

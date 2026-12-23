@@ -35,7 +35,7 @@ Use the [course factory and blind evaluation guide](lesson-evaluation.md) to set
 
 Start with the [topic-to-course workflow](topic-to-course.md). It covers Wikipedia discovery, direct reference checks, scope, teaching order, worked reasoning, misconceptions, blind review and projects. See the [source guide](source-guide.md) for reuse constraints. Write original lessons and diagrams. Keep private material, learner data, research drafts and blind submissions out of public assets.
 
-Edit the [source banks](../content/) and follow the [curriculum workflow](curriculum-workflow.md) and [schema](content-model.md). The [quality guide](course-quality.md) documents how to write an end task, test its prerequisite path, review unfamiliar terminology and assess a change across subjects.
+Edit the [source banks](../content/) and follow the [curriculum workflow](curriculum-workflow.md) and [schema](content-model.md). The [quality guide](course-quality.md) documents how to write an end task, test its prerequisite path, review unfamiliar terminology and assess a change across subjects. The [term extraction study](studies/term-extraction/README.md) compares ways to find unexplained terms and recommends the next version of that check.
 
 Run these from the root with the Python environment active.
 

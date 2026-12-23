@@ -24,6 +24,10 @@ For every confirmed error, reproduce it on a minimal example before fixing it. K
 
 Follow the [parallel review protocol](docs/topic-to-course.md#split-the-work-and-repeat). Keep authoring, prerequisite review, blind solving and integration separate. Issue small versioned packets with `python -m osblp.review_packets`. Resolve differences, rerun the same goals and check a second subject before promoting a new rule.
 
+## When unsure, try it
+
+When the best approach is unclear, propose a small experiment instead of debating it further. Research the options, try several on the same sample and compare them against cases with a known answer. Let a language model review the results without knowing which option produced them. Leave the rules, CI and published courses unchanged during the trial. Record the method, data, result and limits under `docs/studies/`, recommend one option and let the maintainer decide on the change. The [term extraction study](docs/studies/term-extraction/README.md) is an example.
+
 ## Development and publication
 
 - Open pull requests against `main`. GitHub Actions checks every push. Only a checked push to `main` publishes the platform.
