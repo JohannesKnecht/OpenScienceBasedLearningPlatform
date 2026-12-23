@@ -9,7 +9,7 @@ permissions:
 
 concurrency:
   group: learning-platform-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   terminology:
@@ -137,6 +137,20 @@ jobs:
           name: osblp-distributions
           path: packages/*
           if-no-files-found: error
+      - name: Identify the exact deployed revision
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          REVISION: ${{ github.sha }}
+        run: |
+          python - <<'PYTHON'
+          import os, pathlib, re
+          revision = os.environ["REVISION"]
+          assert re.fullmatch(r"[a-f0-9]{40}", revision)
+          page = pathlib.Path("frontend/dist/index.html")
+          html = page.read_text()
+          assert "</head>" in html
+          page.write_text(html.replace("</head>", f'<meta name="osblp-revision" content="{revision}"></head>', 1))
+          PYTHON
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
@@ -218,8 +232,39 @@ jobs:
       - uses: actions/deploy-pages@v5
         id: deploy
 
+  live-e2e:
+    needs: [publish, browser-image]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    container:
+      image: ${{ needs.browser-image.outputs.image }}
+      options: --init --ipc=host
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - name: Actual published learning app (not a local preview)
+        working-directory: frontend
+        env:
+          OSBLP_TEST_ENGINE: ${{ matrix.engine }}
+          OSBLP_LIVE_TEST: '1'
+          OSBLP_EXPECTED_REVISION: ${{ github.sha }}
+        run: npm run test:e2e
+
   release-framework:
-    needs: [check, terminology, webkit]
+    needs: [check, terminology, webkit, live-e2e]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

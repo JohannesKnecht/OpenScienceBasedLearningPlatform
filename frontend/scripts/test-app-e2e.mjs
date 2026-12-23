@@ -7,13 +7,54 @@ import { preview } from 'vite'
 // Do not inject a learner state, mock the scheduler, or call Vue internals.
 const engine = process.env.OSBLP_TEST_ENGINE === 'webkit' ? webkit : chromium
 const base = '/OpenScienceBasedLearningPlatform/'
-const url = `http://127.0.0.1:4181${base}`
+const live = process.env.OSBLP_LIVE_TEST === '1'
+const url = live ? 'https://johannesknecht.github.io' + base : `http://127.0.0.1:4181${base}`
+const revision = process.env.OSBLP_EXPECTED_REVISION
+const readyLimit = 15000
+if (live) assert.match(revision ?? '', /^[a-f0-9]{40}$/)
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+async function openLearn(page) {
+  // Pages/CDN propagation can briefly serve the previous deployment. Never
+  // count a successful journey through the previous release as a live pass.
+  const deadline = Date.now() + (live ? 120000 : 0)
+  do {
+    const start = Date.now()
+    const result = await page.goto(url + '#/learn', { waitUntil: 'domcontentloaded' })
+    assert(result?.ok(), 'Learning page did not return a successful HTTP status')
+    if (
+      !live ||
+      (await page
+        .locator('meta[name="osblp-revision"]')
+        .getAttribute('content', { timeout: 1000 })
+        .catch(() => null)) === revision
+    ) {
+      await page
+        .getByRole('link', { name: 'Start Learning Session' })
+        .waitFor({ timeout: readyLimit })
+      const elapsed = Date.now() - start
+      if (live) {
+        console.log(`Live ${engine.name()} initial readiness: ${elapsed}ms (revision ${revision})`)
+        assert(
+          elapsed <= readyLimit,
+          `Live app exceeded ${readyLimit}ms startup budget: ${elapsed}ms`,
+        )
+      }
+      return
+    }
+    await pause(5000)
+  } while (Date.now() < deadline)
+  throw new Error('Expected Pages revision was not served: ' + revision)
+}
 let browser, server
 before(async () => {
-  server = await preview({ base, preview: { host: '127.0.0.1', port: 4181, strictPort: true } })
+  if (!live)
+    server = await preview({ base, preview: { host: '127.0.0.1', port: 4181, strictPort: true } })
   browser = await engine.launch({
     executablePath:
-      engine === chromium ? process.env.CHROME_BIN || '/usr/bin/google-chrome' : undefined,
+      engine === chromium
+        ? process.env.CHROME_BIN || (live ? engine.executablePath() : '/usr/bin/google-chrome')
+        : undefined,
   })
 })
 after(async () => {
@@ -36,11 +77,37 @@ async function journey(width, run) {
   page.on('response', (response) => {
     if (response.status() >= 400 && response.url().startsWith(url)) errors.push(response.url())
   })
+  await page.addInitScript(() => {
+    addEventListener(
+      'click',
+      ({ target }) =>
+        (window.lastClick = target.closest?.('a, button')?.innerText ?? target.nodeName),
+      { capture: true },
+    )
+  })
+  // Adding a course scrolls its card into view. A click aimed before that scroll
+  // is painted can miss the sticky navigation in WebKit, unlike a human click.
+  const settled = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          let still = 0
+          let last = scrollY
+          const check = () => {
+            still = scrollY === last ? still + 1 : 0
+            last = scrollY
+            if (still < 3) requestAnimationFrame(check)
+            else resolve()
+          }
+          requestAnimationFrame(check)
+        }),
+    )
   const press = async (control) => {
     if (mobile) await control.tap()
     else await control.click()
   }
   const tab = async (name) => {
+    await settled()
     await press(
       page
         .getByRole('navigation', { name: 'Primary navigation' })
@@ -49,7 +116,8 @@ async function journey(width, run) {
     try {
       await page.waitForURL(`**/#/${name.toLowerCase()}`)
     } catch (cause) {
-      const state = `${name} tab did not open. URL: ${page.url()}. Browser errors: ${errors.join(', ') || 'none'}`
+      const click = await page.evaluate(() => window.lastClick)
+      const state = `${name} tab did not open. URL: ${page.url()}. Last click: ${click}. Browser errors: ${errors.join(', ') || 'none'}`
       throw new Error(state, { cause })
     }
   }
@@ -67,10 +135,28 @@ async function journey(width, run) {
   }
 }
 
+if (live && engine === chromium) {
+  test('Deployed app: cold mobile startup on constrained network', async () => {
+    await journey(390, async ({ page }) => {
+      const cdp = await page.context().newCDPSession(page)
+      await cdp.send('Network.enable')
+      await cdp.send('Network.emulateNetworkConditions', {
+        offline: false,
+        latency: 80,
+        downloadThroughput: 5_000_000 / 8,
+        uploadThroughput: 1_000_000 / 8,
+        connectionType: 'cellular4g',
+      })
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+      await openLearn(page)
+    })
+  })
+}
+
 for (const width of [320, 1280]) {
   test(`${engine.name()} ${width}px: select, mix, remove and reset courses and programs`, async () => {
     await journey(width, async ({ page, press, tab, widthCheck }) => {
-      await page.goto(url + '#/learn')
+      await openLearn(page)
       const all = page.getByText('All study programs selected', { exact: true })
       await all.waitFor()
       const labels = await page.locator('.course-pill span').allTextContents()
@@ -163,7 +249,7 @@ for (const width of [320, 1280]) {
 test(`${engine.name()}: lesson, wrong then correct answers, flashcards, progress and next study day`, async () => {
   await journey(390, async ({ page, press, tab, widthCheck }) => {
     await page.clock.setFixedTime(new Date('2026-01-12T12:00:00+01:00'))
-    await page.goto(url + '#/learn')
+    await openLearn(page)
     await tab('Courses')
     await page
       .getByRole('searchbox', { name: 'Search courses and topics' })

@@ -235,8 +235,12 @@ export function createCurriculumCatalog(curriculum: CurriculumDocument) {
   const lessonGraphNodes = lessonGraph.nodes
   const lessonGraphEdges = lessonGraph.edges
 
+  // The study planner traverses the graph on each selected course. Index the
+  // nodes once rather than scanning the entire curriculum for every edge.
+  const lessonGraphNodeMap = new Map(lessonGraphNodes.map((node) => [node.lessonId, node]))
+
   function getLessonGraphNode(lessonId: string): LessonGraphNode | undefined {
-    return lessonGraphNodes.find((node) => node.lessonId === lessonId)
+    return lessonGraphNodeMap.get(lessonId)
   }
 
   function getLessonGraphPredecessors(lessonId: string): LessonGraphNode[] {
@@ -289,14 +293,8 @@ export function createCurriculumCatalog(curriculum: CurriculumDocument) {
   }
 
   function getLessonGraphPathLessonIds(targetLessonIds: string[]): string[] {
-    const pathLessonIds = new Set<string>()
-
-    targetLessonIds.forEach((lessonId) => {
-      getLessonGraphAncestorIds(lessonId).forEach((ancestorLessonId) => {
-        pathLessonIds.add(ancestorLessonId)
-      })
-      pathLessonIds.add(lessonId)
-    })
+    // Visit shared ancestors only once, even for an entire degree program.
+    const pathLessonIds = new Set(getLessonStudyOrder(targetLessonIds))
 
     return lessonGraphNodes
       .filter((node) => pathLessonIds.has(node.lessonId))

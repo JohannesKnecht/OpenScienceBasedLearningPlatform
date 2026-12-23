@@ -1,10 +1,10 @@
-import { allLessons, authoredFlashcards, curriculum } from '../content'
+import { authoredFlashcards, publicCurriculum } from '../content/data'
 import type { Flashcard } from './flashcardEngine'
 
 import { definitionCards, degreeCards } from './flashcardEngine'
 
 export const flashcards: Flashcard[] = [
   ...(authoredFlashcards as Flashcard[]),
-  ...definitionCards(allLessons),
-  ...degreeCards(curriculum.degreeModules ?? []),
+  ...definitionCards(publicCurriculum.lessons),
+  ...degreeCards(publicCurriculum.degreeModules ?? []),
 ]
