@@ -46,7 +46,7 @@ class Lessons:
 def names(row):
     words = [row["term"], *row.get("aliases", [])]
     return re.compile(r"(?<!\w)(?:" + "|".join(phrase(w) for w in sorted(words, key=len, reverse=True))
-                      + r")(?:s|es)?(?!\w)", re.I)
+                      + r")(?:s|es)?(?!\w)")
 
 
 def locate(row, text):
@@ -124,7 +124,10 @@ def audit(catalog, records, legacy, previous=None):
         for node in sorted(legacy.keys() - previous.keys()):
             add(node, "was added to the unrecorded lessons")
     # A term taught here must not have passed unnoticed in an earlier recorded lesson of the course.
-    listed = {n: {r["term"].casefold() for r in row["terms"]} for n, row in records.items()}
+    def forms(row):
+        return {w.casefold() for w in [row["term"], *row.get("aliases", [])]}
+
+    listed = {n: {w for r in row["terms"] for w in forms(r)} for n, row in records.items()}
     course = {n: rows[0].owner for n, rows in lessons.blocks.items()}
     for node, row in records.items():
         if node not in lessons.stamps:
@@ -133,7 +136,7 @@ def audit(catalog, records, legacy, previous=None):
             if "quote" not in term or "from" in term:
                 continue
             for earlier in lessons.known[node] & records.keys():
-                if (course[earlier] == course[node] and term["term"].casefold() not in listed[earlier]
+                if (course[earlier] == course[node] and not forms(term) & listed[earlier]
                         and lessons.first_use(earlier, term) is not None):
                     add(earlier, f"uses the term before {node} explains it", term["term"])
     return {"lessons": len(lessons.stamps), "recorded": len(records.keys() & lessons.stamps.keys()),

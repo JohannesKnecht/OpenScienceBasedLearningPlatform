@@ -134110,13 +134110,48 @@
             [
               "What type receives a promoted unsigned char when int represents every possible value?",
               "int."
+            ],
+            [
+              "What does integer promotion do to small operands in C?",
+              "It turns them into int before the calculation."
             ]
           ],
           "task": "Assume eight-bit unsigned char and a 32-bit int. The variable x of type unsigned char holds $200$. Evaluate the C assignment expression “x = x * 3 + 5”. Enter the decimal value stored in x.",
           "answers": [
             "93"
           ],
-          "solution": "Promotion allows the intermediate result $605$ in int. Conversion back stores $605-2\\times256=93$."
+          "solution": "Promotion allows the intermediate result $605$ in int. Conversion back stores $605-2\\times256=93$.",
+          "tutorial": {
+            "primer": "A bit is a digit 0 or 1, and a byte in this lesson has eight bits. A variable is a named place where a program keeps a value. A type tells which values a variable can hold. The type int holds whole numbers, also negative ones. An unsigned type holds no negative values. The type unsigned char with eight bits holds 0 to 255. To convert a value means to change it to another type. The remainder of a division is the amount left over that does not fill another whole group. Reducing a number modulo 256 means to keep the remainder after dividing by 256. C is a widely used language for writing computer programs. Integer promotion means that C first turns small integer operands into int before it calculates. Overflow means that a result does not fit into its type. A signed type can also hold negative values. To wrap means to start again at the smallest value after passing the largest one. A wider type has more bits and so can hold more different values. An expression is a piece of code that yields a value, such as a + b. To evaluate a piece of code means to work out its value. An assignment expression such as x = 5 stores the value on the right in the variable on the left. The decimal value is the number written in the usual way with the digits 0 to 9.",
+            "insight": "Two steps are easy to mix up. The calculation happens in the wider type int and gives the full result. The loss happens only when the result is stored in the small variable. Think of a car's kilometre counter with few digits. It shows only what is left after the high digits are dropped.",
+            "prompt": "Two variables a and b of type unsigned char hold 200 and 100. Compare “int s = a + b;” with “unsigned char t = a + b;”. Then find “(a + b) / 2” stored in an unsigned char.",
+            "steps": [
+              [
+                "Both operands are promoted to int. The sum is 300.",
+                "The type int can hold every value from 0 to 255 and also the sum."
+              ],
+              [
+                "The variable s receives 300.",
+                "An int can store it without change."
+              ],
+              [
+                "The variable t receives $300-256=44$.",
+                "Storing into unsigned char keeps only the remainder modulo 256."
+              ],
+              [
+                "The average is computed as 300 / 2 = 150 and fits.",
+                "The division happens in int before anything is stored."
+              ]
+            ],
+            "check": "Storing the sum in t first and halving afterwards gives $44/2=22$. The order of storing and calculating decides whether information is lost."
+          },
+          "review": {
+            "task": "Assume eight-bit unsigned char and a 32-bit int. The variable x of type unsigned char holds 180. Evaluate “x = x + 100”. Enter the decimal value stored in x.",
+            "answers": [
+              "24"
+            ],
+            "solution": "The sum 280 is computed as an int. Storing it keeps the remainder $280-256=24$."
+          }
         },
         {
           "id": "pointers",
@@ -134130,13 +134165,103 @@
             [
               "What unit does subtraction of two element pointers into the same C array use?",
               "Array elements."
+            ],
+            [
+              "What does a C pointer to an existing object hold?",
+              "The address of that object."
             ]
           ],
           "task": "A C array of ten four-byte integers starts at decimal byte address $1200$. Pointer p starts at its third element, counting from one. Enter the decimal byte address of p[4].",
           "answers": [
             "1224"
           ],
-          "solution": "The third element is at zero-based index two. Adding four more elements reaches index six at $1200+6\\times4=1224$."
+          "solution": "The third element is at zero-based index two. Adding four more elements reaches index six at $1200+6\\times4=1224$.",
+          "tutorial": {
+            "primer": "Memory is a long row of bytes, and each byte has a number called its address. An object is a piece of memory that holds a value. An array is a row of elements of the same type, one directly after another. A pointer is a variable that holds the address of an object. To dereference a pointer means to go to the object at its address, written *p. The position of an element, counted from zero, is its index. To designate an object means to hold its address and so lead to it. A traversal of an array is a visit to its elements one after another. A compiler is a program that translates written code into commands a computer can run. The byte stride is the number of bytes from the start of one element to the start of the next. Elements are contiguous if they lie directly one after another in memory.",
+            "insight": "A pointer counts in elements and not in bytes. The type tells the compiler how large one step is. House numbers on one side of a street may rise by two, but going three houses on still means three houses.",
+            "prompt": "An array a of four-byte integers holds 10, 20, 30, 40 and 50 and starts at address 600. The pointer p is set to a + 1. Find *p, p[2], the address in p + 3 and the value of (a + 4) - p.",
+            "steps": [
+              [
+                "The pointer p designates the element with index 1, so *p is 20.",
+                "Adding one moves by one element."
+              ],
+              [
+                "The expression p[2] means *(p + 2). This is the element with index 3, so its value is 40.",
+                "Counting starts at the place of p and not at the start of the array."
+              ],
+              [
+                "The address in p + 3 is $600+4\\cdot4=616$.",
+                "It designates the element with index 4, and each element has four bytes."
+              ],
+              [
+                "The difference (a + 4) - p is 3.",
+                "Subtraction counts the elements from index 1 to index 4."
+              ]
+            ],
+            "check": "The pointer a + 5 may be formed as an end mark. Reading *(a + 5) is an error, because the array has no element with index 5."
+          },
+          "review": {
+            "task": "A C array of nine eight-byte numbers starts at decimal byte address 2000. Pointer p starts at its second element, counting from one. Enter the decimal byte address in p + 3.",
+            "answers": [
+              "2032"
+            ],
+            "solution": "The second element starts at $2000+8=2008$. Three elements further lie $3\\cdot8=24$ bytes. The address is $2032$."
+          }
+        },
+        {
+          "id": "by-address",
+          "title": "Letting a function change your variable",
+          "lesson": "C passes every argument by value. The function receives a copy, so changing the parameter leaves the caller's variable alone. To let a function change a variable, pass its address. The operator & gives the address of a variable, and * in front of a pointer refers to the object at that address. A function with the parameter int *p can then write *p = 5. The pointer itself is still copied, but the copy designates the same object. An array argument behaves in a similar way, because the function receives a pointer to its first element.",
+          "cards": [
+            [
+              "What does a C function receive when a variable is passed by value?",
+              "A copy of the value."
+            ],
+            [
+              "What does the C operator & give for a variable?",
+              "The address of the variable."
+            ],
+            [
+              "Why can a function change the elements of a C array passed to it?",
+              "It receives a pointer to the first element of the original array."
+            ]
+          ],
+          "task": "A C program contains “void f(int a, int *b) { a = a + 5; *b = *b + a; }”. The variables are x = 4 and y = 10. After the call “f(x, &y);” enter x + y.",
+          "answers": [
+            "23"
+          ],
+          "solution": "The parameter a starts as a copy of 4 and becomes 9. Then the object behind b, which is y, becomes $10+9=19$. The variable x is still 4. The sum is $23$.",
+          "tutorial": {
+            "primer": "A function is a named piece of code that can be called. An argument is a value given in the call. A parameter is the variable inside the function that receives it. The caller is the code that makes the call. An address is the number of a place in memory. A pointer is a variable that holds an address. Passing by value means that the parameter receives a copy of the value. To pass a value means to hand it to a function when the function is started. The word void in front of a function's name means that the function gives back no result. The interface of a function says which values it takes and what it gives back.",
+            "insight": "Give someone a photocopy of your list and they can scribble on it without changing yours. Give them the address of your house and they can go there and move the furniture. The note with the address is also a copy, but it leads to the same house.",
+            "prompt": "The function “void swap(int a, int b) { int t = a; a = b; b = t; }” should exchange two variables. A program has u = 3 and v = 8 and calls “swap(u, v);”. What happens, and how do you repair the function?",
+            "steps": [
+              [
+                "The call copies 3 into a and 8 into b.",
+                "C passes both arguments by value."
+              ],
+              [
+                "The function exchanges a and b. Afterwards u is still 3 and v is still 8.",
+                "Only the copies were changed, and they vanish at the end of the call."
+              ],
+              [
+                "Change the parameters to int *a and int *b and write “int t = *a; *a = *b; *b = t;”.",
+                "Each * leads to the caller's object."
+              ],
+              [
+                "Call “swap(&u, &v);”. Now u is 8 and v is 3.",
+                "The function received the addresses of u and v."
+              ]
+            ],
+            "check": "Follow the repaired version. The variable t holds 3, u receives 8 and v receives 3. Without t the value 3 would be lost."
+          },
+          "review": {
+            "task": "A C program contains “void g(int *p, int *q) { *p = *p + *q; *q = *p - *q; }”. The variables are m = 7 and n = 2. After “g(&m, &n);” enter the two-digit number formed by m followed by n.",
+            "answers": [
+              "97"
+            ],
+            "solution": "First m becomes $7+2=9$. Then n becomes $9-2=7$. The number is 97."
+          }
         },
         {
           "id": "layout",
@@ -134150,13 +134275,48 @@
             [
               "How does trailing padding help an array of structures?",
               "It keeps each successive structure correctly aligned."
+            ],
+            [
+              "What is the offset of a structure field?",
+              "Its distance in bytes from the start of the structure."
             ]
           ],
           "task": "A structure has fields of sizes $2,8,1$ bytes with equal respective alignments. Use earliest aligned offsets from zero and round final size to a multiple of eight. Enter the byte size of three consecutive structures.",
           "answers": [
             "72"
           ],
-          "solution": "The fields start at offsets $0,8,16$. The occupied extent is $17$ bytes and rounds to $24$. Three structures occupy $72$ bytes."
+          "solution": "The fields start at offsets $0,8,16$. The occupied extent is $17$ bytes and rounds to $24$. Three structures occupy $72$ bytes.",
+          "tutorial": {
+            "primer": "A C structure groups several values under one name. Each value is a field, also called a member. The offset of a field is its distance in bytes from the start of the structure. A multiple of four is a number you get by multiplying four by a whole number, such as 8 or 12. An alignment of four means that the address must be a multiple of four. The processor is the part of a computer that carries out its commands. Many processors read a value faster, or only at all, if it is aligned. Padding is unused bytes between fields or at the end. The layout of a structure says at which offset each field lies. To round a size up to a multiple of four means to raise it to the next multiple of four unless it already is one. The structure alignment is the alignment that the start of the whole structure must have, here the largest one among its fields.",
+            "insight": "Think of parking spaces. A long truck may only start at every eighth metre mark. If a small car stands in front, a gap remains. Ordering the vehicles by size leaves fewer gaps.",
+            "prompt": "A structure has the fields c with one byte, d with eight bytes and s with two bytes. Each alignment equals the field size. Find its size. Then try the order d, s, c.",
+            "steps": [
+              [
+                "Place c at offset 0. The next multiple of eight is 8, so d starts there.",
+                "Seven bytes of padding fill the gap."
+              ],
+              [
+                "The field d ends before offset 16. Place s at 16. It ends before 18.",
+                "Sixteen is a multiple of two."
+              ],
+              [
+                "Round 18 up to a multiple of 8. The size is 24.",
+                "The largest alignment is eight, and the next structure in an array must be aligned too."
+              ],
+              [
+                "In the order d, s, c the offsets are 0, 8 and 10. The end is at 11 and the size is 16.",
+                "The large field comes first, so no gap arises inside."
+              ]
+            ],
+            "check": "Check the sum of the field sizes. It is 11 in both cases. The first order wastes 13 bytes and the second only 5."
+          },
+          "review": {
+            "task": "A structure has fields of sizes 1, 4 and 2 bytes in this order with equal respective alignments. Use earliest aligned offsets from zero and round the final size to a multiple of four. Enter the byte size of five consecutive structures.",
+            "answers": [
+              "60"
+            ],
+            "solution": "The offsets are 0, 4 and 8. The end is at 10, rounded to 12. Five structures take $5\\cdot12=60$ bytes."
+          }
         },
         {
           "id": "strings",
@@ -134170,13 +134330,48 @@
             [
               "What distinguishes C string length from the occupied space including its terminator?",
               "The length excludes the terminating byte."
+            ],
+            [
+              "Why does an empty C string still need one byte of storage?",
+              "It stores the terminating zero byte."
             ]
           ],
           "task": "Three strings occupy $4,7,5$ bytes respectively including exactly one final zero in each. Join them with one comma byte between neighbors. Enter the minimum destination size in bytes including the final terminator.",
           "answers": [
             "16"
           ],
-          "solution": "Payloads contain $3+6+4=13$ bytes. Two separators and one shared terminator increase the requirement to $16$ bytes."
+          "solution": "Payloads contain $3+6+4=13$ bytes. Two separators and one shared terminator increase the requirement to $16$ bytes.",
+          "tutorial": {
+            "primer": "A character is a letter, digit or sign. A code is the number that stands for a character. For example, the code of A is 65. A zero byte is a byte with the value 0, which differs from the code of the digit 0. A terminator is a mark that shows where something ends. The payload is the part of the bytes that carries the text itself. The capacity of an array is the number of bytes it can hold. Storage is space in the computer's memory that is set aside for data. To return a value means to give it back to the code that asked for it. A separator is a character placed between two parts, such as a comma.",
+            "insight": "Nobody stores the length of a C string next to it. A reader walks along the bytes until zero appears. If the zero is missing, the walk goes on into foreign memory. That is why the one extra byte matters so much.",
+            "prompt": "A program wants to store the words red and green in one array, joined by a hyphen. It reserves 9 bytes. Is this enough? What does a function find if it measures the length of the result?",
+            "steps": [
+              [
+                "The word red needs 3 bytes and green needs 5 bytes of payload.",
+                "The terminators of the parts are not copied."
+              ],
+              [
+                "The hyphen adds 1 byte. The payload has 9 bytes.",
+                "Every visible character needs one byte here."
+              ],
+              [
+                "The terminating zero needs one more byte. The array must have 10 bytes.",
+                "With 9 bytes the zero would be written behind the end of the array."
+              ],
+              [
+                "A length function returns 9.",
+                "It counts the bytes before the zero."
+              ]
+            ],
+            "check": "Test the smallest case. Two empty words and a hyphen need 2 bytes, one for the hyphen and one for the terminator."
+          },
+          "review": {
+            "task": "Two C strings have lengths 6 and 9, not counting terminators. Join them with a comma and a space between them. Enter the minimum destination size in bytes including the final terminator.",
+            "answers": [
+              "18"
+            ],
+            "solution": "The payload is $6+2+9=17$ bytes. One more byte holds the terminator."
+          }
         },
         {
           "id": "lifetime",
@@ -134190,13 +134385,52 @@
             [
               "How does copying a pointer affect the number of allocated objects?",
               "It leaves the object count unchanged."
+            ],
+            [
+              "When does the lifetime of an automatic local C object normally end?",
+              "When execution leaves its block."
+            ],
+            [
+              "What is a memory leak?",
+              "Storage that was never released and can no longer be reached."
             ]
           ],
           "task": "A C program successfully allocates blocks of $48,72,96$ bytes. It makes two alias pointers to the second block, then releases the first and third blocks once each. Ignoring allocator overhead, enter the number of allocated bytes still live.",
           "answers": [
             "72"
           ],
-          "solution": "Only the second block remains. Its aliases add no allocations. The live payload is $48+72+96-48-96=72$ bytes."
+          "solution": "Only the second block remains. Its aliases add no allocations. The live payload is $48+72+96-48-96=72$ bytes.",
+          "tutorial": {
+            "primer": "The lifetime of an object is the time during which its storage may be used. A block is a piece of code between curly brackets. A local variable is created inside a piece of code and can be used only there. An automatic object is an ordinary local variable of a block. A null pointer is a special pointer that leads to no object. The function malloc reserves a piece of memory and returns its address, or a null pointer if it fails. A null pointer designates no object. To release memory means to give it back so that it can be used for something else. The function free releases such a piece. An alias is another pointer to the same storage. A memory leak is storage that was never released and can no longer be reached. Allocated storage is memory that a program has asked for and received while running. Allocator overhead is the extra memory used to keep track of the reserved pieces.",
+            "insight": "Renting helps as a picture. The pointer is a key, and copying the key does not give you a second flat. When the flat is handed back once, all keys are worthless. Using an old key is an error, and handing back twice is an error too.",
+            "prompt": "A function reserves 100 bytes with p = malloc(100). It sets q = p and calls free(p). Later the program writes to q[0] and then calls free(q). Find the errors. What should have been agreed?",
+            "steps": [
+              [
+                "After q = p there is still only one piece of storage.",
+                "Copying a pointer copies the address and not the bytes."
+              ],
+              [
+                "The call free(p) ends the lifetime of this piece.",
+                "It also makes q useless, because q holds the same address."
+              ],
+              [
+                "Writing to q[0] uses storage after its lifetime.",
+                "The place may already belong to something else."
+              ],
+              [
+                "The call free(q) releases the same piece a second time.",
+                "Each successful malloc allows exactly one release."
+              ]
+            ],
+            "check": "A clear rule helps. For example, only the owner p may release the piece, and q must not be used after that. Checking q for null would not help, since free does not change q."
+          },
+          "review": {
+            "task": "A C program successfully allocates blocks of 40, 64, 24 and 64 bytes. It copies the pointer to the third block twice and then releases the second and the fourth block. Ignoring allocator overhead, enter the number of allocated bytes still live.",
+            "answers": [
+              "64"
+            ],
+            "solution": "The first and third blocks remain. They hold $40+24=64$ bytes. Copied pointers reserve no further storage."
+          }
         },
         {
           "id": "assembly",
@@ -134210,13 +134444,103 @@
             [
               "How is the address in a base-and-displacement assembly load formed?",
               "Add the byte displacement to the base register's value."
+            ],
+            [
+              "Which instructions may access memory in a load-store design?",
+              "Only load and store."
             ]
           ],
           "task": "Register r2 holds $200$. Memory words at $200,204$ hold $8,3$. Execute “load r1, 0(r2)”, “load r3, 4(r2)”, “sub r4, r1, r3”, then “store r4, 4(r2)”. Subtraction computes first source minus second. Enter the resulting word at $204$.",
           "answers": [
             "5"
           ],
-          "solution": "The loads set r1 to eight and r3 to three. The subtraction yields $8-3=5$, which the store writes to $200+4$."
+          "solution": "The loads set r1 to eight and r3 to three. The subtraction yields $8-3=5$, which the store writes to $200+4$.",
+          "tutorial": {
+            "primer": "To execute a command means to carry it out. A processor executes simple commands called instructions. Assembly language writes one instruction per line. A register is a small and very fast store inside the processor, named r1, r2 and so on. A word here is a group of four bytes that is moved as one unit. In a load-store design only load and store touch memory. The base register holds an address, and the displacement is a fixed number of bytes added to it. The effective address is the sum of both. A source is a register from which an instruction reads a value.",
+            "insight": "Think of a workbench and a shelf. You can only work on parts that lie on the bench. A load fetches a copy from the shelf, and a store puts a result back. Keep two tables while you trace, one for registers and one for memory.",
+            "prompt": "Register r2 holds 500. The words at 500 and 504 are x = 12 and y = 5. Write code that swaps them with the registers r1 and r3. Then trace it.",
+            "steps": [
+              [
+                "“load r1, 0(r2)” puts 12 into r1.",
+                "The effective address is $500+0$."
+              ],
+              [
+                "“load r3, 4(r2)” puts 5 into r3.",
+                "The effective address is $500+4=504$."
+              ],
+              [
+                "“store r3, 0(r2)” writes 5 to address 500.",
+                "The old value 12 is safe in r1."
+              ],
+              [
+                "“store r1, 4(r2)” writes 12 to address 504.",
+                "Both words have changed places."
+              ]
+            ],
+            "check": "With one register the swap would fail. After the first store one of the two values would exist nowhere anymore."
+          },
+          "review": {
+            "task": "Register r2 holds 300. Memory words at 300 and 304 hold 6 and 9. Execute “load r1, 0(r2)”, “load r3, 4(r2)”, “add r1, r1, r3”, “store r1, 0(r2)”, “add r3, r1, r3” and “store r3, 4(r2)”. Enter the resulting word at 304.",
+            "answers": [
+              "24"
+            ],
+            "solution": "First r1 becomes $6+9=15$. Then r3 becomes $15+9=24$. The last store writes 24 to address 304."
+          }
+        },
+        {
+          "id": "branches",
+          "title": "Choices and loops as jumps",
+          "lesson": "A processor normally executes instructions in the order in which they stand. A branch can continue at another place instead. A conditional branch jumps only if its condition holds. In a teaching notation, “beq r1, r2, done” jumps to the label done if r1 and r2 hold equal values. Otherwise the next instruction follows. The instruction “jump top” always continues at top. An if statement becomes a test for the opposite condition that skips the guarded instructions. A loop becomes a test at the top and a jump back at the end. The test runs once more than the body, because the last test ends the loop.",
+          "cards": [
+            [
+              "What does a conditional branch do when its condition is false?",
+              "It lets the next instruction in order follow."
+            ],
+            [
+              "Which condition does compiled code usually test in order to skip the body of an if statement?",
+              "The opposite of the condition in the source."
+            ],
+            [
+              "How often is the test of a loop executed when its test stands at the top and its body runs $n$ times?",
+              "$n+1$ times."
+            ]
+          ],
+          "task": "Registers start with r0 = 0, r1 = 5, r3 = 0 and r4 = 1. The code is “top: beq r1, r0, done”, “add r3, r3, r1”, “sub r1, r1, r4”, “jump top” and then the label done. Enter the number of instructions executed until done is reached.",
+          "answers": [
+            "21"
+          ],
+          "solution": "The body runs for r1 = 5, 4, 3, 2 and 1. Each of these five rounds executes four instructions. The last test finds r1 = 0 and jumps. The total is $5\\cdot4+1=21$.",
+          "tutorial": {
+            "primer": "An instruction is one command for the processor. A register is a small named store inside the processor. A label is a name for a place in the program. An operand is a value that an instruction works on. “add r3, r3, r1” puts the sum of r3 and r1 into r3, and “sub” subtracts the second source from the first. To execute an instruction means to carry it out. A condition is a statement that turns out true or false when it is checked. To jump means to continue at another place in the program instead of at the next instruction. An if statement runs a piece of code only when a check succeeds. A guarded instruction runs only when the check in front of it succeeds. The body of a loop is the group of instructions that the loop repeats. The instruction bne jumps if its two registers hold different values. The target of a jump is the place where the program continues. To decrement a number means to make it smaller by one. A pretested loop checks whether to go on before every round, even before the first.",
+            "insight": "The processor does not know the words if and while. It only knows go on or jump. Picture a recipe with the line “if the dough is dry, skip to step 7”. The skip is written for the case in which nothing has to be done. A loop is a recipe that sends you back to an earlier step.",
+            "prompt": "Translate this C code into the teaching notation. “if (a == b) c = c + 1; d = d + c;” The values a, b, c and d are in r1, r2, r3 and r4. Register r5 holds 1. The instruction “bne” jumps if its two registers differ. Trace the code for a = 4, b = 6, c = 2 and d = 10.",
+            "steps": [
+              [
+                "Write “bne r1, r2, skip” first.",
+                "If a and b differ, the addition to c must be left out."
+              ],
+              [
+                "Then write “add r3, r3, r5” and put the label skip in front of the next command.",
+                "The addition stands between the branch and its target."
+              ],
+              [
+                "At skip write “add r4, r4, r3”.",
+                "This command belongs to neither case alone and always runs."
+              ],
+              [
+                "With a = 4 and b = 6 the branch jumps. Then d becomes 10 + 2 = 12.",
+                "The value c = 2 has not changed."
+              ]
+            ],
+            "check": "Repeat the trace with b = 4. The branch does not jump, so c becomes 3 and d becomes 13."
+          },
+          "review": {
+            "task": "Use the same loop code with r0 = 0, r1 = 12, r3 = 0 and r4 = 3. Enter the value of r3 when done is reached.",
+            "answers": [
+              "30"
+            ],
+            "solution": "The body adds r1 = 12, 9, 6 and 3. The sum is $12+9+6+3=30$. The next test finds r1 = 0."
+          }
         },
         {
           "id": "conventions",
@@ -134230,13 +134554,56 @@
             [
               "How does a descending stack pointer change when space is reserved?",
               "It decreases by the reserved byte count."
+            ],
+            [
+              "What is a stack frame?",
+              "The stack area that one running function call uses."
+            ],
+            [
+              "What does a calling convention assign?",
+              "Registers for arguments, results and preserved values."
+            ],
+            [
+              "Who saves a caller-saved register whose value is needed after a call?",
+              "The calling function, before it makes the call."
             ]
           ],
           "task": "A function must save three eight-byte registers and reserve $20$ local bytes. Its descending stack starts at address $4096$ and must remain sixteen-byte aligned at the next call. Enter the largest allowable stack pointer after reserving the frame.",
           "answers": [
             "4048"
           ],
-          "solution": "The function needs $24+20=44$ bytes. Rounding up gives a $48$-byte frame and an aligned pointer of $4096-48=4048$."
+          "solution": "The function needs $24+20=44$ bytes. Rounding up gives a $48$-byte frame and an aligned pointer of $4096-48=4048$.",
+          "tutorial": {
+            "primer": "A function call lets one function, the caller, run another one, the callee. The stack is a memory area for the running calls. The stack pointer is a register that marks its current end. A descending stack grows towards smaller addresses. The stack frame is the area that one running call uses. A value is live if it will still be needed. A register is preserved if it holds the same value after the call as before. Sixteen-byte alignment means that the address must be a multiple of 16. To save a register means to copy its value to memory for later use. To restore a register means to put its earlier value back into it.",
+            "insight": "Two people share a kitchen and need rules. Some bowls may be used by anyone, so you put your own food away before you leave. That is the caller-saved kind. Other bowls must be returned as they were found. That is the callee-saved kind.",
+            "prompt": "Function A keeps a counter in r1, a caller-saved register, and a total in r8, a callee-saved register. It calls B, which uses both registers. Who saves what? B also needs 12 local bytes. How large is its frame if registers have 8 bytes and frames must be multiples of 16?",
+            "steps": [
+              [
+                "A saves r1 before the call if the counter is needed afterwards.",
+                "B may overwrite a caller-saved register without notice."
+              ],
+              [
+                "B saves r8 before using it and restores it before returning.",
+                "A may rely on the value of r8 after the call."
+              ],
+              [
+                "B needs $8+12=20$ bytes.",
+                "It stores one register and the local bytes."
+              ],
+              [
+                "Round 20 up to 32. The stack pointer falls by 32.",
+                "The next multiple of 16 after 20 is 32."
+              ]
+            ],
+            "check": "Check the return. B restores r8, raises the stack pointer by 32 and goes back. A then finds its total in r8 and reloads its counter."
+          },
+          "review": {
+            "task": "A frame of exactly 64 bytes must hold 28 bytes of local data and the saved registers of 8 bytes each. Enter the largest number of registers that fit.",
+            "answers": [
+              "4"
+            ],
+            "solution": "There are $64-28=36$ bytes left. Four registers take 32 bytes, and a fifth would not fit."
+          }
         },
         {
           "id": "bit-fields",
@@ -134250,16 +134617,150 @@
             [
               "Which shift aligns an unsigned field beginning at bit $k$ with bit zero?",
               "A logical right shift by $k$ places."
+            ],
+            [
+              "How do you clear a field of a packed word before writing a new value into it?",
+              "AND the word with a mask that has zeros in that field."
             ]
           ],
           "task": "A packed unsigned byte has binary value $10110101$. Extract the three-bit field starting at bit three, numbering the least significant bit zero. Enter the field value in decimal.",
           "answers": [
             "6"
           ],
-          "solution": "Shifting right by three gives binary $10110$. Masking with $111$ retains $110$, which represents six."
+          "solution": "Shifting right by three gives binary $10110$. Masking with $111$ retains $110$, which represents six.",
+          "tutorial": {
+            "primer": "The least significant bit is the rightmost one, with place value 1. A shift right by $k$ moves every bit $k$ places to the right, and the lowest $k$ bits fall out. AND compares two words bit by bit and gives 1 only where both have 1. OR gives 1 where at least one has 1. A mask is a word that selects bits. To pack several values means to place them side by side in one word. A field is the group of bits that belongs to one value. A nonnegative number is zero or greater than zero. The quotient tells how many whole times one number fits into another.",
+            "insight": "Picture a strip of paper with several numbers printed side by side. To read one of them, slide the strip until the number is at the right edge. Then cover everything to its left. The shift does the sliding, and the mask does the covering.",
+            "prompt": "One byte stores a weekday from 0 to 6 in bits 0 to 2 and an hour from 0 to 23 in bits 3 to 7. Pack weekday 5 and hour 18. Then read the hour back.",
+            "steps": [
+              [
+                "Shift the hour left by 3. $18\\cdot8=144$, which is $10010000$ in binary.",
+                "The hour must start at bit 3."
+              ],
+              [
+                "OR with the weekday 5, which is $00000101$. The result is $10010101$, or 149.",
+                "The two fields do not overlap, so no bit is disturbed."
+              ],
+              [
+                "To read the hour, shift right by 3. This gives $10010$ in binary, which is 18.",
+                "The weekday bits fall out at the right."
+              ],
+              [
+                "To read the weekday, AND with $2^3-1=7$. This gives 5.",
+                "The mask keeps the lowest three bits."
+              ]
+            ],
+            "check": "Check with ordinary numbers. $149=18\\cdot8+5$. The quotient after division by 8 is the hour, and the remainder is the weekday."
+          },
+          "review": {
+            "task": "One byte stores a day number from 0 to 6 in bits 0 to 2 and an hour from 0 to 23 in bits 3 to 7. Enter the decimal value of the byte for day 4 and hour 9.",
+            "answers": [
+              "76"
+            ],
+            "solution": "The hour contributes $9\\cdot8=72$ and the day 4. The fields do not overlap, so the byte is $72+4=76$."
+          }
         }
       ],
-      "caseTitle": "Tracing a Compiled Array Loop"
+      "caseTitle": "Tracing a Compiled Array Loop",
+      "challenges": [
+        {
+          "title": "A sum that comes out wrong",
+          "targets": [
+            "conversion",
+            "branches"
+          ],
+          "task": "A C function with return type int adds 300 sensor values of type unsigned char, each equal to 2, and keeps the sum in an eight-bit unsigned char. What does it return? Which one change repairs it? How many times is the loop test executed if it stands at the top?",
+          "checks": [
+            "The true sum is 600. Stored modulo 256 it becomes $600-512=88$.",
+            "Keep the sum in an int or a wider unsigned type. Promotion alone does not help, because every round stores the sum in the small variable.",
+            "The body runs 300 times and the test 301 times."
+          ]
+        },
+        {
+          "title": "A table of records",
+          "targets": [
+            "layout",
+            "pointers"
+          ],
+          "task": "A record holds a one-byte flag, a four-byte number and a one-byte grade, in this order, with alignments equal to the sizes. An array of 1000 records starts at address 8000. Where does the number of the record with index 10 lie? How much memory does the array need, and how much with a better field order?",
+          "checks": [
+            "The offsets are 0, 4 and 8. The size 9 is rounded to 12.",
+            "The record with index 10 starts at $8000+120=8120$. Its number lies at $8124$.",
+            "The array needs 12000 bytes. With the number first, the size is 6 rounded to 8, so 8000 bytes are enough."
+          ]
+        },
+        {
+          "title": "Return a greeting",
+          "targets": [
+            "strings",
+            "lifetime"
+          ],
+          "task": "A function builds the text “Hello, ” followed by a name in a local array of 20 bytes and returns the address of this array. Name two separate errors. Describe a correct version and say who must release the storage.",
+          "checks": [
+            "The local array ends its lifetime when the function returns, so the address is useless.",
+            "A name with more than 12 letters does not fit. The 7 characters of the greeting and the terminator already take 8 bytes.",
+            "Allocate 7 plus the length of the name plus 1 bytes with malloc and check for failure. Document that the caller owns the result and must release it once."
+          ]
+        },
+        {
+          "title": "From C to registers",
+          "targets": [
+            "assembly",
+            "branches",
+            "by-address"
+          ],
+          "task": "The C function “void bump(int *p, int limit) { if (*p < limit) *p = *p + 1; }” is translated. The address p is in r1, limit is in r2 and r5 holds 1. The instruction “bge a, b, place” jumps if a is at least b. Write the code. How many memory accesses occur for *p = 4 with limit 4 and with limit 9?",
+          "checks": [
+            "Use “load r3, 0(r1)”, “bge r3, r2, done”, “add r3, r3, r5”, “store r3, 0(r1)” and the label done.",
+            "With limit 4 the branch jumps, so only the load accesses memory. With limit 9 the load and the store do, and *p becomes 5.",
+            "The function changes the variable of the caller because it received its address. The parameter limit is only a copy."
+          ]
+        },
+        {
+          "title": "A crowded status word",
+          "targets": [
+            "bit-fields",
+            "conventions"
+          ],
+          "task": "A 16-bit status word holds a mode in bits 0 to 2, a level in bits 3 to 9 and an error code in bits 10 to 15. A function should set the level to 100 without changing the rest. Give the calculation. The word is in a callee-saved register. What must the function do besides?",
+          "checks": [
+            "The level has 7 bits and can hold 0 to 127, so 100 fits.",
+            "Clear the field with AND and a mask that has zeros in bits 3 to 9. Then OR with $100\\cdot8=800$.",
+            "If the function uses the callee-saved register for its own work, it must save the old content and restore it before returning. If the caller expects the new word, it is returned in the result register."
+          ]
+        },
+        {
+          "title": "A log of measurements",
+          "targets": [
+            "layout",
+            "pointers",
+            "strings",
+            "lifetime",
+            "branches",
+            "by-address"
+          ],
+          "task": "A small device logs measurements. Each entry has a two-byte station number, a four-byte value and a one-byte state, with alignments equal to the sizes. A C function should copy all entries with state 1 into a new array and report how many there are.",
+          "parts": [
+            {
+              "prompt": "Model an entry in memory and give the address of the value in entry $i$.",
+              "solution": "The offsets are 0, 4 and 8. The size 9 is rounded to 12 bytes. If the array starts at address $A$, the value of entry $i$ lies at $A+12i+4$."
+            },
+            {
+              "prompt": "Derive an interface and the memory needs for $n$ entries.",
+              "solution": "The function gets the address of the first entry and the number $n$. It returns a pointer to a new array and writes the count through a pointer to an int. For the worst case it allocates $12n$ bytes. The caller owns the result and releases it."
+            },
+            {
+              "prompt": "A first version crashes for $n=0$ and leaks memory when the caller ignores the result. Explain both.",
+              "solution": "A loop that tests at the end reads one entry even if none exists. The test must stand at the top. If the returned pointer is dropped, no pointer to the storage remains, so it can never be released. This is a memory leak."
+            },
+            {
+              "prompt": "Generalize to devices that log text of any length. What changes in the entry?",
+              "solution": "The text cannot have a fixed place inside an entry of fixed size. Store a pointer to a separately allocated string of its length plus one bytes. Each kept entry then needs its own copy of the text or a clear rule about who owns it. Releasing the array must release the owned texts first."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "cs-computability",
@@ -134305,13 +134806,52 @@
             [
               "Which two observations select the next deterministic Turing transition?",
               "The current state and scanned tape symbol."
+            ],
+            [
+              "What does one transition of a Turing machine determine?",
+              "A symbol to write, a head move and a next state."
+            ],
+            [
+              "What does it mean that a computation halts?",
+              "It stops after finitely many steps."
             ]
           ],
           "task": "A head starts on the first of five consecutive ones. It moves right over each one, moves left on the first blank and enters a return state. It then erases one and moves left per step until seeing the left blank, when one last transition halts. Enter total transitions.",
           "answers": [
             "12"
           ],
-          "solution": "Five right moves reach the right blank. One turn, five erasures and one final halt add seven transitions to the initial five."
+          "solution": "Five right moves reach the right blank. One turn, five erasures and one final halt add seven transitions to the initial five.",
+          "tutorial": {
+            "primer": "A machine here is a simple model of a computer. A tape is a row of cells that can be extended without limit. Each cell holds one symbol or is blank. The head of the machine stands on one cell at a time. The input is the row of symbols that stands on the tape at the start. Something is finite if counting it comes to an end, and then there are finitely many parts. A state is one label from a fixed list, and it is all that the machine remembers apart from the tape. A rule says for one state and one symbol what the machine writes, where the head goes and which state comes next. One step is one use of a rule. Finite control means that the machine has a fixed finite list of states and rules. A computation is the series of steps that a machine carries out on one input. A computation halts if it stops after finitely many steps. Unary input writes a number as that many ones, so 111 stands for three. The scanned symbol is the symbol in the cell under the head. A head move takes the head one cell to the left or to the right. The control state is another name for the current state. A machine is deterministic if state and scanned symbol never allow more than one next step. To trace a machine means to write down its state, tape and head position after every step. A whole number is odd if one is left over when you sort that many things into pairs. It is even if nothing is left over.",
+            "insight": "Work like a clerk who can see just one cell and one note with the current state. Write down the state, the tape and the head position after every step. If one of the three is missing, you cannot continue the computation later.",
+            "prompt": "A machine starts in state E on the first symbol of 1011. In state E it moves right over 0 and changes to state O when it reads 1. In state O it moves right over 0 and changes to E when it reads 1. It always moves right and leaves symbols unchanged. On the blank it halts. In which state does it halt, and what does that state tell you?",
+            "steps": [
+              [
+                "Read the first 1 in state E. Change to O and move right.",
+                "The state records that an odd number of ones has been seen."
+              ],
+              [
+                "Read 0 and stay in O. Then read 1 and change to E.",
+                "A zero leaves the count alone. The second one makes it even."
+              ],
+              [
+                "Read the last 1 and change to O. The head reaches the blank.",
+                "Three ones have been read."
+              ],
+              [
+                "One more transition reads the blank and halts in O.",
+                "The final state says that the number of ones is odd."
+              ]
+            ],
+            "check": "Count the steps. Four symbols and one blank need five transitions. The tape still reads 1011."
+          },
+          "review": {
+            "task": "The head starts on the first symbol of 1101. In every step before the blank the machine replaces 1 by 0 or 0 by 1 and moves right. On the first blank it writes 1 and halts in one last transition. Enter the number of ones on the tape at the end.",
+            "answers": [
+              "2"
+            ],
+            "solution": "The four symbols become 0010, which contains one 1. The last transition adds another. The tape holds two ones."
+          }
         },
         {
           "id": "recognition",
@@ -134325,13 +134865,48 @@
             [
               "Which pair of recognizers suffices to decide a language by interleaving?",
               "Recognizers for the language and for its complement."
+            ],
+            [
+              "What may a recognizer do on an input outside its language?",
+              "It may reject or run forever."
             ]
           ],
           "task": "Alternate one step of a language recognizer and one step of its complement recognizer, starting with the language. On a given nonmember the complement accepts on its seventh step. Enter the total simulated steps until the decision.",
           "answers": [
             "14"
           ],
-          "solution": "Only the complement can accept this input. Its seventh step follows seven steps of the first recognizer, giving fourteen in total."
+          "solution": "Only the complement can accept this input. Its seventh step follows seven steps of the first recognizer, giving fourteen in total.",
+          "tutorial": {
+            "primer": "A word is a finite row of symbols. A language is a set of words. A machine accepts a word if it stops with the answer yes, and it rejects if it stops with the answer no. The complement of a language contains exactly the words outside it. A member of a language is a word that belongs to it, and a nonmember is a word that does not. Membership of a word means that it belongs to the language. To decide a language means to stop on every input with the correct answer yes or no. Interleaving two computations means running them in turns, one step each. A simulated step is one step of a machine that another machine works out for it.",
+            "insight": "A recognizer can confirm membership but may stay silent otherwise. Silence is not an answer, because the machine could still accept later. Two recognizers for opposite claims remove this doubt, since one of them must speak at some point.",
+            "prompt": "Machine M accepts the words of L. On other words it runs forever. Machine N accepts exactly the words outside L. You want a yes or no for a word w. Compare running M to its end with alternating single steps of M and N.",
+            "steps": [
+              [
+                "Suppose w lies outside L and you run M first.",
+                "M never stops, so N never gets its turn and you never learn the answer."
+              ],
+              [
+                "Now give one step to M, one to N, and repeat.",
+                "Neither machine can block the other."
+              ],
+              [
+                "One of the claims about w is true, so one machine accepts after finitely many steps.",
+                "A word is either in L or outside L."
+              ],
+              [
+                "Answer yes if M accepts and no if N accepts.",
+                "The two machines never both accept the same word, so the answer is safe."
+              ]
+            ],
+            "check": "Test a word that M accepts at step 3. M receives its third step after two steps of N. The decision comes after 5 steps in total."
+          },
+          "review": {
+            "task": "Two recognizers for a language and its complement run in turns of one step, and the language recognizer starts. On a given member the language recognizer accepts on its ninth step. Enter the total simulated steps until the decision.",
+            "answers": [
+              "17"
+            ],
+            "solution": "Before its ninth step the first recognizer has made 8 steps and the other also 8. The deciding step is number $8+8+1=17$."
+          }
         },
         {
           "id": "enumeration",
@@ -134345,13 +134920,48 @@
             [
               "How many simulations receive a step in stage $s$ when one new simulation starts per stage?",
               "$s$."
+            ],
+            [
+              "In what order does dovetailing start its simulations?",
+              "One new simulation starts at each stage."
             ]
           ],
           "task": "In this schedule the fifth simulation accepts on its sixth step. Enter the total number of simulated transitions allocated through the end of that stage, assuming no simulation finishes earlier.",
           "answers": [
             "55"
           ],
-          "solution": "The fifth simulation receives steps at stages five through ten. Total allocations through stage ten are $1+2+\\cdots+10=55$."
+          "solution": "The fifth simulation receives steps at stages five through ten. Total allocations through stage ten are $1+2+\\cdots+10=55$.",
+          "tutorial": {
+            "primer": "A simulation works out the steps of a machine on one input, one after another. There are infinitely many of something if counting them never comes to an end. To enumerate a language means to print its words one after another so that every word appears at some point. Dovetailing means sharing the steps among more and more computations. A stage is one round of this schedule. A computation gets arbitrarily many steps if it passes every number of steps that you can name.",
+            "insight": "Finishing one simulation before starting the next fails if the first never halts. Starting all of them at once is impossible, because there are infinitely many. Dovetailing avoids both problems. Each stage is finite, and every simulation gets another step in every later stage.",
+            "prompt": "Simulation 1 never halts. Simulation 2 accepts on its fifth step. Simulation 3 accepts on its second step. In what order are the words printed, and at which stages?",
+            "steps": [
+              [
+                "Simulation 2 receives its first step in stage 2.",
+                "Simulation $k$ takes part from stage $k$ onwards."
+              ],
+              [
+                "Its fifth step comes in stage 6.",
+                "Stages 2, 3, 4, 5 and 6 give it five steps."
+              ],
+              [
+                "Simulation 3 receives its second step in stage 4.",
+                "Stages 3 and 4 give it two steps."
+              ],
+              [
+                "So word 3 is printed in stage 4 and word 2 in stage 6.",
+                "The printing order follows the schedule and not the order of the words."
+              ]
+            ],
+            "check": "Simulation 1 uses one step in every stage and never blocks the others. In general step $j$ of simulation $k$ falls in stage $k+j-1$."
+          },
+          "review": {
+            "task": "In the same schedule the fourth simulation accepts on its third step. Enter the stage in which its word is printed.",
+            "answers": [
+              "6"
+            ],
+            "solution": "The fourth simulation starts in stage 4. Its third step comes two stages later, in stage $4+3-1=6$."
+          }
         },
         {
           "id": "diagonal",
@@ -134365,13 +134975,103 @@
             [
               "Which position witnesses that the diagonal complement differs from row $i$?",
               "Position $i$."
+            ],
+            [
+              "What does it mean that a set is countable?",
+              "Its elements can be listed so that each appears at a finite position."
             ]
           ],
           "task": "The first four membership rows begin $1010,1001,1111,0110$. Enter the first four bits obtained by complementing each corresponding diagonal entry in row order.",
           "answers": [
             "0101"
           ],
-          "solution": "The diagonal entries are $1,0,1,0$. Their complements produce $0101$, disagreeing with all four rows at least once."
+          "solution": "The diagonal entries are $1,0,1,0$. Their complements produce $0101$, disagreeing with all four rows at least once.",
+          "tutorial": {
+            "primer": "An alphabet is a finite set of symbols. A bit is a value 0 or 1. A set is countable if its elements can be put in a list so that each has a finite position. Such a list may be endless. A membership bit is 1 if a word belongs to a language and 0 if it does not. The diagonal entry of row $i$ is the bit at position $i$. A sequence is a row of entries in a fixed order, and it may be endless. A machine description is a finite text that lists all the rules of a machine. A nonempty alphabet contains at least one symbol. Complementing a bit means changing 0 to 1 or 1 to 0. The diagonal complement is the sequence made by complementing every diagonal entry. A position witnesses that two rows differ if the rows have different bits there. Lexicographically means in dictionary order.",
+            "insight": "To show that a list is incomplete you need an object that differs from every row. One difference per row is enough. Row 1 is spoiled at position 1, row 2 at position 2 and so on. The new object is built from the list itself, so a longer list does not help.",
+            "prompt": "Someone claims to have a list of all endless bit sequences. It begins with 0000..., 1111..., 0101... and 1010.... Build the start of a sequence that is not in the list and explain why adding it to the list does not repair the claim.",
+            "steps": [
+              [
+                "Read the diagonal: position 1 of row 1 is 0, position 2 of row 2 is 1, position 3 of row 3 is 0, position 4 of row 4 is 0.",
+                "Each row contributes the bit at its own number."
+              ],
+              [
+                "Flip these bits. The new sequence begins 1011.",
+                "It differs from row 1 at position 1, from row 2 at position 2 and so on."
+              ],
+              [
+                "No row can equal the new sequence.",
+                "Two sequences that differ at one position are different."
+              ],
+              [
+                "Put the new sequence at the top of the list and repeat the construction.",
+                "The longer list has its own diagonal and misses another sequence."
+              ]
+            ],
+            "check": "Check row 4. It has 0 at position 4, while the new sequence has 1 there. The rest of the row does not matter."
+          },
+          "review": {
+            "task": "Five membership rows begin 11010, 00111, 10101, 01100 and 11111. Enter the five bits obtained by complementing the diagonal entries in row order.",
+            "answers": [
+              "01010"
+            ],
+            "solution": "The diagonal entries are 1, 0, 1, 0 and 1. Their complements are 0, 1, 0, 1 and 0."
+          }
+        },
+        {
+          "id": "universal",
+          "title": "One machine that runs all others",
+          "lesson": "A universal machine takes two things on its tape: the description of another machine and an input for it. It then simulates that machine on that input. For each simulated step it reads the simulated state and scanned symbol, searches the description for the matching rule and applies the rule to its copy of the tape. It accepts if the simulated machine accepts, and it runs forever if the simulated machine does. A universal machine therefore recognizes the pairs in which the machine accepts its input. It does not decide them, because a long wait gives no answer.",
+          "cards": [
+            [
+              "What two items does a universal machine receive as input?",
+              "A machine description and an input for that machine."
+            ],
+            [
+              "What does a universal machine do when the simulated machine runs forever?",
+              "It also runs forever."
+            ],
+            [
+              "Why does a universal machine only recognize acceptance?",
+              "It never answers when the simulated computation does not halt."
+            ]
+          ],
+          "task": "A universal machine needs 4 steps to find a rule and 7 steps to apply it. Before the simulation starts it spends 30 steps on copying the input. The simulated machine accepts after 12 of its own steps. Enter the total steps of the universal machine.",
+          "answers": [
+            "162"
+          ],
+          "solution": "Each simulated step costs $4+7=11$ steps. Twelve of them cost $132$. With the 30 steps for copying the total is $162$.",
+          "tutorial": {
+            "primer": "A description of a machine is a finite text that lists all its rules. To simulate a machine means to work out its steps one after another from this text. A person with paper and the list of rules can do the same. A machine recognizes a language if it accepts exactly the words of the language and may run forever on the others.",
+            "insight": "A stored rule list turns a machine into data. One fixed machine is then enough for every task, just as one computer runs many programs. The price is extra steps for looking up each rule. Simulation shows what a machine has done so far. It cannot show that nothing will ever happen.",
+            "prompt": "A machine has the rules: in state A reading 1, write 0, move right, stay in A. In state A reading blank, write 1 and accept. A universal machine receives these rules and the input 11. Work out what it does and what it can conclude after two simulated steps.",
+            "steps": [
+              [
+                "Note the simulated state A, the tape 11 and the head on the first 1.",
+                "The universal machine must store the state and head position as well as the tape."
+              ],
+              [
+                "The matching rule gives the tape 01 and moves the head to the second 1.",
+                "State and symbol select exactly one rule in the list."
+              ],
+              [
+                "The same rule applies again. The tape is 00 and the head stands on a blank.",
+                "After two steps the simulated machine has neither accepted nor stopped."
+              ],
+              [
+                "The next step writes 1 and accepts, so the universal machine accepts too.",
+                "After two steps nobody could have concluded this from the waiting alone."
+              ]
+            ],
+            "check": "Change the second rule so that the machine moves right on a blank and stays in A. The simulation never ends, and no step count tells the universal machine so."
+          },
+          "review": {
+            "task": "A universal machine spends 9 steps on each simulated step and 14 steps on preparation. It has used 113 steps so far. Enter the number of simulated steps it has completed.",
+            "answers": [
+              "11"
+            ],
+            "solution": "After preparation $113-14=99$ steps remain. At 9 steps each this is $99/9=11$ simulated steps."
+          }
         },
         {
           "id": "halting",
@@ -134385,13 +135085,48 @@
             [
               "What assumption does the self-application contradiction refute?",
               "A correct total halting decider for arbitrary programs and inputs."
+            ],
+            [
+              "What is a total procedure?",
+              "One that halts with an answer on every input."
             ]
           ],
           "task": "A procedure simulates a program for at most $100$ steps and answers no when it has seen no halt. A program performs $12$ blocks of nine steps and then one halting step. Enter how many steps beyond the cutoff its actual halt occurs.",
           "answers": [
             "9"
           ],
-          "solution": "The program halts at step $12\\times9+1=109$. The negative answer at step $100$ is wrong by nine steps, exposing the limit of finite testing."
+          "solution": "The program halts at step $12\\times9+1=109$. The negative answer at step $100$ is wrong by nine steps, exposing the limit of finite testing.",
+          "tutorial": {
+            "primer": "A procedure is a fixed list of instructions that a machine can carry out step by step. A proof is a chain of reasons that shows that a statement must be true in every case. A total procedure halts with an answer on every input. Here $P$ stands for the text of a program. Because it is text, it can also be given to a program as input. A contradiction means that a claim leads to two statements that cannot both be true. A program loops here if it keeps running forever. An encoding writes a whole program as one finite row of symbols. A termination proof shows that one particular program halts. Self-application means giving a program its own text as input. The program that does the opposite of what is predicted for its own text is called the diagonal program.",
+            "insight": "A step limit gives a safe yes but never a safe no. The proof goes further and defeats every possible method. It builds a program that asks for the prediction about itself and then does the opposite.",
+            "prompt": "A classmate offers a checker. It runs any program for one million steps and answers no if the program has not stopped by then. Where does it fail? Then test a cleverer checker C that never runs the program but studies its text.",
+            "steps": [
+              [
+                "Take a program that counts to two million and stops.",
+                "The first checker says no although the program halts. A larger limit only moves the problem."
+              ],
+              [
+                "For C build a program D. It asks C whether a given text halts on itself.",
+                "D can contain a copy of C, because C is assumed to be a program that always answers."
+              ],
+              [
+                "If C answers yes, D loops. If C answers no, D stops.",
+                "D is designed to do the opposite of the prediction."
+              ],
+              [
+                "Give D its own text. Whatever C answers about D is wrong.",
+                "The argument used nothing about how C works, so no checker is correct for all programs."
+              ]
+            ],
+            "check": "Follow the case where C says that D halts on itself. Then D loops, so C was wrong. The other case fails in the same way."
+          },
+          "review": {
+            "task": "A checker simulates programs for at most 250 steps and then answers no if none has halted. A program performs 8 blocks of 30 steps, then 25 single steps, and the last of these halts. Enter how many steps beyond the cutoff it halts.",
+            "answers": [
+              "15"
+            ],
+            "solution": "The program halts after $8\\cdot30+25=265$ steps. That is $265-250=15$ steps beyond the cutoff."
+          }
         },
         {
           "id": "reduction",
@@ -134405,13 +135140,103 @@
             [
               "What membership equivalence must a mapping reduction $f$ from $A$ to $B$ preserve?",
               "$x\\in A$ exactly when $f(x)\\in B$."
+            ],
+            [
+              "What does a decider for $B$ give you after a mapping reduction from $A$ to $B$?",
+              "A decider for $A$."
             ]
           ],
           "task": "A computable transformation maps a halting instance to a machine accepting every word if the original halts and none otherwise. A hypothetical nonemptiness decider returns yes, no, yes, yes on four transformed instances. Enter the number of original instances that halt.",
           "answers": [
             "3"
           ],
-          "solution": "Membership is preserved in both directions. Each yes corresponds to a halting original, and the sole no corresponds to nontermination."
+          "solution": "Membership is preserved in both directions. Each yes corresponds to a halting original, and the sole no corresponds to nontermination.",
+          "tutorial": {
+            "primer": "A problem here is a question with the answer yes or no that can be asked about every input. A function assigns one result to an input. One statement holds exactly when another holds if both are true or both are false. The recognized language of a machine is the set of all words that it accepts. An instance is one concrete input to a problem. A problem is decidable if some machine answers every instance correctly and always halts. It is undecidable if no such machine exists. A total function gives a result for every input. To compose two procedures means to feed the result of the first into the second. A function maps an input to a result if it assigns that result to the input. A function is computable if a program can always work out its result. An equivalence says that two statements are both true or both false. The target is the problem $B$ into which instances are translated. Nonemptiness means that at least one word is accepted.",
+            "insight": "A reduction is a translator. It turns every question about A into a question about B with the same answer. If B had a decider, translating and asking would decide A. So when A is known to be undecidable, B must be undecidable too. Translating in the other direction would prove nothing about B.",
+            "prompt": "You know that halting is undecidable. Show that no procedure can decide whether a program ever prints the word done. Given a program P and an input x, build a program Q for the printing question.",
+            "steps": [
+              [
+                "Let Q first run P on x with all its printing removed.",
+                "Otherwise P itself might print the word and spoil the test."
+              ],
+              [
+                "After that let Q print done.",
+                "This line is reached only if P stops on x."
+              ],
+              [
+                "So Q prints done exactly when P halts on x.",
+                "Both answers match, yes with yes and no with no."
+              ],
+              [
+                "A decider for the printing question would then decide halting.",
+                "That is impossible, so the printing question is undecidable."
+              ]
+            ],
+            "check": "Check that building Q always finishes. It only edits program text and never runs P. The translation is therefore a total computable function."
+          },
+          "review": {
+            "task": "A mapping reduction turns seven instances of problem A into instances of problem B. A decider for B answers yes, yes, no, yes, no, no, yes. Enter the number of the seven original instances whose answer is no.",
+            "answers": [
+              "3"
+            ],
+            "solution": "The answers match one for one. Three of the seven translated instances get the answer no."
+          }
+        },
+        {
+          "id": "unrecognizable",
+          "title": "A language that no machine recognizes",
+          "lesson": "The halting language contains the program and input pairs that halt. A universal machine that is changed to accept as soon as the simulated machine halts, whatever its answer, recognizes it. Its complement contains the pairs that run forever. Suppose that a recognizer for the complement also existed. Alternating both recognizers would decide halting, which is impossible. So no machine recognizes the pairs that run forever. The same argument covers every undecidable language with a recognizer: its complement has none. A mapping reduction from $A$ to $B$ also maps the complement of $A$ to the complement of $B$. It can therefore carry this stronger negative result to other languages.",
+          "cards": [
+            [
+              "Which program and input pairs form a language that no machine recognizes?",
+              "The pairs whose computation runs forever."
+            ],
+            [
+              "What follows for the complement when an undecidable language has a recognizer?",
+              "The complement has no recognizer."
+            ],
+            [
+              "What does a mapping reduction from $A$ to $B$ do to their complements?",
+              "It also reduces the complement of $A$ to the complement of $B$."
+            ]
+          ],
+          "task": "Five languages are studied. Two of them are decidable. The other three are undecidable but have recognizers. Consider the five languages and their five complements. Enter how many of these ten languages have a recognizer.",
+          "answers": [
+            "7"
+          ],
+          "solution": "The two decidable languages and their complements all have recognizers, which gives $4$. Each of the other three has a recognizer, but its complement has none. The total is $4+3=7$.",
+          "tutorial": {
+            "primer": "The complement of a language contains exactly the words outside the language. A language is undecidable if no machine decides it, so no machine halts with the right answer on every input. A language can be undecidable and still have a recognizer. A language is recognizable if some machine recognizes it. A language is infinite if counting its words never comes to an end. The empty language contains no words at all.",
+            "insight": "There are three levels. Some languages can be decided. Some can only be recognized. Some cannot even be recognized. A yes for halting can be seen in finite time by waiting. A yes for running forever cannot be seen at any finite time, and the proof shows that no clever trick replaces the waiting.",
+            "prompt": "Let E contain the descriptions of machines that accept no word at all. Is E recognizable? Its complement contains the machines that accept at least one word. Use what you know about running many simulations fairly.",
+            "steps": [
+              [
+                "Recognize the complement first. Run the machine on all words, giving each simulation more and more steps.",
+                "If the machine accepts some word, this schedule reaches that acceptance after finitely many steps."
+              ],
+              [
+                "So the complement of E has a recognizer.",
+                "It waits forever for a machine that accepts nothing, which a recognizer may do."
+              ],
+              [
+                "Deciding whether a machine accepts at least one word would decide halting.",
+                "The reduction builds a machine that accepts every word if a given pair halts and none otherwise."
+              ],
+              [
+                "If E had a recognizer too, alternating both would decide the question.",
+                "This is impossible, so E has no recognizer."
+              ]
+            ],
+            "check": "State which of the two answers can be confirmed in finite time. Accepting a word can be observed. Accepting nothing would require watching infinitely many runs."
+          },
+          "review": {
+            "task": "Four languages are undecidable but have recognizers. Three languages are decidable. Consider all seven languages together with their seven complements. Enter how many of these fourteen languages have no recognizer.",
+            "answers": [
+              "4"
+            ],
+            "solution": "Decidable languages and their complements all have recognizers. Each of the four undecidable languages has a recognizer, so exactly its complement has none. That makes $4$."
+          }
         },
         {
           "id": "bounded",
@@ -134425,13 +135250,52 @@
             [
               "What follows if a running deterministic machine revisits an identical complete configuration?",
               "It repeats indefinitely without halting."
+            ],
+            [
+              "Which three choices are multiplied to bound the running configurations of a machine with fixed tape?",
+              "States, head positions and possible tape contents."
+            ],
+            [
+              "What does the pigeonhole principle say about more observations than possible values?",
+              "Some value must appear at least twice."
             ]
           ],
           "task": "A deterministic machine has four running states, three tape symbols and a fixed five-cell tape. Enter the smallest number of observed running configurations that guarantees a repetition by counting alone.",
           "answers": [
             "4861"
           ],
-          "solution": "There are at most $4\\times5\\times3^5=4860$ distinct running configurations. Observing one more forces a duplicate."
+          "solution": "There are at most $4\\times5\\times3^5=4860$ distinct running configurations. Observing one more forces a duplicate.",
+          "tutorial": {
+            "primer": "A string is a finite row of symbols, just like a word. The space of a machine is the number of tape cells it may use. To bound a count means to give a number that it cannot exceed. An unrestricted machine has no limit on its steps or tape cells. A running state is a state in which the machine has not halted. A complete configuration holds the state, the head position and all tape contents. If there are more observations than possible values, some value must appear twice. This is the pigeonhole principle. A decision procedure halts on every input with the correct answer yes or no. Undecidability means that no decision procedure exists. A count grows exponentially if each additional cell multiplies it by the same number greater than one. A syntactic feature concerns the written text of a machine and not what the machine does. An analyzer is a procedure that receives a machine description and answers a question about that machine.",
+            "insight": "Undecidability needs unlimited room. With a fixed tape there are only finitely many configurations. A deterministic machine has exactly one next step from each. Meeting the same configuration again means walking in a circle.",
+            "prompt": "A machine has 2 running states, 3 tape cells and the symbols 0 and 1. It has made 60 steps without halting. Can you already say that it never will?",
+            "steps": [
+              [
+                "Count the tape contents. Three cells with two symbols allow $2^3=8$ contents.",
+                "Each cell is chosen independently."
+              ],
+              [
+                "Multiply by 3 head positions and 2 states. This gives $2\\cdot3\\cdot8=48$ configurations.",
+                "A configuration fixes all three parts."
+              ],
+              [
+                "After 60 steps the machine has shown 61 configurations.",
+                "The starting configuration counts as well."
+              ],
+              [
+                "Some configuration appeared twice, so the machine repeats forever.",
+                "The next step depends only on the configuration, so the same path is taken again."
+              ]
+            ],
+            "check": "With at most 47 steps the argument would not yet work, because 48 different configurations are possible. After 48 steps it always works."
+          },
+          "review": {
+            "task": "A deterministic machine has three running states, two tape symbols and a fixed tape of six cells. Enter the largest number of different running configurations that this count allows.",
+            "answers": [
+              "1152"
+            ],
+            "solution": "There are $2^6=64$ tape contents, 6 head positions and 3 states. The product is $3\\cdot6\\cdot64=1152$."
+          }
         },
         {
           "id": "functions",
@@ -134445,16 +135309,151 @@
             [
               "Which two computations must terminate for ordinary sequential composition $g(f(x))$ to be defined?",
               "Computing $f(x)$ and then computing $g$ on that result."
+            ],
+            [
+              "What does undefined mean for a partial function at some input?",
+              "The function has no value there."
             ]
           ],
           "task": "On nonnegative integers let $f(n)=n-2$ only for $n\\ge2$ and let $g(m)=m/3$ only for multiples of three. Enter how many inputs from $0$ through $18$ inclusive make $g(f(n))$ defined.",
           "answers": [
             "6"
           ],
-          "solution": "Require $n\\ge2$ and $n-2$ divisible by three. Qualifying inputs are $2,5,8,11,14,17$, six values."
+          "solution": "Require $n\\ge2$ and $n-2$ divisible by three. Qualifying inputs are $2,5,8,11,14,17$, six values.",
+          "tutorial": {
+            "primer": "The positive integers are 1, 2, 3 and so on. A program returns a value if it stops and gives that value as its result. A number is divisible by three if dividing it by three leaves no remainder. A function assigns a value to an input. The composition $g(f(x))$ applies $f$ first and then $g$ to the result. A program that never stops on an input gives no value there. The nonnegative integers are 0, 1, 2 and so on. A multiple of three is three times a whole number, such as 0, 3, 6 or 9. Binary writes a number with the digits 0 and 1, and each place is worth twice the place to its right. A carry is the one that passes to the next place when one plus one gives 0.",
+            "insight": "Ask two questions for each input. Does the first program return a value? Does the second program accept that value? A failure at either point leaves the composition undefined. No special number such as zero stands for a missing value.",
+            "prompt": "Let $f(n)=n/2$ for even $n$ only and $g(m)=m-3$ for $m\\ge3$ only. All numbers are nonnegative integers. For which $n$ is $g(f(n))$ defined, and is $f(g(n))$ defined for the same inputs?",
+            "steps": [
+              [
+                "For $g(f(n))$ the number $n$ must be even.",
+                "Otherwise the first computation gives no value."
+              ],
+              [
+                "The value $n/2$ must be at least 3, so $n\\ge6$.",
+                "The second computation starts from $n/2$ and not from $n$."
+              ],
+              [
+                "So $g(f(n))$ is defined for the even numbers from 6 on.",
+                "Both conditions hold together."
+              ],
+              [
+                "For $f(g(n))$ we need $n\\ge3$ and $n-3$ even. These are the odd numbers from 3 on.",
+                "Changing the order changes the domain."
+              ]
+            ],
+            "check": "Test $n=6$. $f(6)=3$ and $g(3)=0$, so the composition has the value 0. Test $n=5$. $f(5)$ is undefined, although $g(5)$ would be 2."
+          },
+          "review": {
+            "task": "On nonnegative integers let $f(n)=n/3$ only for multiples of three and let $g(m)=m-2$ only for $m\\ge2$. Enter how many inputs from 0 through 20 inclusive make $g(f(n))$ defined.",
+            "answers": [
+              "5"
+            ],
+            "solution": "The input must be a multiple of three with $n/3\\ge2$. These are 6, 9, 12, 15 and 18, which makes five."
+          }
         }
       ],
-      "caseTitle": "Limits of Automated Program Analysis"
+      "caseTitle": "Limits of Automated Program Analysis",
+      "challenges": [
+        {
+          "title": "A machine that adds one",
+          "targets": [
+            "machine",
+            "functions"
+          ],
+          "task": "A number is written in binary with its last digit at the right end. A machine starts on the last digit. Describe rules that add one. Trace them on 1011. State how many digits the machine changes for an input that ends in exactly $k$ ones and has a zero before them.",
+          "checks": [
+            "In state carry, replace 1 by 0, move left and stay in carry. On 0 or a blank write 1 and halt.",
+            "The input 1011 becomes 1010, then 1000 and then 1100. The machine halts after three transitions. Eleven plus one is twelve, so the result is right.",
+            "The machine changes the $k$ ones and the zero before them. That makes $k+1$ digits."
+          ]
+        },
+        {
+          "title": "A list without repetition",
+          "targets": [
+            "enumeration",
+            "recognition"
+          ],
+          "task": "A program prints the words of a language in an arbitrary order, and every word of the language appears at some point. Build a recognizer for the language. Then suppose that the program prints the words in order of increasing length and the language is infinite. Why does this give a decider?",
+          "checks": [
+            "To recognize a word w, run the program and accept as soon as w is printed. If w is not in the language, the recognizer waits forever.",
+            "With increasing length, wait until w or a longer word is printed. If a longer word comes first, w will never appear and you can reject.",
+            "The language is infinite, so a longer word does appear after finitely many steps. The procedure therefore always halts."
+          ]
+        },
+        {
+          "title": "Two sizes of infinity",
+          "targets": [
+            "diagonal",
+            "universal"
+          ],
+          "task": "Show that the set of all programs is countable. Show that the set of all functions from the positive integers to $\\{0,1\\}$ is not. What follows about functions that no program computes? Does the argument name such a function?",
+          "checks": [
+            "Programs are finite texts over a finite alphabet. List them by length and alphabetically within each length. Each text gets a finite position.",
+            "Given any list $f_1,f_2,\\ldots$ define $g(n)=1-f_n(n)$. The function $g$ differs from $f_n$ at $n$, so it is missing from the list.",
+            "There are more functions than programs, so some function is computed by no program. Counting proves that one exists but does not name one. The halting question gives a concrete example."
+          ]
+        },
+        {
+          "title": "Which question is safe",
+          "targets": [
+            "halting",
+            "bounded",
+            "reduction"
+          ],
+          "task": "A tool should answer two questions about a program P. Does P halt on input 5 within one million steps? Does P halt on input 5 at all? Decide which question has a correct tool for every P. For the other one, reduce the general halting question to it.",
+          "checks": [
+            "The first question is decidable. Simulate one million steps and look.",
+            "The second question is undecidable. Given a program R and an input x, build P that ignores its own input and runs R on x.",
+            "P halts on input 5 exactly when R halts on x. A tool for the second question would therefore decide halting for all pairs."
+          ]
+        },
+        {
+          "title": "The missing recognizer",
+          "targets": [
+            "unrecognizable",
+            "recognition",
+            "reduction"
+          ],
+          "task": "Let T contain the programs that halt on every input. Suppose a pair of a program R and an input x is given. Build a program that halts on every input exactly when R does not halt on x. What does this show about T?",
+          "checks": [
+            "On input n the new program simulates R on x for n steps. If R has not halted by then, the program halts. If R has halted, the program loops.",
+            "If R never halts on x, the new program halts on every n. If R halts after s steps, it loops for every n from s on.",
+            "The pairs that run forever reduce to T. They have no recognizer, so T has none either."
+          ]
+        },
+        {
+          "title": "An honest program checker",
+          "targets": [
+            "machine",
+            "recognition",
+            "halting",
+            "reduction",
+            "bounded",
+            "universal"
+          ],
+          "task": "A company wants a checker for submitted programs. For a program P and an input x it should warn if P ever writes to a forbidden file. Programs may use unlimited memory.",
+          "parts": [
+            {
+              "prompt": "Model the question as a language and say what a correct checker would have to do.",
+              "solution": "The language contains the pairs of P and x for which P writes to the file at some point. A correct checker would be a decider. It must halt on every pair and answer yes exactly for these pairs."
+            },
+            {
+              "prompt": "Prove that no correct checker exists.",
+              "solution": "Reduce halting to the question. Given R and x, build P that runs R on x with writes to the forbidden file removed and then writes to that file. P writes to the file exactly when R halts on x. A checker would decide halting, which is impossible."
+            },
+            {
+              "prompt": "A developer runs P in a simulator and warns when the write occurs. Which wrong conclusion could a user draw from a silent simulator?",
+              "solution": "A warning is always correct, so the simulator recognizes the dangerous pairs. Silence proves nothing, because the write could come later. The user must not read a long silence as a promise of safety."
+            },
+            {
+              "prompt": "Give two changes to the problem that make a correct checker possible, and state their price.",
+              "solution": "With a fixed memory of $s$ cells there are finitely many configurations, so a simulation can stop at the first repetition. The number of configurations can be enormous. Alternatively block the write when it is attempted. This guards the file without any prediction, but it stops the program during its run."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "cs-sequential",
@@ -137510,13 +138509,48 @@
             [
               "Which rows contribute minterms to a canonical sum of products?",
               "The rows with output one."
+            ],
+            [
+              "How is a zero bit of an input row written in its minterm?",
+              "By the complemented variable."
             ]
           ],
           "task": "For inputs $A,B,C$ in that order, the output is one only on $010,011,110,111$. Enter the single variable implementing this function.",
           "answers": [
             "B"
           ],
-          "solution": "All four rows have middle bit one and cover every combination of the outer bits. Grouping by the first and last variables eliminates both."
+          "solution": "All four rows have middle bit one and cover every combination of the outer bits. Grouping by the first and last variables eliminates both.",
+          "tutorial": {
+            "primer": "An output is a value that comes out as a result. An input is a value that is given from outside. A truth table lists the output for every combination of input bits. Each line of it is a row. The sign $\\land$ means and, $\\lor$ means or, and $\\neg$ means not. A complemented variable is written with $\\neg$ and is true exactly when the variable is 0. A conjunction joins parts with and, so it is true only if all parts are true. A literal is a variable with or without $\\neg$. To factor out a common part means to write it only once. A function here is a rule that gives one result, 0 or 1, for every combination of input bits. An input assignment gives every input variable the value 0 or 1. A product is another word for a conjunction.",
+            "insight": "Build a detector for each row that should give 1. Every detector stays silent for all other rows. Joining the detectors with or gives the function. The result is always correct but often too long, so look for shared parts afterwards.",
+            "prompt": "An alarm has the inputs $D$ for door open, $W$ for window open and $S$ for switched on. In the order $D,W,S$ it should ring for 101, 011 and 111. Build it from minterms and simplify it.",
+            "steps": [
+              [
+                "The minterms are $D\\land\\neg W\\land S$, $\\neg D\\land W\\land S$ and $D\\land W\\land S$.",
+                "A 0 in the row gives a complemented variable."
+              ],
+              [
+                "The first and the third join to $D\\land S$.",
+                "They differ only in $W$, which may be 0 or 1."
+              ],
+              [
+                "The second and the third join to $W\\land S$.",
+                "They differ only in $D$. The third minterm may be used twice."
+              ],
+              [
+                "Together this gives $S\\land(D\\lor W)$.",
+                "The common part $S$ is factored out."
+              ]
+            ],
+            "check": "Read the result aloud. The alarm rings if it is switched on and the door or the window is open. The row 001 gives 0, as required."
+          },
+          "review": {
+            "task": "For inputs $A,B,C$ in that order, the output is one only on 100 and 101. Enter the number of literals in the shortest product that implements this function.",
+            "answers": [
+              "2"
+            ],
+            "solution": "The two rows agree in $A=1$ and $B=0$ and differ in $C$. The product is $A\\land\\neg B$ with two literals."
+          }
         },
         {
           "id": "maps",
@@ -137530,13 +138564,48 @@
             [
               "How many varying literals disappear from a valid group of $2^r$ distinct cells?",
               "$r$."
+            ],
+            [
+              "Why must the column labels of a Karnaugh map follow the order 00, 01, 11, 10?",
+              "Neighbouring labels may differ in only one bit."
             ]
           ],
           "task": "A four-input function is one precisely on $0000,0001,0100,0101,1000,1001,1100,1101$. In order $A,B,C,D$, these rows form one map group. Enter the letter of the variable that remains after grouping.",
           "answers": [
             "C"
           ],
-          "solution": "The eight rows vary $A,B,D$ independently. Only $C$ remains fixed at zero. The resulting product is $\\neg C$."
+          "solution": "The eight rows vary $A,B,D$ independently. Only $C$ remains fixed at zero. The resulting product is $\\neg C$.",
+          "tutorial": {
+            "primer": "A Karnaugh map draws a truth table as a grid. Each cell stands for one input row and holds its output. The label of a cell is the pattern of input bits that the cell stands for. Two cells are adjacent if their labels differ in one bit. Opposite borders count as neighbours, as if the map were rolled up. A minterm is the conjunction that matches exactly one row. Rows, columns and groups of 1, 2, 4 or 8 cells can be read as products. A product is another word for a conjunction. A varying input is an input that takes both values, 0 and 1, within a group of cells.",
+            "insight": "The map makes shared parts visible. Two neighbouring ones mean that one input does not matter. Four ones in a block mean that two inputs do not matter. Look for the largest blocks first, and let them overlap if that makes them larger.",
+            "prompt": "A function of $A,B,C$ is one on 000, 010, 100, 110 and 111. The map has the rows $A=0$ and $A=1$ and the columns $BC=00,01,11,10$. Find a short formula.",
+            "steps": [
+              [
+                "Mark the ones. Row $A=0$ has ones in columns 00 and 10. Row $A=1$ has ones in columns 00, 11 and 10.",
+                "Each one goes to the cell with its label."
+              ],
+              [
+                "Columns 00 and 10 are adjacent across the border. With both rows they form a block of four.",
+                "In this block $C=0$ always holds, while $A$ and $B$ take all values."
+              ],
+              [
+                "This block gives the product $\\neg C$.",
+                "Only the constant input remains."
+              ],
+              [
+                "The cell 111 is still open. Join it with 110. This pair gives $A\\land B$.",
+                "In the pair only $C$ changes."
+              ]
+            ],
+            "check": "The result is $\\neg C\\lor(A\\land B)$. Test 011. Both parts are 0, and the output should be 0."
+          },
+          "review": {
+            "task": "In a map for a function of five inputs, a valid group covers 8 cells that all contain one. Enter the number of literals in the product for this group.",
+            "answers": [
+              "2"
+            ],
+            "solution": "Eight is $2^3$, so three inputs vary and vanish. Two of the five inputs remain."
+          }
         },
         {
           "id": "nand",
@@ -137550,13 +138619,52 @@
             [
               "Which Boolean identity converts a disjunction into a NAND of complemented inputs?",
               "De Morgan's law."
+            ],
+            [
+              "When is the output of a NAND gate zero?",
+              "Only when all of its inputs are one."
+            ],
+            [
+              "What is the propagation delay of a gate?",
+              "The time from an input change to the output change."
             ]
           ],
           "task": "Implement $(A\\land B)\\lor(\\neg C\\land D)$ using a tied-input NAND for the inversion, one NAND for each complemented product and a final NAND. Each gate costs $2$ ns. Enter the longest input-to-output delay in nanoseconds.",
           "answers": [
             "6"
           ],
-          "solution": "The path from $C$ passes through inversion, product and final combination. These three gates take $6$ ns. Other inputs traverse only two gates."
+          "solution": "The path from $C$ passes through inversion, product and final combination. These three gates take $6$ ns. Other inputs traverse only two gates.",
+          "tutorial": {
+            "primer": "A circuit is a group of electrical parts that are wired together. A logic operation takes values that are 0 or 1 and gives a result that is 0 or 1. A gate is a small circuit that computes one logic operation. NAND means not and. Its output is 0 only if all inputs are 1. A signal is a value, here 0 or 1, that is carried from one place to another. Inverting a signal means changing 1 to 0 and 0 to 1. The negation of a value is its opposite, so 1 becomes 0 and 0 becomes 1. De Morgan's laws say how a negation moves inside a bracket. For example, $\\neg(X\\land Y)=\\neg X\\lor\\neg Y$. The propagation delay is the time from a change at the input to the change at the output. A nanosecond, written ns, is a billionth of a second. AND gives 1 only if all of its inputs are 1. A disjunction joins parts with or, so it is true if at least one part is true. A path is a chain of gates that a change passes through one after another.",
+            "insight": "One gate type is enough for every logic function. Factories like that, because only one part has to be made well. Two inversions in a row cancel each other. That is why a NAND after two NANDs works like an OR after two ANDs.",
+            "prompt": "Build $A\\lor B$ from two-input NAND gates only. Then build $A\\land B$. How many gates does each need, and how long does a change take at 2 ns per gate?",
+            "steps": [
+              [
+                "Invert both inputs. NAND of $A$ with $A$ gives $\\neg A$, and NAND of $B$ with $B$ gives $\\neg B$.",
+                "Joined inputs turn a NAND into an inverter."
+              ],
+              [
+                "Feed both into a third NAND. It gives $\\neg(\\neg A\\land\\neg B)=A\\lor B$.",
+                "This is De Morgan's law."
+              ],
+              [
+                "For $A\\land B$ use one NAND and invert its output with a second NAND.",
+                "The second gate removes the negation."
+              ],
+              [
+                "OR needs three gates and AND needs two. Both take 4 ns.",
+                "In each case a change passes two gates one after another."
+              ]
+            ],
+            "check": "Test OR with $A=0$ and $B=0$. The inverters give 1 and 1, and the last gate gives 0."
+          },
+          "review": {
+            "task": "Exclusive OR can be built from four NAND gates. The first gate takes $A$ and $B$. The second takes $A$ and the first output. The third takes $B$ and the first output. The fourth takes the second and third outputs. Each gate costs 1.5 ns. Enter the longest delay in nanoseconds.",
+            "answers": [
+              "4.5"
+            ],
+            "solution": "The longest way passes the first gate, one of the middle gates and the last gate. Three gates take $3\\cdot1.5=4.5$ ns."
+          }
         },
         {
           "id": "selection",
@@ -137570,13 +138678,103 @@
             [
               "What role do the select bits play in a multiplexer?",
               "They choose which data input reaches the output."
+            ],
+            [
+              "How many select bits does a multiplexer with 16 data inputs need?",
+              "Four."
             ]
           ],
           "task": "A four-input multiplexer selects $2A+B$ from data inputs $C,1,0,\\neg C$ in order. With $C=1$, apply select pairs $00,01,10,11$. Enter four output bits in sequence.",
           "answers": [
             "1100"
           ],
-          "solution": "The pairs address inputs zero through three in order. Substituting $C=1$ makes those inputs $1,1,0,0$."
+          "solution": "The pairs address inputs zero through three in order. Substituting $C=1$ makes those inputs $1,1,0,0$.",
+          "tutorial": {
+            "primer": "A line is a wire that carries one bit. A line is asserted if it is in its active state, here 1. A binary number is written with the digits 0 and 1 only, and its places are worth 1, 2, 4, 8 and so on from the right. A decoder turns a binary number into a choice of one line. A multiplexer has several data inputs and one output, and its select bits choose which input is passed on. A data input is a line whose value may be passed to the output. To route a signal means to lead it to a chosen place. A group of bits is one-hot if exactly one of them is 1.",
+            "insight": "A decoder works like a hotel bell board. You enter a room number, and exactly one bell rings. A multiplexer works like a railway switch, where many tracks lead to one exit. With fixed values at its inputs it becomes a stored truth table.",
+            "prompt": "Three switches $A,B,C$ vote. The output should be 1 if at least two are 1. Build this majority function with a four-input multiplexer that uses $A,B$ to select input $2A+B$.",
+            "steps": [
+              [
+                "For $AB=00$ the majority is 0 for every $C$. Connect 0 to input 0.",
+                "At most one switch can be 1."
+              ],
+              [
+                "For $AB=01$ the result equals $C$. Connect $C$ to input 1.",
+                "One vote is already there, so the third decides."
+              ],
+              [
+                "For $AB=10$ the result also equals $C$. Connect $C$ to input 2.",
+                "The situation is the same."
+              ],
+              [
+                "For $AB=11$ the result is 1. Connect 1 to input 3.",
+                "Two votes are enough."
+              ]
+            ],
+            "check": "Test 101. The bits $AB=10$ select input 2, which carries $C=1$. The output is 1, as two switches are on."
+          },
+          "review": {
+            "task": "A four-input multiplexer selects $2A+B$ from data inputs $\\neg C,C,1,0$ in order. With $C=0$, apply select pairs 00, 01, 10 and 11. Enter four output bits in sequence.",
+            "answers": [
+              "1010"
+            ],
+            "solution": "With $C=0$ the inputs carry 1, 0, 1 and 0. The select pairs read them in this order."
+          }
+        },
+        {
+          "id": "lookahead",
+          "title": "Knowing carries in advance",
+          "lesson": "A simple adder passes the carry from column to column, so the last column waits for all others. A carry-lookahead adder computes carries directly from the input bits. Column $i$ generates a carry if both bits are 1, written $g_i=a_i\\land b_i$. It propagates an incoming carry if exactly one bit is 1, written $p_i=a_i\\oplus b_i$. The next carry is $c_{i+1}=g_i\\lor(p_i\\land c_i)$. Inserting the rule for $c_1$ into the rule for $c_2$ gives $c_2=g_1\\lor(p_1\\land g_0)\\lor(p_1\\land p_0\\land c_0)$. This needs no intermediate carry. Large gates are slow, so real adders look ahead in groups of a few bits.",
+          "cards": [
+            [
+              "When does an adder column generate a carry regardless of its carry input?",
+              "When both of its input bits are 1."
+            ],
+            [
+              "When does an adder column only pass on an incoming carry?",
+              "When exactly one of its input bits is 1."
+            ],
+            [
+              "Why does a carry-lookahead adder finish sooner than a simple ripple design?",
+              "It computes carries from the input bits without waiting for lower columns."
+            ]
+          ],
+          "task": "In a 16-bit adder the carry needs 2 ns for each column when it ripples through. A second design uses groups of 4 bits, and the carry passes each group in 3 ns. Compare the time a carry needs to pass all 16 bits. Enter how many nanoseconds the second design saves.",
+          "answers": [
+            "20"
+          ],
+          "solution": "Rippling takes $16\\cdot2=32$ ns. The second design has 4 groups and takes $4\\cdot3=12$ ns. It saves $20$ ns.",
+          "tutorial": {
+            "primer": "A column holds the digits of both numbers that stand in the same place. Two binary numbers are added column by column from the right. A carry is the 1 that passes to the next column when a column gives 2 or 3. The bits in column $i$ are $a_i$ and $b_i$, and $c_i$ is the carry coming in. The sign $\\land$ means and, $\\lor$ means or, and $\\oplus$ means that exactly one of the two is 1. A gate is a small circuit for one such operation. To ripple means to pass through one column after another. A nanosecond, written ns, is a billionth of a second.",
+            "insight": "Dominoes in a row fall one after another, and the last one waits for all others. But if you see from above which dominoes fall by themselves and which just pass the push on, you know the end result at once. The input bits show exactly this for every column.",
+            "prompt": "Find all carries for $A=0111$ and $B=0001$ with $c_0=0$ from the rules. Compare them with ordinary addition.",
+            "steps": [
+              [
+                "Column 0 has the bits 1 and 1. So $g_0=1$ and $c_1=1$.",
+                "Two ones always give a carry."
+              ],
+              [
+                "Column 1 has the bits 1 and 0. So $p_1=1$ and $c_2=1$.",
+                "It passes the incoming carry on."
+              ],
+              [
+                "Column 2 has the bits 1 and 0. So $c_3=1$.",
+                "It passes the carry on as well."
+              ],
+              [
+                "Column 3 has the bits 0 and 0. So $c_4=0$. The sum is $1000$.",
+                "Without a one no carry can leave the column."
+              ]
+            ],
+            "check": "Seven plus one is eight, which is $1000$ in binary. The formula for $c_2$ gives the same result. $p_1\\land g_0=1$, so $c_2=1$ without knowing $c_1$."
+          },
+          "review": {
+            "task": "Add $A=1011$ and $B=0110$. Enter the number of columns that propagate an incoming carry because exactly one of their bits is 1.",
+            "answers": [
+              "3"
+            ],
+            "solution": "Column by column the bits are 1 and 0, 0 and 1, 1 and 1, 1 and 0. Exactly one bit is 1 in three columns."
+          }
         },
         {
           "id": "hazard",
@@ -137590,13 +138788,103 @@
             [
               "Which product removes the single-input static-one hazard in $AB+\\neg A\\,C$?",
               "$BC$."
+            ],
+            [
+              "What does a redundant product change about the steady output of a circuit?",
+              "Nothing."
             ]
           ],
           "task": "An OR gate receives two products. One falls at $3$ ns and the other rises at $8$ ns. Both transitions propagate through the OR with equal transport delay of $2$ ns. Enter the output low pulse width in nanoseconds.",
           "answers": [
             "5"
           ],
-          "solution": "The output falls at $3+2=5$ ns and rises at $8+2=10$ ns. Equal delays shift both edges without changing their separation."
+          "solution": "The output falls at $3+2=5$ ns and rises at $8+2=10$ ns. Equal delays shift both edges without changing their separation.",
+          "tutorial": {
+            "primer": "The delay of a gate is the time its output needs to follow a change of its inputs. A transition is a change of a signal from 0 to 1 or back. A pulse is a short change that goes back again. The steady state is reached when no signal is changing anymore. In $AB$ the letters stand side by side for and, and $+$ means or. A product is redundant if leaving it out does not change the function. For a signal, to fall means to change from 1 to 0. For a signal, to rise means to change from 0 to 1. A term is one of the parts that are joined by the sign +. Something is transient if it lasts only a short time. The pulse width is the time from the start to the end of a pulse.",
+            "insight": "Two people hold a heavy door open in turn. If the first lets go before the second has a grip, the door drops for a moment. A third person who holds the door during the change prevents this. The extra product plays the part of this third person.",
+            "prompt": "In $F=AB+\\neg A\\,C$ let $B=C=1$. The inverter needs 2 ns, each AND gate 3 ns and the OR gate 1 ns. At time 0 the input $A$ falls from 1 to 0. What does the output do?",
+            "steps": [
+              [
+                "The product $AB$ falls at 3 ns.",
+                "Its AND gate sees the change at once."
+              ],
+              [
+                "The inverter output rises at 2 ns, so $\\neg A\\,C$ rises at 5 ns.",
+                "This path passes one gate more."
+              ],
+              [
+                "Between 3 and 5 ns both products are 0.",
+                "Neither of them holds the output up."
+              ],
+              [
+                "The output is low from 4 to 6 ns.",
+                "The OR gate passes both changes on 1 ns later."
+              ]
+            ],
+            "check": "With the extra product $BC$ one input of the OR gate stays at 1 all the time, since $B$ and $C$ do not change. The output then never falls."
+          },
+          "review": {
+            "task": "An OR gate receives two products. One falls at 4 ns and the other rises at 11 ns. The OR gate passes every change on after 3 ns. Enter the time in nanoseconds at which the output is high again.",
+            "answers": [
+              "14"
+            ],
+            "solution": "The output returns to 1 when the rise at 11 ns has passed the OR gate. This happens at $11+3=14$ ns."
+          }
+        },
+        {
+          "id": "pipeline",
+          "title": "Cutting a slow path with registers",
+          "lesson": "A clocked circuit must wait for its slowest path before the next clock edge. Extra registers can cut a long path into stages. Each stage works on a different item at the same time, like stations on an assembly line. This is called pipelining. The clock period must cover the slowest stage plus the time that a register itself needs. With $s$ stages the first result appears after $s$ clocks, and one more follows on every clock. So $n$ items need $s+n-1$ clocks. A single item does not get faster. Its total time can even grow, because every register adds its own delay.",
+          "cards": [
+            [
+              "What does pipelining insert into a long logic path?",
+              "Registers that split it into stages."
+            ],
+            [
+              "Which stage limits the clock period of a pipeline?",
+              "The slowest stage."
+            ],
+            [
+              "How many clocks do $n$ items need in a pipeline with $s$ stages that accepts one item per clock?",
+              "$s+n-1$."
+            ]
+          ],
+          "task": "A logic path of 18 ns is split into 3 equal stages. Each register needs 2 ns in addition to the logic of its stage. The pipeline runs at its shortest period and accepts one item per clock. Enter the time in nanoseconds until the results of 10 items are complete.",
+          "answers": [
+            "96"
+          ],
+          "solution": "Each stage has $18/3=6$ ns of logic, so the period is $6+2=8$ ns. Ten items need $3+10-1=12$ clocks. This takes $12\\cdot8=96$ ns.",
+          "tutorial": {
+            "primer": "A clock edge is the moment at which a regularly switching signal changes its value. A register stores a group of bits and takes over new ones at a clock edge. The clock is a signal that switches regularly between 0 and 1, and a clock edge is the moment of a switch. The clock period is the time from one edge to the next edge of the same kind. A path is a chain of gates from one register to the next. A stage is the logic between two rows of registers. A nanosecond, written ns, is a billionth of a second. A clocked circuit takes over new values only at clock edges.",
+            "insight": "One person who washes, dries and puts away each plate is busy with one plate at a time. Three people in a row handle three plates at once. The slowest person sets the pace. The first plate is not finished any sooner and may even take a little longer, but afterwards plates come out steadily.",
+            "prompt": "A circuit computes a result in 20 ns, and its registers need 2 ns. A designer splits the logic into stages of 12 ns and 8 ns. Compare the clock period, the time for one item and the time for 100 items.",
+            "steps": [
+              [
+                "Without a split the period is 20 + 2 = 22 ns.",
+                "The logic and one register must fit into one period."
+              ],
+              [
+                "With the split the period is 12 + 2 = 14 ns.",
+                "The slower stage decides."
+              ],
+              [
+                "One item takes 2 periods, which is 28 ns instead of 22 ns.",
+                "An extra register was added, and the faster stage has to wait."
+              ],
+              [
+                "For 100 items the split design needs 101 clocks, or 1414 ns. The old one needs 2200 ns.",
+                "Now one result is finished on every clock."
+              ]
+            ],
+            "check": "A more even split into 10 ns and 10 ns gives a period of 12 ns. Then 100 items take 1212 ns."
+          },
+          "review": {
+            "task": "A pipeline has stages with 5, 9 and 4 ns of logic. Each register needs 1 ns in addition. The pipeline runs at its shortest period and accepts one item per clock. Enter the time in nanoseconds until the results of 20 items are complete.",
+            "answers": [
+              "220"
+            ],
+            "solution": "The slowest stage gives a period of $9+1=10$ ns. Twenty items need $3+20-1=22$ clocks. This takes $220$ ns."
+          }
         },
         {
           "id": "counter",
@@ -137610,13 +138898,52 @@
             [
               "What happens to an all-zero word under cyclic rotation alone?",
               "It remains all zero."
+            ],
+            [
+              "When do the bits of a synchronous counter change?",
+              "All at the same clock edge."
+            ],
+            [
+              "After how many clocks does a one-hot ring counter with $n$ bits return to its start?",
+              "$n$ clocks."
             ]
           ],
           "task": "A five-bit register starts at $00100$ and rotates left on every clock with the leftmost bit moved to the rightmost position. Enter its five bits after $13$ clocks.",
           "answers": [
             "00001"
           ],
-          "solution": "The period is five, so thirteen clocks act like three. The intermediate words are $01000,10000,00001$."
+          "solution": "The period is five, so thirteen clocks act like three. The intermediate words are $01000,10000,00001$.",
+          "tutorial": {
+            "primer": "A register is a row of storage cells for bits. The clock is a signal that switches regularly between 0 and 1, and a clock edge is the moment of a switch. A state is the content of the register at a given time. A word is a fixed group of bits that is treated as one unit. In a one-hot word exactly one bit is 1. To rotate left means to move every bit one place to the left and to put the leftmost bit at the right end. A bit is set if it is 1. A reset sets a register to a chosen start value. A cycle is a series of states that repeats from the start. To load a word means to put it into the register. An invariant is a statement that stays true at every step. A cyclic rotation moves every bit one place, and the bit that drops out at one end comes back in at the other.",
+            "insight": "A single 1 travels around like a token in a circle of children. As long as there is exactly one token, everybody knows whose turn it is. If the token gets lost, no rule of passing it on can bring it back. If there are two tokens, both keep running.",
+            "prompt": "A traffic light should pass through four phases with a four-bit ring counter that starts at 0001 and rotates left. A disturbance changes the word to 0101. What happens in the following clocks, and how can the circuit recover?",
+            "steps": [
+              [
+                "The planned words are 0001, 0010, 0100, 1000 and again 0001.",
+                "The one moves one place on every clock."
+              ],
+              [
+                "After the disturbance the words are 0101, 1010, 0101 and so on.",
+                "Rotation never changes the number of ones."
+              ],
+              [
+                "Two phases would be active at once.",
+                "The state lies outside the planned cycle."
+              ],
+              [
+                "Let logic load 0001 whenever the word is not one-hot.",
+                "The next clock then brings the counter back into its cycle."
+              ]
+            ],
+            "check": "Test the word 0000. Rotation alone leaves it unchanged. The recovery logic loads 0001 here too."
+          },
+          "review": {
+            "task": "A six-bit ring counter starts at 000001 and moves its one a place to the left on every clock, from the left end back to the right end. Enter how many times the leftmost bit is one after a clock within the first 50 clocks.",
+            "answers": [
+              "8"
+            ],
+            "solution": "The one reaches the left end after 5 clocks and then after every 6 further clocks. The times are 5, 11, 17, 23, 29, 35, 41 and 47."
+          }
         },
         {
           "id": "encoding",
@@ -137630,13 +138957,48 @@
             [
               "How is a reflected binary Gray word obtained from an unsigned binary index?",
               "XOR the index with itself shifted right one position."
+            ],
+            [
+              "Which bit of a reflected binary Gray word always equals the same bit of the binary index?",
+              "The leftmost bit."
             ]
           ],
           "task": "Convert decimal position $13$ into a four-bit reflected binary Gray word. Enter exactly four bits.",
           "answers": [
             "1011"
           ],
-          "solution": "The binary index is $1101$. Its right shift is $0110$. Bitwise XOR yields $1011$."
+          "solution": "The binary index is $1101$. Its right shift is $0110$. Bitwise XOR yields $1011$.",
+          "tutorial": {
+            "primer": "XOR, written $\\oplus$, compares two bits and gives 1 if they differ. For words it works place by place. An index is a number that tells a position. A pattern of bits is also called a word. A sensor reads a physical position and reports it as bits. To shift right by one means that every bit moves one place to the right and the rightmost bit drops out.",
+            "insight": "Several bits never switch at exactly the same moment. Going from 0111 to 1000 changes four bits, and a reader in between could see almost any number. If only one bit changes, the reader sees the old or the new position. Both are nearly right.",
+            "prompt": "A dial has eight positions. Compare the step from 3 to 4 in ordinary binary with the step in Gray code.",
+            "steps": [
+              [
+                "In binary the words are 011 and 100. All three bits change.",
+                "A badly timed reading could give 000 or 111."
+              ],
+              [
+                "The Gray word for 3 is $011\\oplus001=010$.",
+                "Shift the index right by one and compare."
+              ],
+              [
+                "The Gray word for 4 is $100\\oplus010=110$.",
+                "The same rule applies."
+              ],
+              [
+                "The words 010 and 110 differ in one bit.",
+                "During the change the reading is either position 3 or position 4."
+              ]
+            ],
+            "check": "Check the last step of the dial from 7 to 0. The words are $111\\oplus011=100$ and 000. They also differ in one bit, so the dial may turn around without a gap."
+          },
+          "review": {
+            "task": "A dial reports the four-bit reflected binary Gray word 1110. Find the position it stands for. Enter it as a decimal number.",
+            "answers": [
+              "11"
+            ],
+            "solution": "The first bit is 1. Each further binary bit is the previous binary bit XOR the next Gray bit, which gives $1,0,1,1$. The word 1011 is 11. Check with $1011\\oplus0101=1110$."
+          }
         },
         {
           "id": "memory",
@@ -137650,16 +139012,150 @@
             [
               "What role do upper address bits play in a depth-expanded memory array?",
               "They select the active bank."
+            ],
+            [
+              "How does selecting between banks of memory chips change the organization?",
+              "It increases the number of words."
             ]
           ],
           "task": "Build a $2048\\times16$ memory from $512\\times4$ chips using width expansion and bank selection. Enter the required number of chips.",
           "answers": [
             "16"
           ],
-          "solution": "Each bank needs $16/4=4$ chips to supply one word. Depth requires $2048/512=4$ banks, giving sixteen chips in total."
+          "solution": "Each bank needs $16/4=4$ chips to supply one word. Depth requires $2048/512=4$ banks, giving sixteen chips in total.",
+          "tutorial": {
+            "primer": "A memory stores many words, and each word has an address. The word width is the number of bits per word. An organization of $256\\times4$ means 256 words with 4 bits each. With $n$ address bits you can name $2^n$ words. A chip is a small electronic part that holds many tiny circuits. A bank is a group of chips that together store whole words. A shared output line may be driven by only one bank at a time. To drive a line means to set its value. Chips work in parallel if they receive the same address and act at the same time. An address line is a wire that carries one bit of the address. Width expansion means placing chips side by side to get more bits per word.",
+            "insight": "Chips can be combined in two ways. Side by side they make wider words, like shelves that are pushed together. One above the other they make more words, like a cupboard with more shelves. Count both directions separately and multiply.",
+            "prompt": "Build a memory with 4096 words of 8 bits from chips of size $1024\\times4$. How many chips are needed, and how are the 12 address bits used?",
+            "steps": [
+              [
+                "For 8 bits put $8/4=2$ chips side by side.",
+                "Both get the same address and deliver four bits each."
+              ],
+              [
+                "For 4096 words use $4096/1024=4$ banks.",
+                "Each bank holds 1024 words."
+              ],
+              [
+                "The total is $2\\cdot4=8$ chips.",
+                "Every bank needs both chips."
+              ],
+              [
+                "Ten address bits go to all chips, because $2^{10}=1024$. The other two select one of four banks.",
+                "$2^2=4$ banks need two bits."
+              ]
+            ],
+            "check": "Count bits as a check. The memory has $4096\\cdot8=32768$ bits. Eight chips with $1024\\cdot4=4096$ bits hold the same number."
+          },
+          "review": {
+            "task": "A memory with 8192 words of 8 bits is built from $1024\\times8$ chips. Enter the number of address bits that select the bank.",
+            "answers": [
+              "3"
+            ],
+            "solution": "There are $8192/1024=8$ banks. Eight banks need three bits, because $2^3=8$."
+          }
         }
       ],
-      "caseTitle": "Synchronous Circuit Design"
+      "caseTitle": "Synchronous Circuit Design",
+      "challenges": [
+        {
+          "title": "A lift that must not move",
+          "targets": [
+            "minterms",
+            "maps",
+            "nand"
+          ],
+          "task": "A lift may move if the door is closed, $D=1$, and if either no overload is present, $L=0$, or a service key is turned, $K=1$. Write the truth table rows in the order $D,L,K$ that give 1. Simplify the function and build it from two-input NAND gates.",
+          "checks": [
+            "The rows are 100, 101 and 111.",
+            "The simplified function is $D\\land(\\neg L\\lor K)$.",
+            "The part $\\neg L\\lor K$ equals $\\neg(L\\land\\neg K)$. Use one NAND to invert $K$, one for $L$ with $\\neg K$, one with $D$ and one to invert the result. That makes four gates."
+          ]
+        },
+        {
+          "title": "One chip for any function",
+          "targets": [
+            "selection",
+            "memory"
+          ],
+          "task": "A company wants to replace logic for any function of four inputs. Option one is an eight-input multiplexer. Option two is a small memory. Show how each works for the function that is 1 if exactly two inputs are 1. How large is the memory?",
+          "checks": [
+            "Three inputs select one of eight data inputs. The fourth input $D$ decides within each case. With $k$ ones among the three select bits, connect $0,D,\\neg D,0$ for $k=0,1,2,3$.",
+            "A memory with 16 words of one bit stores the output column of the truth table. The four inputs form the address.",
+            "The multiplexer is wired for one function. The memory can be loaded with a new table without new wiring."
+          ]
+        },
+        {
+          "title": "Which flicker matters",
+          "targets": [
+            "hazard",
+            "counter"
+          ],
+          "task": "A circuit output drops to 0 for 3 ns although it should stay at 1. In design P this output is stored by a register at a clock edge 20 ns later. In design Q it drives the clock input of a counter. Judge both designs. Would a redundant product help?",
+          "checks": [
+            "In P the output is steady again long before the edge, so the register stores the right value.",
+            "In Q the short pulse can act as an extra clock edge. The counter may count once too often.",
+            "A redundant product that covers the change removes the pulse for a change of one input. It is still safer not to use logic outputs as a clock."
+          ]
+        },
+        {
+          "title": "Reading a wheel",
+          "targets": [
+            "encoding",
+            "counter"
+          ],
+          "task": "A wheel has 16 positions. Sensor S reads a four-bit Gray code. Sensor T has 16 contacts, of which exactly one is on. Compare the number of wires and the kind of error during a step from position 7 to position 8. Compute the two Gray words.",
+          "checks": [
+            "S needs 4 wires and T needs 16.",
+            "The Gray words are $0111\\oplus0011=0100$ and $1000\\oplus0100=1100$. Only the first bit changes, so S reports 7 or 8.",
+            "With T two contacts change. In between none or both may be on. Such a reading is not one-hot and can be recognized as invalid."
+          ]
+        },
+        {
+          "title": "A faster adder",
+          "targets": [
+            "lookahead",
+            "pipeline"
+          ],
+          "task": "A 32-bit adder ripples with 0.5 ns per column. The clock period must also contain 1 ns for a register. Compare three designs. The first is unchanged. The second uses groups of 4 bits with 1.2 ns per group. The third is cut in the middle by registers. Give the shortest periods and name a case in which the second is better than the third.",
+          "checks": [
+            "The first needs $32\\cdot0.5+1=17$ ns.",
+            "The second needs $8\\cdot1.2+1=10.6$ ns.",
+            "The third needs $16\\cdot0.5+1=9$ ns, and each sum takes two clocks, or 18 ns.",
+            "For many independent sums the third is better, because it finishes one every 9 ns. If each sum depends on the previous one, the third needs 18 ns per sum and the second only 10.6 ns. Then the second is better."
+          ]
+        },
+        {
+          "title": "A drink machine",
+          "targets": [
+            "minterms",
+            "maps",
+            "hazard",
+            "counter",
+            "memory"
+          ],
+          "task": "A machine accepts coins of 1 euro and 2 euros. A drink costs 3 euros. The input per clock is $x$, with $x=0$ for a 1 euro coin and $x=1$ for a 2 euro coin. The machine gives no change and starts again after a drink.",
+          "parts": [
+            {
+              "prompt": "Model the machine with states and a next-state table.",
+              "solution": "The states are the paid amounts 0, 1 and 2 euros. A 1 euro coin leads from 0 to 1, from 1 to 2 and from 2 to 0 with a drink. A 2 euro coin leads from 0 to 2, and from 1 or 2 to 0 with a drink."
+            },
+            {
+              "prompt": "Encode the states as 00, 01 and 10 in the bits $q_1q_0$ and derive the output.",
+              "solution": "A drink is given in state 10 for any coin and in state 01 with $x=1$. The code 11 is unused and may be treated freely. With this freedom the map gives $\\text{drink}=q_1\\lor(q_0\\land x)$."
+            },
+            {
+              "prompt": "A disturbance puts the register into 11. The drink output is also wired directly to a motor. Describe two failures and repairs.",
+              "solution": "In 11 the formula gives a free drink, and the next state depends on how the free entries were filled. Fix the next state of 11 to 00 and the output in 11 to 0. The output is then $(q_1\\land\\neg q_0)\\lor(\\neg q_1\\land q_0\\land x)$. While the inputs change, the output may flicker for a moment and start the motor. Store the output in a register at the clock edge first."
+            },
+            {
+              "prompt": "Generalize to a price of $p$ euros. How many state bits are needed, and when is a memory better than gates?",
+              "solution": "There are $p$ states for 0 to $p-1$ euros. They need the smallest $k$ with $2^k\\ge p$. A memory with $2^{k+1}$ words can store the next state and the output for every state and coin. It is attractive if the price changes often, since only its content must be rewritten."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "cs-complexity",
@@ -137705,13 +139201,48 @@
             [
               "What makes a capacity-indexed table pseudopolynomial for binary capacities?",
               "Its size can grow polynomially in capacity but exponentially in capacity bit length."
+            ],
+            [
+              "How many bits does the binary form of a positive integer $W$ need?",
+              "$\\lfloor\\log_2 W\\rfloor+1$."
             ]
           ],
           "task": "A table uses one row per item plus an initial row and columns for capacities zero through $W$. There are nine items and $W$ is the largest unsigned seven-bit integer. Enter the number of cells.",
           "answers": [
             "1280"
           ],
-          "solution": "Seven bits permit $W=127$. There are $128$ columns including zero and ten rows, giving $1280$ cells."
+          "solution": "Seven bits permit $W=127$. There are $128$ columns including zero and ten rows, giving $1280$ cells.",
+          "tutorial": {
+            "primer": "A step is one basic operation of a program, such as one addition. The running time is the number of steps on an input. A resource is something a program uses up while it works, such as time or storage. A positive integer is a whole number greater than zero. The third power of 2 is $2^3=2\\cdot2\\cdot2=8$. In $2^n$ the raised number $n$ is called the exponent and says how many factors 2 are multiplied. To encode an instance means to write it down as a row of symbols. A bit is one binary digit. The number $\\log_2 W$ is the power to which 2 must be raised to give $W$. The brackets in $\\lfloor x\\rfloor$ round down to a whole number. The zero-one knapsack problem chooses items with weights and values so that the total weight stays within a capacity. Each item is taken once or not at all. Its standard table has a row for each number of items and a column for each capacity. A size is polynomial in $n$ if it grows no faster than some fixed power of $n$. It is exponential if $n$ stands in the exponent, as in $2^n$. The input length is the number of symbols in the written instance. Complexity describes how the need for a resource grows with the input length. Bit complexity counts this length in bits. A cell is one entry of a table, where a row and a column meet. Some running times are polynomial in the value of an input number but exponential in its number of digits. A whole number greater than 1 is prime if only 1 and the number itself divide it without a remainder.",
+            "insight": "Writing a number is cheap, but counting up to it is expensive. One more binary digit doubles the largest number. A table with one column per possible value therefore doubles with each extra digit of the input.",
+            "prompt": "A program tests whether a number N is prime by trying all divisors from 2 to N - 1. Its author says that it needs fewer than N steps and is therefore polynomial. Judge the claim for a number with 40 binary digits.",
+            "steps": [
+              [
+                "Find the input length. The number is written with 40 bits.",
+                "The input is the text of the number and not a heap of N objects."
+              ],
+              [
+                "A number with 40 bits can be close to $2^{40}$, about a million million.",
+                "Each bit doubles the range."
+              ],
+              [
+                "The program may need about $2^{40}$ steps for an input of length 40.",
+                "For each further bit the work doubles."
+              ],
+              [
+                "So the time is exponential in the input length. It is polynomial only in the value N.",
+                "Such a running time is called pseudopolynomial."
+              ]
+            ],
+            "check": "Double the length to 80 bits. A method with quadratic time would need four times as long. This program would need about a million million times as long."
+          },
+          "review": {
+            "task": "A table has one row for each of 12 items plus an initial row. Its columns stand for the capacities from zero through the largest unsigned five-bit integer. Enter the number of cells.",
+            "answers": [
+              "416"
+            ],
+            "solution": "The largest five-bit integer is $31$, so there are $32$ columns. With $13$ rows the table has $13\\cdot32=416$ cells."
+          }
         },
         {
           "id": "classes",
@@ -137725,13 +139256,52 @@
             [
               "How can a deterministic polynomial-time decider serve as an NP verifier?",
               "Ignore the certificate and run the decider."
+            ],
+            [
+              "Which decision problems belong to class P?",
+              "Those solvable in deterministic polynomial time."
+            ],
+            [
+              "What does an NP verifier receive besides the instance?",
+              "A proposed certificate of polynomial length."
             ]
           ],
           "task": "A graph coloring certificate assigns red to A and C, blue to B and E, and green to D. Edges are $AB,AC,BE,CD,DE,AE$. Enter the number of edges violating proper coloring.",
           "answers": [
             "2"
           ],
-          "solution": "The endpoints of $AC$ are both red and those of $BE$ both blue. The four remaining edges join different colors, so two violations invalidate this certificate."
+          "solution": "The endpoints of $AC$ are both red and those of $BE$ both blue. The four remaining edges join different colors, so two violations invalidate this certificate.",
+          "tutorial": {
+            "primer": "A decision problem asks a question with the answer yes or no. A constant factor is a fixed number that multiplies a step count. An algorithm runs in polynomial time if its number of steps is at most some fixed power of the input length, up to a constant factor. It is deterministic if it makes no random or free choices. A certificate is extra information that is meant to prove a yes answer. A verifier is an algorithm that checks this proof. A graph consists of points called vertices and of edges that join two of them. A coloring gives each vertex one color. It is proper if the two ends of every edge have different colors. A class is a collection of problems that can be solved or checked within the same limit. A yes instance is an input whose correct answer is yes, and a no instance is one whose correct answer is no. A certificate is accepting if the verifier answers yes when it checks it. A decider is an algorithm that always stops with the correct answer. To decide a problem means to do this for every instance.",
+            "insight": "Checking can be much easier than finding. A solved puzzle is quickly checked, even if the solution took hours. NP collects the questions whose yes answers have such short proofs. It does not promise a short proof for a no.",
+            "prompt": "Is it in NP to ask whether a set of whole numbers contains some of them with sum zero? The example is 7, -3, 12, -9, 5, -8. Name a certificate and a verifier.",
+            "steps": [
+              [
+                "Use the chosen numbers as the certificate, here 7, 5, -3 and -9.",
+                "It is not longer than the input."
+              ],
+              [
+                "The verifier checks that each chosen number occurs in the set.",
+                "Otherwise a false certificate could use numbers from elsewhere."
+              ],
+              [
+                "It adds them. $7+5-3-9=0$.",
+                "Adding takes few steps, so the check runs in polynomial time."
+              ],
+              [
+                "If no such selection exists, every proposed certificate fails.",
+                "The verifier must never accept a no instance."
+              ]
+            ],
+            "check": "Try the wrong certificate 7, -3 and 5. Its sum is 9, so the verifier rejects. This rejection does not show that the answer is no, because another certificate works."
+          },
+          "review": {
+            "task": "A certificate for a proper coloring assigns blue to A, D and E, red to B and green to C. The edges are $AB,AC,AD,BC,BD,CE,DE$. Enter the number of edges that violate the coloring.",
+            "answers": [
+              "2"
+            ],
+            "solution": "The edges $AD$ and $DE$ join two blue vertices. The other five join different colors."
+          }
         },
         {
           "id": "composition",
@@ -137745,13 +139315,52 @@
             [
               "How does an upper bound for a target solver transfer through a reduction?",
               "Evaluate the solver bound at the transformed size and add conversion cost."
+            ],
+            [
+              "What does a polynomial many-one reduction keep unchanged for every instance?",
+              "The yes or no answer."
+            ],
+            [
+              "Why can a chain of two polynomial algorithms still be polynomial?",
+              "Inserting one polynomial into another gives a polynomial."
             ]
           ],
           "task": "For input length $n=10$, a reduction costs $3n$ steps and outputs exactly $2n+1$ symbols. A target solver uses the square of its input length in steps. Enter the combined step count.",
           "answers": [
             "471"
           ],
-          "solution": "The converted length is $21$. Add $30$ reduction steps to $21^2=441$ solver steps to obtain $471$."
+          "solution": "The converted length is $21$. Add $30$ reduction steps to $21^2=441$ solver steps to obtain $471$.",
+          "tutorial": {
+            "primer": "The square of a number is the number multiplied by itself. A constant is a fixed number that does not change when $n$ changes. A solver for a problem is a program that answers every instance of it. A polynomial is a sum of terms like $3n^2$ with fixed whole-number powers. An instance of one problem is equivalent to an instance of another if both have the same answer. The order $n^6$ means a bound of the form constant times $n^6$. Hardness means that a problem is at least as difficult as every problem in some class. Cubic time means that the number of steps grows like $m^3$ for an input of length $m$. The composed solver first converts the instance of $A$ and then runs the solver for $B$. The transformed size is the length of the converted instance. A sequential machine writes at most a fixed number of symbols in each step.",
+            "insight": "Two costs add up. First you pay for the translation. Then you pay for solving the translated instance, whose length may be larger than the original. Always insert the new length into the running time of the solver.",
+            "prompt": "A translation takes an input of length n and writes n rows of n symbols each. It needs $5n^2$ steps. A solver needs $m^2$ steps for an input of length m. How long does the combined method take, and is it polynomial?",
+            "steps": [
+              [
+                "The translated length is $m=n^2$.",
+                "The solver sees the translated input and not the original one."
+              ],
+              [
+                "The solver needs $(n^2)^2=n^4$ steps.",
+                "Insert the new length into $m^2$."
+              ],
+              [
+                "Add the translation. The total is $5n^2+n^4$.",
+                "Both parts run one after the other."
+              ],
+              [
+                "This is a polynomial with highest power 4.",
+                "The combined method runs in polynomial time."
+              ]
+            ],
+            "check": "For n = 10 the translation costs 500 steps and the solver 10000. Using $n^2=100$ for the solver would be a serious underestimate."
+          },
+          "review": {
+            "task": "For input length $n=6$ a reduction costs $n^2$ steps and outputs exactly $3n+2$ symbols. A target solver uses the square of its input length in steps. Enter the combined step count.",
+            "answers": [
+              "436"
+            ],
+            "solution": "The conversion costs $36$ steps. The output has $20$ symbols, so the solver uses $400$. The total is $436$."
+          }
         },
         {
           "id": "complete",
@@ -137765,13 +139374,48 @@
             [
               "What does the complement of an independent vertex set form?",
               "A vertex cover."
+            ],
+            [
+              "When is a set of vertices independent?",
+              "No edge joins two of its vertices."
             ]
           ],
           "task": "A graph with $17$ vertices has a certified maximum independent set of size $11$. Enter its minimum vertex cover size.",
           "answers": [
             "6"
           ],
-          "solution": "Complementing the independent set gives a cover of size six. A smaller cover would yield an independent set larger than eleven, contradicting maximal size."
+          "solution": "Complementing the independent set gives a cover of size six. A smaller cover would yield an independent set larger than eleven, contradicting maximal size.",
+          "tutorial": {
+            "primer": "NP contains the decision problems whose yes answers have short certificates that can be checked in polynomial time. A vertex cover is a set of vertices that contains at least one end of every edge. The complement of a vertex set contains all other vertices of the graph. A polynomial many-one reduction translates instances in polynomial time and keeps the answer. A subset of the vertices contains only vertices of the graph, possibly not all. A maximum set of some kind has the largest possible number of members, and a minimum set has the smallest. A size is certified if a proof of it has been given.",
+            "insight": "An NP-complete problem is a hardest problem in NP. A fast algorithm for a single one would give a fast algorithm for all of NP. To show that a new problem is NP-hard you do not start from zero. You translate a known NP-hard problem into it.",
+            "prompt": "A graph has the vertices A, B, C, D and E and the edges AB, BC, CD, DE and EA. Is there an independent set with 2 vertices? What does that say about vertex covers? Can there be one with 3 vertices?",
+            "steps": [
+              [
+                "The set of A and C is independent.",
+                "No edge joins A and C."
+              ],
+              [
+                "Its complement is B, D and E.",
+                "Check the edges. AB and BC contain B, CD and DE contain D, and EA contains E."
+              ],
+              [
+                "An independent set with 3 vertices would leave a cover with 2 vertices.",
+                "The two sizes always add up to 5."
+              ],
+              [
+                "Each vertex lies on two edges, so two vertices cover at most 4 of the 5 edges.",
+                "Such a cover is impossible, and so is an independent set with 3 vertices."
+              ]
+            ],
+            "check": "The translation keeps the graph and changes only the number from k to n - k. It is therefore computed in polynomial time."
+          },
+          "review": {
+            "task": "A graph with 23 vertices has a certified minimum vertex cover of size 9. Enter the size of its maximum independent set.",
+            "answers": [
+              "14"
+            ],
+            "solution": "Complements of vertex covers are independent sets. A smallest cover leaves a largest independent set, so its size is $23-9=14$."
+          }
         },
         {
           "id": "sat",
@@ -137785,13 +139429,103 @@
             [
               "Which cross-clause literal pairs receive no edge in the standard clause-to-clique construction?",
               "Complementary literals."
+            ],
+            [
+              "What does a clique of size $m$ select in the graph built from $m$ clauses?",
+              "One compatible literal from each clause."
             ]
           ],
           "task": "Build the clause-to-clique graph for $(A\\lor B)\\land(\\neg A\\lor C)\\land(\\neg B\\lor\\neg C)$. Enter the number of undirected edges.",
           "answers": [
             "9"
           ],
-          "solution": "Each of the three clause pairs supplies four possible edges. One complementary pair per clause pair removes three edges overall, leaving $3\\times4-3=9$."
+          "solution": "Each of the three clause pairs supplies four possible edges. One complementary pair per clause pair removes three edges overall, leaving $3\\times4-3=9$.",
+          "tutorial": {
+            "primer": "A statement is a claim that is either true or false. A variable stands for true or false. A formula is a statement built from variables with and, or and not. A literal is a variable such as $A$ or its negation $\\neg A$, which means not $A$. Two literals are complementary if one is the negation of the other. A clause joins literals with or, written $\\lor$. It is true if at least one of its literals is true. A conjunction joins statements with and, written $\\land$. Two vertices are adjacent if an edge joins them. A satisfying assignment gives every variable a value so that all clauses are true. A literal occurrence is one place where a literal stands in a clause. Vertices are pairwise adjacent if every two of them are adjacent.",
+            "insight": "The graph turns a logical question into a question about edges. An edge means that two literals can be true together. A clique then means that all chosen literals can be true together. No edges run inside a clause, so a clique takes at most one literal from each.",
+            "prompt": "Build the graph for $(A\\lor B)\\land(\\neg A\\lor B)$. Find a clique with two vertices and read off an assignment.",
+            "steps": [
+              [
+                "The vertices are $A$ and $B$ from clause 1 and $\\neg A$ and $B$ from clause 2.",
+                "The literal B occurs twice and gives two vertices."
+              ],
+              [
+                "There are $2\\cdot2=4$ pairs between the clauses.",
+                "Pairs within one clause get no edge."
+              ],
+              [
+                "The pair $A$ and $\\neg A$ is complementary. Three edges remain.",
+                "These two literals cannot both be true."
+              ],
+              [
+                "The two vertices for B form a clique. Set B to true.",
+                "Both clauses hold, and A can have any value."
+              ]
+            ],
+            "check": "Another clique uses $A$ from clause 1 and $B$ from clause 2. It gives A true and B true, which also satisfies both clauses."
+          },
+          "review": {
+            "task": "Build the clause-to-clique graph for $(A\\lor\\neg B)\\land(B\\lor C)\\land(\\neg A\\lor B)$. Enter the number of undirected edges.",
+            "answers": [
+              "9"
+            ],
+            "solution": "Three pairs of clauses give $3\\cdot4=12$ cross pairs. The complementary pairs are $\\neg B$ with $B$ in clause 2, $A$ with $\\neg A$, and $\\neg B$ with $B$ in clause 3. So $12-3=9$ edges remain."
+          }
+        },
+        {
+          "id": "search",
+          "title": "From yes or no to a solution",
+          "lesson": "A decision solver only says yes or no. For many problems it can still be used to find a solution. Take a formula that is satisfiable. Fix the first variable to true and ask whether the remaining formula is still satisfiable. If the answer is no, fix it to false instead. Continue with the next variable. After one question per variable a complete satisfying assignment is known. The formula stays satisfiable at every stage, so no choice ever has to be undone. This method is called self-reduction, because each question concerns a smaller instance of the same problem.",
+          "cards": [
+            [
+              "How does self-reduction find a satisfying assignment with a decision solver?",
+              "It fixes one variable at a time and keeps the formula satisfiable."
+            ],
+            [
+              "What do you do if the formula becomes unsatisfiable after setting a variable to true?",
+              "Set this variable to false instead."
+            ],
+            [
+              "Why does self-reduction never undo a choice?",
+              "Each fixed value leaves a formula that is still satisfiable."
+            ]
+          ],
+          "task": "A formula has 14 variables and a yes or no solver for satisfiability is available. First ask whether the formula is satisfiable. The answer is yes. Then use one question per variable to build an assignment. Enter the total number of questions.",
+          "answers": [
+            "15"
+          ],
+          "solution": "One question checks the whole formula. Then each of the 14 variables needs one question, because a no for true means that false works. The total is $1+14=15$.",
+          "tutorial": {
+            "primer": "A formula is a statement built from variables with and, or and not. To fix a variable means to give it a value and keep it. A formula is satisfiable if some choice of true and false for its variables makes it true. Such a choice is called a satisfying assignment. An instance is one concrete input to a problem. A solver is a program that answers every instance of a problem.",
+            "insight": "Think of a maze with a guide who only says whether the exit can still be reached. You step into a corridor and ask. If the guide says no, you take the other corridor. With two choices at each point a no for one is a yes for the other. You walk straight to the exit.",
+            "prompt": "Find a satisfying assignment of $(A\\lor B)\\land(\\neg A\\lor C)\\land(\\neg A\\lor\\neg C)$ with questions to a solver. The solver has already said that the whole formula is satisfiable. The symbol $\\lor$ means or, $\\land$ means and, and $\\neg$ means not.",
+            "steps": [
+              [
+                "Set $A$ to true. The formula becomes $C\\land\\neg C$.",
+                "The first clause holds already. The other two force C to be true and false."
+              ],
+              [
+                "The solver says no, so set A to false.",
+                "The whole formula was satisfiable, so this choice must work."
+              ],
+              [
+                "The formula becomes $B$. Set $B$ to true. The solver says yes.",
+                "Both clauses with $\\neg A$ hold already."
+              ],
+              [
+                "Set C to true. The solver says yes.",
+                "C no longer matters. The assignment is A false, B true, C true."
+              ]
+            ],
+            "check": "Insert the values. The first clause holds through B. The other two hold because A is false."
+          },
+          "review": {
+            "task": "A map with 9 regions can be colored with 3 colors. A solver says whether a partly colored map can be completed. For each region you try colors one after another and ask after each trial. The third color needs no question if the first two fail. Enter the largest number of questions.",
+            "answers": [
+              "18"
+            ],
+            "solution": "Each region needs at most two questions, since the last remaining color must work. Nine regions need at most $9\\cdot2=18$ questions."
+          }
         },
         {
           "id": "space",
@@ -137805,13 +139539,48 @@
             [
               "How can exhaustive assignment search avoid storing an exponential table?",
               "Generate and test assignments one at a time while reusing space."
+            ],
+            [
+              "Can an algorithm with polynomial working storage take exponentially many steps?",
+              "Yes, because it can reuse the same cells."
             ]
           ],
           "task": "A verifier enumerates all $12$-bit assignments and stores only the current assignment plus $60$ shared scratch bits. On an unsatisfiable input, enter the number of assignments evaluated before rejecting.",
           "answers": [
             "4096"
           ],
-          "solution": "Two choices for each of twelve positions give $2^{12}=4096$ assignments. The reused workspace affects peak space but does not reduce this count."
+          "solution": "Two choices for each of twelve positions give $2^{12}=4096$ assignments. The reused workspace affects peak space but does not reduce this count.",
+          "tutorial": {
+            "primer": "A sequential model describes a computer that takes one step after another and visits only a fixed number of storage cells in each step. Its storage can be a long tape, and each tape cell holds one symbol. Space means the storage that an algorithm uses while it works. A truth assignment gives each variable the value true or false. For $n$ variables there are $2^n$ of them, since each variable doubles the number. A counter with $n$ bits can run through all of them. Scratch space is storage that may be overwritten. To evaluate a formula means to work out whether it is true. The workspace is the storage used for this work. To enumerate the assignments means to go through all of them. Peak space is the largest amount of storage in use at any one time.",
+            "insight": "Time cannot be used twice, but space can. A blackboard is enough for a thousand calculations if you wipe it after each one. Count what must be remembered at the same moment, not what was written in total.",
+            "prompt": "A program checks all assignments of 5 variables for a formula. It stores the current assignment and needs 20 more bits to evaluate the formula. Compare its storage with a program that first writes down all assignments.",
+            "steps": [
+              [
+                "The first program needs $5+20=25$ bits.",
+                "It overwrites the old assignment with the next one."
+              ],
+              [
+                "It still tests up to $2^5=32$ assignments.",
+                "Saving space does not reduce the number of tests."
+              ],
+              [
+                "The second program stores $32\\cdot5=160$ bits for the list alone.",
+                "It keeps all assignments at the same time."
+              ],
+              [
+                "With 50 variables the first program needs 50 bits for the assignment.",
+                "The list would need $2^{50}\\cdot50$ bits, which is far beyond practical storage."
+              ]
+            ],
+            "check": "The first program with 50 variables still needs up to $2^{50}$ tests. Little space does not mean little time."
+          },
+          "review": {
+            "task": "A verifier enumerates all 9-bit assignments. It keeps the current assignment and 40 shared scratch bits, and it evaluates each assignment in 3 steps. Enter the number of steps on an unsatisfiable input.",
+            "answers": [
+              "1536"
+            ],
+            "solution": "An unsatisfiable input forces all $2^9=512$ assignments. With three steps each this takes $1536$ steps."
+          }
         },
         {
           "id": "approximation",
@@ -137825,6 +139594,10 @@
             [
               "How does taking both endpoints of a maximal matching guarantee a cover?",
               "An uncovered edge would be disjoint from all matched edges."
+            ],
+            [
+              "Why does a matching of size $m$ force every vertex cover to have at least $m$ vertices?",
+              "Its edges are disjoint and each needs its own cover vertex."
             ]
           ],
           "task": "A maximal matching contains six edges. Its endpoint cover is returned. A separate proof establishes that every cover needs at least eight vertices. Enter the strongest approximation-factor upper bound implied by these facts as a decimal.",
@@ -137832,7 +139605,93 @@
             "1.5",
             "3/2"
           ],
-          "solution": "The returned size is $12$. The strengthened lower bound gives $12/\\mathrm{OPT}\\le12/8=1.5$, improving the general factor of two."
+          "solution": "The returned size is $12$. The strengthened lower bound gives $12/\\mathrm{OPT}\\le12/8=1.5$, improving the general factor of two.",
+          "tutorial": {
+            "primer": "Two edges are disjoint if they have no vertex in common. Edges are pairwise disjoint if every two of them are disjoint. A matching is a set of pairwise disjoint edges. A vertex cover contains at least one end of every edge. An optimal cover is one with the fewest vertices. An approximation factor of 2 promises a result at most twice as large as the best one. A maximum matching has the largest number of edges of all matchings. A greedy matching goes through the edges and takes each one that shares no vertex with those already taken. The symbol $\\mathrm{OPT}$ stands for the size of an optimal cover.",
+            "insight": "You can judge a solution without knowing the best one. All you need is a lower bound that no solution can beat. The matching supplies this bound, and the same matching also builds the solution.",
+            "prompt": "A graph has the edges AB, BC, CD, DE and EF. Go through the edges in this order and add an edge to the matching if it is disjoint from those chosen before. What cover results, and how good is it?",
+            "steps": [
+              [
+                "Take AB. Skip BC because it shares B. Take CD. Skip DE. Take EF.",
+                "The matching has 3 edges and no further edge can be added."
+              ],
+              [
+                "The cover contains A, B, C, D, E and F.",
+                "It has both ends of all three edges."
+              ],
+              [
+                "Every cover needs at least 3 vertices.",
+                "The three disjoint edges need one vertex each."
+              ],
+              [
+                "The set of B, D and E is a cover with 3 vertices.",
+                "Check AB, BC, CD, DE and EF. The factor is exactly $6/3=2$ here."
+              ]
+            ],
+            "check": "The guarantee is met but not beaten. The method can really return a cover of twice the smallest size."
+          },
+          "review": {
+            "task": "A maximal matching contains nine edges, and its endpoint cover is returned. A separate proof shows that every cover needs at least twelve vertices. Enter the strongest approximation-factor upper bound implied by these facts as a decimal.",
+            "answers": [
+              "1.5"
+            ],
+            "solution": "The returned cover has $18$ vertices. No cover has fewer than $12$, so the factor is at most $18/12=1.5$."
+          }
+        },
+        {
+          "id": "parameter",
+          "title": "Small covers by branching",
+          "lesson": "A hard problem can become easy when one number in the input is small. Ask for a vertex cover with at most $k$ vertices. Pick any uncovered edge. One of its two endpoints must belong to the cover, so try both. Each try uses up one of the $k$ allowed vertices and leaves a smaller graph. The choices form a search tree with at most $2^k$ leaves, because its depth is at most $k$. The work is about $2^k$ times a polynomial in the size of the graph. For $k=10$ this is fast even on a large graph. An algorithm of this kind is called fixed-parameter tractable.",
+          "cards": [
+            [
+              "Why does branching on one uncovered edge lose no vertex cover?",
+              "Every cover contains at least one endpoint of that edge."
+            ],
+            [
+              "How many leaves can the search tree have when choosing at most $k$ cover vertices by edge branching?",
+              "At most $2^k$."
+            ],
+            [
+              "Which part of a fixed-parameter running time may grow exponentially?",
+              "Only the factor that depends on the parameter."
+            ]
+          ],
+          "task": "The branching method looks for a vertex cover with at most 6 vertices. At every leaf it scans all 500 edges once. Ignore the work at the inner nodes. Enter the largest number of edge checks at the leaves.",
+          "answers": [
+            "32000"
+          ],
+          "solution": "There are at most $2^6=64$ leaves. Each scans 500 edges, which gives $64\\cdot500=32000$ checks.",
+          "tutorial": {
+            "primer": "A vertex cover is a set of vertices that contains at least one endpoint of every edge. A search tree shows the choices of a method. Each branching point has one branch per option, and a leaf is a place where no further choice is made. The depth is the largest number of choices on the way from the start to a leaf. Edge branching means picking an uncovered edge and trying each of its two endpoints. An inner node of the tree is a point where a choice is still made. The number in the input that is expected to be small, here $k$, is called the parameter. A fixed-parameter running time is a factor that depends only on $k$ times a polynomial in the input size. The symbol $\\binom{20}{3}$ is the number of ways to choose 3 things out of 20.",
+            "insight": "Testing all sets of $k$ vertices among $n$ costs about $n^k$ steps. Branching ignores most of these sets, because an uncovered edge says exactly which two vertices are worth trying. The number $n$ moves out of the exponent. That is a much bigger gain than a faster computer.",
+            "prompt": "A graph has the edges AB, BC, CD and DE. Is there a vertex cover with at most 2 vertices? Use branching.",
+            "steps": [
+              [
+                "Pick the edge AB. Try A first. One more vertex is allowed.",
+                "The edges BC, CD and DE remain uncovered."
+              ],
+              [
+                "Pick BC. Taking B leaves CD and DE. Taking C leaves DE.",
+                "Both branches have used two vertices and still miss an edge."
+              ],
+              [
+                "Return to AB and try B. The edges CD and DE remain.",
+                "B also covers BC."
+              ],
+              [
+                "Pick CD. Taking C leaves DE, but taking D covers both.",
+                "The set of B and D is a cover with two vertices."
+              ]
+            ],
+            "check": "Check all four edges for B and D. AB and BC contain B, while CD and DE contain D. The search needed at most four leaves."
+          },
+          "review": {
+            "task": "Compare two methods for a vertex cover of at most 3 vertices among 20 vertices. One tests every set of exactly 3 vertices. The other uses edge branching. Enter how many more candidate sets the first method has than the second has leaves at most.",
+            "answers": [
+              "1132"
+            ],
+            "solution": "There are $\\binom{20}{3}=1140$ sets of three vertices. Branching has at most $2^3=8$ leaves. The difference is $1132$."
+          }
         },
         {
           "id": "randomization",
@@ -137846,16 +139705,148 @@
             [
               "Which assumption allows multiplication of repeated failure probabilities on a fixed input?",
               "Independent randomness across trials."
+            ],
+            [
+              "Which answer of a one-sided procedure that never accepts a no instance is always right?",
+              "Yes."
             ]
           ],
           "task": "A one-sided algorithm accepts a yes instance with probability at least $3/4$ per independent run. Enter the minimum number of runs guaranteeing miss probability at most $1/500$ under the any-success rule.",
           "answers": [
             "5"
           ],
-          "solution": "Four runs give a bound of $1/256$, still too large. Five give $1/1024$, below the requested threshold."
+          "solution": "Four runs give a bound of $1/256$, still too large. Five give $1/1024$, below the requested threshold.",
+          "tutorial": {
+            "primer": "A run is one execution of the algorithm from start to finish. A trial is another word for a run. The product of two numbers is the result of multiplying them. A randomized algorithm uses random choices, like coin tosses, while it runs. A probability is a number between 0 and 1 that says how likely an event is. Two runs are independent if the outcome of one does not change the chances of the other. The chance that two independent events both happen is the product of their probabilities. A false positive is an accepted no instance. The error of a procedure is the probability of a wrong answer. Accepting as soon as one run accepts is called the any-success rule.",
+            "insight": "One yes settles the matter, because no instances are never accepted. A no is only weak evidence. Repeating the test makes a wrong no less and less likely, as each new run multiplies the chance of error by the same small factor.",
+            "prompt": "A test looks for a defect in a program. If there is no defect, it never raises an alarm. If there is one, a single run raises the alarm with probability at least 0.4. How sure can you be after three quiet independent runs?",
+            "steps": [
+              [
+                "A single run misses a defect with probability at most $1-0.4=0.6$.",
+                "Either the alarm is raised or it is missed."
+              ],
+              [
+                "Three independent runs all miss it with probability at most $0.6^3=0.216$.",
+                "Independent probabilities are multiplied."
+              ],
+              [
+                "Ten runs reduce this bound to about 0.006.",
+                "The value $0.6^{10}$ is $0.0060466$."
+              ],
+              [
+                "An alarm needs no repetition.",
+                "A program without a defect never causes one."
+              ]
+            ],
+            "check": "The bound does not say that the program is free of defects with probability 0.994. It says how often a program with a defect would stay quiet."
+          },
+          "review": {
+            "task": "A one-sided algorithm accepts a yes instance with probability at least $2/3$ per independent run. Enter the minimum number of runs that guarantees a miss probability of at most $1/1000$ under the any-success rule.",
+            "answers": [
+              "7"
+            ],
+            "solution": "The miss bound is $(1/3)^r$. We need $3^r\\ge1000$. Since $3^6=729$ and $3^7=2187$, seven runs are needed."
+          }
         }
       ],
-      "caseTitle": "Complexity and Efficient Verification"
+      "caseTitle": "Complexity and Efficient Verification",
+      "challenges": [
+        {
+          "title": "Two claims about a fast algorithm",
+          "targets": [
+            "encoding",
+            "composition"
+          ],
+          "task": "An algorithm finds a best knapsack selection for $n$ items and capacity $W$ in $10nW$ steps. A reduction turns every instance of a hard problem with length $n$ into a knapsack instance with $n$ items and $W=2^n$. Is the algorithm polynomial in the input length? Does the reduction together with the algorithm solve the hard problem in polynomial time?",
+          "checks": [
+            "The capacity is written with about $\\log_2 W$ bits. The time $10nW$ grows exponentially in this number of bits, so the algorithm is pseudopolynomial.",
+            "For $W=2^n$ the capacity needs $n+1$ bits. The reduced instance is short and can be written in polynomial time.",
+            "The solver then needs $10n2^n$ steps. The combined method is correct but takes exponential time."
+          ]
+        },
+        {
+          "title": "A certificate for no",
+          "targets": [
+            "classes",
+            "complete"
+          ],
+          "task": "One question asks whether a graph can be colored properly with two colors. Another asks whether it cannot. Give a certificate for each answer. Then explain why the same idea does not obviously work for three colors.",
+          "checks": [
+            "A proper coloring with two colors proves the first answer. The verifier checks every edge.",
+            "A walk along an odd number of edges that returns to its start proves the second. The colors would have to alternate, which fails for an odd number.",
+            "For three colors a proper coloring still proves yes. No short certificate for no is known. The problem lies in NP, but it is unknown whether its complement does."
+          ]
+        },
+        {
+          "title": "Order a plan with a yes or no solver",
+          "targets": [
+            "search",
+            "sat"
+          ],
+          "task": "A solver says whether a set of clauses over $n$ variables is satisfiable. Among all satisfying assignments you want the one that is first in alphabetical order when true comes before false. Describe a method, count its questions and explain why it is correct.",
+          "checks": [
+            "Go through the variables in order. Set each to true if the rest stays satisfiable, otherwise to false.",
+            "One question checks satisfiability at the start and $n$ questions fix the variables. That makes at most $n+1$.",
+            "A variable becomes false only if no satisfying assignment extends the earlier choices with true. No other satisfying assignment can therefore come earlier in the order."
+          ]
+        },
+        {
+          "title": "Memory for a game tree",
+          "targets": [
+            "space",
+            "parameter"
+          ],
+          "task": "A game lasts exactly 30 moves with 2 options per move. A program wants to know whether the first player can win whatever the other player does. It explores one possible sequence of moves, called a line of play, then returns and tries the other option. Compare time and storage with a program that stores all final positions.",
+          "checks": [
+            "There are $2^{30}$ final positions, about 1.07 billion. Both programs may look at all of them.",
+            "The first program stores one line of play. That is at most 30 moves plus a result for each level.",
+            "The second program stores more than a billion positions. The first program needs little space but still exponential time."
+          ]
+        },
+        {
+          "title": "Which guarantee to buy",
+          "targets": [
+            "approximation",
+            "randomization"
+          ],
+          "task": "Two methods are offered for a covering problem. Method P always returns a cover at most twice as large as the best one. Method Q returns a best cover with probability at least $1/2$ and otherwise a valid cover of unknown size. Q can be repeated with independent random choices. How should the repeated runs of Q be combined? What does each method promise after five runs of Q?",
+          "checks": [
+            "All results of Q are valid covers, so keep the smallest one.",
+            "Five runs all miss the best cover with probability at most $(1/2)^5=1/32$. The kept cover is a best one with probability at least $31/32$.",
+            "P gives a weaker bound but it holds always. Q never tells you whether the kept cover is a best one. Keeping the smaller of both results combines the two promises."
+          ]
+        },
+        {
+          "title": "Guards in a museum",
+          "targets": [
+            "classes",
+            "complete",
+            "composition",
+            "approximation",
+            "parameter"
+          ],
+          "task": "A museum has corridors that meet at junctions. A guard at a junction watches all corridors that end there. Every corridor must be watched, and at most $k$ guards are available.",
+          "parts": [
+            {
+              "prompt": "Model the question as a decision problem and show that it is in NP.",
+              "solution": "Use the junctions as vertices and the corridors as edges. The question asks for a vertex cover with at most $k$ vertices. The list of guarded junctions is a certificate. The verifier counts the list and checks one end of every corridor, which takes polynomial time."
+            },
+            {
+              "prompt": "It is NP-hard to ask whether a graph has an independent set of at least $r$ vertices. Derive that the museum question is NP-hard.",
+              "solution": "Given a graph with $n$ vertices and a number $r$, keep the graph and ask for a cover with at most $n-r$ vertices. The complement of an independent set is a cover and the other way round. So both questions have the same answer. The translation only computes $n-r$ and is polynomial."
+            },
+            {
+              "prompt": "The museum has 400 corridors. A greedy matching finds 12 disjoint corridors and stops because no further one is disjoint. Give a safe placement. What can and cannot be said about the best one?",
+              "solution": "Guards at both ends of the 12 corridors are 24 guards and watch everything. At least 12 guards are needed, because the corridors are disjoint. So 24 is at most twice the best number. It would be wrong to claim that 24 is the best number or that 12 guards are enough."
+            },
+            {
+              "prompt": "Generalize to a museum with any number of corridors but a small limit such as $k=8$. When does the exact answer remain practical?",
+              "solution": "Take an unwatched corridor and try a guard at either end. The search tree has at most $2^8=256$ leaves. The work is about $256$ times a scan of the corridors. It grows only in proportion to their number. It doubles with every extra guard, so the method stops being practical for large $k$."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "cs-datapath",

@@ -42,6 +42,17 @@ class ExtensionTests(TestCase):
         old = self.before[0]["tutorial"].get("primer", "")
         self.assertEqual((old + " A coin has two sides.").strip(), self.units[0]["tutorial"]["primer"])
 
+    def test_an_opening_stands_first_and_a_concept_can_move_into_a_new_primer(self):
+        first, node = self.before[0]["id"], f"{COURSE}:{self.before[0]['id']}"
+        count = len(self.space.policy["concepts"])
+        rows = [{"term": "coin side", "evidence": s} for s in ("A coin side is a face.", "A coin side is one face.")]
+        for row in rows:
+            extend.install(self.space, {"course": COURSE, "revise": {first: {"concepts": [row]}}})
+        added = self.space.policy["concepts"][count:]
+        self.assertEqual([(node, rows[1]["evidence"])], [(c["introducedBy"], c["evidence"]) for c in added])
+        extend.install(self.space, {"course": COURSE, "revise": {first: {"opening": "A coin is a disc."}}})
+        self.assertTrue(self.units[0]["tutorial"]["primer"].startswith("A coin is a disc."))
+
     def test_reject_replacing_published_material(self):
         key = self.before[0]["id"]
         for draft in ({"units": [unit(key)]}, {"revise": {"nowhere": {}}},
