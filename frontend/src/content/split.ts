@@ -126,6 +126,7 @@ export function fillCurriculum(document: CurriculumDocument, part: ContentPart) 
 function fill(target: object, source: object) {
   const into = target as Record<string, unknown>
   for (const [key, value] of Object.entries(source)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue
     const current = into[key]
     if (current && value && typeof current === 'object' && typeof value === 'object') {
       fill(current, value)

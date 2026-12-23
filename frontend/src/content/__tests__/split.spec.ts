@@ -41,4 +41,13 @@ describe('course index and texts', () => {
     expect(early).toEqual(cards(curriculum))
     expect(JSON.stringify(curriculum)).toBe(before)
   })
+
+  it('never copies a prototype from a file', () => {
+    const part = JSON.parse(
+      '{"courses":[{"id":"' + index.courses[0]!.id + '","__proto__":{"polluted":true}}]}',
+    )
+    fillCurriculum(index, part)
+    expect(({} as { polluted?: boolean }).polluted).toBeUndefined()
+    expect(Object.keys(index.courses[0]!)).not.toContain('polluted')
+  })
 })
