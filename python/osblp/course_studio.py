@@ -1,7 +1,7 @@
 """Prepare original teaching briefs, audit a draft, and issue blind transfer checks.
 
 The LLM is the caller's authoring assistant. No model credentials or learner data
-are needed. Only the brief command without --research contacts Wikipedia.
+are needed. Only the brief and prepare commands without --research contact Wikipedia.
 """
 import argparse
 from difflib import SequenceMatcher
@@ -11,6 +11,7 @@ from pathlib import Path
 import random
 
 from .course_review import agrees, lesson_items, load_courses
+from .course_workspace import prepare, review_plan
 from .course_term_audit import audit_course_terms
 from .curriculum import compile_file
 from .programs import prompt_shape
@@ -194,6 +195,17 @@ def main():
     b.add_argument("--language", default="en")
     b.add_argument("--research", type=Path)
     b.add_argument("--workspace", type=Path)
+    p = commands.add_parser("prepare", help="Create a fresh course research workspace")
+    p.add_argument("topic")
+    p.add_argument("--course", required=True)
+    p.add_argument("--audience", required=True)
+    p.add_argument("--language", default="en")
+    p.add_argument("--research", type=Path)
+    p.add_argument("--workspace", type=Path)
+    p.add_argument("--out", type=Path, required=True)
+    e = commands.add_parser("review-plan", help="Check coverage of recorded claims and direct prerequisites")
+    e.add_argument("directory", type=Path)
+    e.add_argument("--strict", action="store_true")
     for name in ("audit", "challenge", "solutions", "verify"):
         sub = commands.add_parser(name)
         sub.add_argument("workspace", type=Path)
@@ -206,11 +218,21 @@ def main():
             sub.add_argument("packet", type=Path)
     args = parser.parse_args()
     try:
-        if args.command == "brief":
+        if args.command in ("brief", "prepare"):
+            if args.command == "prepare" and args.out.exists():
+                raise ValueError(f"Output directory already exists: {args.out}")
             research = (json.loads(args.research.read_text(encoding="utf-8")) if args.research
                         else discover(args.topic, language=args.language))
-            result = brief(args.topic, research, audience=args.audience,
-                           catalog=compile_file(args.workspace) if args.workspace else None)
+            catalog = compile_file(args.workspace) if args.workspace else None
+            if args.command == "prepare":
+                result = prepare(args.out, topic=args.topic, course=args.course, audience=args.audience,
+                                 research=research, catalog=catalog)
+            else:
+                result = brief(args.topic, research, audience=args.audience, catalog=catalog)
+        elif args.command == "review-plan":
+            def read(name):
+                return json.loads((args.directory / (name + ".json")).read_text(encoding="utf-8"))
+            result = review_plan(read("plan"), read("evidence"), read("research"))
         elif args.command == "audit":
             result = audit(args.workspace, args.course, json.loads(args.concepts.read_text(encoding="utf-8")),
                            load_nlp(args.spacy) if args.spacy else None)
@@ -223,6 +245,8 @@ def main():
     except (ValueError, KeyError, TypeError, OSError, ImportError, WikiResearchError) as exc:
         parser.exit(1, f"Course studio: {exc}\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
+    if args.command == "review-plan" and args.strict and not result["complete"]:
+        parser.exit(1, "Resolve the missing evidence records before authoring.\n")
     if args.command == "audit" and args.strict and (result["candidates"] or result["reviewFlags"]):
         parser.exit(1, "Resolve the reported items before continuing.\n")
 

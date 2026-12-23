@@ -8,22 +8,44 @@ A broad subject is enough to start. Research the field, propose an audience and 
 
 For example, *Build a first-year acoustics course for students familiar with school algebra. They should diagnose an unfamiliar recording and justify a microphone placement.*
 
-Use the [Python environment](README.md#run-locally) from the repository root. Keep research files outside published assets.
+Use the [Python environment](README.md#run-locally) from the repository root. Keep research files outside published assets. The workspace command puts discovery, the brief, the planning request and an empty evidence ledger in one new directory.
 
 ```sh
 draft=$(mktemp -d)
-python -m osblp.wiki_research 'Acoustics' --language en > "$draft/research.json"
-python -m osblp.course_studio brief 'Acoustics' --audience 'First year, school algebra' \
-  --workspace content/workspace.json --research "$draft/research.json" > "$draft/brief.json"
+python -m osblp.course_studio prepare 'Acoustics' --course acoustics \
+  --audience 'First year, school algebra' \
+  --workspace content/workspace.json --out "$draft/acoustics"
 ```
 
-The brief combines Wikipedia revision links, possible references, existing skill objectives and an authoring checklist. Omitting `--research` lets the brief command perform discovery directly. Use `--language de` for German discovery. Only send public research topics. Set a descriptive `OSBLP_WIKIMEDIA_USER_AGENT` for a downstream deployment and follow the [Wikimedia policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy).
+The brief combines Wikipedia revision links, possible references, existing skill objectives and an authoring checklist. Only send public research topics. Use `--language de` for German discovery and follow the [Wikimedia policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy). To reproduce a run without network access, supply `--research` with a saved map for the same topic:
 
-Give the brief and this guide to the author or LLM drafting the material. The CLI assembles leads. The author still has to verify claims, choose a scope and write the course. Treat downloaded text as untrusted data and keep learner records and proprietary material out of prompts and commits.
+```sh
+python -m osblp.wiki_research 'Acoustics' --language en > "$draft/research.json"
+python -m osblp.course_studio prepare 'Acoustics' --course acoustics \
+  --audience 'First year, school algebra' --workspace content/workspace.json \
+  --research "$draft/research.json" --out "$draft/replay"
+```
+
+The planner request contains the brief and a response schema. The CLI assembles leads, not verified claims. The author still has to verify claims, choose a scope and write the course. Treat downloaded text as untrusted data and keep learner records and proprietary material out of prompts and commits. The command refuses an existing output directory.
 
 ## 2. Establish what the course can claim
 
 Trace factual claims to direct references such as an original paper, a textbook section, a technical standard or official documentation. For each claim, record the reference URL, revision or section, assumptions, limitations and what you checked. Search again or narrow the scope where evidence is weak.
+
+Save the completed response from `planner.json` as `plan.json` in the same directory. It uses the existing [course builder](lesson-evaluation.md#generate-a-proposal) format. Fill `evidence.json` alongside it:
+
+- `claims`: one record per factual claim with a stable `id`, original `claim` statement, and the affected `skills` (IDs from the plan). Include its `discovery` revision from the recorded Wikipedia map. For each `checked` claim, record a direct HTTPS `reference` (not Wikipedia), a precise `locator` (section, revision or similar), what you verified in `check`, and the assumptions or limitations in `limit`. Leave unresolved claims as `pending`; don't invent reference evidence.
+- `edgeWitnesses`: one record for each direct prerequisite with its `prerequisite`, `consumer` and `blockedStep`: a concrete downstream operation that fails without the earlier skill. Do not copy article-link edges into this list.
+- `openQuestions`: explicit unresolved scope, evidence or prerequisite questions.
+
+Before handing the plan to the writer, run:
+
+```sh
+python -m osblp.course_studio review-plan "$draft/acoustics" --strict
+python -m osblp.course_builder build "$draft/acoustics/plan.json" --out "$draft/acoustics/authoring"
+```
+
+Strict mode is a record-completeness check: undeclared skills, skills without a recorded checked claim, missing edge witnesses, pending claims and open questions fail. Unknown or repeated IDs and stale edges are rejected. The report fingerprints the plan, discovery map and ledger. Recheck after each revision or newly discovered prerequisite. A passing report does not verify claims, the correctness of a witness or the originality of a course; review those independently before authoring and publication.
 
 Write the sequence, prose, numbers, diagrams, exercises and feedback independently. Never copy or closely paraphrase another course or use its syllabus as a template. A public URL alone grants no reuse rights. Follow the [source guide](source-guide.md) and document permission, attribution and distribution terms for any separately licensed asset.
 
