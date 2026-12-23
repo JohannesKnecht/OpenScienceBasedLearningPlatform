@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from osblp.path_terms import audit_paths, changed_nodes, review_queue
+from osblp.path_terms import audit_paths
 
 
 def lesson(key, body, **parts):
@@ -102,29 +102,15 @@ class PathTerms(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing or ambiguous"):
             audit_paths(workspace(self.bank), self.policy)
 
-    def test_decisions_expire_when_an_occurrence_changes(self):
-        early = lesson("early", "Count tries at a goal.")
-        self.bank["units"].insert(0, early)
-        doc = workspace(self.bank)
-        row, = audit_paths(doc, self.policy)["errors"]
-        self.policy["decisions"] = [{"id": row["id"], "reason": "Here tries means attempts."}]
-        self.assertEqual(audit_paths(doc, self.policy, nlp=Vocabulary())["errors"], [])
-        early["lesson"] = "Count tries in a prefix index."
-        with self.assertRaisesRegex(ValueError, "Stale"):
-            audit_paths(doc, self.policy, nlp=Vocabulary())
-
     @patch("osblp.path_terms.is_common_noun", return_value=False)
-    def test_undeclared_lemmas_generate_work_and_changed_uses_fail_with_equal_counts(self, _):
+    def test_undeclared_lemmas_are_suggested_without_failing_the_audit(self, _):
         self.intro["review"] = {"task": "Count vortices."}
         doc = workspace(self.bank)
         def detect():
             return audit_paths(doc, self.policy, nlp=Vocabulary())["candidates"]
         row, = detect()
         self.assertEqual((row["term"], row["reason"]), ("vortex", "unexplained in preceding material"))
-        queue = review_queue([row])
-        self.assertEqual(changed_nodes(detect(), queue), [])
-        self.intro["review"]["task"] = "Measure vortices."
-        self.assertEqual(changed_nodes(detect(), queue), ["first:meaning"])
+        self.assertEqual(audit_paths(doc, self.policy, nlp=Vocabulary())["errors"], [])
         self.intro["lesson"] += " These vortices rotate."
         self.assertEqual([r["reason"] for r in detect()], ["check first explanation"])
 

@@ -24,6 +24,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+          fetch-depth: 8
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -32,10 +33,18 @@ jobs:
           version: "0.13.9"
       - run: uv sync --locked --project python
       - run: uv pip install --python python/.venv/bin/python -r python/requirements-nlp.txt
-      - name: Require teaching evidence and review new vocabulary
+      - name: Require current term records and teaching evidence on each path
+        shell: bash
         run: |
-          python/.venv/bin/python -m osblp.path_terms content/workspace.json \
-            --all-courses --open-queue content/open-terms.json --report term-report.json
+          previous=()
+          if git cat-file -e HEAD^:content/unrecorded-lessons.json 2>/dev/null; then
+            git show HEAD^:content/unrecorded-lessons.json > previous-unrecorded.json
+            previous=(--previous previous-unrecorded.json)
+          fi
+          python/.venv/bin/python -m osblp.term_records check content/workspace.json "${previous[@]}"
+          python/.venv/bin/python -m osblp.path_terms content/workspace.json --all-courses
+      - name: Suggest nouns for a manual look
+        run: python/.venv/bin/python -m osblp.path_terms content/workspace.json --nlp --report term-report.json
       - uses: actions/upload-artifact@v7
         if: always()
         with:

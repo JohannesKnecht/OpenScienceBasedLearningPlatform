@@ -68,42 +68,32 @@ The [point-of-use audit](../python/osblp/path_terms.py) runs on the compiled pub
 
 Each entry in [terminology.json](../content/terminology.json) names the teaching node, an exact excerpt containing the term, optional aliases and the courses where this meaning applies. Omitting `courses` limits the rule to its home course. For example, an array is introduced at `cs-structures:slots` and needed in algorithm design. Include both owners in its scope. Give different meanings separate scopes. A cross-course match requires an actual prerequisite edge. Within one lesson the excerpt must start no later than first use. Check that the quote really explains the concept. Matching a string cannot establish that.
 
-With the core environment active, run the exact checks locally and then scan all English prose with the same model as CI.
+Terms outside that glossary are covered by [term records](term-extraction.md). A language model lists the technical terms of each new or changed lesson once, with the exact explaining sentence. A second run settles the unexplained ones with evidence from earlier lessons. CI then applies fixed rules to the stored rows and never calls a model.
 
 ```sh
 python -m osblp.path_terms content/workspace.json --all-courses
-uv pip install --python python/.venv/bin/python -r python/requirements-nlp.txt
-python -m osblp.path_terms content/workspace.json --all-courses --open-queue content/open-terms.json --report /tmp/term-report.json
+python -m osblp.term_records check content/workspace.json
 ```
 
-Open the report's `errors`, `changedNodes` and `candidates`. The English pipeline checks nouns and proper names, joins inflected forms by lemma, and filters ordinary vocabulary. It reports both first mentions inside teaching passages and terminology first met elsewhere. A local mention may still need a real explanation. Headings, code and formulas need manual review. Read symbols aloud, trace a worked solution without filling in missing steps and try every card without the surrounding paragraph.
+1. For a genuine gap, write the missing explanation, repair the path or rewrite the task. Then extract the changed lesson again and test its dependents.
+2. Never settle a term by assuming prior knowledge. Cite the earlier lesson that teaches it.
+3. Read headings, code and formulas yourself. Read symbols aloud, trace a worked solution without filling in missing steps and try every card without the surrounding paragraph.
+4. A clean run means that every recorded term has an explanation in the right place. It does not show that the explanation is good or that the list is complete. Independent review is still needed for scope, depth, facts, notation and applications.
 
-1. For a genuine gap, write the missing explanation and a recall prompt, repair the path or rewrite the task. Record teaching evidence. Test the changed course and its dependents.
-2. For a false alarm, a `decisions` entry in the policy needs that single report occurrence's `id` and a specific `reason`. A changed block invalidates its decision. Stale decisions fail the model run.
-3. The versioned [open queue](../content/open-terms.json) records outstanding discovery work at rollout. Each entry holds a count and a fingerprint for a node. These are **unreviewed candidates**, never approvals. New or changed fingerprints block publication. For a touched node resolve its whole queue and remove its entry. Never regenerate the baseline. Use `--require-reviewed` to fail on every remaining candidate, including the historical ones.
-4. Check the CI artifact `terminology-report` for context. A clean deployment means the registered path contracts hold and the open queue did not grow. Independent review is still needed for the curriculum's scope, depth, facts, mathematical notation and applications.
+The optional noun scan suggests words that a record may have missed. It never blocks a build. CI attaches its result as `terminology-report`.
 
-### Iterate on a large catalog
+```sh
+uv pip install --python python/.venv/bin/python -r python/requirements-nlp.txt
+python -m osblp.path_terms content/workspace.json --nlp --report /tmp/term-report.json --parse-cache /tmp/osblp-nouns.sqlite
+```
 
-For local edits, add `--parse-cache /tmp/osblp-nouns.sqlite` to both `path_terms` and `term_revision`. The first run parses the whole catalog. Later runs reuse noun positions for identical text with the same model, pipeline, vocabulary policy and extraction code. Moving a prerequisite or changing a definition still reruns the path checks. Use a private, disposable cache outside the repository. CI verifies the catalog from scratch.
-
-To close older findings alongside new ones, add `--resolve-open` to `term_revision`. Inspect the baseline as well as the new report. Supply an individual explanation for each remaining false alarm using its current occurrence ID. A changed case needs fresh review. A missing declared introduction still requires a correction. Unresolved old entries stay visible in the queue.
+The cache reuses noun positions for identical text with the same model. Keep it outside the repository.
 
 ### Check what a new learner needs
 
 Assume only short English reading, addition, subtraction and small multiplication tables. Use an ordinary school course for a missing skill. Include a short explanation, a worked example, practice, a separate retrieval prompt and an application. A catalog label such as “Semester 1” supplies no prerequisite. Check the first card before the first worked example.
 
 Run `python -m osblp.entry_paths content/workspace.json` after changing any dependency. The public build checks that every root has a reviewed reason in [starting-points.json](../content/starting-points.json). A course should normally connect to existing roots. Add representative assertions to `requires` at the precise node where a student needs the skill. The check follows strict ancestors. A missing concept in one course cannot be excused by its presence on another branch. Include a test that removes the link and observes the failure.
-
-Before editing, save the full passing NLP report from the command above. After editing, run the following with the same model and dependency lock.
-
-```sh
-python -m osblp.term_revision content/workspace.json --before /tmp/term-report.json --review /tmp/changes.json
-python -m osblp.term_revision content/workspace.json --before /tmp/term-report.json --review /tmp/changes.json --decisions /tmp/reasons.json --apply
-python -m osblp.path_terms content/workspace.json --all-courses --open-queue content/open-terms.json --report /tmp/rechecked.json
-```
-
-The first command exits with an error while new mentions need review. Fix actual gaps in the source. Record individual false positives in a JSON object mapping occurrence IDs to review reasons. Each ID binds the node, field, full passage, term and position. Only unchanged open occurrences may stay open. The apply step rejects new debt, stale review IDs and unresolved declared terms. Keep both reports outside the source tree.
 
 ## 3. Investigate language and exercise flags
 

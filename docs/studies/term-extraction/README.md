@@ -47,7 +47,9 @@ The eight open gaps are *gain* in `ee-signals:superposition`, *feeding level* in
 4. Give the remaining rows and the evidence to a separate run. Require a quote for every claim that a term is already explained. Repair each genuine gap.
 5. Store the rows with a hash of the lesson text. CI repeats steps 2 and 3 and rejects a changed lesson without a new extraction. It never calls a model.
 
-Steps 1 to 4 were tried here, except for the required quote in step 4. Step 5 is a design that has not been built.
+Steps 1 to 4 were tried here, except for the required quote in step 4. The project now [uses all five steps](../../term-extraction.md).
+
+Its first real use covered the six lessons with the eight confirmed gaps. The extraction gave 180 rows. The second run settled the rest strictly and reported 76 gaps. Some were technical, such as a unit or the verb commute. Others were everyday words, such as firm or sensor. The second prompt now says when an everyday word may be settled by a note. The strict rule still costs more repairs than the study suggested.
 
 ## Limits
 

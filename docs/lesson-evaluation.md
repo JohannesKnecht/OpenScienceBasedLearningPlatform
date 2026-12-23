@@ -120,12 +120,13 @@ The builder writes new material. The extension tool adds it to a published cours
 python -m osblp.course_extend brief content/workspace.json math-probability --out "$work/brief.json"
 python -m osblp.course_extend convert "$work/authoring/draft-ID.json" --out "$work/extension.json"
 python -m osblp.course_extend check content/workspace.json "$work/extension.json" \
-  --parse-cache "$work/nouns.sqlite" --decisions "$work/decisions.json"
+  --packet "$work/lessons.txt"
+# Extract the terms of the listed lessons, then
 python -m osblp.course_extend apply content/workspace.json "$work/extension.json" \
-  --parse-cache "$work/nouns.sqlite" --decisions "$work/decisions.json" --reviewed
+  --terms "$work/rows.json" --reviewed
 ```
 
-The brief lists published lessons, terms already in scope and missing evidence. An extension has a `course` and any of `units`, `revise`, `challenges`, `final` and `goals`. A new unit also holds its `review`, `concepts` and `checks`. `revise` can add cards, a first guided example, a first review, concepts and checks to an existing lesson. Its `note` adds a sentence to the primer when a term was never explained. Several drafts can be checked in one call. The report collects all errors, review items and new first mentions. The decisions file maps each occurrence ID to its own reason, as in `term_revision`. `apply` writes nothing while an error or an open mention remains. It then updates the source banks, goals, inventory, coverage and generated curriculum.
+The brief lists published lessons, terms already in scope and missing evidence. An extension has a `course` and any of `units`, `revise`, `challenges`, `final` and `goals`. A new unit also holds its `review`, `concepts` and `checks`. `revise` can add cards, a first guided example, a first review, concepts and checks to an existing lesson. Its `opening` or `note` adds sentences before or after the primer when a term was never explained. Several drafts can be checked in one call. The report collects all errors, review items and lessons whose terms still need an [extraction](term-extraction.md). `--packet` writes their text and `--terms` reads the settled rows. `apply` writes nothing while an error or an unrecorded lesson remains. It then updates the source banks, goals, inventory, coverage and generated curriculum.
 
 [Answer checks](../content/answer-checks.json) recalculate short answers from the givens of a prompt. `python -m osblp.answer_checks content/workspace.json` reports any disagreement or changed prompt. A `manual` record holds a reason and proves nothing by itself. An expression can share a wrong assumption with the solution. Blind solving and subject review remain necessary.
 

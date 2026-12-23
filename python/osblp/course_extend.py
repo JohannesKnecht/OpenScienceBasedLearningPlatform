@@ -9,21 +9,19 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from . import answer_checks, course_audit, course_inventory
+from . import answer_checks, course_audit, course_inventory, term_records
 from .audit import digest
 from .curriculum import compile_workspace
 from .path_terms import audit_paths, path_blocks
 from .graph import prerequisite_closure
 from .programs import prompt_shape
-from .term_revision import reconcile
 
 CARDS = 3
 UNIT = {"id", "title", "source", "lesson", "cards", "task", "answers", "solution", "tutorial"}
 NEW = UNIT | {"review", "concepts", "checks"}
-CHANGE = {"cards", "tutorial", "review", "concepts", "checks", "note"}
+CHANGE = {"cards", "tutorial", "review", "concepts", "checks", "note", "opening"}
 DRAFT = {"course", "units", "revise", "challenges", "final", "goals"}
 CHECKS = "answer-checks.json"
-QUEUE = "open-terms.json"
 COMPACT = "compact-lessons.json"
 
 
@@ -70,7 +68,8 @@ class Workspace:
     def save(self):
         changed = []
         for name, data in self.banks.items():
-            text = compact_text(data) if name == COMPACT else dump(data)
+            text = compact_text(data) if name == COMPACT else (
+                term_records.encode(data) if name in (term_records.RECORDS, term_records.LEGACY) else dump(data))
             if self.raw[name] and json.loads(self.raw[name]) == data:
                 continue
             if not self.raw[name] and not data:
@@ -193,12 +192,12 @@ def install(space, draft):
             compact.pop(course, None)
             if left:
                 compact[course] = left
-        if "note" in row:
-            # Name or explain a missing term without touching the published wording.
+        if "note" in row or "opening" in row:
+            # Explain a missing term before or after the primer without touching the published wording.
             guide = unit.get("tutorial")
             if not guide or "tutorial" in row:
                 raise ValueError(f"{node}: put the explanation into the new guided example")
-            guide["primer"] = " ".join(filter(None, [guide.get("primer"), row["note"]]))
+            guide["primer"] = " ".join(filter(None, [row.get("opening"), guide.get("primer"), row.get("note")]))
         if "review" in row:
             if node in reviews:
                 raise ValueError(f"{node}: a review is already published")
@@ -253,10 +252,10 @@ def findings(old, new, course, bank, policy):
     return {"lessons": len(new["units"]), "added": added, "errors": errors, "review": review, "terms": []}
 
 
-def inspect(before, after, courses, *, nlp=None, parse_cache=None, decisions=None):
+def inspect(before, after, courses, *, terms=None):
     """Collect every finding for all drafts in one pass over the catalog.
 
-    With a language model, also settle new first mentions using individual reasons.
+    ``terms`` holds the extracted rows for each new or changed lesson.
     """
     try:
         catalog = after.compile()
@@ -277,30 +276,23 @@ def inspect(before, after, courses, *, nlp=None, parse_cache=None, decisions=Non
     for item in answer_checks.audit(catalog, bank)["issues"]:
         add(item["at"].split(":")[0], "errors", f"{item['at']}: {item['issue']}")
     try:
-        terms = audit_paths(catalog, {"concepts": after.policy["concepts"]}, nlp=nlp, parse_cache=parse_cache)
+        gaps_found = audit_paths(catalog, after.policy)["errors"]
     except ValueError as error:
         add(courses[0], "errors", f"terms: {error}")
         return report
-    if nlp:
-        old_terms = audit_paths(previous, before.policy, nlp=nlp, parse_cache=parse_cache)
-        try:
-            settled = reconcile(old_terms, before.read(QUEUE), after.policy, terms, decisions or {})
-        except ValueError as error:
-            add(courses[0], "errors", f"terms: {error}")
-            return report
-        gaps_found, pending = settled["errors"], settled["pending"]
-        after.policy["decisions"] = settled["decisions"]
-        queue = after.read(QUEUE)
-        queue.clear()
-        queue.update(settled["queue"])
-    else:
-        known = {d["id"] for d in after.policy.get("decisions", [])}
-        gaps_found, pending = [t for t in terms["errors"] if t["id"] not in known], []
     for row in gaps_found:
         add(row["course"], "errors", f"{row['node']} {row['field']}: {row['term']} {row['reason']} ({row['context']})")
-    for row in pending:
-        report[row["course"] if row["course"] in report else courses[0]]["terms"].append(
-            {k: row[k] for k in ("id", "node", "field", "term", "context")})
+    lessons = term_records.Lessons(catalog)
+    records, legacy = after.read(term_records.RECORDS), after.read(term_records.LEGACY)
+    owner = {node: rows[0].owner for node, rows in lessons.blocks.items()}
+    for item in term_records.store(lessons, records, legacy, terms or {}):
+        add(owner.get(item["node"], courses[0]), "errors", f"{item['node']} [{item['term']}] {item['issue']}")
+    open_lessons = term_records.pending(lessons, records, legacy)
+    for node in open_lessons:
+        report[owner[node] if owner[node] in report else courses[0]]["terms"].append(node)
+    if not open_lessons:
+        for item in term_records.audit(catalog, records, legacy)["issues"]:
+            add(owner.get(item["node"], courses[0]), "errors", f"{item['node']} [{item['term']}] {item['issue']}")
     if gaps_found:
         add(courses[0], "review", "Teaching flags are listed once the missing introductions are resolved")
         return report
@@ -360,8 +352,9 @@ def main(argv=None):
         action = sub.add_parser(name, help=text)
         action.add_argument("workspace", type=Path)
         action.add_argument("draft", type=Path, nargs="+")
-        action.add_argument("--parse-cache", type=Path, help="Also list new nouns, using this private cache")
-        action.add_argument("--decisions", type=Path, help="Occurrence IDs with an individual reason for each")
+        action.add_argument("--terms", type=Path, help="Extracted rows for each new or changed lesson")
+        action.add_argument("--evidence", type=Path, help="Look up unsettled terms in earlier lessons and write them here")
+        action.add_argument("--packet", type=Path, help="Write the lessons that still need an extraction here")
     sub.choices["apply"].add_argument("--reviewed", action="store_true",
                                       help="Confirm that you inspected every item listed under review")
     args = cli.parse_args(argv)
@@ -379,20 +372,20 @@ def main(argv=None):
         courses = [install(after, draft) for draft in drafts]
         if len(set(courses)) != len(courses):
             raise ValueError("Give one draft per course")
-        nlp = None
-        if args.parse_cache:
-            from .language import load_nlp
-            nlp = load_nlp("en")
-        decisions = json.loads(args.decisions.read_text(encoding="utf-8")) if args.decisions else {}
-        if decisions and not nlp:
-            raise ValueError("Use --parse-cache with --decisions")
-        report = inspect(before, after, courses, nlp=nlp, parse_cache=args.parse_cache, decisions=decisions)
+        rows = json.loads(args.terms.read_text(encoding="utf-8")) if args.terms else {}
+        report = inspect(before, after, courses, terms=rows)
+        lessons = term_records.Lessons(after.compile()) if args.packet or args.evidence else None
+        if args.evidence:
+            args.evidence.write_text(dump(term_records.look_up(lessons, rows)), encoding="utf-8")
+        if args.packet and any(r["terms"] for r in report.values()):
+            args.packet.write_text(term_records.packet(lessons, [n for r in report.values() for n in r["terms"]]),
+                                   encoding="utf-8")
         print(dump(report), end="")
         if any(r["errors"] for r in report.values()):
             raise SystemExit(1)
         if args.action == "apply":
-            if not nlp or any(r["terms"] for r in report.values()):
-                raise ValueError("Settle every new first mention with --parse-cache and --decisions before installing")
+            if any(r["terms"] for r in report.values()):
+                raise ValueError("Extract the terms of every lesson listed under terms, then pass them with --terms")
             if any(r["review"] for r in report.values()) and not args.reviewed:
                 cli.error("Inspect the review items, then repeat with --reviewed")
             goals = after.root.parent / "examples/course-authoring/goals"
