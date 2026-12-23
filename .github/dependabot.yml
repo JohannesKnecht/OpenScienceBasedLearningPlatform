@@ -5,20 +5,44 @@ updates:
     schedule:
       interval: weekly
     groups:
-      tooling:
-        dependency-type: development
+      frontend-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      frontend-routine:
+        patterns: ["*"]
         update-types: [minor, patch]
   - package-ecosystem: uv
     directory: /python
     schedule:
       interval: weekly
+    groups:
+      python-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      nlp-stack:
+        patterns: [spacy, thinc, cymem, murmurhash, preshed, srsly, wordfreq, weasel, typer, click]
+        update-types: [minor, patch]
+      python-routine:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  # Retain pip security coverage, but avoid duplicate scheduled spaCy updates
+  # already proposed by the uv ecosystem for the same requirements file.
   - package-ecosystem: pip
     directory: /python
     schedule:
       interval: weekly
-    allow:
-      - dependency-name: spacy
+    open-pull-requests-limit: 0
+    groups:
+      pip-security:
+        applies-to: security-updates
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+      actions-routine:
+        patterns: ["*"]
