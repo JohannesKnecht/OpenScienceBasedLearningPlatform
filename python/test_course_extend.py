@@ -36,6 +36,12 @@ class ExtensionTests(TestCase):
         self.assertEqual(self.before[1:], self.units[2:])
         self.assertEqual("6*3", self.space.read(extend.CHECKS)[f"{COURSE}:tray-rows/practice"]["check"])
 
+    def test_a_note_extends_the_primer_and_keeps_its_wording(self):
+        first = self.before[0]["id"]
+        extend.install(self.space, {"course": COURSE, "revise": {first: {"note": "A coin has two sides."}}})
+        old = self.before[0]["tutorial"].get("primer", "")
+        self.assertEqual((old + " A coin has two sides.").strip(), self.units[0]["tutorial"]["primer"])
+
     def test_reject_replacing_published_material(self):
         key = self.before[0]["id"]
         for draft in ({"units": [unit(key)]}, {"revise": {"nowhere": {}}},

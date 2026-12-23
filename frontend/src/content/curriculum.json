@@ -147012,6 +147012,10 @@
             [
               "How does negation pass through a universal quantifier?",
               "Replace it with an existential quantifier and negate the predicate."
+            ],
+            [
+              "What is a witness for a claim that something exists?",
+              "A value that makes the required statement true."
             ]
           ],
           "task": "For every integer $x$ from $-4$ through $6$, require one common integer $y$ satisfying $y>2x-1$. Enter the least possible $y$.",
@@ -147059,6 +147063,10 @@
             [
               "What truth values make a material implication false?",
               "A true antecedent and a false consequent."
+            ],
+            [
+              "Which statement needs its own proof after $P\\Rightarrow Q$ is proved, the converse or the contrapositive?",
+              "The converse."
             ]
           ],
           "task": "For the claim that $x^2>16$ implies $|x|>4$, the contrapositive begins with $|x|\\le4$. Enter the smallest common upper bound it gives for $x^2$ over real $x$ satisfying this assumption.",
@@ -147095,6 +147103,61 @@
           }
         },
         {
+          "id": "contradiction",
+          "title": "Assuming the opposite",
+          "lesson": "A proof by contradiction assumes that the claim is false and derives two statements that cannot both hold. The assumption must then be wrong, so the claim is true. Consider the claim that no fraction squares to 2. Suppose $p/q$ does and has no common factor left to cancel. Then $p^2=2q^2$ is even, so $p$ is even. Write $p=2k$. Now $q^2=2k^2$, so $q$ is even too. Both numbers share the factor 2, which contradicts the starting choice. The argument needs that choice. Without it, two even numbers would be no conflict.",
+          "cards": [
+            [
+              "How does a proof by contradiction begin?",
+              "It assumes that the claim is false."
+            ],
+            [
+              "When does a proof by contradiction reach its goal?",
+              "When two derived statements cannot both hold."
+            ],
+            [
+              "Which starting choice for $p/q$ is contradicted when both $p$ and $q$ turn out even?",
+              "The fraction has no common factor left to cancel."
+            ]
+          ],
+          "task": "Someone claims that seven different positive integers can add up to less than a certain number $N$. You want to disprove this by contradiction, using the smallest sum that seven different positive integers can have. What is the largest $N$ for which the claim is impossible?",
+          "answers": [
+            "28"
+          ],
+          "solution": "The smallest possible sum is $1+2+3+4+5+6+7=28$. A sum below 28 would contradict this. For $N=29$ the sum 28 itself fits, so 28 is the largest impossible case.",
+          "tutorial": {
+            "primer": "To contradict means to state the opposite. An even integer has the form $2k$ for an integer $k$. The square of an odd integer is odd, so an even square can only come from an even integer. A common factor of two numbers divides both without a remainder.",
+            "insight": "Imagine a guest who claims to have been at home all evening. Accept the story for a moment and follow it. If it requires the same person to be in two places at once, the story is false. You never needed to know where the guest really was.",
+            "prompt": "Show that there is no largest prime number.",
+            "steps": [
+              [
+                "Suppose the primes are only $p_1,\\ldots,p_r$.",
+                "This is the opposite of the claim. A finite list has a largest member."
+              ],
+              [
+                "Form $M=p_1p_2\\cdots p_r+1$.",
+                "Dividing $M$ by any listed prime leaves remainder 1."
+              ],
+              [
+                "$M$ has a prime factor that is not on the list.",
+                "Every integer above 1 has a prime factor, and no listed prime divides $M$."
+              ],
+              [
+                "The list was supposed to be complete, so the assumption fails.",
+                "A complete list cannot miss a prime."
+              ]
+            ],
+            "check": "The number $M$ need not be prime itself. For the list 2, 3, 5, 7, 11, 13 it is $30031=59\\cdot509$. Both factors are missing from the list, which is all the argument needs."
+          },
+          "review": {
+            "task": "A whole number of coins is shared among 12 children. Every child gets a different number and nobody goes without. You assume that this works and compare with the smallest possible total. What is the largest number of coins for which you reach a contradiction?",
+            "answers": [
+              "77"
+            ],
+            "solution": "Twelve different positive amounts add up to at least $1+2+\\cdots+12=78$. Any total of 77 or less contradicts this. With 78 coins the sharing works."
+          }
+        },
+        {
           "id": "preimage",
           "title": "Images and inverse images",
           "lesson": "The image $f(A)$ collects outputs produced by inputs in $A$. The inverse image $f^{-1}(B)$ collects inputs whose outputs lie in $B$, even when $f$ lacks an inverse function. For $f(x)=x^2$ on the reals, the inverse image of $[1,4]$ is $[-2,-1]\\cup[1,2]$. Inverse images preserve intersections because membership in both target sets is tested on the same output. Images can merge different inputs, so they can fail to preserve intersections.",
@@ -147106,6 +147169,10 @@
             [
               "How does inverse image distribute over a two-set intersection?",
               "$f^{-1}(A\\cap B)=f^{-1}(A)\\cap f^{-1}(B)$."
+            ],
+            [
+              "Why can the image of an intersection be smaller than the intersection of the images?",
+              "Different inputs can share one output."
             ]
           ],
           "task": "For integer inputs and $f(n)=n^2$, enter the number of elements in $f^{-1}(\\{0,1,2,4,9\\})$.",
@@ -147142,6 +147209,61 @@
           }
         },
         {
+          "id": "mapping",
+          "title": "Hitting every target exactly once",
+          "lesson": "A function is injective if different inputs always give different outputs. It is surjective if every element of its target set is an output. A function with both properties is bijective and pairs the two sets completely. To prove injectivity, assume $f(a)=f(b)$ and derive $a=b$. To disprove it, show two inputs sharing one output. For surjectivity, take an arbitrary target $y$ and find an input for it. The chosen sets matter. The rule $f(x)=x^2$ is neither on all real numbers. As a map from the nonnegative reals to the nonnegative reals it is both.",
+          "cards": [
+            [
+              "What does it mean for a function to be injective?",
+              "Different inputs always give different outputs."
+            ],
+            [
+              "What does it mean for a function to be surjective?",
+              "Every element of the target set is an output."
+            ],
+            [
+              "What is a bijective function?",
+              "A function that is both injective and surjective."
+            ]
+          ],
+          "task": "How many injective functions are there from a set with three elements to a set with five elements?",
+          "answers": [
+            "60"
+          ],
+          "solution": "The first input has five possible outputs. The second must avoid that output and has four. The third has three. This gives $5\\cdot4\\cdot3=60$.",
+          "tutorial": {
+            "primer": "A function gives each input exactly one output. The target set names all outputs that are allowed. Some of them may never occur. The words describe how the inputs cover this set.",
+            "insight": "Think of guests taking numbered chairs. Injective means that no two share a chair. Surjective means that no chair stays empty. If both hold, there are exactly as many guests as chairs. For infinite sets a crowd can fit into only part of the chairs and still have as many members as there are chairs.",
+            "prompt": "Let $f$ send each integer $n$ to $2n+1$, with the integers as target set. Is it injective? Is it surjective? What changes if the target set contains only the odd integers?",
+            "steps": [
+              [
+                "Assume $2a+1=2b+1$. Then $a=b$, so $f$ is injective.",
+                "Equal outputs forced equal inputs."
+              ],
+              [
+                "The target 4 would need $2n+1=4$, so $n=1.5$.",
+                "This is not an integer. One missed target already disproves surjectivity."
+              ],
+              [
+                "For an odd target $m$ choose $n=(m-1)/2$.",
+                "The number $m-1$ is even, so $n$ is an integer and $f(n)=m$."
+              ],
+              [
+                "With the odd integers as target set, $f$ is bijective.",
+                "Both properties now hold."
+              ]
+            ],
+            "check": "The integers and the odd integers are now paired without gaps, although the odd integers are only part of the integers. This can happen only for infinite sets."
+          },
+          "review": {
+            "task": "A function from $\\{1,2,3,4\\}$ to $\\{a,b\\}$ is chosen. How many such functions are surjective?",
+            "answers": [
+              "14"
+            ],
+            "solution": "Each of the four inputs has two choices, which gives $2^4=16$ functions. Only the two constant functions miss a target. That leaves 14."
+          }
+        },
+        {
           "id": "classes",
           "title": "Equivalence relations and partitions",
           "lesson": "A relation is an equivalence if it is reflexive, symmetric and transitive. The equivalence class of $x$ consists of elements related to $x$. Any shared element forces two classes to agree by symmetry and transitivity, so classes partition the underlying set. On the plane, declare two points equivalent when they have equal distance from the origin. Positive radii give circles and radius zero gives a singleton. Treating every class as a circle would overlook that exceptional point.",
@@ -147153,6 +147275,10 @@
             [
               "What follows if two equivalence classes have a common element?",
               "They are identical."
+            ],
+            [
+              "What does a partition of a set do with every element?",
+              "It places each element in exactly one part."
             ]
           ],
           "task": "On $\\{-4,-3,-2,-1,0,1,2,3,4\\}$ set $a\\sim b$ when $a^2=b^2$. Enter the number of equivalence classes.",
@@ -147189,6 +147315,61 @@
           }
         },
         {
+          "id": "well-defined",
+          "title": "Computing with classes",
+          "lesson": "A rule for equivalence classes is often stated through a representative, which is any chosen member of the class. The rule is well defined if every choice gives the same result. Call two integers equivalent when their difference is a multiple of 5. Adding classes through representatives is well defined. Replacing $a$ by $a+5s$ and $b$ by $b+5t$ changes the sum by $5(s+t)$, a multiple of 5. In contrast, the rule “take the last decimal digit” fails, since 2 and 7 are equivalent and give different digits.",
+          "cards": [
+            [
+              "What is a representative of an equivalence class?",
+              "Any chosen member of the class."
+            ],
+            [
+              "When is a rule on equivalence classes well defined?",
+              "When every choice of representatives gives the same result."
+            ],
+            [
+              "How can you show that a rule on classes is not well defined?",
+              "Give two equivalent representatives with different results."
+            ]
+          ],
+          "task": "Two integers are equivalent when their difference is a multiple of 7. The rule $x\\mapsto x^2$ is well defined on the classes. How many different classes occur as results?",
+          "answers": [
+            "4"
+          ],
+          "solution": "The classes are represented by 0 to 6. Their squares leave the remainders 0, 1, 4, 2, 2, 4 and 1 after division by 7. The different values are 0, 1, 2 and 4.",
+          "tutorial": {
+            "primer": "An equivalence class collects elements that count as the same for some purpose. Computing with a class means computing with one of its members. The answer must describe the class and not the accidental choice.",
+            "insight": "Suppose friends agree to meet “on a Monday”. Every Monday has the same next weekday, so the rule “the day after” works for the whole class of Mondays. The rule “the date” does not, because different Mondays have different dates.",
+            "prompt": "Call two integers equivalent when their difference is a multiple of 6. Is $x\\mapsto x^2$ a well-defined rule into classes of the same kind? Is the rule “tell whether $x$ is divisible by 4” well defined?",
+            "steps": [
+              [
+                "Replace $x$ by $x+6s$. The square becomes $x^2+12xs+36s^2$.",
+                "This is an arbitrary other representative of the class of $x$."
+              ],
+              [
+                "The change $12xs+36s^2$ is a multiple of 6, so squaring is well defined.",
+                "The result stays in the same class for every integer $s$."
+              ],
+              [
+                "For the second rule compare 4 and 10.",
+                "They are equivalent, but 4 is divisible by 4 and 10 is not."
+              ],
+              [
+                "The second rule is not well defined.",
+                "One pair of representatives with different results is enough."
+              ]
+            ],
+            "check": "Divisibility by 3 would work for these classes. Adding a multiple of 6 never changes it, because 3 divides 6."
+          },
+          "review": {
+            "task": "Integers are equivalent when their difference is a multiple of 12. For which positive integers $d$ is the rule “give the remainder of $x$ after division by $d$” well defined on the classes? Enter how many such $d$ there are.",
+            "answers": [
+              "6"
+            ],
+            "solution": "The remainder must survive adding 12, so $d$ has to divide 12. The positive divisors are 1, 2, 3, 4, 6 and 12."
+          }
+        },
+        {
           "id": "orders",
           "title": "Partial orders and minimal elements",
           "lesson": "A partial order is reflexive, antisymmetric and transitive. Antisymmetry means that $a\\le b$ and $b\\le a$ force equality. Distinct elements may be incomparable. In a family of sets ordered by inclusion, an element is minimal when no strictly smaller member exists. A least member must lie below every member. For $\\{\\{1\\},\\{2\\},\\{1,2\\}\\}$ both singletons are minimal. No member is least because the empty set is absent.",
@@ -147200,6 +147381,10 @@
             [
               "How does a least element compare to every other member of a partially ordered set?",
               "It lies below every member."
+            ],
+            [
+              "What makes an element minimal in a partial order?",
+              "No different element lies below it."
             ]
           ],
           "task": "Under divisibility on $\\{4,6,9,12,18,36\\}$ let $a\\le b$ mean $a$ divides $b$. Enter the number of minimal elements.",
@@ -147236,6 +147421,61 @@
           }
         },
         {
+          "id": "invariant",
+          "title": "Proving that something cannot be reached",
+          "lesson": "An invariant is a quantity that no allowed move changes. If the start and the goal have different values, no sequence of moves can lead from one to the other. Find a candidate by asking what a single move adds and removes. Then prove for every type of move that the quantity stays the same. An equal value proves nothing about reachability. It only means that this invariant raises no objection. To show that a goal can be reached, give an actual sequence of moves.",
+          "cards": [
+            [
+              "What is an invariant of a set of moves?",
+              "A quantity that no allowed move changes."
+            ],
+            [
+              "What follows if start and goal have different values of an invariant?",
+              "The goal cannot be reached from the start."
+            ],
+            [
+              "Do equal invariant values prove that a goal can be reached?",
+              "No."
+            ]
+          ],
+          "task": "The numbers 1 to 9 are written on a board. A move erases two numbers and writes their sum minus 1. After eight moves one number remains. Which one?",
+          "answers": [
+            "37"
+          ],
+          "solution": "Each move lowers the total by 1 and the count of numbers by 1. The total minus the count therefore never changes. It starts at $45-9=36$. With one number left, that number is $36+1=37$.",
+          "tutorial": {
+            "primer": "A process starts in some state and changes by moves from a fixed list. A state is reachable if some finite sequence of moves leads to it. Trying many sequences without success does not prove that none exists.",
+            "insight": "You move between floors in a lift that always travels exactly two floors at a time. Starting on floor 1, you can ride as long as you like and will never see floor 4. The lift keeps you on odd floors. The oddness of the floor number is what stays the same.",
+            "prompt": "A chessboard has 8 rows of 8 squares, coloured black and white in alternation. Two opposite corner squares are removed. Can dominoes cover the rest, if each domino covers two neighbouring squares?",
+            "steps": [
+              [
+                "Count colours. Opposite corners have the same colour, say white. This leaves 32 black and 30 white squares.",
+                "A complete board has 32 squares of each colour."
+              ],
+              [
+                "Follow the number of uncovered black squares minus the number of uncovered white squares.",
+                "Each domino covers one black and one white square, so this difference never changes."
+              ],
+              [
+                "It starts at 2. For a full covering it would have to be 0.",
+                "With nothing uncovered both counts are zero."
+              ],
+              [
+                "No covering exists.",
+                "Start and goal have different values of an invariant."
+              ]
+            ],
+            "check": "The number of squares left is 62, which is even. Counting squares alone would raise no objection. The colouring supplies the stronger invariant."
+          },
+          "review": {
+            "task": "Seven cups stand upside down. A move turns over exactly two different cups. What is the smallest number of cups that can still be upside down after some sequence of moves?",
+            "answers": [
+              "1"
+            ],
+            "solution": "A move changes the number of cups standing upside down by $+2$, 0 or $-2$. Whether this number is odd never changes. It starts at 7, so it can never reach 0. Three moves on six different cups leave exactly 1."
+          }
+        },
+        {
           "id": "countable",
           "title": "Enumerating infinite products",
           "lesson": "An infinite set is countable if its members can be listed once each by the positive integers. A list of pairs of nonnegative integers can follow diagonals of increasing sum. Within a diagonal, increase the first coordinate. This gives $(0,0),(0,1),(1,0),(0,2),\\ldots$. Every pair lies on a finite diagonal after finitely many earlier ones. Listing an entire infinite row before the next row would never reach the second row.",
@@ -147247,6 +147487,10 @@
             [
               "How many nonnegative integer pairs have coordinate sum $s$ for a nonnegative integer $s$?",
               "$s+1$."
+            ],
+            [
+              "Why does listing one infinite row after another fail to enumerate all pairs?",
+              "The list never reaches the second row."
             ]
           ],
           "task": "List nonnegative integer pairs by increasing coordinate sum, then increasing first coordinate. Count places from one. Enter the position of $(2,3)$.",
@@ -147283,7 +147527,105 @@
           }
         }
       ],
-      "caseTitle": "An unavoidable missing subset"
+      "caseTitle": "An unavoidable missing subset",
+      "challenges": [
+        {
+          "title": "A server for every request",
+          "targets": [
+            "scope",
+            "contrapositive"
+          ],
+          "task": "A claim says: for every request $r$ there is a server $s$ that can answer $r$. Write its negation. Then decide which of these observations disproves the claim: every server fails on some request, or some request is answered by no server. Give the contrapositive of “if a server has the file, it can answer the request”.",
+          "checks": [
+            "The negation says that there is a request $r$ that no server $s$ can answer.",
+            "Only the second observation disproves the claim. If every server fails on some request, different servers can still cover each other's gaps.",
+            "The contrapositive says that a server unable to answer the request does not have the file."
+          ]
+        },
+        {
+          "title": "Remainders and squares",
+          "targets": [
+            "contradiction",
+            "well-defined"
+          ],
+          "task": "Integers are equivalent when their difference is a multiple of 4. Show that squaring is well defined on the classes. Use this to prove by contradiction that no integers $x$ and $y$ satisfy $x^2+y^2=1003$.",
+          "checks": [
+            "For $x+4s$ the square is $x^2+8xs+16s^2$. The change is a multiple of 4, so the class of the square does not depend on the representative.",
+            "The representatives 0, 1, 2 and 3 have squares in the classes of 0, 1, 0 and 1. A sum of two squares therefore leaves remainder 0, 1 or 2 after division by 4.",
+            "Suppose $x^2+y^2=1003$. Since $1003=4\\cdot250+3$, the sum would leave remainder 3. This contradicts the list of possible remainders."
+          ]
+        },
+        {
+          "title": "Encoding files by a short key",
+          "targets": [
+            "mapping",
+            "preimage"
+          ],
+          "task": "A program gives each of 40 files one of 32 keys. Can the rule be injective? Could it be surjective? For a set $K$ of keys, describe $f^{-1}(K)$ and explain what it means if this set is empty although $K$ is not.",
+          "checks": [
+            "It cannot be injective. At most 32 files can have different keys, so two of the 40 files share one.",
+            "It can be surjective, for example if every key is used at least once. The numbers alone do not guarantee it.",
+            "The set $f^{-1}(K)$ contains the files whose key lies in $K$. If it is empty, no file uses any key in $K$. The rule is then not surjective."
+          ]
+        },
+        {
+          "title": "Moves on a number pair",
+          "targets": [
+            "invariant",
+            "orders"
+          ],
+          "task": "A state is a pair $(a,b)$ of nonnegative integers. A move replaces it with $(a-1,b+2)$ if $a\\ge1$, or with $(a+1,b-2)$ if $b\\ge2$. Find an invariant. Can $(3,4)$ lead to $(0,9)$ or to $(5,0)$? Write $s\\le t$ if $t$ can be reached from $s$. Is this a partial order?",
+          "checks": [
+            "The quantity $2a+b$ never changes. The first move adds $-2+2$ and the second adds $2-2$.",
+            "It is 10 at $(3,4)$ and 9 at $(0,9)$, so that state is unreachable. For $(5,0)$ it is 10. Two moves of the second kind lead there.",
+            "The relation is reflexive and transitive but not antisymmetric. The states $(3,4)$ and $(4,2)$ can be reached from each other and differ."
+          ]
+        },
+        {
+          "title": "Listing all finite words",
+          "targets": [
+            "countable",
+            "classes"
+          ],
+          "task": "Words are finite strings of the letters a and b, including the empty word. Give a list that reaches every word. At which position does “ba” appear? Call two words equivalent when they have equal length. How many elements does the class of “aab” have, and how many classes are there?",
+          "checks": [
+            "List words by increasing length and alphabetically within each length. Each length has finitely many words, so every word is reached after finitely many steps.",
+            "Before “ba” come the empty word, a, b, aa and ab. It appears at position 6.",
+            "Length 3 gives $2^3=8$ words. There is one class for each nonnegative length, so the classes themselves form a countable infinite set."
+          ]
+        },
+        {
+          "title": "A puzzle with sliding counters",
+          "targets": [
+            "scope",
+            "contradiction",
+            "mapping",
+            "well-defined",
+            "invariant",
+            "countable"
+          ],
+          "task": "Counters stand on the squares of an endless row numbered by the integers. A move chooses one counter and shifts it by exactly 3 squares left or right. Several counters may share a square. There are two counters.",
+          "parts": [
+            {
+              "prompt": "Model a state, and state precisely what “the goal can be reached” means using quantifiers.",
+              "solution": "A state is an ordered pair $(x,y)$ of integers. The goal $(p,q)$ can be reached if there is a finite sequence of allowed moves that turns $(x,y)$ into $(p,q)$. One sequence is enough. To refute the claim you must exclude every sequence."
+            },
+            {
+              "prompt": "Prove exactly which goals can be reached.",
+              "solution": "Each move changes one coordinate by $\\pm3$, so the remainders of $x$ and $y$ after division by 3 are invariants. If a remainder differs, the goal is unreachable. If both agree, then $p-x=3s$ and $q-y=3t$. Shifting the first counter $|s|$ times and the second $|t|$ times in the right directions reaches the goal."
+            },
+            {
+              "prompt": "A friend uses only the sum $x+y$ and claims that equal remainders of the sum after division by 3 are sufficient. Refute this.",
+              "solution": "Take $(0,0)$ and the goal $(1,2)$. Both sums leave remainder 0. Suppose the goal were reachable. The first counter would move from 0 to 1 in steps of 3, which contradicts the invariant of the first coordinate. The sum is an invariant, but it cannot prove reachability."
+            },
+            {
+              "prompt": "Generalize to $k$ counters and steps of length $d\\ge1$. Count the classes of mutually reachable states and decide whether each class is countable.",
+              "solution": "States are equivalent when each coordinate has the same remainder after division by $d$. Sending a class to its list of remainders is well defined and bijective onto lists of $k$ numbers from 0 to $d-1$. There are $d^k$ classes. For $k\\ge1$ each class is an infinite set of $k$-tuples of integers and can be listed by increasing sum of absolute values. Only finitely many tuples share a sum, so it is countable."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "math-calculus-ii",
@@ -151891,6 +152233,10 @@
             [
               "What integral must a probability density have over its entire support?",
               "One."
+            ],
+            [
+              "Why can a probability density exceed one?",
+              "Probability is the area under it, not its height."
             ]
           ],
           "task": "A density equals $ct^2$ on $0\\le t\\le2$ and zero elsewhere. Enter the normalizing constant $c$ as a decimal.",
@@ -151943,6 +152289,10 @@
             [
               "Which input interval describes $X^2\\le y$ for a real variable $X$ and $y\\ge0$?",
               "$[-\\sqrt y,\\sqrt y]$."
+            ],
+            [
+              "What does a transformation of a random variable do?",
+              "It applies a rule to each observed value."
             ]
           ],
           "task": "A point $X$ is uniform on $[-2,4]$. Enter $P(X^2\\le1)$ as a reduced fraction.",
@@ -151982,6 +152332,61 @@
           }
         },
         {
+          "id": "normal",
+          "title": "Standardizing a normal variable",
+          "lesson": "A normal variable $X$ with mean $\\mu$ and standard deviation $\\sigma>0$ becomes a standard normal variable through $Z=(X-\\mu)/\\sigma$. It has mean zero and variance one. The number $Z$ counts how many standard deviations a value lies above its mean. Write $\\Phi(z)$ for the probability $P(Z\\le z)$. Then $P(X\\le x)=\\Phi((x-\\mu)/\\sigma)$, so one table serves every normal variable. Symmetry gives $\\Phi(-z)=1-\\Phi(z)$. A sum of independent normal variables is normal again. Its mean is the sum of the means and its variance is the sum of the variances. Standard deviations do not add.",
+          "cards": [
+            [
+              "Which expression turns a normal variable $X$ into a standard normal variable?",
+              "$(X-\\mu)/\\sigma$."
+            ],
+            [
+              "How is $\\Phi(-z)$ found from $\\Phi(z)$?",
+              "$\\Phi(-z)=1-\\Phi(z)$."
+            ],
+            [
+              "Which spread measure adds for independent normal variables?",
+              "The variance."
+            ]
+          ],
+          "task": "Battery life is normal with mean 50 hours and standard deviation 4 hours. Use $\\Phi(1.5)=0.933$. Enter the probability that a battery lasts less than 44 hours as a decimal.",
+          "answers": [
+            "0.067"
+          ],
+          "solution": "The standardized value is $(44-50)/4=-1.5$. Symmetry gives $\\Phi(-1.5)=1-0.933=0.067$.",
+          "tutorial": {
+            "primer": "The standard deviation $\\sigma$ measures typical distance from the mean. It is the square root of the variance. A normal density is a symmetric bell curve around its mean. The letter $\\Phi$ is a capital Greek phi.",
+            "insight": "Two students compare marks from tests with different scales. One is 12 points above the average and the other 6. The raw numbers say little. If a typical distance is 12 points on the first test and 3 on the second, the second result stands out twice as much.",
+            "prompt": "A filling machine pours a normal amount with mean 502 grams and standard deviation 2 grams. Use $\\Phi(1)=0.841$ and $\\Phi(2)=0.977$. How often does a pack contain between 500 and 506 grams?",
+            "steps": [
+              [
+                "Standardize both limits. $(500-502)/2=-1$ and $(506-502)/2=2$.",
+                "Each limit is measured in standard deviations from the mean."
+              ],
+              [
+                "$P(-1\\le Z\\le2)=\\Phi(2)-\\Phi(-1)$.",
+                "Probability up to the upper limit includes the part below the lower limit."
+              ],
+              [
+                "$\\Phi(-1)=1-0.841=0.159$.",
+                "The two tails beyond $-1$ and $1$ have equal probability."
+              ],
+              [
+                "$0.977-0.159=0.818$.",
+                "About 82 of 100 packs fall in the range."
+              ]
+            ],
+            "check": "The two excluded tails have probabilities 0.159 and 0.023. Together with 0.818 they add up to 1."
+          },
+          "review": {
+            "task": "Two independent delivery times are normal. The first has mean 20 minutes and standard deviation 3 minutes. The second has mean 25 minutes and standard deviation 4 minutes. Use $\\Phi(1)=0.84$. With what probability does the first delivery take longer than the second? Enter a decimal.",
+            "answers": [
+              "0.16"
+            ],
+            "solution": "The difference first minus second is normal with mean $-5$ and variance $9+16=25$. Its standard deviation is 5. It is positive when $Z>1$, which has probability $1-0.84=0.16$."
+          }
+        },
+        {
           "id": "dependence",
           "title": "Joint laws and covariance",
           "lesson": "A joint mass function assigns probabilities to pairs. Sum across the second coordinate to get the first marginal. For finite second moments, covariance $E[XY]-E[X]E[Y]$ measures shared linear variation. Independence forces zero covariance, but the reverse fails. Let $X$ be uniform on $\\{-1,0,1\\}$ and $Y=X^2$. Symmetry gives $E[X]=E[X^3]=0$, hence covariance zero. Yet learning $Y=0$ determines $X$, revealing dependence.",
@@ -151993,6 +152398,10 @@
             [
               "What formula expresses covariance through product and marginal expectations?",
               "$E[XY]-E[X]E[Y]$."
+            ],
+            [
+              "Does zero covariance prove that two variables are independent?",
+              "No."
             ]
           ],
           "task": "The pairs $(X,Y)=(0,0),(1,0),(1,2)$ have probabilities $0.5,0.25,0.25$. Enter the covariance as a decimal.",
@@ -152034,6 +152443,57 @@
           }
         },
         {
+          "id": "sums",
+          "title": "Adding independent quantities",
+          "lesson": "To find the distribution of a sum $S=X+Y$, collect all pairs that give the same total. For independent discrete variables, $P(S=s)=\\sum_x P(X=x)P(Y=s-x)$. This operation is called convolution. For independent variables with densities $f$ and $g$, an integral takes the place of the sum and the density of $S$ is $\\int f(x)g(s-x)\\,dx$. Without independence the product must be replaced by the joint probability. Two equal uniform distributions do not add up to a uniform one. Middle totals arise from more pairs than extreme totals.",
+          "cards": [
+            [
+              "Which pairs contribute to the probability of the total $s$ for $X+Y$?",
+              "All pairs whose two values add up to $s$."
+            ],
+            [
+              "What is a convolution of two discrete distributions?",
+              "The distribution of the sum of two independent variables with these distributions."
+            ],
+            [
+              "Why is the sum of two dice more often 7 than 2?",
+              "More pairs of faces add up to 7."
+            ]
+          ],
+          "task": "Two independent numbers are uniform on $[0,1]$. Enter the probability that their sum is at most $0.5$ as a decimal.",
+          "answers": [
+            "0.125"
+          ],
+          "solution": "All pairs fill a square of area 1 evenly. Sums up to $0.5$ form a right triangle with two sides of length $0.5$. Its area is $0.5\\cdot0.5/2=0.125$.",
+          "tutorial": {
+            "primer": "Independent means that the probability of a pair is the product of the separate probabilities. A pair of independent uniform numbers spreads evenly over a square, so probability there equals area.",
+            "insight": "Picture a table with the values of X along the top and those of Y down the side. Each cell holds the probability of one pair. Totals are constant along a slanted line of cells. Add the cells on one line to get the probability of its total.",
+            "prompt": "A shop sells 0, 1 or 2 bikes in the morning with probabilities 0.2, 0.5 and 0.3. In the afternoon it independently sells 0, 1 or 2 with probabilities 0.4, 0.4 and 0.2. How likely are exactly two sales in a day?",
+            "steps": [
+              [
+                "The pairs with total two are $(0,2)$, $(1,1)$ and $(2,0)$.",
+                "The morning count fixes the needed afternoon count."
+              ],
+              [
+                "Their probabilities are $0.2\\cdot0.2=0.04$, $0.5\\cdot0.4=0.2$ and $0.3\\cdot0.4=0.12$.",
+                "Independence allows multiplication."
+              ],
+              [
+                "The total is $0.04+0.2+0.12=0.36$.",
+                "The three pairs cannot occur on the same day."
+              ]
+            ],
+            "check": "The probabilities for totals 0 to 4 are 0.08, 0.28, 0.36, 0.22 and 0.06. They add up to 1."
+          },
+          "review": {
+            "task": "Two dice are replaced by two equal cubes with faces 0, 0, 0, 1, 1 and 3. They are rolled independently. What is the probability that the total is 3 or 4? Enter a reduced fraction.",
+            "answers": [
+              "5/18"
+            ],
+            "solution": "One cube shows 0, 1 and 3 with probabilities $1/2$, $1/3$ and $1/6$. The total 3 needs 0 and 3 in either order, with probability $2\\cdot1/12=1/6$. The total 4 needs 1 and 3 in either order, with probability $2\\cdot1/18=1/9$. Together this is $5/18$."
+          }
+        },
+        {
           "id": "mixture",
           "title": "Conditioning to split variability",
           "lesson": "Grouping by a discrete variable $G$ gives $E[X]=E[E[X\\mid G]]$. With finite second moments, total variance is $E[\\operatorname{Var}(X\\mid G)]+\\operatorname{Var}(E[X\\mid G])$. Subtract the group mean first and then add its deviation from the overall mean to obtain the centered variable. The cross product averages to zero because each group’s residuals have mean zero. Two equally likely machines have means $4,8$ and variances $1,3$. Within-machine variance averages $2$, and the means contribute another $4$.",
@@ -152045,6 +152505,10 @@
             [
               "What are the two components of the law of total variance?",
               "The mean conditional variance and the variance of conditional means."
+            ],
+            [
+              "How is a value drawn from a mixture?",
+              "First select a group, then draw a value from that group."
             ]
           ],
           "task": "Three equally common batches have mean weights $9,12,15$ grams. All have within-batch variance $4$ square grams. Enter the overall variance in square grams.",
@@ -152085,6 +152549,61 @@
           }
         },
         {
+          "id": "updating",
+          "title": "Learning an unknown success chance",
+          "lesson": "Let an unknown success chance $p$ have a prior density on $[0,1]$. A beta density with parameters $a,b>0$ is proportional to $p^{a-1}(1-p)^{b-1}$ and has mean $a/(a+b)$. Suppose independent trials with this chance give $s$ successes and $f$ failures. The likelihood is proportional to $p^s(1-p)^f$. Multiplying it by the prior gives the posterior density, again a beta density, with parameters $a+s$ and $b+f$. The uniform prior has $a=b=1$. A prior that excludes some values of $p$ can never recover them, whatever the data show.",
+          "cards": [
+            [
+              "What are the beta parameters after $s$ successes and $f$ failures from prior parameters $a,b$?",
+              "$a+s$ and $b+f$."
+            ],
+            [
+              "What is the mean of a beta density with parameters $a$ and $b$?",
+              "$a/(a+b)$."
+            ],
+            [
+              "What does a posterior density describe?",
+              "The uncertainty about a parameter after using the observed data."
+            ]
+          ],
+          "task": "A success chance has a beta prior with parameters 2 and 3. Seven independent trials give 6 successes and 1 failure. Enter the posterior mean as a reduced fraction.",
+          "answers": [
+            "2/3"
+          ],
+          "solution": "The posterior parameters are $2+6=8$ and $3+1=4$. The mean is $8/12=2/3$.",
+          "tutorial": {
+            "primer": "A parameter is an unknown number in a model. The prior density describes what is assumed about it before the data. The likelihood tells how probable the data are for each possible value. Proportional means equal up to a constant factor. That factor is fixed by total probability one.",
+            "insight": "Think of the prior as trials you have already counted in your head. Parameters 2 and 3 act somewhat like a few earlier successes and failures. Real trials are added to these counts. With little data the early counts matter. With thousands of trials they hardly change the average.",
+            "prompt": "A new vaccine reaction test starts with a uniform prior for its success chance. The first 8 independent trials all succeed. What is the posterior mean, and why is it not 1?",
+            "steps": [
+              [
+                "The uniform prior is a beta density with parameters 1 and 1.",
+                "Both exponents are zero, so $p^0(1-p)^0$ is constant."
+              ],
+              [
+                "The posterior parameters are $1+8=9$ and $1+0=1$.",
+                "Successes raise the first parameter and failures the second."
+              ],
+              [
+                "The posterior mean is $9/10=0.9$.",
+                "Divide the first parameter by the sum of both."
+              ],
+              [
+                "Values of $p$ slightly below 1 also produce eight successes quite often.",
+                "The posterior keeps them in play and pulls the mean below the observed share of 1."
+              ]
+            ],
+            "check": "The posterior density is $9p^8$. Its integral from 0 to 1 is 1. The integral of $p\\cdot9p^8$ is $9/10$, which confirms the mean."
+          },
+          "review": {
+            "task": "A success chance has a beta prior with parameters 4 and 1. After five independent trials the posterior mean is 0.7. How many of the five trials succeeded?",
+            "answers": [
+              "3"
+            ],
+            "solution": "The parameters add up to $4+1+5=10$ after the trials. A mean of $0.7$ needs a first parameter of 7. So $4+s=7$ and $s=3$."
+          }
+        },
+        {
           "id": "arrivals",
           "title": "Counts and gaps in a Poisson process",
           "lesson": "A homogeneous Poisson process has independent counts on disjoint intervals and a constant event rate $\\lambda>0$. Over duration $t$, its count has probabilities $P(N(t)=k)=e^{-\\lambda t}(\\lambda t)^k/k!$ for nonnegative integers $k$. The mean is $\\lambda t$. Waiting longer than $t$ for the first event means observing zero events, giving exponential tail $e^{-\\lambda t}$. At three arrivals per hour, half an hour without arrivals has probability $e^{-1.5}$.",
@@ -152096,6 +152615,10 @@
             [
               "Which Poisson count event equals waiting more than $t$ for the first arrival?",
               "Zero arrivals by time $t$."
+            ],
+            [
+              "What is the chance of no arrival during time $t$ at Poisson rate $\\lambda$?",
+              "$e^{-\\lambda t}$."
             ]
           ],
           "task": "Arrivals follow a homogeneous Poisson process at eight per hour. For a $15$-minute interval enter the ratio $P(N=2)/P(N=0)$ as a number.",
@@ -152137,6 +152660,61 @@
           }
         },
         {
+          "id": "extremes",
+          "title": "The first and the last of several times",
+          "lesson": "Let $X_1,\\ldots,X_n$ be independent. Their maximum is at most $x$ exactly when every variable is at most $x$, so $P(\\max\\le x)$ is the product of the $P(X_i\\le x)$. Their minimum exceeds $x$ exactly when every variable does, so $P(\\min>x)$ is the product of the $P(X_i>x)$. For independent exponential waiting times with rates $\\lambda_1,\\ldots,\\lambda_n$ the product is $e^{-(\\lambda_1+\\cdots+\\lambda_n)x}$. The first event therefore comes after an exponential time whose rate is the sum of the rates. The maximum of exponential times is not exponential.",
+          "cards": [
+            [
+              "Which product gives $P(\\max(X_1,\\ldots,X_n)\\le x)$ for independent variables?",
+              "The product of the probabilities $P(X_i\\le x)$."
+            ],
+            [
+              "Which product gives $P(\\min(X_1,\\ldots,X_n)>x)$ for independent variables?",
+              "The product of the probabilities $P(X_i>x)$."
+            ],
+            [
+              "What is the rate of the smallest of several independent exponential times?",
+              "The sum of their rates."
+            ]
+          ],
+          "task": "Three independent parts have exponential lifetimes with means 6, 3 and 2 years. A device stops at the first failure. Enter its mean lifetime in years.",
+          "answers": [
+            "1"
+          ],
+          "solution": "The rates are $1/6$, $1/3$ and $1/2$ per year. They add up to 1 per year, so the mean of the minimum is 1 year.",
+          "tutorial": {
+            "primer": "The maximum of several numbers is the largest and the minimum is the smallest. An exponential waiting time with rate $\\lambda$ exceeds $t$ with probability $e^{-\\lambda t}$ and has mean $1/\\lambda$.",
+            "insight": "A chain breaks when its weakest link breaks, so it survives only if all links do. A group arrives completely when its slowest member arrives, so everyone must be there in time. Both events turn into a statement about all members, and independence allows you to multiply.",
+            "prompt": "Two independent backups finish after uniform times between 0 and 10 minutes. Find the probability that both are done within 8 minutes, and that at least one is done within 2 minutes.",
+            "steps": [
+              [
+                "Both are done when the maximum is at most 8.",
+                "The later finish decides."
+              ],
+              [
+                "The probability is $0.8\\cdot0.8=0.64$.",
+                "Each backup finishes within 8 minutes with probability $0.8$."
+              ],
+              [
+                "At least one is done within 2 minutes unless the minimum exceeds 2.",
+                "Work with the opposite event, which concerns all backups."
+              ],
+              [
+                "The probability is $1-0.8\\cdot0.8=0.36$.",
+                "Each backup exceeds 2 minutes with probability $0.8$."
+              ]
+            ],
+            "check": "Adding $0.2+0.2=0.4$ for the second question would count the case in which both finish early twice. Subtracting $0.04$ gives $0.36$ again."
+          },
+          "review": {
+            "task": "Two independent readings are uniform between 0 and 1. What is the probability that the smaller one is at least 0.2 and the larger one is at most 0.7? Enter a decimal.",
+            "answers": [
+              "0.25"
+            ],
+            "solution": "Both readings must lie between $0.2$ and $0.7$. Each does so with probability $0.5$. The product is $0.25$."
+          }
+        },
+        {
           "id": "limits",
           "title": "Concentration and the normal limit",
           "lesson": "For independent identically distributed measurements of mean $\\mu$ and positive finite variance $\\sigma^2$, the mean of $n$ observations has variance $\\sigma^2/n$. Chebyshev’s inequality bounds the probability of missing $\\mu$ by at least $d>0$ by $\\sigma^2/(nd^2)$, proving convergence in probability. The central limit theorem says $\\sqrt n(\\bar X-\\mu)/\\sigma$ approaches a standard normal distribution. With $\\sigma=6$ and $n=100$, a deviation of $1.2$ is two standard errors. Normal accuracy at a particular sample size depends on the underlying law.",
@@ -152148,6 +152726,10 @@
             [
               "What is the limiting distribution of the standardized independent identically distributed sample mean with positive finite population variance?",
               "The standard normal distribution."
+            ],
+            [
+              "What is a standard error of a sample mean?",
+              "The standard deviation of the sample mean."
             ]
           ],
           "task": "Independent identically distributed readings have standard deviation $4$ units. Enter the smallest sample size making the Chebyshev bound at most $0.04$ for a mean error of at least $2$ units.",
@@ -152188,7 +152770,105 @@
           }
         }
       ],
-      "caseTitle": "Probability Models"
+      "caseTitle": "Probability Models",
+      "challenges": [
+        {
+          "title": "Checking a proposed density",
+          "targets": [
+            "density",
+            "transform"
+          ],
+          "task": "A model for a proportion uses $f(x)=6x(1-x)$ on $[0,1]$ and zero elsewhere. Check that it is a density. A report uses $Y=1-X$ instead. Find the density of $Y$ and the probability that both descriptions put more than half of the mass above $1/2$.",
+          "checks": [
+            "The function is nonnegative on $[0,1]$. The integral of $6x-6x^2$ is $3-2=1$.",
+            "For $0\\le y\\le1$, $P(Y\\le y)=P(X\\ge1-y)$. Differentiating gives $f(1-y)=6y(1-y)$, the same density.",
+            "By this symmetry $P(X>1/2)=1/2$ for both. Neither places more than half of its mass there, so the event never happens and its probability is 0."
+          ]
+        },
+        {
+          "title": "Total weight of two parcels",
+          "targets": [
+            "normal",
+            "sums",
+            "dependence"
+          ],
+          "task": "Two parcel weights have mean 10 kilograms and standard deviation 3 kilograms each. A lift holds 26 kilograms. Assume independent normal weights and find the chance of overload with $\\Phi(1.41)=0.921$. How does the answer change if both parcels always have equal weight? Use $\\Phi(1)=0.841$.",
+          "checks": [
+            "With independence the total has mean 20 and variance $9+9=18$, so its standard deviation is about $4.243$.",
+            "The limit lies $6/4.243\\approx1.41$ standard deviations above the mean. Overload has probability about $0.079$.",
+            "With equal weights the total is $2X$, with standard deviation 6. The limit is one standard deviation above the mean, and overload has probability $0.159$. Dependence doubles the risk although each parcel follows the same law."
+          ]
+        },
+        {
+          "title": "Two sources of early arrivals",
+          "targets": [
+            "arrivals",
+            "extremes"
+          ],
+          "task": "Buses of two lines arrive in independent Poisson processes at 4 and 6 per hour. You take the first bus of either line. Find the probability of waiting more than 6 minutes and the mean wait. Then find the probability that both lines have shown up within 6 minutes. Use $e^{-1}=0.368$, $e^{-0.4}=0.670$ and $e^{-0.6}=0.549$.",
+          "checks": [
+            "The first arrival of either line has rate 10 per hour. Six minutes are $0.1$ hours, so the probability is $e^{-1}=0.368$.",
+            "The mean wait is $1/10$ hour, or 6 minutes.",
+            "Both lines appear with probability $(1-0.670)(1-0.549)\\approx0.149$. This concerns the maximum of two times and not the minimum."
+          ]
+        },
+        {
+          "title": "How sure is a new supplier",
+          "targets": [
+            "updating",
+            "mixture"
+          ],
+          "task": "The share $p$ of good parts from a supplier has a uniform prior. Of 18 independent parts, 17 are good. Find the posterior mean of $p$ and the probability that the next part is good. Explain why these agree. What would a prior that allows only $p\\le0.8$ do?",
+          "checks": [
+            "The posterior is a beta density with parameters 18 and 2. Its mean is $0.9$.",
+            "Given $p$, the next part is good with chance $p$. Averaging this chance over the posterior gives the posterior mean, $0.9$.",
+            "That prior keeps all posterior mass at or below $0.8$. No number of good parts can change this, so the restriction needs a justification of its own."
+          ]
+        },
+        {
+          "title": "Planning a survey",
+          "targets": [
+            "limits",
+            "normal"
+          ],
+          "task": "Independent readings have standard deviation 10. You want the sample mean to be within 1 of the true mean with probability at least $0.95$. Compare the sample sizes from Chebyshev's inequality and from the normal approximation with $\\Phi(1.96)=0.975$. When would you trust the smaller one?",
+          "checks": [
+            "Chebyshev needs $100/n\\le0.05$, so $n=2000$.",
+            "The approximation needs $1\\ge1.96\\cdot10/\\sqrt n$. This gives $n\\ge384.16$, so $n=385$.",
+            "The smaller number relies on the average being close to normal. This is plausible for hundreds of readings without extreme outliers. Chebyshev only needs a finite variance."
+          ]
+        },
+        {
+          "title": "Waiting for a repair",
+          "targets": [
+            "density",
+            "sums",
+            "updating",
+            "extremes",
+            "limits"
+          ],
+          "task": "A repair consists of a diagnosis followed by a part replacement. The two times are independent and exponential, each with rate 1 per hour.",
+          "parts": [
+            {
+              "prompt": "Set up the distribution of the total time.",
+              "solution": "Each time has density $e^{-x}$ for $x\\ge0$ and zero elsewhere. The density of the sum at $s\\ge0$ is $\\int_0^s e^{-x}e^{-(s-x)}\\,dx=se^{-s}$. The limits come from requiring both times to be nonnegative."
+            },
+            {
+              "prompt": "Find the probability that the total exceeds 2 hours, and check it by counting events. Use $e^{-2}=0.1353$.",
+              "solution": "The integral of $se^{-s}$ from 2 upward is $(2+1)e^{-2}=3e^{-2}\\approx0.406$. In a Poisson process with rate 1 the total is the time of the second event. It exceeds 2 when zero or one event occurs in 2 hours. That has probability $e^{-2}+2e^{-2}$, the same value."
+            },
+            {
+              "prompt": "A manager replaces the total by a single exponential time with mean 2 hours. Show where this fails.",
+              "solution": "The replacement gives $P(S>2)=e^{-1}\\approx0.368$ instead of $0.406$. Near zero it is worse. It gives a density of $1/2$ at zero, while the true density $se^{-s}$ is zero there because two steps cannot both finish at once."
+            },
+            {
+              "prompt": "Generalize to an unknown success chance $p$ that a repair holds, and to the average time of many repairs.",
+              "solution": "With a uniform prior and $s$ lasting repairs out of $n$ independent ones, the posterior mean of $p$ is $(s+1)/(n+2)$. One total time has mean 2 and variance 2. The average of $m$ independent totals has variance $2/m$ and is close to normal for large $m$. If two teams work on separate jobs, the first finish is a minimum. Its tail is the product $[(1+t)e^{-t}]^2$."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "math-combinatorics",
@@ -152234,6 +152914,10 @@
             [
               "How can you show a proposed occupancy guarantee cannot be strengthened?",
               "Construct a distribution meeting the bound with no larger category."
+            ],
+            [
+              "What is a sharp bound?",
+              "A guarantee that cannot be improved."
             ]
           ],
           "task": "A venue assigns each arrival to one of seven entrances. Enter the smallest total number of arrivals guaranteeing at least nine at some entrance.",
@@ -152281,6 +152965,10 @@
             [
               "How can positive integer allocation constraints be reduced to nonnegative ones?",
               "Reserve one object per box before distributing the rest."
+            ],
+            [
+              "How many ways are there to distribute $n$ identical counters among $k$ labelled boxes?",
+              "$\\binom{n+k-1}{k-1}$."
             ]
           ],
           "task": "Nine identical tickets must be divided among four labeled teams, each getting at least one. Enter the number of possible allocations.",
@@ -152317,6 +153005,61 @@
           }
         },
         {
+          "id": "exclusion",
+          "title": "Correcting for double counting",
+          "lesson": "Adding the sizes of overlapping sets counts shared elements more than once. For two finite sets, $|A\\cup B|=|A|+|B|-|A\\cap B|$. For three sets, add the single sizes, subtract the three pairwise overlaps and add back the common overlap of all three. This method is called inclusion-exclusion. With more sets the signs keep alternating. It also counts objects that avoid several forbidden properties. Let each set collect the objects with one forbidden property. Then subtract the size of the union from the total.",
+          "cards": [
+            [
+              "What does $|A\\cup B|$ equal for finite sets?",
+              "$|A|+|B|-|A\\cap B|$."
+            ],
+            [
+              "What is done with the common overlap of all three sets in inclusion-exclusion?",
+              "It is added back once."
+            ],
+            [
+              "How do you count objects that avoid every forbidden property?",
+              "Subtract the size of the union of the forbidden sets from the total."
+            ]
+          ],
+          "task": "How many integers from 1 through 100 are divisible by none of 2, 3 and 5?",
+          "answers": [
+            "26"
+          ],
+          "solution": "There are 50, 33 and 20 multiples of 2, 3 and 5. The multiples of 6, 10 and 15 number 16, 10 and 6. There are 3 multiples of 30. The union has $50+33+20-16-10-6+3=74$ members. The other 26 numbers qualify.",
+          "tutorial": {
+            "primer": "The union $A\\cup B$ contains everything in at least one of the sets. The intersection $A\\cap B$ contains everything in both. The bars in $|A|$ denote the number of elements.",
+            "insight": "Suppose you count club members by adding the lists of three clubs. A person in two clubs is counted twice, so you subtract each pair of lists once. A person in all three was counted three times and then removed three times. That person must be added again.",
+            "prompt": "In a group of 60 people, 30 speak French, 25 speak Spanish and 20 speak German. The pairs of languages have 10, 8 and 7 shared speakers. Four people speak all three. How many people speak none of them?",
+            "steps": [
+              [
+                "Add the single sizes. $30+25+20=75$.",
+                "People with several languages are counted several times here."
+              ],
+              [
+                "Subtract the pairs. $75-10-8-7=50$.",
+                "Someone with exactly two languages is now counted once."
+              ],
+              [
+                "Add the four people with all three languages. $50+4=54$.",
+                "They had been counted three times and removed three times."
+              ],
+              [
+                "Six people speak none, since $60-54=6$.",
+                "The union contains everyone with at least one language."
+              ]
+            ],
+            "check": "Split the union by the exact number of languages. There are $10+8+7-12=13$ people with exactly two and 4 with three. The remaining 37 speak one. The total is 54 again."
+          },
+          "review": {
+            "task": "Four guests leave a party and each takes one of their four coats at random. In how many ways can this happen so that nobody has their own coat?",
+            "answers": [
+              "9"
+            ],
+            "solution": "There are 24 ways in total. There are 6 ways if one chosen guest has the right coat. There are 2 ways for two chosen guests and 1 way for three or four. The count is $24-4\\cdot6+6\\cdot2-4\\cdot1+1=9$."
+          }
+        },
+        {
           "id": "generating",
           "title": "Encoding choices in polynomials",
           "lesson": "A polynomial can store counts by size, using each exponent for size and its coefficient for the number of ways. Multiplication combines independent choices because exponents add and coefficients multiply. For one red packet available in sizes $1,2$ and one blue packet in sizes $2,3$, the product $(x+x^2)(x^2+x^3)=x^3+2x^4+x^5$ records total size. Two choices give four items. Labels matter, since swapping sizes between colors can create a different selection.",
@@ -152328,6 +153071,10 @@
             [
               "Which polynomial operation combines independent choices whose sizes add?",
               "Multiplication."
+            ],
+            [
+              "Which term of a counting polynomial represents taking nothing in one way?",
+              "The constant term 1."
             ]
           ],
           "task": "Three labeled packets each allow $0,1,2$ tokens. Enter the coefficient of $x^3$ in $(1+x+x^2)^3$, counting ways to pack exactly three tokens.",
@@ -152336,7 +153083,7 @@
           ],
           "solution": "The combination $(1,1,1)$ contributes once. The six orderings of $(0,1,2)$ give the rest.",
           "tutorial": {
-            "primer": "In $3x^2$ the exponent 2 is the size and the coefficient 3 counts alternatives of that size. The constant $1=x^0$ can represent taking nothing in exactly one way.",
+            "primer": "In $3x^2$ the exponent 2 is the size and the coefficient 3 counts alternatives of that size. The constant $1=x^0$ can represent taking nothing in exactly one way. A polynomial that stores counts this way is called a generating function.",
             "insight": "Multiple choices of the same size need their own count. If a box offers two colours of one item, a single $x$ would silently turn two choices into one.",
             "prompt": "A snack box can be empty, hold one red or one blue fruit, or hold the fixed pair of both colours. Two named boxes are filled independently. How many selections contain exactly two fruits?",
             "steps": [
@@ -152364,6 +153111,61 @@
           }
         },
         {
+          "id": "recurrence",
+          "title": "Counting from smaller cases",
+          "lesson": "A recurrence expresses a count of size $n$ through counts of smaller sizes. Look at the first piece of an object. Split all objects by this piece and count what can follow. The cases must not overlap and must cover everything. Let $a_n$ count the ways to cover a strip of $n$ squares with tiles of lengths 1 and 2. After the first tile, $n-1$ or $n-2$ squares remain, so $a_n=a_{n-1}+a_{n-2}$ for $n\\ge2$. Initial values complete the rule. Here $a_0=1$, because the empty strip has exactly one covering, and $a_1=1$.",
+          "cards": [
+            [
+              "What does a recurrence for a counting problem express?",
+              "A count of one size through counts of smaller sizes."
+            ],
+            [
+              "What must hold for the cases used in a counting recurrence?",
+              "They must not overlap and must cover every object."
+            ],
+            [
+              "In how many ways can a strip of length zero be covered by tiles?",
+              "In exactly one way."
+            ]
+          ],
+          "task": "A strip of 8 squares is covered with tiles of lengths 1 and 3. The order of the tiles matters. How many coverings are there?",
+          "answers": [
+            "13"
+          ],
+          "solution": "The first tile gives $a_n=a_{n-1}+a_{n-3}$ for $n\\ge3$. With $a_0=a_1=a_2=1$ the next values are 2, 3, 4, 6, 9 and 13. The last one is $a_8$.",
+          "tutorial": {
+            "primer": "The notation $a_n$ names the count for size $n$. A rule that uses earlier values needs starting values. A string is a finite row of symbols.",
+            "insight": "Imagine a path of stones and someone who has just put down the first plank. Everything beyond that plank is the same problem on a shorter path. You do not have to list its solutions again. Their number is already known from an earlier step.",
+            "prompt": "How many strings of five letters from A and B contain no two neighbouring letters A?",
+            "steps": [
+              [
+                "Let $s_n$ count the allowed strings of length $n$. Then $s_1=2$ and $s_2=3$.",
+                "Of the four strings of length 2 only AA is forbidden."
+              ],
+              [
+                "Strings starting with B leave any allowed string of length $n-1$.",
+                "The letter B puts no restriction on the next letter."
+              ],
+              [
+                "Strings starting with A must continue with B and then any allowed string of length $n-2$.",
+                "A second A in a row is forbidden."
+              ],
+              [
+                "Thus $s_n=s_{n-1}+s_{n-2}$, which gives $s_3=5$, $s_4=8$ and $s_5=13$.",
+                "The two starts exclude each other and cover all strings."
+              ]
+            ],
+            "check": "Count the five-letter strings by the number of letters A. There are 1, 5, 6 and 1 with zero, one, two and three of them. The total is 13."
+          },
+          "review": {
+            "task": "A row of 6 parking spaces is filled with cars and vans. A car takes one space and comes in red or blue. A van takes two spaces and comes only in white. No space stays empty. How many different rows are possible?",
+            "answers": [
+              "169"
+            ],
+            "solution": "The first vehicle gives $r_n=2r_{n-1}+r_{n-2}$. With $r_0=1$ and $r_1=2$ the values are 5, 12, 29, 70 for $n=2$ to $n=5$ and 169 for $n=6$."
+          }
+        },
+        {
           "id": "degree",
           "title": "Counting incidences and Euler trails",
           "lesson": "An undirected graph has vertices and edges joining them. A vertex’s degree counts incident edge ends. Summing degrees counts every edge twice, so the number of odd-degree vertices is even. A trail uses each edge at most once. To traverse every edge in a connected graph with at least one edge, an Euler trail needs zero or two odd vertices, and this condition suffices. With two odd vertices they must be the endpoints because each internal arrival needs a departure.",
@@ -152375,6 +153177,10 @@
             [
               "Which endpoints must an Euler trail have when exactly two vertices have odd degree?",
               "The two odd-degree vertices."
+            ],
+            [
+              "Which numbers of odd-degree vertices allow an Euler trail in a connected graph with edges?",
+              "Zero or two."
             ]
           ],
           "task": "A connected undirected graph has degrees $4,3,3,2,2,2$. An Euler trail uses every edge exactly once. Enter the number of edges traversed.",
@@ -152422,6 +153228,10 @@
             [
               "How many edges does a tree on $n\\ge1$ vertices have?",
               "$n-1$."
+            ],
+            [
+              "What is a leaf of a tree?",
+              "A vertex with just one incident edge."
             ]
           ],
           "task": "A connected network has $17$ vertices and $24$ edges. Enter the maximum number of edges removable while preserving connectivity.",
@@ -152458,6 +153268,120 @@
           }
         },
         {
+          "id": "colouring",
+          "title": "Separating conflicts with colours",
+          "lesson": "A proper colouring gives every vertex a colour so that neighbours always differ. The smallest number of colours that suffices is the chromatic number. A set of vertices that are all joined to each other is a clique. A clique with $k$ vertices needs $k$ different colours, which gives a lower bound. For an upper bound, colour the vertices one after another and give each the first colour not used by its neighbours. If every degree is at most $d$, at most $d$ colours are blocked, so $d+1$ colours suffice. The two bounds can differ. A cycle of five vertices has no clique larger than two but needs three colours.",
+          "cards": [
+            [
+              "What is a proper colouring of a graph?",
+              "A colouring in which neighbouring vertices always have different colours."
+            ],
+            [
+              "What is the chromatic number of a graph?",
+              "The smallest number of colours in a proper colouring."
+            ],
+            [
+              "How does a clique with $k$ vertices bound the number of colours?",
+              "At least $k$ colours are needed."
+            ]
+          ],
+          "task": "Five committees sit around a table. Each shares a member with both of its neighbours at the table but with no other of the five. A sixth committee shares a member with all five. Committees with a shared member need different time slots. Enter the smallest number of slots.",
+          "answers": [
+            "4"
+          ],
+          "solution": "The five committees form a cycle of odd length and need three slots. The sixth conflicts with all of them and needs a slot of its own. Four slots suffice.",
+          "tutorial": {
+            "primer": "Vertices can stand for tasks and edges for conflicts. Colours then stand for time slots or places. The degree of a vertex is its number of neighbours in a graph without loops or repeated edges.",
+            "insight": "Think of radio stations. Two stations whose areas overlap need different frequencies. Three stations that all overlap in pairs need three. If each station overlaps with at most four others, a fifth frequency always settles the last one, whatever was chosen before.",
+            "prompt": "A map of lectures has the conflicts AB, AC, BC, CD, DE and EA. Find the smallest number of time slots.",
+            "steps": [
+              [
+                "A, B and C conflict in pairs, so at least three slots are needed.",
+                "These three vertices form a clique."
+              ],
+              [
+                "Put A into slot 1, B into slot 2 and C into slot 3.",
+                "The three choices must differ."
+              ],
+              [
+                "D conflicts with C and E. Put D into slot 1.",
+                "Slot 1 is used by A, which does not conflict with D."
+              ],
+              [
+                "E conflicts with D and A, both in slot 1. Put E into slot 2.",
+                "B is in slot 2 and has no conflict with E."
+              ],
+              [
+                "Three slots are enough, and fewer are impossible.",
+                "The lower bound and the construction agree."
+              ]
+            ],
+            "check": "Check the six conflicts. The slot pairs are 1 and 2, 1 and 3, 2 and 3, 3 and 1, 1 and 2, 2 and 1. They always differ."
+          },
+          "review": {
+            "task": "Every device in a network interferes with at most six others. A technician assigns channels one device at a time and never changes an earlier choice. Each device gets the first channel free of interference. What number of channels is always enough?",
+            "answers": [
+              "7"
+            ],
+            "solution": "At most six channels are blocked by interfering devices when a device is handled. A seventh channel is always free. If seven devices all interfere with each other, seven are also necessary."
+          }
+        },
+        {
+          "id": "planar",
+          "title": "Drawings without crossings",
+          "lesson": "A graph is planar if it can be drawn in the plane without crossing edges. Such a drawing divides the plane into regions, including the unbounded region outside. For a connected planar drawing with $V$ vertices, $E$ edges and $R$ regions, Euler's formula says $V-E+R=2$. In a simple graph with at least three vertices every region has at least three edge sides, and each edge has two sides. This gives $3R\\le2E$ and then $E\\le3V-6$. A graph with more edges cannot be planar. A graph that meets the bound may still fail to be planar.",
+          "cards": [
+            [
+              "What makes a graph planar?",
+              "It can be drawn in the plane without crossing edges."
+            ],
+            [
+              "What does Euler's formula state for a connected planar drawing?",
+              "$V-E+R=2$."
+            ],
+            [
+              "What does it prove if a simple graph with at least three vertices has $E>3V-6$?",
+              "It is not planar."
+            ]
+          ],
+          "task": "A connected network of 9 stations and 14 tracks is drawn without crossings. Into how many regions does the drawing divide the plane, including the outer region?",
+          "answers": [
+            "7"
+          ],
+          "solution": "Euler's formula gives $R=2-9+14=7$.",
+          "tutorial": {
+            "primer": "A region is a part of the plane that you can walk through without crossing an edge. A simple graph has no loops and at most one edge between two vertices. An edge side is one of the two banks of an edge.",
+            "insight": "Start with a tree drawn on paper. It encloses nothing, so only the outer region exists. Every further edge between existing points closes a loop and cuts one region in two. Edges and regions grow together, and the combination in Euler's formula stays at 2.",
+            "prompt": "Five houses should be connected in pairs by direct paths, ten paths in all. Can this be done without crossings?",
+            "steps": [
+              [
+                "Here $V=5$ and $E=\\binom52=10$.",
+                "Every pair of houses gets one path."
+              ],
+              [
+                "A planar simple graph would need $E\\le3\\cdot5-6=9$.",
+                "The bound holds for every simple graph with at least three vertices that can be drawn without crossings."
+              ],
+              [
+                "Ten exceeds nine, so a drawing without crossings is impossible.",
+                "No clever arrangement can avoid a counting argument."
+              ],
+              [
+                "Leaving out one path makes it possible.",
+                "Draw a triangle, one house inside and one outside, each joined to all three corners. These are nine paths."
+              ]
+            ],
+            "check": "Assume a drawing with ten paths. It would have $2-5+10=7$ regions with at least $21$ edge sides in total. Ten edges have only 20 sides."
+          },
+          "review": {
+            "task": "A solid with flat faces has 12 edges. Every face has exactly four edges. Its network of corners and edges can be drawn without crossings, with one region per face. How many corners does it have?",
+            "answers": [
+              "8"
+            ],
+            "solution": "Each edge belongs to two faces, so there are $2\\cdot12/4=6$ faces. Euler's formula gives $V=2+12-6=8$."
+          }
+        },
+        {
           "id": "walks",
           "title": "Counting walks with matrices",
           "lesson": "An adjacency matrix $A$ of a simple graph records one for adjacent vertices and zero otherwise. The entry $(A^2)_{ij}=\\sum_k A_{ik}A_{kj}$ counts two-edge walks from $i$ to $j$ because each intermediate vertex contributes one exactly when both steps exist. Repeating the argument shows that $A^m$ counts length-$m$ walks. Revisiting vertices is allowed. In a triangle each vertex has two length-two walks back to itself, one through each neighbor.",
@@ -152469,6 +153393,10 @@
             [
               "How does a graph walk differ from a simple path in its vertex restriction?",
               "A walk may repeat vertices."
+            ],
+            [
+              "What does a diagonal entry of $A^2$ count in a simple graph?",
+              "The degree of that vertex."
             ]
           ],
           "task": "In a simple undirected triangle with adjacency matrix $A$, enter the diagonal entry $(A^3)_{11}$.",
@@ -152505,7 +153433,106 @@
           }
         }
       ],
-      "caseTitle": "A perfect matching in a timetable"
+      "caseTitle": "A perfect matching in a timetable",
+      "challenges": [
+        {
+          "title": "Guaranteed overlaps in a schedule",
+          "targets": [
+            "pigeonhole",
+            "exclusion"
+          ],
+          "task": "Each of 100 students picks at least one of three courses. The course sizes are 55, 50 and 45. No student takes all three. How many take exactly two? Must some pair of courses share at least 17 students?",
+          "checks": [
+            "Let $t$ be the number with exactly two courses. The sum of sizes counts them twice, so $150=100+t$ and $t=50$.",
+            "These 50 students are spread over three pairs of courses. Some pair receives at least $\\lceil50/3\\rceil=17$.",
+            "The guarantee is sharp for these numbers. Shared groups of 17, 17 and 16 leave 21, 17 and 12 students with one course, which fits all three sizes."
+          ]
+        },
+        {
+          "title": "Paying without change",
+          "targets": [
+            "generating",
+            "allocations",
+            "recurrence"
+          ],
+          "task": "A machine accepts coins of value 1 and 2. Count the ways to pay 6 if only the numbers of coins matter. Count them again if the order of insertion matters. Which polynomial product and which recurrence describe the two problems?",
+          "checks": [
+            "If only numbers matter, the coins of value 2 can number 0 to 3. The rest is paid with ones, so there are 4 ways.",
+            "This is the coefficient of $x^6$ in $(1+x+x^2+\\cdots+x^6)(1+x^2+x^4+x^6)$.",
+            "If order matters, the first coin gives $a_n=a_{n-1}+a_{n-2}$ with $a_0=a_1=1$. The values lead to $a_6=13$."
+          ]
+        },
+        {
+          "title": "Inspecting every corridor",
+          "targets": [
+            "degree",
+            "trees"
+          ],
+          "task": "A connected building plan has 10 rooms and 13 corridors. Exactly four rooms have an odd number of corridors. Can an inspector walk along every corridor exactly once? How many corridors can be closed at most if every room must stay reachable? How many corridors must be walked twice at least?",
+          "checks": [
+            "No. A trail using every corridor once needs zero or two rooms of odd degree.",
+            "A connected network of 10 rooms needs at least 9 corridors. At most $13-9=4$ can be closed.",
+            "Walking a corridor again changes the parity at the ends of the repeated route. To leave only two odd rooms, one route between two of the odd rooms must be repeated. At least one corridor is walked twice. One is enough exactly if two odd rooms are directly joined."
+          ]
+        },
+        {
+          "title": "Frequencies on a crossing-free map",
+          "targets": [
+            "colouring",
+            "planar"
+          ],
+          "task": "A connected simple planar network has 12 stations and 30 links. Linked stations need different frequencies. Show that this network has as many links as possible. Find the number of regions and explain why some station has at most 5 links. What does this say about the number of frequencies?",
+          "checks": [
+            "The bound is $3\\cdot12-6=30$, so no further link can be added without a crossing.",
+            "Euler's formula gives $R=2-12+30=20$ regions.",
+            "The average degree is $60/12=5$, so some station has at most 5 links.",
+            "If every degree is exactly 5, colouring one after another needs at most 6 frequencies. In general the average allows larger degrees. Remove a station with at most 5 links, colour the rest and put it back. Every smaller planar network again has such a station, so 6 always suffice."
+          ]
+        },
+        {
+          "title": "Messages that return",
+          "targets": [
+            "walks",
+            "colouring"
+          ],
+          "task": "A simple network has the edges AB, BC, CD and DA. A message moves along one edge per second. Count the walks of length 4 from A back to A. Can a message be back at A after 5 seconds? Relate your answer to a colouring with two colours.",
+          "checks": [
+            "From A, two steps lead back to A in 2 ways and to C in 2 ways. The same holds from C to A.",
+            "Walks of length 4 from A to A pass A or C after two steps. Their number is $2\\cdot2+2\\cdot2=8$.",
+            "Colour A and C red, B and D blue. Every step changes the colour. After 5 steps the message is on a blue vertex, so it cannot be at A."
+          ]
+        },
+        {
+          "title": "Designing a ring of sensors",
+          "targets": [
+            "exclusion",
+            "recurrence",
+            "walks",
+            "colouring",
+            "degree"
+          ],
+          "task": "A ring has $n\\ge3$ sensors, each joined to its two neighbours. Each sensor gets one of $k\\ge2$ channels, and neighbours need different channels. Let $c_n$ count the allowed assignments.",
+          "parts": [
+            {
+              "prompt": "Model the task as a graph problem and compute $c_3$ and $c_4$ for $k=3$.",
+              "solution": "The sensors are vertices of a cycle and the assignments are proper colourings with $k$ colours. For $n=3$ all three colours must differ, so $c_3=6$. For $n=4$ choose the first and third sensor. If they agree, there are 3 choices and the other two have 2 options each, giving 12. If they differ, there are 6 choices and one option each, giving 6. So $c_4=18$."
+            },
+            {
+              "prompt": "Derive a recurrence for $c_n$.",
+              "solution": "Cut the ring between the last and the first sensor. A path of $n$ sensors has $k(k-1)^{n-1}$ proper colourings. In some of them the two ends agree. Merging these ends gives a proper colouring of a ring with $n-1$ sensors, and every such colouring arises once. Hence $c_n=k(k-1)^{n-1}-c_{n-1}$ for $n\\ge4$. For $k=3$ this gives $c_4=24-6=18$."
+            },
+            {
+              "prompt": "A colleague states that two channels always suffice because each sensor has only two neighbours. Refute this.",
+              "solution": "With $k=2$ the channels must alternate around the ring. For odd $n$ the last and first sensor then agree. The recurrence confirms this with $c_3=0$. Degrees at most 2 only guarantee that three channels suffice."
+            },
+            {
+              "prompt": "Generalize to a closed formula and connect it to walks.",
+              "solution": "The formula $c_n=(k-1)^n+(-1)^n(k-1)$ satisfies the recurrence and gives $c_3=(k-1)^3-(k-1)=k(k-1)(k-2)$. An assignment is also a closed walk of length $n$ in the graph whose vertices are the $k$ channels, with every two joined. So $c_n$ is the sum of the diagonal entries of $A^n$ for its adjacency matrix $A$."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "math-integers",
@@ -153015,6 +154042,10 @@
             [
               "Which equivalent expression avoids subtracting one from $\\sqrt{1+x}$ for small $x$?",
               "$x/(\\sqrt{1+x}+1)$."
+            ],
+            [
+              "How is relative error computed for a nonzero exact value?",
+              "Divide the absolute error by the magnitude of the exact value."
             ]
           ],
           "task": "A system rounds each input to three significant decimal digits before subtracting. With exact inputs $10.04$ and $10.01$, enter the absolute error of the reported difference as a decimal.",
@@ -153066,6 +154097,10 @@
             [
               "Which matrix converts the residual $b-A\\hat x$ into solution error $x-\\hat x$ for invertible $A$?",
               "$A^{-1}$."
+            ],
+            [
+              "Which two matrix norms are multiplied in the condition number of $A$?",
+              "The norms of $A$ and its inverse."
             ]
           ],
           "task": "A diagonal system has diagonal entries $8$ and $0.02$. Enter the Euclidean condition number, using the largest absolute diagonal entry for each matrix norm.",
@@ -153118,6 +154153,10 @@
             [
               "What bound on elimination multiplier magnitudes follows from a nonzero partial pivot?",
               "At most one."
+            ],
+            [
+              "What must be exchanged along with two coefficient rows?",
+              "Their right sides."
             ]
           ],
           "task": "The augmented rows are $(2,5,11)$ and $(-8,4,12)$ with the right sides last. After partial pivoting and eliminating the first variable from the lower row, enter its new right side.",
@@ -153162,6 +154201,116 @@
           }
         },
         {
+          "id": "factorization",
+          "title": "Reusing an elimination",
+          "lesson": "Elimination without row exchanges writes a matrix as $A=LU$. The factor $U$ is the triangular matrix left at the end. The factor $L$ has ones on its diagonal and stores the multipliers below it. To solve $Ax=b$, first solve $Ly=b$ from top to bottom and then $Ux=y$ from bottom to top. For $n$ unknowns the factorization takes about $\\frac23n^3$ arithmetic operations, while each pair of triangular solves takes about $2n^2$. New right sides therefore cost little once $L$ and $U$ are known. With row exchanges, reorder the entries of $b$ in the same way before the first solve.",
+          "cards": [
+            [
+              "What do the entries of $L$ below the diagonal store in $A=LU$?",
+              "The elimination multipliers."
+            ],
+            [
+              "Which two triangular systems solve $Ax=b$ after the factorization $A=LU$?",
+              "$Ly=b$ and then $Ux=y$."
+            ],
+            [
+              "Why is a stored factorization useful for many right sides?",
+              "Each new right side needs only two cheap triangular solves."
+            ]
+          ],
+          "task": "A factorization has $L$ with rows $(1,0)$ and $(3,1)$ and $U$ with rows $(2,1)$ and $(0,4)$. The right side is $b=(4,20)$. Enter the first component of the solution $x$.",
+          "answers": [
+            "1"
+          ],
+          "solution": "From $Ly=b$ we get $y_1=4$ and $y_2=20-3\\cdot4=8$. From $Ux=y$ we get $x_2=8/4=2$ and $x_1=(4-2)/2=1$.",
+          "tutorial": {
+            "primer": "A triangular matrix has only zeros on one side of its diagonal. A system with such a matrix can be solved one unknown at a time. A multiplier tells how many times the pivot row is subtracted from a lower row.",
+            "insight": "Compare this with a shop that cuts a key. Measuring the lock takes most of the work. The measurements are kept on file. When another customer needs a copy for the same lock, only the quick cutting step is repeated.",
+            "prompt": "Factor the matrix with rows $(2,1)$ and $(6,7)$. Use it to solve for the right side $(5,19)$.",
+            "steps": [
+              [
+                "The multiplier is $6/2=3$.",
+                "Three times the first row removes the 6."
+              ],
+              [
+                "The second row becomes $(0,7-3\\cdot1)=(0,4)$.",
+                "These are the last entries of $U$. The first row of $U$ is $(2,1)$."
+              ],
+              [
+                "Solve $Ly=b$. This gives $y_1=5$ and $y_2=19-3\\cdot5=4$.",
+                "The stored multiplier repeats the elimination on the right side."
+              ],
+              [
+                "Solve $Ux=y$. This gives $x_2=4/4=1$ and $x_1=(5-1)/2=2$.",
+                "Start with the row that contains only one unknown."
+              ]
+            ],
+            "check": "Insert the solution into the original equations. $2\\cdot2+1=5$ and $6\\cdot2+7\\cdot1=19$ hold."
+          },
+          "review": {
+            "task": "For a system with 300 unknowns, a factorization costs $\\frac23n^3$ operations and the solves for one right side cost $2n^2$. For how many right sides do all the solves together cost as much as the factorization?",
+            "answers": [
+              "100"
+            ],
+            "solution": "The ratio is $\\frac23n^3/(2n^2)=n/3$. With $n=300$ this is 100."
+          }
+        },
+        {
+          "id": "jacobi",
+          "title": "Improving a guess for a large system",
+          "lesson": "The Jacobi method solves row $i$ of $Ax=b$ for $x_i$ and inserts the previous guess for all other unknowns. Repeating this produces a sequence of guesses. A matrix is strictly diagonally dominant if in each row the absolute diagonal entry exceeds the sum of the other absolute entries. Then the method converges from every start. Let $q<1$ be the largest ratio of these two numbers over all rows, other entries divided by diagonal entry. Each step multiplies the largest component of the error by at most $q$. Without dominance the method may still converge, but this argument gives no guarantee.",
+          "cards": [
+            [
+              "How does the Jacobi method update $x_i$?",
+              "It solves row $i$ for $x_i$ using the previous values of the others."
+            ],
+            [
+              "When is a matrix strictly diagonally dominant?",
+              "When each absolute diagonal entry exceeds the sum of the other absolute entries in its row."
+            ],
+            [
+              "What does strict diagonal dominance guarantee for the Jacobi method?",
+              "Convergence from every starting guess."
+            ]
+          ],
+          "task": "A system has the equations $4x+y=9$ and $2x+5y=9$. Start with $x=0$ and $y=0$. Enter the value of $x$ after two Jacobi steps as a decimal.",
+          "answers": [
+            "1.8"
+          ],
+          "solution": "The first step gives $x=9/4=2.25$ and $y=9/5=1.8$. The second gives $x=(9-1.8)/4=1.8$. The value of $y$ in the same step uses the old $x=2.25$.",
+          "tutorial": {
+            "primer": "Elimination can be too expensive when a system has millions of unknowns and most entries are zero. An iterative method starts with a guess and improves it. A component of a vector is one of its entries. The error is the difference between the guess and the exact solution.",
+            "insight": "Several friends agree on meeting times that depend on each other. Everyone adjusts to the times announced last. If each person mainly follows their own plan and only slightly the plans of others, the changes shrink from round to round and the times settle.",
+            "prompt": "For $5x+2y=12$ and $x+4y=6$ show that the method converges. Estimate how fast.",
+            "steps": [
+              [
+                "In the first row 5 exceeds 2. In the second row 4 exceeds 1.",
+                "The matrix is strictly diagonally dominant."
+              ],
+              [
+                "The ratios are $2/5=0.4$ and $1/4=0.25$, so $q=0.4$.",
+                "The slowest row limits the guarantee."
+              ],
+              [
+                "Starting at $(0,0)$ the first step gives $x=12/5=2.4$ and $y=6/4=1.5$.",
+                "Both rows use only the old guess."
+              ],
+              [
+                "The solution is $(2,1)$. The largest error falls from 2 to $0.5$, a factor of $0.25$.",
+                "This respects the guaranteed factor of at most $0.4$."
+              ]
+            ],
+            "check": "The next step gives $x=(12-3)/5=1.8$ and $y=(6-2.4)/4=0.9$. The largest error is now $0.2$, which is exactly $0.4$ times $0.5$."
+          },
+          "review": {
+            "task": "A Jacobi iteration multiplies the largest error component by at most 0.5 per step. At the start every error component is at most 8 in absolute value. After how many steps is an error of at most 0.01 guaranteed?",
+            "answers": [
+              "10"
+            ],
+            "solution": "The guarantee after $k$ steps is $8/2^k$. For $k=9$ it is about $0.0156$. For $k=10$ it is about $0.0078$."
+          }
+        },
+        {
           "id": "newton",
           "title": "Tangent iteration and failure modes",
           "lesson": "Linearize a differentiable equation $f(x)=0$ at the current guess $x_k$. Solving the tangent equation gives $x_{k+1}=x_k-f(x_k)/f'(x_k)$. A sufficiently close start near a simple root of a twice continuously differentiable function gives at least quadratic local convergence. A poor start can cycle. For $f(x)=x^3-2x+2$, starting at zero gives one, and starting at one gives zero. Neither point is a root, despite the repeating pattern.",
@@ -153173,6 +154322,10 @@
             [
               "How does Newton’s method select its next scalar iterate?",
               "It takes the horizontal-axis intercept of the current nonhorizontal tangent."
+            ],
+            [
+              "What does solving the tangent equation give in Newton's method?",
+              "The next iterate."
             ]
           ],
           "task": "Use one Newton step for $x^2-7=0$ starting from $x_0=3$. Enter $x_1$ as a reduced fraction.",
@@ -153224,6 +154377,10 @@
             [
               "How many distinct nodes with assigned values determine a unique polynomial of degree at most $n$?",
               "$n+1$."
+            ],
+            [
+              "Which values does interpolation estimate from given ones?",
+              "Function values between measured inputs."
             ]
           ],
           "task": "A quadratic interpolant takes values $0,6,0$ at $x=1,2,4$ respectively. Enter its predicted value at $x=3$.",
@@ -153275,6 +154432,10 @@
             [
               "Which polynomial degree is the highest for which one Simpson panel is always exact?",
               "Three."
+            ],
+            [
+              "Which curve does the trapezoidal rule integrate on one panel?",
+              "The line joining the endpoint values."
             ]
           ],
           "task": "A flow is measured at $0,3,6$ seconds as $2,8,4$ litres per second. Use one Simpson panel. Enter the estimated volume in litres as an integer.",
@@ -153313,9 +154474,219 @@
             ],
             "solution": "Each panel has width two, so its multiplier is $2/6=1/3$. The left estimate is $(1+16+3)/3=20/3$. The right estimate is $(3+8+5)/3=16/3$. The shared endpoint belongs to both panels. Their sum is $12$."
           }
+        },
+        {
+          "id": "extrapolation",
+          "title": "Measuring and removing a leading error",
+          "lesson": "Divide an interval into panels of width $h$ and apply the trapezoidal rule to each. The sum $T(h)$ has an error close to $Ch^2$ for a smooth function, where $C$ does not depend on $h$. The exponent 2 is called the order of the method. Halving $h$ divides this error by about four. Two results can therefore remove it. The combination $[4T(h/2)-T(h)]/3$ cancels the term with $h^2$. This is Richardson extrapolation. To test the order in practice, compare errors for $h$ and $h/2$. A ratio near $2^p$ indicates order $p$. A kink in the function or rounding errors can spoil the pattern.",
+          "cards": [
+            [
+              "What does it mean that the order of a method with step $h$ is $p$?",
+              "Its error is close to a constant times $h^p$ for small $h$."
+            ],
+            [
+              "By what factor does halving the step reduce an error of order $p$?",
+              "About $2^p$."
+            ],
+            [
+              "What does Richardson extrapolation combine?",
+              "Results for two step sizes, so that the leading error cancels."
+            ]
+          ],
+          "task": "The trapezoidal rule gives 1.20 with step $h$ and 1.05 with step $h/2$ for the same smooth function. Enter the extrapolated value as a decimal.",
+          "answers": [
+            "1",
+            "1.0"
+          ],
+          "solution": "The combination is $(4\\cdot1.05-1.20)/3=3/3=1$.",
+          "tutorial": {
+            "primer": "A panel is one of the small intervals. The step $h$ is its width. A leading error is the largest part of the error when $h$ is small. Smooth means here that the derivatives used in the error estimate exist and are continuous.",
+            "insight": "Suppose a scale always shows too much, and twice as much too much in one setting as in another. Neither reading is right, but their difference reveals the size of the fault. Subtracting it gives a better value than either reading.",
+            "prompt": "Estimate $\\int_0^1x^4\\,dx=0.2$ with one panel and with two panels, then extrapolate.",
+            "steps": [
+              [
+                "One panel gives $T(1)=(0+1)/2=0.5$.",
+                "The width is 1 and the end values are 0 and 1."
+              ],
+              [
+                "Two panels give $T(1/2)=\\frac12\\left(\\frac{0+1}{2}+\\frac1{16}\\right)=0.28125$.",
+                "The middle value $1/16$ belongs to both panels."
+              ],
+              [
+                "The errors are $0.3$ and $0.08125$, with ratio about $3.7$.",
+                "This is close to 4, as expected for order two."
+              ],
+              [
+                "Extrapolation gives $(4\\cdot0.28125-0.5)/3\\approx0.2083$.",
+                "The remaining error is about $0.0083$."
+              ]
+            ],
+            "check": "Simpson's rule on the whole interval gives $(0+4/16+1)/6\\approx0.2083$. The extrapolated trapezoidal rule and Simpson's rule are the same here."
+          },
+          "review": {
+            "task": "A program solves a problem with known answer. Its error is 0.08 with step 0.1 and 0.005 with step 0.05. What order of the method does this suggest?",
+            "answers": [
+              "4"
+            ],
+            "solution": "The step was halved and the error fell by the factor $0.08/0.005=16=2^4$. This suggests order four."
+          }
+        },
+        {
+          "id": "stepping",
+          "title": "Following a rate of change in small steps",
+          "lesson": "An initial value problem gives a rule $y'=f(t,y)$ for the slope and a starting value. Euler's method follows the slope for a short time $h$ through $y_{n+1}=y_n+hf(t_n,y_n)$. Its error at a fixed final time shrinks in proportion to $h$ for smooth problems, so the method has order one. A small error per step is not the only concern. For $y'=-\\lambda y$ with $\\lambda>0$ each step multiplies $y$ by $1-h\\lambda$. The exact solution decays. The computed values decay only if $|1-h\\lambda|<1$, that is $h<2/\\lambda$. A larger step makes them grow with changing sign.",
+          "cards": [
+            [
+              "Which formula performs one Euler step for $y'=f(t,y)$?",
+              "$y_{n+1}=y_n+hf(t_n,y_n)$."
+            ],
+            [
+              "For which positive steps do Euler values for $y'=-\\lambda y$ with $\\lambda>0$ decay?",
+              "For $h<2/\\lambda$."
+            ],
+            [
+              "What is given in an initial value problem?",
+              "A rule for the slope and a starting value."
+            ]
+          ],
+          "task": "Take $y'=t+y$ with $y(0)=1$. Use two Euler steps of length $0.5$. Enter the approximation for $y(1)$ as a decimal.",
+          "answers": [
+            "2.5"
+          ],
+          "solution": "The first slope is $0+1=1$, so $y_1=1+0.5=1.5$. The second slope is $0.5+1.5=2$, so $y_2=1.5+0.5\\cdot2=2.5$.",
+          "tutorial": {
+            "primer": "The derivative $y'$ gives the current rate of change of $y$ with time $t$. Knowing the rate at one moment allows a short prediction along a straight line. After that the rate has to be evaluated again.",
+            "insight": "Imagine walking in fog with a compass that shows the direction only when you stop. You walk straight for a fixed time, stop and read again. Short stretches keep you near the true path. With long stretches on a sharply bending path you overshoot, then overcorrect, and each correction is worse.",
+            "prompt": "A hot sensor cools by $y'=-5y$ from $y(0)=100$. Compare Euler steps of length $0.1$ and $0.5$ until time 1.",
+            "steps": [
+              [
+                "With $h=0.1$ each step multiplies by $1-0.5=0.5$.",
+                "The factor follows from the constant ratio of slope and value."
+              ],
+              [
+                "Ten steps give $100\\cdot0.5^{10}\\approx0.098$.",
+                "The exact value is $100e^{-5}\\approx0.674$. Both have almost vanished."
+              ],
+              [
+                "With $h=0.5$ each step multiplies by $1-2.5=-1.5$.",
+                "The step exceeds the limit $2/5=0.4$."
+              ],
+              [
+                "Two steps give $100\\cdot(-1.5)^2=225$.",
+                "The computed value grows although the sensor cools."
+              ]
+            ],
+            "check": "The limit can be read from the factor. At $h=0.4$ it is $-1$, so the values jump between 100 and $-100$ forever."
+          },
+          "review": {
+            "task": "Euler's method is used for $y'=-40y$. At which step length do the computed values neither shrink nor grow in size? Enter a decimal.",
+            "answers": [
+              "0.05"
+            ],
+            "solution": "The factor is $1-40h$. Its absolute value is 1 for a positive step when $1-40h=-1$, so $h=2/40=0.05$."
+          }
         }
       ],
-      "caseTitle": "Numerical Analysis"
+      "caseTitle": "Numerical Analysis",
+      "challenges": [
+        {
+          "title": "A root lost to rounding",
+          "targets": [
+            "roundoff",
+            "newton"
+          ],
+          "task": "The equation $x^2-200x+1=0$ has a small root $100-\\sqrt{9999}$. A calculator keeps five significant digits and finds $\\sqrt{9999}\\approx99.995$. Compute the small root directly and by the formula $1/(100+\\sqrt{9999})$. The exact value is about $0.00500013$. Would one Newton step from the poor value help?",
+          "checks": [
+            "The direct result is $100-99.995=0.005$. Its first digits are right only because the rounded root kept them. The relative error is about $0.0025\\%$, and only one digit is left to carry information.",
+            "The second formula gives $1/199.995\\approx0.0050001$ with five digits. No nearly equal numbers are subtracted.",
+            "One Newton step from $0.005$ uses $f(x)=x^2-200x+1=0.000025$ and slope $-199.99$. It adds about $0.000000125$ and gives $0.005000125$. It helps because the small value of $f$ is computed without a harmful subtraction when $1-200x=0$ is exact."
+          ]
+        },
+        {
+          "title": "Trusting a small residual",
+          "targets": [
+            "conditioning",
+            "pivoting",
+            "factorization"
+          ],
+          "task": "The equations $x+y=2$ and $x+1.001y=2.001$ have the solution $(1,1)$. Someone proposes $(2,0)$. Compute its residual. Factor the matrix and solve for the right side $(2,2)$. What do the results say about this system?",
+          "checks": [
+            "The residual is $(0,0.001)$. It is tiny although each component of the proposal is wrong by 1.",
+            "The multiplier is 1, and $U$ has rows $(1,1)$ and $(0,0.001)$. For $(2,2)$ the solves give $y=(2,0)$ and $x=(2,0)$.",
+            "A change of 0.001 in one right side moves the solution from $(1,1)$ to $(2,0)$. The system is badly conditioned. Row exchanges cannot cure this, since both possible pivots equal 1."
+          ]
+        },
+        {
+          "title": "Two ways to refine a solution",
+          "targets": [
+            "jacobi",
+            "factorization"
+          ],
+          "task": "A system has 1000 unknowns, with 10 on the diagonal, 1 directly beside it and zeros elsewhere. One Jacobi step costs about 5000 operations. Bound the error reduction after 10 steps. Compare the cost with $\\frac23n^3$ for a general factorization. Is the comparison fair?",
+          "checks": [
+            "The largest ratio is $2/10=0.2$. Ten steps reduce the largest error component by at least the factor $0.2^{10}\\approx10^{-7}$.",
+            "The ten steps cost about 50 000 operations. The general factorization costs about $6.7\\cdot10^8$.",
+            "It is not fair to elimination. Only one entry below each pivot is nonzero, so elimination that skips zeros needs only a few thousand operations here. The formula with $n^3$ assumes a full matrix."
+          ]
+        },
+        {
+          "title": "Work done by a measured force",
+          "targets": [
+            "interpolation",
+            "quadrature",
+            "extrapolation"
+          ],
+          "task": "A force is measured as 0, 6 and 8 newtons at positions 0, 1 and 2 metres. Estimate the work with one and with two trapezoidal panels, then extrapolate. Find the interpolating quadratic and check the result with it.",
+          "checks": [
+            "One panel gives $2(0+8)/2=8$. Two panels give $(0+6)/2+(6+8)/2=10$. Extrapolation gives $(40-8)/3=32/3\\approx10.67$ joules.",
+            "The quadratic $8x-2x^2$ takes the values 0, 6 and 8.",
+            "Its integral from 0 to 2 is $16-16/3=32/3$, the same value. The extrapolated result integrates the quadratic through the three measurements exactly. This does not prove that the real force follows this curve."
+          ]
+        },
+        {
+          "title": "Choosing a step for cooling",
+          "targets": [
+            "stepping",
+            "extrapolation"
+          ],
+          "task": "A process follows $y'=-50(y-20)$ with $y(0)=80$. For which Euler steps does the distance to 20 shrink without changing sign? For which steps does it shrink at all? A run with $h=0.01$ has error 0.4 at some time. What error do you expect for $h=0.005$?",
+          "checks": [
+            "The distance $d=y-20$ is multiplied by $1-50h$. It keeps its sign and shrinks for $0<h<0.02$.",
+            "It shrinks for $0<h<0.04$. Between $0.02$ and $0.04$ it changes sign at every step.",
+            "The method has order one, so the error should roughly halve to $0.2$. This rule is reliable only when the steps are already small enough."
+          ]
+        },
+        {
+          "title": "Heat along a rod",
+          "targets": [
+            "conditioning",
+            "jacobi",
+            "stepping",
+            "extrapolation",
+            "roundoff"
+          ],
+          "task": "Three inner points of a rod have temperatures $u_1,u_2,u_3$. The ends are kept at 0 and 40 degrees. In the steady state each inner temperature is the average of its two neighbours.",
+          "parts": [
+            {
+              "prompt": "Set up the linear system and solve it.",
+              "solution": "The equations are $2u_1-u_2=0$, $-u_1+2u_2-u_3=0$ and $-u_2+2u_3=40$. Equal averages mean equal differences between neighbours, so the solution is $(10,20,30)$. Inserting it confirms all three equations."
+            },
+            {
+              "prompt": "Does strict diagonal dominance prove that the Jacobi method converges? Find the actual error factor over two steps for the error $(1,0,1)$.",
+              "solution": "No. In the middle row 2 equals $1+1$, so dominance is not strict. For the error $(1,0,1)$ one step gives $(0,1,0)$ and the next gives $(0.5,0,0.5)$. The error is halved in two steps, so the method converges for this error although the simple criterion is silent."
+            },
+            {
+              "prompt": "The rod heats up by $u_i'=100(u_{i-1}-2u_i+u_{i+1})$. A student uses Euler steps of $0.02$ and sees wild oscillations. Explain them with the error $(1,-1,1)$ and suggest a safe step.",
+              "solution": "For $(1,-1,1)$ the bracket is $-3$ at the first point, 4 in the middle and $-3$ at the last. One step of $0.02$ changes the entries to $1-6=-5$, $-1+8=7$ and $-5$. The error grows and changes sign. Each factor stays bounded if $h\\cdot100\\cdot4\\le2$, so $h\\le0.005$ is safe. Then every new error is an average with nonnegative weights of old ones."
+            },
+            {
+              "prompt": "Generalize to $n$ inner points. How do cost, accuracy and rounding interact?",
+              "solution": "Let the spacing be $k=1/(n+1)$. The heat rate then contains $1/k^2$, so a safe Euler step is proportional to $k^2$. Halving the spacing means four times as many steps and twice as many points. The spatial error has order two for smooth solutions, so extrapolation from two grids is possible. The system also becomes more sensitive as $n$ grows, and differences of nearly equal temperatures lose digits. A finer grid is not automatically more accurate."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "math-geometry",
@@ -154194,6 +155565,10 @@
             [
               "How is the unrestricted Bernoulli success probability estimated by maximum likelihood from independent trials?",
               "Divide the observed success count by the trial count."
+            ],
+            [
+              "What varies in a likelihood while the data stay fixed?",
+              "The parameter."
             ]
           ],
           "task": "A device model allows $0.2\\le p\\le0.7$. Nine of ten independent trials succeed. Enter the constrained maximum likelihood estimate of $p$ as a decimal.",
@@ -154234,6 +155609,61 @@
           }
         },
         {
+          "id": "moments",
+          "title": "Matching averages to a model",
+          "lesson": "The method of moments expresses the model mean as a function of the unknown parameter, sets it equal to the sample mean and solves. With two parameters, also match the mean of the squares. For observations that are uniform on $[0,\\theta]$, the model mean is $\\theta/2$, so the estimate is $2\\bar X$. The method needs only averages and often gives a simple formula. It can ignore useful information. If the sample contains a value larger than $2\\bar X$, the estimated range is impossible for these data. The maximum likelihood estimate, the largest observation, avoids this contradiction.",
+          "cards": [
+            [
+              "Which equation does the method of moments solve for one parameter?",
+              "Model mean equals sample mean."
+            ],
+            [
+              "What is the moment estimate of $\\theta$ for uniform observations on $[0,\\theta]$?",
+              "$2\\bar X$, twice the sample mean."
+            ],
+            [
+              "Can a moment estimate contradict the observed data?",
+              "Yes."
+            ]
+          ],
+          "task": "Four observations from a uniform distribution on $[0,\\theta]$ are 2, 5, 8 and 9. Enter the moment estimate of $\\theta$.",
+          "answers": [
+            "12"
+          ],
+          "solution": "The sample mean is $24/4=6$. Setting $\\theta/2=6$ gives $\\theta=12$.",
+          "tutorial": {
+            "primer": "A moment is a mean such as $E[X]$ or $E[X^2]$. The sample mean $\\bar X$ is the average of the observations. For large samples it is usually close to the model mean.",
+            "insight": "Suppose you know that a machine cuts rods with an average length of three times its dial setting. You cannot see the dial, but you can measure rods. An average of 12 centimetres points to a setting of 4. The method of moments reads the dial in the same way.",
+            "prompt": "Requests take the time 1 with probability $1-p$ and 5 with probability $p$. A sample of ten requests contains three long ones. Estimate $p$ by moments and compare with maximum likelihood.",
+            "steps": [
+              [
+                "The model mean is $1(1-p)+5p=1+4p$.",
+                "Each value is weighted by its probability."
+              ],
+              [
+                "The sample mean is $(7\\cdot1+3\\cdot5)/10=2.2$.",
+                "Seven requests are short and three are long."
+              ],
+              [
+                "Solve $1+4p=2.2$. This gives $p=0.3$.",
+                "The model mean must match the observed mean."
+              ],
+              [
+                "Maximum likelihood gives $3/10=0.3$ as well.",
+                "For a two-valued observation the mean determines the share of long requests."
+              ]
+            ],
+            "check": "With $p=0.3$ the model predicts $0.7\\cdot1+0.3\\cdot5=2.2$, the observed mean."
+          },
+          "review": {
+            "task": "An inspection gives a component 0, 1 or 4 points with probabilities $1-3t$, $2t$ and $t$ for an unknown $t$ between 0 and $1/3$. The average number of points in a large sample is 1.2. Enter the moment estimate of $t$ as a decimal.",
+            "answers": [
+              "0.2"
+            ],
+            "solution": "The model mean is $1\\cdot2t+4t=6t$. Setting $6t=1.2$ gives $t=0.2$, which lies in the permitted range."
+          }
+        },
+        {
           "id": "sufficient",
           "title": "Retaining information in a statistic",
           "lesson": "A statistic is sufficient for a parameter when the conditional distribution of the full data given the statistic no longer depends on that parameter. For independent Bernoulli trials with $0<p<1$, knowing the total success count makes each ordering equally likely. The count is sufficient. More generally, a joint mass of form $g_\\theta(T(x))h(x)$ factors all parameter dependence through $T$. Conditioning on $T$ cancels the shared factor $g_\\theta$.",
@@ -154245,6 +155675,10 @@
             [
               "Which part of $g_\\theta(T(x))h(x)$ must be free of $\\theta$ in likelihood factorization?",
               "$h(x)$."
+            ],
+            [
+              "What makes a computed quantity a statistic?",
+              "It depends on the sample but on no unknown parameter."
             ]
           ],
           "task": "Five independent trials share unknown success probability $0<p<1$. Given exactly two successes, enter the probability they occur in positions one and four as a decimal.",
@@ -154289,6 +155723,61 @@
           }
         },
         {
+          "id": "loss",
+          "title": "Choosing with unequal consequences",
+          "lesson": "A loss function assigns a cost to each combination of a decision and the true parameter value. When probabilities for the parameter are available, choose the decision with the smallest expected loss. For estimation with squared loss $(a-\\theta)^2$ the best value is the mean of $\\theta$. For absolute loss $|a-\\theta|$ it is a median. The data do not settle which loss is right. That depends on the consequences. In a decision between acting and waiting, compare the two expected costs. If a missed case costs much more than a needless action, acting is right even at a low probability.",
+          "cards": [
+            [
+              "What does a loss function assign a cost to?",
+              "Each combination of a decision and a true parameter value."
+            ],
+            [
+              "Which value minimizes expected squared loss?",
+              "The mean."
+            ],
+            [
+              "Which value minimizes expected absolute loss?",
+              "A median."
+            ]
+          ],
+          "task": "After the data, an unknown count is 1, 2 or 6 with probabilities 0.4, 0.4 and 0.2. Enter the estimate with the smallest expected squared loss as a decimal.",
+          "answers": [
+            "2.4"
+          ],
+          "solution": "Squared loss is minimized by the mean, $0.4\\cdot1+0.4\\cdot2+0.2\\cdot6=2.4$. The estimate need not be a possible count.",
+          "tutorial": {
+            "primer": "An expected loss weights each possible cost by its probability. A median splits a distribution so that at most half of the probability lies strictly below it and at most half strictly above it.",
+            "insight": "You plan when to leave for a train. Arriving five minutes late costs far more than waiting five minutes. The average travel time is then a poor plan. The best choice shifts toward leaving early, and by how much depends on the two costs.",
+            "prompt": "An unknown count is 1, 2 or 6 with probabilities 0.4, 0.4 and 0.2. Which estimate is best if the loss is the absolute error?",
+            "steps": [
+              [
+                "For the estimate 2 the expected loss is $0.4\\cdot1+0.4\\cdot0+0.2\\cdot4=1.2$.",
+                "Weight each distance by its probability."
+              ],
+              [
+                "For the mean $2.4$ it is $0.4\\cdot1.4+0.4\\cdot0.4+0.2\\cdot3.6=1.44$.",
+                "The mean is best for squared loss, not here."
+              ],
+              [
+                "The value 2 is a median. Probability $0.4$ lies below it and $0.2$ above.",
+                "Neither side has more than half of the probability."
+              ],
+              [
+                "Moving from 2 toward 1 or 6 raises the loss.",
+                "The probability on the side you leave exceeds the probability on the side you approach."
+              ]
+            ],
+            "check": "Moving from 2 to 1 changes the loss by $+0.4+0.2-0.4=+0.2$. The estimate 1 has expected loss $1.4$."
+          },
+          "review": {
+            "task": "A part is defective with probability $p$. Replacing a good part wastes 1 euro. Keeping a defective part costs 9 euros. Replacing a defective part and keeping a good one cost nothing. Above which probability $p$ is replacement the better decision? Enter a decimal.",
+            "answers": [
+              "0.1"
+            ],
+            "solution": "Replacement has expected cost $1-p$ and keeping has expected cost $9p$. Replacement is cheaper when $1-p<9p$, that is $p>0.1$."
+          }
+        },
+        {
           "id": "information",
           "title": "Information and variance bounds",
           "lesson": "The score is the derivative of the log likelihood with respect to a scalar parameter. Under regularity conditions its mean is zero, and its variance is Fisher information $I$. One Bernoulli observation $X$ has score $(X-p)/[p(1-p)]$ for $0<p<1$. Its variance is $1/[p(1-p)]$. Independent scores add, so information adds. The Cramér–Rao bound for regular unbiased estimation of the parameter gives variance at least $1/I$. The sample proportion attains this bound.",
@@ -154300,6 +155789,10 @@
             [
               "Which variance lower bound holds for regular unbiased estimation of a scalar parameter with total Fisher information $I>0$?",
               "$1/I$."
+            ],
+            [
+              "How does Fisher information combine for independent observations?",
+              "It adds."
             ]
           ],
           "task": "For $25$ independent Bernoulli trials, evaluate the Cramér–Rao variance bound for an unbiased estimator of $p$ at $p=0.4$. Enter a decimal.",
@@ -154352,6 +155845,10 @@
             [
               "How do independent observations with common distribution function $F$ determine the distribution function of their maximum?",
               "Raise $F$ to the sample size."
+            ],
+            [
+              "What is the bias of an estimator?",
+              "Its mean minus the true parameter."
             ]
           ],
           "task": "Four independent observations are uniform on $[0,10]$. Enter the probability their maximum underestimates $10$ by more than $2$ as a decimal.",
@@ -154395,6 +155892,61 @@
           }
         },
         {
+          "id": "delta",
+          "title": "Carrying uncertainty through a formula",
+          "lesson": "Suppose $T$ estimates $\\theta$ with a small standard error $s$, and $g(\\theta)$ is needed. Near $\\theta$ a differentiable function is almost a straight line with slope $g'(\\theta)$. Therefore $g(T)$ has standard error of about $|g'(\\theta)|\\,s$, where $T$ replaces the unknown $\\theta$ in practice. This is the delta method. If $T$ is approximately normal, so is $g(T)$, provided $g'(\\theta)\\ne0$. The approximation fails when the slope changes noticeably within a few standard errors or is zero. For $g(\\theta)=\\theta^2$ at $\\theta=0$ it would predict no error at all.",
+          "cards": [
+            [
+              "What standard error does the delta method give $g(T)$ if $T$ has standard error $s$?",
+              "$|g'(\\theta)|\\,s$, approximately."
+            ],
+            [
+              "Which feature of a function does the delta method use near the parameter?",
+              "Its slope."
+            ],
+            [
+              "When does the first-order delta method fail completely?",
+              "When the derivative is zero at the parameter."
+            ]
+          ],
+          "task": "The side of a square plate is estimated as 5 centimetres with standard error 0.02 centimetres. Enter the approximate standard error of the area in square centimetres as a decimal.",
+          "answers": [
+            "0.2"
+          ],
+          "solution": "The area is $g(x)=x^2$ with slope $2x=10$. The standard error is about $10\\cdot0.02=0.2$.",
+          "tutorial": {
+            "primer": "The standard error of an estimator is its standard deviation over repeated samples. The derivative of a function gives its slope. Close to a point, a small change of the input changes the output by about slope times change.",
+            "insight": "A shadow on a slanted wall is longer than on a flat one. The slope of the wall decides how much a small movement of the lamp is stretched. A curved wall can be treated as flat only if the movement is small compared with the bend.",
+            "prompt": "A success chance is estimated as $0.8$ with standard error $0.02$. What is the approximate standard error of the odds $p/(1-p)$?",
+            "steps": [
+              [
+                "The odds are $0.8/0.2=4$.",
+                "Insert the estimate."
+              ],
+              [
+                "The slope of $p/(1-p)$ is $1/(1-p)^2=1/0.04=25$.",
+                "Use the quotient rule."
+              ],
+              [
+                "The standard error is about $25\\cdot0.02=0.5$.",
+                "The slope stretches the small error."
+              ],
+              [
+                "Compare the odds at $0.78$ and $0.82$. They are about $3.55$ and $4.56$.",
+                "The distances $0.45$ and $0.56$ from 4 differ, so the curve bends slightly."
+              ]
+            ],
+            "check": "The exact distances lie on both sides of 0.5. The approximation is reasonable here. Near a chance of 1 the bend would become too strong."
+          },
+          "review": {
+            "task": "A failure rate is estimated as 4 per year with standard error 0.1 per year. The mean time between failures is the reciprocal of the rate. Enter its approximate standard error in years as a decimal.",
+            "answers": [
+              "0.00625"
+            ],
+            "solution": "For $g(\\lambda)=1/\\lambda$ the slope is $-1/\\lambda^2=-1/16$. Its absolute value times $0.1$ is $0.00625$."
+          }
+        },
+        {
           "id": "pivots",
           "title": "Building intervals by inversion",
           "lesson": "A pivot combines data and an unknown parameter but has a distribution independent of that parameter. For independent normal observations with known standard deviation $\\sigma$, $Z=\\sqrt n(\\bar X-\\mu)/\\sigma$ is standard normal. The event $|Z|\\le1.96$ has probability approximately $0.95$. Solving both inequalities for $\\mu$ gives $\\bar X\\pm1.96\\sigma/\\sqrt n$. The coverage describes repeated intervals for fixed $\\mu$. Choosing endpoints after inspecting many candidate analyses can change that rate.",
@@ -154406,6 +155958,10 @@
             [
               "What does a frequentist confidence procedure’s coverage measure?",
               "The probability that the random interval contains the fixed parameter."
+            ],
+            [
+              "Which part of a confidence interval is random before sampling?",
+              "Its endpoints."
             ]
           ],
           "task": "A normal sample of size $64$ has mean $12$ and known population standard deviation $4$. Using critical value $1.96$, enter the lower endpoint of the two-sided mean interval as a decimal.",
@@ -154457,6 +156013,10 @@
             [
               "How does the Neyman–Pearson rule order outcomes with positive null mass for two simple hypotheses?",
               "By decreasing alternative-to-null likelihood ratio."
+            ],
+            [
+              "What is the size of a test of a simple null?",
+              "The probability of rejecting the null when it is true."
             ]
           ],
           "task": "Outcomes $a,b,c$ have null probabilities $(0.1,0.2,0.7)$ and alternative probabilities $(0.3,0.6,0.1)$. Enter the maximum power at size $0.3$ as a decimal.",
@@ -154496,9 +156056,162 @@
             ],
             "solution": "The alternative-to-null ratios are 0.2, 1 and 3. Rejecting on the third outcome buys 0.60 power for size 0.20. The next 0.15 power is cheapest on the second outcome, where rejection half the time costs a further 0.15. Total size is 0.35."
           }
+        },
+        {
+          "id": "multiplicity",
+          "title": "Testing many claims at once",
+          "lesson": "A p-value is the probability, computed under the null, of a result at least as extreme as the one observed. Rejecting when it is at most $\\alpha$ keeps the chance of a false alarm at or below $\\alpha$ for one test. With $m$ tests of true nulls, up to $m\\alpha$ false alarms are expected. The Bonferroni correction rejects only p-values of at most $\\alpha/m$. The chance of any false alarm is then at most $\\alpha$, because the chances of the single false alarms add up to no more than that. Independence is not needed. The price is lower power for each real effect.",
+          "cards": [
+            [
+              "Which probability does a p-value report?",
+              "The probability under the null of a result at least as extreme as the observed one."
+            ],
+            [
+              "Which threshold does the Bonferroni correction use for $m$ tests at total level $\\alpha$?",
+              "$\\alpha/m$."
+            ],
+            [
+              "What does the Bonferroni correction control?",
+              "The probability of at least one false alarm."
+            ]
+          ],
+          "task": "Four tests give the p-values 0.001, 0.012, 0.020 and 0.040. The chance of any false alarm should be at most 0.05. How many nulls does the Bonferroni correction reject?",
+          "answers": [
+            "2"
+          ],
+          "solution": "The threshold is $0.05/4=0.0125$. The values $0.001$ and $0.012$ do not exceed it.",
+          "tutorial": {
+            "primer": "A null is the reference law that a test tries to reject. A false alarm rejects a true null. The level $\\alpha$ is the largest chance of a false alarm that you accept.",
+            "insight": "One lottery ticket rarely wins. Among a million tickets someone usually does. A small probability for a single test says little if you ran many tests and report only the most striking one.",
+            "prompt": "A team tests 100 ingredients that all have no effect, each at level 0.05 and independently. How many false alarms are expected, and how likely is at least one? What changes with the Bonferroni correction?",
+            "steps": [
+              [
+                "The expected number is $100\\cdot0.05=5$.",
+                "Expected counts add, whatever the dependence."
+              ],
+              [
+                "The chance of no false alarm is $0.95^{100}\\approx0.006$.",
+                "Independent chances multiply."
+              ],
+              [
+                "At least one occurs with probability about $0.994$.",
+                "Take the opposite event."
+              ],
+              [
+                "The corrected threshold is $0.05/100=0.0005$. The chance of any false alarm is then $1-0.9995^{100}\\approx0.049$.",
+                "The guarantee is at most $0.05$."
+              ]
+            ],
+            "check": "The guarantee holds even if the tests are strongly dependent. Adding probabilities of events never gives less than the probability that at least one occurs."
+          },
+          "review": {
+            "task": "A laboratory runs eight tests. It uses the same threshold for each test and wants the chance of any false alarm to be at most 0.04, without assuming independence. Two of the eight nulls are known to be false before the tests begin. Which threshold is enough if only true nulls can cause false alarms? Enter a reduced fraction.",
+            "answers": [
+              "1/150"
+            ],
+            "solution": "Only six tests can produce a false alarm. The threshold $0.04/6=1/150$ keeps the sum of their chances at $0.04$."
+          }
         }
       ],
-      "caseTitle": "Mathematical Statistics"
+      "caseTitle": "Mathematical Statistics",
+      "challenges": [
+        {
+          "title": "Estimating a maximum serial number",
+          "targets": [
+            "moments",
+            "likelihood",
+            "consistency"
+          ],
+          "task": "Machines are numbered without gaps so that observed numbers are roughly uniform on $[0,\\theta]$. Five independent observations are 3, 7, 8, 12 and 60. Give the moment estimate and the maximum likelihood estimate. Which of them is possible for these data? How does each behave for large samples?",
+          "checks": [
+            "The mean is $90/5=18$, so the moment estimate is 36. The maximum likelihood estimate is the largest value, 60.",
+            "The value 36 is impossible because 60 was observed. The estimate 60 is the smallest possible value of $\\theta$.",
+            "Both are consistent. The sample mean approaches half the range, and the maximum approaches the range from below. The maximum is biased downward in every finite sample."
+          ]
+        },
+        {
+          "title": "What a summary may discard",
+          "targets": [
+            "sufficient",
+            "information"
+          ],
+          "task": "Ten independent trials have success chance $p$. Report A gives the number of successes. Report B gives only whether at least one success occurred. Which report is sufficient? Find the Fisher information in B for $p=0.1$ using the formula $g'(p)^2/[g(p)(1-g(p))]$ for one trial with success chance $g(p)$. Compare with A. Use $0.9^9\\approx0.3874$ and $0.9^{10}\\approx0.3487$.",
+          "checks": [
+            "The count in A is sufficient. Given the count, all orders are equally likely whatever $p$ is. B is not sufficient, since one and nine successes point to different values of $p$.",
+            "For B, $g(p)=1-(1-p)^{10}$ and $g'(p)=10(1-p)^9\\approx3.874$. The information is about $15.01/(0.6513\\cdot0.3487)\\approx66.1$.",
+            "For A it is $10/(0.1\\cdot0.9)\\approx111.1$. B keeps about $0.6$ of the information here."
+          ]
+        },
+        {
+          "title": "Ordering before demand is known",
+          "targets": [
+            "loss"
+          ],
+          "task": "A bakery orders 1, 2 or 3 crates. Demand is 1, 2 or 3 with probabilities 0.3, 0.4 and 0.3. Each unsold crate costs 2 euros and each missing crate costs 6 euros. Find the best order. Compare it with the mean demand.",
+          "checks": [
+            "Ordering 1 costs $6(0.4\\cdot1+0.3\\cdot2)=6$ on average.",
+            "Ordering 2 costs $2\\cdot0.3+6\\cdot0.3=2.4$. Ordering 3 costs $2(0.3\\cdot2+0.4\\cdot1)=2$.",
+            "The best order is 3, above the mean demand of 2. Missing crates cost three times as much as unsold ones, so the loss is not symmetric."
+          ]
+        },
+        {
+          "title": "An interval for a transformed quantity",
+          "targets": [
+            "delta",
+            "pivots"
+          ],
+          "task": "A normal sample gives a mean travel speed of 20 metres per second with standard error 0.5. The travel time for 1000 metres is 1000 divided by the speed. Find an approximate interval with coverage $0.95$ for the time in two ways, with critical value 1.96.",
+          "checks": [
+            "The slope of $1000/v$ at 20 is $-1000/400=-2.5$. The standard error of the time is about $1.25$ seconds, which gives $50\\pm2.45$ seconds.",
+            "The speed interval is $20\\pm0.98$, from $19.02$ to $20.98$. Its ends give times of about $52.58$ and $47.66$ seconds.",
+            "The first interval runs from 47.55 to 52.45. The second is not symmetric around 50 because the function bends. It keeps the coverage of the speed interval, since the transformation is decreasing and reverses only the order of the ends."
+          ]
+        },
+        {
+          "title": "One discovery among many tests",
+          "targets": [
+            "testing",
+            "multiplicity"
+          ],
+          "task": "A study runs 20 tests. In 16 of them the null is true. A true effect is detected with probability 0.8 at level 0.05 and with probability 0.4 at level 0.0025. Compare the expected numbers of false alarms and detections with and without the Bonferroni correction.",
+          "checks": [
+            "Without the correction, $16\\cdot0.05=0.8$ false alarms and $4\\cdot0.8=3.2$ detections are expected.",
+            "The corrected level is $0.05/20=0.0025$. Expected are $16\\cdot0.0025=0.04$ false alarms and $4\\cdot0.4=1.6$ detections.",
+            "The correction almost removes false alarms and halves the detections. Which is better depends on the costs of the two errors and not on the p-values alone."
+          ]
+        },
+        {
+          "title": "How long do lamps last",
+          "targets": [
+            "likelihood",
+            "sufficient",
+            "information",
+            "delta",
+            "pivots",
+            "loss"
+          ],
+          "task": "Lamp lifetimes are independent and exponential with unknown mean $\\theta>0$. The density is $\\frac1\\theta e^{-x/\\theta}$ for $x\\ge0$, and the variance is $\\theta^2$. A test of $n$ lamps gives lifetimes $x_1,\\ldots,x_n$.",
+          "parts": [
+            {
+              "prompt": "Derive the maximum likelihood estimate and name a sufficient statistic.",
+              "solution": "The log likelihood is $-n\\ln\\theta-\\frac1\\theta\\sum x_i$. Its derivative $-n/\\theta+\\sum x_i/\\theta^2$ vanishes at $\\theta=\\bar x$. It is positive below and negative above this value, so $\\bar x$ is the maximum. The likelihood depends on the data only through $\\sum x_i$, which is sufficient."
+            },
+            {
+              "prompt": "Find the Fisher information and show that the estimate attains the variance bound.",
+              "solution": "The score is $(\\sum x_i-n\\theta)/\\theta^2$. The sum has variance $n\\theta^2$, so the information is $n\\theta^2/\\theta^4=n/\\theta^2$. The bound is $\\theta^2/n$. The mean $\\bar X$ is unbiased and has exactly this variance."
+            },
+            {
+              "prompt": "For $n=100$ and $\\bar x=2$ years, give approximate intervals with coverage $0.95$ for $\\theta$ and for the chance $e^{-1/\\theta}$ of surviving one year. State a weakness.",
+              "solution": "The standard error of the mean is about $2/10=0.2$, so the interval is $2\\pm0.392$. The slope of $e^{-1/\\theta}$ is $e^{-1/\\theta}/\\theta^2\\approx0.6065/4\\approx0.1516$. The survival chance is about $0.607\\pm1.96\\cdot0.0303=0.607\\pm0.059$. Both intervals use an approximate normal law and insert the estimate for the unknown $\\theta$. With few lamps this can be poor."
+            },
+            {
+              "prompt": "Lamps are replaced in advance at a fixed age. A colleague wants to replace them at the estimated mean life. Judge this for exponential lifetimes and generalize.",
+              "solution": "For an exponential lifetime the remaining life has the same distribution at every age. Replacing a working lamp early gains nothing, so any planned replacement is wasted if a failure costs the same at every age. The decision depends on the loss and on the whole lifetime model, not on the mean alone. If the failure rate grows with age, early replacement can pay. Then compare the expected cost per year for different ages."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "math-undergraduate-project",
@@ -155011,6 +156724,10 @@
             [
               "Which operation advances a row distribution through a transition matrix?",
               "Right multiplication by the transition matrix."
+            ],
+            [
+              "What is a stationary distribution of a Markov chain?",
+              "One that a further step leaves unchanged."
             ]
           ],
           "task": "From state A the next probabilities for A, B and C are $(0.2,0.5,0.3)$. The one-step probabilities of reaching C from A, B and C are $0.3,0.6,0.8$. Enter the two-step probability of C from A as a decimal.",
@@ -155020,7 +156737,7 @@
           ],
           "solution": "Conditioning on the first destination gives $0.2(0.3)+0.5(0.6)+0.3(0.8)=0.60$.",
           "tutorial": {
-            "primer": "A stochastic process is a family of random quantities indexed by time. In a discrete-time Markov chain, once we know the current state, earlier states give no extra information about the next one. Time-homogeneous means the same transition rule applies at every step.",
+            "primer": "A stochastic process is a family of random quantities indexed by time. In a discrete-time Markov chain, once we know the current state, earlier states give no extra information about the next one. Time-homogeneous means the same transition rule applies at every step. A stationary distribution stays the same after a further step.",
             "insight": "Store the probabilities for the current time in a row vector, one entry per state. For a chosen destination, each starting state sends some of its probability there. Multiply its current share by the relevant transition probability and add the contributions. A distribution that reproduces itself after one step is called stationary.",
             "prompt": "A device is either ready or busy. From ready it becomes busy with probability 0.3. From busy it becomes ready with probability 0.2. Find the stationary ready probability. If every device starts ready, how far from this probability is the ready share after three steps?",
             "steps": [
@@ -155055,6 +156772,61 @@
           }
         },
         {
+          "id": "stationary",
+          "title": "Where a chain spends its time",
+          "lesson": "A stationary distribution $\\pi$ of a chain with transition matrix $P$ satisfies $\\pi P=\\pi$. Started with these probabilities, the chain keeps them at every step. The equation balances flow. For each state, the probability entering in one step equals the probability leaving. These conditions are the balance equations. If every state of a finite chain can be reached from every other, there is exactly one stationary distribution, and $\\pi_i$ is the long-run share of steps spent in state $i$. The state probabilities themselves need not settle. A chain that alternates between two states returns only at even steps, so its probabilities keep jumping. Long-run shares still exist.",
+          "cards": [
+            [
+              "Which equation defines a stationary distribution $\\pi$?",
+              "$\\pi P=\\pi$, with probabilities that add up to one."
+            ],
+            [
+              "Which two probabilities agree at every state by the balance equations?",
+              "The probability entering and the probability leaving in one step."
+            ],
+            [
+              "What does $\\pi_i$ describe in a finite chain whose states all reach each other?",
+              "The long-run share of steps spent in state $i$."
+            ]
+          ],
+          "task": "A walker moves on a connected network without loops. The network has four places with 3, 2, 2 and 1 links. At each step the walker picks one of the links at the current place with equal chance. In the long run, what share of steps is spent at the place with 3 links? Enter a decimal.",
+          "answers": [
+            "0.375"
+          ],
+          "solution": "The shares are proportional to the numbers of links. A place with $d$ links sends $1/d$ of its share along each link, so with shares $cd$ every link carries the same flow $c$ in both directions. The numbers of links add up to 8, which gives $3/8=0.375$.",
+          "tutorial": {
+            "primer": "The entry $P_{ij}$ is the probability of moving from state $i$ to state $j$. A row distribution lists the current probabilities of all states. Flow from $i$ to $j$ means the probability of being in $i$ and moving to $j$ in the next step.",
+            "insight": "Many visitors walk between the rooms of a museum. After a while the number in each room stays steady although everyone keeps moving. As many enter each room as leave it. The steady numbers show how long a single visitor stays in each room in the long run.",
+            "prompt": "A device is idle, busy or broken. From idle it becomes busy with probability 0.5 and otherwise stays idle. From busy it returns to idle with probability 0.4, breaks with probability 0.1 and otherwise stays busy. From broken it becomes idle with probability 0.2 and otherwise stays broken. Find the long-run shares.",
+            "steps": [
+              [
+                "Balance at broken gives $0.1\\,\\pi_{\\text{busy}}=0.2\\,\\pi_{\\text{broken}}$.",
+                "Only busy leads into broken, and only the repair leads out."
+              ],
+              [
+                "Balance at busy gives $0.5\\,\\pi_{\\text{idle}}=0.5\\,\\pi_{\\text{busy}}$.",
+                "Busy is entered from idle and left with total probability 0.5."
+              ],
+              [
+                "The shares are in the ratio $2:2:1$.",
+                "Set broken to 1. Then busy is 2 and idle is 2."
+              ],
+              [
+                "They are $0.4$, $0.4$ and $0.2$.",
+                "Probabilities add up to one."
+              ]
+            ],
+            "check": "Check the balance at idle. It loses $0.5\\cdot0.4=0.2$ and gains $0.4\\cdot0.4+0.2\\cdot0.2=0.2$."
+          },
+          "review": {
+            "task": "In the long run a chain spends one eighth of its steps in state S. From S it always goes to state R. State R can be entered only from S or by staying there, and it stays with probability 0.5. What share of steps does the chain spend in R? Enter a decimal.",
+            "answers": [
+              "0.25"
+            ],
+            "solution": "The flow into R from S is $1/8$. The flow out of R is half its share. Balance gives $\\pi_R/2=1/8$, so $\\pi_R=0.25$."
+          }
+        },
+        {
           "id": "hitting",
           "title": "First-step equations for absorption",
           "lesson": "Let $h_i$ be expected steps from state $i$ until first reaching a target. At the target $h_i=0$. Elsewhere $h_i=1+\\sum_jP_{ij}h_j$ when these expectations are finite. For a state that remains fixed with probability $0.75$ or enters the target otherwise, $h=1+0.75h$, hence $h=4$. The added one counts the first step even when it immediately hits. A reachable closed class avoiding the target can make the expectation infinite.",
@@ -155066,6 +156838,10 @@
             [
               "How does conditioning on the next state give a finite mean hitting time outside the target?",
               "Add one to the transition-weighted mean of the next-state hitting times."
+            ],
+            [
+              "What does a hitting time count?",
+              "The transitions until the chain first visits a target."
             ]
           ],
           "task": "A always moves to B. From B, a chain reaches the target with probability $0.4$ and returns to A otherwise. Starting at A, enter the expected number of steps to reach the target.",
@@ -155109,6 +156885,61 @@
           }
         },
         {
+          "id": "branching",
+          "title": "Will a family line die out",
+          "lesson": "In a branching process each individual independently has a random number of children with the same distribution. Let $p_k$ be the chance of $k$ children and $G(s)=\\sum_kp_ks^k$. The line of one ancestor dies out exactly when the lines of all its children die out. The extinction probability $q$ therefore solves $q=G(q)$. The value 1 always solves this equation. The correct answer is the smallest solution in $[0,1]$. If the mean number of children is above 1, this solution is below 1. If the mean is at most 1 and $p_1<1$, extinction is certain. Independent ancestors multiply their extinction probabilities.",
+          "cards": [
+            [
+              "Which equation does the extinction probability $q$ of a branching process satisfy?",
+              "$q=G(q)$, where $G(s)=\\sum_kp_ks^k$."
+            ],
+            [
+              "Which solution of $q=G(q)$ in $[0,1]$ is the extinction probability?",
+              "The smallest one."
+            ],
+            [
+              "When is extinction below certainty in a branching process?",
+              "When the mean number of children exceeds one."
+            ]
+          ],
+          "task": "Each cell independently dies with probability 0.25 or splits into two cells with probability 0.75. Start with one cell. Enter the probability that the cells eventually die out as a reduced fraction.",
+          "answers": [
+            "1/3"
+          ],
+          "solution": "Solve $q=0.25+0.75q^2$, or $3q^2-4q+1=0$. The solutions are $1/3$ and 1. The smallest is $1/3$.",
+          "tutorial": {
+            "primer": "Independent events have probabilities that multiply. If a line with $k$ children dies out, all $k$ separate lines must die out, which has probability $q^k$. Conditioning on the first generation means to average over its possible sizes.",
+            "insight": "A rumour spreads if each person tells enough others. If people pass it on to fewer than one other person on average, it fades. Even with a larger average it can end early, because the first few people may all keep silent. The danger is greatest at the start.",
+            "prompt": "An ancestor has 0, 1 or 2 children with probabilities 0.2, 0.3 and 0.5. Find the chance that the line survives forever.",
+            "steps": [
+              [
+                "The mean is $0.3+2\\cdot0.5=1.3$.",
+                "It exceeds one, so survival is possible."
+              ],
+              [
+                "Solve $q=0.2+0.3q+0.5q^2$.",
+                "Average the chance $q^k$ over the number of children."
+              ],
+              [
+                "This is $5q^2-7q+2=0$, with solutions $0.4$ and 1.",
+                "The product of the solutions is $2/5$ and one of them is always 1."
+              ],
+              [
+                "The line survives with probability $1-0.4=0.6$.",
+                "Extinction has the smallest solution as its probability."
+              ]
+            ],
+            "check": "The chance of extinction by the first generation is $0.2$, by the second $0.2+0.3\\cdot0.2+0.5\\cdot0.04=0.28$. These values rise toward $0.4$ and never pass it."
+          },
+          "review": {
+            "task": "A computer worm infects 0, 1 or 2 further computers from each infected one, with probabilities 0.3, 0.5 and 0.2, independently. Five computers are infected at the start. Enter the probability that the infection eventually ends.",
+            "answers": [
+              "1"
+            ],
+            "solution": "The mean is $0.5+2\\cdot0.2=0.9$, below one. Each of the five lines ends with probability 1, so all of them do."
+          }
+        },
+        {
           "id": "martingale",
           "title": "Stopping a fair process",
           "lesson": "A martingale has integrable values adapted to available information and conditional next mean equal to its current value. For a bounded stopping time $\\tau$, $E[M_\\tau]=E[M_0]$ because the decision to include each increment depends only on earlier information. For a fair nearest-neighbor walk starting at $2$, stop at $0$ or $5$. The stopping time can be unbounded, but the stopped values are bounded and absorption occurs almost surely. Applying the bounded result at $\\min(\\tau,n)$ and taking limits gives upper-hit probability $2/5$.",
@@ -155120,6 +156951,10 @@
             [
               "Which simple time restriction guarantees preservation of the mean when stopping an integrable discrete martingale?",
               "The stopping time is bounded."
+            ],
+            [
+              "What makes a random time a stopping time?",
+              "Whether to stop by step $n$ is known from the information at step $n$."
             ]
           ],
           "task": "A fair nearest-neighbor integer walk begins at $4$ and stops on first reaching $-2$ or $8$. Absorption occurs almost surely. Enter the probability of hitting $8$ first as a decimal.",
@@ -155172,6 +157007,10 @@
             [
               "How are retained and discarded counts related over a fixed interval under independent Poisson thinning?",
               "They are independent."
+            ],
+            [
+              "What is thinning of an event stream?",
+              "Keeping or redirecting each event according to a mark."
             ]
           ],
           "task": "A Poisson stream of $18$ arrivals per hour is independently split with probability $1/3$ to a priority queue. In half an hour, given five priority arrivals, enter the expected number sent to the ordinary queue.",
@@ -155224,6 +157063,10 @@
             [
               "How is the next-destination probability computed from rate $q_{ij}$ and positive exit rate $r_i$?",
               "$q_{ij}/r_i$."
+            ],
+            [
+              "What is the holding time of a continuous-time chain?",
+              "The time until the next state change."
             ]
           ],
           "task": "A state has only two possible destinations. The rate to the first is $3$ per hour and the first is chosen with probability $0.25$ on departure. Enter the mean holding time in minutes.",
@@ -155265,6 +157108,61 @@
           }
         },
         {
+          "id": "queue",
+          "title": "Balancing arrivals and service",
+          "lesson": "Customers arrive at a single server in a Poisson process of rate $\\lambda$. Service times are independent and exponential with rate $\\mu$. The number of customers in the system goes up at rate $\\lambda$ and down at rate $\\mu$ when it is positive. In the steady state the flow from $n$ to $n+1$ equals the flow back, so $\\lambda\\pi_n=\\mu\\pi_{n+1}$. With $\\rho=\\lambda/\\mu<1$ this gives $\\pi_n=(1-\\rho)\\rho^n$ and a mean number of $L=\\rho/(1-\\rho)$. If $\\rho\\ge1$, no steady state exists. Little's law $L=\\lambda W$ links the mean number with the mean time $W$ that a customer spends in the system.",
+          "cards": [
+            [
+              "What does $\\rho=\\lambda/\\mu$ compare for a single server?",
+              "The arrival rate with the service rate."
+            ],
+            [
+              "What is the mean number in the system for load $\\rho<1$?",
+              "$\\rho/(1-\\rho)$."
+            ],
+            [
+              "What does Little's law state?",
+              "The mean number equals the arrival rate times the mean time spent, $L=\\lambda W$."
+            ]
+          ],
+          "task": "Customers arrive at 8 per hour and a single server completes 10 per hour while busy. Arrivals are Poisson and service times exponential. Enter the mean number of customers in the system.",
+          "answers": [
+            "4"
+          ],
+          "solution": "The load is $\\rho=8/10=0.8$. The mean number is $0.8/0.2=4$.",
+          "tutorial": {
+            "primer": "The system contains the customer being served and everyone waiting. A steady state has probabilities that no longer change with time. The number of customers changes by one at a time, so probability can move only between neighbouring counts.",
+            "insight": "A bath fills and drains. If the tap runs faster than the drain, the level rises without end. If the drain is only slightly faster, small bursts take long to disappear and the level is often high. This is why waiting grows steeply before the server is fully used.",
+            "prompt": "A help desk gets 6 calls per hour and can finish 9 per hour. How often is it idle? How long does a call stay in the system on average? What happens at 8 calls per hour?",
+            "steps": [
+              [
+                "The load is $\\rho=6/9=2/3$. The desk is idle with probability $1-\\rho=1/3$.",
+                "Idle means that the count is zero."
+              ],
+              [
+                "The mean number is $\\frac{2/3}{1/3}=2$.",
+                "Insert the load into the formula."
+              ],
+              [
+                "Little's law gives $W=2/6=1/3$ hour, or 20 minutes.",
+                "Divide the mean number by the arrival rate."
+              ],
+              [
+                "At 8 calls per hour, $\\rho=8/9$, $L=8$ and $W=1$ hour.",
+                "A third more calls triples the time."
+              ]
+            ],
+            "check": "The mean time also equals $1/(\\mu-\\lambda)$. This gives $1/3$ hour and 1 hour, as before."
+          },
+          "review": {
+            "task": "A library counts 30 visitors arriving per hour on average and they stay 12 minutes on average. The arrivals are irregular and not a Poisson process. In a steady state, how many visitors are present on average?",
+            "answers": [
+              "6"
+            ],
+            "solution": "Little's law needs no Poisson assumption. Twelve minutes are $0.2$ hours, so $L=30\\cdot0.2=6$."
+          }
+        },
+        {
           "id": "brownian",
           "title": "Covariance of overlapping increments",
           "lesson": "Standard Brownian motion starts at zero, has continuous paths and independent increments on disjoint intervals. Over duration $h$, an increment is normal with mean zero and variance $h$. Two increments taken forward over overlapping intervals share the increment on the overlap. All disjoint pieces contribute zero covariance. Thus $B_5-B_1$ and $B_7-B_3$ have covariance two from times three through five. Their correlation is $2/\\sqrt{4(4)}=1/2$, although each marginal increment is centered.",
@@ -155276,6 +157174,10 @@
             [
               "What determines the covariance of two forward standard Brownian increments?",
               "The length of their time overlap."
+            ],
+            [
+              "How is the correlation of two variables computed from their covariance?",
+              "Divide by the product of their standard deviations."
             ]
           ],
           "task": "For standard Brownian motion define $X=B_6-B_1$ and $Y=B_9-B_4$. Enter $\\operatorname{Var}(X-Y)$.",
@@ -155314,9 +157216,160 @@
             ],
             "solution": "The forward intervals $[2,6]$ and $[1,5]$ share three time units. Their forward increments have covariance 3. Reversing the sign of the first increment reverses the covariance to $-3$."
           }
+        },
+        {
+          "id": "reflection",
+          "title": "The highest point of a random path",
+          "lesson": "Let $M_t$ be the largest value of a standard Brownian path up to time $t$, and let $a>0$. The reflection principle says $P(M_t\\ge a)=2P(B_t\\ge a)$. A path that has reached $a$ is, from then on, as likely to end above $a$ as below it. Mirroring the later part of the path at the level $a$ exchanges the two cases. Every path that ends above $a$ must have reached it, since the path has no jumps. Doubling $P(B_t\\ge a)$ therefore counts all paths that reached the level. The argument needs the symmetry and fails for a path with a drift.",
+          "cards": [
+            [
+              "What does the reflection principle say about the maximum $M_t$ of standard Brownian motion for $a>0$?",
+              "$P(M_t\\ge a)=2P(B_t\\ge a)$."
+            ],
+            [
+              "After standard Brownian motion first reaches $a$, how likely is it to be above $a$ at a later fixed time?",
+              "One half."
+            ],
+            [
+              "Which property must a path have for mirroring its later part to keep all probabilities?",
+              "Symmetry of its future moves, without drift."
+            ]
+          ],
+          "task": "Use $P(Z\\le1)=0.841$ for a standard normal variable. Enter the probability that standard Brownian motion reaches level 2 at some time up to 4 as a decimal.",
+          "answers": [
+            "0.318"
+          ],
+          "solution": "At time 4 the standard deviation is 2. So $P(B_4\\ge2)=1-0.841=0.159$. Doubling gives $0.318$.",
+          "tutorial": {
+            "primer": "Standard Brownian motion $B_t$ starts at zero and is normal at time $t$ with mean zero and variance $t$. Its future increments do not depend on the past. A drift is a steady tendency to move in one direction.",
+            "insight": "Follow a fair coin game with tiny stakes until the first moment you are ahead by a certain amount. From then on the game is still fair. Half of all continuations end higher and half end lower. So for each game that ends above the mark there is another that touched it and fell back.",
+            "prompt": "A price deviation follows standard Brownian motion for 9 days. Use $P(Z\\le1)=0.841$. How likely is it that the deviation stays below 3 the whole time? How likely is it only to end below 3?",
+            "steps": [
+              [
+                "The standard deviation after 9 days is $\\sqrt9=3$.",
+                "The variance equals the elapsed time."
+              ],
+              [
+                "It ends at or above 3 with probability $1-0.841=0.159$.",
+                "The level is one standard deviation above zero."
+              ],
+              [
+                "It reaches 3 at some time with probability $2\\cdot0.159=0.318$.",
+                "Apply the reflection principle."
+              ],
+              [
+                "It stays below 3 with probability $0.682$. It ends below 3 with probability $0.841$.",
+                "Some paths touch the level and fall back."
+              ]
+            ],
+            "check": "The difference $0.841-0.682=0.159$ is the probability of touching 3 and ending below. It equals the probability of ending above 3, as mirroring predicts."
+          },
+          "review": {
+            "task": "A standard Brownian path is known to have reached level 5 at some time before time 10. Nothing else is known. What is the probability that the path lies above 5 at time 10? Enter a decimal.",
+            "answers": [
+              "0.5"
+            ],
+            "solution": "After the first visit to 5 the remaining move is symmetric. By the reflection principle $P(B_{10}\\ge5)$ is half of $P(M_{10}\\ge5)$. The conditional probability is $0.5$."
+          }
         }
       ],
-      "caseTitle": "Stochastic Processes"
+      "caseTitle": "Stochastic Processes",
+      "challenges": [
+        {
+          "title": "Maintenance in the long run",
+          "targets": [
+            "transition",
+            "stationary"
+          ],
+          "task": "A machine works or is under repair. A working machine fails by the next day with probability 0.1. A repair ends by the next day with probability 0.6. Find the probability of working two days after a working day. Find the long-run share of working days. After how many days on average does a failure follow a completed repair?",
+          "checks": [
+            "Two days later the machine works with probability $0.9\\cdot0.9+0.1\\cdot0.6=0.87$.",
+            "Balance gives $0.1\\pi_W=0.6\\pi_R$, so $\\pi_W=6/7\\approx0.857$.",
+            "A working period ends each day with probability 0.1 and lasts 10 days on average. This is a mean hitting time and differs from the long-run share."
+          ]
+        },
+        {
+          "title": "A game with an exit",
+          "targets": [
+            "hitting",
+            "martingale"
+          ],
+          "task": "A fair walk starts at 3 and stops at 0 or 10. Find the probability of ending at 10. Verify that $M_n=S_n^2-n$ is a martingale for the position $S_n$ and use it to find the mean number of steps. You may use that the mean number of steps is finite.",
+          "checks": [
+            "The position is a martingale and stays bounded until stopping. So $3=10p$ and $p=0.3$.",
+            "Given $S_n=s$, the mean of $S_{n+1}^2$ is $\\frac{(s+1)^2+(s-1)^2}{2}=s^2+1$. Subtracting $n+1$ gives $s^2-n$, so $M_n$ is a martingale.",
+            "At the stopping time $\\tau$ the mean is $9=E[S_\\tau^2]-E[\\tau]=0.3\\cdot100-E[\\tau]$. The mean number of steps is 21. This matches $3\\cdot7$."
+          ]
+        },
+        {
+          "title": "Will a new service spread",
+          "targets": [
+            "branching"
+          ],
+          "task": "Each user independently brings in 0 new users with probability 0.4 and 3 new users with probability 0.6 before leaving. Find the extinction probability for one first user. How many first users are needed so that the service survives with probability at least 0.9? Use $\\sqrt{33}\\approx5.745$ if needed.",
+          "checks": [
+            "Solve $q=0.4+0.6q^3$, or $3q^3-5q+2=0$. The factor $q-1$ leaves $3q^2+3q-2=0$.",
+            "The positive solution is $q=(-3+\\sqrt{33})/6\\approx0.457$, which is below 1. The mean $1.8$ exceeds one, as required.",
+            "Two first users fail with probability about $0.209$ and three with about $0.096$. Three are enough."
+          ]
+        },
+        {
+          "title": "Two desks or one fast desk",
+          "targets": [
+            "thinning",
+            "queue",
+            "generator"
+          ],
+          "task": "Requests arrive in a Poisson process at 12 per hour. Plan P sends each one independently to one of two desks with equal chance. Each desk serves at rate 8 per hour. Plan Q uses one desk with rate 16 per hour. Service times are exponential. Compare the mean times in the system. Why does Q win?",
+          "checks": [
+            "In P each desk receives a Poisson stream of rate 6. Its load is $0.75$ and its mean number is 3. The mean time is $3/6=0.5$ hours.",
+            "In Q the load is also $0.75$ and the mean number is 3. The mean time is $3/12=0.25$ hours.",
+            "In P one desk can be idle while requests wait at the other. In Q the whole service rate is used whenever any request is present."
+          ]
+        },
+        {
+          "title": "An alarm threshold for drift-free noise",
+          "targets": [
+            "brownian",
+            "reflection"
+          ],
+          "task": "A sensor error follows standard Brownian motion. An alarm sounds as soon as the error reaches 4 within 4 hours. Use $P(Z\\le2)=0.977$. Find the false alarm chance. Compare with a check only at the end. Find the covariance of the errors at hours 1 and 4.",
+          "checks": [
+            "The standard deviation at 4 hours is 2. A check at the end triggers with probability $1-0.977=0.023$.",
+            "Continuous checking triggers with probability $2\\cdot0.023=0.046$, twice as often.",
+            "The errors are increments from time zero. They share the interval from 0 to 1, so the covariance is 1."
+          ]
+        },
+        {
+          "title": "A repair shop with a limit",
+          "targets": [
+            "generator",
+            "queue",
+            "stationary",
+            "hitting"
+          ],
+          "task": "Jobs arrive at a shop in a Poisson process at rate 1 per hour. One worker finishes jobs at rate 2 per hour, with exponential times. The shop has room for only two jobs, including the one in work. Jobs that find it full are lost.",
+          "parts": [
+            {
+              "prompt": "Model the number of jobs by a generator and find the steady state.",
+              "solution": "The states are 0, 1 and 2. The rates are 1 from 0 to 1 and from 1 to 2, and 2 from 2 to 1 and from 1 to 0. The rows are $(-1,1,0)$, $(2,-3,1)$ and $(0,2,-2)$. Balance gives $\\pi_1=\\pi_0/2$ and $\\pi_2=\\pi_0/4$. So $\\pi=(4/7,2/7,1/7)$."
+            },
+            {
+              "prompt": "How many jobs per hour are lost, and how long does an accepted job stay?",
+              "solution": "A job is lost with probability $1/7$, because Poisson arrivals see the steady state. About $0.143$ jobs per hour are lost. The mean number present is $2/7+2/7=4/7$. Accepted jobs arrive at rate $6/7$. Little's law gives $W=(4/7)/(6/7)=2/3$ hours."
+            },
+            {
+              "prompt": "A colleague uses the formula $L=\\rho/(1-\\rho)$ and gets 1. Explain the error and find the mean time until the empty shop first becomes full.",
+              "solution": "The formula assumes unlimited room. Here large counts cannot occur, so the mean is only $4/7$. For the time to state 2 let $h_0=1+h_1$ and $h_1=\\frac13+\\frac23h_0$. The waits are the mean holding times 1 and $1/3$. This gives $h_0=\\frac43+\\frac23h_0$ and $h_0=4$ hours."
+            },
+            {
+              "prompt": "Generalize to room for $K$ jobs and to any rates.",
+              "solution": "With $\\rho=\\lambda/\\mu$ the steady state is $\\pi_n=\\rho^n/(1+\\rho+\\cdots+\\rho^K)$ for $n=0,\\ldots,K$. It exists for every $\\rho$, even above 1, because lost jobs keep the count finite. The loss share is $\\pi_K$. For $\\rho<1$ and growing $K$ it tends to 0 and the unlimited queue appears. For $\\rho>1$ it tends to $1-1/\\rho$, the share the worker can never serve."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "math-heat",

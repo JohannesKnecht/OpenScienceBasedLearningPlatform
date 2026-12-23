@@ -1,6 +1,6 @@
 # Teaching coverage
 
-**342 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,815 additional lessons in total. 397 courses have fewer than 10 lessons with all four teaching components.
+**336 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,791 additional lessons in total. 391 courses have fewer than 10 lessons with all four teaching components.
 
 The minimum sets a first milestone. A broad course needs its own independent list of learning goals and unfamiliar problems.
 
@@ -8,7 +8,7 @@ A structural inventory and review suggestions. A clean row does not establish ac
 
 | Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Courses | 342 | 93 | 17 | 6 | 0 | 0 | 0 |
+| Courses | 336 | 99 | 17 | 6 | 0 | 0 | 0 |
 
 A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning.
 
@@ -22,14 +22,14 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | economics | 32 | 28 | 149 | 184 | 5 | 4–23 | 30 |
 | ee | 31 | 25 | 137 | 252 | 5 | 4–72 | 129 |
 | materials | 31 | 29 | 174 | 148 | 4 | 4–22 | 10 |
-| math | 33 | 27 | 108 | 285 | 6 | 6–40 | 87 |
+| math | 33 | 21 | 84 | 309 | 6 | 6–40 | 147 |
 | me | 31 | 23 | 138 | 207 | 4 | 4–32 | 96 |
 | med | 37 | 32 | 192 | 253 | 4 | 4–75 | 108 |
 | physics | 31 | 29 | 157 | 219 | 5 | 4–62 | 81 |
 | psychology | 32 | 25 | 136 | 200 | 5 | 4–25 | 64 |
 | school | 13 | 0 | 0 | 179 | 14 | 12–16 | 12 |
 | shared courses | 27 | 10 | 34 | 493 | 14 | 6–59 | 258 |
-| All | 458 | 342 | 1815 | 3783 | 5 | 4–89 | 1270 |
+| All | 458 | 336 | 1791 | 3807 | 5 | 4–89 | 1330 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -289,13 +289,13 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Materials Research, Qualification and Thesis Design | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 1 |
 | Defect Chemistry and Statistical Thermodynamics | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Statistical Fracture and Strength Distributions | 4 | 0 | 0 | 4 | 12 | 0 | 0 | 0 |
-| Probability Models and Limit Laws | 6 | 6 | 6 | 0 | 16 | 0 | 0 | 0 |
+| Probability Models and Limit Laws | 10 | 10 | 10 | 10 | 34 | 0 | 0 | 0 |
 | Calculus II: Differentiation, Integration and Series | 10 | 10 | 10 | 10 | 38 | 0 | 0 | 1 |
-| Combinatorics and Graph Theory | 6 | 6 | 6 | 0 | 16 | 0 | 0 | 1 |
+| Combinatorics and Graph Theory | 10 | 10 | 10 | 10 | 34 | 0 | 0 | 0 |
 | Operator Theory and Spectral Decomposition | 6 | 0 | 0 | 0 | 16 | 1 | 0 | 0 |
 | Complex Analysis and Contour Methods | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 1 |
 | Metric Spaces, Continuity and Fixed Points | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 0 |
-| Mathematical Statistics and Decision Theory | 6 | 6 | 6 | 0 | 16 | 0 | 0 | 0 |
+| Mathematical Statistics and Decision Theory | 10 | 10 | 10 | 10 | 34 | 0 | 0 | 0 |
 | Fourier Analysis and Spectral Methods | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 2 |
 | Functional Analysis in Banach and Hilbert Spaces | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 0 |
 | Classical and Differential Geometry | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 2 |
@@ -304,14 +304,14 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Partial Differential Equations and Boundary Value Problems | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 2 |
 | Elementary Number Theory and Diophantine Equations | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 0 |
 | Inverse Problems and Regularization | 6 | 0 | 0 | 4 | 16 | 0 | 0 | 1 |
-| Stochastic Processes and Random Dynamics | 6 | 6 | 6 | 0 | 16 | 0 | 0 | 0 |
+| Stochastic Processes and Random Dynamics | 10 | 10 | 10 | 10 | 34 | 0 | 0 | 0 |
 | Measure Theory and Lebesgue Integration | 6 | 0 | 0 | 4 | 16 | 0 | 0 | 1 |
 | Approximation Theory and Polynomial Methods | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 1 |
-| Numerical Analysis and Scientific Computing | 6 | 6 | 6 | 0 | 16 | 0 | 0 | 3 |
+| Numerical Analysis and Scientific Computing | 10 | 10 | 10 | 10 | 34 | 0 | 0 | 0 |
 | Ordinary Differential Equations and Dynamical Systems | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 2 |
 | Probability Foundations and Discrete Models | 10 | 10 | 10 | 10 | 34 | 0 | 0 | 0 |
 | Linear Algebra II: Operators and Orthogonality | 28 | 28 | 28 | 17 | 64 | 0 | 0 | 6 |
-| Proof, Logic and Set Theory | 6 | 6 | 6 | 0 | 16 | 0 | 0 | 1 |
+| Proof, Logic and Set Theory | 10 | 10 | 10 | 10 | 34 | 0 | 0 | 0 |
 | Graduate Research Project in Reconstruction | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 1 |
 | Research Seminar in Real Analysis | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 0 |
 | Real Analysis I: Proof, Sequences and Series | 25 | 25 | 25 | 0 | 54 | 0 | 0 | 3 |
