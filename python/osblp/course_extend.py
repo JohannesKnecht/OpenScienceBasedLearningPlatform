@@ -20,7 +20,7 @@ from .term_revision import reconcile
 CARDS = 3
 UNIT = {"id", "title", "source", "lesson", "cards", "task", "answers", "solution", "tutorial"}
 NEW = UNIT | {"review", "concepts", "checks"}
-CHANGE = {"cards", "tutorial", "review", "concepts", "checks"}
+CHANGE = {"cards", "tutorial", "review", "concepts", "checks", "note"}
 DRAFT = {"course", "units", "revise", "challenges", "final", "goals"}
 CHECKS = "answer-checks.json"
 QUEUE = "open-terms.json"
@@ -193,6 +193,12 @@ def install(space, draft):
             compact.pop(course, None)
             if left:
                 compact[course] = left
+        if "note" in row:
+            # Name or explain a missing term without touching the published wording.
+            guide = unit.get("tutorial")
+            if not guide or "tutorial" in row:
+                raise ValueError(f"{node}: put the explanation into the new guided example")
+            guide["primer"] = " ".join(filter(None, [guide.get("primer"), row["note"]]))
         if "review" in row:
             if node in reviews:
                 raise ValueError(f"{node}: a review is already published")

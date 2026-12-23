@@ -639,5 +639,587 @@
         }
       ]
     }
+  ],
+  "math-proof": [
+    {
+      "title": "A server for every request",
+      "targets": [
+        "scope",
+        "contrapositive"
+      ],
+      "task": "A claim says: for every request $r$ there is a server $s$ that can answer $r$. Write its negation. Then decide which of these observations disproves the claim: every server fails on some request, or some request is answered by no server. Give the contrapositive of “if a server has the file, it can answer the request”.",
+      "checks": [
+        "The negation says that there is a request $r$ that no server $s$ can answer.",
+        "Only the second observation disproves the claim. If every server fails on some request, different servers can still cover each other's gaps.",
+        "The contrapositive says that a server unable to answer the request does not have the file."
+      ]
+    },
+    {
+      "title": "Remainders and squares",
+      "targets": [
+        "contradiction",
+        "well-defined"
+      ],
+      "task": "Integers are equivalent when their difference is a multiple of 4. Show that squaring is well defined on the classes. Use this to prove by contradiction that no integers $x$ and $y$ satisfy $x^2+y^2=1003$.",
+      "checks": [
+        "For $x+4s$ the square is $x^2+8xs+16s^2$. The change is a multiple of 4, so the class of the square does not depend on the representative.",
+        "The representatives 0, 1, 2 and 3 have squares in the classes of 0, 1, 0 and 1. A sum of two squares therefore leaves remainder 0, 1 or 2 after division by 4.",
+        "Suppose $x^2+y^2=1003$. Since $1003=4\\cdot250+3$, the sum would leave remainder 3. This contradicts the list of possible remainders."
+      ]
+    },
+    {
+      "title": "Encoding files by a short key",
+      "targets": [
+        "mapping",
+        "preimage"
+      ],
+      "task": "A program gives each of 40 files one of 32 keys. Can the rule be injective? Could it be surjective? For a set $K$ of keys, describe $f^{-1}(K)$ and explain what it means if this set is empty although $K$ is not.",
+      "checks": [
+        "It cannot be injective. At most 32 files can have different keys, so two of the 40 files share one.",
+        "It can be surjective, for example if every key is used at least once. The numbers alone do not guarantee it.",
+        "The set $f^{-1}(K)$ contains the files whose key lies in $K$. If it is empty, no file uses any key in $K$. The rule is then not surjective."
+      ]
+    },
+    {
+      "title": "Moves on a number pair",
+      "targets": [
+        "invariant",
+        "orders"
+      ],
+      "task": "A state is a pair $(a,b)$ of nonnegative integers. A move replaces it with $(a-1,b+2)$ if $a\\ge1$, or with $(a+1,b-2)$ if $b\\ge2$. Find an invariant. Can $(3,4)$ lead to $(0,9)$ or to $(5,0)$? Write $s\\le t$ if $t$ can be reached from $s$. Is this a partial order?",
+      "checks": [
+        "The quantity $2a+b$ never changes. The first move adds $-2+2$ and the second adds $2-2$.",
+        "It is 10 at $(3,4)$ and 9 at $(0,9)$, so that state is unreachable. For $(5,0)$ it is 10. Two moves of the second kind lead there.",
+        "The relation is reflexive and transitive but not antisymmetric. The states $(3,4)$ and $(4,2)$ can be reached from each other and differ."
+      ]
+    },
+    {
+      "title": "Listing all finite words",
+      "targets": [
+        "countable",
+        "classes"
+      ],
+      "task": "Words are finite strings of the letters a and b, including the empty word. Give a list that reaches every word. At which position does “ba” appear? Call two words equivalent when they have equal length. How many elements does the class of “aab” have, and how many classes are there?",
+      "checks": [
+        "List words by increasing length and alphabetically within each length. Each length has finitely many words, so every word is reached after finitely many steps.",
+        "Before “ba” come the empty word, a, b, aa and ab. It appears at position 6.",
+        "Length 3 gives $2^3=8$ words. There is one class for each nonnegative length, so the classes themselves form a countable infinite set."
+      ]
+    },
+    {
+      "title": "A puzzle with sliding counters",
+      "targets": [
+        "scope",
+        "contradiction",
+        "mapping",
+        "well-defined",
+        "invariant",
+        "countable"
+      ],
+      "task": "Counters stand on the squares of an endless row numbered by the integers. A move chooses one counter and shifts it by exactly 3 squares left or right. Several counters may share a square. There are two counters.",
+      "parts": [
+        {
+          "prompt": "Model a state, and state precisely what “the goal can be reached” means using quantifiers.",
+          "solution": "A state is an ordered pair $(x,y)$ of integers. The goal $(p,q)$ can be reached if there is a finite sequence of allowed moves that turns $(x,y)$ into $(p,q)$. One sequence is enough. To refute the claim you must exclude every sequence."
+        },
+        {
+          "prompt": "Prove exactly which goals can be reached.",
+          "solution": "Each move changes one coordinate by $\\pm3$, so the remainders of $x$ and $y$ after division by 3 are invariants. If a remainder differs, the goal is unreachable. If both agree, then $p-x=3s$ and $q-y=3t$. Shifting the first counter $|s|$ times and the second $|t|$ times in the right directions reaches the goal."
+        },
+        {
+          "prompt": "A friend uses only the sum $x+y$ and claims that equal remainders of the sum after division by 3 are sufficient. Refute this.",
+          "solution": "Take $(0,0)$ and the goal $(1,2)$. Both sums leave remainder 0. Suppose the goal were reachable. The first counter would move from 0 to 1 in steps of 3, which contradicts the invariant of the first coordinate. The sum is an invariant, but it cannot prove reachability."
+        },
+        {
+          "prompt": "Generalize to $k$ counters and steps of length $d\\ge1$. Count the classes of mutually reachable states and decide whether each class is countable.",
+          "solution": "States are equivalent when each coordinate has the same remainder after division by $d$. Sending a class to its list of remainders is well defined and bijective onto lists of $k$ numbers from 0 to $d-1$. There are $d^k$ classes. For $k\\ge1$ each class is an infinite set of $k$-tuples of integers and can be listed by increasing sum of absolute values. Only finitely many tuples share a sum, so it is countable."
+        }
+      ]
+    }
+  ],
+  "math-bayes": [
+    {
+      "title": "Checking a proposed density",
+      "targets": [
+        "density",
+        "transform"
+      ],
+      "task": "A model for a proportion uses $f(x)=6x(1-x)$ on $[0,1]$ and zero elsewhere. Check that it is a density. A report uses $Y=1-X$ instead. Find the density of $Y$ and the probability that both descriptions put more than half of the mass above $1/2$.",
+      "checks": [
+        "The function is nonnegative on $[0,1]$. The integral of $6x-6x^2$ is $3-2=1$.",
+        "For $0\\le y\\le1$, $P(Y\\le y)=P(X\\ge1-y)$. Differentiating gives $f(1-y)=6y(1-y)$, the same density.",
+        "By this symmetry $P(X>1/2)=1/2$ for both. Neither places more than half of its mass there, so the event never happens and its probability is 0."
+      ]
+    },
+    {
+      "title": "Total weight of two parcels",
+      "targets": [
+        "normal",
+        "sums",
+        "dependence"
+      ],
+      "task": "Two parcel weights have mean 10 kilograms and standard deviation 3 kilograms each. A lift holds 26 kilograms. Assume independent normal weights and find the chance of overload with $\\Phi(1.41)=0.921$. How does the answer change if both parcels always have equal weight? Use $\\Phi(1)=0.841$.",
+      "checks": [
+        "With independence the total has mean 20 and variance $9+9=18$, so its standard deviation is about $4.243$.",
+        "The limit lies $6/4.243\\approx1.41$ standard deviations above the mean. Overload has probability about $0.079$.",
+        "With equal weights the total is $2X$, with standard deviation 6. The limit is one standard deviation above the mean, and overload has probability $0.159$. Dependence doubles the risk although each parcel follows the same law."
+      ]
+    },
+    {
+      "title": "Two sources of early arrivals",
+      "targets": [
+        "arrivals",
+        "extremes"
+      ],
+      "task": "Buses of two lines arrive in independent Poisson processes at 4 and 6 per hour. You take the first bus of either line. Find the probability of waiting more than 6 minutes and the mean wait. Then find the probability that both lines have shown up within 6 minutes. Use $e^{-1}=0.368$, $e^{-0.4}=0.670$ and $e^{-0.6}=0.549$.",
+      "checks": [
+        "The first arrival of either line has rate 10 per hour. Six minutes are $0.1$ hours, so the probability is $e^{-1}=0.368$.",
+        "The mean wait is $1/10$ hour, or 6 minutes.",
+        "Both lines appear with probability $(1-0.670)(1-0.549)\\approx0.149$. This concerns the maximum of two times and not the minimum."
+      ]
+    },
+    {
+      "title": "How sure is a new supplier",
+      "targets": [
+        "updating",
+        "mixture"
+      ],
+      "task": "The share $p$ of good parts from a supplier has a uniform prior. Of 18 independent parts, 17 are good. Find the posterior mean of $p$ and the probability that the next part is good. Explain why these agree. What would a prior that allows only $p\\le0.8$ do?",
+      "checks": [
+        "The posterior is a beta density with parameters 18 and 2. Its mean is $0.9$.",
+        "Given $p$, the next part is good with chance $p$. Averaging this chance over the posterior gives the posterior mean, $0.9$.",
+        "That prior keeps all posterior mass at or below $0.8$. No number of good parts can change this, so the restriction needs a justification of its own."
+      ]
+    },
+    {
+      "title": "Planning a survey",
+      "targets": [
+        "limits",
+        "normal"
+      ],
+      "task": "Independent readings have standard deviation 10. You want the sample mean to be within 1 of the true mean with probability at least $0.95$. Compare the sample sizes from Chebyshev's inequality and from the normal approximation with $\\Phi(1.96)=0.975$. When would you trust the smaller one?",
+      "checks": [
+        "Chebyshev needs $100/n\\le0.05$, so $n=2000$.",
+        "The approximation needs $1\\ge1.96\\cdot10/\\sqrt n$. This gives $n\\ge384.16$, so $n=385$.",
+        "The smaller number relies on the average being close to normal. This is plausible for hundreds of readings without extreme outliers. Chebyshev only needs a finite variance."
+      ]
+    },
+    {
+      "title": "Waiting for a repair",
+      "targets": [
+        "density",
+        "sums",
+        "updating",
+        "extremes",
+        "limits"
+      ],
+      "task": "A repair consists of a diagnosis followed by a part replacement. The two times are independent and exponential, each with rate 1 per hour.",
+      "parts": [
+        {
+          "prompt": "Set up the distribution of the total time.",
+          "solution": "Each time has density $e^{-x}$ for $x\\ge0$ and zero elsewhere. The density of the sum at $s\\ge0$ is $\\int_0^s e^{-x}e^{-(s-x)}\\,dx=se^{-s}$. The limits come from requiring both times to be nonnegative."
+        },
+        {
+          "prompt": "Find the probability that the total exceeds 2 hours, and check it by counting events. Use $e^{-2}=0.1353$.",
+          "solution": "The integral of $se^{-s}$ from 2 upward is $(2+1)e^{-2}=3e^{-2}\\approx0.406$. In a Poisson process with rate 1 the total is the time of the second event. It exceeds 2 when zero or one event occurs in 2 hours. That has probability $e^{-2}+2e^{-2}$, the same value."
+        },
+        {
+          "prompt": "A manager replaces the total by a single exponential time with mean 2 hours. Show where this fails.",
+          "solution": "The replacement gives $P(S>2)=e^{-1}\\approx0.368$ instead of $0.406$. Near zero it is worse. It gives a density of $1/2$ at zero, while the true density $se^{-s}$ is zero there because two steps cannot both finish at once."
+        },
+        {
+          "prompt": "Generalize to an unknown success chance $p$ that a repair holds, and to the average time of many repairs.",
+          "solution": "With a uniform prior and $s$ lasting repairs out of $n$ independent ones, the posterior mean of $p$ is $(s+1)/(n+2)$. One total time has mean 2 and variance 2. The average of $m$ independent totals has variance $2/m$ and is close to normal for large $m$. If two teams work on separate jobs, the first finish is a minimum. Its tail is the product $[(1+t)e^{-t}]^2$."
+        }
+      ]
+    }
+  ],
+  "math-combinatorics": [
+    {
+      "title": "Guaranteed overlaps in a schedule",
+      "targets": [
+        "pigeonhole",
+        "exclusion"
+      ],
+      "task": "Each of 100 students picks at least one of three courses. The course sizes are 55, 50 and 45. No student takes all three. How many take exactly two? Must some pair of courses share at least 17 students?",
+      "checks": [
+        "Let $t$ be the number with exactly two courses. The sum of sizes counts them twice, so $150=100+t$ and $t=50$.",
+        "These 50 students are spread over three pairs of courses. Some pair receives at least $\\lceil50/3\\rceil=17$.",
+        "The guarantee is sharp for these numbers. Shared groups of 17, 17 and 16 leave 21, 17 and 12 students with one course, which fits all three sizes."
+      ]
+    },
+    {
+      "title": "Paying without change",
+      "targets": [
+        "generating",
+        "allocations",
+        "recurrence"
+      ],
+      "task": "A machine accepts coins of value 1 and 2. Count the ways to pay 6 if only the numbers of coins matter. Count them again if the order of insertion matters. Which polynomial product and which recurrence describe the two problems?",
+      "checks": [
+        "If only numbers matter, the coins of value 2 can number 0 to 3. The rest is paid with ones, so there are 4 ways.",
+        "This is the coefficient of $x^6$ in $(1+x+x^2+\\cdots+x^6)(1+x^2+x^4+x^6)$.",
+        "If order matters, the first coin gives $a_n=a_{n-1}+a_{n-2}$ with $a_0=a_1=1$. The values lead to $a_6=13$."
+      ]
+    },
+    {
+      "title": "Inspecting every corridor",
+      "targets": [
+        "degree",
+        "trees"
+      ],
+      "task": "A connected building plan has 10 rooms and 13 corridors. Exactly four rooms have an odd number of corridors. Can an inspector walk along every corridor exactly once? How many corridors can be closed at most if every room must stay reachable? How many corridors must be walked twice at least?",
+      "checks": [
+        "No. A trail using every corridor once needs zero or two rooms of odd degree.",
+        "A connected network of 10 rooms needs at least 9 corridors. At most $13-9=4$ can be closed.",
+        "Walking a corridor again changes the parity at the ends of the repeated route. To leave only two odd rooms, one route between two of the odd rooms must be repeated. At least one corridor is walked twice. One is enough exactly if two odd rooms are directly joined."
+      ]
+    },
+    {
+      "title": "Frequencies on a crossing-free map",
+      "targets": [
+        "colouring",
+        "planar"
+      ],
+      "task": "A connected simple planar network has 12 stations and 30 links. Linked stations need different frequencies. Show that this network has as many links as possible. Find the number of regions and explain why some station has at most 5 links. What does this say about the number of frequencies?",
+      "checks": [
+        "The bound is $3\\cdot12-6=30$, so no further link can be added without a crossing.",
+        "Euler's formula gives $R=2-12+30=20$ regions.",
+        "The average degree is $60/12=5$, so some station has at most 5 links.",
+        "If every degree is exactly 5, colouring one after another needs at most 6 frequencies. In general the average allows larger degrees. Remove a station with at most 5 links, colour the rest and put it back. Every smaller planar network again has such a station, so 6 always suffice."
+      ]
+    },
+    {
+      "title": "Messages that return",
+      "targets": [
+        "walks",
+        "colouring"
+      ],
+      "task": "A simple network has the edges AB, BC, CD and DA. A message moves along one edge per second. Count the walks of length 4 from A back to A. Can a message be back at A after 5 seconds? Relate your answer to a colouring with two colours.",
+      "checks": [
+        "From A, two steps lead back to A in 2 ways and to C in 2 ways. The same holds from C to A.",
+        "Walks of length 4 from A to A pass A or C after two steps. Their number is $2\\cdot2+2\\cdot2=8$.",
+        "Colour A and C red, B and D blue. Every step changes the colour. After 5 steps the message is on a blue vertex, so it cannot be at A."
+      ]
+    },
+    {
+      "title": "Designing a ring of sensors",
+      "targets": [
+        "exclusion",
+        "recurrence",
+        "walks",
+        "colouring",
+        "degree"
+      ],
+      "task": "A ring has $n\\ge3$ sensors, each joined to its two neighbours. Each sensor gets one of $k\\ge2$ channels, and neighbours need different channels. Let $c_n$ count the allowed assignments.",
+      "parts": [
+        {
+          "prompt": "Model the task as a graph problem and compute $c_3$ and $c_4$ for $k=3$.",
+          "solution": "The sensors are vertices of a cycle and the assignments are proper colourings with $k$ colours. For $n=3$ all three colours must differ, so $c_3=6$. For $n=4$ choose the first and third sensor. If they agree, there are 3 choices and the other two have 2 options each, giving 12. If they differ, there are 6 choices and one option each, giving 6. So $c_4=18$."
+        },
+        {
+          "prompt": "Derive a recurrence for $c_n$.",
+          "solution": "Cut the ring between the last and the first sensor. A path of $n$ sensors has $k(k-1)^{n-1}$ proper colourings. In some of them the two ends agree. Merging these ends gives a proper colouring of a ring with $n-1$ sensors, and every such colouring arises once. Hence $c_n=k(k-1)^{n-1}-c_{n-1}$ for $n\\ge4$. For $k=3$ this gives $c_4=24-6=18$."
+        },
+        {
+          "prompt": "A colleague states that two channels always suffice because each sensor has only two neighbours. Refute this.",
+          "solution": "With $k=2$ the channels must alternate around the ring. For odd $n$ the last and first sensor then agree. The recurrence confirms this with $c_3=0$. Degrees at most 2 only guarantee that three channels suffice."
+        },
+        {
+          "prompt": "Generalize to a closed formula and connect it to walks.",
+          "solution": "The formula $c_n=(k-1)^n+(-1)^n(k-1)$ satisfies the recurrence and gives $c_3=(k-1)^3-(k-1)=k(k-1)(k-2)$. An assignment is also a closed walk of length $n$ in the graph whose vertices are the $k$ channels, with every two joined. So $c_n$ is the sum of the diagonal entries of $A^n$ for its adjacency matrix $A$."
+        }
+      ]
+    }
+  ],
+  "math-numerics": [
+    {
+      "title": "A root lost to rounding",
+      "targets": [
+        "roundoff",
+        "newton"
+      ],
+      "task": "The equation $x^2-200x+1=0$ has a small root $100-\\sqrt{9999}$. A calculator keeps five significant digits and finds $\\sqrt{9999}\\approx99.995$. Compute the small root directly and by the formula $1/(100+\\sqrt{9999})$. The exact value is about $0.00500013$. Would one Newton step from the poor value help?",
+      "checks": [
+        "The direct result is $100-99.995=0.005$. Its first digits are right only because the rounded root kept them. The relative error is about $0.0025\\%$, and only one digit is left to carry information.",
+        "The second formula gives $1/199.995\\approx0.0050001$ with five digits. No nearly equal numbers are subtracted.",
+        "One Newton step from $0.005$ uses $f(x)=x^2-200x+1=0.000025$ and slope $-199.99$. It adds about $0.000000125$ and gives $0.005000125$. It helps because the small value of $f$ is computed without a harmful subtraction when $1-200x=0$ is exact."
+      ]
+    },
+    {
+      "title": "Trusting a small residual",
+      "targets": [
+        "conditioning",
+        "pivoting",
+        "factorization"
+      ],
+      "task": "The equations $x+y=2$ and $x+1.001y=2.001$ have the solution $(1,1)$. Someone proposes $(2,0)$. Compute its residual. Factor the matrix and solve for the right side $(2,2)$. What do the results say about this system?",
+      "checks": [
+        "The residual is $(0,0.001)$. It is tiny although each component of the proposal is wrong by 1.",
+        "The multiplier is 1, and $U$ has rows $(1,1)$ and $(0,0.001)$. For $(2,2)$ the solves give $y=(2,0)$ and $x=(2,0)$.",
+        "A change of 0.001 in one right side moves the solution from $(1,1)$ to $(2,0)$. The system is badly conditioned. Row exchanges cannot cure this, since both possible pivots equal 1."
+      ]
+    },
+    {
+      "title": "Two ways to refine a solution",
+      "targets": [
+        "jacobi",
+        "factorization"
+      ],
+      "task": "A system has 1000 unknowns, with 10 on the diagonal, 1 directly beside it and zeros elsewhere. One Jacobi step costs about 5000 operations. Bound the error reduction after 10 steps. Compare the cost with $\\frac23n^3$ for a general factorization. Is the comparison fair?",
+      "checks": [
+        "The largest ratio is $2/10=0.2$. Ten steps reduce the largest error component by at least the factor $0.2^{10}\\approx10^{-7}$.",
+        "The ten steps cost about 50 000 operations. The general factorization costs about $6.7\\cdot10^8$.",
+        "It is not fair to elimination. Only one entry below each pivot is nonzero, so elimination that skips zeros needs only a few thousand operations here. The formula with $n^3$ assumes a full matrix."
+      ]
+    },
+    {
+      "title": "Work done by a measured force",
+      "targets": [
+        "interpolation",
+        "quadrature",
+        "extrapolation"
+      ],
+      "task": "A force is measured as 0, 6 and 8 newtons at positions 0, 1 and 2 metres. Estimate the work with one and with two trapezoidal panels, then extrapolate. Find the interpolating quadratic and check the result with it.",
+      "checks": [
+        "One panel gives $2(0+8)/2=8$. Two panels give $(0+6)/2+(6+8)/2=10$. Extrapolation gives $(40-8)/3=32/3\\approx10.67$ joules.",
+        "The quadratic $8x-2x^2$ takes the values 0, 6 and 8.",
+        "Its integral from 0 to 2 is $16-16/3=32/3$, the same value. The extrapolated result integrates the quadratic through the three measurements exactly. This does not prove that the real force follows this curve."
+      ]
+    },
+    {
+      "title": "Choosing a step for cooling",
+      "targets": [
+        "stepping",
+        "extrapolation"
+      ],
+      "task": "A process follows $y'=-50(y-20)$ with $y(0)=80$. For which Euler steps does the distance to 20 shrink without changing sign? For which steps does it shrink at all? A run with $h=0.01$ has error 0.4 at some time. What error do you expect for $h=0.005$?",
+      "checks": [
+        "The distance $d=y-20$ is multiplied by $1-50h$. It keeps its sign and shrinks for $0<h<0.02$.",
+        "It shrinks for $0<h<0.04$. Between $0.02$ and $0.04$ it changes sign at every step.",
+        "The method has order one, so the error should roughly halve to $0.2$. This rule is reliable only when the steps are already small enough."
+      ]
+    },
+    {
+      "title": "Heat along a rod",
+      "targets": [
+        "conditioning",
+        "jacobi",
+        "stepping",
+        "extrapolation",
+        "roundoff"
+      ],
+      "task": "Three inner points of a rod have temperatures $u_1,u_2,u_3$. The ends are kept at 0 and 40 degrees. In the steady state each inner temperature is the average of its two neighbours.",
+      "parts": [
+        {
+          "prompt": "Set up the linear system and solve it.",
+          "solution": "The equations are $2u_1-u_2=0$, $-u_1+2u_2-u_3=0$ and $-u_2+2u_3=40$. Equal averages mean equal differences between neighbours, so the solution is $(10,20,30)$. Inserting it confirms all three equations."
+        },
+        {
+          "prompt": "Does strict diagonal dominance prove that the Jacobi method converges? Find the actual error factor over two steps for the error $(1,0,1)$.",
+          "solution": "No. In the middle row 2 equals $1+1$, so dominance is not strict. For the error $(1,0,1)$ one step gives $(0,1,0)$ and the next gives $(0.5,0,0.5)$. The error is halved in two steps, so the method converges for this error although the simple criterion is silent."
+        },
+        {
+          "prompt": "The rod heats up by $u_i'=100(u_{i-1}-2u_i+u_{i+1})$. A student uses Euler steps of $0.02$ and sees wild oscillations. Explain them with the error $(1,-1,1)$ and suggest a safe step.",
+          "solution": "For $(1,-1,1)$ the bracket is $-3$ at the first point, 4 in the middle and $-3$ at the last. One step of $0.02$ changes the entries to $1-6=-5$, $-1+8=7$ and $-5$. The error grows and changes sign. Each factor stays bounded if $h\\cdot100\\cdot4\\le2$, so $h\\le0.005$ is safe. Then every new error is an average with nonnegative weights of old ones."
+        },
+        {
+          "prompt": "Generalize to $n$ inner points. How do cost, accuracy and rounding interact?",
+          "solution": "Let the spacing be $k=1/(n+1)$. The heat rate then contains $1/k^2$, so a safe Euler step is proportional to $k^2$. Halving the spacing means four times as many steps and twice as many points. The spatial error has order two for smooth solutions, so extrapolation from two grids is possible. The system also becomes more sensitive as $n$ grows, and differences of nearly equal temperatures lose digits. A finer grid is not automatically more accurate."
+        }
+      ]
+    }
+  ],
+  "math-estimation": [
+    {
+      "title": "Estimating a maximum serial number",
+      "targets": [
+        "moments",
+        "likelihood",
+        "consistency"
+      ],
+      "task": "Machines are numbered without gaps so that observed numbers are roughly uniform on $[0,\\theta]$. Five independent observations are 3, 7, 8, 12 and 60. Give the moment estimate and the maximum likelihood estimate. Which of them is possible for these data? How does each behave for large samples?",
+      "checks": [
+        "The mean is $90/5=18$, so the moment estimate is 36. The maximum likelihood estimate is the largest value, 60.",
+        "The value 36 is impossible because 60 was observed. The estimate 60 is the smallest possible value of $\\theta$.",
+        "Both are consistent. The sample mean approaches half the range, and the maximum approaches the range from below. The maximum is biased downward in every finite sample."
+      ]
+    },
+    {
+      "title": "What a summary may discard",
+      "targets": [
+        "sufficient",
+        "information"
+      ],
+      "task": "Ten independent trials have success chance $p$. Report A gives the number of successes. Report B gives only whether at least one success occurred. Which report is sufficient? Find the Fisher information in B for $p=0.1$ using the formula $g'(p)^2/[g(p)(1-g(p))]$ for one trial with success chance $g(p)$. Compare with A. Use $0.9^9\\approx0.3874$ and $0.9^{10}\\approx0.3487$.",
+      "checks": [
+        "The count in A is sufficient. Given the count, all orders are equally likely whatever $p$ is. B is not sufficient, since one and nine successes point to different values of $p$.",
+        "For B, $g(p)=1-(1-p)^{10}$ and $g'(p)=10(1-p)^9\\approx3.874$. The information is about $15.01/(0.6513\\cdot0.3487)\\approx66.1$.",
+        "For A it is $10/(0.1\\cdot0.9)\\approx111.1$. B keeps about $0.6$ of the information here."
+      ]
+    },
+    {
+      "title": "Ordering before demand is known",
+      "targets": [
+        "loss"
+      ],
+      "task": "A bakery orders 1, 2 or 3 crates. Demand is 1, 2 or 3 with probabilities 0.3, 0.4 and 0.3. Each unsold crate costs 2 euros and each missing crate costs 6 euros. Find the best order. Compare it with the mean demand.",
+      "checks": [
+        "Ordering 1 costs $6(0.4\\cdot1+0.3\\cdot2)=6$ on average.",
+        "Ordering 2 costs $2\\cdot0.3+6\\cdot0.3=2.4$. Ordering 3 costs $2(0.3\\cdot2+0.4\\cdot1)=2$.",
+        "The best order is 3, above the mean demand of 2. Missing crates cost three times as much as unsold ones, so the loss is not symmetric."
+      ]
+    },
+    {
+      "title": "An interval for a transformed quantity",
+      "targets": [
+        "delta",
+        "pivots"
+      ],
+      "task": "A normal sample gives a mean travel speed of 20 metres per second with standard error 0.5. The travel time for 1000 metres is 1000 divided by the speed. Find an approximate interval with coverage $0.95$ for the time in two ways, with critical value 1.96.",
+      "checks": [
+        "The slope of $1000/v$ at 20 is $-1000/400=-2.5$. The standard error of the time is about $1.25$ seconds, which gives $50\\pm2.45$ seconds.",
+        "The speed interval is $20\\pm0.98$, from $19.02$ to $20.98$. Its ends give times of about $52.58$ and $47.66$ seconds.",
+        "The first interval runs from 47.55 to 52.45. The second is not symmetric around 50 because the function bends. It keeps the coverage of the speed interval, since the transformation is decreasing and reverses only the order of the ends."
+      ]
+    },
+    {
+      "title": "One discovery among many tests",
+      "targets": [
+        "testing",
+        "multiplicity"
+      ],
+      "task": "A study runs 20 tests. In 16 of them the null is true. A true effect is detected with probability 0.8 at level 0.05 and with probability 0.4 at level 0.0025. Compare the expected numbers of false alarms and detections with and without the Bonferroni correction.",
+      "checks": [
+        "Without the correction, $16\\cdot0.05=0.8$ false alarms and $4\\cdot0.8=3.2$ detections are expected.",
+        "The corrected level is $0.05/20=0.0025$. Expected are $16\\cdot0.0025=0.04$ false alarms and $4\\cdot0.4=1.6$ detections.",
+        "The correction almost removes false alarms and halves the detections. Which is better depends on the costs of the two errors and not on the p-values alone."
+      ]
+    },
+    {
+      "title": "How long do lamps last",
+      "targets": [
+        "likelihood",
+        "sufficient",
+        "information",
+        "delta",
+        "pivots",
+        "loss"
+      ],
+      "task": "Lamp lifetimes are independent and exponential with unknown mean $\\theta>0$. The density is $\\frac1\\theta e^{-x/\\theta}$ for $x\\ge0$, and the variance is $\\theta^2$. A test of $n$ lamps gives lifetimes $x_1,\\ldots,x_n$.",
+      "parts": [
+        {
+          "prompt": "Derive the maximum likelihood estimate and name a sufficient statistic.",
+          "solution": "The log likelihood is $-n\\ln\\theta-\\frac1\\theta\\sum x_i$. Its derivative $-n/\\theta+\\sum x_i/\\theta^2$ vanishes at $\\theta=\\bar x$. It is positive below and negative above this value, so $\\bar x$ is the maximum. The likelihood depends on the data only through $\\sum x_i$, which is sufficient."
+        },
+        {
+          "prompt": "Find the Fisher information and show that the estimate attains the variance bound.",
+          "solution": "The score is $(\\sum x_i-n\\theta)/\\theta^2$. The sum has variance $n\\theta^2$, so the information is $n\\theta^2/\\theta^4=n/\\theta^2$. The bound is $\\theta^2/n$. The mean $\\bar X$ is unbiased and has exactly this variance."
+        },
+        {
+          "prompt": "For $n=100$ and $\\bar x=2$ years, give approximate intervals with coverage $0.95$ for $\\theta$ and for the chance $e^{-1/\\theta}$ of surviving one year. State a weakness.",
+          "solution": "The standard error of the mean is about $2/10=0.2$, so the interval is $2\\pm0.392$. The slope of $e^{-1/\\theta}$ is $e^{-1/\\theta}/\\theta^2\\approx0.6065/4\\approx0.1516$. The survival chance is about $0.607\\pm1.96\\cdot0.0303=0.607\\pm0.059$. Both intervals use an approximate normal law and insert the estimate for the unknown $\\theta$. With few lamps this can be poor."
+        },
+        {
+          "prompt": "Lamps are replaced in advance at a fixed age. A colleague wants to replace them at the estimated mean life. Judge this for exponential lifetimes and generalize.",
+          "solution": "For an exponential lifetime the remaining life has the same distribution at every age. Replacing a working lamp early gains nothing, so any planned replacement is wasted if a failure costs the same at every age. The decision depends on the loss and on the whole lifetime model, not on the mean alone. If the failure rate grows with age, early replacement can pay. Then compare the expected cost per year for different ages."
+        }
+      ]
+    }
+  ],
+  "math-markov": [
+    {
+      "title": "Maintenance in the long run",
+      "targets": [
+        "transition",
+        "stationary"
+      ],
+      "task": "A machine works or is under repair. A working machine fails by the next day with probability 0.1. A repair ends by the next day with probability 0.6. Find the probability of working two days after a working day. Find the long-run share of working days. After how many days on average does a failure follow a completed repair?",
+      "checks": [
+        "Two days later the machine works with probability $0.9\\cdot0.9+0.1\\cdot0.6=0.87$.",
+        "Balance gives $0.1\\pi_W=0.6\\pi_R$, so $\\pi_W=6/7\\approx0.857$.",
+        "A working period ends each day with probability 0.1 and lasts 10 days on average. This is a mean hitting time and differs from the long-run share."
+      ]
+    },
+    {
+      "title": "A game with an exit",
+      "targets": [
+        "hitting",
+        "martingale"
+      ],
+      "task": "A fair walk starts at 3 and stops at 0 or 10. Find the probability of ending at 10. Verify that $M_n=S_n^2-n$ is a martingale for the position $S_n$ and use it to find the mean number of steps. You may use that the mean number of steps is finite.",
+      "checks": [
+        "The position is a martingale and stays bounded until stopping. So $3=10p$ and $p=0.3$.",
+        "Given $S_n=s$, the mean of $S_{n+1}^2$ is $\\frac{(s+1)^2+(s-1)^2}{2}=s^2+1$. Subtracting $n+1$ gives $s^2-n$, so $M_n$ is a martingale.",
+        "At the stopping time $\\tau$ the mean is $9=E[S_\\tau^2]-E[\\tau]=0.3\\cdot100-E[\\tau]$. The mean number of steps is 21. This matches $3\\cdot7$."
+      ]
+    },
+    {
+      "title": "Will a new service spread",
+      "targets": [
+        "branching"
+      ],
+      "task": "Each user independently brings in 0 new users with probability 0.4 and 3 new users with probability 0.6 before leaving. Find the extinction probability for one first user. How many first users are needed so that the service survives with probability at least 0.9? Use $\\sqrt{33}\\approx5.745$ if needed.",
+      "checks": [
+        "Solve $q=0.4+0.6q^3$, or $3q^3-5q+2=0$. The factor $q-1$ leaves $3q^2+3q-2=0$.",
+        "The positive solution is $q=(-3+\\sqrt{33})/6\\approx0.457$, which is below 1. The mean $1.8$ exceeds one, as required.",
+        "Two first users fail with probability about $0.209$ and three with about $0.096$. Three are enough."
+      ]
+    },
+    {
+      "title": "Two desks or one fast desk",
+      "targets": [
+        "thinning",
+        "queue",
+        "generator"
+      ],
+      "task": "Requests arrive in a Poisson process at 12 per hour. Plan P sends each one independently to one of two desks with equal chance. Each desk serves at rate 8 per hour. Plan Q uses one desk with rate 16 per hour. Service times are exponential. Compare the mean times in the system. Why does Q win?",
+      "checks": [
+        "In P each desk receives a Poisson stream of rate 6. Its load is $0.75$ and its mean number is 3. The mean time is $3/6=0.5$ hours.",
+        "In Q the load is also $0.75$ and the mean number is 3. The mean time is $3/12=0.25$ hours.",
+        "In P one desk can be idle while requests wait at the other. In Q the whole service rate is used whenever any request is present."
+      ]
+    },
+    {
+      "title": "An alarm threshold for drift-free noise",
+      "targets": [
+        "brownian",
+        "reflection"
+      ],
+      "task": "A sensor error follows standard Brownian motion. An alarm sounds as soon as the error reaches 4 within 4 hours. Use $P(Z\\le2)=0.977$. Find the false alarm chance. Compare with a check only at the end. Find the covariance of the errors at hours 1 and 4.",
+      "checks": [
+        "The standard deviation at 4 hours is 2. A check at the end triggers with probability $1-0.977=0.023$.",
+        "Continuous checking triggers with probability $2\\cdot0.023=0.046$, twice as often.",
+        "The errors are increments from time zero. They share the interval from 0 to 1, so the covariance is 1."
+      ]
+    },
+    {
+      "title": "A repair shop with a limit",
+      "targets": [
+        "generator",
+        "queue",
+        "stationary",
+        "hitting"
+      ],
+      "task": "Jobs arrive at a shop in a Poisson process at rate 1 per hour. One worker finishes jobs at rate 2 per hour, with exponential times. The shop has room for only two jobs, including the one in work. Jobs that find it full are lost.",
+      "parts": [
+        {
+          "prompt": "Model the number of jobs by a generator and find the steady state.",
+          "solution": "The states are 0, 1 and 2. The rates are 1 from 0 to 1 and from 1 to 2, and 2 from 2 to 1 and from 1 to 0. The rows are $(-1,1,0)$, $(2,-3,1)$ and $(0,2,-2)$. Balance gives $\\pi_1=\\pi_0/2$ and $\\pi_2=\\pi_0/4$. So $\\pi=(4/7,2/7,1/7)$."
+        },
+        {
+          "prompt": "How many jobs per hour are lost, and how long does an accepted job stay?",
+          "solution": "A job is lost with probability $1/7$, because Poisson arrivals see the steady state. About $0.143$ jobs per hour are lost. The mean number present is $2/7+2/7=4/7$. Accepted jobs arrive at rate $6/7$. Little's law gives $W=(4/7)/(6/7)=2/3$ hours."
+        },
+        {
+          "prompt": "A colleague uses the formula $L=\\rho/(1-\\rho)$ and gets 1. Explain the error and find the mean time until the empty shop first becomes full.",
+          "solution": "The formula assumes unlimited room. Here large counts cannot occur, so the mean is only $4/7$. For the time to state 2 let $h_0=1+h_1$ and $h_1=\\frac13+\\frac23h_0$. The waits are the mean holding times 1 and $1/3$. This gives $h_0=\\frac43+\\frac23h_0$ and $h_0=4$ hours."
+        },
+        {
+          "prompt": "Generalize to room for $K$ jobs and to any rates.",
+          "solution": "With $\\rho=\\lambda/\\mu$ the steady state is $\\pi_n=\\rho^n/(1+\\rho+\\cdots+\\rho^K)$ for $n=0,\\ldots,K$. It exists for every $\\rho$, even above 1, because lost jobs keep the count finite. The loss share is $\\pi_K$. For $\\rho<1$ and growing $K$ it tends to 0 and the unlimited queue appears. For $\\rho>1$ it tends to $1-1/\\rho$, the share the worker can never serve."
+        }
+      ]
+    }
   ]
 }
