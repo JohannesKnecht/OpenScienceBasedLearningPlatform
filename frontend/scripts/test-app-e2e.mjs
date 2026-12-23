@@ -77,11 +77,37 @@ async function journey(width, run) {
   page.on('response', (response) => {
     if (response.status() >= 400 && response.url().startsWith(url)) errors.push(response.url())
   })
+  await page.addInitScript(() => {
+    addEventListener(
+      'click',
+      ({ target }) =>
+        (window.lastClick = target.closest?.('a, button')?.innerText ?? target.nodeName),
+      { capture: true },
+    )
+  })
+  // Adding a course scrolls its card into view. A click aimed before that scroll
+  // is painted can miss the sticky navigation in WebKit, unlike a human click.
+  const settled = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          let still = 0
+          let last = scrollY
+          const check = () => {
+            still = scrollY === last ? still + 1 : 0
+            last = scrollY
+            if (still < 3) requestAnimationFrame(check)
+            else resolve()
+          }
+          requestAnimationFrame(check)
+        }),
+    )
   const press = async (control) => {
     if (mobile) await control.tap()
     else await control.click()
   }
   const tab = async (name) => {
+    await settled()
     await press(
       page
         .getByRole('navigation', { name: 'Primary navigation' })
@@ -90,7 +116,8 @@ async function journey(width, run) {
     try {
       await page.waitForURL(`**/#/${name.toLowerCase()}`)
     } catch (cause) {
-      const state = `${name} tab did not open. URL: ${page.url()}. Browser errors: ${errors.join(', ') || 'none'}`
+      const click = await page.evaluate(() => window.lastClick)
+      const state = `${name} tab did not open. URL: ${page.url()}. Last click: ${click}. Browser errors: ${errors.join(', ') || 'none'}`
       throw new Error(state, { cause })
     }
   }
