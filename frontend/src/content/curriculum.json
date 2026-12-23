@@ -141258,6 +141258,10 @@
             [
               "What is the minimum conditional zero-one risk for a positive-class probability $\\eta$?",
               "$\\min(\\eta,1-\\eta)$."
+            ],
+            [
+              "What does empirical risk average?",
+              "The observed losses over a finite sample."
             ]
           ],
           "task": "Two input groups have population shares $0.4,0.6$ and conditional positive probabilities $0.9,0.3$. Enter the minimum population classification error under zero-one loss as a decimal.",
@@ -141307,6 +141311,10 @@
             [
               "What independence must hold between a fixed predictor and its evaluation sample for a fixed-model test bound?",
               "Predictor selection is independent of the evaluation observations."
+            ],
+            [
+              "What does Hoeffding's inequality limit?",
+              "The chance that a sample average strays far from its expectation."
             ]
           ],
           "task": "Use the unit-range two-sided Hoeffding bound with error tolerance $0.1$ and failure budget $0.05$. Take $\\ln40=3.688879$. Enter the smallest whole sample count meeting this bound.",
@@ -141354,6 +141362,14 @@
             [
               "What excess population risk follows from exact empirical minimization under uniform deviation at most $\\epsilon$?",
               "At most $2\\epsilon$ above the best in-class risk."
+            ],
+            [
+              "What is a predictor class?",
+              "A set of candidate prediction rules."
+            ],
+            [
+              "Why must a guarantee cover every candidate before the best observed one is selected?",
+              "The selection depends on the sample."
             ]
           ],
           "task": "Uniform deviations are at most $0.03$. A numerical optimizer returns a predictor whose empirical risk is at most $0.02$ above the empirical minimum. Relative to the best predictor in the same class, what is the tightest general bound on excess population risk supplied by these guarantees? Enter a decimal.",
@@ -141391,6 +141407,57 @@
           }
         },
         {
+          "id": "realizable",
+          "title": "When one candidate is perfect",
+          "lesson": "Suppose the class contains a rule that never errs. This is the realizable case. A rule is consistent if it makes no error on the sample. Fix a rule whose population error exceeds $\\epsilon$. Each independent case exposes it with chance above $\\epsilon$, so it stays consistent on $n$ cases with chance at most $(1-\\epsilon)^n\\le e^{-n\\epsilon}$. By the union bound, a class of $M$ rules contains a consistent rule this bad with chance at most $Me^{-n\\epsilon}$. Requiring at most $\\delta$ gives $n\\ge\\ln(M/\\delta)/\\epsilon$. The tolerance enters as $1/\\epsilon$. The general guarantee needed $1/\\epsilon^2$. Noisy labels can leave no perfect rule and remove this advantage.",
+          "cards": [
+            [
+              "What makes a rule consistent with a labelled sample?",
+              "It makes no error on that sample."
+            ],
+            [
+              "Which chance bounds the survival of a rule with error above $\\epsilon$ on $n$ independent cases?",
+              "$(1-\\epsilon)^n$."
+            ],
+            [
+              "How does the sample size bound for a finite realizable class depend on the tolerance $\\epsilon$?",
+              "It is proportional to $1/\\epsilon$."
+            ]
+          ],
+          "task": "A class has 1000 fixed rules, one of which is perfect. Use the bound $Me^{-n\\epsilon}$ with $\\epsilon=0.05$ and failure budget $0.01$. Take $\\ln100000=11.512925$. Enter the smallest whole sample size meeting the bound.",
+          "answers": [
+            "231"
+          ],
+          "solution": "Require $1000e^{-0.05n}\\le0.01$. This gives $n\\ge11.512925/0.05=230.2585$, so 231 cases are needed.",
+          "tutorial": {
+            "primer": "A label is the correct answer attached to a case. Think of each case as a test that a wrong rule might pass by luck. The more cases it passes, the less believable that luck becomes.",
+            "insight": "Compare two questions. Estimating an error rate of about one half to within $0.01$ takes many cases, because the average keeps wobbling. Catching a rule that errs one time in a hundred only requires waiting for a single error. The second task is easier. That is where the smaller sample size comes from. It applies only because one observed error is enough to reject a rule.",
+            "prompt": "Sixteen fixed screening rules are compared. One is perfect. Every other rule errs on at least half of all cases. Independent cases arrive with their correct labels. How many cases keep the chance that a flawed rule still looks perfect below 5%?",
+            "steps": [
+              [
+                "One flawed rule survives $n$ cases with chance at most $(1/2)^n$.",
+                "It must be right every time and each case catches it with chance at least one half."
+              ],
+              [
+                "Allow for all fifteen flawed rules to get $15/2^n$.",
+                "The union bound adds their chances even though they share the same cases."
+              ],
+              [
+                "Choose $n=9$, giving $15/512\\approx0.029$.",
+                "The target needs $2^n>300$. Eight cases give 256 and nine give 512."
+              ]
+            ],
+            "check": "With eight cases the bound is $15/256\\approx0.059$, just above the target. One additional case halves it."
+          },
+          "review": {
+            "task": "A class of $M$ fixed rules contains a perfect one. The bound $Me^{-n\\epsilon}$ certifies a failure budget $\\delta$ with $n$ cases. The class grows to $M^2$ rules and the budget is tightened to $\\delta^2$. By which factor must $n$ increase at the same $\\epsilon$?",
+            "answers": [
+              "2"
+            ],
+            "solution": "The requirement is $n\\ge\\ln(M/\\delta)/\\epsilon$. Squaring both values gives $\\ln(M^2/\\delta^2)=2\\ln(M/\\delta)$. The sample must double, although the class may have become enormous."
+          }
+        },
+        {
           "id": "capacity",
           "title": "Shattering and interval classifiers",
           "lesson": "A hypothesis class shatters a point set when it realizes every binary labeling there. Its VC dimension is the largest shattered size, or infinity if unbounded. Intervals on the line can select either, both or neither of two distinct points. For three ordered points, the labeling positive, negative, positive cannot arise from one interval. Thus the class has dimension two even though infinitely many intervals exist.",
@@ -141402,6 +141469,10 @@
             [
               "What is the VC dimension of single-interval indicators on the real line?",
               "Two."
+            ],
+            [
+              "What does VC dimension three guarantee about point sets of size three?",
+              "At least one such set can be shattered."
             ]
           ],
           "task": "On four fixed distinct points in increasing order, classifiers mark exactly the points in a single real interval. Allow an interval missing them all. Enter the number of different binary labelings realizable.",
@@ -141438,6 +141509,57 @@
           }
         },
         {
+          "id": "growth",
+          "title": "Counting labelings on a sample",
+          "lesson": "The growth function $\\Pi(n)$ is the largest number of different labelings a class can produce on $n$ points. It never exceeds $2^n$. An infinite class can produce far fewer. Sauer's lemma says that VC dimension $d$ gives $\\Pi(n)\\le\\sum_{i=0}^{d}\\binom ni$. For fixed $d$ this grows no faster than a constant times $n^d$, while $2^n$ doubles with each new point. A guarantee for an infinite class can therefore replace the number of rules with the number of labelings on a finite sample. With infinite VC dimension some set of every size allows all $2^n$ labelings.",
+          "cards": [
+            [
+              "What does the growth function count for $n$ points?",
+              "The largest number of labelings the class can produce on them."
+            ],
+            [
+              "Which sum bounds the growth function for VC dimension $d$ in Sauer's lemma?",
+              "$\\sum_{i=0}^{d}\\binom ni$."
+            ],
+            [
+              "How many labelings can a class of infinite VC dimension produce on some set of $n$ points?",
+              "All $2^n$."
+            ]
+          ],
+          "task": "A class has VC dimension 2. What is the largest number of labelings that Sauer's lemma allows on 10 distinct points?",
+          "answers": [
+            "56"
+          ],
+          "solution": "Add the numbers of subsets with at most two points. $\\binom{10}0+\\binom{10}1+\\binom{10}2=1+10+45=56$. All possible labelings would number 1024.",
+          "tutorial": {
+            "primer": "A labeling assigns zero or one to every point of a sample. Two rules that agree on all sampled points give the same labeling, even if they differ elsewhere. For the sample they count as one.",
+            "insight": "Imagine sliding a dividing point along a line with a few marked positions. Nothing changes until it crosses a mark. Infinitely many positions collapse to a short list of results. The term $\\binom ni$ counts the ways to select $i$ of the $n$ points. Sauer's lemma says that a class of dimension $d$ produces no more labelings than there are selections of at most $d$ points.",
+            "prompt": "A rule labels a point one if it lies at or to the right of a cut and zero otherwise. How many labelings can such rules produce on five distinct points of a line? Compare with Sauer's lemma.",
+            "steps": [
+              [
+                "Slide the cut from the far left to the far right. The label pattern changes five times.",
+                "Each crossing turns one more point to zero. Including the start there are six patterns."
+              ],
+              [
+                "The VC dimension is 1.",
+                "A single point can receive either label. With two points, the left one cannot be one while the right one is zero."
+              ],
+              [
+                "Sauer's lemma allows $\\binom50+\\binom51=6$.",
+                "The class reaches the bound exactly. Checking all 32 patterns was unnecessary."
+              ]
+            ],
+            "check": "Now also allow rules that label the left side one. This adds six patterns, two of which were already counted. All five labels zero and all five labels one appear in both lists. The total is 10. The new class has VC dimension 2, and its bound of 16 is respected."
+          },
+          "review": {
+            "task": "A class produces 30 different labelings on one particular set of five distinct points. What is the smallest VC dimension that Sauer's lemma permits?",
+            "answers": [
+              "4"
+            ],
+            "solution": "For five points the bound is 1, 6, 16, 26 and 31 as the dimension rises from 0 to 4. Dimension 3 allows only 26 labelings, so the dimension is at least 4."
+          }
+        },
+        {
           "id": "margin",
           "title": "Geometry of linear decision boundaries",
           "lesson": "A hyperplane $w^\\top x+b=0$ has normal vector $w\\ne0$. For labels $y\\in\\{-1,1\\}$, the signed geometric margin is $y(w^\\top x+b)/\\|w\\|$. Positive values mean correct classification and measure perpendicular distance. Multiplying both $w$ and $b$ by the same positive factor leaves the margin unchanged. Under constraints $y_i(w^\\top x_i+b)\\ge1$, reducing $\\|w\\|$ improves the guaranteed training margin.",
@@ -141449,6 +141571,10 @@
             [
               "What does a negative signed geometric margin indicate?",
               "The example lies on the wrong side of the separating hyperplane."
+            ],
+            [
+              "Where does a linear classification score equal zero?",
+              "On the decision boundary."
             ]
           ],
           "task": "For $w=(3,4)$, $b=-5$, input $x=(1,-2)$ and label $y=-1$, enter the signed geometric margin.",
@@ -141486,6 +141612,108 @@
           }
         },
         {
+          "id": "surrogate",
+          "title": "A loss that shows the way",
+          "lesson": "Counting errors gives a loss that jumps at the boundary. A small parameter change usually leaves it unchanged, so it gives no hint about how to improve. A surrogate loss replaces it during training. For a label $y$ of $-1$ or $+1$ and a score $f$, the hinge loss is $\\max(0,1-yf)$. It is zero once $yf$ reaches one and rises in a straight line below that. Count a score of zero as an error. Every misclassified case then has hinge loss at least one, so the average hinge loss is an upper bound on the error rate. The bound can be loose. One badly misplaced case can contribute a large loss while counting as a single error.",
+          "cards": [
+            [
+              "What is the hinge loss for label $y$ and score $f$?",
+              "$\\max(0,1-yf)$."
+            ],
+            [
+              "Why does mean hinge loss bound the error rate from above?",
+              "Every misclassified case has hinge loss at least one."
+            ],
+            [
+              "What is the role of a surrogate loss in training?",
+              "It replaces a loss that is hard to optimize."
+            ]
+          ],
+          "task": "Four cases have labels $+1,-1,+1,-1$ and scores $0.4,-0.2,-1,-2$ in the same order. Enter the mean hinge loss as a decimal.",
+          "answers": [
+            "0.85"
+          ],
+          "solution": "The products $yf$ are $0.4$, $0.2$, $-1$ and $2$. The losses are $0.6$, $0.8$, $2$ and $0$. Their mean is $3.4/4=0.85$. Only the third case is misclassified.",
+          "tutorial": {
+            "primer": "A linear classifier first computes a number called the score. Its sign decides the label. The product of label and score is positive for a correct decision. Its size says how far the score is from changing sign, measured in score units.",
+            "insight": "Picture a slope leading down to flat ground that begins at a product of one. A case on the slope pulls the score in the helpful direction with constant force. A case on the flat ground no longer pulls. The error count is a cliff instead. Standing far from its edge, you cannot tell where it is.",
+            "prompt": "Cases with labels $+1,+1,-1,-1$ receive the scores $2,0.5,-1,3$. Compare the mean hinge loss with the error rate and find the case that causes the gap.",
+            "steps": [
+              [
+                "Multiply labels and scores to get $2,0.5,1,-3$.",
+                "A negative label flips the sign. The third case has a correct negative score."
+              ],
+              [
+                "The losses are $0,0.5,0,4$ with mean $1.125$.",
+                "The second case is correct but too close to the boundary. The last is wrong by a wide margin."
+              ],
+              [
+                "The error rate is $1/4$.",
+                "Only one product is negative. That case alone contributes 4 of the total loss of 4.5."
+              ]
+            ],
+            "check": "Double every score. The predicted labels and the error rate stay the same. The losses become $0,0,0,7$ and their mean rises to $1.75$. The hinge loss depends on the scale of the scores as well as on the decisions."
+          },
+          "review": {
+            "task": "On 200 cases the mean hinge loss is 0.12. A score of zero counts as an error. What is the largest number of errors consistent with this value?",
+            "answers": [
+              "24"
+            ],
+            "solution": "The total loss is 24. Every error contributes at least one, so there are at most 24 errors. The value is possible if 24 cases have score zero and all others have no loss."
+          }
+        },
+        {
+          "id": "shrinkage",
+          "title": "Accepting bias to reduce variance",
+          "lesson": "Let $T$ be an unbiased estimate of $\\theta$ with variance $v$. Shrinkage moves an estimate toward a fixed value. Here multiply $T$ by a fixed number $c$ from 0 to 1. Its mean becomes $c\\theta$, so the bias is $(c-1)\\theta$. Its variance becomes $c^2v$. The mean squared error is $(1-c)^2\\theta^2+c^2v$. If $\\theta$ and $v$ are not both zero, this is smallest at $c=\\theta^2/(\\theta^2+v)$. Shrinkage helps most when the noise is large compared with the true value. The best factor depends on the unknown $\\theta$, so in practice choose it with data kept away from the fit. A factor suited to small values can do harm when the truth is far from zero.",
+          "cards": [
+            [
+              "What does shrinkage do to an estimate?",
+              "It moves the estimate toward a fixed value."
+            ],
+            [
+              "What is the bias of $cT$ if $T$ is unbiased for $\\theta$?",
+              "$(c-1)\\theta$."
+            ],
+            [
+              "Which factor $c$ minimizes the mean squared error of $cT$ for unbiased $T$ with variance $v>0$?",
+              "$\\theta^2/(\\theta^2+v)$."
+            ]
+          ],
+          "task": "An estimate has the correct mean 6 and variance 12. It is multiplied by the constant that minimizes its mean squared error. Enter that smallest mean squared error.",
+          "answers": [
+            "9"
+          ],
+          "solution": "The best factor is $36/(36+12)=0.75$. The error is $(0.25)^2(36)+(0.75)^2(12)=2.25+6.75=9$. The original estimate had mean squared error 12.",
+          "tutorial": {
+            "primer": "An estimate is a number computed from a sample to approximate an unknown value $\\theta$, read as theta. It is unbiased if its average over all samples equals $\\theta$. Mean squared error averages the squared distance from $\\theta$. It equals squared bias plus variance.",
+            "insight": "Think of throwing darts whose average position is the centre but which scatter widely. Pulling every throw a little toward a nearby fixed point reduces the scatter. The average now misses the centre slightly. At first the pull costs almost nothing, because a tiny bias becomes even smaller when squared, while the variance falls right away. Pulling too hard reverses the balance.",
+            "prompt": "A measurement has true value 3 and unbiased noise with variance 3. Compare no shrinkage, the best factor and the factor 0.5.",
+            "steps": [
+              [
+                "Without shrinkage the mean squared error is 3.",
+                "There is no bias, so only the variance remains."
+              ],
+              [
+                "The best factor is $9/(9+3)=0.75$.",
+                "The squared true value is three times the variance, so the estimate keeps three quarters of its size."
+              ],
+              [
+                "Its error is $(0.25)^2(9)+(0.75)^2(3)=0.5625+1.6875=2.25$.",
+                "The variance falls by more than the squared bias adds."
+              ]
+            ],
+            "check": "The factor 0.5 gives $(0.5)^2(9)+(0.5)^2(3)=3$. This equals the original error. Shrinking twice as far as the best factor has wiped out the whole gain."
+          },
+          "review": {
+            "task": "An unbiased estimate has variance 3. Someone always halves it. Halving does not increase the mean squared error as long as the true value lies between $-a$ and $a$. Enter the largest such $a$.",
+            "answers": [
+              "3"
+            ],
+            "solution": "Halving gives mean squared error $0.25\\theta^2+0.75$. This is at most 3 when $\\theta^2\\le9$. Beyond 3 the bias costs more than the variance saves."
+          }
+        },
+        {
           "id": "selection",
           "title": "Nested validation and selection bias",
           "lesson": "Selecting the best among many noisy validation estimates tends to favor candidates with unusually favorable errors. Nested cross-validation places all selection steps inside an outer training split. An inner loop chooses hyperparameters, the chosen model refits on the full outer training portion, and an untouched outer fold evaluates that procedure. Different outer folds may choose different settings. The target is performance of the selection process under the training protocol.",
@@ -141497,6 +141725,10 @@
             [
               "Which observations must remain outside preprocessing and tuning in one nested validation iteration?",
               "All observations in that iteration's outer test fold."
+            ],
+            [
+              "Which score becomes too favourable when many candidates are compared on the same cases?",
+              "The validation score of the chosen winner."
             ]
           ],
           "task": "Use five outer folds, four inner folds and six hyperparameter candidates. Fit each candidate once per inner fold, then refit one selected model per outer fold. Exclude any final deployment fit. Enter total model fits.",
@@ -141544,6 +141776,10 @@
             [
               "What support requirement enables direct importance weighting from source to target?",
               "Every target-supported input region must have positive source probability."
+            ],
+            [
+              "What weight converts a source case $x$ to the target distribution?",
+              "$p_{\\mathrm{target}}(x)/p_{\\mathrm{source}}(x)$."
             ]
           ],
           "task": "Two source groups have shares $0.8,0.2$ and mean losses $0.1,0.5$. Target shares are $0.25,0.75$, with unchanged conditional losses. Enter the reweighted mean loss.",
@@ -141582,7 +141818,105 @@
           }
         }
       ],
-      "caseTitle": "Statistical Learning Theory"
+      "caseTitle": "Statistical Learning Theory",
+      "challenges": [
+        {
+          "title": "The same rule in a new city",
+          "targets": [
+            "risk",
+            "shift"
+          ],
+          "task": "Cases fall into groups A and B. The positive label has probability 0.9 in A and 0.4 in B, in both cities. The old city has equal shares of the groups. The new city has 20% A and 80% B. Find the best rule for zero-one loss, its risk in both cities and the weights that recover the new risk from old cases.",
+          "checks": [
+            "Predict positive in A and negative in B. The errors are 0.1 and 0.4. Neither depends on how common a group is, so the best rule is the same in both cities.",
+            "The risk is $0.5(0.1)+0.5(0.4)=0.25$ in the old city and $0.2(0.1)+0.8(0.4)=0.34$ in the new one.",
+            "The weights are $0.2/0.5=0.4$ and $0.8/0.5=1.6$. Weighting old losses gives $0.5(0.4)(0.1)+0.5(1.6)(0.4)=0.34$."
+          ]
+        },
+        {
+          "title": "Does a perfect score prove enough?",
+          "targets": [
+            "concentration",
+            "uniform",
+            "realizable"
+          ],
+          "task": "Fifty rules were fixed in advance. One of them makes no error on 200 independent cases. Bound the chance that any rule with population error above 0.05 achieves this. Compare with the uniform Hoeffding bound at tolerance 0.05. Take $0.95^{200}\\approx3.5\\times10^{-5}$ and $e^{-1}\\approx0.368$.",
+          "checks": [
+            "One such rule survives with chance below $0.95^{200}$. The union bound over fifty rules gives at most about $0.0018$.",
+            "The uniform bound is $2(50)e^{-2(200)(0.05)^2}=100e^{-1}\\approx36.8$. A bound above one says nothing about a probability.",
+            "The first argument uses the fact that zero errors were seen. The second must also cover rules with error near one half, whose averages vary most. No perfect rule needs to exist for the first calculation."
+          ]
+        },
+        {
+          "title": "Two intervals on a line",
+          "targets": [
+            "capacity",
+            "growth"
+          ],
+          "task": "A rule marks the points lying in at most two separate intervals of a line. Find its VC dimension. Then count the labelings of six distinct points and compare with Sauer's lemma.",
+          "checks": [
+            "A labeling is possible when its ones form at most two unbroken blocks. Four points never need more than two blocks, so they can be shattered. Five points with alternating labels 1, 0, 1, 0, 1 need three. The dimension is 4.",
+            "For six points, choose the block boundaries among seven gaps. No block gives 1 labeling, one block gives $\\binom72=21$ and two give $\\binom74=35$. The total is 57.",
+            "Sauer's lemma gives $1+6+15+20+15=57$. The class reaches the bound."
+          ]
+        },
+        {
+          "title": "Rescaling a classifier",
+          "targets": [
+            "margin",
+            "surrogate"
+          ],
+          "task": "A classifier uses $w=(3,4)$ and $b=-5$. The points $(3,1)$ and $(1,0)$ have label $+1$ and $(0,1)$ has label $-1$. Find the geometric margins, the mean hinge loss and the error rate. What changes when $w$ and $b$ are both doubled?",
+          "checks": [
+            "The scores are $8$, $-2$ and $-1$. Multiplying by the labels gives $8$, $-2$ and $1$. Dividing by $\\|w\\|=5$ gives margins $1.6$, $-0.4$ and $0.2$.",
+            "The hinge losses are 0, 3 and 0. Their mean is 1. One of three cases is wrong, so the error rate is one third.",
+            "After doubling, the boundary, the geometric margins and the error rate stay the same. The hinge losses become 0, 5 and 0 with mean $5/3$. Training with this loss therefore needs a stated penalty or limit on the size of $w$."
+          ]
+        },
+        {
+          "title": "Choosing how far to shrink",
+          "targets": [
+            "selection",
+            "shrinkage"
+          ],
+          "task": "An unbiased estimate has true value 4 and variance 8. The factors 1, 0.75 and 0.5 are available. Find the best of the three. A team tries many factors on the same validation cases and reports the lowest validation error as its expected future error. What is wrong with that report?",
+          "checks": [
+            "The mean squared errors are $8$, $0.0625(16)+0.5625(8)=5.5$ and $0.25(16)+0.25(8)=6$. The factor $0.75$ is best of the three.",
+            "The unrestricted optimum is $16/24=2/3$ with error $16/3\\approx5.33$. The team cannot compute it because it depends on the unknown true value.",
+            "The lowest of many noisy scores is favourable partly by luck. Keep the whole search inside an outer training part and measure the chosen factor on cases that played no role in the choice."
+          ]
+        },
+        {
+          "title": "Certifying a selected screening rule",
+          "targets": [
+            "risk",
+            "concentration",
+            "uniform",
+            "selection",
+            "shift"
+          ],
+          "task": "Twenty rules are fixed in advance. All are scored on the same 400 independent validation cases with losses from 0 to 1. The rule with the lowest validation risk is then frozen and tested on 400 new independent cases from the same population. Its validation risk is 0.12 and its test risk is 0.17. Each guarantee may fail with probability at most 0.05. Take $\\ln800\\approx6.685$ and $\\ln40\\approx3.689$.",
+          "parts": [
+            {
+              "prompt": "Find the two-sided Hoeffding tolerance for all twenty validation risks together and for the test of the frozen rule. Explain the difference.",
+              "solution": "For all twenty rules, $\\epsilon=\\sqrt{\\ln(2(20)/0.05)/(2(400))}=\\sqrt{6.685/800}\\approx0.091$. For one frozen rule, $\\epsilon=\\sqrt{3.689/800}\\approx0.068$. The first must hold for every candidate because the winner was chosen from the same cases. The test rule was fixed before its cases arrived."
+            },
+            {
+              "prompt": "Do the two reported risks contradict each other? State what each guarantee says about the population risk of the winner and how it compares with the best rule in the class.",
+              "solution": "No. The validation guarantee places the population risk between about $0.029$ and $0.211$. The test places it between about $0.102$ and $0.238$. Both include values from $0.102$ to $0.211$. The two statements hold together with probability at least $0.90$ by the union bound. On the first event the winner is at most $2(0.091)\\approx0.18$ worse than the best of the twenty."
+            },
+            {
+              "prompt": "In the test sample, 75% of cases belong to group A with mean loss 0.10 and 25% to group B with mean loss 0.38. The rule will be used where A makes up 40% and B 60%. Estimate the risk there and name the assumption.",
+              "solution": "The test average is $0.75(0.10)+0.25(0.38)=0.17$, as reported. With the new shares it becomes $0.4(0.10)+0.6(0.38)=0.268$. This assumes that the expected loss within each group is the same in both places."
+            },
+            {
+              "prompt": "A colleague attaches the tolerance 0.068 to the reweighted estimate. The weights use the known population shares 75% and 25%. Correct the tolerance. How many test cases would restore 0.068?",
+              "solution": "The weights are $0.4/0.75\\approx0.533$ and $0.6/0.25=2.4$. Weighted losses can range from 0 to $2.4$. Dividing them by $2.4$ restores the unit range, so the tolerance is multiplied by $2.4$ to about $0.163$. Tolerance falls with the square root of the sample size. Restoring $0.068$ takes $2.4^2(400)=2304$ cases."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "cs-research-seminar",
@@ -142334,6 +142668,10 @@
             [
               "Which pointer advances on unequal identifiers during sorted postings intersection?",
               "The pointer at the smaller identifier."
+            ],
+            [
+              "What happens when two sorted postings lists show the same current document?",
+              "Report it and advance both lists."
             ]
           ],
           "task": "Term A appears in documents $1,2,5,7,9,12$. Term B appears in $2,4,5,9,11,12$. Term C appears in $3,5,8,12$. Enter the number of documents satisfying A AND B but excluding C.",
@@ -142381,6 +142719,10 @@
             [
               "How are positions reconstructed from an absolute first position and subsequent gaps?",
               "Add each successive gap to the previous position."
+            ],
+            [
+              "What does a tokenizer produce from a document?",
+              "The ordered items used for searching."
             ]
           ],
           "task": "Within one document, term A has first position $2$ and gaps $3,4,3$. Term B occurs at $3,6,8,10,14$. Enter the number of exact phrase occurrences of A immediately followed by B.",
@@ -142428,6 +142770,10 @@
             [
               "What inverse document frequency does $\\log_2(N/d)$ give to a term appearing in every document?",
               "Zero."
+            ],
+            [
+              "What does term frequency count?",
+              "Occurrences of a term within one document."
             ]
           ],
           "task": "A term occurs eight times in a document and appears in $16$ of $128$ indexed documents. Enter the weight $(1+\\log_2 f)\\log_2(N/d)$.",
@@ -142475,6 +142821,10 @@
             [
               "Which scaling of a nonzero document vector preserves its cosine score?",
               "Multiplication by a positive scalar."
+            ],
+            [
+              "What does the Euclidean norm of a document vector measure?",
+              "The length of the vector."
             ]
           ],
           "task": "A query has vector $(3,4)$ and a document $(4,3)$. Enter their cosine similarity as a decimal.",
@@ -142513,6 +142863,57 @@
           }
         },
         {
+          "id": "shingles",
+          "title": "Finding nearly identical documents",
+          "lesson": "A shingle is a run of $k$ consecutive tokens. Represent each document by its set of distinct shingles. The Jaccard similarity of two sets, not both empty, is the size of their intersection divided by the size of their union. Comparing complete sets is slow in a large collection. Instead put all possible shingles in one random order and keep the first one that each document contains. The two kept shingles agree with probability equal to the Jaccard similarity. Repeat with many independent orders and use the share of agreements as an estimate. Short shingles make unrelated documents look alike. With long ones a single changed word breaks many matches.",
+          "cards": [
+            [
+              "What is a shingle of length $k$?",
+              "A run of $k$ consecutive tokens."
+            ],
+            [
+              "How is the Jaccard similarity of two sets computed?",
+              "Divide the size of their intersection by the size of their union."
+            ],
+            [
+              "With what probability do two documents keep the same first shingle under a random order?",
+              "Their Jaccard similarity."
+            ]
+          ],
+          "task": "One document has 45 distinct shingles and another has 35. They share 30. Enter their Jaccard similarity as a decimal.",
+          "answers": [
+            "0.6"
+          ],
+          "solution": "The union contains $45+35-30=50$ shingles because the shared ones were counted twice. The similarity is $30/50=0.6$.",
+          "tutorial": {
+            "primer": "Copies of a page often differ in just a few words. A token is one item produced by the tokenizer, such as a word. The intersection of two sets contains the items in both. Their union contains the items in at least one.",
+            "insight": "Look at the item that comes first among everything found in either document. Each member of the union is equally likely to be this item. If it occurs in both documents, both keep it and agree. If it occurs in only one, the other document has to keep something else. So agreement happens for exactly the shared part of the union.",
+            "prompt": "Compare the texts “new red bike sale” and “new red bike shop” using shingles of two words. What is the chance that four independent random orders all give agreement?",
+            "steps": [
+              [
+                "List the shingles. Both texts contain “new red” and “red bike”. The last ones are “bike sale” and “bike shop”.",
+                "Each text of four words has three runs of two words."
+              ],
+              [
+                "The intersection has two members and the union four, so the similarity is $0.5$.",
+                "Shared shingles count once in the union."
+              ],
+              [
+                "One order agrees with chance $0.5$. All four agree with chance $0.5^4=0.0625$.",
+                "The orders are independent, so the chances multiply."
+              ]
+            ],
+            "check": "The first item of the union is one of four shingles. For two of them both texts keep the same one. This gives two favourable cases out of four for each order."
+          },
+          "review": {
+            "task": "Two documents contain exactly 80 distinct shingles each. Over 200 independent random orders their first shingles agree 120 times. Treat the observed share as the exact similarity. How many shingles do the documents share?",
+            "answers": [
+              "60"
+            ],
+            "solution": "The similarity is $120/200=0.6$. With $s$ shared shingles the union has $160-s$ members. Solving $s=0.6(160-s)$ gives $s=60$. The union then has 100 members."
+          }
+        },
+        {
           "id": "saturation",
           "title": "BM25 term saturation and document length",
           "lesson": "One BM25 term contribution is $I f(k+1)/(f+k(1-b+bL/\\bar L))$, where $I$ is a fixed inverse-frequency weight, $f$ term frequency, $k>0$ saturation parameter, $0\\le b\\le1$ length adjustment, and $L,\\bar L$ document and mean lengths. As frequency grows for fixed length adjustment, the contribution approaches $I(k+1)$. For positive $I,b$ a longer document needs more occurrences to achieve the same score.",
@@ -142524,6 +142925,10 @@
             [
               "What upper limit does a positive BM25 term weight approach as frequency grows at fixed length adjustment?",
               "$I(k+1)$."
+            ],
+            [
+              "What does saturation mean for repeated occurrences of a term?",
+              "Each further occurrence adds less to the score."
             ]
           ],
           "task": "A BM25 term has $I=3,f=4,k=2,b=0.5$. The document length is three times the mean. Use $I f(k+1)/(f+k(1-b+bL/\\bar L))$. Enter its contribution as a decimal.",
@@ -142561,6 +142966,61 @@
           }
         },
         {
+          "id": "pruning",
+          "title": "Skipping documents that cannot win",
+          "lesson": "A query asks for the $k$ documents with the highest scores. For each term, store the largest contribution it makes to any document. A document's score cannot exceed the sum of these maxima over the query terms it contains. Keep the best $k$ scores found so far. The smallest of them is the threshold. If a document's upper bound does not exceed the threshold, skip it without computing its score. It could at best tie with a result already held. Pruning means skipping such work. The returned scores stay exact as long as every stored maximum is correct. An out-of-date maximum can hide a winner.",
+          "cards": [
+            [
+              "What is the threshold while collecting the best $k$ scores?",
+              "The smallest of the best $k$ scores found so far."
+            ],
+            [
+              "When is it safe to skip a document during top-$k$ search?",
+              "When its score upper bound does not exceed the threshold."
+            ],
+            [
+              "How does pruning with valid upper bounds change the returned top-$k$ scores?",
+              "It leaves them unchanged."
+            ]
+          ],
+          "task": "A query has three terms whose largest contributions are 4, 3 and 2. Three results are wanted. The scores held so far are 8, 6.5 and 5.5. A document containing at least one query term can match seven different combinations of terms. For how many of these combinations must its score still be computed?",
+          "answers": [
+            "3"
+          ],
+          "solution": "The threshold is $5.5$. The bounds are 4, 3 and 2 for one term, 7, 6 and 5 for two terms, and 9 for all three. Only 7, 6 and 9 exceed the threshold.",
+          "tutorial": {
+            "primer": "A term's contribution is the amount it adds to a document's score. An upper bound is a number that a score is guaranteed not to exceed. Contributions here are never negative. A query term missing from a document adds zero.",
+            "insight": "Compare this with a race for three medals. Once the third best time is known, a runner whose best possible time is slower need not start. The medals come out the same. The order of the documents matters for the amount of work. Strong documents found early raise the threshold and rule out more of the rest.",
+            "prompt": "A query for the best two documents has the terms red, boat and race. Their largest contributions are 3, 5 and 2. The scores 7 and 6 are already held. Document P contains red and race, Q contains red and boat, and R contains only boat. Which ones need a full score?",
+            "steps": [
+              [
+                "The threshold is 6.",
+                "It is the lower of the two scores held. A newcomer must beat it to enter."
+              ],
+              [
+                "The bounds are $3+2=5$ for P, $3+5=8$ for Q and $5$ for R.",
+                "Add only the maxima of terms that the document contains."
+              ],
+              [
+                "Compute the score of Q only.",
+                "P and R could reach at most 5. Q might exceed 6, but its bound does not prove that it does."
+              ],
+              [
+                "If Q scores 7.5, the held scores become 7.5 and 7.",
+                "The threshold rises to 7, so later documents face a stricter test."
+              ]
+            ],
+            "check": "Scoring P and R anyway could not change the result, because both stay at or below 5. If Q had scored only 4, the work would have been wasted but the answer would still be correct."
+          },
+          "review": {
+            "task": "Only the single best document is wanted. Four documents are visited in order. Their upper bounds are 9, 8, 6 and 5. Their actual scores are 4, 7, 6 and 5. Nothing is held at the start. How many scores must be computed?",
+            "answers": [
+              "2"
+            ],
+            "solution": "The first score is computed and sets the threshold to 4. The bound 8 exceeds it, so the second score is computed and the threshold rises to 7. The bounds 6 and 5 do not exceed 7."
+          }
+        },
+        {
           "id": "average-precision",
           "title": "Precision at relevant ranks",
           "lesson": "Precision at rank $k$ is the relevant fraction of the first $k$ results. Average precision sums precision at every retrieved relevant rank and divides by the total number of known relevant documents for the query. A missed relevant document contributes zero under this convention. For relevant ranks one and three with three known relevant documents, average precision is $(1+2/3)/3=5/9$. This rewards moving relevant results toward the front.",
@@ -142572,6 +143032,10 @@
             [
               "What denominator does average precision use when some known relevant documents are missed?",
               "The total number of known relevant documents for that query."
+            ],
+            [
+              "What is precision at rank $k$?",
+              "The relevant fraction of the first $k$ results."
             ]
           ],
           "task": "A query has four known relevant documents. A ranking returns relevant documents only at positions $2,4,5$. Using zero contribution for the missing document, enter average precision as a decimal.",
@@ -142609,6 +143073,57 @@
           }
         },
         {
+          "id": "candidates",
+          "title": "Two stages and a ceiling on recall",
+          "lesson": "An accurate scorer can be too slow for a whole collection. A fast first stage then selects a candidate set and the slow scorer reorders only those documents. This second step is called reranking. Recall at $k$ is the share of all relevant documents found among the first $k$ results. Reranking cannot bring back a document that the first stage dropped. The recall of the final list therefore cannot exceed the recall of the candidate set. A larger set raises this ceiling and costs one more slow score per document. Measure both stages. If the candidates contain the relevant documents and the final list is poor, improve the reranking.",
+          "cards": [
+            [
+              "What does recall at $k$ measure?",
+              "The share of all relevant documents found among the first $k$ results."
+            ],
+            [
+              "What limits the recall of a reranked list?",
+              "The recall of its candidate set."
+            ],
+            [
+              "What does the slow scorer do in reranking?",
+              "It reorders the candidates chosen by a faster stage."
+            ]
+          ],
+          "task": "A query has 8 relevant documents. The first stage passes on 50 candidates containing 6 of them. What is the highest recall at 10 that any reranking of these candidates can reach? Enter a decimal.",
+          "answers": [
+            "0.75"
+          ],
+          "solution": "Ten positions have room for all 6 available relevant documents. The other two are missing from the candidates. The ceiling is $6/8=0.75$.",
+          "tutorial": {
+            "primer": "Precision asks how much of a result list is useful. Recall asks how much of the useful material was found. For recall you need the number of relevant documents in the whole collection, including those the system missed.",
+            "insight": "Think of a sieve followed by careful sorting by hand. The sorter can arrange what passed through but never sees what fell away. Two limits apply at depth $k$. The list has only $k$ places, and only the relevant candidates can fill them usefully. The smaller of these two numbers sets the ceiling.",
+            "prompt": "Ten documents are relevant to a query. The first stage passes on 100 candidates, 7 of them relevant. After reranking, 4 of the first 5 results are relevant. What is the recall at 5, how high could it be, and where is there more to gain at depth 10?",
+            "steps": [
+              [
+                "Recall at 5 is $4/10=0.4$.",
+                "Divide by all ten relevant documents, not by the five results shown."
+              ],
+              [
+                "The ceiling at depth 5 is $5/10=0.5$.",
+                "Five places can hold at most five relevant documents, and seven are available."
+              ],
+              [
+                "The ceiling at depth 10 is $7/10=0.7$.",
+                "There are now enough places. The candidate set has become the limit."
+              ]
+            ],
+            "check": "Suppose the candidate set contained all ten relevant documents. The ceiling at depth 10 would rise to 1 while the ceiling at depth 5 would stay at 0.5. More candidates help only where places are not the limit."
+          },
+          "review": {
+            "task": "The fast stage takes 20 ms per query. The slow scorer takes 0.5 ms per candidate and handles one at a time. The whole query may take 80 ms. The five relevant documents have fast-stage ranks 3, 40, 90, 130 and 400. The system passes on as many top-ranked candidates as the time allows. What share of the relevant documents is in the candidate set? Enter a decimal.",
+            "answers": [
+              "0.6"
+            ],
+            "solution": "After the fast stage 60 ms remain, enough for $60/0.5=120$ candidates. Ranks 3, 40 and 90 are included. The share is $3/5=0.6$."
+          }
+        },
+        {
           "id": "evaluation",
           "title": "Paired evaluation across queries",
           "lesson": "Reciprocal rank assigns a query the reciprocal of its first relevant rank and zero when no relevant result is returned. Average across queries to obtain mean reciprocal rank. Compare systems on the same query set, retaining zero-result queries to avoid selection bias. For first relevant ranks two and four, the mean is $(1/2+1/4)/2=0.375$. This metric emphasizes the first useful answer and ignores later improvements.",
@@ -142620,6 +143135,10 @@
             [
               "What reciprocal rank is assigned when no relevant document appears?",
               "Zero."
+            ],
+            [
+              "What does mean reciprocal rank average?",
+              "One reciprocal rank per query."
             ]
           ],
           "task": "For four queries system A first retrieves relevant documents at ranks $1,4,2$ and misses the fourth. B's first ranks are $2,2,2,4$. Enter B's mean reciprocal rank minus A's.",
@@ -142657,7 +143176,91 @@
           }
         }
       ],
-      "caseTitle": "Information Retrieval"
+      "caseTitle": "Information Retrieval",
+      "challenges": [
+        {
+          "title": "An exact phrase in the right order",
+          "targets": [
+            "index",
+            "phrase"
+          ],
+          "task": "The word open occurs in documents 2, 5, 8 and 9. The word source occurs in 1, 5, 8, 9 and 12. Positions of open are 4 and 20 in document 5, 3 in document 8 and 7 in document 9. Positions of source are 9 and 21 in document 5, 2 in document 8, and 8 and 30 in document 9. Which documents contain the phrase “open source”? Why is the list of common documents not enough?",
+          "checks": [
+            "Intersecting the document lists leaves 5, 8 and 9.",
+            "The phrase needs a position of source exactly one above a position of open. Document 5 has 20 and 21. Document 9 has 7 and 8.",
+            "Document 8 has source at 2 and open at 3. It contains both words side by side in the wrong order, which a document list cannot reveal."
+          ]
+        },
+        {
+          "title": "A page pasted twice",
+          "targets": [
+            "weights",
+            "cosine",
+            "saturation"
+          ],
+          "task": "A collection has 1024 documents. Term a occurs in 16 of them and term b in 256. A page contains a once and b eight times. Use weights $(1+\\log_2f)\\log_2(N/d)$ for documents and $\\log_2(N/d)$ for the query “a b”. Find the cosine score before and after the whole text is pasted a second time. How does a BM25 term for b react with $I=2$, $k=1$ and no length adjustment?",
+          "checks": [
+            "The query is $(6,2)$. The page is $(6,8)$ with score $52/(\\sqrt{40}\\cdot10)\\approx0.822$.",
+            "Doubled counts give the vector $(12,10)$ and score $92/(\\sqrt{40}\\sqrt{244})\\approx0.931$. The logarithm adds one to each factor instead of doubling it, so the direction changes. With raw counts the score would have stayed the same.",
+            "The BM25 term $2f(2)/(f+1)$ rises from $32/9\\approx3.56$ to $64/17\\approx3.76$. Its ceiling is 4."
+          ]
+        },
+        {
+          "title": "Copies among the candidates",
+          "targets": [
+            "shingles",
+            "candidates"
+          ],
+          "task": "Eight documents are relevant to a query. They contain only five different texts. The candidate set holds four of the eight, and three of these are copies of the same text. Compare recall over documents with recall over texts. Then decide whether two pages with 20 distinct shingles each and 19 in common pass a duplicate test at Jaccard similarity 0.9.",
+          "checks": [
+            "Recall over documents is $4/8=0.5$. The candidates contain two different texts, so recall over texts is $2/5=0.4$. Copies make the set look more complete than it is.",
+            "The union has $20+20-19=21$ shingles. The similarity is $19/21\\approx0.905$, which passes.",
+            "One random order agrees with chance $0.905$. Three independent orders all agree with chance about $0.74$. Requiring all of them to match would miss about a quarter of such pairs."
+          ]
+        },
+        {
+          "title": "Two measures choose different systems",
+          "targets": [
+            "average-precision",
+            "evaluation"
+          ],
+          "task": "Query 1 has two relevant documents and query 2 has three. System A returns relevant documents at ranks 1 and 10 for query 1 and at ranks 3 and 9 for query 2. System B returns them at ranks 2 and 3 for both queries. Everything else is missed. Compare mean average precision with mean reciprocal rank and choose a system for readers who need every document.",
+          "checks": [
+            "For A the average precisions are $(1+2/10)/2=0.6$ and $(1/3+2/9)/3\\approx0.185$ with mean about $0.393$. For B they are $(1/2+2/3)/2\\approx0.583$ and $(1/2+2/3)/3\\approx0.389$ with mean about $0.486$.",
+            "Mean reciprocal rank is $(1+1/3)/2\\approx0.667$ for A and $0.5$ for B.",
+            "Reciprocal rank looks only at the first useful result. Readers who need every document should prefer B on this evidence. Two queries are far too few to generalize."
+          ]
+        },
+        {
+          "title": "Rebuilding a help centre search",
+          "targets": [
+            "average-precision",
+            "evaluation",
+            "pruning",
+            "candidates"
+          ],
+          "task": "A help centre uses a fast stage that takes 10 ms and a slow scorer that takes 2 ms per candidate. A query may take 110 ms. One test query has four relevant pages, at fast-stage ranks 4, 18, 45 and 70. The fast stage always passes on its top-ranked pages.",
+          "parts": [
+            {
+              "prompt": "Find the largest affordable candidate set and the highest recall that the final list can reach.",
+              "solution": "There are 100 ms left for the slow scorer, enough for 50 candidates. Ranks 4, 18 and 45 are included. The ceiling is $3/4$."
+            },
+            {
+              "prompt": "The slow scorer places the three available pages at ranks 1, 2 and 5. Find average precision, its highest possible value for this candidate set and the reciprocal rank. What does the reciprocal rank miss?",
+              "solution": "Average precision is $(1+1+3/5)/4=0.65$. Placing the three pages first would give $(1+1+1)/4=0.75$. The missing page still counts in the denominator. The reciprocal rank is 1 in both cases. It shows neither the page at rank 5 nor the missing one."
+            },
+            {
+              "prompt": "In the fast stage, the query terms have largest contributions 5, 4 and 1.5. The 50th best score so far is 5.5, and a page must exceed it to enter. Which combinations of terms can be skipped? Does skipping change the recall ceiling?",
+              "solution": "The bounds are 5, 4 and 1.5 for single terms, 9, 6.5 and 5.5 for pairs, and 10.5 for all three. Skip pages with one matching term and pages containing only the second and third terms. The latter reach at most 5.5. With valid bounds no page above the threshold is lost, so the ceiling stays the same."
+            },
+            {
+              "prompt": "A manager says that a budget of 160 ms must improve average precision. Assess the claim, give a counterexample and describe a fair test.",
+              "solution": "The budget allows 75 candidates. Rank 70 is now included and the recall ceiling rises to 1. The added pages can also push useful ones down. If the relevant pages land at ranks 2, 3, 6 and 20, average precision is $(1/2+2/3+3/6+4/20)/4\\approx0.467$, below $0.65$. Only the ceiling is certain not to fall. Run both settings on the same set of many queries, keep queries without any hit, and compare the scores query by query."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "cs-capacity",
@@ -145751,6 +146354,10 @@
             [
               "Which count distribution models marked items in a uniform sample without replacement from a finite population?",
               "The hypergeometric distribution."
+            ],
+            [
+              "In how many orders can $k$ distinct objects be listed?",
+              "$k!$."
             ]
           ],
           "task": "A drawer holds three long and five short cables. Choose two uniformly without replacement. Enter the probability both are short as a reduced fraction.",
@@ -145802,6 +146409,10 @@
             [
               "What probability does the complement of an event $A$ have?",
               "$1-P(A)$."
+            ],
+            [
+              "What does the event $A\\cap B$ mean?",
+              "Both events occur."
             ]
           ],
           "task": "Two stations detect a passing train with respective probabilities $0.9$ and $0.7$. Neither detects it with probability $0.04$. Enter the probability both detect it as a decimal.",
@@ -145841,6 +146452,108 @@
           }
         },
         {
+          "id": "conditional",
+          "title": "Splitting a chance into cases",
+          "lesson": "Write $P(A\\mid B)$ for the conditional probability of $A$ once $B$ is known to have occurred. Keep only the outcomes in $B$ and ask what share of them also lies in $A$. This gives $P(A\\mid B)=P(A\\cap B)/P(B)$ when $P(B)>0$. Multiplying back gives the chain $P(A\\cap B)=P(B)P(A\\mid B)$. Suppose several cases never overlap and together cover every outcome. Work out the chain for each case and add the results. This rule is the law of total probability.",
+          "cards": [
+            [
+              "What does the condition in $P(A\\mid B)$ do to outcomes outside $B$?",
+              "It excludes them."
+            ],
+            [
+              "Which product gives $P(A\\cap B)$ when $P(B)>0$?",
+              "$P(B)P(A\\mid B)$."
+            ],
+            [
+              "How does the law of total probability combine separate cases?",
+              "It weights each conditional chance by its case probability and adds."
+            ]
+          ],
+          "task": "Machine A fills 70% of the jars in a store and machine B fills the rest. Underfilled jars make up 2% of the output of A and 6% of the output of B. A jar picked uniformly at random turns out to be underfilled. What is the probability that B filled it? Enter a reduced fraction.",
+          "answers": [
+            "9/16"
+          ],
+          "solution": "The chain for A gives $0.7(0.02)=0.014$. For B it gives $0.3(0.06)=0.018$. Underfilled jars total $0.032$. Restricting attention to them, the share from B is $0.018/0.032=9/16$. B fills fewer jars but accounts for most of the underfilled ones.",
+          "tutorial": {
+            "primer": "The bar in $P(A\\mid B)$ is read as “given”. The event after the bar is information you already have. A case is one of several events of which exactly one must happen, such as the result of a first draw.",
+            "insight": "Draw a tree. The first branches carry the chances of the cases. The next branches carry conditional chances that already assume the case. Multiply along a path because the second chance applies only to the share that reached it. Add the paths that end in the event you want, because no outcome follows two paths. To reverse the question, divide one such path by the total of all of them.",
+            "prompt": "A box holds three charged and two flat batteries. Two are taken one after the other without replacement. What is the probability that the second one is flat, if nobody tells you about the first?",
+            "steps": [
+              [
+                "Split on the first battery. It is flat with chance $2/5$ and charged with chance $3/5$.",
+                "The first result changes what remains, so the second chance depends on it. These two cases cover everything and cannot both happen."
+              ],
+              [
+                "Attach the second chances. They are $1/4$ after a flat battery and $2/4$ after a charged one.",
+                "Four batteries remain. One flat battery is left in the first case and two in the second."
+              ],
+              [
+                "Multiply along each path and add to get $2/20+6/20=2/5$.",
+                "Each product is the chance of one complete path to a flat second battery."
+              ]
+            ],
+            "check": "Every battery is equally likely to be the second one taken. Two of the five are flat, which gives $2/5$ without a tree."
+          },
+          "review": {
+            "task": "A quiz player gets the first question right with probability 0.8. After a right answer the second one is right with probability 0.9. After a wrong answer it is right with probability 0.5. What is the probability that exactly one of the two answers is right? Enter a decimal.",
+            "answers": [
+              "0.18"
+            ],
+            "solution": "Right then wrong has chance $0.8(0.1)=0.08$. Wrong then right has chance $0.2(0.5)=0.10$. The two paths cannot both occur, so the total is $0.18$."
+          }
+        },
+        {
+          "id": "independence",
+          "title": "When information changes nothing",
+          "lesson": "Events $A$ and $B$ are independent when $P(A\\cap B)=P(A)P(B)$. Learning that one occurred then leaves the chance of the other unchanged. For three events, test every pair and also the triple $P(A\\cap B\\cap C)=P(A)P(B)P(C)$. Events passing all four tests are mutually independent. Events passing only the three pair tests are pairwise independent. Disjoint events with positive chances are never independent, since seeing one rules out the other.",
+          "cards": [
+            [
+              "Which equation defines independence of events $A$ and $B$?",
+              "$P(A\\cap B)=P(A)P(B)$."
+            ],
+            [
+              "Which extra test makes three pairwise independent events mutually independent?",
+              "The triple intersection has the product of all three probabilities."
+            ],
+            [
+              "Why can disjoint events with positive probabilities never be independent?",
+              "Their intersection has probability zero, but the product is positive."
+            ]
+          ],
+          "task": "Events $A$ and $B$ are independent. $P(A)=0.4$ and $P(A\\cup B)=0.7$. Enter $P(B)$ as a decimal.",
+          "answers": [
+            "0.5"
+          ],
+          "solution": "Neither event occurs with probability $0.3$. The events outside $A$ and outside $B$ are also independent, so $0.6(1-P(B))=0.3$ and $P(B)=0.5$. The union check gives $0.4+0.5-0.2=0.7$.",
+          "tutorial": {
+            "primer": "Two spinners on separate tables cannot affect each other. Independence turns that idea into a statement about numbers. It can hold for events that share a single experiment, so test the probabilities instead of trusting the story.",
+            "insight": "Draw a square with side one. Give $A$ a vertical strip as wide as its chance and $B$ a horizontal strip as high as its chance. The strips cross in a rectangle whose area is the product. Independence says that the real overlap has exactly this area. A larger overlap means that each event makes the other more likely.",
+            "prompt": "Two fair coins are tossed. Let $A$ mean that the first shows heads, $B$ that the second shows heads and $C$ that both show the same side. Are the three events mutually independent?",
+            "steps": [
+              [
+                "Write H for heads and T for tails. List HH, HT, TH and TT, each with chance $1/4$.",
+                "Every event is then a set of listed outcomes. Each of $A$, $B$ and $C$ contains two of them and has chance $1/2$."
+              ],
+              [
+                "Compare the pairs. Each pair overlaps only in HH, with chance $1/4$.",
+                "The product of two halves is also $1/4$, so all three pair tests pass."
+              ],
+              [
+                "Compare the triple. All three events occur only in HH, again with chance $1/4$.",
+                "The product of three halves is $1/8$. The last test fails, so the events are only pairwise independent."
+              ]
+            ],
+            "check": "Suppose you learn that $A$ and $B$ both occurred. Then $C$ is certain, although its original chance was one half. Two facts together carry information that neither carries alone."
+          },
+          "review": {
+            "task": "A whole number from 1 to 12 is drawn uniformly. Event $A$ means that it is even. Event $B$ means that it is at most $k$. For how many whole values of $k$ from 1 through 11 are the two events independent?",
+            "answers": [
+              "5"
+            ],
+            "solution": "$P(A)=1/2$, so half of the numbers from 1 through $k$ must be even. That happens exactly when $k$ is even. The values 2, 4, 6, 8 and 10 work. An odd $k$ leaves one more odd number than even ones."
+          }
+        },
+        {
           "id": "indicators",
           "title": "Random variables and expected counts",
           "lesson": "A discrete random variable assigns numerical values to outcomes. Its mean $E[X]$ weights each possible value by its probability. The indicator $I_A$ equals one on event $A$ and zero elsewhere, so $E[I_A]=P(A)$. Expectations add for finite sums of bounded variables even with dependence. In a random ordering of six books each has chance $1/6$ of staying in its original slot. Summing six indicators gives one expected unchanged slot, although individual rearrangements vary.",
@@ -145852,6 +146565,10 @@
             [
               "What independence assumption does linearity of expectation need for a finite sum of bounded variables?",
               "None."
+            ],
+            [
+              "What does a random variable assign to each outcome?",
+              "A numerical value."
             ]
           ],
           "task": "In a uniform random ordering of eight distinct cards, count cards lying within the first three positions that originally occupied one of those positions. Enter the expected count as a decimal.",
@@ -145900,6 +146617,10 @@
             [
               "What probability does one specified pattern with $k$ successes have in $n$ independent trials with success probability $p$?",
               "$p^k(1-p)^{n-k}$."
+            ],
+            [
+              "What is the expected success count in $n$ trials with common success chance $p$?",
+              "$np$."
             ]
           ],
           "task": "Each of five independent switches closes with probability $0.8$. Enter the probability that at least four close as a decimal.",
@@ -145954,6 +146675,10 @@
             [
               "How does replacing $X$ by $aX+b$ change its finite variance for constants $a,b$?",
               "It multiplies the variance by $a^2$."
+            ],
+            [
+              "What does variance average?",
+              "The squared distance from the mean."
             ]
           ],
           "task": "Forty independent parts each pass inspection with probability $0.8$. Enter the variance of the fraction passing as a decimal.",
@@ -145994,6 +146719,61 @@
           }
         },
         {
+          "id": "covariance",
+          "title": "How two quantities move together",
+          "lesson": "Covariance measures whether two quantities tend to sit on the same side of their means. Define $\\operatorname{Cov}(X,Y)=E[(X-E[X])(Y-E[Y])]$. Expanding the product gives $E[XY]-E[X]E[Y]$. For finite variances, $\\operatorname{Var}(X+Y)=\\operatorname{Var}(X)+\\operatorname{Var}(Y)+2\\operatorname{Cov}(X,Y)$. Independent variables have covariance zero. The reverse claim fails. Let $X$ be $-1$, $0$ or $1$ with equal chances and set $Y=X^2$. Then $E[XY]=0=E[X]E[Y]$, yet $X$ determines $Y$.",
+          "cards": [
+            [
+              "What does a positive covariance say about two quantities?",
+              "They tend to lie on the same side of their means."
+            ],
+            [
+              "Which term must be added to $\\operatorname{Var}(X)+\\operatorname{Var}(Y)$ to obtain $\\operatorname{Var}(X+Y)$?",
+              "$2\\operatorname{Cov}(X,Y)$."
+            ],
+            [
+              "What does zero covariance fail to guarantee?",
+              "Independence."
+            ]
+          ],
+          "task": "A fair die shows a whole number from 1 through 6. Let $X$ be 1 if the number is even and 0 otherwise. Let $Y$ be 1 if the number is at least 4 and 0 otherwise. Enter the covariance of $X$ and $Y$ as a reduced fraction.",
+          "answers": [
+            "1/12"
+          ],
+          "solution": "Both conditions hold for 4 and 6, so $E[XY]=1/3$. Each mean is $1/2$. The covariance is $1/3-1/4=1/12$. High numbers contain slightly more even values than low ones.",
+          "tutorial": {
+            "primer": "A deviation is a value minus its mean. Multiply the deviations of two readings taken together. The product is positive when both are above or both are below their means. $E[XY]$ averages the product of the original readings.",
+            "insight": "Square a sum of two deviations. The square contains each deviation squared and twice their product. Averaging turns these into two variances and twice the covariance. A negative covariance means that high values of one tend to offset low values of the other, which steadies the sum. Subtracting $Y$ instead of adding it reverses the sign of the cross term.",
+            "prompt": "Tickets numbered 1, 2 and 3 lie in a hat. Two are drawn without replacement. Find the variance of the sum of the two numbers.",
+            "steps": [
+              [
+                "Each draw on its own has mean 2 and variance $2/3$.",
+                "Every ticket is equally likely in either position. The squared distances from 2 are 1, 0 and 1."
+              ],
+              [
+                "Average the products over the six ordered pairs to get $22/6=11/3$.",
+                "The unordered pairs have products 2, 3 and 6. Each occurs in two orders."
+              ],
+              [
+                "The covariance is $11/3-4=-1/3$.",
+                "A high first ticket is no longer available, so the second tends to be lower."
+              ],
+              [
+                "Add $2/3+2/3-2/3$ to get $2/3$.",
+                "The cross term enters twice. Ignoring it would have doubled the answer."
+              ]
+            ],
+            "check": "The sum equals 6 minus the ticket left in the hat. Its variance must match the variance of a single ticket, which is $2/3$."
+          },
+          "review": {
+            "task": "Two readings $X$ and $Y$ have variances 9 and 4. The variance of $X-Y$ is 19. Enter the variance of $X+Y$.",
+            "answers": [
+              "7"
+            ],
+            "solution": "The difference has variance $9+4-2\\operatorname{Cov}(X,Y)=19$, so the covariance is $-3$. The sum then has variance $13+2(-3)=7$."
+          }
+        },
+        {
           "id": "waiting",
           "title": "Waiting for the first success",
           "lesson": "Let $T$ count independent trials up to and including the first success, with fixed chance $p>0$ per trial. Then $P(T>k)=(1-p)^k$ because the first $k$ trials must fail. After failures the process starts afresh. With $p=1/4$, even after ten failures the chance of waiting more than two further trials is $(3/4)^2$. Summing tail probabilities from $k=0$ counts each waiting time once per trial, giving $E[T]=1/p$.",
@@ -146005,6 +146785,10 @@
             [
               "What is the expected trial number of the first success for independent trials with constant chance $p>0$?",
               "$1/p$."
+            ],
+            [
+              "Which distribution counts independent trials through the first success at constant chance $p>0$?",
+              "The geometric distribution."
             ]
           ],
           "task": "A performer succeeds independently with probability $0.2$ per attempt. After six failures, enter the probability of at least one success in the next three attempts as a decimal.",
@@ -146043,9 +146827,147 @@
             ],
             "solution": "A round succeeds with probability $0.8(0.5)=0.4$. The first successful round has a geometric distribution, so its mean is $1/0.4=2.5$."
           }
+        },
+        {
+          "id": "deviation",
+          "title": "Bounds from a mean and a variance",
+          "lesson": "Suppose $X$ is never negative and has mean $m$. If $X\\ge a$ occurred with chance $p$, those outcomes alone would contribute at least $ap$ to the mean. Hence $P(X\\ge a)\\le m/a$ for $a>0$. This is Markov's inequality. Apply it to the squared distance from the mean $\\mu$. For $t>0$ this gives Chebyshev's inequality $P(|X-\\mu|\\ge t)\\le\\operatorname{Var}(X)/t^2$. Both are guarantees that hold for every distribution with the stated values. The actual chance can be far smaller. The average of $n$ independent readings has one $n$th of the variance of a single reading, so its bound shrinks as well.",
+          "cards": [
+            [
+              "Which bound does Markov's inequality give for $P(X\\ge a)$ when $X\\ge0$ and $a>0$?",
+              "The mean of $X$ divided by $a$."
+            ],
+            [
+              "Which bound does Chebyshev's inequality give for a deviation of at least $t>0$ from the mean?",
+              "The variance divided by $t^2$."
+            ],
+            [
+              "Which condition on the values of $X$ does Markov's inequality need?",
+              "They are never negative."
+            ]
+          ],
+          "task": "Independent readings share the correct mean and have variance 4 each. Use Chebyshev's inequality. What is the smallest number of readings that guarantees a probability of at most 0.05 that their average misses the mean by 0.5 or more?",
+          "answers": [
+            "320"
+          ],
+          "solution": "The average has variance $4/n$. The bound is $(4/n)/0.5^2=16/n$. Requiring $16/n\\le0.05$ gives $n\\ge320$.",
+          "tutorial": {
+            "primer": "A distribution lists the possible values of a quantity and their probabilities. Sometimes only its mean and variance are known. An inequality is a statement that one number is at most or at least another. It can still limit how often extreme values occur. Write $|X-\\mu|$ for the distance between $X$ and its mean, ignoring the direction.",
+            "insight": "Imagine sharing out a fixed total. If the average mass is 4 kilograms (kg), at most half of the parcels can weigh 8 kg or more, because that half alone would already use up the whole average. The variance limits distance in the same way. Squaring makes a large distance costly, so distant values must be rare.",
+            "prompt": "Parcels at a depot have mean mass 4 kg and variance 1 in squared kilograms. No mass is negative. What do the two inequalities say about the share of parcels weighing at least 9 kg?",
+            "steps": [
+              [
+                "Markov's inequality gives at most $4/9$.",
+                "It uses only the mean and the fact that masses are not negative."
+              ],
+              [
+                "Rewrite the event as a distance of 5 kg above the mean.",
+                "Chebyshev's inequality concerns distance from the mean, so subtract 4 from 9 first."
+              ],
+              [
+                "Chebyshev's inequality gives at most $1/25$.",
+                "A distance of at least 5 in either direction includes the event. Its bound therefore covers the heavy parcels too."
+              ]
+            ],
+            "check": "A depot with masses 0 or 9 kg and mean 4 kg would reach the first bound exactly. Its variance is 20, so it breaks the second condition. Knowing the variance rules out that extreme case."
+          },
+          "review": {
+            "task": "A waiting time is never negative and has mean 6 minutes. Nothing else is known. What is the largest possible probability of waiting 15 minutes or longer? Enter a decimal.",
+            "answers": [
+              "0.4"
+            ],
+            "solution": "Markov's inequality gives at most $6/15=0.4$. The value is possible. Let the wait be 15 minutes with probability $0.4$ and zero otherwise. The mean is then 6 minutes."
+          }
         }
       ],
-      "caseTitle": "Probability Foundations"
+      "caseTitle": "Probability Foundations",
+      "challenges": [
+        {
+          "title": "Two lockers behind one wall",
+          "targets": [
+            "counting",
+            "union",
+            "indicators"
+          ],
+          "task": "Four of ten numbered lockers are chosen uniformly without replacement for an inspection. A repair can start if locker 1 or locker 2 is among them. Find the chance that it can start and the expected number of these two lockers inspected. Would treating the two selections as independent give the correct first answer?",
+          "checks": [
+            "Missing both means choosing all four from the other eight. That has chance $\\binom84/\\binom{10}4=70/210=1/3$, so the repair can start with chance $2/3$.",
+            "Each locker is chosen with chance $4/10$. Adding the two indicators gives an expected number of $0.8$. This needs no independence.",
+            "Independence would give $1-0.6^2=0.64$. The true overlap is $\\binom82/210=2/15$ and lies below $0.16$. Choosing one locker leaves fewer places for the other."
+          ]
+        },
+        {
+          "title": "Two alarms on one power supply",
+          "targets": [
+            "conditional",
+            "independence"
+          ],
+          "task": "The power supply works with probability 0.9. If it works, each of two alarms sounds with probability 0.8, independently of the other. Without power neither sounds. Are the events “alarm 1 sounds” and “alarm 2 sounds” independent? Find the chance that alarm 2 sounds once you hear alarm 1.",
+          "checks": [
+            "Split on the power supply. Each alarm sounds with chance $0.9(0.8)=0.72$. Both sound with chance $0.9(0.8)^2=0.576$.",
+            "The product $0.72^2=0.5184$ is smaller, so the events are dependent.",
+            "Hearing alarm 1 shows that the power works. The chance for alarm 2 becomes $0.576/0.72=0.8$, up from $0.72$."
+          ]
+        },
+        {
+          "title": "One success in four attempts",
+          "targets": [
+            "binomial",
+            "waiting"
+          ],
+          "task": "Attempts succeed independently with probability 0.3. Compare the chance of at least one success in four attempts with the chance of exactly one. Then suppose you learn that exactly one of the four succeeded. How likely is it that this was the first attempt?",
+          "checks": [
+            "All four fail with chance $0.7^4=0.2401$. The first success therefore arrives within four attempts with chance $0.7599$.",
+            "Exactly one success has chance $4(0.3)(0.7)^3=0.4116$.",
+            "Success at a particular attempt and failure at the other three always has chance $0.3(0.7)^3$. The four positions are equally likely, so the answer is $1/4$ and does not depend on $0.3$."
+          ]
+        },
+        {
+          "title": "Averaging two linked sensors",
+          "targets": [
+            "variance",
+            "covariance",
+            "deviation"
+          ],
+          "task": "Two sensors have the correct mean and error variance 9 each. Shared temperature changes give their errors covariance 5. Bound the chance that the average of the two readings is wrong by at least 5 units. What would the bound be if the covariance were zero?",
+          "checks": [
+            "The sum has variance $9+9+2(5)=28$. Halving it divides the variance by four, leaving 7.",
+            "Chebyshev's inequality gives at most $7/25=0.28$.",
+            "With zero covariance the average has variance $4.5$ and the bound is $0.18$. Ignoring the shared cause would promise too much."
+          ]
+        },
+        {
+          "title": "A machine with a hidden daily setting",
+          "targets": [
+            "conditional",
+            "independence",
+            "indicators",
+            "binomial",
+            "covariance",
+            "deviation"
+          ],
+          "task": "Each morning a machine starts in a careful setting with probability 0.75 or a rough setting with probability 0.25. The setting stays fixed all day. In the careful setting each item is defective with probability 0.1. In the rough setting the probability is 0.3. Given the setting, items are independent. An inspector does not know the setting and checks items from one day.",
+          "parts": [
+            {
+              "prompt": "Find the chance that a single item is defective. Then find the chance that the first two items are both defective.",
+              "solution": "Weight the two settings to get $0.75(0.1)+0.25(0.3)=0.15$. For two items use $0.75(0.1)^2+0.25(0.3)^2=0.0075+0.0225=0.03$."
+            },
+            {
+              "prompt": "Decide whether two items are independent for the inspector. Find the covariance of their defect indicators and explain its sign.",
+              "solution": "Independence would require $0.15^2=0.0225$ in place of $0.03$. The covariance is $0.03-0.0225=0.0075$. It is positive because one defect makes the rough setting more plausible, which raises the chance of another."
+            },
+            {
+              "prompt": "The inspector checks 100 items. Find the variance of the defective fraction and bound the chance that it differs from 0.15 by at least 0.2.",
+              "solution": "One indicator has variance $0.15(0.85)=0.1275$. The count has variance $100(0.1275)+100(99)(0.0075)=12.75+74.25=87$. The fraction has variance $87/100^2=0.0087$. Chebyshev's inequality gives at most $0.0087/0.04=0.2175$. A binomial model with chance $0.15$ would wrongly use only $12.75$."
+            },
+            {
+              "prompt": "Would checking many more items on the same day make the fraction settle at 0.15? Suggest a better plan and justify it.",
+              "solution": "No. The variance for $n$ items is $0.1275/n+(1-1/n)0.0075$, which approaches $0.0075$. Within a day the fraction settles near $0.1$ or $0.3$. These two values differ from $0.15$ and have variance $0.75(0.05)^2+0.25(0.15)^2=0.0075$ around it, which confirms the limit. Checking items from many separate days averages over independent settings."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "math-proof",
@@ -175144,6 +176066,10 @@
             [
               "Which DFT index holds the conjugate of bin $k$ for real samples and $0<k<N$?",
               "$N-k$."
+            ],
+            [
+              "What does DFT bin zero equal without scaling?",
+              "The sum of all samples."
             ]
           ],
           "task": "A real $256$-sample record at $2048\\,\\mathrm{Hz}$ has a strong DFT peak at index $230$. Using signed frequencies centred on zero, enter that bin's frequency in hertz.",
@@ -175195,6 +176121,14 @@
             [
               "How does a Hann taper change a rectangular window's main spectral lobe?",
               "It broadens it."
+            ],
+            [
+              "Which window gives every observed sample the same weight?",
+              "The rectangular window."
+            ],
+            [
+              "What does zero padding add to the spectrum of a finite record?",
+              "More closely spaced samples of the same spectrum."
             ]
           ],
           "task": "A recorder captures $600$ samples at $3000\\,\\mathrm{Hz}$ and pads to $2400$ transform points. Enter the original record's unpadded frequency spacing in hertz.",
@@ -175231,6 +176165,57 @@
           }
         },
         {
+          "id": "averaging",
+          "title": "Calming a noisy spectrum",
+          "lesson": "For steady random noise, the squared magnitude $|X[k]|^2$ of one record varies strongly from one recording to the next. A longer record supplies more bins but does not calm each of them. Spectral averaging splits the data into $K$ segments without overlap, transforms each and averages the squared magnitudes bin by bin. If the segment values are independent with equal mean and variance, the average has one $K$th of the variance. Its standard deviation falls by the factor $\\sqrt K$. The price is resolution. With a fixed total duration each segment is $K$ times shorter, so the bin spacing is $K$ times wider. Average the squared magnitudes. Averaging complex bins with random phases would cancel them.",
+          "cards": [
+            [
+              "Which quantity is averaged across segments in spectral averaging?",
+              "The squared magnitude in each bin."
+            ],
+            [
+              "How does averaging $K$ independent segments change the variance of a spectral estimate?",
+              "It divides the variance by $K$."
+            ],
+            [
+              "How does cutting a fixed recording into $K$ equal segments change the DFT bin spacing?",
+              "It becomes $K$ times wider."
+            ]
+          ],
+          "task": "A 30 s recording is cut into equal segments without overlap. The bin spacing must be at most 0.5 Hz. Enter the largest number of segments.",
+          "answers": [
+            "15"
+          ],
+          "solution": "A spacing of $0.5\\,\\mathrm{Hz}$ needs segments of at least $1/0.5=2\\,\\mathrm s$. The recording contains 15 of them.",
+          "tutorial": {
+            "primer": "Random noise has no fixed waveform, so its transform changes with every recording. The squared magnitude of a bin describes how strongly that frequency is present and ignores the phase. Standard deviation is the square root of the variance and measures typical spread in the original units.",
+            "insight": "Rolling one die a thousand times and keeping only the last result tells you little about the average. One long transform behaves similarly. The extra data go into new bins and each bin still rests on a single random value. Segments give several values for the same frequency. Then averaging can work.",
+            "prompt": "For a noise bin, take the standard deviation of one segment estimate to be equal to its mean. An 8 s recording must keep a bin spacing of 1 Hz. How large is the relative spread after averaging? How long must the recording be for a relative spread of $1/4$?",
+            "steps": [
+              [
+                "Use segments of 1 s, which gives eight segments.",
+                "The spacing is the reciprocal of the segment duration."
+              ],
+              [
+                "The relative spread is $1/\\sqrt8\\approx0.35$.",
+                "Averaging leaves the mean unchanged and divides the standard deviation by the square root of eight."
+              ],
+              [
+                "A relative spread of $1/4$ needs 16 segments and therefore 16 s.",
+                "The square root of sixteen is four. The segment length must stay at 1 s."
+              ]
+            ],
+            "check": "Cutting the original 8 s into sixteen segments of half a second also gives a relative spread of $1/4$. The spacing would then be 2 Hz and break the requirement. More data are needed to improve both."
+          },
+          "review": {
+            "task": "In every noise bin, one segment estimate has a standard deviation equal to its mean. Segments last $0.25\\,\\mathrm s$, do not overlap and are independent. The averaged estimate should have a standard deviation of one tenth of its mean. Enter the recording time needed in seconds.",
+            "answers": [
+              "25"
+            ],
+            "solution": "The spread falls with $1/\\sqrt K$, so $K=100$ segments are needed. They last $100(0.25)=25\\,\\mathrm s$."
+          }
+        },
+        {
           "id": "recursion",
           "title": "Poles of a recursive filter",
           "lesson": "A causal smoother obeys $y[n]=ay[n-1]+bx[n]$. A delay contributes factor $z^{-1}$ in the $z$ transform from rest, giving $H(z)=b/(1-az^{-1})$. For $b\\ne0$ the impulse response is $ba^n$ at nonnegative indices. It is absolutely summable for $|a|<1$, ensuring bounded output for every bounded input. With $a=0.8$, choosing $b=0.2$ gives unit DC gain $b/(1-a)$.",
@@ -175242,6 +176227,10 @@
             [
               "Which pole magnitudes ensure stability of a causal rational digital filter after cancellations?",
               "All pole magnitudes must be less than one."
+            ],
+            [
+              "What does a recursive filter reuse?",
+              "Its earlier outputs."
             ]
           ],
           "task": "A causal recursive filter has $y[n]=-0.5y[n-1]+3x[n]$. The input has long been constant at $4$. Enter the limiting output as a number.",
@@ -175284,6 +176273,116 @@
           }
         },
         {
+          "id": "notch",
+          "title": "Removing one tone with a pair of zeros",
+          "lesson": "A zero of a filter is a value of $z$ where $H(z)=0$. The filter removes a steady tone at $\\omega_0$ radians per sample if it has a zero at $z=e^{j\\omega_0}$ on the unit circle. A filter with real weights also needs the partner $e^{-j\\omega_0}$. Multiplying the two factors gives $1-2\\cos(\\omega_0)z^{-1}+z^{-2}$. The output is $y[n]=x[n]-2\\cos(\\omega_0)x[n-1]+x[n-2]$. Such a filter that suppresses a narrow range is a notch filter. After two starting samples the tone vanishes for every amplitude and phase. Other tones change too. A constant input is multiplied by $2-2\\cos(\\omega_0)$, so divide by this value if constants should pass unchanged.",
+          "cards": [
+            [
+              "What is a zero of a filter?",
+              "A value of $z$ where its transfer function is zero."
+            ],
+            [
+              "Which weights on the current and two previous inputs cancel a tone at $\\omega_0$ radians per sample?",
+              "$1,-2\\cos(\\omega_0),1$."
+            ],
+            [
+              "Why does a notch filter with real weights need two zeros for one tone?",
+              "Its zeros come in complex conjugate pairs."
+            ],
+            [
+              "What does a notch filter suppress?",
+              "A narrow range of frequencies."
+            ]
+          ],
+          "task": "Samples are taken at $900\\,\\mathrm{Hz}$. The filter $y[n]=x[n]+c\\,x[n-1]+x[n-2]$ must cancel a steady $300\\,\\mathrm{Hz}$ tone after startup. Enter $c$.",
+          "answers": [
+            "1"
+          ],
+          "solution": "The tone advances $2\\pi(300)/900=2\\pi/3$ per sample. Its cosine is $-1/2$, so $c=-2(-1/2)=1$. Any three consecutive samples of this tone add to zero.",
+          "tutorial": {
+            "primer": "The unit circle contains the complex numbers at distance one from zero. A tone of frequency $f$ at sample rate $f_s$ advances $\\omega_0=2\\pi f/f_s$ radians per sample and corresponds to the point $e^{j\\omega_0}$ on it. Evaluating $H(z)$ there gives the gain for that tone.",
+            "insight": "For any oscillation at a fixed frequency, the outer two of three neighbouring samples add up to $2\\cos(\\omega_0)$ times the middle one. The filter subtracts exactly this multiple. Nothing about the size or the starting point of the wave matters. At another frequency the multiple is different and something remains.",
+            "prompt": "A record at $600\\,\\mathrm{Hz}$ contains a $100\\,\\mathrm{Hz}$ disturbance. Design the three weights. What happens to a constant level and to a $200\\,\\mathrm{Hz}$ tone?",
+            "steps": [
+              [
+                "The disturbance advances $\\pi/3$ per sample, so the weights are $1,-1,1$.",
+                "Six samples make one full cycle. The cosine of $\\pi/3$ is $1/2$ and twice that is 1."
+              ],
+              [
+                "A constant passes with gain $1-1+1=1$.",
+                "Every delayed sample has the same value, so the weights simply add."
+              ],
+              [
+                "The $200\\,\\mathrm{Hz}$ tone is multiplied by 2 in magnitude.",
+                "The outer samples sum to $2\\cos(2\\pi/3)=-1$ times the middle one. Subtracting the middle one again gives $-2$."
+              ]
+            ],
+            "check": "Samples of the disturbance starting at its peak are $1,\\tfrac12,-\\tfrac12,-1$. The first two complete outputs are $-\\tfrac12-\\tfrac12+1=0$ and $-1+\\tfrac12+\\tfrac12=0$."
+          },
+          "review": {
+            "task": "A filter has weights $1,-1.2,1$. All three are multiplied by one common factor so that constant inputs pass unchanged. The input alternates between $+1$ at even indices and $-1$ at odd ones. Enter the steady output at an even index.",
+            "answers": [
+              "4"
+            ],
+            "solution": "The weights sum to $0.8$, so the factor is $1/0.8=1.25$. At an even index the unscaled output is $1+1.2+1=3.2$. Scaling gives 4. Protecting one level can amplify another frequency."
+          }
+        },
+        {
+          "id": "resonator",
+          "title": "Pole radius, ringing and bandwidth",
+          "lesson": "A pole pair at $re^{\\pm j\\omega_0}$ with $0<r<1$ gives the recursion $y[n]=x[n]+2r\\cos(\\omega_0)y[n-1]-r^2y[n-2]$. After the input stops, the output keeps oscillating at $\\omega_0$ radians per sample while its envelope shrinks by the factor $r$ each sample. This decaying oscillation is called ringing. For $r$ close to one the response has a sharp peak near $\\omega_0$. The width of the peak where the squared gain has halved is about $2(1-r)$ radians per sample. Moving the poles outward narrows the peak and lengthens the ringing. At $r=1$ the oscillation never dies. For $r>1$ it grows.",
+          "cards": [
+            [
+              "Which property of a pole pair sets how fast the ringing decays?",
+              "The distance of the poles from zero."
+            ],
+            [
+              "What is the approximate half-power bandwidth for pole radius $r$ slightly below one?",
+              "$2(1-r)$ radians per sample."
+            ],
+            [
+              "What coefficient multiplies $y[n-2]$ for poles at $re^{\\pm j\\omega_0}$ in the recursion for $y[n]$?",
+              "$-r^2$."
+            ]
+          ],
+          "task": "The recursion $y[n]=x[n]+c\\,y[n-1]-0.64y[n-2]$ should ring with one full cycle every six samples. Enter $c$ as a decimal.",
+          "answers": [
+            "0.8"
+          ],
+          "solution": "The last coefficient gives $r=0.8$. One cycle in six samples means $\\omega_0=\\pi/3$ with cosine $1/2$. Thus $c=2(0.8)(1/2)=0.8$.",
+          "tutorial": {
+            "primer": "The envelope of an oscillation is the outline of its peaks. Squared gain compares output power with input power. Half-power bandwidth is the width of the frequency range where the squared gain stays above half of its maximum.",
+            "insight": "Push a swing once and watch it. A swing with little friction keeps moving for a long time and responds strongly only to pushes at its own rhythm. With more friction it stops sooner and cares less about the rhythm. The pole radius plays the role of low friction. You cannot choose sharp selection and quick settling at the same time.",
+            "prompt": "A filter at a sample rate of $6\\,\\mathrm{kHz}$ obeys $y[n]=x[n]+0.9y[n-1]-0.81y[n-2]$. Find its ringing frequency, its approximate bandwidth and the number of samples after which the envelope is below 1%.",
+            "steps": [
+              [
+                "Read $r=0.9$ from the last coefficient.",
+                "It equals $-r^2$, and $0.9^2=0.81$."
+              ],
+              [
+                "The middle coefficient gives $\\cos(\\omega_0)=0.9/(2\\cdot0.9)=1/2$, so $\\omega_0=\\pi/3$.",
+                "This is one sixth of a turn per sample, or $1\\,\\mathrm{kHz}$."
+              ],
+              [
+                "The bandwidth is about $0.2$ radians per sample, or $191\\,\\mathrm{Hz}$.",
+                "Multiply by $f_s/(2\\pi)$ to convert radians per sample to hertz."
+              ],
+              [
+                "The envelope needs 44 samples.",
+                "Solve $0.9^n<0.01$. The ratio $\\ln0.01/\\ln0.9$ is about $43.7$."
+              ]
+            ],
+            "check": "A unit pulse from rest gives the outputs $1,0.9,0,-0.729$. The zero at index 2 and the value $-0.9^3$ at index 3 fit a decaying oscillation of six samples per cycle."
+          },
+          "review": {
+            "task": "A two-pole filter obeys $y[n]=x[n]+c_1y[n-1]+c_2y[n-2]$ and has a complex pole pair. With no input, its envelope falls to $0.2401$ of its value every four samples. Enter $c_2$ with its sign as a decimal.",
+            "answers": [
+              "-0.49"
+            ],
+            "solution": "The envelope factor per sample satisfies $r^4=0.2401$, so $r^2=0.49$. The recursion uses $c_2=-r^2=-0.49$. The ringing frequency would be needed only for $c_1$."
+          }
+        },
+        {
           "id": "linear-phase",
           "title": "Symmetric weights and delay",
           "lesson": "For a real finite filter with symmetric weights $h[n]=h[N-1-n]$, pairing mirrored terms in its frequency response leaves a real amplitude times $e^{-j\\omega(N-1)/2}$, where $\\omega$ is radians per sample. Away from response zeros, the negative phase slope gives group delay $(N-1)/2$ samples. Nine taps therefore delay a waveform by four samples wherever the passband amplitude is flat. An even length can give a half-sample delay.",
@@ -175295,6 +176394,10 @@
             [
               "How is digital group delay derived from unwrapped phase versus radians per sample?",
               "Take the negative derivative with respect to angular frequency."
+            ],
+            [
+              "What is a tap of an FIR filter?",
+              "One of its weights."
             ]
           ],
           "task": "A symmetric $41$-tap filter runs at $8\\,\\mathrm{kHz}$. Enter its group delay in the passband in milliseconds.",
@@ -175332,6 +176435,61 @@
           }
         },
         {
+          "id": "bilinear",
+          "title": "Turning an analog design into a recursion",
+          "lesson": "The bilinear transform converts an analog transfer function $H(s)$ to a digital one by replacing $s$ with $\\frac2T\\frac{1-z^{-1}}{1+z^{-1}}$, where $T$ is the sample interval. On the unit circle this links analog frequency $\\Omega$ in radians per second to digital frequency $\\omega$ in radians per sample by $\\Omega=\\frac2T\\tan(\\omega/2)$. All analog frequencies from zero upward are squeezed into the range from zero to half the sample rate. Every analog frequency keeps its own place in this range, and a stable design stays stable. The squeezing shifts every frequency except zero. Prewarping compensates at one chosen frequency. Compute the analog cutoff from the tangent formula first, then transform.",
+          "cards": [
+            [
+              "Which expression replaces $s$ in the bilinear transform with sample interval $T$?",
+              "$\\frac2T\\frac{1-z^{-1}}{1+z^{-1}}$."
+            ],
+            [
+              "Which analog frequency $\\Omega$ corresponds to digital frequency $\\omega$ under the bilinear transform?",
+              "$\\frac2T\\tan(\\omega/2)$."
+            ],
+            [
+              "What does prewarping correct in a bilinear design?",
+              "The shift of one chosen frequency."
+            ]
+          ],
+          "task": "An analog low-pass filter has its cutoff at $2000$ radians per second. It is converted by the bilinear transform at a sample rate of $1000\\,\\mathrm{Hz}$ without prewarping. Enter the digital cutoff frequency in hertz.",
+          "answers": [
+            "250"
+          ],
+          "solution": "Here $T=0.001\\,\\mathrm s$ and $\\Omega T/2=1$. The digital frequency is $\\omega=2\\arctan(1)=\\pi/2$. This is a quarter turn per sample, or $250\\,\\mathrm{Hz}$. The analog cutoff corresponds to about $318\\,\\mathrm{Hz}$.",
+          "tutorial": {
+            "primer": "The cutoff of a first-order low-pass filter is the frequency where the squared gain has fallen to one half. In analog form it is $H(s)=\\Omega_c/(s+\\Omega_c)$. The variable $s$ plays the part that $z$ plays for sequences. For a steady oscillation set $s=j\\Omega$. The function $\\arctan$ reverses the tangent. It returns the angle with a given tangent.",
+            "insight": "Picture an endless straight road drawn on a map of fixed width. Near the start the scale is almost true. Farther out each centimetre covers a longer stretch, and the edge of the map stands for infinity. The analog response keeps its shape in height but is compressed sideways. If one town must appear at a given spot on the map, place it on the road accordingly.",
+            "prompt": "Design a first-order low-pass filter with cutoff at $2\\,\\mathrm{kHz}$ for a sample rate of $8\\,\\mathrm{kHz}$. Give the recursion.",
+            "steps": [
+              [
+                "The digital cutoff is $\\omega_c=2\\pi(2000)/8000=\\pi/2$.",
+                "Convert the target to radians per sample before using the tangent."
+              ],
+              [
+                "Prewarp to $\\Omega_c=16000\\tan(\\pi/4)=16000$ radians per second.",
+                "With $T=1/8000\\,\\mathrm s$ the factor $2/T$ is 16000. Direct conversion of $2\\,\\mathrm{kHz}$ would give only 12566."
+              ],
+              [
+                "Substitute for $s$. The factor 16000 cancels and leaves $H(z)=\\frac{1+z^{-1}}{2}$.",
+                "With $q=\\frac{1-z^{-1}}{1+z^{-1}}$ the response is $1/(q+1)$. Multiply numerator and denominator by $1+z^{-1}$."
+              ],
+              [
+                "The filter is $y[n]=(x[n]+x[n-1])/2$.",
+                "For this special cutoff the term with the earlier output vanishes."
+              ]
+            ],
+            "check": "At $2\\,\\mathrm{kHz}$ neighbouring samples are a quarter turn apart. Averaging two equal oscillations with this phase difference gives the gain $\\cos(\\pi/4)\\approx0.707$. Its square is one half, as required."
+          },
+          "review": {
+            "task": "The gain of an analog low-pass filter approaches zero only as the frequency grows without limit. It is converted by the bilinear transform at a sample rate of $48\\,\\mathrm{kHz}$. At which frequency in kilohertz, from zero through half the sample rate, is the digital gain exactly zero?",
+            "answers": [
+              "24"
+            ],
+            "solution": "The digital frequency $\\omega=\\pi$ corresponds to an unlimited analog frequency because $\\tan(\\omega/2)$ grows without bound there. This is half the sample rate, $24\\,\\mathrm{kHz}$."
+          }
+        },
+        {
           "id": "fft",
           "title": "Fast convolution and circular wrap",
           "lesson": "Multiplying equal-length DFTs and taking the inverse produces circular convolution. Index sums that reach the transform length wrap to the start, because the transform assumes repetition. Sequences of lengths $M$ and $N$ have possible linear output indices $0$ through $M+N-2$. Pad both to at least $M+N-1$ before transformation to prevent overlap. A $100$-sample block and a $21$-tap filter need at least $120$ points. A fast Fourier transform computes the same DFT efficiently.",
@@ -175343,6 +176501,10 @@
             [
               "What minimum transform length prevents wrap for arbitrary inputs of lengths $M$ and $N$?",
               "$M+N-1$."
+            ],
+            [
+              "What does taking an index modulo $L$ keep?",
+              "The remainder after division by $L$."
             ]
           ],
           "task": "A block processor uses $512$-point transforms and a $65$-tap filter. Enter the maximum input block length in samples allowing complete linear convolution without wrap within one transform.",
@@ -175381,9 +176543,162 @@
             ],
             "solution": "The linear tail at indices 6 and 7 wraps to circular slots 0 and 1. Subtract the tail to recover $9-4=5$ and $-2-(-5)=3$. Their sum is 8."
           }
+        },
+        {
+          "id": "scaling",
+          "title": "Keeping a filter inside its number range",
+          "lesson": "A processor with fixed-point numbers stores values only within a limited range, here from $-1$ to $1$. Overflow occurs when a result lies outside. Suppose every input satisfies $|x[n]|\\le A$. An output of a filter with impulse response $h[n]$ then satisfies $|y[n]|\\le A\\sum_n|h[n]|$. For a filter with finitely many weights, an input that matches their signs reaches this limit. To rule out overflow, multiply the filter by at most $1/(A\\sum_n|h[n]|)$. The plain sum of the weights gives only the gain for constant inputs and can hide large swings when signs differ. Scaling has a cost. The rounding step stays fixed, so a signal of half the size has half as many steps to describe it.",
+          "cards": [
+            [
+              "When does overflow occur in fixed-point arithmetic?",
+              "When a result lies outside the representable range."
+            ],
+            [
+              "Which filter quantity bounds the output for every input with $|x[n]|\\le1$?",
+              "$\\sum_n|h[n]|$."
+            ],
+            [
+              "Which bounded input drives an FIR filter to its largest output?",
+              "One whose signs match the reversed weights."
+            ]
+          ],
+          "task": "An FIR filter has weights $0.75,-0.5,0.25,-0.5$. Inputs and outputs must stay between $-1$ and $1$. Enter the largest common factor for the weights that prevents overflow for every allowed input.",
+          "answers": [
+            "0.5"
+          ],
+          "solution": "The magnitudes add to 2. An input with matching signs reaches 2, so the factor may be at most $1/2$. The weights themselves add to zero, which would have suggested no danger at all.",
+          "tutorial": {
+            "primer": "A fixed-point number has a set number of digits after the point and equally spaced possible values. The spacing is its rounding step. The impulse response $h[n]$ lists the weights applied to the current and earlier inputs. Vertical bars mean the size of a number without its sign.",
+            "insight": "Think of several people pushing a cart from different sides. If you only know how strongly each can push, the worst case is that all push the same way. Weights with opposite signs do not protect you, because the input can change sign as well. For a steady tone the pushes cannot line up so freely. The limit from the largest gain for tones is therefore never larger, but it does not cover sudden patterns.",
+            "prompt": "A filter has weights $0.5,-1,0.5$. Inputs lie between $-0.8$ and $0.8$. Outputs must stay between $-1$ and $1$. Is it safe without scaling? If not, find a safe factor and an input that proves the need.",
+            "steps": [
+              [
+                "The magnitudes of the weights add to 2.",
+                "The signs are ignored because an unfavourable input can cancel them."
+              ],
+              [
+                "The worst output is $0.8\\cdot2=1.6$.",
+                "It exceeds the range, so overflow is possible."
+              ],
+              [
+                "The input $0.8,-0.8,0.8$ gives $0.4+0.8+0.4=1.6$.",
+                "Each input value has the sign of the weight it meets, so every product is positive."
+              ],
+              [
+                "Multiply the weights by at most $1/1.6=0.625$.",
+                "The same worst input then produces exactly 1."
+              ]
+            ],
+            "check": "A constant input of 0.8 gives zero output. A test with constant levels would have passed and missed the problem entirely."
+          },
+          "review": {
+            "task": "The filter $y[n]=0.75y[n-1]+x[n]$ starts at rest. Its output must stay between $-8$ and $8$ forever. Enter the largest $A$ such that every input with $|x[n]|\\le A$ is safe.",
+            "answers": [
+              "2"
+            ],
+            "solution": "The impulse response is $1,0.75,0.75^2,\\ldots$ with sum $1/(1-0.75)=4$. The output stays below $4A$, so $A=2$ is safe. For a larger $A$, a constant input would eventually pass 8."
+          }
         }
       ],
-      "caseTitle": "Digital Signal Processing"
+      "caseTitle": "Digital Signal Processing",
+      "challenges": [
+        {
+          "title": "Two tones in a short record",
+          "targets": [
+            "dft",
+            "window"
+          ],
+          "task": "Tones at $100$ and $130\\,\\mathrm{Hz}$ are sampled at $1000\\,\\mathrm{Hz}$. The record has 50 samples and no taper. Which tone falls exactly on a bin? Find the shortest record that places both on bins. Does padding the original record with zeros to that length give the same result?",
+          "checks": [
+            "The bin spacing is $1000/50=20\\,\\mathrm{Hz}$. The first tone sits on bin 5. The second lies halfway between bins 6 and 7 and leaks into its neighbours.",
+            "A record of $N$ samples holds $100N/1000$ and $130N/1000$ cycles. Both are whole numbers first at $N=100$, with bins 10 and 13.",
+            "Padding makes the displayed grid finer but adds no measured cycles. Each tone keeps the wide main lobe of the 50-sample record."
+          ]
+        },
+        {
+          "title": "A steady hum below the noise",
+          "targets": [
+            "window",
+            "averaging"
+          ],
+          "task": "A $40\\,\\mathrm s$ recording of noise may contain a weak steady tone. Plan P averages 40 segments of $1\\,\\mathrm s$. Plan Q averages 10 segments of $4\\,\\mathrm s$. For one segment the noise estimate has a standard deviation equal to its mean. In the unscaled transform, the squared tone peak grows with the square of the segment length and the mean noise level grows in proportion to it. Which plan shows the tone more clearly?",
+          "checks": [
+            "The relative noise spread is $1/\\sqrt{40}\\approx0.158$ for P and $1/\\sqrt{10}\\approx0.316$ for Q.",
+            "Compared with P, the tone grows by 16 and the noise level by 4 under Q. The tone therefore stands four times higher above the noise level.",
+            "Four times the height against twice the spread makes Q twice as clear. This needs a tone that stays within one bin of 0.25 Hz. A drifting tone would spread over several bins and favour shorter segments."
+          ]
+        },
+        {
+          "title": "Sharpening a notch",
+          "targets": [
+            "notch",
+            "resonator"
+          ],
+          "task": "At a sample rate of $600\\,\\mathrm{Hz}$ the weights $1,-1,1$ remove $100\\,\\mathrm{Hz}$. A second design adds poles at the same angle with radius $0.9$. Compare the gains at zero and $300\\,\\mathrm{Hz}$ and the settling after a disturbance.",
+          "checks": [
+            "Without poles the gains are $1$ and $1+1+1=3$. The filter strongly amplifies high frequencies.",
+            "The poles divide by $1-0.9z^{-1}+0.81z^{-2}$. This is $0.91$ at zero frequency and $2.71$ at $300\\,\\mathrm{Hz}$. The gains become about $1.10$ and $1.11$, nearly level.",
+            "The first design settles after two samples. The envelope of the second needs 44 samples, or about $73\\,\\mathrm{ms}$, to fall below 1%. A sharp notch rings longer."
+          ]
+        },
+        {
+          "title": "A long filter on a small processor",
+          "targets": [
+            "linear-phase",
+            "fft",
+            "scaling"
+          ],
+          "task": "A symmetric filter has 101 taps whose magnitudes add to $1.6$. It runs at $48\\,\\mathrm{kHz}$ with 1024-point transforms. Inputs and outputs must lie between $-1$ and $1$. Find the filter delay, the longest input block without wrap and a safe scale factor. Does the transform method shorten the total delay?",
+          "checks": [
+            "Symmetry gives a delay of $(101-1)/2=50$ samples, about $1.04\\,\\mathrm{ms}$. The longest block has $1024-101+1=924$ samples.",
+            "The scale factor may be at most $1/1.6=0.625$ for arbitrary inputs.",
+            "The method reduces arithmetic, not the filter delay. Collecting 924 samples takes another $19.25\\,\\mathrm{ms}$ before the first block can be processed."
+          ]
+        },
+        {
+          "title": "Reading a converted low-pass filter",
+          "targets": [
+            "recursion",
+            "bilinear"
+          ],
+          "task": "A prewarped first-order design has $\\tan(\\omega_c/2)=1/3$. The bilinear transform gives $y[n]=0.5y[n-1]+0.25(x[n]+x[n-1])$. Check its stability, its gain for constant inputs and at half the sample rate. Find the cutoff in hertz at a sample rate of $10\\,\\mathrm{kHz}$. Take $\\arctan(1/3)\\approx0.32175$.",
+          "checks": [
+            "The pole lies at $z=0.5$, inside the unit circle, so the recursion is stable.",
+            "For a constant input the steady gain is $0.5/(1-0.5)=1$. At half the sample rate neighbouring inputs have opposite signs, so $x[n]+x[n-1]$ is zero.",
+            "The cutoff is $\\omega_c\\approx0.6435$ radians per sample. Multiplying by $10000/(2\\pi)$ gives about $1024\\,\\mathrm{Hz}$."
+          ]
+        },
+        {
+          "title": "A logger with mains hum",
+          "targets": [
+            "averaging",
+            "notch",
+            "resonator",
+            "linear-phase",
+            "scaling"
+          ],
+          "task": "A temperature logger is a device that stores readings, here at $300\\,\\mathrm{Hz}$. The useful signal lies between $0$ and $5\\,\\mathrm{Hz}$. The power grid adds a steady oscillation at $50\\,\\mathrm{Hz}$ with a peak of $200\\,\\mathrm{mV}$. This disturbance is called mains hum. Drift means that its frequency slowly changes. The first design is the filter with weights $1,-1,1$.",
+          "parts": [
+            {
+              "prompt": "Show that the hum is removed. Find the gain for constant levels, the magnitude of the gain at $5\\,\\mathrm{Hz}$ and the delay. Take $\\cos6^\\circ\\approx0.9945$.",
+              "solution": "The hum advances $2\\pi(50)/300=\\pi/3$ per sample. Twice its cosine is 1, so the weights cancel it. Constant levels have gain 1. At $5\\,\\mathrm{Hz}$ the advance is $6^\\circ$ and the magnitude is $2\\cos6^\\circ-1\\approx0.989$, a loss of about 1.1%. The symmetric weights delay by one sample, or $3.33\\,\\mathrm{ms}$."
+            },
+            {
+              "prompt": "The mains frequency drifts to $51\\,\\mathrm{Hz}$. Find the remaining peak. Take $\\cos61.2^\\circ\\approx0.4818$.",
+              "solution": "The gain magnitude is $|2\\cos61.2^\\circ-1|\\approx0.0365$. The remaining peak is about $7.3\\,\\mathrm{mV}$. The zero removes exactly one frequency and only weakens its neighbours."
+            },
+            {
+              "prompt": "The processor accepts values between $-1$ and $1$. Inputs reach at most $0.5$ in magnitude. Decide whether overflow is possible and give a safe factor. Which simple test would fail to reveal the problem?",
+              "solution": "The magnitudes add to 3, so an output can reach $1.5$. The input $0.5,-0.5,0.5$ does so. A safe factor is $1/1.5=2/3$. A constant input of $0.5$ gives only $0.5$ and would hide the danger."
+            },
+            {
+              "prompt": "An engineer adds poles of radius $0.9$ at the angle of the hum and claims that this also handles drift better. Test the claim at $51\\,\\mathrm{Hz}$, where the denominator has magnitude about $0.17$. Then plan a $60\\,\\mathrm s$ noise measurement with a bin spacing of $0.25\\,\\mathrm{Hz}$.",
+              "solution": "The gain at $51\\,\\mathrm{Hz}$ becomes about $0.0365/0.17\\approx0.21$, leaving roughly $43\\,\\mathrm{mV}$. The poles narrow the notch, so drift does more harm. Their benefit is a flatter response elsewhere, paid for with longer ringing. For the measurement use $4\\,\\mathrm s$ segments. There are 15, which reduces the relative spread of a noise bin to $1/\\sqrt{15}\\approx0.26$ of its single-segment value."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "ee-converters",

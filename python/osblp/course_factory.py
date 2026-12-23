@@ -8,7 +8,7 @@ import subprocess
 from . import course_builder as builder
 from .audit import digest
 from .graph import prerequisite_closure
-from .lesson_eval import Lesson, read, require, score, write
+from .lesson_eval import Lesson, read, require, score, verify_role, write
 from .programs import prompt_shape, validate_review
 
 
@@ -87,8 +87,8 @@ def evaluate(scope, exam, draft, ask):
     check_exam(scope, exam)
     results, failed, coverage = {}, {}, {}
     for key, case in cases(draft, exam):
-        learner = ask(case.packet("learner"))
-        critic = ask(case.packet("critic"))
+        learner, critic = (builder.consult(ask, p, lambda reply, p=p: verify_role(p, reply))
+                           for p in (case.packet("learner"), case.packet("critic")))
         row = score(case, learner, critic)
         row["attainment"]["challenge"] = (all(row["questions"]["q3"].values()) if key in exam else None)
         # Unlike a catalog scan, every declared target here is a learning
@@ -154,6 +154,7 @@ def optimize(proposal, scope, exam, ask, *, rounds=3, budget=150, checkpoint=Non
     history, previous, best = [], {}, None
     cache = {}
     retained = {}
+    setbacks = []
 
     def request(packet):
         nonlocal calls
@@ -176,6 +177,10 @@ def optimize(proposal, scope, exam, ask, *, rounds=3, budget=150, checkpoint=Non
                     "previous": old, "previousReview": best["reviewProblems"][plan["course"] + ":" + key],
                     "instruction": "Preserve the target. Rebuild the explanation and practice where needed. "
                                    "If an earlier idea is missing, request it using moreNeeds."}
+                lost = [s for s in setbacks if s["lesson"] == key or s["lesson"] not in repairs]
+                if lost:
+                    # Name the lost evidence only. The reserved question stays private.
+                    packet["revisionRequest"]["lostInLastAttempt"] = lost
             stamp = packet["response"].get("revision")
             if key not in repairs and stamp in retained:
                 return deepcopy(retained[stamp])
@@ -198,6 +203,9 @@ def optimize(proposal, scope, exam, ask, *, rounds=3, budget=150, checkpoint=Non
         if keep:
             best, previous, plan = candidate, result, candidate["plan"]
             retained.update(written)
+            setbacks = []
+        else:
+            setbacks = [{"lesson": name, "evidence": kind, "label": label} for name, kind, label in delta["lost"]]
         if previous["readyForSubjectReview"]:
             break
     return {"scopeGapsOnInput": gaps, "calls": calls, "rounds": history,

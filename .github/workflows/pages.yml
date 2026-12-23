@@ -71,6 +71,8 @@ jobs:
         run: |
           set -o pipefail
           python -m osblp.course_quality content/workspace.json --require-facts --strict --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Recalculate recorded answers
+        run: python -m osblp.answer_checks content/workspace.json
       - name: Record course depth and outstanding practice gaps
         run: |
           python -m osblp.course_audit content/workspace.json --markdown --out teaching-review.json >> "$GITHUB_STEP_SUMMARY"

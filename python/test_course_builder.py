@@ -27,9 +27,11 @@ def writer(packet):
                "A rectangle of tiles has equal straight rows, with all columns filled.")
     term = reply["id"]
     cards = ([["What is a row of tiles?", "One horizontal line of tiles."],
-              ["Which way does a horizontal line run across the page?", "Left to right."]]
+              ["Which way does a horizontal line run across the page?", "Left to right."],
+              ["How many lines of items make one row?", "One."]]
              if row else [["What is a rectangle of tiles?", "A filled arrangement of equal rows with straight columns."],
-                          ["When can a row length be multiplied by the number of rows?", "When all rows are equally long."]])
+                          ["When can a row length be multiplied by the number of rows?", "When all rows are equally long."],
+                          ["What fills every column of a tile rectangle?", "Tiles."]])
     question = ("How many tiles in one line of three?" if row else
                 "A floor has five rows of four. How many tiles?")
     reply["unit"].update(title="Counting " + term, source="https://en.wikipedia.org/wiki/Rectangle",
@@ -45,6 +47,7 @@ def writer(packet):
                                "Eight tiles are split into two equal rows. How many in each?"),
                        "answers": ["3" if row else "4"],
                        "solution": "Two and one give three." if row else "Four plus four counts all eight."}
+    reply["checks"] = {"practice": "3" if row else "5*4", "review": "2+1" if row else "8/2"}
     return reply
 
 
@@ -74,6 +77,43 @@ class BuilderTests(unittest.TestCase):
         result = cb.generate(seed, author)
         self.assertEqual(result["plan"]["skills"][0]["needs"], ["row"])
         self.assertEqual(seed["skills"][0]["needs"], [])
+
+    def test_a_rejected_reply_is_returned_with_its_fault_instead_of_blocking(self):
+        faults = []
+        def careless(packet):
+            reply = writer(packet)
+            if packet["role"] == "writer" and packet["step"]["id"] == "rectangle":
+                faults.append(packet.get("rejected", {}).get("fault"))
+                if len(faults) == 1:
+                    reply["checks"]["practice"] = "5+4"
+                elif len(faults) == 2:
+                    reply["review"]["task"] = "How many tiles in one line of three?"
+            return reply
+        bundle = cb.generate(plan(), careless)
+        self.assertIsNone(faults[0])
+        self.assertIn("practice", faults[1])
+        self.assertIn("another lesson", faults[2])
+        self.assertEqual("5*4", bundle["checks"]["rectangle"]["practice"])
+
+    def test_a_stored_invalid_reply_no_longer_blocks_the_command(self):
+        with TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            (root / "plan.json").write_text(json.dumps(plan()))
+            count = root / "count"
+            script = root / "adapter"
+            script.write_text("#!/usr/bin/env python3\nimport json, sys, pathlib\n"
+                              f"sys.path[:0] = {[str(Path(__file__).parent)]!r}\n"
+                              "from test_course_builder import writer\n"
+                              "p = json.load(sys.stdin); r = writer(p)\n"
+                              f"c = pathlib.Path({str(count)!r})\n"
+                              "if p['role'] == 'writer' and not c.exists():\n"
+                              "    c.touch(); r['unit']['cards'].pop()\n"
+                              "json.dump(r, sys.stdout)\n")
+            script.chmod(0o755)
+            with redirect_stdout(StringIO()):
+                cb.main(["build", str(root / "plan.json"), "--out", str(root / "out"), "--adapter", str(script)])
+            self.assertTrue(count.exists())
+            self.assertEqual(1, len(list((root / "out").glob("draft-*.json"))))
 
     def test_detect_loop_or_out_of_scope_content(self):
         with self.assertRaisesRegex(ValueError, "Cycle"):

@@ -860,5 +860,102 @@
         }
       ]
     }
+  ],
+  "ee-dsp": [
+    {
+      "title": "Two tones in a short record",
+      "targets": [
+        "dft",
+        "window"
+      ],
+      "task": "Tones at $100$ and $130\\,\\mathrm{Hz}$ are sampled at $1000\\,\\mathrm{Hz}$. The record has 50 samples and no taper. Which tone falls exactly on a bin? Find the shortest record that places both on bins. Does padding the original record with zeros to that length give the same result?",
+      "checks": [
+        "The bin spacing is $1000/50=20\\,\\mathrm{Hz}$. The first tone sits on bin 5. The second lies halfway between bins 6 and 7 and leaks into its neighbours.",
+        "A record of $N$ samples holds $100N/1000$ and $130N/1000$ cycles. Both are whole numbers first at $N=100$, with bins 10 and 13.",
+        "Padding makes the displayed grid finer but adds no measured cycles. Each tone keeps the wide main lobe of the 50-sample record."
+      ]
+    },
+    {
+      "title": "A steady hum below the noise",
+      "targets": [
+        "window",
+        "averaging"
+      ],
+      "task": "A $40\\,\\mathrm s$ recording of noise may contain a weak steady tone. Plan P averages 40 segments of $1\\,\\mathrm s$. Plan Q averages 10 segments of $4\\,\\mathrm s$. For one segment the noise estimate has a standard deviation equal to its mean. In the unscaled transform, the squared tone peak grows with the square of the segment length and the mean noise level grows in proportion to it. Which plan shows the tone more clearly?",
+      "checks": [
+        "The relative noise spread is $1/\\sqrt{40}\\approx0.158$ for P and $1/\\sqrt{10}\\approx0.316$ for Q.",
+        "Compared with P, the tone grows by 16 and the noise level by 4 under Q. The tone therefore stands four times higher above the noise level.",
+        "Four times the height against twice the spread makes Q twice as clear. This needs a tone that stays within one bin of 0.25 Hz. A drifting tone would spread over several bins and favour shorter segments."
+      ]
+    },
+    {
+      "title": "Sharpening a notch",
+      "targets": [
+        "notch",
+        "resonator"
+      ],
+      "task": "At a sample rate of $600\\,\\mathrm{Hz}$ the weights $1,-1,1$ remove $100\\,\\mathrm{Hz}$. A second design adds poles at the same angle with radius $0.9$. Compare the gains at zero and $300\\,\\mathrm{Hz}$ and the settling after a disturbance.",
+      "checks": [
+        "Without poles the gains are $1$ and $1+1+1=3$. The filter strongly amplifies high frequencies.",
+        "The poles divide by $1-0.9z^{-1}+0.81z^{-2}$. This is $0.91$ at zero frequency and $2.71$ at $300\\,\\mathrm{Hz}$. The gains become about $1.10$ and $1.11$, nearly level.",
+        "The first design settles after two samples. The envelope of the second needs 44 samples, or about $73\\,\\mathrm{ms}$, to fall below 1%. A sharp notch rings longer."
+      ]
+    },
+    {
+      "title": "A long filter on a small processor",
+      "targets": [
+        "linear-phase",
+        "fft",
+        "scaling"
+      ],
+      "task": "A symmetric filter has 101 taps whose magnitudes add to $1.6$. It runs at $48\\,\\mathrm{kHz}$ with 1024-point transforms. Inputs and outputs must lie between $-1$ and $1$. Find the filter delay, the longest input block without wrap and a safe scale factor. Does the transform method shorten the total delay?",
+      "checks": [
+        "Symmetry gives a delay of $(101-1)/2=50$ samples, about $1.04\\,\\mathrm{ms}$. The longest block has $1024-101+1=924$ samples.",
+        "The scale factor may be at most $1/1.6=0.625$ for arbitrary inputs.",
+        "The method reduces arithmetic, not the filter delay. Collecting 924 samples takes another $19.25\\,\\mathrm{ms}$ before the first block can be processed."
+      ]
+    },
+    {
+      "title": "Reading a converted low-pass filter",
+      "targets": [
+        "recursion",
+        "bilinear"
+      ],
+      "task": "A prewarped first-order design has $\\tan(\\omega_c/2)=1/3$. The bilinear transform gives $y[n]=0.5y[n-1]+0.25(x[n]+x[n-1])$. Check its stability, its gain for constant inputs and at half the sample rate. Find the cutoff in hertz at a sample rate of $10\\,\\mathrm{kHz}$. Take $\\arctan(1/3)\\approx0.32175$.",
+      "checks": [
+        "The pole lies at $z=0.5$, inside the unit circle, so the recursion is stable.",
+        "For a constant input the steady gain is $0.5/(1-0.5)=1$. At half the sample rate neighbouring inputs have opposite signs, so $x[n]+x[n-1]$ is zero.",
+        "The cutoff is $\\omega_c\\approx0.6435$ radians per sample. Multiplying by $10000/(2\\pi)$ gives about $1024\\,\\mathrm{Hz}$."
+      ]
+    },
+    {
+      "title": "A logger with mains hum",
+      "targets": [
+        "averaging",
+        "notch",
+        "resonator",
+        "linear-phase",
+        "scaling"
+      ],
+      "task": "A temperature logger is a device that stores readings, here at $300\\,\\mathrm{Hz}$. The useful signal lies between $0$ and $5\\,\\mathrm{Hz}$. The power grid adds a steady oscillation at $50\\,\\mathrm{Hz}$ with a peak of $200\\,\\mathrm{mV}$. This disturbance is called mains hum. Drift means that its frequency slowly changes. The first design is the filter with weights $1,-1,1$.",
+      "parts": [
+        {
+          "prompt": "Show that the hum is removed. Find the gain for constant levels, the magnitude of the gain at $5\\,\\mathrm{Hz}$ and the delay. Take $\\cos6^\\circ\\approx0.9945$.",
+          "solution": "The hum advances $2\\pi(50)/300=\\pi/3$ per sample. Twice its cosine is 1, so the weights cancel it. Constant levels have gain 1. At $5\\,\\mathrm{Hz}$ the advance is $6^\\circ$ and the magnitude is $2\\cos6^\\circ-1\\approx0.989$, a loss of about 1.1%. The symmetric weights delay by one sample, or $3.33\\,\\mathrm{ms}$."
+        },
+        {
+          "prompt": "The mains frequency drifts to $51\\,\\mathrm{Hz}$. Find the remaining peak. Take $\\cos61.2^\\circ\\approx0.4818$.",
+          "solution": "The gain magnitude is $|2\\cos61.2^\\circ-1|\\approx0.0365$. The remaining peak is about $7.3\\,\\mathrm{mV}$. The zero removes exactly one frequency and only weakens its neighbours."
+        },
+        {
+          "prompt": "The processor accepts values between $-1$ and $1$. Inputs reach at most $0.5$ in magnitude. Decide whether overflow is possible and give a safe factor. Which simple test would fail to reveal the problem?",
+          "solution": "The magnitudes add to 3, so an output can reach $1.5$. The input $0.5,-0.5,0.5$ does so. A safe factor is $1/1.5=2/3$. A constant input of $0.5$ gives only $0.5$ and would hide the danger."
+        },
+        {
+          "prompt": "An engineer adds poles of radius $0.9$ at the angle of the hum and claims that this also handles drift better. Test the claim at $51\\,\\mathrm{Hz}$, where the denominator has magnitude about $0.17$. Then plan a $60\\,\\mathrm s$ noise measurement with a bin spacing of $0.25\\,\\mathrm{Hz}$.",
+          "solution": "The gain at $51\\,\\mathrm{Hz}$ becomes about $0.0365/0.17\\approx0.21$, leaving roughly $43\\,\\mathrm{mV}$. The poles narrow the notch, so drift does more harm. Their benefit is a flatter response elsewhere, paid for with longer ringing. For the measurement use $4\\,\\mathrm s$ segments. There are 15, which reduces the relative spread of a noise bin to $1/\\sqrt{15}\\approx0.26$ of its single-segment value."
+        }
+      ]
+    }
   ]
 }

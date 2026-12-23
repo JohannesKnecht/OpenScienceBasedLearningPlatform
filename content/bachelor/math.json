@@ -2209,6 +2209,10 @@
           [
             "Which count distribution models marked items in a uniform sample without replacement from a finite population?",
             "The hypergeometric distribution."
+          ],
+          [
+            "In how many orders can $k$ distinct objects be listed?",
+            "$k!$."
           ]
         ],
         "task": "A drawer holds three long and five short cables. Choose two uniformly without replacement. Enter the probability both are short as a reduced fraction.",
@@ -2254,6 +2258,10 @@
           [
             "What probability does the complement of an event $A$ have?",
             "$1-P(A)$."
+          ],
+          [
+            "What does the event $A\\cap B$ mean?",
+            "Both events occur."
           ]
         ],
         "task": "Two stations detect a passing train with respective probabilities $0.9$ and $0.7$. Neither detects it with probability $0.04$. Enter the probability both detect it as a decimal.",
@@ -2283,6 +2291,96 @@
         }
       },
       {
+        "id": "conditional",
+        "title": "Splitting a chance into cases",
+        "source": "https://en.wikipedia.org/wiki/Law_of_total_probability",
+        "lesson": "Write $P(A\\mid B)$ for the conditional probability of $A$ once $B$ is known to have occurred. Keep only the outcomes in $B$ and ask what share of them also lies in $A$. This gives $P(A\\mid B)=P(A\\cap B)/P(B)$ when $P(B)>0$. Multiplying back gives the chain $P(A\\cap B)=P(B)P(A\\mid B)$. Suppose several cases never overlap and together cover every outcome. Work out the chain for each case and add the results. This rule is the law of total probability.",
+        "cards": [
+          [
+            "What does the condition in $P(A\\mid B)$ do to outcomes outside $B$?",
+            "It excludes them."
+          ],
+          [
+            "Which product gives $P(A\\cap B)$ when $P(B)>0$?",
+            "$P(B)P(A\\mid B)$."
+          ],
+          [
+            "How does the law of total probability combine separate cases?",
+            "It weights each conditional chance by its case probability and adds."
+          ]
+        ],
+        "task": "Machine A fills 70% of the jars in a store and machine B fills the rest. Underfilled jars make up 2% of the output of A and 6% of the output of B. A jar picked uniformly at random turns out to be underfilled. What is the probability that B filled it? Enter a reduced fraction.",
+        "answers": [
+          "9/16"
+        ],
+        "solution": "The chain for A gives $0.7(0.02)=0.014$. For B it gives $0.3(0.06)=0.018$. Underfilled jars total $0.032$. Restricting attention to them, the share from B is $0.018/0.032=9/16$. B fills fewer jars but accounts for most of the underfilled ones.",
+        "tutorial": {
+          "primer": "The bar in $P(A\\mid B)$ is read as “given”. The event after the bar is information you already have. A case is one of several events of which exactly one must happen, such as the result of a first draw.",
+          "insight": "Draw a tree. The first branches carry the chances of the cases. The next branches carry conditional chances that already assume the case. Multiply along a path because the second chance applies only to the share that reached it. Add the paths that end in the event you want, because no outcome follows two paths. To reverse the question, divide one such path by the total of all of them.",
+          "prompt": "A box holds three charged and two flat batteries. Two are taken one after the other without replacement. What is the probability that the second one is flat, if nobody tells you about the first?",
+          "steps": [
+            [
+              "Split on the first battery. It is flat with chance $2/5$ and charged with chance $3/5$.",
+              "The first result changes what remains, so the second chance depends on it. These two cases cover everything and cannot both happen."
+            ],
+            [
+              "Attach the second chances. They are $1/4$ after a flat battery and $2/4$ after a charged one.",
+              "Four batteries remain. One flat battery is left in the first case and two in the second."
+            ],
+            [
+              "Multiply along each path and add to get $2/20+6/20=2/5$.",
+              "Each product is the chance of one complete path to a flat second battery."
+            ]
+          ],
+          "check": "Every battery is equally likely to be the second one taken. Two of the five are flat, which gives $2/5$ without a tree."
+        }
+      },
+      {
+        "id": "independence",
+        "title": "When information changes nothing",
+        "source": "https://en.wikipedia.org/wiki/Independence_(probability_theory)",
+        "lesson": "Events $A$ and $B$ are independent when $P(A\\cap B)=P(A)P(B)$. Learning that one occurred then leaves the chance of the other unchanged. For three events, test every pair and also the triple $P(A\\cap B\\cap C)=P(A)P(B)P(C)$. Events passing all four tests are mutually independent. Events passing only the three pair tests are pairwise independent. Disjoint events with positive chances are never independent, since seeing one rules out the other.",
+        "cards": [
+          [
+            "Which equation defines independence of events $A$ and $B$?",
+            "$P(A\\cap B)=P(A)P(B)$."
+          ],
+          [
+            "Which extra test makes three pairwise independent events mutually independent?",
+            "The triple intersection has the product of all three probabilities."
+          ],
+          [
+            "Why can disjoint events with positive probabilities never be independent?",
+            "Their intersection has probability zero, but the product is positive."
+          ]
+        ],
+        "task": "Events $A$ and $B$ are independent. $P(A)=0.4$ and $P(A\\cup B)=0.7$. Enter $P(B)$ as a decimal.",
+        "answers": [
+          "0.5"
+        ],
+        "solution": "Neither event occurs with probability $0.3$. The events outside $A$ and outside $B$ are also independent, so $0.6(1-P(B))=0.3$ and $P(B)=0.5$. The union check gives $0.4+0.5-0.2=0.7$.",
+        "tutorial": {
+          "primer": "Two spinners on separate tables cannot affect each other. Independence turns that idea into a statement about numbers. It can hold for events that share a single experiment, so test the probabilities instead of trusting the story.",
+          "insight": "Draw a square with side one. Give $A$ a vertical strip as wide as its chance and $B$ a horizontal strip as high as its chance. The strips cross in a rectangle whose area is the product. Independence says that the real overlap has exactly this area. A larger overlap means that each event makes the other more likely.",
+          "prompt": "Two fair coins are tossed. Let $A$ mean that the first shows heads, $B$ that the second shows heads and $C$ that both show the same side. Are the three events mutually independent?",
+          "steps": [
+            [
+              "Write H for heads and T for tails. List HH, HT, TH and TT, each with chance $1/4$.",
+              "Every event is then a set of listed outcomes. Each of $A$, $B$ and $C$ contains two of them and has chance $1/2$."
+            ],
+            [
+              "Compare the pairs. Each pair overlaps only in HH, with chance $1/4$.",
+              "The product of two halves is also $1/4$, so all three pair tests pass."
+            ],
+            [
+              "Compare the triple. All three events occur only in HH, again with chance $1/4$.",
+              "The product of three halves is $1/8$. The last test fails, so the events are only pairwise independent."
+            ]
+          ],
+          "check": "Suppose you learn that $A$ and $B$ both occurred. Then $C$ is certain, although its original chance was one half. Two facts together carry information that neither carries alone."
+        }
+      },
+      {
         "id": "indicators",
         "title": "Random variables and expected counts",
         "source": "https://en.wikipedia.org/wiki/Indicator_function",
@@ -2295,6 +2393,10 @@
           [
             "What independence assumption does linearity of expectation need for a finite sum of bounded variables?",
             "None."
+          ],
+          [
+            "What does a random variable assign to each outcome?",
+            "A numerical value."
           ]
         ],
         "task": "In a uniform random ordering of eight distinct cards, count cards lying within the first three positions that originally occupied one of those positions. Enter the expected count as a decimal.",
@@ -2337,6 +2439,10 @@
           [
             "What probability does one specified pattern with $k$ successes have in $n$ independent trials with success probability $p$?",
             "$p^k(1-p)^{n-k}$."
+          ],
+          [
+            "What is the expected success count in $n$ trials with common success chance $p$?",
+            "$np$."
           ]
         ],
         "task": "Each of five independent switches closes with probability $0.8$. Enter the probability that at least four close as a decimal.",
@@ -2382,6 +2488,10 @@
           [
             "How does replacing $X$ by $aX+b$ change its finite variance for constants $a,b$?",
             "It multiplies the variance by $a^2$."
+          ],
+          [
+            "What does variance average?",
+            "The squared distance from the mean."
           ]
         ],
         "task": "Forty independent parts each pass inspection with probability $0.8$. Enter the variance of the fraction passing as a decimal.",
@@ -2415,6 +2525,55 @@
         }
       },
       {
+        "id": "covariance",
+        "title": "How two quantities move together",
+        "source": "https://en.wikipedia.org/wiki/Covariance",
+        "lesson": "Covariance measures whether two quantities tend to sit on the same side of their means. Define $\\operatorname{Cov}(X,Y)=E[(X-E[X])(Y-E[Y])]$. Expanding the product gives $E[XY]-E[X]E[Y]$. For finite variances, $\\operatorname{Var}(X+Y)=\\operatorname{Var}(X)+\\operatorname{Var}(Y)+2\\operatorname{Cov}(X,Y)$. Independent variables have covariance zero. The reverse claim fails. Let $X$ be $-1$, $0$ or $1$ with equal chances and set $Y=X^2$. Then $E[XY]=0=E[X]E[Y]$, yet $X$ determines $Y$.",
+        "cards": [
+          [
+            "What does a positive covariance say about two quantities?",
+            "They tend to lie on the same side of their means."
+          ],
+          [
+            "Which term must be added to $\\operatorname{Var}(X)+\\operatorname{Var}(Y)$ to obtain $\\operatorname{Var}(X+Y)$?",
+            "$2\\operatorname{Cov}(X,Y)$."
+          ],
+          [
+            "What does zero covariance fail to guarantee?",
+            "Independence."
+          ]
+        ],
+        "task": "A fair die shows a whole number from 1 through 6. Let $X$ be 1 if the number is even and 0 otherwise. Let $Y$ be 1 if the number is at least 4 and 0 otherwise. Enter the covariance of $X$ and $Y$ as a reduced fraction.",
+        "answers": [
+          "1/12"
+        ],
+        "solution": "Both conditions hold for 4 and 6, so $E[XY]=1/3$. Each mean is $1/2$. The covariance is $1/3-1/4=1/12$. High numbers contain slightly more even values than low ones.",
+        "tutorial": {
+          "primer": "A deviation is a value minus its mean. Multiply the deviations of two readings taken together. The product is positive when both are above or both are below their means. $E[XY]$ averages the product of the original readings.",
+          "insight": "Square a sum of two deviations. The square contains each deviation squared and twice their product. Averaging turns these into two variances and twice the covariance. A negative covariance means that high values of one tend to offset low values of the other, which steadies the sum. Subtracting $Y$ instead of adding it reverses the sign of the cross term.",
+          "prompt": "Tickets numbered 1, 2 and 3 lie in a hat. Two are drawn without replacement. Find the variance of the sum of the two numbers.",
+          "steps": [
+            [
+              "Each draw on its own has mean 2 and variance $2/3$.",
+              "Every ticket is equally likely in either position. The squared distances from 2 are 1, 0 and 1."
+            ],
+            [
+              "Average the products over the six ordered pairs to get $22/6=11/3$.",
+              "The unordered pairs have products 2, 3 and 6. Each occurs in two orders."
+            ],
+            [
+              "The covariance is $11/3-4=-1/3$.",
+              "A high first ticket is no longer available, so the second tends to be lower."
+            ],
+            [
+              "Add $2/3+2/3-2/3$ to get $2/3$.",
+              "The cross term enters twice. Ignoring it would have doubled the answer."
+            ]
+          ],
+          "check": "The sum equals 6 minus the ticket left in the hat. Its variance must match the variance of a single ticket, which is $2/3$."
+        }
+      },
+      {
         "id": "waiting",
         "title": "Waiting for the first success",
         "source": "https://en.wikipedia.org/wiki/Geometric_distribution",
@@ -2427,6 +2586,10 @@
           [
             "What is the expected trial number of the first success for independent trials with constant chance $p>0$?",
             "$1/p$."
+          ],
+          [
+            "Which distribution counts independent trials through the first success at constant chance $p>0$?",
+            "The geometric distribution."
           ]
         ],
         "task": "A performer succeeds independently with probability $0.2$ per attempt. After six failures, enter the probability of at least one success in the next three attempts as a decimal.",
@@ -2457,6 +2620,51 @@
             ]
           ],
           "check": "The probabilities of exactly one, two and three attempts are $0.4$, $0.6(0.4)=0.24$ and $0.36$. Weighting by the counts gives $0.4+0.48+1.08=1.96$."
+        }
+      },
+      {
+        "id": "deviation",
+        "title": "Bounds from a mean and a variance",
+        "source": "https://en.wikipedia.org/wiki/Chebyshev%27s_inequality",
+        "lesson": "Suppose $X$ is never negative and has mean $m$. If $X\\ge a$ occurred with chance $p$, those outcomes alone would contribute at least $ap$ to the mean. Hence $P(X\\ge a)\\le m/a$ for $a>0$. This is Markov's inequality. Apply it to the squared distance from the mean $\\mu$. For $t>0$ this gives Chebyshev's inequality $P(|X-\\mu|\\ge t)\\le\\operatorname{Var}(X)/t^2$. Both are guarantees that hold for every distribution with the stated values. The actual chance can be far smaller. The average of $n$ independent readings has one $n$th of the variance of a single reading, so its bound shrinks as well.",
+        "cards": [
+          [
+            "Which bound does Markov's inequality give for $P(X\\ge a)$ when $X\\ge0$ and $a>0$?",
+            "The mean of $X$ divided by $a$."
+          ],
+          [
+            "Which bound does Chebyshev's inequality give for a deviation of at least $t>0$ from the mean?",
+            "The variance divided by $t^2$."
+          ],
+          [
+            "Which condition on the values of $X$ does Markov's inequality need?",
+            "They are never negative."
+          ]
+        ],
+        "task": "Independent readings share the correct mean and have variance 4 each. Use Chebyshev's inequality. What is the smallest number of readings that guarantees a probability of at most 0.05 that their average misses the mean by 0.5 or more?",
+        "answers": [
+          "320"
+        ],
+        "solution": "The average has variance $4/n$. The bound is $(4/n)/0.5^2=16/n$. Requiring $16/n\\le0.05$ gives $n\\ge320$.",
+        "tutorial": {
+          "primer": "A distribution lists the possible values of a quantity and their probabilities. Sometimes only its mean and variance are known. An inequality is a statement that one number is at most or at least another. It can still limit how often extreme values occur. Write $|X-\\mu|$ for the distance between $X$ and its mean, ignoring the direction.",
+          "insight": "Imagine sharing out a fixed total. If the average mass is 4 kilograms (kg), at most half of the parcels can weigh 8 kg or more, because that half alone would already use up the whole average. The variance limits distance in the same way. Squaring makes a large distance costly, so distant values must be rare.",
+          "prompt": "Parcels at a depot have mean mass 4 kg and variance 1 in squared kilograms. No mass is negative. What do the two inequalities say about the share of parcels weighing at least 9 kg?",
+          "steps": [
+            [
+              "Markov's inequality gives at most $4/9$.",
+              "It uses only the mean and the fact that masses are not negative."
+            ],
+            [
+              "Rewrite the event as a distance of 5 kg above the mean.",
+              "Chebyshev's inequality concerns distance from the mean, so subtract 4 from 9 first."
+            ],
+            [
+              "Chebyshev's inequality gives at most $1/25$.",
+              "A distance of at least 5 in either direction includes the event. Its bound therefore covers the heavy parcels too."
+            ]
+          ],
+          "check": "A depot with masses 0 or 9 kg and mean 4 kg would reach the first bound exactly. Its variance is 20, so it breaks the second condition. Knowing the variance rules out that extreme case."
         }
       }
     ]

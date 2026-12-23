@@ -553,5 +553,91 @@
         }
       ]
     }
+  ],
+  "math-probability": [
+    {
+      "title": "Two lockers behind one wall",
+      "targets": [
+        "counting",
+        "union",
+        "indicators"
+      ],
+      "task": "Four of ten numbered lockers are chosen uniformly without replacement for an inspection. A repair can start if locker 1 or locker 2 is among them. Find the chance that it can start and the expected number of these two lockers inspected. Would treating the two selections as independent give the correct first answer?",
+      "checks": [
+        "Missing both means choosing all four from the other eight. That has chance $\\binom84/\\binom{10}4=70/210=1/3$, so the repair can start with chance $2/3$.",
+        "Each locker is chosen with chance $4/10$. Adding the two indicators gives an expected number of $0.8$. This needs no independence.",
+        "Independence would give $1-0.6^2=0.64$. The true overlap is $\\binom82/210=2/15$ and lies below $0.16$. Choosing one locker leaves fewer places for the other."
+      ]
+    },
+    {
+      "title": "Two alarms on one power supply",
+      "targets": [
+        "conditional",
+        "independence"
+      ],
+      "task": "The power supply works with probability 0.9. If it works, each of two alarms sounds with probability 0.8, independently of the other. Without power neither sounds. Are the events “alarm 1 sounds” and “alarm 2 sounds” independent? Find the chance that alarm 2 sounds once you hear alarm 1.",
+      "checks": [
+        "Split on the power supply. Each alarm sounds with chance $0.9(0.8)=0.72$. Both sound with chance $0.9(0.8)^2=0.576$.",
+        "The product $0.72^2=0.5184$ is smaller, so the events are dependent.",
+        "Hearing alarm 1 shows that the power works. The chance for alarm 2 becomes $0.576/0.72=0.8$, up from $0.72$."
+      ]
+    },
+    {
+      "title": "One success in four attempts",
+      "targets": [
+        "binomial",
+        "waiting"
+      ],
+      "task": "Attempts succeed independently with probability 0.3. Compare the chance of at least one success in four attempts with the chance of exactly one. Then suppose you learn that exactly one of the four succeeded. How likely is it that this was the first attempt?",
+      "checks": [
+        "All four fail with chance $0.7^4=0.2401$. The first success therefore arrives within four attempts with chance $0.7599$.",
+        "Exactly one success has chance $4(0.3)(0.7)^3=0.4116$.",
+        "Success at a particular attempt and failure at the other three always has chance $0.3(0.7)^3$. The four positions are equally likely, so the answer is $1/4$ and does not depend on $0.3$."
+      ]
+    },
+    {
+      "title": "Averaging two linked sensors",
+      "targets": [
+        "variance",
+        "covariance",
+        "deviation"
+      ],
+      "task": "Two sensors have the correct mean and error variance 9 each. Shared temperature changes give their errors covariance 5. Bound the chance that the average of the two readings is wrong by at least 5 units. What would the bound be if the covariance were zero?",
+      "checks": [
+        "The sum has variance $9+9+2(5)=28$. Halving it divides the variance by four, leaving 7.",
+        "Chebyshev's inequality gives at most $7/25=0.28$.",
+        "With zero covariance the average has variance $4.5$ and the bound is $0.18$. Ignoring the shared cause would promise too much."
+      ]
+    },
+    {
+      "title": "A machine with a hidden daily setting",
+      "targets": [
+        "conditional",
+        "independence",
+        "indicators",
+        "binomial",
+        "covariance",
+        "deviation"
+      ],
+      "task": "Each morning a machine starts in a careful setting with probability 0.75 or a rough setting with probability 0.25. The setting stays fixed all day. In the careful setting each item is defective with probability 0.1. In the rough setting the probability is 0.3. Given the setting, items are independent. An inspector does not know the setting and checks items from one day.",
+      "parts": [
+        {
+          "prompt": "Find the chance that a single item is defective. Then find the chance that the first two items are both defective.",
+          "solution": "Weight the two settings to get $0.75(0.1)+0.25(0.3)=0.15$. For two items use $0.75(0.1)^2+0.25(0.3)^2=0.0075+0.0225=0.03$."
+        },
+        {
+          "prompt": "Decide whether two items are independent for the inspector. Find the covariance of their defect indicators and explain its sign.",
+          "solution": "Independence would require $0.15^2=0.0225$ in place of $0.03$. The covariance is $0.03-0.0225=0.0075$. It is positive because one defect makes the rough setting more plausible, which raises the chance of another."
+        },
+        {
+          "prompt": "The inspector checks 100 items. Find the variance of the defective fraction and bound the chance that it differs from 0.15 by at least 0.2.",
+          "solution": "One indicator has variance $0.15(0.85)=0.1275$. The count has variance $100(0.1275)+100(99)(0.0075)=12.75+74.25=87$. The fraction has variance $87/100^2=0.0087$. Chebyshev's inequality gives at most $0.0087/0.04=0.2175$. A binomial model with chance $0.15$ would wrongly use only $12.75$."
+        },
+        {
+          "prompt": "Would checking many more items on the same day make the fraction settle at 0.15? Suggest a better plan and justify it.",
+          "solution": "No. The variance for $n$ items is $0.1275/n+(1-1/n)0.0075$, which approaches $0.0075$. Within a day the fraction settles near $0.1$ or $0.3$. These two values differ from $0.15$ and have variance $0.75(0.05)^2+0.25(0.15)^2=0.0075$ around it, which confirms the limit. Checking items from many separate days averages over independent settings."
+        }
+      ]
+    }
   ]
 }
