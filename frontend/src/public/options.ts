@@ -2,15 +2,21 @@ import { localFile } from './offline'
 import BackupControl from './BackupControl.vue'
 import SensorLab from './SensorLab.vue'
 import ThresholdLab from './ThresholdLab.vue'
-import { publicCurriculum } from '../content/data'
-import { flashcards } from '../lib/flashcards'
-import { browserFlashcardPersistence } from '../lib/flashcardEngine'
+import { authoredCards, contentLoader, curriculumIndex } from './content'
+import { browserFlashcardPersistence, definitionCards, degreeCards } from '../lib/flashcardEngine'
 import { browserLearningPersistence } from '../lib/learningEngine'
 import type { LearningWorkspaceOptions } from '../lib/workspace'
 import ProgrammingIntro from './ProgrammingIntro.vue'
 
+const flashcards = [
+  ...authoredCards,
+  ...definitionCards(curriculumIndex.lessons),
+  ...degreeCards(curriculumIndex.degreeModules ?? []),
+]
+
 export const publicOptions: LearningWorkspaceOptions = {
-  curriculum: publicCurriculum,
+  curriculum: curriculumIndex,
+  content: contentLoader,
   learning: browserLearningPersistence(),
   flashcards: { cards: flashcards, persistence: browserFlashcardPersistence(flashcards) },
   branding: {

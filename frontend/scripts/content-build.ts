@@ -1,0 +1,54 @@
+import { createHash } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import type { Plugin } from 'vite'
+import type { CurriculumDocument } from '../src/content/model.ts'
+import { splitCurriculum } from '../src/content/split.ts'
+import { validateCurriculum } from '../src/content/validate.ts'
+
+const source = new URL('../src/content/curriculum.json', import.meta.url)
+const id = 'virtual:osblp-content'
+
+// The entry script carries only the course index. Texts follow as separate files.
+// The complete document is validated here, so the browser does not repeat it.
+export function contentBuild(): Plugin {
+  const files = new Map<string, string>()
+  function build() {
+    const document = JSON.parse(readFileSync(source, 'utf8')) as CurriculumDocument
+    validateCurriculum(document)
+    // Component tests start with every text in place. Loading has its own tests.
+    const { index, chunks } = process.env.VITEST
+      ? { index: document, chunks: [] }
+      : splitCurriculum(document)
+    files.clear()
+    const list = chunks.map(({ owners, part }) => {
+      const text = JSON.stringify(part)
+      const hash = createHash('sha256').update(text).digest('hex').slice(0, 12)
+      const file = 'content-' + hash + '.json'
+      files.set(file, text)
+      return { file, owners }
+    })
+    const json = (value: unknown) => 'JSON.parse(' + JSON.stringify(JSON.stringify(value)) + ')'
+    return 'export const index=' + json(index) + ';export const chunks=' + json(list)
+  }
+  return {
+    name: 'osblp-content',
+    resolveId: (name) => (name === id ? '\0' + id : undefined),
+    load(name) {
+      if (name !== '\0' + id) return
+      const code = build()
+      if (this.environment.mode === 'build') {
+        for (const [file, text] of files)
+          this.emitFile({ type: 'asset', fileName: 'assets/' + file, source: text })
+      }
+      return code
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const text = files.get(request.url?.split('/assets/')[1] ?? '')
+        if (!text) return next()
+        response.setHeader('Content-Type', 'application/json')
+        response.end(text)
+      })
+    },
+  }
+}

@@ -13,7 +13,7 @@ import AssessmentRunner from '../components/AssessmentRunner.vue'
 import FlashcardPrompt from '../components/FlashcardPrompt.vue'
 import InlineReview from '../components/InlineReview.vue'
 import { ratingLabels, rateFlashcard, type CardRating } from '../lib/flashcardEngine'
-import { selectStudyStep, studyPlan, type StudyStep } from '../lib/studySession'
+import { selectStudyStep, stepCourse, studyPlan, type StudyStep } from '../lib/studySession'
 import { useLearningWorkspace } from '../lib/workspace'
 
 const workspace = useLearningWorkspace()
@@ -28,6 +28,8 @@ onMounted(() => {
   timer = window.setInterval(() => {
     clock.value = Date.now()
   }, 15000)
+  const course = stepCourse(workspace, selectStudyStep(workspace, schedule.value, clock.value))
+  if (course) workspace.content?.warm([course])
   unsubscribe = deck?.persistence.subscribe?.(() => {
     if (!saveFailed.value) schedule.value = deck.persistence.load()
   })
@@ -137,6 +139,12 @@ async function advance() {
     session.start(today.value.daily.remaining)
     warmupChecked.value = false
     const next = selectStudyStep(workspace, schedule.value, clock.value)
+    if (workspace.content) {
+      const course = stepCourse(workspace, next)
+      if (course) await workspace.content.load([course])
+      // The learner may have left while a slow connection was loading.
+      if (route.name !== 'learn' || route.query.session !== 'active') return
+    }
     if (next.kind === 'module' || next.kind === 'lesson') {
       const key = today.value.key
       if (key) progress.startDailyLesson(key, clock.value, today.value.replacePinned)

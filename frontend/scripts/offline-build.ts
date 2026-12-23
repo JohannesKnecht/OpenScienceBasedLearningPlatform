@@ -31,8 +31,13 @@ export function offlineBuild(): Plugin {
           return 'url(data:font/' + type + ';base64,' + font + ')'
         },
       )
+      let texts = ''
       for (const file of Object.keys(bundle)) {
-        if (file.startsWith('assets/') && !used.has(file)) {
+        const text = file.match(/^assets\/(content-[a-f0-9]+\.json)$/)?.[1]
+        if (text) {
+          const json = read(file).replaceAll('<', '\\u003c')
+          texts += '<script type="application/json" id="' + text + '">' + json + '</script>'
+        } else if (file.startsWith('assets/') && !used.has(file)) {
           throw Error('Unbundled offline asset: ' + file)
         }
       }
@@ -42,7 +47,7 @@ export function offlineBuild(): Plugin {
         .replaceAll('&', '&amp;')
         .replaceAll('<', '&lt;')
       const portable = html
-        .replace('</body>', () => '<pre hidden id="licenses">' + notices + '</pre></body>')
+        .replace('</body>', () => texts + '<pre hidden id="licenses">' + notices + '</pre></body>')
         .replace(style[0], () => '<style>' + css + '</style>')
         .replace(
           entry[0],

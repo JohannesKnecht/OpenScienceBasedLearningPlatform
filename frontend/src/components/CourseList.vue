@@ -197,6 +197,7 @@ async function toggleGoal(event: MouseEvent, id: string, ids?: string[]) {
       </RouterLink>
       <CourseChallenges
         v-if="course.challenges?.length"
+        :course-id="course.id"
         :course-title="course.title"
         :challenges="course.challenges"
         :units="course.units"
