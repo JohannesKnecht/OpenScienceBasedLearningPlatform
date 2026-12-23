@@ -1,0 +1,79 @@
+"""Extending a published course must keep every ID, card position and saved schedule."""
+from copy import deepcopy
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from osblp import course_extend as extend
+
+CONTENT = Path(__file__).resolve().parents[1] / "content"
+COURSE = "math-probability"
+
+
+def unit(name, task="A tray holds six rows of three cups. How many cups are there?"):
+    return {"id": name, "title": "Rows", "source": "https://en.wikipedia.org/wiki/Rectangle",
+            "lesson": "A tray row is a line of cups.", "cards": [["What is a tray row?", "A line of cups."]] * 3,
+            "task": task, "answers": ["18"], "solution": "Six threes give eighteen.",
+            "tutorial": {"insight": "i", "prompt": "p", "steps": [], "check": "c"},
+            "review": {"task": "Ten cups fill two rows. How many are in each?", "answers": ["5"], "solution": "s"},
+            "concepts": [{"term": "tray row", "evidence": "A tray row is a line of cups."}],
+            "checks": {"practice": "6*3", "review": "10/2"}}
+
+
+class ExtensionTests(TestCase):
+    def setUp(self):
+        self.space = extend.Workspace(CONTENT / "workspace.json")
+        self.units = self.space.locate(COURSE)[1]["units"]
+        self.before = deepcopy(self.units)
+
+    def test_insert_a_lesson_and_append_cards_without_moving_published_ones(self):
+        first = self.before[0]["id"]
+        extend.install(self.space, {"course": COURSE, "units": [{**unit("tray-rows"), "after": first}],
+                                    "revise": {first: {"cards": [["New question?", "New answer."]]}}})
+        self.assertEqual([first, "tray-rows"], [u["id"] for u in self.units[:2]])
+        self.assertEqual(self.before[0]["cards"], self.units[0]["cards"][:-1])
+        self.assertEqual(self.before[1:], self.units[2:])
+        self.assertEqual("6*3", self.space.read(extend.CHECKS)[f"{COURSE}:tray-rows/practice"]["check"])
+
+    def test_reject_replacing_published_material(self):
+        key = self.before[0]["id"]
+        for draft in ({"units": [unit(key)]}, {"revise": {"nowhere": {}}},
+                      {"revise": {key: {"tutorial": {}}}}, {"revise": {key: {"lesson": "Rewritten."}}},
+                      {"units": [{**unit("tray-rows"), "after": "nowhere"}]}):
+            with self.subTest(draft), self.assertRaises(ValueError):
+                extend.install(extend.Workspace(CONTENT / "workspace.json"), {"course": COURSE, **draft})
+
+    def test_similar_prompts_are_found_despite_small_word_changes(self):
+        course = {"units": [unit("one"), {**unit("two", "A tray holds nine rows of three cups. How many cups are there?"),
+                                          "review": None, "tutorial": {}}]}
+        self.assertEqual([("one/practice", "two/practice")], list(extend.similar(course)))
+
+    def test_a_moved_card_and_an_unchecked_answer_are_errors(self):
+        old = {"id": "count", "units": [unit("one")]}
+        moved = unit("one")
+        moved["cards"] = [["Another?", "Yes."], *moved["cards"]]
+        added = unit("two", "Share thirty pens among five people. How many does each get?")
+        report = extend.findings(old, {"id": "count", "units": [moved, added]}, "count", {}, {"concepts": []})
+        self.assertTrue(any("changed position" in e for e in report["errors"]))
+        self.assertTrue(any(e.startswith("two/review: recalculate") for e in report["errors"]))
+
+    def test_save_writes_only_changed_banks(self):
+        with TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            (root / "workspace.json").write_text('{"terminology": "terms.json"}')
+            (root / "terms.json").write_text('{"concepts": []}')
+            space = extend.Workspace(root / "workspace.json")
+            self.assertEqual([], space.save())
+            space.policy["concepts"].append({"term": "row"})
+            self.assertEqual(["terms.json"], space.save())
+            self.assertEqual({"concepts": [{"term": "row"}]}, json.loads((root / "terms.json").read_text()))
+            with self.assertRaisesRegex(ValueError, "inside"):
+                space.read("../other.json")
+
+    def test_convert_keeps_recalculation_rules(self):
+        from osblp import course_builder
+        from test_course_builder import plan, writer
+        draft = extend.from_bundle(course_builder.generate(plan(), writer))
+        self.assertEqual({"practice": "5*4", "review": "8/2"}, draft["units"][1]["checks"])
+        self.assertEqual(["rectangle"], [c["term"] for c in draft["units"][1]["concepts"]])

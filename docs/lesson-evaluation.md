@@ -61,7 +61,7 @@ sample=examples/course-authoring/factory
 python -m osblp.course_builder build "$sample/proposal.json" --out "$work/authoring"
 ```
 
-The command asks for a missing prerequisite first. Save just the completed response at the requested reply path and repeat the command. A writer can return missing skill IDs in `moreNeeds`. The builder requests the missing skill, orders the expanded graph and reissues the affected work. Cycles, disconnected skills, duplicate IDs and stale replies stop the build. When complete, the command writes a draft and a separate set of practice prompts without keys.
+The command asks for a missing prerequisite first. Save just the completed response at the requested reply path and repeat the command. A writer can return missing skill IDs in `moreNeeds`. The builder requests the missing skill, orders the expanded graph and reissues the affected work. An invalid reply comes back as a new request with the exact fault under `rejected`. After three invalid replies the build stops. Cycles, disconnected skills, duplicate IDs and stale replies count as invalid. When complete, the command writes a draft and a separate set of practice prompts without keys.
 
 ## Test coverage and revise
 
@@ -77,7 +77,7 @@ This example needs a private exam supplied by the editor. For a self-contained, 
 
 | Role | Receives | Must return |
 | --- | --- | --- |
-| Writer | One intended decision, entry skills and teaching from its ancestors | A lesson, atomic cards, exact teaching passages, a worked example with reasons, an independent attempt and a different review |
+| Writer | One intended decision, entry skills and teaching from its ancestors | A lesson, atomic cards, exact teaching passages, a worked example with reasons, an independent attempt, a different review and an expression that recalculates each answer |
 | Learner | Entry skills, actual earlier explanations on the path, current cards and teaching, questions without answers | A short answer and a checkable reason with passage IDs for each attempt. Record any missing rule even when the answer can be guessed. |
 | Critic | The same material plus terms and a review rubric | Evidence on prerequisites, mental effort, recall, transfer and validity. Name the relevant card for each definition and propose specific repairs for gaps. |
 
@@ -87,7 +87,7 @@ To run through models instead, pass `--writer`, `--learner` and `--critic` with 
 
 The scope restores omitted skills and supplies the goals. The evaluator checks the submitted answers against the private keys and checks cited passage IDs. A blocked guess earns no credit. Required skills and their ancestors must all clear the checks. The solver’s first attempt, successful streak, review and unseen challenge are separate results. Review here is an alternate task in the same evaluation. Time has not passed for a real learner.
 
-Inspect each `round-N/evaluation.json` and `draft.json`. The evaluator requests repairs by category without forwarding the private questions or answers. It keeps an improvement only if previously demonstrated evidence survives. A single lost decision blocks adoption even if the average improves. Changing a key or scope starts a new comparison. Exit status 1 means revise. Status 0 means ready for subject review. The factory never publishes its own output.
+Inspect each `round-N/evaluation.json` and `draft.json`. The evaluator requests repairs by category without forwarding the private questions or answers. It keeps an improvement only if previously demonstrated evidence survives. A single lost decision blocks adoption even if the average improves. After a rejected revision, the next request names the lost evidence without the private question. Changing a key or scope starts a new comparison. Exit status 1 means revise. Status 0 means ready for subject review. The factory never publishes its own output.
 
 ### Example of a revision
 
@@ -111,6 +111,23 @@ python -m osblp.lesson_eval check content/workspace.json \
 For manual review, skip both `run` commands. Save each response under its role using the same numeric filename as the issued packet. The checker rejects incomplete sets, invented evidence IDs, cross-question citations, mismatched revisions and reused reviewer identities across roles. A valid citation may still support a poor argument. Read the reasoning.
 
 A circuit lesson can have a correct answer and still need work. In one trial the first card relied on a device model introduced too late. Four prerequisite lessons now build up the model. The same practice and review were checked again on the revised path.
+
+## Extend a published course
+
+The builder writes new material. The extension tool adds it to a published course. It never moves a card, changes an ID or replaces a lesson, so saved progress stays valid.
+
+```sh
+python -m osblp.course_extend brief content/workspace.json math-probability --out "$work/brief.json"
+python -m osblp.course_extend convert "$work/authoring/draft-ID.json" --out "$work/extension.json"
+python -m osblp.course_extend check content/workspace.json "$work/extension.json" \
+  --parse-cache "$work/nouns.sqlite" --decisions "$work/decisions.json"
+python -m osblp.course_extend apply content/workspace.json "$work/extension.json" \
+  --parse-cache "$work/nouns.sqlite" --decisions "$work/decisions.json" --reviewed
+```
+
+The brief lists published lessons, terms already in scope and missing evidence. An extension has a `course` and any of `units`, `revise`, `challenges`, `final` and `goals`. A new unit also holds its `review`, `concepts` and `checks`. `revise` can add cards, a first guided example, a first review, concepts and checks to an existing lesson. Several drafts can be checked in one call. The report collects all errors, review items and new first mentions. The decisions file maps each occurrence ID to its own reason, as in `term_revision`. `apply` writes nothing while an error or an open mention remains. It then updates the source banks, goals, inventory, coverage and generated curriculum.
+
+[Answer checks](../content/answer-checks.json) recalculate short answers from the givens of a prompt. `python -m osblp.answer_checks content/workspace.json` reports any disagreement or changed prompt. A `manual` record holds a reason and proves nothing by itself. An expression can share a wrong assumption with the solution. Blind solving and subject review remain necessary.
 
 ## Test the evaluation itself
 

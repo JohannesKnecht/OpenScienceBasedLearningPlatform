@@ -79,6 +79,41 @@ class FactoryTests(TestCase):
         self.assertEqual(result["rounds"][0]["draft"], result["selected"])
         self.assertFalse(result["readyForSubjectReview"])
 
+    def test_the_writer_learns_which_evidence_the_last_revision_lost(self):
+        proposal, scope, exam = inputs()
+        requests = []
+        def judge(packet):
+            result = model(packet)
+            if "revisionRequest" in packet:
+                requests.append(packet["revisionRequest"])
+                self.assertNotIn(exam["rectangle"]["task"], str(packet))
+                if "lostInLastAttempt" in packet["revisionRequest"]:
+                    result["unit"]["tutorial"]["check"] = "Cover each tile once with a coin and compare the piles."
+            if packet["role"] == "critic":
+                check = packet["teaching"]["check"]
+                if "rectangle" in packet["teaching"]["lesson"] and check.startswith("Count back"):
+                    result["checks"]["recall"].update(verdict="gap", repair="Separate the cues.")
+                if "Walk along" in check:
+                    result["checks"]["validity"].update(verdict="gap", repair="Check the count.")
+            return result
+        result = factory.optimize(proposal, scope, exam, judge, rounds=3)
+        self.assertNotIn("lostInLastAttempt", requests[0])
+        self.assertIn({"lesson": "rectangle", "evidence": "check", "label": "validity"},
+                      requests[1]["lostInLastAttempt"])
+        self.assertTrue(result["readyForSubjectReview"])
+
+    def test_malformed_reviews_are_returned_for_correction(self):
+        seen = []
+        def sloppy(packet):
+            reply = model(packet)
+            if packet["role"] == "critic" and "rejected" not in packet:
+                reply["checks"].pop("load")
+            elif packet["role"] == "critic":
+                seen.append(packet["rejected"]["attempt"])
+            return reply
+        self.assertTrue(factory.optimize(*inputs(), sloppy)["readyForSubjectReview"])
+        self.assertEqual({1}, set(seen))
+
     def test_challenge_errors_cannot_be_offset_by_perfect_lesson_passes(self):
         proposal, scope, exam = inputs()
         def confused(packet):

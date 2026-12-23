@@ -7246,6 +7246,10 @@
           [
             "Which DFT index holds the conjugate of bin $k$ for real samples and $0<k<N$?",
             "$N-k$."
+          ],
+          [
+            "What does DFT bin zero equal without scaling?",
+            "The sum of all samples."
           ]
         ],
         "task": "A real $256$-sample record at $2048\\,\\mathrm{Hz}$ has a strong DFT peak at index $230$. Using signed frequencies centred on zero, enter that bin's frequency in hertz.",
@@ -7291,6 +7295,14 @@
           [
             "How does a Hann taper change a rectangular window's main spectral lobe?",
             "It broadens it."
+          ],
+          [
+            "Which window gives every observed sample the same weight?",
+            "The rectangular window."
+          ],
+          [
+            "What does zero padding add to the spectrum of a finite record?",
+            "More closely spaced samples of the same spectrum."
           ]
         ],
         "task": "A recorder captures $600$ samples at $3000\\,\\mathrm{Hz}$ and pads to $2400$ transform points. Enter the original record's unpadded frequency spacing in hertz.",
@@ -7320,6 +7332,51 @@
         }
       },
       {
+        "id": "averaging",
+        "title": "Calming a noisy spectrum",
+        "source": "https://en.wikipedia.org/wiki/Bartlett%27s_method",
+        "lesson": "For steady random noise, the squared magnitude $|X[k]|^2$ of one record varies strongly from one recording to the next. A longer record supplies more bins but does not calm each of them. Spectral averaging splits the data into $K$ segments without overlap, transforms each and averages the squared magnitudes bin by bin. If the segment values are independent with equal mean and variance, the average has one $K$th of the variance. Its standard deviation falls by the factor $\\sqrt K$. The price is resolution. With a fixed total duration each segment is $K$ times shorter, so the bin spacing is $K$ times wider. Average the squared magnitudes. Averaging complex bins with random phases would cancel them.",
+        "cards": [
+          [
+            "Which quantity is averaged across segments in spectral averaging?",
+            "The squared magnitude in each bin."
+          ],
+          [
+            "How does averaging $K$ independent segments change the variance of a spectral estimate?",
+            "It divides the variance by $K$."
+          ],
+          [
+            "How does cutting a fixed recording into $K$ equal segments change the DFT bin spacing?",
+            "It becomes $K$ times wider."
+          ]
+        ],
+        "task": "A 30 s recording is cut into equal segments without overlap. The bin spacing must be at most 0.5 Hz. Enter the largest number of segments.",
+        "answers": [
+          "15"
+        ],
+        "solution": "A spacing of $0.5\\,\\mathrm{Hz}$ needs segments of at least $1/0.5=2\\,\\mathrm s$. The recording contains 15 of them.",
+        "tutorial": {
+          "primer": "Random noise has no fixed waveform, so its transform changes with every recording. The squared magnitude of a bin describes how strongly that frequency is present and ignores the phase. Standard deviation is the square root of the variance and measures typical spread in the original units.",
+          "insight": "Rolling one die a thousand times and keeping only the last result tells you little about the average. One long transform behaves similarly. The extra data go into new bins and each bin still rests on a single random value. Segments give several values for the same frequency. Then averaging can work.",
+          "prompt": "For a noise bin, take the standard deviation of one segment estimate to be equal to its mean. An 8 s recording must keep a bin spacing of 1 Hz. How large is the relative spread after averaging? How long must the recording be for a relative spread of $1/4$?",
+          "steps": [
+            [
+              "Use segments of 1 s, which gives eight segments.",
+              "The spacing is the reciprocal of the segment duration."
+            ],
+            [
+              "The relative spread is $1/\\sqrt8\\approx0.35$.",
+              "Averaging leaves the mean unchanged and divides the standard deviation by the square root of eight."
+            ],
+            [
+              "A relative spread of $1/4$ needs 16 segments and therefore 16 s.",
+              "The square root of sixteen is four. The segment length must stay at 1 s."
+            ]
+          ],
+          "check": "Cutting the original 8 s into sixteen segments of half a second also gives a relative spread of $1/4$. The spacing would then be 2 Hz and break the requirement. More data are needed to improve both."
+        }
+      },
+      {
         "id": "recursion",
         "title": "Poles of a recursive filter",
         "source": "https://en.wikipedia.org/wiki/Z-transform",
@@ -7332,6 +7389,10 @@
           [
             "Which pole magnitudes ensure stability of a causal rational digital filter after cancellations?",
             "All pole magnitudes must be less than one."
+          ],
+          [
+            "What does a recursive filter reuse?",
+            "Its earlier outputs."
           ]
         ],
         "task": "A causal recursive filter has $y[n]=-0.5y[n-1]+3x[n]$. The input has long been constant at $4$. Enter the limiting output as a number.",
@@ -7365,6 +7426,104 @@
         }
       },
       {
+        "id": "notch",
+        "title": "Removing one tone with a pair of zeros",
+        "source": "https://en.wikipedia.org/wiki/Band-stop_filter",
+        "lesson": "A zero of a filter is a value of $z$ where $H(z)=0$. The filter removes a steady tone at $\\omega_0$ radians per sample if it has a zero at $z=e^{j\\omega_0}$ on the unit circle. A filter with real weights also needs the partner $e^{-j\\omega_0}$. Multiplying the two factors gives $1-2\\cos(\\omega_0)z^{-1}+z^{-2}$. The output is $y[n]=x[n]-2\\cos(\\omega_0)x[n-1]+x[n-2]$. Such a filter that suppresses a narrow range is a notch filter. After two starting samples the tone vanishes for every amplitude and phase. Other tones change too. A constant input is multiplied by $2-2\\cos(\\omega_0)$, so divide by this value if constants should pass unchanged.",
+        "cards": [
+          [
+            "What is a zero of a filter?",
+            "A value of $z$ where its transfer function is zero."
+          ],
+          [
+            "Which weights on the current and two previous inputs cancel a tone at $\\omega_0$ radians per sample?",
+            "$1,-2\\cos(\\omega_0),1$."
+          ],
+          [
+            "Why does a notch filter with real weights need two zeros for one tone?",
+            "Its zeros come in complex conjugate pairs."
+          ],
+          [
+            "What does a notch filter suppress?",
+            "A narrow range of frequencies."
+          ]
+        ],
+        "task": "Samples are taken at $900\\,\\mathrm{Hz}$. The filter $y[n]=x[n]+c\\,x[n-1]+x[n-2]$ must cancel a steady $300\\,\\mathrm{Hz}$ tone after startup. Enter $c$.",
+        "answers": [
+          "1"
+        ],
+        "solution": "The tone advances $2\\pi(300)/900=2\\pi/3$ per sample. Its cosine is $-1/2$, so $c=-2(-1/2)=1$. Any three consecutive samples of this tone add to zero.",
+        "tutorial": {
+          "primer": "The unit circle contains the complex numbers at distance one from zero. A tone of frequency $f$ at sample rate $f_s$ advances $\\omega_0=2\\pi f/f_s$ radians per sample and corresponds to the point $e^{j\\omega_0}$ on it. Evaluating $H(z)$ there gives the gain for that tone.",
+          "insight": "For any oscillation at a fixed frequency, the outer two of three neighbouring samples add up to $2\\cos(\\omega_0)$ times the middle one. The filter subtracts exactly this multiple. Nothing about the size or the starting point of the wave matters. At another frequency the multiple is different and something remains.",
+          "prompt": "A record at $600\\,\\mathrm{Hz}$ contains a $100\\,\\mathrm{Hz}$ disturbance. Design the three weights. What happens to a constant level and to a $200\\,\\mathrm{Hz}$ tone?",
+          "steps": [
+            [
+              "The disturbance advances $\\pi/3$ per sample, so the weights are $1,-1,1$.",
+              "Six samples make one full cycle. The cosine of $\\pi/3$ is $1/2$ and twice that is 1."
+            ],
+            [
+              "A constant passes with gain $1-1+1=1$.",
+              "Every delayed sample has the same value, so the weights simply add."
+            ],
+            [
+              "The $200\\,\\mathrm{Hz}$ tone is multiplied by 2 in magnitude.",
+              "The outer samples sum to $2\\cos(2\\pi/3)=-1$ times the middle one. Subtracting the middle one again gives $-2$."
+            ]
+          ],
+          "check": "Samples of the disturbance starting at its peak are $1,\\tfrac12,-\\tfrac12,-1$. The first two complete outputs are $-\\tfrac12-\\tfrac12+1=0$ and $-1+\\tfrac12+\\tfrac12=0$."
+        }
+      },
+      {
+        "id": "resonator",
+        "title": "Pole radius, ringing and bandwidth",
+        "source": "https://en.wikipedia.org/wiki/Digital_filter",
+        "lesson": "A pole pair at $re^{\\pm j\\omega_0}$ with $0<r<1$ gives the recursion $y[n]=x[n]+2r\\cos(\\omega_0)y[n-1]-r^2y[n-2]$. After the input stops, the output keeps oscillating at $\\omega_0$ radians per sample while its envelope shrinks by the factor $r$ each sample. This decaying oscillation is called ringing. For $r$ close to one the response has a sharp peak near $\\omega_0$. The width of the peak where the squared gain has halved is about $2(1-r)$ radians per sample. Moving the poles outward narrows the peak and lengthens the ringing. At $r=1$ the oscillation never dies. For $r>1$ it grows.",
+        "cards": [
+          [
+            "Which property of a pole pair sets how fast the ringing decays?",
+            "The distance of the poles from zero."
+          ],
+          [
+            "What is the approximate half-power bandwidth for pole radius $r$ slightly below one?",
+            "$2(1-r)$ radians per sample."
+          ],
+          [
+            "What coefficient multiplies $y[n-2]$ for poles at $re^{\\pm j\\omega_0}$ in the recursion for $y[n]$?",
+            "$-r^2$."
+          ]
+        ],
+        "task": "The recursion $y[n]=x[n]+c\\,y[n-1]-0.64y[n-2]$ should ring with one full cycle every six samples. Enter $c$ as a decimal.",
+        "answers": [
+          "0.8"
+        ],
+        "solution": "The last coefficient gives $r=0.8$. One cycle in six samples means $\\omega_0=\\pi/3$ with cosine $1/2$. Thus $c=2(0.8)(1/2)=0.8$.",
+        "tutorial": {
+          "primer": "The envelope of an oscillation is the outline of its peaks. Squared gain compares output power with input power. Half-power bandwidth is the width of the frequency range where the squared gain stays above half of its maximum.",
+          "insight": "Push a swing once and watch it. A swing with little friction keeps moving for a long time and responds strongly only to pushes at its own rhythm. With more friction it stops sooner and cares less about the rhythm. The pole radius plays the role of low friction. You cannot choose sharp selection and quick settling at the same time.",
+          "prompt": "A filter at a sample rate of $6\\,\\mathrm{kHz}$ obeys $y[n]=x[n]+0.9y[n-1]-0.81y[n-2]$. Find its ringing frequency, its approximate bandwidth and the number of samples after which the envelope is below 1%.",
+          "steps": [
+            [
+              "Read $r=0.9$ from the last coefficient.",
+              "It equals $-r^2$, and $0.9^2=0.81$."
+            ],
+            [
+              "The middle coefficient gives $\\cos(\\omega_0)=0.9/(2\\cdot0.9)=1/2$, so $\\omega_0=\\pi/3$.",
+              "This is one sixth of a turn per sample, or $1\\,\\mathrm{kHz}$."
+            ],
+            [
+              "The bandwidth is about $0.2$ radians per sample, or $191\\,\\mathrm{Hz}$.",
+              "Multiply by $f_s/(2\\pi)$ to convert radians per sample to hertz."
+            ],
+            [
+              "The envelope needs 44 samples.",
+              "Solve $0.9^n<0.01$. The ratio $\\ln0.01/\\ln0.9$ is about $43.7$."
+            ]
+          ],
+          "check": "A unit pulse from rest gives the outputs $1,0.9,0,-0.729$. The zero at index 2 and the value $-0.9^3$ at index 3 fit a decaying oscillation of six samples per cycle."
+        }
+      },
+      {
         "id": "linear-phase",
         "title": "Symmetric weights and delay",
         "source": "https://en.wikipedia.org/wiki/Linear_phase",
@@ -7377,6 +7536,10 @@
           [
             "How is digital group delay derived from unwrapped phase versus radians per sample?",
             "Take the negative derivative with respect to angular frequency."
+          ],
+          [
+            "What is a tap of an FIR filter?",
+            "One of its weights."
           ]
         ],
         "task": "A symmetric $41$-tap filter runs at $8\\,\\mathrm{kHz}$. Enter its group delay in the passband in milliseconds.",
@@ -7407,6 +7570,55 @@
         }
       },
       {
+        "id": "bilinear",
+        "title": "Turning an analog design into a recursion",
+        "source": "https://en.wikipedia.org/wiki/Bilinear_transform",
+        "lesson": "The bilinear transform converts an analog transfer function $H(s)$ to a digital one by replacing $s$ with $\\frac2T\\frac{1-z^{-1}}{1+z^{-1}}$, where $T$ is the sample interval. On the unit circle this links analog frequency $\\Omega$ in radians per second to digital frequency $\\omega$ in radians per sample by $\\Omega=\\frac2T\\tan(\\omega/2)$. All analog frequencies from zero upward are squeezed into the range from zero to half the sample rate. Every analog frequency keeps its own place in this range, and a stable design stays stable. The squeezing shifts every frequency except zero. Prewarping compensates at one chosen frequency. Compute the analog cutoff from the tangent formula first, then transform.",
+        "cards": [
+          [
+            "Which expression replaces $s$ in the bilinear transform with sample interval $T$?",
+            "$\\frac2T\\frac{1-z^{-1}}{1+z^{-1}}$."
+          ],
+          [
+            "Which analog frequency $\\Omega$ corresponds to digital frequency $\\omega$ under the bilinear transform?",
+            "$\\frac2T\\tan(\\omega/2)$."
+          ],
+          [
+            "What does prewarping correct in a bilinear design?",
+            "The shift of one chosen frequency."
+          ]
+        ],
+        "task": "An analog low-pass filter has its cutoff at $2000$ radians per second. It is converted by the bilinear transform at a sample rate of $1000\\,\\mathrm{Hz}$ without prewarping. Enter the digital cutoff frequency in hertz.",
+        "answers": [
+          "250"
+        ],
+        "solution": "Here $T=0.001\\,\\mathrm s$ and $\\Omega T/2=1$. The digital frequency is $\\omega=2\\arctan(1)=\\pi/2$. This is a quarter turn per sample, or $250\\,\\mathrm{Hz}$. The analog cutoff corresponds to about $318\\,\\mathrm{Hz}$.",
+        "tutorial": {
+          "primer": "The cutoff of a first-order low-pass filter is the frequency where the squared gain has fallen to one half. In analog form it is $H(s)=\\Omega_c/(s+\\Omega_c)$. The variable $s$ plays the part that $z$ plays for sequences. For a steady oscillation set $s=j\\Omega$. The function $\\arctan$ reverses the tangent. It returns the angle with a given tangent.",
+          "insight": "Picture an endless straight road drawn on a map of fixed width. Near the start the scale is almost true. Farther out each centimetre covers a longer stretch, and the edge of the map stands for infinity. The analog response keeps its shape in height but is compressed sideways. If one town must appear at a given spot on the map, place it on the road accordingly.",
+          "prompt": "Design a first-order low-pass filter with cutoff at $2\\,\\mathrm{kHz}$ for a sample rate of $8\\,\\mathrm{kHz}$. Give the recursion.",
+          "steps": [
+            [
+              "The digital cutoff is $\\omega_c=2\\pi(2000)/8000=\\pi/2$.",
+              "Convert the target to radians per sample before using the tangent."
+            ],
+            [
+              "Prewarp to $\\Omega_c=16000\\tan(\\pi/4)=16000$ radians per second.",
+              "With $T=1/8000\\,\\mathrm s$ the factor $2/T$ is 16000. Direct conversion of $2\\,\\mathrm{kHz}$ would give only 12566."
+            ],
+            [
+              "Substitute for $s$. The factor 16000 cancels and leaves $H(z)=\\frac{1+z^{-1}}{2}$.",
+              "With $q=\\frac{1-z^{-1}}{1+z^{-1}}$ the response is $1/(q+1)$. Multiply numerator and denominator by $1+z^{-1}$."
+            ],
+            [
+              "The filter is $y[n]=(x[n]+x[n-1])/2$.",
+              "For this special cutoff the term with the earlier output vanishes."
+            ]
+          ],
+          "check": "At $2\\,\\mathrm{kHz}$ neighbouring samples are a quarter turn apart. Averaging two equal oscillations with this phase difference gives the gain $\\cos(\\pi/4)\\approx0.707$. Its square is one half, as required."
+        }
+      },
+      {
         "id": "fft",
         "title": "Fast convolution and circular wrap",
         "source": "https://en.wikipedia.org/wiki/Circular_convolution",
@@ -7419,6 +7631,10 @@
           [
             "What minimum transform length prevents wrap for arbitrary inputs of lengths $M$ and $N$?",
             "$M+N-1$."
+          ],
+          [
+            "What does taking an index modulo $L$ keep?",
+            "The remainder after division by $L$."
           ]
         ],
         "task": "A block processor uses $512$-point transforms and a $65$-tap filter. Enter the maximum input block length in samples allowing complete linear convolution without wrap within one transform.",
@@ -7449,6 +7665,55 @@
             ]
           ],
           "check": "At output slot 0 the circular sum pairs input indices 0, 1, 2, 3 with filter indices 0, 3, 2, 1. The products give $2+0+2+0=4$. As a second check, both output sums equal $(2+0+1)(1-1+2)=6$, so a sum-only test would miss the wrap."
+        }
+      },
+      {
+        "id": "scaling",
+        "title": "Keeping a filter inside its number range",
+        "source": "https://en.wikipedia.org/wiki/Fixed-point_arithmetic",
+        "lesson": "A processor with fixed-point numbers stores values only within a limited range, here from $-1$ to $1$. Overflow occurs when a result lies outside. Suppose every input satisfies $|x[n]|\\le A$. An output of a filter with impulse response $h[n]$ then satisfies $|y[n]|\\le A\\sum_n|h[n]|$. For a filter with finitely many weights, an input that matches their signs reaches this limit. To rule out overflow, multiply the filter by at most $1/(A\\sum_n|h[n]|)$. The plain sum of the weights gives only the gain for constant inputs and can hide large swings when signs differ. Scaling has a cost. The rounding step stays fixed, so a signal of half the size has half as many steps to describe it.",
+        "cards": [
+          [
+            "When does overflow occur in fixed-point arithmetic?",
+            "When a result lies outside the representable range."
+          ],
+          [
+            "Which filter quantity bounds the output for every input with $|x[n]|\\le1$?",
+            "$\\sum_n|h[n]|$."
+          ],
+          [
+            "Which bounded input drives an FIR filter to its largest output?",
+            "One whose signs match the reversed weights."
+          ]
+        ],
+        "task": "An FIR filter has weights $0.75,-0.5,0.25,-0.5$. Inputs and outputs must stay between $-1$ and $1$. Enter the largest common factor for the weights that prevents overflow for every allowed input.",
+        "answers": [
+          "0.5"
+        ],
+        "solution": "The magnitudes add to 2. An input with matching signs reaches 2, so the factor may be at most $1/2$. The weights themselves add to zero, which would have suggested no danger at all.",
+        "tutorial": {
+          "primer": "A fixed-point number has a set number of digits after the point and equally spaced possible values. The spacing is its rounding step. The impulse response $h[n]$ lists the weights applied to the current and earlier inputs. Vertical bars mean the size of a number without its sign.",
+          "insight": "Think of several people pushing a cart from different sides. If you only know how strongly each can push, the worst case is that all push the same way. Weights with opposite signs do not protect you, because the input can change sign as well. For a steady tone the pushes cannot line up so freely. The limit from the largest gain for tones is therefore never larger, but it does not cover sudden patterns.",
+          "prompt": "A filter has weights $0.5,-1,0.5$. Inputs lie between $-0.8$ and $0.8$. Outputs must stay between $-1$ and $1$. Is it safe without scaling? If not, find a safe factor and an input that proves the need.",
+          "steps": [
+            [
+              "The magnitudes of the weights add to 2.",
+              "The signs are ignored because an unfavourable input can cancel them."
+            ],
+            [
+              "The worst output is $0.8\\cdot2=1.6$.",
+              "It exceeds the range, so overflow is possible."
+            ],
+            [
+              "The input $0.8,-0.8,0.8$ gives $0.4+0.8+0.4=1.6$.",
+              "Each input value has the sign of the weight it meets, so every product is positive."
+            ],
+            [
+              "Multiply the weights by at most $1/1.6=0.625$.",
+              "The same worst input then produces exactly 1."
+            ]
+          ],
+          "check": "A constant input of 0.8 gives zero output. A test with constant levels would have passed and missed the problem entirely."
         }
       }
     ]

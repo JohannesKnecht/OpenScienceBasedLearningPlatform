@@ -11072,6 +11072,10 @@
           [
             "What is the minimum conditional zero-one risk for a positive-class probability $\\eta$?",
             "$\\min(\\eta,1-\\eta)$."
+          ],
+          [
+            "What does empirical risk average?",
+            "The observed losses over a finite sample."
           ]
         ],
         "task": "Two input groups have population shares $0.4,0.6$ and conditional positive probabilities $0.9,0.3$. Enter the minimum population classification error under zero-one loss as a decimal.",
@@ -11114,6 +11118,10 @@
           [
             "What independence must hold between a fixed predictor and its evaluation sample for a fixed-model test bound?",
             "Predictor selection is independent of the evaluation observations."
+          ],
+          [
+            "What does Hoeffding's inequality limit?",
+            "The chance that a sample average strays far from its expectation."
           ]
         ],
         "task": "Use the unit-range two-sided Hoeffding bound with error tolerance $0.1$ and failure budget $0.05$. Take $\\ln40=3.688879$. Enter the smallest whole sample count meeting this bound.",
@@ -11155,6 +11163,14 @@
           [
             "What excess population risk follows from exact empirical minimization under uniform deviation at most $\\epsilon$?",
             "At most $2\\epsilon$ above the best in-class risk."
+          ],
+          [
+            "What is a predictor class?",
+            "A set of candidate prediction rules."
+          ],
+          [
+            "Why must a guarantee cover every candidate before the best observed one is selected?",
+            "The selection depends on the sample."
           ]
         ],
         "task": "Uniform deviations are at most $0.03$. A numerical optimizer returns a predictor whose empirical risk is at most $0.02$ above the empirical minimum. Relative to the best predictor in the same class, what is the tightest general bound on excess population risk supplied by these guarantees? Enter a decimal.",
@@ -11185,6 +11201,51 @@
         }
       },
       {
+        "id": "realizable",
+        "title": "When one candidate is perfect",
+        "source": "https://en.wikipedia.org/wiki/Probably_approximately_correct_learning",
+        "lesson": "Suppose the class contains a rule that never errs. This is the realizable case. A rule is consistent if it makes no error on the sample. Fix a rule whose population error exceeds $\\epsilon$. Each independent case exposes it with chance above $\\epsilon$, so it stays consistent on $n$ cases with chance at most $(1-\\epsilon)^n\\le e^{-n\\epsilon}$. By the union bound, a class of $M$ rules contains a consistent rule this bad with chance at most $Me^{-n\\epsilon}$. Requiring at most $\\delta$ gives $n\\ge\\ln(M/\\delta)/\\epsilon$. The tolerance enters as $1/\\epsilon$. The general guarantee needed $1/\\epsilon^2$. Noisy labels can leave no perfect rule and remove this advantage.",
+        "cards": [
+          [
+            "What makes a rule consistent with a labelled sample?",
+            "It makes no error on that sample."
+          ],
+          [
+            "Which chance bounds the survival of a rule with error above $\\epsilon$ on $n$ independent cases?",
+            "$(1-\\epsilon)^n$."
+          ],
+          [
+            "How does the sample size bound for a finite realizable class depend on the tolerance $\\epsilon$?",
+            "It is proportional to $1/\\epsilon$."
+          ]
+        ],
+        "task": "A class has 1000 fixed rules, one of which is perfect. Use the bound $Me^{-n\\epsilon}$ with $\\epsilon=0.05$ and failure budget $0.01$. Take $\\ln100000=11.512925$. Enter the smallest whole sample size meeting the bound.",
+        "answers": [
+          "231"
+        ],
+        "solution": "Require $1000e^{-0.05n}\\le0.01$. This gives $n\\ge11.512925/0.05=230.2585$, so 231 cases are needed.",
+        "tutorial": {
+          "primer": "A label is the correct answer attached to a case. Think of each case as a test that a wrong rule might pass by luck. The more cases it passes, the less believable that luck becomes.",
+          "insight": "Compare two questions. Estimating an error rate of about one half to within $0.01$ takes many cases, because the average keeps wobbling. Catching a rule that errs one time in a hundred only requires waiting for a single error. The second task is easier. That is where the smaller sample size comes from. It applies only because one observed error is enough to reject a rule.",
+          "prompt": "Sixteen fixed screening rules are compared. One is perfect. Every other rule errs on at least half of all cases. Independent cases arrive with their correct labels. How many cases keep the chance that a flawed rule still looks perfect below 5%?",
+          "steps": [
+            [
+              "One flawed rule survives $n$ cases with chance at most $(1/2)^n$.",
+              "It must be right every time and each case catches it with chance at least one half."
+            ],
+            [
+              "Allow for all fifteen flawed rules to get $15/2^n$.",
+              "The union bound adds their chances even though they share the same cases."
+            ],
+            [
+              "Choose $n=9$, giving $15/512\\approx0.029$.",
+              "The target needs $2^n>300$. Eight cases give 256 and nine give 512."
+            ]
+          ],
+          "check": "With eight cases the bound is $15/256\\approx0.059$, just above the target. One additional case halves it."
+        }
+      },
+      {
         "id": "capacity",
         "title": "Shattering and interval classifiers",
         "source": "https://en.wikipedia.org/wiki/VC_dimension",
@@ -11197,6 +11258,10 @@
           [
             "What is the VC dimension of single-interval indicators on the real line?",
             "Two."
+          ],
+          [
+            "What does VC dimension three guarantee about point sets of size three?",
+            "At least one such set can be shattered."
           ]
         ],
         "task": "On four fixed distinct points in increasing order, classifiers mark exactly the points in a single real interval. Allow an interval missing them all. Enter the number of different binary labelings realizable.",
@@ -11226,6 +11291,51 @@
         }
       },
       {
+        "id": "growth",
+        "title": "Counting labelings on a sample",
+        "source": "https://en.wikipedia.org/wiki/Growth_function",
+        "lesson": "The growth function $\\Pi(n)$ is the largest number of different labelings a class can produce on $n$ points. It never exceeds $2^n$. An infinite class can produce far fewer. Sauer's lemma says that VC dimension $d$ gives $\\Pi(n)\\le\\sum_{i=0}^{d}\\binom ni$. For fixed $d$ this grows no faster than a constant times $n^d$, while $2^n$ doubles with each new point. A guarantee for an infinite class can therefore replace the number of rules with the number of labelings on a finite sample. With infinite VC dimension some set of every size allows all $2^n$ labelings.",
+        "cards": [
+          [
+            "What does the growth function count for $n$ points?",
+            "The largest number of labelings the class can produce on them."
+          ],
+          [
+            "Which sum bounds the growth function for VC dimension $d$ in Sauer's lemma?",
+            "$\\sum_{i=0}^{d}\\binom ni$."
+          ],
+          [
+            "How many labelings can a class of infinite VC dimension produce on some set of $n$ points?",
+            "All $2^n$."
+          ]
+        ],
+        "task": "A class has VC dimension 2. What is the largest number of labelings that Sauer's lemma allows on 10 distinct points?",
+        "answers": [
+          "56"
+        ],
+        "solution": "Add the numbers of subsets with at most two points. $\\binom{10}0+\\binom{10}1+\\binom{10}2=1+10+45=56$. All possible labelings would number 1024.",
+        "tutorial": {
+          "primer": "A labeling assigns zero or one to every point of a sample. Two rules that agree on all sampled points give the same labeling, even if they differ elsewhere. For the sample they count as one.",
+          "insight": "Imagine sliding a dividing point along a line with a few marked positions. Nothing changes until it crosses a mark. Infinitely many positions collapse to a short list of results. The term $\\binom ni$ counts the ways to select $i$ of the $n$ points. Sauer's lemma says that a class of dimension $d$ produces no more labelings than there are selections of at most $d$ points.",
+          "prompt": "A rule labels a point one if it lies at or to the right of a cut and zero otherwise. How many labelings can such rules produce on five distinct points of a line? Compare with Sauer's lemma.",
+          "steps": [
+            [
+              "Slide the cut from the far left to the far right. The label pattern changes five times.",
+              "Each crossing turns one more point to zero. Including the start there are six patterns."
+            ],
+            [
+              "The VC dimension is 1.",
+              "A single point can receive either label. With two points, the left one cannot be one while the right one is zero."
+            ],
+            [
+              "Sauer's lemma allows $\\binom50+\\binom51=6$.",
+              "The class reaches the bound exactly. Checking all 32 patterns was unnecessary."
+            ]
+          ],
+          "check": "Now also allow rules that label the left side one. This adds six patterns, two of which were already counted. All five labels zero and all five labels one appear in both lists. The total is 10. The new class has VC dimension 2, and its bound of 16 is respected."
+        }
+      },
+      {
         "id": "margin",
         "title": "Geometry of linear decision boundaries",
         "source": "https://en.wikipedia.org/wiki/Support_vector_machine",
@@ -11238,6 +11348,10 @@
           [
             "What does a negative signed geometric margin indicate?",
             "The example lies on the wrong side of the separating hyperplane."
+          ],
+          [
+            "Where does a linear classification score equal zero?",
+            "On the decision boundary."
           ]
         ],
         "task": "For $w=(3,4)$, $b=-5$, input $x=(1,-2)$ and label $y=-1$, enter the signed geometric margin.",
@@ -11267,6 +11381,96 @@
         }
       },
       {
+        "id": "surrogate",
+        "title": "A loss that shows the way",
+        "source": "https://en.wikipedia.org/wiki/Hinge_loss",
+        "lesson": "Counting errors gives a loss that jumps at the boundary. A small parameter change usually leaves it unchanged, so it gives no hint about how to improve. A surrogate loss replaces it during training. For a label $y$ of $-1$ or $+1$ and a score $f$, the hinge loss is $\\max(0,1-yf)$. It is zero once $yf$ reaches one and rises in a straight line below that. Count a score of zero as an error. Every misclassified case then has hinge loss at least one, so the average hinge loss is an upper bound on the error rate. The bound can be loose. One badly misplaced case can contribute a large loss while counting as a single error.",
+        "cards": [
+          [
+            "What is the hinge loss for label $y$ and score $f$?",
+            "$\\max(0,1-yf)$."
+          ],
+          [
+            "Why does mean hinge loss bound the error rate from above?",
+            "Every misclassified case has hinge loss at least one."
+          ],
+          [
+            "What is the role of a surrogate loss in training?",
+            "It replaces a loss that is hard to optimize."
+          ]
+        ],
+        "task": "Four cases have labels $+1,-1,+1,-1$ and scores $0.4,-0.2,-1,-2$ in the same order. Enter the mean hinge loss as a decimal.",
+        "answers": [
+          "0.85"
+        ],
+        "solution": "The products $yf$ are $0.4$, $0.2$, $-1$ and $2$. The losses are $0.6$, $0.8$, $2$ and $0$. Their mean is $3.4/4=0.85$. Only the third case is misclassified.",
+        "tutorial": {
+          "primer": "A linear classifier first computes a number called the score. Its sign decides the label. The product of label and score is positive for a correct decision. Its size says how far the score is from changing sign, measured in score units.",
+          "insight": "Picture a slope leading down to flat ground that begins at a product of one. A case on the slope pulls the score in the helpful direction with constant force. A case on the flat ground no longer pulls. The error count is a cliff instead. Standing far from its edge, you cannot tell where it is.",
+          "prompt": "Cases with labels $+1,+1,-1,-1$ receive the scores $2,0.5,-1,3$. Compare the mean hinge loss with the error rate and find the case that causes the gap.",
+          "steps": [
+            [
+              "Multiply labels and scores to get $2,0.5,1,-3$.",
+              "A negative label flips the sign. The third case has a correct negative score."
+            ],
+            [
+              "The losses are $0,0.5,0,4$ with mean $1.125$.",
+              "The second case is correct but too close to the boundary. The last is wrong by a wide margin."
+            ],
+            [
+              "The error rate is $1/4$.",
+              "Only one product is negative. That case alone contributes 4 of the total loss of 4.5."
+            ]
+          ],
+          "check": "Double every score. The predicted labels and the error rate stay the same. The losses become $0,0,0,7$ and their mean rises to $1.75$. The hinge loss depends on the scale of the scores as well as on the decisions."
+        }
+      },
+      {
+        "id": "shrinkage",
+        "title": "Accepting bias to reduce variance",
+        "source": "https://en.wikipedia.org/wiki/Shrinkage_(statistics)",
+        "lesson": "Let $T$ be an unbiased estimate of $\\theta$ with variance $v$. Shrinkage moves an estimate toward a fixed value. Here multiply $T$ by a fixed number $c$ from 0 to 1. Its mean becomes $c\\theta$, so the bias is $(c-1)\\theta$. Its variance becomes $c^2v$. The mean squared error is $(1-c)^2\\theta^2+c^2v$. If $\\theta$ and $v$ are not both zero, this is smallest at $c=\\theta^2/(\\theta^2+v)$. Shrinkage helps most when the noise is large compared with the true value. The best factor depends on the unknown $\\theta$, so in practice choose it with data kept away from the fit. A factor suited to small values can do harm when the truth is far from zero.",
+        "cards": [
+          [
+            "What does shrinkage do to an estimate?",
+            "It moves the estimate toward a fixed value."
+          ],
+          [
+            "What is the bias of $cT$ if $T$ is unbiased for $\\theta$?",
+            "$(c-1)\\theta$."
+          ],
+          [
+            "Which factor $c$ minimizes the mean squared error of $cT$ for unbiased $T$ with variance $v>0$?",
+            "$\\theta^2/(\\theta^2+v)$."
+          ]
+        ],
+        "task": "An estimate has the correct mean 6 and variance 12. It is multiplied by the constant that minimizes its mean squared error. Enter that smallest mean squared error.",
+        "answers": [
+          "9"
+        ],
+        "solution": "The best factor is $36/(36+12)=0.75$. The error is $(0.25)^2(36)+(0.75)^2(12)=2.25+6.75=9$. The original estimate had mean squared error 12.",
+        "tutorial": {
+          "primer": "An estimate is a number computed from a sample to approximate an unknown value $\\theta$, read as theta. It is unbiased if its average over all samples equals $\\theta$. Mean squared error averages the squared distance from $\\theta$. It equals squared bias plus variance.",
+          "insight": "Think of throwing darts whose average position is the centre but which scatter widely. Pulling every throw a little toward a nearby fixed point reduces the scatter. The average now misses the centre slightly. At first the pull costs almost nothing, because a tiny bias becomes even smaller when squared, while the variance falls right away. Pulling too hard reverses the balance.",
+          "prompt": "A measurement has true value 3 and unbiased noise with variance 3. Compare no shrinkage, the best factor and the factor 0.5.",
+          "steps": [
+            [
+              "Without shrinkage the mean squared error is 3.",
+              "There is no bias, so only the variance remains."
+            ],
+            [
+              "The best factor is $9/(9+3)=0.75$.",
+              "The squared true value is three times the variance, so the estimate keeps three quarters of its size."
+            ],
+            [
+              "Its error is $(0.25)^2(9)+(0.75)^2(3)=0.5625+1.6875=2.25$.",
+              "The variance falls by more than the squared bias adds."
+            ]
+          ],
+          "check": "The factor 0.5 gives $(0.5)^2(9)+(0.5)^2(3)=3$. This equals the original error. Shrinking twice as far as the best factor has wiped out the whole gain."
+        }
+      },
+      {
         "id": "selection",
         "title": "Nested validation and selection bias",
         "source": "https://en.wikipedia.org/wiki/Cross-validation_(statistics)",
@@ -11279,6 +11483,10 @@
           [
             "Which observations must remain outside preprocessing and tuning in one nested validation iteration?",
             "All observations in that iteration's outer test fold."
+          ],
+          [
+            "Which score becomes too favourable when many candidates are compared on the same cases?",
+            "The validation score of the chosen winner."
           ]
         ],
         "task": "Use five outer folds, four inner folds and six hyperparameter candidates. Fit each candidate once per inner fold, then refit one selected model per outer fold. Exclude any final deployment fit. Enter total model fits.",
@@ -11320,6 +11528,10 @@
           [
             "What support requirement enables direct importance weighting from source to target?",
             "Every target-supported input region must have positive source probability."
+          ],
+          [
+            "What weight converts a source case $x$ to the target distribution?",
+            "$p_{\\mathrm{target}}(x)/p_{\\mathrm{source}}(x)$."
           ]
         ],
         "task": "Two source groups have shares $0.8,0.2$ and mean losses $0.1,0.5$. Target shares are $0.25,0.75$, with unchanged conditional losses. Enter the reweighted mean loss.",
@@ -11987,6 +12199,10 @@
           [
             "Which pointer advances on unequal identifiers during sorted postings intersection?",
             "The pointer at the smaller identifier."
+          ],
+          [
+            "What happens when two sorted postings lists show the same current document?",
+            "Report it and advance both lists."
           ]
         ],
         "task": "Term A appears in documents $1,2,5,7,9,12$. Term B appears in $2,4,5,9,11,12$. Term C appears in $3,5,8,12$. Enter the number of documents satisfying A AND B but excluding C.",
@@ -12028,6 +12244,10 @@
           [
             "How are positions reconstructed from an absolute first position and subsequent gaps?",
             "Add each successive gap to the previous position."
+          ],
+          [
+            "What does a tokenizer produce from a document?",
+            "The ordered items used for searching."
           ]
         ],
         "task": "Within one document, term A has first position $2$ and gaps $3,4,3$. Term B occurs at $3,6,8,10,14$. Enter the number of exact phrase occurrences of A immediately followed by B.",
@@ -12069,6 +12289,10 @@
           [
             "What inverse document frequency does $\\log_2(N/d)$ give to a term appearing in every document?",
             "Zero."
+          ],
+          [
+            "What does term frequency count?",
+            "Occurrences of a term within one document."
           ]
         ],
         "task": "A term occurs eight times in a document and appears in $16$ of $128$ indexed documents. Enter the weight $(1+\\log_2 f)\\log_2(N/d)$.",
@@ -12110,6 +12334,10 @@
           [
             "Which scaling of a nonzero document vector preserves its cosine score?",
             "Multiplication by a positive scalar."
+          ],
+          [
+            "What does the Euclidean norm of a document vector measure?",
+            "The length of the vector."
           ]
         ],
         "task": "A query has vector $(3,4)$ and a document $(4,3)$. Enter their cosine similarity as a decimal.",
@@ -12140,6 +12368,51 @@
         }
       },
       {
+        "id": "shingles",
+        "title": "Finding nearly identical documents",
+        "source": "https://en.wikipedia.org/wiki/MinHash",
+        "lesson": "A shingle is a run of $k$ consecutive tokens. Represent each document by its set of distinct shingles. The Jaccard similarity of two sets, not both empty, is the size of their intersection divided by the size of their union. Comparing complete sets is slow in a large collection. Instead put all possible shingles in one random order and keep the first one that each document contains. The two kept shingles agree with probability equal to the Jaccard similarity. Repeat with many independent orders and use the share of agreements as an estimate. Short shingles make unrelated documents look alike. With long ones a single changed word breaks many matches.",
+        "cards": [
+          [
+            "What is a shingle of length $k$?",
+            "A run of $k$ consecutive tokens."
+          ],
+          [
+            "How is the Jaccard similarity of two sets computed?",
+            "Divide the size of their intersection by the size of their union."
+          ],
+          [
+            "With what probability do two documents keep the same first shingle under a random order?",
+            "Their Jaccard similarity."
+          ]
+        ],
+        "task": "One document has 45 distinct shingles and another has 35. They share 30. Enter their Jaccard similarity as a decimal.",
+        "answers": [
+          "0.6"
+        ],
+        "solution": "The union contains $45+35-30=50$ shingles because the shared ones were counted twice. The similarity is $30/50=0.6$.",
+        "tutorial": {
+          "primer": "Copies of a page often differ in just a few words. A token is one item produced by the tokenizer, such as a word. The intersection of two sets contains the items in both. Their union contains the items in at least one.",
+          "insight": "Look at the item that comes first among everything found in either document. Each member of the union is equally likely to be this item. If it occurs in both documents, both keep it and agree. If it occurs in only one, the other document has to keep something else. So agreement happens for exactly the shared part of the union.",
+          "prompt": "Compare the texts “new red bike sale” and “new red bike shop” using shingles of two words. What is the chance that four independent random orders all give agreement?",
+          "steps": [
+            [
+              "List the shingles. Both texts contain “new red” and “red bike”. The last ones are “bike sale” and “bike shop”.",
+              "Each text of four words has three runs of two words."
+            ],
+            [
+              "The intersection has two members and the union four, so the similarity is $0.5$.",
+              "Shared shingles count once in the union."
+            ],
+            [
+              "One order agrees with chance $0.5$. All four agree with chance $0.5^4=0.0625$.",
+              "The orders are independent, so the chances multiply."
+            ]
+          ],
+          "check": "The first item of the union is one of four shingles. For two of them both texts keep the same one. This gives two favourable cases out of four for each order."
+        }
+      },
+      {
         "id": "saturation",
         "title": "BM25 term saturation and document length",
         "source": "https://en.wikipedia.org/wiki/Okapi_BM25",
@@ -12152,6 +12425,10 @@
           [
             "What upper limit does a positive BM25 term weight approach as frequency grows at fixed length adjustment?",
             "$I(k+1)$."
+          ],
+          [
+            "What does saturation mean for repeated occurrences of a term?",
+            "Each further occurrence adds less to the score."
           ]
         ],
         "task": "A BM25 term has $I=3,f=4,k=2,b=0.5$. The document length is three times the mean. Use $I f(k+1)/(f+k(1-b+bL/\\bar L))$. Enter its contribution as a decimal.",
@@ -12182,6 +12459,55 @@
         }
       },
       {
+        "id": "pruning",
+        "title": "Skipping documents that cannot win",
+        "source": "https://en.wikipedia.org/wiki/Top-k_problem",
+        "lesson": "A query asks for the $k$ documents with the highest scores. For each term, store the largest contribution it makes to any document. A document's score cannot exceed the sum of these maxima over the query terms it contains. Keep the best $k$ scores found so far. The smallest of them is the threshold. If a document's upper bound does not exceed the threshold, skip it without computing its score. It could at best tie with a result already held. Pruning means skipping such work. The returned scores stay exact as long as every stored maximum is correct. An out-of-date maximum can hide a winner.",
+        "cards": [
+          [
+            "What is the threshold while collecting the best $k$ scores?",
+            "The smallest of the best $k$ scores found so far."
+          ],
+          [
+            "When is it safe to skip a document during top-$k$ search?",
+            "When its score upper bound does not exceed the threshold."
+          ],
+          [
+            "How does pruning with valid upper bounds change the returned top-$k$ scores?",
+            "It leaves them unchanged."
+          ]
+        ],
+        "task": "A query has three terms whose largest contributions are 4, 3 and 2. Three results are wanted. The scores held so far are 8, 6.5 and 5.5. A document containing at least one query term can match seven different combinations of terms. For how many of these combinations must its score still be computed?",
+        "answers": [
+          "3"
+        ],
+        "solution": "The threshold is $5.5$. The bounds are 4, 3 and 2 for one term, 7, 6 and 5 for two terms, and 9 for all three. Only 7, 6 and 9 exceed the threshold.",
+        "tutorial": {
+          "primer": "A term's contribution is the amount it adds to a document's score. An upper bound is a number that a score is guaranteed not to exceed. Contributions here are never negative. A query term missing from a document adds zero.",
+          "insight": "Compare this with a race for three medals. Once the third best time is known, a runner whose best possible time is slower need not start. The medals come out the same. The order of the documents matters for the amount of work. Strong documents found early raise the threshold and rule out more of the rest.",
+          "prompt": "A query for the best two documents has the terms red, boat and race. Their largest contributions are 3, 5 and 2. The scores 7 and 6 are already held. Document P contains red and race, Q contains red and boat, and R contains only boat. Which ones need a full score?",
+          "steps": [
+            [
+              "The threshold is 6.",
+              "It is the lower of the two scores held. A newcomer must beat it to enter."
+            ],
+            [
+              "The bounds are $3+2=5$ for P, $3+5=8$ for Q and $5$ for R.",
+              "Add only the maxima of terms that the document contains."
+            ],
+            [
+              "Compute the score of Q only.",
+              "P and R could reach at most 5. Q might exceed 6, but its bound does not prove that it does."
+            ],
+            [
+              "If Q scores 7.5, the held scores become 7.5 and 7.",
+              "The threshold rises to 7, so later documents face a stricter test."
+            ]
+          ],
+          "check": "Scoring P and R anyway could not change the result, because both stay at or below 5. If Q had scored only 4, the work would have been wasted but the answer would still be correct."
+        }
+      },
+      {
         "id": "average-precision",
         "title": "Precision at relevant ranks",
         "source": "https://en.wikipedia.org/wiki/Evaluation_measures_(information_retrieval)",
@@ -12194,6 +12520,10 @@
           [
             "What denominator does average precision use when some known relevant documents are missed?",
             "The total number of known relevant documents for that query."
+          ],
+          [
+            "What is precision at rank $k$?",
+            "The relevant fraction of the first $k$ results."
           ]
         ],
         "task": "A query has four known relevant documents. A ranking returns relevant documents only at positions $2,4,5$. Using zero contribution for the missing document, enter average precision as a decimal.",
@@ -12224,6 +12554,51 @@
         }
       },
       {
+        "id": "candidates",
+        "title": "Two stages and a ceiling on recall",
+        "source": "https://en.wikipedia.org/wiki/Learning_to_rank",
+        "lesson": "An accurate scorer can be too slow for a whole collection. A fast first stage then selects a candidate set and the slow scorer reorders only those documents. This second step is called reranking. Recall at $k$ is the share of all relevant documents found among the first $k$ results. Reranking cannot bring back a document that the first stage dropped. The recall of the final list therefore cannot exceed the recall of the candidate set. A larger set raises this ceiling and costs one more slow score per document. Measure both stages. If the candidates contain the relevant documents and the final list is poor, improve the reranking.",
+        "cards": [
+          [
+            "What does recall at $k$ measure?",
+            "The share of all relevant documents found among the first $k$ results."
+          ],
+          [
+            "What limits the recall of a reranked list?",
+            "The recall of its candidate set."
+          ],
+          [
+            "What does the slow scorer do in reranking?",
+            "It reorders the candidates chosen by a faster stage."
+          ]
+        ],
+        "task": "A query has 8 relevant documents. The first stage passes on 50 candidates containing 6 of them. What is the highest recall at 10 that any reranking of these candidates can reach? Enter a decimal.",
+        "answers": [
+          "0.75"
+        ],
+        "solution": "Ten positions have room for all 6 available relevant documents. The other two are missing from the candidates. The ceiling is $6/8=0.75$.",
+        "tutorial": {
+          "primer": "Precision asks how much of a result list is useful. Recall asks how much of the useful material was found. For recall you need the number of relevant documents in the whole collection, including those the system missed.",
+          "insight": "Think of a sieve followed by careful sorting by hand. The sorter can arrange what passed through but never sees what fell away. Two limits apply at depth $k$. The list has only $k$ places, and only the relevant candidates can fill them usefully. The smaller of these two numbers sets the ceiling.",
+          "prompt": "Ten documents are relevant to a query. The first stage passes on 100 candidates, 7 of them relevant. After reranking, 4 of the first 5 results are relevant. What is the recall at 5, how high could it be, and where is there more to gain at depth 10?",
+          "steps": [
+            [
+              "Recall at 5 is $4/10=0.4$.",
+              "Divide by all ten relevant documents, not by the five results shown."
+            ],
+            [
+              "The ceiling at depth 5 is $5/10=0.5$.",
+              "Five places can hold at most five relevant documents, and seven are available."
+            ],
+            [
+              "The ceiling at depth 10 is $7/10=0.7$.",
+              "There are now enough places. The candidate set has become the limit."
+            ]
+          ],
+          "check": "Suppose the candidate set contained all ten relevant documents. The ceiling at depth 10 would rise to 1 while the ceiling at depth 5 would stay at 0.5. More candidates help only where places are not the limit."
+        }
+      },
+      {
         "id": "evaluation",
         "title": "Paired evaluation across queries",
         "source": "https://en.wikipedia.org/wiki/Mean_reciprocal_rank",
@@ -12236,6 +12611,10 @@
           [
             "What reciprocal rank is assigned when no relevant document appears?",
             "Zero."
+          ],
+          [
+            "What does mean reciprocal rank average?",
+            "One reciprocal rank per query."
           ]
         ],
         "task": "For four queries system A first retrieves relevant documents at ranks $1,4,2$ and misses the fourth. B's first ranks are $2,2,2,4$. Enter B's mean reciprocal rank minus A's.",

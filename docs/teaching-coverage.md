@@ -1,6 +1,6 @@
 # Teaching coverage
 
-**346 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,830 additional lessons in total. 401 courses have fewer than 10 lessons with all four teaching components.
+**342 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,815 additional lessons in total. 397 courses have fewer than 10 lessons with all four teaching components.
 
 The minimum sets a first milestone. A broad course needs its own independent list of learning goals and unfamiliar problems.
 
@@ -8,7 +8,7 @@ A structural inventory and review suggestions. A clean row does not establish ac
 
 | Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Courses | 346 | 89 | 17 | 6 | 0 | 0 | 0 |
+| Courses | 342 | 93 | 17 | 6 | 0 | 0 | 0 |
 
 A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning.
 
@@ -17,19 +17,19 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | bio | 31 | 26 | 155 | 240 | 4 | 4–84 | 118 |
 | chem | 31 | 27 | 162 | 163 | 4 | 4–20 | 35 |
 | civil | 31 | 24 | 144 | 178 | 4 | 4–22 | 63 |
-| cs | 40 | 16 | 43 | 579 | 10 | 7–89 | 125 |
+| cs | 40 | 14 | 37 | 586 | 10 | 7–89 | 146 |
 | data | 27 | 23 | 92 | 196 | 6 | 6–28 | 33 |
 | economics | 32 | 28 | 149 | 184 | 5 | 4–23 | 30 |
-| ee | 31 | 26 | 142 | 247 | 5 | 4–72 | 119 |
+| ee | 31 | 25 | 137 | 252 | 5 | 4–72 | 129 |
 | materials | 31 | 29 | 174 | 148 | 4 | 4–22 | 10 |
-| math | 33 | 28 | 112 | 281 | 6 | 6–40 | 77 |
+| math | 33 | 27 | 108 | 285 | 6 | 6–40 | 87 |
 | me | 31 | 23 | 138 | 207 | 4 | 4–32 | 96 |
 | med | 37 | 32 | 192 | 253 | 4 | 4–75 | 108 |
 | physics | 31 | 29 | 157 | 219 | 5 | 4–62 | 81 |
 | psychology | 32 | 25 | 136 | 200 | 5 | 4–25 | 64 |
 | school | 13 | 0 | 0 | 179 | 14 | 12–16 | 12 |
 | shared courses | 27 | 10 | 34 | 493 | 14 | 6–59 | 258 |
-| All | 458 | 346 | 1830 | 3767 | 5 | 4–89 | 1229 |
+| All | 458 | 342 | 1815 | 3783 | 5 | 4–89 | 1270 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -160,9 +160,9 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Logic in Computer Science | 10 | 10 | 10 | 10 | 24 | 1 | 0 | 25 |
 | Computer Science Research Project and Experimental Methods | 10 | 0 | 0 | 0 | 24 | 1 | 0 | 1 |
 | Experimental Design and Statistical Evidence in Computing | 7 | 0 | 0 | 0 | 18 | 1 | 0 | 0 |
-| Information Retrieval and Ranking Evaluation | 7 | 7 | 7 | 0 | 18 | 0 | 0 | 1 |
+| Information Retrieval and Ranking Evaluation | 10 | 10 | 10 | 10 | 34 | 0 | 0 | 0 |
 | Sequential Logic, Timing and State Machines | 23 | 0 | 23 | 0 | 50 | 0 | 0 | 8 |
-| Statistical Learning Theory and Generalization | 7 | 7 | 7 | 0 | 18 | 0 | 0 | 1 |
+| Statistical Learning Theory and Generalization | 11 | 11 | 11 | 11 | 38 | 0 | 0 | 0 |
 | Streaming Algorithms and Approximate Summaries | 7 | 0 | 0 | 0 | 18 | 0 | 0 | 2 |
 | Data Structures and Representation Invariants | 89 | 89 | 89 | 89 | 431 | 0 | 0 | 0 |
 | Master’s Thesis in Computer Science | 7 | 0 | 0 | 0 | 18 | 2 | 0 | 2 |
@@ -235,7 +235,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Analog and Digital Communications | 5 | 0 | 0 | 0 | 14 | 0 | 0 | 2 |
 | Power Electronics and Switching Converters | 5 | 0 | 0 | 0 | 14 | 0 | 0 | 0 |
 | Electric Machines and Motion Control | 5 | 0 | 0 | 0 | 14 | 0 | 0 | 0 |
-| Digital Signal Processing | 5 | 5 | 5 | 0 | 14 | 0 | 0 | 0 |
+| Digital Signal Processing | 10 | 10 | 10 | 10 | 36 | 0 | 0 | 0 |
 | Embedded Systems and Real-Time Design | 5 | 0 | 0 | 4 | 14 | 0 | 0 | 2 |
 | Statistical Signal Estimation and Filtering | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Feedback and Control Systems | 5 | 5 | 5 | 0 | 14 | 0 | 0 | 1 |
@@ -309,7 +309,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Approximation Theory and Polynomial Methods | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 1 |
 | Numerical Analysis and Scientific Computing | 6 | 6 | 6 | 0 | 16 | 0 | 0 | 3 |
 | Ordinary Differential Equations and Dynamical Systems | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 2 |
-| Probability Foundations and Discrete Models | 6 | 6 | 6 | 0 | 16 | 0 | 0 | 1 |
+| Probability Foundations and Discrete Models | 10 | 10 | 10 | 10 | 34 | 0 | 0 | 0 |
 | Linear Algebra II: Operators and Orthogonality | 28 | 28 | 28 | 17 | 64 | 0 | 0 | 6 |
 | Proof, Logic and Set Theory | 6 | 6 | 6 | 0 | 16 | 0 | 0 | 1 |
 | Graduate Research Project in Reconstruction | 6 | 0 | 0 | 0 | 16 | 0 | 0 | 1 |

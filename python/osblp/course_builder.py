@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 
+from .answer_checks import mismatch
 from .audit import digest
 from .graph import prerequisite_closure
 from .lesson_eval import ENTRY, read, require, text, write
@@ -24,11 +25,17 @@ WRITE = (
     "and prerequisites. Return only completed response JSON. Report any missing skill as an ID in moreNeeds "
     "instead of inventing prior knowledge. If moreNeeds is nonempty, you may leave the lesson blank. "
     "Introduce notation in reading order. Give a clear idea, its mechanism, conditions and a boundary. "
-    "Ask for one fact on each card. Supply a direct definition question per new term before consequences. "
+    "Write at least three cards and ask for one fact on each. Supply a direct definition question per new term before consequences. "
     "Give two to five [move, reason] steps, an independent check, a fresh unaided problem, a different delayed "
-    "decision and worked solutions. Include no source text or links in the learner material. Supply one "
+    "decision and worked solutions. In checks, recompute both answers from the given numbers with one arithmetic "
+    "expression each, such as comb(6,2)/15. If no calculation can settle an answer, give {\"manual\": reason}. "
+    "Include no source text or links in the learner material. Supply one "
     "Wikipedia discovery URL in source for separate verification. Never manufacture evidence of verification."
 )
+
+
+CARDS = 3
+ATTEMPTS = 3
 
 
 def identifier(name):
@@ -114,11 +121,12 @@ def author_packet(plan, step, prior):
     problem = {"task": "", "answers": [""], "solution": ""}
     response = {
         "id": step["id"], "moreNeeds": [],
-        "unit": {"id": step["id"], "title": "", "source": "", "lesson": "", "cards": [["", ""], ["", ""]],
+        "unit": {"id": step["id"], "title": "", "source": "", "lesson": "", "cards": [["", ""] for _ in range(CARDS)],
                  "tutorial": {"insight": "", "prompt": "", "steps": [["", ""], ["", ""]], "check": ""},
                  **problem},
         "definitions": [{"term": "", "evidence": "", "card": 1}],
         "review": deepcopy(problem),
+        "checks": {"practice": "", "review": ""},
     }
     request = {"role": "writer", "instructions": WRITE, "entry": ENTRY, "course": plan["course"],
                "audience": plan["audience"], "step": step, "prerequisites": prior}
@@ -136,7 +144,13 @@ def check_lesson(packet, reply):
     require(isinstance(unit, dict) and unit.get("id") == key and "tutorial" in unit,
             f"{key}: supply a guided unit for this decision")
     cards = list(validate_unit(packet["course"], unit))
+    require(len(unit["cards"]) >= CARDS, f"{key}: write at least {CARDS} cards")
     validate_review(key, review)
+    checks = reply["checks"]
+    require(isinstance(checks, dict) and set(checks) == {"practice", "review"}, f"{key}: check both answers")
+    for kind, problem in (("practice", unit), ("review", review)):
+        fault = mismatch(checks[kind], problem["answers"])
+        require(not fault, f"{key}/{kind}: {fault}")
     actual = {**unit, "review": review}
     validate_tutorial(key, actual)
     require(prompt_shape(unit["task"]) != prompt_shape(review["task"]),
@@ -160,6 +174,39 @@ def check_lesson(packet, reply):
                 f"{key}: the cited card does not identify {name}")
     errors = list(recall_flags([], cards))
     require(not errors, f"{key}: {errors[:1]}")
+
+
+def check_siblings(reply, drafts):
+    """Find a clash with finished lessons while the author can still change this one."""
+    key, units = reply["id"], [d["unit"] for d in drafts]
+    seen = {tuple(prompt_shape(q["task"])) for d in drafts for q in (d["unit"], d["review"])}
+    for q in (reply["unit"], reply["review"]):
+        require(tuple(prompt_shape(q["task"])) not in seen, f"{key}: another lesson already asks this problem")
+    cards = [card for unit in [*units, reply["unit"]] for card in validate_unit("draft", unit)]
+    errors = list(recall_flags([], cards))
+    require(not errors, f"{key}: conflicts with a card in another lesson: {errors[:1]}")
+
+
+def consult(ask, packet, check, *, attempts=ATTEMPTS):
+    """Return an invalid reply with the exact fault. A repeated request is a new request,
+    so a stored bad answer can never block the run."""
+    request = packet
+    for left in reversed(range(attempts)):
+        reply = ask(deepcopy(request))
+        try:
+            check(reply)
+            return reply
+        except (ValueError, KeyError, TypeError, AttributeError) as fault:
+            if not left:
+                raise ValueError(f"No valid reply after {attempts} attempts: {fault}") from fault
+            request = {**packet, "rejected": {"attempt": attempts - left, "fault": str(fault)}}
+
+
+def check_missing(plan, reply, key):
+    require(isinstance(reply, dict) and reply.get("id") == key, "Answer the missing prerequisite request")
+    draft = deepcopy(plan)
+    draft["skills"].append(reply)
+    expand(draft)
 
 
 def request_missing(plan, step):
@@ -196,13 +243,18 @@ def generate(plan, ask, *, limit=50):
                 return package(plan, drafts)
         require(calls < limit, "Generation budget exhausted. Inspect requests before resuming.")
         calls += 1
-        response = ask(deepcopy(packet))
         if missing:
-            require(isinstance(response, dict) and response.get("id") == missing["id"],
-                    "Answer the missing prerequisite request")
-            plan["skills"].append(response)
+            plan["skills"].append(consult(ask, packet, lambda r: check_missing(plan, r, missing["id"])))
             continue
-        check_lesson(packet, response)
+
+        def check(reply):
+            check_lesson(packet, reply)
+            if reply["moreNeeds"]:
+                complete_map(plan, {key: reply["moreNeeds"]})
+            else:
+                check_siblings(reply, [d for k, d in drafts.items() if k in graph and k != key])
+
+        response = consult(ask, packet, check)
         if response["moreNeeds"]:
             plan = complete_map(plan, {key: response["moreNeeds"]})
             continue
@@ -233,6 +285,7 @@ def package(plan, drafts):
     return {"plan": plan, "goals": goals, "units": units,
             "reviewProblems": {course + ":" + r["id"]: r["review"] for r in ordered},
             "concepts": anchors,
+            "checks": {r["id"]: r["checks"] for r in ordered},
             "requires": {course + ":" + s["id"]: [course + ":" + p for p in s["needs"]]
                          for s in steps if s["needs"]},
             "recall": {r["id"]: {c["term"]: c["card"] for c in r["definitions"]} for r in ordered},

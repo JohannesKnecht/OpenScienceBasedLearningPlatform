@@ -1,0 +1,41 @@
+"""Recalculated keys: accept equal values and reject anything unsafe, stale or merely close."""
+from unittest import TestCase
+
+from osblp.answer_checks import audit, evaluate, mismatch, stamp
+
+
+def catalog(answers=("20",), task="Five rows of four tiles. How many?"):
+    return {"degreeModules": [{"id": "count", "units": [
+        {"id": "rows", "task": task, "answers": list(answers),
+         "review": {"task": "Eight tiles in two rows. How many each?", "answers": ["4"]}}]}]}
+
+
+class AnswerCheckTests(TestCase):
+    def test_exact_arithmetic_and_rounding(self):
+        self.assertIsNone(mismatch("1/3+1/6", ["0.5", "1/2"]))
+        self.assertIsNone(mismatch({"expr": "2/3", "places": 2}, ["0.67"]))
+        self.assertIsNotNone(mismatch({"expr": "2/3", "places": 2}, ["0.66"]))
+        self.assertIsNotNone(mismatch("2/3", ["0.67"]))
+        self.assertIsNone(mismatch("comb(6,2)", ["15"]))
+
+    def test_every_accepted_form_must_agree(self):
+        self.assertIn("21", mismatch("5*4", ["20", "21"]))
+
+    def test_unsafe_or_unbounded_expressions_do_not_run(self):
+        for text in ("__import__('os')", "(1).real", "open('x')", "9**9**9", "sum(1 for a in range(10**9))"):
+            with self.subTest(text), self.assertRaises(ValueError):
+                evaluate(text)
+
+    def test_a_manual_record_needs_a_reason(self):
+        self.assertIsNotNone(mismatch({"manual": "ok"}, ["yes"]))
+        self.assertIsNone(mismatch({"manual": "The listed graph has a cycle A B C."}, ["yes"]))
+
+    def test_changed_prompt_reopens_the_check(self):
+        doc = catalog()
+        record = {"count:rows/practice": {"stamp": stamp(doc["degreeModules"][0]["units"][0]), "check": "5*4"}}
+        self.assertEqual([], audit(doc, record)["issues"])
+        self.assertEqual(1, audit(doc, record)["recalculated"])
+        self.assertIn("changed", audit(catalog(task="Six rows of four tiles?"), record)["issues"][0]["issue"])
+        self.assertIn("Unknown", audit(doc, {"count:gone/practice": {}})["issues"][0]["issue"])
+        wrong = {"count:rows/practice": {**record["count:rows/practice"], "check": "5+4"}}
+        self.assertEqual("Recalculated 9, found 20", audit(doc, wrong)["issues"][0]["issue"])

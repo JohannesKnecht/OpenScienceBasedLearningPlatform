@@ -466,5 +466,185 @@
         }
       ]
     }
+  ],
+  "cs-statistical-learning": [
+    {
+      "title": "The same rule in a new city",
+      "targets": [
+        "risk",
+        "shift"
+      ],
+      "task": "Cases fall into groups A and B. The positive label has probability 0.9 in A and 0.4 in B, in both cities. The old city has equal shares of the groups. The new city has 20% A and 80% B. Find the best rule for zero-one loss, its risk in both cities and the weights that recover the new risk from old cases.",
+      "checks": [
+        "Predict positive in A and negative in B. The errors are 0.1 and 0.4. Neither depends on how common a group is, so the best rule is the same in both cities.",
+        "The risk is $0.5(0.1)+0.5(0.4)=0.25$ in the old city and $0.2(0.1)+0.8(0.4)=0.34$ in the new one.",
+        "The weights are $0.2/0.5=0.4$ and $0.8/0.5=1.6$. Weighting old losses gives $0.5(0.4)(0.1)+0.5(1.6)(0.4)=0.34$."
+      ]
+    },
+    {
+      "title": "Does a perfect score prove enough?",
+      "targets": [
+        "concentration",
+        "uniform",
+        "realizable"
+      ],
+      "task": "Fifty rules were fixed in advance. One of them makes no error on 200 independent cases. Bound the chance that any rule with population error above 0.05 achieves this. Compare with the uniform Hoeffding bound at tolerance 0.05. Take $0.95^{200}\\approx3.5\\times10^{-5}$ and $e^{-1}\\approx0.368$.",
+      "checks": [
+        "One such rule survives with chance below $0.95^{200}$. The union bound over fifty rules gives at most about $0.0018$.",
+        "The uniform bound is $2(50)e^{-2(200)(0.05)^2}=100e^{-1}\\approx36.8$. A bound above one says nothing about a probability.",
+        "The first argument uses the fact that zero errors were seen. The second must also cover rules with error near one half, whose averages vary most. No perfect rule needs to exist for the first calculation."
+      ]
+    },
+    {
+      "title": "Two intervals on a line",
+      "targets": [
+        "capacity",
+        "growth"
+      ],
+      "task": "A rule marks the points lying in at most two separate intervals of a line. Find its VC dimension. Then count the labelings of six distinct points and compare with Sauer's lemma.",
+      "checks": [
+        "A labeling is possible when its ones form at most two unbroken blocks. Four points never need more than two blocks, so they can be shattered. Five points with alternating labels 1, 0, 1, 0, 1 need three. The dimension is 4.",
+        "For six points, choose the block boundaries among seven gaps. No block gives 1 labeling, one block gives $\\binom72=21$ and two give $\\binom74=35$. The total is 57.",
+        "Sauer's lemma gives $1+6+15+20+15=57$. The class reaches the bound."
+      ]
+    },
+    {
+      "title": "Rescaling a classifier",
+      "targets": [
+        "margin",
+        "surrogate"
+      ],
+      "task": "A classifier uses $w=(3,4)$ and $b=-5$. The points $(3,1)$ and $(1,0)$ have label $+1$ and $(0,1)$ has label $-1$. Find the geometric margins, the mean hinge loss and the error rate. What changes when $w$ and $b$ are both doubled?",
+      "checks": [
+        "The scores are $8$, $-2$ and $-1$. Multiplying by the labels gives $8$, $-2$ and $1$. Dividing by $\\|w\\|=5$ gives margins $1.6$, $-0.4$ and $0.2$.",
+        "The hinge losses are 0, 3 and 0. Their mean is 1. One of three cases is wrong, so the error rate is one third.",
+        "After doubling, the boundary, the geometric margins and the error rate stay the same. The hinge losses become 0, 5 and 0 with mean $5/3$. Training with this loss therefore needs a stated penalty or limit on the size of $w$."
+      ]
+    },
+    {
+      "title": "Choosing how far to shrink",
+      "targets": [
+        "selection",
+        "shrinkage"
+      ],
+      "task": "An unbiased estimate has true value 4 and variance 8. The factors 1, 0.75 and 0.5 are available. Find the best of the three. A team tries many factors on the same validation cases and reports the lowest validation error as its expected future error. What is wrong with that report?",
+      "checks": [
+        "The mean squared errors are $8$, $0.0625(16)+0.5625(8)=5.5$ and $0.25(16)+0.25(8)=6$. The factor $0.75$ is best of the three.",
+        "The unrestricted optimum is $16/24=2/3$ with error $16/3\\approx5.33$. The team cannot compute it because it depends on the unknown true value.",
+        "The lowest of many noisy scores is favourable partly by luck. Keep the whole search inside an outer training part and measure the chosen factor on cases that played no role in the choice."
+      ]
+    },
+    {
+      "title": "Certifying a selected screening rule",
+      "targets": [
+        "risk",
+        "concentration",
+        "uniform",
+        "selection",
+        "shift"
+      ],
+      "task": "Twenty rules are fixed in advance. All are scored on the same 400 independent validation cases with losses from 0 to 1. The rule with the lowest validation risk is then frozen and tested on 400 new independent cases from the same population. Its validation risk is 0.12 and its test risk is 0.17. Each guarantee may fail with probability at most 0.05. Take $\\ln800\\approx6.685$ and $\\ln40\\approx3.689$.",
+      "parts": [
+        {
+          "prompt": "Find the two-sided Hoeffding tolerance for all twenty validation risks together and for the test of the frozen rule. Explain the difference.",
+          "solution": "For all twenty rules, $\\epsilon=\\sqrt{\\ln(2(20)/0.05)/(2(400))}=\\sqrt{6.685/800}\\approx0.091$. For one frozen rule, $\\epsilon=\\sqrt{3.689/800}\\approx0.068$. The first must hold for every candidate because the winner was chosen from the same cases. The test rule was fixed before its cases arrived."
+        },
+        {
+          "prompt": "Do the two reported risks contradict each other? State what each guarantee says about the population risk of the winner and how it compares with the best rule in the class.",
+          "solution": "No. The validation guarantee places the population risk between about $0.029$ and $0.211$. The test places it between about $0.102$ and $0.238$. Both include values from $0.102$ to $0.211$. The two statements hold together with probability at least $0.90$ by the union bound. On the first event the winner is at most $2(0.091)\\approx0.18$ worse than the best of the twenty."
+        },
+        {
+          "prompt": "In the test sample, 75% of cases belong to group A with mean loss 0.10 and 25% to group B with mean loss 0.38. The rule will be used where A makes up 40% and B 60%. Estimate the risk there and name the assumption.",
+          "solution": "The test average is $0.75(0.10)+0.25(0.38)=0.17$, as reported. With the new shares it becomes $0.4(0.10)+0.6(0.38)=0.268$. This assumes that the expected loss within each group is the same in both places."
+        },
+        {
+          "prompt": "A colleague attaches the tolerance 0.068 to the reweighted estimate. The weights use the known population shares 75% and 25%. Correct the tolerance. How many test cases would restore 0.068?",
+          "solution": "The weights are $0.4/0.75\\approx0.533$ and $0.6/0.25=2.4$. Weighted losses can range from 0 to $2.4$. Dividing them by $2.4$ restores the unit range, so the tolerance is multiplied by $2.4$ to about $0.163$. Tolerance falls with the square root of the sample size. Restoring $0.068$ takes $2.4^2(400)=2304$ cases."
+        }
+      ]
+    }
+  ],
+  "cs-retrieval": [
+    {
+      "title": "An exact phrase in the right order",
+      "targets": [
+        "index",
+        "phrase"
+      ],
+      "task": "The word open occurs in documents 2, 5, 8 and 9. The word source occurs in 1, 5, 8, 9 and 12. Positions of open are 4 and 20 in document 5, 3 in document 8 and 7 in document 9. Positions of source are 9 and 21 in document 5, 2 in document 8, and 8 and 30 in document 9. Which documents contain the phrase “open source”? Why is the list of common documents not enough?",
+      "checks": [
+        "Intersecting the document lists leaves 5, 8 and 9.",
+        "The phrase needs a position of source exactly one above a position of open. Document 5 has 20 and 21. Document 9 has 7 and 8.",
+        "Document 8 has source at 2 and open at 3. It contains both words side by side in the wrong order, which a document list cannot reveal."
+      ]
+    },
+    {
+      "title": "A page pasted twice",
+      "targets": [
+        "weights",
+        "cosine",
+        "saturation"
+      ],
+      "task": "A collection has 1024 documents. Term a occurs in 16 of them and term b in 256. A page contains a once and b eight times. Use weights $(1+\\log_2f)\\log_2(N/d)$ for documents and $\\log_2(N/d)$ for the query “a b”. Find the cosine score before and after the whole text is pasted a second time. How does a BM25 term for b react with $I=2$, $k=1$ and no length adjustment?",
+      "checks": [
+        "The query is $(6,2)$. The page is $(6,8)$ with score $52/(\\sqrt{40}\\cdot10)\\approx0.822$.",
+        "Doubled counts give the vector $(12,10)$ and score $92/(\\sqrt{40}\\sqrt{244})\\approx0.931$. The logarithm adds one to each factor instead of doubling it, so the direction changes. With raw counts the score would have stayed the same.",
+        "The BM25 term $2f(2)/(f+1)$ rises from $32/9\\approx3.56$ to $64/17\\approx3.76$. Its ceiling is 4."
+      ]
+    },
+    {
+      "title": "Copies among the candidates",
+      "targets": [
+        "shingles",
+        "candidates"
+      ],
+      "task": "Eight documents are relevant to a query. They contain only five different texts. The candidate set holds four of the eight, and three of these are copies of the same text. Compare recall over documents with recall over texts. Then decide whether two pages with 20 distinct shingles each and 19 in common pass a duplicate test at Jaccard similarity 0.9.",
+      "checks": [
+        "Recall over documents is $4/8=0.5$. The candidates contain two different texts, so recall over texts is $2/5=0.4$. Copies make the set look more complete than it is.",
+        "The union has $20+20-19=21$ shingles. The similarity is $19/21\\approx0.905$, which passes.",
+        "One random order agrees with chance $0.905$. Three independent orders all agree with chance about $0.74$. Requiring all of them to match would miss about a quarter of such pairs."
+      ]
+    },
+    {
+      "title": "Two measures choose different systems",
+      "targets": [
+        "average-precision",
+        "evaluation"
+      ],
+      "task": "Query 1 has two relevant documents and query 2 has three. System A returns relevant documents at ranks 1 and 10 for query 1 and at ranks 3 and 9 for query 2. System B returns them at ranks 2 and 3 for both queries. Everything else is missed. Compare mean average precision with mean reciprocal rank and choose a system for readers who need every document.",
+      "checks": [
+        "For A the average precisions are $(1+2/10)/2=0.6$ and $(1/3+2/9)/3\\approx0.185$ with mean about $0.393$. For B they are $(1/2+2/3)/2\\approx0.583$ and $(1/2+2/3)/3\\approx0.389$ with mean about $0.486$.",
+        "Mean reciprocal rank is $(1+1/3)/2\\approx0.667$ for A and $0.5$ for B.",
+        "Reciprocal rank looks only at the first useful result. Readers who need every document should prefer B on this evidence. Two queries are far too few to generalize."
+      ]
+    },
+    {
+      "title": "Rebuilding a help centre search",
+      "targets": [
+        "average-precision",
+        "evaluation",
+        "pruning",
+        "candidates"
+      ],
+      "task": "A help centre uses a fast stage that takes 10 ms and a slow scorer that takes 2 ms per candidate. A query may take 110 ms. One test query has four relevant pages, at fast-stage ranks 4, 18, 45 and 70. The fast stage always passes on its top-ranked pages.",
+      "parts": [
+        {
+          "prompt": "Find the largest affordable candidate set and the highest recall that the final list can reach.",
+          "solution": "There are 100 ms left for the slow scorer, enough for 50 candidates. Ranks 4, 18 and 45 are included. The ceiling is $3/4$."
+        },
+        {
+          "prompt": "The slow scorer places the three available pages at ranks 1, 2 and 5. Find average precision, its highest possible value for this candidate set and the reciprocal rank. What does the reciprocal rank miss?",
+          "solution": "Average precision is $(1+1+3/5)/4=0.65$. Placing the three pages first would give $(1+1+1)/4=0.75$. The missing page still counts in the denominator. The reciprocal rank is 1 in both cases. It shows neither the page at rank 5 nor the missing one."
+        },
+        {
+          "prompt": "In the fast stage, the query terms have largest contributions 5, 4 and 1.5. The 50th best score so far is 5.5, and a page must exceed it to enter. Which combinations of terms can be skipped? Does skipping change the recall ceiling?",
+          "solution": "The bounds are 5, 4 and 1.5 for single terms, 9, 6.5 and 5.5 for pairs, and 10.5 for all three. Skip pages with one matching term and pages containing only the second and third terms. The latter reach at most 5.5. With valid bounds no page above the threshold is lost, so the ceiling stays the same."
+        },
+        {
+          "prompt": "A manager says that a budget of 160 ms must improve average precision. Assess the claim, give a counterexample and describe a fair test.",
+          "solution": "The budget allows 75 candidates. Rank 70 is now included and the recall ceiling rises to 1. The added pages can also push useful ones down. If the relevant pages land at ranks 2, 3, 6 and 20, average precision is $(1/2+2/3+3/6+4/20)/4\\approx0.467$, below $0.65$. Only the ceiling is certain not to fall. Run both settings on the same set of many queries, keep queries without any hit, and compare the scores query by query."
+        }
+      ]
+    }
   ]
 }

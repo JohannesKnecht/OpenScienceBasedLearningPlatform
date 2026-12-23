@@ -12589,5 +12589,117 @@
     "answers": [
       "18"
     ]
+  },
+  "math-probability:conditional": {
+    "task": "A quiz player gets the first question right with probability 0.8. After a right answer the second one is right with probability 0.9. After a wrong answer it is right with probability 0.5. What is the probability that exactly one of the two answers is right? Enter a decimal.",
+    "answers": [
+      "0.18"
+    ],
+    "solution": "Right then wrong has chance $0.8(0.1)=0.08$. Wrong then right has chance $0.2(0.5)=0.10$. The two paths cannot both occur, so the total is $0.18$."
+  },
+  "math-probability:independence": {
+    "task": "A whole number from 1 to 12 is drawn uniformly. Event $A$ means that it is even. Event $B$ means that it is at most $k$. For how many whole values of $k$ from 1 through 11 are the two events independent?",
+    "answers": [
+      "5"
+    ],
+    "solution": "$P(A)=1/2$, so half of the numbers from 1 through $k$ must be even. That happens exactly when $k$ is even. The values 2, 4, 6, 8 and 10 work. An odd $k$ leaves one more odd number than even ones."
+  },
+  "math-probability:covariance": {
+    "task": "Two readings $X$ and $Y$ have variances 9 and 4. The variance of $X-Y$ is 19. Enter the variance of $X+Y$.",
+    "answers": [
+      "7"
+    ],
+    "solution": "The difference has variance $9+4-2\\operatorname{Cov}(X,Y)=19$, so the covariance is $-3$. The sum then has variance $13+2(-3)=7$."
+  },
+  "math-probability:deviation": {
+    "task": "A waiting time is never negative and has mean 6 minutes. Nothing else is known. What is the largest possible probability of waiting 15 minutes or longer? Enter a decimal.",
+    "answers": [
+      "0.4"
+    ],
+    "solution": "Markov's inequality gives at most $6/15=0.4$. The value is possible. Let the wait be 15 minutes with probability $0.4$ and zero otherwise. The mean is then 6 minutes."
+  },
+  "cs-statistical-learning:realizable": {
+    "task": "A class of $M$ fixed rules contains a perfect one. The bound $Me^{-n\\epsilon}$ certifies a failure budget $\\delta$ with $n$ cases. The class grows to $M^2$ rules and the budget is tightened to $\\delta^2$. By which factor must $n$ increase at the same $\\epsilon$?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The requirement is $n\\ge\\ln(M/\\delta)/\\epsilon$. Squaring both values gives $\\ln(M^2/\\delta^2)=2\\ln(M/\\delta)$. The sample must double, although the class may have become enormous."
+  },
+  "cs-statistical-learning:growth": {
+    "task": "A class produces 30 different labelings on one particular set of five distinct points. What is the smallest VC dimension that Sauer's lemma permits?",
+    "answers": [
+      "4"
+    ],
+    "solution": "For five points the bound is 1, 6, 16, 26 and 31 as the dimension rises from 0 to 4. Dimension 3 allows only 26 labelings, so the dimension is at least 4."
+  },
+  "cs-statistical-learning:surrogate": {
+    "task": "On 200 cases the mean hinge loss is 0.12. A score of zero counts as an error. What is the largest number of errors consistent with this value?",
+    "answers": [
+      "24"
+    ],
+    "solution": "The total loss is 24. Every error contributes at least one, so there are at most 24 errors. The value is possible if 24 cases have score zero and all others have no loss."
+  },
+  "cs-statistical-learning:shrinkage": {
+    "task": "An unbiased estimate has variance 3. Someone always halves it. Halving does not increase the mean squared error as long as the true value lies between $-a$ and $a$. Enter the largest such $a$.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Halving gives mean squared error $0.25\\theta^2+0.75$. This is at most 3 when $\\theta^2\\le9$. Beyond 3 the bias costs more than the variance saves."
+  },
+  "cs-retrieval:shingles": {
+    "task": "Two documents contain exactly 80 distinct shingles each. Over 200 independent random orders their first shingles agree 120 times. Treat the observed share as the exact similarity. How many shingles do the documents share?",
+    "answers": [
+      "60"
+    ],
+    "solution": "The similarity is $120/200=0.6$. With $s$ shared shingles the union has $160-s$ members. Solving $s=0.6(160-s)$ gives $s=60$. The union then has 100 members."
+  },
+  "cs-retrieval:pruning": {
+    "task": "Only the single best document is wanted. Four documents are visited in order. Their upper bounds are 9, 8, 6 and 5. Their actual scores are 4, 7, 6 and 5. Nothing is held at the start. How many scores must be computed?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The first score is computed and sets the threshold to 4. The bound 8 exceeds it, so the second score is computed and the threshold rises to 7. The bounds 6 and 5 do not exceed 7."
+  },
+  "cs-retrieval:candidates": {
+    "task": "The fast stage takes 20 ms per query. The slow scorer takes 0.5 ms per candidate and handles one at a time. The whole query may take 80 ms. The five relevant documents have fast-stage ranks 3, 40, 90, 130 and 400. The system passes on as many top-ranked candidates as the time allows. What share of the relevant documents is in the candidate set? Enter a decimal.",
+    "answers": [
+      "0.6"
+    ],
+    "solution": "After the fast stage 60 ms remain, enough for $60/0.5=120$ candidates. Ranks 3, 40 and 90 are included. The share is $3/5=0.6$."
+  },
+  "ee-dsp:averaging": {
+    "task": "In every noise bin, one segment estimate has a standard deviation equal to its mean. Segments last $0.25\\,\\mathrm s$, do not overlap and are independent. The averaged estimate should have a standard deviation of one tenth of its mean. Enter the recording time needed in seconds.",
+    "answers": [
+      "25"
+    ],
+    "solution": "The spread falls with $1/\\sqrt K$, so $K=100$ segments are needed. They last $100(0.25)=25\\,\\mathrm s$."
+  },
+  "ee-dsp:notch": {
+    "task": "A filter has weights $1,-1.2,1$. All three are multiplied by one common factor so that constant inputs pass unchanged. The input alternates between $+1$ at even indices and $-1$ at odd ones. Enter the steady output at an even index.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The weights sum to $0.8$, so the factor is $1/0.8=1.25$. At an even index the unscaled output is $1+1.2+1=3.2$. Scaling gives 4. Protecting one level can amplify another frequency."
+  },
+  "ee-dsp:resonator": {
+    "task": "A two-pole filter obeys $y[n]=x[n]+c_1y[n-1]+c_2y[n-2]$ and has a complex pole pair. With no input, its envelope falls to $0.2401$ of its value every four samples. Enter $c_2$ with its sign as a decimal.",
+    "answers": [
+      "-0.49"
+    ],
+    "solution": "The envelope factor per sample satisfies $r^4=0.2401$, so $r^2=0.49$. The recursion uses $c_2=-r^2=-0.49$. The ringing frequency would be needed only for $c_1$."
+  },
+  "ee-dsp:bilinear": {
+    "task": "The gain of an analog low-pass filter approaches zero only as the frequency grows without limit. It is converted by the bilinear transform at a sample rate of $48\\,\\mathrm{kHz}$. At which frequency in kilohertz, from zero through half the sample rate, is the digital gain exactly zero?",
+    "answers": [
+      "24"
+    ],
+    "solution": "The digital frequency $\\omega=\\pi$ corresponds to an unlimited analog frequency because $\\tan(\\omega/2)$ grows without bound there. This is half the sample rate, $24\\,\\mathrm{kHz}$."
+  },
+  "ee-dsp:scaling": {
+    "task": "The filter $y[n]=0.75y[n-1]+x[n]$ starts at rest. Its output must stay between $-8$ and $8$ forever. Enter the largest $A$ such that every input with $|x[n]|\\le A$ is safe.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The impulse response is $1,0.75,0.75^2,\\ldots$ with sum $1/(1-0.75)=4$. The output stays below $4A$, so $A=2$ is safe. For a larger $A$, a constant input would eventually pass 8."
   }
 }
