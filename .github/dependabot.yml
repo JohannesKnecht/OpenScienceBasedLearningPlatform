@@ -11,6 +11,11 @@ updates:
       frontend-routine:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # vue-tsc loads typescript/lib/tsc, which TypeScript 7 no longer exports.
+      # Remove this entry once vue-tsc supports it.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: uv
     directory: /python
     schedule:

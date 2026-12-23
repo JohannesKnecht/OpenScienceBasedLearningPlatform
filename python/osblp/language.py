@@ -5,7 +5,7 @@ from itertools import islice
 import re
 from .vocabulary import POLICY as VOCABULARY_POLICY, is_common_noun
 
-SPACY_VERSION = '3.8.7'
+SPACY_VERSION = '3.8.21'
 MODEL = 'de_core_news_sm'
 MODEL_VERSION = '3.8.0'
 ENGLISH_MODEL = 'en_core_web_sm'
