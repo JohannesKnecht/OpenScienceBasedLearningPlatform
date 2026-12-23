@@ -2,11 +2,14 @@ import { inject, type Component, type InjectionKey, type Plugin } from 'vue'
 import { createSessionRun } from './sessionRun'
 import { createCurriculumCatalog } from '../content/catalog'
 import type { CurriculumDocument } from '../content/model'
+import type { ContentLoader } from './contentLoader'
 import type { Flashcard, FlashcardPersistence } from './flashcardEngine'
 import { createLearningProgress, type LearningPersistence } from './learningEngine'
 
 export interface LearningWorkspaceOptions {
   curriculum: CurriculumDocument
+  /** Set this if `curriculum` is a checked index whose texts arrive later. */
+  content?: ContentLoader
   learning: LearningPersistence
   flashcards?: {
     cards: readonly Flashcard[]
@@ -26,7 +29,7 @@ export interface LearningWorkspaceOptions {
 }
 
 export function createLearningWorkspace(options: LearningWorkspaceOptions) {
-  const catalog = createCurriculumCatalog(options.curriculum)
+  const catalog = createCurriculumCatalog(options.curriculum, { validated: !!options.content })
   if (options.flashcards) {
     const ids = new Set(options.flashcards.cards.map((card) => card.id))
     if (ids.size !== options.flashcards.cards.length) throw new Error('Duplicate flashcard IDs')
@@ -39,6 +42,7 @@ export function createLearningWorkspace(options: LearningWorkspaceOptions) {
   }
   return {
     catalog,
+    content: options.content,
     session: createSessionRun(),
     progress: createLearningProgress(catalog, options.learning),
     deck: options.flashcards,

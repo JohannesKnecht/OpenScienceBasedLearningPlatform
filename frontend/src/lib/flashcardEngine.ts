@@ -242,12 +242,17 @@ export function browserFlashcardPersistence(
 export function degreeCards(modules: readonly DegreeModule[]): Flashcard[] {
   return modules.flatMap((course) => {
     const make = (prefix: string, pairs: DegreeModule['cards']) =>
-      pairs.map(([front, back], index): Flashcard => ({
+      pairs.map((pair, index): Flashcard => ({
         id: prefix + ':' + (index + 1),
         moduleId: course.id,
         kind: 'theorem',
-        front,
-        back,
+        // The texts of a course can arrive after its schedule is known.
+        get front() {
+          return pair[0]
+        },
+        get back() {
+          return pair[1]
+        },
         prerequisites: [],
       }))
     return [
@@ -263,13 +268,18 @@ export function definitionCards(lessons: readonly Lesson[]): Flashcard[] {
   const flashcards: Flashcard[] = []
   for (const lesson of lessons) {
     const common = { prerequisites: lesson.skillIds, preview: true }
-    for (const { term, meaning, question, answer } of lesson.definitions) {
+    for (const definition of lesson.definitions) {
+      const { term } = definition
       flashcards.push({
         ...common,
         id: 'definition:' + lesson.id + ':' + term,
         kind: 'definition',
-        front: question ?? 'What does “' + term + '” mean?',
-        back: answer ?? meaning,
+        get front() {
+          return definition.question ?? 'What does “' + term + '” mean?'
+        },
+        get back() {
+          return definition.answer ?? definition.meaning
+        },
       })
     }
   }

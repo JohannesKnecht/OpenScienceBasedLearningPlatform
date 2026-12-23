@@ -83,6 +83,19 @@ export function createLearningApp(
       )
     }
   })
+  router.beforeResolve(async (to) => {
+    if (!workspace.content) return
+    const { id, courseId, lessonSlug } = to.params
+    const course =
+      to.name === 'module'
+        ? id
+        : to.name === 'course'
+          ? courseId
+          : typeof lessonSlug === 'string'
+            ? workspace.catalog.getLessonModule(lessonSlug)?.courseId
+            : undefined
+    if (typeof course === 'string') await workspace.content.load([course])
+  })
   const app = createApp(App)
   app.use(learningWorkspacePlugin(workspace))
   app.use(router)

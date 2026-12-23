@@ -5,11 +5,12 @@ import { useLearningWorkspace } from '../lib/workspace'
 import StudyText from './StudyText.vue'
 
 const props = defineProps<{
+  courseId?: string
   courseTitle: string
   challenges: CourseChallenge[]
   units?: { id: string; title: string }[]
 }>()
-const { catalog } = useLearningWorkspace()
+const { catalog, content } = useLearningWorkspace()
 const dialog = ref<HTMLDialogElement>()
 const heading = ref<HTMLHeadingElement>()
 const pickerButton = ref<HTMLButtonElement>()
@@ -53,6 +54,7 @@ function cancelPicker(event: Event) {
 }
 
 async function select(position: number) {
+  if (props.courseId) await content?.load([props.courseId])
   choosing.value = false
   index.value = position
   await nextTick()

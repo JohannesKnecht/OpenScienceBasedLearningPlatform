@@ -109,6 +109,8 @@ The OSBLP [mark](../frontend/src/assets/osblp.svg), [map](../frontend/src/compon
 
 ### Offline access
 
+The entry script holds the app and an index of the curriculum: titles, terms, prerequisites and IDs. That is enough for the study plan, the search and the graph. The texts of the courses are in separate files under `assets/content-*.json`, each with a few courses. The app fetches a file when a course needs it and loads all others shortly after the start. An open tab therefore keeps working after the next deployment. `src/content/split.ts` makes the index, `scripts/content-build.ts` writes the files and `src/lib/contentLoader.ts` loads them. Add a field to the index only if a view needs it before a course is open. The browser test fails if the entry script exceeds 1 MB compressed.
+
 The public build writes a self-contained `offline.html` with the curriculum, fonts and license notices. **Backup → Download offline app** saves that file. Progress stays separate. Local file storage depends on the browser, so export a JSON backup before closing the file. The website can also transfer state via a link or QR code.
 
 Only the public Pages app registers the service worker at its own project path. It checks the complete HTML file against a build digest before replacing the previous cache. It uses the network first for the app homepage and falls back to the saved file on connection failure. It never saves progress, user URLs or API responses in that cache. The reusable workspace package does not register a worker. The Pages tests disconnect the server, simulate an interrupted update, open the standalone file and restore a backup.

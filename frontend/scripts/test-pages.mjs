@@ -60,9 +60,10 @@ async function checkBrowser(engine, width) {
     const page = await tab()
     await page.goto(site + '#/courses')
     await page.locator('.subject').first().waitFor()
+    await page.locator('html[data-content=complete]').waitFor()
     const before = await page.evaluate(() => JSON.stringify(localStorage))
     const lateAssets = []
-    await page.route(/\.(js|css)($|\?)/, (route) => {
+    await page.route(/\.(js|css|json)($|\?)/, (route) => {
       lateAssets.push(route.request().url())
       return route.abort()
     })

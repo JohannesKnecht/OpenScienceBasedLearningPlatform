@@ -1,6 +1,8 @@
 import { strict as assert } from 'node:assert'
 import { after, before, test } from 'node:test'
 import { chromium, webkit } from 'playwright-core'
+import { readdirSync, readFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 import { preview } from 'vite'
 
 // Exercise the real compiled public app from a new, isolated browser profile.
@@ -14,7 +16,7 @@ const readyLimit = 15000
 if (live) assert.match(revision ?? '', /^[a-f0-9]{40}$/)
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-async function openLearn(page) {
+async function openLearn(page, limit = readyLimit) {
   // Pages/CDN propagation can briefly serve the previous deployment. Never
   // count a successful journey through the previous release as a live pass.
   const deadline = Date.now() + (live ? 120000 : 0)
@@ -29,16 +31,11 @@ async function openLearn(page) {
         .getAttribute('content', { timeout: 1000 })
         .catch(() => null)) === revision
     ) {
-      await page
-        .getByRole('link', { name: 'Start Learning Session' })
-        .waitFor({ timeout: readyLimit })
+      await page.getByRole('link', { name: 'Start Learning Session' }).waitFor({ timeout: limit })
       const elapsed = Date.now() - start
       if (live) {
         console.log(`Live ${engine.name()} initial readiness: ${elapsed}ms (revision ${revision})`)
-        assert(
-          elapsed <= readyLimit,
-          `Live app exceeded ${readyLimit}ms startup budget: ${elapsed}ms`,
-        )
+        assert(elapsed <= limit, `Live app exceeded ${limit}ms startup budget: ${elapsed}ms`)
       }
       return
     }
@@ -148,7 +145,7 @@ if (live && engine === chromium) {
         connectionType: 'cellular4g',
       })
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
-      await openLearn(page)
+      await openLearn(page, 8000)
     })
   })
 }
@@ -327,3 +324,45 @@ test(`${engine.name()}: lesson, wrong then correct answers, flashcards, progress
     assert.equal(await card.count(), 0, 'Teach the new lesson before recall even on a review day')
   })
 })
+
+if (!live) {
+  test('The entry script stays small enough for a phone', () => {
+    const entry = readdirSync('dist/assets').filter((name) => /^index-[\w-]+\.js$/.test(name))
+    // The Pages test can leave scripts of earlier releases next to the current one.
+    const current = entry.find((name) => readFileSync('dist/index.html', 'utf8').includes(name))
+    const size = gzipSync(readFileSync('dist/assets/' + current)).length
+    assert(size < 1_000_000, `The entry script has ${size} compressed bytes`)
+  })
+
+  test(`${engine.name()}: slow and interrupted loading of course texts`, async () => {
+    await journey(390, async ({ page, press }) => {
+      // The study plan needs only the app itself.
+      let blocked = true
+      await page.route(/\/assets\/content-[\w-]+\.json$/, (route) =>
+        blocked ? route.abort() : route.continue(),
+      )
+      await page.goto(url + '#/learn')
+      await page.getByRole('link', { name: 'Start Learning Session' }).waitFor()
+      await page.goto(url + '#/courses/module/cs-algorithms')
+      const alert = page.getByRole('alert').filter({ hasText: 'could not be loaded' })
+      await alert.waitFor()
+      assert.equal(await page.locator('.chapter').count(), 0, 'Never show a course without texts')
+      blocked = false
+      await press(alert.getByRole('button', { name: 'Try again' }))
+      await page.locator('.chapter').nth(9).waitFor()
+      assert.equal(await alert.count(), 0)
+      // A new visit loads everything in the background and then needs no network.
+      await page.reload()
+      await page.locator('html[data-content=complete]').waitFor()
+      blocked = true
+      // A challenge opened from the list shows its text as well.
+      await page.goto(url + '#/courses')
+      await press(page.getByRole('button', { name: /^Try a challenge in/ }).first())
+      assert((await page.locator('dialog .task').innerText()).length > 40)
+      await press(page.getByRole('button', { name: 'Close challenge' }))
+      await page.goto(url + '#/courses/module/math-sequences')
+      await press(page.getByRole('button', { name: 'Expand all' }))
+      assert((await page.locator('.chapter .explanation').first().innerText()).length > 100)
+    })
+  })
+}

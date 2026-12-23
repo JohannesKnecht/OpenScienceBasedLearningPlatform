@@ -26,8 +26,11 @@ export interface LessonGraphEdge {
   toLessonId: string
 }
 
-export function createCurriculumCatalog(curriculum: CurriculumDocument) {
-  validateCurriculum(curriculum)
+export function createCurriculumCatalog(
+  curriculum: CurriculumDocument,
+  { validated = false } = {},
+) {
+  if (!validated) validateCurriculum(curriculum)
 
   const trackMap = new Map(curriculum.tracks.map((track) => [track.id, track]))
   const courseMap = new Map(curriculum.courses.map((course) => [course.id, course]))

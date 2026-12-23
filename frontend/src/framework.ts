@@ -28,6 +28,8 @@ export type {
   FlashcardSchedule,
   FlashcardPersistence,
 } from './lib/flashcardEngine'
+export { createContentLoader } from './lib/contentLoader'
+export type { ContentLoader } from './lib/contentLoader'
 export { createLearningWorkspace } from './lib/workspace'
 export type { LearningWorkspace, LearningWorkspaceOptions } from './lib/workspace'
 

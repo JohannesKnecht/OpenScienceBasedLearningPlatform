@@ -12,6 +12,17 @@ export type StudyStep =
   | { kind: 'module'; module: DegreeModule }
   | { kind: 'done' }
 
+/** The course whose texts a step shows. */
+export function stepCourse({ catalog }: LearningWorkspace, step: StudyStep): string | undefined {
+  const ofLesson = (id?: string) => id && catalog.getLessonModule(id)?.courseId
+  const ofSkill = (id?: string) => ofLesson(id && catalog.getSkill(id)?.lessonIds[0]) || undefined
+  if (step.kind === 'module') return step.module.id
+  if (step.kind === 'lesson') return ofLesson(step.lesson.id) || undefined
+  if (step.kind === 'exercise') return step.key.split(':')[0]
+  if (step.kind === 'review') return ofSkill(step.skillId)
+  if (step.kind === 'card') return step.card.moduleId ?? ofSkill(step.card.prerequisites[0])
+}
+
 /** The dashboard and the session use the same eligibility and ordering rules. */
 export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule, now: number) {
   const { catalog, progress, deck } = workspace
