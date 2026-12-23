@@ -142462,13 +142462,48 @@
             [
               "What contradiction would a directed cycle in a condensation graph create?",
               "Its components would belong to one larger strongly connected component."
+            ],
+            [
+              "What do you call the graph left after contracting every strong component?",
+              "The condensation."
             ]
           ],
           "task": "A graph has only edges $A\\to B,B\\to A,B\\to C,A\\to C,C\\to D,D\\to E,E\\to C,E\\to F$. Contract strong components and merge parallel edges. Enter the number of remaining edges.",
           "answers": [
             "2"
           ],
-          "solution": "The components are $\\{A,B\\}$, $\\{C,D,E\\}$ and $\\{F\\}$. Two edges enter the middle component from the first and collapse to one. One more leads to F."
+          "solution": "The components are $\\{A,B\\}$, $\\{C,D,E\\}$ and $\\{F\\}$. Two edges enter the middle component from the first and collapse to one. One more leads to F.",
+          "tutorial": {
+            "primer": "A directed graph consists of points called vertices and of edges, which are arrows from one vertex to another. One vertex reaches another if you can go from the first to the second along the arrows. Mutual means in both directions. A path leads along the arrows from one vertex to the next. A directed cycle is a path along the arrows that returns to its start. To contract a set of vertices means to replace it by a single vertex. A graph is acyclic if it has no directed cycle. A topological order lists the vertices so that every arrow points forward in the list. A set is maximal if no further vertex can be added. To partition a set means to split it into parts so that every member lies in exactly one part.",
+            "insight": "In a city with one-way streets some districts let you drive from every corner to every other. Between districts there may be only one direction. Once you leave such a district for good, you cannot come back. Drawn from far away, the map shows districts and one-way links without any round trip.",
+            "prompt": "A graph has the edges $1\\to2$, $2\\to3$, $3\\to2$, $3\\to4$, $4\\to5$, $5\\to4$ and $1\\to5$. Find the strong components and an order in which they can be processed.",
+            "steps": [
+              [
+                "Vertices 2 and 3 reach each other. Vertices 4 and 5 reach each other.",
+                "The arrows run in both directions between them."
+              ],
+              [
+                "Vertex 1 reaches all others, but nobody reaches vertex 1. It forms a component alone.",
+                "No arrow enters vertex 1."
+              ],
+              [
+                "No way leads from 4 or 5 back to 2 or 3.",
+                "So the sets $\\{2,3\\}$ and $\\{4,5\\}$ stay separate."
+              ],
+              [
+                "The condensation has the arrows $\\{1\\}\\to\\{2,3\\}$, $\\{2,3\\}\\to\\{4,5\\}$ and $\\{1\\}\\to\\{4,5\\}$.",
+                "The order 1, then 2 and 3, then 4 and 5 fits all of them."
+              ]
+            ],
+            "check": "Adding the edge $5\\to1$ would close a round trip through all vertices. Then the whole graph would be one strong component."
+          },
+          "review": {
+            "task": "A graph has the edges $1\\to2$, $2\\to3$, $3\\to1$, $3\\to4$, $4\\to5$, $5\\to4$, $5\\to6$ and $2\\to6$. Enter the number of ordered pairs of different vertices in which the first vertex reaches the second.",
+            "answers": [
+              "19"
+            ],
+            "solution": "Each of 1, 2 and 3 reaches the five others, which gives 15. Vertex 4 reaches 5 and 6, and vertex 5 reaches 4 and 6. Vertex 6 reaches none. The total is $15+4=19$."
+          }
         },
         {
           "id": "all-pairs",
@@ -142482,13 +142517,52 @@
             [
               "Which loop must enclose the endpoint loops in standard in-place Floyd–Warshall?",
               "The intermediate vertex loop."
+            ],
+            [
+              "What is a negative cycle in a graph with edge costs?",
+              "A round trip with a total cost below zero."
+            ],
+            [
+              "What does an infinite table entry mean in an all-pairs distance calculation?",
+              "No allowed route has been found yet."
             ]
           ],
           "task": "The only directed edges $AB,BC,AC,CD,BD,AD$ cost $4,-2,7,3,9,10$. Permit B and then C as intermediate vertices. Enter the resulting distance from A to D.",
           "answers": [
             "5"
           ],
-          "solution": "Allowing B improves $AC$ to $4-2=2$ while $AD$ remains ten. Allowing C gives $2+3=5$, better than the direct edge."
+          "solution": "Allowing B improves $AC$ to $4-2=2$ while $AD$ remains ten. Allowing C gives $2+3=5$, better than the direct edge.",
+          "tutorial": {
+            "primer": "A directed graph consists of points called vertices and of edges, which are arrows from one vertex to another. The cost of an edge is the number you pay for using it. Here every edge has a cost, which may be negative. The distance from $i$ to $j$ is the smallest total cost of a route from $i$ to $j$. An intermediate vertex lies on the route between its start and its end. A route is simple if it visits no vertex twice. A negative cycle is a round trip with a total cost below zero. With such a cycle the cost could fall forever. A stage is one step of the method, in which one more vertex may be used on the way. The method in this lesson is called the Floyd–Warshall algorithm. An optimal route has the smallest possible total cost. The minimum of several numbers is the smallest of them. To initialize a table means to fill in its first values. The diagonal of the table holds the distances from each vertex to itself. The value infinity is larger than every number. A loop is a part of a program that repeats its steps. A method takes cubic time if its work grows like $n\\cdot n\\cdot n$ for $n$ vertices. An entry is one value in a table. A pass is one run through all pairs of vertices. The method called dynamic programming solves a large problem from stored answers to smaller ones. An endpoint is the first or the last vertex of a route. An in-place method overwrites its table instead of making a new one.",
+            "insight": "Open the airports of a country one by one for changing planes. Each time a new airport opens, ask for every pair of cities whether changing there is cheaper than the best trip so far. After the last airport all trips are best possible.",
+            "prompt": "The edges are $AB=5$, $BC=2$, $AC=9$, $CD=1$ and $BD=6$. Compute the distance from A to D when B and then C are allowed as intermediate vertices.",
+            "steps": [
+              [
+                "Without intermediate vertices the distance from A to D is infinite and from A to C it is 9.",
+                "Only direct edges count."
+              ],
+              [
+                "Allow B. Then A to C becomes $\\min(9,5+2)=7$, and A to D becomes $5+6=11$.",
+                "B connects both pairs."
+              ],
+              [
+                "Allow C. Then A to D becomes $\\min(11,7+1)=8$.",
+                "The new value 7 for A to C already contains the way through B."
+              ],
+              [
+                "The route is A, B, C, D with the cost 8.",
+                "Each earlier entry was the best for its allowed vertices."
+              ]
+            ],
+            "check": "Add the edges of the route. $5+2+1=8$. The order of the two passes does not matter. If C comes first, B to D becomes $2+1=3$, and the pass over B then gives $5+3=8$."
+          },
+          "review": {
+            "task": "The only directed edges are PQ with cost 3, QR with 4, PR with 9, RS with 2, QS with 8 and PS with 20. Permit only Q as an intermediate vertex. Enter the resulting distance from P to S.",
+            "answers": [
+              "11"
+            ],
+            "solution": "The direct edge costs 20. The route through Q costs $3+8=11$. The cheaper route through Q and R is not allowed yet."
+          }
         },
         {
           "id": "residual",
@@ -142502,13 +142576,48 @@
             [
               "Which quantity determines the largest augmentation along a specified residual path?",
               "The minimum residual capacity on the path."
+            ],
+            [
+              "What does a residual step backward along an edge do to the flow?",
+              "It takes back flow that was sent on this edge."
             ]
           ],
           "task": "A residual path $s\\to b\\to a\\to t$ uses forward edges with spare capacities $5$ and $4$ at its ends. Its middle step reverses the only original edge between a and b, carrying $7$ from a to b. Enter that edge's new flow after maximum augmentation.",
           "answers": [
             "3"
           ],
-          "solution": "The path bottleneck is $\\min(5,7,4)=4$. Reversing four units leaves $7-4=3$ flowing from a to b."
+          "solution": "The path bottleneck is $\\min(5,7,4)=4$. Reversing four units leaves $7-4=3$ flowing from a to b.",
+          "tutorial": {
+            "primer": "A network is a directed graph in which every edge has a capacity, the largest amount it can carry. A flow assigns each edge an amount between 0 and its capacity. The source sends the flow out and the sink takes it in. Flow conservation means that at every other vertex as much leaves as enters. The net amount leaving a vertex is what leaves minus what enters. The value of a flow is the net amount leaving the source. To augment a flow means to raise its value. Internal vertices are all vertices except the source and the sink. An original edge is an edge of the given network. A path leads along the arrows from one vertex to the next. A cancellation takes back something already sent. The spare capacity of an edge is its capacity minus its flow. An edge is full if its flow equals its capacity. One unit of flow is an amount of 1. The bottleneck of a path is the smallest amount that any of its steps allows. A capacitated network gives every edge a largest amount it can carry. The tail of an edge is the vertex where its arrow starts. An integral flow sends a whole number of units along every edge.",
+            "insight": "A delivery plan can be improved in two ways. You can send more goods along a road with room to spare. You can also cancel part of an earlier delivery and send the goods elsewhere. The second way repairs a hasty decision without starting over.",
+            "prompt": "The edges have the capacity and flow pairs $sa\\,(4,4)$, $sb\\,(3,0)$, $ab\\,(4,4)$, $at\\,(3,0)$ and $bt\\,(4,4)$. The flow value is 4. Find a residual path and improve the flow.",
+            "steps": [
+              [
+                "Forward steps with spare capacity are $s\\to b$ with 3 and $a\\to t$ with 3.",
+                "The other edges are full."
+              ],
+              [
+                "The edge $ab$ carries 4, so the step $b\\to a$ can take back up to 4.",
+                "A backward step is limited by the current flow."
+              ],
+              [
+                "The path $s\\to b\\to a\\to t$ allows $\\min(3,4,3)=3$.",
+                "The smallest value on the path decides."
+              ],
+              [
+                "Now $sb$ carries 3, $ab$ carries $4-3=1$ and $at$ carries 3. The value is 7.",
+                "Three units from a now go straight to t and make room for those from b."
+              ]
+            ],
+            "check": "Check vertex b. It receives $3+1=4$ and sends 4. The edges leaving s have the total capacity 7, so the flow is largest."
+          },
+          "review": {
+            "task": "The path $s\\to a\\to b\\to t$ uses three forward edges with capacity and flow pairs $(9,4)$, $(7,1)$ and $(6,3)$. Augment along it as much as possible. Enter the new flow on the middle edge.",
+            "answers": [
+              "4"
+            ],
+            "solution": "The spare capacities are 5, 6 and 3. The path can take 3 more units. The middle edge then carries $1+3=4$."
+          }
         },
         {
           "id": "certificate",
@@ -142522,13 +142631,103 @@
             [
               "What flow enters this reachable set across an original cut edge from outside?",
               "Zero."
+            ],
+            [
+              "What does an unreachable sink in the residual graph prove about a flow?",
+              "Its value is already the largest possible."
             ]
           ],
           "task": "A network has directed edges $sa,sb,ab,at,bt$ with capacity and flow pairs $(5,3),(4,4),(1,1),(2,2),(5,5)$. Enter the number of original edges leaving the source-reachable residual set.",
           "answers": [
             "3"
           ],
-          "solution": "Only $sa$ has spare forward capacity. The reachable set is $\\{s,a\\}$. Edges $sb,ab,at$ leave it, with total capacity $4+1+2=7$, matching the flow."
+          "solution": "Only $sa$ has spare forward capacity. The reachable set is $\\{s,a\\}$. Edges $sb,ab,at$ leave it, with total capacity $4+1+2=7$, matching the flow.",
+          "tutorial": {
+            "primer": "A network is a directed graph in which every edge has a capacity, the largest amount it can carry. A flow assigns each edge an amount between 0 and its capacity. The source sends the flow out and the sink takes it in. Flow conservation means that at every other vertex as much leaves as enters. The value of a flow is the net amount leaving the source. The residual graph has a forward step for each edge with spare capacity and a backward step for each edge that carries flow. A vertex is reachable if such steps lead to it from the source. A cut divides the vertices into a source side and a sink side. Its capacity is the total capacity of the edges from the source side to the sink side. A minimum cut has the smallest capacity of all cuts. An edge is full if its flow equals its capacity. A certificate is a proof that can be checked quickly. Optimality means that no better solution exists. To equate two amounts means to show that they are equal. A maximum flow has the largest possible value.",
+            "insight": "You search for a way out of a building and mark every room you can reach. If the exit is not marked, the closed doors around the marked rooms explain why. These doors are the bottleneck. Together they let through exactly what already flows.",
+            "prompt": "The edges have the capacity and flow pairs $sa\\,(7,5)$, $sb\\,(4,4)$, $ab\\,(2,2)$, $at\\,(3,3)$ and $bt\\,(9,6)$. Is the flow of value 9 the largest possible?",
+            "steps": [
+              [
+                "From s the step to a is possible, since $7-5=2$ units are spare.",
+                "The edge to b is full."
+              ],
+              [
+                "From a both $ab$ and $at$ are full. So only s and a are reachable.",
+                "The search ends without reaching t."
+              ],
+              [
+                "The edges leaving $\\{s,a\\}$ are $sb$, $ab$ and $at$ with capacities 4, 2 and 3.",
+                "These are the doors around the reachable part."
+              ],
+              [
+                "Their sum is 9 and equals the flow value.",
+                "No flow can carry more than the capacity of a cut, so 9 is the maximum."
+              ]
+            ],
+            "check": "The spare room on $sa$ and $bt$ does not help. Raising the capacity of $sa$ would change nothing, while one more unit on $at$ would help at once."
+          },
+          "review": {
+            "task": "A network has the edges $sa,sb,ab,at,bt$ with capacity and flow pairs $(6,6),(3,1),(2,0),(6,6),(1,1)$. No augmenting is possible. Enter the capacity of the cut found from the reachable vertices.",
+            "answers": [
+              "7"
+            ],
+            "solution": "From s only b is reachable, since $sa$ is full. The edges leaving $\\{s,b\\}$ are $sa$ and $bt$. Their capacities add to $6+1=7$, which equals the flow value."
+          }
+        },
+        {
+          "id": "shortest-augment",
+          "title": "Choosing augmenting paths wisely",
+          "lesson": "Any path with spare capacity from source to sink improves a flow. The choice of path decides how many rounds are needed. With whole-number capacities each round adds at least 1, so the search always ends. A bad order can still need a number of rounds as large as the capacities themselves. The Edmonds-Karp algorithm always takes a residual path with the fewest edges, found by breadth-first search. Each round fills at least one edge of the path. One can prove that the number of rounds then grows at most like the number of vertices times the number of edges. The capacities no longer matter.",
+          "cards": [
+            [
+              "Which residual path does the Edmonds-Karp algorithm choose?",
+              "One with the fewest edges."
+            ],
+            [
+              "Why does augmenting end for whole-number capacities in any order of paths?",
+              "Each round raises the bounded flow value by at least 1."
+            ],
+            [
+              "Which input numbers do not affect the round bound of the Edmonds-Karp algorithm?",
+              "The capacities."
+            ]
+          ],
+          "task": "A network has the edges $sa,sb,at,bt$ with capacity 500 each and the edge $ab$ with capacity 1. A bad strategy sends every path through the edge between a and b, forward or backward, and gains 1 unit per round. The Edmonds-Karp algorithm uses the two paths with two edges. Enter how many more rounds the bad strategy needs.",
+          "answers": [
+            "998"
+          ],
+          "solution": "The maximum flow is 1000. The bad strategy needs 1000 rounds with one unit each. The two short paths carry 500 units each, so two rounds are enough. The difference is $998$.",
+          "tutorial": {
+            "primer": "A network is a directed graph in which every edge has a capacity, the largest amount it can carry. A flow assigns each edge an amount between 0 and its capacity. The source sends the flow out and the sink takes it in. Flow conservation means that at every other vertex as much leaves as enters. The value of a flow is the net amount leaving the source. Spare capacity is the part of a capacity that is not yet used. The residual graph shows where flow can still be added or taken back. To augment a flow means to raise its value along a path in this graph, and one such step is a round. Breadth-first search visits all vertices one edge away, then those two edges away, and so on. A shortest path here has the fewest edges of all paths between its two ends. A bound is a limit that a number cannot pass. The input of a method is the data it starts with.",
+            "insight": "Two roads into a city are wide, and a narrow lane joins them. Sending each car over the narrow lane works, but only one car gets through at a time. Direct routes use the wide roads at once. Preferring few edges avoids such detours without looking at the capacities.",
+            "prompt": "The edges $sa,sb,at,bt$ have capacity 3 and the edge $ab$ has capacity 1. Follow the bad strategy for two rounds. Then compare it with the choice of shortest paths.",
+            "steps": [
+              [
+                "Round 1 uses $s\\to a\\to b\\to t$ and adds 1.",
+                "The narrow edge $ab$ is now full."
+              ],
+              [
+                "Round 2 uses $s\\to b$, then takes back the unit on $ab$, then $a\\to t$. It adds 1.",
+                "Taking back flow frees the narrow edge again."
+              ],
+              [
+                "After two rounds the value is 2, and the pattern can repeat until 6.",
+                "Six rounds are needed this way."
+              ],
+              [
+                "Breadth-first search finds $s\\to a\\to t$ first and then $s\\to b\\to t$. Each adds 3.",
+                "Both paths have two edges, and the detour has three."
+              ]
+            ],
+            "check": "Both ways end with the value 6. The edges leaving $s$ have the total capacity 6, so no flow can be larger."
+          },
+          "review": {
+            "task": "All capacities in a network are whole numbers. The edges leaving the source have capacities 7, 4 and 6. The edges entering the sink have capacities 5 and 9. Paths are chosen in any order. Enter the largest number of rounds that this information allows.",
+            "answers": [
+              "14"
+            ],
+            "solution": "Each round adds at least 1. The value is at most $\\min(17,14)=14$, so there are at most 14 rounds."
+          }
         },
         {
           "id": "matching",
@@ -142542,13 +142741,48 @@
             [
               "How does flipping a matching along an augmenting path change its size?",
               "It increases by one."
+            ],
+            [
+              "What is a matching in a graph?",
+              "A set of edges that share no vertex."
             ]
           ],
           "task": "A matching contains $AX,BY$. Flip the alternating path $C-X-A-Y-B-Z$, whose consecutive pairs are all edges. Enter the new partners of A, B and C in that order as three letters.",
           "answers": [
             "YZX"
           ],
-          "solution": "Remove $AX$ and $BY$ and insert $CX,AY,BZ$. The three left vertices now have distinct partners Y, Z and X."
+          "solution": "Remove $AX$ and $BY$ and insert $CX,AY,BZ$. The three left vertices now have distinct partners Y, Z and X.",
+          "tutorial": {
+            "primer": "A graph consists of vertices and of edges that join two of them. A bipartite graph has two groups of vertices, and every edge joins one group to the other. A matching is a set of edges that share no vertex. Two vertices joined by a chosen edge are partners. A vertex without a partner is unmatched. A path alternates if its edges are in turn outside and inside the matching. The symmetric difference of two sets contains what lies in exactly one of them. A cycle is a path that returns to its start. The membership of an edge tells whether it is in the matching.",
+            "insight": "People and tasks are to be paired. A new person wants a task that is taken. Its owner might take another task, whose owner might move on too. If the chain ends at a free task, everybody shifts by one place and one more person is served.",
+            "prompt": "Anna can do tasks 1 and 2, Ben only task 1 and Cem tasks 2 and 3. So far Anna has task 1 and Cem has task 2. Ben has nothing. Improve the matching.",
+            "steps": [
+              [
+                "Ben can only do task 1, which Anna has.",
+                "The path starts at the unmatched Ben."
+              ],
+              [
+                "Anna could take task 2, which Cem has.",
+                "The path uses a chosen edge back to Anna and a new edge to task 2."
+              ],
+              [
+                "Cem could take task 3, which is free.",
+                "The path ends at an unmatched vertex."
+              ],
+              [
+                "Flip the path. Ben gets 1, Anna gets 2 and Cem gets 3.",
+                "The path had three new edges and two old ones, so one more person is served."
+              ]
+            ],
+            "check": "Everybody has a task and no task is used twice. Three people cannot have more than three tasks, so this matching is largest."
+          },
+          "review": {
+            "task": "A matching with 14 edges is compared with another matching of the same graph with 17 edges. Enter the least number of separate augmenting paths for the smaller matching that the comparison must contain.",
+            "answers": [
+              "3"
+            ],
+            "solution": "Each cycle and each other path gives the larger matching no lead. An augmenting path gives it a lead of one edge. A lead of $17-14=3$ needs at least 3 such paths."
+          }
         },
         {
           "id": "hall",
@@ -142562,13 +142796,48 @@
             [
               "What lower bound does positive neighborhood deficiency give on unmatched left vertices?",
               "At least the deficiency."
+            ],
+            [
+              "When does a group of applicants show that not all of them can be placed?",
+              "When together they accept fewer slots than there are members."
             ]
           ],
           "task": "Applicants A, B and C can each use either slot one or two. D can use two or three and E can use three or four. Enter the maximum number of applicants assigned distinct allowable slots.",
           "answers": [
             "4"
           ],
-          "solution": "The first three applicants share two slots, forcing one unmatched. Assign A to one, B to two, D to three and E to four. This attains the upper bound."
+          "solution": "The first three applicants share two slots, forcing one unmatched. Assign A to one, B to two, D to three and E to four. This attains the upper bound.",
+          "tutorial": {
+            "primer": "A graph consists of vertices and of edges that join two of them. A bipartite graph has a left and a right group of vertices, and every edge joins the two groups. A matching is a set of edges that share no vertex. It covers a vertex if one of its edges ends there. A neighbor of a vertex is joined to it by an edge. For a set $S$ of left vertices, $N(S)$ is the set of all their neighbors. The bars in $|S|$ denote the number of members. A subset is a part of a set. A condition is necessary if nothing works without it. To characterize something means to give a condition that it meets and nothing else does. The neighborhood of a set of vertices is the set of all their neighbors. To attain a value means to reach it exactly.",
+            "insight": "If five people accept only three rooms between them, two go without a room, whatever you try. This simple count is one half of the truth. The surprising other half says that such a group is the only possible obstacle.",
+            "prompt": "Four guests choose rooms. Ada accepts 1 and 2, Bo accepts 2, Cy accepts 1 and Di accepts 1, 2 and 3. Can all get their own room? How many can?",
+            "steps": [
+              [
+                "Look at Ada, Bo and Cy. Together they accept only rooms 1 and 2.",
+                "These are three guests and two rooms."
+              ],
+              [
+                "So at least one of the three goes without a room.",
+                "The deficiency is $3-2=1$."
+              ],
+              [
+                "Place Bo in 2, Cy in 1 and Di in 3.",
+                "Three guests are placed."
+              ],
+              [
+                "Three is the best possible number.",
+                "The bound of one unplaced guest is reached."
+              ]
+            ],
+            "check": "Checking all four guests together gives the same bound. They accept three rooms, which again gives a deficiency of one. Di alone or with Bo causes no problem."
+          },
+          "review": {
+            "task": "Four applicants accept only the slots 1 and 2. Three others accept the slots 2, 3 and 4. Enter the smallest possible number of applicants without a slot.",
+            "answers": [
+              "3"
+            ],
+            "solution": "The first four have deficiency $4-2=2$. All seven accept only four slots, so the deficiency is $7-4=3$. Slots 1 to 4 can all be filled, so exactly three go without."
+          }
         },
         {
           "id": "min-cost",
@@ -142582,13 +142851,103 @@
             [
               "What does augmenting a residual cycle preserve at every vertex?",
               "Net flow balance."
+            ],
+            [
+              "What does a residual cycle with a negative total cost show about a flow?",
+              "The same value can be sent more cheaply."
             ]
           ],
           "task": "A residual cycle uses two forward steps of unit costs $3,2$ and reverses an edge of unit cost $9$. Its residual capacities are $4,6,3$. Enter the decrease in total cost from the largest cycle augmentation.",
           "answers": [
             "12"
           ],
-          "solution": "The signed cost per unit is $3+2-9=-4$. The cycle permits three units, lowering cost by $3\\times4=12$."
+          "solution": "The signed cost per unit is $3+2-9=-4$. The cycle permits three units, lowering cost by $3\\times4=12$.",
+          "tutorial": {
+            "primer": "A network is a directed graph in which every edge has a capacity, the largest amount it can carry. A flow assigns each edge an amount between 0 and its capacity. The source sends the flow out and the sink takes it in. Flow conservation means that at every other vertex as much leaves as enters. The value of a flow is the net amount leaving the source. The unit cost of an edge is the price for sending one unit along it. The total cost adds flow times unit cost over all edges. The objective is the quantity to be made small or large, here the total cost. A residual step goes forward on an edge with spare capacity or backward on an edge that carries flow. A cycle returns to its start. A feasible flow respects all capacities and flow conservation. A minimum-cost flow has the smallest total cost of all flows with the same value. The net flow balance of a vertex is the flow that leaves it minus the flow that enters it.",
+            "insight": "You keep the amount delivered and only change the roads. Take a unit off an expensive road and you save its price. Send it along a cheaper way and you pay that price. If the saving is larger, the change pays off, and you repeat it until some road is full or empty.",
+            "prompt": "Ten units go from s to t. The way through a costs 7 per unit and has room for 8 units. The way through b costs 4 per unit and has room for 6 units. At present 8 units go through a and 2 through b. Find the cheapest plan.",
+            "steps": [
+              [
+                "The present cost is $8\\cdot7+2\\cdot4=64$.",
+                "Multiply each amount by its unit cost."
+              ],
+              [
+                "Moving one unit from a to b changes the cost by $4-7=-3$.",
+                "The way through b is taken forward and the way through a backward."
+              ],
+              [
+                "The way through b has room for 4 more units.",
+                "The other limit is the flow of 8 on a, which is larger."
+              ],
+              [
+                "Move 4 units. The cost falls by 12 to 52.",
+                "Now b is full, so this cycle is no longer possible."
+              ]
+            ],
+            "check": "Check the new plan. $4\\cdot7+6\\cdot4=52$. Moving a unit back would cost 3 more, so no cheaper plan is left."
+          },
+          "review": {
+            "task": "Eight units go from s to t. Way P costs 4 per unit and has room for 5 units. Way Q costs 6 per unit and has room for 10 units. At present P carries 2 units and Q carries 6. Enter the total cost after improving the plan as far as possible.",
+            "answers": [
+              "38"
+            ],
+            "solution": "Each unit moved from Q to P saves 2, and P has room for 3 more. The final plan sends 5 on P and 3 on Q. It costs $5\\cdot4+3\\cdot6=38$."
+          }
+        },
+        {
+          "id": "selection",
+          "title": "Choosing projects with a minimum cut",
+          "lesson": "Some yes or no decisions can be solved with a minimum cut. Each project brings a profit but needs certain tools. A tool costs money once, even if several projects use it. Draw an edge from the source to each project with its profit as capacity. Draw an edge from each tool to the sink with its cost as capacity. Join a project to each tool it needs by an edge with unlimited capacity. Choose the projects and tools on the source side of a cut. An unlimited edge cannot be cut in a minimum cut, so every chosen project has its tools. The cut then costs the profits given up plus the tools bought. This way to choose projects is called project selection.",
+          "cards": [
+            [
+              "What does a cut edge from the source to a project mean in project selection?",
+              "The profit of this project is given up."
+            ],
+            [
+              "Why does the edge from a project to a needed tool get unlimited capacity?",
+              "A minimum cut can then never choose the project without the tool."
+            ],
+            [
+              "How is the best total gain found from the minimum cut in project selection?",
+              "Subtract the minimum cut capacity from the sum of all profits."
+            ]
+          ],
+          "task": "Project P brings 10 and needs the tools A and B. Project Q brings 7 and needs the tools B and C. The tools cost 6 for A, 3 for B and 5 for C. Enter the largest possible total gain.",
+          "answers": [
+            "3"
+          ],
+          "solution": "P alone gives $10-9=1$ and Q alone gives $7-8=-1$. Both give $17-14=3$, because tool B is paid only once. The minimum cut has the capacity $14$.",
+          "tutorial": {
+            "primer": "A network is a directed graph in which every edge has a capacity, the largest amount it can carry. A flow assigns each edge an amount between 0 and its capacity. The source sends the flow out and the sink takes it in. Flow conservation means that at every other vertex as much leaves as enters. The value of a flow is the net amount leaving the source. A cut divides the vertices into a source side and a sink side. Its capacity is the total capacity of the edges from the source side to the sink side. A minimum cut has the smallest capacity. A profit is money gained, and the total gain is all profits minus all costs.",
+            "insight": "Imagine that you first book all profits and then pay for your decision. Dropping a project costs its profit. Keeping it costs the tools. The cheapest way to separate source and sink is exactly the cheapest way to decide.",
+            "prompt": "Project P brings 12 and needs the tools X and Y. Project Q brings 3 and needs Y and Z. The tools cost 5 for X, 4 for Y and 6 for Z. Which projects should be chosen? Prove it with a cut.",
+            "steps": [
+              [
+                "Start with the sum of profits. $12+3=15$.",
+                "This would be the gain if tools were free."
+              ],
+              [
+                "Put P, X and Y on the source side and Q and Z on the sink side.",
+                "P keeps its tools, and Q is dropped."
+              ],
+              [
+                "Add the cut edges. X costs 5, Y costs 4 and the lost profit of Q is 3. The sum is 12.",
+                "The unlimited edges from P stay inside the source side."
+              ],
+              [
+                "The gain is $15-12=3$. A flow of value 12 proves that no cut is smaller.",
+                "Send 5 from P through X, 4 from P through Y and 3 from Q through Z."
+              ]
+            ],
+            "check": "Check by trying all choices. P alone gives 3, Q alone gives -7, both give 0 and none gives 0."
+          },
+          "review": {
+            "task": "Project P brings 8 and needs tool A. Project Q brings 4 and needs A and B. Project R brings 9 and needs B. The tools cost 5 for A and 6 for B. Enter the largest possible total gain.",
+            "answers": [
+              "10"
+            ],
+            "solution": "P and R together already pay for both tools and give $17-11=6$. Then Q needs no further tool and adds 4. The gain is $21-11=10$."
+          }
         },
         {
           "id": "potentials",
@@ -142602,13 +142961,48 @@
             [
               "Which inequality ensures an edge has nonnegative reduced cost when adding source potential and subtracting destination potential?",
               "$h(v)\\le h(u)+w(u,v)$."
+            ],
+            [
+              "Which rule reweights an edge from $u$ to $v$ with a vertex potential $h$?",
+              "$w'(u,v)=w(u,v)+h(u)-h(v)$."
             ]
           ],
           "task": "Under reweighting $w'(u,v)=w(u,v)+h(u)-h(v)$ the shortest distance from P to Q is $11$. Given $h(P)=-2,h(Q)=-8$, enter the original shortest distance.",
           "answers": [
             "5"
           ],
-          "solution": "The path shift is $-2-(-8)=6$. Undo it to recover $11-6=5$. The same shift applies to every competing route."
+          "solution": "The path shift is $-2-(-8)=6$. Undo it to recover $11-6=5$. The same shift applies to every competing route.",
+          "tutorial": {
+            "primer": "A directed graph consists of points called vertices and of edges, which are arrows from one vertex to another. Every edge from $u$ to $v$ has a weight $w(u,v)$, which may be negative. The length of a path is the sum of its weights. A shortest path has the smallest length. A negative cycle is a round trip with a length below zero. A reduced cost is another name for the new weight. Internal vertices lie between the start and the end of a path. A potential is a number assigned to a vertex. Two numbers cancel if they add to zero. A nonnegative number is zero or greater. The reweighting of an edge replaces its weight by a new one. The shift is the amount by which a length changes.",
+            "insight": "Give every village a height. Going downhill costs extra and going uphill gives something back. On a trip all heights in between cancel, and only the start and the end count. So the ranking of all routes between two villages stays the same.",
+            "prompt": "The edges are $A\\to B$ with weight 4, $B\\to C$ with weight $-3$ and $A\\to C$ with weight 2. Use the potentials $h(A)=0$, $h(B)=0$ and $h(C)=-3$. Compute the new weights and compare both ways from A to C.",
+            "steps": [
+              [
+                "$w'(A,B)=4+0-0=4$.",
+                "Add the potential of the start and subtract that of the end."
+              ],
+              [
+                "$w'(B,C)=-3+0-(-3)=0$.",
+                "The negative weight has disappeared."
+              ],
+              [
+                "$w'(A,C)=2+0-(-3)=5$.",
+                "All new weights are now at least zero."
+              ],
+              [
+                "The way through B has the new length 4, and the direct way has 5.",
+                "The original lengths are 1 and 2. Both grew by 3."
+              ]
+            ],
+            "check": "The change is $h(A)-h(C)=3$ for both ways. The way through B is best before and after."
+          },
+          "review": {
+            "task": "The path $A\\to B\\to C$ has the weights $w(A,B)=-1$ and $w(B,C)=2$. The potentials are $h(A)=0$, $h(B)=-3$ and $h(C)=-1$. Enter the length of the path under $w'(u,v)=w(u,v)+h(u)-h(v)$.",
+            "answers": [
+              "2"
+            ],
+            "solution": "The new weights are $-1+0+3=2$ and $2-3+1=0$. Their sum is 2. The rule gives the same, since $1+0-(-1)=2$."
+          }
         }
       ],
       "caseTitle": "Advanced Graph Algorithms",
@@ -142637,6 +143031,73 @@
             "The free student C must use mentor one, currently held by A. Continue through A to mentor two, through B to three and through D to free mentor four. The alternating path is $C,1,A,2,B,3,D,4$.",
             "Remove the three currently matched edges on the path and insert the four alternative edges. The result $C1,A2,B3,D4$ covers every student. No student is paired with an ineligible mentor.",
             "With mentor four gone, all four students have only three neighbors between them. The deficiency is one, forcing at least one unmatched student. Keeping $C1,A2,B3$ proves the best attainable count is exactly three."
+          ]
+        },
+        {
+          "title": "Which services depend on each other",
+          "targets": [
+            "components",
+            "all-pairs"
+          ],
+          "task": "Service A calls B, B calls C, C calls A and D, and D calls E. A company wants to update groups of services one after another, so that a group is updated only after everything it calls outside the group. Find the groups and the order. Each call adds a delay of 1. Find the largest distance among all pairs that can reach each other.",
+          "checks": [
+            "A, B and C form one strong component. D and E stand alone.",
+            "Follow the calls backward. Update E first, then D and then the group of A, B and C.",
+            "The distances from A are 1 to B, 2 to C, 3 to D and 4 to E. From B to E it is 3, and from B to A it is 2. The largest distance is 4."
+          ]
+        },
+        {
+          "title": "Cheapest shipping under limits",
+          "targets": [
+            "min-cost",
+            "potentials"
+          ],
+          "task": "A firm must send 6 units from s to t. The way over a costs 2 and carries at most 4 units. The way over b costs 3 and carries at most 1. The way over c costs 5 and carries at most 10. Find the cheapest plan and prove that it is optimal. How does the best plan change if every way is charged 1 more per unit?",
+          "checks": [
+            "Send 4 over a, 1 over b and 1 over c. The cost is $8+3+5=16$.",
+            "Only c has spare room. Moving a unit from a or b to c raises the cost, so no negative residual cycle exists.",
+            "The plan stays the same, because every way from s to t gets dearer by the same amount. The cost becomes 22. A potential at t has this effect."
+          ]
+        },
+        {
+          "title": "Repair crews",
+          "targets": [
+            "selection",
+            "certificate"
+          ],
+          "task": "Three repair jobs bring 9, 6 and 4. Job one needs crane K, job two needs crane K and pump M, and job three needs pump M. Renting K costs 10 and M costs 7. Which jobs are taken? Give a flow that proves your answer.",
+          "checks": [
+            "All jobs together give $19-17=2$. Job one alone gives $-1$, jobs one and two give $15-17=-2$ and job three alone gives $-3$.",
+            "Taking all three jobs is best with a gain of 2. The minimum cut then has capacity 17 and contains both rentals.",
+            "Send 9 from job one and 1 from job two to K. Send 5 from job two and 2 from job three to M. This flow has value 17 and fills both rentals."
+          ]
+        },
+        {
+          "title": "A slow program",
+          "targets": [
+            "shortest-augment",
+            "residual"
+          ],
+          "task": "A program for largest flows takes a million rounds on a network with only four vertices and five edges. The capacities are 500,000 except for one edge with capacity 1. Explain what happened and describe one change to the program. How do you make sure that the change keeps the result right?",
+          "checks": [
+            "The program keeps sending one unit through the small edge, forward and then backward.",
+            "Search for the residual path with breadth-first search, so that paths with few edges come first. Two rounds are then enough here.",
+            "Every residual path gives a valid larger flow, so the choice never harms correctness. The final check is a cut whose capacity equals the flow value."
+          ]
+        },
+        {
+          "title": "Water for two towns",
+          "targets": [
+            "residual",
+            "certificate",
+            "shortest-augment",
+            "min-cost"
+          ],
+          "task": "A waterworks supplies towns through pumping stations A and B. The lines from the works carry 8 tank loads per hour to A and 5 to B. A line from A to B carries 3. A supplies up to 6 to the towns and B up to 9. Find the largest supply and prove it. An engineer wants to enlarge the line from A to B. Would that help? Water delivered by A costs 1 per load and water delivered by B costs 3. Find the cheapest plan for 10 loads.",
+          "checks": [
+            "Send 6 from the works over A to the towns, 5 over B and 2 over A and then B. The value is 13. Both lines from the works are full with total capacity $8+5=13$, so this cut proves the maximum.",
+            "The line from A to B carries only 2 of 3 loads, so it is no bottleneck. Only larger lines from the works would help.",
+            "Let A deliver as much as it can, which is 6 loads, and B the other 4. The cost is $6+12=18$. Moving a load from A to B would cost 2 more."
           ]
         },
         {
@@ -142714,6 +143175,10 @@
             [
               "What conditional independence follows for the children of an isolated three-node fork?",
               "They are independent given the common parent."
+            ],
+            [
+              "What numbers does each node of a Bayesian network store?",
+              "Its probabilities for every choice of its parents' values."
             ]
           ],
           "task": "In a binary network $B\\leftarrow A\\to C$, $P(A=1)=0.4$, $P(B=1\\mid A=1)=0.5$ and $P(C=1\\mid A=1)=0.8$. Enter the probability of $A=1,B=1,C=0$ as a decimal.",
@@ -142721,7 +143186,97 @@
             "0.04",
             "1/25"
           ],
-          "solution": "The last factor uses $1-0.8=0.2$. Multiplying $0.4\\times0.5\\times0.2$ yields $0.04$."
+          "solution": "The last factor uses $1-0.8=0.2$. Multiplying $0.4\\times0.5\\times0.2$ yields $0.04$.",
+          "tutorial": {
+            "primer": "A probability is a number between 0 and 1 that tells how likely something is. $P(A)$ is the probability of $A$, and $P(B\\mid A)$ is the probability of $B$ if $A$ is known. The bar is read as given. A variable here has one of several values, and a binary variable has the values 0 and 1. A directed graph has points, called nodes, and arrows between them. It is acyclic if no way along the arrows returns to its start. The parents of a node are the nodes with an arrow into it, and the node is their child. The joint probability is the probability that all variables have certain values at the same time. Two variables are independent if knowing one does not change the probabilities of the other. A marginal probability concerns one variable while the others are ignored. The product of several numbers is the result of multiplying them. To factorize means to write something as a product. A conditional distribution lists the probabilities of a variable's values when the values of certain other variables are known. Two variables are associated if knowing one changes the probabilities of the other. To condition a probability on something means to treat that thing as known. There is conditional independence if two variables are independent once a third one is known.",
+            "insight": "One huge table for all combinations grows very fast. Small local tables are enough if each variable depends directly on only a few others. Reading the arrows tells you which tables to multiply.",
+            "prompt": "Clouds $A$ influence rain $B$ and the use of a sunshade $C$, so $B\\leftarrow A\\to C$. $P(A=1)=0.5$, $P(B=1\\mid A=1)=0.6$, $P(B=1\\mid A=0)=0.1$, $P(C=1\\mid A=1)=0.2$ and $P(C=1\\mid A=0)=0.8$. Find the probability of $B=1$ and $C=1$. Are $B$ and $C$ independent?",
+            "steps": [
+              [
+                "With clouds the product is $0.5\\cdot0.6\\cdot0.2=0.06$.",
+                "One factor comes from each local table."
+              ],
+              [
+                "Without clouds it is $0.5\\cdot0.1\\cdot0.8=0.04$. Together this is $0.10$.",
+                "The two cases exclude each other, so their probabilities add."
+              ],
+              [
+                "$P(B=1)=0.3+0.05=0.35$ and $P(C=1)=0.1+0.4=0.5$. Their product is $0.175$.",
+                "For independent variables the joint probability would be this product."
+              ],
+              [
+                "Since $0.10$ is less than $0.175$, they are not independent.",
+                "Rain hints at clouds, and clouds make a sunshade less likely."
+              ]
+            ],
+            "check": "If you already know that it is cloudy, rain tells you nothing more about the sunshade. Both products then use only the rows for clouds."
+          },
+          "review": {
+            "task": "A network of four binary variables has the arrows $A\\to C$, $B\\to C$ and $C\\to D$. For each node and each choice of its parents' values one probability of the value 1 is stored. Enter how many numbers are stored in total.",
+            "answers": [
+              "8"
+            ],
+            "solution": "$A$ and $B$ need one number each. $C$ has two parents and needs $2^2=4$. $D$ has one parent and needs 2. The total is $1+1+4+2=8$, compared with 15 for a full joint table."
+          }
+        },
+        {
+          "id": "estimate",
+          "title": "Filling the tables from data",
+          "lesson": "The tables of a Bayesian network can be estimated by counting. To estimate $P(B=1\\mid A=1)$, take the records with $A=1$ and find the share of them with $B=1$. This share is the maximum-likelihood estimate, the value under which the seen records are most probable. Small counts are risky. If an event never occurred in three records, the estimate is zero, and the model then calls it impossible. A remedy is to count a little more than was seen. A pseudo-count is a small number added to every count before dividing. It is often 1. With much data the added counts hardly matter.",
+          "cards": [
+            [
+              "What does a maximum-likelihood estimate make as probable as possible?",
+              "The records that were seen."
+            ],
+            [
+              "How is $P(B=1\\mid A=1)$ estimated from complete records by counting?",
+              "As the share with $B=1$ among the records with $A=1$."
+            ],
+            [
+              "What goes wrong if a value never occurs in a small sample and its probability is estimated by plain counting?",
+              "The model calls the value impossible."
+            ],
+            [
+              "What does adding a pseudo-count to every possible value prevent?",
+              "Estimated probabilities of exactly zero."
+            ]
+          ],
+          "task": "Among 8 records with $A=1$ there are 3 with $B=1$. The variable $B$ has the two values 0 and 1. Add a pseudo-count of 1 to each value. Enter the estimate of $P(B=1\\mid A=1)$ as a decimal.",
+          "answers": [
+            "0.4"
+          ],
+          "solution": "The counts become $3+1=4$ and $5+1=6$. The estimate is $4/10=0.4$.",
+          "tutorial": {
+            "primer": "A probability is a number between 0 and 1 that tells how likely something is. $P(A)$ is the probability of $A$, and $P(B\\mid A)$ is the probability of $B$ if $A$ is known. The bar is read as given. A Bayesian network describes variables by arrows and gives each variable a table of probabilities for each choice of its direct causes. A record holds one observed value for every variable. To estimate means to find an approximate value from data. A sample is a collection of records. The share of a group is its size divided by the size of the whole. A model is a simplified description of a situation that can be used for calculation.",
+            "insight": "To learn how often it rains when clouds are seen, look only at the cloudy days in your diary. The other days say nothing about this question. A diary with three cloudy days is thin evidence, so do not trust an estimate of 0 or 1 from it.",
+            "prompt": "A diary has 20 days. On 12 days there were clouds, and it rained on 6 of them. On the 8 clear days it never rained. Estimate the table for rain with and without pseudo-counts of 1.",
+            "steps": [
+              [
+                "With clouds the plain estimate is $6/12=0.5$.",
+                "Only the 12 cloudy days count."
+              ],
+              [
+                "Without clouds the plain estimate is $0/8=0$.",
+                "The model would call rain on a clear day impossible."
+              ],
+              [
+                "With pseudo-counts the values are $7/14=0.5$ and $1/10=0.1$.",
+                "Two possible values each get one extra count, so the total grows by 2."
+              ],
+              [
+                "The second value is more careful.",
+                "Eight clear days cannot exclude a rare event."
+              ]
+            ],
+            "check": "Repeat it with 800 clear days without rain. The estimate becomes $1/802\\approx0.001$. The added count now has little influence."
+          },
+          "review": {
+            "task": "A machine runs through the states $A,A,B,A,B,B,B,A$ in this order. Use plain counting. Enter the estimated probability that the next state is again $B$ if the present state is $B$, as a decimal.",
+            "answers": [
+              "0.5"
+            ],
+            "solution": "The steps that start in $B$ are $BA$, $BB$, $BB$ and $BA$. Two of the four stay in $B$, which gives 0.5."
+          }
         },
         {
           "id": "collider",
@@ -142735,13 +143290,48 @@
             [
               "What can observing a common effect do to two independent causes?",
               "It can make them conditionally dependent."
+            ],
+            [
+              "Do two independent causes stay independent as long as nothing is known about their common effect?",
+              "Yes."
             ]
           ],
           "task": "A and B are independent with probabilities $0.2,0.5$ of one. C equals their OR. Enter $P(A=1\\mid C=1)$ as a reduced fraction.",
           "answers": [
             "1/3"
           ],
-          "solution": "Only both zero makes $C=0$, with probability $0.8\\times0.5=0.4$. Every occurrence of $A=1$ contributes to $C=1$. The ratio is $0.2/0.6=1/3$."
+          "solution": "Only both zero makes $C=0$, with probability $0.8\\times0.5=0.4$. Every occurrence of $A=1$ contributes to $C=1$. The ratio is $0.2/0.6=1/3$.",
+          "tutorial": {
+            "primer": "A probability is a number between 0 and 1 that tells how likely something is. $P(A)$ is the probability of $A$, and $P(B\\mid A)$ is the probability of $B$ if $A$ is known. The bar is read as given. To condition on something means to treat it as known. Two variables are independent if knowing one does not change the probabilities of the other. They are associated if it does. A fair bit is 0 or 1 with probability one half each. OR is 1 if at least one of its inputs is 1, and AND is 1 only if both are. A marginal statement ignores all other variables. A directed graphical path is a sequence of variables in which an arrow joins each one to the next, in either direction. Two variables are conditionally dependent if knowing one changes the probabilities of the other once a third is known. In a reduced fraction no whole number above 1 divides both the top and the bottom.",
+            "insight": "A lamp goes out if the bulb is broken or the power is off. The two causes have nothing to do with each other. But once you stand in the dark, learning that the power is on makes a broken bulb certain. One explanation makes the other less needed or more needed.",
+            "prompt": "A school accepts pupils who are good at sport or at music. Both talents are independent, and each has the probability 0.1. Among accepted pupils, how likely is a talent for music? How likely is it if a pupil is known to have no talent for sport?",
+            "steps": [
+              [
+                "A pupil is rejected with probability $0.9\\cdot0.9=0.81$. So 0.19 are accepted.",
+                "Rejected pupils have neither talent."
+              ],
+              [
+                "The probability of music among the accepted is $0.1/0.19\\approx0.53$.",
+                "Every pupil with musical talent is accepted."
+              ],
+              [
+                "Without talent for sport the probability of music is 1.",
+                "Otherwise the pupil would not have been accepted."
+              ],
+              [
+                "Among all pupils the probability is 0.1 in both cases.",
+                "The link appears only after looking at accepted pupils alone."
+              ]
+            ],
+            "check": "The school did not create any talent. It only selected. A study of accepted pupils alone could wrongly conclude that sport harms music."
+          },
+          "review": {
+            "task": "$A$ and $B$ are independent and equal 1 with probability 0.3 and 0.4. $C$ is 1 only if both are 1. Enter $P(A=1\\mid C=0)$ as a reduced fraction.",
+            "answers": [
+              "9/44"
+            ],
+            "solution": "$P(C=0)=1-0.12=0.88$. With $A=1$ and $C=0$ the variable $B$ must be 0, which has probability $0.3\\cdot0.6=0.18$. So $0.18/0.88=9/44$."
+          }
         },
         {
           "id": "eliminate",
@@ -142755,6 +143345,10 @@
             [
               "What aspect of exact variable elimination can change greatly with elimination order?",
               "The size of intermediate factors."
+            ],
+            [
+              "Which factors must be multiplied before a variable is summed out?",
+              "All factors that mention this variable."
             ]
           ],
           "task": "For a chain $A\\to B\\to C$, $P(B=1\\mid A=0)=0.3$. The probabilities of $C=1$ given $B=0,1$ are $0.2,0.9$ respectively. Enter $P(C=1\\mid A=0)$ as a decimal.",
@@ -142762,7 +143356,93 @@
             "0.41",
             "41/100"
           ],
-          "solution": "Eliminate B by combining both possibilities. The weighted sum is $0.7\\times0.2+0.3\\times0.9=0.41$."
+          "solution": "Eliminate B by combining both possibilities. The weighted sum is $0.7\\times0.2+0.3\\times0.9=0.41$.",
+          "tutorial": {
+            "primer": "A probability is a number between 0 and 1 that tells how likely something is. $P(A)$ is the probability of $A$, and $P(B\\mid A)$ is the probability of $B$ if $A$ is known. The bar is read as given. A discrete variable has separate possible values that can be listed. A factor is a table with one number for each choice of values of its variables. To sum a variable out means to add the entries for all of its values. The sign $\\sum_b$ means the sum over all values of $b$. A marginal is the distribution of some variables after the others were summed out. A hidden variable is one that is neither observed nor asked for. An intermediate factor appears during the calculation. The method of this lesson is called variable elimination. A size grows exponentially if each added variable multiplies it by the same number above 1. In a chain each variable has an arrow only to the next one. The method of sum-product elimination removes a variable by multiplying and then adding. A weighted sum multiplies each number by how much it counts and then adds the results.",
+            "insight": "You want the travel time from A to C and must change at some B. Instead of listing every complete journey again and again, sum up the middle part once and keep the result in a small table. A clever order keeps these tables small.",
+            "prompt": "In the chain $A\\to B\\to C\\to D$ all variables are binary. $P(B=1\\mid A=1)=0.5$. $P(C=1\\mid B)$ is 0.2 for $B=0$ and 0.6 for $B=1$. $P(D=1\\mid C)$ is 0.1 for $C=0$ and 0.9 for $C=1$. Find $P(D=1\\mid A=1)$.",
+            "steps": [
+              [
+                "Sum out $B$. $P(C=1\\mid A=1)=0.5\\cdot0.2+0.5\\cdot0.6=0.4$.",
+                "Only two factors mention B."
+              ],
+              [
+                "So $P(C=0\\mid A=1)=0.6$.",
+                "The two probabilities add up to 1."
+              ],
+              [
+                "Sum out $C$. $0.6\\cdot0.1+0.4\\cdot0.9=0.42$.",
+                "The small table for C replaces everything before it."
+              ],
+              [
+                "The answer is $P(D=1\\mid A=1)=0.42$.",
+                "No table with all four variables was ever written."
+              ]
+            ],
+            "check": "As a check, list all four ways through $B$ and $C$. They give $0.04+0.09+0.02+0.27=0.42$."
+          },
+          "review": {
+            "task": "The variables $H,A,B,C$ have three values each. $H$ occurs in the factors $f(H,A)$, $g(H,B)$ and $h(H,C)$. Enter the number of entries in the factor that remains after summing out $H$.",
+            "answers": [
+              "27"
+            ],
+            "solution": "The product mentions $H,A,B,C$ and has $3^4=81$ entries. Summing over $H$ leaves a factor on $A,B,C$ with $3^3=27$ entries."
+          }
+        },
+        {
+          "id": "sampling",
+          "title": "Approximate answers from random samples",
+          "lesson": "Exact calculation can be too slow in a large network. Sampling gives approximate answers. Draw each variable in turn after its parents, using its table. Rejection sampling keeps only the samples that agree with the observed values and counts among them. If the observation is rare, almost all samples are thrown away. Likelihood weighting avoids this waste. It fixes the observed variables and draws only the others. Each sample gets a weight, the probability of the observed values given their drawn parents. The estimate is the weight of the samples with the wanted property divided by the total weight.",
+          "cards": [
+            [
+              "Which samples does rejection sampling keep?",
+              "Those that agree with the observed values."
+            ],
+            [
+              "When does rejection sampling waste most of its work?",
+              "When the observed values are rare."
+            ],
+            [
+              "What weight does a sample get in likelihood weighting?",
+              "The probability of the observed values given their drawn parents."
+            ]
+          ],
+          "task": "In a network $A\\to E$ the value $E=1$ is observed. $P(E=1\\mid A=1)=0.6$ and $P(E=1\\mid A=0)=0.2$. Likelihood weighting draws $A$ six times and gets 1, 0, 0, 1, 0, 0. Enter the estimate of $P(A=1\\mid E=1)$ as a decimal.",
+          "answers": [
+            "0.6"
+          ],
+          "solution": "The two samples with $A=1$ have the total weight $2\\cdot0.6=1.2$. The four others have $4\\cdot0.2=0.8$. The estimate is $1.2/2.0=0.6$.",
+          "tutorial": {
+            "primer": "A probability is a number between 0 and 1 that tells how likely something is. $P(A)$ is the probability of $A$, and $P(B\\mid A)$ is the probability of $B$ if $A$ is known. The bar is read as given. A network of variables has an arrow from each direct cause to its effect. The parents of a variable are its direct causes. Each variable has a table with its probabilities for every choice of its parents. To draw a value means to pick it at random with the given probabilities. A sample is one complete set of drawn values. A result on average is the sum of many results divided by their number. To simulate a process means to imitate it with random draws.",
+            "insight": "You want to know how often it was windy on days when a tree fell. You could watch thousands of days and keep the few with a fallen tree. Or you imagine each day with a fallen tree and count it more or less strongly, depending on how well the weather fits.",
+            "prompt": "It rains with probability 0.2. The grass is wet with probability 0.9 after rain and 0.1 otherwise. You observe wet grass and want the probability of rain. Ten draws of the weather give rain twice. Compare both methods with the exact answer.",
+            "steps": [
+              [
+                "Rejection sampling would keep a rainy draw with probability 0.9 and a dry one with 0.1.",
+                "On average only $0.2\\cdot0.9+0.8\\cdot0.1=0.26$ of all samples remain."
+              ],
+              [
+                "Likelihood weighting gives both rainy draws the weight 0.9 and the eight dry ones 0.1.",
+                "Wet grass is fixed and not drawn."
+              ],
+              [
+                "The estimate is $1.8/(1.8+0.8)=1.8/2.6\\approx0.69$.",
+                "Divide the rainy weight by the total weight."
+              ],
+              [
+                "The exact answer is $0.18/0.26\\approx0.69$.",
+                "It agrees because rain came up in exactly one fifth of the draws."
+              ]
+            ],
+            "check": "With three rainy draws out of ten the estimate would be $2.7/3.4\\approx0.79$. Sampling answers vary, and more draws make large errors rarer."
+          },
+          "review": {
+            "task": "It rains with probability 0.2. The grass is wet with probability 0.9 after rain and 0.1 otherwise. Rejection sampling keeps only samples with wet grass. Enter how many samples must be drawn on average to keep 130.",
+            "answers": [
+              "500"
+            ],
+            "solution": "A sample is kept with probability $0.2\\cdot0.9+0.8\\cdot0.1=0.26$. On average $130/0.26=500$ draws are needed."
+          }
         },
         {
           "id": "filter",
@@ -142776,6 +143456,14 @@
             [
               "What normalizes an observation-weighted discrete state prediction?",
               "The sum of the unnormalized state weights."
+            ],
+            [
+              "Which two laws make up a hidden Markov model?",
+              "A transition law for the states and an observation law for each state."
+            ],
+            [
+              "What are the two steps of filtering when a new observation arrives?",
+              "Predict the next state distribution, then weight it by the observation likelihood."
             ]
           ],
           "task": "States A and B currently have probabilities $0.5,0.5$. The next state is B with probability $0.4$ from A and $0.8$ from B. A signal has likelihood $0.5$ in next A and $1$ in next B. Enter the posterior probability of next B given the signal as a decimal.",
@@ -142783,7 +143471,93 @@
             "0.75",
             "3/4"
           ],
-          "solution": "Prediction gives $0.5\\times0.4+0.5\\times0.8=0.6$ for B. Signal weights are $0.4\\times0.5=0.2$ and $0.6\\times1=0.6$. Normalize to $0.6/0.8=0.75$."
+          "solution": "Prediction gives $0.5\\times0.4+0.5\\times0.8=0.6$ for B. Signal weights are $0.4\\times0.5=0.2$ and $0.6\\times1=0.6$. Normalize to $0.6/0.8=0.75$.",
+          "tutorial": {
+            "primer": "A probability is a number between 0 and 1 that tells how likely something is. A distribution lists every possible value with its probability, and these add up to 1. A hidden state is a condition that is not seen directly. An observation is a signal that depends on the present state. A transition is a change from the state at one time to the state at the next. The likelihood of an observation in a state is the probability of seeing it there. To normalize weights means to divide them by their sum, so that they add up to 1. A posterior probability is a probability after the observation has been used. To multiply on the right by a matrix means to write that matrix as the second factor.",
+            "insight": "You track a cat behind a wall by the sounds it makes. First you think about where it could have moved. Then you hear a noise and trust the places more where such a noise is likely. Repeating these two steps keeps the guess up to date.",
+            "prompt": "A machine is fine or faulty. Now it is faulty with probability 0.1. In an hour a fine machine becomes faulty with probability 0.1, and a faulty one stays faulty. A warning light is seen with probability 0.8 when faulty and 0.2 when fine. The light is on after an hour. How likely is a fault?",
+            "steps": [
+              [
+                "Predict. Faulty has the probability $0.1\\cdot1+0.9\\cdot0.1=0.19$, and fine has $0.81$.",
+                "Both present states can lead to a fault."
+              ],
+              [
+                "Weight by the light. Faulty gives $0.19\\cdot0.8=0.152$, and fine gives $0.81\\cdot0.2=0.162$.",
+                "The light fits a fault better."
+              ],
+              [
+                "The sum is $0.314$.",
+                "This is the probability of seeing the light."
+              ],
+              [
+                "The probability of a fault is $0.152/0.314\\approx0.48$.",
+                "Normalizing makes the two values add up to 1."
+              ]
+            ],
+            "check": "The light raises the probability from 0.19 to 0.48. A fault is still not certain, because fine machines are more common and sometimes show the light."
+          },
+          "review": {
+            "task": "State A has probability 0.8 and state B has 0.2. The next state is A with probability 0.9 from A and 0.3 from B. The next observation has likelihood 0.9 in A and 0.5 in B. Enter the probability of this observation as a decimal.",
+            "answers": [
+              "0.812"
+            ],
+            "solution": "The prediction for A is $0.72+0.06=0.78$ and for B it is $0.22$. The weights are $0.702$ and $0.110$. Their sum is $0.812$."
+          }
+        },
+        {
+          "id": "smoothing",
+          "title": "Using later evidence about the past",
+          "lesson": "Filtering uses observations up to now. Smoothing also uses later observations to judge an earlier state. A backward message $\\beta_t(i)$ is the probability of all observations after time $t$ if the state at time $t$ is $i$. It is computed from the end. After the last observation it is 1 for every state. One step earlier it is the sum over next states $j$ of the transition probability to $j$, times the likelihood of the next observation in $j$, times the later message of $j$. Multiply the filtered probability of each state by its message and divide by the sum. This gives the smoothed distribution.",
+          "cards": [
+            [
+              "Which observations does smoothing use in addition to those used by filtering?",
+              "The observations made after the time in question."
+            ],
+            [
+              "What value has the backward message after the last observation?",
+              "1 for every state."
+            ],
+            [
+              "How is the smoothed distribution obtained from filtered probabilities and backward messages?",
+              "Multiply them state by state and divide by the sum."
+            ]
+          ],
+          "task": "At time $t$ the filtered probabilities of the states A and B are 0.7 and 0.3. The next state is A with probability 0.5 from A and 0.25 from B, and otherwise B. The next and last observation has likelihood 0.1 in A and 0.9 in B. Enter the smoothed probability of A at time $t$ as a decimal.",
+          "answers": [
+            "0.625"
+          ],
+          "solution": "The messages are $0.5\\cdot0.1+0.5\\cdot0.9=0.5$ for A and $0.25\\cdot0.1+0.75\\cdot0.9=0.7$ for B. The products are $0.35$ and $0.21$. So A has $0.35/0.56=0.625$.",
+          "tutorial": {
+            "primer": "A probability is a number between 0 and 1 that tells how likely something is. A distribution lists every possible value with its probability, and these add up to 1. A hidden state is a condition that is not seen directly. An observation is a signal that depends on the present state. The transition probability tells how likely the state changes from one value to another in one step. The likelihood of an observation in a state is the probability of seeing it there. A filtered probability is the probability of a state given all observations up to that time.",
+            "insight": "You hear a sentence with one unclear word. The words before it give a guess. The words after it often settle the matter. Filtering stops at the unclear word. Smoothing reads the sentence to its end and then goes back.",
+            "prompt": "A patient is well or ill each day. On day 1 the filtered probabilities are 0.6 for well and 0.4 for ill. A well patient is ill the next day with probability 0.1, and an ill patient is ill again with probability 0.8. On day 2 a fever is measured. Its likelihood is 0.1 when well and 0.9 when ill. How likely was the patient already ill on day 1?",
+            "steps": [
+              [
+                "The message for well is $0.9\\cdot0.1+0.1\\cdot0.9=0.18$.",
+                "Either the patient stays well and has a fever by chance, or becomes ill."
+              ],
+              [
+                "The message for ill is $0.2\\cdot0.1+0.8\\cdot0.9=0.74$.",
+                "An ill patient is likely to be ill again and then to have a fever."
+              ],
+              [
+                "The products are $0.6\\cdot0.18=0.108$ and $0.4\\cdot0.74=0.296$.",
+                "The first factor covers the past and the second the future."
+              ],
+              [
+                "The smoothed probability of ill is $0.296/0.404\\approx0.73$.",
+                "Dividing by the sum makes both values add up to 1."
+              ]
+            ],
+            "check": "The fever on day 2 raised the probability for day 1 from 0.4 to about 0.73. Without a later observation both messages would be 1 and nothing would change."
+          },
+          "review": {
+            "task": "The last observation has likelihood 0.5 in state C and 0.25 in state D. From C the chain stays in C with probability 0.8 and otherwise moves to D. Enter the backward message of C one step before the last observation as a decimal.",
+            "answers": [
+              "0.45"
+            ],
+            "solution": "The later messages are 1. So $\\beta(C)=0.8\\cdot0.5+0.2\\cdot0.25=0.45$."
+          }
         },
         {
           "id": "viterbi",
@@ -142797,6 +143571,10 @@
             [
               "What information enables traceback of a maximizing hidden path?",
               "The maximizing predecessor for each state and time."
+            ],
+            [
+              "How does the Viterbi algorithm combine several ways into the same state?",
+              "It keeps only the way with the greatest score."
             ]
           ],
           "task": "Previous best path scores for A and B are $0.3,0.2$. Transition probabilities into C are $0.4,0.8$ respectively. The new observation likelihood in C is $0.25$. Enter the new Viterbi score at C as a decimal.",
@@ -142804,7 +143582,38 @@
             "0.04",
             "1/25"
           ],
-          "solution": "Incoming scores are $0.12$ and $0.16$. The larger comes from B. Multiplying $0.16$ by $0.25$ gives $0.04$."
+          "solution": "Incoming scores are $0.12$ and $0.16$. The larger comes from B. Multiplying $0.16$ by $0.25$ gives $0.04$.",
+          "tutorial": {
+            "primer": "A probability is a number between 0 and 1 that tells how likely something is. A hidden state is a condition that is not seen directly, and an observation is a signal that depends on it. A hidden path is a sequence of states over time. The transition probability tells how likely one state follows another. The likelihood of an observation in a state is the probability of seeing it there. A predecessor is the state just before. A traceback follows the stored predecessors from the end to the start. A destination is the state that a step leads to. The score of a state is the greatest probability of any path that ends there together with the observations so far. The maximum of several numbers is the largest of them. To aggregate values means to combine them into one. A subsequence keeps some members of a sequence in their old order.",
+            "insight": "To find the best road trip through several cities, keep for each city only the best way that leads there. A worse way to the same city can never become better later, because the rest of the trip is the same for both.",
+            "prompt": "Two states A and B have the scores 0.3 and 0.1 after the first observation. A stays A with probability 0.6, and B stays B with probability 0.9. The next observation has likelihood 0.2 in A and 0.7 in B. Find the best path to each state and the best path overall.",
+            "steps": [
+              [
+                "Into A come $0.3\\cdot0.6=0.18$ from A and $0.1\\cdot0.1=0.01$ from B. Keep 0.18 and note A.",
+                "The larger product wins."
+              ],
+              [
+                "Into B come $0.3\\cdot0.4=0.12$ from A and $0.1\\cdot0.9=0.09$ from B. Keep 0.12 and note A.",
+                "The better way into B starts in A."
+              ],
+              [
+                "Multiply by the likelihoods. The scores are $0.18\\cdot0.2=0.036$ and $0.12\\cdot0.7=0.084$.",
+                "The new observation fits B better."
+              ],
+              [
+                "The best path ends in B. Its noted predecessor is A, so the path is A, B.",
+                "The traceback reads the notes backward."
+              ]
+            ],
+            "check": "Compare all four paths. AA gives 0.036, AB gives 0.084, BA gives 0.002 and BB gives 0.063. The largest is AB."
+          },
+          "review": {
+            "task": "The Viterbi scores of A and B are 0.2 and 0.1. A stays A with probability 0.7 and otherwise moves to B. B stays B with probability 0.9 and otherwise moves to A. The new observation has likelihood 0.1 in A and 0.5 in B. Enter the greatest new score as a decimal.",
+            "answers": [
+              "0.045"
+            ],
+            "solution": "Into A the best is $0.14\\cdot0.1=0.014$. Into B come $0.06$ and $0.09$, so the score is $0.09\\cdot0.5=0.045$. The greatest is $0.045$."
+          }
         },
         {
           "id": "beta",
@@ -142818,6 +143627,10 @@
             [
               "Which posterior statistic predicts the next Bernoulli success probability?",
               "The posterior mean of the success probability."
+            ],
+            [
+              "How do the parameters of a beta prior act like imagined earlier observations?",
+              "As counts of successes and failures."
             ]
           ],
           "task": "Use a beta prior with parameters $(2,3)$. Observe seven successes and three failures from independent trials at the same unknown rate. Enter the posterior predictive success probability as a decimal.",
@@ -142825,7 +143638,38 @@
             "0.6",
             "3/5"
           ],
-          "solution": "The updated parameters are $(9,6)$. Their first entry divided by their sum gives $9/15=0.6$."
+          "solution": "The updated parameters are $(9,6)$. Their first entry divided by their sum gives $9/15=0.6$.",
+          "tutorial": {
+            "primer": "A probability is a number between 0 and 1 that tells how likely something is. A trial has two outcomes, called success and failure. A Bernoulli probability $p$ is the unknown chance of a success in one trial. A prior describes what is believed about $p$ before the data, and a posterior describes it afterwards. A density is a curve that shows which values of $p$ are more plausible. One quantity is proportional to another if it is always the same multiple of it. A parameter is a number that fixes the shape of the curve. The mean is the average value. A predictive probability is the probability of the next outcome. A uniform run is a series of trials that all have the same outcome. The rate is the probability of a success in one trial. A statistic is a number that summarizes many values. A posterior predictive probability is the probability of the next outcome after the data have been used.",
+            "insight": "Start with a few imagined trials and then add the real ones. Two imagined successes and two imagined failures say that the rate is probably somewhere in the middle. After a hundred real trials the imagined ones hardly count anymore.",
+            "prompt": "A new medicine helped 3 of 4 patients. Compare the predictions for the next patient with a beta prior with parameters (1,1), a prior with parameters (10,10) and the plain share.",
+            "steps": [
+              [
+                "The plain share is $3/4=0.75$.",
+                "It uses only the four patients."
+              ],
+              [
+                "With (1,1) the posterior has the parameters (4,2). The prediction is $4/6\\approx0.67$.",
+                "Add three successes and one failure."
+              ],
+              [
+                "With (10,10) the posterior has the parameters (13,11). The prediction is $13/24\\approx0.54$.",
+                "Twenty imagined trials outweigh four real ones."
+              ],
+              [
+                "After 300 successes in 400 trials the predictions are about 0.75 and 0.74.",
+                "Much data makes the prior less important."
+              ]
+            ],
+            "check": "Check the last step. $301/402\\approx0.749$ and $310/420\\approx0.738$. The two priors now nearly agree."
+          },
+          "review": {
+            "task": "A beta prior has the parameters (4,6). Only successes follow. Enter the smallest number of successes in a row after which the predictive success probability is at least 0.7.",
+            "answers": [
+              "10"
+            ],
+            "solution": "The prediction after $s$ successes is $(4+s)/(10+s)$. It reaches 0.7 when $4+s\\ge7+0.7s$, so $0.3s\\ge3$ and $s\\ge10$."
+          }
         },
         {
           "id": "mixture",
@@ -142839,6 +143683,14 @@
             [
               "How does the unrestricted mixture-weight update use responsibilities?",
               "Average each component's responsibilities over observations."
+            ],
+            [
+              "How does a finite mixture produce an observation?",
+              "It chooses a component by its weight and then draws from that component."
+            ],
+            [
+              "Which two steps does expectation-maximization repeat for a mixture?",
+              "Compute the responsibilities, then update the parameters with them."
             ]
           ],
           "task": "Two components have prior weights $0.25,0.75$. A new observation has likelihoods $0.6,0.2$ respectively. Three other observations have first-component responsibilities $0.2,0.4,0.9$. Enter the updated first-component weight using all four observations.",
@@ -142846,10 +143698,140 @@
             "0.5",
             "1/2"
           ],
-          "solution": "For the new case the unnormalized weights are both $0.15$, giving responsibility $0.5$. The updated weight is $(0.5+0.2+0.4+0.9)/4=0.5$."
+          "solution": "For the new case the unnormalized weights are both $0.15$, giving responsibility $0.5$. The updated weight is $(0.5+0.2+0.4+0.9)/4=0.5$.",
+          "tutorial": {
+            "primer": "A probability is a number between 0 and 1 that tells how likely something is. A distribution lists every possible value with its probability, and these add up to 1. A component is one of several sources that can produce an observation. The weight $\\pi_j$ is the probability that component $j$ is chosen, before the observation is seen. Values fit a source well if that source often produces them. The likelihood $p(x\\mid j)$ tells how well the observation $x$ fits component $j$. To be proportional means to be the same multiple in every case, so dividing by the sum turns the products into shares. To fit parameters means to choose numbers that describe the data well. A fractional count lets one observation count partly for each component. A local optimum is a solution that no small change improves, although a better one may exist elsewhere. An initialization is the choice of starting values. To converge means to come closer and closer to a fixed value. An unrestricted choice has no extra conditions to meet.",
+            "insight": "Letters arrive from two offices without a sender. Each letter could come from either, with some probability. Give each office a part of every letter that matches this probability. Then describe each office by its parts and judge the letters again.",
+            "prompt": "Three packages weigh 1, 2 and 6 kg. Two suppliers have equal weights in the mixture. For supplier 1 the likelihoods are 0.4, 0.3 and 0.1. For supplier 2 they are 0.1, 0.2 and 0.4. Do one round of expectation-maximization for the weights and the mean of supplier 1.",
+            "steps": [
+              [
+                "The responsibilities of supplier 1 are $0.4/0.5=0.8$, $0.3/0.5=0.6$ and $0.1/0.5=0.2$.",
+                "The equal weights cancel here."
+              ],
+              [
+                "The new weight of supplier 1 is $(0.8+0.6+0.2)/3\\approx0.53$.",
+                "It is the average responsibility."
+              ],
+              [
+                "The new mean of supplier 1 is $(0.8\\cdot1+0.6\\cdot2+0.2\\cdot6)/1.6=3.2/1.6=2$ kg.",
+                "Each package counts with its responsibility."
+              ],
+              [
+                "Next compute new likelihoods with this mean and repeat.",
+                "Better parameters give better responsibilities."
+              ]
+            ],
+            "check": "No package was given entirely to one supplier. The responsibilities of supplier 2 are 0.2, 0.4 and 0.8, and each pair adds up to 1."
+          },
+          "review": {
+            "task": "A component has the responsibilities 0.5, 0.25 and 0.25 for the observations 2, 6 and 10. Enter its new mean, weighted by the responsibilities.",
+            "answers": [
+              "5"
+            ],
+            "solution": "The weighted sum is $1+1.5+2.5=5$. The responsibilities add up to 1, so the mean is $5/1=5$."
+          }
         }
       ],
-      "caseTitle": "Probabilistic Models"
+      "caseTitle": "Probabilistic Models",
+      "challenges": [
+        {
+          "title": "Why was the train late",
+          "targets": [
+            "factor",
+            "collider",
+            "estimate"
+          ],
+          "task": "A late train $L$ can be caused by snow $S$ or by a broken signal $D$. Snow and signal faults are independent. In 100 records with snow and no fault the train was late 30 times. In 5 records with neither it was never late. Draw the network. Estimate both table entries with pseudo-counts of 1. You learn that the train is late and that it did not snow. What does this suggest about the signal?",
+          "checks": [
+            "The arrows are $S\\to L$ and $D\\to L$, so $L$ is a collider.",
+            "The estimates are $31/102\\approx0.30$ and $1/7\\approx0.14$. The second rests on only five records.",
+            "The probability of a signal fault rises. Without snow the late train needs another explanation."
+          ]
+        },
+        {
+          "title": "A robot in two rooms",
+          "targets": [
+            "filter",
+            "smoothing",
+            "viterbi"
+          ],
+          "task": "A robot is in the kitchen K or the hall H. It stays in its room with probability 0.8 in each step. It starts in K or H with probability 0.5 each. The sensor reports tiles with probability 0.9 in K and 0.2 in H. It reports tiles and then, one step later, no tiles. Find the filtered probabilities after each report, the smoothed probability of K at the first report and the most probable path.",
+          "checks": [
+            "After the first report K has $0.45/0.55\\approx0.818$. The prediction for K is $0.8\\cdot0.818+0.2\\cdot0.182\\approx0.691$. After the second report K has $0.0691/(0.0691+0.2473)\\approx0.218$.",
+            "The messages are $0.8\\cdot0.1+0.2\\cdot0.8=0.24$ for K and $0.2\\cdot0.1+0.8\\cdot0.8=0.66$ for H. The smoothed probability of K is $0.1964/(0.1964+0.12)\\approx0.62$.",
+            "The path scores are KK $0.036$, KH $0.072$, HK $0.002$ and HH $0.064$. The most probable path is K, H."
+          ]
+        },
+        {
+          "title": "Two ways to the same answer",
+          "targets": [
+            "eliminate",
+            "sampling"
+          ],
+          "task": "In the chain $A\\to B\\to C$ all variables are binary. $P(A=1)=0.01$, $P(B=1\\mid A)$ is 0.9 for $A=1$ and 0.05 for $A=0$. $P(C=1\\mid B)$ is 0.8 for $B=1$ and 0.1 for $B=0$. You observe $C=1$ and want $P(A=1\\mid C=1)$. Calculate it exactly. Would rejection sampling with 1000 samples be reliable?",
+          "checks": [
+            "$P(C=1\\mid A=1)=0.72+0.01=0.73$ and $P(C=1\\mid A=0)=0.04+0.095=0.135$.",
+            "The answer is $0.0073/(0.0073+0.13365)\\approx0.052$.",
+            "About 141 samples have $C=1$, and only about 7 of them have $A=1$. Such a small count varies strongly, so the estimate is rough."
+          ]
+        },
+        {
+          "title": "How sure is the new shop",
+          "targets": [
+            "beta",
+            "estimate"
+          ],
+          "task": "A new shop has 5 good ratings and no bad one. An old shop has 90 good and 10 bad ones. Rank both by the plain share and by the prediction with a beta prior with parameters (2,2). Which ranking is more sensible, and when would the new shop win?",
+          "checks": [
+            "By the plain share the new shop leads with 1 to 0.9.",
+            "With the prior the values are $7/9\\approx0.778$ and $92/104\\approx0.885$. The old shop leads.",
+            "After $s$ good ratings the new shop has $(2+s)/(4+s)$. It exceeds $92/104$ from $s=14$ on, since $16/18\\approx0.889$."
+          ]
+        },
+        {
+          "title": "Customers of two kinds",
+          "targets": [
+            "mixture",
+            "sampling"
+          ],
+          "task": "A shop believes that its customers are of two kinds with weights 0.3 and 0.7. A purchase over 50 euros has probability 0.8 for the first kind and 0.1 for the second. A customer spends 80 euros. Which kind is likely? Describe how you would simulate 1000 purchases from the model and check your answer.",
+          "checks": [
+            "The products are $0.24$ and $0.07$. The first kind has the responsibility $0.24/0.31\\approx0.774$.",
+            "For each purchase draw the kind with its weight. Then draw whether the purchase exceeds 50 euros with the probability of this kind.",
+            "Keep only the large purchases, about 310 of 1000. About 77 percent of them should come from the first kind."
+          ]
+        },
+        {
+          "title": "Hearing a leak",
+          "targets": [
+            "factor",
+            "filter",
+            "smoothing",
+            "estimate",
+            "eliminate"
+          ],
+          "task": "A water pipe is tight or leaking. A microphone reports noise or silence every hour. A tight pipe starts to leak within an hour with probability 0.02. A leak does not close by itself. Noise has probability 0.7 with a leak and 0.1 without.",
+          "parts": [
+            {
+              "prompt": "Model the situation and name the assumptions.",
+              "solution": "Use a hidden Markov model with the states tight and leaking. The transition probabilities are 0.02 into the leak and 1 for staying leaking. Each report depends only on the present state. The numbers are taken as constant over time."
+            },
+            {
+              "prompt": "The pipe was tight for certain. After one hour noise is reported. Derive the probability of a leak.",
+              "solution": "The prediction is 0.02 for a leak. The weights are $0.02\\cdot0.7=0.014$ and $0.98\\cdot0.1=0.098$. The probability is $0.014/0.112=0.125$."
+            },
+            {
+              "prompt": "A technician sends a repair team at every noise. Another ignores single noises. Show the weakness of both rules.",
+              "solution": "After one noise a leak has only the probability 0.125, so seven of eight trips would be useless. Ignoring single noises throws information away, because a second noise soon after counts much more. Predicting again gives $0.125+0.875\\cdot0.02=0.1425$. A second noise raises it to $0.09975/(0.09975+0.08575)\\approx0.54$. A filter adds up the evidence."
+            },
+            {
+              "prompt": "Generalize to a pipe with two microphones and unknown noise probabilities.",
+              "solution": "If both reports are independent given the state, multiply both likelihoods in the update. Without this independence, for example during street noise, the model must contain the common cause. The unknown probabilities can be estimated from records with known states, with pseudo-counts for rare cases. Without known states, expectation-maximization can use smoothed state probabilities as fractional counts."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "cs-verification",
@@ -142896,13 +143878,107 @@
             [
               "Which implication links a strengthened inductive invariant $I$ to a desired safety property $P$?",
               "$I\\Rightarrow P$."
+            ],
+            [
+              "When is a predecessor state spurious in an induction proof?",
+              "When it satisfies the assertion but can never be reached."
+            ],
+            [
+              "What makes an assertion inductive for a system?",
+              "It holds at the start and every allowed step preserves it."
             ]
           ],
           "task": "An integer starts at zero and repeatedly adds four while less than $12$. Among integers from zero through $12$, enter how many satisfy $x\\le12$ yet have an allowed successor exceeding $12$.",
           "answers": [
             "3"
           ],
-          "solution": "A violating predecessor needs $x<12$ and $x+4>12$. These conditions select $9,10,11$. All three are excluded by strengthening to multiples of four."
+          "solution": "A violating predecessor needs $x<12$ and $x+4>12$. These conditions select $9,10,11$. All three are excluded by strengthening to multiples of four.",
+          "tutorial": {
+            "primer": "A state is a complete description of a system at one moment. A step, also called a transition, leads from one state to the next. An execution is a sequence of states joined by steps. A state is reachable if some execution leads to it from the start. A safety property says that something bad never happens. To hold means to be true. A predicate is a statement that is true or false in each state, and an assertion is a predicate that is claimed to hold. An invariant holds in every reachable state. To imply means that whenever the first statement is true, the second is true as well. A predecessor is a state from which a step leads to the given state, and a successor is a state reached by one step. To strengthen an assertion means to add a further condition. An inductive assertion holds at the start and is preserved by every allowed step. A proof is a chain of reasons that shows that a claim must be true. Something is spurious if it looks real to the proof but cannot really happen. Induction proves a claim by showing that it is true at the start and that every step keeps it true. The induction step is the part of a proof which shows that every allowed step keeps the assertion true. To satisfy a statement means to make it true. A variable is a name for a value that can change. A multiple of 3 is one of the numbers 0, 3, 6, 9 and so on. The remainder is the amount left over when things are shared into equal groups. A quotient is the result of dividing one number by another.",
+            "insight": "A fence proves that the sheep stay in the field only if no sheep standing anywhere inside can jump over it. A corner from which a jump is possible spoils the proof, even if no sheep ever goes there. Moving the fence inwards cuts this corner off.",
+            "prompt": "A variable x starts at 0. Each step adds 3 while $x<9$. Show that x never becomes 10. Is the claim $x\\ne10$ inductive by itself?",
+            "steps": [
+              [
+                "Look for a state that satisfies $x\\ne10$ and steps to 10. This is $x=7$.",
+                "The step is allowed because $7<9$."
+              ],
+              [
+                "The claim is therefore not inductive, although it is true.",
+                "State 7 is never reached, but the claim does not say so."
+              ],
+              [
+                "Add that x is a multiple of 3.",
+                "It holds at 0, and adding 3 keeps it."
+              ],
+              [
+                "A multiple of 3 is never 10. The stronger assertion implies the claim.",
+                "All three conditions of the proof now hold."
+              ]
+            ],
+            "check": "List the reachable values 0, 3, 6 and 9. The stronger assertion excludes 7, and every value it allows below 9 steps to another multiple of 3."
+          },
+          "review": {
+            "task": "An integer starts at 1 and repeatedly adds 3 while less than 10. The strengthened assertion says that the value lies from 0 through 10 and leaves remainder 1 after division by 3. Enter the number of integers that satisfy it.",
+            "answers": [
+              "4"
+            ],
+            "solution": "The integers are 1, 4, 7 and 10. Each one below 10 steps to the next, so the assertion is preserved."
+          }
+        },
+        {
+          "id": "explosion",
+          "title": "Too many orders of steps",
+          "lesson": "Several processes that run side by side can take their steps in many orders. The global state holds the local state of every process and all shared variables. With $n$ processes of $k$ local states each there can be $k^n$ global states. This rapid growth is called state explosion. Often different orders lead to the same result. Two steps are independent if doing them in either order ends in the same state and neither blocks the other. A checker may then follow only one of the two orders. This is called partial-order reduction. It is safe only if the property to be checked cannot tell the orders apart.",
+          "cards": [
+            [
+              "What is state explosion in model checking?",
+              "The rapid growth of global states with the number of processes."
+            ],
+            [
+              "When are two steps of different processes independent?",
+              "Either order ends in the same state and neither step blocks the other."
+            ],
+            [
+              "What does partial-order reduction leave out?",
+              "Orders of independent steps that differ in nothing the property can see."
+            ]
+          ],
+          "task": "Three processes have 5 local states each. They share one variable with 2 possible values. Enter the largest possible number of global states.",
+          "answers": [
+            "250"
+          ],
+          "solution": "Each process contributes a factor 5 and the shared variable a factor 2. The product is $5^3\\cdot2=250$.",
+          "tutorial": {
+            "primer": "A state is a complete description of a system at one moment. A step, also called a transition, leads from one state to the next. An execution is a sequence of states joined by steps. A state is reachable if some execution leads to it from the start. A process is a running program. Its local state holds everything that belongs to it alone. A shared variable can be read and changed by several processes. A property is a claim that is checked for the system. A checker is a program that examines all possible states or executions. To interleave steps means to mix the steps of several processes into one sequence. To block a step means to make it impossible for now. The method of model checking examines all possible states of a system to find out whether a claim is true. A factor is a number that is multiplied by another number. A product is the result of a multiplication. A predecessor link records from which state another state was first reached. A breadth-first exploration examines all states one move away, then all states two moves away, and so on. A search is exhaustive if it examines every possible case. An indivisible transition happens as a whole, so nothing else can happen in the middle of it.",
+            "insight": "Two people each pack a bag. It does not matter who packs a sock first, because the bags end up the same. Watching one order is enough. If both take things from the same drawer, the order does matter, and you have to look at both.",
+            "prompt": "Process P adds 1 to its own variable twice. Process Q adds 1 to its own variable twice. How many orders of the four steps exist, and how many must a checker follow if only the final values matter? What changes if both add to the same variable by reading and later writing it?",
+            "steps": [
+              [
+                "Choose the places of the two steps of P among four places. This gives $\\binom{4}{2}=6$ orders.",
+                "The order inside each process is fixed."
+              ],
+              [
+                "Every step of P is independent of every step of Q.",
+                "They touch different variables."
+              ],
+              [
+                "One order is enough, for example first P and then Q.",
+                "All six orders end in the same state."
+              ],
+              [
+                "With a shared variable a read of P and a write of Q are not independent.",
+                "If Q writes before P reads, P sees another value."
+              ]
+            ],
+            "check": "Test the shared case. If both read 0 and then both write 1, one addition is lost. A checker that follows only one order would miss this."
+          },
+          "review": {
+            "task": "Process P has 3 steps and process Q has 2 steps. The order inside each process is fixed. Enter the number of ways to interleave all five steps.",
+            "answers": [
+              "10"
+            ],
+            "solution": "Choose the places of the two steps of Q among five places. This gives $\\binom{5}{2}=10$."
+          }
         },
         {
           "id": "variants",
@@ -142916,13 +143992,48 @@
             [
               "What extra obligation turns a partial correctness proof into total correctness?",
               "A proof of termination on every allowed input."
+            ],
+            [
+              "What must a ranking function do on every loop iteration?",
+              "Strictly decrease."
             ]
           ],
           "task": "An outer counter $i$ starts at $3$ and an inner counter $j$ at $2$. If $j>0$, decrement it. Otherwise if $i>0$, decrement $i$ and reset $j$ to $4$. Stop at $(0,0)$. Enter the number of transitions.",
           "answers": [
             "17"
           ],
-          "solution": "The rank $5i+j$ starts at $17$ and falls by exactly one on either transition. Only the terminal state has rank zero."
+          "solution": "The rank $5i+j$ starts at $17$ and falls by exactly one on either transition. Only the terminal state has rank zero.",
+          "tutorial": {
+            "primer": "A loop repeats its body, and one round is an iteration. A program terminates if it stops after finitely many steps. Partial correctness means that the result is right whenever the program stops. Total correctness adds that it always stops. An order is a rule that says which of two values is smaller. An order is strictly decreasing if each value is smaller than the one before. A number is nonnegative if it is zero or larger than zero. A whole number is one of the numbers 0, 1, 2, 3 and so on. A decreasing chain is a list of values in which each value is smaller than the one before. The nonnegative whole numbers have no endless decreasing chain, because a chain that starts at 7 can fall at most seven times. A nested loop is a loop inside another loop. To decrement means to subtract one. To map one thing to another means to assign the second to the first. A well-founded order is a way of comparing values in which no list of ever smaller values goes on forever. A descending chain is a list of values in which each value is smaller than the one before. The rank of a loop is a number that gets smaller in every round and so shows that the loop must end. A number is positive if it is larger than zero. A sum is the result of an addition. A number is negative if it is smaller than zero. An obligation is something that must still be proved. An input is a value that a program is given at the start. A terminal state is a state in which the loop stops.",
+            "insight": "A candle proves that the evening ends. Whatever happens in between, the candle gets shorter all the time and cannot become shorter than nothing. Finding a rank means finding the candle of a loop.",
+            "prompt": "Two counters start at $a=2$ and $b=5$. In each round either b is positive and falls by 1, or b is 0 and a falls by 1 while b jumps to any value up to 9. Does the loop always stop at $a=b=0$? Give a rank.",
+            "steps": [
+              [
+                "The sum $a+b$ is not a good rank.",
+                "When b jumps from 0 to 9, the sum grows."
+              ],
+              [
+                "Try $R=10a+b$.",
+                "One unit of a should weigh more than any possible b."
+              ],
+              [
+                "If b falls by 1, R falls by 1.",
+                "The first part stays the same."
+              ],
+              [
+                "If a falls by 1 and b rises from 0 to at most 9, R changes by at most $-10+9=-1$.",
+                "R falls in every round and is never negative, so the loop stops."
+              ]
+            ],
+            "check": "The start value is $R=25$. So there are at most 25 rounds, whatever values b jumps to."
+          },
+          "review": {
+            "task": "Two positive whole numbers x and y start at 10 and 4. While they differ, the smaller one is subtracted from the larger one. The rank is x + y. Enter the rank when the loop stops.",
+            "answers": [
+              "4"
+            ],
+            "solution": "The pairs are (10,4), (6,4), (2,4) and (2,2). The rank falls from 14 over 10 and 6 to 4."
+          }
         },
         {
           "id": "temporal",
@@ -142936,13 +144047,56 @@
             [
               "What future behavior refutes an outstanding eventual response obligation?",
               "The execution continues forever without the required response."
+            ],
+            [
+              "What is an eventuality in temporal logic?",
+              "Something that must happen at some time, without a fixed limit."
+            ],
+            [
+              "What does a temporal formula describe?",
+              "Positions along an execution."
+            ],
+            [
+              "What does the temporal operator $F$ require along an execution?",
+              "Its operand holds now or at some later position."
             ]
           ],
           "task": "At times $1,2,4,7,9$ predicate $P$ holds. At times $3,6$ predicate $Q$ holds. Both stay false after time nine and are false at all unlisted times. Enter how many requests violate the obligation $P\\to FQ$ at their occurrence.",
           "answers": [
             "2"
           ],
-          "solution": "The response at three covers requests one and two. The response at six covers four. Requests seven and nine have no later response."
+          "solution": "The response at three covers requests one and two. The response at six covers four. Requests seven and nine have no later response.",
+          "tutorial": {
+            "primer": "A state is a complete description of a system at one moment. A step, also called a transition, leads from one state to the next. An execution is a sequence of states joined by steps. A state is reachable if some execution leads to it from the start. A position is a place in an execution, counted by time. A predicate is a statement that is true or false at each position. An operator such as $G$ or $F$ builds a new statement from another one. Here globally means at the current position and at every later one. Here finally means at the current position or at some later one. The letter $G$ stands for globally and $F$ for finally. The arrow $P\\to Q$ means that if $P$ holds, then $Q$ holds, and it is true when $P$ is false. A request is pending until its response has come. An obligation is something that must still happen. An eventuality is something that must happen at some time, without a fixed limit. A model is a simplified description of a system that keeps only what matters for a question. To refute a claim means to show that it is false. A temporal operator says at which positions a statement must be true. The operand is the statement that an operator is applied to. The language of temporal logic makes statements about what is true at different times. A number is odd if it is one of 1, 3, 5, 7 and so on.",
+            "insight": "A promise to call back some day cannot be broken by any single silent day. Only an endless silence breaks it. A promise never to be late is different. One late arrival breaks it at once.",
+            "prompt": "In a lift, $P$ means that the button is pressed and $Q$ that the door opens. Execution A presses only at time 1 and opens only at time 4. Execution B presses at times 1 and 6 and opens only at time 3. Execution C never presses and never opens. Which satisfy $G(P\\to F\\,Q)$? All executions are endless.",
+            "steps": [
+              [
+                "In A the press at time 1 is followed by an opening at time 4. A satisfies the formula.",
+                "Every position with P has a later Q."
+              ],
+              [
+                "In B the press at time 1 is answered at time 3.",
+                "This part is fine."
+              ],
+              [
+                "The press at time 6 is never answered. B violates the formula.",
+                "One unanswered request is enough."
+              ],
+              [
+                "In C there is no press, so nothing has to follow. C satisfies the formula.",
+                "The arrow is true whenever its left side is false."
+              ]
+            ],
+            "check": "Compare with $G\\,F\\,Q$, which asks for endlessly many openings. A, B and C all violate it, because their openings end."
+          },
+          "review": {
+            "task": "Four endless executions are given. In the first, P holds only at time 2 and Q only at time 5. In the second, P holds at all even times and Q at all odd times. In the third, Q holds only at time 1 and P only at time 3. In the fourth, neither ever holds. Enter how many satisfy $G(P\\to F\\,Q)$.",
+            "answers": [
+              "3"
+            ],
+            "solution": "Only the third has a request without a later response. The fourth has no request at all and satisfies the formula."
+          }
         },
         {
           "id": "fairness",
@@ -142956,6 +144110,14 @@
             [
               "Which fairness condition also protects actions enabled infinitely often with intervening disabled periods?",
               "Strong fairness."
+            ],
+            [
+              "What does starvation mean for an action?",
+              "It waits forever although others keep running."
+            ],
+            [
+              "What does it mean that a transition is enabled?",
+              "Its conditions allow it to be taken now."
             ]
           ],
           "task": "A repeating scheduler cycle enables a waiting task during steps two and three of each five-step cycle and disables it otherwise. The task is never chosen. Enter the weakest of weak or strong fairness that excludes this execution.",
@@ -142963,7 +144125,38 @@
             "strong",
             "strong fairness"
           ],
-          "solution": "Enablement recurs infinitely often but always ends after two steps. The weak fairness premise never becomes permanent. Strong fairness rules out the repeated neglect."
+          "solution": "Enablement recurs infinitely often but always ends after two steps. The weak fairness premise never becomes permanent. Strong fairness rules out the repeated neglect.",
+          "tutorial": {
+            "primer": "A state is a complete description of a system at one moment. A step, also called a transition, leads from one state to the next. An execution is a sequence of states joined by steps. A state is reachable if some execution leads to it from the start. An action is a named kind of step. An action is enabled in a state if its conditions allow it to be taken there, and otherwise it is disabled. A scheduler decides which enabled action comes next. Starvation means that an action waits forever although others keep running. Something happens infinitely often if it never stops happening again. A fairness condition excludes executions in which the scheduler ignores an action in an unreasonable way. A lock lets only one running program at a time use something shared. A queue is a waiting line in which whoever came first is served first. A premise is the condition that must be met before a rule applies.",
+            "insight": "A waiter ignores a guest. If the guest holds up a hand without a break, any reasonable waiter comes at some point. If the guest raises the hand only now and then, the waiter must be more attentive. Weak fairness is the first promise and strong fairness the second.",
+            "prompt": "Two processes share a lock. Process A takes and returns it again and again. Process B tries to take it. The action take by B is enabled only while the lock is free. A always wins. Is this execution weakly fair or strongly fair towards B?",
+            "steps": [
+              [
+                "The lock is free again and again, but never permanently.",
+                "A keeps taking it."
+              ],
+              [
+                "So the action of B is enabled infinitely often and also disabled infinitely often.",
+                "It is not enabled without a break."
+              ],
+              [
+                "Weak fairness does not exclude the execution.",
+                "It only protects actions that stay enabled from some point on."
+              ],
+              [
+                "Strong fairness excludes it.",
+                "An action that is enabled infinitely often must then be taken infinitely often."
+              ]
+            ],
+            "check": "Change the lock so that a waiting process keeps its place in a queue. Once B is first in line and A has returned the lock, A cannot take it again. The action of B stays enabled from then on, and weak fairness is enough."
+          },
+          "review": {
+            "task": "In four endless executions an action is never taken, except where stated. In the first it is enabled at every step from step 5 on. In the second it is enabled at every even step. In the third it is always enabled and is taken at every hundredth step. In the fourth it is enabled only from step 1 through step 50. Enter how many executions strong fairness for this action excludes.",
+            "answers": [
+              "2"
+            ],
+            "solution": "The first and the second enable the action infinitely often without taking it. The third takes it again and again. In the fourth it is enabled only finitely often."
+          }
         },
         {
           "id": "abstraction",
@@ -142977,13 +144170,103 @@
             [
               "What must be checked before reporting an abstract counterexample as a concrete failure?",
               "Whether some concrete execution realizes the abstract trace."
+            ],
+            [
+              "What does a sound overapproximation prove if it contains no bad state?",
+              "The real system is safe."
             ]
           ],
           "task": "Exactly the integer pairs $(0,2),(1,1),(2,0)$ are reachable. An abstraction keeps only independent ranges zero through two for each coordinate. Enter the number of abstractly permitted pairs violating $x+y=2$.",
           "answers": [
             "6"
           ],
-          "solution": "The ranges allow nine combinations. Exactly three satisfy the equality, leaving six spurious violations."
+          "solution": "The ranges allow nine combinations. Exactly three satisfy the equality, leaving six spurious violations.",
+          "tutorial": {
+            "primer": "A state is a complete description of a system at one moment. A step, also called a transition, leads from one state to the next. An execution is a sequence of states joined by steps. A state is reachable if some execution leads to it from the start. A concrete state is a state of the real system. An abstraction keeps only some facts about it, and the result is an abstract state. A set is a collection of things that is treated as one whole. A set of states is safe if none of them is bad. A range gives the smallest and the largest possible value of a variable. A relation connects several variables, such as x = y. A false alarm is a reported error that cannot happen in the real system. A bad state is a state that must never occur. A check is sound if everything that it calls safe really is safe. The concrete system is the real system and not its simplified picture. An abstract violation is an abstract state in which the checked claim is false. The image of a concrete state is the abstract state that stands for it. A counterexample is an execution that breaks the claim. To realize a list of abstract states means to run through matching states in the real system. A trace is the list of states that an execution passes through. A coordinate is one of the numbers in a pair such as (0,2).",
+            "insight": "Draw a simple fence around everything the system can do. If no danger lies inside the fence, all is well. If danger lies inside, it may lie in a corner where the system never goes. Then the fence was too generous, or the system is really unsafe.",
+            "prompt": "A program sets x to 2 or to 6 and then sets y to 8 - x. The claim is that y is never 0. Check it with ranges. Then check the claim that x + y is always 8.",
+            "steps": [
+              [
+                "The range of x is 2 through 6.",
+                "It contains both possible values and also 3, 4 and 5."
+              ],
+              [
+                "The range of y is 8 - 6 = 2 through 8 - 2 = 6.",
+                "Subtracting turns the ends around."
+              ],
+              [
+                "Zero is not in the range 2 through 6, so y is never 0.",
+                "The larger set is free of bad states, so the real one is too."
+              ],
+              [
+                "For x + y the ranges allow 4 through 12. The analysis cannot confirm 8.",
+                "The ranges forget that x and y belong together. This is a false alarm."
+              ]
+            ],
+            "check": "The second claim is true. Storing the relation x + y = 8 would prove it at once. Which facts to keep depends on the claim."
+          },
+          "review": {
+            "task": "Exactly the values 0, 6, 12 and 18 are reachable. An abstraction keeps the range 0 through 18 and the fact that the value is a multiple of 3. Enter how many permitted values are not reachable.",
+            "answers": [
+              "3"
+            ],
+            "solution": "The multiples of 3 in the range are 0, 3, 6, 9, 12, 15 and 18. Seven are permitted and four are reachable, so $7-4=3$ are not."
+          }
+        },
+        {
+          "id": "cegar",
+          "title": "Learning from a false alarm",
+          "lesson": "A coarse abstraction may report an error that cannot really happen. This false alarm shows which detail is missing. Replay the reported trace on the real program. If the real program can follow it, the error is genuine. If not, the trace is spurious, and some step is impossible. Find a statement about the variables that explains why. Add this statement, called a predicate, to the abstraction and check again. This loop is called counterexample-guided abstraction refinement. Every round ends with a proof, a genuine error or a finer abstraction. For programs with endless data it may run forever.",
+          "cards": [
+            [
+              "What is a spurious counterexample?",
+              "An abstract error trace that no real execution can follow."
+            ],
+            [
+              "What does counterexample-guided abstraction refinement add after a spurious trace?",
+              "A predicate that rules the trace out."
+            ],
+            [
+              "Which two outcomes end the refinement loop?",
+              "A proof of safety or a genuine error."
+            ]
+          ],
+          "task": "An abstraction stores the place in the program, one of 6, and whether each of 3 predicates is true or false. Two false alarms each add one more predicate. Enter the largest possible number of abstract states afterwards.",
+          "answers": [
+            "192"
+          ],
+          "solution": "Five predicates allow $2^5=32$ combinations of true and false. With 6 places this gives $6\\cdot32=192$ abstract states.",
+          "tutorial": {
+            "primer": "A state is a complete description of a system at one moment. A step, also called a transition, leads from one state to the next. An execution is a sequence of states joined by steps. A state is reachable if some execution leads to it from the start. An abstraction keeps only some facts about each state, and an abstract state stands for all real states with these facts. A trace is the list of states or steps that leads to an error. A counterexample is a trace that breaks the claimed property. A predicate is a statement about variables that is true or false in each state. An abstraction is coarse if it keeps only a few facts. To replay a trace means to follow its steps one by one in the real program. A flag is a mark that is either set or not set. A refinement adds more facts to an abstraction.",
+            "insight": "A guard sees only shadows and raises the alarm for a cat. You do not replace the guard. You tell the guard one more thing to look for, such as height. After each false alarm the guard knows exactly the detail that mattered.",
+            "prompt": "A program sets x to 0. Then it adds 1 to x if a flag is set. Afterwards it reports an error if x is negative. The abstraction remembers only the place in the program and nothing about x. What does the checker report, and how does refinement help?",
+            "steps": [
+              [
+                "The checker knows nothing about x, so it finds a way to the error.",
+                "For the abstraction x could have any value at the test."
+              ],
+              [
+                "Replay the trace. In the real program x is 0 or 1 at the test.",
+                "The step into the error is impossible, so the trace is spurious."
+              ],
+              [
+                "The reason is that x is at least 0. Add the predicate $x\\ge0$.",
+                "This is the missing fact."
+              ],
+              [
+                "Check again. The predicate is true after the start and stays true after adding 1.",
+                "The error place is no longer reachable, which is a proof."
+              ]
+            ],
+            "check": "The predicate $x=0$ would also be true at first, but adding 1 destroys it. The chosen predicate survives every step."
+          },
+          "review": {
+            "task": "A refinement loop starts with 2 predicates. The first 6 reported traces are spurious, and each adds one predicate. The seventh trace is genuine. Enter the number of predicates in use when the genuine error is found.",
+            "answers": [
+              "8"
+            ],
+            "solution": "Six spurious traces add six predicates. So $2+6=8$ predicates are in use."
+          }
         },
         {
           "id": "refinement",
@@ -142997,13 +144280,48 @@
             [
               "What additional property can fail despite stepwise safety refinement if internal steps continue forever?",
               "Liveness."
+            ],
+            [
+              "What does a refinement mapping compute from an implementation state?",
+              "The matching state of the abstract specification."
             ]
           ],
           "task": "A counter implementation has state $(v,p)$ with visible value $v$ and pending field $p$. A trace projects to visible values $0,0,1,1,1,2,2,3$. Enter its number of stuttering steps.",
           "answers": [
             "4"
           ],
-          "solution": "Seven transitions occur. The visible counter changes three times, leaving four steps where the projection is unchanged."
+          "solution": "Seven transitions occur. The visible counter changes three times, leaving four steps where the projection is unchanged.",
+          "tutorial": {
+            "primer": "A state is a complete description of a system at one moment. A step, also called a transition, leads from one state to the next. An execution is a sequence of states joined by steps. A state is reachable if some execution leads to it from the start. A specification says what a system should do. An implementation is the concrete system that should behave as a specification demands. An abstract state contains only what the specification talks about. To project a state means to keep only this part. A concrete step is a step of the implementation. A simulation shows that every concrete step matches something the specification allows. Safety means that nothing bad happens, and liveness means that something good happens at some point. An initial state is a state in which the system may start. A stutter is a concrete step that changes nothing in the abstract state. The mapped value is the number that the specification sees for a state of the implementation. A field is a named part of a state that holds one value.",
+            "insight": "A clock face shows hours and minutes. Inside, wheels turn many times before the minute hand moves. Seen from outside, most movements change nothing. The clock is right if every visible change is a correct step of time.",
+            "prompt": "A specification has one number that goes up by 1. The implementation keeps two digits, tens and ones, and stops at 99. It first sets the ones to 0 and then raises the tens when 9 is passed. Is this a refinement with the mapping 10 times tens plus ones?",
+            "steps": [
+              [
+                "A normal step from 23 to 24 raises the mapped value by 1.",
+                "The specification allows this step."
+              ],
+              [
+                "At 29 the first step sets the ones to 0. The mapped value falls to 20.",
+                "The specification has no step from 29 to 20."
+              ],
+              [
+                "So this mapping fails.",
+                "The intermediate state is visible and wrong."
+              ],
+              [
+                "Change both digits in a single step, or add a marker that keeps the mapped value at 29 until the tens are raised.",
+                "Then the first step is a stutter and the second goes from 29 to 30."
+              ]
+            ],
+            "check": "Check the repaired version with a marker. The mapped values are 29, 29 and 30. One step is a stutter, and the other is allowed."
+          },
+          "review": {
+            "task": "An implementation counts seconds from 0. The specification shows full minutes, computed as the seconds divided by 60 and rounded down. The implementation runs for 200 steps of one second. Enter the number of stuttering steps.",
+            "answers": [
+              "197"
+            ],
+            "solution": "The visible value changes at 60, 120 and 180 seconds, which is three times. The other $200-3=197$ steps leave it unchanged."
+          }
         },
         {
           "id": "bounded-check",
@@ -143017,16 +144335,209 @@
             [
               "What does an unsuccessful bounded safety search generally exclude?",
               "Counterexamples within the checked lengths under the modeled transitions."
+            ],
+            [
+              "What is a completeness threshold in bounded search?",
+              "A bound large enough to cover all executions."
+            ],
+            [
+              "What does a satisfying assignment of a bounded safety query describe?",
+              "An execution that reaches a bad state."
             ]
           ],
           "task": "A system starts at $x=1$ and each transition either doubles $x$ or adds one. A bad state has $x\\ge20$. Enter the smallest transition bound permitting a counterexample.",
           "answers": [
             "5"
           ],
-          "solution": "At each positive integer, doubling is at least as large as adding one. Four steps reach at most $16$. Five doublings reach $32$, proving the minimum."
+          "solution": "At each positive integer, doubling is at least as large as adding one. Four steps reach at most $16$. Five doublings reach $32$, proving the minimum.",
+          "tutorial": {
+            "primer": "A state is a complete description of a system at one moment. A step, also called a transition, leads from one state to the next. An execution is a sequence of states joined by steps. A state is reachable if some execution leads to it from the start. A bad state is one that must never occur. A solver is a program that searches for values that meet given conditions. A query is a question given to a solver. It uses variables, and a constraint is a condition that these variables must meet. A satisfying assignment gives every variable a value so that all constraints hold. A query is unsatisfiable if no such assignment exists. A witness is an example that proves a claim. A bound is a limit for the number of steps. An execution is deadlocked if no further step is possible. A completeness threshold is a bound that is large enough to cover all executions of a system. The transition relation says for any two states whether one step leads from the first to the second.",
+            "insight": "You look for a way out of a maze with at most ten moves. Finding one settles the matter. Finding none says nothing about ways with eleven moves, unless you know that the maze is small enough.",
+            "prompt": "A counter starts at 0. Each step adds 2 or multiplies by 3. A bad state has the value 14. Search with growing bounds and give the shortest counterexample.",
+            "steps": [
+              [
+                "After one step the values are 2 and 0.",
+                "Tripling zero changes nothing."
+              ],
+              [
+                "After two steps the new values are 4 and 6. After three steps they are 8, 12 and 18.",
+                "Each value has two successors."
+              ],
+              [
+                "After four steps 12 leads to 14.",
+                "This is the first time that 14 appears."
+              ],
+              [
+                "The trace is 0, 2, 4, 12, 14. Bound 3 finds nothing, and bound 4 finds it.",
+                "The variables of the query hold the five states of this trace."
+              ]
+            ],
+            "check": "Check the trace. Add 2, add 2, multiply by 3, add 2. The failed search with bound 3 was correct but proved nothing about longer executions."
+          },
+          "review": {
+            "task": "A system starts at 0, and each step adds 3 or adds 5. A bad state has the value 14. Enter the smallest number of steps in a counterexample.",
+            "answers": [
+              "4"
+            ],
+            "solution": "Three steps give 9, 11, 13 or 15. Four steps can give $3+3+3+5=14$."
+          }
+        },
+        {
+          "id": "k-induction",
+          "title": "Proofs that look several steps back",
+          "lesson": "Ordinary induction assumes one safe state and shows that the next state is safe. Sometimes a harmless-looking unreachable state spoils this. The method of k-induction assumes $k$ safe states in a row. It has two parts. The base case shows that the first $k$ states of every execution are safe. The induction step shows that any $k$ consecutive safe states are followed only by safe states. If both hold, every reachable state is safe. A larger $k$ makes the step easier to prove, because fewer unreachable paths are long enough to cause trouble. An unreachable loop of safe states can defeat every $k$. Requiring all $k$ states to be different repairs this for finite systems.",
+          "cards": [
+            [
+              "What does the induction step of k-induction assume?",
+              "$k$ consecutive safe states."
+            ],
+            [
+              "What does the base case of k-induction show?",
+              "The first $k$ states of every execution are safe."
+            ],
+            [
+              "Why can a larger $k$ help in k-induction?",
+              "Fewer unreachable paths are long enough to break the step."
+            ]
+          ],
+          "task": "All reachable states of a system are safe. The only trouble is an unreachable path $10\\to11\\to12\\to13\\to14$. State 14 is bad, the others are safe, and no step leads into state 10. Enter the smallest $k$ for which the induction step holds.",
+          "answers": [
+            "5"
+          ],
+          "solution": "Four safe states in a row, 10 to 13, are followed by the bad state 14. So $k=4$ still fails. Five safe states in a row before 14 do not exist, so the step holds for $k=5$.",
+          "tutorial": {
+            "primer": "A state is a complete description of a system at one moment. A step, also called a transition, leads from one state to the next. An execution is a sequence of states joined by steps. A state is reachable if some execution leads to it from the start. A bad state is one that must never occur, and every other state is safe. Induction proves a claim for all numbers by a first case and a rule that carries the claim to the next number. States are consecutive if each follows from the one before by one step. A path is a sequence of states in which one step leads from each state to the next.",
+            "insight": "One footprint in the snow tells little about where someone came from. A line of five footprints that must all lie on allowed ground tells much more. Many false suspects have not left a line that long.",
+            "prompt": "A system starts in state 0 and moves $0\\to1\\to2\\to0$. There are also the unreachable steps $5\\to6$ and $6\\to7$. State 7 is bad, and no step leads into 5. Try induction with $k=1$, $k=2$ and $k=3$.",
+            "steps": [
+              [
+                "For $k=1$ the safe state 6 steps to the bad state 7.",
+                "The step fails, although 6 is unreachable."
+              ],
+              [
+                "For $k=2$ the safe states 5 and 6 are followed by 7.",
+                "The step fails again."
+              ],
+              [
+                "For $k=3$ three safe states before 7 would need a state before 5.",
+                "No step leads into 5, so there is no such path."
+              ],
+              [
+                "The base case for the states 0, 1 and 2 holds. The system is safe.",
+                "Both parts together prove the claim."
+              ]
+            ],
+            "check": "The base case alone looks only at the first three states. The step alone says nothing about the start. Only both together cover all executions."
+          },
+          "review": {
+            "task": "An unreachable safe state 8 can step to itself or to the bad state 9. No other step leads into 8 or 9. All states in the assumed sequence must be different. Enter the smallest $k$ for which the induction step holds.",
+            "answers": [
+              "2"
+            ],
+            "solution": "For $k=1$ the state 8 steps to 9. For $k=2$ two different safe states in a row before 9 are needed. Only 8 itself leads into 8, so there are none."
+          }
         }
       ],
-      "caseTitle": "Formal Verification"
+      "caseTitle": "Formal Verification",
+      "challenges": [
+        {
+          "title": "A meeting room calendar",
+          "targets": [
+            "inductive",
+            "explosion"
+          ],
+          "task": "Two assistants book a room. Each first checks that the room is free and then, in a later step, writes the booking. Describe the state. Find an order of steps with two bookings. Which assertion would be needed for a proof, and why does it fail here?",
+          "checks": [
+            "The state holds the bookings and, for each assistant, whether a check has succeeded and not yet been used.",
+            "Both check while the room is free, and then both write. This gives two bookings.",
+            "The assertion must say that at most one assistant holds a successful check and that no booking exists then. A second check breaks it. Checking and writing in one step repairs the system."
+          ]
+        },
+        {
+          "title": "Does the printer ever print",
+          "targets": [
+            "variants",
+            "temporal",
+            "fairness"
+          ],
+          "task": "A printer has a queue of jobs. In each round it prints one page of the first job or accepts a new job at the end of the queue. A job has finitely many pages. Formulate the claim that every accepted job is printed. Is it true without a fairness condition? Give a rank for a waiting job.",
+          "checks": [
+            "The claim is $G(\\text{accepted}\\to F\\,\\text{printed})$ for each job.",
+            "Without fairness the printer could accept new jobs forever. Printing a page is enabled as long as the queue is not empty, so weak fairness for printing is enough.",
+            "Use the number of pages in front of the job plus its own pages. New jobs join at the end and do not raise it, and each printed page lowers it."
+          ]
+        },
+        {
+          "title": "The false alarm in the bakery",
+          "targets": [
+            "abstraction",
+            "cegar"
+          ],
+          "task": "A program counts loaves with n and trays with t. It starts with 0 and 0. A step adds 6 to n and 1 to t. An alarm sounds if a division n / t gives something other than 6 while t is positive. A checker keeps only whether t is positive. What does it report? Find a predicate that proves the program safe.",
+          "checks": [
+            "Knowing nothing about n, the checker reports an alarm.",
+            "Replaying the trace shows n = 6 and t = 1 after one step, so the alarm is spurious.",
+            "The predicate $n=6t$ holds at the start and is kept by every step. With it the quotient is always 6."
+          ]
+        },
+        {
+          "title": "How far was enough",
+          "targets": [
+            "bounded-check",
+            "k-induction"
+          ],
+          "task": "A traffic light runs through green, yellow, red and back to green. Two faulty states exist in the program text, dark and flashing, with a step from dark to flashing. No step leads into dark, and flashing is bad. A search with bound 10 finds nothing. Is the light proved safe? Give a proof.",
+          "checks": [
+            "The search alone covers executions with up to 10 steps. Here there are only three reachable states, which repeat, so it could be completed by an argument about visited states.",
+            "With $k=2$ the induction step holds, since two safe states in a row before flashing would need a state before dark.",
+            "The base case needs green and yellow to be safe, which is true. Both parts prove safety for all executions."
+          ]
+        },
+        {
+          "title": "A faster counter",
+          "targets": [
+            "refinement",
+            "temporal"
+          ],
+          "task": "A specification counts visitors one by one. An implementation has two doors with own counters and shows the sum. Both doors may count in the same step. Is this a refinement? What if a door counter is only added to the display every ten visitors?",
+          "checks": [
+            "With the sum as mapping, a step in which both doors count raises the value by 2. The specification allows only 1, so this is not a refinement unless the specification permits larger steps.",
+            "If each step changes one door at most, every step maps to a step of the specification.",
+            "In the delayed version map the state to all counted visitors, shown or not. Then showing them is a stutter. If the specification talks about the display itself, the jump by ten is not allowed."
+          ]
+        },
+        {
+          "title": "A gate at a level crossing",
+          "targets": [
+            "inductive",
+            "fairness",
+            "temporal",
+            "abstraction",
+            "bounded-check",
+            "explosion"
+          ],
+          "task": "A gate at a railway crossing is up, moving or down. A train is far, near or on the crossing. A near train may enter only after a signal turns to go. The signal may turn to go only if the gate is down. At the start the gate is up, the train is far and the signal is not on go.",
+          "parts": [
+            {
+              "prompt": "Model the system and state the safety claim.",
+              "solution": "A global state holds the gate, the train and the signal. The claim says that whenever the train is on the crossing, the gate is down. There are at most $3\\cdot3\\cdot2=18$ global states."
+            },
+            {
+              "prompt": "Give an inductive assertion that proves the claim. Which extra rule is needed?",
+              "solution": "Assert that the gate is down whenever the signal is on go or the train is on the crossing. It holds at the start, because the signal is not on go and no train is on the crossing. Entering keeps it, because the signal was on go. The gate may start to move only if the signal is not on go and no train is on the crossing. Without this rule the assertion is not preserved."
+            },
+            {
+              "prompt": "A tester tries all executions with up to 6 steps and finds no accident. The manager calls the crossing proved. Assess this and the claim that every train finally passes.",
+              "solution": "The test covers only short executions unless it can show that no new state appears later. It says nothing about passing. If the gate never closes, the crossing is safe and no train passes. This claim needs fairness for closing the gate, for changing the signal and for the train's own steps. If an action can be disabled again before it is taken, for example because the gate reopens, it needs strong fairness."
+            },
+            {
+              "prompt": "Generalize to a line with $n$ crossings and one train. How do you avoid checking all $18^n$ states?",
+              "solution": "Far crossings do not influence each other, so their steps are independent and one order is enough. Better, prove the assertion for a single crossing with an abstraction of the train that is near, on or elsewhere. The same proof then holds for every crossing."
+            }
+          ],
+          "checks": []
+        }
+      ]
     },
     {
       "id": "cs-data-systems",

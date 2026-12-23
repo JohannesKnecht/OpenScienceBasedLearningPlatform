@@ -13149,5 +13149,215 @@
       "3"
     ],
     "solution": "There are $8192/1024=8$ banks. Eight banks need three bits, because $2^3=8$."
+  },
+  "cs-flow:shortest-augment": {
+    "task": "All capacities in a network are whole numbers. The edges leaving the source have capacities 7, 4 and 6. The edges entering the sink have capacities 5 and 9. Paths are chosen in any order. Enter the largest number of rounds that this information allows.",
+    "answers": [
+      "14"
+    ],
+    "solution": "Each round adds at least 1. The value is at most $\\min(17,14)=14$, so there are at most 14 rounds."
+  },
+  "cs-flow:selection": {
+    "task": "Project P brings 8 and needs tool A. Project Q brings 4 and needs A and B. Project R brings 9 and needs B. The tools cost 5 for A and 6 for B. Enter the largest possible total gain.",
+    "answers": [
+      "10"
+    ],
+    "solution": "P and R together already pay for both tools and give $17-11=6$. Then Q needs no further tool and adds 4. The gain is $21-11=10$."
+  },
+  "cs-flow:components": {
+    "task": "A graph has the edges $1\\to2$, $2\\to3$, $3\\to1$, $3\\to4$, $4\\to5$, $5\\to4$, $5\\to6$ and $2\\to6$. Enter the number of ordered pairs of different vertices in which the first vertex reaches the second.",
+    "answers": [
+      "19"
+    ],
+    "solution": "Each of 1, 2 and 3 reaches the five others, which gives 15. Vertex 4 reaches 5 and 6, and vertex 5 reaches 4 and 6. Vertex 6 reaches none. The total is $15+4=19$."
+  },
+  "cs-flow:all-pairs": {
+    "task": "The only directed edges are PQ with cost 3, QR with 4, PR with 9, RS with 2, QS with 8 and PS with 20. Permit only Q as an intermediate vertex. Enter the resulting distance from P to S.",
+    "answers": [
+      "11"
+    ],
+    "solution": "The direct edge costs 20. The route through Q costs $3+8=11$. The cheaper route through Q and R is not allowed yet."
+  },
+  "cs-flow:residual": {
+    "task": "The path $s\\to a\\to b\\to t$ uses three forward edges with capacity and flow pairs $(9,4)$, $(7,1)$ and $(6,3)$. Augment along it as much as possible. Enter the new flow on the middle edge.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The spare capacities are 5, 6 and 3. The path can take 3 more units. The middle edge then carries $1+3=4$."
+  },
+  "cs-flow:certificate": {
+    "task": "A network has the edges $sa,sb,ab,at,bt$ with capacity and flow pairs $(6,6),(3,1),(2,0),(6,6),(1,1)$. No augmenting is possible. Enter the capacity of the cut found from the reachable vertices.",
+    "answers": [
+      "7"
+    ],
+    "solution": "From s only b is reachable, since $sa$ is full. The edges leaving $\\{s,b\\}$ are $sa$ and $bt$. Their capacities add to $6+1=7$, which equals the flow value."
+  },
+  "cs-flow:matching": {
+    "task": "A matching with 14 edges is compared with another matching of the same graph with 17 edges. Enter the least number of separate augmenting paths for the smaller matching that the comparison must contain.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Each cycle and each other path gives the larger matching no lead. An augmenting path gives it a lead of one edge. A lead of $17-14=3$ needs at least 3 such paths."
+  },
+  "cs-flow:hall": {
+    "task": "Four applicants accept only the slots 1 and 2. Three others accept the slots 2, 3 and 4. Enter the smallest possible number of applicants without a slot.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The first four have deficiency $4-2=2$. All seven accept only four slots, so the deficiency is $7-4=3$. Slots 1 to 4 can all be filled, so exactly three go without."
+  },
+  "cs-flow:min-cost": {
+    "task": "Eight units go from s to t. Way P costs 4 per unit and has room for 5 units. Way Q costs 6 per unit and has room for 10 units. At present P carries 2 units and Q carries 6. Enter the total cost after improving the plan as far as possible.",
+    "answers": [
+      "38"
+    ],
+    "solution": "Each unit moved from Q to P saves 2, and P has room for 3 more. The final plan sends 5 on P and 3 on Q. It costs $5\\cdot4+3\\cdot6=38$."
+  },
+  "cs-flow:potentials": {
+    "task": "The path $A\\to B\\to C$ has the weights $w(A,B)=-1$ and $w(B,C)=2$. The potentials are $h(A)=0$, $h(B)=-3$ and $h(C)=-1$. Enter the length of the path under $w'(u,v)=w(u,v)+h(u)-h(v)$.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The new weights are $-1+0+3=2$ and $2-3+1=0$. Their sum is 2. The rule gives the same, since $1+0-(-1)=2$."
+  },
+  "cs-models:estimate": {
+    "task": "A machine runs through the states $A,A,B,A,B,B,B,A$ in this order. Use plain counting. Enter the estimated probability that the next state is again $B$ if the present state is $B$, as a decimal.",
+    "answers": [
+      "0.5"
+    ],
+    "solution": "The steps that start in $B$ are $BA$, $BB$, $BB$ and $BA$. Two of the four stay in $B$, which gives 0.5."
+  },
+  "cs-models:smoothing": {
+    "task": "The last observation has likelihood 0.5 in state C and 0.25 in state D. From C the chain stays in C with probability 0.8 and otherwise moves to D. Enter the backward message of C one step before the last observation as a decimal.",
+    "answers": [
+      "0.45"
+    ],
+    "solution": "The later messages are 1. So $\\beta(C)=0.8\\cdot0.5+0.2\\cdot0.25=0.45$."
+  },
+  "cs-models:sampling": {
+    "task": "It rains with probability 0.2. The grass is wet with probability 0.9 after rain and 0.1 otherwise. Rejection sampling keeps only samples with wet grass. Enter how many samples must be drawn on average to keep 130.",
+    "answers": [
+      "500"
+    ],
+    "solution": "A sample is kept with probability $0.2\\cdot0.9+0.8\\cdot0.1=0.26$. On average $130/0.26=500$ draws are needed."
+  },
+  "cs-models:factor": {
+    "task": "A network of four binary variables has the arrows $A\\to C$, $B\\to C$ and $C\\to D$. For each node and each choice of its parents' values one probability of the value 1 is stored. Enter how many numbers are stored in total.",
+    "answers": [
+      "8"
+    ],
+    "solution": "$A$ and $B$ need one number each. $C$ has two parents and needs $2^2=4$. $D$ has one parent and needs 2. The total is $1+1+4+2=8$, compared with 15 for a full joint table."
+  },
+  "cs-models:collider": {
+    "task": "$A$ and $B$ are independent and equal 1 with probability 0.3 and 0.4. $C$ is 1 only if both are 1. Enter $P(A=1\\mid C=0)$ as a reduced fraction.",
+    "answers": [
+      "9/44"
+    ],
+    "solution": "$P(C=0)=1-0.12=0.88$. With $A=1$ and $C=0$ the variable $B$ must be 0, which has probability $0.3\\cdot0.6=0.18$. So $0.18/0.88=9/44$."
+  },
+  "cs-models:eliminate": {
+    "task": "The variables $H,A,B,C$ have three values each. $H$ occurs in the factors $f(H,A)$, $g(H,B)$ and $h(H,C)$. Enter the number of entries in the factor that remains after summing out $H$.",
+    "answers": [
+      "27"
+    ],
+    "solution": "The product mentions $H,A,B,C$ and has $3^4=81$ entries. Summing over $H$ leaves a factor on $A,B,C$ with $3^3=27$ entries."
+  },
+  "cs-models:filter": {
+    "task": "State A has probability 0.8 and state B has 0.2. The next state is A with probability 0.9 from A and 0.3 from B. The next observation has likelihood 0.9 in A and 0.5 in B. Enter the probability of this observation as a decimal.",
+    "answers": [
+      "0.812"
+    ],
+    "solution": "The prediction for A is $0.72+0.06=0.78$ and for B it is $0.22$. The weights are $0.702$ and $0.110$. Their sum is $0.812$."
+  },
+  "cs-models:viterbi": {
+    "task": "The Viterbi scores of A and B are 0.2 and 0.1. A stays A with probability 0.7 and otherwise moves to B. B stays B with probability 0.9 and otherwise moves to A. The new observation has likelihood 0.1 in A and 0.5 in B. Enter the greatest new score as a decimal.",
+    "answers": [
+      "0.045"
+    ],
+    "solution": "Into A the best is $0.14\\cdot0.1=0.014$. Into B come $0.06$ and $0.09$, so the score is $0.09\\cdot0.5=0.045$. The greatest is $0.045$."
+  },
+  "cs-models:beta": {
+    "task": "A beta prior has the parameters (4,6). Only successes follow. Enter the smallest number of successes in a row after which the predictive success probability is at least 0.7.",
+    "answers": [
+      "10"
+    ],
+    "solution": "The prediction after $s$ successes is $(4+s)/(10+s)$. It reaches 0.7 when $4+s\\ge7+0.7s$, so $0.3s\\ge3$ and $s\\ge10$."
+  },
+  "cs-models:mixture": {
+    "task": "A component has the responsibilities 0.5, 0.25 and 0.25 for the observations 2, 6 and 10. Enter its new mean, weighted by the responsibilities.",
+    "answers": [
+      "5"
+    ],
+    "solution": "The weighted sum is $1+1.5+2.5=5$. The responsibilities add up to 1, so the mean is $5/1=5$."
+  },
+  "cs-verification:explosion": {
+    "task": "Process P has 3 steps and process Q has 2 steps. The order inside each process is fixed. Enter the number of ways to interleave all five steps.",
+    "answers": [
+      "10"
+    ],
+    "solution": "Choose the places of the two steps of Q among five places. This gives $\\binom{5}{2}=10$."
+  },
+  "cs-verification:cegar": {
+    "task": "A refinement loop starts with 2 predicates. The first 6 reported traces are spurious, and each adds one predicate. The seventh trace is genuine. Enter the number of predicates in use when the genuine error is found.",
+    "answers": [
+      "8"
+    ],
+    "solution": "Six spurious traces add six predicates. So $2+6=8$ predicates are in use."
+  },
+  "cs-verification:k-induction": {
+    "task": "An unreachable safe state 8 can step to itself or to the bad state 9. No other step leads into 8 or 9. All states in the assumed sequence must be different. Enter the smallest $k$ for which the induction step holds.",
+    "answers": [
+      "2"
+    ],
+    "solution": "For $k=1$ the state 8 steps to 9. For $k=2$ two different safe states in a row before 9 are needed. Only 8 itself leads into 8, so there are none."
+  },
+  "cs-verification:inductive": {
+    "task": "An integer starts at 1 and repeatedly adds 3 while less than 10. The strengthened assertion says that the value lies from 0 through 10 and leaves remainder 1 after division by 3. Enter the number of integers that satisfy it.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The integers are 1, 4, 7 and 10. Each one below 10 steps to the next, so the assertion is preserved."
+  },
+  "cs-verification:variants": {
+    "task": "Two positive whole numbers x and y start at 10 and 4. While they differ, the smaller one is subtracted from the larger one. The rank is x + y. Enter the rank when the loop stops.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The pairs are (10,4), (6,4), (2,4) and (2,2). The rank falls from 14 over 10 and 6 to 4."
+  },
+  "cs-verification:temporal": {
+    "task": "Four endless executions are given. In the first, P holds only at time 2 and Q only at time 5. In the second, P holds at all even times and Q at all odd times. In the third, Q holds only at time 1 and P only at time 3. In the fourth, neither ever holds. Enter how many satisfy $G(P\\to F\\,Q)$.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Only the third has a request without a later response. The fourth has no request at all and satisfies the formula."
+  },
+  "cs-verification:fairness": {
+    "task": "In four endless executions an action is never taken, except where stated. In the first it is enabled at every step from step 5 on. In the second it is enabled at every even step. In the third it is always enabled and is taken at every hundredth step. In the fourth it is enabled only from step 1 through step 50. Enter how many executions strong fairness for this action excludes.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The first and the second enable the action infinitely often without taking it. The third takes it again and again. In the fourth it is enabled only finitely often."
+  },
+  "cs-verification:abstraction": {
+    "task": "Exactly the values 0, 6, 12 and 18 are reachable. An abstraction keeps the range 0 through 18 and the fact that the value is a multiple of 3. Enter how many permitted values are not reachable.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The multiples of 3 in the range are 0, 3, 6, 9, 12, 15 and 18. Seven are permitted and four are reachable, so $7-4=3$ are not."
+  },
+  "cs-verification:refinement": {
+    "task": "An implementation counts seconds from 0. The specification shows full minutes, computed as the seconds divided by 60 and rounded down. The implementation runs for 200 steps of one second. Enter the number of stuttering steps.",
+    "answers": [
+      "197"
+    ],
+    "solution": "The visible value changes at 60, 120 and 180 seconds, which is three times. The other $200-3=197$ steps leave it unchanged."
+  },
+  "cs-verification:bounded-check": {
+    "task": "A system starts at 0, and each step adds 3 or adds 5. A bad state has the value 14. Enter the smallest number of steps in a counterexample.",
+    "answers": [
+      "4"
+    ],
+    "solution": "Three steps give 9, 11, 13 or 15. Four steps can give $3+3+3+5=14$."
   }
 }
