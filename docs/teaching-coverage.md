@@ -1,6 +1,6 @@
 # Teaching coverage
 
-**336 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,791 additional lessons in total. 391 courses have fewer than 10 lessons with all four teaching components.
+**332 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,783 additional lessons in total. 387 courses have fewer than 10 lessons with all four teaching components.
 
 The minimum sets a first milestone. A broad course needs its own independent list of learning goals and unfamiliar problems.
 
@@ -8,7 +8,7 @@ A structural inventory and review suggestions. A clean row does not establish ac
 
 | Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Courses | 336 | 99 | 17 | 6 | 0 | 0 | 0 |
+| Courses | 332 | 103 | 17 | 6 | 0 | 0 | 0 |
 
 A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning.
 
@@ -17,7 +17,7 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | bio | 31 | 26 | 155 | 240 | 4 | 4–84 | 118 |
 | chem | 31 | 27 | 162 | 163 | 4 | 4–20 | 35 |
 | civil | 31 | 24 | 144 | 178 | 4 | 4–22 | 63 |
-| cs | 40 | 14 | 37 | 586 | 10 | 7–89 | 146 |
+| cs | 40 | 10 | 29 | 594 | 10 | 7–89 | 186 |
 | data | 27 | 23 | 92 | 196 | 6 | 6–28 | 33 |
 | economics | 32 | 28 | 149 | 184 | 5 | 4–23 | 30 |
 | ee | 31 | 25 | 137 | 252 | 5 | 4–72 | 129 |
@@ -29,7 +29,7 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | psychology | 32 | 25 | 136 | 200 | 5 | 4–25 | 64 |
 | school | 13 | 0 | 0 | 179 | 14 | 12–16 | 12 |
 | shared courses | 27 | 10 | 34 | 493 | 14 | 6–59 | 258 |
-| All | 458 | 336 | 1791 | 3807 | 5 | 4–89 | 1330 |
+| All | 458 | 332 | 1783 | 3815 | 5 | 4–89 | 1370 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -134,19 +134,19 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Performance Engineering and Queueing Models | 7 | 0 | 0 | 0 | 18 | 1 | 0 | 1 |
 | Combinational Logic and Arithmetic Circuits | 21 | 0 | 21 | 0 | 46 | 0 | 0 | 9 |
 | Programming Languages and Compiler Construction | 11 | 0 | 0 | 0 | 27 | 0 | 0 | 3 |
-| Computational Complexity and Reductions | 8 | 0 | 0 | 0 | 20 | 0 | 0 | 2 |
-| Computability and Undecidability | 8 | 0 | 0 | 0 | 20 | 0 | 0 | 0 |
+| Computational Complexity and Reductions | 10 | 10 | 10 | 10 | 36 | 0 | 0 | 0 |
+| Computability and Undecidability | 10 | 10 | 10 | 10 | 36 | 0 | 0 | 0 |
 | Concurrent Programming and Synchronization | 10 | 0 | 0 | 0 | 24 | 0 | 0 | 2 |
 | Scalable Data Systems and Storage Engines | 7 | 0 | 0 | 0 | 18 | 2 | 0 | 2 |
 | Database Design, Query Processing and Transactions | 10 | 10 | 10 | 0 | 24 | 0 | 0 | 2 |
 | Processor Datapaths and Control Design | 19 | 0 | 19 | 0 | 42 | 0 | 0 | 1 |
-| Digital Systems and Logic Design | 8 | 0 | 0 | 0 | 20 | 0 | 0 | 2 |
+| Digital Systems and Logic Design | 10 | 10 | 10 | 10 | 36 | 0 | 0 | 0 |
 | Distributed Systems and Fault Tolerance | 10 | 0 | 0 | 0 | 24 | 1 | 0 | 2 |
 | Software Design, Engineering and Testing | 10 | 10 | 10 | 10 | 24 | 2 | 0 | 35 |
 | Advanced Graph Algorithms and Network Optimization | 8 | 0 | 0 | 4 | 20 | 2 | 0 | 1 |
 | Human–Computer Interaction and Accessible Design | 10 | 0 | 0 | 0 | 24 | 0 | 0 | 1 |
 | Input and Output Systems, Interrupts and Direct Memory Access | 26 | 0 | 26 | 0 | 56 | 7 | 0 | 6 |
-| Low-Level Programming in C and Assembly | 8 | 0 | 0 | 0 | 20 | 1 | 0 | 4 |
+| Low-Level Programming in C and Assembly | 10 | 10 | 10 | 10 | 37 | 0 | 0 | 0 |
 | How a Processor Executes a Program | 19 | 0 | 19 | 0 | 42 | 0 | 0 | 6 |
 | Memory Hierarchy and Cache Organization | 26 | 0 | 26 | 4 | 56 | 4 | 0 | 17 |
 | Machine Learning and Statistical Modeling | 10 | 10 | 10 | 0 | 24 | 0 | 0 | 1 |

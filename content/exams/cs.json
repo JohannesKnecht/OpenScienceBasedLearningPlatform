@@ -646,5 +646,396 @@
         }
       ]
     }
+  ],
+  "cs-computability": [
+    {
+      "title": "A machine that adds one",
+      "targets": [
+        "machine",
+        "functions"
+      ],
+      "task": "A number is written in binary with its last digit at the right end. A machine starts on the last digit. Describe rules that add one. Trace them on 1011. State how many digits the machine changes for an input that ends in exactly $k$ ones and has a zero before them.",
+      "checks": [
+        "In state carry, replace 1 by 0, move left and stay in carry. On 0 or a blank write 1 and halt.",
+        "The input 1011 becomes 1010, then 1000 and then 1100. The machine halts after three transitions. Eleven plus one is twelve, so the result is right.",
+        "The machine changes the $k$ ones and the zero before them. That makes $k+1$ digits."
+      ]
+    },
+    {
+      "title": "A list without repetition",
+      "targets": [
+        "enumeration",
+        "recognition"
+      ],
+      "task": "A program prints the words of a language in an arbitrary order, and every word of the language appears at some point. Build a recognizer for the language. Then suppose that the program prints the words in order of increasing length and the language is infinite. Why does this give a decider?",
+      "checks": [
+        "To recognize a word w, run the program and accept as soon as w is printed. If w is not in the language, the recognizer waits forever.",
+        "With increasing length, wait until w or a longer word is printed. If a longer word comes first, w will never appear and you can reject.",
+        "The language is infinite, so a longer word does appear after finitely many steps. The procedure therefore always halts."
+      ]
+    },
+    {
+      "title": "Two sizes of infinity",
+      "targets": [
+        "diagonal",
+        "universal"
+      ],
+      "task": "Show that the set of all programs is countable. Show that the set of all functions from the positive integers to $\\{0,1\\}$ is not. What follows about functions that no program computes? Does the argument name such a function?",
+      "checks": [
+        "Programs are finite texts over a finite alphabet. List them by length and alphabetically within each length. Each text gets a finite position.",
+        "Given any list $f_1,f_2,\\ldots$ define $g(n)=1-f_n(n)$. The function $g$ differs from $f_n$ at $n$, so it is missing from the list.",
+        "There are more functions than programs, so some function is computed by no program. Counting proves that one exists but does not name one. The halting question gives a concrete example."
+      ]
+    },
+    {
+      "title": "Which question is safe",
+      "targets": [
+        "halting",
+        "bounded",
+        "reduction"
+      ],
+      "task": "A tool should answer two questions about a program P. Does P halt on input 5 within one million steps? Does P halt on input 5 at all? Decide which question has a correct tool for every P. For the other one, reduce the general halting question to it.",
+      "checks": [
+        "The first question is decidable. Simulate one million steps and look.",
+        "The second question is undecidable. Given a program R and an input x, build P that ignores its own input and runs R on x.",
+        "P halts on input 5 exactly when R halts on x. A tool for the second question would therefore decide halting for all pairs."
+      ]
+    },
+    {
+      "title": "The missing recognizer",
+      "targets": [
+        "unrecognizable",
+        "recognition",
+        "reduction"
+      ],
+      "task": "Let T contain the programs that halt on every input. Suppose a pair of a program R and an input x is given. Build a program that halts on every input exactly when R does not halt on x. What does this show about T?",
+      "checks": [
+        "On input n the new program simulates R on x for n steps. If R has not halted by then, the program halts. If R has halted, the program loops.",
+        "If R never halts on x, the new program halts on every n. If R halts after s steps, it loops for every n from s on.",
+        "The pairs that run forever reduce to T. They have no recognizer, so T has none either."
+      ]
+    },
+    {
+      "title": "An honest program checker",
+      "targets": [
+        "machine",
+        "recognition",
+        "halting",
+        "reduction",
+        "bounded",
+        "universal"
+      ],
+      "task": "A company wants a checker for submitted programs. For a program P and an input x it should warn if P ever writes to a forbidden file. Programs may use unlimited memory.",
+      "parts": [
+        {
+          "prompt": "Model the question as a language and say what a correct checker would have to do.",
+          "solution": "The language contains the pairs of P and x for which P writes to the file at some point. A correct checker would be a decider. It must halt on every pair and answer yes exactly for these pairs."
+        },
+        {
+          "prompt": "Prove that no correct checker exists.",
+          "solution": "Reduce halting to the question. Given R and x, build P that runs R on x with writes to the forbidden file removed and then writes to that file. P writes to the file exactly when R halts on x. A checker would decide halting, which is impossible."
+        },
+        {
+          "prompt": "A developer runs P in a simulator and warns when the write occurs. Which wrong conclusion could a user draw from a silent simulator?",
+          "solution": "A warning is always correct, so the simulator recognizes the dangerous pairs. Silence proves nothing, because the write could come later. The user must not read a long silence as a promise of safety."
+        },
+        {
+          "prompt": "Give two changes to the problem that make a correct checker possible, and state their price.",
+          "solution": "With a fixed memory of $s$ cells there are finitely many configurations, so a simulation can stop at the first repetition. The number of configurations can be enormous. Alternatively block the write when it is attempted. This guards the file without any prediction, but it stops the program during its run."
+        }
+      ]
+    }
+  ],
+  "cs-complexity": [
+    {
+      "title": "Two claims about a fast algorithm",
+      "targets": [
+        "encoding",
+        "composition"
+      ],
+      "task": "An algorithm finds a best knapsack selection for $n$ items and capacity $W$ in $10nW$ steps. A reduction turns every instance of a hard problem with length $n$ into a knapsack instance with $n$ items and $W=2^n$. Is the algorithm polynomial in the input length? Does the reduction together with the algorithm solve the hard problem in polynomial time?",
+      "checks": [
+        "The capacity is written with about $\\log_2 W$ bits. The time $10nW$ grows exponentially in this number of bits, so the algorithm is pseudopolynomial.",
+        "For $W=2^n$ the capacity needs $n+1$ bits. The reduced instance is short and can be written in polynomial time.",
+        "The solver then needs $10n2^n$ steps. The combined method is correct but takes exponential time."
+      ]
+    },
+    {
+      "title": "A certificate for no",
+      "targets": [
+        "classes",
+        "complete"
+      ],
+      "task": "One question asks whether a graph can be colored properly with two colors. Another asks whether it cannot. Give a certificate for each answer. Then explain why the same idea does not obviously work for three colors.",
+      "checks": [
+        "A proper coloring with two colors proves the first answer. The verifier checks every edge.",
+        "A walk along an odd number of edges that returns to its start proves the second. The colors would have to alternate, which fails for an odd number.",
+        "For three colors a proper coloring still proves yes. No short certificate for no is known. The problem lies in NP, but it is unknown whether its complement does."
+      ]
+    },
+    {
+      "title": "Order a plan with a yes or no solver",
+      "targets": [
+        "search",
+        "sat"
+      ],
+      "task": "A solver says whether a set of clauses over $n$ variables is satisfiable. Among all satisfying assignments you want the one that is first in alphabetical order when true comes before false. Describe a method, count its questions and explain why it is correct.",
+      "checks": [
+        "Go through the variables in order. Set each to true if the rest stays satisfiable, otherwise to false.",
+        "One question checks satisfiability at the start and $n$ questions fix the variables. That makes at most $n+1$.",
+        "A variable becomes false only if no satisfying assignment extends the earlier choices with true. No other satisfying assignment can therefore come earlier in the order."
+      ]
+    },
+    {
+      "title": "Memory for a game tree",
+      "targets": [
+        "space",
+        "parameter"
+      ],
+      "task": "A game lasts exactly 30 moves with 2 options per move. A program wants to know whether the first player can win whatever the other player does. It explores one possible sequence of moves, called a line of play, then returns and tries the other option. Compare time and storage with a program that stores all final positions.",
+      "checks": [
+        "There are $2^{30}$ final positions, about 1.07 billion. Both programs may look at all of them.",
+        "The first program stores one line of play. That is at most 30 moves plus a result for each level.",
+        "The second program stores more than a billion positions. The first program needs little space but still exponential time."
+      ]
+    },
+    {
+      "title": "Which guarantee to buy",
+      "targets": [
+        "approximation",
+        "randomization"
+      ],
+      "task": "Two methods are offered for a covering problem. Method P always returns a cover at most twice as large as the best one. Method Q returns a best cover with probability at least $1/2$ and otherwise a valid cover of unknown size. Q can be repeated with independent random choices. How should the repeated runs of Q be combined? What does each method promise after five runs of Q?",
+      "checks": [
+        "All results of Q are valid covers, so keep the smallest one.",
+        "Five runs all miss the best cover with probability at most $(1/2)^5=1/32$. The kept cover is a best one with probability at least $31/32$.",
+        "P gives a weaker bound but it holds always. Q never tells you whether the kept cover is a best one. Keeping the smaller of both results combines the two promises."
+      ]
+    },
+    {
+      "title": "Guards in a museum",
+      "targets": [
+        "classes",
+        "complete",
+        "composition",
+        "approximation",
+        "parameter"
+      ],
+      "task": "A museum has corridors that meet at junctions. A guard at a junction watches all corridors that end there. Every corridor must be watched, and at most $k$ guards are available.",
+      "parts": [
+        {
+          "prompt": "Model the question as a decision problem and show that it is in NP.",
+          "solution": "Use the junctions as vertices and the corridors as edges. The question asks for a vertex cover with at most $k$ vertices. The list of guarded junctions is a certificate. The verifier counts the list and checks one end of every corridor, which takes polynomial time."
+        },
+        {
+          "prompt": "It is NP-hard to ask whether a graph has an independent set of at least $r$ vertices. Derive that the museum question is NP-hard.",
+          "solution": "Given a graph with $n$ vertices and a number $r$, keep the graph and ask for a cover with at most $n-r$ vertices. The complement of an independent set is a cover and the other way round. So both questions have the same answer. The translation only computes $n-r$ and is polynomial."
+        },
+        {
+          "prompt": "The museum has 400 corridors. A greedy matching finds 12 disjoint corridors and stops because no further one is disjoint. Give a safe placement. What can and cannot be said about the best one?",
+          "solution": "Guards at both ends of the 12 corridors are 24 guards and watch everything. At least 12 guards are needed, because the corridors are disjoint. So 24 is at most twice the best number. It would be wrong to claim that 24 is the best number or that 12 guards are enough."
+        },
+        {
+          "prompt": "Generalize to a museum with any number of corridors but a small limit such as $k=8$. When does the exact answer remain practical?",
+          "solution": "Take an unwatched corridor and try a guard at either end. The search tree has at most $2^8=256$ leaves. The work is about $256$ times a scan of the corridors. It grows only in proportion to their number. It doubles with every extra guard, so the method stops being practical for large $k$."
+        }
+      ]
+    }
+  ],
+  "cs-low-level": [
+    {
+      "title": "A sum that comes out wrong",
+      "targets": [
+        "conversion",
+        "branches"
+      ],
+      "task": "A C function with return type int adds 300 sensor values of type unsigned char, each equal to 2, and keeps the sum in an eight-bit unsigned char. What does it return? Which one change repairs it? How many times is the loop test executed if it stands at the top?",
+      "checks": [
+        "The true sum is 600. Stored modulo 256 it becomes $600-512=88$.",
+        "Keep the sum in an int or a wider unsigned type. Promotion alone does not help, because every round stores the sum in the small variable.",
+        "The body runs 300 times and the test 301 times."
+      ]
+    },
+    {
+      "title": "A table of records",
+      "targets": [
+        "layout",
+        "pointers"
+      ],
+      "task": "A record holds a one-byte flag, a four-byte number and a one-byte grade, in this order, with alignments equal to the sizes. An array of 1000 records starts at address 8000. Where does the number of the record with index 10 lie? How much memory does the array need, and how much with a better field order?",
+      "checks": [
+        "The offsets are 0, 4 and 8. The size 9 is rounded to 12.",
+        "The record with index 10 starts at $8000+120=8120$. Its number lies at $8124$.",
+        "The array needs 12000 bytes. With the number first, the size is 6 rounded to 8, so 8000 bytes are enough."
+      ]
+    },
+    {
+      "title": "Return a greeting",
+      "targets": [
+        "strings",
+        "lifetime"
+      ],
+      "task": "A function builds the text “Hello, ” followed by a name in a local array of 20 bytes and returns the address of this array. Name two separate errors. Describe a correct version and say who must release the storage.",
+      "checks": [
+        "The local array ends its lifetime when the function returns, so the address is useless.",
+        "A name with more than 12 letters does not fit. The 7 characters of the greeting and the terminator already take 8 bytes.",
+        "Allocate 7 plus the length of the name plus 1 bytes with malloc and check for failure. Document that the caller owns the result and must release it once."
+      ]
+    },
+    {
+      "title": "From C to registers",
+      "targets": [
+        "assembly",
+        "branches",
+        "by-address"
+      ],
+      "task": "The C function “void bump(int *p, int limit) { if (*p < limit) *p = *p + 1; }” is translated. The address p is in r1, limit is in r2 and r5 holds 1. The instruction “bge a, b, place” jumps if a is at least b. Write the code. How many memory accesses occur for *p = 4 with limit 4 and with limit 9?",
+      "checks": [
+        "Use “load r3, 0(r1)”, “bge r3, r2, done”, “add r3, r3, r5”, “store r3, 0(r1)” and the label done.",
+        "With limit 4 the branch jumps, so only the load accesses memory. With limit 9 the load and the store do, and *p becomes 5.",
+        "The function changes the variable of the caller because it received its address. The parameter limit is only a copy."
+      ]
+    },
+    {
+      "title": "A crowded status word",
+      "targets": [
+        "bit-fields",
+        "conventions"
+      ],
+      "task": "A 16-bit status word holds a mode in bits 0 to 2, a level in bits 3 to 9 and an error code in bits 10 to 15. A function should set the level to 100 without changing the rest. Give the calculation. The word is in a callee-saved register. What must the function do besides?",
+      "checks": [
+        "The level has 7 bits and can hold 0 to 127, so 100 fits.",
+        "Clear the field with AND and a mask that has zeros in bits 3 to 9. Then OR with $100\\cdot8=800$.",
+        "If the function uses the callee-saved register for its own work, it must save the old content and restore it before returning. If the caller expects the new word, it is returned in the result register."
+      ]
+    },
+    {
+      "title": "A log of measurements",
+      "targets": [
+        "layout",
+        "pointers",
+        "strings",
+        "lifetime",
+        "branches",
+        "by-address"
+      ],
+      "task": "A small device logs measurements. Each entry has a two-byte station number, a four-byte value and a one-byte state, with alignments equal to the sizes. A C function should copy all entries with state 1 into a new array and report how many there are.",
+      "parts": [
+        {
+          "prompt": "Model an entry in memory and give the address of the value in entry $i$.",
+          "solution": "The offsets are 0, 4 and 8. The size 9 is rounded to 12 bytes. If the array starts at address $A$, the value of entry $i$ lies at $A+12i+4$."
+        },
+        {
+          "prompt": "Derive an interface and the memory needs for $n$ entries.",
+          "solution": "The function gets the address of the first entry and the number $n$. It returns a pointer to a new array and writes the count through a pointer to an int. For the worst case it allocates $12n$ bytes. The caller owns the result and releases it."
+        },
+        {
+          "prompt": "A first version crashes for $n=0$ and leaks memory when the caller ignores the result. Explain both.",
+          "solution": "A loop that tests at the end reads one entry even if none exists. The test must stand at the top. If the returned pointer is dropped, no pointer to the storage remains, so it can never be released. This is a memory leak."
+        },
+        {
+          "prompt": "Generalize to devices that log text of any length. What changes in the entry?",
+          "solution": "The text cannot have a fixed place inside an entry of fixed size. Store a pointer to a separately allocated string of its length plus one bytes. Each kept entry then needs its own copy of the text or a clear rule about who owns it. Releasing the array must release the owned texts first."
+        }
+      ]
+    }
+  ],
+  "cs-digital": [
+    {
+      "title": "A lift that must not move",
+      "targets": [
+        "minterms",
+        "maps",
+        "nand"
+      ],
+      "task": "A lift may move if the door is closed, $D=1$, and if either no overload is present, $L=0$, or a service key is turned, $K=1$. Write the truth table rows in the order $D,L,K$ that give 1. Simplify the function and build it from two-input NAND gates.",
+      "checks": [
+        "The rows are 100, 101 and 111.",
+        "The simplified function is $D\\land(\\neg L\\lor K)$.",
+        "The part $\\neg L\\lor K$ equals $\\neg(L\\land\\neg K)$. Use one NAND to invert $K$, one for $L$ with $\\neg K$, one with $D$ and one to invert the result. That makes four gates."
+      ]
+    },
+    {
+      "title": "One chip for any function",
+      "targets": [
+        "selection",
+        "memory"
+      ],
+      "task": "A company wants to replace logic for any function of four inputs. Option one is an eight-input multiplexer. Option two is a small memory. Show how each works for the function that is 1 if exactly two inputs are 1. How large is the memory?",
+      "checks": [
+        "Three inputs select one of eight data inputs. The fourth input $D$ decides within each case. With $k$ ones among the three select bits, connect $0,D,\\neg D,0$ for $k=0,1,2,3$.",
+        "A memory with 16 words of one bit stores the output column of the truth table. The four inputs form the address.",
+        "The multiplexer is wired for one function. The memory can be loaded with a new table without new wiring."
+      ]
+    },
+    {
+      "title": "Which flicker matters",
+      "targets": [
+        "hazard",
+        "counter"
+      ],
+      "task": "A circuit output drops to 0 for 3 ns although it should stay at 1. In design P this output is stored by a register at a clock edge 20 ns later. In design Q it drives the clock input of a counter. Judge both designs. Would a redundant product help?",
+      "checks": [
+        "In P the output is steady again long before the edge, so the register stores the right value.",
+        "In Q the short pulse can act as an extra clock edge. The counter may count once too often.",
+        "A redundant product that covers the change removes the pulse for a change of one input. It is still safer not to use logic outputs as a clock."
+      ]
+    },
+    {
+      "title": "Reading a wheel",
+      "targets": [
+        "encoding",
+        "counter"
+      ],
+      "task": "A wheel has 16 positions. Sensor S reads a four-bit Gray code. Sensor T has 16 contacts, of which exactly one is on. Compare the number of wires and the kind of error during a step from position 7 to position 8. Compute the two Gray words.",
+      "checks": [
+        "S needs 4 wires and T needs 16.",
+        "The Gray words are $0111\\oplus0011=0100$ and $1000\\oplus0100=1100$. Only the first bit changes, so S reports 7 or 8.",
+        "With T two contacts change. In between none or both may be on. Such a reading is not one-hot and can be recognized as invalid."
+      ]
+    },
+    {
+      "title": "A faster adder",
+      "targets": [
+        "lookahead",
+        "pipeline"
+      ],
+      "task": "A 32-bit adder ripples with 0.5 ns per column. The clock period must also contain 1 ns for a register. Compare three designs. The first is unchanged. The second uses groups of 4 bits with 1.2 ns per group. The third is cut in the middle by registers. Give the shortest periods and name a case in which the second is better than the third.",
+      "checks": [
+        "The first needs $32\\cdot0.5+1=17$ ns.",
+        "The second needs $8\\cdot1.2+1=10.6$ ns.",
+        "The third needs $16\\cdot0.5+1=9$ ns, and each sum takes two clocks, or 18 ns.",
+        "For many independent sums the third is better, because it finishes one every 9 ns. If each sum depends on the previous one, the third needs 18 ns per sum and the second only 10.6 ns. Then the second is better."
+      ]
+    },
+    {
+      "title": "A drink machine",
+      "targets": [
+        "minterms",
+        "maps",
+        "hazard",
+        "counter",
+        "memory"
+      ],
+      "task": "A machine accepts coins of 1 euro and 2 euros. A drink costs 3 euros. The input per clock is $x$, with $x=0$ for a 1 euro coin and $x=1$ for a 2 euro coin. The machine gives no change and starts again after a drink.",
+      "parts": [
+        {
+          "prompt": "Model the machine with states and a next-state table.",
+          "solution": "The states are the paid amounts 0, 1 and 2 euros. A 1 euro coin leads from 0 to 1, from 1 to 2 and from 2 to 0 with a drink. A 2 euro coin leads from 0 to 2, and from 1 or 2 to 0 with a drink."
+        },
+        {
+          "prompt": "Encode the states as 00, 01 and 10 in the bits $q_1q_0$ and derive the output.",
+          "solution": "A drink is given in state 10 for any coin and in state 01 with $x=1$. The code 11 is unused and may be treated freely. With this freedom the map gives $\\text{drink}=q_1\\lor(q_0\\land x)$."
+        },
+        {
+          "prompt": "A disturbance puts the register into 11. The drink output is also wired directly to a motor. Describe two failures and repairs.",
+          "solution": "In 11 the formula gives a free drink, and the next state depends on how the free entries were filled. Fix the next state of 11 to 00 and the output in 11 to 0. The output is then $(q_1\\land\\neg q_0)\\lor(\\neg q_1\\land q_0\\land x)$. While the inputs change, the output may flicker for a moment and start the motor. Store the output in a register at the clock edge first."
+        },
+        {
+          "prompt": "Generalize to a price of $p$ euros. How many state bits are needed, and when is a memory better than gates?",
+          "solution": "There are $p$ states for 0 to $p-1$ euros. They need the smallest $k$ with $2^k\\ge p$. A memory with $2^{k+1}$ words can store the next state and the output for every state and coin. It is attractive if the price changes often, since only its content must be rewritten."
+        }
+      ]
+    }
   ]
 }

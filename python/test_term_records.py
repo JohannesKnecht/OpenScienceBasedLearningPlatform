@@ -36,6 +36,12 @@ class TermRecordTests(unittest.TestCase):
         self.lessons = terms.Lessons(self.catalog)
         self.assertIn("not in a teaching passage", self.fault("memory:frame", term="frame", quote="A frame is a slot."))
 
+    def test_capital_abbreviations_differ_from_ordinary_words(self):
+        quote = "AND gives one only if both bits are one."
+        self.catalog["degreeModules"][0]["units"][1]["lesson"] = f"Take a frame and a page. {quote}"
+        self.lessons = terms.Lessons(self.catalog)
+        self.assertIsNone(self.fault("memory:frame", term="AND", quote=quote))
+
     def test_symbols_inside_formulas_are_found(self):
         unit = self.catalog["degreeModules"][0]["units"][1]
         quote = "Write $x[n]$ for sample n and $15\\%$ for a share."

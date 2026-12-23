@@ -150,6 +150,12 @@ def install(space, draft):
 
     def concept(node, rows):
         for row in rows:
+            # A new guided example may define a term before the published sentence that introduced it.
+            old = next((c for c in space.policy["concepts"]
+                        if c["term"] == row["term"] and c["introducedBy"] == node), None)
+            if old:
+                old["evidence"] = row["evidence"]
+                continue
             space.policy["concepts"].append({"term": row["term"], "aliases": row.get("aliases", []),
                 "introducedBy": node, "evidence": row["evidence"],
                 **({"courses": row["courses"]} if "courses" in row else {})})
