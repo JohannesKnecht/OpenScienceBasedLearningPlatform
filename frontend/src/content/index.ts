@@ -1,14 +1,12 @@
-import learnerData from './curriculum.json'
 import { createCurriculumCatalog } from './catalog'
-import type { CurriculumDocument } from './model'
+import { publicCurriculum } from './data'
 
 export { createCurriculumCatalog } from './catalog'
 export type { CurriculumCatalog, LessonGraphNode, LessonGraphEdge } from './catalog'
 
-const { flashcards: authoredFlashcards, ...curriculumData } = learnerData
-export { authoredFlashcards }
+export { authoredFlashcards } from './data'
 
-export const publicCatalog = createCurriculumCatalog(curriculumData as CurriculumDocument)
+export const publicCatalog = createCurriculumCatalog(publicCurriculum)
 
 export const {
   curriculum,

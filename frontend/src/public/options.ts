@@ -2,7 +2,7 @@ import { localFile } from './offline'
 import BackupControl from './BackupControl.vue'
 import SensorLab from './SensorLab.vue'
 import ThresholdLab from './ThresholdLab.vue'
-import { publicCatalog } from '../content'
+import { publicCurriculum } from '../content/data'
 import { flashcards } from '../lib/flashcards'
 import { browserFlashcardPersistence } from '../lib/flashcardEngine'
 import { browserLearningPersistence } from '../lib/learningEngine'
@@ -10,7 +10,7 @@ import type { LearningWorkspaceOptions } from '../lib/workspace'
 import ProgrammingIntro from './ProgrammingIntro.vue'
 
 export const publicOptions: LearningWorkspaceOptions = {
-  curriculum: publicCatalog.curriculum,
+  curriculum: publicCurriculum,
   learning: browserLearningPersistence(),
   flashcards: { cards: flashcards, persistence: browserFlashcardPersistence(flashcards) },
   branding: {
