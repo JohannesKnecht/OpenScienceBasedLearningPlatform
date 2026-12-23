@@ -107,7 +107,7 @@ Suppose a circuit problem asks for the voltage **one time constant later**. The 
 
 Every field also has [teaching passages](content/terminology.json) tied to a specific point on its learning path. For example, [Data Structures](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/courses/module/cs-structures) explains a slot and its index before asking you to trace a queue. Moving that explanation after the question breaks the build. The same check includes flashcards, alternative review tasks, solutions and final problems.
 
-[spaCy](https://spacy.io/) also looks for unfamiliar nouns and names, grouping forms such as *vertices* and *vertex*. It reports where they first appear so an author can check the explanation. New or changed findings must be resolved before deployment. An [open review queue](content/open-terms.json) tracks earlier candidates, including everyday words that the model may have misclassified. These checks cannot establish whether a derivation is sound or a learner knows how to use a formula. [Read the review procedure](docs/course-quality.md#check-each-first-use).
+New and changed lessons also carry a [term record](docs/term-extraction.md). A language model reads the lesson once and copies the sentence that explains each technical term. A second run looks up the rest in earlier lessons. The build then checks the stored sentences with fixed rules and rejects a changed lesson without a new record. A [comparison on 30 lessons](docs/studies/term-extraction/README.md) led to this method. These checks cannot establish whether a derivation is sound or a learner knows how to use a formula. [Read the review procedure](docs/course-quality.md#check-each-first-use).
 
 ## Browse everything in a course
 

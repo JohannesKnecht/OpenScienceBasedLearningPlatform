@@ -141,7 +141,7 @@ def audit_paths(doc, policy, *, nlp=None, require_coverage=False, parse_cache=No
     aliases = defaultdict(dict)
     sources = defaultdict(list)
     owners = {b.owner for b in blocks}
-    if not isinstance(policy, dict) or set(policy) - {"concepts", "decisions"}:
+    if not isinstance(policy, dict) or set(policy) != {"concepts"}:
         raise ValueError("Invalid terminology policy")
     required = policy["concepts"]
     introduced = set()
@@ -211,27 +211,10 @@ def audit_paths(doc, policy, *, nlp=None, require_coverage=False, parse_cache=No
             if block.node in origins or any(block.node in paths[node] for node in origins):
                 reason = "used before introduction"
             gaps.append(occurrence(block, *match.span(), label, reason, origins))
-    used = set()
-    decisions = {}
-    for decision in policy.get("decisions", []):
-        if (set(decision) != {"id", "reason"} or not decision["reason"].strip()
-                or decision["id"] in decisions):
-            raise ValueError("A decision needs one occurrence ID and a specific reason")
-        decisions[decision["id"]] = decision["reason"]
     suggestions = list(discover(blocks, texts, paths, matches, nlp, parse_cache)) if nlp else []
-    def unresolved(items):
-        for item in items:
-            if item["id"] in decisions:
-                used.add(item["id"])
-            else:
-                yield item
-    missing = list(unresolved(gaps))
-    open_items = list(unresolved(suggestions))
-    if nlp is not None and decisions.keys() - used:
-        raise ValueError(f"Stale term decisions: {sorted(decisions.keys() - used)}")
     return {"nodes": len(graph), "fields": len(blocks), "introductions": len(required),
-            "verifiedUses": passed, "reviewed": len(used), "errors": missing,
-            "discovery": "spaCy" if nlp else "off", "candidates": open_items}
+            "verifiedUses": passed, "errors": gaps,
+            "discovery": "spaCy" if nlp else "off", "candidates": suggestions}
 
 
 def noun_spans(nlp, texts):
@@ -276,49 +259,27 @@ def discover(blocks, texts, paths, known, nlp, parse_cache=None):
         yield occurrence(block, start, end, term, reason, sorted({x[0] for x in origins})[:8])
 
 
-def review_queue(items):
-    """Fingerprint open work per node. A changed node requires review, even at equal counts."""
-    grouped = defaultdict(list)
-    for row in items:
-        # Discovery offers other teaching locations for context. Adding a separate
-        # course must not invalidate an unrelated existing first mention.
-        grouped[row["node"]].append([row[k] for k in ("field", "term", "start", "end", "reason", "context")])
-    return {node: [len(items), digest(items)] for node, items in sorted(grouped.items())}
-
-
-def changed_nodes(items, debt):
-    current = review_queue(items)
-    return sorted(node for node in current.keys() | debt.keys() if current.get(node) != debt.get(node))
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--nlp", action="store_true")
     parser.add_argument("--parse-cache", type=Path, help="Local SQLite file for repeated spaCy scans")
     parser.add_argument("--report", type=Path)
-    parser.add_argument("--require-reviewed", action="store_true")
     parser.add_argument("--all-courses", action="store_true", help="Require a teaching anchor in every course")
-    parser.add_argument("--open-queue", type=Path, help="Reject new or changed discovery items")
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text())
     policy = json.loads((args.manifest.parent / manifest["terminology"]).read_text())
     data = audit_paths(compile_file(args.manifest, learner=True), policy,
                        require_coverage=args.all_courses, parse_cache=args.parse_cache,
-                       nlp=load_nlp("en") if args.nlp or args.require_reviewed or args.open_queue or args.parse_cache else None)
-    if args.open_queue:
-        data["changedNodes"] = changed_nodes(data["candidates"], json.loads(args.open_queue.read_text()))
+                       nlp=load_nlp("en") if args.nlp or args.parse_cache else None)
     if args.report:
         args.report.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     print(f"Checked {data['nodes']} nodes, {data['fields']} text blocks, "
           f"{data['introductions']} introductions, {data['verifiedUses']} verified uses, "
-          f"{len(data['errors'])} missing prerequisites, {len(data['candidates'])} NLP candidates.")
+          f"{len(data['errors'])} missing prerequisites, {len(data['candidates'])} nouns to consider.")
     for row in data["errors"][:25]:
         print(row["node"], row["field"], row["reason"], row["term"], row["context"])
-    if data.get("changedNodes"):
-        print("Reconcile changed first mentions and retired entries:", ", ".join(data["changedNodes"][:25]))
-        raise SystemExit(1)
-    if data["errors"] or (args.require_reviewed and data["candidates"]):
+    if data["errors"]:
         raise SystemExit(1)
 
 

@@ -1,0 +1,246 @@
+"""Check stored term extractions with fixed rules. A model proposes rows once; CI never calls one.
+
+Each row names a technical term of one lesson and settles it in exactly one way:
+an exact explaining quote here, a quote from an earlier lesson, or a short note.
+"""
+import argparse
+import json
+from pathlib import Path
+import re
+
+from .audit import digest
+from .curriculum import compile_file
+from .graph import prerequisite_closure
+from .path_terms import path_blocks, phrase, token_line
+
+RECORDS, LEGACY = "term-records.json", "unrecorded-lessons.json"
+ROW = {"term", "aliases", "quote", "from", "note"}
+SENTENCE = re.compile(r"(?<=[.?!])\s+")
+
+
+class Lessons:
+    """The teaching passages, their prerequisites and a stamp of everything the learner reads."""
+    def __init__(self, catalog):
+        self.graph, blocks = path_blocks(catalog)
+        self.known = {k: set(v) for k, v in prerequisite_closure(self.graph).items()}
+        self.blocks = {}
+        for block in blocks:
+            self.blocks.setdefault(block.node, []).append(block)
+        self.nodes = [n for n, rows in self.blocks.items() if any(b.teaches for b in rows)]
+        self.stamps = {n: digest([[b.field, b.text] for b in self.blocks[n]])[:12] for n in self.nodes}
+
+    def first_use(self, node, row):
+        for i, block in enumerate(self.blocks[node]):
+            place = locate(row, block.text)
+            if place is not None:
+                return i, place
+        return None
+
+    def explanation(self, node, quote):
+        for i, block in enumerate(self.blocks.get(node, [])):
+            if block.teaches and quote in block.text:
+                return i, block.text.index(quote)
+        return None
+
+
+def names(row):
+    words = [row["term"], *row.get("aliases", [])]
+    return re.compile(r"(?<!\w)(?:" + "|".join(phrase(w) for w in sorted(words, key=len, reverse=True))
+                      + r")(?:s|es)?(?!\w)", re.I)
+
+
+def locate(row, text):
+    """Where a text first names the term. Symbols such as x[n] or % are looked up inside formulas too."""
+    match = names(row).search(token_line(text))
+    symbols = [w for w in [row["term"], *row.get("aliases", [])] if re.search(r"[^\w\s'’-]", w) or len(w) == 1]
+    places = [m.start() for w in symbols
+              for m in [re.search(r"(?<![A-Za-z\\])" + re.escape(w) + r"(?![A-Za-z²³])", text)] if m]
+    return min([*places, *([match.start()] if match else [])], default=None)
+
+
+def fault(lessons, node, row):
+    """Explain why a row does not settle its term. None means that it does."""
+    if not isinstance(row, dict) or set(row) - ROW or not str(row.get("term", "")).strip():
+        return "needs a term and only known fields"
+    use = lessons.first_use(node, row)
+    if use is None:
+        return "does not occur in the lesson"
+    if "note" in row:
+        if "quote" in row or "from" in row or len(row["note"].split()) < 3:
+            return "needs either a quote or a short reason"
+        return None
+    quote = row.get("quote") or ""
+    if not quote.strip():
+        return "has no explanation"
+    if locate(row, quote) is None:
+        return "is not named in its quote. Add an alias if the quote uses another form"
+    source = row.get("from", node)
+    if source != node and source not in lessons.known[node]:
+        return f"cites {source}, which is not on the path before this lesson"
+    place = lessons.explanation(source, quote)
+    if place is None:
+        return f"quotes a sentence that is not in a teaching passage of {source}"
+    if source == node and place > use:
+        return "is used before its explanation"
+    return None
+
+
+def check_rows(lessons, node, rows):
+    issues, seen = [], set()
+    for row in rows:
+        reason = fault(lessons, node, row)
+        term = str(row.get("term", "") if isinstance(row, dict) else row)
+        if term.casefold() in seen:
+            reason = "appears twice"
+        seen.add(term.casefold())
+        if reason:
+            issues.append({"node": node, "term": term, "issue": reason})
+    return issues
+
+
+def audit(catalog, records, legacy, previous=None):
+    """Every lesson needs a current record. The list of unrecorded lessons can only shrink."""
+    lessons = Lessons(catalog)
+    issues = []
+
+    def add(node, text, term=""):
+        issues.append({"node": node, "term": term, "issue": text})
+
+    for node in sorted((records.keys() | legacy.keys()) - lessons.stamps.keys()):
+        add(node, "is recorded but no longer teaches anything")
+    for node, stamp in lessons.stamps.items():
+        if node in records:
+            if node in legacy:
+                add(node, "is recorded and still listed as unrecorded")
+            if records[node]["text"] != stamp:
+                add(node, "changed after its terms were extracted")
+            else:
+                issues.extend(check_rows(lessons, node, records[node]["terms"]))
+        elif node not in legacy:
+            add(node, "has no term record")
+        elif legacy[node] != stamp:
+            add(node, "changed. Extract its terms and store a record")
+    if previous is not None:
+        for node in sorted(legacy.keys() - previous.keys()):
+            add(node, "was added to the unrecorded lessons")
+    # A term taught here must not have passed unnoticed in an earlier recorded lesson of the course.
+    listed = {n: {r["term"].casefold() for r in row["terms"]} for n, row in records.items()}
+    course = {n: rows[0].owner for n, rows in lessons.blocks.items()}
+    for node, row in records.items():
+        if node not in lessons.stamps:
+            continue
+        for term in row["terms"]:
+            if "quote" not in term or "from" in term:
+                continue
+            for earlier in lessons.known[node] & records.keys():
+                if (course[earlier] == course[node] and term["term"].casefold() not in listed[earlier]
+                        and lessons.first_use(earlier, term) is not None):
+                    add(earlier, f"uses the term before {node} explains it", term["term"])
+    return {"lessons": len(lessons.stamps), "recorded": len(records.keys() & lessons.stamps.keys()),
+            "terms": sum(len(r["terms"]) for r in records.values()), "issues": issues}
+
+
+def packet(lessons, nodes):
+    """The text for an extraction run, in reading order. It carries no earlier verdicts."""
+    out = []
+    for node in nodes:
+        if node not in lessons.stamps:
+            raise ValueError(f"Unknown lesson {node}")
+        out.append(f"## LESSON {node}")
+        out.extend(f"[{b.field}{'' if b.teaches else ', not an explanation'}] {b.text}" for b in lessons.blocks[node])
+        out.append("")
+    return "\n".join(out)
+
+
+def look_up(lessons, proposed):
+    """Search earlier lessons for terms without a valid quote. Only exact finds count as evidence."""
+    out = {}
+    for node, rows in proposed.items():
+        for row in rows:
+            reason = fault(lessons, node, row)
+            if not reason:
+                continue
+            pattern, found = names(row), []
+            for source in sorted(lessons.known[node]):
+                for block in lessons.blocks.get(source, []):
+                    if block.teaches:
+                        found.extend({"from": source, "quote": s} for s in SENTENCE.split(block.text)
+                                     if pattern.search(token_line(s)))
+            defining = re.compile(r"^\W*(?:an? |the )?(?:" + pattern.pattern + r")\W+(?:is|are|means|describes|measures|—)\b"
+                                  r"|called (?:an? |the )?(?:" + pattern.pattern + ")", re.I)
+            found.sort(key=lambda item: not defining.search(token_line(item["quote"])))
+            out.setdefault(node, []).append({"term": row["term"], "issue": reason, "earlier": found[:3]})
+    return out
+
+
+def store(lessons, records, legacy, proposed):
+    """Stamp passing rows and retire the lesson from the unrecorded list."""
+    issues = [i for node, rows in proposed.items() if node in lessons.stamps for i in check_rows(lessons, node, rows)]
+    issues += [{"node": n, "term": "", "issue": "is not a teaching lesson"} for n in proposed if n not in lessons.stamps]
+    if issues:
+        return issues
+    for node, rows in proposed.items():
+        records[node] = {"text": lessons.stamps[node], "terms": rows}
+        legacy.pop(node, None)
+    return []
+
+
+def pending(lessons, records, legacy):
+    """Lessons that are new or whose text differs from the last record."""
+    return [n for n, stamp in lessons.stamps.items()
+            if (records[n]["text"] if n in records else legacy.get(n)) != stamp]
+
+
+def encode(data):
+    """One lesson per line keeps a review diff short."""
+    body = ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in sorted(data.items()))
+    return "{\n" + body + "\n}\n" if data else "{}\n"
+
+
+def show(issues):
+    for row in issues[:40]:
+        print(" ".join(filter(None, [row["node"], row["term"] and f"[{row['term']}]", row["issue"]])))
+
+
+def main(argv=None):
+    cli = argparse.ArgumentParser(description=__doc__)
+    sub = cli.add_subparsers(dest="action", required=True)
+    for name, text in (("check", "Apply the fixed rules to all records"), ("packet", "Print lessons for an extraction run"),
+                       ("evidence", "Look up unsettled terms in earlier lessons"), ("store", "Save rows that pass")):
+        action = sub.add_parser(name, help=text)
+        action.add_argument("workspace", type=Path)
+        if name == "check":
+            action.add_argument("--previous", type=Path, help="Earlier list of unrecorded lessons")
+        elif name == "packet":
+            action.add_argument("lessons", nargs="*", help="Course or lesson IDs. Default: all new or changed lessons")
+        else:
+            action.add_argument("rows", type=Path, help="JSON object from lesson ID to rows")
+    args = cli.parse_args(argv)
+    root = args.workspace.parent
+    records, legacy = (json.loads((root / n).read_text(encoding="utf-8")) for n in (RECORDS, LEGACY))
+    catalog = compile_file(args.workspace, learner=True)
+    if args.action == "check":
+        previous = json.loads(args.previous.read_text(encoding="utf-8")) if args.previous else None
+        result = audit(catalog, records, legacy, previous)
+        print(f"{result['recorded']} of {result['lessons']} lessons have a term record, {result['terms']} terms, "
+              f"{len(result['issues'])} issues.")
+        show(result["issues"])
+        raise SystemExit(bool(result["issues"]))
+    lessons = Lessons(catalog)
+    if args.action == "packet":
+        wanted = [n for n in lessons.nodes if n in args.lessons or lessons.blocks[n][0].owner in args.lessons]
+        print(packet(lessons, wanted if args.lessons else pending(lessons, records, legacy)))
+        return
+    proposed = json.loads(args.rows.read_text(encoding="utf-8"))
+    if args.action == "evidence":
+        print(json.dumps(look_up(lessons, proposed), ensure_ascii=False, indent=2))
+        return
+    if issues := store(lessons, records, legacy, proposed):
+        show(issues)
+        raise SystemExit(1)
+    (root / RECORDS).write_text(encode(records), encoding="utf-8")
+    (root / LEGACY).write_text(encode(legacy), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()
