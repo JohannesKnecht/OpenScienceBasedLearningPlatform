@@ -253,6 +253,73 @@
       ]
     },
     {
+      "title": "Which services depend on each other",
+      "targets": [
+        "components",
+        "all-pairs"
+      ],
+      "task": "Service A calls B, B calls C, C calls A and D, and D calls E. A company wants to update groups of services one after another, so that a group is updated only after everything it calls outside the group. Find the groups and the order. Each call adds a delay of 1. Find the largest distance among all pairs that can reach each other.",
+      "checks": [
+        "A, B and C form one strong component. D and E stand alone.",
+        "Follow the calls backward. Update E first, then D and then the group of A, B and C.",
+        "The distances from A are 1 to B, 2 to C, 3 to D and 4 to E. From B to E it is 3, and from B to A it is 2. The largest distance is 4."
+      ]
+    },
+    {
+      "title": "Cheapest shipping under limits",
+      "targets": [
+        "min-cost",
+        "potentials"
+      ],
+      "task": "A firm must send 6 units from s to t. The way over a costs 2 and carries at most 4 units. The way over b costs 3 and carries at most 1. The way over c costs 5 and carries at most 10. Find the cheapest plan and prove that it is optimal. How does the best plan change if every way is charged 1 more per unit?",
+      "checks": [
+        "Send 4 over a, 1 over b and 1 over c. The cost is $8+3+5=16$.",
+        "Only c has spare room. Moving a unit from a or b to c raises the cost, so no negative residual cycle exists.",
+        "The plan stays the same, because every way from s to t gets dearer by the same amount. The cost becomes 22. A potential at t has this effect."
+      ]
+    },
+    {
+      "title": "Repair crews",
+      "targets": [
+        "selection",
+        "certificate"
+      ],
+      "task": "Three repair jobs bring 9, 6 and 4. Job one needs crane K, job two needs crane K and pump M, and job three needs pump M. Renting K costs 10 and M costs 7. Which jobs are taken? Give a flow that proves your answer.",
+      "checks": [
+        "All jobs together give $19-17=2$. Job one alone gives $-1$, jobs one and two give $15-17=-2$ and job three alone gives $-3$.",
+        "Taking all three jobs is best with a gain of 2. The minimum cut then has capacity 17 and contains both rentals.",
+        "Send 9 from job one and 1 from job two to K. Send 5 from job two and 2 from job three to M. This flow has value 17 and fills both rentals."
+      ]
+    },
+    {
+      "title": "A slow program",
+      "targets": [
+        "shortest-augment",
+        "residual"
+      ],
+      "task": "A program for largest flows takes a million rounds on a network with only four vertices and five edges. The capacities are 500,000 except for one edge with capacity 1. Explain what happened and describe one change to the program. How do you make sure that the change keeps the result right?",
+      "checks": [
+        "The program keeps sending one unit through the small edge, forward and then backward.",
+        "Search for the residual path with breadth-first search, so that paths with few edges come first. Two rounds are then enough here.",
+        "Every residual path gives a valid larger flow, so the choice never harms correctness. The final check is a cut whose capacity equals the flow value."
+      ]
+    },
+    {
+      "title": "Water for two towns",
+      "targets": [
+        "residual",
+        "certificate",
+        "shortest-augment",
+        "min-cost"
+      ],
+      "task": "A waterworks supplies towns through pumping stations A and B. The lines from the works carry 8 tank loads per hour to A and 5 to B. A line from A to B carries 3. A supplies up to 6 to the towns and B up to 9. Find the largest supply and prove it. An engineer wants to enlarge the line from A to B. Would that help? Water delivered by A costs 1 per load and water delivered by B costs 3. Find the cheapest plan for 10 loads.",
+      "checks": [
+        "Send 6 from the works over A to the towns, 5 over B and 2 over A and then B. The value is 13. Both lines from the works are full with total capacity $8+5=13$, so this cut proves the maximum.",
+        "The line from A to B carries only 2 of 3 loads, so it is no bottleneck. Only larger lines from the works would help.",
+        "Let A deliver as much as it can, which is 6 loads, and B the other 4. The cost is $6+12=18$. Moving a load from A to B would cost 2 more."
+      ]
+    },
+    {
       "title": "A capacity certificate for a workshop program",
       "targets": [
         "residual",
@@ -1034,6 +1101,202 @@
         {
           "prompt": "Generalize to a price of $p$ euros. How many state bits are needed, and when is a memory better than gates?",
           "solution": "There are $p$ states for 0 to $p-1$ euros. They need the smallest $k$ with $2^k\\ge p$. A memory with $2^{k+1}$ words can store the next state and the output for every state and coin. It is attractive if the price changes often, since only its content must be rewritten."
+        }
+      ]
+    }
+  ],
+  "cs-models": [
+    {
+      "title": "Why was the train late",
+      "targets": [
+        "factor",
+        "collider",
+        "estimate"
+      ],
+      "task": "A late train $L$ can be caused by snow $S$ or by a broken signal $D$. Snow and signal faults are independent. In 100 records with snow and no fault the train was late 30 times. In 5 records with neither it was never late. Draw the network. Estimate both table entries with pseudo-counts of 1. You learn that the train is late and that it did not snow. What does this suggest about the signal?",
+      "checks": [
+        "The arrows are $S\\to L$ and $D\\to L$, so $L$ is a collider.",
+        "The estimates are $31/102\\approx0.30$ and $1/7\\approx0.14$. The second rests on only five records.",
+        "The probability of a signal fault rises. Without snow the late train needs another explanation."
+      ]
+    },
+    {
+      "title": "A robot in two rooms",
+      "targets": [
+        "filter",
+        "smoothing",
+        "viterbi"
+      ],
+      "task": "A robot is in the kitchen K or the hall H. It stays in its room with probability 0.8 in each step. It starts in K or H with probability 0.5 each. The sensor reports tiles with probability 0.9 in K and 0.2 in H. It reports tiles and then, one step later, no tiles. Find the filtered probabilities after each report, the smoothed probability of K at the first report and the most probable path.",
+      "checks": [
+        "After the first report K has $0.45/0.55\\approx0.818$. The prediction for K is $0.8\\cdot0.818+0.2\\cdot0.182\\approx0.691$. After the second report K has $0.0691/(0.0691+0.2473)\\approx0.218$.",
+        "The messages are $0.8\\cdot0.1+0.2\\cdot0.8=0.24$ for K and $0.2\\cdot0.1+0.8\\cdot0.8=0.66$ for H. The smoothed probability of K is $0.1964/(0.1964+0.12)\\approx0.62$.",
+        "The path scores are KK $0.036$, KH $0.072$, HK $0.002$ and HH $0.064$. The most probable path is K, H."
+      ]
+    },
+    {
+      "title": "Two ways to the same answer",
+      "targets": [
+        "eliminate",
+        "sampling"
+      ],
+      "task": "In the chain $A\\to B\\to C$ all variables are binary. $P(A=1)=0.01$, $P(B=1\\mid A)$ is 0.9 for $A=1$ and 0.05 for $A=0$. $P(C=1\\mid B)$ is 0.8 for $B=1$ and 0.1 for $B=0$. You observe $C=1$ and want $P(A=1\\mid C=1)$. Calculate it exactly. Would rejection sampling with 1000 samples be reliable?",
+      "checks": [
+        "$P(C=1\\mid A=1)=0.72+0.01=0.73$ and $P(C=1\\mid A=0)=0.04+0.095=0.135$.",
+        "The answer is $0.0073/(0.0073+0.13365)\\approx0.052$.",
+        "About 141 samples have $C=1$, and only about 7 of them have $A=1$. Such a small count varies strongly, so the estimate is rough."
+      ]
+    },
+    {
+      "title": "How sure is the new shop",
+      "targets": [
+        "beta",
+        "estimate"
+      ],
+      "task": "A new shop has 5 good ratings and no bad one. An old shop has 90 good and 10 bad ones. Rank both by the plain share and by the prediction with a beta prior with parameters (2,2). Which ranking is more sensible, and when would the new shop win?",
+      "checks": [
+        "By the plain share the new shop leads with 1 to 0.9.",
+        "With the prior the values are $7/9\\approx0.778$ and $92/104\\approx0.885$. The old shop leads.",
+        "After $s$ good ratings the new shop has $(2+s)/(4+s)$. It exceeds $92/104$ from $s=14$ on, since $16/18\\approx0.889$."
+      ]
+    },
+    {
+      "title": "Customers of two kinds",
+      "targets": [
+        "mixture",
+        "sampling"
+      ],
+      "task": "A shop believes that its customers are of two kinds with weights 0.3 and 0.7. A purchase over 50 euros has probability 0.8 for the first kind and 0.1 for the second. A customer spends 80 euros. Which kind is likely? Describe how you would simulate 1000 purchases from the model and check your answer.",
+      "checks": [
+        "The products are $0.24$ and $0.07$. The first kind has the responsibility $0.24/0.31\\approx0.774$.",
+        "For each purchase draw the kind with its weight. Then draw whether the purchase exceeds 50 euros with the probability of this kind.",
+        "Keep only the large purchases, about 310 of 1000. About 77 percent of them should come from the first kind."
+      ]
+    },
+    {
+      "title": "Hearing a leak",
+      "targets": [
+        "factor",
+        "filter",
+        "smoothing",
+        "estimate",
+        "eliminate"
+      ],
+      "task": "A water pipe is tight or leaking. A microphone reports noise or silence every hour. A tight pipe starts to leak within an hour with probability 0.02. A leak does not close by itself. Noise has probability 0.7 with a leak and 0.1 without.",
+      "parts": [
+        {
+          "prompt": "Model the situation and name the assumptions.",
+          "solution": "Use a hidden Markov model with the states tight and leaking. The transition probabilities are 0.02 into the leak and 1 for staying leaking. Each report depends only on the present state. The numbers are taken as constant over time."
+        },
+        {
+          "prompt": "The pipe was tight for certain. After one hour noise is reported. Derive the probability of a leak.",
+          "solution": "The prediction is 0.02 for a leak. The weights are $0.02\\cdot0.7=0.014$ and $0.98\\cdot0.1=0.098$. The probability is $0.014/0.112=0.125$."
+        },
+        {
+          "prompt": "A technician sends a repair team at every noise. Another ignores single noises. Show the weakness of both rules.",
+          "solution": "After one noise a leak has only the probability 0.125, so seven of eight trips would be useless. Ignoring single noises throws information away, because a second noise soon after counts much more. Predicting again gives $0.125+0.875\\cdot0.02=0.1425$. A second noise raises it to $0.09975/(0.09975+0.08575)\\approx0.54$. A filter adds up the evidence."
+        },
+        {
+          "prompt": "Generalize to a pipe with two microphones and unknown noise probabilities.",
+          "solution": "If both reports are independent given the state, multiply both likelihoods in the update. Without this independence, for example during street noise, the model must contain the common cause. The unknown probabilities can be estimated from records with known states, with pseudo-counts for rare cases. Without known states, expectation-maximization can use smoothed state probabilities as fractional counts."
+        }
+      ]
+    }
+  ],
+  "cs-verification": [
+    {
+      "title": "A meeting room calendar",
+      "targets": [
+        "inductive",
+        "explosion"
+      ],
+      "task": "Two assistants book a room. Each first checks that the room is free and then, in a later step, writes the booking. Describe the state. Find an order of steps with two bookings. Which assertion would be needed for a proof, and why does it fail here?",
+      "checks": [
+        "The state holds the bookings and, for each assistant, whether a check has succeeded and not yet been used.",
+        "Both check while the room is free, and then both write. This gives two bookings.",
+        "The assertion must say that at most one assistant holds a successful check and that no booking exists then. A second check breaks it. Checking and writing in one step repairs the system."
+      ]
+    },
+    {
+      "title": "Does the printer ever print",
+      "targets": [
+        "variants",
+        "temporal",
+        "fairness"
+      ],
+      "task": "A printer has a queue of jobs. In each round it prints one page of the first job or accepts a new job at the end of the queue. A job has finitely many pages. Formulate the claim that every accepted job is printed. Is it true without a fairness condition? Give a rank for a waiting job.",
+      "checks": [
+        "The claim is $G(\\text{accepted}\\to F\\,\\text{printed})$ for each job.",
+        "Without fairness the printer could accept new jobs forever. Printing a page is enabled as long as the queue is not empty, so weak fairness for printing is enough.",
+        "Use the number of pages in front of the job plus its own pages. New jobs join at the end and do not raise it, and each printed page lowers it."
+      ]
+    },
+    {
+      "title": "The false alarm in the bakery",
+      "targets": [
+        "abstraction",
+        "cegar"
+      ],
+      "task": "A program counts loaves with n and trays with t. It starts with 0 and 0. A step adds 6 to n and 1 to t. An alarm sounds if a division n / t gives something other than 6 while t is positive. A checker keeps only whether t is positive. What does it report? Find a predicate that proves the program safe.",
+      "checks": [
+        "Knowing nothing about n, the checker reports an alarm.",
+        "Replaying the trace shows n = 6 and t = 1 after one step, so the alarm is spurious.",
+        "The predicate $n=6t$ holds at the start and is kept by every step. With it the quotient is always 6."
+      ]
+    },
+    {
+      "title": "How far was enough",
+      "targets": [
+        "bounded-check",
+        "k-induction"
+      ],
+      "task": "A traffic light runs through green, yellow, red and back to green. Two faulty states exist in the program text, dark and flashing, with a step from dark to flashing. No step leads into dark, and flashing is bad. A search with bound 10 finds nothing. Is the light proved safe? Give a proof.",
+      "checks": [
+        "The search alone covers executions with up to 10 steps. Here there are only three reachable states, which repeat, so it could be completed by an argument about visited states.",
+        "With $k=2$ the induction step holds, since two safe states in a row before flashing would need a state before dark.",
+        "The base case needs green and yellow to be safe, which is true. Both parts prove safety for all executions."
+      ]
+    },
+    {
+      "title": "A faster counter",
+      "targets": [
+        "refinement",
+        "temporal"
+      ],
+      "task": "A specification counts visitors one by one. An implementation has two doors with own counters and shows the sum. Both doors may count in the same step. Is this a refinement? What if a door counter is only added to the display every ten visitors?",
+      "checks": [
+        "With the sum as mapping, a step in which both doors count raises the value by 2. The specification allows only 1, so this is not a refinement unless the specification permits larger steps.",
+        "If each step changes one door at most, every step maps to a step of the specification.",
+        "In the delayed version map the state to all counted visitors, shown or not. Then showing them is a stutter. If the specification talks about the display itself, the jump by ten is not allowed."
+      ]
+    },
+    {
+      "title": "A gate at a level crossing",
+      "targets": [
+        "inductive",
+        "fairness",
+        "temporal",
+        "abstraction",
+        "bounded-check",
+        "explosion"
+      ],
+      "task": "A gate at a railway crossing is up, moving or down. A train is far, near or on the crossing. A near train may enter only after a signal turns to go. The signal may turn to go only if the gate is down. At the start the gate is up, the train is far and the signal is not on go.",
+      "parts": [
+        {
+          "prompt": "Model the system and state the safety claim.",
+          "solution": "A global state holds the gate, the train and the signal. The claim says that whenever the train is on the crossing, the gate is down. There are at most $3\\cdot3\\cdot2=18$ global states."
+        },
+        {
+          "prompt": "Give an inductive assertion that proves the claim. Which extra rule is needed?",
+          "solution": "Assert that the gate is down whenever the signal is on go or the train is on the crossing. It holds at the start, because the signal is not on go and no train is on the crossing. Entering keeps it, because the signal was on go. The gate may start to move only if the signal is not on go and no train is on the crossing. Without this rule the assertion is not preserved."
+        },
+        {
+          "prompt": "A tester tries all executions with up to 6 steps and finds no accident. The manager calls the crossing proved. Assess this and the claim that every train finally passes.",
+          "solution": "The test covers only short executions unless it can show that no new state appears later. It says nothing about passing. If the gate never closes, the crossing is safe and no train passes. This claim needs fairness for closing the gate, for changing the signal and for the train's own steps. If an action can be disabled again before it is taken, for example because the gate reopens, it needs strong fairness."
+        },
+        {
+          "prompt": "Generalize to a line with $n$ crossings and one train. How do you avoid checking all $18^n$ states?",
+          "solution": "Far crossings do not influence each other, so their steps are independent and one order is enough. Better, prove the assertion for a single crossing with an abstraction of the train that is near, on or elsewhere. The same proof then holds for every crossing."
         }
       ]
     }
