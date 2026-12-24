@@ -19,4 +19,4 @@ Published lessons keep their text. If that text already explains a term, copy th
 {"lesson-id": [{"term": "primary key", "aliases": ["primary keys"], "sentence": "A primary key is a column whose value identifies each row."}]}
 ```
 
-List every lesson of the plan, with an empty array if it needs no new term. List each term once.
+List every lesson of the plan. A lesson that trains a method needs at least the name of that method, such as "lossless join test". List each term once.

@@ -2,6 +2,7 @@
 import argparse
 from collections import defaultdict
 from dataclasses import dataclass
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -115,6 +116,7 @@ def phrase(alias):
     return literal if alias.isupper() else f"(?i:{literal})"
 
 
+@lru_cache(4096)
 def token_line(text):
     return mask(text, lambda value: value)
 

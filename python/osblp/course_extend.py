@@ -19,7 +19,7 @@ from .programs import prompt_shape
 CARDS = 3
 UNIT = {"id", "title", "source", "lesson", "cards", "task", "answers", "solution", "tutorial"}
 NEW = UNIT | {"review", "concepts", "checks"}
-CHANGE = {"cards", "tutorial", "review", "concepts", "checks", "note", "opening"}
+CHANGE = {"cards", "tutorial", "review", "concepts", "checks", "note", "opening", "corrections"}
 DRAFT = {"course", "units", "revise", "challenges", "final", "goals", "sections"}
 CHECKS = "answer-checks.json"
 COMPACT = "compact-lessons.json"
@@ -137,6 +137,22 @@ def fields(row, allowed, needed, at):
         raise ValueError(f"{at}: missing {sorted(needed - found)}, unexpected {sorted(found - allowed)}")
 
 
+def correct(unit, pairs):
+    """Replace a faulty passage of a published lesson. Answers, titles and cards stay as learners know them."""
+    out = deepcopy(unit)
+    spots = [(out, k) for k in ("lesson", "task", "solution")]
+    guide = out.get("tutorial") or {}
+    spots += [(guide, k) for k in ("primer", "insight", "prompt", "check") if k in guide]
+    spots += [(step, i) for step in guide.get("steps", []) for i in range(len(step))]
+    for old, new in pairs:
+        hits = [(box, k) for box, k in spots if old.strip() and old in box[k]]
+        if len(hits) != 1 or hits[0][0][hits[0][1]].count(old) != 1:
+            raise ValueError(f"{unit['id']}: the passage “{old[:60]}” must stand in the published lesson exactly once")
+        box, k = hits[0]
+        box[k] = box[k].replace(old, new)
+    return out
+
+
 def install(space, draft):
     """Merge the draft in memory. Existing text and card positions stay as published."""
     fields(draft, DRAFT, {"course"}, "draft")
@@ -189,6 +205,12 @@ def install(space, draft):
         node = f"{course}:{key}"
         fields(row, CHANGE, set(), node)
         unit = known[key]
+        if pairs := row.get("corrections"):
+            unit.update(correct(unit, pairs))
+            for spec in space.policy["concepts"]:
+                if spec["introducedBy"] == node:
+                    for old, new in pairs:
+                        spec["evidence"] = spec["evidence"].replace(old, new)
         # Card positions are schedule IDs. Only new positions may be added.
         unit["cards"].extend(deepcopy(row.get("cards", [])))
         if "tutorial" in row:
