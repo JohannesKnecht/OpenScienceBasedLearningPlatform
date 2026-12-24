@@ -32,6 +32,8 @@ from .course_builder import identifier
 from .course_extend import CARDS, TEXT, Workspace, brief, correct, dump, install, similar
 from .graph import prerequisite_closure
 from .path_terms import audit_paths, phrase, token_line
+from .course_mend import Mending
+from .course_text import CODE, TABLE, fail, style, tables, texts, tidy, without_longer, words
 from .programs import prompt_shape, recall_flags, validate_review, validate_tutorial, validate_unit
 from .recall_checks import _leak
 
@@ -42,70 +44,13 @@ UNIT = {"id", "title", "source", "lesson", "cards", "task", "answers", "solution
 CHANGE = {"cards", "tutorial", "review", "checks", "corrections"}
 LIMITS = {"shorten or split the question": ". It may have 24 words", "keep one answer and move examples into the lesson":
           ". Write one sentence of at most 18 words without “such as” or “for example”"}
-CODE = re.compile(r"`[^`]*`|\$\$.*?\$\$|\$[^$]*\$", re.S)
 
 
 class Pending(Exception):
     """A reply is missing. Everything that does not depend on it goes on."""
 
 
-def fail(errors):
-    return errors, []
-
-
-def words(text):
-    return len(CODE.sub("x", text).split())
-
-
-def texts(value):
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, dict):
-        for k, v in value.items():
-            if k not in ("source", "checks", "id"):
-                yield from texts(v)
-    elif isinstance(value, (list, tuple)):
-        for v in value:
-            yield from texts(v)
-
-
-def tidy(value):
-    """Scripts leave a backslash in front of quotation marks. A learner would see it."""
-    if isinstance(value, str):
-        return re.sub(r'\\+(?=["“”])', "", value) if "`" not in value else value
-    if isinstance(value, dict):
-        return {k: tidy(v) for k, v in value.items()}
-    return [tidy(v) for v in value] if isinstance(value, list) else value
-
-
-TABLE = re.compile(r"(?m)^\|.*\|[ ]*$\n?")
-
-
-def tables(text):
-    """A small table that a phone can show: equal rows, at most 4 columns and 6 rows."""
-    for block in re.findall(r"(?:^\|.*\|[ ]*(?:\n|$))+", text, re.M):
-        lines = [line.strip().strip("|").split("|") for line in block.strip().split("\n")]
-        if len({len(line) for line in lines}) > 1:
-            yield f"every row of a table needs the same number of cells: {block[:50]}"
-        elif not 2 <= len(lines) <= 7 or len(lines[0]) > 5:
-            yield f"a table has a header, 1 to 5 rows and at most 4 columns: {block[:50]}"
-    if re.search(r"(?m)^(?!\|.*\|[ ]*$).*\|[^|\n]*\|", CODE.sub(" ", text)):
-        yield "write each table row on its own line that starts and ends with |"
-
-
-def style(value):
-    """Only prose. Code, formulas and accepted answers keep their characters."""
-    for text in texts(value):
-        prose = CODE.sub(" ", text)
-        if match := re.search(r".{0,25}(?:[;—]|(?<!\w)–|–(?!\w)|https?://).{0,25}", prose):
-            yield f"remove the semicolon, dash or link in “{match[0].strip()}”"
-        if text.count("$") % 2 and "\\$" not in text:
-            yield f"unbalanced $ in “{text[:50]}”"
-        if re.search(r"[\x00-\x09\x0b-\x1f]", text):
-            yield f"control character in “{text[:50]!r}”. Write \\\\ for a backslash in JSON"
-
-
-class Run:
+class Run(Mending):
     def __init__(self, root):
         self.root = Path(root)
         self.scope = json.loads((self.root / "scope.json").read_text(encoding="utf-8"))
@@ -118,7 +63,7 @@ class Run:
         """Return a reply that passes its checks. Soft findings get one revision."""
         # A run keeps the prompts it started with, so the factory can improve meanwhile.
         folder = self.root / "prompts"
-        body = ((folder if folder.is_dir() else PROMPTS) / f"{prompt}.md").read_text(encoding="utf-8")
+        body = (own if (own := folder / f"{prompt}.md").exists() else PROMPTS / own.name).read_text(encoding="utf-8")
         key, faults, last, shown = digest([body, data, draft])[:10], None, None, False
         # An accepted reply stays accepted. A changed rule must not order finished work again.
         mark = self.root / "accepted" / f"{name}-{key}.json"
@@ -277,19 +222,19 @@ class Run:
 
     # Stage 3: write, solve and repair each module
 
-    def check_module(self, module, glossary):
+    def check_module(self, module, glossary, limits=(40, 130)):
         old = {u["id"]: u for u in self.scope["published"]}
         fresh = [r["id"] for r in module["lessons"] if r["id"] not in old]
         repair = {r["id"]: old[r["id"]]["gaps"] for r in module["lessons"] if r["id"] in old}
         cues = set(self.scope["cues"])
 
-        def problems(at, unit, tutorial, review, checks):
+        def problems(at, unit, tutorial, review, checks, shown=None):
             errors = []
             if review:
                 validate_review(at, review)
             if tutorial:
                 validate_tutorial(at, {**unit, "tutorial": tutorial, **({"review": review} if review else {})})
-            for kind, item in (("practice", unit), ("review", review)):
+            for kind, item in (("practice", unit), ("review", review or shown)):
                 if kind in checks and (issue := answer_checks.mismatch(checks[kind], item["answers"])):
                     errors.append(f"{at}/{kind}: {issue}")
             return errors
@@ -334,8 +279,8 @@ class Run:
                         errors.append(f"{at}: the primer needs this sentence once word for word: {item['sentence']}")
                     elif use is not None and use < found:
                         errors.append(f"{at}: the primer uses {item['term']} before the sentence that explains it")
-                if not 40 <= words(unit["lesson"]) <= 130:
-                    errors.append(f"{at}: the lesson has {words(unit['lesson'])} words. Use 50 to 110")
+                if not limits[0] <= words(unit["lesson"]) <= limits[1]:
+                    errors.append(f"{at}: the lesson has {words(unit['lesson'])} words. Use {limits[0] + 10} to {limits[1] - 20}")
             revise = reply.get("revise", {})
             for key, gaps in repair.items():
                 need = {g for g in gaps if g in ("cards", "tutorial", "review")}
@@ -349,7 +294,7 @@ class Run:
                             if k in ("lesson", "task", "answers", "solution")}
                     if "tutorial" in row and "primer" not in row["tutorial"]:
                         raise ValueError(f"{key}: the guided example needs a primer")
-                    errors += problems(key, unit, row.get("tutorial"), review, row.get("checks", {}))
+                    errors += problems(key, unit, row.get("tutorial"), review, row.get("checks", {}), old[key]["review"])
                 except ValueError as error:
                     errors.append(str(error))
                 if "review" in need and "review" not in row.get("checks", {}):
@@ -407,12 +352,12 @@ class Run:
                 "Outline of the whole course": "\n".join(outline), "Module": {"title": module["title"], "decision": module["decision"]},
                 "Lessons": lessons}
 
-    def blind(self, module, reply, glossary, wanted):
-        """The learner's view without answers, solutions or checks."""
+    def blind(self, module, reply, glossary, wanted, only=None):
+        """The learner's view without answers, solutions or checks. `only` names the lessons to show."""
         old = {u["id"]: u for u in self.scope["published"]}
         fresh = {u["id"]: u for u in reply["units"]}
         rows = []
-        for row in module["lessons"]:
+        for row in [r for r in module["lessons"] if only is None or r["id"] in only]:
             key = row["id"]
             change = reply.get("revise", {}).get(key, {})
             unit = fresh.get(key) or correct(old[key], change.get("corrections", []))
@@ -421,7 +366,7 @@ class Run:
             rows.append({"lesson": key, "title": unit["title"], "primer": guide.get("primer", ""),
                          "text": guide.get("lesson") or unit["lesson"],
                          **{k: guide[k] for k in ("insight", "prompt", "steps", "check") if k in guide},
-                         "cards": unit["cards"] + change.get("cards", []) if key in fresh or change.get("cards") else [],
+                         "cards": unit["cards"] + change.get("cards", []) if key in fresh or change.get("cards") or only else [],
                          "practice": unit["task"], "review": review and review["task"]})
         start = self.order.index(module["lessons"][0]["id"])
         outline = [f"{i}. {r['title']}. {r['new']}" for i, r in enumerate(self.rows[:start], 1)]
@@ -430,9 +375,9 @@ class Run:
                 "Earlier lessons of the course": "\n".join(outline) or "none", "Lessons": rows,
                 "Transfer tasks": reply["challenges"], "Tasks to solve": wanted}
 
-    def compare(self, module, reply, solved):
+    def compare(self, module, reply, solved, keys=None):
         old = {u["id"]: u for u in self.scope["published"]}
-        keys = {}
+        keys = dict(keys or {})
         for unit in reply["units"]:
             keys[f"{unit['id']}/practice"], keys[f"{unit['id']}/review"] = unit["answers"], unit["review"]["answers"]
         for key in (r["id"] for r in module["lessons"] if r["id"] in old):
@@ -579,10 +524,15 @@ class Run:
         install(space, draft)
         return space
 
-    def concepts(self, draft):
-        """Register a term only where no earlier lesson of the course uses the word. Its term record stays."""
+    def unexplained(self, draft, rows):
+        """Uses of a registered word before its first explanation that no term record settles."""
         space = self.install(draft)
-        late = {(e["term"], e["node"]) for e in audit_paths(space.compile(), space.policy)["errors"] if e["course"] == self.course}
+        records = {**space.read(term_records.RECORDS), **{n: {"terms": r} for n, r in rows.items()}}
+        return [e for e in audit_paths(space.compile(), space.policy, records=records)["errors"] if e["course"] == self.course]
+
+    def concepts(self, draft, rows):
+        """Register a term only where no earlier lesson of the course uses the word. Its term record stays."""
+        late = {(e["term"], e["node"]) for e in self.unexplained(draft, rows)}
         names = {term for term, _ in late}
         # A clearer text replaced the old sentence of these terms, so they need their new one.
         fixed = {(s["term"], s["introducedBy"]) for s in Workspace(self.scope["workspace"]).policy["concepts"]}
@@ -615,11 +565,9 @@ class Run:
                 errors += [f"{key}: {x}" for x in style(row["sentence"])]
             if errors:
                 return fail(errors)
-            space = self.install(trial(reply))
             names = {row["term"] for row in reply.values()}
             return fail([f"{e['node']}: “{e['term']}” is {e['reason']}, so choose another name"
-                         for e in audit_paths(space.compile(), space.policy)["errors"]
-                         if e["course"] == self.course and e["term"] in names])
+                         for e in self.unexplained(trial(reply), rows) if e["term"] in names])
         reply = self.ask("anchors", "anchors", {"Lessons": [
             {"id": u["id"], "title": u["title"], "skill": aims[u["id"]], "primer": u["tutorial"]["primer"], "lesson": u["lesson"]}
             for u in lacking]}, check)
@@ -657,7 +605,7 @@ class Run:
             shown, rows = [], []
             for key in ids:
                 unit, node = units[key], f"{self.course}:{key}"
-                text = {**{k: v for k, v in unit["tutorial"].items()}, "lesson": unit["lesson"]}
+                text = {"primer": "", **unit["tutorial"], "lesson": unit["lesson"]}
                 shown.append({"id": key, "title": unit["title"], **{k: text[k] for k in ("primer", "lesson", "insight", "prompt", "steps", "check")},
                               "exercise": unit["task"], "cards": unit["cards"]})
                 terms = [{k: i[k] for k in ("term", "aliases", "sentence") if k in i} for i in glossary[key]]
@@ -917,17 +865,23 @@ class Run:
         modules = self.plan()
         self.rows = [row for m in modules for row in m["lessons"]]
         self.order = [row["id"] for row in self.rows]
-        glossary = self.glossary(modules)
+        self.words = glossary = self.glossary(modules)
         first = self.each(modules, lambda m: self.ask(f"{m['id']}-write", "write", self.module(m, glossary), self.check_module(m, glossary)))
         crossed = self.crossings(modules, first, glossary)
         pairs = list(zip(modules, first))
-        drafts = self.each(pairs, lambda p: self.finish(p[0], p[1], glossary, crossed[p[0]["id"]]))
-        final = self.final(modules, drafts)
-        drafts, glossary = self.clear(modules, drafts, glossary, final)
+        if self.scope.get("tested"):
+            done = self.each(pairs, lambda p: self.improve(p[0], p[1], crossed[p[0]["id"]], glossary))
+            drafts, glossary = [new for new, _ in done], {**glossary, **{k: v for _, part in done for k, v in part.items()}}
+            final = self.final(modules, drafts)
+        else:
+            drafts = self.each(pairs, lambda p: self.finish(p[0], p[1], glossary, crossed[p[0]["id"]]))
+            final = self.final(modules, drafts)
+            drafts, glossary = self.clear(modules, drafts, glossary, final)
         draft = self.assemble(modules, drafts, glossary, final)
         rows = self.terms(modules, draft, glossary)
-        self.concepts(draft)
+        self.concepts(draft, rows)
         self.anchors(draft, rows)
+        draft, rows = self.last(modules, [len(d["challenges"]) for d in drafts], draft, rows)
         (self.root / "draft.json").write_text(dump(draft), encoding="utf-8")
         (self.root / "rows.json").write_text(dump(rows), encoding="utf-8")
         (self.root / "open.json").write_text(dump(self.open), encoding="utf-8")
@@ -994,7 +948,7 @@ def teaches(item):
 def insert(draft, key, row):
     """Explain a missing term right before the primer first needs it. A table and its line breaks stay whole."""
     unit = next((u for u in draft["units"] if u["id"] == key), None) or draft["revise"].setdefault(key, {})
-    box, field = (unit[k], "primer") if (k := next((k for k in ("tutorial", "text") if k in unit), "")) else (unit, "opening")
+    box, field = (unit[k], "primer") if (k := next((k for k in ("text", "tutorial") if k in unit), "")) else (unit, "opening")
     text = box.get(field) or ""
     use = term_records.locate(row, text)
     if use is None:
@@ -1033,7 +987,7 @@ def begin(root, workspace, course):
     scope = {"course": course, "workspace": str(Path(workspace).resolve()), "audience": audience,
              "about": {"title": row["title"], "outcome": row["outcome"], "audience": audience},
              "entry": {"foundations": shared, "earlier courses": entry}, "terms": sorted(terms, key=str.casefold),
-             "published": published, "final": bool(row.get("challenges")), "cues": sorted(cues), "tidy": True}
+             "published": published, "final": bool(row.get("challenges")), "cues": sorted(cues), "tidy": True, "tested": True}
     root = Path(root)
     for name in ("requests", "replies"):
         (root / name).mkdir(parents=True, exist_ok=True)
@@ -1066,18 +1020,6 @@ def advance(root):
     except Pending:
         pass
     return run
-
-
-def without_longer(item, terms, text):
-    """Blank out other terms that share a word, so that "buffer" is not found inside "buffer frame"
-    and "sum of a series" not inside "partial sum of a series". Positions stay the same."""
-    own = [n.casefold() for n in [item["term"], *item.get("aliases", [])]]
-    parts = {w for o in own for w in o.split()}
-    names = [n for t in terms if t is not item for n in [t["term"], *t.get("aliases", [])]
-             if parts & set(n.casefold().split()) and not any(re.search(rf"\b{re.escape(n.casefold())}\b", o) for o in own)]
-    for name in sorted(names, key=len, reverse=True):
-        text = re.sub(rf"\b{re.escape(name)}\b", lambda m: "_" * len(m[0]), text, flags=re.I)
-    return text
 
 
 def batches(root, waiting, count):
@@ -1183,7 +1125,7 @@ def answer(command, path):
     out = body[0]
     try:
         value = json.loads(out)
-        if base and set(value) == {"changes"}:
+        if base and "changes" in value and "changes" not in base:
             out = dump(patch(base, value["changes"]))
     except (ValueError, KeyError, TypeError, IndexError):
         pass  # The next check names the fault and asks again.

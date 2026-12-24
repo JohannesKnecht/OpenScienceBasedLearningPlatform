@@ -72,6 +72,22 @@ class PathTerms(unittest.TestCase):
         self.assertEqual([x["node"] for x in report["errors"]], ["first:early", "first:meaning"])
         self.assertTrue(all(x["reason"] == "used before introduction" for x in report["errors"]))
 
+    def test_a_term_record_settles_another_sense_and_an_earlier_explanation(self):
+        self.bank["units"].insert(0, lesson("early", "Compare TRIES."))
+        self.bank["units"].insert(1, lesson("soon", "Draw a trie."))
+        doc = workspace(self.bank)
+        def errors(records):
+            return [x["node"] for x in audit_paths(doc, self.policy, records=records)["errors"]]
+        self.assertEqual(["first:early", "first:soon"], errors({}))
+        # A note settles its own lesson only.
+        note = {"first:early": {"terms": [{"term": "trie", "note": "The name of a dog in this story."}]}}
+        self.assertEqual(["first:soon"], errors(note))
+        # A quoted explanation also covers the lessons after it. A pointer or a sentence that is gone does not.
+        quote = {"term": "tries", "quote": "Compare TRIES."}
+        self.assertEqual([], errors({"first:early": {"terms": [quote]}}))
+        self.assertEqual(["first:early", "first:soon"], errors({"first:early": {"terms": [{**quote, "from": "first:meaning"}]}}))
+        self.assertEqual(["first:early", "first:soon"], errors({"first:early": {"terms": [{**quote, "quote": "Old."}]}}))
+
     def test_checks_every_operative_part_even_when_collapsed_in_reader(self):
         early = lesson("early", "Retries are unrelated.", task="Use a trie.", answers=["trie"],
                        cards=[["Which trie?", "Two tries."]], solution="Store a trie.",
@@ -96,11 +112,13 @@ class PathTerms(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "teaching evidence"):
             audit_paths(workspace(self.bank, course("other")), self.policy, require_coverage=True)
         self.intro.update(lesson="A changed paragraph.", solution=self.body)
-        with self.assertRaisesRegex(ValueError, "missing or ambiguous"):
+        with self.assertRaisesRegex(ValueError, "missing introduction"):
             audit_paths(workspace(self.bank), self.policy)
-        self.intro["lesson"] = self.body * 2
-        with self.assertRaisesRegex(ValueError, "missing or ambiguous"):
-            audit_paths(workspace(self.bank), self.policy)
+
+    def test_a_repeated_explanation_counts_where_it_stands_first(self):
+        self.intro["tutorial"] = {"primer": "Look at a pan. " + self.body, "insight": "", "prompt": "", "steps": [], "check": ""}
+        doc = workspace(self.bank)
+        self.assertEqual([], [e for e in audit_paths(doc, self.policy)["errors"] if e["node"].endswith(self.intro["id"])])
 
     @patch("osblp.path_terms.is_common_noun", return_value=False)
     def test_undeclared_lemmas_are_suggested_without_failing_the_audit(self, _):

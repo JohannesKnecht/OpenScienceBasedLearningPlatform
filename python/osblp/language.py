@@ -72,7 +72,7 @@ def discover(doc, nlp, progress=None, *, backend, enabled):
     compiled = patterns(register)
     candidates = {}
     # Offset-preserving masks prevent LaTeX, code and link destinations becoming nouns.
-    texts = [re.sub(r'\$\$[\s\S]*?\$\$|\$[^$\n]+\$|`[^`]+`',
+    texts = [re.sub(r'```[\s\S]*?```|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|`[^`]+`',
                     lambda m:' '*len(m[0]), visible(b.raw)) for b in items]
     languages=[block_language(doc,b) for b in items]
     for index, (block, parsed) in enumerate(zip(items, parse_texts(nlp,texts,languages)),1):

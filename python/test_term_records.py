@@ -94,6 +94,15 @@ class TermRecordTests(unittest.TestCase):
         self.assertTrue(terms.store(self.lessons, records, legacy, rows))
         self.assertEqual({}, records)
 
+    def test_a_row_follows_a_reworded_explanation_and_stays_if_there_is_none(self):
+        old = "A page was a group of bytes."
+        records = {"memory:page": {"text": "x", "terms": [{"term": "page", "aliases": ["pages"], "quote": PAGE}]},
+                   "memory:frame": {"text": "x", "terms": [{"term": "pages", "aliases": ["page"], "quote": old, "from": "memory:page"}]}}
+        new = {"other:use": [{"term": "byte", "quote": old, "from": "memory:page"}]}
+        terms.renew(self.lessons, records, new)
+        self.assertEqual(PAGE, records["memory:frame"]["terms"][0]["quote"])
+        self.assertEqual(old, new["other:use"][0]["quote"])
+
     def test_evidence_lists_exact_earlier_sentences_only(self):
         rows = {"memory:frame": [{"term": "page", "quote": ""}], "other:use": [{"term": "page", "quote": ""}]}
         found = terms.look_up(self.lessons, rows)

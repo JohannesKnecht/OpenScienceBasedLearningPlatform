@@ -336,6 +336,1004 @@
       ]
     },
     {
+      "title": "When is the laser surely on?",
+      "targets": [
+        "voltage-to-bit",
+        "signal-waveform",
+        "active-low",
+        "receiver-limits"
+      ],
+      "task": "A laser is controlled by the input LASER_n. The receiver at this input has $V_{IL}=0.8$ V and $V_{IH}=2.0$ V. A waveform shows the arriving voltage. It is 2.6 V from 0 ns to 4 ns, 0.3 V from 4 ns to 9 ns, 1.5 V from 9 ns to 11 ns and 2.4 V from 11 ns to 15 ns. Treat each change as instant. State the guaranteed bit for each part, if there is one. Then find for how many nanoseconds the laser is surely on, surely off and in an unknown state. Explain why the part with 1.5 V must not be counted as off.",
+      "checks": [
+        "The guaranteed bits are 1 for the first part, 0 for the second part, none for the third part and 1 for the last part.",
+        "The ending _n means that the laser is on at 0, so it is surely on for 5 ns, from 4 ns to 9 ns.",
+        "The laser is surely off for $4+4=8$ nanoseconds and unknown for 2 ns, and the three times add up to 15 ns.",
+        "The voltage 1.5 V lies between $V_{IL}$ and $V_{IH}$, so the receiver may read it as 0 and switch the laser on."
+      ]
+    },
+    {
+      "title": "A noisy link between a controller and a sensor",
+      "targets": [
+        "driver-limits",
+        "receiver-limits",
+        "noise-added",
+        "interface-both-ways"
+      ],
+      "task": "A controller chip C and a sensor chip S send signals to each other over a long wire. C has $V_{OL}=0.4$ V, $V_{OH}=2.9$ V, $V_{IL}=0.9$ V and $V_{IH}=2.0$ V. S has $V_{OL}=0.5$ V, $V_{OH}=2.2$ V, $V_{IL}=0.8$ V and $V_{IH}=1.9$ V. Noise can raise or lower the voltage by up to 0.3 V. No input is damaged by these voltages. Decide for each direction whether both levels are surely read. A colleague measured a high of 2.7 V at the output of one sensor chip S while it was sending and says that the link is fine. Judge this argument. Finally, find the largest noise that the whole link can surely tolerate.",
+      "checks": [
+        "From C to S, the worst low arrives with 0.7 V and the worst high with 2.6 V, so both levels are surely read.",
+        "From S to C, the worst low arrives with 0.8 V and is safe, but the worst high arrives with 1.9 V and misses the needed 2.0 V.",
+        "The measurement of 2.7 V describes only one part, while the data sheet promises no more than 2.2 V for a high output.",
+        "The four margins are 0.4 V, 1.0 V, 0.4 V and 0.2 V, so the whole link surely tolerates noise of up to 0.2 V."
+      ]
+    },
+    {
+      "title": "A heater with a safe door",
+      "targets": [
+        "gate-not",
+        "gate-and",
+        "gate-or",
+        "truth-table-rows"
+      ],
+      "task": "A small oven has three input bits. O is 1 while the door is open. S is 1 while the start button is pressed. T is 1 while a timer asks for heat. The heater bit H should be 1 when the door is not open and at least one of S and T is 1. First name the gates you need and say which signal enters which gate. Then write the complete truth table with the inputs in the order O, S, T. Finally, a colleague leaves out the inverter. Name one input row in which the oven becomes dangerous and explain why.",
+      "checks": [
+        "An inverter turns O around, an OR gate joins S and T, and an AND gate combines both results to H.",
+        "The table has 8 rows from 000 to 111, and H is 1 only in the rows 001, 010 and 011.",
+        "All four rows with O = 1 give H = 0, because the inverted door bit is 0 there.",
+        "Without the inverter, the rows 101, 110 and 111 give H = 1, so the oven would heat with an open door."
+      ]
+    },
+    {
+      "title": "Three chips without a label",
+      "targets": [
+        "gate-xor",
+        "gate-nand-nor",
+        "gate-waveforms"
+      ],
+      "task": "Three unmarked ideal gates each have two inputs. All of them receive the same signals. A is high only from 2 ns to 6 ns, and B is high only from 4 ns to 8 ns. You watch from 0 ns to 10 ns. The first output is high from 0 to 4 ns and from 6 to 10 ns. The second output is high from 2 to 4 ns and from 6 to 8 ns. The third output is high from 0 to 2 ns and from 8 to 10 ns. Find the kind of each gate and give your reasons. Then decide whether you could still tell the gates apart if you watched only from 4 to 6 ns.",
+      "checks": [
+        "The inputs change at 2, 4, 6 and 8 ns, and the pairs AB in the five intervals are 00, 10, 11, 01, 00.",
+        "The first gate is low only for 11, so it is a NAND gate, and the third gate is high only for 00, so it is a NOR gate.",
+        "The second gate is high exactly for 10 and 01, so it is an XOR gate.",
+        "From 4 to 6 ns the inputs are 11 and all three outputs are 0, so this interval alone cannot tell the gates apart."
+      ]
+    },
+    {
+      "title": "A fan for the storage room",
+      "targets": [
+        "words-to-expression",
+        "expression-evaluate",
+        "expression-to-circuit",
+        "expression-to-table"
+      ],
+      "task": "A storage room has a fan F. It runs when the room is hot (H=1) or the air is damp (M=1), unless the door is open (D=1). An open door always stops the fan. Write an expression for F. List the gates and connections that build it from NOT, AND and OR gates. Then complete the truth table for the rows HMD from 000 to 111 with helper columns. Finally, explain what goes wrong if the brackets are left out.",
+      "checks": [
+        "The expression is $F=(H+M)\\bar D$, since the open door blocks both reasons for running.",
+        "The output comes from an AND gate, which is fed by an OR gate with the inputs H and M and by an inverter with the input D.",
+        "With helper columns for $H+M$ and $\\bar D$, the output column is 0, 0, 1, 0, 1, 0, 1, 0.",
+        "Without brackets the expression is $H+M\\bar D$, which wrongly gives 1 whenever H=1 and D=1."
+      ]
+    },
+    {
+      "title": "Can a simpler rule replace the circuit?",
+      "targets": [
+        "circuit-to-expression",
+        "expression-bars",
+        "table-equality",
+        "words-to-expression"
+      ],
+      "task": "In an old control box, A and B feed a NAND gate. The output of the NAND gate and A feed an AND gate, which gives the output F. Label every wire and write the expression of F. One colleague says that the box simply follows the rule: on when A is active unless B is active. Another colleague writes the output as $\\bar A\\bar BA$. Translate the first rule into an expression. Then use truth tables to decide which colleague is right.",
+      "checks": [
+        "The NAND output has the label $\\overline{AB}$ with one long bar, and the output is $F=\\overline{AB}\\,A$.",
+        "The rule of the first colleague becomes $A\\bar B$.",
+        "For the rows 00, 01, 10, 11 both $\\overline{AB}\\,A$ and $A\\bar B$ give 0, 0, 1, 0, so the first colleague is right.",
+        "The expression $\\bar A\\bar BA$ is 0 in every row, so the row A=1, B=0 disproves the second claim."
+      ]
+    },
+    {
+      "title": "Cleaning up an old pump controller",
+      "targets": [
+        "law-constants",
+        "law-same-signal",
+        "law-factor",
+        "law-combine",
+        "law-absorb"
+      ],
+      "task": "Over the years, several people have changed the controller of a pump. Its expression is now $P=TLM+TL\\bar M+TLS+TV(S+\\bar S)+V\\bar V$. Simplify it until one AND gate and one OR gate with two inputs each are enough. Name the law behind each step. Then say which input signals can be disconnected from the controller, and test your result with one row where $P$ is 1 and one row where $P$ is 0.",
+      "checks": [
+        "The parts with a signal and its inverse become constants, so $S+\\bar S=1$ and $V\\bar V=0$, which leaves $TLM+TL\\bar M+TLS+TV$.",
+        "Combining the first two product terms gives $TL$, and $TL$ then absorbs $TLS$.",
+        "Taking out the common factor from $TL+TV$ gives $P=T(L+V)$, so $M$ and $S$ can be disconnected.",
+        "A valid test inserts all five bits into both forms, for example $T=1$, $L=1$ and the rest 0 for output 1, and $T=0$ for output 0."
+      ]
+    },
+    {
+      "title": "Two doors and a side entrance",
+      "targets": [
+        "law-or-distributes",
+        "law-drop-inverse",
+        "algebra-choose"
+      ],
+      "task": "A laboratory opens when $E=(C+K)(C+G)+\\bar CKH$ is 1. Here $C$ is a master card, $K$ is a key, $G$ is a guard and $H$ is a permit. Simplify $E$ to four literals and name the law behind each step. Then judge a claim. A colleague says that $\\bar C$ can also be deleted in $CG+\\bar CKH$ without any effect. Decide whether this is true, and prove your answer with a law or with one row.",
+      "checks": [
+        "Distributing OR over AND turns the two brackets into $C+KG$, so $E=C+KG+\\bar CKH$.",
+        "Because $C$ stands alone, its inverse is needless, which gives $C+KG+KH$ and then $E=C+K(G+H)$ with four literals.",
+        "The claim is false, because $C$ does not stand alone as a product term in $CG+\\bar CKH$.",
+        "A row that proves this is $C=1$, $G=0$, $K=1$, $H=1$, where the original gives 0 and the version without $\\bar C$ gives 1."
+      ]
+    },
+    {
+      "title": "One start signal, two kinds of gates",
+      "targets": [
+        "demorgan-two",
+        "demorgan-nested",
+        "nand-only-basics",
+        "nand-nand",
+        "nor-nor"
+      ],
+      "task": "A press starts when $S=\\overline{(\\bar G+E)(\\bar K+E)}$ is 1. Here $G$ and $K$ are two start buttons and $E$ is the emergency stop. Only the plain signals $G$, $K$ and $E$ are available. First rewrite $S$ as an OR of product terms with bars over single variables only. Then build this form as a NAND-NAND circuit from NAND gates with two inputs and count the gates, including any inverter. Next take out the common factor and build $S$ from as few NOR gates with two inputs as you can. Compare the two gate counts. Finally test both circuits for $G=1$, $K=0$, $E=0$ and describe in one sentence when the press starts.",
+      "checks": [
+        "Splitting the outer bar first gives $\\overline{\\bar G+E}+\\overline{\\bar K+E}$, and splitting the two remaining bars gives $S=G\\bar E+K\\bar E$.",
+        "The NAND-NAND circuit needs 4 gates, which are one inverter for $E$, two gates for the product terms and one gate at the output.",
+        "The common factor gives $S=(G+K)\\bar E$, so 2 NOR gates are enough, because the last gate takes $\\overline{G+K}$ and the plain signal $E$.",
+        "Both circuits give 1 for the test case, and the press starts when at least one button is pressed and the emergency stop is not active."
+      ]
+    },
+    {
+      "title": "A check bit made from NAND gates",
+      "targets": [
+        "nand-nand",
+        "xor-algebra",
+        "parity-chain",
+        "parity-generate"
+      ],
+      "task": "A small device sends three data bits $A$, $B$, $C$ and appends a check bit $P$ for even parity. Write $P$ with XOR and give the word that is sent for the data bits 1, 1, 1. Then write one XOR of two bits as a sum of products and build it as a NAND-NAND circuit with two inputs per gate. Count its gates, including the inverters, and give the number of gates for $P$ if you use this circuit twice. The receiver joins all four received bits by XOR. Explain what its results 0 and 1 mean and name one mistake it cannot notice. At last, add a control bit $M$ to the sender, so that $M=0$ keeps $P$ and $M=1$ sends the opposite of $P$.",
+      "checks": [
+        "The check bit is $P=A\\oplus B\\oplus C$, and the data bits 1, 1, 1 give $P=1$ and the word 1111.",
+        "One XOR is $A\\bar B+\\bar AB$, which takes 2 inverters and 3 further NAND gates, so 5 gates for one XOR and 10 gates for $P$.",
+        "A receiver result of 0 fits even parity, a result of 1 shows an odd number of flipped bits, and two flipped bits stay unnoticed.",
+        "The control bit joins the chain as one more XOR, so the sender appends $P\\oplus M$, because XOR with 0 passes and XOR with 1 inverts."
+      ]
+    },
+    {
+      "title": "The memory of a freight scale",
+      "targets": [
+        "binary-weights",
+        "decimal-to-binary",
+        "word-range",
+        "hex-digits",
+        "hex-to-decimal",
+        "bcd-digits"
+      ],
+      "task": "A freight scale measures whole kilograms from 0 to 500. It stores each result as an unsigned word of the smallest possible width. A crate of 300 kilograms stands on the scale. (a) Find the width of the word. (b) Write 300 in binary and check it with the place weights. (c) A service screen shows the stored word in hexadecimal. Give this number and confirm its decimal value from the hexadecimal digits. (d) The front display needs the same result in binary coded decimal. Write these bits for three digits and state how many more bits they need than the stored word.",
+      "checks": [
+        "The width is 9 bits, because 8 bits end at 255 and 9 bits reach 511.",
+        "300 is 100101100 in binary, since $256+32+8+4=300$.",
+        "The groups from the right are 1, 0010 and 1100, so the screen shows 12C, and $1\\cdot256+2\\cdot16+12=300$.",
+        "The BCD bits are 0011 0000 0000, which are 12 bits and therefore 3 more than the stored word."
+      ]
+    },
+    {
+      "title": "A turning disc with sixteen positions",
+      "targets": [
+        "binary-weights",
+        "word-range",
+        "gray-code",
+        "gray-convert"
+      ],
+      "task": "A disc has sixteen positions, numbered from 0 to 15. Its position is read as a word of bits while the disc turns. (a) Find the smallest width that gives each position its own word. (b) Count how many bits change from position 7 to position 8 in plain binary. (c) Convert both positions to the Gray code built by mirroring and count the changes again. (d) Check the wrap from position 15 to position 0 in Gray code. (e) The disc reports the Gray word 1011. Find its position as a decimal number.",
+      "checks": [
+        "Four bits are needed, because $2^4=16$ patterns are just enough for the positions 0 to 15.",
+        "In plain binary, 0111 changes to 1000, so all four bits change. In Gray code, 0100 changes to 1100, so only one bit changes.",
+        "Position 15 has the Gray word 1000 and position 0 has 0000, so the wrap also changes only one bit.",
+        "The Gray word 1011 converts to the binary word 1101, and $8+4+1=13$, so the disc is at position 13."
+      ]
+    },
+    {
+      "title": "The ferry gate and its red light",
+      "targets": [
+        "minterm-one-row",
+        "sum-of-minterms",
+        "minterm-numbers",
+        "maxterm-one-row",
+        "product-of-maxterms",
+        "canonical-choose"
+      ],
+      "task": "A gate at a ferry has three inputs. A = 1 means that a ticket is valid, B = 1 means that the boat is docked and C = 1 means that the crew gives a release. The gate opens, G = 1, if the boat is docked and at least one of the other two inputs is 1. A red light R is on exactly when the gate is closed. Use A as the leftmost bit. First give the row numbers in which G is 1. Then write the shorter canonical form of G and the shorter canonical form of R. Justify both choices with a count of literals.",
+      "checks": [
+        "G is 1 in the rows 011, 110 and 111, so $G=\\sum m(3,6,7)$.",
+        "G has 3 ones and 5 zeros, so its sum of minterms is shorter with 9 literals against 15: $G=\\bar ABC+AB\\bar C+ABC$.",
+        "R is 0 exactly in the rows 3, 6 and 7, so its product of maxterms is shorter with 9 literals against 15.",
+        "The three sums give $R=(A+\\bar B+\\bar C)(\\bar A+\\bar B+C)(\\bar A+\\bar B+\\bar C)$."
+      ]
+    },
+    {
+      "title": "Two proposals for a smaller fan control",
+      "targets": [
+        "minterm-numbers",
+        "expand-to-minterms",
+        "law-consensus"
+      ],
+      "task": "A fan control has the function $F(A,B,C)=\\bar A\\bar C+BC+\\bar AB$, with A as the leftmost bit. Mia wants to save a gate and remove $\\bar AB$. Tom wants to remove $BC$ instead. Expand all three products and list the row numbers that each one covers. Decide for each proposal whether the function stays the same. Name the law that supports the correct proposal, and give a row that disproves the other one.",
+      "checks": [
+        "Expanding shows that $\\bar A\\bar C$ covers the rows 0 and 2, $BC$ covers the rows 3 and 7, and $\\bar AB$ covers the rows 2 and 3.",
+        "Mia is right, because the rows 2 and 3 are already covered by the other two products.",
+        "The consensus law supports her: C is inverted in $\\bar A\\bar C$ and plain in $BC$, and the rest joins to $\\bar AB$.",
+        "Tom is wrong, because row 7 with ABC = 111 is covered only by $BC$ and its output would drop from 1 to 0."
+      ]
+    },
+    {
+      "title": "The greenhouse fan",
+      "targets": [
+        "kmap-layout",
+        "kmap-pair",
+        "kmap-wrap",
+        "kmap-four",
+        "kmap-overlap"
+      ],
+      "task": "A greenhouse fan is controlled by three bits A, B and C. It must run for minterms 0, 2, 4, 5 and 6 and stay off otherwise. Draw the map with A for the rows and BC for the columns, and find a minimal sum for F. A colleague labels the columns 00, 01, 10, 11 instead. She circles the ones in the third and fourth columns of any row as a pair if she finds two ones there. Explain why this way of finding pairs is safe for the third and fourth columns, but not for the second and third columns of her drawing.",
+      "checks": [
+        "Row A = 0 reads 1, 0, 0, 1 and row A = 1 reads 1, 1, 0, 1 in the order 00, 01, 11, 10.",
+        "Minterms 0, 2, 4 and 6 form one group of four across the edge, which gives $\\bar C$.",
+        "Minterm 5 shares minterm 4 and gives the pair $A\\bar B$, so the minimal sum is $F=\\bar C+A\\bar B$.",
+        "In the drawing of the colleague, the labels 10 and 11 differ in one bit, but the labels 01 and 10 differ in two bits, so cells in those two columns are not true neighbours."
+      ]
+    },
+    {
+      "title": "A night light with a late change",
+      "targets": [
+        "kmap-four-variables",
+        "kmap-corners",
+        "kmap-overlap",
+        "kmap-pair"
+      ],
+      "task": "A night light is on for $F(A,B,C,D)=\\sum m(0,1,2,8,9,10)$. Find a minimal sum on a map with AB for the rows and CD for the columns. Later the customer decides that the light must stay off for minterm 10, while all other cases stay the same. Find the new minimal sum. Then compare the number of literals of both sums and explain the difference.",
+      "checks": [
+        "In the first map the four corners give $\\bar B\\bar D$, and minterms 0, 1, 8 and 9 give $\\bar B\\bar C$ across the top and bottom edge.",
+        "The first minimal sum is $F=\\bar B\\bar D+\\bar B\\bar C$ with 4 literals, and minterms 0 and 8 are used twice.",
+        "After the change the corners are no longer a group, so minterm 2 can only pair with minterm 0, which gives $\\bar A\\bar B\\bar D$.",
+        "The new minimal sum is $F=\\bar B\\bar C+\\bar A\\bar B\\bar D$ with 5 literals, because a pair leaves out one variable fewer than a group of four."
+      ]
+    },
+    {
+      "title": "A dial with a missing position",
+      "targets": [
+        "prime-implicants",
+        "essential-groups",
+        "cyclic-cover",
+        "dont-care"
+      ],
+      "task": "A dial sends its position as a number ABC from 0 to 7, with A as the highest bit. A lamp F must be 1 in positions 0, 1, 2, 5, 6 and 7 and 0 in positions 3 and 4. First list all prime implicants, decide whether any of them is essential and give a minimal sum. Then you learn that the dial can never stand in position 3. Repeat the whole analysis with this new information. State how many literals the change saves and explain why the situation with essential groups is now different.",
+      "checks": [
+        "In the first part there are six prime implicants, namely the pairs 0 and 1, 1 and 5, 5 and 7, 6 and 7, 2 and 6, 0 and 2, and none of them is essential.",
+        "A minimal sum of the first part is $\\bar A\\bar B+B\\bar C+AC$ or $\\bar A\\bar C+\\bar BC+AB$, each with six literals.",
+        "With cell 3 counted as 1, the prime implicants are the groups of four $\\bar A$, $B$ and $C$, and they are essential because of cells 0, 6 and 5.",
+        "The new minimal sum is $\\bar A+B+C$ with three literals, so the change saves three literals."
+      ]
+    },
+    {
+      "title": "A door lock with a buzzer",
+      "targets": [
+        "kmap-zeros",
+        "literal-count",
+        "spec-to-gates",
+        "shared-products"
+      ],
+      "task": "Specification: a door opens (F = 1) when the card is valid (A = 1) and at least one of the code (B = 1) and the fingerprint (C = 1) is correct. A buzzer G sounds when the door opens or when a test button is pressed (D = 1). Fill in the table of F for A, B and C. Find a minimal sum from the ones and a minimal product of sums from the zeros. Compare both forms by literals and by gates with two inputs. Then design the whole circuit for F and G with as few gates as you can find, and test two rows against the specification.",
+      "checks": [
+        "F is 1 in rows 5, 6 and 7, and the ones give the minimal sum $AB+AC$ with four literals and three gates.",
+        "The zeros give $\\bar F=\\bar A+\\bar B\\bar C$, so $F=A(B+C)$ with three literals and two gates.",
+        "The buzzer is $G=F+D$, so the finished signal F is reused and the whole circuit needs three gates.",
+        "The test rows are compared with the sentence, for example a valid card alone keeps the door closed, and a valid card with a correct code opens it and sounds the buzzer."
+      ]
+    },
+    {
+      "title": "A start signal for a machine",
+      "targets": [
+        "transistor-switches",
+        "cmos-inverter",
+        "switches-series-parallel",
+        "cmos-nand",
+        "cmos-complex"
+      ],
+      "task": "A machine may start when at least one of two buttons A and B is pressed and the safety door signal C is 1. A pressed button gives 1. The start signal is $S=(A+B)C$. Build it from one CMOS gate with the output $N=\\overline{(A+B)C}$, followed by a CMOS inverter. Describe the pull-down and the pull-up network of the first gate and count all transistors. Then take A = 0, B = 1, C = 1. List every transistor that conducts and give N and S.",
+      "checks": [
+        "In the pull-down network the nMOS of A and B are in parallel, and this pair is in series with the nMOS of C.",
+        "In the pull-up network the pMOS of A and B are in series, and this pair is in parallel with the pMOS of C.",
+        "The first gate has 6 transistors and the inverter has 2, so the circuit has 8.",
+        "For A = 0, B = 1, C = 1 the nMOS of B, the nMOS of C, the pMOS of A and the pMOS of the inverter conduct, which gives N = 0 and S = 1."
+      ]
+    },
+    {
+      "title": "The power bill of a NAND gate",
+      "targets": [
+        "cmos-nand",
+        "switching-power",
+        "activity-factor"
+      ],
+      "task": "In a CMOS gate, two nMOS in series connect the output to ground and two pMOS in parallel connect it to the supply. The inputs take one value per clock cycle. A repeats the values 1, 1, 0, 1 and B repeats the values 1, 0, 1, 1. The output has a load of 25 pF, the supply is 2 V and the clock runs at 80 MHz. Find the repeating output values, the activity factor of the output and its dynamic power in milliwatts. Then find the power for a supply of 1 V if all else stays the same.",
+      "checks": [
+        "The gate is a NAND, so the output repeats the values 0, 1, 1, 0.",
+        "The output rises once in every four clock cycles, so its activity factor is 0.25.",
+        "Charging in every clock cycle would take 8 milliwatts, so the real dynamic power is 2 milliwatts.",
+        "Half the supply voltage leaves a quarter of the power, which is 0.5 milliwatts."
+      ]
+    },
+    {
+      "title": "When may the alarm be read?",
+      "targets": [
+        "propagation-delay",
+        "path-delay",
+        "critical-path",
+        "shortest-path"
+      ],
+      "task": "An alarm circuit has four sensor inputs. A NAND gate makes $N$ from $A$ and $B$. An inverter makes $K$ from $N$. An OR gate makes $M$ from $C$ and $D$. An XOR gate makes $F$ from $K$ and $M$. The minimum and largest delays are 1 ns and 2 ns for the NAND gate, 1 ns and 1 ns for the inverter, 3 ns and 5 ns for the OR gate, and 2 ns and 4 ns for the XOR gate. The inputs change at 10 ns. First, find the time until which the old alarm value is surely kept. Second, find the critical path and the time from which $F$ is surely valid. Third, let only $A$ fall at 10 ns while $B=1$ and $C=D=0$. Use the largest delays to give the time and the direction of the change of $F$. Fourth, the OR gate is replaced by one with a largest delay of 2 ns. Find the new time from which $F$ is surely valid and explain why the gain is less than 3 ns.",
+      "checks": [
+        "The path through the NAND gate, the inverter and the XOR gate has the smallest total of minimum delays, $1+1+2=4$ ns, so the old value is kept until 14 ns.",
+        "The critical path runs through the OR and XOR gates with $5+4=9$ ns, so $F$ is surely valid from 19 ns.",
+        "When only $A$ falls, $N$ rises at 12 ns, $K$ falls at 13 ns and $F$ falls at 17 ns, because $M=0$ lets $K$ pass through the XOR gate.",
+        "With the faster OR gate, the path through the NAND gate becomes critical with $2+1+4=7$ ns, so $F$ is valid from 17 ns and the gain is only 2 ns."
+      ]
+    },
+    {
+      "title": "A valve that must not twitch",
+      "targets": [
+        "glitch-waveform",
+        "boolean",
+        "hazard-on-map",
+        "hazard-low"
+      ],
+      "task": "A water valve is controlled by $F(A,B,C)=\\sum m(2,3,5,7)$, where $A$ is the leading bit. A wrong pulse could move the valve. The first design is $\\bar AB+AC$. An inverter of 3 ns makes $\\bar A$, and all other gates have no delay. First, use the map to find the two neighbouring ones without a common group. Second, let $A$ fall at 20 ns with $B=C=1$ and give the start and the end of the wrong pulse. Third, name the product that removes it and explain why the truth table stays the same. Fourth, group the zeros to write $F$ as a product of two sums. Find the values of $B$ and $C$ with a possible wrong high pulse and name the sum that prevents it.",
+      "checks": [
+        "Cells 3 and 7 are neighbours without a common group, because $\\bar AB$ covers 2 and 3 while $AC$ covers 5 and 7.",
+        "For $B=C=1$ the output is wrongly low from 20 ns to 23 ns, since the inverter output rises 3 ns after $A$ falls.",
+        "The added product is $BC$, and it covers only cells 3 and 7, which already hold ones.",
+        "The zeros in cells 0, 1, 4 and 6 give $(A+B)(\\bar A+C)$, the low hazard lies at $B=C=0$, and the added sum is $(B+C)$."
+      ]
+    },
+    {
+      "title": "A door with two codes",
+      "targets": [
+        "enable-gating",
+        "mux-bus",
+        "equality-check"
+      ],
+      "task": "A door stores a day code $A=1001$ and a night code $B=0111$. A signal S is 0 by day and 1 at night. A visitor enters a 4-bit word W and presses a button, which sets the signal R to 1. The door output Y may be 1 only if R is 1 and W equals the code that is valid at this time. Design the circuit from selectors with two data inputs, XOR gates, one NOR gate and one AND gate. State how many of each part you need and how they are connected. Then find Y at night with the button pressed, first for $W=0101$ and then for $W=0111$. Finally explain why $Y=0$ alone does not prove that the code was wrong.",
+      "checks": [
+        "Four selectors, one for each place, share the single select signal S and pass the valid code.",
+        "Four XOR gates compare the selected code with W, and one NOR gate gives 1 only if all four XOR outputs are 0.",
+        "The AND gate combines the NOR output with R, so at night Y is 0 for 0101, where the XOR outputs are 0, 0, 1, 0, and Y is 1 for 0111.",
+        "With R at 0 the AND gate is blocked, so Y is 0 even for the right code."
+      ]
+    },
+    {
+      "title": "Exactly two buttons",
+      "targets": [
+        "mux-four",
+        "mux-tree",
+        "mux-as-table",
+        "mux-leftover-variable"
+      ],
+      "task": "A machine has three buttons A, B and C. Its lamp F is 1 when exactly two of them are pressed. First realise F with a multiplexer that has eight data inputs, with A on the high select bit and C on the low select bit. Give the constants for $D_0$ to $D_7$. Then realise F with a multiplexer that has four data inputs, with A on $S_1$ and B on $S_0$, and give its data inputs. Finally build this smaller multiplexer from selectors with two data inputs. State which variable controls each stage, and follow the case $A=1$, $B=0$, $C=1$ through the stages.",
+      "checks": [
+        "The lamp is on in rows 3, 5 and 6, so the constants for $D_0$ to $D_7$ are 0, 0, 0, 1, 0, 1, 1, 0.",
+        "The smaller multiplexer has $D_0=0$, $D_1=C$, $D_2=C$ and $D_3=\\bar C$.",
+        "The tree needs three selectors, with B controlling the two selectors of the first stage and A controlling the last one.",
+        "For $A=1$, $B=0$, $C=1$ the first stage passes $D_0=0$ and $D_2=1$, and the last stage picks $D_2$, so the lamp is on."
+      ]
+    },
+    {
+      "title": "Eight sensors on one wire",
+      "targets": [
+        "decoder-two-four",
+        "decoder-enable",
+        "decoder-expand",
+        "tristate",
+        "bus-conflict"
+      ],
+      "task": "Eight sensors with the numbers 0 to 7 share one wire. Each sensor has a three-state driver with an active-high enable. A three-bit number $A_2A_1A_0$ names the sensor that may use the wire. A signal $G$ must switch all drivers off when it is 0. You have two decoders with two inputs and active-high enable, one inverter and two AND gates. Describe all connections and give the expressions for both decoder enables. Then name the enabled sensor for $G=1$ and $A_2A_1A_0=110$. Finally explain what happens on the wire for $G=0$, and why two sensors are never chosen together when the signals are settled.",
+      "checks": [
+        "Both small decoders receive $A_1A_0$, and their eight outputs drive the enables of the sensors 0 to 3 and 4 to 7.",
+        "The lower decoder has the enable $G\\bar A_2$ and the upper decoder has the enable $GA_2$.",
+        "For $G=1$ and the word 110 the upper decoder activates its own output 2, so sensor 6 is enabled and sets the level.",
+        "For $G=0$ all drivers are at high impedance and the wire is floating. For $G=1$ exactly one decoder output is active, so no settled number can cause a bus conflict."
+      ]
+    },
+    {
+      "title": "An alarm panel with one lamp",
+      "targets": [
+        "encoder",
+        "priority-encoder",
+        "decoder-two-four",
+        "decoder-enable",
+        "decoder-functions"
+      ],
+      "task": "Four alarm lines $D_3D_2D_1D_0$ enter a priority encoder that prefers the highest number. Its number bits $A_1A_0$ go to a decoder with two inputs, and its valid bit $V$ drives the active-high enable of this decoder. The outputs $Y_0$ to $Y_3$ light four lamps. A siren must sound when lamp 1 or lamp 3 is lit. Say how to connect the siren with one gate. Find the lit lamp and the state of the siren for the input words 0110 and 0000. Then replace the priority encoder by a simple encoder made only of OR gates and keep $V$ as the OR of all lines. Explain what goes wrong for 0110.",
+      "checks": [
+        "The siren is driven by an OR gate with the inputs $Y_1$ and $Y_3$.",
+        "For 0110 line 2 wins, so $A_1A_0=10$ and $V=1$. Only lamp 2 is lit and the siren is silent.",
+        "For 0000 the valid bit is 0, so the decoder is off. No lamp is lit and the siren is silent, whatever the number bits show.",
+        "The simple encoder mixes 01 and 10 to the word 11 for the input 0110. Lamp 3 is lit although line 3 is not active, and the siren sounds by mistake."
+      ]
+    },
+    {
+      "title": "The adding device that did not know the format",
+      "targets": [
+        "binary-add-columns",
+        "half-adder",
+        "carry-out-unsigned",
+        "word-interpretation"
+      ],
+      "task": "A device adds two 8-bit words and keeps only eight bits. It receives 1001 0111 and 1000 0011. First, add the words by columns and give the stored word and the carry out. Second, read all words as unsigned numbers and explain the gap between the stored value and the true sum. Third, the sender had meant both words as two digits in binary coded decimal. Say which numbers were meant and why the stored word is useless in this format. Fourth, give the expressions for the two output bits of the rightmost column with inputs A and B. Explain why the same small circuit is not enough for the second column.",
+      "checks": [
+        "The stored word is 0001 1010 and the carry out is 1, with further carries leaving the three rightmost columns.",
+        "The unsigned words are 151 and 131 with the true sum 282, while the stored value is 26 and thus $2^8=256$ too small.",
+        "The sender meant 97 and 83 with the sum 180, but the right group 1010 of the stored word is not a decimal digit.",
+        "The rightmost column needs $S=A\\oplus B$ and $C=AB$, and the second column also receives a carry, so it has three bits to add."
+      ]
+    },
+    {
+      "title": "A display for the opposite temperature",
+      "targets": [
+        "twos-value",
+        "twos-range",
+        "twos-negate",
+        "sign-extension"
+      ],
+      "task": "A cooling system measures temperatures in whole degrees as 5-bit words in two's complement. A display shall show each measured number with the opposite sign. First, take the measured word 10100. Give its value, negate it within five bits and test the result. Second, find the one measured word for which this method gives a wrong display within five bits. Explain the reason with the range of the words. Third, repair the design. Widen this special word to eight bits, negate it there and give the new word with its value.",
+      "checks": [
+        "The word 10100 is worth $-16+4=-12$, and inverting and adding 1 gives 01100, which is worth 12.",
+        "The special word is 10000 with the value $-16$, and it turns into itself because five bits reach only from $-16$ to 15.",
+        "Widening copies the leading 1 and gives 11110000, which is still worth $-16$.",
+        "Inverting gives 00001111, and adding 1 gives 00010000, which is worth 16 and fits because eight bits reach up to 127."
+      ]
+    },
+    {
+      "title": "How much warmer is it inside?",
+      "targets": [
+        "overflow-by-signs",
+        "ripple-adder",
+        "subtractor",
+        "overflow-detect"
+      ],
+      "task": "A device stores temperatures in degrees as 4-bit signed words. Inside it measures $0101$ and outside $1100$. A subtractor made of four inverters and a 4-bit ripple adder computes inside minus outside. Each inverter needs 1 ns, and each full adder needs 3 ns from any input to any output. Both words and the carry in are valid at time 0. Give the word at the second adder input and the carry in. Write down every carry and the stored result. Decide with the two carries at the sign place whether the result is right, and confirm your decision with the signs at the adder inputs. Finally, find the time after which all sum bits are surely valid.",
+      "checks": [
+        "The second adder input is $0011$, the carry in is 1 and the stored result is $1001$.",
+        "The carries out of the four places from right to left are 1, 1, 1 and 0, so the carries into and out of the sign place differ and signed overflow occurs.",
+        "Both words at the adder inputs have sign bit 0 but the result has sign bit 1, which fits the true difference $5-(-4)=9$ and the stored value $-7$.",
+        "The worst path runs through one inverter and four full adders, so all sum bits are valid after $1+4\\cdot 3=13$ ns."
+      ]
+    },
+    {
+      "title": "One broken wire in an adder",
+      "targets": [
+        "full-adder-column",
+        "full-adder-build",
+        "ripple-adder",
+        "overflow-choose"
+      ],
+      "task": "A 4-bit ripple adder is built from full adders, and each full adder consists of two half adders and an OR gate. In the second full adder from the right, the carry wire of the second half adder is broken and always gives 0. List all input rows $A$, $B$, carry in for which this full adder gives a wrong output, and say which output is wrong. Then find the word that the faulty adder stores for $0011+0001$ and compare it with the right one. After the repair, the adder computes $1011+0110$. State for the unsigned and for the signed reading whether the stored result is right, and name the signal that you used for each.",
+      "checks": [
+        "The carry out is wrong in the rows 011 and 101, because only there the needed carry comes from the second half adder, while the sum bit is right in all rows.",
+        "The faulty adder stores $0000$ instead of $0100$, because the carry from the second place never reaches the third place.",
+        "After the repair the adder stores $0001$ with carry out 1, so the unsigned result is wrong because $11+6=17$ does not fit into 4 bits.",
+        "The carries into and out of the sign place are both 1, so the overflow signal is 0 and the signed result $-5+6=1$ is right."
+      ]
+    },
+    {
+      "title": "One subtraction, two verdicts",
+      "targets": [
+        "add-subtract-control",
+        "magnitude-compare",
+        "signed-compare",
+        "small-alu"
+      ],
+      "task": "A 4-bit ALU uses code 00 for $A+B$, 01 for $A-B$, 10 for $A$ AND $B$ and 11 for $A$ OR $B$. Addition and subtraction share one adder with the control bit $M$. The inputs are $A=1100$ and $B=0101$. First explain how $M$ can be taken from the code, and why its value does not matter for codes 10 and 11. Then apply code 01 and give the stored result, the carry out, the sign bit, the overflow bit and the zero flag. Finally decide whether $A$ is smaller than $B$, once for unsigned words and once for signed words, and explain why the two verdicts can differ.",
+      "checks": [
+        "$M$ can be the right bit of the code, and for codes 10 and 11 the multiplexer ignores the adder.",
+        "The adder computes $1100+1010+1$, which gives the stored result $0111$, carry out 1, sign bit 0, overflow bit 1 and zero flag 0.",
+        "As unsigned words $A$ is not smaller, because the carry out is 1 and 12 is at least 5.",
+        "As signed words $A$ is smaller, because sign bit and overflow bit differ, and the same bits now mean $-4$ and 5."
+      ]
+    },
+    {
+      "title": "Times five without a full multiplier",
+      "targets": [
+        "generate-propagate",
+        "carry-lookahead",
+        "shift-wiring",
+        "array-multiplier"
+      ],
+      "task": "A display circuit must multiply an unsigned 4-bit word $X$ by the fixed number $101_2$. Explain which rows of an array multiplier remain and why the circuit needs only wires and one adder. State how many bits the product can need. Then take $X=1011$ and write both rows with that width. Sort each place of the addition into generate, propagate or neither. Write the lookahead expression for $c_4$ in terms of $g_i$, $p_i$ and $c_0$, evaluate it for $c_0=0$ and give the final product.",
+      "checks": [
+        "The rows for bits 0 and 2 remain, so the circuit adds $X$ and $X$ shifted left by two places, and the product can need $4+3=7$ bits.",
+        "The rows are $0001011$ and $0101100$, and from left to right the places do neither, propagate, neither, generate, propagate, propagate, propagate.",
+        "The expression is $c_4=g_3+p_3g_2+p_3p_2g_1+p_3p_2p_1g_0+p_3p_2p_1p_0c_0$, and it gives 1 because $g_3=1$.",
+        "The product is $0110111$, which is 55 and agrees with $11\\cdot 5$."
+      ]
+    },
+    {
+      "title": "A measured value survives a bad wire",
+      "targets": [
+        "fixed-point",
+        "fixed-point-encode",
+        "hamming-encode",
+        "hamming-check",
+        "hamming-locate"
+      ],
+      "task": "A sensor measures 1.3 volts. It stores the number as an unsigned word with two integer bits and two fraction bits. The four bits go in order to places 3, 5, 6, 7 of a Hamming code with even parity bits at places 1, 2 and 4. On the way, the bit at place 5 flips. First give the stored word and its error. Then give the word that is sent and the word that arrives. Show how the receiver finds and repairs the flip. Finally, state which voltage the receiver would read without the repair.",
+      "checks": [
+        "The product $1.3\\cdot 4=5.2$ rounds to 5, so the stored word is 01.01 with the value 1.25 and the error $-0.05$ volts.",
+        "The data bits 0, 1, 0, 1 need the check bits 0, 1, 0 at places 1, 2, 4, so 0100101 is sent and 0100001 arrives.",
+        "Checks 1 and 4 fail and check 2 passes, so the sum 5 names the wrong place and inverting it restores 0100101.",
+        "Without the repair the data bits are 0001, which means 00.01 or 0.25 volts, so the flip costs a whole volt."
+      ]
+    },
+    {
+      "title": "Two codes for a door lock",
+      "targets": [
+        "checkbit",
+        "hamming-distance",
+        "distance-power"
+      ],
+      "task": "A door lock knows four commands. Code A sends two data bits and one even parity bit, so its words are 000, 011, 101 and 110. Code B uses the words 00000, 01011, 10101 and 11110. Find the minimum distance of each code. State for each code how many flips it surely detects if it only detects, and how many it can surely correct. Then decide which command was most likely sent if 10111 arrives in code B. Explain why the received word 001 cannot be repaired in code A.",
+      "checks": [
+        "Code A has minimum distance 2, so it surely detects 1 flip and cannot surely correct any.",
+        "Code B has minimum distance 3 after comparing all six pairs, so it surely detects 2 flips or surely corrects 1.",
+        "The word 10111 has distance 1 to 10101 and at least 2 to every other code word, so 10101 was most likely sent.",
+        "In code A the word 001 has distance 1 to 000, to 011 and to 101, so there is no single closest code word."
+      ]
+    },
+    {
+      "title": "Swapping the latch in a conveyor control",
+      "targets": [
+        "feedback-hold",
+        "sr-latch",
+        "sr-forbidden",
+        "nand-latch"
+      ],
+      "task": "A conveyor belt was controlled by a NOR latch that received SR = 10, 00, 11, 01, 00 in five long steps. The NOR latch is replaced by a NAND latch that shall receive the same commands. First write the five pairs `S_n` `R_n`. Then give Q and the other output of the NAND latch in each step. Name the step with the forbidden input and decide whether the final state is still known. Finally explain with the two inversions of the loop why the last step keeps its value.",
+      "checks": [
+        "Every input bit is inverted, so the pairs `S_n` `R_n` are 01, 11, 00, 10, 11.",
+        "Q and the other output are 1 and 0, then 1 and 0, then 1 and 1, then 0 and 1, then 0 and 1.",
+        "Step 3 uses the forbidden input, but the final state is known to be Q = 0, because the clear command stays active longer than the set command.",
+        "In step 5 each NAND gate inverts the other wire, so the 0 comes back as a 0 after two inversions and confirms itself."
+      ]
+    },
+    {
+      "title": "Which box remembers?",
+      "targets": [
+        "gated-sr-latch",
+        "d-latch",
+        "latch-transparent",
+        "comb-or-memory"
+      ],
+      "task": "Two closed boxes receive the same signals G and D. Box X contains a D latch with the enable G. Box Y contains one AND gate with the inputs G and D. G is high from 2 ns to 6 ns and from 10 ns to 14 ns. D is low at first, rises at 4 ns, falls at 8 ns, rises at 11 ns, falls at 13 ns and rises at 15 ns. Both outputs are 0 at the start, and delays are ignored. Draw both outputs from 0 ns to 16 ns. Find two moments that prove from outside that box X stores a state. Then give the inner pair of set and clear commands in box X at 7 ns and explain what it does.",
+      "checks": [
+        "The output of box X is high from 4 ns to 10 ns and from 11 ns to 13 ns, and it is low otherwise.",
+        "The output of box Y is high from 4 ns to 6 ns and from 11 ns to 13 ns, and it is low otherwise.",
+        "At 1 ns and at 9 ns both inputs are 0, but box X shows 0 and then 1, so it must store a state. Other correct pairs of moments also have equal inputs and different outputs.",
+        "At 7 ns the enable is 0, so both inner commands are 0 and the inner latch holds the 1 that it had when G fell."
+      ]
+    },
+    {
+      "title": "Collecting four bits from one wire",
+      "targets": [
+        "clock-edges",
+        "period-frequency",
+        "d-flip-flop",
+        "old-values",
+        "shift-register"
+      ],
+      "task": "A temperature sensor sends serial bits on one wire to a 4-bit shift register. The register uses a 50 MHz clock and samples at rising edges. The first rising edge comes at 10 ns. The register starts at 0000, takes new bits in at the left end and moves them to the right. The wire is 1 from 0 ns to 35 ns, except for a short pulse to 0 from 15 ns to 22 ns. It is 0 from 35 ns to 62 ns and 1 after that. Ignore delays. Find the clock period, the times of the first four rising edges, the four sampled bits and the contents of the register after each edge. Then explain why the short pulse has no effect and why each bit moves by only one place per edge.",
+      "checks": [
+        "The period is $1000/50=20$ ns, so the first four rising edges come at 10, 30, 50 and 70 ns.",
+        "The sampled bits are 1, 1, 0, 1, and the contents after the four edges are 1000, 1100, 0110 and 1011.",
+        "The pulse lies between the edges at 10 ns and 30 ns, so no flip-flop samples it.",
+        "Each flip-flop takes the old output of its neighbour at the edge, so no bit can move by two places at once."
+      ]
+    },
+    {
+      "title": "An alarm bit with two kinds of reset",
+      "targets": [
+        "master-slave",
+        "ff-reset",
+        "ff-enable"
+      ],
+      "task": "An alarm bit Q is stored in a master-slave flip-flop. Its first latch is open while the clock is 0 and its second latch while the clock is 1. A multiplexer with load enable EN feeds the old Q back when EN is 0. The clock rises at 10, 30, 50 and 70 ns and falls at 20, 40 and 60 ns. The new data is 1 all the time, and Q starts at 0. EN is 1 until 35 ns, 0 from 35 ns to 55 ns and 1 after that. An active-low reset is low from 33 ns to 38 ns, and it clears both latches when it takes effect. Ignore delays. Describe Q from 0 ns to 80 ns, first for an asynchronous reset and then for a synchronous reset. Also state which latch is open at 45 ns, and explain what the flip-flop samples at 50 ns in each case.",
+      "checks": [
+        "With the asynchronous reset Q becomes 1 at 10 ns, falls to 0 at 33 ns and becomes 1 again at 70 ns.",
+        "With the synchronous reset Q becomes 1 at 10 ns and stays 1, because the reset is high at every rising edge.",
+        "At 45 ns the clock is 0, so the first latch is open and the second latch holds the output.",
+        "At 50 ns EN is 0, so the flip-flop samples its own old Q, which is 0 in the asynchronous case and 1 in the synchronous case."
+      ]
+    },
+    {
+      "title": "A timing report for two registers",
+      "targets": [
+        "clock-to-output",
+        "sampling-window",
+        "slack",
+        "path-list"
+      ],
+      "task": "Registers A and B share one clock with zero skew and a period of 7 ns. Rising edges come at 14 ns and at 21 ns. Both registers have a clock-to-output delay between 0.4 ns and 1 ns, a setup time of 0.8 ns and a hold time of 0.3 ns. The maximum logic delay is 4.2 ns from A to B, 5.7 ns from B to A and 3 ns from B back to B. Write a short timing report. State when the output of A can change after the edge at 14 ns. State in which interval the data at B must be stable around the edge at 21 ns. Give the setup slack of every register path. Finally, name the path that limits the clock and the shortest period that passes all setup checks.",
+      "checks": [
+        "The output of A can change between 14.4 ns and 15 ns, counted from the edge with the minimum and the maximum delay.",
+        "The data at B must be stable from 20.2 ns to 21.3 ns, which is the setup time before the edge and the hold time after it.",
+        "The paths need 6 ns, 7.5 ns and 4.8 ns, so their setup slacks are 1 ns, −0.5 ns and 2.2 ns.",
+        "The path from B to A limits the clock, and the shortest period is 7.5 ns."
+      ]
+    },
+    {
+      "title": "A repair with a side effect",
+      "targets": [
+        "hold-check",
+        "hold-repair",
+        "timing-repair-choose",
+        "slack"
+      ],
+      "task": "A register sends measured values through logic to a second register. The clock skew is zero and the period is 6 ns. The clock-to-output delay lies between 0.2 ns and 0.6 ns, and the logic delay lies between 0.1 ns and 4.7 ns. The setup time and the hold time are 0.5 ns each. Find the setup slack and the hold slack. A colleague suggests a period of 7 ns as the only repair. Explain whether this is enough. Then plan a repair with buffers that have a minimum delay of 0.1 ns and a maximum delay of 0.2 ns each. The buffers can only be placed on a wire that the shortest and the slowest path share. Give the number of buffers and the shortest period at which both checks pass.",
+      "checks": [
+        "The setup slack is 6 − 5.8 = 0.2 ns, and the hold slack is 0.3 − 0.5 = −0.2 ns.",
+        "The period of 7 ns alone is not enough, because the hold check compares times after the same edge and does not use the period.",
+        "Two buffers add at least 0.2 ns to the shortest path, so the hold slack becomes 0.",
+        "The same buffers add up to 0.4 ns to the slowest path, so it needs 6.2 ns, and the period must grow from 6 ns to at least 6.2 ns."
+      ]
+    },
+    {
+      "title": "A loop between two shifted registers",
+      "targets": [
+        "clock-skew",
+        "arrival",
+        "skew-limit"
+      ],
+      "task": "A clock edge reaches register R1 after 0.6 ns and register R2 after 1.0 ns. Data goes from R1 to R2 and arrives between 0.8 ns and 6.0 ns after its launch. Other data goes back from R2 to R1 and arrives between 0.4 ns and 5.9 ns after its launch. Both registers have a setup time of 0.5 ns and a hold time of 0.3 ns.\n1. Give the skew of each path with its sign.\n2. Do both hold checks pass?\n3. Find the smallest period that works for both paths.\n4. A colleague wants to delay the clock of R2 by a further 0.2 ns to help the path from R1 to R2. Decide whether this is allowed and whether a longer period could rescue the idea.",
+      "checks": [
+        "The skew is $1.0-0.6=0.4$ ns from R1 to R2 and $-0.4$ ns from R2 to R1.",
+        "Both hold checks pass, because $0.8\\ge 0.4+0.3$ on the way to R2 and $0.4\\ge -0.4+0.3$ on the way back.",
+        "The path to R2 needs $6.0+0.5-0.4=6.1$ ns and the path back needs $5.9+0.5+0.4=6.8$ ns, so the smallest common period is 6.8 ns.",
+        "The largest skew towards R2 is $0.8-0.3=0.5$ ns, so a skew of 0.6 ns fails the hold check at every period, and it would also raise the need of the path back to 7.0 ns."
+      ]
+    },
+    {
+      "title": "A car park with two clocks",
+      "targets": [
+        "metastability",
+        "synchronizer",
+        "failure-interval",
+        "one-synchronizer-per-signal",
+        "crossing-words"
+      ],
+      "task": "A car park keeps the number of cars as a 4-bit count in one clock domain. A display in a second clock domain has a period of 5 ns. There the maximum clock-to-output delay and the setup time are 0.8 ns in total, and the settling time constant is 0.2 ns. In the first draft, the display samples the plain binary count directly. An alarm button feeds two separate synchronizers with two flip-flops each, one for the lamp and one for the siren.\n1. Explain what can go wrong when the count goes from 7 to 8, and repair the crossing. The count changes only by one at a time.\n2. Explain how lamp and siren can start in different cycles, and repair this.\n3. Find the settling time of a synchronizer with two flip-flops in the display domain. A third flip-flop adds the same settling time once more. By which factor does it lengthen the mean time between failures?\n4. Does the third flip-flop make a failure impossible? Give the reason.",
+      "checks": [
+        "From 0111 to 1000 all four bits change, so a sample can show any of 16 words. In Gray code the step goes from 0100 to 1100, and one synchronizer for each Gray bit gives 7 or 8.",
+        "If the button changes inside the window, one first flip-flop can settle to 1 and the other to 0, so the outputs differ for one cycle. One synchronizer must feed both lamp and siren.",
+        "The settling time is $5-0.8=4.2$ ns. Another 4.2 ns are 21 time constants, so the factor is $e^{21}\\approx 1.3\\cdot 10^9$.",
+        "A failure stays possible, because an undecided output has no fixed upper time limit and its chance only falls exponentially without reaching zero."
+      ]
+    },
+    {
+      "title": "Choose the stages for a camera chip",
+      "targets": [
+        "latency-throughput",
+        "register-insertion",
+        "pipeline-chart",
+        "pipeline-balance",
+        "pipeline-limit"
+      ],
+      "task": "A camera chip sends each pixel through blocks of 4, 6, 3 and 5 ns in this order. Registers may stand only between blocks. The overhead is 1 ns per stage, skew is zero and hold passes. Compare three designs at their minimum periods: one stage, the best split into two stages, and four stages. For each, give the period, the latency and the time for a row of 100 pixels without gaps. Then choose the design that finishes a single pixel within 25 ns and a row within 1200 ns. State its throughput per microsecond. Finally, explain why more registers between the blocks cannot push the period below that of the design with four stages.",
+      "checks": [
+        "One stage has a period and a latency of 19 ns, and a row takes $100\\cdot19=1900$ ns.",
+        "The best split into two stages is after the 6 ns block, with stages of 10 and 8 ns, a period of 11 ns, a latency of 22 ns and $101\\cdot11=1111$ ns for a row.",
+        "Four stages have a period of 7 ns, a latency of 28 ns and $103\\cdot7=721$ ns for a row, so only the design with two stages meets both limits, with about 91 results per microsecond.",
+        "The 6 ns block cannot be divided, so the period stays at least $6+1=7$ ns, and further registers would only add latency."
+      ]
+    },
+    {
+      "title": "A running total behind a multiplier",
+      "targets": [
+        "pipeline-align",
+        "pipeline-loop",
+        "pipeline-chart"
+      ],
+      "task": "A circuit computes $ab+c$ for each item and adds all results to one running total. The values $a$, $b$ and $c$ of an item enter together, and one item enters per cycle. The multiplier has two stages of 4 ns. The adder for $c$ is the third stage with 4 ns. The accumulator with its 4 ns adder is the fourth stage. Each stage ends with a register, and the overhead is 1 ns. Skew is zero and hold passes. Say how many registers the path of $c$ needs before the third stage. Find the minimum period and the time after which the total of the first 3 items is complete. A colleague wants to cut the adder of the accumulator into two stages of 2 ns. Judge this idea.",
+      "checks": [
+        "The product passes 2 registers before the third stage, so $c$ also needs 2 registers.",
+        "All stages need $4+1=5$ ns, so the minimum period is 5 ns, and 3 items need $4+3-1=6$ cycles or 30 ns.",
+        "After the proposed cut the other stages still need 5 ns, so the period does not fall.",
+        "The loop of the accumulator would then hold 2 registers, so an item could enter only every 10 ns instead of every 5 ns, and the idea makes the circuit slower."
+      ]
+    },
+    {
+      "title": "Two flip-flops become a machine",
+      "targets": [
+        "toggle-flip-flop",
+        "jk-flip-flop",
+        "state-and-next",
+        "state-diagram",
+        "state-table"
+      ],
+      "task": "A circuit has one input E and two flip-flops with a common clock. The first is a T flip-flop with output $Q_1$ and $T=Q_0$. The second is a JK flip-flop with output $Q_0$, $J=E$ and $K=1$. The state is written as $Q_1Q_0$. Write the state table with all eight rows. Draw the state diagram. Then start in 00 and list the states after five edges with E = 1, 0, 0, 1, 1.",
+      "checks": [
+        "In the state table, 00 leads to 00 for $E=0$ and to 01 for $E=1$, and 10 leads to 10 for $E=0$ and to 11 for $E=1$.",
+        "State 01 leads to 10 and state 11 leads to 00, both for either value of E.",
+        "The state diagram has four circles, loops at 00 and 10 for $E=0$, and one round 00, 01, 10, 11 and back to 00.",
+        "The states after the five edges are 01, 10, 10, 11 and 00."
+      ]
+    },
+    {
+      "title": "A barrier that reacts in time",
+      "targets": [
+        "state-diagram",
+        "moore-output",
+        "mealy-output",
+        "complete-diagram"
+      ],
+      "task": "A car park barrier has the states SHUT and UP. Input T means that a ticket is valid, and input L means that the lane is blocked. Two arrows leave SHUT: $T$ leads to UP and $L$ leads back to SHUT. The barrier must not open while the lane is blocked, and without a ticket it stays shut. First find the flawed input cases at SHUT and repair both labels. Then add two outputs. The Moore output M is 1 only in UP. The Mealy output R is 1 only in SHUT when $T\\bar L=1$. The machine is in SHUT between the clock edges at 0 and 10 ns, and L is 0. T rises at 6 ns and stays 1. Ignore all delays and say when M and R rise and when R falls.",
+      "checks": [
+        "At SHUT, the case TL = 11 matches two arrows and the case TL = 00 matches none.",
+        "After the repair, $T\\bar L$ leads to UP and $\\bar T+L$ leads back to SHUT, so each of the four cases matches exactly one arrow.",
+        "R rises at 6 ns, because a Mealy output follows the input within the cycle.",
+        "M rises at 10 ns with the change to UP, and R falls at the same edge because the machine has left SHUT."
+      ]
+    },
+    {
+      "title": "A door that listens for a knock",
+      "targets": [
+        "states-from-task",
+        "suffix-memory",
+        "detector-arrows",
+        "moore-detector",
+        "machine-test"
+      ],
+      "task": "A door circuit reads one bit at each clock edge. A 1 is a knock and a 0 is a pause. Whenever the last four bits are 1001, the circuit opens the door for one cycle. Overlapping matches count. The output must depend on the state alone. List all states with their outputs and say what each one remembers. Give both next states for every state. Then write a test sequence that starts in the empty state and uses every arrow, and mark the steps after which the door is open.",
+      "checks": [
+        "There are five states, namely empty, 1, 10, 100 and 1001, each named after the longest useful ending, and only 1001 has the output 1.",
+        "The next states for input 0 and input 1 are empty and 1 from empty, 10 and 1 from 1, 100 and 1 from 10, empty and 1001 from 100, and 10 and 1 from 1001.",
+        "The test must use all 10 arrows, and one possible test sequence is 0110100010010011.",
+        "In this test sequence the door is open after the 12th and after the 15th bit, because the two matches share a 1."
+      ]
+    },
+    {
+      "title": "Counting parcels on a belt",
+      "targets": [
+        "detector-no-overlap",
+        "states",
+        "detector-arrows",
+        "suffix-memory"
+      ],
+      "task": "A light sensor above a belt sends one bit per clock cycle. The pattern 010 stands for one small parcel. A Mealy machine sends a pulse for each parcel, and no bit may belong to two parcels. List the states and give both next states for each of them, with the pulse written on the right arrow. Follow the input 01010010 from the empty state and count the pulses. Then say which arrow changes if overlapping matches count, and how many pulses the same input gives in that case.",
+      "checks": [
+        "The states are empty, 0 and 01, because these are the beginnings that are shorter than the pattern.",
+        "The next states for input 0 and input 1 are 0 and empty from empty, 0 and 01 from state 0, and empty and empty from state 01, with the pulse on the arrow from 01 with input 0.",
+        "Without shared bits the machine sends 2 pulses, at the third and at the eighth bit.",
+        "With overlap only the arrow from 01 with input 0 changes and leads to state 0, and the input then gives 3 pulses, at the third, fifth and eighth bit."
+      ]
+    },
+    {
+      "title": "Three faulty boxes in a row",
+      "targets": [
+        "state-bits",
+        "encoded-table",
+        "next-state-logic",
+        "output-logic",
+        "spec-to-machine",
+        "machine-timing"
+      ],
+      "task": "At each clock edge a sensor reports one box on a conveyor belt. $X=1$ means that the box is faulty. A Moore output Z shall become 1 once three boxes in a row were faulty, and it shall stay 1 until an edge with a good box. Name the states, give them a binary code and write the encoded table. Find minimal equations for $D_1$, $D_0$ and Z. The clock-to-output delay is 0.5 ns, the next state logic takes 3 ns and the setup time is 0.5 ns. X is valid 1.5 ns after the edge and passes the same logic. Find the minimum period. Finally, say how many flip-flops and unused codes a version for four faulty boxes in a row would have.",
+      "checks": [
+        "The four states stand for 0, 1, 2 and at least 3 faulty boxes in a row, with the codes 00, 01, 10 and 11 and no unused code.",
+        "Every row with $X=0$ leads to 00, and with $X=1$ the codes go from 00 to 01, from 01 to 10, from 10 to 11 and from 11 to 11.",
+        "The equations are $D_1=Q_1X+Q_0X$, $D_0=Q_1X+\\bar Q_0X$ and $Z=Q_1Q_0$.",
+        "The state loop needs 4 ns and the input path needs 5 ns, so the minimum period is 5 ns, and the version for four boxes has 5 states, 3 flip-flops and 3 unused codes."
+      ]
+    },
+    {
+      "title": "An old circuit with new flip-flops",
+      "targets": [
+        "machine-analysis",
+        "jk-excitation",
+        "next-state-logic"
+      ],
+      "task": "An old control board contains two D flip-flops with $D_1=Q_1\\bar X+Q_0X$ and $D_0=Q_0\\bar X+\\bar Q_1X$. No description is left. Recover the state table for all four codes and both values of X, and describe in one sentence what the machine does. Then rebuild it with two JK flip-flops. Use an excitation table for each state bit and find minimal expressions for $J_1$, $K_1$, $J_0$ and $K_0$. Test your result with one full round of the diagram.",
+      "checks": [
+        "With $X=0$ every code stays, and with $X=1$ the codes go from 00 to 01, from 01 to 11, from 11 to 10 and from 10 to 00.",
+        "The machine steps through the two-bit Gray code at each edge with $X=1$ and holds its code at each edge with $X=0$.",
+        "In the maps, J is free wherever its own stored bit is 1, and K is free wherever its own stored bit is 0.",
+        "The minimal expressions are $J_1=Q_0X$, $K_1=\\bar Q_0X$, $J_0=\\bar Q_1X$ and $K_0=Q_1X$."
+      ]
+    },
+    {
+      "title": "A stopwatch with a pause",
+      "targets": [
+        "counter-enable",
+        "modulo-counter",
+        "counter-cascade",
+        "clock-divider"
+      ],
+      "task": "A stopwatch shows the seconds from 00 to 59 and then starts again at 00. It has a 2 MHz clock and an input RUN that is 1 while the time should run. All registers use the same clock. Design the circuit. Give the number of cycles per second pulse and the smallest width of the counter that makes it. Give the enable and the clear condition of the ones counter and of the tens counter. Explain what must happen in the first counter during a pause, so that no part of a second is lost or added.",
+      "checks": [
+        "One pulse per second needs 2000000 cycles, so the first counter runs from 0 to 1999999 and needs 21 bits, because $2^{20}=1048576$ is too small.",
+        "The first counter is enabled by RUN, so it keeps its value during a pause, and the second pulse is high only when RUN is 1 and the counter shows 1999999.",
+        "The ones counter is enabled by the second pulse and is cleared when it is enabled and shows 9.",
+        "The tens counter is enabled when the second pulse is 1 and the ones counter shows 9, and it is cleared when it is enabled and shows 5."
+      ]
+    },
+    {
+      "title": "A doubtful timer for a mixer",
+      "targets": [
+        "binary-counter",
+        "ripple-counter",
+        "machine-with-timer"
+      ],
+      "task": "A state machine must run a paint mixer for exactly 12 cycles in its state MIX. The clock period is 10 ns. A colleague suggests a 4-bit ripple counter with a delay of 3 ns per flip-flop as the timer. The counter shows 0 in the first cycle of MIX. Give the counter value at which done must be active. Then judge the suggestion with the step from 7 to 8. Name the false words and compare the settling time with the period. Finally, replace the counter by one with a common clock, an enable $E$ and a synchronous clear. The clear wins over the enable. Give the condition under which bit 3 of this counter flips at an edge while the clear is 0. Then describe the arrows that leave MIX and say when the clear is 1.",
+      "checks": [
+        "Done must be active at 11, which is 1011, because the values 0 to 11 cover 12 cycles.",
+        "From 0111 to 1000 the ripple counter shows 0110, 0100 and 0000 in between and needs $4\\cdot 3=12$ ns, which is longer than the period of 10 ns.",
+        "While the clear is 0, bit 3 of the counter with a common clock flips exactly when $EQ_2Q_1Q_0=1$, where $E$ is 1 in MIX. At the edge that ends the count 11, the clear is 1 and sets all bits to 0.",
+        "With done = 0 the machine stays in MIX and the clear is 0. With done = 1 the clear is 1, so at the next edge the machine leaves MIX and the counter goes back to 0 for the next use."
+      ]
+    },
+    {
+      "title": "Two light effects that never freeze",
+      "targets": [
+        "twisted-ring",
+        "feedback-shift-register",
+        "illegal-state-recovery"
+      ],
+      "task": "A stage light has two effects. Each one uses its own 3-bit register $Q_1Q_2Q_3$ that shifts to the right. The first effect needs a loop of six states in which only one bit changes per edge. The second effect needs a loop of seven different states. Choose a feedback for the left input $D_1$ of each register and list both loops. Then find every code outside each loop and follow it. Finally change the equation of $D_1$ in each register so that every code reaches its loop, while the normal steps stay the same.",
+      "checks": [
+        "The first effect uses $D_1=\\bar Q_3$ with the loop 000, 100, 110, 111, 011, 001.",
+        "The second effect can use $D_1=Q_2\\oplus Q_3$ with the loop 100, 010, 101, 110, 111, 011, 001.",
+        "In the first register 010 and 101 lead to each other, and in the second register 000 leads to itself, so both can get stuck.",
+        "One possible repair is $D_1=\\bar Q_3+Q_1\\bar Q_2$ for the first register, which sends 101 to 110, and $D_1=(Q_2\\oplus Q_3)+\\bar Q_1\\bar Q_2$ for the second, which sends 000 to 100."
+      ]
+    },
+    {
+      "title": "Shrink the machine, then store it",
+      "targets": [
+        "equivalent-states",
+        "state-partition",
+        "one-hot-machine",
+        "encoding-choose"
+      ],
+      "task": "A Moore machine has the input $X$. Each row lists the next state for $X=0$, the next state for $X=1$ and the output.\nA: D, B, output 0.\nB: A, C, output 0.\nC: D, E, output 1.\nD: A, B, output 0.\nE: A, C, output 1.\nReduce the machine to as few states as possible and write the new table. Then write all D inputs for one-hot code. Finally compare one-hot and binary code by flip-flops and by the literals of a full product for one arrow. Choose a code for a chip that has only two flip-flops left.",
+      "checks": [
+        "The first groups are A, B, D and C, E, then B splits off, and the final groups are A, D and B and C, E.",
+        "The new table has the rows A with A, B, output 0, then B with A, C, output 0, and C with A, C, output 1.",
+        "The one-hot inputs are $D_A=Q_A\\bar X+Q_B\\bar X+Q_C\\bar X$, $D_B=Q_AX$ and $D_C=Q_BX+Q_CX$, and $D_A$ may be shortened to $\\bar X$ because one state bit is always 1.",
+        "One-hot code needs 3 flip-flops and 2 literals for one arrow, while binary code needs 2 flip-flops and 3 literals, so only binary code fits the chip."
+      ]
+    },
+    {
+      "title": "Count the closed windows with a stored table",
+      "targets": [
+        "rom-as-logic",
+        "lookup-table",
+        "memory-size",
+        "memory-expand"
+      ],
+      "task": "Six window sensors each give 1 when their window is closed. A circuit shall output the number of closed windows as a word of 4 bits. Plan it as a read-only memory whose address is formed by the six sensor bits. First give the number of words and the capacity. Then build the memory from read-only chips with 16 words of 4 bits, numbered from 0. State the number of chips and the use of each address bit. Find the chip, the place inside the chip and the stored word for address 101101. Finally, plan the same circuit with lookup tables that have 6 inputs and one output. State how many tables are needed and how many bits they store together.",
+      "checks": [
+        "The memory has $2^6=64$ words of 4 bits, so its capacity is 256 bits.",
+        "Four chips form four rows, the two high address bits drive the decoder, and the four low bits go to every chip.",
+        "Address 101101 selects chip 2 and place 13, and the stored word is 0100 because the address contains four ones.",
+        "The largest count is 6, so the left output bit is always 0, and three lookup tables with 64 bits each are enough, which makes 192 bits."
+      ]
+    },
+    {
+      "title": "A full queue makes the sender wait",
+      "targets": [
+        "memory-read-write",
+        "synchronous-read",
+        "fifo-pointers",
+        "valid-ready"
+      ],
+      "task": "A FIFO has 4 places, numbered 0 to 3, and starts empty with both pointers at 0. A sender offers the words 1, 2, 3, 4, 5 in this order. It keeps VALID at 1 from cycle 1 and holds each word until it is accepted. READY is 1 in a cycle exactly when the count in that cycle is below 4. The write enable of the memory is VALID AND READY. The memory has a synchronous read. The only read is requested in cycle 6, and the read pointer and the count change at the edge that ends this cycle. Trace cycles 1 to 7. Give READY for each cycle, the cycle in which each word is accepted, and the cycle in which the read word can be used. Then give both pointers and the count after cycle 7. Explain what has to happen to a signal that marks the read word as valid.",
+      "checks": [
+        "READY is 1, 1, 1, 1, 0, 0, 1 in cycles 1 to 7, because the count is 4 during cycles 5 and 6.",
+        "Words 1 to 4 are accepted in cycles 1 to 4 and stored at places 0 to 3, and word 5 waits until cycle 7 and is stored at place 0.",
+        "The read requested in cycle 6 takes word 1, which can be used in cycle 7, so its valid mark must also pass one register.",
+        "After cycle 7 both pointers are 1 and the count is 4, so the queue is full although equal pointers could also mean empty."
+      ]
+    },
+    {
+      "title": "A till that adds any number of prices",
+      "targets": [
+        "register-transfer",
+        "accumulator",
+        "control-signals",
+        "controller-datapath",
+        "status-branch"
+      ],
+      "task": "A till adds K prices, where K is a whole number from 0 to 15. Each price is an unsigned 8-bit number, and the next price always waits at the input X until it has been added. Design the circuit with a sum register S, a register N that counts down and a Moore controller. Give the smallest width of S that can never wrap. List the transfers and the enables of S and N in each state. Label the arrows with the zero flag Z of N and add an output DONE. Then trace S and N for K = 2 with the prices 200 and 100, and say what happens for K = 0.",
+      "checks": [
+        "The largest sum is $15\\cdot255=3825$, so S needs 12 bits, because 11 bits reach only 2047 and 12 bits reach 4095.",
+        "LOAD performs $S \\leftarrow 0$ and $N \\leftarrow K$ with both enables at 1, WORK performs $S \\leftarrow S+X$ and $N \\leftarrow N-1$ with both enables at 1, and TEST and END have both enables at 0.",
+        "TEST leads to WORK for Z = 0 and to END for Z = 1, WORK leads back to TEST, and only END sets DONE = 1.",
+        "For K = 2 the pair S, N runs through 0, 2 and 200, 1 and 300, 0, and for K = 0 the first test leads straight to END with S = 0."
+      ]
+    },
+    {
+      "title": "Two products for every measurement",
+      "targets": [
+        "serial-multiply",
+        "schedule-share",
+        "area-time-choose"
+      ],
+      "task": "A measuring circuit computes $y=ab+cd$ for each data sample. All four factors are unsigned 8-bit numbers and stay available during the work. The clock runs at 100 MHz. A serial multiplier needs one cycle to load its factors and then one cycle per bit, and it can start the next product right after that. An adder needs one cycle. First plan the work with one serial multiplier and one adder, and name the results that must be stored and their widths. Then decide how many serial multipliers are needed at 2 million data samples per second and at 10 million data samples per second.",
+      "checks": [
+        "One product takes $1+8=9$ cycles, which is 90 ns at a period of 10 ns.",
+        "With one multiplier the schedule has 9 cycles for $ab$, 9 cycles for $cd$ and 1 cycle for the sum, and $ab$ must wait in a 16-bit register while $cd$ is computed, and the sum needs 17 bits.",
+        "At 2 million data samples per second there are 500 ns per data sample, and the 19 cycles take only 190 ns, so one shared multiplier is enough.",
+        "At 10 million data samples per second 20 million products are needed, but one multiplier starts only about 11.1 million, so two parallel multipliers are needed."
+      ]
+    },
+    {
+      "title": "A lamp with four modes",
+      "targets": [
+        "hdl-module",
+        "hdl-assign",
+        "hdl-comb-block",
+        "hdl-missing-case",
+        "hdl-case"
+      ],
+      "task": "Write a complete SystemVerilog module `lamp_ctrl` for a hallway lamp. Its inputs are the 2-bit signal `mode` and the single bits `dark` and `motion`. Its outputs are `lamp` and `warn`. In mode 0 the lamp is off. In mode 1 it is on when it is dark and there is motion. In mode 2 it is on whenever it is dark. In mode 3 the lamp and the warning are both on. In all other modes the warning is off. Compute the condition for mode 1 in an `assign` line of its own. Use a `case` block for the modes. Then explain why your circuit contains no latch, and state which gates and selectors it describes.",
+      "checks": [
+        "The header lists `input logic [1:0] mode`, `input logic dark, motion` and `output logic lamp, warn`, and the module ends with `endmodule`.",
+        "One `assign` line such as `assign both = dark & motion;` drives a helper signal. The line `logic both;` introduces this signal before its first use. The `assign` line itself may stand before or after the `always_comb` block.",
+        "The `always_comb` block gives both `lamp` and `warn` a value for all four patterns of `mode`, for example with defaults of `1'b0` at the top, so no old value has to be kept.",
+        "The hardware is one AND gate for `both`, a selector with the data inputs 0, `both`, `dark` and 1 for `lamp`, and a second selector with the data inputs 0, 0, 0 and 1 for `warn`, which simplifies to a second AND gate `mode[1] & mode[0]`."
+      ]
+    },
+    {
+      "title": "The register that forgot the past",
+      "targets": [
+        "hdl-vectors",
+        "hdl-register",
+        "hdl-nonblocking"
+      ],
+      "task": "The 8-bit signal `q` should collect serial bits from `sin`, and the 8-bit signal `last` should hold the value that `q` had before the edge. A student writes `always_ff @(posedge clk) begin if (rst) q = 8'h00; else if (en) q = {q[6:0], sin}; last = q; end`. Before an edge `q` is `8'h96` and `last` is `8'h00`. At the edge `rst` = 0, `en` = 1 and `sin` = 1. Find `q` and `last` after the edge for the student's text. Correct the text and find both values again. Then find both values of the corrected version after one more edge with `rst` = 0, `en` = 0 and `sin` = 0. Finally state how many flip-flops the corrected text describes.",
+      "checks": [
+        "The word `8'h96` is 10010110, so `{q[6:0], sin}` is 00101101, which is `8'h2D` and again has 7 + 1 = 8 bits.",
+        "In the student's text the last line reads the new `q`, so both `q` and `last` are `8'h2D` after the edge.",
+        "With `<=` in all three assignments, `q` becomes `8'h2D` and `last` becomes the old value `8'h96`.",
+        "At the next edge `q` keeps `8'h2D` because nothing is assigned to it, `last` also becomes `8'h2D`, and the text describes 8 + 8 = 16 flip-flops."
+      ]
+    },
+    {
+      "title": "One button for a reading lamp",
+      "targets": [
+        "hdl-machine",
+        "hdl-machine-write",
+        "edge-detector",
+        "debounce",
+        "choose-structure"
+      ],
+      "task": "A reading lamp has one button and the levels OFF, DIM and BRIGHT. Each press moves it one level on, and BRIGHT is followed by OFF. Holding the button must not move it further. The button bounces for up to 8 ms and is sampled every 2 ms. The output `low` is 1 in DIM, and the output `full` is 1 in BRIGHT.\nFirst split the design into parts, from the button to the outputs, and choose a structure for each part with a reason. Next give the number of samples in a row that the debouncing needs, counting the first sample with the new value. Then give the expression for the signal `press`, which is 1 for one cycle at each accepted press. Finally write the state machine in SystemVerilog with named states, a state register with reset to OFF and a second block for the next state and the outputs. Mark the line that holds the arrow from BRIGHT to OFF.",
+      "checks": [
+        "The button passes a synchronizer, then a counter for the debouncing, then an edge detector with one flip-flop and then a state machine, because `press` decides when the level changes.",
+        "The samples must span 8 ms, which is 4 gaps of 2 ms, so 5 samples in a row are needed.",
+        "The pulse is the accepted value AND the inverse of the accepted value from the last cycle, so a held button gives only one pulse.",
+        "The clocked block loads OFF under reset and otherwise copies `next`, while the other block starts with `next = state;` and both outputs at 0, and the marked line is in the branch BRIGHT and assigns OFF to `next` if `press` is 1."
+      ]
+    },
+    {
+      "title": "A washing machine that starts too early",
+      "targets": [
+        "verification-plan",
+        "design-debug",
+        "design-complete"
+      ],
+      "task": "A laundry machine takes tokens of 1 (signal a) and 2 (signal b). Neither signal or both signals at once keep the sum. A sum of 3 or 4 starts the wash and sets the sum back to 0. The states are the sums 0, 1 and 2.\nA test starts in state 0 and applies five inputs: b alone, neither, both, a alone, a alone. The built circuit shows the states 2, 2, 0, 1, 2 after the five edges.\nFirst work out the expected states from the specification. Name the first wrong edge and describe the mistake in the logic. Then give correct next state equations for the bits $s_1s_0$, where the sum is stored as a binary number. Find the minimum period for 1 ns from clock to output, 6 ns of logic, 1 ns setup time and inputs that arrive 3 ns after the edge. Say whether 100 MHz is allowed. Finally give the number of pairs of state and input case that a complete test must contain.",
+      "checks": [
+        "The expected states are 2, 2, 2, 0, 1, so the first wrong edge is the third one, where both signals are 1 in state 2 and the circuit treats them as a valid token.",
+        "With $A=a\\bar b$, $B=\\bar ab$ and $H=\\overline{a\\oplus b}$, correct equations are $s_1^{next}=As_0+B\\bar s_1\\bar s_0+Hs_1$ and $s_0^{next}=A\\bar s_1\\bar s_0+Hs_0$.",
+        "The state loop needs 8 ns and the input path needs 10 ns, so the minimum period is 10 ns and 100 MHz is just allowed with a slack of 0.",
+        "Three states with four input cases each give 12 pairs, and the corrected circuit must pass all of them and not only the five inputs that failed."
+      ]
+    },
+    {
       "title": "Count overlapping markers",
       "targets": [
         "states",

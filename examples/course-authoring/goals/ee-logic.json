@@ -1,39 +1,433 @@
 {
   "course": "ee-logic",
-  "audience": "Students who can compare voltages, read powers of two and track inputs over successive clock cycles.",
+  "audience": "Motivated beginners in this subject. The learner reads everyday English and can add, subtract and multiply small numbers and has completed the earlier lessons listed below.",
   "outcomes": [
     {
-      "id": "switch",
-      "decision": "Test voltage margins and implement a logic choice without a false output transition.",
+      "id": "voltage-levels",
+      "decision": "Decide whether one digital output can reliably drive another input and by what margin.",
       "lessons": [
+        "voltage-to-bit",
+        "signal-waveform",
+        "active-low",
+        "driver-limits",
+        "receiver-limits",
+        "noise-added",
         "levels",
+        "interface-both-ways"
+      ]
+    },
+    {
+      "id": "basic-gates",
+      "decision": "Predict the output of every basic gate and record it in a complete truth table.",
+      "lessons": [
+        "gate-not",
+        "gate-and",
+        "gate-or",
+        "truth-table-rows",
+        "gate-xor",
+        "gate-nand-nor",
+        "gate-waveforms"
+      ]
+    },
+    {
+      "id": "boolean-expressions",
+      "decision": "Translate between a sentence, an expression, a gate circuit and a truth table.",
+      "lessons": [
+        "expression-evaluate",
+        "expression-bars",
+        "circuit-to-expression",
+        "expression-to-circuit",
+        "expression-to-table",
+        "table-equality",
+        "words-to-expression"
+      ]
+    },
+    {
+      "id": "boolean-laws",
+      "decision": "Shorten a logic expression step by step and justify each step with a law.",
+      "lessons": [
+        "law-constants",
+        "law-same-signal",
+        "law-factor",
+        "law-combine",
+        "law-absorb",
+        "law-or-distributes",
+        "law-drop-inverse",
+        "algebra-choose"
+      ]
+    },
+    {
+      "id": "inversion-laws",
+      "decision": "Move bars through an expression, build any function from NAND or NOR gates alone and use XOR to check the number of ones.",
+      "lessons": [
+        "demorgan-two",
+        "demorgan-nested",
+        "nand-only-basics",
+        "nand-nand",
+        "nor-nor",
+        "xor-algebra",
+        "parity-chain",
+        "parity-generate"
+      ]
+    },
+    {
+      "id": "binary-numbers",
+      "decision": "Convert whole numbers between decimal, binary, hexadecimal and Gray code and state what a given width can hold.",
+      "lessons": [
+        "binary-weights",
+        "decimal-to-binary",
+        "word-range",
+        "hex-digits",
+        "hex-to-decimal",
+        "bcd-digits",
+        "gray-code",
+        "gray-convert"
+      ]
+    },
+    {
+      "id": "canonical-forms",
+      "decision": "Derive a correct expression directly from any truth table and expand products to reveal a redundant one.",
+      "lessons": [
+        "minterm-one-row",
+        "sum-of-minterms",
+        "minterm-numbers",
+        "maxterm-one-row",
+        "product-of-maxterms",
+        "canonical-choose",
+        "expand-to-minterms",
+        "law-consensus"
+      ]
+    },
+    {
+      "id": "karnaugh-basics",
+      "decision": "Simplify functions of three and four variables with a Karnaugh map.",
+      "lessons": [
+        "kmap-layout",
+        "kmap-pair",
+        "kmap-wrap",
+        "kmap-four",
+        "kmap-overlap",
+        "kmap-four-variables",
+        "kmap-corners"
+      ]
+    },
+    {
+      "id": "karnaugh-covers",
+      "decision": "Find a minimal cover of a map, use free cells and justify the choice.",
+      "lessons": [
+        "prime-implicants",
+        "essential-groups",
+        "cyclic-cover",
+        "dont-care",
+        "kmap-zeros",
+        "literal-count",
+        "spec-to-gates",
+        "shared-products"
+      ]
+    },
+    {
+      "id": "transistor-gates",
+      "decision": "Read and design simple CMOS gates and estimate their switching power.",
+      "lessons": [
+        "transistor-switches",
+        "cmos-inverter",
+        "switches-series-parallel",
+        "cmos-nand",
+        "cmos-complex",
+        "switching-power",
+        "activity-factor"
+      ]
+    },
+    {
+      "id": "gate-delay",
+      "decision": "Find the slowest and fastest path of a circuit and prevent a false pulse at its output.",
+      "lessons": [
+        "propagation-delay",
+        "path-delay",
+        "critical-path",
+        "shortest-path",
+        "glitch-waveform",
         "boolean",
-        "select"
+        "hazard-on-map",
+        "hazard-low"
       ]
     },
     {
-      "id": "word",
-      "decision": "Distinguish signed range limits from bit error detection and choose a suitable code.",
+      "id": "multiplexers",
+      "decision": "Route data with multiplexers, build any small function with one and test whole words for equality.",
       "lessons": [
+        "enable-gating",
+        "select",
+        "mux-four",
+        "mux-tree",
+        "mux-as-table",
+        "mux-leftover-variable",
+        "mux-bus",
+        "equality-check"
+      ]
+    },
+    {
+      "id": "decoders",
+      "decision": "Activate one line out of many, turn an active line into a number and share a bus safely.",
+      "lessons": [
+        "decoder-two-four",
+        "decoder-enable",
+        "decoder-expand",
+        "decoder-functions",
+        "encoder",
+        "priority-encoder",
+        "tristate",
+        "bus-conflict"
+      ]
+    },
+    {
+      "id": "signed-numbers",
+      "decision": "Add binary words, give the circuit for a column of two bits and interpret, negate and widen signed words.",
+      "lessons": [
+        "binary-add-columns",
+        "half-adder",
+        "carry-out-unsigned",
+        "twos-value",
+        "twos-range",
+        "twos-negate",
+        "sign-extension",
+        "word-interpretation"
+      ]
+    },
+    {
+      "id": "adders",
+      "decision": "Build adders and subtractors and detect wrong signed and unsigned results.",
+      "lessons": [
+        "full-adder-column",
         "arithmetic",
-        "checkbit"
+        "overflow-by-signs",
+        "full-adder-build",
+        "ripple-adder",
+        "subtractor",
+        "overflow-detect",
+        "overflow-choose"
       ]
     },
     {
-      "id": "clock",
-      "decision": "Allocate path delays and storage to separate clock period, latency and throughput.",
+      "id": "arithmetic-units",
+      "decision": "Extend an adder to controlled subtraction, comparisons, shifts, products and a small arithmetic unit.",
       "lessons": [
+        "add-subtract-control",
+        "generate-propagate",
+        "carry-lookahead",
+        "magnitude-compare",
+        "signed-compare",
+        "shift-wiring",
+        "array-multiplier",
+        "small-alu"
+      ]
+    },
+    {
+      "id": "fixed-point-and-error-codes",
+      "decision": "Store fractions in bits and detect or correct flipped bits in a word.",
+      "lessons": [
+        "fixed-point",
+        "fixed-point-encode",
+        "checkbit",
+        "hamming-distance",
+        "distance-power",
+        "hamming-encode",
+        "hamming-check",
+        "hamming-locate"
+      ]
+    },
+    {
+      "id": "latches",
+      "decision": "Explain how feedback stores a bit and predict latch outputs over time.",
+      "lessons": [
+        "feedback-hold",
+        "sr-latch",
+        "sr-forbidden",
+        "nand-latch",
+        "gated-sr-latch",
+        "d-latch",
+        "latch-transparent",
+        "comb-or-memory"
+      ]
+    },
+    {
+      "id": "flip-flops-registers",
+      "decision": "Predict how flip-flops and registers change from one clock edge to the next.",
+      "lessons": [
+        "clock-edges",
+        "period-frequency",
+        "d-flip-flop",
+        "master-slave",
+        "old-values",
+        "ff-reset",
+        "ff-enable",
+        "shift-register"
+      ]
+    },
+    {
+      "id": "clock-timing",
+      "decision": "Check setup and hold for register paths and choose a repair that works.",
+      "lessons": [
+        "clock-to-output",
+        "sampling-window",
         "timing",
-        "arrival",
-        "pipeline"
+        "hold-check",
+        "slack",
+        "path-list",
+        "hold-repair",
+        "timing-repair-choose"
       ]
     },
     {
-      "id": "trace",
-      "decision": "Follow state transitions and check recovery from an unused register pattern.",
+      "id": "skew-and-synchronizers",
+      "decision": "Include clock shifts in timing checks and bring outside signals safely into a clocked circuit.",
       "lessons": [
+        "clock-skew",
+        "arrival",
+        "skew-limit",
+        "metastability",
+        "synchronizer",
+        "failure-interval",
+        "one-synchronizer-per-signal",
+        "crossing-words"
+      ]
+    },
+    {
+      "id": "pipelines",
+      "decision": "Split a slow computation into stages and judge latency, throughput and limits.",
+      "lessons": [
+        "latency-throughput",
+        "register-insertion",
+        "pipeline",
+        "pipeline-chart",
+        "pipeline-balance",
+        "pipeline-align",
+        "pipeline-limit",
+        "pipeline-loop"
+      ]
+    },
+    {
+      "id": "reading-machines",
+      "decision": "Trace toggle and JK flip-flops and whole state machines through their states and outputs from a diagram or a table.",
+      "lessons": [
+        "toggle-flip-flop",
+        "jk-flip-flop",
+        "state-and-next",
+        "state-diagram",
+        "state-table",
+        "moore-output",
+        "mealy-output",
+        "complete-diagram"
+      ]
+    },
+    {
+      "id": "designing-machines",
+      "decision": "Turn a written task into a complete state diagram and test it.",
+      "lessons": [
+        "states-from-task",
+        "suffix-memory",
+        "detector-arrows",
         "states",
-        "counter"
+        "detector-no-overlap",
+        "moore-detector",
+        "machine-test"
+      ]
+    },
+    {
+      "id": "building-machines",
+      "decision": "Build a state machine from flip-flops and gates and recover its behaviour from a circuit.",
+      "lessons": [
+        "state-bits",
+        "encoded-table",
+        "next-state-logic",
+        "output-logic",
+        "spec-to-machine",
+        "machine-analysis",
+        "machine-timing",
+        "jk-excitation"
+      ]
+    },
+    {
+      "id": "counters",
+      "decision": "Design counters with any cycle, link them, derive slower signals from a clock and let a machine wait for a counter.",
+      "lessons": [
+        "binary-counter",
+        "counter-enable",
+        "modulo-counter",
+        "counter-cascade",
+        "clock-divider",
+        "ripple-counter",
+        "counter",
+        "machine-with-timer"
+      ]
+    },
+    {
+      "id": "encodings-robustness",
+      "decision": "Choose a state code, remove needless states and make a machine recover from wrong states.",
+      "lessons": [
+        "twisted-ring",
+        "feedback-shift-register",
+        "one-hot-machine",
+        "encoding-choose",
+        "equivalent-states",
+        "state-partition",
+        "illegal-state-recovery"
+      ]
+    },
+    {
+      "id": "memories",
+      "decision": "Size a memory, combine memory chips, use a table as logic and pass words through a queue.",
+      "lessons": [
+        "rom-as-logic",
+        "lookup-table",
+        "memory-size",
+        "memory-read-write",
+        "synchronous-read",
+        "memory-expand",
+        "fifo-pointers",
+        "valid-ready"
+      ]
+    },
+    {
+      "id": "datapath-control",
+      "decision": "Split a task into registers, operations and a controlling state machine.",
+      "lessons": [
+        "register-transfer",
+        "accumulator",
+        "control-signals",
+        "controller-datapath",
+        "status-branch",
+        "serial-multiply",
+        "schedule-share",
+        "area-time-choose"
+      ]
+    },
+    {
+      "id": "hardware-description",
+      "decision": "Read and write small SystemVerilog descriptions of gates, selectors and registers and predict the hardware they describe.",
+      "lessons": [
+        "hdl-module",
+        "hdl-assign",
+        "hdl-vectors",
+        "hdl-comb-block",
+        "hdl-missing-case",
+        "hdl-case",
+        "hdl-register",
+        "hdl-nonblocking"
+      ]
+    },
+    {
+      "id": "complete-designs",
+      "decision": "Design a small synchronous system, describe its state machine in text, justify its structure and test it.",
+      "lessons": [
+        "hdl-machine",
+        "hdl-machine-write",
+        "edge-detector",
+        "debounce",
+        "choose-structure",
+        "verification-plan",
+        "design-debug",
+        "design-complete"
       ]
     }
   ]

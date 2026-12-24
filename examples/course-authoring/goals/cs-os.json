@@ -1,39 +1,422 @@
 {
   "course": "cs-os",
-  "audience": "Learners who have completed the prerequisite lessons for Operating Systems and Resource Management.",
+  "audience": "Motivated beginners in this subject. The learner reads everyday English and can add, subtract and multiply small numbers and has completed the earlier lessons listed below.",
   "outcomes": [
     {
-      "id": "execution",
-      "decision": "Predict which thread can run after a request, trace a preemptive schedule and reconcile waiting with blocked time.",
+      "id": "kernel-boundary",
+      "decision": "Say what a process is, which work needs the kernel, and predict the number, cost and result of system calls.",
       "lessons": [
+        "os-jobs",
+        "program-process",
+        "mode-bit",
+        "time-units",
+        "round-up",
         "kernel",
-        "states",
-        "scheduling"
+        "call-result",
+        "buffer-loss"
       ]
     },
     {
-      "id": "address",
-      "decision": "Trace address translation, distinguish expensive valid accesses from faults or denials, and predict which mapping must change under memory pressure.",
+      "id": "entering-kernel",
+      "decision": "Trace how control reaches the kernel and returns to the correct instruction.",
+      "lessons": [
+        "return-address",
+        "stack-frames",
+        "entry-kinds",
+        "vector-table",
+        "save-resume",
+        "timer-interrupt",
+        "interrupt-masking",
+        "boot-chain"
+      ]
+    },
+    {
+      "id": "processes",
+      "decision": "Predict the processes, variable values and output that a program creates.",
+      "lessons": [
+        "memory-regions",
+        "fork-return",
+        "fork-copies",
+        "fork-count",
+        "fork-branches",
+        "exec-replace",
+        "wait-exit",
+        "zombies-orphans"
+      ]
+    },
+    {
+      "id": "states-threads",
+      "decision": "Trace which thread runs, which waits and what a switch must preserve.",
+      "lessons": [
+        "states",
+        "state-moves",
+        "thread-control-block",
+        "shared-memory-threads",
+        "switch-cost",
+        "overlap-io",
+        "user-threads"
+      ]
+    },
+    {
+      "id": "measure-schedules",
+      "decision": "Read a timeline and calculate waiting and completion times for policies without preemption.",
+      "lessons": [
+        "gantt-chart",
+        "turnaround",
+        "waiting-time",
+        "mean-time",
+        "fcfs",
+        "idle-gap",
+        "shortest-first",
+        "swap-argument"
+      ]
+    },
+    {
+      "id": "preemptive-scheduling",
+      "decision": "Trace preemptive schedules and choose a time slice for a stated goal.",
+      "lessons": [
+        "scheduling",
+        "response-time",
+        "round-robin",
+        "round-robin-arrivals",
+        "percent-share",
+        "slice-overhead",
+        "response-bound",
+        "burst-estimate"
+      ]
+    },
+    {
+      "id": "priority-fairness",
+      "decision": "Predict how priorities, queues and weights divide the processor.",
+      "lessons": [
+        "fixed-priority",
+        "starvation-aging",
+        "feedback-queue",
+        "feedback-repair",
+        "weighted-share",
+        "virtual-runtime",
+        "mixed-io-schedule",
+        "choose-scheduler"
+      ]
+    },
+    {
+      "id": "deadlines-cores",
+      "decision": "Check whether timed work fits and predict what extra cores can achieve.",
+      "lessons": [
+        "periodic-load",
+        "earliest-deadline",
+        "rate-priority",
+        "compare-deadline-rules",
+        "several-cores",
+        "serial-limit",
+        "core-queues"
+      ]
+    },
+    {
+      "id": "private-memory",
+      "decision": "Translate and check addresses that use base and limit registers.",
+      "lessons": [
+        "size-units",
+        "address-bits",
+        "virtual-address",
+        "base-register",
+        "limit-check",
+        "move-process",
+        "segments"
+      ]
+    },
+    {
+      "id": "paging-basics",
+      "decision": "Translate addresses in decimal, binary and hexadecimal form and explain a rejected access.",
       "lessons": [
         "paging",
-        "translation",
-        "replacement"
+        "offset-bits",
+        "hex-translation",
+        "range-pages",
+        "page-size-waste",
+        "page-table-size",
+        "page-fault-reason",
+        "shared-frames"
       ]
     },
     {
-      "id": "resources",
-      "decision": "Explain why free memory or available locks can fail to ensure progress, then justify a placement or ordering rule.",
+      "id": "fast-translation",
+      "decision": "Trace a multi-level translation and calculate the effect of cached translations.",
       "lessons": [
-        "allocation",
-        "deadlock"
+        "table-index-split",
+        "two-level-walk",
+        "two-level-savings",
+        "weighted-mean",
+        "translation",
+        "tlb-trace",
+        "tlb-reach",
+        "tlb-switch"
       ]
     },
     {
-      "id": "durability",
-      "decision": "Trace names, open references and persistent updates through a crash and state the ordering needed for safe recovery.",
+      "id": "page-replacement",
+      "decision": "Trace page faults under several replacement rules and tell which removed pages must be written back.",
+      "lessons": [
+        "fault-handling",
+        "fifo-replacement",
+        "replacement",
+        "optimal-replacement",
+        "frame-anomaly",
+        "dirty-pages",
+        "clock-replacement",
+        "clock-trace"
+      ]
+    },
+    {
+      "id": "memory-pressure",
+      "decision": "Calculate the cost of page faults, recognize excessive paging and use page mapping to save memory or copying.",
+      "lessons": [
+        "fault-cost",
+        "access-order",
+        "working-set",
+        "thrashing",
+        "frame-share",
+        "copy-on-write",
+        "mapped-file",
+        "memory-counts"
+      ]
+    },
+    {
+      "id": "free-space",
+      "decision": "Trace a free list through allocation, release and merging.",
+      "lessons": [
+        "free-list",
+        "allocation",
+        "fit-counterexample",
+        "coalescing",
+        "block-headers",
+        "aligned-blocks",
+        "compaction"
+      ]
+    },
+    {
+      "id": "allocator-designs",
+      "decision": "Trace pool and buddy allocators and choose one for a pattern of requests.",
+      "lessons": [
+        "fixed-pools",
+        "buddy-split",
+        "buddy-merge",
+        "memory-lifetime",
+        "choose-allocator"
+      ]
+    },
+    {
+      "id": "races",
+      "decision": "List possible interleavings, find the steps that need protection and show how a faulty protection fails.",
+      "lessons": [
+        "interleavings",
+        "lost-update",
+        "possible-results",
+        "critical-section",
+        "mutex",
+        "lock-discipline",
+        "check-then-act",
+        "broken-flag"
+      ]
+    },
+    {
+      "id": "lock-building",
+      "decision": "Test whether a lock is correct, compare the time lost by spinning, blocking and crowding, and publish data safely between cores.",
+      "lessons": [
+        "atomic-swap",
+        "compare-and-swap",
+        "lock-requirements",
+        "ticket-lock",
+        "spin-or-block",
+        "lock-crowding",
+        "writes-reordered",
+        "write-visibility"
+      ]
+    },
+    {
+      "id": "waiting-for-facts",
+      "decision": "Write a correct wait and trace which threads wake up and proceed.",
+      "lessons": [
+        "condition-wait",
+        "lost-wakeup",
+        "recheck-condition",
+        "signal-broadcast",
+        "bounded-buffer",
+        "monitor-invariant"
+      ]
+    },
+    {
+      "id": "semaphores",
+      "decision": "Use semaphores to limit access, enforce an order and combine both.",
+      "lessons": [
+        "semaphore-count",
+        "semaphore-order",
+        "semaphore-buffer",
+        "readers-writers",
+        "reader-count",
+        "reader-preference",
+        "barrier",
+        "choose-synchronization"
+      ]
+    },
+    {
+      "id": "deadlock-basics",
+      "decision": "Detect a cycle of waits and change a program so that no cycle can form.",
+      "lessons": [
+        "deadlock",
+        "deadlock-conditions",
+        "lock-order-audit",
+        "semaphore-order-error",
+        "try-and-back-off",
+        "deadlock-or-not"
+      ]
+    },
+    {
+      "id": "resource-safety",
+      "decision": "Decide from a table whether requests can be granted and whether threads are stuck.",
+      "lessons": [
+        "resource-table",
+        "cycle-not-enough",
+        "detect-deadlock",
+        "safe-state",
+        "grant-request",
+        "several-resources",
+        "priority-inversion"
+      ]
+    },
+    {
+      "id": "devices",
+      "decision": "Compare ways of moving data between a device and memory.",
+      "lessons": [
+        "device-registers",
+        "polling-cost",
+        "interrupt-device",
+        "direct-memory-access",
+        "driver-layer",
+        "double-buffer"
+      ]
+    },
+    {
+      "id": "storage-devices",
+      "decision": "Calculate access times and trace how requests are ordered or relocated.",
+      "lessons": [
+        "disk-access",
+        "rotation-delay",
+        "transfer-rate",
+        "scattered-reads",
+        "nearest-request",
+        "elevator-order",
+        "flash-erase",
+        "flash-mapping"
+      ]
+    },
+    {
+      "id": "open-files",
+      "decision": "Trace which bytes each process reads or writes through its descriptors.",
+      "lessons": [
+        "file-descriptor",
+        "file-offset",
+        "shared-offset",
+        "redirect-output",
+        "pipe-flow",
+        "pipe-end",
+        "pipe-full"
+      ]
+    },
+    {
+      "id": "names-links",
+      "decision": "Resolve a name to its file, predict the effect of removing or renaming names and read a file's permission bits.",
       "lessons": [
         "filesystem",
-        "journal"
+        "path-walk",
+        "relative-paths",
+        "symbolic-links",
+        "rename-replace",
+        "mount-points",
+        "permission-bits",
+        "octal-mode"
+      ]
+    },
+    {
+      "id": "disk-layout",
+      "decision": "Locate any byte of a file and calculate the space used by data and pointers.",
+      "lessons": [
+        "file-blocks",
+        "extents",
+        "linked-blocks",
+        "direct-pointers",
+        "indirect-block",
+        "double-indirect",
+        "free-bitmap",
+        "sparse-files"
+      ]
+    },
+    {
+      "id": "crash-recovery",
+      "decision": "Predict what survives a crash and choose the order of writes that makes recovery possible.",
+      "lessons": [
+        "delayed-writes",
+        "crash-states",
+        "consistency-check",
+        "journal",
+        "journal-order",
+        "metadata-journal",
+        "durable-name",
+        "atomic-replace"
+      ]
+    },
+    {
+      "id": "redundant-storage",
+      "decision": "Calculate capacity, speed and recovery for redundant storage and choose a protection against a stated loss.",
+      "lessons": [
+        "checksums",
+        "striping",
+        "mirroring",
+        "parity-rebuild",
+        "parity-update",
+        "copy-on-write-tree",
+        "choose-redundancy"
+      ]
+    },
+    {
+      "id": "protection",
+      "decision": "Decide whether an access is allowed, find excess rights and say which defence stops which part of an attack.",
+      "lessons": [
+        "directory-rights",
+        "access-lists",
+        "effective-user",
+        "least-privilege",
+        "check-use-gap",
+        "stack-overwrite",
+        "no-execute"
+      ]
+    },
+    {
+      "id": "isolation",
+      "decision": "Choose how isolated programs communicate and share one machine.",
+      "lessons": [
+        "copy-or-share",
+        "signals",
+        "request-reply",
+        "resource-limits",
+        "namespaces",
+        "trap-emulate",
+        "two-stage-translation",
+        "choose-isolation"
+      ]
+    },
+    {
+      "id": "whole-system",
+      "decision": "Combine measurements and traces to find a cause and choose a remedy.",
+      "lessons": [
+        "find-bottleneck",
+        "latency-percentile",
+        "trace-read",
+        "cached-read",
+        "fault-schedule",
+        "diagnose-slow",
+        "diagnose-stuck",
+        "design-service"
       ]
     }
   ]

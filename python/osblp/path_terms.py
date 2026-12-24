@@ -134,8 +134,33 @@ def occurrence(block, start, end, term, kind, sources):
     }
 
 
-def audit_paths(doc, policy, *, nlp=None, require_coverage=False, parse_cache=None):
-    """Check declared definitions exactly. Discovery never asserts that prose teaches a skill."""
+def stored_records(manifest):
+    path = Path(manifest).parent / "term-records.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+
+
+def settled(records, blocks, by_node, by_name):
+    """The first explanations and the notes on other meanings that the checked term records hold."""
+    taught, noted = [], set()
+    for node, row in (records or {}).items():
+        course = blocks[by_node[node][0]].owner if by_node.get(node) else None
+        for term in row["terms"]:
+            labels = {by_name[course][n] for a in [term["term"], *term.get("aliases", [])]
+                      if (n := normalize(a)) in by_name.get(course, ())}
+            if "note" in term:
+                noted |= {(node, label) for label in labels}
+            elif "quote" in term and "from" not in term:
+                places = [(i, blocks[i].text.index(term["quote"])) for i in by_node[node]
+                          if blocks[i].teaches and term["quote"] in blocks[i].text]
+                taught += [((course, label), (node, *place)) for label in labels for place in places[:1]]
+    return taught, noted
+
+
+def audit_paths(doc, policy, *, records=None, nlp=None, require_coverage=False, parse_cache=None):
+    """Check declared definitions exactly. Discovery never asserts that prose teaches a skill.
+
+    A term record can hold an earlier explanation or a note that a lesson uses the word in another sense.
+    """
     graph, blocks = path_blocks(doc)
     paths = {key: set(value) for key, value in prerequisite_closure(graph).items()}
     by_node = defaultdict(list)
@@ -157,8 +182,9 @@ def audit_paths(doc, policy, *, nlp=None, require_coverage=False, parse_cache=No
             raise ValueError(f"{node}: provide a teaching passage for {label}")
         matches = [(i, blocks[i].text.index(quote)) for i in by_node.get(node, [])
                    if blocks[i].teaches and quote in blocks[i].text]
-        if len(matches) != 1 or blocks[matches[0][0]].text.count(quote) != 1:
-            raise ValueError(f"{node}: missing or ambiguous introduction of {label}: {quote}")
+        if not matches:
+            raise ValueError(f"{node}: missing introduction of {label}: {quote}")
+        # A primer and its rule may say the same sentence. The learner meets the first one.
         owner = blocks[matches[0][0]].owner
         scope = spec.get("courses", [owner])
         introduced.add(owner)
@@ -192,11 +218,14 @@ def audit_paths(doc, policy, *, nlp=None, require_coverage=False, parse_cache=No
         for alias in sorted(names, key=len, reverse=True):
             phrases.append(phrase(alias))
         patterns[owner] = re.compile(r"(?<!\w)(?:" + "|".join(phrases) + r")(?!\w)")
-    matches, gaps, passed = defaultdict(set), [], 0
+    matches, gaps, passed, other = defaultdict(set), [], 0, 0
     by_name = {c: {normalize(a): label for a, label in names.items()} for c, names in aliases.items()}
     for course, names in aliases.items():
         if len(by_name[course]) != len({(normalize(a), label) for a, label in names.items()}):
             raise ValueError(f"{course}: ambiguous normalized alias")
+    taught, noted = settled(records, blocks, by_node, by_name)
+    for key, place in taught:
+        sources[key].append(place)
     texts = [token_line(block.text) for block in blocks]
     for i, block in enumerate(blocks):
         if block.owner not in patterns:
@@ -209,6 +238,9 @@ def audit_paths(doc, policy, *, nlp=None, require_coverage=False, parse_cache=No
                    for src, idx, pos in entries):
                 passed += 1
                 continue
+            if (block.node, label) in noted:
+                other += 1
+                continue
             origins = sorted({entry[0] for entry in entries})
             reason = "outside prerequisite path"
             if block.node in origins or any(block.node in paths[node] for node in origins):
@@ -216,7 +248,7 @@ def audit_paths(doc, policy, *, nlp=None, require_coverage=False, parse_cache=No
             gaps.append(occurrence(block, *match.span(), label, reason, origins))
     suggestions = list(discover(blocks, texts, paths, matches, nlp, parse_cache)) if nlp else []
     return {"nodes": len(graph), "fields": len(blocks), "introductions": len(required),
-            "verifiedUses": passed, "errors": gaps,
+            "verifiedUses": passed, "otherMeanings": other, "errors": gaps,
             "discovery": "spaCy" if nlp else "off", "candidates": suggestions}
 
 
@@ -272,13 +304,14 @@ def main():
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text())
     policy = json.loads((args.manifest.parent / manifest["terminology"]).read_text())
-    data = audit_paths(compile_file(args.manifest, learner=True), policy,
+    data = audit_paths(compile_file(args.manifest, learner=True), policy, records=stored_records(args.manifest),
                        require_coverage=args.all_courses, parse_cache=args.parse_cache,
                        nlp=load_nlp("en") if args.nlp or args.parse_cache else None)
     if args.report:
         args.report.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     print(f"Checked {data['nodes']} nodes, {data['fields']} text blocks, "
           f"{data['introductions']} introductions, {data['verifiedUses']} verified uses, "
+          f"{data['otherMeanings']} uses in another sense, "
           f"{len(data['errors'])} missing prerequisites, {len(data['candidates'])} nouns to consider.")
     for row in data["errors"][:25]:
         print(row["node"], row["field"], row["reason"], row["term"], row["context"])

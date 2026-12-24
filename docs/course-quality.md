@@ -68,6 +68,8 @@ The [point-of-use audit](../python/osblp/path_terms.py) runs on the compiled pub
 
 Each entry in [terminology.json](../content/terminology.json) names the teaching node, an exact excerpt containing the term, optional aliases and the courses where this meaning applies. Omitting `courses` limits the rule to its home course. For example, an array is introduced at `cs-structures:slots` and needed in algorithm design. Include both owners in its scope. Give different meanings separate scopes. A cross-course match requires an actual prerequisite edge. Within one lesson the excerpt must start no later than first use. Check that the quote really explains the concept. Matching a string cannot establish that.
 
+The audit also reads the [term records](term-extraction.md). A row with its own quote counts as one more place that explains the word. A row with a note settles the word in its own lesson, for example a page of a book in a course about memory pages. If a sentence stands twice in a lesson, the first one counts.
+
 Terms outside that glossary are covered by [term records](term-extraction.md). A language model lists the technical terms of each new or changed lesson once, with the exact explaining sentence. A second run settles the unexplained ones with evidence from earlier lessons. CI then applies fixed rules to the stored rows and never calls a model.
 
 ```sh

@@ -32,7 +32,7 @@ def mask(raw, visible):
     text=visible(raw)
     # Announcing headings and UI labels are not operative prerequisite uses.
     # Equations/code still need the separate manual notation/procedure audit.
-    for m in re.finditer(r'(?m)^[ \t]*#{1,6}[^\n]*|<summary\b[^>]*>[\s\S]*?</summary\s*>|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|`[^`]+`|'
+    for m in re.finditer(r'(?m)^[ \t]*#{1,6}[^\n]*|<summary\b[^>]*>[\s\S]*?</summary\s*>|```[\s\S]*?```|\$\$[\s\S]*?\$\$|\$[^$\n]+\$|`[^`]+`|'
                         r'\*\*(?:Antwort|Lösung|Aufgabe|Ergebnis|Answer|Solution|Explanation|Exercise|Task|Result):?\*\*:?',raw):
         text=text[:m.start()]+' '*(m.end()-m.start())+text[m.end():]
     return text

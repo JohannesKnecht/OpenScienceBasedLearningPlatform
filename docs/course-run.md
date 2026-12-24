@@ -18,9 +18,9 @@ One call can build several courses. Free places go to whichever course has open 
 
 Keep the run folder outside the repository. A stopped run continues where it stood. A changed input gets a new request, and everything that depends on it follows. The run keeps the prompts of its first day in `prompts/`, so several courses can run while the factory improves.
 
-The Clear stage also covers published lessons. It changes only the explaining texts. Tasks, answers, cards and IDs stay. A lesson may show a small table with lines such as `| title | year |`.
+The Mend stage also covers published lessons. Their titles, answers, reviews and IDs stay. A card keeps its place and its meaning, but it may get a clearer wording. A lesson may show a small table with lines such as `| title | year |` and a program between two lines of three backticks.
 
-A repair can also correct a published lesson. It names the exact old passage and the new one under `corrections`. Answers and cards stay as learners know them.
+An accepted reply stays accepted if a rule changes later. Its mark lies in `accepted/`. Delete the mark to have the reply checked again.
 
 ## Stages
 
@@ -29,13 +29,12 @@ A repair can also correct a published lesson. It names the exact old passage and
 | Plan | A planner works backwards from exercises. A separate reviewer looks for missing steps, then the planner corrects the plan. | Known prerequisites, module size, order of the published lessons |
 | Glossary | One run fixes each term, its sentence and its first lesson. | One explanation per term, order of the terms |
 | Write | One run per module, all at the same time. | Format, cards, glossary sentences before the first use, recalculated answers, repeated tasks, transfer tasks |
-| Solve | A separate run per module gets the lessons without answers. | Its answers against the key |
-| Repair | The author decides each finding. Changed lessons are solved again, up to three rounds. | The same as for writing, a decision per finding |
+| Review | A separate run per module gets the lessons without answers. It reads each one as a beginner, notes every place that is hard to follow, solves all tasks and looks for errors. | Its answers against the key |
+| Mend | The author gets the disputed answers, the errors and the notes, decides each finding and rewrites only these passages. Changed lessons are solved again, up to three rounds. | The same as for writing, a decision per finding, kept terms and quoted sentences |
 | Final | One run writes the closing problem and a separate one checks it. | Four parts, known lessons |
-| Read | A run plays a beginner who reads each lesson once and names every place that is hard to follow. | One report per lesson |
-| Clear | An author rewrites introduction, rule and example with this report. The introduction starts with a tiny concrete case and names one idea at a time. A separate run then solves the tasks again. | Kept terms and quoted sentences, length, small tables |
 | Terms | A separate run lists the terms. Rules point to the glossary. Another run settles the rest and closes gaps. Each term is explained once, where the course first needs it. | The rules for [term records](term-extraction.md) |
 | Names | One run names the step of each lesson that has no new term yet. | A new name, an explaining sentence, no earlier use |
+| Trial | The draft is installed on a copy. The author of a module removes what this shows, such as a word that only a later lesson explains. | Everything that `course_extend check` tests |
 
 `python -m osblp.course_run links DIR` checks that the source article of each new lesson exists. Models recall such titles from memory.
 

@@ -610,6 +610,652 @@
       ]
     },
     {
+      "title": "Calls at a help desk",
+      "targets": [
+        "sample-space",
+        "event-set",
+        "event-operations",
+        "outcome-weights",
+        "event-weight"
+      ],
+      "task": "A help desk models the number of calls in one minute. There are never more than 4 calls. The weights are 0.3 for 0 calls, 0.25 for 1 call, 0.2 for 2 calls and 0.15 for 3 calls. Let A be 'the number of calls is even' and B be 'there are at least 2 calls'. Write down the sample space and find the missing weight. Then write the events 'A and B', 'A or B', 'A but not B' and 'neither A nor B' as sets and find their probabilities. Explain how you can test your four results against each other.",
+      "checks": [
+        "The sample space is {0, 1, 2, 3, 4}, and the missing weight of 4 calls is $1 - 0.9 = 0.1$.",
+        "With $A = \\{0, 2, 4\\}$ and $B = \\{2, 3, 4\\}$, the event 'A and B' is {2, 4} with probability 0.3, and 'A or B' is {0, 2, 3, 4} with probability 0.75.",
+        "The event 'A but not B' is {0} with probability 0.3, and 'neither A nor B' is {1} with probability 0.25.",
+        "A good test is that 'A or B' and 'neither A nor B' are complements, so their probabilities add to $0.75 + 0.25 = 1$."
+      ]
+    },
+    {
+      "title": "A dice game with a doubtful argument",
+      "targets": [
+        "event-set",
+        "equally-likely",
+        "two-dice-grid",
+        "fair-model-check"
+      ],
+      "task": "Two fair dice are rolled, and only the larger number counts. If both dice show the same number, that number counts. Mia wins if the counting number is 5 or 6, and Leo wins otherwise. Mia says: 'The counting number can be 1, 2, 3, 4, 5 or 6. I win with only two of these six results, so the game is good for Leo.' Decide whether her argument is right. Find both winning probabilities. Then invent a new rule for the same two dice that gives both players the same chance. Every roll must have exactly one winner, so there are no draws. Prove that your rule gives both players the same chance.",
+      "checks": [
+        "The argument is wrong, because the six counting numbers are not equally likely. For example, 1 holds only the cell (1, 1), while 6 holds 11 cells.",
+        "Leo wins when both dice show at most 4, which gives $4 \\cdot 4 = 16$ of the 36 cells and the probability $\\frac{16}{36} = \\frac{4}{9}$.",
+        "Mia wins in the other $36 - 16 = 20$ cells, so her probability is $\\frac{20}{36} = \\frac{5}{9}$ and the game is good for her.",
+        "Every roll has exactly one winner, so your new rule must give each player exactly 18 of the 36 cells. One such rule is that Mia wins if the sum is even and Leo wins if it is odd. Every row of the grid has 3 even and 3 odd sums, so each player gets $6 \\cdot 3 = 18$ cells."
+      ]
+    },
+    {
+      "title": "Plan a music festival",
+      "targets": [
+        "stage-product",
+        "factorial",
+        "ordered-selection",
+        "forget-order",
+        "choose-counting-rule"
+      ],
+      "task": "Eight different bands take part in a festival. Part 1: three bands play on Saturday, at 18:00, 19:00 and 20:00. How many Saturday programmes are possible? Part 2: a poster only names the three Saturday bands, and the order of the names has no meaning. How many posters are possible? Part 3: the other five bands play on Sunday, one after another. How many programmes are possible for both days together? Explain why this number is a factorial. Part 4: each of the three Saturday bands is given a stage light in one of 4 colours, and colours may repeat. In how many ways can the lights be given to three fixed bands? For each part, say whether order matters and whether something may repeat.",
+      "checks": [
+        "Part 1 has order and no repetition, because the times differ and no band plays twice, so the count is $8 \\cdot 7 \\cdot 6 = 336$.",
+        "Part 2 has neither order nor repetition, so each poster belongs to $3! = 6$ programmes and the count is $336 : 6 = 56$.",
+        "Part 3 gives $336 \\cdot 5! = 336 \\cdot 120 = 40320$, which is $8!$ because the two days together put all eight bands in one order.",
+        "Part 4 has order and repetition, because the bands are different and each may get any colour, so the count is $4 \\cdot 4 \\cdot 4 = 64$."
+      ]
+    },
+    {
+      "title": "Routes of a delivery robot",
+      "targets": [
+        "factorial-cancel",
+        "choose-left-out",
+        "two-letter-patterns"
+      ],
+      "task": "A robot moves on a square grid. Each step goes one unit right or one unit up. It must reach a point that lies 8 units to the right and 2 units above its start, so it takes 10 steps. Part 1: describe a route as a string and count all routes. Part 2: write the count once by choosing the steps to the right and once by choosing the steps up. Use factorials and cancelling to show that both ways agree. Part 3: another target lies 10 units to the right and 0 units above the start. Show what the factorial formula gives and compare it with the real number of routes. Part 4: go back to the first target. How many routes begin with a step up?",
+      "checks": [
+        "A route is a string of length 10 with eight letters R and two letters U, and choosing the positions of U gives $\\binom{10}{2} = 45$ routes.",
+        "Both $\\binom{10}{8}$ and $\\binom{10}{2}$ equal $\\frac{10!}{8! \\cdot 2!}$, and cancelling $8!$ leaves $\\frac{10 \\cdot 9}{2} = 45$.",
+        "For the second target the formula gives $\\frac{10!}{10! \\cdot 0!} = 1$ because $0! = 1$, and this fits the single straight route.",
+        "If the first step goes up, one more step up must be placed among the remaining 9 steps, so there are 9 such routes."
+      ]
+    },
+    {
+      "title": "A handful from the workshop box",
+      "targets": [
+        "draw-several-kinds",
+        "draw-at-least",
+        "ordered-draw"
+      ],
+      "task": "A box holds 4 screws, 3 nails and 2 hooks. Four items are drawn uniformly without replacement. First find the probability that at least two items are screws. Then find the probability that all three kinds are present. Finally, confirm the second result by counting ordered selections above and below. Explain why your cases do not overlap.",
+      "checks": [
+        "For at least two screws, the exact counts are $\\binom42\\binom52=60$, $\\binom43\\binom51=20$ and $\\binom44=1$, so the probability is $81/126=9/14$.",
+        "All three kinds are present only if one kind appears twice, which gives $36+24+12=72$ samples and the probability $72/126=4/7$.",
+        "With order, both counts grow by the factor $4!=24$, and $1728/3024$ is again $4/7$.",
+        "The cases are disjoint because each sample has only one exact number of items of each kind."
+      ]
+    },
+    {
+      "title": "Six actors on stage",
+      "targets": [
+        "all-different",
+        "neighbors-block",
+        "fixed-position"
+      ],
+      "task": "Six actors, among them Lea and Tom, line up in a row in random order. Find the probability that Lea stands third. Find the probability that Lea and Tom are neighbors. Then find the probability that Lea stands third and Tom is next to her. Finally, each actor picks one of 8 hat colors uniformly and separately. Find the probability that all six colors differ.",
+      "checks": [
+        "By symmetry Lea stands third with probability $5!/6!=1/6$.",
+        "Lea and Tom form a block with two inner orders, so they are neighbors with probability $2\\cdot5!/6!=1/3$.",
+        "If Lea stands third, Tom must stand second or fourth, and the other four can be ordered freely, which gives $2\\cdot4!/6!=1/15$.",
+        "The colors all differ with probability $8\\cdot7\\cdot6\\cdot5\\cdot4\\cdot3/8^6=315/4096$, which is about $0.077$."
+      ]
+    },
+    {
+      "title": "Snacks at the open-air cinema",
+      "targets": [
+        "complement-rule",
+        "event-difference",
+        "two-way-table",
+        "exactly-one"
+      ],
+      "task": "A randomly chosen guest at an open-air cinema buys food with probability 0.65 and a drink with probability 0.8. The guest buys neither with probability 0.1. First find the probability that the guest buys at least one of the two. Then complete a two-way table for food and drink. Read off the probability of food without a drink and the probability of exactly one of the two. Finally, explain why 0.65 + 0.8 is not the probability of buying something.",
+      "checks": [
+        "At least one purchase is the opposite of neither, so its probability is $1 - 0.1 = 0.9$.",
+        "The four cells are $0.55$ for both, $0.1$ for food without a drink, $0.25$ for a drink without food and $0.1$ for neither, and they add to one.",
+        "Exactly one purchase has probability $0.1 + 0.25 = 0.35$, which agrees with $0.65 + 0.8 - 2 \\cdot 0.55$.",
+        "The sum $1.45$ is above one because guests who buy both are counted twice."
+      ]
+    },
+    {
+      "title": "Three languages in a choir",
+      "targets": [
+        "overlap-limits",
+        "three-event-union",
+        "complement-rule"
+      ],
+      "task": "A randomly chosen member of a large choir speaks English with probability 0.6, Spanish with probability 0.7 and French with probability 0.25. First use only the numbers for English and Spanish. Find the smallest and the largest possible probability that a member speaks both. A survey then gives more facts. English and Spanish together have probability 0.4, English and French 0.1, Spanish and French 0.15, and all three 0.05. Check whether the value 0.4 fits your range. Then find the probability that a member speaks none of the three languages.",
+      "checks": [
+        "The overlap of English and Spanish is at least $0.6 + 0.7 - 1 = 0.3$ and at most $0.6$.",
+        "The survey value $0.4$ lies between $0.3$ and $0.6$, so it is possible.",
+        "At least one language has probability $1.55 - 0.65 + 0.05 = 0.95$.",
+        "None of the three is the opposite event, so its probability is $1 - 0.95 = 0.05$."
+      ]
+    },
+    {
+      "title": "Two spinners and one hint",
+      "targets": [
+        "restrict-count",
+        "restrict-weights",
+        "conditional-quotient",
+        "reverse-condition"
+      ],
+      "task": "Two spinners both show a number from 1 to 5. Spinner F is fair. Spinner L gives the numbers 1, 2, 3, 4, 5 with the probabilities 0.1, 0.2, 0.3, 0.15, 0.25. Let $E$ be the event that the number is even and $H$ the event that the number is at least 3. First, find $P(E \\text{ given } H)$ for spinner F by listing the outcomes that remain. Second, rescale the weights of spinner L after the hint that $H$ has occurred, and read off $P(E \\text{ given } H)$. Third, find $P(H \\text{ given } E)$ for spinner L with the quotient formula. Finally, explain why your second and third results differ although they use the same overlap.",
+      "checks": [
+        "For spinner F the numbers 3, 4 and 5 remain and only 4 is even, so the probability is $\\frac{1}{3}$.",
+        "For spinner L the surviving total is $0.3 + 0.15 + 0.25 = 0.7$, the new weights of 3, 4, 5 are $\\frac{3}{7}$, $\\frac{3}{14}$, $\\frac{5}{14}$, and $P(E \\text{ given } H) = \\frac{3}{14}$.",
+        "For the third part, $P(E) = 0.2 + 0.15 = 0.35$ and the overlap is 0.15, so $P(H \\text{ given } E) = \\frac{0.15}{0.35} = \\frac{3}{7}$.",
+        "The explanation says that the overlap 0.15 is divided by $P(H) = 0.7$ in one case and by $P(E) = 0.35$ in the other."
+      ]
+    },
+    {
+      "title": "Three batteries for a torch",
+      "targets": [
+        "tree-path",
+        "long-chain",
+        "conditional-quotient"
+      ],
+      "task": "A drawer holds 7 full and 3 empty batteries that look the same. You take three batteries uniformly, one after the other, without replacement. Find the probability of the path full, empty, full. Find the probability that all three are full. Then use the quotient formula to find the probability that all three are full given that the first two are full, and confirm the result by looking at the drawer after two draws. A friend claims that the probability of three full batteries is $\\left(\\frac{7}{10}\\right)^3$. Explain the mistake.",
+      "checks": [
+        "The path full, empty, full has the probability $\\frac{7}{10} \\cdot \\frac{3}{9} \\cdot \\frac{6}{8} = \\frac{126}{720} = \\frac{7}{40}$.",
+        "Three full batteries have the probability $\\frac{7}{10} \\cdot \\frac{6}{9} \\cdot \\frac{5}{8} = \\frac{210}{720} = \\frac{7}{24}$.",
+        "The first two are full with probability $\\frac{42}{90} = \\frac{7}{15}$, and $\\frac{7}{24}$ divided by $\\frac{7}{15}$ is $\\frac{5}{8}$, which matches 5 full batteries among the 8 that remain.",
+        "The friend uses the starting stock for every draw, but the second and third factors must be conditioned on the full batteries already taken."
+      ]
+    },
+    {
+      "title": "Two greenhouses and one plant test",
+      "targets": [
+        "sum-over-cases",
+        "conditional",
+        "rare-condition"
+      ],
+      "task": "A garden centre keeps 80% of its plants in greenhouse North and 20% in greenhouse South. In North 1% of the plants are infected, and in South 6% are infected. A quick test flags 90% of infected plants and 10% of healthy plants, in both greenhouses. First find the infected share of all plants. Then find the probability that a flagged plant is infected if it was chosen uniformly at random from the whole centre. Finally find the same probability for a flagged plant chosen uniformly at random from South, and explain why the two results differ.",
+      "checks": [
+        "The infected share of all plants is $0.8\\cdot 0.01+0.2\\cdot 0.06=0.02$.",
+        "Among 1000 plants of the whole centre, 18 infected and 98 healthy ones are flagged, so the probability is $18/116=9/58$, about 16%.",
+        "Among 1000 plants from South, 54 infected and 94 healthy ones are flagged, so the probability is $54/148=27/74$, about 36%.",
+        "The test is the same in both questions, but the starting share is 6% in South and only 2% in the whole centre."
+      ]
+    },
+    {
+      "title": "The helper and the lost key",
+      "targets": [
+        "sum-over-cases",
+        "conditional",
+        "host-information"
+      ],
+      "task": "A key is in box A with probability 1/2, in box B with probability 1/4 and in box C with probability 1/4. You hold box A. A helper knows where the key is and always opens an empty box among B and C. She opens C. Consider two rules for what she does when B and C are both empty. Under rule 1 she chooses between them uniformly at random. Under rule 2 she always opens C. For each rule find the probability that she opens C, and then the probability that the key is in A once she has opened C. Decide for each rule whether switching to B is better, worse or equally good.",
+      "checks": [
+        "Under rule 1 the paths for A, B and C are $1/2\\cdot 1/2=1/4$, $1/4\\cdot 1=1/4$ and 0, so she opens C with probability $1/2$.",
+        "Under rule 1 the key is in A with probability $(1/4)/(1/2)=1/2$, so keeping A and switching to B are equally good.",
+        "Under rule 2 the paths are $1/2$, $1/4$ and 0, so she opens C with probability $3/4$.",
+        "Under rule 2 the key is in A with probability $(1/2)/(3/4)=2/3$, so switching to B is worse."
+      ]
+    },
+    {
+      "title": "Two alarms on one power supply",
+      "targets": [
+        "test-two-events",
+        "independent-complements",
+        "hidden-common-cause"
+      ],
+      "task": "A building has two fire alarms on one power supply. The supply is normal with probability 0.9 and disturbed with probability 0.1. With a normal supply each alarm works with probability 0.9. With a disturbed supply each alarm works with probability 0.4. Once the state of the supply is known, the alarms work independently. (a) Find the probability that both alarms fail. Say where you use complements of independent events. (b) Use the product test to decide whether the two failures are independent when the state of the supply is unknown. (c) A planner squares the failure chance of one alarm to find the chance that both fail. Explain in two sentences why this makes the building look safer than it is.",
+      "checks": [
+        "Within each state the failures are independent because they are complements of independent events, so both fail with probability $0.1^2=0.01$ or $0.6^2=0.36$.",
+        "Adding the cases gives $0.9\\cdot0.01+0.1\\cdot0.36=0.009+0.036=0.045$ for two failures.",
+        "One alarm fails with probability $0.9\\cdot0.1+0.1\\cdot0.6=0.15$, and $0.15^2=0.0225$ differs from $0.045$, so the failures are dependent.",
+        "The explanation says that one failure points to a disturbed supply, which also threatens the other alarm, so the true chance is twice the planner's number."
+      ]
+    },
+    {
+      "title": "A lamp with two switches",
+      "targets": [
+        "test-two-events",
+        "pairwise-not-mutual",
+        "independent-complements"
+      ],
+      "task": "A hallway lamp has two switches. Each switch is up with probability 1/2, and the switches are set independently. The lamp is on exactly when the switches are in different positions. Let $A$ be 'switch 1 is up', $B$ be 'switch 2 is up' and $C$ be 'the lamp is on'. (a) Test all three pairs and the triple. (b) Decide without a new list whether $A$ and 'not $C$' are independent, and give a reason. (c) A friend says that the chance that none of the three events occurs is $1/8$. Find the true value and name the mistake.",
+      "checks": [
+        "Each event has probability $1/2$ and each pair has probability $1/4$, so all three pair tests pass.",
+        "The triple is impossible because the lamp is off when both switches are up, so its probability is $0$ and not $1/8$.",
+        "$A$ and 'not $C$' are independent because $A$ and $C$ are, and replacing one event by its complement keeps independence.",
+        "None of the events occurs exactly when both switches are down, which has probability $1/4$, and the friend multiplied three chances although the events are only pairwise independent."
+      ]
+    },
+    {
+      "title": "Heaters for a greenhouse",
+      "targets": [
+        "at-least-one-independent",
+        "system-diagram",
+        "trials-needed"
+      ],
+      "task": "A greenhouse stays warm if its controller works and at least one of its heaters works. The controller works with probability $0.99$. Each heater works with probability $0.6$. All parts are independent. First write the reliability of the system with $n$ parallel heaters as a formula. Then find the smallest number of heaters for a reliability of at least $0.95$. Finally, explain whether enough heaters could ever raise the reliability to $0.995$.",
+      "checks": [
+        "The heater block works with probability $1-0.4^n$, and the controller is in series with it, so the reliability is $0.99\\,(1-0.4^n)$.",
+        "The condition becomes $0.4^n\\le 1-0.95/0.99\\approx 0.0404$, which gives $n\\ge 3.50$ and therefore 4 heaters.",
+        "Testing the neighbors gives a reliability of about $0.927$ for 3 heaters and about $0.965$ for 4 heaters.",
+        "A reliability of $0.995$ is impossible, because the factor $1-0.4^n$ is less than one and the result always stays below $0.99$."
+      ]
+    },
+    {
+      "title": "Two lamps from the store room",
+      "targets": [
+        "at-least-one-independent",
+        "choose-event-rule"
+      ],
+      "task": "A room is lit if at least one of its two lamps works. There are two ways to get the lamps. In way one, both lamps are taken at random without replacement from one box with 8 working and 2 broken lamps. In way two, one lamp is taken at random from each of two separate boxes, and each box holds 8 working and 2 broken lamps. Find the chance that the room is lit for each way and name the rules you use. Then a fair coin decides which way is used. Find the chance that the room is lit if you do not know the result of the coin.",
+      "checks": [
+        "Both ways use the complement, because the room stays dark only if both lamps are broken.",
+        "Way one needs the chain rule and gives $1-\\frac{2}{10}\\cdot\\frac19=\\frac{44}{45}\\approx 0.978$.",
+        "Way two has independent draws, so the product rule gives $1-0.2^2=0.96$.",
+        "The coin creates two cases with chance $\\frac12$ each, so the chance is $\\frac12\\cdot\\frac{44}{45}+\\frac12\\cdot\\frac{24}{25}=\\frac{218}{225}\\approx 0.969$."
+      ]
+    },
+    {
+      "title": "Umbrellas left at the museum",
+      "targets": [
+        "sum-notation",
+        "distribution-constant",
+        "cumulative",
+        "cumulative-jumps",
+        "transformed-variable"
+      ],
+      "task": "X is the number of umbrellas left at a museum in one day. The model says $P(X=k)=c(2k+1)$ for k = 0, 1, 2, 3, and no other value is possible. First write the total probability with a sigma sign and find c. Then give the levels of the cumulative function F and say where it is flat. Use F to find the probability that X is greater than 0 and at most 2. The staff expect 2 umbrellas each day. Finally make the table of $Y=|X-2|$, the distance from this expectation.",
+      "checks": [
+        "The equation is $\\sum_{k=0}^{3}c(2k+1)=16c=1$, so $c=\\frac{1}{16}$ and all four probabilities are positive.",
+        "F is 0 below 0, $\\frac{1}{16}$ from 0 up to 1, $\\frac{4}{16}$ from 1 up to 2, $\\frac{9}{16}$ from 2 up to 3, and 1 from 3 on, with flat pieces between these values.",
+        "The probability that X is greater than 0 and at most 2 is $F(2)-F(0)=\\frac{9}{16}-\\frac{1}{16}=\\frac{1}{2}$.",
+        "The table of Y has $P(Y=0)=\\frac{5}{16}$, $P(Y=1)=\\frac{3}{16}+\\frac{7}{16}=\\frac{5}{8}$ and $P(Y=2)=\\frac{1}{16}$, and these add to 1."
+      ]
+    },
+    {
+      "title": "The better of two spins",
+      "targets": [
+        "random-variable",
+        "distribution-table",
+        "largest-value"
+      ],
+      "task": "A spinner shows 1 with probability 0.5, 2 with probability 0.3 and 3 with probability 0.2. It is spun twice, and the spins are independent. The random variable M is the larger of the two numbers. If both are equal, M is that number. Write down the value of M for each of the nine ordered pairs. Then find the distribution of M in two ways. In the first way, add the weights of the pairs that share a value. In the second way, use the probabilities that M is at most 1, at most 2 and at most 3. Explain why both ways must agree.",
+      "checks": [
+        "M is 1 for one pair, 2 for the three pairs (1,2), (2,1), (2,2), and 3 for the other five pairs.",
+        "Adding weights gives $P(M=1)=0.25$, $P(M=2)=0.15+0.15+0.09=0.39$ and $P(M=3)=0.1+0.1+0.06+0.06+0.04=0.36$.",
+        "The cumulative values are $0.5^2=0.25$, $0.8^2=0.64$ and 1, and their differences are again 0.25, 0.39 and 0.36.",
+        "Both ways agree because the pairs with maximum exactly m are the pairs with maximum at most m without those with maximum at most $m-1$."
+      ]
+    },
+    {
+      "title": "Two spinners at the fair",
+      "targets": [
+        "weighted-mean",
+        "fair-price",
+        "mean-by-cases"
+      ],
+      "task": "A stall has a red and a blue spinner. A helper gives each player the red one with probability 0.4 and the blue one with probability 0.6. The red spinner pays 10 euros with probability 0.3, 2 euros with probability 0.5 and otherwise nothing. The blue spinner pays 5 euros with probability 0.2, 1 euro with probability 0.5 and otherwise nothing. Find the mean payout for each spinner, the fair price of the game, and the mean net gain of a player when the entry fee is 3 euros. Explain why the plain average of the two spinner means is not the fair price.",
+      "checks": [
+        "The mean payout is $10 \\cdot 0.3 + 2 \\cdot 0.5 = 4$ euros for red and $5 \\cdot 0.2 + 1 \\cdot 0.5 = 1.5$ euros for blue.",
+        "The fair price is the overall mean payout $0.4 \\cdot 4 + 0.6 \\cdot 1.5 = 1.6 + 0.9 = 2.5$ euros.",
+        "With a fee of 3 euros the mean net gain is $2.5 - 3 = -0.5$ euros, so the player loses half a euro on average.",
+        "The plain average 2.75 euros treats both spinners as equally likely, but blue is given more often."
+      ]
+    },
+    {
+      "title": "The price of square signs",
+      "targets": [
+        "weighted-mean",
+        "mean-of-function",
+        "mean-linear"
+      ],
+      "task": "A workshop makes square signs. The side $S$ is 1, 2 or 3 metres with probabilities 0.5, 0.3 and 0.2. A sign costs 20 euros plus 10 euros per square metre of area. Find the mean perimeter of a sign and the mean cost of a sign. A colleague puts the mean side into the cost formula. Find the result of the colleague and explain why this shortcut works for the perimeter but fails for the cost.",
+      "checks": [
+        "The mean side is $0.5 + 0.6 + 0.6 = 1.7$ metres, and the mean perimeter is $4 \\cdot 1.7 = 6.8$ metres.",
+        "The mean area is $1 \\cdot 0.5 + 4 \\cdot 0.3 + 9 \\cdot 0.2 = 3.5$ square metres, so the mean cost is $10 \\cdot 3.5 + 20 = 55$ euros.",
+        "The colleague gets $10 \\cdot 1.7^2 + 20 = 48.9$ euros, which is too low.",
+        "The perimeter only scales the side, so its mean follows from the mean side, but the cost contains the square of the side, which must be calculated for each value first."
+      ]
+    },
+    {
+      "title": "Two bonuses in one team",
+      "targets": [
+        "mean-of-sum",
+        "sample-count-mean"
+      ],
+      "task": "A club has 24 members. Eight of them play an instrument and ten speak Spanish. Some members may do both, but you do not know how many. A team of 6 is drawn uniformly without replacement. The club pays 3 euros for each team member who plays an instrument and 2 euros for each team member who speaks Spanish. A member who does both earns both amounts. Find the expected total payment. Explain why the unknown overlap does not matter, and name one thing about the payment that you cannot find without it.",
+      "checks": [
+        "The expected number of players in the team is $6\\cdot 8/24=2$, and the expected number of Spanish speakers is $6\\cdot 10/24=2.5$.",
+        "The expected payment is $3\\cdot 2+2\\cdot 2.5=11$ euros.",
+        "The payment is a sum of two scaled counts, and means add with or without independence, so the overlap has no effect on the mean.",
+        "The full distribution of the payment depends on the overlap, for example the probability of the largest possible payment."
+      ]
+    },
+    {
+      "title": "Matching colors in a dealt hand",
+      "targets": [
+        "indicators",
+        "sample-count-mean",
+        "pair-indicators"
+      ],
+      "task": "A pack has 12 cards, with 4 red, 4 blue and 4 green ones. You are dealt 4 cards uniformly without replacement. First find the expected number of red cards in your hand. Then find the expected number of unordered pairs of cards in your hand that have the same color. Finally, find the expected number of such pairs if the 4 cards were drawn with replacement instead, and explain why the two results differ.",
+      "checks": [
+        "Each of the 4 cards is red with probability $4/12$, so the expected number of red cards is $4\\cdot 4/12=4/3$.",
+        "The hand has $\\binom{4}{2}=6$ pairs. Without replacement a pair matches with probability $3/11$, because 3 of the other 11 cards have the color of the first.",
+        "The expected number of matching pairs is $6\\cdot 3/11=18/11$, about $1.64$.",
+        "With replacement each pair matches with probability $1/3$, which gives $6/3=2$. The result is larger because the first card is available again and can help to form a match."
+      ]
+    },
+    {
+      "title": "Two balls from one bag",
+      "targets": [
+        "joint-table",
+        "marginals",
+        "conditional-distribution",
+        "independent-variables"
+      ],
+      "task": "A bag holds 3 red balls and 2 blue balls. Two balls are drawn one after the other without replacement. Let $X = 1$ if the first ball is red and $X = 0$ otherwise. Let $Y = 1$ if the second ball is red and $Y = 0$ otherwise. Make the joint table of $X$ and $Y$. Find both marginal distributions. Then find the distribution of $Y$ given $X = 1$. Finally decide whether $X$ and $Y$ are independent, and give a reason with numbers.",
+      "checks": [
+        "The joint table has $P(X = 0, Y = 0) = 0.1$, and each of the other three cells is 0.3.",
+        "Both marginal distributions are the same, with probability 0.4 for the value 0 and 0.6 for the value 1.",
+        "Given $X = 1$, the row 0.3, 0.3 is divided by 0.6, so $Y$ takes the values 0 and 1 with probability 0.5 each.",
+        "The variables are dependent, for example because $P(X = 1, Y = 1) = 0.3$ but $0.6 \\cdot 0.6 = 0.36$."
+      ]
+    },
+    {
+      "title": "Same parts, different pair",
+      "targets": [
+        "marginals",
+        "independent-variables",
+        "product-mean",
+        "sum-distribution"
+      ],
+      "task": "In two games, $X$ and $Y$ are the points of two players. In both games, $X$ takes the values 0, 1, 2 with probabilities 0.25, 0.5, 0.25. In game A, $Y$ is independent of $X$ and has the same distribution as $X$. In game B, the players share two points, so $Y = 2 - X$. Show that $Y$ has the same marginal distribution in both games. For each game, find $E[XY]$ and the distribution of $X + Y$. Explain why the results differ although the separate distributions agree.",
+      "checks": [
+        "In game B the only possible pairs are $(0, 2)$, $(1, 1)$ and $(2, 0)$ with probabilities 0.25, 0.5 and 0.25, so $Y$ again takes 0, 1, 2 with probabilities 0.25, 0.5, 0.25.",
+        "In game A independence gives $E[XY] = 1 \\cdot 1 = 1$, while in game B the cells give $E[XY] = 1 \\cdot 1 \\cdot 0.5 = 0.5$.",
+        "In game A the totals 0, 1, 2, 3, 4 have probabilities 0.0625, 0.25, 0.375, 0.25, 0.0625, while in game B the total is always 2.",
+        "The explanation says that the marginal distributions do not fix the joint cells, and that both the mean of the product and the distribution of the sum depend on these cells."
+      ]
+    },
+    {
+      "title": "Two ways to test batteries",
+      "targets": [
+        "one-pattern",
+        "binomial-conditions",
+        "replacement-choice"
+      ],
+      "task": "A crate holds $12$ batteries, and $3$ of them are empty. In plan A, a worker draws a battery at random, tests it, puts it back and mixes. This is done $4$ times. In plan B, the worker draws $4$ batteries at random and keeps them out. First decide for each plan whether the number of empty batteries found is binomial, and name a condition that fails if it is not. Then find for plan A the chance of the exact pattern empty, full, full, empty. Finally find the chance of exactly two empty batteries for both plans, rounded to four decimal places, and explain why the results differ.",
+      "checks": [
+        "Plan A is binomial with $n=4$ and $p=\\frac14$, while plan B is not binomial because its draws are not independent.",
+        "The pattern in plan A has chance $\\left(\\frac14\\right)^2\\left(\\frac34\\right)^2=\\frac9{256}\\approx0.0352$.",
+        "Exactly two empty batteries have chance $6\\cdot\\frac9{256}\\approx0.2109$ in plan A and $\\frac{3\\cdot36}{495}\\approx0.2182$ in plan B.",
+        "The explanation says that plan A always meets the same stock, while each draw in plan B changes the stock for the next one."
+      ]
+    },
+    {
+      "title": "From two pumps to eight",
+      "targets": [
+        "binomial-range",
+        "binomial-relabel",
+        "binomial-mode",
+        "binomial-parameters"
+      ],
+      "task": "All pumps of one type start with the same unknown chance $p$, independently of each other. For two such pumps, the chance that at least one starts is $0.96$. A water station uses $8$ of these pumps. First find $p$. Then find the most likely number of pumps that start and justify it with two quotients. Finally find the chance that at most six pumps start. For this, rewrite the event with the number of pumps that do not start, choose the shorter side and round to four decimal places.",
+      "checks": [
+        "The equation $(1-p)^2=0.04$ gives $1-p=0.2$ and $p=0.8$.",
+        "The quotient from $6$ to $7$ is $\\frac27\\cdot4\\approx1.14$ and the quotient from $7$ to $8$ is $\\frac18\\cdot4=0.5$, so the most likely number is $7$.",
+        "The number $Y$ of pumps that do not start is binomial with $n=8$ and chance $0.2$, and at most six starts means $Y\\ge2$.",
+        "The complement gives $1-0.8^8-8\\cdot0.2\\cdot0.8^7\\approx0.4967$."
+      ]
+    },
+    {
+      "title": "Which delivery service is steadier?",
+      "targets": [
+        "squared-distance",
+        "variance-shortcut",
+        "standard-deviation"
+      ],
+      "task": "Service A needs 20 or 30 minutes, each with probability 0.5. Service B needs 24 minutes with probability 0.9 and 34 minutes with probability 0.1. First show that the means do not decide between them. Then find the variance of A from squared distances and the variance of B with the shortcut. Give both standard deviations with their unit. Which service has the smaller spread, and which one has the longest possible delivery time? Explain why these two answers do not contradict each other.",
+      "checks": [
+        "Both means are 25 minutes, because $0.5 \\cdot 20 + 0.5 \\cdot 30 = 25$ and $0.9 \\cdot 24 + 0.1 \\cdot 34 = 25$.",
+        "For A both squared distances are 25, so the variance is 25 square minutes and the standard deviation is 5 minutes.",
+        "For B the mean square is $0.9 \\cdot 576 + 0.1 \\cdot 1156 = 634$, so the variance is $634 - 625 = 9$ square minutes and the standard deviation is 3 minutes.",
+        "B has the smaller spread although it can take 34 minutes, because this large distance has a probability of only 0.1."
+      ]
+    },
+    {
+      "title": "From faults to a score",
+      "targets": [
+        "variance-linear",
+        "standardized-value"
+      ],
+      "task": "In a spelling test the number of faults $X$ has mean 4 and variance 4. The score is $Y = 90 - 5X$. Mia made 1 fault. Ben wrote a different test with mean 60 and standard deviation 8, and he scored 76. Find the mean and the standard deviation of $Y$. Standardize Mia's number of faults and also her score. Explain how the two standardized values are related. Then decide whether Mia's score or Ben's score is further above its mean in standard deviations.",
+      "checks": [
+        "The mean of $Y$ is $90 - 5 \\cdot 4 = 70$, and its standard deviation is $|-5| \\cdot \\sqrt{4} = 10$.",
+        "Mia's faults have the standardized value $(1 - 4) / 2 = -1.5$, and her score $90 - 5 = 85$ has $(85 - 70) / 10 = 1.5$.",
+        "The size stays the same and only the sign changes, because the factor $-5$ is negative and few faults mean a high score.",
+        "Ben's standardized value is $(76 - 60) / 8 = 2$, so his score is further above its mean than Mia's."
+      ]
+    },
+    {
+      "title": "From an old report to a larger batch",
+      "targets": [
+        "binomial-from-moments",
+        "variance-of-count",
+        "variance"
+      ],
+      "task": "A factory report says that the number of good lamps in a daily batch is binomial with mean 45 and variance 4.5. The batch size is missing from the report. First find the success chance and the batch size. Tomorrow the factory makes 200 lamps under the same conditions, and the lamps are independent. Find the variance of the number of good lamps tomorrow. Then find the variance of the share of good lamps tomorrow. Finally explain why the count spreads more in the larger batch while the share spreads less.",
+      "checks": [
+        "Dividing 4.5 by 45 gives the failure chance 0.1, so $p=0.9$ and the old batch had $45/0.9=50$ lamps.",
+        "The count for 200 lamps has variance $200\\cdot0.9\\cdot0.1=18$.",
+        "The share is the count times $\\frac1{200}$, so its variance is $18/40000=0.00045$. The old share had variance $4.5/2500=0.0018$.",
+        "The explanation says that adding trials multiplies the count variance by the number of trials, while forming the share divides by the square of that number."
+      ]
+    },
+    {
+      "title": "Planning for a van full of parcels",
+      "targets": [
+        "copies-or-repeats",
+        "average-moments"
+      ],
+      "task": "The mass of a parcel has mean 5 kilograms and standard deviation 2 kilograms. The masses of different parcels are independent and have the same distribution. A van carries 25 parcels. A planner models the total mass as $25X$, where $X$ is the mass of one parcel. Find the standard deviation that this model gives, and then the correct standard deviation of the total mass. Explain the planner's mistake. Then find the mean and the standard deviation of the average mass of the 25 parcels. Finally find how many parcels are needed for the average mass to have standard deviation 0.2 kilograms.",
+      "checks": [
+        "The model $25X$ has variance $625\\cdot4=2500$ and standard deviation 50 kilograms.",
+        "The true total adds 25 independent masses, so its variance is $25\\cdot4=100$ and its standard deviation is 10 kilograms. The planner treated one mass as if it were repeated 25 times, so heavy and light parcels could not balance each other.",
+        "The average mass has mean 5 kilograms and standard deviation $2/\\sqrt{25}=0.4$ kilograms.",
+        "The condition $2/\\sqrt n=0.2$ gives $\\sqrt n=10$ and $n=100$ parcels. Halving the standard deviation needs four times as many parcels."
+      ]
+    },
+    {
+      "title": "Sum and difference of two dice",
+      "targets": [
+        "zero-covariance",
+        "variance-difference",
+        "covariance-algebra",
+        "correlation"
+      ],
+      "task": "Two fair dice are thrown independently and show $X$ and $Y$. Each has variance $\\frac{35}{12}$. Let $S=X+Y$ and $D=X-Y$. Find $\\operatorname{Var}(D)$ and $\\operatorname{Cov}(S,D)$. Then decide with one joint cell whether $S$ and $D$ are independent. Finally find the correlation of $S$ and $X$, rounded to two decimal places.",
+      "checks": [
+        "The dice are independent, so their covariance is zero and $\\operatorname{Var}(D)=\\frac{35}{12}+\\frac{35}{12}=\\frac{35}{6}$.",
+        "Expanding gives $\\operatorname{Cov}(S,D)=\\operatorname{Var}(X)-\\operatorname{Var}(Y)=0$, because the two mixed terms cancel.",
+        "The cell $S=12$, $D=1$ has probability $0$, but $P(S=12)P(D=1)=\\frac1{36}\\cdot\\frac5{36}$ is positive, so $S$ and $D$ are dependent. Other cells can prove this too.",
+        "$\\operatorname{Cov}(S,X)=\\operatorname{Var}(X)$ and $\\operatorname{Var}(S)=2\\operatorname{Var}(X)$, so the correlation is $\\frac1{\\sqrt2}$, which is about $0.71$."
+      ]
+    },
+    {
+      "title": "A team from two schools",
+      "targets": [
+        "dependent-count-variance",
+        "sample-count-variance",
+        "correlation"
+      ],
+      "task": "Ten pupils apply for a team, 5 from school A and 5 from school B. Four of them are drawn at random without replacement. Let $X$ be the number from school A and $Y$ the number from school B. Find $\\operatorname{Var}(X)$ first with indicators and pair covariances, then with the factor for draws without replacement. Then use $X+Y=4$ to find $\\operatorname{Cov}(X,Y)$ and the correlation of $X$ and $Y$.",
+      "checks": [
+        "With one indicator per draw, the variances add to $4\\cdot\\frac14=1$ and each pair has covariance $\\frac5{10}\\cdot\\frac49-\\frac14=-\\frac1{36}$.",
+        "There are 6 pairs, so $\\operatorname{Var}(X)=1-\\frac{12}{36}=\\frac23$, and the factor gives the same result with $1\\cdot\\frac{10-4}{10-1}=\\frac23$.",
+        "Since $Y=4-X$, the variance of $Y$ is also $\\frac23$ and $\\operatorname{Cov}(X,Y)=-\\operatorname{Var}(X)=-\\frac23$.",
+        "The correlation is $-1$, because all pairs of values lie on one falling line."
+      ]
+    },
+    {
+      "title": "The coupon in the bakery",
+      "targets": [
+        "finite-geometric-sum",
+        "first-success-distribution",
+        "waiting-tail",
+        "waiting-mean",
+        "failures-before"
+      ],
+      "task": "A bakery adds a coupon to each purchase with probability 0.2, independently of all other purchases. You buy until you get your first coupon. (a) Find the probability that the first coupon comes with exactly the third purchase. (b) Find the probability that you need more than five purchases. (c) Confirm your result from (b) by adding the probabilities for one to five purchases with a geometric sum. (d) Find the mean number of purchases and the mean number of purchases without a coupon.",
+      "checks": [
+        "For (a), two purchases without a coupon come before the coupon, which gives $0.8^2\\cdot 0.2=0.128$.",
+        "For (b), the first five purchases all bring no coupon, which gives $0.8^5=0.32768$.",
+        "For (c), the sum is $0.2\\cdot\\frac{1-0.8^5}{1-0.8}=1-0.8^5=0.67232$, and together with the result from (b) it makes 1.",
+        "For (d), the mean number of purchases is $\\frac{1}{0.2}=5$, and leaving out the successful one gives a mean of 4 without a coupon."
+      ]
+    },
+    {
+      "title": "Three friends and one coin",
+      "targets": [
+        "infinite-geometric-sum",
+        "failures-before",
+        "alternating-players"
+      ],
+      "task": "Mia, Noah and Olga flip a fair coin in turn, always in this order. Whoever first gets heads wins. (a) Find the probability that a whole round passes without heads. (b) Find the winning probability of each friend with a geometric series. (c) Find the mean number of complete rounds without heads before the round in which someone wins. Explain why you may treat whole rounds as trials.",
+      "checks": [
+        "All three flips must show tails, so a round passes without heads with probability $\\frac12\\cdot\\frac12\\cdot\\frac12=\\frac18$.",
+        "Each series has common ratio $\\frac18$, and the first terms are $\\frac12$ for Mia, $\\frac14$ for Noah and $\\frac18$ for Olga.",
+        "The winning probabilities are $\\frac47$, $\\frac27$ and $\\frac17$, and they add to one.",
+        "Rounds are independent and each brings a win with chance $\\frac78$, so the mean number of rounds without heads is $\\frac87-1=\\frac17$."
+      ]
+    },
+    {
+      "title": "Three suitable volunteers",
+      "targets": [
+        "waiting-variance",
+        "rth-success",
+        "stage-waits",
+        "wait-count-switch"
+      ],
+      "task": "A research team invites volunteers one after another. Each volunteer is suitable with probability 0.5, independently of the others. The team stops when it has three suitable volunteers. First find the probability that it stops exactly with volunteer 5. Then find the probability that it stops with volunteer 5 at the latest. Finally find the mean and the variance of the number of invited volunteers. Derive the variance of a single wait from the first-trial equation, and say why the variances of the stages may be added.",
+      "checks": [
+        "For exactly volunteer 5, the last place is fixed and two successes lie among the first four, so the probability is $\\binom{4}{2} \\cdot 0.5^5 = 0.1875$.",
+        "Stopping with volunteer 5 at the latest means at least three suitable people among five, which has probability $(10 + 5 + 1)/32 = 0.5$.",
+        "For one wait with mean 2, the equation $S = 0.5 + 0.5(1 + 4 + S)$ gives the mean square $S = 6$ and the variance $6 - 4 = 2$.",
+        "The three waits use different independent trials, so the means add to $3 \\cdot 2 = 6$ and the variances add to $3 \\cdot 2 = 6$."
+      ]
+    },
+    {
+      "title": "Three parts of an adventure game",
+      "targets": [
+        "collect-all",
+        "earliest-of-two",
+        "wait-for-run"
+      ],
+      "task": "An adventure game has three parts that are played one after another, and all random results are independent. In part one, Ana and Ben each try once per round to open a gate, with chances $1/2$ and $1/3$. The part ends with the first round in which at least one of them succeeds. In part two, a fair die is rolled once per round until all six faces have appeared. In part three, a lever works with chance $2/3$ per round, and it must work in two rounds in a row. Find the mean number of rounds for each part and for the whole game. Explain which kind of wait you use in each part.",
+      "checks": [
+        "In part one, a round brings no success with chance $\\frac{1}{2} \\cdot \\frac{2}{3} = \\frac{1}{3}$, so the combined chance is $2/3$ and the mean is 1.5 rounds.",
+        "In part two, the stages have means $6/6$, $6/5$, $6/4$, $6/3$, $6/2$ and $6/1$, which add to 14.7 rounds.",
+        "In part three, the equations $A = 1 + \\frac{2}{3}B + \\frac{1}{3}A$ and $B = 1 + \\frac{1}{3}A$ give $A = 3.75$ and $B = 2.25$ rounds.",
+        "The mean of a sum is the sum of the means, so the whole game takes $1.5 + 14.7 + 3.75 = 19.95$ rounds on average."
+      ]
+    },
+    {
+      "title": "A shift at the mountain rescue station",
+      "targets": [
+        "poisson-interval",
+        "poisson-range",
+        "poisson-sum",
+        "poisson-thinning"
+      ],
+      "task": "A rescue station gets calls from hikers at a constant rate of 0.5 per hour and calls from skiers at a constant rate of 0.25 per hour. Both are independent Poisson counts. Each call needs the helicopter independently with probability $1/3$. A shift lasts 8 hours. Find the distribution of the total number of calls in one shift. Then find the probability that the helicopter is needed at least twice in one shift, rounded to four decimal places. Finally, describe one real situation in which this model would fail and name the assumption that breaks.",
+      "checks": [
+        "The means for one shift are 4 hiker calls and 2 skier calls, so the total is a Poisson count with mean 6.",
+        "Keeping each call with chance $1/3$ leaves a Poisson count with mean 2 for the helicopter.",
+        "The probability of at least two helicopter calls is $1-e^{-2}(1+2)\\approx 0.5940$.",
+        "A fitting situation names a broken assumption, for example a storm that raises the rate or one avalanche that causes several calls at once."
+      ]
+    },
+    {
+      "title": "Two suppliers of computer chips",
+      "targets": [
+        "number-e",
+        "poisson-formula",
+        "poisson-moments",
+        "poisson-approximation"
+      ],
+      "task": "Supplier A delivers boxes of 800 chips. Each chip is faulty independently with probability 0.005. Write the exact probability of a box without faulty chips as a power and compare it with the matching power of $e$. Then use a Poisson count to find the probability of exactly 4 faulty chips, rounded to four decimal places. Supplier B also has 4 faulty chips per box on average, but the standard deviation of the number of faulty chips is 4. Decide whether a Poisson model is suitable for supplier B and give a reason.",
+      "checks": [
+        "The exact probability of no faulty chip is $0.995^{800}\\approx 0.0181$, and the matching limit is $e^{-4}\\approx 0.0183$.",
+        "The mean is $800\\cdot 0.005=4$, so the probability of exactly 4 faulty chips is about $e^{-4}\\cdot 4^4/4!\\approx 0.1954$.",
+        "A Poisson count with mean 4 has variance 4 and standard deviation 2.",
+        "Supplier B has variance 16, which is far above the mean 4, so a Poisson model does not fit and faults may come in groups."
+      ]
+    },
+    {
+      "title": "One survey, four questions",
+      "targets": [
+        "union-bound",
+        "inside-interval",
+        "deviation",
+        "long-run-share"
+      ],
+      "task": "A town asks $n$ people four yes or no questions. The people are drawn uniformly with replacement, so different draws are independent. The four answers of one person may depend on each other. For each question, the true share of yes in the town is unknown. The town wants a guarantee: with probability at least 0.9, all four observed shares lie strictly within 0.1 of their true shares. First bound the chance that one given question misses its true share by 0.1 or more. Then bound the chance that any of the four misses. Find the smallest $n$ that this method allows. Finally explain why you did not need the four answers of one person to be independent.",
+      "checks": [
+        "For one question, the variance of the observed share is at most $1/(4n)$, so Chebyshev's inequality gives the bound $1/(4n\\cdot0.1^2)=25/n$.",
+        "The union bound for four questions gives at most $4\\cdot25/n=100/n$.",
+        "All four shares are inside with probability at least $1-100/n$, and $1-100/n\\ge0.9$ gives $n\\ge1000$, so the smallest number is 1000.",
+        "The union bound holds for every kind of overlap, so only the draws of different people must be independent."
+      ]
+    },
+    {
+      "title": "All vans busy at once",
+      "targets": [
+        "mean-limits-tail",
+        "markov-bound",
+        "chebyshev-one-variable",
+        "bound-versus-exact"
+      ],
+      "task": "A company has 8 vans. In a list of 20 past days, the mean number of vans busy at noon was 4. On how many of these 20 days can all 8 vans have been busy at most? Now let $X$ be the number of busy vans on a future day. First assume only that $X$ has mean 4 and bound $P(X\\ge8)$. Then assume also that $X$ has variance 2 and find a better bound. Finally assume that each van is busy independently with chance 0.5 and calculate the exact probability of 8 busy vans. Compare the three results and say which one you would use in which situation.",
+      "checks": [
+        "The total over the 20 days is $20\\cdot4=80$, so all 8 vans were busy on at most $80/8=10$ days.",
+        "Markov's inequality gives $4/8=0.5$, which matches the 10 out of 20 days from the first part.",
+        "Eight busy vans miss the mean by 4, so Chebyshev's inequality gives $2/4^2=0.125$, and this bound also covers the case of 0 busy vans.",
+        "The exact probability is $1/256\\approx0.0039$, so both bounds are true but loose, and the exact value may be used only if the independent model is justified."
+      ]
+    },
+    {
+      "title": "Which setting did the machine have?",
+      "targets": [
+        "choose-distribution",
+        "nested-model",
+        "infer-model"
+      ],
+      "task": "A machine makes lamps and puts them into packs of 4. It has a good setting with probability 0.9 and a bad setting with probability 0.1. The setting stays the same for the whole day. With the good setting each lamp is faulty with probability 0.05, and with the bad setting with probability 0.3. Given the setting, all lamps are independent. A pack is marked if it contains at least one faulty lamp. An inspector opens 3 packs from one day, and exactly 2 of them are marked.\n\nName the model for the number of faulty lamps in one pack and the model for the number of marked packs, both for a given setting. Say why they fit and state their parameters. Then find the probability that the machine had the good setting, given the inspector's result. Round to three decimal places and explain whether the result surprises you.",
+      "checks": [
+        "For a given setting, the faulty lamps in a pack are binomial with n = 4 and p = 0.05 or p = 0.3, because the number of lamps is fixed and the lamps are independent.",
+        "A pack is marked with probability 1 - 0.95^4, about 0.1855, for the good setting and 1 - 0.7^4 = 0.7599 for the bad setting, and these are the success chances of a binomial model with n = 3.",
+        "Exactly 2 marked packs have probability about 0.0841 for the good setting and about 0.4159 for the bad setting.",
+        "The paths are about 0.0757 and 0.0416, so the good setting has probability of about 0.645, which is lower than 0.9 but still more than one half because of its large starting probability."
+      ]
+    },
+    {
+      "title": "Points at the school fair",
+      "targets": [
+        "random-number-of-trials",
+        "moment-strategy",
+        "check-answer"
+      ],
+      "task": "At a school fair, 30 visitors on average come to a dice stand in one hour. Each visitor rolls two fair dice once and receives as many points as the larger number shows. If both numbers are equal, this number counts. The results of the dice do not depend on the number of visitors.\n\nFirst choose a method for the mean number of points per visitor, give a reason for your choice and calculate the mean. Then find the mean total number of points given out in one hour, and name the condition that you use. Finally, a helper claims that the probability of at least one six with $n$ fair dice is $\\frac{n}{6}$. Test the claim with a suitable extreme value of $n$, correct it and find the true probability that a visitor receives 6 points.",
+      "checks": [
+        "A table is a short way to the mean per visitor, because there are only six values and the value m fills 2m - 1 of the 36 cells, which gives 161/36 or about 4.47 points.",
+        "The mean total is 30 times 161/36, or about 134.2 points, and this product is allowed because the mean per visitor does not change with the number of visitors.",
+        "The claim fails for a large n, since 7 dice would give 7/6, which is greater than 1.",
+        "The correct formula is 1 - (5/6)^n, and for two dice it gives 11/36, which agrees with the 11 cells of the grid that contain a six."
+      ]
+    },
+    {
       "title": "A machine with a hidden daily setting",
       "targets": [
         "conditional",

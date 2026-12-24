@@ -27,10 +27,13 @@ class Lessons:
         self.blocks = {}
         for block in blocks:
             self.blocks.setdefault(block.node, []).append(block)
+        self.plain = {n: "\n".join(lowered(b.text) for b in rows) for n, rows in self.blocks.items()}
         self.nodes = [n for n, rows in self.blocks.items() if any(b.teaches for b in rows)]
         self.stamps = {n: digest([[b.field, b.text] for b in self.blocks[n]])[:12] for n in self.nodes}
 
     def first_use(self, node, row):
+        if not mentioned((row["term"], *row.get("aliases", [])), self.plain[node]):
+            return None
         for i, block in enumerate(self.blocks[node]):
             place = locate(row, block.text)
             if place is not None:
@@ -50,9 +53,19 @@ def pattern(*words):
                       + r")(?:s|es)?(?!\w)")
 
 
-@lru_cache(4096)
+@lru_cache(100_000)
 def lowered(text):
     return text.lower()
+
+
+def mentioned(words, low):
+    """A quick look before the exact search. Most lessons do not contain most terms."""
+    return any(w.split()[0].lower() in low for w in words if w.strip())
+
+
+@lru_cache(100_000)
+def sentences(text):
+    return [(s, token_line(s)) for s in SENTENCE.split(text)]
 
 
 def names(row):
@@ -66,8 +79,7 @@ def locate(row, text):
 
 @lru_cache(400_000)
 def find(words, text):
-    low = lowered(text)
-    if not any(w.split()[0].lower() in low for w in words if w.strip()):
+    if not mentioned(words, lowered(text)):
         return None
     match = pattern(*words).search(token_line(text))
     symbols = [w for w in words if re.search(r"[^\w\s'’-]", w) or len(w) == 1]
@@ -181,17 +193,39 @@ def look_up(lessons, proposed):
             reason = fault(lessons, node, row)
             if not reason:
                 continue
-            pattern, found = names(row), []
+            pattern, found, words = names(row), [], (row["term"], *row.get("aliases", []))
             for source in sorted(lessons.known[node]):
-                for block in lessons.blocks.get(source, []):
-                    if block.teaches:
-                        found.extend({"from": source, "quote": s} for s in SENTENCE.split(block.text)
-                                     if pattern.search(token_line(s)))
+                if source not in lessons.plain or not mentioned(words, lessons.plain[source]):
+                    continue
+                for block in lessons.blocks[source]:
+                    if block.teaches and mentioned(words, lowered(block.text)):
+                        found.extend({"from": source, "quote": s} for s, line in sentences(block.text) if pattern.search(line))
             defining = re.compile(r"^\W*(?:an? |the )?(?:" + pattern.pattern + r")\W+(?:is|are|means|describes|measures|—)\b"
                                   r"|called (?:an? |the )?(?:" + pattern.pattern + ")", re.I)
             found.sort(key=lambda item: not defining.search(token_line(item["quote"])))
             out.setdefault(node, []).append({"term": row["term"], "issue": reason, "earlier": found[:3]})
     return out
+
+
+def renew(lessons, records, proposed):
+    """A rewritten lesson explains a term in other words, or an earlier lesson of its course does it now.
+
+    Every row that quoted the old sentence follows it."""
+    def forms(row):
+        return {w.casefold() for w in [row["term"], *row.get("aliases", [])]}
+
+    sources = {n: r["terms"] for n, r in records.items()} | proposed
+    for node, rows in sources.items():
+        for i, row in enumerate(rows):
+            source = row.get("from") if isinstance(row, dict) else None
+            if source not in sources or lessons.explanation(source, row.get("quote") or "") is not None:
+                continue
+            course = source.split(":")[0]
+            for place in [source, *(n for n in lessons.nodes if n.split(":")[0] == course and n in lessons.known.get(node, ()))]:
+                quote = next((r["quote"] for r in sources.get(place, []) if "quote" in r and "from" not in r and forms(r) & forms(row)), None)
+                if quote and lessons.explanation(place, quote) and locate(row, quote) is not None:
+                    rows[i] = {**row, "quote": quote, "from": place}
+                    break
 
 
 def store(lessons, records, legacy, proposed):
