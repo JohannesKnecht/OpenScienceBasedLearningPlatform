@@ -74,6 +74,13 @@ def _limited(function, bound):
     return call
 
 
+def _format(value, form):
+    """Digits in another base, such as format(271, '04X')."""
+    if not isinstance(form, str) or not re.fullmatch(r"0?\d{0,2}[bdoxX]", form):
+        raise Unsafe("Use a format such as 04X or 08b")
+    return format(_whole(value), form)
+
+
 def _log2(value):
     if isinstance(value, (int, Fraction)) and value > 0:
         value = Fraction(value)
@@ -89,6 +96,7 @@ FUNCTIONS = {
     "floor": math.floor, "ceil": math.ceil, "int": lambda x: int(x),
     "range": lambda *a: range(*map(_whole, a)), "enumerate": enumerate, "zip": zip,
     "comb": _limited(math.comb, 500), "factorial": _limited(math.factorial, 200),
+    "format": _format, "str": lambda x: str(_whole(x)),
     "gcd": _limited(math.gcd, 10**12), "lcm": _limited(math.lcm, 10**12),
     "sqrt": _root, "exp": math.exp, "log": math.log, "log2": _log2, "log10": math.log10,
     "sin": math.sin, "cos": math.cos, "tan": math.tan, "atan": math.atan, "atan2": math.atan2,
@@ -282,13 +290,32 @@ def _names():
     whole |= {f"{w} hundred": 100 * n for w, n in list(whole.items()) if 0 < n < 10}
     whole |= {f"{w}{gap}{x}": n + k for w, n in list(whole.items()) if n >= 100 for x, k in below.items() if k for gap in (" ", " and ")}
     whole |= {f"{w} thousand": 1000 * n for w, n in list(whole.items()) if n}
+    whole |= {f"{w} million": 1_000_000 * n for w, n in list(whole.items()) if 0 < n < 1000}
     del whole["a"]
-    parts = {"half": (1, 2), "third": (1, 3), "quarter": (1, 4)}
-    return whole | {"none": 0} | {f"{w}{k}": Fraction(*v) for k, v in parts.items() for w in ("", "a ", "one ")}
+    parts = {"half": 2, "third": 3, "quarter": 4, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9, "tenth": 10}
+    parts = {f"{w} {k}{end}".strip(): Fraction(n, d) for k, d in parts.items() for w, n, end in
+             [("a", 1, ""), ("one", 1, ""), *((small[i], i, "s") for i in range(2, 10))]}
+    return whole | {"none": 0, "half": Fraction(1, 2), "third": Fraction(1, 3), "quarter": Fraction(1, 4)} | parts
 
 
 _WORDS = _names()
+_PREFIX = {"k": 3, "M": 6, "G": 9, "T": 12, "m": -3, "µ": -6, "μ": -6, "n": -9, "p": -12}
+_FORMULA = re.compile(r"(?:\d+(?:\.\d+)?|\.\d+|sqrt|pi|ln|[ej]|[-+*/^()])+")
 _POWER = re.compile(r"([+-]?[\d.]+)\s*(?:e|[*x×·]\s*10\s*\^?)\s*\{?\(?([+-]?\d{1,3})\)?\}?", re.I)
+
+
+def formula(text):
+    """Value of an exact form such as e^-1-e^(-3), 3pi/4 or 2^10. None if the text is anything else."""
+    text = re.sub(r"\s+", "", text).translate(str.maketrans({"·": "*", "×": "*", "π": "pi", "√": "sqrt", "{": "(", "}": ")"}))
+    if not _FORMULA.fullmatch(text) or re.fullmatch(r"[-+.\d]+", text):
+        return None
+    source = re.sub(r"sqrt(\d+)", r"sqrt(\1)", text).replace("^", "**").replace("ln", "log")
+    source = re.sub(r"(?<=[\d)ie])(?=[a-df-z(]|e(?!x))", "*", re.sub(r"(?<=\d)(?=e)", "*", source))
+    try:
+        value = evaluate(source)
+    except Unsafe:
+        return None
+    return None if isinstance(value, (bool, str, tuple)) else value
 
 
 def spelled(text):
@@ -305,28 +332,35 @@ def spelled(text):
         return [sign * (Fraction(mixed[1]) + Fraction(mixed[2]))]
     if (power := _POWER.fullmatch(text)) and number(power[1]) is not None:
         return [number(power[1]) * Fraction(10) ** int(power[2])]
+    exact = [] if (value := formula(text)) is None else [value]
+    if million := re.fullmatch(r"([\d.]+) million", bare):
+        return [sign * number(million[1]) * scale for scale in (1, 1_000_000)]  # the author may calculate in millions
     # Up to two words, a letter or a sign may stand in front, as in step 6, T2 or #4. A base may follow, as in 163_7.
     text = re.sub(r"^(?:(?:[A-Za-z]+ ){1,2}|[A-Za-z]{1,2}\+?|[/#€£])(?=[+-]?[\d.])", "", text)
     text = re.sub(r"_\d+$", "", re.sub(r"^[(\[](.*)[)\]]$", r"\1", text))
+    text = re.sub(r"(?<=\d) 1/(?=[A-Za-z])", " /", text)  # 100 1/s
     parts = re.fullmatch(r"([+-]?[\d., /]*\d)\s*([^\d\s,.;](?:[^\d,;]|\^-?\d)*)?", text)
     if not parts:
-        return []
+        return exact
     digits, unit = parts[1], parts[2] or ""
     options = {digits, re.sub(r"(?<=\d)[, ](?=\d{3}(?!\d))", "", digits), digits.replace(",", ".")}
     if re.fullmatch(r"\d+(?: \d+)+|\d(?:, ?\d)+", digits):  # groups of digits such as 1011 1010 or 1, 0, 1
         options.add(re.sub(r"\D", "", digits))
-    values = [v for d in sorted(options) if (v := number(d)) is not None]
+    values = exact + [v for d in sorted(options) if (v := number(d)) is not None]  # 1.7 for 1.7π counts the multiples of π
+    if scale := re.fullmatch(r"([kMGTmµμnp])(?:Hz|s|g|W|V|A|Ω|ohm|F|H|J|N|Pa|m|bit/s|B|B/s)", unit):  # 1.1 kHz next to 1100 Hz
+        values += [v * Fraction(10) ** _PREFIX[scale[1]] for v in values]
     return values + ([v / 100 for v in values] if unit.startswith("%") else [])
 
 
 def listed(text, count):
-    """The parts of an answer such as (3, 1), 3 and 1 or 3 1. None if there are more or fewer."""
+    """The parts of an answer such as (3, 1), 3 and 1, 0 to 7 or 3 1. None if there are more or fewer."""
     inner = re.sub(r"[\[\](){}]", " ", text).strip()
-    for gap in (r"\s*[,;]\s*(?:and\s+)?|\s+and\s+|\s*->\s*", r"[\s,;]+(?:and\s+)?"):
+    for gap in (r"\s*[,;]\s*(?:and\s+)?|\s+(?:and|to)\s+|\s*->\s*", r"[\s,;]+(?:and\s+)?"):
         parts = [part for part in re.split(gap, inner) if part]
         if len(parts) == count:
             return parts
-    return None
+    pair = re.fullmatch(r"([+-]?[\d.]+)([+-])(?:([\d.]+)[ij]|[ij]([\d.]+))", inner.replace(" ", ""))  # 3+6j is the pair 3, 6
+    return [pair[1], pair[2] + (pair[3] or pair[4])] if pair and count == 2 else None
 
 
 def rounded(value, places):
@@ -361,7 +395,7 @@ def mismatch(rule, answers):
             if not parts or any(_differs(v, part, places, None) for v, part in zip(value, parts)):
                 return f"Recalculated {', '.join(map(str, value))}, found {answer}"
         return None
-    if not isinstance(value, (bool, str)) and not any(number(a) is not None for a in answers):
+    if not isinstance(value, (bool, str)) and all(number(a) is None and formula(a) is None for a in answers):
         return f"{answers[0]} is not a plain number. Accept the plain number as well or record a manual check"
     for answer in answers:
         if issue := _differs(value, answer, places, number(answers[0]) and answers[0]):
@@ -372,8 +406,11 @@ def mismatch(rule, answers):
 def _differs(value, answer, places, first):
     """Compare one value with one accepted spelling. `first` is the plain number that the learner sees as the answer."""
     if isinstance(value, (bool, str)):
-        targets = [value] if isinstance(value, str) else ["yes", "true"] if value else ["no", "false"]
-        plain = lambda text: re.sub(r"->|→|[\s,;()\[\]{}-]", "", text).casefold()
+        targets = ["yes", "true", "y"] if value in (True, "yes") else ["no", "false", "n"] if value in (False, "no") else [value]
+        signs = str.maketrans({"≤": "<=", "≥": ">=", "≠": "!=", "·": "*", "×": "*", "−": "-"})
+        # 3x and 3*x, 1t and t or x^(-2) and x^-2 are the same to a reader. A minus sign between two terms still counts.
+        plain = lambda text: re.sub(r"(?<![\w.])1(?=[a-z])|(?<=[\da-z)])\*(?=[a-z(])|->|→|(?<=[a-z])-(?=[a-z])|(?<=\d)-(?=[a-z]{2})|[\s,;()\[\]{}]", "",
+                                    text.translate(signs).casefold())
         # The backup or method B may stand next to backup or B.
         inside = isinstance(value, str) and len(answer.split()) <= len(value.split()) + 2 \
             and re.search(rf"(?<!\w){re.escape(value)}(?!\w)", answer, re.I) and not re.search(r"\b(?:no|not|non|un\w*)\b", answer, re.I)

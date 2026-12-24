@@ -27,6 +27,9 @@ def texts(value):
 def tidy(value):
     """Scripts leave a backslash in front of quotation marks. A learner would see it."""
     if isinstance(value, str):
+        # Some authors write the object {"manual": "..."} as a text.
+        if note := re.fullmatch(r"""\{\s*["']manual["']\s*:\s*(["'])(.+)\1\s*\}|manual: ?(.+)""", value, re.S):
+            return {"manual": note[2] or note[3]}
         return re.sub(r'\\+(?=["“”])', "", value) if "`" not in value else value
     if isinstance(value, dict):
         return {k: tidy(v) for k, v in value.items()}
