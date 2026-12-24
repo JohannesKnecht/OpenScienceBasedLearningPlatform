@@ -74,13 +74,20 @@ async function journey(width, run) {
   page.on('response', (response) => {
     if (response.status() >= 400 && response.url().startsWith(url)) errors.push(response.url())
   })
+  // Keep the last pointer and scroll events. They show why a click missed its link.
   await page.addInitScript(() => {
-    addEventListener(
-      'click',
-      ({ target }) =>
-        (window.lastClick = target.closest?.('a, button')?.innerText ?? target.nodeName),
-      { capture: true },
-    )
+    const trace = (window.lastEvents = [])
+    const note = (event) => {
+      const link = document.querySelector('.workspace-nav a')?.getBoundingClientRect()
+      const target = event.target.closest?.('a, button')?.innerText ?? event.target.nodeName
+      const at = event.clientY === undefined ? '' : ` at ${event.clientX},${event.clientY}`
+      trace.push(
+        `${Math.round(event.timeStamp)}ms ${event.type} ${target}${at}, page scrolled to ${scrollY}, first link at ${link?.top}`,
+      )
+      if (trace.length > 12) trace.shift()
+    }
+    for (const type of ['mousedown', 'mouseup', 'click', 'scroll', 'resize'])
+      addEventListener(type, note, { capture: true })
   })
   // Adding a course scrolls its card into view. A click aimed before that scroll
   // is painted can miss the sticky navigation in WebKit, unlike a human click.
@@ -113,8 +120,8 @@ async function journey(width, run) {
     try {
       await page.waitForURL(`**/#/${name.toLowerCase()}`)
     } catch (cause) {
-      const click = await page.evaluate(() => window.lastClick)
-      const state = `${name} tab did not open. URL: ${page.url()}. Last click: ${click}. Browser errors: ${errors.join(', ') || 'none'}`
+      const events = await page.evaluate(() => window.lastEvents.join('\n'))
+      const state = `${name} tab did not open. URL: ${page.url()}. Browser errors: ${errors.join(', ') || 'none'}. Last events:\n${events}`
       throw new Error(state, { cause })
     }
   }
