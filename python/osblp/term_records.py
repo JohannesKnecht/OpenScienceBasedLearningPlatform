@@ -61,11 +61,16 @@ def names(row):
 
 def locate(row, text):
     """Where a text first names the term. Symbols such as x[n] or % are looked up inside formulas too."""
+    return find((row["term"], *row.get("aliases", [])), text)
+
+
+@lru_cache(400_000)
+def find(words, text):
     low = lowered(text)
-    if not any(w.split()[0].lower() in low for w in [row["term"], *row.get("aliases", [])] if w.strip()):
+    if not any(w.split()[0].lower() in low for w in words if w.strip()):
         return None
-    match = names(row).search(token_line(text))
-    symbols = [w for w in [row["term"], *row.get("aliases", [])] if re.search(r"[^\w\s'’-]", w) or len(w) == 1]
+    match = pattern(*words).search(token_line(text))
+    symbols = [w for w in words if re.search(r"[^\w\s'’-]", w) or len(w) == 1]
     places = [m.start() for w in symbols
               for m in [re.search(r"(?<![A-Za-z\\])" + re.escape(w) + r"(?![A-Za-z²³])", text)] if m]
     return min([*places, *([match.start()] if match else [])], default=None)

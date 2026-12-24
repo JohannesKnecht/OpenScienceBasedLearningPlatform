@@ -301,6 +301,14 @@ class RunTests(TestCase):
                                ("SELECT * wins.", False)):
             self.assertEqual(good, course_run.teaches({"term": "SELECT *", "sentence": sentence}), sentence)
 
+    def test_two_terms_never_share_an_alias(self):
+        item = lambda term, aliases, evidence: {"term": term, "aliases": aliases, "evidence": evidence}
+        rows = [{"concepts": [item("agree on", ["agrees on", "agree"], "Two rows agree on one value.")]},
+                {"concepts": [item("agree", ["agreeing"], "Two rows agree if they match."), item("cup", ["mug"], "A mug holds some tea."),
+                              item("bowl", [], "A bowl holds some soup.")]}]
+        course_run.distinct(rows, [{"term": "vessel", "aliases": ["mug", "bowl"]}])
+        self.assertEqual([[("agree on", ["agrees on"])], [("agree", ["agreeing"])]], [[(c["term"], c["aliases"]) for c in r["concepts"]] for r in rows])
+
     def test_a_missing_explanation_leaves_a_table_whole(self):
         table = "| cup | saucer |\n| 1 | 2 |\n"
         draft = {"units": [{"id": "a", "tutorial": {"primer": "Look here.\n" + table + "Done."}}], "revise": {}}

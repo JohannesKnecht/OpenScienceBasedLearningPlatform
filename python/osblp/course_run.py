@@ -14,6 +14,7 @@ import argparse
 from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from copy import deepcopy
+from functools import lru_cache
 import json
 import os
 from pathlib import Path
@@ -555,6 +556,9 @@ class Run:
                      {"id": m["id"], "decision": m["decision"], "lessons": [r["id"] for r in m["lessons"]]} for m in modules]}}
         if final:
             draft["final"] = final
+        taken = [s for s in Workspace(self.scope["workspace"]).policy["concepts"] if
+                 self.course in s.get("courses", [s["introducedBy"].split(":")[0]])]
+        distinct([row for row in [*units, *revise.values()] if row.get("concepts")], taken)
         return draft
 
     def install(self, draft):
@@ -567,9 +571,11 @@ class Run:
         space = self.install(draft)
         late = {(e["term"], e["node"]) for e in audit_paths(space.compile(), space.policy)["errors"] if e["course"] == self.course}
         names = {term for term, _ in late}
+        # A clearer text replaced the old sentence of these terms, so they need their new one.
+        fixed = {(s["term"], s["introducedBy"]) for s in Workspace(self.scope["workspace"]).policy["concepts"]}
         for key, row in [*((u["id"], u) for u in draft["units"]), *draft["revise"].items()]:
             if row.get("concepts"):
-                row["concepts"] = [c for c in row["concepts"] if c["term"] not in names]
+                row["concepts"] = [c for c in row["concepts"] if c["term"] not in names or (c["term"], f"{self.course}:{key}") in fixed]
 
     def anchors(self, draft, rows):
         """A lesson that trains a method still needs a named first explanation, or nothing shows what is new in it."""
@@ -615,7 +621,11 @@ class Run:
         draft = self.assemble(modules, drafts, glossary, final)
         space = self.install(draft)
         units = {u["id"]: u for u in next(m for m in space.compile()["degreeModules"] if m["id"] == self.course)["units"]}
-        missing = self.terms(modules, draft, glossary, probe=True)
+        # Keep the first list. A later version of the rules must not ask for every lesson again.
+        kept = self.root / f"explain-{digest([drafts, glossary])[:10]}.json"
+        if not kept.exists():
+            kept.write_text(dump(self.terms(modules, draft, glossary, probe=True)), encoding="utf-8")
+        missing = json.loads(kept.read_text(encoding="utf-8"))
         policy, quoted = {}, {}
         for spec in Workspace(self.scope["workspace"]).policy["concepts"]:
             policy.setdefault(spec["introducedBy"], []).append(spec)
@@ -923,6 +933,7 @@ def agrees(answer, accepted):
     return False
 
 
+@lru_cache(100_000)
 def stem(word):
     """Match forms such as satisfies and satisfy or child and children. Symbols stay as they are."""
     word = word.casefold()
@@ -947,6 +958,17 @@ def settle(lessons, node, row, known):
         if not term_records.fault(lessons, node, new):
             return new
     return row
+
+
+def distinct(rows, taken):
+    """Within a course each word names one concept. A term beats an alias, and the first alias beats a later one."""
+    owner = {name: spec["term"] for spec in taken for name in [spec["term"], *spec.get("aliases", [])]}
+    for row in rows:
+        row["concepts"] = [c for c in row["concepts"] if owner.setdefault(c["term"], c["term"]) == c["term"]]
+    for row in rows:
+        for item in row["concepts"]:
+            item["aliases"] = [a for a in item.get("aliases", []) if owner.setdefault(a, item["term"]) == item["term"]]
+        row["concepts"] = [c for c in row["concepts"] if teaches({**c, "sentence": c["evidence"]})]
 
 
 def teaches(item):

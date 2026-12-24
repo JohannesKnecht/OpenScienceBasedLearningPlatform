@@ -117,6 +117,7 @@ def phrase(alias):
 
 
 @lru_cache(4096)
+@lru_cache(100_000)
 def token_line(text):
     return mask(text, lambda value: value)
 
