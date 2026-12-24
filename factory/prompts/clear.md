@@ -11,7 +11,7 @@ The facts, tasks and answers of these lessons are correct and stay. A beginner n
 5. Write short sentences with everyday verbs. Say "each customer number appears once", not "uniqueness of the identifier is given".
 6. Aim at 70 to 140 words. Two short paragraphs separated by an empty line read better than one block.
 
-The `lesson` states the rule in the same plain way. Split long sentences. Refer to the case from the introduction where that helps. The `insight` and the guided example change only where the reader got lost. If a step skips a thought, add the thought. If a drawing would help, use a small table.
+The `lesson` states the rule in the same plain way in 50 to 150 words. Split long sentences. Refer to the case from the introduction where that helps. The `insight` and the guided example change only where the reader got lost. If a step skips a thought, add the thought. If a drawing would help, use a small table.
 
 A table stands on its own lines, with the header first:
 
@@ -30,6 +30,7 @@ It has at most 4 columns and 5 rows, no empty line inside and no `|` within a ce
 - For each word under "explain" nobody has given an explanation yet. Remove the word if you can say it more simply. Otherwise explain it in the same way and add it to `terms`. Do not explain an everyday word that stands in its everyday sense, and leave it out of `terms`.
 - Every sentence under "keep" stays word for word in the introduction or the lesson, because other lessons point to it.
 - Use no technical word that neither this lesson nor an earlier one explains.
+- An introduction has at most 220 words and a `lesson` at most 180, tables not counted. A guided example keeps 2 to 5 steps.
 - No semicolons, dashes or links in prose. Formulas stand in `$...$`, code in backticks.
 
 ## Reply

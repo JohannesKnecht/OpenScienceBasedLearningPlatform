@@ -296,6 +296,11 @@ class RunTests(TestCase):
         self.assertEqual("A new rule.", new["revise"]["first"]["text"]["lesson"])
         self.assertEqual(sentence, new["revise"]["first"]["evidence"][0]["evidence"])
 
+    def test_only_a_full_sentence_with_the_term_in_prose_enters_the_policy(self):
+        for sentence, good in (("`SELECT *` returns all columns of a row.", False), ("Use SELECT * to get all columns.", True), ("SELECT * is short.", True),
+                               ("SELECT * wins.", False)):
+            self.assertEqual(good, course_run.teaches({"term": "SELECT *", "sentence": sentence}), sentence)
+
     def test_a_missing_explanation_leaves_a_table_whole(self):
         table = "| cup | saucer |\n| 1 | 2 |\n"
         draft = {"units": [{"id": "a", "tutorial": {"primer": "Look here.\n" + table + "Done."}}], "revise": {}}

@@ -30,7 +30,7 @@ from .audit import digest
 from .course_builder import identifier
 from .course_extend import CARDS, TEXT, Workspace, brief, correct, dump, install, similar
 from .graph import prerequisite_closure
-from .path_terms import audit_paths
+from .path_terms import audit_paths, phrase, token_line
 from .programs import prompt_shape, recall_flags, validate_review, validate_tutorial, validate_unit
 from .recall_checks import _leak
 
@@ -94,7 +94,7 @@ def style(value):
     """Only prose. Code, formulas and accepted answers keep their characters."""
     for text in texts(value):
         prose = CODE.sub(" ", text)
-        if match := re.search(r".{0,25}(?:[;—–]|https?://).{0,25}", prose):
+        if match := re.search(r".{0,25}(?:[;—]|(?<!\w)–|–(?!\w)|https?://).{0,25}", prose):
             yield f"remove the semicolon, dash or link in “{match[0].strip()}”"
         if text.count("$") % 2 and "\\$" not in text:
             yield f"unbalanced $ in “{text[:50]}”"
@@ -530,7 +530,7 @@ class Run:
         units, revise, last = [], {}, ""
         for key in self.order:
             terms = [{"term": i["term"], "aliases": i.get("aliases", []), "evidence": i["sentence"]} for i in glossary[key]
-                     if len(i["sentence"].split()) > 3]  # The policy wants a full sentence. The term record keeps the short one.
+                     if teaches(i)]
             if key in fresh:
                 units.append({**deepcopy(fresh[key]), "concepts": terms, "after": last})
             else:
@@ -688,7 +688,7 @@ class Run:
                     validate_tutorial(at, {**row, "lesson": text["lesson"], "tutorial": {k: text[k] for k in TEXT - {"lesson"}}})
                 except ValueError as error:
                     errors.append(str(error))
-                for field, low, high in (("primer", 30, 230), ("lesson", 30, 170)):
+                for field, low, high in (("primer", 30, 240), ("lesson", 30, 200)):
                     size = words(TABLE.sub(" ", text[field]))
                     if not low <= size <= high:
                         errors.append(f"{at}: the {field} has {size} words outside of tables. Use {low} to {high}")
@@ -947,6 +947,13 @@ def settle(lessons, node, row, known):
         if not term_records.fault(lessons, node, new):
             return new
     return row
+
+
+def teaches(item):
+    """The policy wants a full sentence that names the term outside of code. The term record keeps the others."""
+    line = token_line(item["sentence"])
+    return len(item["sentence"].split()) > 3 and any(
+        re.search(rf"(?<!\w){phrase(name)}(?!\w)", line) for name in [item["term"], *item.get("aliases", [])])
 
 
 def insert(draft, key, row):
