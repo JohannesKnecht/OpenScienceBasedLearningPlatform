@@ -264,6 +264,44 @@ class RunTests(TestCase):
         self.assertTrue(any("also stands in first" in x for x in found["more"]))
         self.assertTrue(any("only the numbers differ" in x for x in found["more"]))
 
+    def clearer(self, **changes):
+        row = {**{k: v for k, v in lesson("first").items() if k != "tutorial"}, **lesson("first")["tutorial"],
+               "terms": [{"term": "tray row", "sentence": "A tray row is a line of cups."}], "explain": [], "keep": ["Rows stand behind each other."]}
+        new = {"primer": "Mia puts six cups on a tray. Three stand at the front and three stand at the back. The front cups form a tray row. "
+                         "A tray row is a line of cups. Rows stand behind each other.",
+               "terms": [{"term": "tray row", "aliases": [], "sentence": "A tray row is a line of cups."}]}
+        return row, {"first": {**new, **changes}}
+
+    def test_a_clearer_text_keeps_terms_and_quotes_and_shows_only_small_tables(self):
+        row, good = self.clearer()
+        check = lambda reply: "\n".join(self.run.check_clear([row])(reply)[0])
+        self.assertIn("before the sentence", check(good))
+        good["first"]["primer"] = good["first"]["primer"].replace("The front cups form a tray row. ", "")
+        self.assertEqual("", check(good))
+        text = good["first"]["primer"]
+        self.assertEqual("", check(self.clearer(primer=text + "\n| row | cups |\n| 1 | 3 |\n| 2 | 3 |\nCount them.")[1]))
+        self.assertIn("same number of cells", check(self.clearer(primer=text + "\n| row | cups |\n| 1 |\n")[1]))
+        self.assertIn("on its own line", check(self.clearer(primer=text + " | row | cups | 3 |")[1]))
+        self.assertIn("explain tray row", check(self.clearer(primer=text, terms=[])[1]))
+        self.assertIn("keep this sentence", check(self.clearer(primer=text.replace("Rows stand", "They stand"))[1]))
+        self.assertIn("only the listed fields", check(self.clearer(primer=text, task="New?")[1]))
+
+    def test_clearer_texts_reach_new_and_published_lessons_and_their_evidence(self):
+        row, better = self.clearer(lesson="A new rule.")
+        sentence = better["first"]["terms"][0]["sentence"]
+        new, words = self.run.merge({"units": [lesson("first")], "revise": {}}, better, [row])
+        self.assertEqual(("A new rule.", better["first"]["primer"]), (new["units"][0]["lesson"], new["units"][0]["tutorial"]["primer"]))
+        self.assertEqual(sentence, words["first"][0]["sentence"])
+        new, _ = self.run.merge({"units": [], "revise": {}}, better, [row])
+        self.assertEqual("A new rule.", new["revise"]["first"]["text"]["lesson"])
+        self.assertEqual(sentence, new["revise"]["first"]["evidence"][0]["evidence"])
+
+    def test_a_missing_explanation_leaves_a_table_whole(self):
+        table = "| cup | saucer |\n| 1 | 2 |\n"
+        draft = {"units": [{"id": "a", "tutorial": {"primer": "Look here.\n" + table + "Done."}}], "revise": {}}
+        course_run.insert(draft, "a", {"term": "saucer", "gap": "A saucer is a small plate."})
+        self.assertEqual("Look here.\nA saucer is a small plate.\n" + table + "Done.", draft["units"][0]["tutorial"]["primer"])
+
     def test_a_missing_explanation_goes_before_the_first_use(self):
         draft = {"units": [lesson("first")], "revise": {}}
         course_run.insert(draft, "first", {"term": "stand", "aliases": ["stand behind"], "gap": "To stand is to be upright."})

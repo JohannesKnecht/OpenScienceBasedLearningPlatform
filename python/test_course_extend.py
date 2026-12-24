@@ -64,6 +64,16 @@ class ExtensionTests(TestCase):
         with self.assertRaises(ValueError):
             extend.correct(self.before[0], [["nowhere to be found", "x"]])
 
+    def test_a_clearer_text_keeps_the_task_the_answers_and_the_cards(self):
+        key, old = self.before[0]["id"], self.before[0]
+        extend.install(self.space, {"course": COURSE, "revise": {key: {"text": {"primer": "A coin falls.", "lesson": "Count both sides."}}}})
+        new = self.units[0]
+        self.assertEqual(("A coin falls.", "Count both sides."), (new["tutorial"]["primer"], new["lesson"]))
+        for field in old.keys() - {"tutorial", "lesson"}:
+            self.assertEqual(old[field], new[field])
+        with self.assertRaises(ValueError):
+            extend.install(self.space, {"course": COURSE, "revise": {key: {"text": {"primer": "x", "task": "New?"}}}})
+
     def test_reject_replacing_published_material(self):
         key = self.before[0]["id"]
         for draft in ({"units": [unit(key)]}, {"revise": {"nowhere": {}}},

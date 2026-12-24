@@ -28,7 +28,7 @@ from urllib.request import Request, urlopen
 from . import answer_checks, term_records
 from .audit import digest
 from .course_builder import identifier
-from .course_extend import CARDS, Workspace, brief, correct, dump, install, similar
+from .course_extend import CARDS, TEXT, Workspace, brief, correct, dump, install, similar
 from .graph import prerequisite_closure
 from .path_terms import audit_paths
 from .programs import prompt_shape, recall_flags, validate_review, validate_tutorial, validate_unit
@@ -73,6 +73,21 @@ def tidy(value):
     if isinstance(value, dict):
         return {k: tidy(v) for k, v in value.items()}
     return [tidy(v) for v in value] if isinstance(value, list) else value
+
+
+TABLE = re.compile(r"(?m)^\|.*\|[ ]*$\n?")
+
+
+def tables(text):
+    """A small table that a phone can show: equal rows, at most 4 columns and 6 rows."""
+    for block in re.findall(r"(?:^\|.*\|[ ]*(?:\n|$))+", text, re.M):
+        lines = [line.strip().strip("|").split("|") for line in block.strip().split("\n")]
+        if len({len(line) for line in lines}) > 1:
+            yield f"every row of a table needs the same number of cells: {block[:50]}"
+        elif not 2 <= len(lines) <= 7 or len(lines[0]) > 5:
+            yield f"a table has a header, 1 to 5 rows and at most 4 columns: {block[:50]}"
+    if re.search(r"(?m)^(?!\|.*\|[ ]*$).*\|[^|\n]*\|", CODE.sub(" ", text)):
+        yield "write each table row on its own line that starts and ends with |"
 
 
 def style(value):
@@ -387,9 +402,10 @@ class Run:
             key = row["id"]
             change = reply.get("revise", {}).get(key, {})
             unit = fresh.get(key) or correct(old[key], change.get("corrections", []))
-            guide = change.get("tutorial") or unit.get("tutorial") or {}
+            guide = {**(change.get("tutorial") or unit.get("tutorial") or {}), **change.get("text", {})}
             review = change.get("review") or unit.get("review")
-            rows.append({"lesson": key, "title": unit["title"], "primer": guide.get("primer", ""), "text": unit["lesson"],
+            rows.append({"lesson": key, "title": unit["title"], "primer": guide.get("primer", ""),
+                         "text": guide.get("lesson") or unit["lesson"],
                          **{k: guide[k] for k in ("insight", "prompt", "steps", "check") if k in guide},
                          "cards": unit["cards"] + change.get("cards", []) if key in fresh or change.get("cards") else [],
                          "practice": unit["task"], "review": review and review["task"]})
@@ -521,11 +537,12 @@ class Run:
                 row = next((deepcopy(d["revise"][key]) for d in drafts if d.get("revise", {}).get(key)), {})
                 now = correct(old[key], row.get("corrections", []))
                 shown = (row.get("tutorial") or now.get("tutorial") or {}).get("primer", "") + "\n" + now["lesson"]
-                extra = " ".join(i["sentence"] for i in glossary[key] if i["sentence"] not in shown)
+                extra = " ".join(i["sentence"] for i in glossary[key] if i["sentence"] not in shown and "text" not in row)
                 if extra and "tutorial" in row:
                     row["tutorial"]["primer"] = extra + " " + row["tutorial"]["primer"]
                 elif extra:
                     row["opening"] = extra
+                terms += [t for t in row.pop("evidence", []) if t["term"].casefold() not in {x["term"].casefold() for x in terms}]
                 if terms:
                     row["concepts"] = terms
                 if row:
@@ -593,7 +610,127 @@ class Run:
             rows[node] = [r for r in rows.get(node, []) if r["term"].casefold() != row["term"].casefold()] + [
                 {"term": row["term"], **({"aliases": row["aliases"]} if row.get("aliases") else {}), "quote": row["sentence"]}]
 
-    def terms(self, modules, draft, glossary):
+    def clear(self, modules, drafts, glossary, final):
+        """A beginner reads each lesson, then an author makes it easy to understand and the tasks are solved again."""
+        draft = self.assemble(modules, drafts, glossary, final)
+        space = self.install(draft)
+        units = {u["id"]: u for u in next(m for m in space.compile()["degreeModules"] if m["id"] == self.course)["units"]}
+        missing = self.terms(modules, draft, glossary, probe=True)
+        policy, quoted = {}, {}
+        for spec in Workspace(self.scope["workspace"]).policy["concepts"]:
+            policy.setdefault(spec["introducedBy"], []).append(spec)
+        for node, record in space.read(term_records.RECORDS).items():
+            for row in record["terms"]:
+                if row.get("from", "").startswith(f"{self.course}:") and node.split(":")[0] != self.course:
+                    quoted.setdefault(row["from"], set()).add(row["quote"])
+
+        def improve(at):
+            module, reply = modules[at], drafts[at]
+            ids = [r["id"] for r in module["lessons"]]
+            start = self.order.index(ids[0])
+            context = {"Course": self.scope["about"], "What the learner knew before the course": self.scope["entry"],
+                       "Known terms": ", ".join([*self.scope["terms"], *(i["term"] for k in self.order[:start] for i in glossary[k])]),
+                       "Earlier lessons of the course": "\n".join(r["title"] for r in self.rows[:start]) or "none"}
+            shown, rows = [], []
+            for key in ids:
+                unit, node = units[key], f"{self.course}:{key}"
+                text = {**{k: v for k, v in unit["tutorial"].items()}, "lesson": unit["lesson"]}
+                shown.append({"id": key, "title": unit["title"], **{k: text[k] for k in ("primer", "lesson", "insight", "prompt", "steps", "check")},
+                              "exercise": unit["task"], "cards": unit["cards"]})
+                terms = [{k: i[k] for k in ("term", "aliases", "sentence") if k in i} for i in glossary[key]]
+                have = {i["term"].casefold() for i in terms}
+                terms += [{"term": s["term"], "aliases": s.get("aliases", []), "sentence": s["evidence"]}
+                          for s in policy.get(node, []) if s["term"].casefold() not in have]
+                rows.append({**shown[-1], "task": unit["task"], "answers": unit["answers"], "solution": unit["solution"], "review": unit["review"],
+                             "terms": terms, "explain": [x["term"] for x in missing.get(node, [])], "keep": sorted(quoted.get(node, ()))})
+                rows[-1].pop("exercise")
+
+            def read_check(r):
+                return fail([] if set(r["lessons"]) == set(ids) else [f"list exactly {ids}"])
+            report = self.ask(f"{module['id']}-read", "read", {**context, "Lessons": shown}, read_check)["lessons"]
+            for row in rows:
+                row["reader"] = {k: report[row["id"]].get(k) for k in ("stumbles", "useless", "best_fix")}
+            check = self.check_clear(rows)
+            data = {**context, "Lessons": rows}
+            better = self.ask(f"{module['id']}-clear", "clear", data, check)
+            new, words_ = self.merge(reply, better, rows)
+            both = {**glossary, **words_}
+            wanted = [f"{k}/{kind}" for k in ids for kind in ("practice", "review")]
+
+            def solved_check(r):
+                return fail([] if set(r["answers"]) == set(wanted) else [f"answer exactly these tasks: {wanted}"])
+            solved = self.ask(f"{module['id']}-clear-solve", "solve", self.blind(module, new, both, wanted), solved_check)
+            if found := list(self.compare(module, new, solved)):
+                better = self.ask(f"{module['id']}-clear-repair", "clear", {**data, "Findings of a separate reviewer": [
+                    "Correct a finding if it concerns a text that you may change. Leave the others.", *found]}, check, better)
+                new, words_ = self.merge(reply, better, rows)
+                self.open.extend(f"{module['id']}: found in the clearer text. {x}" for x in found)
+            return new, words_
+        done = self.each(range(len(modules)), improve)
+        glossary = {**glossary, **{k: v for _, part in done for k, v in part.items()}}
+        return [new for new, _ in done], glossary
+
+    def check_clear(self, rows):
+        """The clearer text still explains the same terms, keeps quoted sentences and fits a phone."""
+        def check(reply):
+            errors = [f"list every lesson once: {k}" for k in sorted(set(reply) ^ {r["id"] for r in rows})]
+            for row in rows:
+                new, at = reply.get(row["id"]), row["id"]
+                if not new:
+                    continue
+                if set(new) - TEXT - {"terms"} or not {"primer", "terms"} <= set(new):
+                    errors.append(f"{at}: give primer and terms and only the listed fields")
+                    continue
+                text = {**{k: row[k] for k in TEXT}, **{k: v for k, v in new.items() if k in TEXT}}
+                errors += [f"{at}: {x}" for x in style({k: new[k] for k in new})]
+                errors += [f"{at}: {x}" for field in ("primer", "lesson", "insight", "prompt", "check") for x in tables(text[field])]
+                try:
+                    validate_tutorial(at, {**row, "lesson": text["lesson"], "tutorial": {k: text[k] for k in TEXT - {"lesson"}}})
+                except ValueError as error:
+                    errors.append(str(error))
+                for field, low, high in (("primer", 30, 230), ("lesson", 30, 170)):
+                    size = words(TABLE.sub(" ", text[field]))
+                    if not low <= size <= high:
+                        errors.append(f"{at}: the {field} has {size} words outside of tables. Use {low} to {high}")
+                listed = {t["term"].casefold(): t for t in new["terms"]}
+                for term in row["terms"]:
+                    if term["term"].casefold() not in listed:
+                        errors.append(f"{at}: explain {term['term']} and list it under terms")
+                for item in new["terms"]:
+                    found = text["primer"].find(item["sentence"])
+                    if found < 0 or text["primer"].count(item["sentence"]) != 1 or "\n" in item["sentence"]:
+                        errors.append(f"{at}: the sentence for {item['term']} must stand in the primer once word for word")
+                    elif not 4 <= words(item["sentence"]) <= 40 or term_records.locate(item, item["sentence"]) is None:
+                        errors.append(f"{at}: the sentence for {item['term']} needs the term and at least 4 words")
+                    else:
+                        use = term_records.locate(item, without_longer(item, new["terms"], text["primer"]))
+                        if use is not None and use < found:
+                            errors.append(f"{at}: the primer uses {item['term']} before the sentence that explains it")
+                errors += [f"{at}: keep this sentence word for word: {x}" for x in row["keep"]
+                           if x not in text["primer"] and x not in text["lesson"]]
+            return fail(errors)
+        return check
+
+    def merge(self, reply, better, rows):
+        """Put the clearer texts into the reply of the module and the new sentences into the glossary."""
+        new, sentences = deepcopy(reply), {}
+        fresh = {u["id"]: u for u in new["units"]}
+        for row in rows:
+            key, change = row["id"], better[row["id"]]
+            text = {k: v for k, v in change.items() if k in TEXT}
+            if key in fresh:
+                box = fresh[key]
+                box["lesson"] = text.get("lesson", box["lesson"])
+                box["tutorial"].update({k: v for k, v in text.items() if k != "lesson"})
+            else:
+                box = new.setdefault("revise", {}).setdefault(key, {})
+                box["text"] = text
+                box["evidence"] = [{"term": t["term"], "aliases": t.get("aliases", []), "evidence": t["sentence"]} for t in change["terms"]
+                                   if t["term"].casefold() in {x["term"].casefold() for x in row["terms"]}]
+            sentences[key] = change["terms"]
+        return new, sentences
+
+    def terms(self, modules, draft, glossary, probe=False):
         """One run lists the terms, rules settle the known ones and a separate run decides the rest."""
         lessons = term_records.Lessons(self.install(draft).compile())
         space = Workspace(self.scope["workspace"])
@@ -636,6 +773,8 @@ class Run:
             self.once(lessons, rows)
             wanted = self.disputes(lessons, rows, records, legacy, todo)
             ask = self.first(wanted)
+            if probe:
+                return ask
             if not ask:
                 return rows
             if turn == TERM_ROUNDS:
@@ -761,6 +900,7 @@ class Run:
         pairs = list(zip(modules, first))
         drafts = self.each(pairs, lambda p: self.finish(p[0], p[1], glossary, crossed[p[0]["id"]]))
         final = self.final(modules, drafts)
+        drafts, glossary = self.clear(modules, drafts, glossary, final)
         draft = self.assemble(modules, drafts, glossary, final)
         rows = self.terms(modules, draft, glossary)
         self.concepts(draft)
@@ -810,12 +950,19 @@ def settle(lessons, node, row, known):
 
 
 def insert(draft, key, row):
-    """Explain a missing term right before the primer first needs it."""
+    """Explain a missing term right before the primer first needs it. A table and its line breaks stay whole."""
     unit = next((u for u in draft["units"] if u["id"] == key), None) or draft["revise"].setdefault(key, {})
-    box, field = (unit["tutorial"], "primer") if "tutorial" in unit else (unit, "opening")
-    parts = term_records.SENTENCE.split(box[field]) if box.get(field) else []
-    at = next((i for i, text in enumerate(parts) if term_records.locate(row, text) is not None), len(parts))
-    box[field] = " ".join([*parts[:at], row["gap"], *parts[at:]])
+    box, field = (unit[k], "primer") if (k := next((k for k in ("tutorial", "text") if k in unit), "")) else (unit, "opening")
+    text = box.get(field) or ""
+    use = term_records.locate(row, text)
+    if use is None:
+        box[field] = " ".join(filter(None, [text, row["gap"]]))
+        return
+    starts = [m.end() for m in term_records.SENTENCE.finditer(text, 0, use)] + [m.end() for m in re.finditer("\n", text[:use])]
+    at = max(starts, default=0)
+    while text[at:at + 1] == "|" and at and text[(before := text.rfind("\n", 0, at - 1) + 1)] == "|":
+        at = before
+    box[field] = text[:at] + row["gap"] + ("\n" if text[at:at + 1] == "|" else " ") + text[at:]
 
 
 def begin(root, workspace, course):

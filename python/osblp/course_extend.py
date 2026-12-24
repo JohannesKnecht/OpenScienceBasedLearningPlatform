@@ -19,7 +19,7 @@ from .programs import prompt_shape
 CARDS = 3
 UNIT = {"id", "title", "source", "lesson", "cards", "task", "answers", "solution", "tutorial"}
 NEW = UNIT | {"review", "concepts", "checks"}
-CHANGE = {"cards", "tutorial", "review", "concepts", "checks", "note", "opening", "corrections"}
+CHANGE = {"text", "cards", "tutorial", "review", "concepts", "checks", "note", "opening", "corrections"}
 DRAFT = {"course", "units", "revise", "challenges", "final", "goals", "sections"}
 CHECKS = "answer-checks.json"
 COMPACT = "compact-lessons.json"
@@ -153,6 +153,9 @@ def correct(unit, pairs):
     return out
 
 
+TEXT = {"primer", "lesson", "insight", "prompt", "steps", "check"}
+
+
 def install(space, draft):
     """Merge the draft in memory. Existing text and card positions stay as published."""
     fields(draft, DRAFT, {"course"}, "draft")
@@ -211,6 +214,13 @@ def install(space, draft):
                 if spec["introducedBy"] == node:
                     for old, new in pairs:
                         spec["evidence"] = spec["evidence"].replace(old, new)
+        if text := row.get("text"):
+            # A clearer explanation of the same facts. Tasks, answers and cards stay as learners know them.
+            fields(text, TEXT, {"primer"}, node)
+            if "tutorial" not in unit:
+                raise ValueError(f"{node}: put the explanation into the new guided example")
+            unit["lesson"] = text.get("lesson", unit["lesson"])
+            unit["tutorial"].update({k: deepcopy(v) for k, v in text.items() if k != "lesson"})
         # Card positions are schedule IDs. Only new positions may be added.
         unit["cards"].extend(deepcopy(row.get("cards", [])))
         if "tutorial" in row:

@@ -40,6 +40,18 @@ The first version asked for an explanation in every module that used an unexplai
 
 A lesson that trains a method often had no named idea. 28 of 175 new lessons were affected. The inventory check in CI rejected them, and rightly so. A separate request now names each such step, for example "left anti-join" or "independence assumption".
 
+## Making lessons easy to understand
+
+Correct lessons can still be hard to follow. The glossary stage gave each introduction a set of fixed sentences, and many introductions read like word lists. A separate run played a 17-year-old beginner and read 20 random lessons of the course once. It rated them without knowing which version it saw. The writer saw the reader's notes only in the last version.
+
+| Version | Flow (1 to 5) | Clear (1 to 5) | Exercise solvable | Hard places | Sentences without use |
+| --- | --- | --- | --- | --- | --- |
+| First text | 2.75 | 3.40 | 19 of 20 | 153 | 25 |
+| Rewritten without the notes | 3.50 | 3.75 | 20 of 20 | 118 | 11 |
+| Rewritten with the notes | 3.55 | 3.95 | 20 of 20 | 122 | 7 |
+
+The version with the notes won and became the stages Read and Clear. New lessons now also start with a tiny concrete case, because the same rule stands in the writing prompt. The remaining hard places are mostly in lessons with many new terms, such as locks and transactions. Such a lesson should be split in the plan.
+
 ## Limits
 
 - One course and two modules are a small sample. The same version now builds courses in computer science, mathematics and electrical engineering, and their numbers belong here next.
