@@ -77,7 +77,9 @@ async function journey(width, run) {
   // Keep the last pointer and scroll events. They show why a click missed its link.
   await page.addInitScript(() => {
     const trace = (window.lastEvents = [])
+    window.reportedScroll = 0
     const note = (event) => {
+      if (event.type === 'scroll' && event.target === document) window.reportedScroll = scrollY
       const link = document.querySelector('.workspace-nav a')?.getBoundingClientRect()
       const target = event.target.closest?.('a, button')?.innerText ?? event.target.nodeName
       const at = event.clientY === undefined ? '' : ` at ${event.clientX},${event.clientY}`
@@ -89,18 +91,20 @@ async function journey(width, run) {
     for (const type of ['mousedown', 'mouseup', 'click', 'scroll', 'resize'])
       addEventListener(type, note, { capture: true })
   })
-  // Adding a course scrolls its card into view. A click aimed before that scroll
-  // is painted can miss the sticky navigation in WebKit, unlike a human click.
+  // Adding a course scrolls its card into view. WebKit keeps the hit area of the fixed
+  // sidebar at its old place until the scroll event, up to 100 ms later. No human clicks
+  // that fast, so wait until the page is still and this event has arrived.
   const settled = () =>
     page.evaluate(
       () =>
         new Promise((resolve) => {
           let still = 0
+          let frames = 0
           let last = scrollY
           const check = () => {
-            still = scrollY === last ? still + 1 : 0
+            still = scrollY === last && scrollY === window.reportedScroll ? still + 1 : 0
             last = scrollY
-            if (still < 3) requestAnimationFrame(check)
+            if (still < 3 && ++frames < 180) requestAnimationFrame(check)
             else resolve()
           }
           requestAnimationFrame(check)
