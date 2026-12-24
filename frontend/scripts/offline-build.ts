@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
-// Use the same portable file for the download and the offline navigation fallback.
+// The offline navigation fallback is this file. The download adds the texts of the chosen courses.
 // Select only this build's entry and fonts. Historical Pages chunks are unrelated.
 export function offlineBuild(): Plugin {
   return {
@@ -31,15 +31,10 @@ export function offlineBuild(): Plugin {
           return 'url(data:font/' + type + ';base64,' + font + ')'
         },
       )
-      let texts = ''
       for (const file of Object.keys(bundle)) {
-        const text = file.match(/^assets\/(content-[a-f0-9]+\.json)$/)?.[1]
-        if (text) {
-          const json = read(file).replaceAll('<', '\\u003c')
-          texts += '<script type="application/json" id="' + text + '">' + json + '</script>'
-        } else if (file.startsWith('assets/') && !used.has(file)) {
+        const text = /^assets\/content-[a-f0-9]+\.json$/.test(file)
+        if (file.startsWith('assets/') && !text && !used.has(file))
           throw Error('Unbundled offline asset: ' + file)
-        }
       }
       const notices = ['licenses.md', 'THIRD-PARTY-NOTICES.txt', 'Plus-Jakarta-Sans-LICENSE.txt']
         .map(read)
@@ -47,7 +42,7 @@ export function offlineBuild(): Plugin {
         .replaceAll('&', '&amp;')
         .replaceAll('<', '&lt;')
       const portable = html
-        .replace('</body>', () => texts + '<pre hidden id="licenses">' + notices + '</pre></body>')
+        .replace('</body>', () => '<pre hidden id="licenses">' + notices + '</pre></body>')
         .replace(style[0], () => '<style>' + css + '</style>')
         .replace(
           entry[0],

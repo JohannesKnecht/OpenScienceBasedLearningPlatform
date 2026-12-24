@@ -14,7 +14,7 @@ describe('content loader', () => {
     await Promise.all([loader.load(['one']), loader.load(['two']), loader.load(['unknown'])])
     expect(read.mock.calls).toEqual([['a', false]])
     expect(loader.state.waiting).toBe(false)
-    expect(await loader.preload()).toBe(true)
+    loader.warm(['one', 'three'])
     expect(read.mock.calls).toEqual([
       ['a', false],
       ['b', true],
@@ -40,12 +40,12 @@ describe('content loader', () => {
     expect(loader.state).toEqual({ waiting: false, failed: false })
   })
 
-  it('reports an incomplete preload without an error message', async () => {
-    const loader = createContentLoader(files, async (file) => {
-      if (file === 'b') throw Error('offline')
+  it('shows no error message for a file that it fetches ahead', async () => {
+    const loader = createContentLoader(files, async () => {
+      throw Error('offline')
     })
     loader.warm(['three'])
-    expect(await loader.preload()).toBe(false)
-    expect(loader.state.failed).toBe(false)
+    await flush()
+    expect(loader.state).toEqual({ waiting: false, failed: false })
   })
 })

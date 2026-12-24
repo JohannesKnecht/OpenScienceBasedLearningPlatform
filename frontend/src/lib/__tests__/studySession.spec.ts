@@ -3,7 +3,7 @@ import { flashcards } from '../flashcards'
 import { rateFlashcard, type FlashcardSchedule } from '../flashcardEngine'
 import { curriculum } from '../../content'
 import { createLearningWorkspace } from '../workspace'
-import { selectStudyStep, studyPlan } from '../studySession'
+import { learnersCourses, selectStudyStep, studyPlan } from '../studySession'
 
 describe('guided session planner', () => {
   function workspace() {
@@ -231,6 +231,25 @@ describe('guided session planner', () => {
     w.progress.setLearningGoal(w.catalog.getOrderedCourseLessons('physics-1').map((l) => l.id))
     expect(w.progress.hasExplicitSelection.value).toBe(true)
     expect(selectStudyStep(w, {}, now)).toMatchObject({ kind: 'lesson' })
+  })
+  it('names the courses to keep offline: the next step, the plan and everything started', () => {
+    const w = workspace()
+    const now = Date.now()
+    // A new learner needs only the course of the first lesson.
+    expect(learnersCourses(w, {}, now)).toEqual(['computer-science'])
+    w.progress.setLearningGoal(['bio-cell'])
+    w.progress.toggleModule('ee-two-port')
+    const planned = learnersCourses(w, {}, now)
+    expect(planned).toHaveLength(2)
+    expect(planned).toEqual(
+      expect.arrayContaining([w.catalog.getLessonModule('bio-cell')!.courseId, 'ee-two-port']),
+    )
+    // A course outside the plan still has cards to review. An unknown course has no texts.
+    passProgram(w)
+    w.progress.progressState.solvedUnits = ['cs-pipelines:any', 'removed-course:any']
+    const kept = learnersCourses(w, {}, now)
+    expect(kept).toHaveLength(4)
+    expect(kept).toEqual(expect.arrayContaining([...planned, 'computer-science', 'cs-pipelines']))
   })
   it('allows one lesson per session and preserves the plan on exit', () => {
     const w = workspace()

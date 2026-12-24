@@ -59,7 +59,7 @@ after(async () => {
   await server?.close()
 })
 
-async function journey(width, run) {
+async function journey(width, run, expected) {
   const mobile = width < 600
   const context = await browser.newContext({
     viewport: { width, height: 844 },
@@ -72,7 +72,12 @@ async function journey(width, run) {
   const errors = []
   page.on('pageerror', (err) => errors.push(err.message))
   page.on('response', (response) => {
-    if (response.status() >= 400 && response.url().startsWith(url)) errors.push(response.url())
+    if (
+      response.status() >= 400 &&
+      response.url().startsWith(url) &&
+      !expected?.test(response.url())
+    )
+      errors.push(response.url())
   })
   // Keep the last pointer and scroll events. They show why a click missed its link.
   await page.addInitScript(() => {
@@ -367,18 +372,57 @@ if (!live) {
       await press(alert.getByRole('button', { name: 'Try again' }))
       await page.locator('.chapter').nth(9).waitFor()
       assert.equal(await alert.count(), 0)
-      // A new visit loads everything in the background and then needs no network.
-      await page.reload()
-      await page.locator('html[data-content=complete]').waitFor()
-      blocked = true
       // A challenge opened from the list shows its text as well.
       await page.goto(url + '#/courses')
       await press(page.getByRole('button', { name: /^Try a challenge in/ }).first())
+      await page.locator('dialog .task').waitFor()
       assert((await page.locator('dialog .task').innerText()).length > 40)
       await press(page.getByRole('button', { name: 'Close challenge' }))
-      await page.goto(url + '#/courses/module/math-sequences')
-      await press(page.getByRole('button', { name: 'Expand all' }))
-      assert((await page.locator('.chapter .explanation').first().innerText()).length > 100)
+    })
+  })
+
+  test(`${engine.name()}: an open tab survives the next deployment`, async () => {
+    await journey(
+      390,
+      async ({ page, press }) => {
+        await page.goto(url + '#/courses?field=field-math')
+        const link = page.locator('[data-program=math-sequences] .browse')
+        await link.waitFor()
+        // The deployment replaced the file that the old tab asks for.
+        let requests = 0
+        await page.route(/\/assets\/content-[\w-]+\.json$/, (route) =>
+          ++requests === 1 ? route.fulfill({ status: 404 }) : route.continue(),
+        )
+        await press(link)
+        await page.waitForURL(/\?refresh=\d{13}#\/courses\/module\/math-sequences$/)
+        await press(page.getByRole('button', { name: 'Expand all' }))
+        assert((await page.locator('.chapter .explanation').first().innerText()).length > 100)
+        assert.equal(requests, 2)
+      },
+      /content-/,
+    )
+  })
+
+  test(`${engine.name()}: the downloaded app holds the chosen courses`, async () => {
+    const files = readdirSync('dist/assets').filter((name) => /^content-[\w-]+\.json$/.test(name))
+    await journey(390, async ({ page, press, widthCheck }) => {
+      const save = async () => {
+        const download = page.waitForEvent('download')
+        await press(page.getByRole('button', { name: 'Download offline app' }))
+        const html = readFileSync(await (await download).path(), 'utf8')
+        assert(html.trimEnd().endsWith('</html>'))
+        return [...html.matchAll(/ id="(content-[a-f0-9]+\.json)">/g)].map((match) => match[1])
+      }
+      await page.goto(url + '#/courses/module/cs-pipelines')
+      await press(page.getByRole('button', { name: 'Add to study plan', exact: true }))
+      await page.goto(url + '#/backup')
+      const mine = await save()
+      assert(mine.length > 0 && mine.length < 4, `${mine.length} files for one course`)
+      const holds = (name) => readFileSync('dist/assets/' + name, 'utf8').includes('"cs-pipelines"')
+      assert(mine.some(holds), 'The chosen course is in the file')
+      await press(page.getByRole('radio', { name: /All courses/ }))
+      await widthCheck()
+      assert.deepEqual((await save()).sort(), files.sort())
     })
   })
 

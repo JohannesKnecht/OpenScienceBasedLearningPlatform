@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { learnersCourses } from '../lib/studySession'
 import { useLearningWorkspace } from '../lib/workspace'
+import { allTexts, textsOf } from './content'
 import { hasDownload, localFile, offline } from './offline'
+import { withTexts } from './texts'
 import { takeIncoming } from './incoming'
 import type { Backup } from './transfer'
 
-const { progress, deck } = useLearningWorkspace()
+const workspace = useLearningWorkspace()
+const { progress, deck } = workspace
 const title = ref<HTMLHeadingElement>()
 const shareResult = ref<HTMLElement>()
 const createLink = ref<HTMLButtonElement>()
@@ -109,6 +113,16 @@ function download() {
   )
 }
 
+const choice = ref<'mine' | 'all'>('mine')
+const files = computed(() => ({
+  mine: textsOf(learnersCourses(workspace, deck?.persistence.load() ?? {}, Date.now())),
+  all: allTexts,
+}))
+function megabytes(rows: readonly { size: number }[]) {
+  const size = rows.reduce((sum, row) => sum + row.size, 0) / 1e6
+  return size.toLocaleString('en-US', { maximumFractionDigits: size < 10 ? 1 : 0 }) + ' MB'
+}
+
 function downloadApp() {
   // Native URL downloads can bypass a service worker. Request the static file
   // from this page first so a saved copy also works without a connection.
@@ -121,7 +135,8 @@ function downloadApp() {
     })
     if (!response.ok || !response.headers.get('Content-Type')?.startsWith('text/html'))
       throw Error()
-    saveFile(await response.blob(), 'OSBLP.html')
+    const names = files.value[choice.value].map((row) => row.file)
+    saveFile(await withTexts(await response.text(), names), 'OSBLP.html')
   }, 'Offline copy unavailable. Connect to the site and try the download again.')
 }
 
@@ -311,20 +326,36 @@ function apply() {
     >
       <h2 id="offline-title">Study offline</h2>
       <p v-if="localFile">
-        This file contains the app and courses. File storage varies by browser. Download a JSON
-        backup before closing the file, and open it here to restore your progress.
+        This file contains the app and the courses you chose. File storage varies by browser.
+        Download a JSON backup before closing the file, and open it here to restore your progress.
       </p>
       <template v-else>
         <p v-if="offline === 'saving'" aria-live="polite">
-          Saving the app in this browser. Keep this tab open until the copy is ready.
+          Saving the app and your courses in this browser. Keep this tab open until the copy is
+          ready.
         </p>
         <p v-else-if="offline === 'ready'" aria-live="polite">
-          Ready offline. You can reopen this site in the same browser while it keeps the saved data.
+          Ready offline with the courses in your study plan and those you have started. You can
+          reopen this site in the same browser while it keeps the saved data.
+        </p>
+        <p v-else-if="offline === 'partial'" aria-live="polite">
+          The app is saved in this browser. Some courses in your study plan still need a connection.
         </p>
         <p>
-          Download the app and all courses as one HTML file. Open it in a browser without a
-          connection. To bring your progress along, download a backup file and open it in the copy.
+          Download the app and courses as one HTML file. Open it in a browser without a connection.
+          To bring your progress along, download a backup file and open it in the copy.
         </p>
+        <fieldset class="choice">
+          <legend>Courses in the file</legend>
+          <label>
+            <input v-model="choice" type="radio" value="mine" />
+            My courses, {{ megabytes(files.mine) }}
+          </label>
+          <label>
+            <input v-model="choice" type="radio" value="all" />
+            All courses, {{ megabytes(files.all) }}
+          </label>
+        </fieldset>
         <button type="button" class="ui-button" :disabled="busy" @click="downloadApp">
           Download offline app
         </button>
@@ -426,6 +457,27 @@ svg {
   padding: 10px;
   font-size: 16px;
   border: 1px solid var(--color-border);
+}
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice legend {
+  padding: 0;
+  font-weight: 700;
+}
+.choice input {
+  accent-color: var(--color-accent);
+}
+.choice label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
 }
 .restore-actions,
 .link-actions {

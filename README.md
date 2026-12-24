@@ -30,7 +30,7 @@ Suppose a photograph shrinks from 100 pixels to 80. Will enlarging it by 20% res
 
 I use the same principles to [build and review courses](docs/lesson-evaluation.md). An author can trace a difficult step to its first explanation, check for a direct recall question and give a separate solver an unfamiliar problem without the answer key.
 
-**Going offline?** Open **Backup**. Once you see *Ready offline*, you can reopen the site in the same browser as long as it keeps the saved data. You can also choose **Download offline app** and open the HTML file directly in a browser.
+**Going offline?** Open **Backup**. Once you see *Ready offline*, the app, your study plan and the courses you have started work without a connection in the same browser as long as it keeps the saved data. You can also choose **Download offline app**, with your courses or with all of them, and open the HTML file directly in a browser.
 
 **Taking your progress with you?** The app file contains no personal history. Save a separate JSON backup and import it in the new copy. From the website you can also create a transfer link or a QR code for a short link. Keep backups private. Anyone with the file or link can read your progress.
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -12,6 +12,18 @@ const progress = (page) =>
 const cards = (page) =>
   page.evaluate(() => JSON.parse(localStorage.getItem('osblp.flashcards.schedule.v1')))
 const hash = (data) => 'sha256-' + createHash('sha256').update(data).digest('base64')
+const texts = /<script type="application\/json" id="content-[a-f0-9]+\.json">[^<]*<\/script>/g
+/** The download is the app of the release and the texts of the chosen courses. */
+async function checkDownload(file, app) {
+  const html = await readFile(file, 'utf8')
+  assert(html.match(texts)?.length, 'The file holds the texts of the chosen courses')
+  assert.equal(hash(html.replace(texts, '')), hash(app))
+}
+async function choose(page, site, course) {
+  await page.goto(site + '#/courses/module/' + course)
+  await page.getByRole('button', { name: 'Add to study plan', exact: true }).click()
+  await page.goto(site + '#/backup')
+}
 
 export async function checkOffline(browser) {
   // Start one release back, then replace it with the real production artifact.
@@ -71,7 +83,15 @@ export async function checkOffline(browser) {
     )
     const direct = first.waitForEvent('download')
     await first.getByRole('button', { name: 'Download offline app' }).click()
-    assert.equal(hash(await readFile(await (await direct).path())), hash(previous))
+    await checkDownload(await (await direct).path(), previous)
+    await choose(first, site, 'cs-pipelines')
+    // One card learned earlier belongs to a course outside the plan. Its text gets saved as well.
+    await first.evaluate(() => {
+      localStorage.setItem(
+        'osblp.flashcards.schedule.v1',
+        JSON.stringify({ 'fact-program': { streak: 1, dueAt: Date.now() - 1 } }),
+      )
+    })
     await first.evaluate(async () => {
       await caches.open('another-project-cache')
       await caches.open('osblp-public-shell:' + location.origin + '/unrelated/:earlier')
@@ -107,6 +127,18 @@ export async function checkOffline(browser) {
     const result = await page.goto(site + '#/courses/module/cs-pipelines')
     assert(result?.fromServiceWorker())
     assert.equal(await page.locator('meta[name=previous-release]').count(), 1)
+    await page.locator('.chapter').first().waitFor()
+    const save = async (label, name) => {
+      const file = join(dir, name)
+      const download = page.waitForEvent('download')
+      await page.getByText(label, { exact: true }).click()
+      await (await download).saveAs(file)
+      return file
+    }
+    await page.goto(site + '#/backup')
+    await page.getByText(/Ready offline/).waitFor()
+    await checkDownload(await save('Download offline app', 'OSBLP.html'), previous)
+    await page.goto(site + '#/courses/module/cs-pipelines')
     await page.locator('.preparation > summary').click()
     await page.getByRole('button', { name: 'Add course with all prerequisites' }).click()
     await page.getByText('Full path added to your study plan.').waitFor()
@@ -119,12 +151,6 @@ export async function checkOffline(browser) {
     // A recall-only learner with one previously introduced, overdue card.
     // The test checks offline persistence without requiring an unrelated lesson.
     await page.getByRole('combobox', { name: 'Daily goal' }).selectOption('0')
-    await page.evaluate(() => {
-      localStorage.setItem(
-        'osblp.flashcards.schedule.v1',
-        JSON.stringify({ 'fact-program': { streak: 1, dueAt: Date.now() - 1 } }),
-      )
-    })
     await page.reload()
     await page.getByRole('link', { name: 'Start Learning Session' }).click()
     await page.getByRole('button', { name: 'Reveal answer' }).click()
@@ -134,21 +160,15 @@ export async function checkOffline(browser) {
     await page.reload()
     assert.deepEqual(await cards(page), schedule)
     await page.getByRole('link', { name: 'Backup', exact: true }).click()
-    await page.getByText(/Ready offline/).waitFor()
-    const save = async (label, name) => {
-      const file = join(dir, name)
-      const download = page.waitForEvent('download')
-      await page.getByText(label, { exact: true }).click()
-      await (await download).saveAs(file)
-      return file
-    }
-    console.log('Offline: export backup and standalone app')
+    // The courses that the plan gained without a connection are not saved yet.
+    await page.getByText(/Some courses in your study plan still need a connection/).waitFor()
+    await page.getByText('Download offline app', { exact: true }).click()
+    await page.getByText(/Offline copy unavailable. Connect to the site/).waitFor()
+    console.log('Offline: export backup')
     const backup = await save('Download backup file', 'progress.json')
     const snapshot = JSON.parse(await readFile(backup, 'utf8'))
     assert.deepEqual(snapshot.learning.selectedModules, plan)
     assert.deepEqual(snapshot.cards, schedule)
-    const file = await save('Download offline app', 'OSBLP.html')
-    assert.equal(hash(await readFile(file)), hash(previous))
 
     const missed = await page.evaluate(async () => {
       const tests = [
@@ -212,6 +232,7 @@ export async function checkOffline(browser) {
     await page.reload()
     await page.getByText('Download offline app').waitFor()
     assert.equal(await page.locator('script[type=module][src]').count(), 1)
+    await page.getByText(/Ready offline/).waitFor()
     const keys = await page.evaluate(async () => {
       const names = await caches.keys()
       const urls = []
@@ -220,8 +241,12 @@ export async function checkOffline(browser) {
       }
       return { names, urls }
     })
-    assert.deepEqual(keys.urls, [site + 'offline.html'])
-    assert.equal(keys.names.length, 3)
+    // Beside the app, the cache holds only the texts of the learner's courses.
+    const saved = keys.urls.filter((url) => url !== site + 'offline.html')
+    assert.equal(keys.urls.length, saved.length + 1)
+    assert(saved.length > 0 && saved.length < 40, `${saved.length} saved texts`)
+    for (const url of saved) assert.match(url, /\/assets\/content-[a-f0-9]+\.json$/)
+    assert.equal(keys.names.length, 4)
     assert(
       keys.names.includes('osblp-public-shell:' + new URL(site).origin + '/unrelated/:earlier'),
     )
@@ -251,14 +276,22 @@ export async function checkOffline(browser) {
   }
 }
 
-// Open the same bytes from disk, with no server, worker or previous browser data.
-export async function checkStandalone(browser) {
+// Open the download from disk, with no server, worker or previous browser data.
+export async function checkStandalone(browser, site) {
+  const visit = await browser.newPage({ viewport: { width: 320, height: 800 } })
+  await choose(visit, site, 'cs-pipelines')
+  const download = visit.waitForEvent('download')
+  await visit.getByRole('button', { name: 'Download offline app' }).click()
+  const copy = await (await download).path()
+  await checkDownload(copy, await readFile('dist/offline.html', 'utf8'))
   const page = await browser.newPage({ viewport: { width: 320, height: 800 } })
   page.setDefaultTimeout(25000)
   const network = []
   const errors = []
-  const app = pathToFileURL(join('dist', 'offline.html')).href
   const dir = await mkdtemp(join(tmpdir(), 'osblp-backup-'))
+  const app = pathToFileURL(join(dir, 'OSBLP.html')).href
+  await copyFile(copy, join(dir, 'OSBLP.html'))
+  await visit.close()
   page.on('request', (r) => {
     if (/^https?:/.test(r.url())) network.push(r.url())
   })
@@ -287,6 +320,8 @@ export async function checkStandalone(browser) {
     await page.waitForURL(app + '#/learn')
     await page.reload()
     assert.deepEqual((await progress(page)).selectedModules, plan)
+    await page.goto(app + '#/courses/module/anatomy')
+    await page.getByRole('alert').filter({ hasText: 'does not contain the course' }).waitFor()
     assert.deepEqual(network, [])
     assert.deepEqual(errors, [])
     console.log('Single HTML download, local backup and restore passed with networking off')

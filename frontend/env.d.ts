@@ -2,5 +2,5 @@
 
 declare module 'virtual:osblp-content' {
   export const index: unknown
-  export const chunks: { file: string; owners: string[] }[]
+  export const chunks: { file: string; owners: string[]; size: number }[]
 }
