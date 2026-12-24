@@ -23,6 +23,37 @@ export function stepCourse({ catalog }: LearningWorkspace, step: StudyStep): str
   if (step.kind === 'card') return step.card.moduleId ?? ofSkill(step.card.prerequisites[0])
 }
 
+/** The courses that this learner needs next: the plan, everything started and the course of the next step. */
+export function learnersCourses(
+  workspace: LearningWorkspace,
+  cards: FlashcardSchedule,
+  now: number,
+) {
+  const { catalog, progress, deck } = workspace
+  const state = progress.progressState
+  const known = new Set(
+    [...catalog.allCourses, ...(catalog.curriculum.degreeModules ?? [])].map((row) => row.id),
+  )
+  const started = [
+    ...(state.solvedUnits ?? []).map((key) => key.split(':')[0]),
+    ...(state.completedModules ?? []),
+    ...(deck?.cards ?? [])
+      .filter((card) => cards[card.id])
+      .map((card) => stepCourse(workspace, { kind: 'card', card, newCard: false })),
+    ...Object.entries(state.skillProgress)
+      .filter(([, skill]) => skill.state !== 'not_started')
+      .map(([skillId]) => stepCourse(workspace, { kind: 'review', skillId })),
+  ]
+  const planned = [
+    ...progress.selectedPaths.value.map((path) => path.courseId),
+    ...progress.selectedModules.value.map((course) => course.id),
+  ]
+  const next = stepCourse(workspace, selectStudyStep(workspace, cards, now))
+  return [...new Set([next, ...planned, ...started])].filter(
+    (id): id is string => !!id && known.has(id),
+  )
+}
+
 /** The dashboard and the session use the same eligibility and ordering rules. */
 export function studyPlan(workspace: LearningWorkspace, cards: FlashcardSchedule, now: number) {
   const { catalog, progress, deck } = workspace

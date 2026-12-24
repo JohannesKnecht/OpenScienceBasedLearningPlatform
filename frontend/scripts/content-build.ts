@@ -25,7 +25,7 @@ export function contentBuild(): Plugin {
       const hash = createHash('sha256').update(text).digest('hex').slice(0, 12)
       const file = 'content-' + hash + '.json'
       files.set(file, text)
-      return { file, owners }
+      return { file, owners, size: Buffer.byteLength(text) }
     })
     const json = (value: unknown) => 'JSON.parse(' + JSON.stringify(JSON.stringify(value)) + ')'
     return 'export const index=' + json(index) + ';export const chunks=' + json(list)

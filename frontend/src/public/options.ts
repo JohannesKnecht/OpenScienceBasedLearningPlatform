@@ -16,7 +16,9 @@ const flashcards = [
 
 export const publicOptions: LearningWorkspaceOptions = {
   curriculum: curriculumIndex,
-  content: contentLoader,
+  content: localFile
+    ? { ...contentLoader, failure: 'This file does not contain the course. Download a new one.' }
+    : contentLoader,
   learning: browserLearningPersistence(),
   flashcards: { cards: flashcards, persistence: browserFlashcardPersistence(flashcards) },
   branding: {

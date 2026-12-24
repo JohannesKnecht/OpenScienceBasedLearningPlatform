@@ -7,9 +7,9 @@ export interface ContentLoader {
   load(courses: string[]): Promise<void>
   /** Fetch likely next texts without a loading message. */
   warm(courses: string[]): void
-  /** Fetch everything else. Resolves to false if a file is still missing. */
-  preload(): Promise<boolean>
   retry(): void
+  /** Replaces the message about missing texts, for example in a file that holds only some courses. */
+  failure?: string
 }
 
 /** Each file holds the texts of the courses listed in `owners`. */
@@ -65,16 +65,6 @@ export function createContentLoader(
     },
     warm(courses) {
       for (const file of missing(courses)) start(file, true).catch(() => {})
-    },
-    async preload() {
-      const queue = files.map((row) => row.file)
-      async function work() {
-        for (let file = queue.shift(); file; file = queue.shift()) {
-          if (!ready.has(file)) await start(file, true).catch(() => {})
-        }
-      }
-      await Promise.all([work(), work(), work()])
-      return files.every((row) => ready.has(row.file))
     },
     retry() {
       state.failed = false

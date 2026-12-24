@@ -56,14 +56,13 @@ async function checkBrowser(engine, width) {
   // writes twice. Keep independent scenarios in fresh contexts with a maximum
   // of 32 navigations. Every click must succeed on its first attempt.
   async function checkCatalog(exercise) {
-    // Simulate deployment removing the current assets after the catalog has opened.
+    // Once the catalog is open, a tab asks for nothing but the texts of a course.
     const page = await tab()
     await page.goto(site + '#/courses')
     await page.locator('.subject').first().waitFor()
-    await page.locator('html[data-content=complete]').waitFor()
     const before = await page.evaluate(() => JSON.stringify(localStorage))
     const lateAssets = []
-    await page.route(/\.(js|css|json)($|\?)/, (route) => {
+    await page.route(/\.(js|css)($|\?)/, (route) => {
       lateAssets.push(route.request().url())
       return route.abort()
     })
@@ -330,7 +329,7 @@ async function checkBrowser(engine, width) {
     await offline.close()
     console.log(engine.name(), width, 'checking offline backup and update')
     if (engine === chromium) await checkOffline(browser)
-    else await checkStandalone(browser)
+    else await checkStandalone(browser, site)
     assert.deepEqual(errors, [])
     console.log(
       engine.name(),
