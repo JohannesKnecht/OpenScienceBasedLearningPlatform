@@ -166,8 +166,10 @@ class RunTests(TestCase):
         self.run.scope = {**SCOPE, "tidy": True}
         with self.assertRaises(course_run.Pending):
             self.ask(lambda r: ([], []))
-        self.assertIn("Frozen words.", self.reply({"a": 'the \\"red\\" cup $\\alpha$'}).read_text())
-        self.assertEqual({"a": 'the "red" cup $\\alpha$'}, self.ask(lambda r: ([], [])))
+        # An author may write the reason for a manual check as a text instead of an object.
+        text = """{'manual': 'The cup is "red" by its label.'}"""
+        self.assertIn("Frozen words.", self.reply({"a": 'the \\"red\\" cup $\\alpha$', "check": text}).read_text())
+        self.assertEqual({"a": 'the "red" cup $\\alpha$', "check": {"manual": 'The cup is "red" by its label.'}}, self.ask(lambda r: ([], [])))
 
     def test_batches_share_the_reading_and_lose_no_request(self):
         paths = [self.root / f"requests/{i}.md" for i in range(5)]

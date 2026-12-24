@@ -36,9 +36,20 @@ class AnswerCheckTests(TestCase):
         for rule, answers in (("6", ["6", "step 7"]), ("round(2/3,3)", ["0.667", "3/4"]), ("5/1000000", ["0.000005", "5e-5"]), ("7", ["7", "eight bits"])):
             self.assertIsNotNone(mismatch(rule, answers), answers)
 
+    def test_exact_forms_prefixes_and_names_of_fractions_are_read(self):
+        for rule, answers in (("exp(-1)-exp(-3)", ["e^-1-e^-3", "e^(-1)-e^(-3)", "0.3180923728035784"]), ("8*exp(-3)", ["8e^-3", "8e^{-3}"]),
+                              ("3*pi/4", ["3pi/4", "3π/4"]), ("1024", ["2^10"]), ("sqrt(2)/2", ["sqrt(2)/2", "√2/2"]), ("3*log(2)", ["3ln(2)"]),
+                              ("1100", ["1100", "1100 Hz", "1.1 kHz"]), ("0.002", ["0.002", "2 ms"]), ("100", ["100", "100 1/s"]), ("1/4", ["0.25", "one fourth", "a quarter"]),
+                              ("2/3", ["2/3", "two thirds"]), ("4000000", ["4000000", "4 million", "four million"])):
+            self.assertIsNone(mismatch(rule, answers), answers)
+        for rule, answers in (("8*exp(-3)", ["8e^3"]), ("8*exp(-3)", ["8e-3"]), ("3*pi/4", ["pi/4"]), ("1024", ["2^11"]), ("1100", ["1100", "1.1 MHz"]),
+                              ("1/4", ["0.25", "one third"]), ("100", ["100", "1/s"]), ("2", ["2", "e"])):
+            self.assertIsNotNone(mismatch(rule, answers), answers)
+
     def test_an_answer_with_several_parts_is_compared_part_by_part(self):
         for rule, answers in (("(3*5+8, 3*(5+8))", ["23, 39", "23,39", "23 and 39", "(23, 39)", "23 39"]), ("[1,2]+[4-1]", ["1, 2, 3"]),
-                              ("(12, 3)", ["12, 3", "12 ms, 3 ms", "n=12, p=3"]), ("['A','B']", ["A, B", "A and B"]), ("sorted({1,2,4}-{2})", ["1, 4"])):
+                              ("(12, 3)", ["12, 3", "12 ms, 3 ms", "n=12, p=3"]), ("['A','B']", ["A, B", "A and B"]), ("sorted({1,2,4}-{2})", ["1, 4"]), ("(0, 1023)", ["0 to 1023"]),
+                              ("(exp(-1), 2)", ["e^-1, 2"]), ("(3, -6)", ["3-6j", "3 - 6j", "3, -6"]), ("(1/5, 17/10)", ["0.2π, 1.7π"])):
             self.assertIsNone(mismatch(rule, answers), answers)
         for answers in (["23, 40"], ["39, 23"], ["23"], ["23, 39, 1"], ["23, 39", "23, 38"]):
             self.assertIsNotNone(mismatch("(3*5+8, 3*(5+8))", answers), answers)
@@ -46,6 +57,10 @@ class AnswerCheckTests(TestCase):
     def test_a_text_may_be_spelled_with_an_article_or_without_its_commas(self):
         self.assertIsNone(mismatch("['none','backup'][1]", ["backup", "the backup"]))
         self.assertIsNone(mismatch("'L'+'MK'", ["LMK", "L M K", "L, M, K", "L->M->K"]))
+        for value, answers in (("i<=n", ["i ≤ n"]), ("3x^2", ["3*x^2", "3·x^2"]), ("e^(-t)-e^(-2t)", ["e^(-1t)-e^(-2t)"]), ("two-way", ["two way"])):
+            self.assertIsNone(mismatch(f"'{value}'", answers), answers)
+        self.assertIsNotNone(mismatch("'e^(-2t)'", ["e^(2t)"]))
+        self.assertIsNone(mismatch("format(271, '04X')", ["010F"]))
         for answers in (["backup", "not backup"], ["backup", "copy"]):
             self.assertIsNotNone(mismatch("'backup'", answers), answers)
 
