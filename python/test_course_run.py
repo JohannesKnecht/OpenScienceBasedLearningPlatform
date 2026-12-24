@@ -260,6 +260,10 @@ class RunTests(TestCase):
     def test_an_opening_explains_a_word_before_the_sentence_that_needs_it(self):
         draft = {"units": [], "revise": {"old": {"opening": "A lid covers a jar. A tray holds jars."}}}
         course_run.insert(draft, "old", {"term": "jar", "gap": "A jar is a wide glass."})
+        # The clearer text replaces the introduction of the new example, so the sentence belongs there.
+        both = {"units": [], "revise": {"old": {"tutorial": {"primer": "Old."}, "text": {"primer": "Fill the jar."}}}}
+        course_run.insert(both, "old", {"term": "jar", "gap": "A jar is a wide glass."})
+        self.assertEqual("A jar is a wide glass. Fill the jar.", both["revise"]["old"]["text"]["primer"])
         self.assertEqual("A jar is a wide glass. A lid covers a jar. A tray holds jars.", draft["revise"]["old"]["opening"])
 
     def test_the_queue_puts_foundations_of_the_wanted_field_first(self):

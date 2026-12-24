@@ -138,14 +138,16 @@ def fields(row, allowed, needed, at):
 
 
 def correct(unit, pairs):
-    """Replace a faulty passage of a published lesson. Answers, titles and cards stay as learners know them."""
+    """Replace a faulty passage of a published lesson. Its title and answers stay, and a card keeps its place and meaning."""
     out = deepcopy(unit)
     spots = [(out, k) for k in ("lesson", "task", "solution")]
     guide = out.get("tutorial") or {}
     spots += [(guide, k) for k in ("primer", "insight", "prompt", "check") if k in guide]
     spots += [(step, i) for step in guide.get("steps", []) for i in range(len(step))]
+    spots += [(card, i) for card in out.get("cards", []) for i in range(len(card))]
     for old, new in pairs:
-        hits = [(box, k) for box, k in spots if old.strip() and old in box[k]]
+        # A whole field wins over the same words inside another one.
+        hits = [(box, k) for box, k in spots if old.strip() and old == box[k]] or [(box, k) for box, k in spots if old.strip() and old in box[k]]
         if len(hits) != 1 or hits[0][0][hits[0][1]].count(old) != 1:
             raise ValueError(f"{unit['id']}: the passage “{old[:60]}” must stand in the published lesson exactly once")
         box, k = hits[0]
@@ -214,6 +216,14 @@ def install(space, draft):
                 if spec["introducedBy"] == node:
                     for old, new in pairs:
                         spec["evidence"] = spec["evidence"].replace(old, new)
+        if "tutorial" in row:
+            if "tutorial" in unit:
+                raise ValueError(f"{node}: a guided example is already published")
+            unit["tutorial"] = deepcopy(row["tutorial"])
+            left = [u for u in compact.get(course, []) if u != key]
+            compact.pop(course, None)
+            if left:
+                compact[course] = left
         if text := row.get("text"):
             # A clearer explanation of the same facts. Tasks, answers and cards stay as learners know them.
             fields(text, TEXT, {"primer"}, node)
@@ -223,14 +233,6 @@ def install(space, draft):
             unit["tutorial"].update({k: deepcopy(v) for k, v in text.items() if k != "lesson"})
         # Card positions are schedule IDs. Only new positions may be added.
         unit["cards"].extend(deepcopy(row.get("cards", [])))
-        if "tutorial" in row:
-            if "tutorial" in unit:
-                raise ValueError(f"{node}: a guided example is already published")
-            unit["tutorial"] = deepcopy(row["tutorial"])
-            left = [u for u in compact.get(course, []) if u != key]
-            compact.pop(course, None)
-            if left:
-                compact[course] = left
         if "note" in row or "opening" in row:
             # Explain a missing term before or after the primer without touching the published wording.
             guide = unit.get("tutorial")
@@ -279,7 +281,10 @@ def findings(old, new, course, bank, policy):
     published = {u["id"]: u for u in old["units"]}
     current = {u["id"]: u for u in new["units"]}
     for key, unit in published.items():
-        if current.get(key, {}).get("cards", [])[:len(unit["cards"])] != unit["cards"]:
+        cards = current.get(key, {}).get("cards", [])
+        # A clearer wording stays in its place.
+        if len(cards) < len(unit["cards"]) or any(new != card and (card in cards or new in unit["cards"])
+                                                  for card, new in zip(unit["cards"], cards)):
             errors.append(f"{key}: a published card changed position")
     for key, lack in gaps(new, {course: new.get("challenges", [])}, policy).items():
         (review if key in published else errors).append(f"{key}: missing {', '.join(lack)}")
@@ -293,7 +298,7 @@ def findings(old, new, course, bank, policy):
     return {"lessons": len(new["units"]), "added": added, "errors": errors, "review": review, "terms": []}
 
 
-def inspect(before, after, courses, *, terms=None):
+def inspect(before, after, courses, *, terms=None, hints=True):
     """Collect every finding for all drafts in one pass over the catalog.
 
     ``terms`` holds the extracted rows for each new or changed lesson.
@@ -316,29 +321,35 @@ def inspect(before, after, courses, *, terms=None):
 
     for item in answer_checks.audit(catalog, bank)["issues"]:
         add(item["at"].split(":")[0], "errors", f"{item['at']}: {item['issue']}")
+    lessons = term_records.Lessons(catalog)
+    records, legacy = after.read(term_records.RECORDS), after.read(term_records.LEGACY)
+    owner = {node: rows[0].owner for node, rows in lessons.blocks.items()}
+    term_records.renew(lessons, records, terms or {})
+    for node, found in (terms or {}).items():
+        for item in term_records.store(lessons, records, legacy, {node: found}):
+            add(owner.get(node, courses[0]), "errors", f"{node} [{item['term']}] {item['issue']}")
+    open_lessons = term_records.pending(lessons, records, legacy)
+    for node in open_lessons:
+        report[owner[node] if owner[node] in report else courses[0]]["terms"].append(node)
+    # An open lesson is listed above. It must not hide the faults of the others.
+    for item in [x for x in term_records.audit(catalog, records, legacy)["issues"] if x["node"] not in open_lessons]:
+        add(owner.get(item["node"], courses[0]), "errors", f"{item['node']} [{item['term']}] {item['issue']}")
     try:
-        gaps_found = audit_paths(catalog, after.policy)["errors"]
+        # One faulty row must not hide what the other new rows settle.
+        settled = {**records, **{n: {"terms": r} for n, r in (terms or {}).items() if n in owner}}
+        gaps_found = audit_paths(catalog, after.policy, records=settled)["errors"]
     except ValueError as error:
         add(courses[0], "errors", f"terms: {error}")
         return report
     for row in gaps_found:
         add(row["course"], "errors", f"{row['node']} {row['field']}: {row['term']} {row['reason']} ({row['context']})")
-    lessons = term_records.Lessons(catalog)
-    records, legacy = after.read(term_records.RECORDS), after.read(term_records.LEGACY)
-    owner = {node: rows[0].owner for node, rows in lessons.blocks.items()}
-    for item in term_records.store(lessons, records, legacy, terms or {}):
-        add(owner.get(item["node"], courses[0]), "errors", f"{item['node']} [{item['term']}] {item['issue']}")
-    open_lessons = term_records.pending(lessons, records, legacy)
-    for node in open_lessons:
-        report[owner[node] if owner[node] in report else courses[0]]["terms"].append(node)
-    if not open_lessons:
-        for item in term_records.audit(catalog, records, legacy)["issues"]:
-            add(owner.get(item["node"], courses[0]), "errors", f"{item['node']} [{item['term']}] {item['issue']}")
     if gaps_found:
         add(courses[0], "review", "Teaching flags are listed once the missing introductions are resolved")
         return report
-    known = {i["id"] for c in course_audit.analyse(previous, before.policy)["courses"] for i in c["inspect"]}
-    for row in course_audit.analyse(catalog, after.policy)["courses"]:
+    if not hints:
+        return report
+    known = {i["id"] for c in course_audit.analyse(previous, before.policy, before.read(term_records.RECORDS))["courses"] for i in c["inspect"]}
+    for row in course_audit.analyse(catalog, after.policy, settled)["courses"]:
         for item in row["inspect"]:
             if item["id"] not in known and item["category"] != "structure":
                 add(row["id"], "review", f"{item['node']} {item['rule']}: {item['evidence']}")
@@ -367,7 +378,7 @@ def refresh(space, root):
     """Rebuild every tracked summary from the installed banks."""
     from .curriculum import encode_curriculum
     catalog = space.compile()
-    audit = course_audit.analyse(catalog, space.policy)
+    audit = course_audit.analyse(catalog, space.policy, space.read(term_records.RECORDS))
     record = space.root / "course-inventory.json"
     result = course_inventory.snapshot(audit)
     issues = course_inventory.regressions(course_inventory.read(record), result)

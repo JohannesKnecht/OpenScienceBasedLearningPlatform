@@ -83,6 +83,20 @@ describe('study text', () => {
     expect(view.text()).not.toContain('|')
   })
 
+  it('shows a program with its indentation and leaves formulas and tables inside it alone', () => {
+    const program = 'total = 0\nfor d in [3, 1]:\n    total = total * 4 + d\n| a | $x$ |\n| b | 2 |'
+    const view = render('Read `total` first.\n\n```python\n' + program + '\n```\n\nThen $x^2$.')
+    const code = view.get('.study-code')
+    expect(code.element.textContent).toBe(program)
+    expect(code.attributes('tabindex')).toBe('0')
+    expect(view.findAll('code').map((item) => item.text())[0]).toBe('total')
+    expect(view.find('[role="table"]').exists()).toBe(false)
+    expect(view.findAll('.katex')).toHaveLength(1)
+    expect(view.text()).not.toContain('```')
+    expect(view.text()).toMatch(/^Read/)
+    expect(render('```\nno end').text()).toContain('```')
+  })
+
   it('keeps uneven rows, absolute values and a single row as plain text', () => {
     for (const text of ['| a | b |\n| c |', '|x| is positive', '| only | one |']) {
       const view = render(text)

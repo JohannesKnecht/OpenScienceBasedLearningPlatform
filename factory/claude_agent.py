@@ -15,7 +15,7 @@ import tempfile
 import time
 
 SYSTEM = "You are an experienced university teacher and a careful author. You answer with one JSON object and nothing else."
-STAGE = re.compile(r"(plan|glossary|write|read|clear|solve|repair|final|terms|settle|anchors)(?=-|$)")
+STAGE = re.compile(r"(plan|glossary|write|review|mend|last|read|clear|solve|repair|final|terms|settle|anchors)(?=-|$)")
 
 
 def setting(name, stage, default):

@@ -9,12 +9,12 @@ from statistics import median
 from .programs import prompt_shape
 from .intro_depth import inspect_intro
 from .curriculum import compile_file
-from .path_terms import audit_paths
+from .path_terms import audit_paths, stored_records
 
 
-def inspect(catalog, policy):
+def inspect(catalog, policy, records=None):
     """Report gaps by stable lesson ID so authors can check the actual reasoning."""
-    verified = audit_paths(catalog, policy, require_coverage=True)
+    verified = audit_paths(catalog, policy, records=records, require_coverage=True)
     if verified["errors"]:
         raise ValueError("Resolve the term audit before interpreting coverage")
     terms = defaultdict(set)
@@ -92,7 +92,7 @@ def main():
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text())
     policy = json.loads((args.manifest.parent / manifest["terminology"]).read_text())
-    rows = inspect(compile_file(args.manifest, learner=True), policy)
+    rows = inspect(compile_file(args.manifest, learner=True), policy, stored_records(args.manifest))
     if args.course:
         rows = [r for r in rows if r["id"] == args.course]
         if not rows:

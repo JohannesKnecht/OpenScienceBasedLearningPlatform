@@ -20,7 +20,7 @@ Follow the [lesson workflow](curriculum-workflow.md) for worked examples, guided
 
 The browser ships with KaTeX and its fonts. Put short expressions inside single dollar signs, such as `$A(x)=x^2+x$`. Use double dollar signs for a separate line, such as `$$A(x)=\int_0^x f(t)\,dt$$`. JSON source strings need doubled backslashes. For an example, see the [Calculus I final problem](../content/challenges.json). Keep each step short enough for a phone, and explain what the symbols mean.
 
-The [text renderer](../frontend/src/components/StudyText.vue) also recognizes common equations in plain text. Put source code in backticks to preserve literal symbols. Use explicit math for ambiguous expressions. Keep machine-graded answers in the form a learner types. A KaTeX rendering error falls back to text and should be fixed in the bank. Verify the browser view after changing notation.
+The [text renderer](../frontend/src/components/StudyText.vue) also recognizes common equations in plain text. Put source code in backticks to preserve literal symbols. A program of several lines stands between two lines of three backticks. It keeps its indentation and scrolls sideways if it is too wide, so use at most 48 characters per line. Use explicit math for ambiguous expressions. Keep machine-graded answers in the form a learner types. A KaTeX rendering error falls back to text and should be fixed in the bank. Verify the browser view after changing notation.
 
 ## First-semester plans
 

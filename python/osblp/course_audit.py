@@ -8,6 +8,7 @@ from . import depth, lesson_checks, practice_checks, recall_checks
 from .audit import digest
 from .curriculum import compile_file
 from . import course_inventory as inventory
+from .path_terms import stored_records
 
 # A missing component is observable. A possible teaching defect needs a reader.
 STRUCTURE = {
@@ -18,8 +19,8 @@ STRUCTURE = {
 }
 
 
-def analyse(doc, policy):
-    courses = depth.inspect(doc, policy)
+def analyse(doc, policy, records=None):
+    courses = depth.inspect(doc, policy, records)
     return report(courses, {
         "lesson": lesson_checks.inspect(doc, policy),
         "practice": practice_checks.inspect(doc),
@@ -156,7 +157,7 @@ def main(argv=None):
         cli.error("--no-regression requires --before")
     manifest = json.loads(args.workspace.read_text(encoding="utf-8"))
     policy = json.loads((args.workspace.parent / manifest["terminology"]).read_text(encoding="utf-8"))
-    result = analyse(compile_file(args.workspace, learner=True), policy)
+    result = analyse(compile_file(args.workspace, learner=True), policy, stored_records(args.workspace))
     if args.before:
         result["comparison"] = compare(json.loads(args.before.read_text(encoding="utf-8")), result)
     if args.out or not args.markdown:

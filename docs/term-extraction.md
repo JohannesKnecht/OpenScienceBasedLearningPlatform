@@ -38,6 +38,8 @@ Every new or changed lesson needs a term record. A language model reads the less
 
 `aliases` lists other forms, such as an abbreviation or an irregular plural. The check fails when a quote is missing from the teaching text, names another word, comes after the first use or cites a lesson outside the path. It also fails when the lesson changed after its extraction, or an earlier recorded lesson of the course used the term without listing it.
 
+The [check of first uses](course-quality.md#check-each-first-use) reads these rows as well. A row with its own quote is one more place that explains the word. A note settles the word in its own lesson and nowhere else. When a draft explains a term in new words, `course_extend` moves every row that quoted the old sentence to the new one.
+
 [unrecorded-lessons.json](../content/unrecorded-lessons.json) lists the lessons published before this rule with a stamp of their text. An edit requires a record. Never add a lesson to that list.
 
 ## First prompt

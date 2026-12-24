@@ -74,6 +74,12 @@ class ExtensionTests(TestCase):
         with self.assertRaises(ValueError):
             extend.install(self.space, {"course": COURSE, "revise": {key: {"text": {"primer": "x", "task": "New?"}}}})
 
+    def test_a_clearer_text_also_improves_a_new_guided_example(self):
+        key = self.before[0]["id"]
+        guide = self.units[0].pop("tutorial")
+        extend.install(self.space, {"course": COURSE, "revise": {key: {"tutorial": guide, "text": {"primer": "A coin falls."}}}})
+        self.assertEqual({**guide, "primer": "A coin falls."}, self.units[0]["tutorial"])
+
     def test_reject_replacing_published_material(self):
         key = self.before[0]["id"]
         for draft in ({"units": [unit(key)]}, {"revise": {"nowhere": {}}},
@@ -95,6 +101,14 @@ class ExtensionTests(TestCase):
         report = extend.findings(old, {"id": "count", "units": [moved, added]}, "count", {}, {"concepts": []})
         self.assertTrue(any("changed position" in e for e in report["errors"]))
         self.assertTrue(any(e.startswith("two/review: recalculate") for e in report["errors"]))
+        clearer = {**unit("one"), "cards": [["A clearer question?", back] for _, back in unit("one")["cards"]]}
+        self.assertFalse(any("changed position" in e for e in extend.findings(old, {"id": "count", "units": [clearer]}, "count", {}, {"concepts": []})["errors"]))
+
+    def test_a_correction_reaches_a_card_and_prefers_the_whole_field(self):
+        old = {**unit("one"), "lesson": "Ten. Ten is a number.", "cards": [["How many?", "Ten."]], "solution": "Count them."}
+        new = extend.correct(old, [["Ten.", "Ten pens."], ["How many?", "How many pens lie there?"]])
+        self.assertEqual([["How many pens lie there?", "Ten pens."]], new["cards"])
+        self.assertEqual(old["lesson"], new["lesson"])
 
     def test_save_writes_only_changed_banks(self):
         with TemporaryDirectory() as scratch:

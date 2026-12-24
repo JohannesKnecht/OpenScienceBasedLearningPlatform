@@ -10,7 +10,7 @@ OUT = ROOT / "frontend/src/content/curriculum.json"
 sys.path.insert(0, str(ROOT / "python"))
 from osblp.curriculum import compile_file, encode_curriculum  # noqa: E402
 from osblp.entry_paths import check_starting_points  # noqa: E402
-from osblp.path_terms import audit_paths  # noqa: E402
+from osblp.path_terms import audit_paths, stored_records  # noqa: E402
 
 
 def main():
@@ -36,7 +36,7 @@ def main():
         changed = sorted(key for key in expected.keys() | actual.keys() if expected.get(key) != actual.get(key))
         parser.error(f"Add guided examples for new units or retire expanded compact lessons in {changed}")
     policy = json.loads((path.parent / manifest["terminology"]).read_text())
-    report = audit_paths(catalog, policy, require_coverage=True)
+    report = audit_paths(catalog, policy, records=stored_records(path), require_coverage=True)
     if report["errors"]:
         for row in report["errors"][:15]:
             print(row["node"], row["field"], row["reason"], row["term"], row["context"])
