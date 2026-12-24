@@ -23006,5 +23006,1671 @@
       "0.5 volts"
     ],
     "solution": "At $t=0$ the claim gives $\\frac{1}{\\sqrt2}\\cos(-\\frac{\\pi}{4})=\\frac{1}{\\sqrt2}\\cdot\\frac{1}{\\sqrt2}=0.5$ V. The filter starts from rest, so the true output at $t=0$ is 0 V. The claim is too high by 0.5 V. The student left out the transient $-0.5e^{-t}$, which a Laplace transform would have shown."
+  },
+  "cs-algorithms:read-pseudocode": {
+    "task": "The pseudocode starts with `s ← 0`. Then `for i = 2 to 6` has the body `s ← s + i`. A student translates the loop line into Python as `for i in range(2, 6)`. By how much is the student's final `s` too small? Enter a number.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "The pseudocode uses 2, 3, 4, 5 and 6, because both bounds are included. Its sum is 20. The Python loop stops before 6, so its sum is 2 + 3 + 4 + 5 = 14. The difference is 20 - 14 = 6. The correct translation is `range(2, 7)`."
+  },
+  "cs-algorithms:precondition": {
+    "task": "A routine returns the item number `k` of a list, counted from 1. Its precondition is that `k` is at least 1 and at most the length of the list. The list has 6 items. For how many of the whole numbers `k` from 0 to 9 does the routine promise nothing? Enter a number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "The allowed values are 1, 2, 3, 4, 5 and 6. From 0 to 9 there are 10 whole numbers. The forbidden ones are 0, 7, 8 and 9. The routine promises nothing for these 4 values."
+  },
+  "cs-algorithms:stable-output": {
+    "task": "A stable sort by number returned 1K, 1M, 2L, 2N. In the input, the numbers stood in the order 2, 1, 1, 2. Enter the letters in their input order, without spaces.",
+    "answers": [
+      "LKMN",
+      "L K M N",
+      "L, K, M, N",
+      "L,K,M,N",
+      "2L 1K 1M 2N",
+      "2L, 1K, 1M, 2N"
+    ],
+    "solution": "A stable sort keeps ties in input order. So K came before M in the input, and L came before N. The numbers 2, 1, 1, 2 are filled from left to right. The first 2 is L, the first 1 is K, the second 1 is M and the second 2 is N. The input was L, K, M, N."
+  },
+  "cs-algorithms:contract-strength": {
+    "task": "Routine S accepts the whole numbers from 1 to 50 and returns a rounded result. Routine R accepts the whole numbers from 4 to 100 and returns the exact result, which also meets the promise of S. A colleague says that R can replace S everywhere because it is more exact. For how many inputs that S accepts does R promise nothing? Enter a number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "S accepts 1 to 50, but R starts at 4. So R refuses 1, 2 and 3, which S accepts. All numbers from 4 to 50 are accepted by both. R promises nothing for 3 inputs of S, so the colleague is wrong. The better result does not repair the stricter precondition."
+  },
+  "cs-algorithms:refute-algorithm": {
+    "task": "A routine accepts lists with at least one number in nondecreasing order. It promises to return how many different values the list contains. Here are four tests.\n\n| test | list | returned |\n| 1 | 5, 3, 5 | 3 |\n| 2 | 2, 2, 4 | 2 |\n| 3 | 1, 1 | 2 |\n| 4 | empty | 1 |\n\nWhich test refutes the routine? Enter its number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "Test 1 uses a list that is not in order, so its input is forbidden. Test 2 is allowed, and the result 2 is right. Test 3 is allowed, because 1, 1 is in nondecreasing order. It contains only one different value, but the routine returned 2. Test 4 uses an empty list, which is forbidden. Only test 3 refutes the routine."
+  },
+  "cs-algorithms:sum-to-n": {
+    "task": "Someone added all whole numbers from 1 up to some last number n and got 91. What is n? Enter a whole number.",
+    "answers": [
+      "13",
+      "thirteen"
+    ],
+    "solution": "From $n(n+1)/2=91$ follows $n(n+1)=182$. We need two neighbouring whole numbers with the product 182. Since $13\\cdot 14=182$, the last number is $n=13$."
+  },
+  "cs-algorithms:sum-shifted": {
+    "task": "A student finds 8+9+...+20 by calculating 210-36=174. Here 210 is the sum from 1 to 20 and 36 is the sum from 1 to 8. Find the error and enter the correct total as a whole number.",
+    "answers": [
+      "182"
+    ],
+    "solution": "The student also removed the 8, although 8 belongs to the wanted sum. The missing beginning goes only from 1 to 7 and is $7\\cdot 8/2=28$. The correct total is $210-28=182$, which is 8 more than 174."
+  },
+  "cs-algorithms:sigma-notation": {
+    "task": "The upper limit m of a sum has been smudged. You know that $\\sum_{j=3}^{m}2j=36$. Find m and enter it as a whole number.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "Write out the terms from $j=3$ onward and keep a running total. The terms are 6, 8, 10 and 12, and the totals are 6, 14, 24 and 36. The total 36 is reached with the term 12, which belongs to $j=6$. So $m=6$."
+  },
+  "cs-algorithms:best-worst": {
+    "task": "A routine counts how often a target occurs in eight slots. It compares the target with every slot and never stops early. How many comparisons does it make in its best case? Enter a whole number.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "The routine cannot stop at the first match, because later slots may hold the target again. Every input with eight slots causes 8 comparisons. So the best case and the worst case both cost 8."
+  },
+  "cs-algorithms:equal-chance": {
+    "task": "A bag holds 5 red and 15 blue balls of the same size. Tom draws one without looking. He says that there are two colours, so red has the probability 1/2. Enter the correct probability of red as a fraction in simplest form.",
+    "answers": [
+      "1/4",
+      "0.25"
+    ],
+    "solution": "The two colours are not equally likely, but the 20 single balls are. There are $5+15=20$ outcomes and 5 of them are red. The probability is $5/20=1/4$."
+  },
+  "cs-algorithms:weighted-mean": {
+    "task": "A call costs 3 steps with probability 4/5. Otherwise it costs x steps. The expected cost is 5 steps. Find x and enter it as a whole number.",
+    "answers": [
+      "13",
+      "thirteen",
+      "13 steps"
+    ],
+    "solution": "The other case has the probability $1-4/5=1/5$. So $3\\cdot 4/5+x\\cdot 1/5=5$. Multiplying both sides by 5 gives $12+x=25$, and therefore $x=13$."
+  },
+  "cs-algorithms:big-o-witness": {
+    "task": "A cost is $4n+18$ steps. This time the starting size is fixed at $n_0=3$. Enter the smallest whole number $c$ such that $4n+18\\le c\\,n$ for every whole number $n\\ge 3$.",
+    "answers": [
+      "10",
+      "ten"
+    ],
+    "solution": "Divide by $n$. The factor must satisfy $c\\ge 4+18/n$ for every $n\\ge 3$. The number $18/n$ is largest at the smallest size, $n=3$, where it is $6$. So $c$ must be at least $4+6=10$, and $10$ also works for all larger sizes."
+  },
+  "cs-algorithms:omega-witness": {
+    "task": "Someone wants to prove that $2n^2-8n$ is $\\Omega(n^2)$ and considers the constant factors $0$, $1$, $2$ and $3$. Only one of them can complete the proof with a suitable starting size. Enter that number.",
+    "answers": [
+      "1",
+      "one"
+    ],
+    "solution": "The factor $0$ is not positive, so it is not allowed. With $2$ the claim $2n^2-8n\\ge 2n^2$ is false for every positive $n$, and $3$ asks for even more. With $1$ the claim becomes $n^2\\ge 8n$, which holds for every $n\\ge 8$. The answer is $1$."
+  },
+  "cs-algorithms:refute-big-o": {
+    "task": "A learner says that $7n+30$ is not $O(n)$, because with $c=7$ every size is bad. Enter the smallest whole number $c$ that proves the learner wrong when it is paired with a suitable starting size.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "The learner refuted only the choice $c=7$ and smaller ones. With $c=8$ the inequality $7n+30\\le 8n$ becomes $30\\le n$. So $c=8$ with $n_0=30$ proves that $7n+30$ is $O(n)$. The smallest whole number is $8$."
+  },
+  "cs-algorithms:dominant-term": {
+    "task": "A cost is given as $n^2(n+6)-n^3+900n$ steps. Its simplest Theta form is $\\Theta(n^k)$. Enter the whole number $k$.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "First multiply out the product: $n^2(n+6)=n^3+6n^2$. Then $n^3$ is subtracted again, so the cost is $6n^2+900n$. The highest power that remains is $n^2$. The cost is $\\Theta(n^2)$, so $k=2$."
+  },
+  "cs-algorithms:crossover": {
+    "task": "Algorithm B takes $4n^2$ steps. Algorithm A takes $a\\cdot n$ steps, but the constant $a$ is missing from the report. Tests show that both take the same number of steps at $n=25$. Enter $a$.",
+    "answers": [
+      "100"
+    ],
+    "solution": "At $n=25$ algorithm B takes $4\\cdot 625=2500$ steps. Algorithm A takes the same number, so $a\\cdot 25=2500$. Dividing by $25$ gives $a=100$."
+  },
+  "cs-algorithms:combine-bounds": {
+    "task": "A loop runs $n$ rounds with $n\\ge 10$. In exactly 10 of these rounds it runs a $\\Theta(n)$ scan. Every other round takes constant time. A learner multiplies and claims $\\Theta(n^2)$ in total. The correct total is $\\Theta(n^k)$. Enter the whole number $k$.",
+    "answers": [
+      "1",
+      "one"
+    ],
+    "solution": "The rounds do not all have the same bound, so the learner may not multiply $n$ by $n$. The 10 scans cost $10$ times $\\Theta(n)$, which is $\\Theta(n)$. The other $n-10$ rounds cost at most a constant multiple of $n$. The sum is $\\Theta(n)$, so $k=1$."
+  },
+  "cs-algorithms:two-sizes": {
+    "task": "A network has $v=100$ vertices. Method A takes $10(v+e)$ steps and method B takes $v^2$ steps. Enter the number of edges $e$ at which both methods take equally many steps.",
+    "answers": [
+      "900"
+    ],
+    "solution": "Method B takes $100\\cdot 100=10000$ steps. Set $10(100+e)=10000$ and divide by $10$ to get $100+e=1000$. So $e=900$. With fewer edges A is cheaper, and with more edges B is cheaper."
+  },
+  "cs-algorithms:log-inverse": {
+    "task": "A base $b$ is unknown, but $\\log_b(125)=3$. Enter the whole number $b$.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "The statement means $b^3=125$. Since $5\\cdot5\\cdot5=125$, the base is 5."
+  },
+  "cs-algorithms:log-rules": {
+    "task": "A positive number $x$ satisfies $\\log_2(x)=4+2\\log_2(3)$. Write the right side as one logarithm and enter $x$.",
+    "answers": [
+      "144"
+    ],
+    "solution": "Write 4 as $\\log_2(16)$ and $2\\log_2(3)$ as $\\log_2(3^2)=\\log_2(9)$. The sum is $\\log_2(16\\cdot9)=\\log_2(144)$, so $x=144$."
+  },
+  "cs-algorithms:log-quotient": {
+    "task": "For every positive $n$, $\\log_2(n/d)=\\log_2(n)-5$. Enter the number $d$.",
+    "answers": [
+      "32"
+    ],
+    "solution": "The quotient rule gives $\\log_2(n/d)=\\log_2(n)-\\log_2(d)$. So $\\log_2(d)=5$, which means $d=2^5=32$."
+  },
+  "cs-algorithms:log-base": {
+    "task": "Exactly one of these pairs consists of formulas from two different Theta classes.\n\n| pair | first formula | second formula |\n| A | $\\log_5(n)$ | $\\log_2(n)$ |\n| B | $9^{\\log_3(n)}$ | $9^{\\log_9(n)}$ |\n| C | $7\\log_3(n)$ | $\\log_{10}(n)$ |\n\nEnter the letter of this pair.",
+    "answers": [
+      "B",
+      "b"
+    ],
+    "solution": "In pairs A and C the formulas differ only by a constant factor. In pair B the logarithm stands in an exponent. Since $9=3^2$, the first formula is $(3^{\\log_3(n)})^2=n^2$. The second formula is $n$. These have different Theta classes, so the answer is B."
+  },
+  "cs-algorithms:log-loops": {
+    "task": "A variable $j$ is set to 1024 once, before the outer loop. Then for each $i$ from 1 to 1024, an inner loop halves $j$ as long as $j>1$. The value of $j$ is never set back. Enter the total number of halvings.",
+    "answers": [
+      "10",
+      "ten"
+    ],
+    "solution": "In the first outer iteration, $j$ is halved from 1024 down to 1. This takes $\\log_2(1024)=10$ halvings. After that $j$ stays 1, so the inner loop never runs again. The total is 10."
+  },
+  "cs-algorithms:rank-growth": {
+    "task": "The running time of a program is exactly a constant times $2^n$. It takes 3 seconds for $n=20$. Enter its running time in seconds for $n=25$.",
+    "answers": [
+      "96",
+      "96 seconds",
+      "96 s"
+    ],
+    "solution": "Each increase of $n$ by one doubles the time. From 20 to 25 there are five increases, so the factor is $2^5=32$. The time is $3\\cdot32=96$ seconds."
+  },
+  "cs-algorithms:fractional-powers": {
+    "task": "A loop starts at $i=1$ and adds 1 to $i$ after every pass. It continues while $i\\cdot i\\le200000$. Enter the number of passes executed.",
+    "answers": [
+      "447"
+    ],
+    "solution": "The condition holds as long as $i$ is at most $\\sqrt{200000}$. Since $447^2=199809$ and $448^2=200704$, this square root lies between 447 and 448. The loop makes one pass for each $i$ from 1 to 447, which makes 447 passes."
+  },
+  "cs-algorithms:fact-through-assignment": {
+    "task": "The claim is that `s` is the sum of the first `i` items of `A`. A programmer swaps the two lines, so the step now runs `i = i + 1` first and then `s = s + A[i]`. Before the step, `A = [5, 2, 8, 4]`, `i = 1` and `s = 5`. Positions start at 0. After the step, how much larger is `s` than the sum of the first `i` items? Enter a whole number.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "First `i` becomes 2. Then `s` becomes $5 + A[2] = 5 + 8 = 13$. The first 2 items add up to $5 + 2 = 7$. So `s` is too large by $13 - 7 = 6$, and the swapped step does not preserve the claim."
+  },
+  "cs-algorithms:three-obligations": {
+    "task": "A routine should return the highest temperature in the nonempty list `[-5, -2, -7]`. It starts with `best = 0` and `i = 1`. The loop then compares `best` with each later item and keeps the larger value. The invariant says that `best` is the maximum of the first `i` items. Which obligation fails for this list? Enter one word, either entry, preservation or exit.",
+    "answers": [
+      "entry",
+      "entry step",
+      "the entry step"
+    ],
+    "solution": "Before the first iteration, `i` is 1, so the invariant says that `best` is the maximum of `[-5]`. That maximum is $-5$, but `best` is 0. The invariant is false at the start, so entry fails. The body would still preserve the invariant if it were true, and exit would still follow from it."
+  },
+  "cs-algorithms:weak-invariant": {
+    "task": "This time another clause is missing. For the list `[6, 2, 7]`, an invariant says only that no item among the first `i` items is larger than `best`. The loop ends with `i = 3`, and `best` should be the maximum. How many wrong whole numbers from 1 to 10 does the invariant still allow for `best`? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "At the end, no item may be larger than `best`, so `best` must be at least 7. This allows 7, 8, 9 and 10. The correct value is 7, so the wrong values are 8, 9 and 10. That makes 3. The clause \"`best` is an item of the list\" would exclude them."
+  },
+  "cs-algorithms:goal-to-invariant": {
+    "task": "The goal of a loop is that `p` is the product of all `n` items of a list. The loop body is `p = p * A[i]` and then `i = i + 1`, and `i` starts at 0. After the first iteration, `p` must be the product of the first 1 item, for example 7 for the list `[7, 3, 2]`. Which starting value must `p` have so that this works for every list? Enter a whole number.",
+    "answers": [
+      "1",
+      "one"
+    ],
+    "solution": "After the first iteration, `p` is the starting value times `A[0]`. The invariant demands that this equals `A[0]` for every list. For the first item 7, the starting value times 7 must be 7. So the starting value is 1. A start with 0 would keep `p` at 0 forever."
+  },
+  "cs-algorithms:termination-measure": {
+    "task": "A student says that the loop `while x != 0: x = x - 2` always stops, because the integer `x` gets smaller each time. Test the claim for the starting values 1 to 10. For how many of these ten values does the loop run forever? Enter a whole number.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "An even start such as 6 passes through 4 and 2 and reaches 0, so the loop stops. An odd start such as 5 passes through 3 and 1 to $-1$ and misses 0. It then falls forever. The odd values are 1, 3, 5, 7 and 9, which makes 5. The student forgot to show that `x` stays nonnegative."
+  },
+  "cs-algorithms:search-answer": {
+    "task": "Three ropes are 7, 9 and 12 metres long. They are cut into pieces of one common whole length in metres, and leftovers are thrown away. At least 6 pieces are needed. Now short lengths pass the test and long lengths fail. What is the largest length that still passes? Enter the number of metres.",
+    "answers": [
+      "4",
+      "four",
+      "4 metres",
+      "4 m"
+    ],
+    "solution": "A longer piece never gives more pieces, so the test switches once, this time from yes to no. Length 4 gives $1 + 2 + 3 = 6$ pieces and passes. Length 5 gives $1 + 1 + 2 = 4$ pieces and fails, so all longer pieces fail too. The largest passing length is 4 metres, just before the switch."
+  },
+  "cs-algorithms:two-pointers": {
+    "task": "A sorted list has 10 items. The two pointers stand on the first and the last item, and the first sum is too large. How many of the pairs of two items does this single comparison rule out, including the compared pair? Enter a whole number.",
+    "answers": [
+      "9",
+      "nine"
+    ],
+    "solution": "The sum is too large even with the smallest partner, so the last item fails with every partner. It has $10 - 1 = 9$ possible partners. All 9 pairs with the last item are ruled out, although only one of them was calculated."
+  },
+  "cs-algorithms:selection-sort": {
+    "task": "Selection sort was putting a list in ascending order and was interrupted between two rounds. The list is now [2,4,6,5,9,7,8]. What is the largest number of rounds that can have been completed? A round without a swap counts too. Enter a number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "After k rounds the first k items must be sorted and must not exceed any later item. The items 2 and 4 pass this test. The third item 6 is larger than the later 5, so round three cannot have been completed. At most 2 rounds are possible."
+  },
+  "cs-algorithms:list-inversions": {
+    "task": "The list [3, x, 1, 5] has exactly two inversions. The missing x is one of the numbers 2, 4 and 6. Enter x.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "The pair (3,1) is always an inversion, so x must add exactly one more. With 2 the pairs (3,2) and (2,1) add two. With 6 the pairs (6,1) and (6,5) add two. With 4 only the pair (4,1) is added. So x is 4."
+  },
+  "cs-algorithms:insertion-extremes": {
+    "task": "Insertion sort made exactly 30 shifts on a list whose length you do not know. What is the smallest length the list can have? Enter a number.",
+    "answers": [
+      "9",
+      "nine"
+    ],
+    "solution": "A list of length n allows at most $n(n-1)/2$ shifts. Length 8 allows only 28, which is too few. Length 9 allows up to 36, and some order of nine items has exactly 30 inversions. The smallest length is 9."
+  },
+  "cs-algorithms:nearly-sorted": {
+    "task": "Somebody looks at the list [2,3,4,5,6,7,8,1] and says: \"Seven of the eight items have displacement 1, so every incoming item causes at most one shift.\" How many shifts does the incoming item 1 really cause? Enter a number.",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "The limit must hold for every item, but the 1 has displacement 7. All seven items before it are larger, so insertion sort shifts each of them once. The incoming 1 causes 7 shifts."
+  },
+  "cs-algorithms:unstable-swap": {
+    "task": "Selection sort orders each list by number and takes the first smallest record if there are several. Exactly one list keeps the order of its two equal records.\nList 1: 2A, 3B, 2C, 1D\nList 2: 3A, 1B, 3C, 2D\nList 3: 3A, 1B, 2C, 3D\nEnter the number of that list.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "List 1 starts by swapping 2A with 1D, which sends A behind C. It ends as 1D, 2C, 2A, 3B. List 2 becomes 1B, 3A, 3C, 2D, and then the swap of 3A with 2D sends A behind C. List 3 becomes 1B, 3A, 2C, 3D and then 1B, 2C, 3A, 3D. Its two swaps never carry A past D. The answer is 3."
+  },
+  "cs-algorithms:choose-simple-sort": {
+    "task": "A list has 20 items, and only writes matter. Selection sort may need up to 38 writes. Insertion sort needs one write per shift and also one write for each of the 19 incoming items, even if nothing is shifted. What is the smallest number of inversions for which insertion sort makes more than 38 writes? Enter a number.",
+    "answers": [
+      "20",
+      "twenty"
+    ],
+    "solution": "With $k$ inversions insertion sort makes $k$ shifts and so $k+19$ writes. For $k=19$ this is exactly 38, which is not more. For $k=20$ it is 39. The smallest number of inversions is 20."
+  },
+  "cs-algorithms:recursion-proof": {
+    "task": "A new maximum routine solves lists of 1 to $b$ items directly. For a longer list of $n$ items it calls itself on the first $\\lfloor n/2 \\rfloor + 2$ items and on the remaining items. The induction step needs both parts to be nonempty and shorter than $n$. Enter the smallest $b$ for which the step works for every $n > b$.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "The first part must have fewer than $n$ items. For $n=4$ it has $2+2=4$ items, so the call is not smaller and the other part is empty. Size 4 must therefore be solved directly. For $n=5$ the parts have 4 and 1 items, which is fine. For $n=6$ they have 5 and 1 items. For larger $n$ the first part stays below $n$ because $\\lfloor n/2 \\rfloor + 2 < n$. The smallest $b$ is 4."
+  },
+  "cs-algorithms:recursion-depth": {
+    "task": "A halving maximum routine on 32 values makes 63 calls. A second routine on 63 items also makes 63 calls, because each call makes one recursive call on a list with one item fewer until one item is left. For each routine, find the greatest number of frames that the stack holds at once. How much greater is this number for the second routine than for the halving routine? Enter the difference as a number.",
+    "answers": [
+      "57"
+    ],
+    "solution": "In the second routine every call waits for the next one. When the call on one item runs, all 63 calls are active. In the halving routine only the sizes $32,16,8,4,2,1$ on one path are active, which makes 6 calls. The difference is $63-6=57$ frames, although both routines make the same number of calls."
+  },
+  "cs-algorithms:fast-power": {
+    "task": "A student programs $2^{16}$ by halving the exponent. By mistake, each call with an exponent greater than 1 makes two separate calls for the half power and multiplies their results once. The exponent 1 is solved directly. Enter the total number of multiplications of this program.",
+    "answers": [
+      "15",
+      "fifteen"
+    ],
+    "solution": "There is 1 call with exponent 16, and there are 2 calls with 8, 4 with 4 and 8 with 2. Each of them multiplies once, which gives $1+2+4+8=15$ multiplications. That is as many as multiplying by 2 step by step. Using one result twice would need only 4."
+  },
+  "cs-algorithms:write-recurrence": {
+    "task": "A search routine on $n$ sorted cards makes one comparison. If the wanted card is smaller, it calls itself on the left half, else on the right half. One card costs 1 comparison. A student writes $T(1)=1$ and $T(n)=2T(n/2)+1$. Correct the recurrence and enter the right value of $T(16)$.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "The two calls stand in opposite branches, so each run makes only one of them. The correct recurrence is $T(1)=1$ and $T(n)=T(n/2)+1$. Then $T(2)=2$, $T(4)=3$, $T(8)=4$ and $T(16)=5$. The student's version would give 31."
+  },
+  "cs-algorithms:unroll-minus-one": {
+    "task": "A routine removes one item per call and does the same constant local work $c$ in every call above the base case. So $T(n)=T(n-1)+c$ for $n \\ge 2$. You know $T(1)=4$ and $T(11)=64$. Enter $c$ as a number.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "Unrolling from 11 down to 1 leaves one local cost for each size from 2 to 11. These are 10 costs, so $T(11)=4+10c$. From $4+10c=64$ follows $10c=60$ and $c=6$. Counting 11 local costs would be the typical mistake."
+  },
+  "cs-algorithms:geometric-sum": {
+    "task": "A geometric sum starts with 3 and has the common ratio 2, so it begins $3+6+12+\\dots$. Its total is 189. Enter its last term as a number.",
+    "answers": [
+      "96"
+    ],
+    "solution": "Call the last term $L$. Doubling the sum and subtracting the original leaves $2L-3$. This must equal 189, so $2L=192$ and $L=96$. Adding confirms it: $3+6+12+24+48+96=189$."
+  },
+  "cs-algorithms:merge-step": {
+    "task": "Two sorted guest lists with 5 and 7 names were merged by comparing fronts. The merge used exactly 8 comparisons. How many names were copied at the end without a comparison? Enter a whole number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "There are $5+7=12$ names. Each of the 8 comparisons moved exactly one name. The other $12-8=4$ names were copied after one list became empty."
+  },
+  "cs-algorithms:merge-invariant": {
+    "task": "Four snapshots of different merges are shown. Each output holds exactly the taken items. Exactly one snapshot violates the merge invariant.\n\n| snapshot | output | left unread | right unread |\n| 1 | 1, 4 | 6, 9 | 4, 7 |\n| 2 | 2, 5 | 7, 8 | 3, 9 |\n| 3 | empty | 3, 5 | 1, 2 |\n| 4 | 2, 6, 6 | empty | 8 |\n\nEnter the number of that snapshot.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "All outputs are sorted, so compare the last output item with the smallest unread item. Snapshot 1 has 4 and 4, which is allowed. Snapshot 2 has 5 in the output although 3 is unread, which is a violation. Snapshot 3 has an empty output, so nothing can be too large. Snapshot 4 has 6 and 8, which is allowed. The answer is 2."
+  },
+  "cs-algorithms:bottom-up-merge": {
+    "task": "A teacher sorts 100 exam papers with bottom-up merge sort, starting with runs of length 1. How many rounds are carried out until one run is left? Enter a whole number.",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "After $k$ rounds the runs have length up to $2^k$. Six rounds reach only $2^6=64$, which is less than 100. Seven rounds reach $2^7=128$, which is at least 100. So 7 rounds are carried out."
+  },
+  "cs-algorithms:all-inversions": {
+    "task": "A list has 8 distinct numbers. Its left half of 4 items has inversion count 3, and its right half has inversion count 2. There are 5 cross inversions. Now the two halves exchange places, and each half keeps its inner order. What is the inversion count of the new list? Enter a whole number.",
+    "answers": [
+      "16",
+      "sixteen"
+    ],
+    "solution": "The counts inside the halves stay 3 and 2. There are $4\\times4=16$ pairs across the cut. Exchanging the halves reverses the order of each such pair. The 5 old cross inversions disappear, and the other $16-5=11$ pairs become inversions. The new count is $3+2+11=16$."
+  },
+  "cs-algorithms:k-way-merge": {
+    "task": "A k-way merge starts with these four lists.\n\n| list | items |\n| A | 3, 12 |\n| B | 5, 6 |\n| C | 4 |\n| D | 10, 11 |\n\nFive items have been output, and after each one the next item of its list was inserted if there was one. How many items are in the heap now? Enter a whole number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "The first five output items are 3, 4, 5, 6 and 10. Lists B and C are then used up and have no front. List A still has 12, and list D still has 11. The heap holds exactly these two fronts, so the answer is 2."
+  },
+  "cs-algorithms:tree-levels": {
+    "task": "In a recursion tree every call above the base cases makes the same number of calls, all of equal size. The root has size 72. Level 2 has 25 nodes of size 8. What is the sum of the sizes of all nodes on level 1? Enter a whole number.",
+    "answers": [
+      "120"
+    ],
+    "solution": "The number of nodes on level 2 is $a^2=25$, so $a=5$. The size fell from 72 to 8, so $b^2=9$ and $b=3$. Level 1 therefore has 5 nodes of size $72/3=24$. Their sizes add up to $5\\cdot 24=120$."
+  },
+  "cs-algorithms:count-leaves": {
+    "task": "A recursion tree has shrink factor 4 and a base case of size 1. For every $n$ that is a power of four it has exactly $\\sqrt{n}$ leaves. How many recursive calls does each call above the base cases make? Enter a whole number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "The number of leaves is $n^{\\log_4 a}$, and $\\sqrt{n}$ is $n^{1/2}$. So $\\log_4 a=1/2$, which means $a=4^{1/2}=2$. As a test, $n=16$ gives two levels of doubling and 4 leaves, and $\\sqrt{16}=4$."
+  },
+  "cs-algorithms:dominant-level": {
+    "task": "In $T(n)=aT(n/2)+n^3$ the number of calls $a$ is unknown. You learn that every level of the recursion tree costs exactly the same. Enter $a$ as a whole number.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "The ratio between neighbouring levels is $a/2^3=a/8$. Equal level costs mean that this ratio is 1. So $a=8$."
+  },
+  "cs-algorithms:master-theorem": {
+    "task": "In $T(n)=aT(n/4)+n^2$ the number of calls $a$ is a whole number. What is the largest $a$ for which the master theorem still gives $T(n)=\\Theta(n^2)$ without a logarithm? Enter a whole number.",
+    "answers": [
+      "15",
+      "fifteen"
+    ],
+    "solution": "The bound $\\Theta(n^2)$ without a logarithm needs $2>\\log_4 a$, which means $a<4^2=16$. For $a=16$ all levels cost the same and a logarithm appears. So the largest whole number is 15."
+  },
+  "cs-algorithms:guess-and-prove": {
+    "task": "A student wants to prove $T(n)\\le 7n$ for $T(n)=3T(n/3)+2n$. The student inserts the induction hypothesis for size $n/3$, gets a bound of the form $qn$ and calls the proof complete. By how much is $q$ larger than the allowed 7? Enter a whole number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "The hypothesis is $T(n/3)\\le 7n/3$. Inserting it gives $T(n)\\le 3\\cdot 7n/3+2n=9n$. So $q=9$, which is 2 more than 7. The step does not return to the same constant, so the proof is not valid."
+  },
+  "cs-algorithms:uneven-split": {
+    "task": "Let $T(n)=T(n/4)+T(3n/4)+n$ and start with $n=256$. Calls of size 1 or below are leaves and cost their size. Ignore rounding. What is the number of the first level that costs less than 256 steps? The root is level 0. Enter a whole number.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "The shortest branch has sizes 256, 64, 16, 4 and 1. It reaches its leaf on level 4. Up to that level no items are missing, so each level costs 256. The leaf of size 1 passes nothing on, so level 5 is the first level that costs less."
+  },
+  "cs-algorithms:shrinking-uneven-levels": {
+    "task": "In $T(n)=T(n/2)+T(n/4)+T(n/d)+n$ the number $d$ is a whole number of at least 2. What is the smallest $d$ for which the levels of the tree shrink by a fixed factor below one? Enter a whole number.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "The shares must satisfy $\\frac{1}{2}+\\frac{1}{4}+\\frac{1}{d}<1$, so $\\frac{1}{d}<\\frac{1}{4}$. This means $d>4$. For $d=4$ the shares add up to exactly 1 and the levels do not shrink. The smallest whole number is 5."
+  },
+  "cs-algorithms:choose-recurrence-method": {
+    "task": "A student sees $T(n)=T(n-2)+3$ with $T(0)=0$, uses the master theorem with $a=1$ and $b=2$ and claims that the cost is $\\Theta(\\log n)$. Choose a method that fits and calculate the exact value of $T(100)$. Enter a whole number.",
+    "answers": [
+      "150"
+    ],
+    "solution": "The call subtracts 2 and does not divide by 2, so the master theorem does not fit. Unrolling from 100 down to 0 takes $100/2=50$ steps. Each step adds 3, so $T(100)=50\\cdot 3=150$. The growth is linear and not logarithmic."
+  },
+  "cs-algorithms:crossing-subarray": {
+    "task": "In the list [5, -2, x | 3, -1] the bar marks the middle. The largest sum of a crossing block is 10. Which number is x? Enter the number only.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "The right prefix sums are 3 and 2, so the best right part adds 3. The left suffix sums are x, x-2 and x+3, so the best left part adds x+3. Together they give x+6. From x+6=10 follows x=4."
+  },
+  "cs-algorithms:max-subarray": {
+    "task": "A program for the maximum block sum has one bug. For a single negative item its base case returns 0 instead of the item. All other parts are correct. By how much is its result for [-4, -2, -7, -3] too large? Enter the number only.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "All items are negative, so every base case returns 0. Crossing sums are negative and never win, so the program returns 0. A block must be nonempty, so the correct result is the largest single item, -2. The program is too large by 0-(-2)=2."
+  },
+  "cs-algorithms:three-products": {
+    "task": "A learner computes $34\\cdot 52$ with three products and writes $15\\cdot 100+49\\cdot 10+8=1998$. The products 15, 49 and 8 are correct, but the result is wrong. Which number must replace 49 in this line? Enter the number only.",
+    "answers": [
+      "26"
+    ],
+    "solution": "The 49 is the combined product $(3+4)\\cdot(5+2)$. It still contains the high product 15 and the low product 8. The tens need only the middle sum $49-15-8=26$. The correct line is $15\\cdot 100+26\\cdot 10+8=1768$."
+  },
+  "cs-algorithms:karatsuba-cost": {
+    "task": "A programmer uses the three-product trick only in the very first call. All deeper calls still make 4 calls of half size, and the local work is $n$ in every call. What is the growth exponent of this program? Enter the number only.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "Each of the three calls below the first one follows $T(n)=4T(n/2)+n$ and costs $\\Theta(n^2)$. Three such calls of size $n/2$ cost about three quarters of the old total. That changes only the constant factor. The growth exponent stays $\\log_2 4=2$."
+  },
+  "cs-algorithms:point-distance": {
+    "task": "The points (2, 1) and (x, 5) have a distance of exactly 5. The number x is greater than 2. Find x and enter it as a number.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "The distance 5 belongs to the squared distance 25. The vertical gap is 5-1=4 and contributes 16. So the squared horizontal gap is 25-16=9, and the gap is 3. Since x is greater than 2, x=2+3=5."
+  },
+  "cs-algorithms:closest-strip": {
+    "task": "The dividing line is x=30. A point with x-coordinate 23 lies outside the strip. A point with x-coordinate 36 lies inside the strip. The best distance found so far is a whole number. Which number is it?",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "The first point has the gap 7. It is outside, so the best distance is at most 7. The second point has the gap 6. It is inside, so the best distance is greater than 6. The only whole number greater than 6 and at most 7 is 7."
+  },
+  "cs-algorithms:closest-pair": {
+    "task": "The best distance is 5. The strip points in height order have the y-coordinates 1, 4, 5, 9, 10 and 16. Each point is compared with the following points that are less than 5 higher. How many pairs are compared in total? Enter the number only.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "From 1 the scan reaches 4 and 5, which gives two pairs. From 4 it reaches 5 but not 9, because 9 is exactly 5 higher. From 5 it reaches 9 but not 10. From 9 it reaches 10. From 10 the next point 16 is 6 higher. In total 2+1+1+1=5 pairs are compared."
+  },
+  "cs-algorithms:closest-pair-cost": {
+    "task": "One version sorts in every call, and a call with $m$ points costs $m\\log_2 m$ steps. The other version merges, and a call with $m>1$ points costs $m$ steps. Single points cost nothing. For a certain power of two $n$ the sorting version needs exactly 3 times as many steps in total. What is $n$? Enter the number only.",
+    "answers": [
+      "32"
+    ],
+    "solution": "Let $L=\\log_2 n$. The sorting version costs $n\\cdot L(L+1)/2$ steps and the merging version $nL$ steps. Their ratio is $(L+1)/2$. From $(L+1)/2=3$ follows $L=5$. So $n=2^5=32$."
+  },
+  "cs-algorithms:partition-scan": {
+    "task": "A partition scan with the last item as pivot is paused. The array is `[4, 9, 12, 7, 15, 10]`, the boundary is $b=2$ and the next unread position is $i=4$. One item that was already read stands in the wrong region. Enter this item.",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "The pivot is 10. Positions 0 and 1 must hold items below 10, and 4 and 9 do. Positions 2 and 3 must hold items that are at least 10. The item 12 fits, but 7 is smaller than 10. So 7 stands in the wrong region. The item 15 is still unread and cannot be wrong yet."
+  },
+  "cs-algorithms:three-way-partition": {
+    "task": "A faulty three-way partition also moves the read position forward after a swap from the right. It runs on `[5, 9, 7, 5, 2]` with pivot value 5. All other rules are correct. Enter the item that ends up in the wrong region.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "The first 5 is equal, so `read` becomes 1. The item 9 swaps with 2, which gives `[5, 2, 7, 5, 9]` with `high` 4. The faulty rule sets `read` to 2 and skips 2. The item 7 swaps with 5, which gives `[5, 2, 5, 7, 9]` with `high` 3. Now `read` becomes 3 and the loop stops. The region of equal items is `[5, 2, 5]`, so 2 is in the wrong region."
+  },
+  "cs-algorithms:median-of-groups": {
+    "task": "Distinct items are split into full groups of five, and the number of groups is odd. The pivot is the median of the group medians. The group argument guarantees exactly 21 items that are at most the pivot, counting the pivot. Enter the total number of items.",
+    "answers": [
+      "65"
+    ],
+    "solution": "Each contributing group supplies three items, so $21/3=7$ groups contribute. Their medians are the pivot and six smaller medians. The pivot is the middle median, so six larger medians exist as well. There are $6+1+6=13$ groups and $13\\cdot 5=65$ items."
+  },
+  "cs-algorithms:linear-selection": {
+    "task": "A learner uses groups of three and gets $T(n)=T(n/3)+T(2n/3)+n$. She wants to prove $T(n)\\le cn$ and inserts the hypothesis $T(m)\\le cm$ into both calls. For $n=600$, enter by how much the resulting bound exceeds $c\\cdot 600$. The number is the same for every $c$.",
+    "answers": [
+      "600"
+    ],
+    "solution": "The calls have sizes 200 and 400. The hypothesis gives $200c+400c+600=600c+600$. This exceeds the goal $600c$ by 600. The shares $1/3$ and $2/3$ add up to 1, so nothing is left to pay for the local work. No choice of $c$ repairs this induction."
+  },
+  "cs-algorithms:quicksort-proof": {
+    "task": "A quicksort program returns `[2, 5, 7, 6, 9, 12]`. The first pivot was 7 and it stands at position 2, counting from 0. Both recursive calls sorted their sides correctly. Enter the key that the first partition put on the wrong side.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "The left side `[2, 5]` and the right side `[6, 9, 12]` are both sorted, so the calls did their work. Every key on the right should be larger than 7. The key 6 is smaller, so the partition put it on the wrong side. A recursive call cannot move it back across the pivot."
+  },
+  "cs-algorithms:quicksort-stack": {
+    "task": "A programmer mixes up the sides. The program calls the larger side recursively and handles the smaller side by a loop. It sorts 200 distinct keys, and every pivot is the smallest key of its part. Calls are made only for at least one key. Enter the largest number of calls active at once, counting the first.",
+    "answers": [
+      "200"
+    ],
+    "solution": "The smallest key as pivot leaves an empty smaller side and a larger side with one key less. The recursive calls therefore have the sizes 200, 199, 198 and so on down to 1. Each call waits for the next one. So all 200 calls are active at once. The correct choice of side would have made no recursive call here."
+  },
+  "cs-algorithms:indicator": {
+    "task": "A drum holds 20 raffle tickets. One ticket is drawn at random. Let $Y$ be 1 if it is a winning ticket and 0 otherwise. The expected value of $Y$ is 0.15. How many winning tickets are in the drum? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The expected value of $Y$ is the probability of a winning ticket. So the share of winning tickets is 0.15. Of 20 tickets this is $0.15\\cdot 20=3$."
+  },
+  "cs-algorithms:linearity": {
+    "task": "A fair coin is tossed once. $X$ is 1 for heads and 0 for tails. $Y$ always has the same value as $X$. Mia claims that the expected value of the product $X\\cdot Y$ is $0.5\\cdot 0.5=0.25$. Find the correct expected value of $X\\cdot Y$. Enter a decimal.",
+    "answers": [
+      "0.5",
+      "1/2",
+      ".5"
+    ],
+    "solution": "For heads the product is $1\\cdot 1=1$. For tails it is $0\\cdot 0=0$. Both have probability $1/2$, so the expected value is $0.5$. Mia split a product as if it were a sum. Linearity covers only sums."
+  },
+  "cs-algorithms:harmonic-bound": {
+    "task": "For some $n$, the doubling blocks give exactly 7 as the upper bound for the harmonic sum up to $1/n$. Every touched block counts as 1. What is the largest possible $n$? Enter a whole number.",
+    "answers": [
+      "127"
+    ],
+    "solution": "Seven blocks are touched. When all are complete, they have $1+2+4+8+16+32+64=127$ terms. The term $1/128$ would open an eighth block. So the largest $n$ is 127."
+  },
+  "cs-algorithms:sum-over-pairs": {
+    "task": "Jo wants the sum of $1/(j-i)$ over all pairs $i<j$ of the ranks 1 to 8. Jo assumes 8 pairs at every distance and calculates $\\sum_{d=1}^{7}8\\cdot\\frac{1}{d}$. By how much is this result too large? Enter a whole number.",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "At distance $d$ there are only $8-d$ pairs, so Jo counts $d$ pairs too many. Each extra pair adds $1/d$. The excess at each distance is $d\\cdot\\frac{1}{d}=1$. There are 7 distances, so the result is 7 too large."
+  },
+  "cs-algorithms:quicksort-expected": {
+    "task": "A version of quicksort always takes the first item as the pivot and keeps the order of the items on each side. It receives 20 distinct keys that are already in ascending order. Tom says that the expected bound for random pivots also protects this version. How many comparisons between a pivot and another key does it really make? Enter a whole number.",
+    "answers": [
+      "190"
+    ],
+    "solution": "The first item is always the smallest, so one side is empty each time. The rounds need $19+18+\\dots+1$ comparisons. This is $20\\cdot 19/2=190$, which is every possible pair. Tom is wrong, because the proof of the expected bound relies on random pivots, and this version has none."
+  },
+  "cs-algorithms:independent-trials": {
+    "task": "A warning is sent by radio and by cable. Each way loses the message with probability 0.1, and the two ways are independent. Find the probability that at least one copy arrives. Enter a decimal with two digits after the point.",
+    "answers": [
+      "0.99",
+      ".99",
+      "99/100",
+      "99%",
+      "99 %"
+    ],
+    "solution": "No copy arrives only if both are lost. This has probability $0.1\\cdot 0.1=0.01$. At least one copy arrives in all other cases, so the probability is $1-0.01=0.99$."
+  },
+  "cs-algorithms:amplify": {
+    "task": "A lamp test never fails a good lamp. A faulty lamp passes each run with probability $1/2$. In six independent runs a lamp passes five times and fails once. Kim wants to follow the majority and call the lamp good. You answer \"faulty\" because of the one failed run. What is the probability that a good lamp would ever get your answer \"faulty\"? Enter a number.",
+    "answers": [
+      "0",
+      "zero"
+    ],
+    "solution": "A good lamp never fails a run. So a failed run can come only from a faulty lamp. The answer \"faulty\" is the certain answer of this one-sided test, and its error probability is 0. The five passes do not matter, since a faulty lamp can pass by luck."
+  },
+  "cs-algorithms:count-orders": {
+    "task": "A museum lists every possible order of its distinct paintings along one wall. The list has exactly 5040 orders, and each order uses every painting once. How many paintings are there? Enter a whole number.",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "Multiply upward until 5040 is reached. $5! = 120$, then $6! = 120 \\cdot 6 = 720$, then $7! = 720 \\cdot 7 = 5040$. There are 7 paintings."
+  },
+  "cs-algorithms:fair-shuffle": {
+    "task": "A method for ordering four distinct items rolls a fair six-sided die a fixed number of times. Each sequence of rolls is assigned to one order. What is the smallest number of rolls for which the division test no longer rules out a fair shuffle? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "There are $4! = 24$ orders. One roll gives 6 runs and two rolls give 36 runs. Neither number is divisible by 24. Three rolls give $216 = 9 \\cdot 24$ runs. So 3 rolls are the smallest number that passes the test. The method is then fair if each order is assigned exactly 9 runs."
+  },
+  "cs-algorithms:uniform-shuffle": {
+    "task": "A programmer makes a mistake in a shuffle of four distinct items. For $i = 1, 2, 3$, position $i$ is swapped with a random position from $i+1$ to 4, so never with itself. Different sequences of choices still give different orders. How many of all possible orders can never appear? Enter a whole number.",
+    "answers": [
+      "18",
+      "eighteen"
+    ],
+    "solution": "The three steps have 3, 2 and 1 choices, so there are $3 \\cdot 2 \\cdot 1 = 6$ runs. They give 6 different orders. Four distinct items have $4! = 24$ orders. So $24 - 6 = 18$ orders can never appear. One of them is the starting order."
+  },
+  "cs-algorithms:draw-decision-tree": {
+    "task": "Insertion sort works on three distinct numbers $a$, $b$, $c$. One root-to-leaf path in its comparison tree reads as follows. Is $a < b$? No. Is $c < a$? Yes. Is $c < b$? No. Which ascending order stands in the leaf? Enter the three letters from smallest to largest without spaces.",
+    "answers": [
+      "bca",
+      "b c a",
+      "b, c, a",
+      "b,c,a",
+      "b<c<a",
+      "b < c < a"
+    ],
+    "solution": "The first answer says that $b$ is smaller than $a$. The second says that $c$ is smaller than $a$. The third says that $c$ is larger than $b$. So $b$ comes first, then $c$, then $a$. The leaf holds bca."
+  },
+  "cs-algorithms:log-factorial": {
+    "task": "A student knows $\\log_2(n!) \\ge \\frac{n}{2}(\\log_2 n - 1)$ and wants to continue with $\\frac{n}{2}(\\log_2 n - 1) \\ge \\frac{n}{3}\\log_2 n$. The second inequality fails for small $n$. What is the smallest power of two $n$ for which it holds? Enter $n$ as a whole number.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "Write $k = \\log_2 n$. Divide both sides by $n$ and multiply by 6. This gives $3(k - 1) \\ge 2k$, so $k \\ge 3$. The smallest power of two is $n = 2^3 = 8$. For $n = 4$ the left side is 2 and the right side is $8/3$, so the inequality fails there."
+  },
+  "cs-algorithms:search-tree-bound": {
+    "task": "A dictionary app may ask at most 7 yes-no questions. It must name the position of a word in a sorted list or report that the word is missing. What is the largest number of words in the list that the leaf-counting argument still allows? Enter a whole number.",
+    "answers": [
+      "127"
+    ],
+    "solution": "Seven questions give at most $2^7 = 128$ leaves. One leaf is needed for the answer that the word is missing. This leaves $128 - 1 = 127$ leaves for positions. With 128 words there would be 129 answers, which is too many."
+  },
+  "cs-algorithms:adversary": {
+    "task": "A method looks for the largest of eight distinct numbers A, B, C, D, E, F, G, H. So far it has made these comparisons.\n\n| larger | smaller |\n| A | B |\n| C | D |\n| A | C |\n| E | F |\n| A | D |\n\nHow many more comparisons are needed at least? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "Seven of the eight numbers must lose at least once. The losers so far are B, D, C and F. D appears twice but counts only once, so there are 4 losers. A, E, G and H have never lost, and three of them must still lose. Each comparison creates at most one new loser, so at least $7 - 4 = 3$ more comparisons are needed."
+  },
+  "cs-algorithms:key-frequencies": {
+    "task": "A list holds 50 item numbers. Each is a whole number from 0 to 99999. Someone sorts the list with a frequency table for all possible keys. How many table positions must hold the entry 0 at the end of the scan, at the very least? Enter a whole number.",
+    "answers": [
+      "99950",
+      "99,950"
+    ],
+    "solution": "The table has $100000$ positions. Fifty items can raise at most $50$ different positions above zero. So at least $100000-50=99950$ positions still hold 0. All of them must be visited, which shows how wasteful the method is here."
+  },
+  "cs-algorithms:radix": {
+    "task": "A learner mixes up the passes of radix sort. For the list $[31,12,22,11]$ the learner makes a stable pass by the tens digit first and a stable pass by the ones digit second. How many inversions does the final list contain? Enter a whole number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "The tens pass gives $[12,11,22,31]$. The ones pass then gives $[11,31,12,22]$. The number 31 stands before the smaller numbers 12 and 22. These are the only pairs in the wrong order, so there are 2 inversions. The last pass must use the leftmost digit."
+  },
+  "cs-algorithms:radix-proof": {
+    "task": "A radix sort of four-digit numbers was stopped after a complete pass. The list reads $[5103,2118,6240,3307]$. Use the invariant to find out how many passes are finished. At least one pass was made. Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The last digits 3, 8, 0, 7 are not sorted, so it was not one pass. The endings 03, 18, 40, 07 are not sorted, so it was not two. The endings 103, 118, 240, 307 are sorted. The whole numbers are not sorted, so it was not four. Therefore 3 passes are finished."
+  },
+  "cs-algorithms:radix-cost": {
+    "task": "Keys below 1000000 are sorted by radix sort. The cost is estimated as $d(n+b)$. For very few keys, base 10 has the lower estimate. What is the smallest number $n$ of keys for which base 1000 has a strictly lower estimate than base 10? Enter a whole number.",
+    "answers": [
+      "486"
+    ],
+    "solution": "Base 10 costs $6(n+10)=6n+60$ and base 1000 costs $2(n+1000)=2n+2000$. Base 1000 is cheaper when $2n+2000<6n+60$. This means $1940<4n$, so $n>485$. The smallest such whole number is 486."
+  },
+  "cs-algorithms:heapsort": {
+    "task": "Heapsort was stopped after a complete extraction. The array reads $[5,4,1,3,8,9,11]$. It began as a max-heap of all seven items. How many extractions are finished? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "If only two extractions were finished, 8 would still be in the heap as a child of 4, which breaks the heap rule. If four were finished, 3 would be in the sorted suffix although the larger 5 is still in the heap. With three extractions the heap is $[5,4,1,3]$ and the suffix is $[8,9,11]$. Both parts of the invariant hold, so the answer is 3."
+  },
+  "cs-algorithms:bound-by-sorting": {
+    "task": "Four sellers describe comparison-based structures for $n$ items. All costs are worst-case costs.\nA: each insert $O(1)$, each extract-minimum $O(\\log n)$.\nB: each insert $O(\\log n)$, each extract-minimum $O(1)$.\nC: building from all $n$ items $O(n)$, each extract-minimum $O(1)$.\nD: building from all $n$ items $O(n)$, each extract-minimum $O(\\log n)$.\nWhich offer does the sorting bound rule out? Enter one letter.",
+    "answers": [
+      "C"
+    ],
+    "solution": "Use each offer to sort $n$ items. A, B and D lead to a total of $O(n\\log n)$, which the bound allows. Offer C needs $O(n)$ for building and $n\\cdot O(1)=O(n)$ for all extractions. That would sort in linear time, so C is impossible."
+  },
+  "cs-algorithms:choose-sort": {
+    "task": "A team sorts records by arbitrary decimal keys and makes three demands.\nA: the sort is stable.\nB: the worst case is $O(n\\log n)$.\nC: the extra space is constant.\nMerge sort, heapsort and insertion sort each break exactly one demand. Enter the letters of the broken demands for merge sort, heapsort and insertion sort, in this order and without spaces.",
+    "answers": [
+      "CAB"
+    ],
+    "solution": "Merge sort is stable and fast in the worst case, but it needs extra space for $n$ items, so it breaks C. Heapsort is fast and works in place, but it is not stable, so it breaks A. Insertion sort is stable and works in place, but its worst case is quadratic, so it breaks B. The entry is CAB."
+  },
+  "cs-algorithms:queue-layers": {
+    "task": "Four snapshots show the distances in a queue from front to back. Snapshot 1 is 3, 3, 4. Snapshot 2 is 7. Snapshot 3 is 2, 3, 3. Snapshot 4 is 5, 5, 4. Exactly one of them cannot come from a breadth-first search. Enter its number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "Snapshots 1, 2 and 3 never decrease, and their values differ by at most one. In snapshot 4 the values also differ by only one, but the 4 stands behind a 5. The distances decrease there, so snapshot 4 is impossible."
+  },
+  "cs-algorithms:multi-source": {
+    "task": "A tunnel is a row of 11 cells numbered 1 to 11. One exit is in cell 1. You may build one second exit. The largest distance from any cell to its nearest exit should be as small as possible. Enter the number of the cell for the second exit.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "With exits in cells 1 and 8 the distances are 0, 1, 2, 3, 3, 2, 1, 0, 1, 2, 3, so the largest is 3. An exit in cell 7 or earlier leaves cell 11 at least 4 steps away. An exit in cell 9 or later leaves cell 5 at least 4 steps from both exits. So cell 8 is the only best choice."
+  },
+  "cs-algorithms:state-graph": {
+    "task": "A cleaning robot stands on one cell of a floor with 4 rows and 5 columns. It faces up, down, left or right. One action is a step forward or a quarter turn. A planner used only the 20 cells as vertices, and the plans failed. How many vertices does a correct state graph have? Enter a number.",
+    "answers": [
+      "80"
+    ],
+    "solution": "A step forward depends on the cell and on the direction the robot faces. Both facts must be part of the situation. There are $4 \\cdot 5 = 20$ cells and 4 directions for each cell. This gives $20 \\cdot 4 = 80$ vertices."
+  },
+  "cs-algorithms:two-colour": {
+    "task": "A bipartite graph consists of 3 separate parts. No edge joins two different parts, and within each part every vertex can be reached from every other. The colours are red and blue. Swapping the colours in a part gives a different result. Enter the number of different two-colourings of the whole graph.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "In each part you may choose the colour of one vertex. All other colours in that part are then forced. This gives 2 choices per part. The parts do not affect each other, so the number is $2 \\cdot 2 \\cdot 2 = 8$."
+  },
+  "cs-algorithms:odd-cycle": {
+    "task": "Eight islands numbered 1 to 8 form a ring. Ferries join 1 with 2, 2 with 3 and so on, and finally 8 with 1. This ring has a two-colouring. One extra ferry will join island 1 with one of the islands 3, 4, 5, 6 or 7. For how many of these five choices is a two-colouring no longer possible? Enter a number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "In the ring the odd numbers get one colour and the even numbers get the other. Island 1 has the colour of the odd numbers. An extra ferry to 3, 5 or 7 joins equal colours. It closes odd cycles, for example 1-2-3-1 with three edges. A ferry to 4 or 6 joins different colours and does no harm. So 3 choices make a two-colouring impossible."
+  },
+  "cs-algorithms:count-shortest": {
+    "task": "Vertex V lies in layer 5 of a breadth-first search and has route count 10 for shortest routes. It has four neighbours. K is in layer 4 with count 3. L is in layer 4, but its count is lost. M is in layer 5 with count 6. N is in layer 6 with count 12. Enter the count of L.",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "Only neighbours in layer 4 contribute to V. These are K and L. M is in the same layer and N is in a later one, so both are ignored. The counts of K and L add up to 10, so L has the count $10-3=7$."
+  },
+  "cs-algorithms:dfs-visit": {
+    "task": "A directed graph has the edges $P\\to Q$, $P\\to R$, $Q\\to T$, $R\\to S$ and $T\\to R$. A student claims that a depth-first search from P with neighbors in alphabetical order visits P, Q, R, T, S. Count the positions from 1. Enter the position of the first wrong vertex as a number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "After P and Q the search must follow the edge from Q to T before it returns to P. From T it reaches R and from R it reaches S. The correct order is P, Q, T, R, S. The student's order first differs at position 3. The student listed both neighbors of P first, as breadth-first search does."
+  },
+  "cs-algorithms:dfs-times": {
+    "task": "In a depth-first search with one shared counter, vertex X starts at time 4 and finishes at time 11. How many other vertices were started while X was active? Enter a number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The times strictly between 4 and 11 are 5, 6, 7, 8, 9 and 10. These are 6 times. Every vertex that starts while X is active also finishes before X does. So each such vertex uses two of these times. This gives $6/2=3$ vertices."
+  },
+  "cs-algorithms:edge-kinds": {
+    "task": "A finished depth-first search of a directed graph gave these times.\n\n| vertex | start | finish |\n| P | 1 | 8 |\n| Q | 2 | 3 |\n| R | 4 | 7 |\n| S | 5 | 6 |\n\nOne of the edges $S\\to P$, $R\\to Q$, $P\\to S$ and $Q\\to R$ cannot exist in this graph. Enter its two letters without a space, start first.",
+    "answers": [
+      "QR",
+      "Q->R",
+      "Q→R",
+      "Q to R",
+      "Q R"
+    ],
+    "solution": "The edge $S\\to P$ would be a back edge, $R\\to Q$ a cross edge and $P\\to S$ a forward edge. All three fit the times. If $Q\\to R$ existed, R would have been unvisited while Q was active. The search would then have visited R before Q finished at time 3. But R starts at time 4. So the impossible edge is QR."
+  },
+  "cs-algorithms:extract-cycle": {
+    "task": "An active path contains 12 vertices, numbered by position from 1 to 12. An edge from the last vertex to an earlier vertex on the path closes a directed cycle with exactly 5 different vertices. At which position is the target of this edge? Enter a number.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "The cycle consists of the last 5 positions of the path. These are 8, 9, 10, 11 and 12. The first of them is the target of the edge. The calculation is $12-5+1=8$. Taking $12-5=7$ would include one vertex too many."
+  },
+  "cs-algorithms:unique-order": {
+    "task": "The list P, Q, R, S, T, U is a topological order of a graph with the edges $P\\to Q$, $P\\to R$, $R\\to S$, $Q\\to T$ and $T\\to U$. You want this list to become the only possible order. What is the smallest number of edges you must add? Enter a number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "Check the five neighboring pairs. P and Q, R and S, and T and U have an edge. Q and R have none, and S and T have none. Each of these two pairs could be swapped until it gets its own edge. Adding $Q\\to R$ and $S\\to T$ joins all neighbors. So 2 edges are needed and enough."
+  },
+  "cs-algorithms:parallel-rounds": {
+    "task": "Six tasks have the edges $A\\to B$, $B\\to C$, $C\\to D$, $D\\to E$ and $X\\to D$. Each task takes one round, and any number of ready tasks can run together. The project must end after the fewest possible rounds. What is the latest round in which X can run? Enter a number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The longest chain is A, B, C, D, E, so the project needs 5 rounds. After X, the tasks D and E must still follow in two different rounds. So X must run by round $5-2=3$. This works, because D runs in round 4 and E in round 5."
+  },
+  "cs-algorithms:mutual-reach": {
+    "task": "A directed graph has the edges `A->B`, `B->C` and `C->D`. Which single new directed edge turns all four vertices into one strongly connected component? Enter the start letter and then the end letter without a space.",
+    "answers": [
+      "DA",
+      "D->A",
+      "D A",
+      "D, A",
+      "D→A"
+    ],
+    "solution": "D has no outgoing edge, so the new edge must start at D. A has no incoming edge, so the new edge must end at A. The edge from D to A closes a cycle through all four vertices. The answer is DA."
+  },
+  "cs-algorithms:condensation": {
+    "task": "A component graph has five vertices and the edges `K->L`, `L->M`, `M->N`, `N->O`. Now a new edge is added to the original graph. It leads from a vertex in group N to a vertex in group L. How many vertices does the new component graph have? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The new edge closes a cycle through L, M and N. These three groups merge into one. K stays separate because nothing leads back to it, and O stays separate because nothing leads out of it. The new component graph has the vertices K, LMN and O, so the answer is 3."
+  },
+  "cs-algorithms:last-finish": {
+    "task": "Four strong components have the latest finish times 3, 8, 11 and 16. An ordered pair (from, to) names two different groups. For how many ordered pairs do these numbers rule out an edge from the first group to the second? Enter a whole number.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "An edge must lead from a larger latest finish time to a smaller one. So an edge is ruled out whenever the first group has the smaller number. These pairs are (3, 8), (3, 11), (3, 16), (8, 11), (8, 16) and (11, 16). That makes 6."
+  },
+  "cs-algorithms:two-pass-scc": {
+    "task": "A graph has the edges `P->Q`, `Q->R`, `R->Q`, `R->S`. The first pass finished S, R, Q, P in this order, with P last. By mistake a learner starts the second pass at S in the reversed graph. How many vertices does this one search collect that do not belong to the component of S? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The reversed edges are `Q->P`, `R->Q`, `Q->R` and `S->R`. From S the search goes to R, then Q, then P, so it collects 4 vertices. The true component of S is {S}, because S has no outgoing edge in the original graph. So 4 - 1 = 3 vertices are wrongly included."
+  },
+  "cs-algorithms:undirected-dfs": {
+    "task": "A depth-first search of an undirected graph starts at one vertex and visits all 8 vertices without a restart. The graph has 11 edges. How many of them are back edges? Enter a whole number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "Every vertex except the start has exactly one parent edge, so there are 8 - 1 = 7 tree edges. In an undirected search all other edges are back edges. This leaves 11 - 7 = 4."
+  },
+  "cs-algorithms:low-value": {
+    "task": "Vertex V has discovery number 7, no non-tree edge of its own and exactly two children. One child has low value 8. The low value of V is 4. What is the low value of the other child? Enter a whole number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "The low value of V is the minimum of 7, 8 and the unknown value. This minimum is 4. Neither 7 nor 8 equals 4, so the other child must supply it. Its low value is 4."
+  },
+  "cs-algorithms:bridges": {
+    "task": "Seven towns lie on one line of roads: AB, BC, CD, DE, EF, FG. At first every road is a bridge. Now a new road BE is built. How many bridges does the network have after that? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The new road closes the cycle B, C, D, E. The roads BC, CD, DE and BE lie on this cycle, so none of them is a bridge. AB, EF and FG lie on no cycle and stay bridges. The answer is 3."
+  },
+  "cs-algorithms:cut-vertices": {
+    "task": "In a search of a connected graph, vertex U is not the root and has discovery number 4. Its four children have the low values 4, 2, 6 and 3. U is removed. Into how many separate pieces does the rest of the graph fall? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The subtrees with low values 2 and 3 have a back edge to a vertex above U, so they stay joined to the upper part. The subtrees with low values 4 and 6 have no way past U, so each becomes a piece of its own. Together with the upper part this gives 2 + 1 = 3 pieces."
+  },
+  "cs-algorithms:greedy-fails": {
+    "task": "A path of exactly 14 metres is laid with planks of 1, 7 and 10 metres. Planks may not be cut. The goal is to use few planks. A greedy rule lays $10+1+1+1+1$. Four rivals are proposed.\n\n| number | planks |\n| 1 | 10, 4 |\n| 2 | 7, 1, 1, 1, 1, 1, 1, 1 |\n| 3 | 7, 7 |\n| 4 | 7, 5, 2 |\n\nExactly one rival refutes the greedy rule. Enter its number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "Greedy uses 5 planks. Rivals 1 and 4 use planks of 4, 5 or 2 metres, which do not exist, so they are not feasible. Rival 2 is feasible but needs 8 planks, which is worse. Rival 3 has the exact length $7+7=14$ and needs only 2 planks. So rival 3 refutes the rule."
+  },
+  "cs-algorithms:compare-rules": {
+    "task": "A stage receives the requests $[0,10)$, $[1,5)$, $[4,7)$ and $[6,10)$. The goal is to grant as many nonoverlapping requests as possible. Three selection rules are tested on this set.\n\n| number | rule |\n| 1 | earliest start first |\n| 2 | shortest first |\n| 3 | latest start first |\n\nEnter the number of the only rule that this set does not refute.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The requests $[1,5)$ and $[6,10)$ fit together, so 2 grants are possible. Three are impossible, because $[0,10)$ overlaps everything and $[4,7)$ overlaps both others. Rule 1 takes $[0,10)$ and is stuck with 1. Rule 2 takes $[4,7)$, which overlaps all others, and is stuck with 1. Rule 3 takes $[6,10)$. The next latest start is $[4,7)$, which collides, so it then takes $[1,5)$ and reaches 2. Only rule 3 is not refuted. This single test does not prove it."
+  },
+  "cs-algorithms:stays-ahead": {
+    "task": "A van always refuels at the last station within its driving range. Its stops are at 80, 170 and 250 km. Four other vans have the same driving range, the same start and the same stations. Every stop fills the tank. The drivers report the position of their third stop as 240, 250, 265 and 230 km. One report must be wrong. Enter this position in km.",
+    "answers": [
+      "265",
+      "265 km"
+    ],
+    "solution": "The first van follows the greedy rule. By the stays-ahead argument no feasible plan is farther than greedy after three stops. So every third stop lies at 250 km or earlier. The reports 230, 240 and 250 do not break this limit. The report 265 does, so it must be wrong."
+  },
+  "cs-algorithms:fewest-rooms": {
+    "task": "A harbour has only two landing places. Two ferries use them at $[0,4)$ and $[2,6)$. A third ferry wants to stay for $[x,8)$, where $x$ is a whole number from 0 to 7. A place can be used again at the moment when a ferry leaves. Enter the smallest $x$ for which two places are enough.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "The first two ferries are simultaneous from 2 up to 4. If the third ferry arrives before 4, all three are there at the same moment just before 4, so two places are not enough. If it arrives at 4, the first ferry has just left. Then at most two ferries are simultaneous at any moment. So the smallest value is 4."
+  },
+  "cs-algorithms:critical-path": {
+    "task": "A theatre prepares a show. First the script is finished in 2 weeks. After that the costumes take 3 weeks and the stage set takes 7 weeks, and both may run in parallel. The rehearsal needs both and takes 4 weeks. The costume team asks for more time. Enter the largest whole number of extra weeks for the costumes that leaves the earliest completion time unchanged.",
+    "answers": [
+      "4",
+      "four",
+      "4 weeks"
+    ],
+    "solution": "The chain with the stage set lasts $2+7+4=13$ weeks. The chain with the costumes lasts $2+3+4=9$ weeks. The completion time is therefore 13 weeks. The costume chain can grow until it also lasts 13 weeks, which allows $13-9=4$ extra weeks. With 5 extra weeks it would last 14 weeks and delay the show."
+  },
+  "cs-algorithms:min-lateness": {
+    "task": "A laser cutter starts at time 0 and works without breaks. Job A takes 2 hours and has deadline 3. Job B takes 5 hours and has deadline $d$. Job C takes 3 hours and has deadline 10. Enter the smallest whole number $d$ for which some order finishes every job on time.",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "Job A must be first, because after any other job it would finish at 5 or later. If B follows, it finishes at $2+5=7$ and C finishes at 10, exactly on time. If C comes before B, then B finishes only at 10. So the earliest possible finish of B in a plan without delay is 7. The smallest deadline is therefore $d=7$."
+  },
+  "cs-algorithms:prefix-code": {
+    "task": "A prefix code already has the code words 00, 01, 10 and 110. A fifth code word with exactly three bits is to be added. Which one keeps it a prefix code? Enter the three bits.",
+    "answers": [
+      "111"
+    ],
+    "solution": "A three-bit word that starts with 00, 01 or 10 would have an existing word as its beginning. So the new word must start with 11. The word 110 is already used. Only 111 remains."
+  },
+  "cs-algorithms:code-cost": {
+    "task": "A coded text is 29 bits long. The code is P=0, Q=10, R=11. P occurs 9 times and R occurs 4 times. How often does Q occur? Enter a whole number.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "P uses $9 \\cdot 1 = 9$ bits and R uses $4 \\cdot 2 = 8$ bits. For Q there remain $29 - 9 - 8 = 12$ bits. Each Q needs 2 bits, so Q occurs $12 / 2 = 6$ times."
+  },
+  "cs-algorithms:huffman": {
+    "task": "A student runs Huffman's algorithm on the weights 3, 4, 6, 6, 9. The first join makes 7. The second join uses this 7 and a 6, which is wrong. Which weight should the second join create? Enter a whole number.",
+    "answers": [
+      "12",
+      "twelve"
+    ],
+    "solution": "After the first join the weights are 6, 6, 7, 9. The two smallest are 6 and 6. The second join must create $6 + 6 = 12$. The new node of weight 7 has no right to be used at once."
+  },
+  "cs-algorithms:huffman-proof": {
+    "task": "A leaf of weight 4 at depth 3 is swapped with a leaf at depth 5. The coded length does not change at all. What is the weight of the second leaf? Enter a whole number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "Let the second weight be $y$. The swap changes the cost by $-(y-4)(5-3)$. This is 0 only if $y - 4 = 0$. So the second leaf also has weight 4. Such ties are the reason why several optimal trees can exist."
+  },
+  "cs-algorithms:huffman-induction": {
+    "task": "Two sibling leaves are merged, and the cost of the code tree falls from 71 to 56 bits. One of the two symbols has weight 6. What is the weight of the other one? Enter a whole number.",
+    "answers": [
+      "9",
+      "nine"
+    ],
+    "solution": "The cost falls by $71 - 56 = 15$ bits. This drop equals the sum of the two weights. The other weight is $15 - 6 = 9$. The depth of the leaves is not needed."
+  },
+  "cs-algorithms:fractional-items": {
+    "task": "A full bag contains 5 kilograms of flour worth 3 euros per kilogram. Outside lie 2 kilograms of tea worth 8 euros per kilogram. Both can be divided. By how many euros can exchanging flour for tea raise the value at most? Enter a whole number.",
+    "answers": [
+      "10",
+      "ten"
+    ],
+    "solution": "Each exchanged kilogram adds $8 - 3 = 5$ euros and keeps the weight the same. Only 2 kilograms of tea are available. The greatest gain is $2 \\cdot 5 = 10$ euros."
+  },
+  "cs-algorithms:greedy-or-not": {
+    "task": "A coin system has the values 1, 7 and 10. The rule always takes the largest coin that fits. What is the smallest amount for which this rule uses more coins than necessary? Enter a whole number.",
+    "answers": [
+      "14",
+      "fourteen"
+    ],
+    "solution": "Below 10 the rule uses a 7 whenever it can, which replaces seven 1s. For 10 to 13 it uses one 10 and at most three 1s. A payment with one 7 would need at least three 1s more than needed after the 10, so it is worse. For 14 the rule pays 10 + 1 + 1 + 1 + 1 with five coins, while 7 + 7 needs two. The answer is 14."
+  },
+  "cs-algorithms:tree-edge-swap": {
+    "task": "A spanning tree has the edges AB, BC, BD and DE. A classmate adds AD and removes DE, and claims that the result is a spanning tree. Which vertex is now cut off from all others? Enter its letter.",
+    "answers": [
+      "E"
+    ],
+    "solution": "The edge AD closes the cycle A, B, D. The edge DE is not on this cycle. It was the only edge at E, so E is cut off after the removal, while the cycle A, B, D remains."
+  },
+  "cs-algorithms:cut-edges": {
+    "task": "A cycle has the five edges KL, LM, MN, NP and PK. For a hidden cut you learn that KL, MN and NP are crossing edges and that LM is not. Nothing is said about PK. How many crossing edges does the cycle have in total? Enter a number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "Three crossing edges are known, and only PK is open. The total is therefore 3 or 4. A cycle crosses a cut an even number of times, so the total is 4 and PK must cross as well."
+  },
+  "cs-algorithms:kruskal-cost": {
+    "task": "A graph has 32 vertices and at most one edge per pair of vertices. The number $e$ of edges is unknown. Use only $e<v^2$ to find a whole number that $\\log_2 e$ must stay below. Enter the smallest number that this argument gives.",
+    "answers": [
+      "10",
+      "ten"
+    ],
+    "solution": "From $e<32^2$ follows $\\log_2 e<2\\log_2 32$. Since $2^5=32$, the right side is $2 \\cdot 5=10$. So $\\log_2 e$ stays below 10, although $e$ is unknown."
+  },
+  "cs-algorithms:prim-storage": {
+    "task": "A graph has 16 vertices. For how many edges are the estimates $v^2$ for the array version and $e \\log_2 v$ for the heap version of Prim's algorithm exactly equal? Enter a number.",
+    "answers": [
+      "64"
+    ],
+    "solution": "The array estimate is $16 \\cdot 16=256$. Since $2^4=16$, the heap estimate is $4e$. Both are equal when $4e=256$, so $e=64$. With more edges the array estimate is smaller."
+  },
+  "cs-algorithms:heaviest-on-cycle": {
+    "task": "A graph consists of a single cycle whose four edges have the weights 3, 7, 7 and 5. How many different minimum spanning trees does it have? Enter a number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "A spanning tree of this graph leaves out exactly one edge. The cheapest choice leaves out an edge of weight 7. There are two such edges, so there are 2 minimum spanning trees, each of weight 15. The cycle property rules out neither edge, because the heaviest edge is not unique."
+  },
+  "cs-algorithms:mst-change": {
+    "task": "In a minimum spanning tree the path from X to Y has the edge weights 5, 11 and 7. The edge XY has weight 15 and is not in the tree. All weights are whole numbers. What is the largest new weight of XY at which swapping it in makes the tree strictly lighter? Enter a number.",
+    "answers": [
+      "10",
+      "ten"
+    ],
+    "solution": "The edge XY closes a cycle with the path. The heaviest path edge weighs 11, so this is the edge to remove. The swap saves weight only if XY weighs less than 11. The largest whole number below 11 is 10."
+  },
+  "cs-algorithms:subpath": {
+    "task": "A shortest route from S to M costs 4, and a shortest route from M to T costs 6. Tom concludes that the shortest distance from S to T is 10. The only route from S to T that avoids M is a direct edge of cost 8. By how much is Tom's value too large? Enter a number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "The best route through M costs $4+6=10$. The direct edge costs 8, so the shortest distance is 8. Tom's value is too large by $10-8=2$. Shortest parts do not guarantee a shortest whole."
+  },
+  "cs-algorithms:tentative": {
+    "task": "The estimates were $d(u)=11$ and $d(v)=20$. Then the edge from $u$ to $v$ was examined, and $d(v)$ became smaller. The weight of this edge is a whole number. What is the largest weight it can have? Enter a number.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "The estimate changes only if $11+w<20$. This means $w<9$. The largest whole number below 9 is 8. A weight of 9 would give 20 again and change nothing."
+  },
+  "cs-algorithms:dijkstra-proof": {
+    "task": "A proof makes four claims about a competing route W to the next settled vertex u. The first unsettled vertex on W is y. Claim 1: W costs at least d(y) up to y. Claim 2: The rest of W costs at least 0. Claim 3: d(y) is at least d(u). Claim 4: W costs at least d(u). Now one edge between two unsettled vertices has a negative cost. Which claim is the first that can fail? Enter its number.",
+    "answers": [
+      "2",
+      "two",
+      "claim 2"
+    ],
+    "solution": "Claim 1 concerns only settled vertices and the edge into y, so the negative edge does not touch it. The rest of W may use the negative edge and cost less than 0, so claim 2 can fail. Claim 3 follows from the choice of u and still holds. Claim 4 fails only as a result of claim 2."
+  },
+  "cs-algorithms:dijkstra-negative": {
+    "task": "A graph has the edges $S\\to A$ with cost 5, $S\\to B$ with cost 8 and $B\\to A$ with a whole-number cost $w$. Dijkstra's algorithm runs from S without reopening vertices and reports a wrong distance for A. What is the largest possible value of $w$? Enter a whole number with its sign.",
+    "answers": [
+      "-4",
+      "−4"
+    ],
+    "solution": "A is settled at 5 before B is settled at 8. The reported value 5 is wrong exactly if $8+w<5$. This means $w<-3$. The largest whole number below $-3$ is $-4$. With $w=-3$ both routes cost 5, and the report is still correct."
+  },
+  "cs-algorithms:dijkstra-heap": {
+    "task": "A directed graph has 6 vertices and 14 edges, and every vertex can be reached from the source. Dijkstra's algorithm inserts the source once and then at most one entry per edge. It never deletes entries early and empties the heap at the end. Which upper bound for the number of skipped entries follows from this? Enter a number.",
+    "answers": [
+      "9",
+      "nine"
+    ],
+    "solution": "At most $1+14=15$ entries are inserted, and all of them come out. Each of the 6 vertices is settled by exactly one entry. So at most $15-6=9$ entries are skipped."
+  },
+  "cs-algorithms:remodel-route": {
+    "task": "A map has 20 places and 50 one-way roads. A traveller starts with 3 free tickets, and each ticket makes one road free. The layered graph has one layer for each possible number of tickets left. It contains every paid move and every ticket move. How many edges does it have? Enter a number.",
+    "answers": [
+      "350"
+    ],
+    "solution": "The traveller can have 3, 2, 1 or 0 tickets left, which gives 4 layers. Paid moves give $4\\cdot 50=200$ edges. Ticket moves lead from the layers with 3, 2 and 1 tickets to the next layer, which gives $3\\cdot 50=150$ edges. Together there are $200+150=350$ edges."
+  },
+  "cs-algorithms:bellman-detect": {
+    "task": "A graph has only the directed edges SA, AB and BA with costs $1$, $4$ and $x$. The cost $x$ is a whole number. Synchronous rounds start at S. Enter the largest $x$ for which round three brings a strict improvement.",
+    "answers": [
+      "-5",
+      "−5"
+    ],
+    "solution": "After two rounds $A=1$ and $B=5$. Round three offers A the cost $5+x$. This is a strict improvement only if $5+x<1$, so $x<-4$. The largest whole number below $-4$ is $-5$."
+  },
+  "cs-algorithms:difference-limits": {
+    "task": "Exactly one of these lists of limits cannot be satisfied. List 1 is $y-x \\le 2$ and $x-y \\le -2$. List 2 is $y-x \\le -1$, $z-y \\le 3$ and $x-z \\le -1$. List 3 is $y-x \\le 4$, $z-y \\le -3$ and $x-z \\le -2$. Enter the number of the impossible list.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "In each list the edges form one cycle. List 1 has the cycle cost $2-2=0$, which is allowed. List 2 has $-1+3-1=1$, which is allowed too. List 3 has $4-3-2=-1$. This is a negative cycle, so list 3 is impossible."
+  },
+  "cs-algorithms:choose-shortest-path": {
+    "task": "A graph has the directed edges SA, AB, BT and ST with costs $2, -3, 2, 3$. A student adds 3 to every edge cost, so that none is negative, and runs Dijkstra's algorithm. Compare the route found from S to T with the truly cheapest route. Enter how much more it costs with the original costs.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "With the original costs, the route through A and B costs $2-3+2=1$ and the direct edge costs 3. After the change, the long route costs $5+0+5=10$ and the direct edge costs 6, so the student picks the direct edge. It originally costs $3-1=2$ more. Adding a number to each edge punishes routes with many edges. The graph is acyclic, so a topological pass would have been right."
+  },
+  "cs-algorithms:floyd-warshall": {
+    "task": "A graph has the vertices S, A, B, C and T. Its only directed edges are SC, CA, AT and ST with costs $2, 1, 4, 10$. The Floyd-Warshall algorithm allows the stops in the order A, B, C and then the rest. Enter the table entry from S to T right after the rounds for A and B.",
+    "answers": [
+      "10",
+      "ten"
+    ],
+    "solution": "After the round for A, the entry from C to T is $1+4=5$. S cannot reach A without the stop C, so the entry from S to T stays 10. B has no edges and changes nothing. Only the round for C gives $2+5=7$. After the rounds for A and B the entry is still 10."
+  },
+  "cs-algorithms:floyd-check": {
+    "task": "A graph has 64 vertices and an edge for each of the 4032 ordered pairs of different vertices. All costs are nonnegative. Estimate Floyd-Warshall by $v^3$ and Dijkstra's algorithm from every vertex by $v(v+e)\\log_2 v$. Enter how many times as large the Dijkstra estimate is.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "Here $v+e=64+4032=4096=64^2$. So the Dijkstra estimate is $64 \\cdot 64^2 \\cdot \\log_2 64=64^3 \\cdot 6$. The Floyd-Warshall estimate is $64^3$. The Dijkstra estimate is 6 times as large, so Floyd-Warshall is the better choice on this dense graph."
+  },
+  "cs-algorithms:repeated-calls": {
+    "task": "Merge sort works on the half-open range from 0 to 8. Each call on a range with more than one item splits it into two equal halves and calls itself on both. Ranges with one item return at once. The input of a call is its range. How many different inputs occur in the whole call tree? Enter a whole number.",
+    "answers": [
+      "15",
+      "fifteen"
+    ],
+    "solution": "The levels contain 1, 2, 4 and 8 calls. Calls on one level have the same size but cover different ranges. Calls on different levels have different sizes. So no input repeats, and there are $1+2+4+8=15$ different inputs. Counting only the four sizes would confuse the size with the input."
+  },
+  "cs-algorithms:last-step": {
+    "task": "A path of length 4 is covered exactly with tiles of length 1 and 2, and the order matters. Tom wants to find the number of all possible coverings. He adds the number of coverings that contain a tile of length 1 to the number of coverings that contain a tile of length 2. By how much is his result larger than the true number of coverings? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The coverings are 1+1+1+1, 1+1+2, 1+2+1, 2+1+1 and 2+2, so there are 5. Four contain a tile of length 1 and four contain a tile of length 2. Tom gets 8, which is 3 too many. The three coverings with both lengths are counted twice. Splitting by the last tile would avoid this overlap."
+  },
+  "cs-algorithms:fill-order": {
+    "task": "Each entry `T[i][j]` with `i` from 1 to 3 and `j` from 0 to 3 needs only `T[i-1][j+1]`. Row 0 and column 4 are given. A programmer makes `j` the outer loop, rising from 0 to 3, and `i` the inner loop, rising from 1 to 3. How many entries are computed before the entry they need is ready? Enter a whole number.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "Row 1 needs only the given row 0, and column 3 needs only the given column 4. All other entries need a computed entry from the next column, which the outer loop has not reached yet. These are the entries with $i=2,3$ and $j=0,1,2$, so there are $2\\cdot3=6$. Making `i` the rising outer loop would repair the order."
+  },
+  "cs-algorithms:take-or-skip": {
+    "task": "All items of a list have positive values, and chosen items must not be neighbours. The greatest sums for the first 1, 2, 3 and 4 items are 4, 9, 9 and 15. What is the value of item 4? Enter a whole number.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "The best sum rises from 9 to 15 at item 4, so skipping item 4 cannot give the new value. Item 4 was taken and joined to the best sum of the first two items, which is 9. So its value is $15-9=6$."
+  },
+  "cs-algorithms:fewest-coins": {
+    "task": "Only coins of 3 and 5 are available, as many as needed. The table of fewest coins is filled for the amounts from 1 to 10. How many of these ten amounts keep the value infinity? Enter a whole number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "The amounts 3, 5, 6, 8, 9 and 10 can be paid, for example $8=3+5$ and $9=3+3+3$. The amounts 1 and 2 are too small for any coin. The amount 4 leaves 1 after a coin 3. The amount 7 leaves 4 or 2. So 1, 2, 4 and 7 stay infinite, which makes 4 amounts."
+  },
+  "cs-algorithms:dp-proof": {
+    "task": "A student wants to prove $F(a)=1+\\min F(a-c)$ for the fewest coins. The proof says: \"Take any payment of $a$ and let $c$ be its last coin. The other coins pay $a-c$, so there are at least $F(a-c)$ of them. So the payment has at least $1+\\min F(a-c)$ coins.\" The proof ends here. Which direction is missing? Enter one word, achievability or optimality.",
+    "answers": [
+      "achievability"
+    ],
+    "solution": "The text starts with any payment and gives a lower bound on its coins. That is the optimality direction. It never shows that some payment uses exactly this number of coins. So achievability is missing. It is added by taking a best payment of $a-c$ for the best coin $c$ and putting $c$ on top."
+  },
+  "cs-algorithms:dp-cost": {
+    "task": "A table has 1000 rows and 40 columns. Each entry reads entries from the two rows directly before its own row. Only the final row is wanted. Whole rows are kept in storage, including the row being filled. How many entries must be stored at the same time at least? Enter a whole number.",
+    "answers": [
+      "120"
+    ],
+    "solution": "While a row is filled, the two rows before it are still read. So three rows are needed at the same time. They hold $3\\cdot40=120$ entries. The number 1000 affects the time but not this space."
+  },
+  "cs-algorithms:subsequence-or-block": {
+    "task": "How many strings of exactly three letters are subsequences of WXYZ but not contiguous blocks of it? Enter a whole number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "A subsequence of three letters arises by leaving out one of the four letters. This gives WXY, WXZ, WYZ and XYZ. WXY and XYZ are blocks. WXZ and WYZ have a gap, so the answer is 2."
+  },
+  "cs-algorithms:recover-subsequence": {
+    "task": "A learner walks back through a longest common subsequence table and notes each step in this order: up at R, match at E, left at N, match at O, match at T. The learner writes down all five letters, which is wrong. Enter the correct longest common subsequence in reading order, in capital letters without spaces.",
+    "answers": [
+      "TOE",
+      "T O E"
+    ],
+    "solution": "The steps up at R and left at N only skip a letter of one string, so they write nothing. The match steps give E, O, T in this order. The walk ran from the end to the start, so reverse them. The answer is TOE."
+  },
+  "cs-algorithms:weighted-edit": {
+    "task": "An insertion costs 2 and a deletion costs 3. All prices are whole numbers. What is the highest substitution price at which one substitution is still strictly cheaper than a deletion plus an insertion? Enter a whole number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "A deletion plus an insertion has the same effect as a substitution and costs $3+2=5$. The substitution must cost less than 5. The highest such whole number is 4."
+  },
+  "cs-algorithms:common-block": {
+    "task": "The largest entry in a longest common block table is 4. It stands at position 9 of the first string and position 6 of the second string. Positions are counted from 1. At which position of the second string does the block begin? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The entry marks the end of the block. In the second string the block ends at position 6 and has 4 symbols. It covers positions 3, 4, 5 and 6, so it begins at $6-4+1=3$."
+  },
+  "cs-algorithms:naive-match": {
+    "task": "A text has 20 symbols and a pattern has 4 symbols. The first symbol of the pattern does not occur anywhere in the text. How many comparisons does naive matching make if it leaves each start at the first mismatch? Enter a whole number.",
+    "answers": [
+      "17",
+      "seventeen"
+    ],
+    "solution": "There are $20-4+1=17$ starts. At each start the first comparison is already a mismatch, so each start costs exactly one comparison. The total is 17."
+  },
+  "cs-algorithms:item-table": {
+    "task": "In a full knapsack table, the row before item X reads 0, 0, 6, 6, 6, 6 for the capacities 0 to 5. Item X has weight 3. In the row for item X, the entry at capacity 5 is 13. Enter the value of item X as a number.",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "The skip case would give 6, but the entry is 13, so item X was taken. Taking it leaves capacity $5-3=2$, where the previous row holds 6. From $v+6=13$ follows $v=7$."
+  },
+  "cs-algorithms:recover-items": {
+    "task": "The row before the last item reads 0, 3, 3, 6, 9, 11, 14, 14, 17 for the capacities 0 to 8. The last item has value 8. With it, the entry at capacity 8 becomes 19. The weight of the last item was lost. Enter this weight as a number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The entry changed from 17 to 19, so the last item was taken. The earlier items therefore contributed $19-8=11$. The value 11 stands only at capacity 5 in the earlier row. The last item used the difference $8-5=3$."
+  },
+  "cs-algorithms:unlimited-items": {
+    "task": "A museum lends one single vase with weight 3 and value 10. A program should find the best value for capacity 11, but it updates its single row upward by mistake. The vase is the only item. By how much is the result of the program too high? Enter a number.",
+    "answers": [
+      "20",
+      "twenty"
+    ],
+    "solution": "The upward direction allows copies of the vase. Three copies weigh 9 and fit into capacity 11, while four weigh 12 and do not fit. The program reports $3\\cdot 10=30$. The correct value is 10, because the vase exists once. The result is too high by $30-10=20$."
+  },
+  "cs-algorithms:reach-sum": {
+    "task": "A game has four tokens with the numbers 1, 2, 4 and 9. Each token may be used at most once in a sum. Enter the smallest positive whole number that cannot be reached exactly.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "The tokens 1, 2 and 4 reach every sum from 0 to 7. Adding 9 to these sums gives every sum from 9 to 16. The sum 8 is in neither group. Without 9 at most 7 is possible, and with 9 at least 9. So the answer is $8$."
+  },
+  "cs-algorithms:count-combinations": {
+    "task": "A child climbs 5 stairs and takes 1 or 2 stairs with each step. The climbs 1, 2, 2 and 2, 1, 2 count as different. Decide which loop must be outside, then enter the number of different climbs.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "The order matters, so the sums form the outer loop. Each entry adds the two entries before it, because the last step covers 1 or 2 stairs. Starting with $N(0)=1$ and $N(1)=1$, the next entries are 2, 3, 5 and 8. So $N(5)=8$."
+  },
+  "cs-algorithms:pseudo-polynomial": {
+    "task": "A capacity $C$ is stored in binary. A table method makes $n\\cdot C$ steps, and $n$ stays the same. Someone appends zeros to the right end of the binary capacity. Now the method needs 32 times as many steps. How many zeros were appended? Enter a number.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "Each zero appended in binary doubles the capacity and therefore the number of steps. We need the exponent $k$ with $2^k=32$. Since $2^5=32$, five zeros were appended. Five more symbols caused 32 times the work."
+  },
+  "cs-algorithms:decision-version": {
+    "task": "Each call of a routine for a decision version is expensive, so you may use at most 6 calls. The best value is a whole number from 0 to $U$. Find the largest $U$ for which 6 calls always suffice to find the best value. Enter it as a whole number in digits.",
+    "answers": [
+      "63"
+    ],
+    "solution": "Six yes-no answers distinguish at most $2^6=64$ values. From 0 to $U$ there are $U+1$ values. So $U+1$ may be at most 64, and the largest limit is $U=63$. Binary search halves 64 values to one in exactly 6 calls."
+  },
+  "cs-algorithms:grid-routes": {
+    "task": "Only right and down moves are allowed in a grid of costs. For one inner cell, the lowest total of the cell above is 15 and the lowest total of the cell to the left is 12. The lowest total of the inner cell itself is 19. What does this cell cost on its own? Enter a whole number.",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "The cheapest route enters from the neighbor with the smaller total, which is 12. The total 19 is this 12 plus the cost of the cell. So the cell costs $19-12=7$."
+  },
+  "cs-algorithms:best-block-ending-here": {
+    "task": "A program looks for the largest sum of a nonempty block. It starts its best value at 0 and reports 0 for the list `[-8, -3, -5]`. Which number should it report? Enter a whole number with its sign.",
+    "answers": [
+      "-3"
+    ],
+    "solution": "The block must contain at least one item, so 0 cannot be reached. The best sums ending at each position are $-8$, $-3$ and $-5$, because a new start always wins here. The largest of them is $-3$. Starting both variables with the first item repairs the program."
+  },
+  "cs-algorithms:increasing-run": {
+    "task": "A list begins with the items 4, 9, 6, 7. The longest increasing subsequences ending with these items have the lengths 1, 2, 2, 3. A fifth item is added at the end. What is the smallest whole number for it that creates an increasing subsequence of length 4? Enter a whole number.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "To reach length 4, the new item must follow an item with length 3. Only the 7 has length 3. The new item must be larger than 7, since equal items are not allowed. The smallest such whole number is 8, and it gives 4, 6, 7, 8."
+  },
+  "cs-algorithms:smallest-tails": {
+    "task": "The current list of smallest tails is `[3, 7, 12, 20]`. The next input item is a whole number $x$. The rule puts $x$ at the position of the first entry that is at least $x$. For how many values of $x$ is this the position that now holds 12? Enter a whole number.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "The entry 7 must be too small, so $x>7$. The entry 12 must be at least $x$, so $x\\le 12$. The possible values are 8, 9, 10, 11 and 12. These are 5 values. For $x=12$ the list simply stays the same."
+  },
+  "cs-algorithms:weighted-intervals": {
+    "task": "Four intervals are sorted by finish time. The finish times are 2, 6, 9, 11. The best totals after 0, 1, 2, 3 and 4 intervals are 0, 5, 8, 8, 14. A fifth interval $[7,13)$ is added. What is the smallest whole reward for it that raises the best total above 14? Enter a whole number.",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "The fifth interval starts at 7. The intervals finishing at 2 and 6 are compatible with it, so the jump leads to the best total 8. Taking it gives its reward plus 8. This must exceed 14, so the reward must exceed 6. The smallest whole reward is 7."
+  },
+  "cs-algorithms:bracket-cost": {
+    "task": "Table $A$ has size 6 by 2, table $B$ has size 2 by $q$ and table $C$ has size $q$ by 5. The bracketing $(AB)C$ costs 168 multiplications in total. What is $q$? Enter a whole number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "The product $AB$ costs $6\\cdot2\\cdot q=12q$. Its result has size 6 by $q$, so the second product costs $6\\cdot q\\cdot5=30q$. Together this is $42q=168$. Since $42\\cdot4=168$, the missing size is $q=4$."
+  },
+  "cs-algorithms:interval-dp": {
+    "task": "A program finds the best bracketing for a chain of 5 tables. For every interval of at least two tables it tries every split point once. How many splits does it try in total? Enter a whole number.",
+    "answers": [
+      "20",
+      "twenty"
+    ],
+    "solution": "An interval of length $m$ has $m-1$ split points. There are 4 intervals of length 2, 3 of length 3, 2 of length 4 and 1 of length 5. The total is $4\\cdot1+3\\cdot2+2\\cdot3+1\\cdot4=20$."
+  },
+  "cs-algorithms:tree-dp": {
+    "task": "In a rooted tree, vertices are chosen without adjacent pairs for the greatest total weight. Vertex $v$ returns the value 12 with $v$ and the value 9 without $v$. Its parent $u$ has no other child. What is the smallest whole weight of $u$ for which taking $u$ is strictly better than leaving $u$ out? Enter a whole number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "If $u$ is taken, $v$ must stay out, so the total is the weight of $u$ plus 9. If $u$ is left out, the total is $\\max(12,9)=12$. The weight plus 9 must exceed 12, so the weight must exceed 3. The smallest whole weight is 4."
+  },
+  "cs-algorithms:valid-flow": {
+    "task": "The flow in this network is valid, but one entry is missing. Besides the edges below there is only the edge BT. Note that BS leads back to the flow source S.\n\n| edge | flow |\n| SA | 7 |\n| SB | 4 |\n| AB | 4 |\n| AT | 3 |\n| BS | 2 |\n\nHow many units flow along BT to the sink T? Enter a number.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "B is an inner vertex. It receives $4+4=8$ units from S and A. It sends 2 back to S, so $8-2=6$ must go to T. The flow value confirms this: $7+4-2=9$ leaves S in total, and T receives $3+6=9$."
+  },
+  "cs-algorithms:cut-capacity": {
+    "task": "A flow network has the inner vertices A and B. That gives four possible source-sink cuts.\n\n| edge | capacity |\n| SA | 3 |\n| SB | 9 |\n| AB | 2 |\n| AT | 8 |\n| BT | 5 |\n\nWhich is the best upper bound on the flow value that any of the four cuts gives? Enter a number.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "The source side S alone gives $3+9=12$. S and A give $9+2+8=19$. S and B give $3+5=8$, because AB enters the source side and is not counted. S, A and B give $8+5=13$. The smallest number is the best bound, so the answer is 8."
+  },
+  "cs-algorithms:residual": {
+    "task": "A power line leads from A to B, and no line leads from B to A. The residual network shows an edge from A to B with residual capacity 4 and an edge from B to A with residual capacity 6. What is the capacity of the power line? Enter a number.",
+    "answers": [
+      "10",
+      "ten"
+    ],
+    "solution": "The edge from B to A is the backward edge, so the present flow is 6. The edge from A to B shows that 4 more units fit. The capacity is therefore $6+4=10$."
+  },
+  "cs-algorithms:augment": {
+    "task": "A flow was augmented once along the path S, C, D, T. The step from C to D ran backward over the edge DC. The flow value rose from 8 to 11. Afterwards DC carries 2 units. How many units did DC carry before? Enter a number.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "The flow value rose by $11-8=3$, so every step on the path changed by 3. The backward step subtracted 3 from DC. Before that, DC carried $2+3=5$ units."
+  },
+  "cs-algorithms:max-flow-min-cut": {
+    "task": "A flow network has two inner vertices, so it has exactly four source-sink cuts. Their capacities are 21, 17, 19 and 24. A valid flow with flow value 14 is running. By how many units can the flow value still be increased at most, if the best flow is found? Enter a number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The smallest cut capacity is 17. By the max-flow min-cut theorem, a flow of value 17 exists and no larger one does. The increase is $17-14=3$."
+  },
+  "cs-algorithms:shortest-augment": {
+    "task": "A network has 6 vertices, 9 edges and whole-number capacities. Its largest flow value is 40. Now every capacity is multiplied by 10. Two upper bounds for the number of augmentations in the Edmonds-Karp algorithm are the new largest flow value and the product of vertices and edges. Enter the smaller of the two bounds after the change.",
+    "answers": [
+      "54"
+    ],
+    "solution": "Multiplying all capacities by 10 also multiplies the largest flow value by 10, so the first bound becomes 400. The second bound does not contain capacities. It stays $6 \\cdot 9=54$. The smaller bound is 54. Before the change, the flow value 40 was the smaller one."
+  },
+  "cs-algorithms:matching-flow": {
+    "task": "Four groups look for a room at a camp. Red, Blue and Green can only use the hall. Gold can use the hall or the tent. The hall has space for two groups at the same time, and the tent has space for one. In the network, change the capacity of the right edge to describe this. How many groups can get a room? Enter a number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The edge from the hall to T gets capacity 2. All other edges keep unit capacity. Two of the groups Red, Blue and Green use the hall, and Gold uses the tent. This gives flow value 3. The edges into T have total capacity $2+1=3$, so more is impossible."
+  },
+  "cs-algorithms:matching-obstacle": {
+    "task": "Five guests each want a bed of their own.\n\n| guest | accepted beds |\n| Pam | 1 |\n| Quin | 1, 2 |\n| Rosa | 2, 3 |\n| Uma | 1, 2 |\n| Will | 3, 4 |\n\nThe host says that all five will find a bed. Find the smallest Hall violator that proves the host wrong. How many guests does it contain? Enter a number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "Every single guest accepts at least one bed. Every pair of guests accepts at least two beds together, so no group of one or two is a Hall violator. Pam, Quin and Uma together accept only beds 1 and 2. These are 3 guests with 2 beds, so the smallest Hall violator has 3 members."
+  },
+  "cs-algorithms:borders": {
+    "task": "Mia says that the longest proper border of AAAA has length 2, because the beginning and the ending must not overlap. Which length is correct? Enter a number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "The beginning and the ending may overlap. The first three symbols are AAA and the last three symbols are AAA. Length 4 would be the whole string and is not allowed. The correct length is 3."
+  },
+  "cs-algorithms:prefix-table": {
+    "task": "Only the border table of a lost pattern with seven symbols has survived: 0, 0, 1, 0, 1, 2, 3. How many different nonempty proper borders does the whole pattern have? Enter a number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "The last entry says that the longest border has length 3. The entry for length 3 is 1, so the next shorter border has length 1. The entry for length 1 is 0, so only the empty border is left. The nonempty borders have lengths 3 and 1, which makes 2 borders."
+  },
+  "cs-algorithms:kmp-search": {
+    "task": "A program searches ABA in ABABABA with a border table. By mistake it sets the matched length to 0 after every full match. How many of the occurrences does it miss? Enter a number.",
+    "answers": [
+      "1",
+      "one"
+    ],
+    "solution": "The pattern occurs at the starting positions 1, 3 and 5, so there are three occurrences. The faulty program finds the first one in symbols 1 to 3. It then starts from 0, reads B without success and finds ABA again in symbols 5 to 7. It misses the occurrence that starts at position 3, so it misses 1."
+  },
+  "cs-algorithms:kmp-cost": {
+    "task": "A student claims that each text symbol causes at most one fallback. The pattern AAAAB has the border table 0, 1, 2, 3, 0. The text begins with AAAAC. How many fallbacks does the symbol C cause alone? Enter a number.",
+    "answers": [
+      "4",
+      "four"
+    ],
+    "solution": "Before C the matched length is 4. C differs from B, so the length falls to 3. C also differs from every A, so the length falls to 2, then to 1 and then to 0. These are 4 fallbacks at one symbol. The claim is false, although the bound for the total still holds."
+  },
+  "cs-algorithms:remainder-rules": {
+    "task": "One number on an old note is unreadable. The note says that $4 \\cdot x+3$ leaves remainder 1 on division by 7. Which whole number from 0 to 6 is $x$? Enter a number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "Try the possible values in turn. For $x=0,1,2,3,4,5,6$ the value $4x+3$ is 3, 7, 11, 15, 19, 23, 27. The remainders are 3, 0, 4, 1, 5, 2, 6. Only $x=3$ gives remainder 1."
+  },
+  "cs-algorithms:negative-remainders": {
+    "task": "Two numbers $a$ and $b$ are both standard remainders for modulus 11. How many places below zero can $a-b$ lie at most before any repair? Enter the distance from zero as a whole number without a sign.",
+    "answers": [
+      "10",
+      "ten"
+    ],
+    "solution": "Both numbers lie between 0 and 10. The difference is smallest when $a$ is as small and $b$ as large as possible. This gives $0-10=-10$, which lies 10 places below zero. So one addition of 11 is always enough here."
+  },
+  "cs-algorithms:rolling-hash": {
+    "task": "Use base ten and modulus 13. The window 471 moves by one digit and becomes 71 followed by an unreadable digit. The new fingerprint is 1. Which digit arrived? Enter one digit.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "Without the new digit, the shifted window is 710. Since $710=702+8$, its remainder is 8. The new digit must turn 8 into a number with remainder 1. The next such number is 14, so the digit is $14-8=6$. Indeed $716=715+1$."
+  },
+  "cs-algorithms:hash-verify": {
+    "task": "A text consists of ten letters A, and the pattern is AAAA. Rabin-Karp must report every match and verifies each suspected one completely. How many symbol comparisons do all verifications make together? Enter a number.",
+    "answers": [
+      "28"
+    ],
+    "solution": "The pattern has 4 symbols, so there are $10-4+1=7$ windows. Every window equals the pattern, so every fingerprint agrees. Each verification compares 4 symbols. Together this makes $7 \\cdot 4=28$ comparisons. Many real matches make the method slow even without any collision."
+  },
+  "cs-algorithms:certificate": {
+    "task": "A certificate for an independent set of size 4 was damaged. It still shows the vertices 2, 5 and 7, but the fourth entry is missing. The graph has the vertices 1 to 8 and the edges 12, 35, 47, 56 and 68. Which vertex must be the missing entry? Enter its number.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "The missing vertex must have no edge to 2, 5 or 7. Vertex 1 is joined to 2, vertex 3 to 5, vertex 4 to 7 and vertex 6 to 5. Only vertex 8 is left. Its only neighbor is 6, which is not in the set. The missing entry is 8."
+  },
+  "cs-algorithms:p-and-np": {
+    "task": "A panel has several switches, and each switch is either on or off. Exhaustive search over all settings needs 1024 tests. A larger panel needs 8 times as many tests. How many switches does the larger panel have? Enter a whole number.",
+    "answers": [
+      "13",
+      "thirteen"
+    ],
+    "solution": "A panel with $m$ switches has $2^m$ settings. The first panel has 10 switches because $2^{10}=1024$. The factor 8 equals $2^3$, so the larger panel has $2^{13}$ settings. It has 13 switches. Three more switches already multiply the work by eight."
+  },
+  "cs-algorithms:complement-reduction": {
+    "task": "A graph has the vertices 1 to 6 and the edges 12, 13, 34, 45 and 56. Someone says that {2, 3, 5, 6} is an independent set because {1, 4} is a vertex cover. One edge shows that both statements are wrong. Enter that edge as two digits, smaller vertex first.",
+    "answers": [
+      "56"
+    ],
+    "solution": "Test each edge against {1, 4}. The edges 12 and 13 contain vertex 1. The edges 34 and 45 contain vertex 4. The edge 56 contains neither, so {1, 4} is not a vertex cover. The same edge lies inside {2, 3, 5, 6}, so that set is not independent."
+  },
+  "cs-algorithms:reduction-direction": {
+    "task": "A reduction translates a source instance of size $n$ in $2n$ steps. The new target instance has size $3n$. An algorithm for the target problem needs $m^2$ steps for size $m$. How many steps does it take in total to answer a source instance of size 10 this way? Enter a whole number.",
+    "answers": [
+      "920"
+    ],
+    "solution": "Translating takes $2 \\cdot 10=20$ steps. The target instance has size $3 \\cdot 10=30$. Solving it takes $30^2=900$ steps. The answer is passed on unchanged. The total is $20+900=920$ steps. The larger size of the translated instance must be used, not the old size 10."
+  },
+  "cs-algorithms:np-complete-meaning": {
+    "task": "A student writes four lines about a problem W.\n1. We are given that W lies in NP.\n2. So every yes instance of W has a short certificate.\n3. So W is NP-hard.\n4. So a polynomial algorithm for W would make P equal to NP.\nWhich line is the first one that does not follow from the lines before it? Enter its number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "Line 1 is given. Line 2 follows from the definition of NP. Line 3 does not follow. NP-hardness needs reductions from every problem in NP to W, and no reduction was shown. Line 4 would follow from line 3, but line 3 has no support. The first faulty line is 3."
+  },
+  "cs-algorithms:clause-graph": {
+    "task": "A clause graph was built from a formula with three literals per clause. No clause contains a variable together with its negation. The graph has 12 vertices and 17 edges. How many of the edges join opposite literals? Enter a whole number.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "Three vertices belong to each clause, so 12 vertices mean $12/3=4$ clauses. Each clause gives a triangle with 3 edges, which makes 12 edges inside clauses. The other $17-12=5$ edges join opposite literals in different clauses."
+  },
+  "cs-algorithms:clause-graph-proof": {
+    "task": "A formula has 8 clauses with three literals each. The largest independent set in its clause graph has 6 vertices. An engineer chooses an assignment that makes as many clauses true as possible. How many clauses stay false? Enter a whole number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "If an assignment makes $t$ clauses true, one true literal from each of them gives an independent set of size $t$. So $t$ is at most 6. The set with 6 vertices uses 6 different clauses and is consistent. Making its literals true satisfies these 6 clauses. The best assignment makes exactly 6 clauses true, and $8-6=2$ stay false."
+  },
+  "cs-algorithms:np-complete-proof": {
+    "task": "A program translates independent set into clique by building the complement graph. For one input it outputs a graph with 7 vertices and 15 edges. How many edges did the input graph have if the program works correctly? Enter a whole number.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "The input graph also has 7 vertices. Seven vertices form $7 \\cdot 6/2=21$ pairs. Each pair is an edge in exactly one of the two graphs. The output has 15 of these edges, so the input had $21-15=6$ edges."
+  },
+  "cs-algorithms:backtracking": {
+    "task": "A search chooses boxes with masses of 6, 5 and 4 kilograms and keeps the current choice in the list `chosen`. With `[6, 5]` it reaches a dead end. A faulty program now appends 4 without undoing anything. Correct backtracking would replace the last choice by 4. By how many kilograms is the total of the faulty list larger than the correct total? Enter a whole number.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "The faulty list is `[6, 5, 4]` with a total of 15. Correct backtracking first removes the 5 and then appends 4, which gives `[6, 4]` with a total of 10. The difference is 15 - 10 = 5 kilograms. It is exactly the choice that was not undone."
+  },
+  "cs-algorithms:branch-bound": {
+    "task": "A search looks for one cheapest delivery route. The cheapest complete route found so far costs 50 euros. Four open branches have proved lower bounds of 43, 50, 57 and 49 euros. How many of these branches can be skipped? Enter a whole number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "Now small values are good, so the optimistic estimate is a lower bound. A branch can win only if its lower bound is below 50. The bounds 43 and 49 still allow a cheaper route. The bound 50 allows at best a tie, and 57 is worse. One cheapest route is enough, so two branches can be skipped."
+  },
+  "cs-algorithms:subset-dp": {
+    "task": "All trips start at A, which is left out of the visited sets. One table entry belongs to the visited set {B, C, D, E} with last place E. How many different visiting orders does this single entry stand for? Enter a whole number.",
+    "answers": [
+      "6",
+      "six"
+    ],
+    "solution": "The last place is fixed as E. The places B, C and D come before it in any order. There are 3 choices for the first of them, then 2, then 1. That makes 3 times 2 times 1 = 6 orders. The entry keeps only the cost of the cheapest one."
+  },
+  "cs-algorithms:approx-ratio": {
+    "task": "A plan costs 30 euros, and small costs are good. Mia knows another feasible plan for 24 euros. She concludes that the first plan costs at most 30 / 24 = 1.25 times the optimum. A proof also shows that no plan costs less than 20 euros. Correct Mia's mistake and enter the ratio that is really guaranteed as a decimal.",
+    "answers": [
+      "1.5",
+      "1,5",
+      "3/2",
+      "1.50"
+    ],
+    "solution": "The plan for 24 euros shows only that the optimum is at most 24. It could be smaller, and then the true ratio would be larger than 1.25. The proved lower bound is 20 euros. The guaranteed ratio is therefore 30 / 20 = 1.5."
+  },
+  "cs-algorithms:cover-two-approx": {
+    "task": "The two-endpoint method was used on a graph that you cannot see. It chose 14 vertices. What is the smallest number of vertices that a vertex cover of this graph could possibly have, judging only from this result? Enter a whole number.",
+    "answers": [
+      "7",
+      "seven"
+    ],
+    "solution": "The method adds two vertices for each chosen edge. So there were 14 / 2 = 7 chosen edges. They share no vertex, and every cover needs one vertex for each of them. No vertex cover can have fewer than 7 vertices."
+  },
+  "cs-algorithms:tour-two-approx": {
+    "task": "Ticket prices between four towns ignore the triangle inequality. A spanning tree has the edges AB for 3 euros, AC for 4 euros and CD for 2 euros. Shortcuts give the round trip A, B, C, D, A. The ticket from B to C costs 5 euros, and the ticket from D to A costs 20 euros. By how many euros does this round trip exceed the cost of the doubled tree? Enter a whole number.",
+    "answers": [
+      "12",
+      "12 euros",
+      "twelve"
+    ],
+    "solution": "The doubled tree costs 2 times (3 + 4 + 2) = 18 euros. The round trip costs 3 + 5 + 2 + 20 = 30 euros. The difference is 30 - 18 = 12 euros. The direct ticket from D to A costs 20 euros, although the detour through C costs only 2 + 4 = 6 euros. The upper bound fails here."
+  },
+  "cs-algorithms:set-cover-greedy": {
+    "task": "A reader wants books that together answer 24 questions. Greedy covering starts with the book that answers the most questions, and this book answers only 5. How many books does every set cover need at least? Enter a whole number.",
+    "answers": [
+      "5",
+      "five"
+    ],
+    "solution": "The first greedy choice is the largest set, so every book answers at most 5 questions. Four books answer at most 4 times 5 = 20 questions, which is too few. Five books could answer up to 25. Every set cover therefore needs at least 5 books."
+  },
+  "cs-algorithms:special-case": {
+    "task": "A conflict graph is not a tree, but it becomes a tree when 3 particular vertices are removed. For each of these 3 vertices you decide in advance whether it belongs to the independent set. For every combination of decisions you run the tree method once on the rest. How many runs are needed if no combination is discarded early? Enter a whole number.",
+    "answers": [
+      "8",
+      "eight"
+    ],
+    "solution": "Each of the 3 vertices is either in the set or not in the set. That gives 2 times 2 times 2 = 8 combinations. For each one the neighbours of chosen vertices are forbidden, and the rest is solved by the tree method. A graph that is almost a tree therefore needs only 8 fast runs."
+  },
+  "cs-algorithms:baseline-first": {
+    "task": "Someone wants a baseline for the question whether a list contains two equal items. Method A compares each item only with its right neighbour. Method B compares each item with every later item. Method C compares the first item with every later item. Try the methods on [6, 2, 9, 2]. Which method can serve as the baseline? Enter one letter.",
+    "answers": [
+      "B"
+    ],
+    "solution": "The list contains 2 twice. Method A compares 6 with 2, 2 with 9 and 9 with 2, so it finds nothing. Method C compares only 6 with the others and finds nothing. Both are refuted. Method B tests every pair of positions, so it is correct for every list. The answer is B."
+  },
+  "cs-algorithms:compare-pair-sum": {
+    "task": "Design H takes 2 seconds in a normal run and 32 seconds in an unlucky run. Design S always takes 5 seconds. What percentage of the runs of H must be unlucky so that both designs have the same expected time? Enter a whole number of percent.",
+    "answers": [
+      "10",
+      "ten",
+      "10%",
+      "10 percent"
+    ],
+    "solution": "Let $p$ be the probability of an unlucky run. The expected time of H is $2(1-p)+32p=2+30p$ seconds. It equals 5 when $30p=3$, so $p=0.1$. That is 10 percent. The worst times still differ, since they are 32 and 5 seconds."
+  },
+  "cs-algorithms:choose-paradigm": {
+    "task": "Exactly one of these problems is solved by a simple greedy rule with a proof that the choice is safe. (A) Choose nonoverlapping bookings with the highest total reward when rewards differ. (B) Pack indivisible boxes of the highest total value into a van with limited capacity. (C) Cross a long road with as few charging stops as possible when the driving range is fixed. Enter its letter.",
+    "answers": [
+      "C",
+      "problem C"
+    ],
+    "solution": "In A a booking with a high reward may be worth more than two early ones, so the earliest finish is not safe. In B an indivisible box cannot be exchanged in small amounts. In C you drive to the farthest charging station within range. This never leaves you behind any other plan, so the choice is safe. The answer is C."
+  },
+  "cs-algorithms:sliding-window": {
+    "task": "The same scan for the shortest block is used on [3, -2, 5] with the target sum at least 5. It drops left items only while the sum is at least 5. By how much does the length it reports exceed the true shortest length? Enter a whole number.",
+    "answers": [
+      "2",
+      "two"
+    ],
+    "solution": "The sums while the right end moves are 3, 1 and 6. At 6 the scan records length 3. Dropping 3 leaves $-2+5=3$, so the scan stops dropping and reports 3. The single item 5 is a valid block of length 1. The difference is $3-1=2$. The negative item breaks the rule that dropping an item lowers the sum."
+  },
+  "cs-algorithms:audit-proof": {
+    "task": "A routine for the largest item of a nonempty list starts with `best = 0`. For each item `x` it sets `best = x` if `x > best`. The invariant is claimed from before the first round on. It says that `best` is an item of the list and is at least as large as every processed item. The proof calls one step obvious without giving a reason. Test the routine on [-4, -2, -7] and find the step that fails. Enter one word: entry, preservation, exit or termination.",
+    "answers": [
+      "entry"
+    ],
+    "solution": "The routine returns 0, but the largest item is $-2$. Before the first round `best` is 0, and 0 is not an item of the list. So the invariant is already false on entry. If the claim were true before a round, the round would keep it true, because `best` either stays or becomes the larger item `x`. At the exit all items are processed, so the claim would make `best` the largest item. The loop also stops after the last item. So the gap is in the entry step. Starting with the first item as `best` repairs it."
+  },
+  "cs-algorithms:doubling-experiment": {
+    "task": "The time of a program is known to grow like $n^3$. It takes 5 seconds at size 1000. You keep doubling the size, starting at 1000. What is the largest of these sizes at which the program should still finish within 400 seconds? Enter a whole number in digits.",
+    "answers": [
+      "4000",
+      "4,000"
+    ],
+    "solution": "For cubic growth each doubling multiplies the time by $2^3=8$. The times are 5 seconds at 1000, 40 at 2000, 320 at 4000 and 2560 at 8000. The last one is above 400, so the largest suitable size is 4000."
+  },
+  "cs-algorithms:match-constraints": {
+    "task": "A method uses exactly $4n^2$ steps, and the step budget is 100 million. What is the largest input size $n$ that it can handle within the budget? Enter a whole number in digits.",
+    "answers": [
+      "5000",
+      "5,000"
+    ],
+    "solution": "The condition is that $4n^2$ is at most 100 million. So $n^2$ is at most 25 million. Since $5000\\cdot 5000$ is 25 million, the largest size is 5000."
+  },
+  "cs-algorithms:final-design": {
+    "task": "A colleague swaps the two updates of the one-scan design for the largest block sum. For each later item `x` the code first sets `b = max(b, e)` and then `e = max(x, e + x)`. Both variables still start with the first item, and the code returns `b`. What does it return for [2, -5, 3, 4]? Enter a whole number.",
+    "answers": [
+      "3",
+      "three"
+    ],
+    "solution": "At the start `e` and `b` are 2. For -5 the code keeps `b` at 2 and sets `e` to -3. For 3 it keeps `b` at 2 and sets `e` to 3. For 4 it sets `b` to 3 and only then `e` to 7. It returns 3, but the largest block sum is 7. The preservation step fails, because `b` ignores all blocks that end at the newest item."
   }
 }

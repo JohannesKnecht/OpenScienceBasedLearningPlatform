@@ -351,6 +351,22 @@ class RunTests(TestCase):
         self.assertIn("three is not an earlier lesson", text)
         self.assertIn("keep every published lesson", text)
 
+    def test_a_round_names_its_size_and_refuses_a_much_shorter_plan(self):
+        self.run.scope["size"] = 40
+        rows = [{"id": k, "title": k, "task": "t", "new": "n", "after": []} for k in ("one", "two", "three")]
+        for _ in range(2):
+            with self.assertRaises(course_run.Pending):
+                self.run.plan()
+            path = self.reply({"modules": [{"id": "m", "title": "M", "decision": "d", "lessons": rows}]})
+        self.assertIn("About 40 lessons.", path.read_text())
+        self.assertIn("the plan has 3 lessons. Plan about 40", path.read_text())
+
+    def test_only_nearby_lessons_show_their_new_step(self):
+        self.run.scope["short"] = True
+        rows = [{"id": f"l{n}", "title": f"T{n}", "new": "step"} for n in range(200)]
+        lines = self.run.outline(rows, 100, lambda r: r["title"])
+        self.assertEqual(("1. T0", "41. T40. step", "161. T160. step", "162. T161"), (lines[0], lines[40], lines[160], lines[161]))
+
     def test_a_short_alias_is_not_found_inside_a_longer_term(self):
         pool = {"term": "buffer pool", "aliases": ["buffer"], "sentence": "x"}
         frame = {"term": "buffer frame", "aliases": ["buffer frames"], "sentence": "x"}

@@ -1,11 +1,11 @@
 # Improve one module after its first learner
 
-You wrote these lessons. A separate run took them without the answers. It read each lesson once as a beginner, solved the tasks and checked every statement. Now make every lesson correct and easy to understand after one slow reading on a phone. Learning success comes first.
+A separate run took these lessons without the answers. It read each lesson once as a beginner, solved the tasks, checked every statement and may have rewritten hard passages already. Now make every lesson correct and easy to understand after one slow reading on a phone. Learning success comes first.
 
 ## What to do
 
 1. Decide on every finding. Work a disputed task out again from the beginning before you decide who is right. If a careful reader reached another answer, the task is usually unclear even when your answer is right, so make it precise. A finding can also be wrong. Then change nothing and say why.
-2. Use the notes of the beginner where they show a real obstacle: a skipped thought, several new words at once, a sentence without a connection to its neighbours, a passage that needs two readings. Rewrite that passage. If an introduction reads like a list of definitions, write it anew.
+2. Use the notes of the beginner where they show a real obstacle: a skipped thought, several new words at once, a sentence without a connection to its neighbours, a passage that needs two readings. Rewrite that passage. If an introduction reads like a list of definitions, write it anew. A note with a `suggested` text comes from an editor. The text is better, but it breaks the named rules. Put it in with the smallest change that repairs this.
 3. Follow each change through. The text, the guided example, the cards, the task, the solution and the check expression must still agree.
 4. Leave everything else as it is. A good passage gets no new words.
 
@@ -18,7 +18,7 @@ You wrote these lessons. A separate run took them without the answers. It read e
 5. Write short sentences with everyday verbs. Say "each customer number appears once", not "uniqueness of the identifier is given".
 6. Aim at 70 to 140 words. Two short paragraphs separated by an empty line read better than one block.
 
-The `lesson` states the rule in the same plain way in 50 to 150 words. If a step of the example skips a thought, add the thought.
+The `lesson` states the rule in the same plain way in 50 to 150 words. A calculation shows every step, one operation at a time. If a step of the example skips a thought, add the thought. Every kind of step that a task needs is shown before with other numbers.
 
 ## What stays fixed
 
@@ -30,7 +30,7 @@ The `lesson` states the rule in the same plain way in 50 to 150 words. If a step
 - A primer has at most 220 words and a `lesson` at most 180. A guided example keeps 2 to 5 steps. A lesson has the same number of cards as before.
 - A card question has at most 24 words, is a single question and makes sense on its own. Its answer is one statement of at most 18 words without an example.
 - `checks` holds one Python expression per task that recalculates the answer from the numbers of the task, or {"manual": "how the answer follows"}.
-- A table stands on its own lines, header first, each line like `| title | year |`, with at most 4 columns and 5 rows.
+- A table stands on its own lines, header first, each line like `| title | year |`, with at most 4 columns and 5 rows. A program stands between two lines of three backticks, with at most 16 lines of 48 characters.
 - No semicolons, dashes or links in prose. Formulas stand in `$...$`, code in backticks.
 
 ## Reply
