@@ -1,5 +1,6 @@
 import type { CourseProblem, CourseUnit, DegreeModule } from '../content/model'
 import type { LearningProgress } from './learningEngine'
+import { t } from './language'
 
 /** Older progress records only describe the original worked case. */
 export function courseStatus(course: DegreeModule, progress: LearningProgress) {
@@ -33,7 +34,9 @@ export function acceptsAnswer(unit: CourseProblem, input: string) {
 }
 
 export function termName(fieldId: string, semester: number) {
-  if (fieldId === 'field-school') return semester === 0 ? 'Kindergarten' : 'Grade ' + semester
-  const year = fieldId === 'field-med' ? 'Year ' + Math.ceil(semester / 2) + ' · ' : ''
-  return year + 'Semester ' + semester
+  if (fieldId === 'field-school')
+    return semester === 0 ? t('Kindergarten') : t('Grade {n}', { n: semester })
+  return fieldId === 'field-med'
+    ? t('Year {year} · Semester {semester}', { year: Math.ceil(semester / 2), semester })
+    : t('Semester {semester}', { semester })
 }

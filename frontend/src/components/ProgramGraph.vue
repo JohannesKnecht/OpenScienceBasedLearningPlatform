@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { courseStatus, termName } from '../lib/programCourse'
 import { useLearningWorkspace } from '../lib/workspace'
+import { t } from '../lib/language'
 
 type Node = {
   id: string
@@ -65,10 +66,13 @@ const visible = computed<Level[]>(() => {
   const item = current.value
   if (!item) return levels.value
   return [
-    { label: 'Builds on', nodes: nodes.value.filter((other) => item.requires.includes(other.id)) },
+    {
+      label: t('Builds on'),
+      nodes: nodes.value.filter((other) => item.requires.includes(other.id)),
+    },
     { label: termName(props.fieldId, item.semester), nodes: [item] },
     {
-      label: 'Used directly by',
+      label: t('Used directly by'),
       nodes: nodes.value.filter((other) => other.requires.includes(item.id)),
     },
   ].filter((group) => group.nodes.length)
@@ -204,13 +208,16 @@ watch([() => props.fieldId, () => props.courseId], async ([field, course], [prev
 </script>
 
 <template>
-  <section class="program-graph panel" aria-label="Course map" @keydown.esc="escape">
+  <section class="program-graph panel" :aria-label="t('Course map')" @keydown.esc="escape">
     <div class="bar">
       <button v-if="current" type="button" class="back" @click="inspect('')">
-        <span aria-hidden="true">←</span> All courses
+        <span aria-hidden="true">←</span> {{ t('All courses') }}
       </button>
-      <span v-else>Select a course<span class="hint"> to see its connections</span></span>
-      <span class="legend"><i></i> In plan <i></i> Studied</span>
+      <span v-else
+        >{{ t('Select a course')
+        }}<span class="hint">{{ ' ' + t('to see its connections') }}</span></span
+      >
+      <span class="legend"><i></i> {{ t('In plan') }} <i></i> {{ t('Studied') }}</span>
     </div>
     <div class="map" ref="viewport">
       <div class="board" ref="board" :class="{ focused: current }">
@@ -233,14 +240,14 @@ watch([() => props.fieldId, () => props.courseId], async ([field, course], [prev
               @click="inspect(node.id)"
             >
               {{ node.title }}
-              <span v-if="studied(node)" class="badge" aria-label="Studied">✓</span>
-              <span v-else-if="planned(node)" class="badge" aria-label="In plan">+</span>
+              <span v-if="studied(node)" class="badge" :aria-label="t('Studied')">✓</span>
+              <span v-else-if="planned(node)" class="badge" :aria-label="t('In plan')">+</span>
             </button>
           </div>
         </section>
       </div>
     </div>
-    <aside v-if="current" aria-label="Selected course">
+    <aside v-if="current" :aria-label="t('Selected course')">
       <strong aria-live="polite">{{ current.title }}</strong>
       <div class="actions">
         <RouterLink
@@ -250,7 +257,7 @@ watch([() => props.fieldId, () => props.courseId], async ([field, course], [prev
               ? { name: 'course', params: { courseId: current.id }, query: { field: fieldId } }
               : { name: 'module', params: { id: current.id } }
           "
-          >Open course</RouterLink
+          >{{ t('Open course') }}</RouterLink
         >
         <button
           type="button"
@@ -258,7 +265,7 @@ watch([() => props.fieldId, () => props.courseId], async ([field, course], [prev
           :aria-pressed="planned(current)"
           @click="toggle(current)"
         >
-          {{ planned(current) ? 'Remove' : 'Add to plan' }}
+          {{ planned(current) ? t('Remove') : t('Add to plan') }}
         </button>
       </div>
     </aside>

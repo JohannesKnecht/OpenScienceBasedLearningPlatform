@@ -2,11 +2,12 @@ import { localFile } from './offline'
 import BackupControl from './BackupControl.vue'
 import SensorLab from './SensorLab.vue'
 import ThresholdLab from './ThresholdLab.vue'
-import { authoredCards, contentLoader, curriculumIndex } from './content'
+import { authoredCards, contentLoader, curriculumIndex, untranslated } from './content'
 import { browserFlashcardPersistence, definitionCards, degreeCards } from '../lib/flashcardEngine'
 import { browserLearningPersistence } from '../lib/learningEngine'
 import type { LearningWorkspaceOptions } from '../lib/workspace'
 import ProgrammingIntro from './ProgrammingIntro.vue'
+import { t } from '../lib/language'
 
 const flashcards = [
   ...authoredCards,
@@ -17,8 +18,9 @@ const flashcards = [
 export const publicOptions: LearningWorkspaceOptions = {
   curriculum: curriculumIndex,
   content: localFile
-    ? { ...contentLoader, failure: 'This file does not contain the course. Download a new one.' }
+    ? { ...contentLoader, failure: t('This file does not contain the course. Download a new one.') }
     : contentLoader,
+  untranslated,
   learning: browserLearningPersistence(),
   flashcards: { cards: flashcards, persistence: browserFlashcardPersistence(flashcards) },
   branding: {
@@ -27,10 +29,10 @@ export const publicOptions: LearningWorkspaceOptions = {
   },
   progress: {
     backupView: BackupControl,
-    label: 'Local progress',
+    label: t('Local progress'),
     description: localFile
-      ? 'Use Backup to save your progress before closing the file.'
-      : 'No account. Progress is saved in this browser.',
+      ? t('Use Backup to save your progress before closing the file.')
+      : t('No account. Progress is saved in this browser.'),
   },
   courseAliases: {
     'programming-basics': 'computer-science',

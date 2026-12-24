@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import type { CourseChallenge } from '../content/model'
+import { t } from '../lib/language'
 import { useLearningWorkspace } from '../lib/workspace'
 import StudyText from './StudyText.vue'
 
@@ -71,7 +72,7 @@ async function select(position: number) {
       class="challenge-link"
       type="button"
       aria-haspopup="dialog"
-      :aria-label="`Try a challenge in ${courseTitle}`"
+      :aria-label="t('Try a challenge in {course}', { course: courseTitle })"
       @click="select(0)"
     >
       <svg
@@ -87,7 +88,7 @@ async function select(position: number) {
       >
         <path d="M5 21V4q4-3 9 0t6 0v10q-2 2-6 0t-9 0" />
       </svg>
-      Try a challenge
+      {{ t('Try a challenge') }}
       <span v-if="finalIndex < 0 && practiceCount > 1">{{ practiceCount }}</span>
     </button>
     <button
@@ -95,7 +96,7 @@ async function select(position: number) {
       type="button"
       class="final-link"
       aria-haspopup="dialog"
-      :aria-label="`Final problem in ${courseTitle}`"
+      :aria-label="t('Final problem in {course}', { course: courseTitle })"
       @click="select(finalIndex)"
     >
       <svg
@@ -111,7 +112,7 @@ async function select(position: number) {
       >
         <path d="M2 9l10-5 10 5-10 5zM6 11v6q6 5 12 0v-6m4-2v7" />
       </svg>
-      Final problem
+      {{ t('Final problem') }}
     </button>
   </div>
   <dialog
@@ -124,8 +125,8 @@ async function select(position: number) {
     <template v-if="task">
       <header>
         <template v-if="task.parts?.length">
-          <span class="eyebrow">Final problem</span>
-          <output aria-label="Self-assessment"
+          <span class="eyebrow">{{ t('Final problem') }}</span>
+          <output :aria-label="t('Self-assessment')"
             >{{ earned.length }} / {{ task.parts.length }}</output
           >
         </template>
@@ -135,7 +136,12 @@ async function select(position: number) {
           type="button"
           class="picker-button"
           :aria-expanded="choosing"
-          :aria-label="`Choose a challenge, self-check ${index + 1} of ${practiceCount}`"
+          :aria-label="
+            t('Choose a challenge, self-check {n} of {total}', {
+              n: index + 1,
+              total: practiceCount,
+            })
+          "
           @click="togglePicker"
         >
           <svg
@@ -150,7 +156,7 @@ async function select(position: number) {
           >
             <path d="M2 4h1m3 0h10M2 9h1m3 0h10M2 14h1m3 0h10" />
           </svg>
-          Self-check · {{ index + 1 }} of {{ practiceCount }}
+          {{ t('Self-check · {n} of {total}', { n: index + 1, total: practiceCount }) }}
           <svg
             aria-hidden="true"
             width="16"
@@ -165,11 +171,13 @@ async function select(position: number) {
             <path d="m3 6 5 5 5-5" />
           </svg>
         </button>
-        <span v-else class="eyebrow">Self-check · 1 of 1</span>
+        <span v-else class="eyebrow">{{
+          t('Self-check · {n} of {total}', { n: 1, total: 1 })
+        }}</span>
         <button
           type="button"
           class="ui-button close"
-          aria-label="Close challenge"
+          :aria-label="t('Close challenge')"
           @click="dialog?.close()"
         >
           <svg
@@ -186,10 +194,10 @@ async function select(position: number) {
         </button>
       </header>
       <h2 tabindex="-1" ref="heading" :id="titleId">
-        {{ choosing ? 'Choose a challenge' : task.title }}
+        {{ choosing ? t('Choose a challenge') : task.title }}
       </h2>
       <p v-if="!choosing" class="task"><StudyText :text="task.task" /></p>
-      <ul v-if="choosing" class="picker-list" aria-label="Practice challenges">
+      <ul v-if="choosing" class="picker-list" :aria-label="t('Practice challenges')">
         <li v-for="(item, position) in practice" :key="position">
           <button
             type="button"
@@ -203,8 +211,11 @@ async function select(position: number) {
       </ul>
       <template v-else-if="task.parts?.length">
         <p class="tip muted">
-          Solve each part before checking your reasoning. This self-check is ungraded and resets on
-          close.
+          {{
+            t(
+              'Solve each part before checking your reasoning. This self-check is ungraded and resets on close.',
+            )
+          }}
         </p>
         <section
           v-for="(part, i) in task.parts"
@@ -212,16 +223,20 @@ async function select(position: number) {
           class="part"
           :class="{ earned: earned.includes(i) }"
         >
-          <h3 class="eyebrow">Part {{ i + 1 }}</h3>
+          <h3 class="eyebrow">{{ t('Part {n}', { n: i + 1 }) }}</h3>
           <p><StudyText :text="part.prompt" /></p>
           <button
             type="button"
             class="solution-toggle"
-            :aria-label="`${openParts[i] ? 'Hide' : 'Show'} solution for part ${i + 1}`"
+            :aria-label="
+              openParts[i]
+                ? t('Hide solution for part {n}', { n: i + 1 })
+                : t('Show solution for part {n}', { n: i + 1 })
+            "
             :aria-expanded="!!openParts[i]"
             @click="openParts[i] = !openParts[i]"
           >
-            {{ openParts[i] ? 'Hide' : 'Show' }} solution
+            {{ openParts[i] ? t('Hide solution') : t('Show solution') }}
             <svg
               aria-hidden="true"
               width="16"
@@ -241,35 +256,35 @@ async function select(position: number) {
                 type="checkbox"
                 v-model="earned"
                 :value="i"
-                :aria-label="`My reasoning was correct for part ${i + 1}`"
+                :aria-label="t('My reasoning was correct for part {n}', { n: i + 1 })"
               />
-              My reasoning was correct
+              {{ t('My reasoning was correct') }}
             </label>
           </div>
         </section>
       </template>
       <template v-else>
-        <p class="tip muted">Work it out first, then compare your reasoning.</p>
+        <p class="tip muted">{{ t('Work it out first, then compare your reasoning.') }}</p>
         <button
           type="button"
           class="ui-button reveal"
           :aria-expanded="revealed"
           @click="revealed = !revealed"
         >
-          {{ revealed ? 'Hide checks' : 'Show checks' }}
+          {{ revealed ? t('Hide checks') : t('Show checks') }}
         </button>
-        <ol v-if="revealed" aria-label="Solution checks">
+        <ol v-if="revealed" :aria-label="t('Solution checks')">
           <li v-for="(check, i) in task.checks" :key="i"><StudyText :text="check" /></li>
         </ol>
       </template>
       <div class="related" v-if="!choosing && units && (revealed || openParts.some(Boolean))">
-        <h3>Revisit these lessons</h3>
+        <h3>{{ t('Revisit these lessons') }}</h3>
         <p v-for="unit in units.filter((u) => task?.targets.includes(u.id))" :key="unit.id">
           {{ unit.title }}
         </p>
       </div>
       <div class="related" v-if="!choosing && related?.length">
-        <h3>Related skills</h3>
+        <h3>{{ t('Related skills') }}</h3>
         <RouterLink
           v-for="lesson in related"
           :key="lesson.id"
@@ -280,11 +295,11 @@ async function select(position: number) {
         </RouterLink>
       </div>
       <footer v-if="task.parts?.length">
-        <button type="button" class="ui-button" @click="dialog?.close()">Close</button>
+        <button type="button" class="ui-button" @click="dialog?.close()">{{ t('Close') }}</button>
       </footer>
       <footer v-else-if="!choosing && practiceCount > 1">
         <button type="button" class="ui-button" :disabled="index === 0" @click="select(index - 1)">
-          Previous
+          {{ t('Previous') }}
         </button>
         <button
           v-if="index + 1 < practiceCount"
@@ -292,10 +307,10 @@ async function select(position: number) {
           class="ui-button primary"
           @click="select(index + 1)"
         >
-          Next challenge
+          {{ t('Next challenge') }}
         </button>
         <button v-else type="button" class="ui-button primary" @click="dialog?.close()">
-          Close
+          {{ t('Close') }}
         </button>
       </footer>
     </template>

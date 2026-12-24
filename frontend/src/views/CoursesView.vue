@@ -2,6 +2,7 @@
 import ProgramCourses from '../components/ProgramCourses.vue'
 import FieldPicker from '../components/FieldPicker.vue'
 import { useLearningWorkspace } from '../lib/workspace'
+import { t } from '../lib/language'
 
 const { catalog, progress } = useLearningWorkspace()
 const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, toggleSelection } =
@@ -12,31 +13,38 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
   <div class="catalog">
     <header>
       <div class="catalog-heading">
-        <h1 class="page-title">Courses</h1>
+        <h1 class="page-title">{{ t('Courses') }}</h1>
         <button
           v-if="targetLessonIds.length || selectedModules.length"
           class="ui-button"
           @click="clearTargetLessons"
         >
-          Clear selection
+          {{ t('Clear selection') }}
         </button>
       </div>
       <!-- The hidden text keeps its place, so the courses below do not move when the first one is chosen. -->
       <div class="plan">
         <p class="muted" :class="{ chosen: selectedPaths.length || selectedModules.length }">
-          All study programs are included by default. Choose a course or program to focus your
-          sessions.
+          {{
+            t(
+              'All study programs are included by default. Choose a course or program to focus your sessions.',
+            )
+          }}
         </p>
         <div
           v-if="selectedPaths.length || selectedModules.length"
           class="active-courses"
-          aria-label="In your study plan"
+          :aria-label="t('In your study plan')"
         >
           <button
             type="button"
             v-for="group in selectedPaths"
             :key="group.courseId"
-            :aria-label="'Remove from plan, ' + catalog.getCourse(group.courseId)?.title"
+            :aria-label="
+              t('Remove from plan, {title}', {
+                title: catalog.getCourse(group.courseId)?.title ?? '',
+              })
+            "
             @click="toggleSelection(group.targets)"
           >
             {{ catalog.getCourse(group.courseId)?.title }} <span aria-hidden="true">×</span>
@@ -45,7 +53,7 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
             type="button"
             v-for="unit in selectedModules"
             :key="unit.id"
-            :aria-label="'Remove from plan, ' + unit.title"
+            :aria-label="t('Remove from plan, {title}', { title: unit.title })"
             @click="progress.toggleModule(unit.id)"
           >
             {{ unit.title }} <span aria-hidden="true">×</span>
@@ -54,7 +62,7 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
       </div>
     </header>
     <FieldPicker v-slot="{ field }">
-      <h2>{{ field?.title ?? 'All courses' }}</h2>
+      <h2>{{ field?.title ?? t('All courses') }}</h2>
       <ProgramCourses :field-id="field?.id" />
     </FieldPicker>
   </div>

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import type { CourseUnit, DegreeModule } from '../content/model'
 import { degreeCards } from '../lib/flashcardEngine'
+import { t } from '../lib/language'
 import { useLearningWorkspace } from '../lib/workspace'
 import CourseFilter from './CourseFilter.vue'
 import LessonTopic from './LessonTopic.vue'
@@ -62,7 +63,7 @@ const includeCase = computed(
     caseCards.value.length > 0 &&
     (!query.value ||
       cardMatches(caseCards.value) ||
-      (props.course.caseTitle ?? 'Case study').toLowerCase().includes(query.value)),
+      (props.course.caseTitle ?? t('Case study')).toLowerCase().includes(query.value)),
 )
 const ids = computed(() => [
   ...visible.value.map((row) => row.id),
@@ -84,7 +85,7 @@ function minutes(unit: CourseUnit) {
 }
 </script>
 <template>
-  <section class="units" aria-label="Course material">
+  <section class="units" :aria-label="t('Course material')">
     <template v-if="!activeUnit">
       <CourseFilter
         v-model="search"
@@ -113,7 +114,7 @@ function minutes(unit: CourseUnit) {
                 expanded: expanded.has(row.id),
                 badge:
                   view === 'lessons'
-                    ? '~' + minutes(row.unit) + ' min'
+                    ? t('~{n} min', { n: minutes(row.unit) })
                     : view === 'flashcards'
                       ? row.cards.length
                       : row.review
@@ -127,12 +128,12 @@ function minutes(unit: CourseUnit) {
         <MaterialFlashcards v-if="view === 'flashcards'" :cards="row.cards" />
         <div v-else class="material">
           <section v-if="view === 'lessons' && !attempting" class="explanation">
-            <h3 class="eyebrow">The idea</h3>
+            <h3 class="eyebrow">{{ t('The idea') }}</h3>
             <p v-if="row.tutorial?.primer"><StudyText :text="row.tutorial.primer" /></p>
             <p><StudyText :text="row.lesson" /></p>
             <template v-if="row.tutorial">
               <div class="insight">
-                <h4>How to think about it</h4>
+                <h4>{{ t('How to think about it') }}</h4>
                 <p><StudyText :text="row.tutorial.insight" /></p>
               </div>
               <WorkedExample
@@ -147,7 +148,7 @@ function minutes(unit: CourseUnit) {
               class="ui-button primary"
               @click="attempting = true"
             >
-              Try the problem
+              {{ t('Try the problem') }}
             </button>
           </section>
           <CourseExercise
@@ -169,7 +170,7 @@ function minutes(unit: CourseUnit) {
     <LessonTopic
       v-if="includeCase"
       :lesson-id="caseId"
-      :title="course.caseTitle ?? 'Case study'"
+      :title="course.caseTitle ?? t('Case study')"
       :index="units.length"
       :field="course.fieldId"
       :badge="caseCards.length"

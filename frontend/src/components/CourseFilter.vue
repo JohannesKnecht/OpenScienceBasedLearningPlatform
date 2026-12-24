@@ -1,21 +1,24 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { t } from '../lib/language'
+
 const query = defineModel<string>({ required: true })
-defineProps<{ mode: string; matches: number; allOpen: boolean }>()
+const props = defineProps<{ mode: string; matches: number; allOpen: boolean }>()
 defineEmits<{ toggle: [] }>()
+const label = computed(
+  () =>
+    ({ exercises: t('Search exercises'), flashcards: t('Search flashcards') })[props.mode] ??
+    t('Search lessons'),
+)
 </script>
 <template>
   <div class="filter">
-    <input
-      v-model="query"
-      type="search"
-      :placeholder="'Search ' + mode"
-      :aria-label="'Search ' + mode"
-    />
+    <input v-model="query" type="search" :placeholder="label" :aria-label="label" />
     <button class="ui-button" type="button" v-if="matches" @click="$emit('toggle')">
-      {{ allOpen ? 'Collapse all' : 'Expand all' }}
+      {{ allOpen ? t('Collapse all') : t('Expand all') }}
     </button>
   </div>
-  <p v-if="!matches" role="status">No matches. Try a different term.</p>
+  <p v-if="!matches" role="status">{{ t('No matches. Try a different term.') }}</p>
 </template>
 <style scoped>
 .filter {

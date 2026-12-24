@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
 import type { Flashcard } from '../lib/flashcardEngine'
+import { t } from '../lib/language'
 import StudyText from './StudyText.vue'
 
 const props = defineProps<{
@@ -23,10 +24,10 @@ const previews = computed(() => [...props.cards].sort((a, b) => order(a) - order
         <rect x="3" y="9" width="18" height="12" rx="3" />
         <path d="M5 6h14M8 3h8" />
       </svg>
-      Flashcards <span aria-hidden="true">{{ cards.length }}</span>
+      {{ t('Flashcards') }} <span aria-hidden="true">{{ cards.length }}</span>
     </component>
     <p class="hint">
-      Answer from memory, then open a card to check. Your review dates stay the same.
+      {{ t('Answer from memory, then open a card to check. Your review dates stay the same.') }}
     </p>
     <details v-for="card in previews" :key="card.id" class="card">
       <summary>

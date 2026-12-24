@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { t } from '../lib/language'
 import { sensor } from './sensor'
 const parts = [4.7, 6.8, 8.2, 10, 15, 22, 30, 33]
 const top = ref(10)
@@ -17,20 +18,27 @@ const curve = computed(() =>
 </script>
 <template>
   <article class="lab">
-    <RouterLink :to="{ name: 'courses' }">← Courses</RouterLink>
+    <RouterLink :to="{ name: 'courses' }">{{ t('← Courses') }}</RouterLink>
     <header>
-      <p class="eyebrow">Electrical Engineering I · Simulation</p>
-      <h1 class="page-title">Design a sensor input</h1>
+      <p class="eyebrow">{{ t('Electrical Engineering I · Simulation') }}</p>
+      <h1 class="page-title">{{ t('Design a sensor input') }}</h1>
       <p>
-        Reduce a 5 V step to 3 V under a 30 kΩ load. Reject a 2 Hz disturbance while reaching 90% of
-        the final reading within 2.2 s. Start with an uncharged capacitor.
+        {{
+          t(
+            'Reduce a 5 V step to 3 V under a 30 kΩ load. Reject a 2 Hz disturbance while reaching 90% of the final reading within 2.2 s. Start with an uncharged capacitor.',
+          )
+        }}
       </p>
     </header>
     <section class="panel setup">
       <svg
         viewBox="0 0 340 194"
         role="img"
-        aria-label="Five volt source through the upper resistor to an output. Lower resistor, load and capacitor connect the output to ground in parallel."
+        :aria-label="
+          t(
+            'Five volt source through the upper resistor to an output. Lower resistor, load and capacitor connect the output to ground in parallel.',
+          )
+        "
       >
         <g fill="none" stroke="currentColor" stroke-width="2.3">
           <path
@@ -47,41 +55,45 @@ const curve = computed(() =>
           <text x="174" y="106">R₂</text>
           <text x="246" y="106">Rₗ</text>
           <text x="316" y="85">C</text>
-          <text x="159" y="25">Output</text>
+          <text x="159" y="25">{{ t('Output') }}</text>
         </g>
       </svg>
       <div class="controls">
         <label
-          >R₁ · Top<select v-model.number="top">
+          >{{ t('R₁ · Top')
+          }}<select v-model.number="top">
             <option v-for="r in parts" :value="r" :key="r">{{ r }} kΩ</option>
           </select></label
         >
         <label
-          >R₂ · Bottom<select v-model.number="bottom">
+          >{{ t('R₂ · Bottom')
+          }}<select v-model.number="bottom">
             <option v-for="r in parts" :value="r" :key="r">{{ r }} kΩ</option>
           </select></label
         >
         <label
-          >C · Capacitor<select v-model.number="cap">
+          >{{ t('C · Capacitor')
+          }}<select v-model.number="cap">
             <option v-for="c in [100, 150, 220, 470]" :value="c" :key="c">{{ c }} µF</option>
           </select></label
         >
         <label
-          >Rₗ · Load<select v-model.number="load">
+          >{{ t('Rₗ · Load')
+          }}<select v-model.number="load">
             <option v-for="r in [15, 30, 60]" :value="r" :key="r">{{ r }} kΩ</option>
           </select></label
         >
       </div>
     </section>
     <section class="panel">
-      <h2>Step response</h2>
+      <h2>{{ t('Step response') }}</h2>
       <svg
         viewBox="0 0 540 260"
         role="img"
         :aria-label="
-          'Capacitor voltage in volts over four seconds, approaching ' +
-          model.voltage.toFixed(3) +
-          ' V'
+          t('Capacitor voltage in volts over four seconds, approaching {voltage} V', {
+            voltage: model.voltage.toFixed(3),
+          })
         "
       >
         <g v-for="v in [0, 1, 2, 3, 4, 5]" :key="v">
@@ -102,35 +114,54 @@ const curve = computed(() =>
         <circle :cx="x(time)" :cy="y(model.trace(time))" r="6" />
       </svg>
       <label class="cursor"
-        >Probe at {{ time.toFixed(2) }} s · {{ model.trace(time).toFixed(3) }} V
+        >{{
+          t('Probe at {time} s · {voltage} V', {
+            time: time.toFixed(2),
+            voltage: model.trace(time).toFixed(3),
+          })
+        }}
         <input v-model.number="time" type="range" min="0" max="4" step="0.01" />
       </label>
       <p class="muted">
-        Dashed line at 90% of the final value. Cutoff {{ model.cutoff.toFixed(3) }} Hz. Gain is
-        relative to the supply.
+        {{
+          t(
+            'Dashed line at 90% of the final value. Cutoff {cutoff} Hz. Gain is relative to the supply.',
+            { cutoff: model.cutoff.toFixed(3) },
+          )
+        }}
       </p>
     </section>
     <section class="panel">
-      <h2 aria-live="polite">{{ count }} of 5 limits met · {{ load }} kΩ</h2>
+      <h2 aria-live="polite">{{ t('{count} of 5 limits met · {load} kΩ', { count, load }) }}</h2>
       <div v-for="row in model.checks" :key="row.label" class="check">
         <div>
           {{ row.label }}<br /><small>{{ row.limit }}</small>
         </div>
-        <strong :class="{ miss: !row.ok }">{{ row.value }} · {{ row.ok ? 'Pass' : 'Miss' }}</strong>
+        <strong :class="{ miss: !row.ok }"
+          >{{ row.value }} · {{ row.ok ? t('Pass') : t('Miss') }}</strong
+        >
       </div>
-      <p v-if="load !== 30">Stress test only. Return to 30 kΩ for the nominal specification.</p>
+      <p v-if="load !== 30">
+        {{ t('Stress test only. Return to 30 kΩ for the nominal specification.') }}
+      </p>
       <p v-else-if="count === 5">
-        Nominal design found. Predict what fails at 15 kΩ, then switch the load to test your
-        reasoning.
+        {{
+          t(
+            'Nominal design found. Predict what fails at 15 kΩ, then switch the load to test your reasoning.',
+          )
+        }}
       </p>
     </section>
     <p>
-      Ideal components and a zero-impedance supply. This lab uses the exact single-pole model. It
-      awards no lesson credit.
+      {{
+        t(
+          'Ideal components and a zero-impedance supply. This lab uses the exact single-pole model. It awards no lesson credit.',
+        )
+      }}
     </p>
     <a
       href="https://github.com/JohannesKnecht/OpenScienceBasedLearningPlatform/blob/main/examples/engineering/README.md"
-      >Open the assignments and grading rubric ↗</a
+      >{{ t('Open the assignments and grading rubric ↗') }}</a
     >
   </article>
 </template>

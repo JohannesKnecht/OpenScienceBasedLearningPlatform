@@ -18,6 +18,10 @@ Experiment often. Compare methods on two subjects, let a judge score them withou
 
 Outside material can measure the size and completeness of a plan. Keep it outside the repository and away from planners and authors, publish only totals and call it the private reference list. Never copy its wording, tasks, order or topic list, and never name its provider in the repository, a commit or a pull request.
 
+## Keep both languages in step
+
+The app speaks English and German. Write and check a course in English, then [translate it](docs/translation.md) with `course_translate`. Do this again after every change of a course and of the catalog. The large model translates and compares. German texts must be as easy to follow as the English ones. An entry with an outdated hash shows English again, so never edit a hash by hand. Write new words of the interface with `t()` and add the German text to `frontend/src/i18n/de.json`.
+
 ## Check coverage independently
 
 Follow the [course factory guide](docs/lesson-evaluation.md). Before drafting, fix a scope of observable decisions and reserve a fresh challenge per decision. Keep private questions, solutions, learner data and outside benchmarks away from the writer. Compare the same outcomes across revisions. Preserve every demonstrated skill and inspect first failures, delayed review tasks, direct definition cards and transfer separately. A solved prompt can still require an unexplained idea. A course title or a high lesson count cannot close a missing outcome. Report remaining gaps.

@@ -17,7 +17,7 @@ const texts = /<script type="application\/json" id="content-[a-f0-9]+\.json">[^<
 async function checkDownload(file, app) {
   const html = await readFile(file, 'utf8')
   assert(html.match(texts)?.length, 'The file holds the texts of the chosen courses')
-  assert.equal(hash(html.replace(texts, '')), hash(app))
+  assert.equal(hash(html.replace(texts, '').replace(' data-language="en"', '')), hash(app))
 }
 async function choose(page, site, course) {
   await page.goto(site + '#/courses/module/' + course)

@@ -1,7 +1,10 @@
 import { strict as assert } from 'node:assert'
 import { after, before, test } from 'node:test'
 import { chromium, webkit } from 'playwright-core'
-import { readdirSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { preview } from 'vite'
 
@@ -346,6 +349,61 @@ test(`${engine.name()}: lesson, wrong then correct answers, flashcards, progress
   })
 })
 
+test(`${engine.name()}: switch to German, solve a lesson and switch back`, async () => {
+  const { degreeModules } = JSON.parse(readFileSync('src/content/curriculum.json', 'utf8'))
+  const read = (name) => JSON.parse(readFileSync(`../content/de/${name}.json`, 'utf8'))
+  const german = { ...read('catalog'), ...read('cs-structures') }
+  const course = degreeModules.find((row) => row.id === 'cs-structures')
+  const [unit] = course.units
+  const text = (path) => german[`degreeModules/${course.id}/${path}`][1]
+  await journey(390, async ({ page, press, widthCheck }) => {
+    const language = page.getByRole('group', { name: /^(Language|Sprache)$/ })
+    const lang = () => page.evaluate(() => document.documentElement.lang)
+    await page.clock.setFixedTime(new Date('2026-01-12T12:00:00+01:00'))
+    await openLearn(page)
+    assert.equal(await lang(), 'en')
+    await page.goto(url + '#/courses/module/' + course.id)
+    await press(page.getByRole('button', { name: 'Add to study plan', exact: true }))
+    await page.goto(url + '#/learn')
+    await page.locator('.course-pill').getByText(course.title, { exact: true }).waitFor()
+    // The choice belongs to the page view. The plan of the learner stays.
+    await press(language.getByRole('button', { name: 'Deutsch' }))
+    const start = page.getByRole('link', { name: 'Lerneinheit starten' })
+    await start.waitFor()
+    assert.equal(await lang(), 'de')
+    await page.locator('.course-pill').getByText(text('title'), { exact: true }).waitFor()
+    await widthCheck()
+    await press(start)
+    await page.getByText(text(`units/${unit.id}/title`), { exact: true }).waitFor()
+    const chapter = page.locator('.chapter')
+    assert.equal(await chapter.getByText(unit.title, { exact: true }).count(), 0)
+    // Work through the guided example, then answer with the example hidden.
+    await press(chapter.getByRole('button', { name: 'Alle Schritte anzeigen' }))
+    await press(chapter.getByRole('button', { name: 'Schritte ausblenden & selbst versuchen' }))
+    await press(chapter.getByRole('button', { name: 'Aufgabe versuchen' }))
+    const answer = chapter.getByRole('textbox')
+    await answer.fill('falsch')
+    await press(chapter.getByRole('button', { name: 'Antwort prüfen' }))
+    await chapter.getByText(text(`units/${unit.id}/solution`), { exact: true }).waitFor()
+    await press(chapter.getByRole('button', { name: 'Erneut versuchen' }))
+    await answer.fill(unit.answers[0])
+    await press(chapter.getByRole('button', { name: 'Antwort prüfen' }))
+    await press(chapter.getByRole('button', { name: 'Speichern und weiter' }))
+    const card = page.getByRole('region', { name: 'Aktuelle Karteikarte' })
+    await card.getByText(text(`units/${unit.id}/cards/0/0`), { exact: true }).waitFor()
+    await widthCheck()
+    // The choice outlives a new visit. English shows the same progress.
+    await page.goto(url + '#/learn')
+    await page.reload()
+    await page.getByText('Heute 1 von 1 Lektion geschafft').waitFor()
+    assert.equal(await lang(), 'de')
+    await press(language.getByRole('button', { name: 'English' }))
+    await page.getByText('1 of 1 lesson done today').waitFor()
+    assert.equal(await lang(), 'en')
+    await page.locator('.course-pill').getByText(course.title, { exact: true }).waitFor()
+  })
+})
+
 if (!live) {
   test('The entry script stays small enough for a phone', () => {
     const entry = readdirSync('dist/assets').filter((name) => /^index-[\w-]+\.js$/.test(name))
@@ -422,8 +480,37 @@ if (!live) {
       assert(mine.some(holds), 'The chosen course is in the file')
       await press(page.getByRole('radio', { name: /All courses/ }))
       await widthCheck()
-      assert.deepEqual((await save()).sort(), files.sort())
+      const all = await save()
+      assert(all.length > mine.length && all.every((name) => files.includes(name)))
     })
+  })
+
+  test(`${engine.name()}: a downloaded app keeps its language`, async () => {
+    const german = JSON.parse(readFileSync('../content/de/cs-structures.json', 'utf8'))
+    const { degreeModules } = JSON.parse(readFileSync('src/content/curriculum.json', 'utf8'))
+    const [unit] = degreeModules.find((row) => row.id === 'cs-structures').units
+    const title = german[`degreeModules/cs-structures/units/${unit.id}/title`][1]
+    const folder = mkdtempSync(join(tmpdir(), 'osblp-german-'))
+    const file = join(folder, 'OSBLP.html')
+    await journey(390, async ({ page, press }) => {
+      await page.goto(url + '#/courses/module/cs-structures')
+      await press(page.getByRole('button', { name: 'Add to study plan', exact: true }))
+      await press(page.getByRole('button', { name: 'Deutsch' }))
+      await page.locator('.chapter').getByText(title, { exact: true }).waitFor()
+      await page.goto(url + '#/backup')
+      const download = page.waitForEvent('download')
+      await press(page.getByRole('button', { name: 'Offline-App herunterladen' }))
+      await (await download).saveAs(file)
+    })
+    // This browser has never seen the website and knows no choice of language.
+    await journey(390, async ({ page, press }) => {
+      await page.goto(pathToFileURL(file).href + '#/courses/module/cs-structures')
+      await press(page.locator('.chapter').getByText(title, { exact: true }))
+      await page.locator('.chapter .explanation').first().waitFor()
+      assert.equal(await page.evaluate(() => document.documentElement.lang), 'de')
+      assert.equal(await page.getByRole('button', { name: 'English' }).count(), 0)
+    })
+    rmSync(folder, { recursive: true })
   })
 
   test(`${engine.name()}: a long course shows its modules and finds one lesson`, async () => {

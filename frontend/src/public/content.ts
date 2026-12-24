@@ -1,7 +1,8 @@
-import { chunks, index } from 'virtual:osblp-content'
-import { fillCurriculum } from '../content/split'
+import { chunks, german, index } from 'virtual:osblp-content'
+import { fillCurriculum, fillRows, type ContentPart } from '../content/split'
 import { createContentLoader } from '../lib/contentLoader'
 import type { Flashcard } from '../lib/flashcardEngine'
+import { language } from '../lib/language'
 import type { CurriculumDocument } from '../content/model'
 import { readText } from './texts'
 
@@ -11,14 +12,35 @@ const { flashcards, ...document } = index as unknown as CurriculumDocument & {
 export const authoredCards = flashcards
 export const curriculumIndex: CurriculumDocument = document
 
-export const allTexts = chunks
-/** The files with the texts of these courses and their size in bytes. */
+const inGerman = language === 'de'
+/** The files in the chosen language. The English titles are part of the app itself. */
+export const allTexts = inGerman ? [german.index, ...german.chunks] : chunks
+/** The names of all files of this release, whatever the language. */
+export const releaseFiles = [...chunks, german.index, ...german.chunks].map((row) => row.file)
+/** Courses whose texts still appear in English. */
+export const untranslated = new Set(inGerman ? german.english : [])
+
+/** The files with the texts of these courses and their size in bytes. A file without owners serves all. */
 export function textsOf(courses: Iterable<string>) {
   const wanted = new Set(courses)
-  return chunks.filter((row) => row.owners.some((id) => wanted.has(id)))
+  return allTexts.filter((row) => !row.owners.length || row.owners.some((id) => wanted.has(id)))
 }
 
-export const contentLoader = createContentLoader(chunks, async (file, background) =>
+/** Titles in the chosen language. Without a connection the English ones stay. */
+export async function loadLanguage() {
+  if (!inGerman) return
+  try {
+    const part = JSON.parse(await readText(german.index.file)) as ContentPart &
+      Pick<typeof document, 'tracks'> & { flashcards: Flashcard[] }
+    fillCurriculum(curriculumIndex, part)
+    fillRows(curriculumIndex.tracks, part.tracks)
+    fillRows(flashcards, part.flashcards)
+  } catch (error) {
+    console.warn('German titles are unavailable.', error)
+  }
+}
+
+export const contentLoader = createContentLoader(allTexts, async (file, background) =>
   fillCurriculum(curriculumIndex, JSON.parse(await readText(file, background))),
 )
 window.addEventListener('online', contentLoader.retry)

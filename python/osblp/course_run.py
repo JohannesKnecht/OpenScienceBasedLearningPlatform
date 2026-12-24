@@ -1026,6 +1026,9 @@ def queue(catalog, fields=()):
 def advance(root):
     """Return the requests that wait for a reply. An empty list means the draft is ready."""
     run = Run(root)
+    if "language" in run.scope:
+        from .course_translate import Translation  # It builds on this module.
+        run = Translation(root)
     try:
         run.advance()
     except Pending:
@@ -1242,4 +1245,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    main()
+    # A translation imports this module by its name. Both must share one Pending class.
+    from osblp.course_run import main as command
+    command()

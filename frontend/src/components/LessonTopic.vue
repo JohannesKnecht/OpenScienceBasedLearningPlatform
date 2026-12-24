@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useId } from 'vue'
 import SkillSymbol from './SkillSymbol.vue'
+import { t } from '../lib/language'
 defineProps<{
   lessonId: string
   title: string
@@ -23,7 +24,7 @@ const bodyId = useId()
       @click="$emit('toggle')"
     >
       <SkillSymbol :id="lessonId" :index="index" :field="field" :title="title" />
-      <span>{{ title }}<span v-if="solved" class="solved" aria-label="Solved"> ✓</span></span>
+      <span>{{ title }}<span v-if="solved" class="solved" :aria-label="t('Solved')"> ✓</span></span>
       <small>{{ badge }}</small>
       <svg
         viewBox="0 0 20 20"

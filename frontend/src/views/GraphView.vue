@@ -5,6 +5,7 @@ import ProgramGraph from '../components/ProgramGraph.vue'
 import SubjectArt, { fieldArt } from '../components/SubjectArt.vue'
 import LessonGraphCanvas from '../components/LessonGraphCanvas.vue'
 import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
+import { t } from '../lib/language'
 
 const { catalog } = useLearningWorkspace()
 const {
@@ -146,11 +147,14 @@ const selectedCourseName = computed(() => {
 })
 const filterSummary = computed(() =>
   focusIds.value
-    ? `${courseLessons.value.length} lessons` +
+    ? t('{n} lessons', { n: courseLessons.value.length }) +
       (focusIds.value.length > courseLessons.value.length
-        ? ` · ${focusIds.value.length - courseLessons.value.length} shared prerequisites`
+        ? ` · ${t('{n} shared prerequisites', { n: focusIds.value.length - courseLessons.value.length })}`
         : '')
-    : `${lessonGraphNodes.length} lessons across ${allCourses.length} courses`,
+    : t('{lessons} lessons across {courses} courses', {
+        lessons: lessonGraphNodes.length,
+        courses: allCourses.length,
+      }),
 )
 const visibleLessons = computed(() => {
   const term = query.value.trim().toLowerCase()
@@ -197,10 +201,10 @@ const statuses = computed(() =>
   ),
 )
 const statusLabels = {
-  locked: 'Later in plan',
-  ready: 'Ready to learn',
-  learning: 'In progress',
-  mastered: 'Mastered',
+  locked: t('Later in plan'),
+  ready: t('Ready to learn'),
+  learning: t('In progress'),
+  mastered: t('Mastered'),
 }
 const path = computed(() =>
   getLessonGraphPathLessonIds([lessonId.value]).flatMap((id) => {
@@ -239,14 +243,17 @@ function changeCourse(id: string): void {
   <dialog
     ref="overlay"
     class="expanded-map"
-    aria-label="Expanded knowledge graph"
+    :aria-label="t('Expanded knowledge graph')"
     @close="restoreMap"
   ></dialog>
   <Teleport :to="overlay ?? 'body'" :disabled="!expanded">
     <div class="graph-page" :class="{ expanded }">
       <header class="graph-heading" :class="{ 'field-map': field }">
         <div>
-          <h1 class="page-title" aria-label="Knowledge graph"><span>Knowledge </span>graph</h1>
+          <h1 class="page-title" :aria-label="t('Knowledge graph')">
+            <span>{{ t('Knowledge ') }}</span
+            >{{ t('graph') }}
+          </h1>
           <p class="muted" aria-live="polite">
             {{ field ? field.title : filterSummary }}
           </p>
@@ -268,17 +275,17 @@ function changeCourse(id: string): void {
             <path d="M3 7l9-4 9 4-9 4zm0 5 9 4 9-4M3 17l9 4 9-4" />
           </svg>
           <select
-            aria-label="Course focus"
+            :aria-label="t('Course focus')"
             :value="graphFocus"
             @change="changeCourse(($event.target as HTMLSelectElement).value)"
           >
-            <option value="">Lesson map</option>
-            <optgroup v-if="fields.length" label="Study programs">
+            <option value="">{{ t('Lesson map') }}</option>
+            <optgroup v-if="fields.length" :label="t('Study programs')">
               <option v-for="track in fields" :key="track.id" :value="track.id">
                 {{ track.title }}
               </option>
             </optgroup>
-            <optgroup v-once label="Courses">
+            <optgroup v-once :label="t('Courses')">
               <option v-for="course in courses" :key="course.id" :value="course.id">
                 {{ course.title }}
               </option>
@@ -305,7 +312,7 @@ function changeCourse(id: string): void {
           @toggle="toggleFinder"
           @keydown.esc="escapeFinder"
         >
-          <summary aria-label="Find a lesson">
+          <summary :aria-label="t('Find a lesson')">
             <svg
               width="20"
               height="20"
@@ -319,19 +326,19 @@ function changeCourse(id: string): void {
               <circle cx="10" cy="10" r="7" />
               <path d="M15 15l6 6" />
             </svg>
-            <span>Search</span>
+            <span>{{ t('Search') }}</span>
           </summary>
           <div class="search-panel panel">
             <input
               ref="search"
               v-model="query"
               type="search"
-              aria-label="Search lesson titles"
-              placeholder="Find a lesson"
+              :aria-label="t('Search lesson titles')"
+              :placeholder="t('Find a lesson')"
               @keydown.enter.prevent="visibleLessons[0] && chooseResult(visibleLessons[0].id)"
             />
             <div class="search-results">
-              <p v-if="!visibleLessons.length" class="muted">No matching lessons.</p>
+              <p v-if="!visibleLessons.length" class="muted">{{ t('No matching lessons.') }}</p>
               <button
                 v-for="lesson in visibleLessons"
                 :key="lesson.id"
@@ -349,8 +356,8 @@ function changeCourse(id: string): void {
         <button
           class="expand"
           type="button"
-          :aria-label="expanded ? 'Exit full screen' : 'Expand graph'"
-          :title="expanded ? 'Exit full screen' : 'Expand graph'"
+          :aria-label="expanded ? t('Exit full screen') : t('Expand graph')"
+          :title="expanded ? t('Exit full screen') : t('Expand graph')"
           @click="expanded ? overlay?.close() : expandMap()"
         >
           <svg
@@ -382,7 +389,7 @@ function changeCourse(id: string): void {
         @select="selectInProgram"
       />
       <div v-else class="graph-layout" :class="{ inspecting }">
-        <section ref="map" class="graph-map panel" aria-label="Shared lesson map">
+        <section ref="map" class="graph-map panel" :aria-label="t('Shared lesson map')">
           <LessonGraphCanvas
             ref="canvas"
             :nodes="lessonGraphNodes"
@@ -399,9 +406,9 @@ function changeCourse(id: string): void {
             <button
               type="button"
               class="locate"
-              aria-label="Centre selected lesson"
+              :aria-label="t('Centre selected lesson')"
               @click="canvas?.locate()"
-              title="Centre selected lesson"
+              :title="t('Centre selected lesson')"
             >
               <svg
                 width="18"
@@ -418,12 +425,12 @@ function changeCourse(id: string): void {
                 <circle cx="12" cy="12" r="1" />
               </svg>
             </button>
-            <span><i class="legend-ready"></i>Ready</span>
+            <span><i class="legend-ready"></i>{{ t('Ready') }}</span>
             <span v-if="Object.values(statuses).includes('learning')"
-              ><i class="legend-learning"></i>In progress</span
+              ><i class="legend-learning"></i>{{ t('In progress') }}</span
             >
-            <span><i class="legend-locked"></i>Later</span>
-            <span><i class="legend-mastered"></i>Mastered</span>
+            <span><i class="legend-locked"></i>{{ t('Later') }}</span>
+            <span><i class="legend-mastered"></i>{{ t('Mastered') }}</span>
           </p>
         </section>
 
@@ -451,12 +458,12 @@ function changeCourse(id: string): void {
               >
                 <circle cx="12" cy="12" r="9" />
                 <path d="M12 7v5l3 2" /></svg
-              >{{ selected.estimatedMinutes }} min</span
+              >{{ t('{n} min', { n: selected.estimatedMinutes }) }}</span
             >
             <button
               type="button"
               class="dismiss"
-              aria-label="Close lesson details"
+              :aria-label="t('Close lesson details')"
               @click="closePanel"
             >
               <svg
@@ -483,14 +490,14 @@ function changeCourse(id: string): void {
                 params: { courseId: getLessonModule(selected.id)?.courseId },
                 query: { lesson: selected.id },
               }"
-              >Browse lesson</RouterLink
+              >{{ t('Browse lesson') }}</RouterLink
             >
             <RouterLink
               class="ui-button primary"
               to="/learn"
               @click="toggleSelection([selected.id])"
             >
-              {{ isTargetLesson(selected.id) ? 'Remove lesson' : 'Add lesson' }}
+              {{ isTargetLesson(selected.id) ? t('Remove lesson') : t('Add lesson') }}
             </RouterLink>
             <RouterLink
               v-if="courseId && courseLessons.length"
@@ -499,7 +506,9 @@ function changeCourse(id: string): void {
               @click="toggleSelection(courseLessons.map((lesson) => lesson.id))"
             >
               {{
-                courseLessons.every((l) => isTargetLesson(l.id)) ? 'Remove course' : 'Add course'
+                courseLessons.every((l) => isTargetLesson(l.id))
+                  ? t('Remove course')
+                  : t('Add course')
               }}
             </RouterLink>
           </div>
@@ -509,15 +518,18 @@ function changeCourse(id: string): void {
           </div>
           <div v-if="path.length > 1" class="path-progress">
             <label for="path-progress"
-              >Mastered on this path <strong>{{ masteredSteps }} / {{ path.length }}</strong></label
+              >{{ t('Mastered on this path') }}
+              <strong>{{ masteredSteps }} / {{ path.length }}</strong></label
             >
             <progress id="path-progress" :max="path.length" :value="masteredSteps" />
           </div>
           <div class="dependency-summary">
             <div>
-              <h3>Direct prerequisites</h3>
-              <p v-if="!directPrerequisites.length" class="muted">No earlier skills required.</p>
-              <ul v-else class="dependency-list" aria-label="Direct prerequisites">
+              <h3>{{ t('Direct prerequisites') }}</h3>
+              <p v-if="!directPrerequisites.length" class="muted">
+                {{ t('No earlier skills required.') }}
+              </p>
+              <ul v-else class="dependency-list" :aria-label="t('Direct prerequisites')">
                 <li v-for="node in directPrerequisites" :key="node.lessonId">
                   <button type="button" class="dependency-node" @click="inspect(node.lessonId)">
                     {{ node.shortTitle ?? node.title }}
@@ -526,8 +538,8 @@ function changeCourse(id: string): void {
               </ul>
             </div>
             <div v-if="dependentNodes.length">
-              <h3>Used directly by</h3>
-              <ul class="dependency-list" aria-label="Lessons using this skill directly">
+              <h3>{{ t('Used directly by') }}</h3>
+              <ul class="dependency-list" :aria-label="t('Lessons using this skill directly')">
                 <li v-for="node in dependentNodes" :key="node.lessonId">
                   <button type="button" class="dependency-node" @click="inspect(node.lessonId)">
                     {{ node.shortTitle ?? node.title }}
@@ -538,8 +550,10 @@ function changeCourse(id: string): void {
           </div>
           <details class="path-detail" :key="selected.id" :open="!isLessonUnlocked(selected.id)">
             <summary>
-              Full learning path
-              <span v-if="path.length > 1">· {{ path.length - 1 }} earlier skills</span>
+              {{ t('Full learning path') }}
+              <span v-if="path.length > 1"
+                >· {{ t('{n} earlier skills', { n: path.length - 1 }) }}</span
+              >
             </summary>
             <ol class="path-steps">
               <li v-for="(step, index) in path" :key="step.id">

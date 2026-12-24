@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import AssessmentRunner from './AssessmentRunner.vue'
 import type { AssessmentRunResult } from '../content/model'
+import { t } from '../lib/language'
 import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
 
 const { catalog } = useLearningWorkspace()
@@ -39,29 +40,29 @@ function tryAgain(): void {
   <article v-if="assessment && skill" class="inline-review panel" aria-labelledby="review-heading">
     <div>
       <p class="eyebrow">
-        {{ application ? 'Independent application' : 'Spaced review' }}
-        <span v-if="!result">· {{ dueCount }} due</span>
+        {{ application ? t('Independent application') : t('Spaced review') }}
+        <span v-if="!result">· {{ t('{n} due', { n: dueCount }) }}</span>
       </p>
       <h2 id="review-heading">{{ skill.title }}</h2>
-      <p class="muted">Try to recall the idea before reopening the lesson.</p>
+      <p class="muted">{{ t('Try to recall the idea before reopening the lesson.') }}</p>
     </div>
     <AssessmentRunner
       :key="attempt"
       :assessment="assessment"
       single-attempt
-      submit-label="Check answer"
+      :submit-label="t('Check answer')"
       @complete="finish"
     />
     <div class="review-actions">
       <button v-if="result?.passed" class="ui-button primary" type="button" @click="emit('next')">
-        Continue →
+        {{ t('Continue →') }}
       </button>
       <template v-else>
         <button v-if="result" type="button" class="ui-button primary" @click="tryAgain">
-          Try again
+          {{ t('Try again') }}
         </button>
         <button v-if="result" type="button" class="ui-button" @click="defer">
-          Review tomorrow
+          {{ t('Review tomorrow') }}
         </button>
       </template>
     </div>

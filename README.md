@@ -2,6 +2,8 @@
 
 **[Open the learning platform](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/learn)** in your browser or **[save the complete app](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/backup)** to study offline. All courses, flashcards and exercises work without an account or a server. You can [download or share your progress](https://johannesknecht.github.io/OpenScienceBasedLearningPlatform/#/backup) and continue on another device.
 
+**Auf Deutsch lernen:** The switch **EN | DE** at the top right shows the app and the translated courses in German. Your progress stays the same. A course that is not translated yet keeps its English texts.
+
 *Note: This is an open project. I built it from the ground up for schools and universities. Teachers, students and institutions are welcome to use it in their classes and courses.*
 
 *I generated the learning materials with large language models (LLMs). I took care to avoid copyright infringement, but I cannot guarantee that the materials are free of copyright issues or that they are factually correct. Please review them before using them in class.*

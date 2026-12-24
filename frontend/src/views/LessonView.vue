@@ -3,6 +3,7 @@ import ExampleTrace from '../components/ExampleTrace.vue'
 import { computed, watchEffect } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import StudyText from '../components/StudyText.vue'
+import { t } from '../lib/language'
 import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
 
 const { catalog } = useLearningWorkspace()
@@ -45,13 +46,15 @@ watchEffect(() => {
 <template>
   <article v-if="lesson" class="study-flow">
     <header>
-      <RouterLink to="/learn">← Learn</RouterLink>
-      <p class="eyebrow">{{ course?.title ?? 'Lesson' }} · {{ lesson.estimatedMinutes }} min</p>
+      <RouterLink to="/learn">{{ t('← Learn') }}</RouterLink>
+      <p class="eyebrow">
+        {{ course?.title ?? t('Lesson') }} · {{ t('{n} min', { n: lesson.estimatedMinutes }) }}
+      </p>
       <h1 class="page-title">{{ lesson.title }}</h1>
     </header>
 
     <section v-if="!isLessonUnlocked(lesson.id)" class="panel study-card">
-      <h2>Learn these first</h2>
+      <h2>{{ t('Learn these first') }}</h2>
       <ul>
         <li v-for="skill in missingPrerequisites" :key="skill.id">{{ skill.title }}</li>
       </ul>
@@ -59,17 +62,21 @@ watchEffect(() => {
         v-if="firstRequiredLesson"
         class="ui-button primary"
         :to="`/learn/${firstRequiredLesson}`"
-        >Start prerequisite →</RouterLink
+        >{{ t('Start prerequisite →') }}</RouterLink
       >
     </section>
 
     <template v-else>
-      <div class="study-steps" aria-label="Lesson steps">
-        <span>1 · Understand</span><span>2 · See an example</span><span>3 · Recall</span>
+      <div class="study-steps" :aria-label="t('Lesson steps')">
+        <span>{{ t('1 · Understand') }}</span
+        ><span>{{ t('2 · See an example') }}</span
+        ><span>{{ t('3 · Recall') }}</span>
       </div>
       <section v-if="lesson.sections[0]" class="panel study-card">
         <p class="eyebrow">{{ lesson.sections[0].title }}</p>
-        <p class="objective"><strong>Goal:</strong> <StudyText :text="lesson.objective" /></p>
+        <p class="objective">
+          <strong>{{ t('Goal:') }}</strong> <StudyText :text="lesson.objective" />
+        </p>
         <dl class="term-list">
           <div v-for="definition in lesson.definitions" :key="definition.term">
             <dt><StudyText :text="definition.term" /></dt>
@@ -91,7 +98,7 @@ watchEffect(() => {
         :key="example.id"
         class="panel study-card study-example"
       >
-        <p class="eyebrow">Worked example</p>
+        <p class="eyebrow">{{ t('Worked example') }}</p>
         <h2><StudyText :text="example.prompt" /></h2>
         <ExampleTrace
           v-if="example.trace?.length"
@@ -109,14 +116,14 @@ watchEffect(() => {
           <li v-for="(step, index) in example.steps" :key="index"><StudyText :text="step" /></li>
         </ol>
       </section>
-      <RouterLink class="ui-button primary study-action" :to="`/practice/${lesson.id}`"
-        >Start practice →</RouterLink
-      >
+      <RouterLink class="ui-button primary study-action" :to="`/practice/${lesson.id}`">{{
+        t('Start practice →')
+      }}</RouterLink>
     </template>
 
-    <RouterLink :to="{ name: 'graph', query: { lesson: lesson.id } }"
-      >See this lesson in the graph</RouterLink
-    >
+    <RouterLink :to="{ name: 'graph', query: { lesson: lesson.id } }">{{
+      t('See this lesson in the graph')
+    }}</RouterLink>
   </article>
 </template>
 

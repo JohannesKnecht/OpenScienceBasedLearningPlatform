@@ -40,6 +40,10 @@ An accepted reply stays accepted if a rule changes later. Its mark lies in `acce
 
 A point that stays open after the last round lands in `open.json`. Read that file and a sample of the lessons before you install the draft with the printed `course_extend apply` command.
 
+## German
+
+Install the English draft first. Then [translate the new texts](translation.md) with the same command and a second folder.
+
 ## Change the method
 
 The prompts are in [factory/prompts](../factory/prompts/). The planning prompt comes from the [scaffolding study](studies/scaffolding/README.md). The [first full course](studies/first-full-course/README.md) shows what each check found. The [first reader](studies/first-reader/README.md) compares three ways to get clear lessons and what they cost. Test a change on two subjects, compare it with the current version and add the result to a study.

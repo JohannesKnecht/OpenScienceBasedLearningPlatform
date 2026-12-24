@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useLearningProgress } from '../lib/workspace'
 import { activityDays } from '../lib/activity'
+import { locale, t } from '../lib/language'
 
 const props = defineProps<{ now: number }>()
 const progress = useLearningProgress()
@@ -11,8 +12,8 @@ const days = computed(() => progress.recentActivity(7 + offset.value, props.now)
 const peak = computed(() => Math.max(1, ...days.value.map((d) => d.total)))
 const active = computed(() => days.value.filter((d) => d.total > 0).length)
 const current = computed(() => days.value[selected.value]!)
-const weekday = new Intl.DateTimeFormat('en', { weekday: 'short' })
-const shortDate = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' })
+const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+const shortDate = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' })
 function dateText(date: string, format = shortDate) {
   return format.format(new Date(date + 'T12:00:00'))
 }
@@ -25,16 +26,16 @@ function turn(delta: number) {
   <section class="activity panel" aria-labelledby="activity-title">
     <header>
       <div>
-        <h2 id="activity-title">Learning activity</h2>
+        <h2 id="activity-title">{{ t('Learning activity') }}</h2>
         <p class="range">
-          {{ dateText(days[0]!.date) }} – {{ dateText(days[6]!.date) }} · {{ active }} active
-          {{ active === 1 ? 'day' : 'days' }}
+          {{ dateText(days[0]!.date) }} – {{ dateText(days[6]!.date) }} ·
+          {{ active === 1 ? t('1 active day') : t('{n} active days', { n: active }) }}
         </p>
       </div>
       <div class="turn">
         <button
           type="button"
-          aria-label="Previous seven days"
+          :aria-label="t('Previous seven days')"
           :disabled="offset + 14 > activityDays"
           @click="turn(7)"
         >
@@ -42,7 +43,7 @@ function turn(delta: number) {
         </button>
         <button
           type="button"
-          aria-label="Next seven days"
+          :aria-label="t('Next seven days')"
           :disabled="offset === 0"
           @click="turn(-7)"
         >
@@ -50,14 +51,18 @@ function turn(delta: number) {
         </button>
       </div>
     </header>
-    <div class="week" role="group" aria-label="Choose a day for details">
+    <div class="week" role="group" :aria-label="t('Choose a day for details')">
       <button
         v-for="(day, index) in days"
         :key="index"
         type="button"
         :aria-pressed="selected === index"
         :aria-label="
-          dateText(day.date) + ', ' + day.cards + ' card ratings, ' + day.answers + ' answers'
+          t('{date}, {cards} card ratings, {answers} answers', {
+            date: dateText(day.date),
+            cards: day.cards,
+            answers: day.answers,
+          })
         "
         @click="selected = index"
       >
@@ -72,19 +77,23 @@ function turn(delta: number) {
           </span>
         </span>
         <span class="weekday">{{
-          index === 6 && !offset ? 'Today' : dateText(day.date, weekday)
+          index === 6 && !offset ? t('Today') : dateText(day.date, weekday)
         }}</span>
       </button>
     </div>
     <div class="breakdown" aria-live="polite">
       <strong>{{ dateText(current.date) }}</strong>
       <span
-        ><i class="cards"></i>{{ current.cards }} card
-        {{ current.cards === 1 ? 'rating' : 'ratings' }}</span
+        ><i class="cards"></i
+        >{{
+          current.cards === 1 ? t('1 card rating') : t('{n} card ratings', { n: current.cards })
+        }}</span
       >
       <span
-        ><i class="answers"></i>{{ current.answers }}
-        {{ current.answers === 1 ? 'answer' : 'answers' }}</span
+        ><i class="answers"></i
+        >{{
+          current.answers === 1 ? t('1 answer') : t('{n} answers', { n: current.answers })
+        }}</span
       >
     </div>
   </section>

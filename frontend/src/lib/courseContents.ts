@@ -1,5 +1,6 @@
 import type { AssessmentItem, Lesson } from '../content/model'
 import type { Flashcard } from './flashcardEngine'
+import { t } from './language'
 import type { LearningWorkspace } from './workspace'
 
 type LessonContents = {
@@ -33,15 +34,15 @@ export function courseContents(
     row.questions.push({ label, item })
   }
 
-  add('Warm-up', catalog.curriculum.warmup)
+  add(t('Warm-up'), catalog.curriculum.warmup)
   for (const type of ['lesson-check', 'review', 'diagnostic'] as const) {
     for (const assessment of catalog.allAssessments) {
       if (assessment.type !== type) continue
       assessment.items.forEach((item, index) => {
-        if (type === 'lesson-check') add(`Practice ${index + 1}`, item)
-        else add(type === 'review' ? 'Review' : 'Diagnostic', item)
+        if (type === 'lesson-check') add(t('Practice {n}', { n: index + 1 }), item)
+        else add(type === 'review' ? t('Review') : t('Diagnostic'), item)
       })
-      add('Written application', assessment.application)
+      add(t('Written application'), assessment.application)
     }
   }
 

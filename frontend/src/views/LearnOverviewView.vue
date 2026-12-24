@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import CourseExercise from '../components/CourseExercise.vue'
+import { t } from '../lib/language'
 import { maxDailyLessons } from '../lib/learningEngine'
 import { courseStatus } from '../lib/programCourse'
 import JourneyArt from '../components/JourneyArt.vue'
@@ -12,7 +13,8 @@ import StudyLayout from '../components/StudyLayout.vue'
 import AssessmentRunner from '../components/AssessmentRunner.vue'
 import FlashcardPrompt from '../components/FlashcardPrompt.vue'
 import InlineReview from '../components/InlineReview.vue'
-import { ratingLabels, rateFlashcard, type CardRating } from '../lib/flashcardEngine'
+import { rateFlashcard, type CardRating } from '../lib/flashcardEngine'
+import { ratingLabels } from '../lib/ratingLabels'
 import { selectStudyStep, stepCourse, studyPlan, type StudyStep } from '../lib/studySession'
 import { useLearningWorkspace } from '../lib/workspace'
 
@@ -97,13 +99,13 @@ const planSelection = computed(() => {
     entries: [...programEntries, ...courseEntries],
     title: programEntries.length
       ? courseEntries.length
-        ? 'Selected programs and courses'
-        : 'Selected programs'
-      : 'Selected courses',
+        ? t('Selected programs and courses')
+        : t('Selected programs')
+      : t('Selected courses'),
     allLabel: allSelected
       ? programEntries.length
-        ? 'All study programs selected'
-        : 'All courses selected'
+        ? t('All study programs selected')
+        : t('All courses selected')
       : '',
   }
 })
@@ -120,8 +122,8 @@ const warmupAssessment = computed(() => {
     ? {
         id: 'workspace-warmup',
         type: 'lesson-check' as const,
-        title: 'Warm-up',
-        description: 'Try one question before opening the lesson.',
+        title: t('Warm-up'),
+        description: t('Try one question before opening the lesson.'),
         skillIds: [item.skillId],
         items: [item],
         passRule: { minCorrect: 1 },
@@ -160,13 +162,17 @@ async function advance() {
           : plan.taughtFresh.length,
     })
     step.value = next
-    if (next.kind === 'done') session.select('Session complete')
-    if (next.kind === 'exercise') session.select('Problem review')
-    if (next.kind === 'review') session.select('Review')
-    if (next.kind === 'card') session.select(next.newCard ? 'Daily card' : 'Card review')
-    if (next.kind === 'lesson') session.select(next.warmup ? 'Warm-up' : 'Lesson', next.lesson.id)
+    if (next.kind === 'done') session.select(t('Session complete'))
+    if (next.kind === 'exercise') session.select(t('Problem review'))
+    if (next.kind === 'review') session.select(t('Review'))
+    if (next.kind === 'card') session.select(next.newCard ? t('Daily card') : t('Card review'))
+    if (next.kind === 'lesson')
+      session.select(next.warmup ? t('Warm-up') : t('Lesson'), next.lesson.id)
     if (next.kind === 'module') {
-      session.select(next.module.units ? 'Course lesson' : 'Case study', 'module:' + next.module.id)
+      session.select(
+        next.module.units ? t('Course lesson') : t('Case study'),
+        'module:' + next.module.id,
+      )
       await router.replace({
         name: 'module',
         params: { id: next.module.id },
@@ -245,17 +251,17 @@ function reset() {
 
 <template>
   <StudyLayout
-    :title="step ? 'Study session' : 'Today’s plan'"
+    :title="step ? t('Study session') : t('Today’s plan')"
     :class="{ studying: step }"
     subtitle=""
   >
     <section v-if="!step" class="selected-courses" :aria-label="planSelection.title">
       <div class="course-selection-heading">
         <h2>{{ planSelection.title }}</h2>
-        <RouterLink to="/courses">Manage →</RouterLink>
+        <RouterLink to="/courses">{{ t('Manage →') }}</RouterLink>
       </div>
       <p v-if="planSelection.allLabel" class="muted">{{ planSelection.allLabel }}</p>
-      <div class="course-scroll" tabindex="0" aria-label="Scroll study plan">
+      <div class="course-scroll" tabindex="0" :aria-label="t('Scroll study plan')">
         <span
           v-for="entry in planSelection.entries"
           :key="entry.id"
@@ -275,44 +281,44 @@ function reset() {
         <p class="eyebrow">
           {{
             today.resumeRecall
-              ? 'Continue session'
+              ? t('Continue session')
               : today.nextModule
                 ? today.nextModule.title
                 : today.nextLesson
-                  ? 'Next lesson'
-                  : 'Review'
+                  ? t('Next lesson')
+                  : t('Review')
           }}
         </p>
         <h2>
           {{
-            (today.resumeRecall ? 'Keep your skills fresh' : undefined) ??
+            (today.resumeRecall ? t('Keep your skills fresh') : undefined) ??
             (today.nextModule &&
               (courseStatus(today.nextModule, progress.progressState).next?.title ??
                 today.nextModule.caseTitle ??
-                'Case study')) ??
+                t('Case study'))) ??
             today.nextLesson?.title ??
             (today.due.length || today.exercises.length || today.reviews.length || today.newCard
-              ? 'Keep your skills fresh'
-              : 'You’re caught up')
+              ? t('Keep your skills fresh')
+              : t('You’re caught up'))
           }}
         </h2>
-        <div class="daily" aria-label="Daily study plan">
+        <div class="daily" :aria-label="t('Daily study plan')">
           <div v-if="deck?.cards.length">
             <strong>{{ today.due.length }}</strong
-            >Cards due
+            >{{ t('Cards due') }}
           </div>
           <div v-if="deck?.cards.length">
             <strong>{{ today.fresh.length }}</strong
-            >New cards
+            >{{ t('New cards') }}
           </div>
           <div>
             <strong>{{ today.reviews.length + today.exercises.length }}</strong
-            >Skill reviews
+            >{{ t('Skill reviews') }}
           </div>
         </div>
       </div>
       <RouterLink class="ui-button primary" :to="{ name: 'learn', query: { session: 'active' } }">
-        Start Learning Session
+        {{ t('Start Learning Session') }}
       </RouterLink>
     </article>
     <div v-else ref="currentHeading" tabindex="-1" class="active-step">
@@ -328,7 +334,7 @@ function reset() {
         :key="step.key"
         class="panel study-card problem-review"
       >
-        <p class="eyebrow">Problem review</p>
+        <p class="eyebrow">{{ t('Problem review') }}</p>
         <CourseExercise
           :unit="step.unit"
           active
@@ -348,63 +354,76 @@ function reset() {
         v-else-if="step.kind === 'lesson' && step.warmup && warmupAssessment"
         class="panel study-card"
       >
-        <p class="eyebrow">One-minute warm-up</p>
+        <p class="eyebrow">{{ t('One-minute warm-up') }}</p>
         <h2>{{ step.lesson.title }}</h2>
         <component :is="warmupIntro" v-if="warmupIntro" />
         <p v-else>{{ step.lesson.summary }}</p>
         <AssessmentRunner
           :assessment="warmupAssessment"
           single-attempt
-          submit-label="Check answer"
+          :submit-label="t('Check answer')"
           @complete="warmupChecked = true"
         />
         <RouterLink
           v-if="warmupChecked"
           class="ui-button primary quick-continue"
           :to="{ name: 'lesson', params: { lessonSlug: step.lesson.id } }"
-          >Continue the lesson →</RouterLink
+          >{{ t('Continue the lesson →') }}</RouterLink
         >
       </section>
       <article v-else-if="step.kind === 'done'" class="panel study-card">
-        <h2>{{ session.completedSteps ? 'Session complete' : 'You’re caught up' }}</h2>
+        <h2>{{ session.completedSteps ? t('Session complete') : t('You’re caught up') }}</h2>
         <p v-if="session.completedSteps" class="muted">
-          {{ session.completedSteps }}
-          {{ session.completedSteps === 1 ? 'step' : 'steps' }} completed.
+          {{
+            session.completedSteps === 1
+              ? t('1 step completed.')
+              : t('{n} steps completed.', { n: session.completedSteps })
+          }}
         </p>
         <p class="muted" v-if="today.daily.goal === 0">
-          All due reviews are done. Choose a lesson goal on the Learn page to study new material.
+          {{
+            t(
+              'All due reviews are done. Choose a lesson goal on the Learn page to study new material.',
+            )
+          }}
         </p>
         <p class="muted" v-else-if="today.daily.remaining === 0">
-          Daily goal reached. Your next study day starts at local midnight.
+          {{ t('Daily goal reached. Your next study day starts at local midnight.') }}
         </p>
-        <p class="muted" v-else>No more work is due right now.</p>
-        <RouterLink class="ui-button primary" to="/learn">Done</RouterLink>
+        <p class="muted" v-else>{{ t('No more work is due right now.') }}</p>
+        <RouterLink class="ui-button primary" to="/learn">{{ t('Done') }}</RouterLink>
       </article>
     </div>
-    <section v-if="!step" class="lesson-goal" aria-label="Daily goal">
+    <section v-if="!step" class="lesson-goal" :aria-label="t('Daily goal')">
       <div>
-        <label for="lesson-goal">Daily goal</label>
+        <label for="lesson-goal">{{ t('Daily goal') }}</label>
         <p aria-live="polite">
-          <template v-if="today.daily.goal"
-            >{{ today.daily.completed }} of {{ today.daily.goal }}
-            {{ today.daily.goal === 1 ? 'lesson' : 'lessons' }} done today</template
-          >
-          <template v-else>New lessons paused</template>
+          <template v-if="today.daily.goal">{{
+            today.daily.goal === 1
+              ? t('{done} of 1 lesson done today', { done: today.daily.completed })
+              : t('{done} of {total} lessons done today', {
+                  done: today.daily.completed,
+                  total: today.daily.goal,
+                })
+          }}</template>
+          <template v-else>{{ t('New lessons paused') }}</template>
         </p>
       </div>
       <select id="lesson-goal" :value="today.daily.goal" @change="changeGoal">
-        <option value="0">Reviews only</option>
+        <option value="0">{{ t('Reviews only') }}</option>
         <option v-for="n in maxDailyLessons" :key="n" :value="n">
-          {{ n }} {{ n === 1 ? 'lesson' : 'lessons' }} a day
+          {{ n === 1 ? t('1 lesson a day') : t('{n} lessons a day', { n }) }}
         </option>
       </select>
     </section>
     <ActivityChart v-if="!step" :now="clock" />
     <RecallEvidence v-if="!step" />
-    <p v-if="saveFailed" class="muted" role="status">Card progress could not be saved.</p>
+    <p v-if="saveFailed" class="muted" role="status">
+      {{ t('Card progress could not be saved.') }}
+    </p>
 
     <details v-if="!step && allowReset" class="learn-details">
-      <summary>Progress settings</summary>
+      <summary>{{ t('Progress settings') }}</summary>
       <p v-if="progressDescription" class="muted">{{ progressDescription }}</p>
       <button
         v-if="allowReset && !confirmReset"
@@ -412,12 +431,14 @@ function reset() {
         type="button"
         @click="confirmReset = true"
       >
-        Reset lesson progress…
+        {{ t('Reset lesson progress…') }}
       </button>
-      <div v-else-if="allowReset && confirmReset" role="group" aria-label="Confirm reset">
-        <p>Delete lesson progress and goals for this workspace?</p>
-        <button type="button" class="ui-button" @click="confirmReset = false">Cancel</button>
-        <button type="button" class="ui-button" @click="reset">Delete progress</button>
+      <div v-else-if="allowReset && confirmReset" role="group" :aria-label="t('Confirm reset')">
+        <p>{{ t('Delete lesson progress and goals for this workspace?') }}</p>
+        <button type="button" class="ui-button" @click="confirmReset = false">
+          {{ t('Cancel') }}
+        </button>
+        <button type="button" class="ui-button" @click="reset">{{ t('Delete progress') }}</button>
       </div>
     </details>
   </StudyLayout>

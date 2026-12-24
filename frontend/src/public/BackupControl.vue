@@ -7,6 +7,7 @@ import { hasDownload, localFile, offline } from './offline'
 import { withTexts } from './texts'
 import { takeIncoming } from './incoming'
 import type { Backup } from './transfer'
+import { locale, t } from '../lib/language'
 
 const workspace = useLearningWorkspace()
 const { progress, deck } = workspace
@@ -95,7 +96,7 @@ onMounted(() => {
   run(async () => {
     const { decode } = await import('./transfer')
     await review(await decode(incoming))
-  }, 'Invalid transfer link. Try the backup file.')
+  }, t('Invalid transfer link. Try the backup file.'))
 })
 
 function saveFile(blob: Blob, name: string) {
@@ -120,7 +121,7 @@ const files = computed(() => ({
 }))
 function megabytes(rows: readonly { size: number }[]) {
   const size = rows.reduce((sum, row) => sum + row.size, 0) / 1e6
-  return size.toLocaleString('en-US', { maximumFractionDigits: size < 10 ? 1 : 0 }) + ' MB'
+  return size.toLocaleString(locale, { maximumFractionDigits: size < 10 ? 1 : 0 }) + ' MB'
 }
 
 function downloadApp() {
@@ -137,7 +138,7 @@ function downloadApp() {
       throw Error()
     const names = files.value[choice.value].map((row) => row.file)
     saveFile(await withTexts(await response.text(), names), 'OSBLP.html')
-  }, 'Offline copy unavailable. Connect to the site and try the download again.')
+  }, t('Offline copy unavailable. Connect to the site and try the download again.'))
 }
 
 function share() {
@@ -148,20 +149,20 @@ function share() {
     link.value = location.origin + location.pathname + '#transfer=' + data
     if (link.value.length < 1200) {
       qr.value = await (await import('qrcode')).toDataURL(link.value, { width: 640, margin: 4 })
-    } else notice.value = 'Too much data for a QR code. Copy the full link or use a file.'
+    } else notice.value = t('Too much data for a QR code. Copy the full link or use a file.')
     await nextTick()
     shareResult.value?.focus({ preventScroll: true })
     shareResult.value?.scrollIntoView({ block: 'nearest' })
-  }, 'Link unavailable or too large. Download a file instead.')
+  }, t('Link unavailable or too large. Download a file instead.'))
 }
 
 async function copy() {
   try {
     await navigator.clipboard.writeText(link.value)
-    notice.value = 'Link copied.'
+    notice.value = t('Link copied.')
   } catch {
     linkInput.value?.select()
-    notice.value = 'Select and copy the link manually.'
+    notice.value = t('Select and copy the link manually.')
   }
 }
 
@@ -175,7 +176,7 @@ function load(event: Event) {
     const { maxBytes, parseBackup } = await import('./transfer')
     if (file.size > maxBytes) throw Error()
     await review(parseBackup(await file.text()))
-  }, 'Invalid or oversized OSBLP file. Your progress is unchanged.')
+  }, t('Invalid or oversized OSBLP file. Your progress is unchanged.'))
 }
 
 function apply() {
@@ -185,7 +186,7 @@ function apply() {
     restore(preview.value, localStorage)
     history.replaceState(null, '', localFile ? '#/learn' : location.pathname + '#/learn')
     location.reload()
-  }, 'Could not save. Check available browser storage.')
+  }, t('Could not save. Check available browser storage.'))
 }
 </script>
 
@@ -193,10 +194,10 @@ function apply() {
   <article class="backup-page">
     <header>
       <h1 ref="title" tabindex="-1" class="page-title">
-        {{ preview ? 'Restore progress?' : 'Backup & transfer' }}
+        {{ preview ? t('Restore progress?') : t('Backup & transfer') }}
       </h1>
       <p class="muted" v-if="!preview && !localFile">
-        Your progress lives in this browser. Save a copy or move it to another device.
+        {{ t('Your progress lives in this browser. Save a copy or move it to another device.') }}
       </p>
     </header>
 
@@ -206,32 +207,46 @@ function apply() {
         <path d="M3 11h26M8 8h.1m3 0h.1M16 24v4m-5 0h10m-9-11 3 3 5-6" />
       </svg>
       <div>
-        <h2 id="device-title">This browser</h2>
+        <h2 id="device-title">{{ t('This browser') }}</h2>
         <p>
-          {{ progress.progressState.xp }} XP · {{ progress.masteredSkillCount.value }} skills
-          mastered
+          {{
+            t('{xp} XP · {count} skills mastered', {
+              xp: progress.progressState.xp,
+              count: progress.masteredSkillCount.value,
+            })
+          }}
         </p>
       </div>
     </section>
 
     <section v-if="preview" class="panel restore" aria-labelledby="incoming-title">
-      <p class="eyebrow">Incoming backup</p>
-      <h2 id="incoming-title">{{ new Date(preview.created).toLocaleString() }}</h2>
+      <p class="eyebrow">{{ t('Incoming backup') }}</p>
+      <h2 id="incoming-title">{{ new Date(preview.created).toLocaleString(locale) }}</h2>
       <p>
-        {{ preview.learning.xp }} XP · {{ Object.keys(preview.cards).length }} cards ·
-        {{ preview.learning.evidence?.length ?? 0 }} attempts logged
+        {{
+          t('{xp} XP · {cards} cards · {attempts} attempts logged', {
+            xp: preview.learning.xp,
+            cards: Object.keys(preview.cards).length,
+            attempts: preview.learning.evidence?.length ?? 0,
+          })
+        }}
       </p>
       <p>
-        Restoring replaces the learning history, goals and review schedules in this browser. Close
-        other learning tabs first. Download the current progress if you want to keep it.
+        {{
+          t(
+            'Restoring replaces the learning history, goals and review schedules in this browser. Close other learning tabs first. Download the current progress if you want to keep it.',
+          )
+        }}
       </p>
       <button class="ui-button" type="button" :disabled="busy" @click="download">
-        Download current progress
+        {{ t('Download current progress') }}
       </button>
       <div class="restore-actions">
-        <button class="ui-button" type="button" :disabled="busy" @click="cancel">Cancel</button>
+        <button class="ui-button" type="button" :disabled="busy" @click="cancel">
+          {{ t('Cancel') }}
+        </button>
         <button class="ui-button primary" type="button" :disabled="busy" @click="apply">
-          Replace local progress
+          {{ t('Replace local progress') }}
         </button>
       </div>
     </section>
@@ -246,14 +261,17 @@ function apply() {
               />
             </svg>
           </span>
-          Backup file
+          {{ t('Backup file') }}
         </h2>
         <p>
-          Save your lessons, goals and review dates in a JSON file. Open a file to preview it before
-          restoring.
+          {{
+            t(
+              'Save your lessons, goals and review dates in a JSON file. Open a file to preview it before restoring.',
+            )
+          }}
         </p>
         <button class="ui-button primary" type="button" :disabled="busy" @click="download">
-          Download backup file
+          {{ t('Download backup file') }}
         </button>
         <button
           ref="openFile"
@@ -262,7 +280,7 @@ function apply() {
           :disabled="busy"
           @click="fileInput?.click()"
         >
-          Open backup file
+          {{ t('Open backup file') }}
         </button>
         <input ref="fileInput" hidden type="file" accept=".json,application/json" @change="load" />
       </section>
@@ -275,11 +293,14 @@ function apply() {
               />
             </svg>
           </span>
-          Device transfer
+          {{ t('Device transfer') }}
         </h2>
         <p>
-          Scan the QR code or open the link on your other device to transfer a copy of your
-          progress.
+          {{
+            t(
+              'Scan the QR code or open the link on your other device to transfer a copy of your progress.',
+            )
+          }}
         </p>
         <button
           v-if="!link"
@@ -289,23 +310,23 @@ function apply() {
           :disabled="busy"
           @click="share"
         >
-          Create link &amp; QR code
+          {{ t('Create link & QR code') }}
         </button>
         <div v-else ref="shareResult" tabindex="-1" class="share-result">
-          <img v-if="qr" :src="qr" alt="Scan to open your progress on another device" />
+          <img v-if="qr" :src="qr" :alt="t('Scan to open your progress on another device')" />
           <input
             ref="linkInput"
-            aria-label="Transfer link"
+            :aria-label="t('Transfer link')"
             readonly
             :value="link"
             @focus="linkInput?.select()"
           />
           <div class="link-actions">
             <button type="button" class="ui-button primary" :disabled="busy" @click="copy">
-              Copy link
+              {{ t('Copy link') }}
             </button>
             <button type="button" class="ui-button" :disabled="busy" @click="hideLink">
-              Hide link
+              {{ t('Hide link') }}
             </button>
           </div>
         </div>
@@ -317,53 +338,73 @@ function apply() {
       role="status"
       :class="{ notice: busy || notice, 'before-methods': !link && !preview }"
     >
-      {{ busy ? 'Working…' : notice }}
+      {{ busy ? t('Working…') : notice }}
     </p>
     <section
       v-if="!preview && (hasDownload || localFile)"
       class="panel offline"
       aria-labelledby="offline-title"
     >
-      <h2 id="offline-title">Study offline</h2>
+      <h2 id="offline-title">{{ t('Study offline') }}</h2>
       <p v-if="localFile">
-        This file contains the app and the courses you chose. File storage varies by browser.
-        Download a JSON backup before closing the file, and open it here to restore your progress.
+        {{
+          t(
+            'This file contains the app and the courses you chose. File storage varies by browser. Download a JSON backup before closing the file, and open it here to restore your progress.',
+          )
+        }}
       </p>
       <template v-else>
         <p v-if="offline === 'saving'" aria-live="polite">
-          Saving the app and your courses in this browser. Keep this tab open until the copy is
-          ready.
+          {{
+            t(
+              'Saving the app and your courses in this browser. Keep this tab open until the copy is ready.',
+            )
+          }}
         </p>
         <p v-else-if="offline === 'ready'" aria-live="polite">
-          Ready offline with the courses in your study plan and those you have started. You can
-          reopen this site in the same browser while it keeps the saved data.
+          {{
+            t(
+              'Ready offline with the courses in your study plan and those you have started. You can reopen this site in the same browser while it keeps the saved data.',
+            )
+          }}
         </p>
         <p v-else-if="offline === 'partial'" aria-live="polite">
-          The app is saved in this browser. Some courses in your study plan still need a connection.
+          {{
+            t(
+              'The app is saved in this browser. Some courses in your study plan still need a connection.',
+            )
+          }}
         </p>
         <p>
-          Download the app and courses as one HTML file. Open it in a browser without a connection.
-          To bring your progress along, download a backup file and open it in the copy.
+          {{
+            t(
+              'Download the app and courses as one HTML file. Open it in a browser without a connection. To bring your progress along, download a backup file and open it in the copy.',
+            )
+          }}
         </p>
         <fieldset class="choice">
-          <legend>Courses in the file</legend>
+          <legend>{{ t('Courses in the file') }}</legend>
           <label>
             <input v-model="choice" type="radio" value="mine" />
-            My courses, {{ megabytes(files.mine) }}
+            {{ t('My courses, {size}', { size: megabytes(files.mine) }) }}
           </label>
           <label>
             <input v-model="choice" type="radio" value="all" />
-            All courses, {{ megabytes(files.all) }}
+            {{ t('All courses, {size}', { size: megabytes(files.all) }) }}
           </label>
         </fieldset>
         <button type="button" class="ui-button" :disabled="busy" @click="downloadApp">
-          Download offline app
+          {{ t('Download offline app') }}
         </button>
       </template>
     </section>
     <p v-if="!preview" class="privacy muted">
-      <strong>Keep backups private.</strong> Anyone with the file or link can read your history.
-      Links can appear in browser history. No account or upload is required.
+      <strong>{{ t('Keep backups private.') }}</strong>
+      {{
+        t(
+          'Anyone with the file or link can read your history. Links can appear in browser history. No account or upload is required.',
+        )
+      }}
     </p>
   </article>
 </template>

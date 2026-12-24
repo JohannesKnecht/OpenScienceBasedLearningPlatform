@@ -159,13 +159,11 @@ function predict(previous: CardSchedule | undefined, rating: CardRating, now: nu
   return scheduler.next(card, now, grades[rating]).card
 }
 
-export function ratingLabels(state: FlashcardSchedule, id: string, now: number) {
-  const result = {} as Record<CardRating, string>
-  for (const rating of Object.keys(grades) as CardRating[]) {
-    const delay = predict(state[id], rating, now).due.getTime() - now
-    result[rating] =
-      delay >= dayMs ? Math.round(delay / dayMs) + ' d' : Math.round(delay / 60000) + ' min'
-  }
+/** Milliseconds until the next review for each possible rating. */
+export function ratingDelays(state: FlashcardSchedule, id: string, now: number) {
+  const result = {} as Record<CardRating, number>
+  for (const rating of Object.keys(grades) as CardRating[])
+    result[rating] = predict(state[id], rating, now).due.getTime() - now
   return result
 }
 

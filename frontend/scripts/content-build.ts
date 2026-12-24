@@ -1,12 +1,24 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
 import type { CurriculumDocument } from '../src/content/model.ts'
 import { splitCurriculum } from '../src/content/split.ts'
+import { translated, type Translations } from '../src/content/translate.ts'
 import { validateCurriculum } from '../src/content/validate.ts'
 
 const source = new URL('../src/content/curriculum.json', import.meta.url)
+const germanFolder = new URL('../../content/de/', import.meta.url)
 const id = 'virtual:osblp-content'
+
+function readGerman() {
+  const texts: Translations = {}
+  if (!existsSync(germanFolder)) return texts
+  for (const file of readdirSync(germanFolder)) {
+    if (file !== 'terms.json')
+      Object.assign(texts, JSON.parse(readFileSync(new URL(file, germanFolder), 'utf8')))
+  }
+  return texts
+}
 
 // The entry script carries only the course index. Texts follow as separate files.
 // The complete document is validated here, so the browser does not repeat it.
@@ -20,15 +32,34 @@ export function contentBuild(): Plugin {
       ? { index: document, chunks: [] }
       : splitCurriculum(document)
     files.clear()
-    const list = chunks.map(({ owners, part }) => {
-      const text = JSON.stringify(part)
+    const save = (value: unknown, owners: string[] = []) => {
+      const text = JSON.stringify(value)
       const hash = createHash('sha256').update(text).digest('hex').slice(0, 12)
       const file = 'content-' + hash + '.json'
       files.set(file, text)
       return { file, owners, size: Buffer.byteLength(text) }
-    })
+    }
+    const list = chunks.map(({ owners, part }) => save(part, owners))
+    let german = { index: save({}), chunks: list, english: [] as string[] }
+    if (!process.env.VITEST) {
+      const { document: other, share } = translated(document, readGerman())
+      validateCurriculum(other)
+      const parts = splitCurriculum(other)
+      german = {
+        index: save(parts.index),
+        chunks: parts.chunks.map(({ owners, part }) => save(part, owners)),
+        english: Object.keys(share).filter((owner) => share[owner]! < 0.75),
+      }
+    }
     const json = (value: unknown) => 'JSON.parse(' + JSON.stringify(JSON.stringify(value)) + ')'
-    return 'export const index=' + json(index) + ';export const chunks=' + json(list)
+    return (
+      'export const index=' +
+      json(index) +
+      ';export const chunks=' +
+      json(list) +
+      ';export const german=' +
+      json(german)
+    )
   }
   return {
     name: 'osblp-content',

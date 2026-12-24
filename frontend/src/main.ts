@@ -2,13 +2,15 @@ import '@fontsource-variable/plus-jakarta-sans'
 import './public/incoming'
 import './assets/main.css'
 import { watch } from 'vue'
-import { allTexts, textsOf } from './public/content'
+import { loadLanguage, releaseFiles, textsOf } from './public/content'
 import { prepareOffline } from './public/offline'
 import { publicOptions } from './public/options'
 import { dropOldTexts, rememberRoute, saveTexts } from './public/texts'
 import { learnersCourses } from './lib/studySession'
 import { createLearningApp } from './workspaceApp'
 
+// Card IDs come from the English words, so the titles change only after the cards exist.
+await loadLanguage()
 const { app, router, workspace } = createLearningApp(publicOptions)
 router.beforeEach((to) => rememberRoute(to.fullPath))
 app.mount('#app')
@@ -18,7 +20,7 @@ async function save() {
   const cards = workspace.deck?.persistence.load() ?? {}
   const files = textsOf(learnersCourses(workspace, cards, Date.now())).map((row) => row.file)
   await prepareOffline(() => saveTexts(files))
-  await dropOldTexts(allTexts.map((row) => row.file))
+  await dropOldTexts(releaseFiles)
 }
 let timer = window.setTimeout(save, 300)
 function saveSoon() {

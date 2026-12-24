@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch, watchEffect } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import AssessmentRunner from '../components/AssessmentRunner.vue'
 import type { AssessmentItemResult, AssessmentRunResult } from '../content/model'
+import { t } from '../lib/language'
 import { useLearningProgress, useLearningWorkspace } from '../lib/workspace'
 
 const { catalog, session } = useLearningWorkspace()
@@ -90,42 +91,50 @@ async function nextQuestion(): Promise<void> {
 </script>
 <template>
   <article v-if="lesson && assessment" class="practice">
-    <RouterLink :to="`/learn/${lesson.id}`">← Read the lesson</RouterLink>
+    <RouterLink :to="`/learn/${lesson.id}`">{{ t('← Read the lesson') }}</RouterLink>
     <div>
-      <p class="eyebrow">Unaided practice</p>
+      <p class="eyebrow">{{ t('Unaided practice') }}</p>
       <h1 class="page-title">{{ lesson.title }}</h1>
       <p class="muted">
-        Answer {{ assessment.passRule.minCorrect }} different questions correctly in a row to
-        complete this lesson.
+        {{
+          t('Answer {count} different questions correctly in a row to complete this lesson.', {
+            count: assessment.passRule.minCorrect,
+          })
+        }}
       </p>
     </div>
     <section v-if="!isLessonUnlocked(lesson.id)" class="panel practice-card">
-      <h2>This check is locked</h2>
-      <p>Learn its prerequisites before you start.</p>
-      <RouterLink class="ui-button" :to="{ name: 'graph', query: { lesson: lesson.id } }"
-        >See prerequisites →</RouterLink
-      >
+      <h2>{{ t('This check is locked') }}</h2>
+      <p>{{ t('Learn its prerequisites before you start.') }}</p>
+      <RouterLink class="ui-button" :to="{ name: 'graph', query: { lesson: lesson.id } }">{{
+        t('See prerequisites →')
+      }}</RouterLink>
     </section>
     <section v-else-if="question" ref="questionArea" class="panel practice-card" tabindex="-1">
       <p class="eyebrow" aria-live="polite">
-        {{ streak }} of {{ assessment.passRule.minCorrect }} correct in a row
+        {{
+          t('{streak} of {total} correct in a row', {
+            streak,
+            total: assessment.passRule.minCorrect,
+          })
+        }}
       </p>
       <AssessmentRunner
         :assessment="question"
         single-attempt
-        submit-label="Check answer"
+        :submit-label="t('Check answer')"
         hide-score
         @complete="handleComplete"
       />
       <div v-if="passed" class="practice-actions" role="status">
-        <p>Practice complete. This skill will come back as a spaced review.</p>
+        <p>{{ t('Practice complete. This skill will come back as a spaced review.') }}</p>
         <button type="button" class="ui-button primary" @click="continueSession">
-          Continue learning →
+          {{ t('Continue learning →') }}
         </button>
       </div>
       <div v-else-if="feedback" class="practice-actions">
         <button class="ui-button primary" type="button" @click="nextQuestion">
-          Next question →
+          {{ t('Next question →') }}
         </button>
       </div>
     </section>

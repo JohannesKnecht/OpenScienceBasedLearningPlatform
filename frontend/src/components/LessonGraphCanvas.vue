@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { graphColumns, graphLayout, paintEdges, type GraphMode } from '../lib/graphLayout'
+import { t } from '../lib/language'
 import GraphNavigator from './GraphNavigator.vue'
 import SkillSymbol from './SkillSymbol.vue'
 import SubjectArt from './SubjectArt.vue'
@@ -31,11 +32,16 @@ function changeMode(next: GraphMode) {
   view.value = { ...FIT }
   mode.value = next
 }
+const modeLabels: Record<GraphMode, string> = {
+  Map: t('Map'),
+  Connections: t('Connections'),
+  Path: t('Path'),
+}
 const labels: Record<Status, string> = {
-  locked: 'Later in plan',
-  ready: 'Ready',
-  learning: 'In progress',
-  mastered: 'Mastered',
+  locked: t('Later in plan'),
+  ready: t('Ready'),
+  learning: t('In progress'),
+  mastered: t('Mastered'),
 }
 
 const viewport = ref<HTMLElement>()
@@ -341,7 +347,7 @@ onUnmounted(() => {
 <template>
   <div v-if="graph.layout.length" class="graph-frame">
     <div class="zoom-row">
-      <div class="map-mode" role="group" aria-label="Map view">
+      <div class="map-mode" role="group" :aria-label="t('Map view')">
         <button
           v-for="name in ['Map', 'Connections', 'Path'] as const"
           :key="name"
@@ -349,14 +355,14 @@ onUnmounted(() => {
           :aria-pressed="mode === name"
           @click="changeMode(name)"
         >
-          {{ name }}
+          {{ modeLabels[name] }}
         </button>
       </div>
       <div
         v-if="graph.lanes.length > 1"
         class="subjects"
         role="group"
-        aria-label="Jump to a subject"
+        :aria-label="t('Jump to a subject')"
       >
         <button
           type="button"
@@ -369,7 +375,7 @@ onUnmounted(() => {
           <i></i>{{ lane.title }}
         </button>
       </div>
-      <label v-if="graph.lanes.length > 1" class="subject-picker" title="Jump to a subject">
+      <label v-if="graph.lanes.length > 1" class="subject-picker" :title="t('Jump to a subject')">
         <svg
           width="20"
           height="20"
@@ -382,17 +388,17 @@ onUnmounted(() => {
         >
           <path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17" />
         </svg>
-        <select aria-label="Jump to a subject" @change="chooseLane" @blur="resetPicker">
-          <option value="" disabled selected>Jump to a subject</option>
+        <select :aria-label="t('Jump to a subject')" @change="chooseLane" @blur="resetPicker">
+          <option value="" disabled selected>{{ t('Jump to a subject') }}</option>
           <option v-for="lane in graph.lanes" :key="lane.id" :value="lane.id">
             {{ lane.title }}
           </option>
         </select>
       </label>
-      <div class="zoom-controls" role="group" aria-label="Graph zoom">
+      <div class="zoom-controls" role="group" :aria-label="t('Graph zoom')">
         <button
           type="button"
-          aria-label="Zoom out"
+          :aria-label="t('Zoom out')"
           :disabled="view.scale <= 1"
           @click="zoomBy(1 / 1.35)"
         >
@@ -400,13 +406,18 @@ onUnmounted(() => {
         </button>
         <button
           type="button"
-          aria-label="Zoom in"
+          :aria-label="t('Zoom in')"
           :disabled="view.scale >= MAX_ZOOM"
           @click="zoomBy(1.35)"
         >
           +
         </button>
-        <button type="button" aria-label="Reset zoom" :disabled="view.scale === 1" @click="fit">
+        <button
+          type="button"
+          :aria-label="t('Reset zoom')"
+          :disabled="view.scale === 1"
+          @click="fit"
+        >
           1×
         </button>
       </div>
@@ -417,10 +428,10 @@ onUnmounted(() => {
       role="group"
       :aria-label="
         mode === 'Connections'
-          ? 'Direct lesson connections'
+          ? t('Direct lesson connections')
           : mode === 'Path'
-            ? 'Prerequisite path'
-            : 'Complete knowledge graph'
+            ? t('Prerequisite path')
+            : t('Complete knowledge graph')
       "
       :class="{ 'is-zoomed': view.scale > 1.01 }"
       :style="{
@@ -485,10 +496,12 @@ onUnmounted(() => {
               graph.lanes[Math.floor((section.x * laneCount) / 100)]?.title
             }}</span>
             {{ section.title }}
-            <small v-if="section.course"
-              >{{ section.ids.filter((id) => statuses[id] === 'mastered').length }} /
-              {{ section.ids.length }} mastered</small
-            >
+            <small v-if="section.course">{{
+              t('{done} / {total} mastered', {
+                done: section.ids.filter((id) => statuses[id] === 'mastered').length,
+                total: section.ids.length,
+              })
+            }}</small>
           </span>
         </div>
         <button
@@ -513,7 +526,7 @@ onUnmounted(() => {
             },
           ]"
           :aria-pressed="node.lessonId === selectedId"
-          :aria-label="`${node.title}, ${labels[statuses[node.lessonId] ?? 'locked']}${targetIds.includes(node.lessonId) ? ', goal' : ''}`"
+          :aria-label="`${node.title}, ${labels[statuses[node.lessonId] ?? 'locked']}${targetIds.includes(node.lessonId) ? ', ' + t('goal') : ''}`"
           :tabindex="node.lessonId === selectedId ? 0 : -1"
           @keydown="navigate($event, node.lessonId)"
           @click="pick(node.lessonId, $event)"

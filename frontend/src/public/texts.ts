@@ -1,3 +1,4 @@
+import { language } from '../lib/language'
 import { offlineScope } from './offline'
 
 // The name of a text file changes with its content, so a saved copy never grows old.
@@ -32,8 +33,9 @@ export async function withTexts(app: string, files: readonly string[]) {
       return `<script type="application/json" id="${file}">${text}</script>`
     }),
   )
-  const end = app.lastIndexOf('</body>')
-  return new Blob([app.slice(0, end), ...texts, app.slice(end)], { type: 'text/html' })
+  const shell = app.replace('<html', `<html data-language="${language}"`)
+  const end = shell.lastIndexOf('</body>')
+  return new Blob([shell.slice(0, end), ...texts, shell.slice(end)], { type: 'text/html' })
 }
 
 let route = ''

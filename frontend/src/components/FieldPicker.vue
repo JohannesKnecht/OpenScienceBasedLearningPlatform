@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useLearningWorkspace } from '../lib/workspace'
 import { useRoute } from 'vue-router'
+import { t } from '../lib/language'
 import SubjectArt, { fieldArt } from './SubjectArt.vue'
 
 const { catalog, progress } = useLearningWorkspace()
@@ -26,26 +27,37 @@ const courses = computed(() =>
 <template>
   <section v-if="fields.length" aria-labelledby="study-fields">
     <div class="section-title">
-      <h2 id="study-fields">Study programs</h2>
-      <RouterLink v-if="selected" to="/courses">All programs</RouterLink>
+      <h2 id="study-fields">{{ t('Study programs') }}</h2>
+      <RouterLink v-if="selected" to="/courses">{{ t('All programs') }}</RouterLink>
     </div>
     <p class="muted">
-      Choose a program or search all courses below. You can mix subjects in the same session.
+      {{
+        t('Choose a program or search all courses below. You can mix subjects in the same session.')
+      }}
     </p>
     <div
       v-if="selected && selection"
       class="program-selection"
       role="group"
-      aria-label="Entire study program"
+      :aria-label="t('Entire study program')"
     >
       <div>
-        <strong v-if="!progress.hasExplicitSelection.value"
-          >All {{ selection.total }} courses included by default</strong
-        >
-        <strong v-else>{{ selection.selected }} / {{ selection.total }} courses selected</strong>
+        <strong v-if="!progress.hasExplicitSelection.value">{{
+          t('All {total} courses included by default', { total: selection.total })
+        }}</strong>
+        <strong v-else>{{
+          t('{selected} / {total} courses selected', {
+            selected: selection.selected,
+            total: selection.total,
+          })
+        }}</strong>
         <p class="muted">
-          Select every course in {{ selected.title }}, including all stages. Shared courses are
-          selected once.
+          {{
+            t(
+              'Select every course in {title}, including all stages. Shared courses are selected once.',
+              { title: selected.title },
+            )
+          }}
         </p>
       </div>
       <button
@@ -57,10 +69,10 @@ const courses = computed(() =>
       >
         {{
           !progress.hasExplicitSelection.value
-            ? 'Focus this program'
+            ? t('Focus this program')
             : selection.all
-              ? 'Remove program courses'
-              : 'Add entire program'
+              ? t('Remove program courses')
+              : t('Add entire program')
         }}
       </button>
     </div>
@@ -75,7 +87,8 @@ const courses = computed(() =>
       >
         <SubjectArt :subject="fieldArt(field)" />
         <span
-          >{{ field.title }}<small aria-hidden="true">{{ count(field.id) }} lessons</small></span
+          >{{ field.title
+          }}<small aria-hidden="true">{{ t('{n} lessons', { n: count(field.id) }) }}</small></span
         >
       </RouterLink>
     </div>

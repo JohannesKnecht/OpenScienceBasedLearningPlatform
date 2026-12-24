@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId } from 'vue'
 import type { CourseProblem } from '../content/model'
+import { t } from '../lib/language'
 import { acceptsAnswer } from '../lib/programCourse'
 import StudyText from './StudyText.vue'
 
@@ -39,10 +40,12 @@ async function retry() {
 
 <template>
   <div class="exercise">
-    <h3>{{ review ? 'Solve from memory' : alternate ? 'Review problem' : 'Try it yourself' }}</h3>
+    <h3>
+      {{ review ? t('Solve from memory') : alternate ? t('Review problem') : t('Try it yourself') }}
+    </h3>
     <p><StudyText :text="unit.task" /></p>
     <form v-if="result !== 'shown'" @submit.prevent="check">
-      <label :for="id">Your answer</label>
+      <label :for="id">{{ t('Your answer') }}</label>
       <input
         :id="id"
         ref="input"
@@ -57,27 +60,27 @@ async function retry() {
         @input="result = undefined"
       />
       <button v-if="!result" class="ui-button primary" :disabled="!value.trim()">
-        Check answer
+        {{ t('Check answer') }}
       </button>
     </form>
     <div aria-live="polite">
       <p v-if="result === 'miss'" class="miss">
         {{
           review
-            ? 'Not quite. This problem will return sooner.'
-            : 'Not quite. Compare your reasoning and retry.'
+            ? t('Not quite. This problem will return sooner.')
+            : t('Not quite. Compare your reasoning and retry.')
         }}
       </p>
       <div v-if="result" class="reasoning">
-        <h4>{{ result === 'correct' ? 'Correct' : 'Worked solution' }}</h4>
+        <h4>{{ result === 'correct' ? t('Correct') : t('Worked solution') }}</h4>
         <p><StudyText :text="unit.solution" /></p>
         <p v-if="result !== 'correct'">
-          Accepted answer · <strong>{{ unit.answers[0] }}</strong>
+          {{ t('Accepted answer') }} · <strong>{{ unit.answers[0] }}</strong>
         </p>
       </div>
     </div>
     <button v-if="review && result" class="ui-button primary" type="button" @click="emit('next')">
-      Continue
+      {{ t('Continue') }}
     </button>
     <button
       v-else-if="result === 'correct' && active"
@@ -85,11 +88,13 @@ async function retry() {
       class="ui-button primary"
       @click="emit('solved', assisted)"
     >
-      Save &amp; continue
+      {{ t('Save & continue') }}
     </button>
-    <button v-else-if="result" type="button" class="ui-button" @click="retry">Try again</button>
+    <button v-else-if="result" type="button" class="ui-button" @click="retry">
+      {{ t('Try again') }}
+    </button>
     <button v-else-if="!active" class="ui-button" type="button" @click="result = 'shown'">
-      Show worked solution
+      {{ t('Show worked solution') }}
     </button>
   </div>
 </template>
