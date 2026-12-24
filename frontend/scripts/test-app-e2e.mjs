@@ -91,9 +91,8 @@ async function journey(width, run) {
     for (const type of ['mousedown', 'mouseup', 'click', 'scroll', 'resize'])
       addEventListener(type, note, { capture: true })
   })
-  // Adding a course scrolls its card into view. WebKit keeps the hit area of the fixed
-  // sidebar at its old place until the scroll event, up to 100 ms later. No human clicks
-  // that fast, so wait until the page is still and this event has arrived.
+  // WebKit moves the hit area of the fixed sidebar only with the scroll event, which can come
+  // later than the scroll. No human clicks that fast, so wait for the event and three still frames.
   const settled = () =>
     page.evaluate(
       () =>
@@ -189,10 +188,16 @@ for (const width of [320, 1280]) {
       assert.equal(await search.inputValue(), '')
       await search.fill('Physics I · Mechanics')
       const physics = page.getByRole('article', { name: 'Physics I · Mechanics', exact: true })
+      const place = () =>
+        physics.evaluate((card) => Math.round(card.getBoundingClientRect().top + scrollY))
+      const before = await place()
       await press(physics.getByRole('button', { name: 'Add course, Physics I · Mechanics' }))
       await physics
         .getByRole('button', { name: 'Remove course, Physics I · Mechanics', pressed: true })
         .waitFor()
+      // The first choice replaces the hint above the courses. The page used to move by 25 pixels
+      // at this moment, and the next click could miss its link in WebKit.
+      assert.equal(await place(), before, 'The chosen course must stay in its place')
       await tab('Learn')
       const selected = page.getByRole('region', { name: 'Selected courses', exact: true })
       await selected.getByText('Physics I · Mechanics', { exact: true }).waitFor()
