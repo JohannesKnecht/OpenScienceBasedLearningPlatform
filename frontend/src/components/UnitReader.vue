@@ -15,6 +15,9 @@ defineEmits<{ solved: [id: string, assisted: boolean] }>()
 const attempting = ref(false)
 const { progress } = useLearningWorkspace()
 const cards = computed(() => degreeCards([props.course]))
+const headings = computed(
+  () => new Map((props.course.sections ?? []).map((row) => [row.from, row.title])),
+)
 const units = computed(() =>
   (props.course.units ?? [])
     .map((unit, index) => ({
@@ -93,6 +96,7 @@ function minutes(unit: CourseUnit) {
       <h2 v-if="ids.length">{{ course.title }}</h2>
     </template>
     <template v-for="row in visible" :key="row.id">
+      <h3 v-if="!activeUnit && headings.has(row.id)" class="section">{{ headings.get(row.id) }}</h3>
       <component
         :is="activeUnit ? 'section' : LessonTopic"
         class="chapter"
@@ -189,6 +193,12 @@ function minutes(unit: CourseUnit) {
   line-height: 1.35;
   margin-block: 6px;
   overflow-wrap: anywhere;
+}
+.section {
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 14px 0 2px;
+  color: var(--color-text-muted);
 }
 .session {
   padding: var(--inset);

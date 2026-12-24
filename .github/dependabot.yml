@@ -30,6 +30,10 @@ updates:
       python-routine:
         patterns: ["*"]
         update-types: [minor, patch]
+    ignore:
+      # spaCy 3.8 needs srsly below 3. Remove this entry once spaCy allows it.
+      - dependency-name: srsly
+        update-types: ["version-update:semver-major"]
   # Retain pip security coverage, but avoid duplicate scheduled spaCy updates
   # already proposed by the uv ecosystem for the same requirements file.
   - package-ecosystem: pip

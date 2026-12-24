@@ -8,6 +8,16 @@ Register first explanations, aliases and relevant course scopes in `content/term
 
 Set independent, observable learning outcomes before revising a course. Run the [same goal comparison](docs/topic-to-course.md#measure-a-revision) on the baseline and the draft. Inspect regressions individually, check blind solutions and validate any change in the method on a second discipline. Never feed an external course outline to an authoring tool.
 
+## Build a course factory
+
+The main goal is a factory that turns any subject into a course again and again with small steps, sound content and taught prerequisites. Invest in its commands, prompts and checks before you repair single lessons by hand. A fault that appears twice belongs into a prompt in `factory/prompts/` or a check in `python/osblp/course_run.py`.
+
+Build and grow courses with [`course_run`](docs/course-run.md). It works backwards from exercises to a full plan, fixes one glossary, lets several authors write modules in parallel, has every task solved without the key and settles every term. Do not write courses outside of it unless you test a better way. Plan as many lessons as the exercises need. A full course usually holds 90 to 200 lessons, one new step each, grouped into modules of 4 to 8.
+
+Experiment often. Compare methods on two subjects, let a judge score them without knowing the method and record the method, data, result and limits under `docs/studies/`. Update the prompt with the winner in the same pull request.
+
+Outside material can measure the size and completeness of a plan. Keep it outside the repository and away from planners and authors, publish only totals and call it the private reference list. Never copy its wording, tasks, order or topic list, and never name its provider in the repository, a commit or a pull request.
+
 ## Check coverage independently
 
 Follow the [course factory guide](docs/lesson-evaluation.md). Before drafting, fix a scope of observable decisions and reserve a fresh challenge per decision. Keep private questions, solutions, learner data and outside benchmarks away from the writer. Compare the same outcomes across revisions. Preserve every demonstrated skill and inspect first failures, delayed review tasks, direct definition cards and transfer separately. A solved prompt can still require an unexplained idea. A course title or a high lesson count cannot close a missing outcome. Report remaining gaps.

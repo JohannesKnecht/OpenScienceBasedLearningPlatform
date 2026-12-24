@@ -177,6 +177,8 @@ export interface DegreeModule {
   challenges?: CourseChallenge[]
   caseTitle?: string
   outcome?: string
+  /** Named groups of lessons. Each one starts at the lesson in `from`. */
+  sections?: { title: string; from: string }[]
   id: string
   fieldId: string
   title: string

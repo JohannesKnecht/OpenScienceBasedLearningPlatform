@@ -52,7 +52,7 @@ The session prioritizes earlier modules within a selection. Learners can enter a
 
 ### Teaching sequences
 
-The manifest's `bachelor` field maps each field of study to a course bank. This historical key covers all stages, including graduate study and the school track. A record gives the title, outcome and ordered `units`. Keep the unit ID stable. Each learner gets the full set of new cards (`unit:<module>:<unit>:<position>`), the lesson and a separate typed problem. The answer list contains short plain-text forms. Use KaTeX for mathematics in prompts and solutions. Reordering lessons preserves their IDs and schedules.
+The manifest's `bachelor` field maps each field of study to a course bank. This historical key covers all stages, including graduate study and the school track. A record gives the title, outcome and ordered `units`. A long course adds `sections`, a list of `{"title": "...", "from": "unit-id"}` in lesson order. Each section groups the lessons up to the next one, and the first starts at the first lesson. Keep the unit ID stable. Each learner gets the full set of new cards (`unit:<module>:<unit>:<position>`), the lesson and a separate typed problem. The answer list contains short plain-text forms. Use KaTeX for mathematics in prompts and solutions. Reordering lessons preserves their IDs and schedules.
 
 ### Guided examples
 
