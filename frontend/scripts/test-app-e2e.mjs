@@ -77,7 +77,9 @@ async function journey(width, run) {
   // Keep the last pointer and scroll events. They show why a click missed its link.
   await page.addInitScript(() => {
     const trace = (window.lastEvents = [])
+    window.reportedScroll = 0
     const note = (event) => {
+      if (event.type === 'scroll' && event.target === document) window.reportedScroll = scrollY
       const link = document.querySelector('.workspace-nav a')?.getBoundingClientRect()
       const target = event.target.closest?.('a, button')?.innerText ?? event.target.nodeName
       const at = event.clientY === undefined ? '' : ` at ${event.clientX},${event.clientY}`
@@ -89,18 +91,19 @@ async function journey(width, run) {
     for (const type of ['mousedown', 'mouseup', 'click', 'scroll', 'resize'])
       addEventListener(type, note, { capture: true })
   })
-  // Adding a course scrolls its card into view. A click aimed before that scroll
-  // is painted can miss the sticky navigation in WebKit, unlike a human click.
+  // WebKit moves the hit area of the fixed sidebar only with the scroll event, which can come
+  // later than the scroll. No human clicks that fast, so wait for the event and three still frames.
   const settled = () =>
     page.evaluate(
       () =>
         new Promise((resolve) => {
           let still = 0
+          let frames = 0
           let last = scrollY
           const check = () => {
-            still = scrollY === last ? still + 1 : 0
+            still = scrollY === last && scrollY === window.reportedScroll ? still + 1 : 0
             last = scrollY
-            if (still < 3) requestAnimationFrame(check)
+            if (still < 3 && ++frames < 180) requestAnimationFrame(check)
             else resolve()
           }
           requestAnimationFrame(check)
@@ -185,10 +188,16 @@ for (const width of [320, 1280]) {
       assert.equal(await search.inputValue(), '')
       await search.fill('Physics I · Mechanics')
       const physics = page.getByRole('article', { name: 'Physics I · Mechanics', exact: true })
+      const place = () =>
+        physics.evaluate((card) => Math.round(card.getBoundingClientRect().top + scrollY))
+      const before = await place()
       await press(physics.getByRole('button', { name: 'Add course, Physics I · Mechanics' }))
       await physics
         .getByRole('button', { name: 'Remove course, Physics I · Mechanics', pressed: true })
         .waitFor()
+      // The first choice replaces the hint above the courses. The page used to move by 25 pixels
+      // at this moment, and the next click could miss its link in WebKit.
+      assert.equal(await place(), before, 'The chosen course must stay in its place')
       await tab('Learn')
       const selected = page.getByRole('region', { name: 'Selected courses', exact: true })
       await selected.getByText('Physics I · Mechanics', { exact: true }).waitFor()

@@ -1,9 +1,11 @@
 """Extending a published course must keep every ID, card position and saved schedule."""
+from contextlib import redirect_stdout
 from copy import deepcopy
+import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest import TestCase
+from unittest import TestCase, mock
 
 from osblp import course_extend as extend
 
@@ -122,6 +124,17 @@ class ExtensionTests(TestCase):
             self.assertEqual({"concepts": [{"term": "row"}]}, json.loads((root / "terms.json").read_text()))
             with self.assertRaisesRegex(ValueError, "inside"):
                 space.read("../other.json")
+
+    def test_a_reviewed_draft_is_installed_without_the_slow_hints(self):
+        report = {COURSE: {"errors": ["stop here"], "review": [], "terms": []}}
+        with TemporaryDirectory() as scratch, mock.patch.object(extend, "install", return_value=COURSE), \
+                mock.patch.object(extend, "inspect", return_value=report) as inspect, redirect_stdout(io.StringIO()):
+            draft = Path(scratch) / "draft.json"
+            draft.write_text("{}")
+            for extra, hints in (([], True), (["--reviewed"], False)):
+                with self.assertRaises(SystemExit):
+                    extend.main(["apply", str(CONTENT / "workspace.json"), str(draft), *extra])
+                self.assertIs(hints, inspect.call_args.kwargs["hints"])
 
     def test_convert_keeps_recalculation_rules(self):
         from osblp import course_builder

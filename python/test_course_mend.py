@@ -4,12 +4,13 @@ import json
 from types import SimpleNamespace
 from unittest import TestCase, mock
 
-from osblp import course_mend, course_run
+from osblp import course_mend, course_run, term_records
 from osblp.course_extend import correct
-from test_course_run import GLOSSARY, MODULE, REPLY, SCOPE, lesson
+from test_course_run import GLOSSARY, MODULE, REPLY, SCOPE, lesson as written
+from test_path_terms import course, lesson, workspace
 
 CLEAR = {"stumbles": [], "useless": [], "clear": 5, "best_fix": ""}
-OLD = {**lesson("first"), "primer": "A tray row is a line of cups. Rows stand behind each other.", "gaps": [], "explained": []}
+OLD = {**written("first"), "primer": "A tray row is a line of cups. Rows stand behind each other.", "gaps": [], "explained": []}
 
 
 class MendTests(TestCase):
@@ -148,6 +149,23 @@ class MendTests(TestCase):
         self.assertEqual({better}, {r["quote"] for v in rows.values() for r in v if "quote" in r})
         self.assertEqual(better, draft["units"][0]["concepts"][0]["evidence"])
         self.assertIn({"term": "certain", "note": "Only the everyday sense here."}, rows["cups:first"])
+
+    def test_a_short_form_that_earlier_lessons_use_for_something_else_is_dropped(self):
+        early = [lesson(f"early-{n}", f"The factor {n} multiplies a length.") for n in range(3)]
+        named = "A delay factor turns the rotating number."
+        catalog = workspace(course("cups", *early, lesson("delay", f"{named} So each delay adds the factor. Each frame takes one ring factor.")))
+        self.run.install = lambda _: SimpleNamespace(compile=lambda: catalog)
+        rows = {f"cups:early-{n}": [{"term": "tray", "note": "This word was lost in a repair."}] for n in range(3)}
+        late = "So each delay adds the factor."
+        rows["cups:delay"] = [{"term": "delay factor", "quote": named, "aliases": ["factor"]}, {"term": "ring factor", "quote": late, "aliases": ["factor"]}]
+        self.run.trim({}, rows)
+        self.assertEqual([[], [], []], [rows[f"cups:early-{n}"] for n in range(3)])
+        first, second = rows["cups:delay"]
+        self.assertEqual({"term": "delay factor", "quote": named, "aliases": []}, first)
+        self.assertNotIn("quote", second)
+        self.assertIn(late, second["note"])
+        lessons = term_records.Lessons(catalog)
+        self.assertEqual([None, None], [term_records.fault(lessons, "cups:delay", r) for r in rows["cups:delay"]])
 
     def test_the_trial_repeats_until_the_installation_accepts_the_draft(self):
         draft = {**deepcopy(REPLY), "units": [{**u, "concepts": []} for u in deepcopy(REPLY["units"])]}

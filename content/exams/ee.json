@@ -1832,6 +1832,1063 @@
       ]
     },
     {
+      "title": "Two bakery stalls at a festival",
+      "targets": [
+        "sample-list",
+        "sample-start",
+        "signal-add",
+        "signal-product",
+        "sigma-notation"
+      ],
+      "task": "A festival opens on day 0. Stall A sells $x=[4,6,3,5]$ cakes starting on day $-1$. Stall B sells $w=[2,1,7]$ cakes starting on day 1. Both sell nothing on other days. A cake costs one euro at stall A and two euros at stall B. First find the daily income $y[n]=x[n]+2w[n]$ for the days $-1$ to 3. Then multiply $y$ by a gate $g$ that is one on the festival days 0 to 2 and zero elsewhere. Finally evaluate $\\sum_{n=-1}^{3}g[n]\\,y[n]$ and say what this number means. Explain also why adding the first number of $x$ to the first number of $w$ would be wrong.",
+      "checks": [
+        "Lined up over the days $-1$ to 3, $x$ gives $4,6,3,5,0$ and $w$ gives $0,0,2,1,7$, so the income $y$ is $4,6,7,7,14$ euros.",
+        "The gate has the values $0,1,1,1,0$, so the product is $0,6,7,7,0$ with every kept value still on its own day.",
+        "The sum is $0+6+7+7+0=20$, which means that both stalls together earned 20 euros on the festival days.",
+        "The first number of $x$ belongs to day $-1$ and the first number of $w$ to day 1, so they describe different days and may not be added."
+      ]
+    },
+    {
+      "title": "From a voltage graph to a list",
+      "targets": [
+        "continuous-graph",
+        "stem-plot",
+        "sample-start",
+        "sigma-notation"
+      ],
+      "task": "A voltage $x(t)$ is 4 V until 0 s. Then it falls in a straight line to $-4$ V at 4 s and stays at $-4$ V afterwards. A meter reads it once a second from $-1$ s to 5 s, and the reading at $n$ seconds gets the index $n$. Write the readings as a list with a start index. Describe the stem plot, including the reading that is zero. Evaluate $\\sum_{n=0}^{4}x[n]$. Finally find the voltage at 2.5 s from the graph, and explain why the list alone does not contain this value.",
+      "checks": [
+        "The slope of the falling piece is $(-4-4)/(4-0)=-2$ volts per second, so the list is $[4,4,2,0,-2,-4,-4]$ with start index $-1$.",
+        "The stem plot has stems upwards at the indices $-1$, 0 and 1, only a dot on the axis at index 2, and stems downwards at 3, 4 and 5.",
+        "The sum from index 0 to index 4 is $4+2+0-2-4=0$.",
+        "At 2.5 s the graph gives $4-2\\cdot2.5=-1$ V, while the list has values only at whole-number indices and says nothing about the time between 2 s and 3 s."
+      ]
+    },
+    {
+      "title": "Rearranging a visitor count",
+      "targets": [
+        "shift-delay",
+        "shift-advance",
+        "time-reverse",
+        "reverse-shift",
+        "keep-every-second"
+      ],
+      "task": "A museum counts visitors in the signal $x=[2,6,1,5,3]$ starting at index $-1$. First mirror $x$ about index zero and then delay the result by 2. Give the list, its start index and one formula of the form $x[m-n]$. Next go back to $x$, advance it by 1 and then keep only the samples with an even index as in the rule $y[n]=v[2n]$, where $v$ is the advanced signal. Give this list and its start index. Finally find $x[2n]$ and explain why it shares no kept sample with $y$.",
+      "checks": [
+        "The mirrored signal is $[3,5,1,6,2]$ starting at $-3$, and the delay by 2 moves its start to $-1$, so the formula is $x[2-n]$.",
+        "The advanced signal is $v=[2,6,1,5,3]$ starting at $-2$, and keeping its even indices gives $y=[2,1,3]$ starting at $-1$.",
+        "Without the advance, $x[2n]$ is $[6,5]$ starting at 0.",
+        "An advance by 1 moves the samples with odd indices to even indices, so the two results keep opposite halves of the samples."
+      ]
+    },
+    {
+      "title": "Two edited recordings",
+      "targets": [
+        "time-scale",
+        "scale-shift",
+        "choose-time-change",
+        "time-reverse"
+      ],
+      "task": "A recorded signal $x(t)$ starts to climb from zero at 2 s, reaches its peak at 8 s and then drops to zero at once. Find the start and the peak time of $x(3t-4)$ and compare the climbing time with the old one. A second edited graph starts at its peak at 1 s and falls to zero at 4 s. Explain why neither a pure shift nor a mirror with a shift can produce it. Then find the number $b$ for which $x(b-2t)$ gives this second graph, and test your formula at both marked points.",
+      "checks": [
+        "The equations $3t-4=2$ and $3t-4=8$ give the start at 2 s and the peak at 4 s, so the climb lasts 2 s and not 6 s.",
+        "In the second graph the order of the points is reversed, which rules out a shift, and their distance is 3 s and not 6 s, which rules out a mirror with a shift.",
+        "The peak at 1 s requires $b-2=8$, so $b=10$ and the formula is $x(10-2t)$.",
+        "At 4 s the formula gives $x(2)$, which is the start of the climb with value zero, so both points fit."
+      ]
+    },
+    {
+      "title": "Boxes in two storerooms",
+      "targets": [
+        "unit-pulse",
+        "pulse-sum",
+        "unit-step",
+        "step-gate",
+        "step-pulse-link",
+        "power-signal"
+      ],
+      "task": "The index $n$ counts days. Storeroom A is empty before day 0. On day 0 it receives 20 boxes. On day 3 it gives away 12 boxes, and on day 5 it gives away 8 boxes. a) Write the daily change $c[n]$ with unit pulses. b) Write the number of boxes $s[n]$ after each day's change with unit steps and list it for the days 0 through 5. c) Storeroom B holds 16 boxes on day 0. On each of the days 1 and 2 it holds half as many as on the day before. It is empty before day 0 and from day 3 on. Write its content $w[n]$ first as a power multiplied by a gate made of two steps and then as a sum of pulses.",
+      "checks": [
+        "The daily change is $c[n]=20\\delta[n]-12\\delta[n-3]-8\\delta[n-5]$.",
+        "The content of A is the running sum $s[n]=20u[n]-12u[n-3]-8u[n-5]$, with the values 20, 20, 20, 8, 8, 0 on the days 0 through 5.",
+        "The content of B is $w[n]=16(0.5)^n(u[n]-u[n-3])$, where the second step starts at 3 because day 2 is the last day with boxes.",
+        "As pulses it is $w[n]=16\\delta[n]+8\\delta[n-1]+4\\delta[n-2]$, and both forms give 4 at $n=2$ and 0 at $n=3$."
+      ]
+    },
+    {
+      "title": "A lamp that brightens slowly",
+      "targets": [
+        "step-time",
+        "ramp-signal"
+      ],
+      "task": "The voltage of a lamp is zero until 1 s. It then rises evenly and reaches 6 V at 3 s. It stays at 6 V until 5 s and is then switched off in a single instant. a) Write the voltage $v(t)$ with $r(t)=t\\,u(t)$ and $u(t)$, where $t$ is in seconds. b) Test your formula at 2 s, 4 s and 6 s. c) In a second version the voltage does not drop at once but falls evenly from 6 V at 5 s to zero at 6 s and stays zero. Change the formula and explain which building block you replaced.",
+      "checks": [
+        "The rise has the slope $6/2=3$ volts per second, so it needs $3r(t-1)$, and $-3r(t-3)$ makes the graph flat again.",
+        "The sudden switch-off is a jump of $-6$ V, so $v(t)=3r(t-1)-3r(t-3)-6u(t-5)$ volts.",
+        "The test gives 3 V at 2 s, $9-3=6$ V at 4 s and $15-9-6=0$ V at 6 s.",
+        "In the second version the step is replaced by two ramps, which gives $v(t)=3r(t-1)-3r(t-3)-6r(t-5)+6r(t-6)$ volts."
+      ]
+    },
+    {
+      "title": "Does the energy split too?",
+      "targets": [
+        "even-signal",
+        "odd-signal",
+        "even-odd-parts",
+        "symmetric-sum",
+        "symmetry-product",
+        "signal-energy"
+      ],
+      "task": "A signal has the list $[1,4,3,0,5]$ starting at index $-2$. All other samples are zero. Find the lists of its even part and its odd part, and show that each has the right symmetry. Then calculate the energy of the signal and of both parts. Compare the three energies and explain the result with the symmetry of the product of the two parts.",
+      "checks": [
+        "The even part is $[3,2,3,2,3]$ and the odd part is $[-2,2,0,-2,2]$, both starting at index $-2$.",
+        "Mirror partners are equal in the first list and opposite in the second, and the two lists add up to the original signal.",
+        "The energy of the signal is 51, and the parts have the energies 35 and 16, which add up to 51.",
+        "Squaring the sum of the parts also gives twice their product, but this product is odd and adds up to zero from $-2$ to 2."
+      ]
+    },
+    {
+      "title": "A repeating climb",
+      "targets": [
+        "period-read",
+        "symmetric-area",
+        "symmetry-product"
+      ],
+      "task": "A signal follows $x(t)=3t$ for $-1<t<1$ and is zero at $t=-1$ and $t=1$. This pattern repeats every 2 seconds without end. A friend says that its fundamental period is 4 seconds. Judge this claim. Then use symmetry to find the signed area from $-1$ to 1 under $x(t)$ and under $x(t)^2$. Explain why one area cancels and the other does not.",
+      "checks": [
+        "The fundamental period is 2 seconds, because the signal climbs steadily within each pattern and no shorter shift makes the jumps match.",
+        "A shift by 4 seconds also leaves the signal unchanged, but it is a multiple and not the shortest period.",
+        "The function $3t$ is odd, so its signed area from $-1$ to 1 is zero.",
+        "The square is a product of two odd factors and therefore even, so its area is $2\\int_{0}^{1}9t^2\\,dt=6$."
+      ]
+    },
+    {
+      "title": "Inspect a system that keeps the larger sample",
+      "targets": [
+        "system-rule",
+        "additivity-test",
+        "scaling-test",
+        "shift-test"
+      ],
+      "task": "A warning light uses the rule that $y[n]$ is the larger of $x[n]$ and $x[n-1]$. First compute the whole output for $x=[2,5,1]$ starting at index 0. Then find one counterexample to additivity using two unit pulses at different indices. Find one factor and one input for which the scaling test fails. Finally test time invariance with a unit pulse at index 0 and a delay of 3, and say what this single test does and does not show.",
+      "checks": [
+        "The output for $[2,5,1]$ is $[2,5,5,1]$ starting at index 0, because $y[3]$ is the larger of $x[3]=0$ and $x[2]=1$.",
+        "With unit pulses at the indices 0 and 1, the separate outputs add up to 2 at index 1, but the output for the sum is 1 there, so the system is not additive.",
+        "The factor $-1$ and a unit pulse at index 0 give 0 at index 0 when you scale first and $-1$ when you scale the output, although positive factors pass.",
+        "The pulse at index 0 gives ones at the indices 0 and 1, and the delayed pulse gives ones at the indices 3 and 4, so this test is passed but it does not prove time invariance for all inputs and delays."
+      ]
+    },
+    {
+      "title": "Choose the system that you can predict",
+      "targets": [
+        "prove-linear",
+        "prove-shift",
+        "predict-response"
+      ],
+      "task": "System A has the rule $y[n]=x[n]+2x[n-2]$. System B has the rule $y[n]=x[n]+n\\,x[n-1]$. Prove with general inputs that both systems are linear. Decide with formulas which of them is time-invariant. For the system that has both properties, find the output for $[1,1]$ starting at index 0. Use only this result to predict its output for $[2,2,0,-1,-1]$ starting at index 0, and then confirm one sample with the rule.",
+      "checks": [
+        "For both systems, inserting $ax+bw$ and collecting the terms with $a$ and $b$ gives $aT(x)[n]+bT(w)[n]$ for every $n$.",
+        "For system A both formulas are $x[n-d]+2x[n-2-d]$, while for system B the output for the delayed input minus the delayed output is $d\\,x[n-1-d]$, so only system A is time-invariant.",
+        "System A answers $[1,1]$ with $[1,1,2,2]$, and the new input is twice the known input minus a copy of it delayed by 3 indices.",
+        "The predicted output is $[2,2,4,3,-1,-2,-2]$ starting at index 0, and the rule confirms $y[3]=-1+2\\cdot 2=3$."
+      ]
+    },
+    {
+      "title": "A sound effect for a live stage",
+      "targets": [
+        "memory-test",
+        "causal-test",
+        "delays",
+        "block-diagram",
+        "cascade-rules"
+      ],
+      "task": "A sound effect consists of two systems in a row. In system A the input $x$ splits. One branch has gain 2, the other has a delay of one sample followed by gain 1. An adder joins them and outputs $w$. System B follows with the rule $y[n]=w[n+1]$. Write the rule for the whole chain in terms of $x$. Decide for A, for B and for the whole chain whether each is memoryless and whether it is causal. Then say how many clock ticks the chain must wait on stage before it can give the output that belongs to index $n$.",
+      "checks": [
+        "System A has the rule $w[n]=2x[n]+x[n-1]$, and the whole chain has the rule $y[n]=2x[n+1]+x[n]$.",
+        "System A is causal but not memoryless, because it needs the present sample and one past sample.",
+        "System B and the whole chain are neither causal nor memoryless, because each needs an input sample at index $n+1$.",
+        "The term $2x[n+1]$ does not cancel, so the chain must wait one clock tick."
+      ]
+    },
+    {
+      "title": "Two devices and their way back",
+      "targets": [
+        "causal-time",
+        "inverse-system",
+        "classify-system"
+      ],
+      "task": "Device P works on lists with the rule $y[n]=(n^2+1)\\,x[n-1]$. Device Q works in continuous time with the rule $y(t)=2x(t/4)$. Decide for each device whether it is linear, time-invariant, causal and memoryless, and give a reason for each answer. Then find a rule that recovers the input of each device from its output. Finally decide whether these two inverse rules are causal.",
+      "checks": [
+        "Device P is linear and causal, but it is neither time-invariant nor memoryless, because the factor $n^2+1$ follows the clock and the input index is $n-1$.",
+        "Device Q is linear. It is not time-invariant, because an input delayed by $d$ gives $2x(t/4-d)$, while the output delayed by $d$ is $2x((t-d)/4)=2x(t/4-d/4)$. It is neither causal nor memoryless, since for example $y(-8)$ needs the later input $x(-2)$.",
+        "The inverse rules are $x[n]=y[n+1]/((n+1)^2+1)$ for P and $x(t)=y(4t)/2$ for Q, and the divisor for P is never zero.",
+        "Neither inverse rule is causal, because the first needs the index $n+1$ and the second needs time 4 already at $t=1$."
+      ]
+    },
+    {
+      "title": "From a rule to a predicted output",
+      "targets": [
+        "impulse-response",
+        "one-pulse-response",
+        "two-pulse-response",
+        "convolution-support"
+      ],
+      "task": "A linear time-invariant system follows the rule $y[n]=3x[n]+x[n-1]-2x[n-2]$. The input is $2\\delta[n+1]+4\\delta[n-1]$. First find the impulse response. Then state the range of indices in which the output can be nonzero, before you calculate any output sample. Next find the response to each of the two pulses with its start index. Finally add them to get the whole output, and explain what happens at index 1.",
+      "checks": [
+        "The impulse response is $[3,1,-2]$ starting at 0.",
+        "The input covers indices $-1$ to 1 and the response covers 0 to 2, so the output can be nonzero from $-1$ to 3, which is 5 samples.",
+        "The first pulse gives $[6,2,-4]$ starting at $-1$, and the second gives $[12,4,-8]$ starting at 1.",
+        "The output is $[6,2,8,4,-8]$ starting at $-1$, and at index 1 the two responses overlap and give $-4+12=8$."
+      ]
+    },
+    {
+      "title": "Find the error in a reported output",
+      "targets": [
+        "convolution-table",
+        "convolution-support",
+        "flip-slide",
+        "convolution-check"
+      ],
+      "task": "A measuring device is a linear time-invariant system with $h=[1,2,-1]$ starting at 0. Its input is $x=[5,1,0,4]$ starting at 2. A colleague reports the output $[5,11,-3,5,8,-4]$ starting at 2. Decide first whether the start index and the length are possible. Then show with sums that at least one sample is wrong. Compute the output with a table to find the wrong sample. Confirm the corrected sample by flipping and sliding the response.",
+      "checks": [
+        "The possible output range goes from $2+0=2$ to $5+2=7$, so the start index 2 and the length 6 are possible.",
+        "The input adds to 10 and the response adds to 2, so the output must add to 20, but the reported list adds to 22.",
+        "The table has the rows $[5,10,-5]$ from 2, $[1,2,-1]$ from 3, zeros from 4 and $[4,8,-4]$ from 5, which gives $[5,11,-3,3,8,-4]$.",
+        "The wrong sample is at index 5, where the strip $[-1,2,1]$ lies along $[1,0,4]$ and gives $-1+0+4=3$ instead of 5."
+      ]
+    },
+    {
+      "title": "Two boxes and a switch",
+      "targets": [
+        "convolve-pulse",
+        "convolution-swap",
+        "step-response",
+        "impulse-from-step",
+        "cascade-responses"
+      ],
+      "task": "System A is linear, time invariant and starts from rest. Its measured step response from index 0 is $1,3,3,3,\\dots$ and stays at 3. System B has the impulse response $\\delta[n]-\\delta[n-2]$. The output of A is the input of B. Find the impulse response of A and then that of the whole cascade without a table. Next, list the output of the cascade at the indices 0 to 4 for a unit step input. Finally, explain whether this output changes if B stands before A.",
+      "checks": [
+        "The differences of neighbouring step response samples give the impulse response $[1,2]$ for A.",
+        "The cascade adds the copy $1,2$ from index 0 and the copy $-1,-2$ from index 2, so its impulse response is $[1,2,-1,-2]$.",
+        "The running sum gives the output $1,3,2,0,0$ at the indices 0 to 4.",
+        "The output does not change, because the order of the two signals in a convolution does not matter."
+      ]
+    },
+    {
+      "title": "A noncausal pair of branches and a lost input",
+      "targets": [
+        "parallel-responses",
+        "causal-impulse",
+        "undo-convolution"
+      ],
+      "task": "Two linear time-invariant branches get the same input, and their outputs are added. The first impulse response is $[1,1]$ and starts at index $-1$. The second is $[1,-1]$ and starts at index 0. Find the total impulse response with its start index and decide whether the whole system is causal. Add the smallest delay that makes it causal. The delayed system then gives the output $[3,5,-5,1]$, which starts at index 0. Recover the input, which has two samples and starts at index 0. Use the remaining output samples as a test.",
+      "checks": [
+        "Adding by index gives the total impulse response $[1,2,-1]$, which starts at index $-1$.",
+        "The sample at index $-1$ is not zero, so the system is not causal, and the smallest delay is 1.",
+        "The first output gives $x[0]=3$, and $x[1]+2\\cdot3=5$ gives $x[1]=-1$.",
+        "The remaining outputs agree, since $2\\cdot(-1)-3=-5$ and $-1\\cdot(-1)=1$."
+      ]
+    },
+    {
+      "title": "A dose that rises and fades",
+      "targets": [
+        "exp-slope",
+        "exp-tail",
+        "product-slope",
+        "parts-integral"
+      ],
+      "task": "A medicine enters the blood at the rate $x(t)=12te^{-2t}$ milligrams per hour, with $t$ in hours from $t=0$ onward. Find the slope of $x$ at $t=0$ and the time of the largest rate. Then find the total amount that ever enters the blood. Explain why this total is finite although the rate never becomes exactly zero after the start.",
+      "checks": [
+        "The slope is $12(1-2t)e^{-2t}$, which gives 12 at $t=0$.",
+        "The slope is zero at $t=0.5$ hours, and it is positive before and negative after this time, so the rate is largest there.",
+        "Integration by parts gives $\\int_0^\\infty12te^{-2t}\\,dt=12\\cdot\\frac14=3$ milligrams, and the endpoint term vanishes.",
+        "The explanation says that the area up to a finite time approaches a limit, because the exponential shrinks faster than $t$ grows."
+      ]
+    },
+    {
+      "title": "Steady flow and one sudden splash",
+      "targets": [
+        "exp-area",
+        "product-window",
+        "impulse-area",
+        "impulse-sift"
+      ],
+      "task": "A pump delivers 5 litres per second from $t=1$ to $t=3$ seconds. At $t=4$ a bucket adds 2 litres almost at once. Write the inflow $x(t)$ with steps and an ideal impulse. Then compute $\\int_{-\\infty}^{\\infty}x(t)\\,e^{-t/2}\\,dt$ in exact form and rounded to two decimal places. Finally, suppose that the bucket is really a rectangular pulse of 0.01 s. Find its height and explain why the result hardly changes.",
+      "checks": [
+        "The inflow is $x(t)=5\\,(u(t-1)-u(t-3))+2\\,\\delta(t-4)$, where the factor 2 is the volume of the bucket.",
+        "The gate sets the limits 1 and 3, so the pump contributes $10(e^{-0.5}-e^{-1.5})\\approx3.83$.",
+        "The impulse picks the value at $t=4$ and contributes $2e^{-2}\\approx0.27$, so the total is about 4.10.",
+        "The real pulse has the height $2/0.01=200$ litres per second, and $e^{-t/2}$ hardly changes during 0.01 s."
+      ]
+    },
+    {
+      "title": "From a step test to a pulse prediction",
+      "targets": [
+        "overlap-limits",
+        "pulse-through-decay",
+        "jump-slope",
+        "step-slope-time"
+      ],
+      "task": "A temperature sensor at rest is tested with a unit step. Its step response is $s(t)=4(1-e^{-2t})$ for $t\\ge0$ and zero before. Later the same sensor, again at rest, receives an input of height 3 from 1 s to 2 s. First find the impulse response. Then state the contributing delays for every time range and calculate the output with the convolution integral. Next write the derivative of the input with impulses. Finally explain how the two jumps of the input let you confirm your output with shifted step responses.",
+      "checks": [
+        "The step response starts at 0 without a jump, so the impulse response is $h(t)=8e^{-2t}$ for $t\\ge0$ without an impulse.",
+        "The output is zero before 1 s. From 1 s to 2 s the delays run from $0$ to $t-1$ and the output is $12(1-e^{-2(t-1)})$.",
+        "After 2 s the delays run from $t-2$ to $t-1$ and the output is $12(e^{-2(t-2)}-e^{-2(t-1)})$, which agrees with the first formula at 2 s.",
+        "The derivative of the input is $3\\,\\delta(t-1)-3\\,\\delta(t-2)$, so the input is two shifted steps and the output is $3s(t-1)-3s(t-2)$, which gives the same formulas."
+      ]
+    },
+    {
+      "title": "Two memories with the same total weight",
+      "targets": [
+        "weights-to-integral",
+        "rectangle-overlap",
+        "decay-with-decay"
+      ],
+      "task": "System A weights its past input by 0.5 per second for delays from 0 s to 2 s and by zero otherwise. System B has the response $h(u)=3e^{-3u}$ for $u\\ge0$. First show that both have the total weight one. Then find the output of system A for an input of height 4 from 0 s to 1 s at all times. Next find the output of system B for the input $e^{-t}$ that starts at time zero. Finally estimate the output of system B at 1 s with two stretches of delay of 0.5 s, using the values at the middle of each stretch, and compare the estimate with the exact value.",
+      "checks": [
+        "The total weight of system A is $0.5\\cdot2=1$, and the area under $3e^{-3u}$ from zero without end is also $1$.",
+        "The output of system A is $2t$ from 0 s to 1 s, stays at 2 until 2 s, is $2(3-t)$ from 2 s to 3 s and is zero at all other times.",
+        "The output of system B is $3e^{-t}\\int_0^t e^{-2u}\\,du=1.5(e^{-t}-e^{-3t})$ for $t\\ge0$.",
+        "The estimate uses the delays 0.25 s and 0.75 s and gives about 0.458, which is slightly below the exact value of about 0.477."
+      ]
+    },
+    {
+      "title": "A tunnel that keeps answering",
+      "targets": [
+        "echo-impulse",
+        "geometric-sum",
+        "geometric-limit"
+      ],
+      "task": "A tunnel returns a sound again and again. Its impulse response is $h(t)=\\delta(t)+0.5\\,\\delta(t-3)+0.25\\,\\delta(t-6)+\\dots$ with time in seconds. The delay grows by 3 s each time, the area is halved each time, and the pattern has no end. The input is switched on at 0 s and stays at the level 8. Find the output at 10 s and explain which impulses count. Then find the level that the output approaches. Finally, suppose that the tunnel returns only the first five impulses, including the one at 0 s. Find the final level for this case and say how far it lies below the endless case.",
+      "checks": [
+        "At 10 s the copies with the delays 0, 3, 6 and 9 seconds have arrived, while the copy with the delay 12 seconds has not.",
+        "The output at 10 s is $8\\cdot\\frac{1-0.5^4}{1-0.5}=15$.",
+        "The endless pattern has the ratio $0.5$, so the output approaches $\\frac{8}{1-0.5}=16$.",
+        "Five impulses give $8\\cdot\\frac{1-0.5^5}{1-0.5}=15.5$, which lies $0.5$ below the endless case."
+      ]
+    },
+    {
+      "title": "A daily dose with a remainder from before",
+      "targets": [
+        "recursive-run",
+        "recursive-impulse",
+        "recursive-step",
+        "recursive-start"
+      ],
+      "task": "In a simple model, a body keeps 40 percent of a medicine from one day to the next. A new dose is added each day, so the amount just after the dose is $y[n]=x[n]+0.4\\,y[n-1]$. From day 0 onward each dose is 30 units. An earlier treatment has left the stored value $y[-1]=25$ units. Compute $y[0]$, $y[1]$ and $y[2]$ in order. Then write a formula for the impulse response and use it to split $y[2]$ into a part from the doses and a part from the earlier treatment. Finally, find the level at which the amount settles and decide whether the earlier treatment changes this level.",
+      "checks": [
+        "Running the rule in order gives $y[0]=40$, $y[1]=46$ and $y[2]=48.4$ units.",
+        "The impulse response is $0.4^n\\,u[n]$, so the doses contribute $30\\,(1+0.4+0.16)=46.8$ units at day 2.",
+        "The earlier treatment contributes $0.4^3\\cdot25=1.6$ units at day 2, and both parts add up to $48.4$ units.",
+        "The amount settles at $\\frac{30}{1-0.4}=50$ units, and the earlier treatment does not change this level because its part fades to zero."
+      ]
+    },
+    {
+      "title": "Is the safety limit really safe?",
+      "targets": [
+        "bounded-signal",
+        "worst-case-sign",
+        "alternating-echo",
+        "unbounded-output"
+      ],
+      "task": "A device follows the rule $y[n]=x[n]-0.25y[n-1]$ from rest. All inputs satisfy $|x[n]|\\le 2$. The device is damaged if $|y[n]|$ exceeds $2.5$. A colleague applies a step of height $2$, sees the output settle and calls the device safe. First, find the impulse response and its smallest bound. Second, find the final level for the step and the smallest guaranteed bound for all allowed inputs. Third, give an allowed input that damages the device and name the first index at which this happens. Fourth, the factor $-0.25$ is replaced by $-1$. Decide whether the new system is stable and support your decision with a suitable input.",
+      "checks": [
+        "The impulse response is $(-0.25)^n$ from index zero on, and its smallest bound is $1$, the magnitude at index zero.",
+        "The step of height $2$ settles at $2/1.25=1.6$, whereas the guaranteed bound is $2/0.75=8/3$, which is about $2.67$ and lies above the damage limit.",
+        "The input $2(-1)^n u[n]$ gives the outputs $2$, $-2.5$ and $2.625$, so the limit is first exceeded at index $2$.",
+        "With the factor $-1$ the absolute response values stay at $1$ and have no finite sum, and the bounded input $(-1)^n u[n]$ gives outputs of magnitude $n+1$, so the system is not stable."
+      ]
+    },
+    {
+      "title": "Two ways to continue a signal path",
+      "targets": [
+        "bounded-rule",
+        "stable-in-time"
+      ],
+      "task": "A first system in continuous time starts from rest and has the impulse response $h(u)=3e^{-u}$ for $u\\ge 0$ and zero for $u<0$. Its input satisfies $|x(t)|\\le 2$. Its output $y(t)$ goes into a second system. There are two choices for the second system. Choice A is $z(t)=y(t)^2$ and choice B is $z(t)=t\\,y(t)$. Find the smallest guaranteed bound on $|y(t)|$. Then decide for each choice whether the whole path from $x$ to $z$ is stable. Give a bound on $|z(t)|$ or a bounded input that disproves stability.",
+      "checks": [
+        "The area under $|h|$ is $3$, so $|y(t)|\\le 2\\cdot 3=6$, and a constant input of $2$ shows that no smaller number works.",
+        "The path with choice A is stable, because $|z(t)|\\le 6^2=36$ holds at all times for these inputs, and any other input bound $M$ gives the bound $9M^2$.",
+        "The path with choice B is not stable, because the input $2u(t)$ makes $y(t)$ approach $6$, so $t\\,y(t)$ grows beyond every fixed number."
+      ]
+    },
+    {
+      "title": "A switching voltage meets a tone",
+      "targets": [
+        "block-mean",
+        "hertz",
+        "radian-frequency",
+        "whole-cycles",
+        "common-divisor"
+      ],
+      "task": "A repeating voltage is 9 V for 2 ms and $-1$ V for the next 8 ms. A second signal is the tone $\\cos(240\\pi t)$ with $t$ in seconds. Both start together at $t=0$. First find the mean and the frequency of the switching voltage. Then find the frequency of the tone and the number of cycles that it completes in one period of the switching voltage. Finally use a greatest common divisor to find the shortest time after which both patterns are back at their start together. Explain each step.",
+      "checks": [
+        "The switching voltage has a period of 10 ms, a mean of $(9\\cdot2-1\\cdot8)/10=1$ V and a frequency of $1/0.01=100$ Hz.",
+        "The tone has the frequency $240\\pi/(2\\pi)=120$ Hz and completes $120\\cdot0.01=1.2$ cycles in 10 ms, so it is not back at its start then.",
+        "The greatest common divisor of 100 and 120 is 20, because the remainders are 20 and 0.",
+        "The shared time is $1/20=0.05$ s, which is 50 ms and holds 5 periods of the voltage and 6 cycles of the tone."
+      ]
+    },
+    {
+      "title": "Two hums that may never line up",
+      "targets": [
+        "common-period",
+        "never-repeats",
+        "radian-frequency"
+      ],
+      "task": "A machine makes two tones with periods of 12 ms and 18 ms that start together. Find the shortest time after which the sum of both tones repeats. After a repair the second tone is $\\sin(500t)$ with $t$ in seconds, while the first tone is unchanged. Decide whether the new sum repeats and give a reason. Then the second tone is adjusted to $\\sin(160\\pi t)$. Find its period in milliseconds and the fundamental period of the sum with the first tone.",
+      "checks": [
+        "The smallest common multiple of 12 and 18 is $12\\cdot18/6=36$, so the first sum repeats after 36 ms.",
+        "The first tone has the angular frequency $2\\pi/0.012=500\\pi/3$, so its ratio to 500 is $\\pi/3$, which is not a ratio of whole numbers, and the new sum never repeats.",
+        "The adjusted tone has the frequency $160\\pi/(2\\pi)=80$ Hz and a period of $1000/80=12.5$ ms.",
+        "In half milliseconds the periods are 24 and 25 with the smallest common multiple 600, so the last sum repeats after 300 ms with 25 and 24 cycles."
+      ]
+    },
+    {
+      "title": "A sensor signal warms its resistor",
+      "targets": [
+        "area-mean",
+        "ohms-law",
+        "unit-prefixes",
+        "mean-square",
+        "area-mean-square"
+      ],
+      "task": "A sensor voltage repeats every 4 milliseconds. During the first 3 milliseconds it rises in a straight line from 0 V to 12 V. Then it is zero until the next period starts. The voltage is across a resistor of 2 kiloohms. Find the largest current in milliamperes, the mean voltage, the mean square of the voltage and the average power in milliwatts. Then explain why squaring the mean voltage would give a wrong power.",
+      "checks": [
+        "The largest current is $12/2000=0.006$ A, which is 6 milliamperes.",
+        "The triangle has an area of 18 volt-milliseconds over one period, so the mean voltage is $18/4=4.5$ V.",
+        "With $v(t)=4t$ and $t$ in milliseconds, the area under the square is 144 and the mean square is $144/4=36$ $\\mathrm{V}^2$, so the average power is $36/2000=0.018$ W or 18 milliwatts.",
+        "Squaring the mean gives only 20.25 $\\mathrm{V}^2$, which is too small because high voltages add much more heat than the mean voltage suggests."
+      ]
+    },
+    {
+      "title": "Which supply heats best?",
+      "targets": [
+        "electric-power",
+        "mean-square",
+        "heating",
+        "sine-mean-square"
+      ],
+      "task": "Three equal heaters each act as a 4 $\\Omega$ resistor. Heater A gets a constant 6 V. Heater B gets a sinusoidal voltage with mean zero and a peak of 8 V. Heater C gets 10 V for one quarter of each period and $-4$ V for the rest. Find the average power of each heater and rank the heaters. Then find the peak that heater B would need to match heater A, rounded to two decimal places. Finally, explain why the mean voltage of heater C does not help with the ranking.",
+      "checks": [
+        "Heater A has the squared voltage 36 $\\mathrm{V}^2$ and the power 9 W, while heater B has the mean square $64/2=32$ $\\mathrm{V}^2$ and the power 8 W.",
+        "Heater C has the mean square $100/4+3\\cdot16/4=37$ $\\mathrm{V}^2$ and the power 9.25 W, so the order from most to least heat is C, A, B.",
+        "To match heater A, the peak must satisfy $P^2/2=36$, which gives $P=\\sqrt{72}\\approx8.49$ V.",
+        "The mean voltage of heater C is only $-0.5$ V because positive and negative parts cancel, but heat depends on the squared voltage, where nothing cancels."
+      ]
+    },
+    {
+      "title": "From two arrows to a voltage curve",
+      "targets": [
+        "complex-angle",
+        "euler",
+        "rotating-exponential",
+        "cosine-exponentials",
+        "conjugate-pair"
+      ],
+      "task": "A voltage in volts is given by $x(t)=(-1+j\\sqrt3)e^{j4\\pi t}+(-1-j\\sqrt3)e^{-j4\\pi t}$, with $t$ in seconds. First explain without calculating a value why $x(t)$ is real at all times. Then find the magnitude and the angle of the first coefficient and write $x(t)$ as one cosine. Compute $x(0.125)$ once from the two rotations and once from your cosine. Finally find the first time after $t=0$ at which the voltage reaches its peak.",
+      "checks": [
+        "The two coefficients are conjugates and the rotations are opposite, so the imaginary parts cancel at every time.",
+        "The first coefficient has the magnitude $2$ and lies in the upper left quadrant at $120^\\circ$, which gives $x(t)=4\\cos(4\\pi t+120^\\circ)$.",
+        "At $t=0.125$ the rotations equal $j$ and $-j$, and both ways give $-2\\sqrt3\\approx-3.46$ volts.",
+        "The peak needs a total angle of $360^\\circ$, so $4\\pi t$ must be $240^\\circ$ or $4\\pi/3$, which gives $t=1/3$ s."
+      ]
+    },
+    {
+      "title": "Stretch, turn and add",
+      "targets": [
+        "polar-product",
+        "sine-exponentials",
+        "conjugate-pair",
+        "phasor-sum"
+      ],
+      "task": "A device changes the signal $2\\cos(10t)$ by multiplying its phasor by $2e^{j30^\\circ}$. The signal $4\\sin(10t)$ is then added to the result. Find the phasor after the device. Split $4\\sin(10t)$ into two complex exponentials and use the coefficient of $e^{j10t}$ to find the phasor of this sine. Write the total signal as one cosine. Then give the coefficient of $e^{j10t}$ in the total signal in the form $a+jb$, and test your cosine at $t=0$.",
+      "checks": [
+        "After the device the phasor is $4e^{j30^\\circ}=2\\sqrt3+2j$, because magnitudes multiply and angles add.",
+        "The sine is $-2je^{j10t}+2je^{-j10t}$, and doubling the first coefficient gives the phasor $-4j$.",
+        "The phasors add to $2\\sqrt3-2j$ with magnitude $4$ and angle $-30^\\circ$, so the total is $4\\cos(10t-30^\\circ)$.",
+        "The coefficient of $e^{j10t}$ is half the phasor, $\\sqrt3-j$, and at $t=0$ both the sum and the cosine give $2\\sqrt3\\approx3.46$."
+      ]
+    },
+    {
+      "title": "Describe a machine vibration in three ways",
+      "targets": [
+        "harmonic-list",
+        "line-spectrum",
+        "harmonic-product",
+        "coefficients-by-reading",
+        "power-from-coefficients"
+      ],
+      "task": "A sensor on a machine gives the voltage $x(t)=1+4\\cos(2\\pi200t)-2\\sin(2\\pi300t)$ in volts, with $t$ in seconds. First find the shortest repeat of the signal and the harmonic number of each sinusoid. Then describe its line spectrum with peak amplitudes. Next give all nonzero complex coefficients and compute the mean square from them. Finally, a circuit multiplies $x(t)$ by $2\\cos(2\\pi200t)$ and averages the product over one full period. Predict the result and explain why the other parts of the signal do not affect it.",
+      "checks": [
+        "The repetition frequency is 100 Hz and the shortest repeat is 10 ms, so the sinusoids are the harmonics 2 and 3 and the first harmonic is missing.",
+        "The line spectrum has the height 1 at 0 Hz, the height 4 at 200 Hz and the height 2 at 300 Hz.",
+        "The coefficients are $c_0=1$, $c_2=c_{-2}=2$, $c_3=j$ and $c_{-3}=-j$, and the mean square is $1+2\\cdot4+2\\cdot1=11$ square volts.",
+        "The averaged product is $4\\cdot2/2=4$, because the constant and the 300 Hz sinusoid give products that complete whole cycles and average to zero."
+      ]
+    },
+    {
+      "title": "How much power does the first harmonic of a switched signal carry?",
+      "targets": [
+        "harmonic-integral",
+        "coefficient-integral",
+        "power-from-coefficients"
+      ],
+      "task": "A control signal with period 4 s has the value 6 for the first 2 s of each period and the value 0 for the next 2 s. Compute $c_0$ and $c_1$ by integration. Explain without a long calculation why $c_2$ is zero. Then compute the mean square directly from the levels. Compare it with the part that comes from the mean and the first harmonic together, and give this part as a percentage of the total.",
+      "checks": [
+        "The mean is $c_0=3$, and with $\\omega_0=\\pi/2$ the first coefficient is $c_1=-6j/\\pi\\approx-1.910j$.",
+        "The rotation for $k=2$ makes one full turn during the 2 s in which the signal is on, so its integral and $c_2$ are zero.",
+        "The level 6 lasts for half of the period, so the total mean square is $36/2=18$.",
+        "The mean and the first harmonic give $9+2\\cdot36/\\pi^2\\approx16.30$, which is about 90.5 percent of the total."
+      ]
+    },
+    {
+      "title": "One switching signal, two starting times",
+      "targets": [
+        "pulse-train",
+        "even-series",
+        "odd-series",
+        "half-wave-series",
+        "series-delay"
+      ],
+      "task": "A pulse train has height 12, on-share $\\frac12$ and period 20 ms. One pulse is centred at time zero. First explain from the shape why all its coefficients are real. Then subtract the mean and decide from the shape which of the harmonics 1 to 4 can occur. Compute $c_1$ and $c_3$. Now the signal is delayed by 5 ms. Find the new $c_1$ and $c_3$ and write the mean and these two harmonics as a real formula. Finally confirm the amplitude of the fundamental with the half period rule for odd signals.",
+      "checks": [
+        "The centred signal is real and even, so its coefficients are real, and without the mean 6 it switches between 6 and $-6$ and changes only its sign after 10 ms, so harmonics 2 and 4 are missing.",
+        "The pulse train formula gives $c_1=\\frac{12}{\\pi}\\approx3.82$ and $c_3=-\\frac{4}{\\pi}\\approx-1.27$.",
+        "The delay is a quarter period, so the factors are $-j$ for $c_1$ and $j$ for $c_3$, which gives $-j\\frac{12}{\\pi}$ and $-j\\frac{4}{\\pi}$.",
+        "The real formula is $6+\\frac{24}{\\pi}\\sin(\\omega_0t)+\\frac{8}{\\pi}\\sin(3\\omega_0t)$, and the half period rule for a square wave between 6 and $-6$ also gives $\\frac{4\\cdot6}{\\pi}=\\frac{24}{\\pi}$."
+      ]
+    },
+    {
+      "title": "Is a short sum good enough?",
+      "targets": [
+        "odd-series",
+        "partial-sums",
+        "jump-midpoint",
+        "power-share"
+      ],
+      "task": "A control signal is 9 during the first half of each period and 1 during the second half. A period starts at time zero. An engineer replaces it by its mean, its fundamental and its harmonic 3. Find the value of this short sum at the jump at time zero and compare it with the value of the full series there. Find the value of the short sum at a quarter period. Calculate which share of the signal power the short sum keeps. The engineer hopes that very many harmonics would keep the signal from ever going above 9. Decide whether this is true and estimate the highest value.",
+      "checks": [
+        "The signal is 5 plus an odd square wave between 4 and $-4$, so at time zero all sines vanish and the short sum gives 5, which is also the full series value $\\frac{1+9}{2}$.",
+        "At a quarter period the short sum is $5+\\frac{16}{\\pi}\\left(1-\\frac13\\right)\\approx8.40$, which is below the wanted value 9.",
+        "The total power is $\\frac{81+1}{2}=41$, and the kept power is about $25+12.97+1.44=39.41$, so the share is about 0.96.",
+        "The hope is wrong, because an overshoot of about 9 percent of the jump height 8 remains, so the highest value is about 9.7."
+      ]
+    },
+    {
+      "title": "Identify a hidden pulse and repeat it",
+      "targets": [
+        "stretched-period",
+        "pulse-transform",
+        "sinc-zeros",
+        "area-at-zero"
+      ],
+      "task": "A device sends one rectangular voltage pulse centred at time zero. You see only its spectrum. It has the value $X(0)=0.06$ volt-seconds, and its first positive zero lies at 50 Hz. First find the width and the height of the pulse. Then calculate $X(25)$. Finally the device repeats the same pulse every 0.1 s. Find the distance between the spectral lines and name all harmonics from 0 Hz up to and including 100 Hz that are missing. Give a reason for each step.",
+      "checks": [
+        "The first zero means one full cycle within the pulse, so the width is $1/50=0.02$ s, which is 20 ms.",
+        "The value at frequency zero is the area, so the height is $0.06/0.02=3$ V.",
+        "At 25 Hz the sine is $\\sin(\\pi/2)=1$, so $X(25)=3/(25\\pi)\\approx0.038$ volt-seconds.",
+        "The lines are $1/0.1=10$ Hz apart, and the harmonics at 50 Hz and 100 Hz are missing because whole cycles fit into the pulse there."
+      ]
+    },
+    {
+      "title": "A fading signal through an unknown cable",
+      "targets": [
+        "decay-transform",
+        "delay-from-phase",
+        "real-spectrum"
+      ],
+      "task": "The real signal $x(t)=12e^{-4t}u(t)$ enters a cable. The cable leaves all magnitudes unchanged. Its unwrapped phase shift is $-90^\\circ$ at 10 Hz and $-180^\\circ$ at 20 Hz, and it lies on a straight line through zero at all frequencies. Call the output $y(t)$ and its transform $Y(f)$. Find the delay of the cable. Then find the magnitude and the phase in degrees of $Y(f)$ at $f=1.5/\\pi$ Hz. Finally give the magnitude and the phase of $Y$ at $-1.5/\\pi$ Hz without a new integral, and explain why this is allowed.",
+      "checks": [
+        "The phase slope is $-9^\\circ$ per hertz, so the delay is $9/360=0.025$ s, which is 25 ms.",
+        "At this frequency $2\\pi f=3$, so $X=12/(4+3j)$ and the magnitude of $X$ and of $Y$ is $12/5=2.4$.",
+        "The decay contributes about $-36.9^\\circ$ and the cable about $-4.3^\\circ$, so the phase of $Y$ is about $-41.2^\\circ$.",
+        "The output is a delayed real signal and therefore real, so the opposite frequency has the conjugate value with magnitude 2.4 and phase about $41.2^\\circ$."
+      ]
+    },
+    {
+      "title": "Two ways to the spectrum of a machine signal",
+      "targets": [
+        "transform-sum",
+        "squeeze-spread",
+        "impulse-flat",
+        "slope-transform",
+        "choose-transform-rule"
+      ],
+      "task": "A control signal $x(t)$ is 4 for $|t|<1$, 1 for $1<|t|<3$ and 0 otherwise, with $t$ in seconds. First find $X(f)$ by splitting the shape into centred rectangles. Then find $X(f)$ for $f\\ne0$ in a second way. Write the derivative $x'(t)$ as a sum of impulses, transform the impulses and undo the derivative rule. Finally the machine uses the signal $y(t)=x(2(t-5))$. Give $Y(f)$ in terms of $X$, state when $y$ starts and ends, and compute $Y(0)$ and $Y(0.5)$.",
+      "checks": [
+        "The rectangles have height 1 with width 6 s and height 3 with width 2 s, which gives $X(f)=\\frac{\\sin(6\\pi f)+3\\sin(2\\pi f)}{\\pi f}$.",
+        "The derivative has impulses of area $1$, $3$, $-3$ and $-1$ at the times $-3$, $-1$, $1$ and $3$, and its transform is $2j\\sin(6\\pi f)+6j\\sin(2\\pi f)$.",
+        "Dividing this transform by $j2\\pi f$ gives the same $X(f)$ as the rectangles.",
+        "The machine signal has $Y(f)=\\frac12X(f/2)\\,e^{-j10\\pi f}$, lasts from 3.5 s to 6.5 s, and has $Y(0)=6$ and $Y(0.5)=-4/\\pi\\approx-1.273$."
+      ]
+    },
+    {
+      "title": "Measure a flat band and a steady tone",
+      "targets": [
+        "band-to-time",
+        "energy-or-power",
+        "energy-spectrum",
+        "squeeze-spread"
+      ],
+      "task": "A radio pulse $x(t)$ has the spectrum 3 for $|f|\\le10$ Hz and 0 otherwise. Find $x(t)$, $x(0)$, the first positive zero and the energy. Then the pulse is replaced by $z(t)=x(2t)$. Find the spectrum of $z$ and its energy, and explain the change of the energy with a picture in time. A second transmitter sends the endless tone $w(t)=4\\cos(20\\pi t)$. Decide which measure of size suits $w$, compute it, and find the energy that $w$ delivers in 5 s.",
+      "checks": [
+        "The pulse is $x(t)=3\\sin(20\\pi t)/(\\pi t)$ with $x(0)=60$, its first positive zero is at 0.05 s, and its energy is $9\\cdot20=180$.",
+        "The spectrum of $z$ is 1.5 for $|f|\\le20$ Hz, so its energy is $2.25\\cdot40=90$.",
+        "The energy is halved because $z$ has the same heights as $x$ but passes through them in half the time.",
+        "The tone has no finite total energy, so its mean square $4^2/2=8$ is the suitable measure, and in 5 s with 50 whole cycles it delivers the energy $8\\cdot5=40$."
+      ]
+    },
+    {
+      "title": "One system seen in time and in frequency",
+      "targets": [
+        "exponential-through",
+        "response-transform",
+        "convolution-product"
+      ],
+      "task": "A sensor is a linear time-invariant system with $h(u)=6e^{-2u}$ for $u\\ge0$ and zero before. First insert $x(t)=e^{j2\\pi ft}$ into the convolution integral, show that the output is this input times a constant, and state $H(f)$. Next take the input $x(t)=e^{-t}$ for $t\\ge0$ and zero before, and write its output spectrum $Y(f)$ as a product. Then compute $y(t)$ directly with the convolution integral. Finally compare the area under $y(t)$ with $Y(0)$ and explain why they must agree.",
+      "checks": [
+        "The rotation $e^{j2\\pi ft}$ moves in front of the integral over the delay, and the remaining constant is $H(f)=6/(2+j2\\pi f)$.",
+        "The input has the transform $1/(1+j2\\pi f)$, so $Y(f)=\\dfrac{6}{(2+j2\\pi f)(1+j2\\pi f)}$ and $Y(0)=3$.",
+        "The convolution integral gives $y(t)=6(e^{-t}-e^{-2t})$ for $t\\ge0$ and zero before.",
+        "The area under $y(t)$ is $6(1-\\frac12)=3$, which equals $Y(0)$ because nothing rotates at frequency zero."
+      ]
+    },
+    {
+      "title": "An echo in front of a slow sensor",
+      "targets": [
+        "tone-through",
+        "equation-response",
+        "unequal-echo",
+        "tones-together"
+      ],
+      "task": "A signal $x(t)=2+3\\cos(40t)$ first passes an echo path $w(t)=x(t)+0.5x(t-d)$ with the delay $d=\\pi/40$ seconds. The result $w$ then enters a sensor with $y'+40y=40w$. Find $w(t)$ and the steady output $y(t)$. Then find the shortest positive delay for which the cosine in $w$ becomes as large as possible, and give the steady output for this delay.",
+      "checks": [
+        "At $\\omega=40$ the delay is half a cycle, so the echo path has gain 0.5 for the cosine and 1.5 for the constant, which gives $w(t)=3+1.5\\cos(40t)$.",
+        "The sensor has $H=40/(40+j\\omega)$, so its factor is 1 for the constant, and its gain is $1/\\sqrt2$ with phase $-45^\\circ$ for the cosine.",
+        "The steady output is about $3+1.06\\cos(40t-45^\\circ)$.",
+        "The largest cosine needs a delay of one full cycle, so $d=2\\pi/40\\approx0.157$ s, and the steady output becomes about $3+3.18\\cos(40t-45^\\circ)$."
+      ]
+    },
+    {
+      "title": "One circuit with two outputs",
+      "targets": [
+        "capacitor-law",
+        "loop-voltages",
+        "rc-equation",
+        "rc-cutoff",
+        "rc-highpass"
+      ],
+      "task": "A sensor delivers a useful tone at 2000 rad/s together with an unwanted constant voltage. Treat it as a voltage source $x$ that feeds a $1\\ \\mathrm{k\\Omega}$ resistor and a 2 microfarad capacitor in series. Let $y$ be the capacitor voltage. First, take an instant with $x=5$ V and $y=3$ V, and find the current and the rate of change of $y$. Second, derive the equation for $y$ with numbers and test it with your first result. Third, find the cutoff in rad/s. Finally, decide across which part you take the output to remove the constant voltage, and calculate the gain for the tone there.",
+      "checks": [
+        "The resistor has 2 V, so the shared current is 2 mA and the capacitor voltage rises at 1000 V/s.",
+        "Equal currents give $0.002\\,y'+y=x$, and the first result fits because $0.002\\cdot1000+3=5$.",
+        "The cutoff lies at $1/0.002=500$ rad/s.",
+        "The output is taken across the resistor, where a constant has gain 0 and the tone has gain $4/\\sqrt{17}\\approx0.970$."
+      ]
+    },
+    {
+      "title": "Isolate one harmonic",
+      "targets": [
+        "ideal-filter",
+        "band-by-subtraction",
+        "filter-harmonics",
+        "rc-cutoff"
+      ],
+      "task": "A square wave between 1 and $-1$ with equal time at both levels has a fundamental of 100 Hz. You want a sinusoid of 300 Hz. First, design a system from two ideal low-pass filters without phase shift that keeps only this harmonic. State suitable limits, the way the branches are combined and the peak amplitude of the output. Second, replace the system by a single RC low-pass filter with a cutoff frequency of 100 Hz. Calculate the output peak amplitudes of harmonics 1 and 3 and their ratio. Finally, explain why no choice of $RC$ lets this single filter isolate the third harmonic.",
+      "checks": [
+        "One limit lies between 100 and 300 Hz and the other between 300 and 500 Hz, for example 200 and 400 Hz, and the narrow output is subtracted from the wide one.",
+        "The ideal system leaves a 300 Hz sinusoid with the peak amplitude $4/(3\\pi)\\approx0.424$.",
+        "The RC filter leaves about $1.273\\cdot0.707\\approx0.900$ for harmonic 1 and about 0.134 for harmonic 3, so the ratio falls from 0.333 to about 0.149.",
+        "The gain of an RC low-pass filter always falls with frequency, so the fundamental is weakened less than the third harmonic for every $RC$."
+      ]
+    },
+    {
+      "title": "A vibration on the monitor",
+      "targets": [
+        "sample-tone",
+        "discrete-angle",
+        "discrete-period",
+        "folded-frequency"
+      ],
+      "task": "A motor vibrates as $x(t)=2\\cos(2\\pi350t)$. A monitor samples the vibration 400 times per second from $t=0$ and draws the slowest cosine that fits the samples. Find the angle per sample and the first four samples, rounded to three decimal places. Then find the fundamental period of the list in samples. Finally state which frequency the monitor shows and explain why it is not 350 Hz.",
+      "checks": [
+        "The angle per sample is $2\\pi\\cdot350/400=7\\pi/4$, and the first four samples are 2, 1.414, 0 and $-1.414$.",
+        "The share of a turn per sample is $7/8$ in simplest form, so the list repeats after 8 samples.",
+        "The monitor shows 50 Hz, because $350-400=-50$ and a cosine at $-50$ Hz equals one at 50 Hz.",
+        "The explanation says that 350 Hz lies above half the sampling rate of 200 Hz, so a slower tone fits the same samples."
+      ]
+    },
+    {
+      "title": "Choose a recorder for two whistles",
+      "targets": [
+        "discrete-never-repeats",
+        "same-samples",
+        "folded-frequency",
+        "sampling-limit"
+      ],
+      "task": "A signal is the sum of a 0.9 kHz cosine and a 2.5 kHz cosine. Recorders with 3000, 5000 and 8000 samples per second are available. Choose the slowest recorder that is guaranteed to be sufficient and give a reason against each rejected one. For the chosen recorder, find the lowest frequency above 0.9 kHz that would give the same samples as the 0.9 kHz tone through one extra full turn per sample. A colleague writes the sampled 0.9 kHz tone as $\\cos(0.9n)$. Use the question of repetition to show that this formula is wrong.",
+      "checks": [
+        "The rate must be above $2\\cdot2.5=5$ kHz, so 8000 samples per second is the right choice and exactly 5000 is not enough.",
+        "At 3000 samples per second the 2.5 kHz cosine would appear at 0.5 kHz, because $2.5-3=-0.5$.",
+        "One extra full turn per sample adds the sampling rate, which gives $0.9+8=8.9$ kHz.",
+        "The true list makes $900/8000=9/80$ of a turn per sample and repeats after 80 samples, while $\\cos(0.9n)$ never repeats because $0.9/(2\\pi)$ is not a ratio of whole numbers."
+      ]
+    },
+    {
+      "title": "Two signals on one cable",
+      "targets": [
+        "tone-transform",
+        "frequency-shift",
+        "carrier-spacing",
+        "demodulate"
+      ],
+      "task": "The tone $x_1(t)=8\\cos(2\\pi\\cdot3000\\,t)$ is multiplied by a cosine of amplitude one with frequency 80 kHz. A second signal $x_2(t)$ has content up to 5 kHz and uses a higher carrier frequency on the same cable. (a) Write the spectrum of the modulated tone with impulses, giving all frequencies and areas. (b) Find the lowest second carrier frequency at which the bands do not overlap, if the first signal may use all frequencies up to 3 kHz. (c) The second carrier is now set to 90 kHz. A receiver multiplies the sum of both modulated signals by a cosine of amplitude one with frequency 80 kHz. An ideal low-pass filter with gain one follows. Find the range in which the edge of the filter must lie so that only the tone remains, and write down the output.",
+      "checks": [
+        "The tone alone has impulses of area 4 at 3 kHz and $-3$ kHz, so the modulated tone has impulses of area 2 at $\\pm77$ kHz and $\\pm83$ kHz.",
+        "The first band ends at 83 kHz and the second begins 5 kHz below its carrier, so the lowest second carrier frequency is 88 kHz.",
+        "With 90 kHz the second band reaches from 85 to 95 kHz and moves down to the range from 5 to 15 kHz, so the filter edge must lie between 3 and 5 kHz.",
+        "The second multiplication leaves the factor one half at low frequencies, so the output is $4\\cos(2\\pi\\cdot3000\\,t)$."
+      ]
+    },
+    {
+      "title": "From the clock to the smooth curve",
+      "targets": [
+        "impulse-train-series",
+        "spectrum-copies",
+        "one-sample-wave",
+        "rebuild-signal"
+      ],
+      "task": "A signal has content up to 3 kHz, and its spectrum has the value $X(0)=0.002$. It is multiplied by a train of unit impulses with spacing $T=0.0001$ s and one impulse at $t=0$. (a) Find the Fourier coefficients of the train. (b) Find the value of the new spectrum at 0 and at 10 kHz, and the empty range between the original band and the next copy. (c) State the gain and the possible edges of an ideal low-pass filter that returns the original signal. (d) Another list with the same spacing has only the nonzero samples $x[0]=2$ and $x[1]=-2$. It is ideally rebuilt with a filter edge at 5 kHz. Find the values at $t=0$ and at $t=T/2$, and explain the second one.",
+      "checks": [
+        "Every coefficient of the train is $1/T=10\\,000$, and the copies lie around all multiples of 10 kHz.",
+        "The value at 0 and at 10 kHz is $10\\,000\\cdot0.002=20$, and the empty range reaches from 3 to 7 kHz.",
+        "The filter needs the gain $T=0.0001$ to undo the factor $1/T$, and its edge must lie in the empty range between 3 and 7 kHz.",
+        "At $t=0$ only the first wave is nonzero and gives 2, while at $t=T/2$ the waves give $4/\\pi$ and $-4/\\pi$, which add to 0."
+      ]
+    },
+    {
+      "title": "Two ways to quiet a hum",
+      "targets": [
+        "average-null",
+        "symmetric-phase",
+        "sequence-transform",
+        "recursive-gain"
+      ],
+      "task": "A scale in a bakery is read 1200 times per second. A motor adds a hum of 400 hertz to the constant weight. Filter A forms the mean of three neighbouring samples, the present one and the two before it. Filter B follows $y[n]=0.25x[n]+0.75y[n-1]$ and starts from rest. Find the gain of both filters for a constant weight and for the hum. State the delay of filter A in samples and in milliseconds. For filter B, also write down the impulse response and confirm its frequency response with an endless sum. Then recommend one filter for this hum and give your reason.",
+      "checks": [
+        "The hum has $\\Omega=2\\pi\\cdot400/1200=2\\pi/3$, so the three arrows of filter A spread evenly and its gain is $0$. For a constant its gain is $1$.",
+        "Filter A is symmetric about index $1$, so it delays by $1$ sample, which is about $0.83$ milliseconds.",
+        "Filter B has $h[n]=0.25\\cdot(0.75)^nu[n]$. The endless sum and the rule both give $H(\\Omega)=\\frac{0.25}{1-0.75e^{-j\\Omega}}$.",
+        "The gain of filter B is $1$ for a constant and about $0.16$ for the hum. Filter A is the better choice here because it removes the hum completely."
+      ]
+    },
+    {
+      "title": "Unpack an unknown filter",
+      "targets": [
+        "discrete-exponential-through",
+        "frequency-circle",
+        "difference-highpass",
+        "read-samples-back"
+      ],
+      "task": "The manual of an old device gives only the frequency response $H(\\Omega)=e^{-j\\Omega}(0.5-0.5\\cos\\Omega)$. Find the impulse response and write the rule for $y[n]$. Compute the gain at $\\Omega=0$ and at $\\Omega=\\pi$ and decide whether the device is a low-pass or a high-pass filter. Use your rule to find the output for the input $x[n]=(-1)^n$ and compare it with $H(\\pi)$. A colleague claims that a cosine with $\\Omega=1.8\\pi$ passes almost unchanged because $1.8\\pi$ is larger than $\\pi$. Test this claim with a number.",
+      "checks": [
+        "Rewriting the cosine gives $h=[-0.25,0.5,-0.25]$ from index 0, so $y[n]=-0.25x[n]+0.5x[n-1]-0.25x[n-2]$.",
+        "The gain is $0$ at $\\Omega=0$ and $1$ at $\\Omega=\\pi$. The weights add to zero and neighbouring signs differ, so it is a high-pass filter.",
+        "For $x[n]=(-1)^n$ the rule gives $y[n]=-(-1)^n$. This agrees with $H(\\pi)=e^{-j\\pi}\\cdot1=-1$.",
+        "A cosine with $1.8\\pi$ has the same samples as one with $0.2\\pi$, so it is slow. Its gain is $0.5-0.5\\cos(0.2\\pi)\\approx0.10$, and the claim is wrong."
+      ]
+    },
+    {
+      "title": "An echo calculated with four bins",
+      "targets": [
+        "dft-bin",
+        "dft-four",
+        "inverse-dft",
+        "circular-convolution"
+      ],
+      "task": "A small device adds an echo to the input $x=[2,1,0,3]$. Its response is $h=[1,0,1]$. The device extends $h$ with one zero, takes both four-point DFTs, multiplies them bin by bin and transforms back. Compute both DFTs, their product and the four output samples. Then compute the ordinary convolution and explain each difference. Finally name the smallest DFT length with which the device would work correctly.",
+      "checks": [
+        "The DFTs are $X=[6,\\,2+2j,\\,-2,\\,2-2j]$ and $H=[2,0,2,0]$, and bins 1 and 3 of $X$ are conjugates.",
+        "The product is $[12,0,-4,0]$, and the inverse DFT with division by four gives $[2,4,2,4]$.",
+        "The ordinary convolution is $[2,1,2,4,0,3]$, where the $3$ at index 5 is added at index 1 and the $0$ at index 4 changes nothing.",
+        "The smallest correct length is $4+3-1=6$, with both lists extended by zeros to six samples."
+      ]
+    },
+    {
+      "title": "Two hums in one machine",
+      "targets": [
+        "bin-hertz",
+        "tone-bins",
+        "leakage",
+        "zero-padding"
+      ],
+      "task": "A sensor on a machine delivers 500 samples per second. The first record has 100 samples and contains only the tone $4\\cos(2\\pi\\cdot60t)$, with $t$ in seconds and starting at $t=0$. Name its nonzero bins and their values. Later a second tone of equal strength at 62 Hz appears. Decide whether this tone leaks in a record of 100 samples and whether the two tones can be separated. A colleague wants to add 400 zeros to the record. Judge this idea. Then find the smallest record length that puts both tones exactly on bins, and name their bins in the lower half.",
+      "checks": [
+        "The bin distance is $500/100=5$ Hz, so the 60 Hz tone fills bins 12 and 88 with the value $2\\cdot100=200$ each.",
+        "The 62 Hz tone makes $12.4$ cycles in the record and therefore leaks, and a difference of 2 Hz is below the separation of about 5 Hz.",
+        "With 400 added zeros the bin distance becomes 1 Hz, but the separation stays at about 5 Hz because no new samples were measured.",
+        "The ratios $60/500=3/25$ and $62/500=31/250$ require a common length of 250 samples, which puts the tones on bins 30 and 31 with a separation of about 2 Hz."
+      ]
+    },
+    {
+      "title": "A recorder with two discharges",
+      "targets": [
+        "laplace-decay",
+        "laplace-step",
+        "laplace",
+        "laplace-back",
+        "laplace-delay"
+      ],
+      "task": "Time is in seconds. A stored voltage obeys $y'+4y=0$ with $y(0^-)=6$ volts. A recorder adds a constant voltage of 2 volts from $t=0$ onward. At $t=3$ a second discharge starts and is added. It has the same shape as the first one but half its height. First find $Y(s)$ from the differential equation. Then write the Laplace transform $Z(s)$ of the whole recorded signal and state the real values of $s$ for which its integral is finite. Finally give $z(t)$ for $t\\ge0$ and its value just after $t=3$. Explain how you treated the second discharge.",
+      "checks": [
+        "The equation gives $sY-6+4Y=0$, so $Y(s)=\\frac{6}{s+4}$ and $y(t)=6e^{-4t}$.",
+        "The whole transform is $Z(s)=\\frac{6}{s+4}+\\frac2s+\\frac{3e^{-3s}}{s+4}$, and the constant part limits it to $s>0$.",
+        "The time signal is $z(t)=6e^{-4t}+2+3e^{-4(t-3)}u(t-3)$, where the delay stands in both the decay and the step.",
+        "Just after $t=3$ the first discharge is almost gone, so the value is $6e^{-12}+2+3\\approx5.00$ volts."
+      ]
+    },
+    {
+      "title": "A fading ramp with a fading tone",
+      "targets": [
+        "laplace-ramp",
+        "laplace-oscillation",
+        "laplace-damped"
+      ],
+      "task": "A vibration sensor gives $x(t)=e^{-2t}(3t+4\\sin(5t))$ for $t\\ge0$. Find its Laplace transform $X(s)$ without a new integral, and name the real values of $s$ for which it is valid. Calculate $X(3)$. Then replace the sine by a cosine with the same amplitude and angular frequency. Show that $X(3)$ stays the same, and explain why this happens at $s=3$ but not at $s=0$.",
+      "checks": [
+        "Without the decay the transform is $\\frac{3}{s^2}+\\frac{20}{s^2+25}$, and replacing $s$ by $s+2$ gives $X(s)=\\frac{3}{(s+2)^2}+\\frac{20}{(s+2)^2+25}$ for $s>-2$.",
+        "The value is $X(3)=\\frac{3}{25}+\\frac{20}{50}=0.12+0.4=0.52$.",
+        "With the cosine the second part becomes $\\frac{4(s+2)}{(s+2)^2+25}$, which is also $\\frac{20}{50}=0.4$ at $s=3$.",
+        "The numerators $4(s+2)$ and $20$ are equal only when $s+2=5$, so at $s=0$ they are 8 and 20 and the values differ."
+      ]
+    },
+    {
+      "title": "Test a circuit, then send it a pulse",
+      "targets": [
+        "time-constant-graph",
+        "time-to-level",
+        "pulse-switching"
+      ],
+      "task": "A first-order circuit with gain 1 starts at 0 V. In a first test the input is switched to 10 V and stays there. The output passes 6.32 V after 4 s. In a second test the circuit starts again at 0 V. Now the input is 10 V from 0 s to 8 s and then 0 V. Find the time constant. Then find the output at 8 s in the second test. Finally find the time on the clock of the second test at which the output has fallen to 2 V. Round the last two results to two decimal places and give a reason for each step.",
+      "checks": [
+        "The time constant is 4 s, because 6.32 V is about 63 percent of the way from 0 V to 10 V.",
+        "At 8 s two time constants have passed, so the output is $10(1-e^{-2})\\approx8.65$ V and not 10 V.",
+        "After the switch the output is $10(1-e^{-2})e^{-(t-8)/4}$, with time counted from the switch.",
+        "The fall to 2 V takes $4\\ln(8.647/2)\\approx5.86$ s, so the clock shows about 13.86 s."
+      ]
+    },
+    {
+      "title": "Two inputs and a head start",
+      "targets": [
+        "partial-fractions",
+        "first-order-solve",
+        "start-and-input-parts",
+        "final-value"
+      ],
+      "task": "A system obeys $y'+2y=6x$ with $y(0^-)=4$. The input is a unit step plus a decay, $x(t)=u(t)+e^{-t}u(t)$. First predict the final value of the output from its transform, and explain why the rule may be used. Then find the part caused by the start and the part caused by the input. Add them to get the whole output for $t\\ge0$, and compare its final level with your prediction.",
+      "checks": [
+        "The factors below in $Y(s)$ are $s$, $s+1$ and $s+2$, so the output settles, and $sY(s)$ at $s=0$ gives $6/2=3$.",
+        "The part caused by the start is $4e^{-2t}$.",
+        "The part caused by the input comes from $\\frac{6}{s(s+2)}+\\frac{6}{(s+1)(s+2)}$ and is $3+6e^{-t}-9e^{-2t}$, which is zero at $t=0$.",
+        "The whole output is $3+6e^{-t}-5e^{-2t}$, which starts at 4 and settles at 3."
+      ]
+    },
+    {
+      "title": "A swing gate that starts late",
+      "targets": [
+        "second-derivative-rule",
+        "two-mode-solve",
+        "laplace-delay-back",
+        "initial-value"
+      ],
+      "task": "The angle of a swing gate follows $y''+5y'+4y=0$ with $y(0)=2$ and $y'(0)=1$. Find $Y(s)$ and the angle $y(t)$ for $t\\ge0$. Use $Y(s)$ to confirm the starting value. A second gate makes exactly the same movement, but it starts $2$ seconds later and its signal is zero before that. Give the transform and the time signal for the second gate.",
+      "checks": [
+        "The transform is $Y(s)=\\frac{2s+11}{s^2+5s+4}$, where the constant $11$ is $1+5\\cdot2$.",
+        "The denominator is $(s+1)(s+4)$, which leads to $y(t)=3e^{-t}-e^{-4t}$ for $t\\ge0$.",
+        "For very large $s$ the expression $sY(s)$ approaches $2$, and this agrees with $y(0)=3-1$.",
+        "The second gate has the transform $e^{-2s}Y(s)$ and the signal $\\left(3e^{-(t-2)}-e^{-4(t-2)}\\right)u(t-2)$."
+      ]
+    },
+    {
+      "title": "Three ways to use one block",
+      "targets": [
+        "repeated-pole",
+        "response-product",
+        "transfer-chain",
+        "direct-term"
+      ],
+      "task": "A block at rest has the impulse response $4e^{-2t}u(t)$. First it is connected in a row with a second block $\\frac{1}{s+2}$, and a unit step is applied. Find the output $y(t)$ of this chain and its final level. In another device the total transfer function is $\\frac{3s+10}{s+2}$. Show that this device can be built from the first block and a plain gain side by side, and give its impulse response.",
+      "checks": [
+        "The first block has the transfer function $\\frac{4}{s+2}$, so the chain has $\\frac{4}{(s+2)^2}$ and the output transform is $\\frac{4}{s(s+2)^2}$.",
+        "The split is $\\frac1s-\\frac{1}{s+2}-\\frac{2}{(s+2)^2}$, so $y(t)=1-e^{-2t}-2te^{-2t}$ for $t\\ge0$.",
+        "The final level is $1$, which agrees with the value of $\\frac{4}{(s+2)^2}$ at $s=0$.",
+        "Division gives $\\frac{3s+10}{s+2}=3+\\frac{4}{s+2}$, so the plain gain is $3$ and the impulse response is $3\\delta(t)+4e^{-2t}u(t)$."
+      ]
+    },
+    {
+      "title": "Speed up a slow positioning drive",
+      "targets": [
+        "pole-zero-find",
+        "pole-mode",
+        "pole-stability",
+        "pole-distance",
+        "feedback-loop"
+      ],
+      "task": "A causal positioning drive has the transfer function $G(s)=\\frac{6}{(s+1)(s+6)}$, with time in seconds. It now gets the input minus its own output. Find the transfer function of the loop and its poles. Say whether the loop is stable. Compare the longest time constant before and after the change. Then find the gain of the loop at $\\omega=4$ rad/s from distances. Finally, compare the final levels for a unit step with and without feedback and name one advantage and one disadvantage of the change.",
+      "checks": [
+        "The loop is $\\frac{6}{s^2+7s+12}=\\frac{6}{(s+3)(s+4)}$, so it has no zeros and its poles are $-3$ and $-4$.",
+        "Both poles are negative and there are more poles than zeros, so the loop is stable, and the longest time constant falls from $1$ second to $\\frac{1}{3}$ second.",
+        "The distances from $4j$ to the poles are $5$ and $\\sqrt{32}\\approx5.66$, so the gain is $\\frac{6}{5\\cdot5.66}\\approx0.21$.",
+        "The final level falls from $1$ to $0.5$, so the drive reacts faster but no longer reaches the level of the input."
+      ]
+    },
+    {
+      "title": "A calm test and a hidden danger",
+      "targets": [
+        "complex-pole-mode",
+        "quadratic-fraction",
+        "hidden-mode"
+      ],
+      "task": "The equation of a floating platform leads from rest to $H(s)=\\frac{13(s-2)}{(s-2)(s^2+4s+13)}$. In a test the platform starts from rest and the input is $u(t)$. Find the output as a time signal, and give its decay rate, its angular frequency and its final level. An engineer concludes from this test that the platform is safe for every start. Judge this conclusion and explain which part of the response the test cannot show.",
+      "checks": [
+        "After cancelling, the output transform is $\\frac{13}{s(s^2+4s+13)}=\\frac{1}{s}-\\frac{s+4}{s^2+4s+13}$.",
+        "With $s^2+4s+13=(s+2)^2+9$ and $s+4=(s+2)+2$, the output is $1-e^{-2t}\\left(\\cos(3t)+\\frac{2}{3}\\sin(3t)\\right)$ for $t\\ge0$.",
+        "The decay rate is $2$, the angular frequency is $3$ rad/s and the final level is $1$.",
+        "The conclusion is wrong, because the cancelled pole at $2$ belongs to the part $e^{2t}$, which stays hidden from rest but grows for almost every nonzero start."
+      ]
+    },
+    {
+      "title": "Choose the resistor for a radio circuit",
+      "targets": [
+        "inductor-law",
+        "rlc-equation",
+        "damping-ratio",
+        "damping-cases",
+        "resonance"
+      ],
+      "task": "A source $x$ feeds an inductor of 0.2 H, a resistor $R$ and a capacitor of 0.05 farad in series. The output $y$ is the capacitor voltage. First find the voltage across the inductor at a moment when the current rises by 3 A per second. Then write the equation for $y$ with $R$ as a letter and bring it to the form with factor one in front of $y''$. Find the natural frequency and the damping ratio as an expression in $R$. Decide for which values of $R$ the circuit does not oscillate. Finally choose $R=0.8$ ohms and find the gain at the natural frequency. Explain in one sentence what a smaller $R$ would do to this gain.",
+      "checks": [
+        "The inductor voltage is $0.2\\cdot3=0.6$ V, and the equation is $0.01\\,y''+0.05R\\,y'+y=x$.",
+        "Dividing by $0.01$ gives $y''+5R\\,y'+100y=100x$, so $\\omega_0=10$ rad/s and $\\zeta=5R/20=R/4$.",
+        "The circuit does not oscillate for $R\\ge4$ ohms, because the damping ratio is then at least one.",
+        "For $R=0.8$ ohms the damping ratio is $0.2$ and the gain is $1/(2\\cdot0.2)=2.5$, and a smaller $R$ would make this gain larger."
+      ]
+    },
+    {
+      "title": "Will the robot arm hit the wall?",
+      "targets": [
+        "damping-ratio",
+        "ring-frequency",
+        "ringing-step",
+        "overshoot"
+      ],
+      "task": "A robot arm follows $y''+10y'+169y=169x$ with time in seconds. It starts at rest, and the input $x$ is a unit step. The final position is 1 metre, and a wall stands at 1.3 metres. Find the natural frequency, the damping ratio, the decay rate and the angular frequency of the ringing. Write the step response $y(t)$. Find the time and the height of the first peak and decide whether the arm hits the wall. Then explain whether a system with twice the natural frequency and the same damping ratio would change your decision.",
+      "checks": [
+        "The natural frequency is $13$ rad/s and the damping ratio is $10/26=5/13\\approx0.385$, which gives the decay rate $5$ per second and the ringing frequency $12$ rad/s.",
+        "The step response is $y(t)=1-e^{-5t}\\left(\\cos12t+\\frac{5}{12}\\sin12t\\right)$ for $t\\ge0$.",
+        "The first peak is at $\\pi/12\\approx0.262$ seconds with the height $1+e^{-5\\pi/12}\\approx1.27$ metres, so the arm does not hit the wall.",
+        "Twice the natural frequency halves the time of the peak but leaves the overshoot at about 27 percent, so the decision stays the same."
+      ]
+    },
+    {
+      "title": "A filter and an amplifier for a noisy sensor",
+      "targets": [
+        "design-rc",
+        "decibels",
+        "decibel-chain",
+        "bode-lowpass"
+      ],
+      "task": "A slow sensor signal is disturbed by a 2 kHz tone. First an RC low-pass filter shall pass this tone with a gain of exactly $-20$ dB. Then an amplifier with a gain of 34 dB follows, which draws no current from the filter. Find the cutoff frequency of the filter in hertz. Find the total gain of the disturbing tone in decibels and as a factor. Find the total gain of very slow signals in the same two forms. Finally, find the cutoff that the straight-line gain alone would suggest, and explain why it is so close to the exact one.",
+      "checks": [
+        "The gain of $-20$ dB is a factor of $0.1$, so the exact cutoff is $2000/\\sqrt{99}\\approx201.0$ Hz.",
+        "For the disturbing tone the stages give $-20+34=14$ dB, which is a factor of about 5.",
+        "Very slow signals pass the filter with 0 dB, so their total gain is 34 dB, which is a factor of about 50.",
+        "The straight-line gain falls by 20 dB over one factor of ten and suggests 200 Hz, which is close because 2 kHz lies far above the corner."
+      ]
+    },
+    {
+      "title": "Recover a model with two bends and no flat start",
+      "targets": [
+        "bode-zero",
+        "bode-sum",
+        "bode-origin",
+        "bode-to-model"
+      ],
+      "task": "The straight-line gain of a system has no flat start. At low frequencies it falls by 20 dB for every factor of ten and has the value 40 dB at 1 rad/s. At 10 rad/s it becomes flat. At 1000 rad/s it begins to fall again by 20 dB for every factor of ten. The gain is positive, and no pole or zero has a positive real part. Find a transfer function that fits. Then give the straight-line gain at 100 rad/s and at 100000 rad/s, and confirm the last value with your formula.",
+      "checks": [
+        "The missing flat start shows a pole at $s=0$, the bend at 10 rad/s shows a zero at $s=-10$, and the bend at 1000 rad/s shows a pole at $s=-1000$.",
+        "At low frequencies the line is that of $100/s$, so $K\\cdot10/1000=100$ and $H(s)=\\frac{10000(s+10)}{s(s+1000)}$.",
+        "The line reaches 20 dB at 10 rad/s and stays there, so the value at 100 rad/s is 20 dB.",
+        "At 100000 rad/s the line has fallen by 40 dB to $-20$ dB, and the formula gives about $10000/100000=0.1$, which is the same value."
+      ]
+    },
+    {
+      "title": "Remove the echo of a corridor",
+      "targets": [
+        "z-polynomial",
+        "z-product",
+        "z-geometric",
+        "z-transfer"
+      ],
+      "task": "A corridor answers a unit pulse with $h[n]=3(0.6)^nu[n]$. First find its transfer function $H(z)$, the condition on $|z|$ and a difference equation for the corridor from rest. Then a short filter with the impulse response $[1,-0.6]$ starting at index 0 is placed after the corridor. Use $z$-transforms to find the impulse response of both systems in a row. Finally give the output of the whole chain for the input $[2,0,5]$ starting at index 0, and explain in one sentence what the short filter achieves.",
+      "checks": [
+        "The corridor has $H(z)=\\frac{3}{1-0.6z^{-1}}$ for $|z|>0.6$.",
+        "From rest the corridor follows $y[n]=0.6y[n-1]+3x[n]$.",
+        "The short filter has the transform $1-0.6z^{-1}$, so the product of both transforms is 3 and the chain has the impulse response $3\\delta[n]$.",
+        "The output is $[6,0,15]$ starting at index 0, because the short filter cancels the echo and leaves only a gain of 3."
+      ]
+    },
+    {
+      "title": "How strongly should a shop correct its orders?",
+      "targets": [
+        "z-transfer",
+        "z-poles",
+        "z-stability",
+        "z-complex-poles",
+        "z-back"
+      ],
+      "task": "A shop adjusts its weekly orders with the causal rule $y[n]=y[n-1]-c\\,y[n-2]+x[n]$. It starts from rest, and $x[n]$ is a change in demand. Compare the settings $c=0.24$ and $c=1$. For each setting find the transfer function and the poles, and decide whether the rule is stable. For $c=0.24$ also give a formula for the response to a unit pulse. For $c=1$ describe the oscillation and say after how many weeks it repeats. Which setting would you recommend, and why?",
+      "checks": [
+        "The transfer function is $H(z)=\\frac{1}{1-z^{-1}+cz^{-2}}$, so the poles solve $z^2-z+c=0$.",
+        "For $c=0.24$ the poles are 0.4 and 0.6, the rule is stable, and the pulse response is $(3(0.6)^n-2(0.4)^n)u[n]$, which starts with $1$, $1$, $0.76$.",
+        "For $c=1$ the poles have the magnitude 1 and the angles $\\pm60^\\circ$, so they lie on the unit circle and the rule is not stable.",
+        "With $c=1$ the pulse response $1,1,0,-1,-1,0$ repeats every 6 weeks without fading, so $c=0.24$ is the better setting."
+      ]
+    },
+    {
+      "title": "A clean heart recording",
+      "targets": [
+        "anti-alias",
+        "notch-design",
+        "z-circle-gain"
+      ],
+      "task": "A heart signal lies below 30 Hz. It is recorded with 400 samples per second. The recording also picks up a hum at 50 Hz and noise at 390 Hz. Plan the signal chain. First, find the apparent frequency of the noise and explain where an RC low-pass filter must stand. Find the factor by which a cutoff of 78 Hz reduces the noise. Second, design a digital filter $y[n]=x[n]+b_1x[n-1]+b_2x[n-2]$ that removes the hum. Third, use distances on the unit circle to find its gain at $\\Omega=0$ and at $\\Omega=\\pi$. Finally, find a constant factor for the digital filter so that constant signals pass with gain one.",
+      "checks": [
+        "The noise appears at 10 Hz inside the wanted band, so the RC filter must stand before the sampler, where it reduces the noise by the factor $1/\\sqrt{26}\\approx0.196$.",
+        "The hum turns by $\\Omega=\\frac{\\pi}{4}$ per sample, which gives $b_1=-\\sqrt2\\approx-1.414$ and $b_2=1$.",
+        "The product of the two distances to the zeros is $2-\\sqrt2\\approx0.586$ at $\\Omega=0$ and $2+\\sqrt2\\approx3.414$ at $\\Omega=\\pi$, while the two poles at zero have distance one.",
+        "Multiplying all weights by $1/0.586\\approx1.707$ gives gain one for constant signals and keeps the hum at zero."
+      ]
+    },
+    {
+      "title": "From an unknown box to a program",
+      "targets": [
+        "identify-first-order",
+        "test-model-data",
+        "digital-rc",
+        "symmetry-forecast",
+        "choose-domain"
+      ],
+      "task": "An unknown box starts from rest in two step tests. A 2 V step gives a first-order rise to 4 V with a time constant of 0.2 s. A 3 V step settles at 6 V, and readings are accurate to 0.1 V. First, decide whether the second test fits a linear model and write the transfer function of the box. Second, write its differential equation and turn it into a rule for $y[n]$ with the step $T=0.1$ s. Third, an even signal repeats 10 times per second and changes only its sign after half a period. It passes an ideal low-pass filter without phase shift and with a limit of 40 Hz and then enters the box. Name the components that can reach the box, and choose a method for the steady output of the box. Finally, choose a method for a step at the input when the output of the box starts at 1 V.",
+      "checks": [
+        "The linear prediction for the second test is $4\\cdot\\frac32=6$ V, which fits, so the model is $H(s)=\\frac{2}{0.2s+1}=\\frac{10}{s+5}$.",
+        "The equation $0.2y'+y=2x$ becomes $3y[n]=2y[n-1]+2x[n]$, so $y[n]\\approx0.667y[n-1]+0.667x[n]$, and a constant input still settles at twice its value.",
+        "Only cosines at 10 Hz and 30 Hz can reach the box, and the frequency response gives each of them its own gain and phase.",
+        "The start at 1 V is a starting value, so the Laplace transform is the most direct method for the last question."
+      ]
+    },
+    {
       "title": "A recorder with a nonzero initial reading",
       "targets": [
         "continuous",

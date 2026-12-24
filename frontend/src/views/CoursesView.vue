@@ -21,34 +21,37 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
           Clear selection
         </button>
       </div>
-      <div
-        v-if="selectedPaths.length || selectedModules.length"
-        class="active-courses"
-        aria-label="In your study plan"
-      >
-        <button
-          type="button"
-          v-for="group in selectedPaths"
-          :key="group.courseId"
-          :aria-label="'Remove from plan, ' + catalog.getCourse(group.courseId)?.title"
-          @click="toggleSelection(group.targets)"
+      <!-- The hidden text keeps its place, so the courses below do not move when the first one is chosen. -->
+      <div class="plan">
+        <p class="muted" :class="{ chosen: selectedPaths.length || selectedModules.length }">
+          All study programs are included by default. Choose a course or program to focus your
+          sessions.
+        </p>
+        <div
+          v-if="selectedPaths.length || selectedModules.length"
+          class="active-courses"
+          aria-label="In your study plan"
         >
-          {{ catalog.getCourse(group.courseId)?.title }} <span aria-hidden="true">×</span>
-        </button>
-        <button
-          type="button"
-          v-for="unit in selectedModules"
-          :key="unit.id"
-          :aria-label="'Remove from plan, ' + unit.title"
-          @click="progress.toggleModule(unit.id)"
-        >
-          {{ unit.title }} <span aria-hidden="true">×</span>
-        </button>
+          <button
+            type="button"
+            v-for="group in selectedPaths"
+            :key="group.courseId"
+            :aria-label="'Remove from plan, ' + catalog.getCourse(group.courseId)?.title"
+            @click="toggleSelection(group.targets)"
+          >
+            {{ catalog.getCourse(group.courseId)?.title }} <span aria-hidden="true">×</span>
+          </button>
+          <button
+            type="button"
+            v-for="unit in selectedModules"
+            :key="unit.id"
+            :aria-label="'Remove from plan, ' + unit.title"
+            @click="progress.toggleModule(unit.id)"
+          >
+            {{ unit.title }} <span aria-hidden="true">×</span>
+          </button>
+        </div>
       </div>
-      <p v-else class="muted default-plan">
-        All study programs are included by default. Choose a course or program to focus your
-        sessions.
-      </p>
     </header>
     <FieldPicker v-slot="{ field }">
       <h2>{{ field?.title ?? 'All courses' }}</h2>
@@ -58,6 +61,18 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
 </template>
 
 <style scoped>
+.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 47px;
+  margin-top: 12px;
+}
+.plan > * {
+  grid-area: 1 / 1;
+}
+.plan .chosen {
+  visibility: hidden;
+}
 .active-courses {
   display: flex;
   overflow-x: auto;
@@ -66,7 +81,6 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
   width: 100%;
   padding: 3px 0;
   gap: 6px;
-  margin-top: 12px;
 }
 .active-courses button {
   flex: 0 0 auto;
@@ -101,7 +115,7 @@ const { targetLessonIds, selectedModules, clearTargetLessons, selectedPaths, tog
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 10px;
+  min-height: 44px;
 }
 .catalog-heading h1 {
   margin: 0;
@@ -110,13 +124,7 @@ h2 {
   font-size: 21px;
 }
 .muted {
-  margin-top: 5px;
+  margin: 0;
   font-size: 14px;
-}
-.catalog-heading {
-  margin-bottom: 0;
-}
-.default-plan {
-  margin-top: 12px;
 }
 </style>
