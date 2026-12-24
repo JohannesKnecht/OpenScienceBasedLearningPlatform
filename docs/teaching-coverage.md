@@ -1,6 +1,6 @@
 # Teaching coverage
 
-**329 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,775 additional lessons in total. 384 courses have fewer than 10 lessons with all four teaching components.
+**329 of 458 courses have fewer than 10 lessons.** Those courses need at least 1,775 additional lessons in total. 383 courses have fewer than 10 lessons with all four teaching components.
 
 The minimum sets a first milestone. A broad course needs its own independent list of learning goals and unfamiliar problems.
 
@@ -8,7 +8,7 @@ A structural inventory and review suggestions. A clean row does not establish ac
 
 | Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Courses | 329 | 106 | 17 | 6 | 0 | 0 | 0 |
+| Courses | 329 | 105 | 17 | 6 | 0 | 1 | 0 |
 
 A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning.
 
@@ -17,7 +17,7 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | bio | 31 | 26 | 155 | 240 | 4 | 4–84 | 118 |
 | chem | 31 | 27 | 162 | 163 | 4 | 4–20 | 35 |
 | civil | 31 | 24 | 144 | 178 | 4 | 4–22 | 63 |
-| cs | 40 | 7 | 21 | 602 | 10 | 7–89 | 216 |
+| cs | 40 | 7 | 21 | 777 | 10 | 7–185 | 401 |
 | data | 27 | 23 | 92 | 196 | 6 | 6–28 | 33 |
 | economics | 32 | 28 | 149 | 184 | 5 | 4–23 | 30 |
 | ee | 31 | 25 | 137 | 252 | 5 | 4–72 | 129 |
@@ -29,7 +29,7 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | psychology | 32 | 25 | 136 | 200 | 5 | 4–25 | 64 |
 | school | 13 | 0 | 0 | 179 | 14 | 12–16 | 12 |
 | shared courses | 27 | 10 | 34 | 493 | 14 | 6–59 | 258 |
-| All | 458 | 329 | 1775 | 3823 | 5 | 4–89 | 1400 |
+| All | 458 | 329 | 1775 | 3998 | 5 | 4–185 | 1585 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -138,7 +138,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Computability and Undecidability | 10 | 10 | 10 | 10 | 36 | 0 | 0 | 0 |
 | Concurrent Programming and Synchronization | 10 | 0 | 0 | 0 | 24 | 0 | 0 | 2 |
 | Scalable Data Systems and Storage Engines | 7 | 0 | 0 | 0 | 18 | 2 | 0 | 2 |
-| Database Design, Query Processing and Transactions | 10 | 10 | 10 | 0 | 24 | 0 | 0 | 2 |
+| Database Design, Query Processing and Transactions | 185 | 185 | 185 | 185 | 559 | 3 | 0 | 112 |
 | Processor Datapaths and Control Design | 19 | 0 | 19 | 0 | 42 | 0 | 0 | 1 |
 | Digital Systems and Logic Design | 10 | 10 | 10 | 10 | 36 | 0 | 0 | 0 |
 | Distributed Systems and Fault Tolerance | 10 | 0 | 0 | 0 | 24 | 1 | 0 | 2 |

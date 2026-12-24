@@ -1300,5 +1300,1004 @@
         }
       ]
     }
+  ],
+  "cs-databases": [
+    {
+      "title": "Read a garden rota",
+      "targets": [
+        "table-parts",
+        "relation-set",
+        "row-identifier",
+        "relationship-counts"
+      ],
+      "task": "A community garden keeps a rota with the columns `plot`, `week` and `gardener`. The sheet shows the rows (3, 20, Nia), (5, 20, Nia), (3, 21, Omar), (5, 20, Nia) and (4, 21, Nia). The only rule is that a plot has at most one gardener per week. (a) Give the degree and the cardinality of the relation that the sheet shows. (b) Find the pair of columns that does not repeat in the sample but is not a safe identifier. Refute it with one more permitted row. (c) Name a safe identifier and give the reason. (d) Classify the relationship between gardeners and plots, first over all weeks and then within a single week.",
+      "checks": [
+        "The degree is 3. The fourth row repeats the second, so the cardinality is 4.",
+        "The pair is `plot` and `gardener`. The row (3, 22, Nia) is permitted and repeats plot 3 with Nia. Another free week works as well.",
+        "The columns `plot` and `week` together are safe, because the rule allows only one gardener for each plot and week.",
+        "Over all weeks both sides may have several partners, so the relationship is many-to-many. Within one week it is one-to-many, with one gardener and many plots."
+      ]
+    },
+    {
+      "title": "Keep a volunteer list consistent",
+      "targets": [
+        "relationship-counts",
+        "entities",
+        "fk-changes",
+        "fk-delete-actions"
+      ],
+      "task": "A food bank stores volunteers v1, v2 and v3 and events e1 and e2. A volunteer may help at several events, and an event may have several volunteers. The bridge table Signup stores each pair at most once. It holds (v1, e1), (v1, e2) and (v2, e1). (a) Classify the relationship and give the primary key and the foreign keys of Signup. (b) How many more pairs fit in Signup? (c) Judge three inserts into Signup, each on its own: (v3, e2), (v4, e1) and (v2, e1). (d) The reference to the event uses CASCADE, and the reference to the volunteer uses RESTRICT. Event e1 is deleted first. After that someone tries to delete v1. Give the remaining rows. (e) Explain why SET NULL would not work for Signup.",
+      "checks": [
+        "The relationship is many-to-many. The primary key is the pair of volunteer and event, and each of the two columns is a foreign key.",
+        "There are $3\\times2=6$ pairs, so 3 more fit. The insert (v3, e2) is accepted, (v4, e1) names a missing volunteer, and (v2, e1) repeats a primary key.",
+        "Deleting e1 also deletes (v1, e1) and (v2, e1). The row (v1, e2) still refers to v1, so deleting v1 is refused. Three volunteers, event e2 and one signup remain.",
+        "Both columns belong to the primary key, and a primary key cannot contain missing values."
+      ]
+    },
+    {
+      "title": "Plan the tables of a bakery chain",
+      "targets": [
+        "er-diagram-read",
+        "er-participation",
+        "er-find-parts",
+        "map-one-many"
+      ],
+      "task": "A bakery chain gives this description. \"A shop has a shop number and a street. A baker has a staff number and a name. Every baker works in exactly one shop. A shop may have several bakers, and a new shop may still have none.\" (a) Name the entities, the attributes and the relationship. Say which ovals are underlined. (b) Say which mark stands beside which box, and give the minimum and maximum number of partners for each side. (c) Write the relational design with primary keys, the foreign key and required columns that follow from the text. (d) Give one baker row that your design rejects and the reason.",
+      "checks": [
+        "The entities are Shop and Baker, and the relationship is works in. The underlined ovals are the shop number and the staff number.",
+        "The mark 1 stands beside Shop and N beside Baker. A baker has a minimum of 1 and a maximum of 1 shop. A shop has a minimum of 0 and a maximum of N bakers.",
+        "One design is Shop(shop_no, street) and Baker(staff_no, name, shop_no). The first columns are the primary keys, and `shop_no` in Baker is a foreign key and a required column.",
+        "A baker with NULL as shop or with a shop number that does not exist is rejected."
+      ]
+    },
+    {
+      "title": "Follow a laptop to its repair sheet",
+      "targets": [
+        "map-one-one",
+        "map-one-many",
+        "er-participation"
+      ],
+      "task": "A school stores makers with a number and a name, laptops with a serial number and a model, and repair sheets with a sheet number and a fault. Every laptop comes from exactly one maker. A maker may have many laptops or none. A laptop may have at most one repair sheet, and every sheet belongs to exactly one laptop. (a) Give the minimum and maximum number of partners on both sides of both relationships. (b) Write the relational design and mark all keys and required foreign keys. (c) Give two repair sheet rows that could both be stored if one rule were forgotten, and name the rule. (d) Suppose every maker had to have at least one laptop. Do your tables enforce this?",
+      "checks": [
+        "A laptop has 1 to 1 makers, and a maker has 0 to N laptops. A sheet has 1 to 1 laptops, and a laptop has 0 to 1 sheets.",
+        "One design is Maker(maker_no, name), Laptop(serial, model, maker_no) and Sheet(sheet_no, fault, serial). The last columns of Laptop and Sheet are required foreign keys.",
+        "The rows (1, screen, L5) and (2, keyboard, L5) give laptop L5 two sheets. The uniqueness rule for `serial` in Sheet forbids this.",
+        "No. A maker without a laptop breaks no key rule here, so an extra check would be needed."
+      ]
+    },
+    {
+      "title": "Store the records of a climbing club",
+      "targets": [
+        "map-relationship-attributes",
+        "map-ternary",
+        "map-self-relationship"
+      ],
+      "task": "A climbing club stores members, routes and ropes. Every member has at most one mentor, who is also a member. A member can climb many routes, and a route can be climbed by many members. For each member and route the club stores the best time in minutes. The safety log records which member used which rope on which route, and each combination is stored once. (a) Write the table for the members with the mentor. (b) Write the table for the best times and explain why neither the member table nor the route table can hold them. (c) Write the table for the safety log. (d) The log holds the facts (m1, k1, w2), (m1, k2, w1) and (m2, k1, w1) in the order member, rope, route. Someone stores only the three kinds of pairs. Find the false triple that then looks possible.",
+      "checks": [
+        "One design is Member(member_id, name, mentor_id). The column `mentor_id` refers to `member_id` in the same table and may hold NULL.",
+        "BestTime(member_id, route_id, minutes) has both references as its primary key. A member has times for several routes and a route has times of several members, so one cell would not be enough in either table.",
+        "The log needs one table with the three references for member, rope and route. All three together form the primary key.",
+        "The false triple is (m1, k1, w1). Its three pairs occur in three different facts."
+      ]
+    },
+    {
+      "title": "Describe the rooms of a hotel group",
+      "targets": [
+        "weak-entities",
+        "map-multivalued",
+        "map-subtypes"
+      ],
+      "task": "A hotel group numbers the rooms from 1 again in every hotel. Every room has an area. A room may have any number of features, such as a balcony or a desk. Some rooms are bedrooms with a number of beds. The others are meeting rooms with a number of chairs and a number of screens. (a) Write the table for all rooms and mark the keys. (b) Write the table for the features with its primary key. (c) Write the two subtype tables. (d) A colleague puts beds, chairs and screens into the room table instead. Count the empty cells for 3 bedrooms and 2 meeting rooms. (e) Name one advantage of each design.",
+      "checks": [
+        "One design is Room(hotel_id, room_no, area). The primary key consists of `hotel_id` and `room_no`, and `hotel_id` is a foreign key to the hotel table.",
+        "Feature(hotel_id, room_no, feature) uses all three columns as its primary key. The first two together refer to Room.",
+        "Bedroom(hotel_id, room_no, beds) and MeetingRoom(hotel_id, room_no, chairs, screens) share the two-column primary key of Room, which is also their foreign key.",
+        "Each bedroom leaves 2 cells empty and each meeting room leaves 1 empty, so there are $3\\times2+2\\times1=8$ empty cells. The wide table keeps all facts of a room in one row, while the subtype tables need no empty cells."
+      ]
+    },
+    {
+      "title": "Compare two swimming races",
+      "targets": [
+        "algebra",
+        "algebra-nesting",
+        "set-operations",
+        "natural-join",
+        "algebra-write"
+      ],
+      "task": "Swimmer(sid, name) has the rows (1, Nell), (2, Omar), (3, Nell) and (4, Pete). Entry(sid, race) has the rows (1, short), (2, short), (3, short), (2, long) and (4, long). (a) Write an expression of relational algebra for the names of all swimmers in the short race. Write another one for the long race. (b) Evaluate both. (c) An SQL query lists the names for the short race without DISTINCT. How many rows does it give, and why is this number different? (d) Find the intersection of the two results and explain why it is allowed. (e) Could a name in this intersection belong to two different swimmers who each entered only one race? Say how to avoid this.",
+      "checks": [
+        "The first expression is $\\pi_{name}(\\sigma_{race=short}(Swimmer\\bowtie Entry))$. The second uses the condition for the long race.",
+        "The short race gives Nell and Omar. The long race gives Omar and Pete. SQL without DISTINCT gives 3 rows for the short race, because two swimmers are called Nell.",
+        "The intersection holds Omar. It is allowed, because both results have the single attribute `name` with the same type.",
+        "In general yes, because names may repeat. Here Omar is one person in both races. Projecting to `sid` before the intersection compares persons instead of names."
+      ]
+    },
+    {
+      "title": "Find rooms for three groups",
+      "targets": [
+        "cartesian-product",
+        "theta-join",
+        "algebra"
+      ],
+      "task": "Room(room, places) has the rows (A, 12), (B, 20) and (C, 8). Party(group, size) has the rows (g1, 10), (g2, 20) and (g3, 6). A group fits into a room if its size is at most the number of places. (a) Give the numbers of rows and columns of $Room\\times Party$. (b) Write the join of all fitting pairs in two ways, once with the join symbol and once with a product. (c) List its rows by room and group. (d) Project the join to `room`. Give the number of rows as a relation and the number that SQL returns without DISTINCT. (e) Which pair disappears if the condition is changed to strictly less?",
+      "checks": [
+        "The product has $3\\times3=9$ rows and $2+2=4$ columns.",
+        "The expressions are $Room\\bowtie_{size\\le places}Party$ and $\\sigma_{size\\le places}(Room\\times Party)$.",
+        "The fitting pairs are A with g1 and g3, B with g1, g2 and g3, and C with g3. These are 6 rows.",
+        "As a relation the projection has the 3 rows A, B and C, while SQL without DISTINCT returns 6 rows. With the strict condition the pair B and g2 disappears, because both numbers are 20."
+      ]
+    },
+    {
+      "title": "Partners and records in a climbing club",
+      "targets": [
+        "rename-self-join",
+        "pairs-once",
+        "never-by-difference",
+        "extreme-by-difference"
+      ],
+      "task": "Climber(id, name, grade) has the rows (1, Ada, 5), (2, Bo, 7), (3, Cy, 5), (4, Di, 7) and (5, Eli, 5). Climbed(id, route) has the rows (1, Ridge), (1, Wall), (2, Wall), (4, Ridge) and (5, Wall). Write one expression for each question and compute its result. First, list every pair of climbers with the same grade once. Second, find the climbers who never climbed Ridge. Third, find the highest grade. For the second question, also explain what a selection of the rows with a route other than Ridge would return.",
+      "checks": [
+        "The first expression joins two renamed copies on equal grade with the smaller id on the left, and it gives the id pairs (1, 3), (1, 5), (3, 5) and (2, 4).",
+        "The second expression subtracts the climbers 1 and 4 from all climbers and gives 2, 3 and 5.",
+        "The faulty selection returns 1, 2 and 5, because climber 1 also climbed Wall and climber 3 has no row in Climbed.",
+        "The third expression subtracts the beaten grade 5 from the grades 5 and 7 and leaves 7."
+      ]
+    },
+    {
+      "title": "Which workshops can do every repair?",
+      "targets": [
+        "division",
+        "result-size-bounds",
+        "join-size-key"
+      ],
+      "task": "Offers(workshop, repair) has the rows (W1, brake), (W1, chain), (W2, brake), (W3, chain), (W3, brake), (W3, light) and (W4, light). Wanted(repair) has the rows brake and chain. Compute $Offers\\div Wanted$. Next, a relation Known(workshop) has 5 rows. Without knowing them, give the smallest and largest possible sizes of the union of Known with your result. Finally, Job(jid, workshop) has 20 rows, and workshop is a required foreign key to Workshop(workshop, town), where workshop is the key. Give the size of the natural join of Job and Workshop, and say what changes if the foreign key may be NULL.",
+      "checks": [
+        "The division gives W1 and W3, because W2 lacks chain and W4 lacks both wanted repairs.",
+        "The result has 2 rows, so the union has between 5 and 7 rows.",
+        "With the required foreign key, each job finds exactly one workshop, and the join has 20 rows.",
+        "With an optional foreign key, jobs with NULL find no partner, so the size can be anything from 0 to 20."
+      ]
+    },
+    {
+      "title": "Tables for a bicycle rental",
+      "targets": [
+        "create-insert",
+        "declare-keys",
+        "column-constraints"
+      ],
+      "task": "A rental shop stores bikes and rentals. A bike has an integer id and a required frame text that never repeats. A rental has a bike, a start date and a number of days from 1 upwards, which must be given. A bike can start at most one rental per day. Write both CREATE TABLE statements and say which table must be created first. Then insert bike 1 with the frame `'K7'` and a valid rental for it. Finally, write one rental row that breaks only the primary key, one that breaks only the foreign key and one that breaks only the rule for the days.",
+      "checks": [
+        "The table bike declares id INTEGER with a primary key and frame TEXT with NOT NULL and UNIQUE, and it is created first because rental refers to it.",
+        "The table rental has the primary key (bike_id, start) and a foreign key from bike_id to the id of bike.",
+        "The column days is an INTEGER with NOT NULL and a CHECK that accepts 1 but rejects 0.",
+        "Each wrong row changes only one thing: it repeats the pair of bike and date, names a missing bike on any date, or has 0 days on a new date."
+      ]
+    },
+    {
+      "title": "Repair a price list safely",
+      "targets": [
+        "update-delete",
+        "column-constraints"
+      ],
+      "task": "The table snack is created by `CREATE TABLE snack (name TEXT UNIQUE, price INTEGER CHECK (price > 0))`. It has the rows (nuts, 5), (chips, 2), (fruit, 3) and (bar, 1). First, every snack with a price of at least 3 becomes 2 cheaper. Then all snacks with the price 1 are removed. Write both statements and give the final table. Explain why running the DELETE first gives another table. Then suppose that the first statement had no WHERE and ran on the original table. Say which rows would break the CHECK and what the table would hold afterwards.",
+      "checks": [
+        "The first statement is `UPDATE snack SET price = price - 2 WHERE price >= 3`, and it gives nuts 3, chips 2, fruit 1 and bar 1.",
+        "The second statement is `DELETE FROM snack WHERE price = 1`, and the final table is (nuts, 3) and (chips, 2).",
+        "If the DELETE runs first, it removes only bar, and fruit stays with the price 1 after the UPDATE.",
+        "Without WHERE, chips would get the price 0 and bar would get $-1$, and both values break the CHECK. The whole UPDATE is rejected, so the table keeps its four original rows."
+      ]
+    },
+    {
+      "title": "A price list for a repair shop",
+      "targets": [
+        "computed-columns",
+        "order-limit",
+        "null-expressions"
+      ],
+      "task": "The table job(id, hours, parts) has the rows (1, 2, 30), (2, 5, NULL), (3, 1, 50), (4, 3, 10) and (5, 4, NULL). One hour costs 20 euros, and a missing entry in parts means that no parts were used. Write a query that returns the id and the full cost in a column named cost, only for jobs above 70 euros. The most expensive jobs come first, equal costs are sorted by id, and only three rows are returned. Give the output and explain what happens without COALESCE.",
+      "checks": [
+        "The cost is `hours * 20 + COALESCE(parts, 0)`, and this calculation is repeated in WHERE because the name cost does not exist there.",
+        "The costs of the jobs 1 to 5 are 70, 100, 70, 70 and 80, so only the jobs 2 and 5 are above 70.",
+        "The output is (2, 100) and (5, 80), and LIMIT 3 cuts nothing because only two rows are left.",
+        "Without COALESCE, the costs of the jobs 2 and 5 are NULL, their comparison is UNKNOWN and the output is empty."
+      ]
+    },
+    {
+      "title": "Which plants need care?",
+      "targets": [
+        "missing",
+        "unknown-and-or"
+      ],
+      "task": "A greenhouse stores plant(name, water, light) with the rows (fern, 2, NULL), (rose, NULL, 9), (moss, 7, 3), (lily, NULL, 4) and (ivy, 8, NULL). A plant needs care if water is below 3 or light is below 5. Evaluate `water < 3 OR light < 5` for each plant and give the rows that WHERE keeps. Then do the same for `NOT (water < 3 OR light < 5)`. Explain why some plants are in neither result, and write a condition that finds every plant with a missing measurement.",
+      "checks": [
+        "The first condition is TRUE for fern, moss and lily and UNKNOWN for rose and ivy, so it keeps three rows.",
+        "The negated condition is FALSE for fern, moss and lily and stays UNKNOWN for rose and ivy, so it keeps no row.",
+        "Rose and ivy are in neither result because their known value does not settle the OR.",
+        "The condition `water IS NULL OR light IS NULL` finds fern, rose, lily and ivy."
+      ]
+    },
+    {
+      "title": "Who can sing with whom?",
+      "targets": [
+        "join-on",
+        "self-join-sql",
+        "join-chain",
+        "join-multiplicity"
+      ],
+      "task": "A choir uses singer(id, name, teacher_id), part(singer_id, piece_id) and piece(id, title). The column teacher_id refers to another singer or is NULL. The rows of singer are (1, Lou, NULL), (2, Mia, 1) and (3, Ned, 1). The rows of part are (1, 40), (2, 40), (2, 41) and (3, 41). The rows of piece are (40, Spring) and (41, Night). First, write a query that lists the names of all singers of Night. Second, write a query that lists each singer beside the name of the teacher. Third, predict how many rows a join of part with a second alias of part on equal piece_id returns.",
+      "checks": [
+        "The first query joins singer to part and part to piece with two ON clauses, filters the title Night and returns Mia and Ned.",
+        "The second query uses singer twice, compares the teacher_id of the one alias with the id of the other and returns (Mia, Lou) and (Ned, Lou).",
+        "Lou is missing in the first column of the second output because the reference is NULL.",
+        "Each piece occurs twice in both aliases, so the third join returns $2\\cdot2+2\\cdot2=8$ rows."
+      ]
+    },
+    {
+      "title": "Rooms without a spring booking",
+      "targets": [
+        "left-join",
+        "left-join-missing",
+        "outer-on-where"
+      ],
+      "task": "The table room(id, name) has the rows (1, Attic), (2, Barn), (3, Cellar) and (4, Dome). The table booking(id, room_id, season) has the rows (91, 1, spring), (92, 1, spring), (93, 2, autumn) and (94, 4, spring). Write a query that lists every room with the ids of its spring bookings, so that rooms without one still appear. Give its output. Then extend the query so that it returns only the rooms without a spring booking. Explain what the first query would return if the condition on the season stood in WHERE.",
+      "checks": [
+        "The first query uses LEFT JOIN with the condition on room_id and the condition on the season together in ON.",
+        "Its output is (Attic, 91), (Attic, 92), (Barn, NULL), (Cellar, NULL) and (Dome, 94).",
+        "The extension adds a WHERE that tests the id of booking with IS NULL and returns Barn and Cellar.",
+        "With the season in WHERE, Barn is dropped because its season is autumn, Cellar is dropped because its season is NULL, and three rows remain."
+      ]
+    },
+    {
+      "title": "A complete booking report",
+      "targets": [
+        "aggregate-functions",
+        "aggregate-empty",
+        "group-by",
+        "group-zero",
+        "conditional-sum"
+      ],
+      "task": "A tennis club has the tables `member(id, name)` with (1, Ira), (2, Jon), (3, Kay) and `booking(id, member, hours, state)` with (21, 1, 2, 'paid'), (22, 1, 3, 'open'), (23, 2, NULL, 'paid'), (24, 1, 4, 'paid'). Write one query that returns for every member the number of bookings, the total hours with 0 instead of NULL, the average hours and the number of paid bookings. Give the output row of each member. Then explain which numbers would be wrong with `COUNT(*)` and with an inner join.",
+      "checks": [
+        "The query starts from `member m LEFT JOIN booking b ON b.member = m.id` and groups by `m.id` and `m.name`.",
+        "It uses `COUNT(b.id)`, `COALESCE(SUM(b.hours), 0)`, `AVG(b.hours)` and `SUM(CASE WHEN b.state = 'paid' THEN 1 ELSE 0 END)`.",
+        "The rows are Ira with 3, 9, 3, 2, then Jon with 1, 0, NULL, 1, then Kay with 0, 0, NULL, 0.",
+        "With `COUNT(*)` Kay would get 1 booking, and with an inner join Kay would be missing from the report."
+      ]
+    },
+    {
+      "title": "Rent per area of a market",
+      "targets": [
+        "aggregation",
+        "inflated-sum",
+        "group-by"
+      ],
+      "task": "A market has the tables `stand(id, area, rent)` with (1, 'east', 100), (2, 'east', 60), (3, 'west', 90) and `helper(id, stand)`. Stand 1 has three helpers, stand 2 has one and stand 3 has two. A query joins both tables, groups by `area` and keeps groups with `SUM(s.rent) >= 170`. Find its output and the true rent of each area. Then write a query that counts only stands with a rent of at least 80 and returns the areas whose true total of these rents is at least 95. Give its output.",
+      "checks": [
+        "After the join east has the sum 360 and west has the sum 180, so the first query returns both areas.",
+        "The true totals are 160 for east and 90 for west, so neither area really reaches 170.",
+        "The new query reads only `stand`, uses `WHERE rent >= 80`, then `GROUP BY area` and `HAVING SUM(rent) >= 95`.",
+        "The filter leaves 100 for east and 90 for west, so only east is returned."
+      ]
+    },
+    {
+      "title": "Hikes and members of a walking club",
+      "targets": [
+        "scalar-subquery",
+        "in-subquery",
+        "not-in-null",
+        "exists-correlated",
+        "not-exists-absence",
+        "every-by-not-exists"
+      ],
+      "task": "A club has the tables `member(id, name, age)` with (1, Noa, 20), (2, Oda, 30), (3, Pim, 40), (4, Rui, 50), `hike(code)` with 'H1' and 'H2', and `joined(member, hike)` with (1, 'H1'), (1, 'H2'), (2, 'H1'), (NULL, 'H2'), (3, 'H1'), (3, 'H2'). Write three queries. The first lists members who are older than the average age and joined at least one hike. The second lists members who joined no hike. The third lists members who joined every hike. Give each output. Then say what `NOT IN` would return for the second question and what the third query returns if `hike` is empty.",
+      "checks": [
+        "The first query compares `age` with the scalar subquery value 35, tests `id` with `IN` or `EXISTS` and returns only Pim.",
+        "The second query uses a correlated `NOT EXISTS` and returns Rui, while `NOT IN` returns nobody because of the NULL in `joined`.",
+        "The third query uses two `NOT EXISTS`, one over `hike` and one over `joined`, and returns Noa and Pim.",
+        "With an empty table `hike` no hike can be missing, so the third query returns all four members."
+      ]
+    },
+    {
+      "title": "Repair totals of a garage",
+      "targets": [
+        "scalar-subquery",
+        "with-subquery",
+        "group-after-join"
+      ],
+      "task": "A garage has the cars 1, 2 and 3. The table `part(car, price)` holds (1, 40), (1, 60), (2, 20). The table `work(car, price)` holds (1, 30), (1, 20), (1, 10), (2, 50), (3, 15). Find both totals for car 1 if all three tables are joined at once. Then write a query that returns for every car the correct part total and the correct work total, with 0 where nothing is stored. Finally list the cars whose part total lies above the average of the stored part totals.",
+      "checks": [
+        "Joining at once gives car 1 six rows, so its part total becomes 300 instead of 100 and its work total becomes 120 instead of 60.",
+        "The correct query names one grouped subquery per table in WITH and left joins both to `car` with `COALESCE`.",
+        "Its rows are (1, 100, 60), (2, 20, 50) and (3, 0, 15).",
+        "The stored part totals are 100 and 20 with the average 60, so a comparison with a scalar subquery returns only car 1."
+      ]
+    },
+    {
+      "title": "Rain at two stations",
+      "targets": [
+        "window-partition",
+        "window-rank",
+        "window-running",
+        "window-lag"
+      ],
+      "task": "The table `rain(station, day, mm)` holds ('N', 1, 4), ('N', 2, 9), ('N', 3, 9), ('S', 1, 6), ('S', 2, 3). Write one query that shows beside every row the total of its station, the running total by day, the change since the day before and the rank of the day by rain in descending order within its station. Give the output. Then list the wettest days of each station through a WITH query, and explain what changes if `ROW_NUMBER` replaces `RANK`.",
+      "checks": [
+        "Every OVER clause contains `PARTITION BY station`, and all except the one for the plain total contain an ORDER BY.",
+        "The total, running total, change and rank for N are 22, 4, NULL, 3 on day 1, then 22, 13, 5, 1 on day 2, then 22, 22, 0, 1 on day 3.",
+        "For S they are 9, 6, NULL, 1 on day 1 and 9, 9, $-3$, 2 on day 2.",
+        "The filter for rank 1 returns days 2 and 3 of N and day 1 of S, while `ROW_NUMBER` would keep only one of the two tied days of N."
+      ]
+    },
+    {
+      "title": "Spare parts inside a machine",
+      "targets": [
+        "sql-set-operations",
+        "recursive-query",
+        "sql-choose"
+      ],
+      "task": "The table `part(id, part_of)` holds (1, NULL), (2, 1), (3, 1), (4, 2), (5, 4), (6, NULL). Purchases are stored as part numbers in `north(part)` with 4, 4, 3 and in `south(part)` with 4, 6. Find all parts that lie directly or indirectly inside part 1 and give the rounds. Find the different parts that were bought and the number of all purchases. Find the parts inside part 1 that were never bought. Finally choose a query form that shows for every part inside part 1 the number of its purchases with 0 where there are none, and give its output.",
+      "checks": [
+        "The starting part gives 2 and 3, the next rounds add 4 and then 5, and the last round adds nothing.",
+        "`UNION` gives the parts 3, 4 and 6, while `UNION ALL` gives five rows for the five purchases.",
+        "`EXCEPT` applied to the parts inside part 1 and the purchases returns 2 and 5.",
+        "A left join from the parts inside part 1 to the `UNION ALL` result with grouping and a count of the right-hand column gives 2 with 0, 3 with 1, 4 with 3 and 5 with 0."
+      ]
+    },
+    {
+      "title": "The plan of a boat company",
+      "targets": [
+        "update-anomalies",
+        "fd-check",
+        "fd-from-rules",
+        "closure"
+      ],
+      "task": "A boat company keeps one table with the attributes $T$ for trip number, $D$ for day, $B$ for boat, $C$ for captain and $P$ for the captain's phone. The rules say: each trip number has one day and one boat. On one day a boat has at most one captain. Each captain has at most one phone. The rows are (1, Mon, Gull, Ines, 55), (2, Mon, Gull, Ines, 55), (3, Tue, Gull, Olaf, 61) and (4, Tue, Heron, Ines, 56). Write the rules as dependencies. Find every rule that the rows violate, with all violating pairs. Compute the closures of $T$ and of $BD$ and decide which of the two is a candidate key. Then name one update anomaly and one deletion anomaly that this table allows.",
+      "checks": [
+        "The dependencies are $T\\to D$, $T\\to B$, $BD\\to C$ and $C\\to P$.",
+        "Only $C\\to P$ is violated, by the rows 1 and 4 and by the rows 2 and 4, because Ines has the phones 55 and 56.",
+        "The closure of $T$ is $BCDPT$, so $T$ is a candidate key, while the closure of $BD$ is $BCDP$ and lacks $T$.",
+        "Changing the phone of Ines in only some rows is an update anomaly, and deleting trip 3 loses the phone of Olaf, which is a deletion anomaly."
+      ]
+    },
+    {
+      "title": "Defend a claim about a sports hall",
+      "targets": [
+        "fd-implied",
+        "fd-rules"
+      ],
+      "task": "A sports hall uses the table Session(group, sport, day, court, lamp). The rules are $group\\to sport$, $\\{sport, day\\}\\to court$ and $court\\to lamp$. The manager claims that $\\{group, day\\}\\to lamp$ always holds and that $sport\\to court$ always holds. Decide both claims with closures. Write a derivation with named rules for the claim that follows. Give two rows that refute the other claim.",
+      "checks": [
+        "The closure of group and day gains sport, court and lamp, so the first claim follows. The closure of sport is only sport, so the second claim does not follow.",
+        "The derivation adds day to both sides of $group\\to sport$ and then uses transitivity twice, first to reach court and then to reach lamp.",
+        "The two rows agree on sport, differ on court and violate none of the three given rules. For example, they differ on group, day, court and lamp."
+      ]
+    },
+    {
+      "title": "Keys of a rehearsal plan",
+      "targets": [
+        "keys-forced",
+        "keys-several",
+        "prime-attributes"
+      ],
+      "task": "A music school uses the table Rehearsal(band, slot, studio, code, fee). The rules are $\\{band, slot\\}\\to studio$, $studio\\to code$, $code\\to slot$ and $studio\\to fee$. Find the forced attributes and all candidate keys. Then name the nonprime attributes. Finally, decide whether the answer changes if the school picks another candidate key as the primary key.",
+      "checks": [
+        "Only band is on no right side, so band is the only forced attribute. Its closure is only band.",
+        "The candidate keys are $\\{band, slot\\}$, $\\{band, studio\\}$ and $\\{band, code\\}$. The set $\\{band, fee\\}$ is not a key.",
+        "Only fee is nonprime. Slot, studio and code each belong to one candidate key.",
+        "The choice of the primary key changes nothing, because prime means belonging to any candidate key."
+      ]
+    },
+    {
+      "title": "Tidy the rules of a clinic",
+      "targets": [
+        "fd-split",
+        "extraneous-left",
+        "redundant-fd",
+        "minimal-cover",
+        "cover-equivalence"
+      ],
+      "task": "A clinic uses the table Visit(visit, patient, doctor, room, ward). Its rules are $visit\\to \\{patient, doctor\\}$, $doctor\\to \\{room, ward\\}$, $room\\to ward$ and $\\{visit, doctor\\}\\to room$. Find a minimal cover and give the closure behind each change. Then prove with closures in both directions that your cover is equivalent to the original set.",
+      "checks": [
+        "Splitting gives $visit\\to patient$, $visit\\to doctor$, $doctor\\to room$ and $doctor\\to ward$ next to the two other rules.",
+        "The rule $\\{visit, doctor\\}\\to room$ adds nothing, because the closure of doctor already contains room. The rule $doctor\\to ward$ is redundant, because doctor gives room and room gives ward.",
+        "The minimal cover is $visit\\to patient$, $visit\\to doctor$, $doctor\\to room$ and $room\\to ward$.",
+        "Each original rule is tested under the cover, and each rule of the cover is tested under the original set."
+      ]
+    },
+    {
+      "title": "Judge a shortened rule list",
+      "targets": [
+        "extraneous-left",
+        "redundant-fd",
+        "cover-equivalence"
+      ],
+      "task": "A theatre has the rules $actor\\to role$, $\\{actor, role\\}\\to costume$, $\\{role, evening\\}\\to actor$ and $actor\\to costume$. A helper shortens the list to $actor\\to role$, $role\\to actor$ and $actor\\to costume$. Test every change with a closure. Decide whether the new list is equivalent to the old one, and correct it if necessary.",
+      "checks": [
+        "The rule $\\{actor, role\\}\\to costume$ may go, because the closure of actor contains role and costume without it.",
+        "Evening may not be dropped from $\\{role, evening\\}\\to actor$, because the closure of role under the old rules is only role.",
+        "The new list implies all old rules, but the old rules do not imply $role\\to actor$. So the lists are not equivalent.",
+        "A correct short list is $actor\\to role$, $actor\\to costume$ and $\\{role, evening\\}\\to actor$."
+      ]
+    },
+    {
+      "title": "Repair a festival table",
+      "targets": [
+        "first-normal-form",
+        "partial-dependency",
+        "transitive-dependency",
+        "normal",
+        "lossless-test"
+      ],
+      "task": "A festival stores Shift(helper, day, stage, area, phone, languages). The cell languages holds a list such as \"Polish, Dutch\". Each helper has one phone number. A helper works at one stage per day. Each stage lies in one area. Give the first violated normal form and repair it. Then find a partial and a transitive dependency in the rest. Split them off one after the other and show with closures that both of these splits are lossless.",
+      "checks": [
+        "The languages move to a table with the key $\\{helper, language\\}$, because a list violates first normal form.",
+        "The key of the rest is $\\{helper, day\\}$. The dependency $helper\\to phone$ is partial, and $stage\\to area$ makes area depend on the key through stage.",
+        "The final tables include (helper, phone), (stage, area) and (helper, day, stage).",
+        "In the first split the shared attribute helper determines the whole table (helper, phone). In the second split stage determines the whole table (stage, area)."
+      ]
+    },
+    {
+      "title": "Compare two club designs",
+      "targets": [
+        "normal",
+        "bcnf-test",
+        "third-form-exception",
+        "highest-form"
+      ],
+      "task": "A chess club uses Pairing(player, round, board, score) with the rules $\\{player, round\\}\\to board$, $\\{player, round\\}\\to score$ and $board\\to round$, because each board is used in only one round. All cells hold single values. Find all candidate keys and the highest normal form. Then test whether the split into (board, round) and (player, board, score) is lossless and whether the first part is in Boyce-Codd normal form.",
+      "checks": [
+        "Player is forced. The candidate keys are $\\{player, round\\}$ and $\\{player, board\\}$, so only score is nonprime.",
+        "The closure of board is board and round, so Boyce-Codd normal form fails. Round is prime, so the highest form is third normal form.",
+        "The shared attribute board determines the whole part (board, round), so the split is lossless.",
+        "In (board, round) the left side board is a key, so this part is in Boyce-Codd normal form."
+      ]
+    },
+    {
+      "title": "Split a harbour table step by step",
+      "targets": [
+        "project-dependencies",
+        "bcnf-split",
+        "bcnf-repeat",
+        "dependency-preservation"
+      ],
+      "task": "A harbour uses Landing(ship, day, pier, owner, country, crane). The rules are $\\{ship, day\\}\\to pier$, $pier\\to crane$, $ship\\to owner$ and $owner\\to country$. Decompose the table into Boyce-Codd normal form and draw the decomposition tree. State the projected dependencies of each part you test. Finally, decide whether the design is dependency-preserving.",
+      "checks": [
+        "The only candidate key is $\\{ship, day\\}$, so the rules that start from pier, ship and owner violate the form.",
+        "Each split puts the full closure of the violating left side in one table and keeps that left side in the other table.",
+        "Splits with the full closure lead to the leaves (ship, day, pier), (pier, crane), (ship, owner) and (owner, country).",
+        "Each of the four rules lies inside one leaf, so the design is dependency-preserving."
+      ]
+    },
+    {
+      "title": "Two ways to a choir design",
+      "targets": [
+        "bcnf-split",
+        "dependency-preservation",
+        "synthesis-groups",
+        "synthesis-key"
+      ],
+      "task": "A choir uses Part(singer, song, voice, coach, prize). The rules are $\\{singer, song\\}\\to voice$, $voice\\to song$ and $voice\\to coach$. The attribute prize is in no rule. Find the candidate keys. Synthesize a design in third normal form and add a table if it is needed. Then split the original table once along $voice\\to song$ and decide whether $\\{singer, song\\}\\to voice$ can still be checked inside single tables.",
+      "checks": [
+        "Singer and prize are forced. The candidate keys are $\\{singer, song, prize\\}$ and $\\{singer, voice, prize\\}$.",
+        "Synthesis gives (singer, song, voice) and (voice, song, coach). Neither contains a candidate key, so a table such as (singer, song, prize) is added.",
+        "The split along $voice\\to song$ gives (voice, song, coach) and (singer, voice, prize).",
+        "After this split the closure of singer and song under the rules of the parts misses voice, so the rule can no longer be checked inside single tables."
+      ]
+    },
+    {
+      "title": "Three tables for a workshop",
+      "targets": [
+        "chase-lossless",
+        "mvd-check",
+        "fourth-form"
+      ],
+      "task": "Workshop(workshop, trainer, city, tool) stores the trainers and the tools of each workshop. A workshop has several trainers and several tools, and the two lists are independent. Each trainer lives in one city. The table is to be split into (workshop, trainer), (trainer, city) and (workshop, tool). First run the chase with $trainer\\to city$ alone and state its result. Then use $workshop\\twoheadrightarrow tool$ to explain why the split is lossless after all. Show that each of the three parts is in fourth normal form. Finally, count the rows before and after the split for one workshop with 3 trainers and 4 tools.",
+      "checks": [
+        "The chase makes the city in the row of (workshop, trainer) known, but the tool in that row stays unknown. The functional dependency alone does not prove the split lossless.",
+        "The multivalued dependency allows a first lossless split into (workshop, tool) and (workshop, trainer, city). The dependency $trainer\\to city$ allows a second lossless split of the latter.",
+        "In (workshop, trainer) and (workshop, tool) no nontrivial dependency remains. In (trainer, city) the left side trainer is a key.",
+        "The single table needs $3\\cdot 4=12$ rows. The parts need 3 rows for the trainers, 4 rows for the tools and one row for the city of each of the 3 trainers, so 10 rows."
+      ]
+    },
+    {
+      "title": "Audit an animal shelter",
+      "targets": [
+        "design-audit",
+        "fourth-form"
+      ],
+      "task": "An animal shelter keeps animals with a number and a name. Dogs also have a walking time. Each animal can have several allergies and several favourite toys, and these lists are independent. Each volunteer works in exactly one area, for example feeding or training. An animal has at most one volunteer for each area, and the computer must refuse a second one at once. When an animal leaves and its row is deleted, its allergies are no longer needed. Derive the tables. Explain why one table Extra(animal, allergy, toy) would be a poor choice. Choose between third and Boyce-Codd normal form for the assignment of volunteers. Choose a delete action for the allergies.",
+      "checks": [
+        "Animal(animal, name) and Dog(animal, walking time) share a primary key. Allergy(animal, allergy), Toy(animal, toy) and Volunteer(volunteer, area) are separate tables.",
+        "Extra has only the key of all three attributes, but $animal\\twoheadrightarrow allergy$ is nontrivial and animal is no superkey. The table breaks fourth normal form and stores every pairing.",
+        "Assignment(animal, area, volunteer) with the primary key (animal, area) is in third normal form, since $volunteer\\to area$ has a prime attribute on its right. The split to Boyce-Codd normal form would lose the check of $animal, area\\to volunteer$.",
+        "The foreign key from Allergy to Animal uses CASCADE, so the allergies disappear together with their animal."
+      ]
+    },
+    {
+      "title": "Plan the storage of a museum catalogue",
+      "targets": [
+        "page-io",
+        "round-up",
+        "rows-per-page",
+        "heap-costs"
+      ],
+      "task": "A museum catalogue has 5000 objects. Each row has 240 bytes, a page has 4096 bytes, and rows are not split. Memory keeps only the page that was read last. Find the rows per page and the pages of the table. Give the worst-case page reads of a full scan and of binary search in a file sorted by object number. A new note makes each row 260 bytes long. Repeat the calculation. Explain which of the two searches suffers from the longer rows and why. Say which search remains possible if a visitor knows only the artist.",
+      "checks": [
+        "With 240 bytes, 17 rows fit in a page and the table needs $\\lceil 5000/17\\rceil=295$ pages. With 260 bytes, 15 rows fit and the table needs 334 pages.",
+        "The full scan grows from 295 to 334 page reads. Binary search needs 9 page reads in both cases, since 9 halvings are enough for up to 511 pages.",
+        "The scan reads every page, so it grows with the table. Binary search needs one more read only when the number of pages roughly doubles.",
+        "The file is sorted by object number and not by artist, so a search by artist needs a full scan."
+      ]
+    },
+    {
+      "title": "Is a third frame worth it?",
+      "targets": [
+        "buffer-lru",
+        "dirty-pages",
+        "page-io"
+      ],
+      "task": "A page holds 20 rows in the order of their numbers. A program changes row 5, reads row 33, reads row 47, changes row 18, reads row 62 and reads row 40. At the end every page that is still dirty is written. The buffer pool uses least-recently-used replacement and is empty at the start. Translate the rows into pages. Trace the requests with two frames and with three frames. Compare page reads, page writes and the total cost. Explain where the third frame saves a page write.",
+      "checks": [
+        "The requested pages are 1, 2, 3, 1, 4 and 2. Page 1 is changed by the first and the fourth request.",
+        "With two frames there are 6 page reads. Page 1 is evicted twice as a dirty page, so there are 2 page writes and the cost is 8.",
+        "With three frames the fourth request finds page 1 in memory. There are 5 page reads, and page 1 is written once at the end. The cost is 6.",
+        "The third frame keeps page 1 in memory between its two changes, so one page write saves both changes."
+      ]
+    },
+    {
+      "title": "An index for a library",
+      "targets": [
+        "index-entry",
+        "index",
+        "index-height"
+      ],
+      "task": "A library stores 500000 loans in rows of 200 bytes. An index on the loan date has one entry of 16 bytes per loan. A page has 4000 bytes, and an internal node has at most 100 children. First compare the pages of the table with the pages of the index entries if all pages are full. Then find the least number of edges from root to leaf. A query wants 1000 consecutive entries that begin at the start of a leaf. Count the index page reads from an empty cache. Repeat the calculation for leaves that are only half full and explain what changes.",
+      "checks": [
+        "The table has 20 rows per page and 25000 pages. The index has 250 entries per page and 2000 leaves.",
+        "The level above the leaves needs 20 nodes and the next one needs 1 node. The tree has 2 edges.",
+        "The query reads 2 internal nodes and 4 linked leaves, so 6 index pages.",
+        "Half-full leaves hold 125 entries. There are 4000 leaves, 40 nodes above them and 1 root, so the tree still has 2 edges. The range now covers 8 leaves and costs 10 index page reads."
+      ]
+    },
+    {
+      "title": "Three insertions in a row",
+      "targets": [
+        "bplus-leaf-split",
+        "bplus-inner-split"
+      ],
+      "task": "A B+ tree has at most 4 keys per leaf and at most 4 separators per inner node. The root has the separators 30, 50, 70, 90. The leaves are 10, 20 and 30, 35, 40, 45 and 50, 60 and 70, 80 and 90, 95. Insert 42, then 44 and then 47. An overfull leaf keeps its two smallest keys on the left. Draw the tree after each insertion. State for each step which separator is copied and which one is moved. Finally trace the search for 44 from the root.",
+      "checks": [
+        "Inserting 42 splits the second leaf into 30, 35 and 40, 42, 45. The separator 40 is copied. The overfull root 30, 40, 50, 70, 90 moves 50 up into a new root above 30, 40 and 70, 90.",
+        "Inserting 44 gives the leaf 40, 42, 44, 45. It is full but not overfull, so nothing is split.",
+        "Inserting 47 splits this leaf into 40, 42 and 44, 45, 47. The separator 44 is copied, and the left inner node becomes 30, 40, 44. Nothing is moved.",
+        "The search for 44 goes left at 50, then to the last child of 30, 40, 44, and finds the key in the leaf 44, 45, 47."
+      ]
+    },
+    {
+      "title": "Three deletions with three outcomes",
+      "targets": [
+        "bplus-minimum",
+        "bplus-borrow",
+        "bplus-merge"
+      ],
+      "task": "A B+ tree has at most 4 keys per leaf. Its root has the separators 14, 25, 33, 47. The leaves are 5, 9 and 14, 18, 20 and 25, 28 and 33, 36 and 47, 49. First state the minimum occupancy of a leaf. Then delete 9, then 36 and then 28. Use a merge with the left sibling if a merge is needed. Give the leaves and the root after each deletion, and name the reason for every decision.",
+      "checks": [
+        "Each leaf needs at least 2 keys. After deleting 9 the first leaf borrows 14 from its right sibling. The leaves are 5, 14 and 18, 20, and the separator 14 is replaced by 18.",
+        "After deleting 36 the leaf 33 has only neighbours with 2 keys. It is merged with 25, 28 into 25, 28, 33, and the separator 33 is deleted.",
+        "After deleting 28 the leaf 25, 33 still has 2 keys, so no repair is needed.",
+        "At the end the root has 18, 25, 47 and the leaves are 5, 14 and 18, 20 and 25, 33 and 47, 49."
+      ]
+    },
+    {
+      "title": "A tree that becomes lower",
+      "targets": [
+        "bplus-merge",
+        "bplus-inner-repair",
+        "bplus-minimum"
+      ],
+      "task": "A B+ tree has 2 to 4 keys per leaf and 2 to 4 separators in each inner node except the root. The root has the separator 60. The left inner node 20, 40 has the leaves 5, 10 and 20, 30 and 40, 50. The right inner node 80, 100 has the leaves 60, 70 and 80, 90 and 100, 110. Delete 50 and carry out all repairs. Compare the number of nodes and the height before and after. Then start again with a right inner node 80, 100, 120 that has a fourth leaf 120, 130. Explain why the same deletion now leaves the height unchanged.",
+      "checks": [
+        "The leaf 40 is merged with 20, 30 into 20, 30, 40. The separator 40 is deleted, and the left inner node keeps only 20.",
+        "The sibling 80, 100 holds exactly 2 separators. Both inner nodes are merged with 60 into 20, 60, 80, 100, and the empty root is removed.",
+        "Before there were 9 nodes and 2 edges from root to leaf. Afterwards there are 6 nodes and 1 edge.",
+        "With 80, 100, 120 the sibling can spare a separator. The left node becomes 20, 60 and receives the leaf 60, 70. The root becomes 80 and the right node 100, 120. No node is empty, so the height stays."
+      ]
+    },
+    {
+      "title": "Three ways to one range of photos",
+      "targets": [
+        "clustered-range",
+        "unclustered-range",
+        "index-or-scan"
+      ],
+      "task": "A table of photos has 600 pages with 50 photos per page. A query asks for a range of days that matches 1500 photos. Way A uses a clustered index on `day` with 3 node levels. The matches start at a page boundary, and the first leaf shows the whole range. Way B uses an unclustered index on `day` with 5 index page reads for this range. In its worst case every data page that is needed again has already left memory. Way C is a full scan. Find the worst-case page reads of each way and rank them. Find the break-even number of matches between B and C. Explain why the photos cannot also be clustered by their size.",
+      "checks": [
+        "Way A costs $3+1500/50=33$ page reads.",
+        "Way B costs up to $5+1500=1505$ page reads, because repeated data pages must be read again. Way C costs 600, so the order is A, C, B.",
+        "B and C cost the same at $5+m=600$, which gives 595 matches.",
+        "The rows have only one storage order. If they are stored by day, photos of similar size are scattered."
+      ]
+    },
+    {
+      "title": "One index for two questions",
+      "targets": [
+        "composite-index",
+        "covering-index"
+      ],
+      "task": "The table `orders(id, customer, day, amount, note)` is asked three questions. Q1: `SELECT amount FROM orders WHERE customer = 5 AND day > 20`. Q2: `SELECT day, COUNT(*) FROM orders WHERE customer = 5 GROUP BY day`. Q3: `SELECT note FROM orders WHERE day = 3`. Design one composite index with three columns that covers Q1 and Q2 and lets each of them read one contiguous run. Justify the order of the columns. Then explain two reasons why this index is a poor choice for Q3.",
+      "checks": [
+        "The index is (customer, day, amount).",
+        "The equality on customer must come first and the range on day second. With day first the orders of customer 5 would be scattered. The column amount only has to be present.",
+        "Q1 needs customer, day and amount, and Q2 needs customer and day. All of them stand in the index.",
+        "Q3 gives no condition for the leading column customer, so its matches are scattered. The column note is also missing, so every match needs a row fetch."
+      ]
+    },
+    {
+      "title": "Two inserts and a search",
+      "targets": [
+        "extendible-find",
+        "extendible-split"
+      ],
+      "task": "In a hash index each bucket holds at most 2 keys, and the global depth is 2. Bucket A belongs to slot 00, has local depth 2 and holds the hash values 4 and 12. Bucket B is shared by the slots 01 and 11, has local depth 1 and holds 3 and 9. Bucket C belongs to slot 10, has local depth 2 and holds 6 and 14. Insert 5 and then 8. After each insert give the global depth and the contents of the changed buckets. Then search for the hash value 22 and explain what the search finds.",
+      "checks": [
+        "5 ends in 01 and enters the full bucket B. Its local depth 1 is smaller than 2, so only B is split. Slot 01 gets 9 and 5, slot 11 gets 3, and the global depth stays 2.",
+        "8 ends in 00 and enters the full bucket A. Its local depth equals the global depth, so the directory doubles to 8 slots. Slot 000 gets 8, and slot 100 gets 4 and 12.",
+        "22 is 10110 in binary and leads to slot 110. Slots 010 and 110 share bucket C, which was not split.",
+        "Bucket C holds 6 and 14 but not 22. The index therefore has no entry with this hash value."
+      ]
+    },
+    {
+      "title": "Is a second index worth its work?",
+      "targets": [
+        "hash-conditions",
+        "index-choose"
+      ],
+      "task": "The table `bookings(id, guest, room, day)` has this workload per minute. Q1 is asked 100 times: `room = ? AND day = ?`. Q2 is asked 30 times: `room = ? AND day > ?`. Q3 is asked once: a list of all rows with `ORDER BY guest`. There are 60 inserts. Decide for a hash index on (room, day) and for a B+ tree on (room, day) which of the three queries each can serve. Choose the first index. Then suppose that the hash index would save one more page read per Q1 compared with the B+ tree and that it costs 2 extra page reads and writes per insert. Decide whether to build it as a second index.",
+      "checks": [
+        "The hash index serves only Q1, because Q2 has a range and Q3 needs an order.",
+        "The B+ tree serves Q1 and Q2, since room is the leading column and has an equality in both. Neither index gives the order by guest.",
+        "The B+ tree on (room, day) is the better first index.",
+        "The additional hash index saves $100\\cdot1=100$ page reads and costs $60\\cdot2=120$ page reads and writes per minute, so it is not worth building."
+      ]
+    },
+    {
+      "title": "Totals for a large sales table",
+      "targets": [
+        "sorted-runs",
+        "merge-pass",
+        "sort-passes",
+        "sort-distinct"
+      ],
+      "task": "A sales table has 300 pages and is not sorted. You need the total amount per product and may use 7 buffer pages. Plan an external sort by product. Find the number of runs after each pass and the page transfers of the sort, including writing the sorted result. Then read the sorted table once to form the totals and find the cost of the whole task. Explain why the last scan needs only one running total and why the merge passes cannot join 7 runs at once.",
+      "checks": [
+        "The first pass gives $\\lceil300/7\\rceil=43$ runs. The merge passes leave 8, then 2 and then 1 run.",
+        "These are 4 passes with $4\\cdot2\\cdot300=2400$ page transfers. With the final scan the task costs $2400+300=2700$.",
+        "Equal products stand next to each other after sorting, so a group is complete as soon as another product appears.",
+        "One of the 7 buffer pages collects the output, so only 6 input runs have a page."
+      ]
+    },
+    {
+      "title": "Remove duplicates by hand",
+      "targets": [
+        "sorted-runs",
+        "merge-pass",
+        "sort-distinct"
+      ],
+      "task": "Twelve values stand on six pages with two values each: 8, 3 and 5, 3 and 9, 1 and 5, 8 and 2, 9 and 9, 4. You have 3 buffer pages. Form the sorted runs of the first pass, merge them and remove the duplicates while the merged values are output. State which single value the last step must remember.",
+      "checks": [
+        "The first run comes from the first three pages and is 1, 3, 3, 5, 8, 9. The second run is 2, 4, 5, 8, 9, 9.",
+        "The merged order is 1, 2, 3, 3, 4, 5, 5, 8, 8, 9, 9, 9. Two input pages and one output page are enough.",
+        "Without duplicates the output is 1, 2, 3, 4, 5, 8, 9, which are 7 values.",
+        "Only the value that was output last must be remembered, because equal values follow each other directly."
+      ]
+    },
+    {
+      "title": "Four ways to join customers and orders",
+      "targets": [
+        "planning",
+        "block-nested-loop",
+        "index-nested-loop",
+        "join-choose"
+      ],
+      "task": "A customers table has 5 pages with 100 rows. An orders table has 400 pages and an index on the customer number. One index lookup costs 5 page reads including all matching orders. There are 7 buffer pages, the condition is an equality, and customers is the outer input or the build. Find the page reads of a page nested loop, a block nested loop, an index nested loop and a one-pass hash join, all without output. Name the cheapest ones. Then suppose that a filter on customers keeps only 20 of the 100 rows, although all 5 pages must still be read. Decide again and explain what has changed.",
+      "checks": [
+        "The page nested loop costs $5+5\\cdot400=2005$ page reads. The index nested loop costs $5+100\\cdot5=505$.",
+        "The block nested loop needs one block, because $7-2=5$ pages fit. It costs $5+400=405$. The hash table of 5 pages also fits, so the hash join costs $5+400=405$.",
+        "With 20 rows the index nested loop costs $5+20\\cdot5=105$ and is now the cheapest.",
+        "Only the number of lookups has become smaller. The other three methods still read all 400 pages of orders at least once."
+      ]
+    },
+    {
+      "title": "Partition or sort?",
+      "targets": [
+        "merge-join",
+        "sort-merge-cost",
+        "partitioned-hash",
+        "partitions-fit",
+        "join-choose"
+      ],
+      "task": "Two unsorted inputs of 72 and 150 pages are joined by an equality with 10 buffer pages. Check whether one partitioning pass is enough with even partitions and find the cost of the partitioned hash join. Find the cost of the sort-merge join. Choose a method. Then explain how the choice changes if both inputs are already stored in the order of the join key. Also say what must happen if one partition of the smaller input has 20 pages. Finally give the number of output rows for the left keys 4, 4, 6 and the right keys 4, 4, 4, 9.",
+      "checks": [
+        "Nine partitions of $72/9=8$ pages just fit into $10-2=8$ pages. The partitioned hash join costs $3\\cdot222=666$ transfers.",
+        "The sort of 72 pages takes 2 passes and costs 288. The sort of 150 pages gives 15 runs, takes 3 passes and costs 900. With the final read of 222 pages the sort-merge join costs 1410, so the hash join is cheaper.",
+        "If both inputs are stored in the right order, the merge join costs only 222 page reads and wins.",
+        "A partition of 20 pages is larger than 8 pages and must be partitioned again. The key 4 gives $2\\cdot3=6$ output rows, and the keys 6 and 9 give none."
+      ]
+    },
+    {
+      "title": "Estimate a search in a visitor log",
+      "targets": [
+        "selectivity-equality",
+        "selectivity-range",
+        "selectivity-combined",
+        "selectivity-or"
+      ],
+      "task": "A chain of 15 sports halls stores 9000 visits in `Visit(hall, minutes)`. All 15 halls occur. The minutes are evenly spread between 0 and 120. First estimate the rows for `hall = 'North' AND minutes > 90`. Then estimate the rows for the same conditions joined by `OR`. Name each assumption that you use. Finally you learn that North closes every visit after 60 minutes. Which assumption is now false, and how many rows does the first query really return?",
+      "checks": [
+        "The single conditions keep $\\frac{9000}{15}=600$ and $\\frac{30}{120}\\cdot 9000=2250$ rows, assuming equal frequencies and evenly spread values.",
+        "With independence, `AND` keeps $\\frac{1}{4}\\cdot 600=150$ rows.",
+        "For `OR` the overlap is subtracted once, which gives $600+2250-150=2700$ rows.",
+        "The closing rule makes the hall and the minutes dependent, so independence is false and the first query returns 0 rows."
+      ]
+    },
+    {
+      "title": "Estimate a join and a filter after it",
+      "targets": [
+        "join-size",
+        "selectivity-equality"
+      ],
+      "task": "`Loan` has 4000 rows with 200 distinct values of `member`. `Member` has 500 rows with 500 distinct values of `id` and 10 equally frequent towns. The two tables are joined on `Loan.member = Member.id`. Estimate the size of the join. Then estimate how many joined rows have `town = 'Ashby'`. Say which assumption each step uses. Describe a situation in which the second estimate is far too small.",
+      "checks": [
+        "The join size is $\\frac{4000\\cdot 500}{500}=4000$ rows, because the larger number of distinct values is 500.",
+        "This step uses the containment assumption: every member number in `Loan` also occurs in `Member`.",
+        "The town keeps $\\frac{1}{10}$ of the joined rows, about 400, if members of all towns borrow equally often.",
+        "If a few members from Ashby borrow most of the items, the town is skewed among the joined rows and far more than 400 rows remain."
+      ]
+    },
+    {
+      "title": "Which filters of a museum query may move?",
+      "targets": [
+        "plan-tree",
+        "push-selection",
+        "push-invalid"
+      ],
+      "task": "A query has the clauses `FROM Museum m LEFT JOIN Tour t ON t.museum = m.id`, `WHERE m.city = 'Rome' AND t.language = 'Italian'`, `GROUP BY m.id` and `HAVING COUNT(*) < 3`. Draw its operator tree. Then decide for each of the three conditions whether it may move to one of the tables. Justify each allowed move for all tables and refute each forbidden move with a small example. Finally explain what changes if the left join is replaced by an inner join.",
+      "checks": [
+        "The tree has `Museum` and `Tour` as leaves, then the left join, the `WHERE` filter, the grouping and the `HAVING` filter at the root.",
+        "The city filter may move to `Museum`, because all joined rows of a museum carry its city and are kept or removed together.",
+        "The language filter may not move to `Tour`. A museum in Rome with only an English tour would then stay with a `NULL` row and the count 1, although the original query leaves it out.",
+        "The `HAVING` filter needs finished counts and stays at the root. With an inner join both `WHERE` conditions can be pushed down."
+      ]
+    },
+    {
+      "title": "Plan a join of four tables",
+      "targets": [
+        "join-order",
+        "join-order-table",
+        "plan-total"
+      ],
+      "task": "The tables $W$, $X$, $Y$ and $Z$ have 10, 20, 5 and 8 pages. The estimated pair sizes in rows are $WX=500$, $WY=800$, $WZ=900$, $XY=200$, $XZ=700$ and $YZ=600$. The triple sizes are $WXY=400$, $WXZ=1000$, $WYZ=900$ and $XYZ=100$. Fill the table of best subplans and choose a plan. Then compute its page transfers without writing the final result, once with pipelining and once with materialization of each intermediate result. A page holds 100 rows of any intermediate result. Every table is read once, and all hash tables fit in memory together.",
+      "checks": [
+        "The triples cost $WXY=600$, $WXZ=1500$, $WYZ=1500$ and $XYZ=300$.",
+        "The pair splits cost $WX+YZ=1100$, $WY+XZ=1500$ and $XY+WZ=1100$, so the best plan joins $X$ and $Y$, then $Z$, then $W$ with cost 300.",
+        "With pipelining the plan only reads the tables, which costs $10+20+5+8=43$ transfers.",
+        "The intermediate results have 2 pages and 1 page. Storing them adds $2\\cdot(2+1)=6$ transfers, which gives 49."
+      ]
+    },
+    {
+      "title": "Two clerks and one stock number",
+      "targets": [
+        "commit-rollback",
+        "schedule-notation",
+        "lost-update"
+      ],
+      "task": "A stock x starts at 70. Clerk 1 adds a delivery of 30, and clerk 2 removes 20 for a sale. Each clerk uses one transaction that reads x, writes x and commits. At time 1 clerk 2 reads, at time 2 clerk 1 reads, at time 3 clerk 1 writes, at time 4 clerk 1 commits, at time 5 clerk 2 writes, and at time 6 clerk 2 commits. Write the schedule and trace x. Compare the result with both serial orders and name the anomaly. Then find the final value if clerk 2 aborts at time 6 instead, where the abort restores the value that stood in x directly before the write of clerk 2.",
+      "checks": [
+        "The schedule is $r_2(x)\\,r_1(x)\\,w_1(x)\\,c_1\\,w_2(x)\\,c_2$.",
+        "Both clerks read 70. The item becomes 100 and then 50.",
+        "Both serial orders give $70+30-20=80$, so the delivery of clerk 1 is a lost update.",
+        "With an abort at time 6 the value 100 returns, which is the right result of clerk 1 alone."
+      ]
+    },
+    {
+      "title": "Name the anomalies in a booking system",
+      "targets": [
+        "dirty-read",
+        "changing-reads",
+        "schedule-notation"
+      ],
+      "task": "Transaction 1 prepares a report about hotel rooms. First it reads the price of room 8, which is 90 euros, and counts 5 rooms under 100 euros. Transaction 2 sets the price of room 8 to 95 euros, inserts room 21 for 80 euros and commits. Transaction 3 sets the price of room 8 to 60 euros and has not ended. Now transaction 1 reads the price of room 8 again without any protection and repeats its count. Then transaction 3 aborts. Which values does transaction 1 see, and which anomalies occur? Say which of them would remain if transaction 1 could read only committed data. Write all operations on the price x of room 8 as a schedule. Leave out the reads made by the two counts.",
+      "checks": [
+        "The second price is 60. This is a dirty read, because transaction 3 has not committed. It is also an unrepeatable read, because the first read of the same row returned 90.",
+        "The second count is 6, because room 21 is a phantom. Room 8 stays under 100 euros all the time.",
+        "With only committed data the second price is 95. The dirty read disappears, but the unrepeatable read and the phantom remain.",
+        "The operations on x are $r_1(x)\\,w_2(x)\\,c_2\\,w_3(x)\\,r_1(x)\\,a_3$."
+      ]
+    },
+    {
+      "title": "Compare two tests on one schedule",
+      "targets": [
+        "transactions",
+        "conflict-cycle",
+        "reads-from",
+        "view-serializable"
+      ],
+      "task": "Consider $r_2(x)\\,w_1(x)\\,w_2(x)\\,w_1(y)\\,w_3(x)\\,r_3(y)$. Draw the conflict graph and decide whether the schedule is conflict-serializable. List the source of each read and the final write of each item, and decide whether the schedule is view-serializable. Then remove $w_3(x)$ from the schedule and answer the second question again. Explain why this single write changes the answer.",
+      "checks": [
+        "The edges are 2 to 1 and 1 to 2 on x, 1 to 3 and 2 to 3 on x, and 1 to 3 on y. The cycle between 1 and 2 shows that the schedule is not conflict-serializable.",
+        "$r_2(x)$ reads the initial value and $r_3(y)$ reads from 1. The final writes are $w_3(x)$ and $w_1(y)$.",
+        "The serial order 2, 1, 3 has the same reads and final writes, so the schedule is view-serializable.",
+        "Without $w_3(x)$ the final write of x is $w_2(x)$, so 2 must come after 1. But 2 reads the initial value and must come before 1. The schedule is then not view-serializable."
+      ]
+    },
+    {
+      "title": "Repair a schedule step by step",
+      "targets": [
+        "recoverable",
+        "cascading-abort",
+        "strict-schedules"
+      ],
+      "task": "The operations $w_1(p)\\,r_2(p)\\,w_2(q)\\,w_3(q)$ have run, and no transaction has ended. The item q started at 4, transaction 2 stored 6 and transaction 3 stored 9. First name all transactions that must abort if transaction 1 aborts. Then give the condition on the commits that makes the schedule recoverable. Next explain what happens to q if transaction 2 aborts and the old value is put back. Finally place the three commits and move operations so that the schedule becomes strict, with the transactions in the order 1, 2, 3.",
+      "checks": [
+        "Transactions 1 and 2 must abort. Transaction 3 has read nothing, so it need not abort.",
+        "Transaction 2 must commit after transaction 1. The commit of transaction 3 is free.",
+        "The abort of transaction 2 puts back 4 and wrongly erases the 9 of transaction 3.",
+        "A strict schedule is $w_1(p)\\,c_1\\,r_2(p)\\,w_2(q)\\,c_2\\,w_3(q)\\,c_3$."
+      ]
+    },
+    {
+      "title": "Repair the steps of an order",
+      "targets": [
+        "locks",
+        "two-phase-check",
+        "strict-two-phase"
+      ],
+      "task": "T1 books an order with these steps. (1) It locks stock shared. (2) It reads stock. (3) It upgrades the lock on stock to exclusive. (4) It writes stock. (5) It unlocks stock. (6) It locks invoice exclusive. (7) It writes invoice. (8) It commits. (9) It unlocks invoice. Part a: name the first step that breaks two-phase locking and give the reason. Part b: find the earliest place for the unlock of stock that satisfies two-phase locking. Part c: find the earliest place that satisfies strict two-phase locking. Part d: for your answer to part b, describe how an abort of T1 can force another transaction T2 to abort.",
+      "checks": [
+        "Step 6 is the first violation, because T1 acquires a lock after its release in step 5.",
+        "For two-phase locking the unlock of stock can stand directly after step 6, the last acquisition.",
+        "For strict two-phase locking the unlock of stock must stand after the commit in step 8, because the lock is exclusive.",
+        "T2 can lock and read stock after the early unlock. If T1 then aborts instead of committing, T2 has read a value that never became permanent and must abort."
+      ]
+    },
+    {
+      "title": "An upgrade with a reader behind it",
+      "targets": [
+        "locks",
+        "lock-trace",
+        "lock-upgrade"
+      ],
+      "task": "All locks are held until commit and the queues are fair. Part a: process $r_1(x)\\,r_2(x)\\,w_1(x)\\,r_3(x)\\,c_2\\,c_1\\,c_3$ and write the order in which the operations are performed. Part b: now process $r_1(x)\\,r_2(x)\\,w_1(x)\\,w_2(x)\\,r_3(x)\\,c_1\\,c_2\\,c_3$. Say which transactions wait and for whom. Part c: in the sequence of part b, change the first lock requests of T1 and T2 so that all three transactions can finish, and give the order in which they receive x.",
+      "checks": [
+        "In part a, T1 waits with its upgrade for T2, and T3 waits behind T1. The performed order is $r_1(x)\\,r_2(x)\\,c_2\\,w_1(x)\\,c_1\\,r_3(x)\\,c_3$.",
+        "In part b, T1 and T2 each wait for the shared lock of the other. T3 waits behind both upgrades in the queue, so nobody can go on.",
+        "In part c, T1 and T2 request an exclusive lock before they read. T1 receives x first, then T2, then T3, and each waits until the previous one has committed."
+      ]
+    },
+    {
+      "title": "Three transactions in a circle",
+      "targets": [
+        "waits-for",
+        "deadlock-prevention"
+      ],
+      "task": "T1 started at time 3, T2 at time 8 and T3 at time 11. They hold exclusive locks on a, b and c, in this order. Then T1 requests b, T2 requests c and T3 requests a, one after the other and all exclusive. Part a: draw the waits-for graph and decide whether there is a deadlock. Part b: T1 has done 50 operations, T2 20 and T3 35. Choose the victim that loses the least work and say who can continue. Part c: start again and apply wait-die to the three requests. Part d: start again and apply wound-wait. An aborted transaction makes no further requests.",
+      "checks": [
+        "The edges lead from T1 to T2, from T2 to T3 and from T3 to T1. They form a cycle, so there is a deadlock.",
+        "T2 is the victim. Its lock on b is released, so T1 can continue. T3 receives a when T1 has ended.",
+        "Under wait-die, T1 waits for T2 and T2 waits for T3, because each requester is older. T3 is younger than T1 and aborts.",
+        "Under wound-wait, the request of T1 makes T2 abort. T3 then waits for the older T1, and nobody else aborts."
+      ]
+    },
+    {
+      "title": "Count the sign-ups of a course",
+      "targets": [
+        "intention-locks",
+        "phantom-locks",
+        "isolation-levels"
+      ],
+      "task": "T1 counts the sign-ups for course 5 twice and needs equal counts. Meanwhile T2 wants to insert a sign-up for course 5, and T3 wants to change the phone number in an existing sign-up for course 8. Part a: T1 locks only the existing rows of course 5. Say which of the two other transactions can spoil the second count. Part b: T1 takes an S lock on the whole table instead. Use the lock modes on the table to decide who must wait. Part c: the table has an index on the course number. Find a lock that makes only the necessary transaction wait, and name the intention locks involved. Part d: name the weakest standard isolation level that promises equal counts.",
+      "checks": [
+        "T2 can spoil the count, because its new row carries no lock. T3 changes a row outside the condition.",
+        "T2 and T3 both need an IX lock on the table. IX does not fit S, so both must wait.",
+        "A shared index range lock on course 5 stops only T2. T1 then holds IS on the table, which fits the IX locks of T2 and T3.",
+        "Serializable is needed, because repeatable read still permits phantoms in the standard."
+      ]
+    },
+    {
+      "title": "Six operations by timestamp",
+      "targets": [
+        "timestamp-order",
+        "timestamp-late-write",
+        "thomas-write"
+      ],
+      "task": "Item x starts with the read timestamp 0 and the write timestamp 0. The number in each operation is the timestamp of its transaction. Process $r_3(x)\\,w_4(x)\\,w_3(x)\\,r_1(x)\\,w_2(x)\\,r_4(x)$. A refused operation does not change the timestamps, and restarted transactions do not appear again. Part a: use plain timestamp ordering, note both timestamps of x after each operation and list the transactions that restart. Part b: process the sequence again with the Thomas write rule. Part c: explain why the two late writes are treated differently in part b.",
+      "checks": [
+        "After $r_3(x)$ the read timestamp is 3, after $w_4(x)$ the write timestamp is 4, and after $r_4(x)$ the read timestamp is 4.",
+        "In part a, $w_3(x)$, $r_1(x)$ and $w_2(x)$ are refused, so T3, T1 and T2 restart.",
+        "In part b, $w_3(x)$ is skipped and T3 continues. T1 and T2 still have to restart.",
+        "At $w_3(x)$ no transaction younger than T3 had read x. At $w_2(x)$ the younger T3 had already read the initial value instead of the value of T2, so the write cannot be ignored."
+      ]
+    },
+    {
+      "title": "Water from two tanks",
+      "targets": [
+        "snapshot-visible",
+        "first-committer",
+        "write-skew"
+      ],
+      "task": "Tank p holds 80 litres and tank q holds 70 litres. A rule demands at least 100 litres in total. All transactions use snapshot isolation and check the rule in their snapshot before they take water. T1 has its snapshot at time 10, takes 40 litres from p and wants to commit at 15. T2 has its snapshot at 12, takes 45 litres from q and wants to commit at 16. T3 has its snapshot at 13, takes 10 litres from p and wants to commit at 18. Part a: give the values that each transaction sees. Part b: decide which transactions commit. Part c: calculate the total after time 18 and judge the rule. Part d: compare with the serial order T1, T2 and propose a repair.",
+      "checks": [
+        "All three see 80 and 70 litres, because no change was committed before time 13.",
+        "T1 and T2 commit, because they change different tanks. T3 aborts, because T1 committed a change to p at 15, after the snapshot at 13.",
+        "The tanks hold 40 and 25 litres, which makes 65. The rule is broken although every single check succeeded.",
+        "In the serial order, T2 sees 110 litres and would leave only 65, so it refuses. The level serializable or a common row that every transaction changes prevents the problem."
+      ]
+    },
+    {
+      "title": "One success and one rollback",
+      "targets": [
+        "steal-force",
+        "log-records",
+        "write-ahead",
+        "compensation-records"
+      ],
+      "task": "A database uses a steal policy, no force policy and write-ahead logging. At first x is 4 and y is 9, on two different pages. T1 changes x to 6. T2 changes y to 5 and later to 3. Then the page with y is written to disk, T1 commits and its success is reported. After that T2 is rolled back. Part a: write the three update records. Part b: say what must be on disk before the page with y is written and what must be there before the success is reported. Part c: write the records of the rollback of T2. Part d: suppose that the system crashes directly after the report of success and before the rollback. The page with x was never written. Decide which repair each item needs.",
+      "checks": [
+        "The update records are [1, x, 4, 6], [2, y, 9, 5] and [2, y, 5, 3].",
+        "Both records of y must be on disk before their page. The commit record of T1 must be on disk before the report.",
+        "The rollback writes [C, 2, y, 5], then [C, 2, y, 9] and then the abort record of T2.",
+        "The item x needs redo and becomes 6, because T1 committed. The item y needs undo and becomes 9, because T2 is unfinished and its page is already on disk."
+      ]
+    },
+    {
+      "title": "Recover three pages",
+      "targets": [
+        "unfinished-transactions",
+        "undo-redo",
+        "checkpoint",
+        "page-lsn"
+      ],
+      "task": "The items a, b and c are on the pages P, Q and R. At first a is 5, b is 20 and c is 1. The log contains 10 [1, a, 5, 7], 11 [2, b, 20, 24], 12 commit of T1, 13 checkpoint, 14 [3, c, 1, 2], 15 [2, b, 24, 30], 16 [C, 2, b, 24] and 17 commit of T3. The checkpoint lists T2 as active and gives the first unwritten changes 10 for page P and 11 for page Q. Then the system crashes. On disk, the page log numbers are 0 for P, 15 for Q and 0 for R. Part a: find the start of the redo pass. Part b: decide for the records 10, 11, 14, 15 and 16 whether they are applied or skipped. Part c: find the unfinished transactions. Part d: carry out the undo pass and give the final values.",
+      "checks": [
+        "The redo pass starts at record 10, the smaller of 10 and 11.",
+        "Records 10, 14 and 16 are applied. Records 11 and 15 are skipped, because page Q already has the page log number 15.",
+        "Only T2 is unfinished. T1 and T3 have commit records, and the compensation record of T2 is not followed by an abort record.",
+        "Record 15 already has a compensation record. Undoing record 11 sets b to 20. The final values are a as 7, b as 20 and c as 2."
+      ]
+    },
+    {
+      "title": "Observing time at a telescope network",
+      "task": "A network of telescopes keeps all observing time in one table Log(telescope, site, night, astronomer, institute, hours). Every telescope stands at exactly one site. For each telescope and night there is at most one booking, with one astronomer and one number of hours. Every astronomer belongs to exactly one institute and may use several telescopes in the same night. There is also a limit rule. The bookings of one institute for one night may have at most 10 hours in total over all telescopes. You redesign the table, plan a report on it and then protect the limit rule when several people book at once.",
+      "targets": [
+        "fd-from-rules",
+        "closure",
+        "bcnf-split",
+        "entities",
+        "selectivity-equality",
+        "index-nested-loop",
+        "join-choose",
+        "phantom-locks",
+        "strict-two-phase",
+        "dirty-read"
+      ],
+      "parts": [
+        {
+          "prompt": "Write the rules of the setting as functional dependencies where this is possible. Find the only candidate key of Log with a closure. Split Log into tables in Boyce-Codd normal form and mark the primary keys and foreign keys. Then explain why no key in your design enforces the limit rule.",
+          "solution": "The dependencies are $telescope\\to site$, $\\{telescope, night\\}\\to \\{astronomer, hours\\}$ and $astronomer\\to institute$. No rule supplies telescope or night, so every key contains both. Their closure adds site, astronomer, hours and then institute. So {telescope, night} is the only candidate key. The left sides telescope and astronomer are not superkeys, so both rules are split off. The tables are Telescope(telescope, site), Astronomer(astronomer, institute) and Booking(telescope, night, astronomer, hours). The primary keys are telescope, astronomer and {telescope, night}. In Booking, telescope and astronomer are foreign keys to the other two tables. Now every left side is a key. The limit rule concerns a sum over several rows. A key only forbids two rows with equal key values."
+        },
+        {
+          "prompt": "The new design has the tables Astronomer(astronomer, institute) and Booking(telescope, night, astronomer, hours). Astronomer has 2000 rows on 40 pages and 50 different institutes. Booking has 90000 rows on 900 pages. Assume that all institutes are equally frequent and that all astronomers have equally many bookings. A report joins the astronomers of the institute Orion with their bookings. Both plans first scan Astronomer and pass on only the Orion rows. Plan A then looks up each of these astronomers in an unclustered index on Booking.astronomer. One lookup reads 3 index pages and one data page for each matching booking. Plan B builds a hash table from the Orion rows, which fits in memory, and scans Booking once. Estimate the number of Orion astronomers and of joined rows. Calculate the page reads of both plans without output and choose one. Then find the largest number of selected astronomers for which plan A is cheaper.",
+          "solution": "The filter keeps $2000/50=40$ astronomers. Each astronomer has $90000/2000=45$ bookings. The join has about $40\\cdot 45=1800$ rows. One lookup costs $3+45=48$ page reads. Plan A costs $40+40\\cdot 48=1960$ page reads. Plan B costs $40+900=940$ page reads, because both tables are read once. So plan B is the better choice. For $k$ selected astronomers plan A costs $40+48k$, while plan B still costs 940. Plan A is cheaper if $48k<900$. For $k=18$ the lookups cost 864, which is below 900. For $k=19$ they cost 912, which is above 900. The largest number is therefore 18."
+        },
+        {
+          "prompt": "The limit is 10 hours for each institute and night. For night 12 the institute Orion has exactly one booking, telescope A with 6 hours. Transaction T1 wants to insert a booking of telescope B for night 12 with 3 hours. Transaction T2 wants to insert a booking of telescope C for night 12 with 3 hours. Both bookings are for Orion astronomers. Each transaction first adds up the Orion hours of night 12. It inserts its row only if the new total is at most 10, and otherwise it stops without a change. A colleague uses only row locks. Each transaction takes shared locks on the existing rows that it reads and an exclusive lock on its new row. It holds all locks until commit. The colleague says that this strict two-phase locking always protects the limit. Give an interleaving that refutes this. Name the anomaly that arises because a row lock cannot cover a row that does not exist yet. Compare the final total with both serial orders.",
+          "solution": "T1 reads the row of telescope A and finds 6 hours. T2 does the same, because shared locks are compatible. T1 calculates $6+3=9$ and inserts the row for B. T2 also calculates 9 and inserts the row for C. The exclusive locks are on two different new rows, so nobody waits. Both commit. The total is now $6+3+3=12$ hours, which breaks the limit of 10. In either serial order the first transaction reaches 9 hours. The second one sees 9, calculates 12 and stops. The total stays 9. The anomaly is a phantom. Each new row fits the condition that the other transaction has already read. A row that does not exist yet cannot be locked. The outcome is also a case of write skew, because both transactions read the same row and write different ones."
+        },
+        {
+          "prompt": "Now any number of transactions may run, and the limit is $L$ hours for each institute and night. At the start every total is at most $L$. A transaction either inserts one booking after checking that the new total is at most $L$, or it deletes one booking. Each transaction takes an exclusive lock on the whole table Booking before its first read and holds it until it has committed or completely undone its change. The table Astronomer does not change. Show that the limit holds after every transaction. Then a colleague releases the table lock directly after the change and before the commit. Use $L=10$ and the Orion bookings of one night with 6 and 3 hours to show that the limit can now fail, although two-phase locking is still obeyed.",
+          "solution": "The table lock lets only one transaction work at a time, so no new row can appear between its check and its change. Suppose all totals are at most $L$ before it starts. A checked insert keeps the total at most $L$. A deletion does not increase a total. An abort restores the old allowed state. So the limit holds after each transaction. For the early release, let telescope A be booked for 6 hours and telescope B for 3. T1 deletes the booking of B and unlocks. T2 reads the uncommitted total 6, inserts 4 hours for a third telescope C, reaches 10 and commits. Then T1 aborts and the booking of B returns. The total is $6+4+3=13$, which is above 10. So the lock must last until the end."
+        }
+      ]
+    }
   ]
 }
