@@ -5,7 +5,7 @@ import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest import TestCase
+from unittest import TestCase, mock
 
 from osblp import course_run, programs
 
@@ -81,6 +81,18 @@ class RunTests(TestCase):
         with self.assertRaises(course_run.Pending):
             self.ask(check, {"Data": "y"})
 
+    def test_a_changed_rule_does_not_reopen_an_accepted_reply(self):
+        with self.assertRaises(course_run.Pending):
+            self.ask(lambda r: ([], []))
+        path = self.reply({"n": 1})
+        never = lambda r: (["n must be 2"], [])
+        self.assertEqual({"n": 1}, self.ask(lambda r: ([], [])))
+        self.assertEqual({"n": 1}, self.ask(never))
+        # Without its reply the request is open again.
+        (self.root / "replies" / f"{path.stem}.json").unlink()
+        with self.assertRaises(course_run.Pending):
+            self.ask(never)
+
     def test_a_soft_point_gets_one_revision_and_then_stays_visible(self):
         check = lambda r: ([], ["may be odd"])
         for _ in range(2):
@@ -134,12 +146,186 @@ class RunTests(TestCase):
         after["units"][1]["task"] += " Count twice."
         self.assertEqual(["second/practice", "second/review"], self.run.wanted(after, REPLY))
 
+    def test_published_text_changes_only_through_a_correction(self):
+        old = lesson("third", gaps=["cards"], primer="Rows can be uneven.", explained=[], lesson="A row holds many cups. Count them.")
+        self.run.scope = {**SCOPE, "published": [old]}
+        module = {**MODULE, "lessons": [{"id": "third", "title": "t", "task": "t", "new": "n", "after": []}, *MODULE["lessons"]]}
+        row = {"cards": [["When is a row full?", "When no cup fits."]]}
+        reply = {**REPLY, "revise": {"third": row}}
+        check = lambda r: "\n".join(self.run.check_module(module, GLOSSARY)(r)[0])
+        self.assertIn("only through corrections", check({**reply, "revise": {"third": {**row, "lesson": "New."}}}))
+        fixed = {**reply, "revise": {"third": {**row, "corrections": [["holds many cups", "holds equally many cups"]]}}}
+        self.assertNotIn("third", check(fixed))
+        self.assertIn("exactly once", check({**reply, "revise": {"third": {**row, "corrections": [["no such text", "x"]]}}}))
+        self.assertIn("equally many cups. Count", json.dumps(self.run.blind(module, fixed, GLOSSARY, [])))
+        self.assertEqual(["third/practice"], self.run.wanted(fixed, reply))
+
+    def test_a_run_keeps_its_prompts_and_drops_stray_backslashes(self):
+        (self.root / "prompts").mkdir()
+        (self.root / "prompts/solve.md").write_text("Frozen words.")
+        self.run.scope = {**SCOPE, "tidy": True}
+        with self.assertRaises(course_run.Pending):
+            self.ask(lambda r: ([], []))
+        self.assertIn("Frozen words.", self.reply({"a": 'the \\"red\\" cup $\\alpha$'}).read_text())
+        self.assertEqual({"a": 'the "red" cup $\\alpha$'}, self.ask(lambda r: ([], [])))
+
+    def test_batches_share_the_reading_and_lose_no_request(self):
+        paths = [self.root / f"requests/{i}.md" for i in range(5)]
+        for size, path in zip((90, 10, 20, 20, 30), paths):
+            path.write_text("x" * size)
+        lists = [p.read_text().split() for p in course_run.batches(self.root, paths, 2)]
+        self.assertEqual(sorted(map(str, paths)), sorted(sum(lists, [])))
+        self.assertIn([str(paths[0])], lists)
+
+    def test_a_command_may_print_only_the_changes(self):
+        old = {"units": [{"id": "a", "cards": [["q", "x"]]}, {"id": "b", "n": 1}]}
+        new = course_run.patch(old, [{"at": "units/a/cards/0/1", "value": "y"}, {"at": "decisions", "value": [1]},
+                                     {"at": "units/a/cards/1", "value": ["r", "z"]}, {"at": "revise/c/checks", "value": {}}])
+        self.assertEqual({"units": [{"id": "a", "cards": [["q", "y"], ["r", "z"]]}, {"id": "b", "n": 1}],
+                          "decisions": [1], "revise": {"c": {"checks": {}}}}, new)
+        self.assertEqual("x", old["units"][0]["cards"][0][1])
+        draft = self.root / "requests/d.json"
+        draft.write_text(json.dumps(old))
+        request = self.root / "requests/fix.md"
+        request.write_text(f"The current draft is in `{draft}`.")
+        course_run.answer("""grep -q '"n": 1' && echo 'Here: {"changes": [{"at": "units/b/n", "value": 2}]}'""", request)
+        self.assertEqual(2, json.loads((self.root / "replies/fix.json").read_text())["units"][1]["n"])
+
+    def test_a_failing_command_stops_after_three_tries_and_names_the_course(self):
+        request = (self.root / "requests/x.md").resolve()
+        request.write_text("Text.")
+        run = lambda root: type("Run", (), {"waiting": [request]})()
+        with mock.patch.object(course_run, "advance", run), redirect_stdout(io.StringIO()):
+            stuck = course_run.work([self.root], "echo limit >&2; false", 2)
+        self.assertIn("limit", stuck[self.root])
+
+    def test_a_stop_file_pauses_one_course(self):
+        (self.root / "stop").touch()
+        with mock.patch.object(course_run, "advance") as step, redirect_stdout(io.StringIO()) as out:
+            self.assertEqual({}, course_run.work([self.root], "false", 2))
+        step.assert_not_called()
+        self.assertIn("stopped", out.getvalue())
+        self.assertFalse((self.root / "stop").exists())
+
+    def test_a_term_is_explained_once_where_the_course_first_uses_it(self):
+        self.run.course = "cups"
+        ask = {"cups": [{"term": "rows"}, {"term": "lid"}], "cups:third": [{"term": "satisfies"}], "cups:first": [{"term": "row"}, {"term": "satisfy"}]}
+        self.assertEqual({"cups:first": ["row", "satisfy"], "cups": ["lid"]},
+                         {n: [x["term"] for x in v] for n, v in self.run.first(ask).items()})
+        units = [{"id": "first", "lesson": "Cups stand in rows."}, {"id": "second", "lesson": "Jars need covers."},
+                 {"id": "third", "lesson": "Spoons lie in a drawer."}]
+        draft = {"units": units, "challenges": [{"targets": ["first", "second"], "task": "Close it.", "checks": ["The lid is dry."]}]}
+        homes = [self.run.home(draft, {"term": t, "gap": g}) for t, g in (("lid", "A lid covers jars."), ("fork", "A fork lies near spoons."))]
+        self.assertEqual(["second", "third"], homes)
+
+    def test_a_second_explanation_points_to_the_first(self):
+        rows = {"cups:first": [{"term": "tray", "aliases": ["trays"], "quote": "A tray is flat."}], "cups:second": [],
+                "cups:third": [{"term": "trays", "quote": "Trays are flat plates."}]}
+        with mock.patch.object(course_run.term_records, "fault", return_value=None):
+            self.run.once(None, rows)
+        self.assertEqual([{"term": "trays", "quote": "A tray is flat.", "from": "cups:first", "aliases": ["tray"]}], rows["cups:third"])
+        self.assertNotIn("from", rows["cups:first"][0])
+
+    def test_a_lesson_without_a_new_term_gets_a_name_that_no_earlier_lesson_uses(self):
+        draft = {"units": [{**lesson("first"), "concepts": [{"term": "tray row"}]}, lesson("second", **SECOND)], "revise": {}}
+        rows = {"cups:second": [{"term": "spare count", "quote": "Old."}]}
+        used = {"errors": [{"course": "cups", "term": "row count", "node": "cups:first", "reason": "used before introduction"}]}
+        good = "A spare count adds the single items after the full rows."
+        with mock.patch.object(self.run, "install"), mock.patch.object(course_run, "audit_paths", return_value=used):
+            for term in ("Spare", "row count"):
+                with self.assertRaises(course_run.Pending):
+                    self.run.anchors(deepcopy(draft), rows)
+                self.reply({"second": {"term": term, "sentence": f"A {term} adds the single items after the full rows."}})
+            with self.assertRaises(course_run.Pending):
+                self.run.anchors(deepcopy(draft), rows)
+            self.assertIn("choose another name", self.reply({"second": {"term": "spare count", "sentence": good}}).read_text())
+            self.run.anchors(draft, rows)
+        self.assertIn(good, draft["units"][1]["tutorial"]["primer"])
+        self.assertEqual("spare count", draft["units"][1]["concepts"][0]["term"])
+        self.assertEqual([{"term": "spare count", "quote": good}], rows["cups:second"])
+
+    def test_an_early_everyday_word_needs_no_revision_of_its_own(self):
+        with self.assertRaises(course_run.Pending):
+            self.ask(lambda r: ([], ["uses “read” before x explains it. Reword it unless it is everyday language"]))
+        self.reply({"n": 1})
+        self.assertEqual({"n": 1}, self.ask(lambda r: ([], ["uses “read” before x explains it. Reword it unless it is everyday language"])))
+        self.assertEqual([], self.run.open)
+
+    def test_a_busy_server_gets_the_pause_it_asks_for(self):
+        busy = course_run.HTTPError("u", 429, "busy", {"Retry-After": "40"}, None)
+        with mock.patch.object(course_run, "load", side_effect=[busy, {"ok": 1}]), mock.patch.object(course_run.time, "sleep") as pause:
+            self.assertEqual({"ok": 1}, course_run.fetch("u"))
+        pause.assert_called_once_with(40)
+
+    def test_an_opening_explains_a_word_before_the_sentence_that_needs_it(self):
+        draft = {"units": [], "revise": {"old": {"opening": "A lid covers a jar. A tray holds jars."}}}
+        course_run.insert(draft, "old", {"term": "jar", "gap": "A jar is a wide glass."})
+        self.assertEqual("A jar is a wide glass. A lid covers a jar. A tray holds jars.", draft["revise"]["old"]["opening"])
+
+    def test_the_queue_puts_foundations_of_the_wanted_field_first(self):
+        def row(key, field, *requires, **more):
+            return {"id": key, "fieldId": f"field-{field}", "requires": requires, "units": [], **more}
+        catalog = {"degreeModules": [row("a", "bio"), row("d", "cs", "c"), row("c", "cs", "b"), row("b", "cs"),
+                                     row("e", "cs", sections=[1])]}
+        self.assertEqual(["b", "c", "d", "a"], [r[0] for r in course_run.queue(catalog, ["cs"])])
+
     def test_repeated_cards_and_number_variants_across_modules_are_found(self):
         other = {"units": [lesson("third")]}
         found = self.run.crossings([MODULE, {"id": "more"}], [REPLY, other], GLOSSARY)
         self.assertEqual([], found["rows"])
         self.assertTrue(any("also stands in first" in x for x in found["more"]))
         self.assertTrue(any("only the numbers differ" in x for x in found["more"]))
+
+    def clearer(self, **changes):
+        row = {**{k: v for k, v in lesson("first").items() if k != "tutorial"}, **lesson("first")["tutorial"],
+               "terms": [{"term": "tray row", "sentence": "A tray row is a line of cups."}], "explain": [], "keep": ["Rows stand behind each other."]}
+        new = {"primer": "Mia puts six cups on a tray. Three stand at the front and three stand at the back. The front cups form a tray row. "
+                         "A tray row is a line of cups. Rows stand behind each other.",
+               "terms": [{"term": "tray row", "aliases": [], "sentence": "A tray row is a line of cups."}]}
+        return row, {"first": {**new, **changes}}
+
+    def test_a_clearer_text_keeps_terms_and_quotes_and_shows_only_small_tables(self):
+        row, good = self.clearer()
+        check = lambda reply: "\n".join(self.run.check_clear([row])(reply)[0])
+        self.assertIn("before the sentence", check(good))
+        good["first"]["primer"] = good["first"]["primer"].replace("The front cups form a tray row. ", "")
+        self.assertEqual("", check(good))
+        text = good["first"]["primer"]
+        self.assertEqual("", check(self.clearer(primer=text + "\n| row | cups |\n| 1 | 3 |\n| 2 | 3 |\nCount them.")[1]))
+        self.assertIn("same number of cells", check(self.clearer(primer=text + "\n| row | cups |\n| 1 |\n")[1]))
+        self.assertIn("on its own line", check(self.clearer(primer=text + " | row | cups | 3 |")[1]))
+        self.assertIn("explain tray row", check(self.clearer(primer=text, terms=[])[1]))
+        self.assertIn("keep this sentence", check(self.clearer(primer=text.replace("Rows stand", "They stand"))[1]))
+        self.assertIn("only the listed fields", check(self.clearer(primer=text, task="New?")[1]))
+
+    def test_clearer_texts_reach_new_and_published_lessons_and_their_evidence(self):
+        row, better = self.clearer(lesson="A new rule.")
+        sentence = better["first"]["terms"][0]["sentence"]
+        new, words = self.run.merge({"units": [lesson("first")], "revise": {}}, better, [row])
+        self.assertEqual(("A new rule.", better["first"]["primer"]), (new["units"][0]["lesson"], new["units"][0]["tutorial"]["primer"]))
+        self.assertEqual(sentence, words["first"][0]["sentence"])
+        new, _ = self.run.merge({"units": [], "revise": {}}, better, [row])
+        self.assertEqual("A new rule.", new["revise"]["first"]["text"]["lesson"])
+        self.assertEqual(sentence, new["revise"]["first"]["evidence"][0]["evidence"])
+
+    def test_only_a_full_sentence_with_the_term_in_prose_enters_the_policy(self):
+        for sentence, good in (("`SELECT *` returns all columns of a row.", False), ("Use SELECT * to get all columns.", True), ("SELECT * is short.", True),
+                               ("SELECT * wins.", False)):
+            self.assertEqual(good, course_run.teaches({"term": "SELECT *", "sentence": sentence}), sentence)
+
+    def test_two_terms_never_share_an_alias(self):
+        item = lambda term, aliases, evidence: {"term": term, "aliases": aliases, "evidence": evidence}
+        rows = [{"concepts": [item("agree on", ["agrees on", "agree"], "Two rows agree on one value.")]},
+                {"concepts": [item("agree", ["agreeing"], "Two rows agree if they match."), item("cup", ["mug"], "A mug holds some tea."),
+                              item("bowl", [], "A bowl holds some soup.")]}]
+        course_run.distinct(rows, [{"term": "vessel", "aliases": ["mug", "bowl"]}])
+        self.assertEqual([[("agree on", ["agrees on"])], [("agree", ["agreeing"])]], [[(c["term"], c["aliases"]) for c in r["concepts"]] for r in rows])
+
+    def test_a_missing_explanation_leaves_a_table_whole(self):
+        table = "| cup | saucer |\n| 1 | 2 |\n"
+        draft = {"units": [{"id": "a", "tutorial": {"primer": "Look here.\n" + table + "Done."}}], "revise": {}}
+        course_run.insert(draft, "a", {"term": "saucer", "gap": "A saucer is a small plate."})
+        self.assertEqual("Look here.\nA saucer is a small plate.\n" + table + "Done.", draft["units"][0]["tutorial"]["primer"])
 
     def test_a_missing_explanation_goes_before_the_first_use(self):
         draft = {"units": [lesson("first")], "revise": {}}
@@ -168,6 +354,11 @@ class RunTests(TestCase):
         self.assertEqual(text.index("buffer pool"), found)
         early = "The buffer is full. " + text
         self.assertEqual(4, course_run.term_records.locate(pool, course_run.without_longer(pool, [frame, pool], early)))
+        # "partial sum of a series" names no "sum of a series" yet.
+        total, part = {"term": "sum of a series", "sentence": "x"}, {"term": "partial sum", "aliases": ["partial sums"], "sentence": "x"}
+        text = "A partial sum of a series is finite. The sum of a series is their limit."
+        found = course_run.term_records.locate(total, course_run.without_longer(total, [part, total], text))
+        self.assertEqual(text.rindex("sum of a series"), found)
 
     def test_an_invented_article_is_named(self):
         units = [{"id": "a", "source": "https://en.wikipedia.org/wiki/Hash_join"}, {"id": "b", "source": "https://en.wikipedia.org/wiki/No_such"}]

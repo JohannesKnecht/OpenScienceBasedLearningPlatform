@@ -4,6 +4,7 @@ Each row names a technical term of one lesson and settles it in exactly one way:
 an exact explaining quote here, a quote from an earlier lesson, or a short note.
 """
 import argparse
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
@@ -43,16 +44,33 @@ class Lessons:
         return None
 
 
-def names(row):
-    words = [row["term"], *row.get("aliases", [])]
+@lru_cache(8192)
+def pattern(*words):
     return re.compile(r"(?<!\w)(?:" + "|".join(phrase(w) for w in sorted(words, key=len, reverse=True))
                       + r")(?:s|es)?(?!\w)")
 
 
+@lru_cache(4096)
+def lowered(text):
+    return text.lower()
+
+
+def names(row):
+    return pattern(row["term"], *row.get("aliases", []))
+
+
 def locate(row, text):
     """Where a text first names the term. Symbols such as x[n] or % are looked up inside formulas too."""
-    match = names(row).search(token_line(text))
-    symbols = [w for w in [row["term"], *row.get("aliases", [])] if re.search(r"[^\w\s'’-]", w) or len(w) == 1]
+    return find((row["term"], *row.get("aliases", [])), text)
+
+
+@lru_cache(400_000)
+def find(words, text):
+    low = lowered(text)
+    if not any(w.split()[0].lower() in low for w in words if w.strip()):
+        return None
+    match = pattern(*words).search(token_line(text))
+    symbols = [w for w in words if re.search(r"[^\w\s'’-]", w) or len(w) == 1]
     places = [m.start() for w in symbols
               for m in [re.search(r"(?<![A-Za-z\\])" + re.escape(w) + r"(?![A-Za-z²³])", text)] if m]
     return min([*places, *([match.start()] if match else [])], default=None)

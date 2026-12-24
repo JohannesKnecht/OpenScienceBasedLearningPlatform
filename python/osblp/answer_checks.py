@@ -46,10 +46,24 @@ def _power(base, exponent):
         exponent = int(exponent)
     if isinstance(exponent, int) and isinstance(base, (int, Fraction)):
         size = max(Fraction(base).numerator.bit_length(), Fraction(base).denominator.bit_length())
-        if abs(exponent) * size > MAX_BITS:
-            raise Unsafe("Power is too large")
-        return Fraction(base) ** exponent
+        if abs(base) == 1:
+            return base if exponent % 2 else 1
+        if abs(exponent) * size <= MAX_BITS:
+            return Fraction(base) ** exponent
     return float(base) ** float(exponent) if not isinstance(base, complex) else base ** exponent
+
+
+def _shift(value, places):
+    if not 0 <= _whole(places) <= 64 or abs(_whole(value)).bit_length() > MAX_BITS:
+        raise Unsafe("Shift is too large")
+    return _whole(value) << _whole(places)
+
+
+def _joined(left, right):
+    """Lists and texts can be joined and sets compared, so an answer with several parts can be calculated."""
+    if len(left) + len(right) > MAX_BITS:
+        raise Unsafe("The list is too long")
+    return left + right
 
 
 def _limited(function, bound):
@@ -93,10 +107,20 @@ OPERATORS = {
     if isinstance(a, (int, Fraction)) and isinstance(b, (int, Fraction)) else a / b,
     ast.FloorDiv: lambda a, b: a // b, ast.Mod: lambda a, b: a % b, ast.Pow: _power,
 }
+WHOLE = {
+    ast.BitAnd: lambda a, b: _whole(a) & _whole(b), ast.BitOr: lambda a, b: _whole(a) | _whole(b),
+    ast.BitXor: lambda a, b: _whole(a) ^ _whole(b), ast.LShift: _shift, ast.RShift: lambda a, b: _whole(a) >> _whole(b),
+}
+# Operators between two values of the same kind that are no numbers.
+GROUPS = {
+    ast.Add: ((list, tuple, str), _joined), ast.Sub: ((set,), lambda a, b: a - b),
+    ast.BitAnd: ((set,), lambda a, b: a & b), ast.BitOr: ((set,), lambda a, b: a | b),
+}
 COMPARISONS = {
     ast.Eq: lambda a, b: a == b, ast.NotEq: lambda a, b: a != b, ast.Lt: lambda a, b: a < b,
     ast.LtE: lambda a, b: a <= b, ast.Gt: lambda a, b: a > b, ast.GtE: lambda a, b: a >= b,
     ast.In: lambda a, b: a in b, ast.NotIn: lambda a, b: a not in b,
+    ast.Is: lambda a, b: a is b, ast.IsNot: lambda a, b: a is not b,
 }
 NUMBERS = (int, Fraction, float, complex)
 # These read their whole input in one call, so count every element first.
@@ -121,9 +145,7 @@ class _Reader:
     def run(self, node, names):
         self.tick()
         if isinstance(node, ast.Constant):
-            if isinstance(node.value, (bool, int)):
-                return node.value
-            if isinstance(node.value, str):
+            if node.value is None or isinstance(node.value, (bool, int, str)):
                 return node.value
             if isinstance(node.value, float):
                 # Read the written decimal. 0.1 means one tenth.
@@ -133,11 +155,14 @@ class _Reader:
                 return names[node.id]
             if node.id in CONSTANTS:
                 return CONSTANTS[node.id]
-        elif isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
+        elif isinstance(node, ast.BinOp) and type(node.op) in {**OPERATORS, **WHOLE}:
             left, right = self.run(node.left, names), self.run(node.right, names)
+            kinds, join = GROUPS.get(type(node.op), ((), None))
+            if type(left) is type(right) and type(left) in kinds:
+                return join(left, right)
             if not isinstance(left, NUMBERS) or not isinstance(right, NUMBERS):
                 raise Unsafe("Arithmetic needs numbers")
-            return OPERATORS[type(node.op)](left, right)
+            return {**OPERATORS, **WHOLE}[type(node.op)](left, right)
         elif isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd, ast.Not)):
             value = self.run(node.operand, names)
             return not value if isinstance(node.op, ast.Not) else -value if isinstance(node.op, ast.USub) else value
@@ -161,9 +186,12 @@ class _Reader:
         elif isinstance(node, (ast.Tuple, ast.List, ast.Set)):
             kind = {ast.Tuple: tuple, ast.List: list, ast.Set: set}[type(node)]
             return kind(self.run(item, names) for item in node.elts)
-        elif isinstance(node, ast.Subscript) and not isinstance(node.slice, ast.Slice):
+        elif isinstance(node, ast.Subscript):
             row = self.run(node.value, names)
             if isinstance(row, (tuple, list, range, str)):
+                if isinstance(node.slice, ast.Slice):
+                    ends = (node.slice.lower, node.slice.upper, node.slice.step)
+                    return row[slice(*(None if x is None else _whole(self.run(x, names)) for x in ends))]
                 return row[_whole(self.run(node.slice, names))]
         elif isinstance(node, (ast.GeneratorExp, ast.ListComp, ast.SetComp)):
             values = self.loop(node.elt, node.generators, dict(names))
@@ -207,8 +235,12 @@ class _Reader:
             raise Unsafe("Unsupported loop target")
 
 
+def _finite(value):
+    return isinstance(value, (bool, int, Fraction, str)) or isinstance(value, float) and math.isfinite(value)
+
+
 def evaluate(expression):
-    """Return one number, truth value or short text. Decimals in the source stay exact."""
+    """Return one number, truth value or short text, or a tuple of them. Decimals in the source stay exact."""
     if not isinstance(expression, str) or len(expression) > 800:
         raise Unsafe("Give one expression of at most 800 characters")
     source = " ".join(expression.split())
@@ -220,8 +252,10 @@ def evaluate(expression):
     except (SyntaxError, TypeError, ZeroDivisionError, OverflowError, ValueError, IndexError,
             KeyError, RecursionError, MemoryError) as error:
         raise Unsafe(f"Cannot evaluate {source}: {error}") from error
-    if not isinstance(value, (bool, int, float, Fraction, str)) or isinstance(value, float) and not math.isfinite(value):
-        raise Unsafe("The expression must give one finite value")
+    if isinstance(value, (list, tuple)) and value and all(map(_finite, value)):
+        return tuple(value)
+    if not _finite(value):
+        raise Unsafe("The expression must give one finite value or a list of them")
     return value
 
 
@@ -234,6 +268,65 @@ def number(text):
         return None
     top, _, bottom = text.partition("/")
     return Fraction(top) / Fraction(bottom or 1)
+
+
+def _names():
+    small = ("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+             "seventeen eighteen nineteen").split()
+    tens = "twenty thirty forty fifty sixty seventy eighty ninety".split()
+    below = {w: n for n, w in enumerate(small)}
+    for i, ten in enumerate(tens, 2):
+        below[ten] = 10 * i
+        below |= {f"{ten}{gap}{small[k]}": 10 * i + k for k in range(1, 10) for gap in "- "}
+    whole = {**below, "a": 1}
+    whole |= {f"{w} hundred": 100 * n for w, n in list(whole.items()) if 0 < n < 10}
+    whole |= {f"{w}{gap}{x}": n + k for w, n in list(whole.items()) if n >= 100 for x, k in below.items() if k for gap in (" ", " and ")}
+    whole |= {f"{w} thousand": 1000 * n for w, n in list(whole.items()) if n}
+    del whole["a"]
+    parts = {"half": (1, 2), "third": (1, 3), "quarter": (1, 4)}
+    return whole | {"none": 0} | {f"{w}{k}": Fraction(*v) for k, v in parts.items() for w in ("", "a ", "one ")}
+
+
+_WORDS = _names()
+_POWER = re.compile(r"([+-]?[\d.]+)\s*(?:e|[*x×·]\s*10\s*\^?)\s*\{?\(?([+-]?\d{1,3})\)?\}?", re.I)
+
+
+def spelled(text):
+    """Values of another accepted spelling: a number word, a name such as x = 3, a unit, grouped digits or a power of ten."""
+    text = re.sub(r"\s+", " ", text.replace("−", "-").replace("$", "")).strip(" .").rsplit("=", 1)[-1].strip()
+    text = re.sub(r"^(?:minus|negative) |^- (?=\d)", "-", text, flags=re.I)
+    sign, bare = (-1, text[1:]) if text.startswith("-") else (1, text)
+    for words in (bare, bare.rpartition(" ")[0]):  # seven or seven bits
+        if words.casefold() in _WORDS:
+            return [sign * Fraction(_WORDS[words.casefold()])]
+    if re.fullmatch(r"0x[0-9a-f]+|0b[01]+", text, re.I):  # the author may calculate the value or its digits
+        return [Fraction(int(text, 0)), *([Fraction(text[2:])] if text[2:].isdigit() else [])]
+    if mixed := re.fullmatch(r"(\d+) (\d+/[1-9]\d*)", bare):
+        return [sign * (Fraction(mixed[1]) + Fraction(mixed[2]))]
+    if (power := _POWER.fullmatch(text)) and number(power[1]) is not None:
+        return [number(power[1]) * Fraction(10) ** int(power[2])]
+    # Up to two words, a letter or a sign may stand in front, as in step 6, T2 or #4. A base may follow, as in 163_7.
+    text = re.sub(r"^(?:(?:[A-Za-z]+ ){1,2}|[A-Za-z]{1,2}\+?|[/#€£])(?=[+-]?[\d.])", "", text)
+    text = re.sub(r"_\d+$", "", re.sub(r"^[(\[](.*)[)\]]$", r"\1", text))
+    parts = re.fullmatch(r"([+-]?[\d., /]*\d)\s*([^\d\s,.;](?:[^\d,;]|\^-?\d)*)?", text)
+    if not parts:
+        return []
+    digits, unit = parts[1], parts[2] or ""
+    options = {digits, re.sub(r"(?<=\d)[, ](?=\d{3}(?!\d))", "", digits), digits.replace(",", ".")}
+    if re.fullmatch(r"\d+(?: \d+)+|\d(?:, ?\d)+", digits):  # groups of digits such as 1011 1010 or 1, 0, 1
+        options.add(re.sub(r"\D", "", digits))
+    values = [v for d in sorted(options) if (v := number(d)) is not None]
+    return values + ([v / 100 for v in values] if unit.startswith("%") else [])
+
+
+def listed(text, count):
+    """The parts of an answer such as (3, 1), 3 and 1 or 3 1. None if there are more or fewer."""
+    inner = re.sub(r"[\[\](){}]", " ", text).strip()
+    for gap in (r"\s*[,;]\s*(?:and\s+)?|\s+and\s+|\s*->\s*", r"[\s,;]+(?:and\s+)?"):
+        parts = [part for part in re.split(gap, inner) if part]
+        if len(parts) == count:
+            return parts
+    return None
 
 
 def rounded(value, places):
@@ -260,24 +353,44 @@ def mismatch(rule, answers):
         value = evaluate(spec["expr"])
     except Unsafe as error:
         return str(error)
+    if isinstance(value, tuple):
+        if len(parts := listed(answers[0], len(value)) or ()) != len(value):
+            return f"Recalculated {', '.join(map(str, value))}, found {answers[0]}"
+        for answer in answers:
+            parts = listed(answer, len(value))
+            if not parts or any(_differs(v, part, places, None) for v, part in zip(value, parts)):
+                return f"Recalculated {', '.join(map(str, value))}, found {answer}"
+        return None
+    if not isinstance(value, (bool, str)) and not any(number(a) is not None for a in answers):
+        return f"{answers[0]} is not a plain number. Accept the plain number as well or record a manual check"
     for answer in answers:
-        if isinstance(value, (bool, str)):
-            target = value if isinstance(value, str) else "yes" if value else "no"
-            if answer.strip().casefold() != target.casefold():
-                return f"Expected {target}, found {answer}"
-            continue
-        given = number(answer)
-        if given is None:
-            return f"{answer} is not a plain number. Record a manual check"
-        if places is not None:
-            matches = given == rounded(value, places)
-        elif isinstance(value, float):
-            matches = math.isclose(given, value, rel_tol=1e-9, abs_tol=1e-12)
-        else:
-            matches = given == value
-        if not matches:
-            return f"Recalculated {value}, found {answer}"
+        if issue := _differs(value, answer, places, number(answers[0]) and answers[0]):
+            return issue
     return None
+
+
+def _differs(value, answer, places, first):
+    """Compare one value with one accepted spelling. `first` is the plain number that the learner sees as the answer."""
+    if isinstance(value, (bool, str)):
+        targets = [value] if isinstance(value, str) else ["yes", "true"] if value else ["no", "false"]
+        plain = lambda text: re.sub(r"->|→|[\s,;()\[\]{}-]", "", text).casefold()
+        # The backup or method B may stand next to backup or B.
+        inside = isinstance(value, str) and len(answer.split()) <= len(value.split()) + 2 \
+            and re.search(rf"(?<!\w){re.escape(value)}(?!\w)", answer, re.I) and not re.search(r"\b(?:no|not|non|un\w*)\b", answer, re.I)
+        return None if inside or plain(answer) in map(plain, targets) else f"Expected {targets[0]}, found {answer}"
+    given = [number(answer)] if number(answer) is not None else spelled(answer)
+    if not given:
+        return f"{answer} is not a plain number. Accept the plain number as well or record a manual check"
+    if places is not None:
+        matches = rounded(value, places) in given
+    elif isinstance(value, float):
+        matches = any(math.isclose(n, value, rel_tol=1e-9, abs_tol=1e-12) for n in given)
+    else:
+        matches = value in given
+    if not matches and first and "/" in answer and "." in first:  # 2/3 next to the rounded 0.667
+        digits = len(first.partition(".")[2])
+        matches = any(rounded(n, digits) == number(first) for n in given) and _differs(value, first, places, None) is None
+    return None if matches else f"Recalculated {value}, found {answer}"
 
 
 def stamp(problem):

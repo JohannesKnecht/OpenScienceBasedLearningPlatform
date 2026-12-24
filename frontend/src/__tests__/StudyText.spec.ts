@@ -66,4 +66,28 @@ describe('study text', () => {
     expect(view.text()).toContain('$\\mine$')
     expect(view.findAll('math')).toHaveLength(1)
   })
+
+  it('shows a small table between two paragraphs with math and code in its cells', () => {
+    const view = render(
+      'Look here.\n| Name | Rows |\n|---|---|\n| `Book` | $x^2$ |\n| Loan | 3 |\nNow count.',
+    )
+    expect(view.findAll('[role="columnheader"]').map((cell) => cell.text())).toEqual([
+      'Name',
+      'Rows',
+    ])
+    expect(view.findAll('[role="row"]')).toHaveLength(3)
+    expect(view.get('[role="cell"] code').text()).toBe('Book')
+    expect(view.find('[role="cell"] .katex').exists()).toBe(true)
+    expect(view.text()).toMatch(/^Look here\./)
+    expect(view.text()).toMatch(/Now count\.$/)
+    expect(view.text()).not.toContain('|')
+  })
+
+  it('keeps uneven rows, absolute values and a single row as plain text', () => {
+    for (const text of ['| a | b |\n| c |', '|x| is positive', '| only | one |']) {
+      const view = render(text)
+      expect(view.find('[role="table"]').exists()).toBe(false)
+      expect(view.text()).toContain('|')
+    }
+  })
 })

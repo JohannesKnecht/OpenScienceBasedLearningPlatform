@@ -13359,5 +13359,1252 @@
       "4"
     ],
     "solution": "Three steps give 9, 11, 13 or 15. Four steps can give $3+3+3+5=14$."
+  },
+  "cs-databases:table-parts": {
+    "task": "A list of runners has the columns `name`, `lane` and `seconds`. The attribute domain of `lane` is the set of whole numbers from 1 to 8. The other two columns allow every value shown here. The proposed rows are (Ida, 3, 61), (Tom, 9, 58), (Eva, 8, 64), (Max, 0, 59) and (Lea, 1, 66). Rows with a value outside its domain are left out. Enter the cardinality of the relation that remains.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The lanes are 3, 9, 8, 0 and 1. The values 9 and 0 lie outside the domain from 1 to 8, so the rows of Tom and Max are left out. The rows of Ida, Eva and Lea remain. The cardinality is 3."
+  },
+  "cs-databases:relation-set": {
+    "task": "A note about bus stops is a table with 9 rows. One row occurs three times in total. Another row occurs twice in total. Every other row occurs once. Enter the cardinality of the relation that the table shows.",
+    "answers": [
+      "6"
+    ],
+    "solution": "The row that occurs three times adds 2 needless copies. The row that occurs twice adds 1 needless copy. Removing them leaves $9-2-1=6$ different tuples."
+  },
+  "cs-databases:row-identifier": {
+    "task": "A theatre company stores sold places in a table with the columns `hall`, `row`, `seat`, `evening` and `guest`. A place is given by hall, row and seat together. The only rule is that each place is sold at most once per evening. Enter the smallest number of columns that together form an identifier.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The rule makes `hall`, `row`, `seat` and `evening` together unique. None of these four can be left out. Without `evening`, the same place could be sold on two evenings. Without `hall`, `row` or `seat`, two different places on one evening could agree. Exchanging one of them for `guest` does not help, because a guest may buy several places. So 4 columns are needed."
+  },
+  "cs-databases:relationship-counts": {
+    "task": "Read five rules. First, a country has one capital, and a city is the capital of at most one country. Second, a passport belongs to one person, and a person may hold several passports. Third, a recipe may use several spices, and a spice may occur in several recipes. Fourth, a ship may have several cabins, and a cabin lies in one ship. Fifth, a pupil sits at one desk, and a desk may be shared by several pupils. Enter how many of these relationships are one-to-many.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The first is one-to-one. The second is one-to-many with one person and many passports. The third is many-to-many. The fourth is one-to-many with one ship and many cabins. The fifth is one-to-many with one desk and many pupils. So there are 3."
+  },
+  "cs-databases:fk-changes": {
+    "task": "The table Trainer holds the keys 5, 6 and 7. The table Course refers to it with a foreign key. Course 1 names trainer 7, course 2 names trainer 5, course 3 names trainer 7 and course 4 names trainer 7. The request to delete trainer 7 was rejected. No course may be changed, but courses may be deleted. Enter the smallest number of courses that must be deleted before trainer 7 can be deleted.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The delete is rejected as long as any course names trainer 7. The courses 1, 3 and 4 do so. All of them must go first. Course 2 names trainer 5 and may stay. The answer is 3."
+  },
+  "cs-databases:fk-delete-actions": {
+    "task": "A table of drivers has 5 rows, and a table of trips has 9 rows. Four trips refer to driver 2 through a foreign key. After a successful deletion of driver 2 there are 4 drivers and still 9 trips. Which delete action was declared? Enter `RESTRICT`, `SET NULL` or `CASCADE`.",
+    "answers": [
+      "SET NULL",
+      "set null"
+    ],
+    "solution": "The deletion succeeded although trips referred to driver 2, so it was not RESTRICT. Under CASCADE the four trips would be gone and only 5 trips would remain. All 9 trips are still there, so their references were replaced by NULL. The delete action was SET NULL."
+  },
+  "cs-databases:er-diagram-read": {
+    "task": "A diagram shall show this rule. A harbour may have several ships, and each ship belongs to at most one harbour. The boxes are Harbour and Ship with the diamond hosts between them. Enter the name of the box that gets the mark N beside it.",
+    "answers": [
+      "Ship",
+      "ship"
+    ],
+    "solution": "One harbour may have several ships. The mark for this number stands on the side of the things that are counted, so N stands beside Ship. One ship has at most one harbour, so 1 stands beside Harbour."
+  },
+  "cs-databases:er-participation": {
+    "task": "A housing office has this rule. Every flat must have at least one tenant, and a tenant has at most one flat. The office stores the flats F1, F2, F3, F4 and F5. The stored links are F1 with Ana, F1 with Bo, F3 with Cem and F4 with Dia. The tenant Eli has no flat. Enter how many flats break the required participation.",
+    "answers": [
+      "2"
+    ],
+    "solution": "F1, F3 and F4 have a tenant. F2 and F5 occur in no link, so they break the rule. Eli breaks nothing, because a tenant may be without a flat. The answer is 2."
+  },
+  "cs-databases:er-find-parts": {
+    "task": "A data model of a bicycle rental has the entity Bicycle with an oval `brand`. Now the rental also wants to store a phone number and a country for each brand, even for a brand without any bicycle at the moment. Enter what brand should become in the new model. Choose `attribute`, `entity` or `relationship`.",
+    "answers": [
+      "entity",
+      "an entity"
+    ],
+    "solution": "A brand now has facts of its own, and it must be stored even without a bicycle. An oval of Bicycle cannot do this. So Brand becomes an entity with its own attributes, and a relationship links it to Bicycle."
+  },
+  "cs-databases:map-one-many": {
+    "task": "A finished relational design contains Farm(farm_id, village) and Cow(cow_id, name, farm_id). The first attribute of each is the primary key. The column `farm_id` in Cow is a foreign key to Farm, and it is not a required column. Enter the minimum and the maximum number of farms that one cow can have in this design, separated by a comma.",
+    "answers": [
+      "0,1",
+      "0, 1"
+    ],
+    "solution": "The foreign key may hold NULL, so a cow can be stored without a farm. The minimum is 0. The cell has room for one farm only, so the maximum is 1. The answer is 0,1."
+  },
+  "cs-databases:map-one-one": {
+    "task": "A conference stores guests with the keys 1 to 6. The table Badge(badge_no, colour, guest_id) holds (b1, green, 2) and (b2, blue, 5). The column `guest_id` is a foreign key to the guests, a required column and has a uniqueness rule. Four new rows are proposed, and each is judged on its own. They are (b3, red, 5), (b4, blue, NULL), (b5, red, 6) and (b6, red, 9). Enter how many of them are rejected.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The row for b3 repeats guest 5 and breaks the uniqueness rule. The row for b4 leaves a required column empty. The row for b5 is accepted, because guest 6 exists and has no badge. The row for b6 names guest 9, who does not exist. So 3 rows are rejected. The repeated colours do not matter."
+  },
+  "cs-databases:map-relationship-attributes": {
+    "task": "Volunteers work on projects. The stored links give volunteer, project and hours. They are (Ana, p1, 4), (Ana, p2, 6), (Ben, p1, 3), (Cem, p1, 5), (Cem, p2, 2), (Cem, p3, 7) and (Dora, p3, 1). A designer wants to drop the third column and put one column `hours` into the volunteer table instead. Enter how many volunteers would then need more than one value in this cell.",
+    "answers": [
+      "2"
+    ],
+    "solution": "Ana works on two projects with 4 and 6 hours. Cem works on three projects with 5, 2 and 7 hours. Ben and Dora have one project each. So 2 volunteers would need several values in one cell. This shows that the hours belong to the pair."
+  },
+  "cs-databases:map-ternary": {
+    "task": "Only three pair tables survived from an old sports club. Coach and sport holds (Kim, judo), (Kim, golf) and (Lee, judo). Sport and hall holds (judo, H1), (judo, H2) and (golf, H2). Coach and hall holds (Kim, H2) and (Lee, H1). Enter how many different triples of coach, sport and hall pass all three pair tests.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Kim only has hall H2. The triples (Kim, judo, H2) and (Kim, golf, H2) pass, because both sports occur with H2. Lee only has judo and hall H1, and (judo, H1) occurs, so (Lee, judo, H1) passes. No other triple passes. The answer is 3, and nobody can tell from the pairs alone which of them really took place."
+  },
+  "cs-databases:map-self-relationship": {
+    "task": "A stable uses the table Horse(horse_id, mother_id), where `mother_id` refers to `horse_id` in the same table. The rows are (4, NULL), (7, 4), (2, 7), (9, 4), (5, 9), (3, 9) and (8, 2). Enter how many horses have horse 4 as the mother of their mother.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Horse 4 is the mother of the horses 7 and 9. Horse 7 is the mother of horse 2. Horse 9 is the mother of the horses 5 and 3. So horse 4 is the mother of the mother of 2, 5 and 3. Horse 8 is one step further away. The answer is 3."
+  },
+  "cs-databases:weak-entities": {
+    "task": "Each train has its own train number. The coaches are numbered from 1 again in every train. The seats are numbered from 1 again in every coach. No other numbers are added. Enter the number of columns in the primary key of the table for the seats.",
+    "answers": [
+      "3"
+    ],
+    "solution": "A coach is a weak entity with the train as owner, so its key consists of the train number and the coach number. A seat is a weak entity with the coach as owner. It takes over both columns and adds the seat number. The primary key has 3 columns."
+  },
+  "cs-databases:map-multivalued": {
+    "task": "A sports club stores the shirt colours of its teams in the table Colour(team_id, colour). By mistake, only `colour` was chosen as the primary key. The rows (1, red), (1, white), (2, red), (3, blue), (3, white) and (2, green) are inserted in this order, and rejected rows are skipped. All teams exist. Enter how many rows are rejected although they state correct facts.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The rows (1, red) and (1, white) are stored. The row (2, red) repeats red and is rejected. The row (3, blue) is stored. The row (3, white) repeats white and is rejected. The row (2, green) is stored. So 2 correct rows are rejected. With `team_id` and `colour` together as the key, all six would be stored."
+  },
+  "cs-databases:map-subtypes": {
+    "task": "A sports club has the parent table Member with the keys 1 to 8. The subtype table Coach has rows for the members 2 and 5. The subtype table Player has rows for the members 1, 2, 3 and 7. A member may belong to both subtypes or to none. Enter how many members belong to neither subtype.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The members with a row in at least one subtype table are 1, 2, 3, 5 and 7. Member 2 occurs in both and counts once. So $8-5=3$ members belong to neither subtype, namely 4, 6 and 8."
+  },
+  "cs-databases:algebra-nesting": {
+    "task": "Book has the attributes `title`, `year` and `price`. Look at four expressions. (a) $\\sigma_{price>5}(\\pi_{title,price}(Book))$. (b) $\\sigma_{price>5}(\\pi_{title}(Book))$. (c) $\\pi_{title}(\\sigma_{year=2001}(\\pi_{title,year}(Book)))$. (d) $\\sigma_{year=2001}(\\pi_{price}(\\sigma_{year<2010}(Book)))$. Enter how many of them can be evaluated.",
+    "answers": [
+      "2"
+    ],
+    "solution": "In (a) the inner result still has `price`, so the test works. In (b) the projection has removed `price`. In (c) the attributes `title` and `year` remain until they are used. In (d) the projection to `price` has removed `year` before the outer test. So (a) and (c) can be evaluated, and the answer is 2."
+  },
+  "cs-databases:set-operations": {
+    "task": "Relation A has the attributes `plant` as text and `height` as a number. Relation B has `plant` as text and `height` as a number. Relation C has `plant` as text and `height` as text. Relation D has `plant` as text and `colour` as text. Relation E has `height` as a number and `plant` as text, in this order. Enter how many of B, C, D and E are union-compatible with A.",
+    "answers": [
+      "2"
+    ],
+    "solution": "B has the same attributes with the same types. In C the type of `height` does not match. D has the attribute `colour` instead of `height`. E has the same attributes and types as A, and the column order does not matter. So B and E fit, and the answer is 2."
+  },
+  "cs-databases:cartesian-product": {
+    "task": "The product of two relations has 45 rows and 7 columns. One of the two relations has 9 rows and 2 columns. No column name occurs in both. Enter the number of rows and then the number of columns of the other relation, separated by a comma.",
+    "answers": [
+      "5,5",
+      "5, 5"
+    ],
+    "solution": "The rows are multiplied, so the other relation has 5 rows, because $9\\times5=45$. The columns are added, so it has $7-2=5$ columns. The answer is 5,5."
+  },
+  "cs-databases:theta-join": {
+    "task": "Box has the widths 4, 7 and 10, one per row. Door has three rows with the widths 6, 8 and $d$, where $d$ is a whole number. A theta join keeps each pair whose box width is strictly less than the door width. The result has 6 rows. Enter the smallest possible value of $d$.",
+    "answers": [
+      "11"
+    ],
+    "solution": "The door of width 6 fits only the box of width 4, which gives 1 row. The door of width 8 fits the boxes of width 4 and 7, which gives 2 rows. The third door must give $6-1-2=3$ rows, so all three boxes must fit. Then $d$ must be more than 10, and the smallest whole number is 11."
+  },
+  "cs-databases:natural-join": {
+    "task": "Worker has the columns `name` and `city` with the rows (Ida, Bonn), (Jon, Kiel), (Kat, Bonn) and (Leo, Ulm). Shop has the columns `name`, `city` and `size`, where `name` is the name of the shop. Its rows are (Ida, Bonn, 4), (Jon, Ulm, 2), (Bell, Bonn, 9) and (Leo, Ulm, 3). Someone wants each worker with all shops in the same city and writes a natural join. Enter the number of rows that $Worker\\bowtie Shop$ really gives.",
+    "answers": [
+      "2"
+    ],
+    "solution": "Both `name` and `city` occur in the two tables, so both must be equal. Only (Ida, Bonn) and (Leo, Ulm) find a row with the same name and city. The result has 2 rows. Comparing only the cities would have given 6 rows, two for Ida, two for Kat and two for Leo."
+  },
+  "cs-databases:algebra-write": {
+    "task": "Teacher(tid, name) and Course(tid, language) are given. Someone wants the names of all teachers of Spanish and writes $\\sigma_{language=Spanish}(\\pi_{name}(Teacher\\bowtie Course))$. The expression cannot be evaluated. Enter the name of the attribute that is missing when the selection is carried out.",
+    "answers": [
+      "language"
+    ],
+    "solution": "The join has the attributes `tid`, `name` and `language`. The projection keeps only `name`. The outer selection then wants to test `language`, which is gone. The correct expression is $\\pi_{name}(\\sigma_{language=Spanish}(Teacher\\bowtie Course))$."
+  },
+  "cs-databases:rename-self-join": {
+    "task": "Flight(origin, goal) lists direct flights. A trip with one stop uses a first flight from a copy called F1 and a second flight from a copy called F2. The second flight must leave from the place where the first one lands. Complete the join condition F1.goal = ? and enter the missing qualified name.",
+    "answers": [
+      "F2.origin",
+      "F_2.origin",
+      "F2.origin."
+    ],
+    "solution": "The first flight lands at F1.goal. The second flight leaves from F2.origin. Both must be the same place, so the condition is F1.goal = F2.origin."
+  },
+  "cs-databases:pairs-once": {
+    "task": "Helper(id, name, team) has the rows (1, Max, Red), (2, Max, Red) and (3, Tia, Red). Someone wants every pair of helpers in the same team once and writes the condition $H_1.team=H_2.team\\land H_1.name<H_2.name$. Text is compared alphabetically. Enter how many of the wanted pairs are missing from the result.",
+    "answers": [
+      "1"
+    ],
+    "solution": "The wanted pairs of keys are (1, 2), (1, 3) and (2, 3). The condition on names keeps (1, 3) and (2, 3), because Max comes before Tia. The helpers 1 and 2 have the same name, so neither name is smaller. One wanted pair is missing. The condition should compare the keys."
+  },
+  "cs-databases:never-by-difference": {
+    "task": "Member(mid) contains 1 to 6. Loan(mid, kind) contains (1, book), (1, film), (2, book), (4, film) and (5, book). To find the members who never borrowed a film, someone computes $\\pi_{mid}(Loan)-\\pi_{mid}(\\sigma_{kind=film}(Loan))$. Enter how many members are wrongly missing from this result.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The expression gives the members 1, 2, 4 and 5 without 1 and 4, which leaves 2 and 5. The correct set starts from Member and is 2, 3, 5 and 6. The members 3 and 6 have no loan and are missing. So 2 members are missing."
+  },
+  "cs-databases:extreme-by-difference": {
+    "task": "Reading(day, temp) holds the temperatures 4, $-3$, 0 and 7 on four days. Two copies $T_1$ and $T_2$ are joined with the reversed condition $T_1.temp>T_2.temp$. The values of $T_1.temp$ in this join are subtracted from all temperatures. Enter the value that remains.",
+    "answers": [
+      "-3",
+      "−3"
+    ],
+    "solution": "A temperature stands on the left side if it is larger than some other temperature. This holds for 4, 0 and 7. Only $-3$ is not larger than any other value, so it remains. The reversed comparison finds the minimum."
+  },
+  "cs-databases:division": {
+    "task": "Skill(person, tool) has nine rows with five different persons. Needed(tool) currently has no rows. Enter the number of rows in $Skill\\div Needed$.",
+    "answers": [
+      "5"
+    ],
+    "solution": "No tool is required, so no required pair can be missing. Each of the five persons in Skill passes. The result has 5 rows, one for each person and not one for each row of Skill."
+  },
+  "cs-databases:result-size-bounds": {
+    "task": "R has 9 rows and S has 6 rows with the same attributes. Their union has 11 rows. Enter the number of rows of $R-S$.",
+    "answers": [
+      "5"
+    ],
+    "solution": "Without shared rows, the union would have $9+6=15$ rows. It has only 11, so $15-11=4$ rows are shared. R loses these 4 rows, and $9-4=5$ rows remain."
+  },
+  "cs-databases:join-size-key": {
+    "task": "Ticket(tid, show) has 35 rows. The column show is an optional foreign key to Show(show, hall), where show is the key. The natural join of Ticket and Show has 29 rows. Enter the number of tickets with NULL in the column show.",
+    "answers": [
+      "6"
+    ],
+    "solution": "Every ticket with a value refers to exactly one show and gives one row. So 29 tickets have a value. The other $35-29=6$ tickets hold NULL and find no partner."
+  },
+  "cs-databases:create-insert": {
+    "task": "The statement `INSERT INTO visit VALUES ('Room 5', DATE '2024-06-01', 30)` was accepted, and no value was converted. One of three definitions created the table. Definition 1 lists `(day DATE, place TEXT, minutes INTEGER)`. Definition 2 lists `(place TEXT, minutes INTEGER, day DATE)`. Definition 3 lists `(place TEXT, day DATE, minutes INTEGER)`. Enter the number of the definition.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The values are a string, a date and an integer in this order. So the types must be TEXT, DATE and INTEGER in this order. Only definition 3 has them."
+  },
+  "cs-databases:declare-keys": {
+    "task": "A museum creates `CREATE TABLE stay (guard_id INTEGER, room_id INTEGER, note TEXT, PRIMARY KEY (guard_id))`. One guard can look after several rooms, and each pair of guard and room is stored once. The row `(8, 1, 'day')` is accepted, but the correct row `(8, 2, 'day')` is rejected. Enter the name of the column that must be added to the primary key.",
+    "answers": [
+      "room_id"
+    ],
+    "solution": "The key contains only guard_id, so guard 8 can have only one row. With the key `(guard_id, room_id)`, the pairs (8, 1) and (8, 2) are different, and both rows are accepted. The missing column is room_id."
+  },
+  "cs-databases:column-constraints": {
+    "task": "A ride admits visitors who are at least 120 centimetres tall. The table visitor declares `height INTEGER CHECK (height > 120)`, where the height is given in centimetres. Enter the only integer height that the table wrongly rejects.",
+    "answers": [
+      "120"
+    ],
+    "solution": "At least 120 includes 120 itself. The condition `120 > 120` is false, so this height is rejected. All larger heights pass, and all smaller heights are rejected correctly. The condition should be `height >= 120`."
+  },
+  "cs-databases:update-delete": {
+    "task": "In the table game, the row with id 5 stores 4 in the column home and 9 in the column guest. Someone runs the single statement `UPDATE game SET home = guest, guest = home WHERE id = 5`. The database follows the SQL rule for changing several columns in one UPDATE. Enter the number that the column guest of this row stores after the statement.",
+    "answers": [
+      "4"
+    ],
+    "solution": "Both new values are computed from the old row, which has home 4 and guest 9. The column home gets the old guest value 9, and guest gets the old home value 4. The answer 9 would result if guest used the new value of home, but SET does not use new values. The two values are exchanged, so guest is 4."
+  },
+  "cs-databases:computed-columns": {
+    "task": "A query should list workers who earn more than 90 euros. It reads `SELECT worker, hours * 15 AS pay FROM shift WHERE pay > 90` and fails in standard SQL. You replace the condition by `WHERE hours > n` with one whole number n. Enter the n that keeps exactly the intended rows.",
+    "answers": [
+      "6"
+    ],
+    "solution": "The name pay is not known in WHERE. The intended condition is `hours * 15 > 90`. For 6 hours the pay is exactly 90, which is not enough. Every larger number of hours gives more than 90. So the condition is `hours > 6`."
+  },
+  "cs-databases:order-limit": {
+    "task": "The table photo(id, score) has the rows (1, 8), (2, 10), (3, 8), (4, 8) and (5, 5). A query ends with `ORDER BY score DESC LIMIT 2`. Enter how many different photos could stand in the second output row.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Photo 2 with the score 10 is always first. The next score is 8, and the photos 1, 3 and 4 share it. Nothing in the query settles this tie, so each of these 3 photos could be second."
+  },
+  "cs-databases:unknown-and-or": {
+    "task": "In one row, p is NULL and q is 5. Enter the result of `NOT (p = 1 AND q = 1)` for this row. Write TRUE, FALSE or UNKNOWN.",
+    "answers": [
+      "TRUE",
+      "True",
+      "true"
+    ],
+    "solution": "The comparison `p = 1` is UNKNOWN. The comparison `q = 1` is FALSE, because q is 5. A FALSE operand settles the AND, so the bracket is FALSE. NOT turns FALSE into TRUE."
+  },
+  "cs-databases:null-expressions": {
+    "task": "A shop wants to compute `price - COALESCE(voucher, 0)`. By mistake it writes `COALESCE(price - voucher, 0)`. For one product, the price is 14 and the voucher is NULL. Enter by how much the mistaken result is below the correct one.",
+    "answers": [
+      "14"
+    ],
+    "solution": "The correct calculation gives $14-0=14$. In the mistaken one, `price - voucher` is NULL, and COALESCE replaces this whole result by 0. The difference is $14-0=14$."
+  },
+  "cs-databases:join-on": {
+    "task": "The table artist(id, name) has the rows (1, Aya) and (2, Bob). The table song(id, title, artist_id) has the rows (1, Rain, 2), (2, Snow, 2) and (3, Wind, 1). Someone writes `SELECT s.title, a.name FROM song s JOIN artist a ON s.id = a.id` and gets Rain with Aya. Enter the qualified name that must replace `s.id` in the condition.",
+    "answers": [
+      "s.artist_id",
+      "song.artist_id"
+    ],
+    "solution": "The condition compares the number of the song with the number of the artist. These numbers have nothing to do with each other. The reference to the artist stands in the column artist_id of song. The correct condition is `s.artist_id = a.id`, and Rain then stands beside Bob."
+  },
+  "cs-databases:self-join-sql": {
+    "task": "The table dog(id, name, mother_id) stores for each dog the id of its mother. Someone writes `SELECT a.name, b.name FROM dog a JOIN dog b ON a.id = b.mother_id`. Enter the alias that stands for the mother.",
+    "answers": [
+      "a",
+      "A"
+    ],
+    "solution": "The condition says that the mother number stored in b is the id of a. So b is the young dog, and a is its mother."
+  },
+  "cs-databases:join-chain": {
+    "task": "A kitchen database has the tables chef, cooks(chef_id, dish_id), dish, uses(dish_id, ingredient_id) and ingredient. A query should list each chef with the names of the ingredients of the dishes that this chef cooks. It joins all five tables. Enter how many ON clauses it needs.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The first table stands after FROM. Each of the other four tables is added with its own JOIN and ON. The conditions connect cooks to chef, dish to cooks, uses to dish and ingredient to uses. So 4 ON clauses are needed."
+  },
+  "cs-databases:join-multiplicity": {
+    "task": "A join on equal codes returns 17 rows. Only the codes A and B occur in both tables. A occurs 3 times in the first table and an unknown number of times in the second. B occurs twice in the first table and once in the second. Enter how often A occurs in the second table.",
+    "answers": [
+      "5"
+    ],
+    "solution": "Code B gives $2\\cdot1=2$ rows. The other $17-2=15$ rows come from A. Three rows of the first table share them equally, so A occurs $15/3=5$ times in the second table."
+  },
+  "cs-databases:left-join": {
+    "task": "The query `team t LEFT JOIN win w ON w.team_id = t.id` returns 23 rows. The key column w.id is NULL in 4 of these rows. The table team has 12 rows. Enter how many teams have at least one win.",
+    "answers": [
+      "8"
+    ],
+    "solution": "Each team without a win appears exactly once with NULL in the columns of win. So 4 teams have no win. The other $12-4=8$ teams have at least one win. The remaining $23-4=19$ rows belong to these 8 teams."
+  },
+  "cs-databases:left-join-missing": {
+    "task": "The table hotel has five rows with the ids 1 to 5. The table review(id, hotel_id, comment) has the rows (21, 1, NULL), (22, 1, fine), (23, 2, fine) and (24, 4, NULL). To find hotels without a review, someone runs a LEFT JOIN from hotel to review on hotel_id and adds `WHERE r.comment IS NULL`, where r is review. Enter how many output rows are wrong because the hotel does have a review.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The hotels 3 and 5 have no review and are reported correctly. The reviews 21 and 24 have no comment, so their hotels 1 and 4 are reported too. These 2 rows are wrong. The test `r.id IS NULL` avoids them."
+  },
+  "cs-databases:outer-on-where": {
+    "task": "The table house has 9 rows, and 4 of them have the street Elm. Each house has exactly one row in the table alarm. Look at the result of `house h LEFT JOIN alarm a ON a.house_id = h.id AND h.street = 'Elm'`. Enter the number of rows with NULL in the columns of alarm.",
+    "answers": [
+      "5"
+    ],
+    "solution": "For the 4 houses in Elm, the full condition holds for their alarm row, so they give 4 matching pairs. For the other $9-4=5$ houses, the condition on the street is false for every alarm row. They have no partner, but they stay as preserved rows with NULL. So 5 rows have NULL. To list only houses in Elm, the condition must stand in WHERE."
+  },
+  "cs-databases:aggregate-functions": {
+    "task": "A column `score` has four rows. Three of them hold 7, NULL and 9. The fourth holds a number that you cannot read. `AVG(score)` is 8. Which number stands in the fourth row?",
+    "answers": [
+      "8"
+    ],
+    "solution": "The NULL is ignored, so the average comes from three known values. Their sum must be $3\\cdot 8=24$. The readable values give $7+9=16$, so the missing number is $24-16=8$."
+  },
+  "cs-databases:aggregate-empty": {
+    "task": "A library runs `SELECT COALESCE(SUM(fine), 0) FROM loan WHERE member = 8` and gets 0. Either member 8 has no loans, or the member has loans whose fines are all NULL. Which output column tells these two cases apart if you add it to the query? A: `COUNT(fine)`. B: `MIN(fine)`. C: `COUNT(*)`. D: `COUNT(DISTINCT fine)`. Enter one letter.",
+    "answers": [
+      "C"
+    ],
+    "solution": "In both cases no fine is known. So A and D give 0 both times, and B gives NULL both times. `COUNT(*)` counts rows. It is 0 without loans and larger than 0 with loans. The answer is C."
+  },
+  "cs-databases:group-by": {
+    "task": "Four queries read the table `runner(name, team, age)` and end with `GROUP BY team`. In every team there are several runners. Which SELECT list does standard SQL reject? A: `team, MIN(age)`. B: `COUNT(*)`. C: `team, age`. D: `MAX(age), team`. Enter one letter.",
+    "answers": [
+      "C"
+    ],
+    "solution": "In A and D every output column is the grouping column or an aggregate. B contains only an aggregate, which is allowed. The grouping column need not be shown. In C the column `age` is neither, and one team can have several ages. The answer is C."
+  },
+  "cs-databases:inflated-sum": {
+    "task": "Two invoices have the amounts 30 and 45. A query joins them with their reminder letters and returns 165 as the sum of the amounts. The invoice over 45 has exactly one letter. How many letters does the invoice over 30 have?",
+    "answers": [
+      "4"
+    ],
+    "solution": "The invoice over 45 is added once. So $165-45=120$ comes from copies of the other invoice. Each copy adds 30, and $120/30=4$. The invoice over 30 has four letters."
+  },
+  "cs-databases:group-zero": {
+    "task": "A report on five bus lines uses `FROM line n LEFT JOIN stop s ON s.line = n.id GROUP BY n.id` and shows `COUNT(*)`. The five numbers are 4, 1, 1, 2 and 1. The table `stop` holds exactly seven rows, and each belongs to one of these lines. How many lines really have no stop?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The reported numbers add up to $4+1+1+2+1=9$. Only seven rows are real stops. The other $9-7=2$ rows are preserved rows of lines without a stop. So two of the three lines with the number 1 really have none."
+  },
+  "cs-databases:conditional-sum": {
+    "task": "The column `temp` holds 21, NULL, 17, 25, NULL, 20. One query computes `SUM(CASE WHEN temp > 20 THEN 1 ELSE 0 END) AS warm` and `SUM(CASE WHEN temp <= 20 THEN 1 ELSE 0 END) AS cool`. How many of the six rows are counted in neither column?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The values 21 and 25 count as warm. The values 17 and 20 count as cool. For NULL both comparisons are UNKNOWN, so both expressions take the value 0. So $6-2-2=2$ rows are counted in neither column."
+  },
+  "cs-databases:scalar-subquery": {
+    "task": "The table `plant(name, kind, height)` holds (basil, 'herb', 40), (mint, 'herb', 60), (rose, 'shrub', 60), (fern, 'shrub', 90). How many rows does `SELECT name FROM plant WHERE height = (SELECT MAX(height) FROM plant WHERE kind = 'herb')` return?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The subquery looks only at herbs and returns 60. The filter on `kind` belongs to the subquery and not to the outer query. So the outer query tests all four plants for the height 60. Mint and rose have it, which gives 2 rows."
+  },
+  "cs-databases:in-subquery": {
+    "task": "The query `SELECT p.name FROM pilot p JOIN flight f ON f.pilot = p.id WHERE f.hours > 5` returns Lea, Lea, Max, Lea, Nia, Max. All pilots have different names. How many rows does the query return after it is rewritten as a test of `p.id` with `IN`?",
+    "answers": [
+      "3"
+    ],
+    "solution": "The join lists a pilot once for each matching flight. With `IN` each pilot is tested once and appears at most once. The pilots with a match are Lea, Max and Nia, so there are 3 rows."
+  },
+  "cs-databases:not-in-null": {
+    "task": "The column `country` of six visitors holds 'PE', NULL, 'KE', NULL, 'JP', 'KE'. How many rows does the filter `WHERE country NOT IN ('PE', 'JP')` keep?",
+    "answers": [
+      "2"
+    ],
+    "solution": "The list has no NULL, but two tested values are NULL. For them both comparisons are UNKNOWN, so the rows are dropped. The rows with 'PE' and 'JP' give FALSE. Only the two rows with 'KE' give TRUE."
+  },
+  "cs-databases:exists-correlated": {
+    "task": "A shop has six customers. Only one of them has an order over 100. Somebody writes `SELECT c.name FROM customer c WHERE EXISTS (SELECT * FROM orders o WHERE o.total > 100)`. How many rows does this query return?",
+    "answers": [
+      "6"
+    ],
+    "solution": "The inner query never mentions `c`, so it does not depend on the outer row. It finds the one large order every time. `EXISTS` is TRUE for all customers, and all 6 are returned. The condition `o.cust = c.id` is missing."
+  },
+  "cs-databases:not-exists-absence": {
+    "task": "The table `guest(name, badge)` holds (Uma, 5), (Vic, NULL), (Wes, 7), (Xia, NULL). The column `badge` of the table `lost` holds only 5. Query A uses `WHERE NOT EXISTS (SELECT * FROM lost l WHERE l.badge = g.badge)`. Query B uses `WHERE g.badge NOT IN (SELECT badge FROM lost)`. How many more guests does A return than B?",
+    "answers": [
+      "2"
+    ],
+    "solution": "In A the inner query finds a row only for Uma. For Vic and Xia the comparison is UNKNOWN, no row is found, and they are kept. A returns Vic, Wes and Xia. In B the test for a NULL badge is UNKNOWN, so only Wes is kept. The difference is $3-1=2$."
+  },
+  "cs-databases:every-by-not-exists": {
+    "task": "The machines are 'drill', 'lathe' and 'press'. The operators are 1, 2 and 3. The table `licence(operator, machine)` holds (1, 'drill'), (1, 'lathe'), (2, 'lathe'), (3, 'lathe'), (3, 'press'), (3, 'drill'). What does this query return? `SELECT m.name FROM machine m WHERE NOT EXISTS (SELECT * FROM operator p WHERE NOT EXISTS (SELECT * FROM licence l WHERE l.operator = p.id AND l.machine = m.name))`",
+    "answers": [
+      "lathe",
+      "'lathe'"
+    ],
+    "solution": "Here the roles are exchanged. The query keeps a machine if there is no operator without a licence for it. For the drill operator 2 is missing. For the press operators 1 and 2 are missing. All three operators have a licence for the lathe. Operator 3 has a licence for every machine, but the query does not ask for that."
+  },
+  "cs-databases:with-subquery": {
+    "task": "The table `visits(branch, day, people)` holds ('Hill', 'Mon', 80), ('Hill', 'Tue', 95), ('Lake', 'Mon', 95), ('Lake', 'Tue', 120). The query should list the busiest day of each branch. It says `WITH peak AS (SELECT branch, MAX(people) AS most FROM visits GROUP BY branch) SELECT v.branch, v.day FROM visits v JOIN peak p ON v.people = p.most`. How many rows does this faulty query return?",
+    "answers": [
+      "3"
+    ],
+    "solution": "The named result holds ('Hill', 95) and ('Lake', 120). The join compares only the number of people. The value 95 matches Tuesday on the Hill and also Monday at the Lake. The value 120 matches Tuesday at the Lake. So 3 rows are returned, and ('Lake', 'Mon') is wrong. The condition `p.branch = v.branch` is missing."
+  },
+  "cs-databases:group-after-join": {
+    "task": "A concert has rows in `ticket` and rows in `sponsor`, all with amounts above zero. A query joins the concert with both tables and sums each kind. The ticket total is correct, but the sponsor total is four times the true total. How many rows does the join return for this concert?",
+    "answers": [
+      "4"
+    ],
+    "solution": "The ticket total is correct, so each ticket appears once. That means that there is exactly 1 sponsor row. The sponsor total is four times too high, so the sponsor row meets 4 tickets. The join returns $4\\cdot 1=4$ rows."
+  },
+  "cs-databases:sql-set-operations": {
+    "task": "Kiosk 1 made sales of 20 and 30 euros. Kiosk 2 made sales of 20 and 45 euros. Somebody combines the two columns of amounts with `UNION` in a FROM subquery and sums the result. By how many euros is this sum too small?",
+    "answers": [
+      "20"
+    ],
+    "solution": "`UNION` returns the different amounts 20, 30 and 45 with the sum 95. The true total is $20+30+20+45=115$. The second sale of 20 euros was removed as a duplicate, so the sum is $115-95=20$ euros too small. `UNION ALL` would be correct."
+  },
+  "cs-databases:window-partition": {
+    "task": "The table `boat` has nine rows from four different harbours. Query A shows the number of boats with `GROUP BY harbour`. Query B selects the name and `COUNT(*) OVER (PARTITION BY harbour)` for all boats. How many more rows does B return than A?",
+    "answers": [
+      "5"
+    ],
+    "solution": "A returns one row per harbour, so 4 rows. B keeps every boat, so 9 rows. The difference is $9-4=5$."
+  },
+  "cs-databases:window-rank": {
+    "task": "Six rows were ranked by `RANK()` without PARTITION BY. In sorted order the output shows 1, 1, 1, x, x, 6. Which number stands at both places marked x?",
+    "answers": [
+      "4"
+    ],
+    "solution": "The rank is one more than the number of rows sorted before the tied rows. Three rows stand before them, so $x=3+1=4$. The last row has five rows before it, which fits its rank 6."
+  },
+  "cs-databases:window-running": {
+    "task": "The running totals of four days are 12, 20, 17 and 31. What was the largest amount of a single day?",
+    "answers": [
+      "14"
+    ],
+    "solution": "Each amount is the running total minus the one before it. This gives 12 for the first day, $20-12=8$, then $17-20=-3$, and $31-17=14$. The largest amount is 14 on the last day."
+  },
+  "cs-databases:window-lag": {
+    "task": "Station A has four measurements, station B has one and station C has five. No measured value is missing. A query computes `temp - LAG(temp) OVER (PARTITION BY station ORDER BY hour) AS change`. In how many output rows is `change` NULL?",
+    "answers": [
+      "3"
+    ],
+    "solution": "The first row of each window partition has no preceding row. There are three stations, so there are three first rows. The only row of station B is one of them. All other rows have a known predecessor. The answer is 3."
+  },
+  "cs-databases:recursive-query": {
+    "task": "One-way bus links are stored in `link(a, b)` as ('A', 'B'), ('B', 'C'), ('C', 'A'), ('D', 'A'). A recursive query starts with the stops that a link from 'A' reaches and repeatedly follows links from the newest stops. Its two parts are combined with `UNION`. How many rows does it return?",
+    "answers": [
+      "3"
+    ],
+    "solution": "The starting part gives B. The next rounds add C and then A. From A the link leads to B, which was found before, so `UNION` drops it and the round adds nothing. The result B, C, A has 3 rows. No link leads to D. With `UNION ALL` the query would never end."
+  },
+  "cs-databases:sql-choose": {
+    "task": "A museum wants every pass that was used at least once, listed exactly once with its id. Somebody writes `SELECT p.id FROM pass p JOIN visit v ON v.pass = p.id`. What is the smallest number of rows that the table `visit` must have so that the output is wrong?",
+    "answers": [
+      "2"
+    ],
+    "solution": "With no visit the output is empty, which is right. With one visit one pass is listed once, which is right too. With two visits of the same pass the join lists this pass twice, which is wrong. So the smallest number is 2. A test with `EXISTS` avoids the repetition."
+  },
+  "cs-databases:update-anomalies": {
+    "task": "A town stores its halls only in the table `event(event_no, title, hall, hall_size)` with the primary key `event_no`. A new hall is finished, but no event is planned there yet, so its size cannot be stored. Which kind of anomaly is this? Enter update, insertion or deletion.",
+    "answers": [
+      "insertion",
+      "insertion anomaly",
+      "an insertion anomaly"
+    ],
+    "solution": "The size of the hall is a fact of its own, but a row needs an `event_no`. Since no event exists, the fact cannot be stored. This is an insertion anomaly. No copy was changed and nothing was removed."
+  },
+  "cs-databases:fd-check": {
+    "task": "A table with the attributes $A,B,C,D$ has the rows $(1,5,7,1)$, $(2,5,9,2)$, $(1,6,8,3)$ and $(2,5,c,4)$. Which number must $c$ be so that $AB\\to C$ holds?",
+    "answers": [
+      "9"
+    ],
+    "solution": "The last row agrees with the second row on $A=2$ and $B=5$. So both must have the same value of $C$, which is 9. The first and the third row agree with the last row on at most one of the two attributes, so they set no condition."
+  },
+  "cs-databases:fd-from-rules": {
+    "task": "The rules of a cinema chain say: \"Each film has exactly one director. A director may make several films. In a hall, at most one film is shown per evening. A film may be shown in several halls.\" How many of these four dependencies follow from the rules? film $\\to$ director, director $\\to$ film, hall and evening $\\to$ film, film $\\to$ hall.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The first sentence gives film $\\to$ director. The third gives hall and evening $\\to$ film. The second sentence allows two films with one director, so director $\\to$ film can fail. The last sentence allows two halls for one film, so film $\\to$ hall can fail. So 2 dependencies follow."
+  },
+  "cs-databases:fd-implied": {
+    "task": "R(E,F,G,H) obeys $E\\to F$ and $G\\to H$. You want to refute $E\\to G$ with two rows that agree exactly on the closure of E. The first row is (1,1,1,1). The second row has the value 2 wherever it must differ. Enter the four digits of the second row without spaces.",
+    "answers": [
+      "1122",
+      "(1,1,2,2)",
+      "1,1,2,2"
+    ],
+    "solution": "The closure of E is E and F, because $G\\to H$ cannot be used without G. The second row therefore keeps 1 for E and F and has 2 for G and H. This gives 1122. The rows agree on E but differ on G, so $E\\to G$ is refuted."
+  },
+  "cs-databases:fd-rules": {
+    "task": "One line of this derivation is not justified by its rule. Line 1 is $E\\to F$, given. Line 2 is $FG\\to H$, given. Line 3 is $EG\\to FG$, augmentation of line 1. Line 4 is $EG\\to H$, transitivity of lines 3 and 2. Line 5 is $EG\\to E$, reflexivity. Line 6 is $E\\to H$, transitivity of lines 5 and 4. Enter the number of the wrong line.",
+    "answers": [
+      "6",
+      "line 6"
+    ],
+    "solution": "Lines 3 and 4 use augmentation and transitivity correctly. Line 5 is correct because E belongs to EG. In line 6 the right side of line 5 is E, but line 4 starts with EG. The middle sets differ, so transitivity does not apply. The closure of E is only E and F, so $E\\to H$ does not even follow."
+  },
+  "cs-databases:keys-forced": {
+    "task": "R(F,G,H,K,L) has the dependencies $FG\\to H$, $H\\to K$, $K\\to G$ and $F\\to L$. A student finds the only forced attribute F and claims that F alone is a key. Test the claim. Enter the number of attributes in the closure of F.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The closure of F gains L from $F\\to L$. The dependency $FG\\to H$ needs G, and the others need H or K. So the closure is F and L with 2 attributes. Three attributes are missing, and the claim is wrong. F is only the common start of all keys."
+  },
+  "cs-databases:keys-several": {
+    "task": "A search over R(E,F,G,H) found every set with a complete closure. They are EF, FG, EFG, EFH, EGH, FGH and EFGH. How many of these seven sets are candidate keys? Enter a number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "EF and FG are candidate keys, because no single attribute is on the list. EFG, EFH and EFGH contain EF. FGH contains FG. EGH contains neither EF nor FG, and none of its pairs EG, EH and GH is on the list. So EGH is also a candidate key. The number is 3."
+  },
+  "cs-databases:prime-attributes": {
+    "task": "A relation has 6 attributes and exactly two candidate keys. Each key has 3 attributes, and the two keys share exactly one attribute. How many attributes of the relation are nonprime? Enter a number.",
+    "answers": [
+      "1"
+    ],
+    "solution": "The two keys have $3+3$ attributes, but the shared one is counted twice. So $3+3-1=5$ attributes are prime. The relation has 6 attributes, and $6-5=1$ is nonprime."
+  },
+  "cs-databases:fd-split": {
+    "task": "The rule $\\{town, year\\}\\to mayor$ is valid. Someone splits it wrongly into $town\\to mayor$ and $year\\to mayor$. The table has four rows. Row 1 is (Avon, 2010, Ivo). Row 2 is (Avon, 2020, Ada). Row 3 is (Brill, 2010, Ivo). Row 4 is (Brill, 2020, Ivo). One row belongs to a violating pair for each of the two wrong dependencies. Enter its number.",
+    "answers": [
+      "2",
+      "row 2"
+    ],
+    "solution": "Rows 1 and 2 agree on the town but have different mayors, so they violate $town\\to mayor$. Rows 3 and 4 have the same mayor. Rows 2 and 4 agree on the year 2020 but have different mayors, so they violate $year\\to mayor$. Rows 1 and 3 have the same mayor. Row 2 is in both violating pairs."
+  },
+  "cs-databases:extraneous-left": {
+    "task": "Given are $G\\to L$, $GH\\to K$ and $K\\to H$. A student drops H from the left side of $GH\\to K$ and argues that K determines H. This is the wrong test. Compute the closure that really decides whether H can be dropped. Enter the number of attributes it contains.",
+    "answers": [
+      "2"
+    ],
+    "solution": "To test H, start with the rest of the left side, which is G. The closure of G gains L from the first rule. The rule $GH\\to K$ needs H, and $K\\to H$ needs K. So the closure is G and L with 2 attributes. It does not contain K, so H must stay."
+  },
+  "cs-databases:redundant-fd": {
+    "task": "Given are $E\\to F$, $F\\to E$, $E\\to G$ and $F\\to G$. Both $E\\to G$ and $F\\to G$ turn out redundant when you test them in the full set. You now remove redundant dependencies one at a time until none is left. How many dependencies remain? Enter a number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Without $E\\to G$ the closure of E still gains F and then G, so you may remove it. Now test $F\\to G$ in the smaller set. Without it nothing leads to G, so it must stay. $E\\to F$ and $F\\to E$ are also needed. So 3 dependencies remain. If you start with $F\\to G$, then $E\\to G$ must stay and the number is the same."
+  },
+  "cs-databases:minimal-cover": {
+    "task": "A student wants a minimal cover of $E\\to F$, $EF\\to G$ and $G\\to F$. The student first tests for redundant dependencies and finds none. Then the student shortens $EF\\to G$ to $E\\to G$ and stops with three dependencies. Finish the work. How many dependencies does the minimal cover have? Enter a number.",
+    "answers": [
+      "2"
+    ],
+    "solution": "After shortening, the set is $E\\to F$, $E\\to G$ and $G\\to F$. Test $E\\to F$ again. Without it the closure of E gains G and then F, so $E\\to F$ has become redundant. The remaining $E\\to G$ and $G\\to F$ are both needed. The minimal cover has 2 dependencies. This is why removal comes after shortening."
+  },
+  "cs-databases:cover-equivalence": {
+    "task": "Set S is $E\\to F$, $F\\to G$ and $G\\to E$. Set T is $E\\to G$, $G\\to E$ and $F\\to E$. S implies all of T, but T does not imply all of S. You may add one dependency with E alone on the left side and one new attribute on the right side to T so that the sets become equivalent. Enter the attribute on its right side.",
+    "answers": [
+      "F"
+    ],
+    "solution": "Under T the closure of E is E and G, so $E\\to F$ is missing. Add $E\\to F$ to T. Now the closure of E contains F and G. The closure of F gains E and then G, so $F\\to G$ follows. $G\\to E$ is listed in T. The new dependency is also listed in S. So both directions succeed, and the attribute is F."
+  },
+  "cs-databases:first-normal-form": {
+    "task": "A club has the table Team(code, captain, founded, colours, results). One row has the code T7, the captain \"Mia Long\", the founding date 3 May 2010, the colours \"red, blue\" and a small table with three match results in the cell results. The club always uses a full name and a date as one piece. How many columns violate first normal form? Enter a number.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The code is one value. The full name and the date have several parts, but the club treats each of them as one piece, so they are single values. The cell colours holds a list, and the cell results holds a nested table. So 2 columns violate the form."
+  },
+  "cs-databases:partial-dependency": {
+    "task": "T(E,F,G,H) has exactly the candidate keys EF and EG. Dependency 1 is $EF\\to G$, dependency 2 is $G\\to F$ and dependency 3 is $E\\to H$. Exactly one of them violates second normal form. Enter its number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The prime attributes are E, F and G, and only H is nonprime. In $EF\\to G$ and $G\\to F$ the right side is prime, so they are no partial dependencies, although G is a proper part of the key EG. In $E\\to H$ the nonprime attribute H depends on E, which is a proper part of both keys. So dependency 3 violates the form."
+  },
+  "cs-databases:transitive-dependency": {
+    "task": "R(E,F,G,H,K) has the only candidate key EF. Dependency 1 is $EF\\to G$, dependency 2 is $G\\to K$ and dependency 3 is $E\\to H$. One of them violates third normal form but is not a partial dependency. Enter its number.",
+    "answers": [
+      "2"
+    ],
+    "solution": "Dependency 1 starts from the key and is fine. In dependency 3 the nonprime attribute H depends on E, a proper part of the key. So it is a partial dependency. In dependency 2 the left side G is not a superkey and not a part of the key, and K is nonprime. K depends on the key through G. So the answer is 2."
+  },
+  "cs-databases:lossless-test": {
+    "task": "The table R(E,F,G) has the three rows (1,a,5), (2,a,5) and (3,b,6). Someone splits it into EF and G, which share no attribute. The join then pairs every row of the first part with every row of the second part. Repeated rows are dropped in each part. How many spurious rows does the join have? Enter a number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The part EF has the 3 rows (1,a), (2,a) and (3,b). The part G has the 2 rows 5 and 6. The join has $3\\cdot 2=6$ rows. Three of them are the original rows, so $6-3=3$ are spurious. Without a shared attribute nothing tells which rows belong together."
+  },
+  "cs-databases:bcnf-test": {
+    "task": "R(E,F,G) has the only given dependency $EF\\to G$ and is in Boyce-Codd normal form. One more dependency is added. Option 1 is $EF\\to F$, option 2 is $G\\to E$ and option 3 is $EG\\to F$. Exactly one option breaks the form. Enter its number.",
+    "answers": [
+      "2"
+    ],
+    "solution": "Option 1 says nothing new, because F is already on the left side. In option 3 the closure of EG gains F, so EG is a superkey. In option 2 the closure of G is G and E. It misses F, so $G\\to E$ breaks the form. The answer is 2."
+  },
+  "cs-databases:third-form-exception": {
+    "task": "R(E,F,G,H) has the dependencies $EF\\to G$, $G\\to F$ and $G\\to H$. One of them breaks third normal form. Enter the attribute on its right side.",
+    "answers": [
+      "H"
+    ],
+    "solution": "E is forced, and the candidate keys are EF and EG. So E, F and G are prime, and H is nonprime. The closure of G is F, G and H, so G is not a superkey. $G\\to F$ is tolerated because F is prime. $G\\to H$ is not tolerated because H is nonprime. The answer is H."
+  },
+  "cs-databases:highest-form": {
+    "task": "R(E,F,G,H) has the dependencies $EF\\to G$, $G\\to F$ and $E\\to H$. It reaches only first normal form because of $E\\to H$. You move H to a new table EH and keep the table EFG with $EF\\to G$ and $G\\to F$. Which highest normal form does EFG reach? Enter 1, 2 or 3 for first, second or third normal form and 4 for Boyce-Codd normal form.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The candidate keys of EFG are EF and EG, so all three attributes are prime. $EF\\to G$ starts from a key. The closure of G is F and G, so G is not a superkey and Boyce-Codd normal form fails. F is prime, so third normal form tolerates $G\\to F$. The answer is 3."
+  },
+  "cs-databases:project-dependencies": {
+    "task": "R(E,F,G,H) has the dependencies $E\\to F$, $F\\to G$, $G\\to H$ and $H\\to E$. A student looks at the part with F and H and says that no rule holds there, because no given dependency uses only F and H. How many dependencies with one attribute on each side, and different attributes, really hold on this part? Enter a number.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The closure of F gains G, H and E, so $F\\to H$ holds. The closure of H gains E, F and G, so $H\\to F$ holds. Both use only attributes of the part. So 2 dependencies hold, and the student is wrong."
+  },
+  "cs-databases:bcnf-split": {
+    "task": "R(E,F,G,H,K) was split once along a violating dependency with one attribute on its left side. The two tables are (F, G, K) and (E, F, H). The first one is the closure of the violating left side. Enter the attribute on this left side.",
+    "answers": [
+      "F"
+    ],
+    "solution": "The violating left side stands in both tables. The tables (F, G, K) and (E, F, H) share only F. So F was the left side, and its closure is F, G and K."
+  },
+  "cs-databases:bcnf-repeat": {
+    "task": "R(E,F,G,H) has the dependencies $E\\to F$ and $F\\to G$. Someone has split it into (E, F) and (E, G, H) and wants to stop, because neither given dependency fits into (E, G, H). Test this part properly and finish the decomposition. How many tables does the final design have? Enter a number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The closure of E under the original rules is E, F and G. So $E\\to G$ is a projected dependency of the part (E, G, H). Within the part, E reaches only E and G and misses H. So the form is violated. The split gives (E, G) and (E, H). Together with (E, F) there are 3 tables."
+  },
+  "cs-databases:dependency-preservation": {
+    "task": "R(E,F,G,H) has the dependencies $E\\to F$, $F\\to G$, $G\\to H$, $E\\to G$ and $E\\to H$. It is split into EF, FG and GH. A student says that two rules are lost, because $E\\to G$ and $E\\to H$ fit into no table. How many rules are really lost? Enter a number.",
+    "answers": [
+      "0"
+    ],
+    "solution": "The parts contain $E\\to F$, $F\\to G$ and $G\\to H$. Under these the closure of E is E, F, G and H. So $E\\to G$ and $E\\to H$ still follow. The other three rules lie inside a table. No rule is lost, so the number is 0."
+  },
+  "cs-databases:synthesis-groups": {
+    "task": "R(E,F,G,H) has the dependencies $E\\to F$, $F\\to G$, $E\\to G$ and $E\\to H$. A student groups them at once and gets the table (E, F, G, H), in which $F\\to G$ violates third normal form. Repeat the synthesis correctly from a minimal cover. How many attributes does the table with the key E have? Enter a number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "$E\\to G$ is redundant, because E gives F and F gives G. The minimal cover is $E\\to F$, $F\\to G$ and $E\\to H$. The left side E gives the table (E, F, H) with 3 attributes. The left side F gives (F, G). The violation came from the redundant dependency."
+  },
+  "cs-databases:synthesis-key": {
+    "task": "R(E,F,G,H) has the minimal cover $EF\\to G$, $G\\to H$ and $H\\to F$. Synthesis gives (E, F, G), (G, H) and (H, F). A student notices that EG and EH are also candidate keys and wants to add a table for each of them. How many tables does the correct finished design have in total? Enter a number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The candidate keys are EF, EG and EH. The table (E, F, G) already contains the candidate key EF. One contained key is enough, so nothing has to be added. The finished design has the 3 synthesized tables."
+  },
+  "cs-databases:chase-lossless": {
+    "task": "Class(student, course, teacher, room) is split into (student, course), (course, teacher) and (student, room). The only dependency is $teacher\\to course$. A classmate starts the chase and says: Rows 1 and 2 agree on course, so their teachers become equal. Check this claim, run the chase correctly and decide whether the split is lossless. Enter the largest number of known symbols that any single row holds at the end.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The claim uses the dependency backwards. $teacher\\to course$ needs two rows that agree on teacher. The teacher column holds the unknown `?1` in row 1, the known `t` in row 2 and the unknown `?5` in row 3. These three symbols differ, so the dependency demands nothing. No cell changes and every row keeps its 2 known symbols. No row is fully known, so the split is not lossless."
+  },
+  "cs-databases:mvd-check": {
+    "task": "In Trainer(trainer, sport, town) the rule $trainer\\twoheadrightarrow sport$ holds, and the table satisfies it. Ola has 3 sports and works in 4 towns. Per has 2 sports and works in 5 towns. Ola starts to work in one additional town. How many rows must be inserted so that the rule still holds? Enter a whole number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Only the rows of Ola are affected. The new town must stand with each of the 3 sports of Ola. Before the change Ola needs $3\\cdot 4=12$ rows, afterwards $3\\cdot 5=15$ rows. So 3 rows must be inserted. The rows of Per do not change."
+  },
+  "cs-databases:fourth-form": {
+    "task": "Exactly one of four tables is not in fourth normal form. Table 1 is Photo(photo, tag) with $photo\\twoheadrightarrow tag$. Table 2 is Booking(booking, guest, room) with $booking\\to guest$ and $booking\\to room$. Table 3 is Guide(guide, tour, language) with $guide\\twoheadrightarrow tour$ and no nontrivial functional dependency. Table 4 is Shift(chef, dish, kitchen), where each row says that this chef prepares this dish in this kitchen, and no nontrivial dependency of either kind holds. Enter the number of the table that is not in fourth normal form.",
+    "answers": [
+      "3"
+    ],
+    "solution": "In table 1 no attribute is left over, so the dependency is not a nontrivial one. In table 2 the left side booking determines everything and is a superkey. In table 4 the combination itself is the fact, and there is no dependency to violate. In table 3 language is left over and guide is not a superkey. So table 3 fails."
+  },
+  "cs-databases:design-audit": {
+    "task": "A school requires that each exam has at most one supervisor in each room. Each supervisor belongs to one room. A designer chose Boyce-Codd normal form with two tables. Place(supervisor, room) holds (Lee, 4), (Noor, 4), (Omar, 6), (Pia, 6) and (Quin, 9). Duty(exam, supervisor) holds (biology, Lee), (biology, Omar), (chemistry, Noor), (chemistry, Lee), (physics, Pia), (physics, Omar) and (physics, Quin). Both tables accepted all rows. For how many pairs of exam and room is the rule of the school broken? Enter a whole number.",
+    "answers": [
+      "2"
+    ],
+    "solution": "Join the tables on supervisor. Biology has room 4 once and room 6 once. Chemistry has room 4 twice, with Noor and Lee. Physics has room 6 twice, with Pia and Omar, and room 9 once. So 2 pairs break the rule: chemistry in room 4 and physics in room 6. The split lost the check of $exam, room\\to supervisor$. A third-form table Duty(exam, room, supervisor) with the primary key (exam, room) would have refused both errors."
+  },
+  "cs-databases:page-io": {
+    "task": "A page holds 10 rows in the order of their numbers. Memory is empty and keeps only the page that was read last. A program needs the rows 1, 11, 2, 12, 3 and 13 and may use them in any order. How many page reads does the best order save compared with the order given here? Enter a whole number.",
+    "answers": [
+      "4"
+    ],
+    "solution": "In the given order the pages are 1, 2, 1, 2, 1 and 2. Every request finds the wrong page in memory, so 6 page reads are needed. The best order takes the rows 1, 2, 3 first and then 11, 12, 13. It needs page 1 once and page 2 once, so 2 page reads. The saving is $6-2=4$."
+  },
+  "cs-databases:round-up": {
+    "task": "A table needs exactly 8 pages. Each page has room for 30 rows, and all pages except possibly the last one are full. What is the smallest number of rows that the table can have? Enter a whole number.",
+    "answers": [
+      "211"
+    ],
+    "solution": "Seven pages are full and hold $7\\cdot 30=210$ rows. The eighth page exists only if at least one more row is there. So the smallest number is $210+1=211$. Indeed $\\lceil 211/30\\rceil=8$, while $\\lceil 210/30\\rceil=7$."
+  },
+  "cs-databases:rows-per-page": {
+    "task": "A row has 320 bytes and may not be split. A page has 2400 bytes. By how many bytes must the row size shrink at least, so that one more row fits in each page? Enter a whole number.",
+    "answers": [
+      "20"
+    ],
+    "solution": "Now $2400/320=7.5$, so 7 rows fit. For 8 rows each row may have at most $2400/8=300$ bytes. The row must shrink by $320-300=20$ bytes. Removing fewer bytes would only enlarge the unused rest."
+  },
+  "cs-databases:heap-costs": {
+    "task": "A file of 200 pages is sorted by date. Each date occurs in one row. Names are not sorted, and a name can occur several times. One query looks for the row of a given date by binary search. Another query looks for all rows with a given name. How many page reads do both queries need together in the worst case? Enter a whole number.",
+    "answers": [
+      "208"
+    ],
+    "solution": "For the date, binary search faces 200, 100, 50, 25, 12, 6, 3 and 1 pages, so it reads 8 pages. For the name the order by date is useless. A full scan reads all 200 pages, and it may not stop at the first match. Together these are $8+200=208$ page reads."
+  },
+  "cs-databases:buffer-lru": {
+    "task": "A program walks through the pages 1, 2, 3, 4, 5 in this order and repeats the walk until it has done it three times. The buffer pool is empty at the start and uses least-recently-used replacement. How many page reads are saved if the pool has 5 frames and not 4? Enter a whole number.",
+    "answers": [
+      "10"
+    ],
+    "solution": "With 5 frames all pages stay in memory after the first walk, so there are 5 page reads. With 4 frames the request for page 5 evicts page 1, which is needed next. Reading 1 evicts 2, which is needed after that, and so on. Every one of the $3\\cdot 5=15$ requests causes a page read. The fifth frame saves $15-5=10$ page reads."
+  },
+  "cs-databases:dirty-pages": {
+    "task": "A program changes 3 rows on each of 12 pages. It finishes one page before it turns to the next. It also reads 28 other pages without changing them. All pages stay in memory until the end, and then every dirty page is written once. Another program does the same work but writes the page after each changed row. How many page writes does the first program save? Enter a whole number.",
+    "answers": [
+      "24"
+    ],
+    "solution": "The first program has 12 dirty pages at the end and needs 12 page writes. The 28 pages that were only read are clean and need none. The second program writes after each of the $12\\cdot 3=36$ changes. The saving is $36-12=24$ page writes."
+  },
+  "cs-databases:index-entry": {
+    "task": "A table has 9000 rows of 100 bytes. An index on it has one entry of 24 bytes per row. A page has 4800 bytes. Now each row gets an additional column with 50 bytes that does not belong to the search key. By how many pages do the table and the index entries grow together? Enter a whole number.",
+    "answers": [
+      "94"
+    ],
+    "solution": "Before the change 48 rows fit in a page, so the table fills $\\lceil 9000/48\\rceil=188$ pages. Afterwards a row has 150 bytes and 32 rows fit, so it fills $\\lceil 9000/32\\rceil=282$ pages. The table grows by 94 pages. An entry holds only the search key and the address. It keeps its 24 bytes, so the index does not grow. Together the growth is 94 pages."
+  },
+  "cs-databases:index-height": {
+    "task": "A B+ tree stores 100000 entries and has the least possible height. A leaf holds at most 90 entries, and an internal node has at most 40 children. How many further entries can be stored at most before the tree must become higher? Enter a whole number.",
+    "answers": [
+      "44000"
+    ],
+    "solution": "The entries need $\\lceil 100000/90\\rceil=1112$ leaves. The levels above have $\\lceil 1112/40\\rceil=28$ nodes and then 1 node, so the tree has 2 edges. With 2 edges at most $40\\cdot 40=1600$ leaves are possible. They hold $1600\\cdot 90=144000$ entries. So there is room for $144000-100000=44000$ more."
+  },
+  "cs-databases:bplus-leaf-split": {
+    "task": "A leaf has room for 4 keys and holds 60, 64, 71, 78. The keys 75, 73 and 72 are inserted in this order. An overfull leaf keeps its two smallest keys on the left. The parent has enough room. Two separators reach the parent. Enter the second one.",
+    "answers": [
+      "73"
+    ],
+    "solution": "Inserting 75 gives 60, 64, 71, 75, 78. The leaf is split into 60, 64 and 71, 75, 78 with the separator 71. The key 73 is larger than 71 and goes right, which gives 71, 73, 75, 78. This leaf is full but not overfull. The key 72 also goes right and gives 71, 72, 73, 75, 78. This leaf is split into 71, 72 and 73, 75, 78. The second separator is 73."
+  },
+  "cs-databases:bplus-inner-split": {
+    "task": "In a B+ tree a leaf holds at most 4 keys and an inner node at most 4 separators. The tree has 2 edges from root to leaf, and every node is completely full. One key is inserted. By how many nodes does the tree grow, counting all levels? Enter a whole number.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The full tree has 1 root, 5 inner nodes and 25 leaves, so 31 nodes. The insertion splits one leaf, which gives one more leaf. Its separator splits the full parent, which gives one more inner node. The middle separator of the parent splits the full root, which gives one more node on this level. The new root is the fourth additional node. Now the tree has $26+6+2+1=35$ nodes and 3 edges from root to leaf."
+  },
+  "cs-databases:bplus-minimum": {
+    "task": "A B+ tree has 2 edges from the root to each leaf. A leaf holds at most 6 keys, and an inner node has at most 7 children. What is the smallest number of keys that all leaves together can hold? Enter a whole number.",
+    "answers": [
+      "24"
+    ],
+    "solution": "The root is an inner node and an exception, so it may have only 2 children. Each of them needs at least $\\lceil 7/2\\rceil=4$ children. This gives $2\\cdot 4=8$ leaves. Each leaf needs at least $6/2=3$ keys. The smallest number is $8\\cdot 3=24$."
+  },
+  "cs-databases:bplus-borrow": {
+    "task": "In a B+ tree each leaf holds 3 to 5 keys. Three neighbouring leaves under one parent hold 10, 14, 18 and 22, 25, 29 and 33, 36, 38, 40. The separators between them are 22 and 33. The key 25 is deleted. Decide which sibling can help and borrow from it. One separator changes. Enter its new value.",
+    "answers": [
+      "36"
+    ],
+    "solution": "The middle leaf keeps 22, 29 and needs one more key. The left sibling has exactly 3 keys and cannot spare any. The right sibling has 4 keys and gives its first key 33. The leaves are now 10, 14, 18 and 22, 29, 33 and 36, 38, 40. The separator 33 is replaced by 36. The separator 22 stays."
+  },
+  "cs-databases:bplus-merge": {
+    "task": "In a B+ tree each leaf holds 2 to 4 keys. Five leaves under one parent hold 11, 13 and 21, 24 and 31, 33, 35 and 41, 44 and 51, 53. Consider five separate deletions, each starting from this same tree: 13, 21, 33, 44 and 53. A leaf borrows whenever a neighbouring sibling can spare a key. How many of the five deletions need a node merge? Enter a whole number.",
+    "answers": [
+      "2"
+    ],
+    "solution": "After deleting 33 the third leaf still has 2 keys, so nothing is needed. After deleting 21 or 44 the leaf can borrow from the third leaf, which has 3 keys. After deleting 13 the only neighbour is 21, 24 with exactly 2 keys, so a merge is needed. After deleting 53 the only neighbour is 41, 44 with exactly 2 keys, so a merge is needed again. The answer is 2."
+  },
+  "cs-databases:bplus-inner-repair": {
+    "task": "In a B+ tree each inner node except the root has 2 to 4 separators. The root has the separators 40 and 90. Its children are the inner nodes 20, 30 and 60 and 120, 150. Their children are the leaves. The middle node is too sparse and is repaired with its left sibling. How many nodes does the whole tree have after the repair, counting the root, the inner nodes and the leaves? Enter a whole number.",
+    "answers": [
+      "11"
+    ],
+    "solution": "The three inner nodes have $3+2+3=8$ leaves. Neither neighbour can spare a separator, since both hold exactly 2. The left node and the middle node are merged with 40 into 20, 30, 40, 60. The root keeps the separator 90 and two children, so it is not removed. The tree has 1 root, 2 inner nodes and 8 leaves, together 11 nodes. The height does not change."
+  },
+  "cs-databases:clustered-range": {
+    "task": "A clustered index leads to 150 matching rows at 50 rows per page. This time the first match is the last row on its data page. Enter how many data pages hold at least one match.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The first data page holds only 1 match. The other 149 matches start at the next page boundary and need $\\lceil149/50\\rceil=3$ pages. Together $1+3=4$ data pages hold a match, one more than with a start at a page boundary."
+  },
+  "cs-databases:unclustered-range": {
+    "task": "An unclustered index has 3 node levels. One leaf holds six matching entries, and their rows stand on data pages 4, 9, 4, 2, 9 and 4. Every page stays in memory once it has been read. Enter the total number of page reads.",
+    "answers": [
+      "6"
+    ],
+    "solution": "The index takes 3 reads. The six rows stand on only three different data pages, namely 2, 4 and 9. Repeated fetches find the page in memory. The total is $3+3=6$ page reads."
+  },
+  "cs-databases:index-or-scan": {
+    "task": "A table has 800 pages and 40000 rows. A query matches one row in twenty. An unclustered index would need 4 index reads and then one read per match. Enter the number of page reads of the cheaper method.",
+    "answers": [
+      "800"
+    ],
+    "solution": "One row in twenty means $40000/20=2000$ matches. The index would cost $4+2000=2004$ page reads. The full scan costs 800 page reads and is cheaper."
+  },
+  "cs-databases:composite-index": {
+    "task": "Every query of a repair shop has the form `day > 10 AND status = 'open'`, with changing values for both columns. A composite index on the two columns shall make the matches a contiguous run every time. Enter the name of the column that must come first in the index.",
+    "answers": [
+      "status"
+    ],
+    "solution": "The equality must come first and the range after it. In (status, day) all open repairs stand together and are sorted by day. In (day, status) the open repairs of many days are mixed with others. The order of the conditions in the query does not matter. The answer is status."
+  },
+  "cs-databases:covering-index": {
+    "task": "The table `sales(id, customer, day, amount, note)` has an index on (customer, day). It is used for the query `SELECT day, amount FROM sales WHERE customer = 12 AND day > 5`. Enter the one column that must be added at the end of the index so that it covers the query.",
+    "answers": [
+      "amount"
+    ],
+    "solution": "The query needs customer, day and amount. The index already holds customer and day. Only amount is missing. The columns id and note do not appear in the query and are not needed."
+  },
+  "cs-databases:extendible-find": {
+    "task": "A hash index has global depth 3. Slots 010 and 110 both refer to bucket K, and no other slot does. Seven keys have the hash values 2, 5, 10, 14, 22, 27 and 30. Enter how many of these keys belong to bucket K.",
+    "answers": [
+      "5"
+    ],
+    "solution": "Both slots end in 10, so K holds exactly the hash values whose last two bits are 10. These have remainder 2 after division by 4. This is true for 2, 10, 14, 22 and 30. The values 5 and 27 are odd and end in 1. So 5 keys belong to K."
+  },
+  "cs-databases:hash-conditions": {
+    "task": "A hotel asks three kinds of questions. A: `room = 12 AND day = 3`. B: `room = 12`. C: `room = 12 AND day > 3`. One hash index with a single column shall lead to one bucket in all three questions, and other conditions are tested afterwards. Enter the name of this column.",
+    "answers": [
+      "room"
+    ],
+    "solution": "All three questions contain an equality condition on room. A hash index on room finds the bucket, and the condition on day is then tested on the rows found. A hash index on day would help only in question A."
+  },
+  "cs-databases:extendible-split": {
+    "task": "In a hash index each bucket holds at most 2 keys, and the global depth is 1. The bucket of slot 1 has local depth 1 and holds the hash values 3 and 7. Now 15 is inserted, and splits are repeated until every bucket has room for its keys. Enter the global depth at the end.",
+    "answers": [
+      "3"
+    ],
+    "solution": "In binary the values are 0011, 0111 and 1111. With two bits all three end in 11, so one bucket would still have to hold 3 keys. With three bits 3 ends in 011, while 7 and 15 end in 111. Now no bucket holds more than 2 keys. The directory has doubled twice, and the global depth is 3."
+  },
+  "cs-databases:index-choose": {
+    "task": "An index saves 60 page reads each time a report is made. The report is made 5 times per hour. Each insert into the table costs 4 extra page reads and writes for the index. Enter the largest whole number of inserts per hour for which the index still saves more than it costs.",
+    "answers": [
+      "74"
+    ],
+    "solution": "The gain is $5\\cdot60=300$ page reads per hour. With $n$ inserts the cost is $4n$. Both are equal at $n=75$. The gain must be larger, so the largest number is 74, with a cost of $4\\cdot74=296$."
+  },
+  "cs-databases:sorted-runs": {
+    "task": "A table of 100 pages shall give at most 6 sorted runs in the first pass. Enter the smallest number of buffer pages that is enough.",
+    "answers": [
+      "17"
+    ],
+    "solution": "With 16 buffer pages 6 runs would cover only $6\\cdot16=96$ pages, and a seventh run would be needed. With 17 buffer pages $\\lceil100/17\\rceil=6$ runs are enough. The answer is 17."
+  },
+  "cs-databases:merge-pass": {
+    "task": "Someone merged the sorted runs 3, 8, 14 and 5, 6, 20 and 7, 9, 10 by hand and wrote 3, 5, 6, 8, 7, 9, 10, 14, 20. Enter the first value that was output too early.",
+    "answers": [
+      "8"
+    ],
+    "solution": "After 3, 5 and 6 the front values are 8, 20 and 7. The smallest is 7, but 8 was written. So 8 was output too early."
+  },
+  "cs-databases:sort-passes": {
+    "task": "A sort may use 9 buffer pages and shall finish in two passes, the first pass and one merge pass. Enter the largest number of pages that the table may have.",
+    "answers": [
+      "72"
+    ],
+    "solution": "One merge pass can join at most $9-1=8$ runs into one. Each run from the first pass has at most 9 pages. So the table may have at most $8\\cdot9=72$ pages. With 73 pages there would be 9 runs, and a third pass would be needed."
+  },
+  "cs-databases:sort-distinct": {
+    "task": "A program removes duplicates in one scan. It outputs a value only if it differs from the value directly before it. By mistake the input 4, 4, 7, 4, 7, 7, 9 was not sorted. Enter how many values the program outputs.",
+    "answers": [
+      "5"
+    ],
+    "solution": "The program outputs 4, skips the second 4, and then outputs 7, 4 and 7. It skips the next 7 and outputs 9. The output 4, 7, 4, 7, 9 has 5 values. With sorted input only the 3 values 4, 7 and 9 would appear."
+  },
+  "cs-databases:block-nested-loop": {
+    "task": "An outer input has 48 pages. A block nested loop shall scan the inner input at most 3 times. Enter the smallest number of buffer pages that makes this possible.",
+    "answers": [
+      "18"
+    ],
+    "solution": "Three blocks must hold 48 pages, so each needs at least $48/3=16$ pages. Two more buffer pages serve the inner input and the output. The answer is $16+2=18$. With 17 buffer pages a block has 15 pages, and $\\lceil48/15\\rceil=4$ scans would be needed."
+  },
+  "cs-databases:index-nested-loop": {
+    "task": "An outer input has 30 pages with 600 rows. The inner table has 100 pages. An index lookup costs 3 page reads including the matching row. As an alternative, a one-pass hash join with a build that fits in memory reads each input once. Enter how many page reads the cheaper method saves.",
+    "answers": [
+      "1700"
+    ],
+    "solution": "The index nested loop costs $30+600\\cdot3=1830$ page reads. The hash join costs $30+100=130$. The hash join is cheaper and saves $1830-130=1700$ page reads. With so many outer rows the index does not pay."
+  },
+  "cs-databases:merge-join": {
+    "task": "A faulty merge join moves both pointers forward after every single pair it outputs. When the keys differ, it correctly advances the smaller side. It gets the left keys 3, 3, 3, 8 and the right keys 3, 3, 8. Enter how many output rows are missing compared with the correct result.",
+    "answers": [
+      "4"
+    ],
+    "solution": "The faulty version outputs (3, 3) twice. Then it compares the third left 3 with the right 8 and skips the 3. At last it outputs (8, 8). These are 3 rows. The correct result has $3\\cdot2+1\\cdot1=7$ rows. So $7-3=4$ rows are missing."
+  },
+  "cs-databases:sort-merge-cost": {
+    "task": "A sort-merge join of 120 and 80 pages cost 1000 page transfers without output. The sort of the 80 pages took 2 passes. Enter how many passes the sort of the 120 pages took.",
+    "answers": [
+      "2"
+    ],
+    "solution": "The merge join read $120+80=200$ pages. The sort of the 80 pages cost $2\\cdot80\\cdot2=320$ transfers. So $1000-200-320=480$ transfers belong to the other sort. One pass over 120 pages costs 240, and $480/240=2$ passes."
+  },
+  "cs-databases:partitioned-hash": {
+    "task": "A partitioned hash join uses the remainder of the join key after division by 5 as the partition number. A row of the first input has the key 23. The second input has the keys 3, 8, 13, 20, 28, 33 and 41. Enter how many rows of the second input lie in the partition with the same number as key 23.",
+    "answers": [
+      "5"
+    ],
+    "solution": "The key 23 has remainder 3. The keys 3, 8, 13, 28 and 33 also have remainder 3. The key 20 has remainder 0, and 41 has remainder 1. So 5 rows lie in the partition with the same number, although none of them has the key 23."
+  },
+  "cs-databases:partitions-fit": {
+    "task": "The smaller join input has 60 pages, and the partitions are even. Enter the smallest number of buffer pages for which one partitioning pass is enough.",
+    "answers": [
+      "10"
+    ],
+    "solution": "With 9 buffer pages there are up to 8 partitions of $\\lceil60/8\\rceil=8$ pages, but only 7 pages are allowed. With 10 buffer pages there are up to 9 partitions of at most $\\lceil60/9\\rceil=7$ pages, and 8 pages are allowed. So 10 buffer pages are enough and 9 are not."
+  },
+  "cs-databases:join-choose": {
+    "task": "A plan uses a partitioned hash join for the condition `r.first_day < s.last_day`. Table r has 24 pages and table s has 30 pages. There are 10 buffer pages and no index. The plan is wrong, because equal partition numbers say nothing about an inequality. Enter the number of page reads of the cheapest usable method you know, without output.",
+    "answers": [
+      "114"
+    ],
+    "solution": "Merge join and hash join need an equality condition, so the block nested loop remains. One block holds 8 pages. With r as the outer input there are 3 blocks, and the cost is $24+3\\cdot30=114$. With s as the outer input there are $\\lceil30/8\\rceil=4$ blocks, and the cost is $30+4\\cdot24=126$. The answer is 114."
+  },
+  "cs-databases:selectivity-equality": {
+    "task": "A table of 1200 shirts has 4 distinct sizes. Size M occurs 900 times, and each of the other three sizes occurs equally often. The database assumes equal frequencies for all four sizes. By what factor is its estimate for size S too large? Enter a whole number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The estimate for every size is $\\frac{1200}{4}=300$ rows. The three rarer sizes share $1200-900=300$ rows, so S really has $\\frac{300}{3}=100$ rows. The estimate is $\\frac{300}{100}=3$ times too large."
+  },
+  "cs-databases:selectivity-range": {
+    "task": "A club has 3000 members whose ages are evenly spread between 20 and 70. A query asks for ages between 60 and 90. A learner computes $\\frac{30}{50}\\cdot 3000=1800$. Find the error and enter the correct estimate as a whole number.",
+    "answers": [
+      "600"
+    ],
+    "solution": "No member is older than 70, so only the part from 60 to 70 can contain rows. Its length is 10 and the whole interval has length $70-20=50$. The estimate is $\\frac{10}{50}\\cdot 3000=600$."
+  },
+  "cs-databases:selectivity-combined": {
+    "task": "A table has 3600 flights. Exactly $\\frac{1}{12}$ of them have `month = 7`, and exactly $\\frac{1}{4}$ have `quarter = 3`. Month 7 always belongs to quarter 3. How many flights really satisfy `month = 7 AND quarter = 3`? Enter a whole number.",
+    "answers": [
+      "300"
+    ],
+    "solution": "Each flight in month 7 is also in quarter 3, so the second condition removes nothing. The number is $\\frac{3600}{12}=300$. The product rule would give $\\frac{3600}{48}=75$, which is wrong because the conditions are not independent."
+  },
+  "cs-databases:selectivity-or": {
+    "task": "A table of 1500 bicycles has a column `colour` with 10 equally frequent values, among them red and blue. A learner estimates `colour = 'red' OR colour = 'blue'` as $150+150-15=285$. Find the error and enter the correct estimate as a whole number.",
+    "answers": [
+      "300"
+    ],
+    "solution": "A bicycle has only one value in `colour`, so no row satisfies both conditions. The overlap is 0 and not 15. The estimate is $150+150=300$."
+  },
+  "cs-databases:join-size": {
+    "task": "$R$ has 800 rows with 40 distinct values of $c$, and each value occurs 20 times. $S$ has 100 rows with 10 distinct values of $c$, and each value occurs 10 times. Only 4 of the values in $S$ also occur in $R$. How many rows does the join on $c$ really have? Enter a whole number.",
+    "answers": [
+      "800"
+    ],
+    "solution": "The containment assumption is false here, because 6 values of $S$ do not occur in $R$. Each of the 4 shared values contributes $20\\cdot 10=200$ rows, so the join has $4\\cdot 200=800$ rows. The estimate $\\frac{800\\cdot 100}{40}=2000$ would be too large."
+  },
+  "cs-databases:plan-tree": {
+    "task": "A query joins `Parcel p` and `Van v` on `p.van = v.id`. It has the clauses `WHERE p.weight > v.max_weight`, `GROUP BY v.id` and `HAVING COUNT(*) > 2`. Its tree has four nodes above the tables: 1 is the grouping, 2 is the `HAVING` filter, 3 is the `WHERE` filter and 4 is the join. Enter the four digits from the lowest node to the root, without spaces.",
+    "answers": [
+      "4312"
+    ],
+    "solution": "The `WHERE` condition compares columns of both tables, so it needs the joined rows. The join 4 is lowest and the filter 3 follows. The grouping 1 needs the filtered rows. The `HAVING` filter 2 needs the count of each group and is the root. The order is 4312."
+  },
+  "cs-databases:push-selection": {
+    "task": "A query joins `Flight(id, plane, origin, booked)` and `Plane(id, built, seats)` by an inner join. Its filter joins four conditions by `AND`. Condition 1 is `origin = 'Oslo'`. Condition 2 is `booked > seats`. Condition 3 is `built < 2000`. Condition 4 is `booked > 100`. Which conditions can be pushed below the join? Enter their numbers in increasing order without spaces.",
+    "answers": [
+      "134"
+    ],
+    "solution": "Conditions 1 and 4 use only columns of `Flight`, and condition 3 uses only a column of `Plane`. Condition 2 compares a column of `Flight` with one of `Plane`, so it must stay above the join. The answer is 134."
+  },
+  "cs-databases:push-invalid": {
+    "task": "`Result(team, points)` holds (Red, 4), (Red, 9), (Red, 6), (Blue, 12), (Blue, 3), (Green, 8). A query groups by `team` and keeps teams with `SUM(points) > 10`. A learner instead filters rows by `points > 10` before the grouping. Which team is wrongly missing from the learner's result? Enter its name.",
+    "answers": [
+      "Red",
+      "red"
+    ],
+    "solution": "The totals are 19 for Red, 15 for Blue and 8 for Green, so Red and Blue belong in the result. The early filter keeps only (Blue, 12). Red is missing although its total is 19."
+  },
+  "cs-databases:join-order": {
+    "task": "$L$ has 500 rows and $N$ has 80 rows. The estimates are $|L\\bowtie M|=3000$ and $|M\\bowtie N|=1200$. There is no condition between $L$ and $N$. A new filter on $L$ keeps $\\frac{1}{5}$ of its rows, independently of the join values, and is pushed down. Which pair should now be joined first? Enter its two letters in alphabetical order without a space.",
+    "answers": [
+      "LM"
+    ],
+    "solution": "The filter leaves 100 rows of $L$. Then $|L\\bowtie M|$ shrinks to about $\\frac{3000}{5}=600$. $|M\\bowtie N|$ stays at 1200, and the product of $L$ and $N$ has $100\\cdot 80=8000$ rows. Now $L$ and $M$ should be joined first, although $M$ and $N$ was the better start before."
+  },
+  "cs-databases:join-order-table": {
+    "task": "The estimated pair sizes are $KL=100$, $KM=200$, $KN=600$, $LM=700$, $LN=650$ and $MN=550$. The triple sizes are $KLM=900$, $KLN=800$, $KMN=150$ and $LMN=500$. A learner claims that the best plan must join the smallest pair $KL$. By how much is the best plan cheaper than the best plan that joins $K$ and $L$ as a pair? Enter a whole number.",
+    "answers": [
+      "300"
+    ],
+    "solution": "With $KL$ the choices are $KLM$ with $100+900=1000$, $KLN$ with $100+800=900$ and the split $KL+MN=100+550=650$. The best of them costs 650. Without this restriction $KMN$ costs $200+150=350$, which is the smallest value overall. The difference is $650-350=300$. A small first pair can lead to large later results."
+  },
+  "cs-databases:plan-total": {
+    "task": "A filter on a table of 600 pages keeps 20 pages. These pages are the inner input of a page nested loop with an outer table of 10 pages. The plan writes the filtered result to disk once and then reads it again from disk for each outer page. The join result is not written. How many page transfers does the plan need in total? Enter a whole number.",
+    "answers": [
+      "830"
+    ],
+    "solution": "Scanning costs 600 reads and storing the filtered result costs 20 writes. The outer table costs 10 reads. For each of its 10 pages the 20 stored pages are read, which costs 200. The total is $600+20+10+200=830$. Without storing, the 600 pages would be scanned for each outer page, which costs $10+10\\cdot 600=6010$."
+  },
+  "cs-databases:commit-rollback": {
+    "task": "Till 1 holds 200 euros and till 2 holds 60 euros. A program should move 25 euros from till 1 to till 2. By mistake it runs `COMMIT` directly after the first update, which lowers till 1. The second update belongs to a new transaction. A crash happens before that transaction commits. What is the total in both tills after the restart, in euros? Enter a whole number.",
+    "answers": [
+      "235"
+    ],
+    "solution": "The first update was committed, so till 1 permanently holds 175 euros. The second update is lost, so till 2 holds 60 euros. The total is $175+60=235$ euros, and 25 euros are missing. Both updates should have stood in one transaction."
+  },
+  "cs-databases:schedule-notation": {
+    "task": "The program of transaction 1 is $r_1(x)\\,w_1(x)\\,c_1$. The program of transaction 2 is $r_2(x)\\,w_2(y)\\,c_2$. Which line is not a schedule of these two programs? Line 1: $r_1(x)\\,r_2(x)\\,w_1(x)\\,w_2(y)\\,c_1\\,c_2$. Line 2: $r_2(x)\\,r_1(x)\\,w_2(y)\\,c_2\\,w_1(x)\\,c_1$. Line 3: $r_1(x)\\,w_1(x)\\,r_2(x)\\,c_2\\,w_2(y)\\,c_1$. Line 4: $r_2(x)\\,w_2(y)\\,r_1(x)\\,c_2\\,w_1(x)\\,c_1$. Enter the number of the line.",
+    "answers": [
+      "3"
+    ],
+    "solution": "In line 3 transaction 2 commits before it writes y. Its program demands the write first. In the other lines both transactions keep their own order."
+  },
+  "cs-databases:lost-update": {
+    "task": "At the start x = 10. Transactions 1, 2 and 3 add 1, 2 and 4 to x. Each reads x once and later writes x once. After an unknown interleaving x = 15. Exactly one update was lost. Which transaction made it? Enter its number.",
+    "answers": [
+      "2"
+    ],
+    "solution": "Every serial order gives $10+1+2+4=17$. The final value is 2 too small, so the change by 2 of transaction 2 is missing. One possible schedule is $r_1(x)\\,w_1(x)\\,r_2(x)\\,r_3(x)\\,w_2(x)\\,w_3(x)$, which stores 11, 13 and 15."
+  },
+  "cs-databases:dirty-read": {
+    "task": "In the schedule $w_1(x)\\,r_2(x)\\,c_1\\,r_3(x)\\,w_3(y)\\,r_3(y)\\,r_2(y)\\,c_3\\,r_4(y)$ some reads are dirty. How many are there? Enter a whole number.",
+    "answers": [
+      "2"
+    ],
+    "solution": "$r_2(x)$ is dirty, because transaction 1 commits only afterwards. $r_3(x)$ comes after $c_1$ and is clean. $r_3(y)$ reads the transaction's own write and is not dirty. $r_2(y)$ is dirty, because transaction 3 has not committed yet. $r_4(y)$ comes after $c_3$. So there are 2 dirty reads."
+  },
+  "cs-databases:changing-reads": {
+    "task": "In which schedule does transaction 1 make an unrepeatable read? Schedule 1: $r_1(x)\\,w_2(y)\\,c_2\\,r_1(x)\\,c_1$. Schedule 2: $r_1(x)\\,r_2(x)\\,w_2(x)\\,c_2\\,r_1(x)\\,c_1$. Schedule 3: $w_2(x)\\,c_2\\,r_1(x)\\,r_1(x)\\,c_1$. Schedule 4: $r_1(x)\\,r_2(x)\\,r_1(x)\\,w_2(x)\\,c_2\\,c_1$. Enter the number of the schedule.",
+    "answers": [
+      "2"
+    ],
+    "solution": "An unrepeatable read needs a write of the same item between the two reads of transaction 1. In schedule 1 the write concerns y. In schedule 3 the write comes before both reads, and in schedule 4 after both. Only in schedule 2 does $w_2(x)$ stand between them."
+  },
+  "cs-databases:conflict-cycle": {
+    "task": "The schedule $r_1(x)\\,w_2(x)\\,r_2(y)\\,w_3(y)$ gets one more operation at its end. Which one creates a cycle through all three transactions? A is $r_3(z)$, B is $w_3(x)$, C is $r_1(y)$ and D is $w_2(y)$. Enter the letter.",
+    "answers": [
+      "C",
+      "c"
+    ],
+    "solution": "The present edges lead from 1 to 2 and from 2 to 3. A cycle through all three needs an edge from 3 to 1. $r_1(y)$ conflicts with the earlier $w_3(y)$ and gives this edge. A gives no conflict. B gives edges from 1 and 2 to 3, which close no cycle. D gives an edge from 3 to 2, so its cycle leaves out transaction 1."
+  },
+  "cs-databases:reads-from": {
+    "task": "The item x starts with the value 7. In the schedule $w_1(x)\\,r_2(y)\\,w_3(x)\\,w_2(x)$ the writes store 4, 9 and 6 in this order. A further operation $r_4(x)$ was inserted somewhere and returned 9. How many of the four given operations stand before $r_4(x)$? Enter a whole number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "The value 9 was written by $w_3(x)$, so the read comes after this write. It must also come before $w_2(x)$, which replaces 9 by 6. So $w_1(x)$, $r_2(y)$ and $w_3(x)$ stand before the read. These are 3 operations."
+  },
+  "cs-databases:view-serializable": {
+    "task": "The schedule $r_1(x)\\,w_2(x)\\,w_1(x)$ looks like the known example, but transaction 3 is missing. Compare its read and its final write with both serial orders. How many of the two serial orders are view-equivalent to it? Enter a whole number.",
+    "answers": [
+      "0"
+    ],
+    "solution": "In the schedule $r_1(x)$ returns the initial value, and the final write is $w_1(x)$. In the order 1, 2 the final write belongs to 2. In the order 2, 1 the read takes its value from 2. Each order fails in one point, so 0 orders fit and the schedule is not view-serializable. Without a later write by transaction 3, the order of the two writes matters."
+  },
+  "cs-databases:recoverable": {
+    "task": "The schedule $w_1(x)\\,r_4(z)\\,c_4\\,c_1\\,r_2(x)\\,w_2(y)\\,r_3(y)\\,c_3\\,c_2$ is not recoverable. Which transaction commits too early? Enter its number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "Transaction 3 reads y from 2 but commits before 2. Transaction 4 reads only the initial value of z, so its early commit is harmless. Transaction 2 reads x from 1, and $c_1$ comes before $c_2$."
+  },
+  "cs-databases:cascading-abort": {
+    "task": "One of three schedules is recoverable but still allows a cascading abort. Schedule 1 is $w_1(x)\\,c_1\\,r_2(x)\\,c_2$. Schedule 2 is $w_1(x)\\,r_2(x)\\,c_2\\,c_1$. Schedule 3 is $w_1(x)\\,r_2(x)\\,c_1\\,c_2$. Enter the number of this schedule.",
+    "answers": [
+      "3"
+    ],
+    "solution": "In schedule 3 transaction 2 commits after its source, so the schedule is recoverable. But the read is dirty, and an abort of transaction 1 before $c_1$ would force transaction 2 to abort. Schedule 1 is cascadeless. Schedule 2 is not recoverable, because $c_2$ comes too early."
+  },
+  "cs-databases:strict-schedules": {
+    "task": "An item x starts at 12. The schedule is $w_1(x)\\,w_2(x)\\,c_2\\,a_1$. The writes store 20 and 31. At $a_1$ the database puts back the value that x had directly before $w_1(x)$. By how much is x then lower than the value that transaction 2 committed? Enter a whole number.",
+    "answers": [
+      "19"
+    ],
+    "solution": "Before $w_1(x)$ the value was 12, so the abort sets x to 12. Transaction 2 had committed 31. The difference is $31-12=19$. The committed write is erased, because the schedule is not strict."
+  },
+  "cs-databases:two-phase-check": {
+    "task": "A transaction locks x in step 1, y in step 3 and z in step 6. It uses x for the last time in step 2. You may add one step that unlocks x early. Directly after which numbered step can it stand at the earliest without breaking two-phase locking? Enter the step number.",
+    "answers": [
+      "6"
+    ],
+    "solution": "The unlock must come after the last use of x in step 2 and after the last acquisition in step 6. The later of the two decides, so the unlock can stand directly after step 6."
+  },
+  "cs-databases:strict-two-phase": {
+    "task": "T1 performs these steps. (1) It locks a shared. (2) It reads a. (3) It locks b exclusive. (4) It writes b. (5) It locks c exclusive. (6) It unlocks a. (7) It writes c. (8) It unlocks b. (9) It commits. (10) It unlocks c. T1 obeys two-phase locking. Which step breaks strict two-phase locking? Enter its number.",
+    "answers": [
+      "8"
+    ],
+    "solution": "Step 6 releases a shared lock after the last acquisition, which the strict rule allows. Step 8 releases an exclusive lock before the commit in step 9, which it forbids. Step 10 comes after the commit."
+  },
+  "cs-databases:lock-trace": {
+    "task": "T1 holds a shared lock on a timetable until $20$ ms. T2 requests an exclusive lock on it at $5$ ms and, once it has the lock, keeps it for $4$ ms. T3 requests a shared lock at $8$ ms. How many milliseconds does T3 wait only because the queue is fair, compared with a rule that grants every compatible request at once?",
+    "answers": [
+      "16"
+    ],
+    "solution": "With the fair queue, T2 receives its lock at $20$ ms and releases it at $24$ ms. T3 waits $24-8=16$ ms. Under the other rule, T3 fits beside T1 at once and waits $0$ ms. The difference is $16$ ms."
+  },
+  "cs-databases:lock-upgrade": {
+    "task": "T1 holds a shared lock on x and requests an upgrade. No other request is waiting. Judge four separate situations. (A) Nobody else holds a lock on x. (B) T2 holds a shared lock on x. (C) T2 holds a shared lock on y but none on x. (D) T2 held a shared lock on x, but it has committed and released it. In how many situations is the upgrade granted at once?",
+    "answers": [
+      "3"
+    ],
+    "solution": "The upgrade is granted when T1 is the only holder on x. This is true in A, C and D. A lock on another item and a lock already released do not matter. In B, T1 must wait for T2. The number is 3."
+  },
+  "cs-databases:waits-for": {
+    "task": "The waits-for graph has exactly three edges. T1 waits for T2, T2 waits for T3, and T4 waits for T5. T3 is still running and is about to request one more item. Suppose that this item is held by exactly one of T1, T2, T4 and T5, so that T3 has to wait for that one. For how many of these four holders would the request create a deadlock?",
+    "answers": [
+      "2"
+    ],
+    "solution": "A new edge from T3 closes a cycle exactly when its end already leads to T3. T2 leads to T3 directly, and T1 leads to it through T2. T4 leads only to T5, and T5 waits for nobody. So 2 holders would create a deadlock."
+  },
+  "cs-databases:deadlock-prevention": {
+    "task": "A database uses either wait-die or wound-wait, and you see two events. A transaction with start time 31 requested a lock held by one with start time 18, and the requester waited. Later a transaction with start time 12 requested a lock held by one with start time 26, and the holder aborted. Which rule does the database use? Enter its name.",
+    "answers": [
+      "wound-wait",
+      "wound wait"
+    ],
+    "solution": "In the first event the younger requester waited for an older holder. In the second an older requester made a younger holder abort. Both fit wound-wait. Under wait-die, the first requester would have aborted and the second would have waited."
+  },
+  "cs-databases:intention-locks": {
+    "task": "Exactly one transaction holds exactly one lock on a table. A request of another transaction for an S lock on the table would be granted at once. A request for an IX lock on the table would have to wait. Which mode does the held lock have? Enter IS, IX, S or X.",
+    "answers": [
+      "S"
+    ],
+    "solution": "S fits only IS and S, so the held mode is one of these two. IX fits IS but not S. Since IX would have to wait, the held mode is S."
+  },
+  "cs-databases:phantom-locks": {
+    "task": "T1 adds up the amounts of all orders of customer 7. It holds shared locks on every existing order row of customer 7, but no other locks. Other transactions want to do the following. (A) Change the amount of an order of customer 7. (B) Delete an order of customer 7. (C) Insert a new order of customer 7. (D) Change an existing order of customer 9 so that it belongs to customer 7. How many of these four actions can change the sum of T1 without being stopped by its locks?",
+    "answers": [
+      "2"
+    ],
+    "solution": "A and B need an exclusive lock on a row that T1 has locked, so they wait. C creates a row that carries no lock. D changes a row that T1 did not lock, because it belonged to customer 9. Both C and D add an amount to the sum. The number is 2."
+  },
+  "cs-databases:isolation-levels": {
+    "task": "A database follows the SQL standard, but its isolation level is unknown to you. A transaction read the same row twice and got two different values, both of them committed. Which is the strictest of the four levels that the transaction can have used? Enter its name.",
+    "answers": [
+      "read committed"
+    ],
+    "solution": "The transaction had an unrepeatable read. Repeatable read and serializable both forbid this. Read committed permits it, and so does read uncommitted. The strictest of the two is read committed."
+  },
+  "cs-databases:timestamp-order": {
+    "task": "Timestamps are whole numbers. Under timestamp ordering a read by the transaction with timestamp 14 was refused. Directly afterwards a read of the same item by the transaction with timestamp 18 was allowed. Which is the smallest possible write timestamp of the item?",
+    "answers": [
+      "15"
+    ],
+    "solution": "The refusal shows that the write timestamp is larger than 14. The allowed read shows that it is not larger than 18. The possible values are 15, 16, 17 and 18, and the smallest is 15."
+  },
+  "cs-databases:timestamp-late-write": {
+    "task": "Item y starts with the read timestamp 0 and the write timestamp 0. The operations $r_4(y)\\,w_6(y)\\,r_9(y)\\,w_7(y)$ are processed, and the last one is refused. Exactly one of the three earlier operations is to blame. If it were missing, $w_7(y)$ would be allowed. Enter the timestamp of the transaction that performed it.",
+    "answers": [
+      "9"
+    ],
+    "solution": "Before $w_7(y)$ the read timestamp is 9 and the write timestamp is 6. Only 9 is larger than 7. Without $r_9(y)$ the read timestamp would be 4, and both 4 and 6 are smaller than 7. The operation of the transaction with timestamp 9 is to blame."
+  },
+  "cs-databases:thomas-write": {
+    "task": "A sensor item v has the value 20 and both timestamps at 0. T1 writes 7, then T3 writes 9, then T2 writes 4. After that T4 reads v. The number in each name is the timestamp, and the Thomas write rule is used. Which value does T4 read?",
+    "answers": [
+      "9"
+    ],
+    "solution": "T1 writes 7 and T3 writes 9. The write of T2 is late, because the write timestamp is 3. No younger transaction has read v yet, so the write is skipped. The value stays 9, and T4 reads 9. In the serial order T1, T2, T3, T4 it would read the same."
+  },
+  "cs-databases:snapshot-visible": {
+    "task": "All times are whole numbers of milliseconds. One version of an item was committed at time 15 and the next one at time 22. A reader saw the version of time 15. No snapshot was taken at exactly the time of a commit. How many different snapshot times are possible for this reader?",
+    "answers": [
+      "6"
+    ],
+    "solution": "The snapshot must come after 15 and before 22. The possible times are 16, 17, 18, 19, 20 and 21, which are 6 times."
+  },
+  "cs-databases:first-committer": {
+    "task": "The value of x is 50. Transaction A adds 8 to x, and transaction B doubles x. They run concurrently under snapshot isolation. B commits first. The other transaction is aborted and then runs again successfully. What is the final value of x?",
+    "answers": [
+      "108"
+    ],
+    "solution": "B commits $2\\cdot 50=100$. A had computed 58 from its old snapshot, but this commit is refused. When A runs again it reads 100 and writes $100+8=108$. This is the result of the serial order B, A."
+  },
+  "cs-databases:write-skew": {
+    "task": "Four pairs of transactions run under snapshot isolation. (A) Both change the same row and overlap in time. (B) They overlap in time, both read rows 1 and 2, one changes row 1 and the other changes row 2. (C) They read and change rows as in B, but the second takes its snapshot after the first has committed. (D) They overlap in time, and each reads and changes only a single row that the other never uses. In which pair is write skew possible? Enter the letter.",
+    "answers": [
+      "B"
+    ],
+    "solution": "In A, one of the two is aborted. In C, the second transaction sees the first change and can decide correctly. In D, neither reads anything that the other changes. Only in B do concurrent transactions read overlapping rows and change different ones."
+  },
+  "cs-databases:steal-force": {
+    "task": "Four databases are numbered. Database 1 has neither a steal policy nor a force policy. Database 2 has a force policy but no steal policy. Database 3 has both. Database 4 has a steal policy but no force policy. After a crash, one of them never needs redo but may need undo. Enter its number.",
+    "answers": [
+      "3"
+    ],
+    "solution": "If redo is never needed, all committed changes are on disk, which demands force. If undo may be needed, uncommitted changes can be on disk, which demands steal. Only database 3 has both policies."
+  },
+  "cs-databases:log-records": {
+    "task": "One number in this log has become unreadable and is shown as a question mark. The records are [7, m, 15, 22], [8, n, 4, 6], [7, m, ?, 19] and [8, n, 6, 11]. Which number belongs in place of the question mark?",
+    "answers": [
+      "22"
+    ],
+    "solution": "The missing number is the old value of m in its second record. It must equal the new value of the record of m before it, which is 22. The records of n do not matter."
+  },
+  "cs-databases:write-ahead": {
+    "task": "T1 changed two items, and both are stored on the same page. The log record of the first change reaches the disk at $5$ ms, that of the second change at $9$ ms and the commit record at $14$ ms. The database uses a steal policy and write-ahead logging. From which time in milliseconds may the page with both changes be written to disk?",
+    "answers": [
+      "9"
+    ],
+    "solution": "The page contains both changes, so both log records must be on disk. The later one arrives at $9$ ms. The commit record is not needed, because a steal policy allows pages with uncommitted changes to be written."
+  },
+  "cs-databases:compensation-records": {
+    "task": "A transaction made 6 changes and was then rolled back. A crash interrupted the rollback. The log shows 4 compensation records of this transaction and no abort record. How many more records of this transaction must be written until its rollback is complete, counting the abort record?",
+    "answers": [
+      "3"
+    ],
+    "solution": "Each of the 6 changes needs its own compensation record. There are 4, so $6-4=2$ are missing. The abort record comes after them. This makes $2+1=3$ records."
+  },
+  "cs-databases:unfinished-transactions": {
+    "task": "The log of a database has the records 1 to 12. The updates of T3, T4, T5, T6 and T7 are all among the records 1 to 5, and each of the five has at least one. Record 7 is the commit of T3, record 9 the abort of T4, record 10 the commit of T5 and record 12 the commit of T6. T7 has no closing record. At the crash only the records 1 to 9 had reached the disk. How many transactions are unfinished?",
+    "answers": [
+      "3"
+    ],
+    "solution": "Records 7 and 9 are on disk, so T3 and T4 are finished. The commit records of T5 and T6 were only in memory and are lost. T7 never had a closing record. T5, T6 and T7 are unfinished, which makes 3."
+  },
+  "cs-databases:undo-redo": {
+    "task": "Before the log starts, c is 8. The log contains [2, c, 8, 12], [C, 2, c, 8], the abort record of T2, [4, c, 8, 9] and the commit record of T4. Then the system crashes. A student says that T2 did not commit and therefore sets c to its old value 8 in the undo pass. Which value must c really have after recovery?",
+    "answers": [
+      "9"
+    ],
+    "solution": "T2 has an abort record, so its rollback is complete and it is not unfinished. The redo pass sets c to 12, then 8, then 9. There is nothing to undo, so c stays 9. The student would erase the committed change of T4."
+  },
+  "cs-databases:checkpoint": {
+    "task": "A checkpoint would list three dirty pages with the first unwritten changes 41, 35 and 52. Just before it is written, the database writes the page with the number 35 to disk, so this page is no longer dirty. By how many log numbers does the start of the redo pass move forward?",
+    "answers": [
+      "6"
+    ],
+    "solution": "With all three pages, redo would start at 35. Without the written page, the smallest remaining number is 41. The start moves forward by $41-35=6$."
+  },
+  "cs-databases:page-lsn": {
+    "task": "On disk, a page shows a stock of 47 and the page log number 52. The log contains four records for this page. Record 45 adds 10, record 52 adds 7, record 58 adds 3 and record 61 subtracts 5. A faulty recovery program ignores the page log number and applies all four. By how much is its result too large?",
+    "answers": [
+      "17"
+    ],
+    "solution": "Records 45 and 52 are already contained in the page, because their numbers are not larger than 52. Applying them again adds $10+7=17$ too much. The correct stock is $47+3-5=45$, while the faulty program gets 62."
   }
 }

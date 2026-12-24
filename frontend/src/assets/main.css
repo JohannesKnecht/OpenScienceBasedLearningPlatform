@@ -5,15 +5,20 @@
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
 }
+/* A sticky sidebar misses clicks in WebKit after the page scrolls to an added course. */
 .workspace-sidebar {
-  position: sticky;
-  top: 0;
-  height: 100svh;
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 220px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   padding: 28px 17px;
   background: #ffffff;
   border-right: 1px solid var(--color-border);
+}
+.workspace-body {
+  grid-column: 2;
 }
 .workspace-brand,
 .mobile-brand {
@@ -180,10 +185,13 @@
   .workspace {
     display: block;
   }
+  .workspace-body {
+    grid-column: auto;
+  }
   .workspace-sidebar {
     position: fixed;
     inset: auto 0 0;
-    height: auto;
+    width: auto;
     z-index: 20;
     padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
     border: 0;

@@ -4,7 +4,7 @@ Write the listed lessons as original teaching material in English. The plan and 
 
 ## How a lesson teaches
 
-1. The `primer` starts from what the learner already knows and contains the glossary sentences of this lesson word for word, each before the first use of its term. Connect them with short sentences, so that the primer reads as an explanation and not as a word list.
+1. The `primer` is an easy introduction of 70 to 140 words. It starts with a tiny concrete case, such as two rows of a table, two numbers or a short everyday story, says what happens there and only then names it. It contains the glossary sentences of this lesson word for word, each before the first use of its term. It introduces one new word at a time and uses it at once in the case. Each sentence picks up something from the one before it. If two sentences could be swapped without harm, the text is still a list. Leave out what the lesson does not need.
 2. The `lesson` states the rule or the idea in 50 to 110 words. It says why it holds, when it applies and where it fails.
 3. The `insight` gives a mental picture or an everyday comparison that explains why the idea works.
 4. The guided example (`prompt`, `steps`, `check`) shows the new step on a concrete case. Give 2 to 5 steps. Each step is a pair of an action with its result and the reason for it. A learner predicts each step before opening it, so a step must follow from the text before it. The `check` tests the result in another way.
@@ -16,11 +16,12 @@ Use only terms from the list of known terms, from the glossary of this lesson or
 
 ## Fixed rules
 
+- A small table may stand on its own lines, header first, each line like `| title | year |`. It has at most 4 columns and 5 rows and no `|` within a cell.
 - Formulas stand in `$...$` in LaTeX. Code stands in backticks. Dollar amounts are written in words or in euros.
-- A card question has at most 24 words, is a single question, ends with a question mark and makes sense on its own in a shuffled deck. Its answer is one statement of at most 18 words and does not already stand in the question. No question may repeat one from another lesson.
-- `answers` lists every accepted spelling, each at most 120 characters and without `$`. A task says exactly what to enter, with its unit, rounding or order. Prefer a number or one word that can only be right in one form.
+- A card question has at most 24 words, is a single question, ends with a question mark and makes sense on its own in a shuffled deck. Never join a second question with “and why” or “and which”. Its answer is one statement of at most 18 words, without an example such as “for example” or “such as” would introduce, and does not already stand in the question. No question may repeat one from another lesson.
+- `answers` lists every accepted spelling, each at most 120 characters and without `$`. A number comes first in digits, so "2" and then "two". A task says exactly what to enter, with its unit, rounding or order. Prefer a number or one word that can only be right in one form.
 - `solution` shows the full way to the answer.
-- `checks` recalculates both answers from the numbers of the task with one Python expression. Allowed are arithmetic, comparisons, conditional expressions, lists, tuples, sets, comprehensions and the functions abs, min, max, len, sum, sorted, set, list, tuple, range, enumerate, zip, all, any, round, floor, ceil, comb, factorial, gcd, lcm, sqrt, exp, log, log2, log10, sin, cos, tan, atan, asin, acos, combinations, permutations and product. There are no dictionaries, slices, methods or imports. The value must equal the first accepted answer. If nothing can be calculated, write {"manual": "how the answer follows"}.
+- `checks` recalculates both answers from the numbers of the task with one Python expression. Allowed are arithmetic, comparisons, conditional expressions, lists, tuples, sets, indexes, slices, comprehensions, bit operations, `+` for lists and texts and the functions abs, min, max, len, sum, sorted, set, list, tuple, range, enumerate, zip, all, any, round, floor, ceil, comb, factorial, gcd, lcm, sqrt, exp, log, log2, log10, sin, cos, tan, atan, asin, acos, combinations, permutations and product. There are no dictionaries, methods or imports, and at most 100,000 steps. The value must equal the accepted answers. For an answer with several parts such as "12, 4" give a list, for a word give a text or a comparison. If nothing can be calculated, write {"manual": "how the answer follows"}.
 - `source` is the address of one existing article in the English Wikipedia on the topic, for later checking of facts. No other link appears anywhere.
 
 ## Transfer tasks

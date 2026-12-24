@@ -53,6 +53,27 @@ class ExtensionTests(TestCase):
         extend.install(self.space, {"course": COURSE, "revise": {first: {"opening": "A coin is a disc."}}})
         self.assertTrue(self.units[0]["tutorial"]["primer"].startswith("A coin is a disc."))
 
+    def test_a_correction_changes_one_passage_and_its_evidence(self):
+        key = self.before[0]["id"]
+        node, text = f"{COURSE}:{key}", self.before[0]["lesson"]
+        self.space.policy["concepts"].append({"term": "x", "introducedBy": node, "evidence": text})
+        extend.install(self.space, {"course": COURSE, "revise": {key: {"corrections": [[text, "A better sentence."]]}}})
+        self.assertEqual("A better sentence.", self.units[0]["lesson"])
+        self.assertEqual("A better sentence.", self.space.policy["concepts"][-1]["evidence"])
+        self.assertEqual(self.before[0]["cards"], self.units[0]["cards"])
+        with self.assertRaises(ValueError):
+            extend.correct(self.before[0], [["nowhere to be found", "x"]])
+
+    def test_a_clearer_text_keeps_the_task_the_answers_and_the_cards(self):
+        key, old = self.before[0]["id"], self.before[0]
+        extend.install(self.space, {"course": COURSE, "revise": {key: {"text": {"primer": "A coin falls.", "lesson": "Count both sides."}}}})
+        new = self.units[0]
+        self.assertEqual(("A coin falls.", "Count both sides."), (new["tutorial"]["primer"], new["lesson"]))
+        for field in old.keys() - {"tutorial", "lesson"}:
+            self.assertEqual(old[field], new[field])
+        with self.assertRaises(ValueError):
+            extend.install(self.space, {"course": COURSE, "revise": {key: {"text": {"primer": "x", "task": "New?"}}}})
+
     def test_reject_replacing_published_material(self):
         key = self.before[0]["id"]
         for draft in ({"units": [unit(key)]}, {"revise": {"nowhere": {}}},

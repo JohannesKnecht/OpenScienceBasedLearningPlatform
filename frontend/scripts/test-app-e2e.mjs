@@ -365,4 +365,28 @@ if (!live) {
       assert((await page.locator('.chapter .explanation').first().innerText()).length > 100)
     })
   })
+
+  test(`${engine.name()}: a long course shows its modules and finds one lesson`, async () => {
+    const { degreeModules } = JSON.parse(readFileSync('src/content/curriculum.json', 'utf8'))
+    const course = degreeModules.find((row) => row.sections)
+    await journey(390, async ({ page, press, widthCheck }) => {
+      await page.goto(url + '#/courses/module/' + course.id)
+      await page
+        .locator('.chapter')
+        .nth(course.units.length - 1)
+        .waitFor()
+      const titles = await page.locator('.units h3.section').allInnerTexts()
+      assert.deepEqual(
+        titles,
+        course.sections.map((row) => row.title),
+      )
+      await widthCheck()
+      const last = course.units.at(-1)
+      await page.getByRole('searchbox').fill(last.title)
+      const topic = page.locator('.chapter').filter({ hasText: last.title })
+      await press(topic.getByRole('button').first())
+      await topic.locator('.explanation').waitFor()
+      await widthCheck()
+    })
+  })
 }

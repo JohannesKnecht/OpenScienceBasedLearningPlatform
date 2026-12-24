@@ -4905,7 +4905,7 @@
         "entities"
       ],
       "introducedBy": "cs-databases:entities",
-      "evidence": "An entity represents a distinguishable object, and a relationship connects entities."
+      "evidence": "An entity is a single thing that we store facts about, such as a person."
     },
     {
       "term": "primary key",
@@ -4913,7 +4913,7 @@
         "primary keys"
       ],
       "introducedBy": "cs-databases:entities",
-      "evidence": "A primary key uniquely identifies each row and cannot contain missing values."
+      "evidence": "A primary key is the key chosen to identify each row, and it cannot contain missing values."
     },
     {
       "term": "foreign key",
@@ -4921,31 +4921,31 @@
         "foreign keys"
       ],
       "introducedBy": "cs-databases:entities",
-      "evidence": "A foreign key requires referenced values to exist in the target key, subject to the declared handling of missing values."
+      "evidence": "A foreign key is one or more columns whose stored values must match a key, usually in another table."
     },
     {
       "term": "selection",
       "aliases": [],
       "introducedBy": "cs-databases:algebra",
-      "evidence": "Selection filters tuples by a predicate."
+      "evidence": "Selection keeps the whole rows that pass a test."
     },
     {
       "term": "projection",
       "aliases": [],
       "introducedBy": "cs-databases:algebra",
-      "evidence": "Projection keeps specified attributes."
+      "evidence": "Projection keeps chosen columns and drops the others."
     },
     {
       "term": "GROUP BY",
       "aliases": [],
       "introducedBy": "cs-databases:aggregation",
-      "evidence": "An aggregate replaces a collection of values by a summary such as a count or sum. GROUP BY puts rows with matching grouping values together. The query then calculates a separate summary for each group. HAVING is a condition on those grouped results."
+      "evidence": "GROUP BY puts rows with equal values in the grouping columns into one group."
     },
     {
       "term": "HAVING",
       "aliases": [],
       "introducedBy": "cs-databases:aggregation",
-      "evidence": "An aggregate replaces a collection of values by a summary such as a count or sum. GROUP BY puts rows with matching grouping values together. The query then calculates a separate summary for each group. HAVING is a condition on those grouped results."
+      "evidence": "HAVING is a condition that decides which groups stay in the result."
     },
     {
       "term": "functional dependency",
@@ -4953,7 +4953,7 @@
         "functional dependencies"
       ],
       "introducedBy": "cs-databases:closure",
-      "evidence": "A functional dependency $X\\to Y$ requires rows agreeing on attributes $X$ to agree on $Y$."
+      "evidence": "A functional dependency $X\\to Y$ says that rows which agree on $X$ also agree on $Y$."
     },
     {
       "term": "Boyce–Codd normal form",
@@ -4961,7 +4961,7 @@
         "BCNF"
       ],
       "introducedBy": "cs-databases:normal",
-      "evidence": "A relation is in Boyce–Codd normal form when every nontrivial functional dependency has a superkey on its left."
+      "evidence": "A relation is in Boyce–Codd normal form when every nontrivial functional dependency has a superkey on its left side."
     },
     {
       "term": "B+ tree",
@@ -4969,19 +4969,19 @@
         "B+ trees"
       ],
       "introducedBy": "cs-databases:index",
-      "evidence": "A B+ tree stores sorted entries in leaves at one depth."
+      "evidence": "A B+ tree is an index whose sorted entries all stand in leaves at the same depth."
     },
     {
       "term": "atomicity",
       "aliases": [],
       "introducedBy": "cs-databases:transactions",
-      "evidence": "Atomicity makes a transaction's effects all-or-nothing."
+      "evidence": "Atomicity means that all effects of a transaction happen or none do."
     },
     {
       "term": "isolation",
       "aliases": [],
       "introducedBy": "cs-databases:transactions",
-      "evidence": "Isolation concerns interference among transactions."
+      "evidence": "Isolation protects transactions running at the same time from each other's interference."
     },
     {
       "term": "shared lock",
@@ -4989,7 +4989,7 @@
         "shared locks"
       ],
       "introducedBy": "cs-databases:locks",
-      "evidence": "A shared lock permits concurrent readers while an exclusive lock excludes other holders."
+      "evidence": "A shared lock allows reading, and others may read too."
     },
     {
       "term": "exclusive lock",
@@ -4997,7 +4997,7 @@
         "exclusive locks"
       ],
       "introducedBy": "cs-databases:locks",
-      "evidence": "A shared lock permits concurrent readers while an exclusive lock excludes other holders."
+      "evidence": "An exclusive lock allows reading and writing but excludes all other locks on the item."
     },
     {
       "term": "lexer",
@@ -51127,6 +51127,4084 @@
       ],
       "introducedBy": "cs-verification:bounded-check",
       "evidence": "A completeness threshold is a bound that is large enough to cover all executions of a system."
+    },
+    {
+      "term": "relation",
+      "aliases": [
+        "relations"
+      ],
+      "introducedBy": "cs-databases:table-parts",
+      "evidence": "A relation is a collection of rows that all give values for the same named columns."
+    },
+    {
+      "term": "attribute",
+      "aliases": [
+        "attributes"
+      ],
+      "introducedBy": "cs-databases:table-parts",
+      "evidence": "An attribute is a named column of a relation."
+    },
+    {
+      "term": "degree of a relation",
+      "aliases": [
+        "degree"
+      ],
+      "introducedBy": "cs-databases:table-parts",
+      "evidence": "The degree of a relation is its number of attributes."
+    },
+    {
+      "term": "tuple",
+      "aliases": [
+        "tuples"
+      ],
+      "introducedBy": "cs-databases:table-parts",
+      "evidence": "A tuple is a row of a relation and gives one value for each attribute."
+    },
+    {
+      "term": "cardinality of a relation",
+      "aliases": [],
+      "introducedBy": "cs-databases:table-parts",
+      "evidence": "The cardinality of a relation is its number of tuples."
+    },
+    {
+      "term": "cell",
+      "aliases": [
+        "cells"
+      ],
+      "introducedBy": "cs-databases:table-parts",
+      "evidence": "A cell is the place in a table where one row meets one column."
+    },
+    {
+      "term": "attribute domain",
+      "aliases": [
+        "allowed values",
+        "attribute domains"
+      ],
+      "introducedBy": "cs-databases:table-parts",
+      "evidence": "An attribute domain contains all values that an attribute may take."
+    },
+    {
+      "term": "duplicate row",
+      "aliases": [
+        "duplicate rows",
+        "duplicates",
+        "repeated tuple"
+      ],
+      "introducedBy": "cs-databases:relation-set",
+      "evidence": "A duplicate row is a row whose values all equal those of another row in the same table."
+    },
+    {
+      "term": "sample",
+      "aliases": [
+        "samples"
+      ],
+      "introducedBy": "cs-databases:row-identifier",
+      "evidence": "But a sample is only the part of all possible cases that we happen to see."
+    },
+    {
+      "term": "permitted row",
+      "aliases": [
+        "permitted rows"
+      ],
+      "introducedBy": "cs-databases:row-identifier",
+      "evidence": "A permitted row is a row that may stand in a table beside the other rows without breaking any rule."
+    },
+    {
+      "term": "refute",
+      "aliases": [
+        "refutes",
+        "refuted"
+      ],
+      "introducedBy": "cs-databases:row-identifier",
+      "evidence": "To refute a claim means to show that it is false."
+    },
+    {
+      "term": "unique",
+      "aliases": [
+        "never repeats"
+      ],
+      "introducedBy": "cs-databases:row-identifier",
+      "evidence": "One or more columns together are unique if no two permitted rows may hold the same values there."
+    },
+    {
+      "term": "identifier",
+      "aliases": [
+        "identifiers"
+      ],
+      "introducedBy": "cs-databases:row-identifier",
+      "evidence": "An identifier is a column or group of columns that is unique, so that its values pick out a single row."
+    },
+    {
+      "term": "relationship",
+      "aliases": [
+        "relationships"
+      ],
+      "introducedBy": "cs-databases:relationship-counts",
+      "evidence": "A relationship is a kind of link between things, such as pupils and the lockers they use."
+    },
+    {
+      "term": "partner",
+      "aliases": [
+        "partners"
+      ],
+      "introducedBy": "cs-databases:relationship-counts",
+      "evidence": "In a relationship, a partner of a thing is another thing that it is linked to."
+    },
+    {
+      "term": "one-to-one relationship",
+      "aliases": [
+        "one-to-one"
+      ],
+      "introducedBy": "cs-databases:relationship-counts",
+      "evidence": "In a one-to-one relationship, each thing on either side has at most one partner."
+    },
+    {
+      "term": "one-to-many relationship",
+      "aliases": [
+        "one-to-many",
+        "one-to-many relationships"
+      ],
+      "introducedBy": "cs-databases:relationship-counts",
+      "evidence": "In a one-to-many relationship, each thing on one side may have several partners, while each thing on the other side has at most one."
+    },
+    {
+      "term": "many-to-many relationship",
+      "aliases": [
+        "many-to-many",
+        "many-to-many relationships"
+      ],
+      "introducedBy": "cs-databases:relationship-counts",
+      "evidence": "In a many-to-many relationship, things on both sides may have several partners."
+    },
+    {
+      "term": "referring row",
+      "aliases": [
+        "referring rows",
+        "referring side"
+      ],
+      "introducedBy": "cs-databases:fk-changes",
+      "evidence": "A referring row is a row whose foreign key holds the key value of some row."
+    },
+    {
+      "term": "referenced row",
+      "aliases": [
+        "referenced rows",
+        "referenced side"
+      ],
+      "introducedBy": "cs-databases:fk-changes",
+      "evidence": "A referenced row is a row whose key value appears in the foreign key of some row."
+    },
+    {
+      "term": "insert",
+      "aliases": [
+        "inserts",
+        "insertion",
+        "insertions"
+      ],
+      "introducedBy": "cs-databases:fk-changes",
+      "evidence": "An insert is a change that adds a new row to a table."
+    },
+    {
+      "term": "delete",
+      "aliases": [
+        "deletes",
+        "deletion",
+        "deletions"
+      ],
+      "introducedBy": "cs-databases:fk-changes",
+      "evidence": "A delete is a change that removes a row from a table."
+    },
+    {
+      "term": "reject",
+      "aliases": [
+        "rejects",
+        "rejected"
+      ],
+      "introducedBy": "cs-databases:fk-changes",
+      "evidence": "To reject a change means to refuse it and leave the stored rows as they were."
+    },
+    {
+      "term": "delete action",
+      "aliases": [
+        "delete actions"
+      ],
+      "introducedBy": "cs-databases:fk-delete-actions",
+      "evidence": "A delete action is a rule, set for a foreign key, that says what happens to referring rows when their referenced row is deleted."
+    },
+    {
+      "term": "RESTRICT",
+      "aliases": [],
+      "introducedBy": "cs-databases:fk-delete-actions",
+      "evidence": "The delete action RESTRICT refuses to delete a row while other rows still refer to it."
+    },
+    {
+      "term": "NULL",
+      "aliases": [
+        "NULLs"
+      ],
+      "introducedBy": "cs-databases:fk-delete-actions",
+      "evidence": "NULL is the mark that a database puts in a cell when a value is absent or unknown."
+    },
+    {
+      "term": "SET NULL",
+      "aliases": [],
+      "introducedBy": "cs-databases:fk-delete-actions",
+      "evidence": "The delete action SET NULL keeps the referring rows but replaces their foreign key values by NULL."
+    },
+    {
+      "term": "CASCADE",
+      "aliases": [],
+      "introducedBy": "cs-databases:fk-delete-actions",
+      "evidence": "The delete action CASCADE also deletes all rows that refer to the deleted row."
+    },
+    {
+      "term": "entity-relationship diagram",
+      "aliases": [
+        "entity-relationship diagrams",
+        "ER diagram",
+        "ER diagrams"
+      ],
+      "introducedBy": "cs-databases:er-diagram-read",
+      "evidence": "An entity-relationship diagram draws entities as boxes, relationships as diamonds and attributes as ovals, connected by lines."
+    },
+    {
+      "term": "cardinality mark",
+      "aliases": [
+        "cardinality marks"
+      ],
+      "introducedBy": "cs-databases:er-diagram-read",
+      "evidence": "A cardinality mark beside a box says how many things from that box one thing on the other side may have."
+    },
+    {
+      "term": "mark N",
+      "aliases": [],
+      "introducedBy": "cs-databases:er-diagram-read",
+      "evidence": "The mark N in an entity-relationship diagram means that any number of partners is allowed."
+    },
+    {
+      "term": "key attribute",
+      "aliases": [
+        "key attributes"
+      ],
+      "introducedBy": "cs-databases:er-diagram-read",
+      "evidence": "A key attribute helps to identify an entity and is underlined in an entity-relationship diagram."
+    },
+    {
+      "term": "participation",
+      "aliases": [],
+      "introducedBy": "cs-databases:er-participation",
+      "evidence": "Participation says whether everything on one side of a relationship must have a partner."
+    },
+    {
+      "term": "minimum",
+      "aliases": [],
+      "introducedBy": "cs-databases:er-participation",
+      "evidence": "The minimum is the smallest number that a rule allows."
+    },
+    {
+      "term": "optional participation",
+      "aliases": [
+        "optional"
+      ],
+      "introducedBy": "cs-databases:er-participation",
+      "evidence": "With optional participation, a thing may have no partner, so its minimum number of partners is zero."
+    },
+    {
+      "term": "required participation",
+      "aliases": [
+        "mandatory participation"
+      ],
+      "introducedBy": "cs-databases:er-participation",
+      "evidence": "With required participation, each thing must have a partner, so its minimum number of partners is at least one."
+    },
+    {
+      "term": "data model",
+      "aliases": [
+        "data models"
+      ],
+      "introducedBy": "cs-databases:er-find-parts",
+      "evidence": "A data model describes which entities, attributes and relationships a database should store."
+    },
+    {
+      "term": "shelf mark",
+      "aliases": [
+        "shelf marks"
+      ],
+      "introducedBy": "cs-databases:er-find-parts",
+      "evidence": "A shelf mark is a short code that tells where a book stands in a library."
+    },
+    {
+      "term": "many side",
+      "aliases": [],
+      "introducedBy": "cs-databases:map-one-many",
+      "evidence": "The many side of a one-to-many relationship is the side whose things have at most one partner each."
+    },
+    {
+      "term": "relation schema",
+      "aliases": [
+        "relation schemas",
+        "schema"
+      ],
+      "introducedBy": "cs-databases:map-one-many",
+      "evidence": "A relation schema such as Book(id, title) gives the name of a relation and its attributes."
+    },
+    {
+      "term": "mapping",
+      "aliases": [
+        "map"
+      ],
+      "introducedBy": "cs-databases:map-one-many",
+      "evidence": "Mapping a diagram means turning its entities and relationships into tables."
+    },
+    {
+      "term": "relational design",
+      "aliases": [
+        "relational designs",
+        "relational schema"
+      ],
+      "introducedBy": "cs-databases:map-one-many",
+      "evidence": "A relational design lists the relation schemas of a database with their primary keys and foreign keys."
+    },
+    {
+      "term": "required column",
+      "aliases": [
+        "required columns"
+      ],
+      "introducedBy": "cs-databases:map-one-many",
+      "evidence": "A required column is a column that may not hold NULL in any row."
+    },
+    {
+      "term": "uniqueness rule",
+      "aliases": [
+        "uniqueness rules"
+      ],
+      "introducedBy": "cs-databases:map-one-one",
+      "evidence": "A uniqueness rule says that no two rows may hold the same value in a chosen column or group of columns."
+    },
+    {
+      "term": "relationship attribute",
+      "aliases": [
+        "relationship attributes"
+      ],
+      "introducedBy": "cs-databases:map-relationship-attributes",
+      "evidence": "A relationship attribute is a fact about linked partners together and not about one of them alone."
+    },
+    {
+      "term": "entity table",
+      "aliases": [
+        "entity tables"
+      ],
+      "introducedBy": "cs-databases:map-relationship-attributes",
+      "evidence": "An entity table stores the things of one entity, with one row for each thing."
+    },
+    {
+      "term": "ternary relationship",
+      "aliases": [
+        "ternary relationships"
+      ],
+      "introducedBy": "cs-databases:map-ternary",
+      "evidence": "A ternary relationship links three partners in a single fact."
+    },
+    {
+      "term": "triple",
+      "aliases": [
+        "triples"
+      ],
+      "introducedBy": "cs-databases:map-ternary",
+      "evidence": "A triple is a row of three values in a fixed order."
+    },
+    {
+      "term": "pair table",
+      "aliases": [
+        "pair tables"
+      ],
+      "introducedBy": "cs-databases:map-ternary",
+      "evidence": "A pair table stores only which things of two entities belong together."
+    },
+    {
+      "term": "self-relationship",
+      "aliases": [
+        "self-relationships"
+      ],
+      "introducedBy": "cs-databases:map-self-relationship",
+      "evidence": "A self-relationship links things of one entity to things of the same entity."
+    },
+    {
+      "term": "role",
+      "aliases": [
+        "roles"
+      ],
+      "introducedBy": "cs-databases:map-self-relationship",
+      "evidence": "A role is the part that an entity plays in a relationship, such as manager or employee."
+    },
+    {
+      "term": "weak entity",
+      "aliases": [
+        "weak entities"
+      ],
+      "introducedBy": "cs-databases:weak-entities",
+      "evidence": "A weak entity is an entity that cannot be identified without the key of another entity."
+    },
+    {
+      "term": "partial key",
+      "aliases": [
+        "partial keys"
+      ],
+      "introducedBy": "cs-databases:weak-entities",
+      "evidence": "A partial key tells apart the weak entities that belong to the same owner."
+    },
+    {
+      "term": "multivalued attribute",
+      "aliases": [
+        "multivalued attributes"
+      ],
+      "introducedBy": "cs-databases:map-multivalued",
+      "evidence": "A multivalued attribute is an attribute that can have several values at once for the same thing."
+    },
+    {
+      "term": "subtype",
+      "aliases": [
+        "subtypes"
+      ],
+      "introducedBy": "cs-databases:map-subtypes",
+      "evidence": "A subtype is a special kind of an entity that has all attributes of that entity and may add its own."
+    },
+    {
+      "term": "parent table",
+      "aliases": [
+        "parent tables"
+      ],
+      "introducedBy": "cs-databases:map-subtypes",
+      "evidence": "A parent table stores the attributes that all subtypes share."
+    },
+    {
+      "term": "subtype table",
+      "aliases": [
+        "subtype tables"
+      ],
+      "introducedBy": "cs-databases:map-subtypes",
+      "evidence": "A subtype table stores the extra attributes of one subtype and uses the same primary key values as the parent table."
+    },
+    {
+      "term": "wide table",
+      "aliases": [
+        "wide tables"
+      ],
+      "introducedBy": "cs-databases:map-subtypes",
+      "evidence": "A wide table stores all subtypes together and leaves the cells of attributes that do not apply empty."
+    },
+    {
+      "term": "relational algebra",
+      "aliases": [
+        "algebra"
+      ],
+      "introducedBy": "cs-databases:algebra-nesting",
+      "evidence": "Relational algebra is a collection of operations that take relations as input and return a relation."
+    },
+    {
+      "term": "sigma",
+      "aliases": [
+        "$\\sigma$"
+      ],
+      "introducedBy": "cs-databases:algebra-nesting",
+      "evidence": "The letter sigma, written $\\sigma$, stands for selection, and the condition is written small beside it."
+    },
+    {
+      "term": "pi",
+      "aliases": [
+        "$\\pi$"
+      ],
+      "introducedBy": "cs-databases:algebra-nesting",
+      "evidence": "The letter pi, written $\\pi$, stands for projection, and the kept attributes are written small beside it."
+    },
+    {
+      "term": "expression",
+      "aliases": [
+        "expressions"
+      ],
+      "introducedBy": "cs-databases:algebra-nesting",
+      "evidence": "An expression is a written calculation that gives a result when you work it out."
+    },
+    {
+      "term": "union",
+      "aliases": [
+        "unions"
+      ],
+      "introducedBy": "cs-databases:set-operations",
+      "evidence": "The union of two relations holds every row that is in at least one of them."
+    },
+    {
+      "term": "intersection",
+      "aliases": [
+        "intersections"
+      ],
+      "introducedBy": "cs-databases:set-operations",
+      "evidence": "The intersection of two relations holds the rows that are in both."
+    },
+    {
+      "term": "type",
+      "aliases": [
+        "types"
+      ],
+      "introducedBy": "cs-databases:set-operations",
+      "evidence": "The type of a column says which kind of values it holds, such as text or numbers."
+    },
+    {
+      "term": "union-compatible",
+      "aliases": [
+        "union compatibility"
+      ],
+      "introducedBy": "cs-databases:set-operations",
+      "evidence": "Two relations are union-compatible if they have the same attributes with matching types."
+    },
+    {
+      "term": "product of relations",
+      "aliases": [
+        "product of two relations"
+      ],
+      "introducedBy": "cs-databases:cartesian-product",
+      "evidence": "The product of relations pairs every row of one relation with every row of the other."
+    },
+    {
+      "term": "empty relation",
+      "aliases": [
+        "empty relations"
+      ],
+      "introducedBy": "cs-databases:cartesian-product",
+      "evidence": "An empty relation is a relation without any rows."
+    },
+    {
+      "term": "join condition",
+      "aliases": [
+        "join conditions",
+        "matching condition"
+      ],
+      "introducedBy": "cs-databases:theta-join",
+      "evidence": "A join condition is the test that a pair of rows must pass to appear in a join."
+    },
+    {
+      "term": "inclusive comparison",
+      "aliases": [
+        "inclusive",
+        "less than or equal"
+      ],
+      "introducedBy": "cs-databases:theta-join",
+      "evidence": "An inclusive comparison, such as less than or equal, is true when both values are equal."
+    },
+    {
+      "term": "strict comparison",
+      "aliases": [
+        "strict",
+        "strictly less than"
+      ],
+      "introducedBy": "cs-databases:theta-join",
+      "evidence": "A strict comparison, such as strictly less than, is false when both values are equal."
+    },
+    {
+      "term": "theta join",
+      "aliases": [
+        "theta joins"
+      ],
+      "introducedBy": "cs-databases:theta-join",
+      "evidence": "A theta join is a join whose condition may use any comparison, such as $<$, $\\le$ or $=$."
+    },
+    {
+      "term": "join symbol",
+      "aliases": [
+        "$\\bowtie$"
+      ],
+      "introducedBy": "cs-databases:theta-join",
+      "evidence": "The join symbol $\\bowtie$ stands between two relations that are joined."
+    },
+    {
+      "term": "common column",
+      "aliases": [
+        "common columns"
+      ],
+      "introducedBy": "cs-databases:natural-join",
+      "evidence": "A common column is a column whose name occurs in both tables."
+    },
+    {
+      "term": "natural join",
+      "aliases": [
+        "natural joins"
+      ],
+      "introducedBy": "cs-databases:natural-join",
+      "evidence": "A natural join pairs rows with equal values in all columns of the same name and keeps each such column once."
+    },
+    {
+      "term": "unmatched row",
+      "aliases": [
+        "unmatched rows"
+      ],
+      "introducedBy": "cs-databases:natural-join",
+      "evidence": "An unmatched row is a row that finds no partner in the other table of a join."
+    },
+    {
+      "term": "select-project-join expression",
+      "aliases": [
+        "select-project-join expressions"
+      ],
+      "introducedBy": "cs-databases:algebra-write",
+      "evidence": "A select-project-join expression links tables, keeps the rows that meet a condition and finally keeps only the wanted columns."
+    },
+    {
+      "term": "renaming",
+      "aliases": [
+        "rename",
+        "renamed"
+      ],
+      "introducedBy": "cs-databases:rename-self-join",
+      "evidence": "Renaming gives a relation a new name and leaves every value in its rows as it is."
+    },
+    {
+      "term": "rho",
+      "aliases": [
+        "$\\rho$"
+      ],
+      "introducedBy": "cs-databases:rename-self-join",
+      "evidence": "The letter rho, written $\\rho$, stands for renaming, and the new name is written small beside it."
+    },
+    {
+      "term": "qualified name",
+      "aliases": [
+        "qualified names"
+      ],
+      "introducedBy": "cs-databases:rename-self-join",
+      "evidence": "A qualified name such as Employee.dept gives the relation before the dot and the attribute after it."
+    },
+    {
+      "term": "self-join",
+      "aliases": [
+        "self-joins"
+      ],
+      "introducedBy": "cs-databases:rename-self-join",
+      "evidence": "A self-join joins a relation with a renamed copy of itself."
+    },
+    {
+      "term": "self-pair",
+      "aliases": [
+        "self-pairs"
+      ],
+      "introducedBy": "cs-databases:pairs-once",
+      "evidence": "A self-pair is a pair in which a row is combined with itself."
+    },
+    {
+      "term": "mirrored pair",
+      "aliases": [
+        "mirrored pairs"
+      ],
+      "introducedBy": "cs-databases:pairs-once",
+      "evidence": "A mirrored pair contains the same two rows as another pair in the opposite order."
+    },
+    {
+      "term": "crossing out matches",
+      "aliases": [
+        "cross out matches"
+      ],
+      "introducedBy": "cs-databases:never-by-difference",
+      "evidence": "Crossing out matches means taking everyone first and then removing all who have at least one row that meets the condition."
+    },
+    {
+      "term": "beaten value",
+      "aliases": [
+        "beaten values"
+      ],
+      "introducedBy": "cs-databases:extreme-by-difference",
+      "evidence": "A beaten value is smaller than some other value, so only the largest value is never beaten."
+    },
+    {
+      "term": "relational division",
+      "aliases": [
+        "$\\div$"
+      ],
+      "introducedBy": "cs-databases:division",
+      "evidence": "Relational division keeps each left value that is paired with every row of the relation on the right."
+    },
+    {
+      "term": "divisor relation",
+      "aliases": [],
+      "introducedBy": "cs-databases:division",
+      "evidence": "The divisor relation stands on the right of a relational division and lists all partners that are required."
+    },
+    {
+      "term": "overlap",
+      "aliases": [
+        "overlaps"
+      ],
+      "introducedBy": "cs-databases:result-size-bounds",
+      "evidence": "The overlap of two collections consists of everything that belongs to both."
+    },
+    {
+      "term": "bound",
+      "aliases": [
+        "bounds"
+      ],
+      "introducedBy": "cs-databases:result-size-bounds",
+      "evidence": "A bound is a number that a size cannot go below or cannot go above."
+    },
+    {
+      "term": "required foreign key",
+      "aliases": [
+        "required foreign keys"
+      ],
+      "introducedBy": "cs-databases:join-size-key",
+      "evidence": "A required foreign key may not be NULL, so each referring row has a referenced row."
+    },
+    {
+      "term": "join column",
+      "aliases": [
+        "join columns"
+      ],
+      "introducedBy": "cs-databases:join-size-key",
+      "evidence": "A join column is a column whose values are compared to decide which rows form a pair."
+    },
+    {
+      "term": "column type",
+      "aliases": [
+        "column types",
+        "typed columns"
+      ],
+      "introducedBy": "cs-databases:create-insert",
+      "evidence": "A column type says which kind of values a column may hold."
+    },
+    {
+      "term": "INTEGER type",
+      "aliases": [],
+      "introducedBy": "cs-databases:create-insert",
+      "evidence": "The INTEGER type of SQL allows only integers."
+    },
+    {
+      "term": "TEXT type",
+      "aliases": [
+        "TEXT"
+      ],
+      "introducedBy": "cs-databases:create-insert",
+      "evidence": "The TEXT type of SQL allows character strings."
+    },
+    {
+      "term": "DATE type",
+      "aliases": [
+        "DATE"
+      ],
+      "introducedBy": "cs-databases:create-insert",
+      "evidence": "The DATE type of SQL allows calendar dates."
+    },
+    {
+      "term": "SQL statement",
+      "aliases": [
+        "SQL statements"
+      ],
+      "introducedBy": "cs-databases:create-insert",
+      "evidence": "An SQL statement is one complete instruction to a database."
+    },
+    {
+      "term": "CREATE TABLE",
+      "aliases": [],
+      "introducedBy": "cs-databases:create-insert",
+      "evidence": "CREATE TABLE is the SQL statement that sets up a new table and lists its columns with their types."
+    },
+    {
+      "term": "INSERT INTO",
+      "aliases": [],
+      "introducedBy": "cs-databases:create-insert",
+      "evidence": "INSERT INTO is the SQL statement that adds rows to a table."
+    },
+    {
+      "term": "VALUES",
+      "aliases": [],
+      "introducedBy": "cs-databases:create-insert",
+      "evidence": "The word VALUES in an insert is followed by the values of the new row in brackets."
+    },
+    {
+      "term": "single quotes",
+      "aliases": [
+        "single quote"
+      ],
+      "introducedBy": "cs-databases:create-insert",
+      "evidence": "In SQL, single quotes mark where a character string begins and ends."
+    },
+    {
+      "term": "clause",
+      "aliases": [
+        "clauses"
+      ],
+      "introducedBy": "cs-databases:declare-keys",
+      "evidence": "A clause in SQL is a part of a statement that begins with fixed words such as WHERE."
+    },
+    {
+      "term": "PRIMARY KEY clause",
+      "aliases": [
+        "PRIMARY KEY clauses"
+      ],
+      "introducedBy": "cs-databases:declare-keys",
+      "evidence": "A PRIMARY KEY clause in CREATE TABLE names the columns that form the primary key."
+    },
+    {
+      "term": "key column",
+      "aliases": [
+        "key columns"
+      ],
+      "introducedBy": "cs-databases:declare-keys",
+      "evidence": "A key column is a column that belongs to a key."
+    },
+    {
+      "term": "FOREIGN KEY clause",
+      "aliases": [
+        "FOREIGN KEY clauses"
+      ],
+      "introducedBy": "cs-databases:declare-keys",
+      "evidence": "A FOREIGN KEY clause in CREATE TABLE names the columns whose values refer to a key, usually in another table."
+    },
+    {
+      "term": "REFERENCES",
+      "aliases": [],
+      "introducedBy": "cs-databases:declare-keys",
+      "evidence": "The word REFERENCES names the table and the key that a foreign key must match."
+    },
+    {
+      "term": "constraint",
+      "aliases": [
+        "constraints"
+      ],
+      "introducedBy": "cs-databases:column-constraints",
+      "evidence": "A constraint is a rule that the rows of a table must obey."
+    },
+    {
+      "term": "NOT NULL",
+      "aliases": [],
+      "introducedBy": "cs-databases:column-constraints",
+      "evidence": "The constraint NOT NULL rejects every row that has no value in its column."
+    },
+    {
+      "term": "UNIQUE constraint",
+      "aliases": [
+        "UNIQUE constraints"
+      ],
+      "introducedBy": "cs-databases:column-constraints",
+      "evidence": "A UNIQUE constraint rejects a row whose value in its column already occurs in another row."
+    },
+    {
+      "term": "CHECK constraint",
+      "aliases": [
+        "CHECK",
+        "CHECK constraints"
+      ],
+      "introducedBy": "cs-databases:column-constraints",
+      "evidence": "A CHECK constraint rejects every row for which its written condition is false."
+    },
+    {
+      "term": "UPDATE",
+      "aliases": [],
+      "introducedBy": "cs-databases:update-delete",
+      "evidence": "UPDATE is the SQL statement that changes values in the existing rows for which its condition is true."
+    },
+    {
+      "term": "SET clause",
+      "aliases": [],
+      "introducedBy": "cs-databases:update-delete",
+      "evidence": "The SET clause of an UPDATE gives each changed column its new value."
+    },
+    {
+      "term": "DELETE FROM",
+      "aliases": [],
+      "introducedBy": "cs-databases:update-delete",
+      "evidence": "DELETE FROM is the SQL statement that removes all rows for which its condition is true."
+    },
+    {
+      "term": "order line",
+      "aliases": [
+        "order lines"
+      ],
+      "introducedBy": "cs-databases:computed-columns",
+      "evidence": "An order line is the part of an order that names one product and how many pieces are wanted."
+    },
+    {
+      "term": "output column",
+      "aliases": [
+        "output columns"
+      ],
+      "introducedBy": "cs-databases:computed-columns",
+      "evidence": "An output column is a column of the table that a query returns."
+    },
+    {
+      "term": "computed column",
+      "aliases": [
+        "computed columns"
+      ],
+      "introducedBy": "cs-databases:computed-columns",
+      "evidence": "A computed column is an output column whose values are calculated from other values in the row."
+    },
+    {
+      "term": "SELECT list",
+      "aliases": [
+        "SELECT lists"
+      ],
+      "introducedBy": "cs-databases:computed-columns",
+      "evidence": "The SELECT list is the part of a query after SELECT that says which columns to return."
+    },
+    {
+      "term": "AS",
+      "aliases": [],
+      "introducedBy": "cs-databases:computed-columns",
+      "evidence": "The word AS gives an output column a name."
+    },
+    {
+      "term": "standard SQL",
+      "aliases": [],
+      "introducedBy": "cs-databases:computed-columns",
+      "evidence": "Standard SQL is the common set of SQL rules that different database programs are meant to follow."
+    },
+    {
+      "term": "ORDER BY",
+      "aliases": [],
+      "introducedBy": "cs-databases:order-limit",
+      "evidence": "ORDER BY is the SQL clause that sorts the output rows by the values of the listed columns."
+    },
+    {
+      "term": "ascending order",
+      "aliases": [
+        "ascending",
+        "ASC"
+      ],
+      "introducedBy": "cs-databases:order-limit",
+      "evidence": "Ascending order goes from the smallest value to the largest, and ORDER BY uses it unless you ask for something else."
+    },
+    {
+      "term": "descending order",
+      "aliases": [
+        "descending",
+        "DESC"
+      ],
+      "introducedBy": "cs-databases:order-limit",
+      "evidence": "Descending order goes from the largest value to the smallest and is requested in SQL by DESC."
+    },
+    {
+      "term": "LIMIT",
+      "aliases": [],
+      "introducedBy": "cs-databases:order-limit",
+      "evidence": "LIMIT is the SQL clause that keeps only the given number of rows from the start of the output."
+    },
+    {
+      "term": "AND",
+      "aliases": [],
+      "introducedBy": "cs-databases:unknown-and-or",
+      "evidence": "The word AND joins two conditions, and the whole is TRUE only if both of them are TRUE."
+    },
+    {
+      "term": "operand",
+      "aliases": [
+        "operands"
+      ],
+      "introducedBy": "cs-databases:unknown-and-or",
+      "evidence": "An operand is one of the values or conditions that an operator such as AND or OR joins."
+    },
+    {
+      "term": "discount",
+      "aliases": [
+        "discounts"
+      ],
+      "introducedBy": "cs-databases:null-expressions",
+      "evidence": "A discount is an amount that is taken off a price."
+    },
+    {
+      "term": "COALESCE",
+      "aliases": [],
+      "introducedBy": "cs-databases:null-expressions",
+      "evidence": "COALESCE returns the first of its listed values that is not NULL."
+    },
+    {
+      "term": "ON clause",
+      "aliases": [
+        "JOIN ... ON"
+      ],
+      "introducedBy": "cs-databases:join-on",
+      "evidence": "The ON clause of an SQL join gives the condition that two rows must satisfy to be combined."
+    },
+    {
+      "term": "table alias",
+      "aliases": [
+        "table aliases"
+      ],
+      "introducedBy": "cs-databases:join-on",
+      "evidence": "A table alias is a short name that stands for a table within one query."
+    },
+    {
+      "term": "role alias",
+      "aliases": [
+        "role aliases"
+      ],
+      "introducedBy": "cs-databases:self-join-sql",
+      "evidence": "A role alias names the part that one use of a table plays when the query lists this table twice."
+    },
+    {
+      "term": "intermediate result",
+      "aliases": [
+        "intermediate results"
+      ],
+      "introducedBy": "cs-databases:join-chain",
+      "evidence": "An intermediate result is a table that a query produces on the way to its final output."
+    },
+    {
+      "term": "join on equality",
+      "aliases": [
+        "joins on equality"
+      ],
+      "introducedBy": "cs-databases:join-multiplicity",
+      "evidence": "A join on equality combines two rows when a column of one row holds the same value as a column of the other."
+    },
+    {
+      "term": "occurrence count",
+      "aliases": [
+        "occurrence counts"
+      ],
+      "introducedBy": "cs-databases:join-multiplicity",
+      "evidence": "The occurrence count of a value says how many rows of a column hold it."
+    },
+    {
+      "term": "inner join",
+      "aliases": [
+        "inner joins"
+      ],
+      "introducedBy": "cs-databases:left-join",
+      "evidence": "An inner join returns only the combined rows that satisfy the join condition."
+    },
+    {
+      "term": "right table",
+      "aliases": [
+        "left table"
+      ],
+      "introducedBy": "cs-databases:left-join",
+      "evidence": "In a join, the left table is written before the word JOIN, and the right table is written after it."
+    },
+    {
+      "term": "unmatched",
+      "aliases": [],
+      "introducedBy": "cs-databases:left-join",
+      "evidence": "A row is unmatched if it has no partner in the other table, like Emil."
+    },
+    {
+      "term": "left join",
+      "aliases": [
+        "left joins"
+      ],
+      "introducedBy": "cs-databases:left-join",
+      "evidence": "A left join returns all matching pairs and each unmatched row of the left table, with NULL in the columns of the right table."
+    },
+    {
+      "term": "left anti-join",
+      "aliases": [
+        "left anti-joins"
+      ],
+      "introducedBy": "cs-databases:left-join-missing",
+      "evidence": "A left anti-join keeps only the left rows that have no partner in the right table."
+    },
+    {
+      "term": "outer join",
+      "aliases": [
+        "outer joins"
+      ],
+      "introducedBy": "cs-databases:outer-on-where",
+      "evidence": "An outer join is a join that also returns unmatched rows from one or both tables."
+    },
+    {
+      "term": "preserved row",
+      "aliases": [
+        "preserved rows"
+      ],
+      "introducedBy": "cs-databases:outer-on-where",
+      "evidence": "A preserved row is an unmatched row that an outer join keeps in its result."
+    },
+    {
+      "term": "aggregate",
+      "aliases": [
+        "aggregates",
+        "aggregate function",
+        "aggregate functions"
+      ],
+      "introducedBy": "cs-databases:aggregate-functions",
+      "evidence": "An aggregate turns many rows or values into one value, such as a count or a sum."
+    },
+    {
+      "term": "SUM function",
+      "aliases": [
+        "SUM(x)"
+      ],
+      "introducedBy": "cs-databases:aggregate-functions",
+      "evidence": "The SUM function adds all known values of a column."
+    },
+    {
+      "term": "average",
+      "aliases": [
+        "averages"
+      ],
+      "introducedBy": "cs-databases:aggregate-functions",
+      "evidence": "The average of some numbers is their sum divided by how many numbers there are."
+    },
+    {
+      "term": "AVG",
+      "aliases": [],
+      "introducedBy": "cs-databases:aggregate-functions",
+      "evidence": "The aggregate AVG gives the average of all known values of a column."
+    },
+    {
+      "term": "MIN",
+      "aliases": [],
+      "introducedBy": "cs-databases:aggregate-functions",
+      "evidence": "The aggregate MIN gives the smallest known value of a column."
+    },
+    {
+      "term": "MAX",
+      "aliases": [],
+      "introducedBy": "cs-databases:aggregate-functions",
+      "evidence": "The aggregate MAX gives the largest known value of a column."
+    },
+    {
+      "term": "COUNT(DISTINCT x)",
+      "aliases": [
+        "COUNT(DISTINCT)"
+      ],
+      "introducedBy": "cs-databases:aggregate-functions",
+      "evidence": "COUNT(DISTINCT x) counts how many different known values occur in column x."
+    },
+    {
+      "term": "empty input",
+      "aliases": [
+        "empty inputs"
+      ],
+      "introducedBy": "cs-databases:aggregate-empty",
+      "evidence": "An empty input is an input that contains no rows."
+    },
+    {
+      "term": "grouping column",
+      "aliases": [
+        "grouping columns"
+      ],
+      "introducedBy": "cs-databases:group-by",
+      "evidence": "A grouping column is a column whose equal values put rows into the same group."
+    },
+    {
+      "term": "GROUP BY",
+      "aliases": [],
+      "introducedBy": "cs-databases:group-by",
+      "evidence": "GROUP BY puts rows with equal values in the grouping columns into one group."
+    },
+    {
+      "term": "inflated total",
+      "aliases": [
+        "inflated totals",
+        "inflated sum"
+      ],
+      "introducedBy": "cs-databases:inflated-sum",
+      "evidence": "An inflated total is a wrong sum that arises because a join repeated some values before they were added."
+    },
+    {
+      "term": "empty group",
+      "aliases": [
+        "empty groups"
+      ],
+      "introducedBy": "cs-databases:group-zero",
+      "evidence": "An empty group is a group without any matching row to count, so its correct count is zero."
+    },
+    {
+      "term": "conditional sum",
+      "aliases": [
+        "conditional sums"
+      ],
+      "introducedBy": "cs-databases:conditional-sum",
+      "evidence": "A conditional sum adds a value only for rows that satisfy a condition and zero for the others."
+    },
+    {
+      "term": "CASE",
+      "aliases": [],
+      "introducedBy": "cs-databases:conditional-sum",
+      "evidence": "CASE is an SQL expression that chooses its value by testing conditions in order."
+    },
+    {
+      "term": "WHEN",
+      "aliases": [
+        "THEN"
+      ],
+      "introducedBy": "cs-databases:conditional-sum",
+      "evidence": "Inside CASE, WHEN introduces a condition and THEN gives the value chosen if that condition is TRUE."
+    },
+    {
+      "term": "ELSE",
+      "aliases": [],
+      "introducedBy": "cs-databases:conditional-sum",
+      "evidence": "Inside CASE, ELSE gives the value chosen when none of the conditions is TRUE."
+    },
+    {
+      "term": "branch",
+      "aliases": [
+        "branches"
+      ],
+      "introducedBy": "cs-databases:conditional-sum",
+      "evidence": "A branch of CASE is one of its possible choices, either a THEN value or the ELSE value."
+    },
+    {
+      "term": "subquery",
+      "aliases": [
+        "subqueries",
+        "inner query"
+      ],
+      "introducedBy": "cs-databases:scalar-subquery",
+      "evidence": "A subquery is a query written in brackets inside another query."
+    },
+    {
+      "term": "outer query",
+      "aliases": [
+        "outer queries"
+      ],
+      "introducedBy": "cs-databases:scalar-subquery",
+      "evidence": "The outer query is the query that contains a subquery and uses its result."
+    },
+    {
+      "term": "scalar subquery",
+      "aliases": [
+        "scalar subqueries"
+      ],
+      "introducedBy": "cs-databases:scalar-subquery",
+      "evidence": "A scalar subquery returns at most one value, so it can stand wherever one value can."
+    },
+    {
+      "term": "IN",
+      "aliases": [],
+      "introducedBy": "cs-databases:in-subquery",
+      "evidence": "The word IN tests whether a value occurs in a list or in the result of a subquery."
+    },
+    {
+      "term": "outer row",
+      "aliases": [
+        "outer rows"
+      ],
+      "introducedBy": "cs-databases:in-subquery",
+      "evidence": "An outer row is a row that the outer query is testing at the moment."
+    },
+    {
+      "term": "NOT IN",
+      "aliases": [],
+      "introducedBy": "cs-databases:not-in-null",
+      "evidence": "The test NOT IN is TRUE only if a value is known to differ from every listed value."
+    },
+    {
+      "term": "EXISTS",
+      "aliases": [],
+      "introducedBy": "cs-databases:exists-correlated",
+      "evidence": "The test EXISTS is TRUE if its subquery returns at least one row."
+    },
+    {
+      "term": "trace",
+      "aliases": [
+        "traces",
+        "tracing"
+      ],
+      "introducedBy": "cs-databases:exists-correlated",
+      "evidence": "To trace a process means to write down what happens at each step."
+    },
+    {
+      "term": "correlated subquery",
+      "aliases": [
+        "correlated subqueries"
+      ],
+      "introducedBy": "cs-databases:exists-correlated",
+      "evidence": "A correlated subquery uses a value from the current outer row, so its result can differ for each row."
+    },
+    {
+      "term": "NOT EXISTS",
+      "aliases": [],
+      "introducedBy": "cs-databases:not-exists-absence",
+      "evidence": "The test NOT EXISTS is TRUE if its subquery returns no row."
+    },
+    {
+      "term": "candidate",
+      "aliases": [
+        "candidates"
+      ],
+      "introducedBy": "cs-databases:every-by-not-exists",
+      "evidence": "A candidate is a person or thing that is tested and may belong to the result."
+    },
+    {
+      "term": "double negation",
+      "aliases": [
+        "double negations"
+      ],
+      "introducedBy": "cs-databases:every-by-not-exists",
+      "evidence": "A double negation says no or not twice, so that the two cancel each other."
+    },
+    {
+      "term": "group result",
+      "aliases": [
+        "group results",
+        "grouped result"
+      ],
+      "introducedBy": "cs-databases:with-subquery",
+      "evidence": "A group result is the table that a query with GROUP BY returns, with one row per group."
+    },
+    {
+      "term": "WITH clause",
+      "aliases": [
+        "WITH",
+        "WITH query"
+      ],
+      "introducedBy": "cs-databases:with-subquery",
+      "evidence": "A WITH clause gives the result of a subquery a name that the rest of the query can use."
+    },
+    {
+      "term": "FROM subquery",
+      "aliases": [
+        "FROM subqueries"
+      ],
+      "introducedBy": "cs-databases:with-subquery",
+      "evidence": "A FROM subquery is a subquery that stands after FROM or JOIN and is used there like a table."
+    },
+    {
+      "term": "detail table",
+      "aliases": [
+        "detail tables"
+      ],
+      "introducedBy": "cs-databases:group-after-join",
+      "evidence": "A detail table can hold several rows for one row of another table."
+    },
+    {
+      "term": "UNION operator",
+      "aliases": [],
+      "introducedBy": "cs-databases:sql-set-operations",
+      "evidence": "The UNION operator combines the rows returned by two queries and removes duplicate rows."
+    },
+    {
+      "term": "UNION ALL",
+      "aliases": [],
+      "introducedBy": "cs-databases:sql-set-operations",
+      "evidence": "UNION ALL puts the rows returned by two queries below each other and keeps all duplicate rows."
+    },
+    {
+      "term": "EXCEPT",
+      "aliases": [],
+      "introducedBy": "cs-databases:sql-set-operations",
+      "evidence": "EXCEPT returns the different rows of the first query that the second query does not return."
+    },
+    {
+      "term": "window function",
+      "aliases": [
+        "window functions"
+      ],
+      "introducedBy": "cs-databases:window-partition",
+      "evidence": "A window function computes a value for each row from a chosen set of rows and keeps every row."
+    },
+    {
+      "term": "OVER",
+      "aliases": [],
+      "introducedBy": "cs-databases:window-partition",
+      "evidence": "The word OVER marks a window function and is followed by a description of the rows it uses."
+    },
+    {
+      "term": "PARTITION BY",
+      "aliases": [],
+      "introducedBy": "cs-databases:window-partition",
+      "evidence": "PARTITION BY splits rows into groups, and the window function is computed separately within each group."
+    },
+    {
+      "term": "window partition",
+      "aliases": [
+        "window partitions"
+      ],
+      "introducedBy": "cs-databases:window-partition",
+      "evidence": "A window partition is one of the groups of rows formed by PARTITION BY."
+    },
+    {
+      "term": "ROW_NUMBER",
+      "aliases": [],
+      "introducedBy": "cs-databases:window-rank",
+      "evidence": "ROW_NUMBER numbers the sorted rows of each window partition 1, 2, 3 and so on, even when they tie."
+    },
+    {
+      "term": "RANK",
+      "aliases": [],
+      "introducedBy": "cs-databases:window-rank",
+      "evidence": "RANK gives tied rows the same number, which is one more than the number of rows before the whole tie."
+    },
+    {
+      "term": "running total",
+      "aliases": [
+        "running totals"
+      ],
+      "introducedBy": "cs-databases:window-running",
+      "evidence": "For each row, a running total is the sum of all values from the first row up to that row."
+    },
+    {
+      "term": "window frame",
+      "aliases": [
+        "window frames",
+        "frame"
+      ],
+      "introducedBy": "cs-databases:window-running",
+      "evidence": "A window frame limits a window function to certain rows of the window partition, chosen anew for each row."
+    },
+    {
+      "term": "ROWS BETWEEN",
+      "aliases": [],
+      "introducedBy": "cs-databases:window-running",
+      "evidence": "After OVER, ROWS BETWEEN introduces the first and the last row of the window frame."
+    },
+    {
+      "term": "UNBOUNDED PRECEDING",
+      "aliases": [],
+      "introducedBy": "cs-databases:window-running",
+      "evidence": "In a window frame, UNBOUNDED PRECEDING means that the frame starts at the first row of the window partition."
+    },
+    {
+      "term": "CURRENT ROW",
+      "aliases": [],
+      "introducedBy": "cs-databases:window-running",
+      "evidence": "In a window frame, CURRENT ROW means the row whose result is being computed."
+    },
+    {
+      "term": "meter reading",
+      "aliases": [
+        "meter readings"
+      ],
+      "introducedBy": "cs-databases:window-lag",
+      "evidence": "A meter reading is the number shown by a device that measures use, such as the use of water."
+    },
+    {
+      "term": "preceding row",
+      "aliases": [
+        "preceding rows"
+      ],
+      "introducedBy": "cs-databases:window-lag",
+      "evidence": "The preceding row is the row directly before a given row in the chosen order."
+    },
+    {
+      "term": "LAG",
+      "aliases": [],
+      "introducedBy": "cs-databases:window-lag",
+      "evidence": "LAG returns a value from the preceding row in the given order, or NULL if there is none."
+    },
+    {
+      "term": "recursive query",
+      "aliases": [
+        "recursive queries"
+      ],
+      "introducedBy": "cs-databases:recursive-query",
+      "evidence": "A recursive query uses the rows it has already found to find further rows."
+    },
+    {
+      "term": "WITH RECURSIVE",
+      "aliases": [],
+      "introducedBy": "cs-databases:recursive-query",
+      "evidence": "WITH RECURSIVE gives a query a name and lets the query use its own rows under that name."
+    },
+    {
+      "term": "starting part",
+      "aliases": [],
+      "introducedBy": "cs-databases:recursive-query",
+      "evidence": "The starting part of a recursive query supplies the first rows without using the query's own result."
+    },
+    {
+      "term": "recursive part",
+      "aliases": [],
+      "introducedBy": "cs-databases:recursive-query",
+      "evidence": "The recursive part of a recursive query is repeated and joins the newest rows to find the next ones."
+    },
+    {
+      "term": "query form",
+      "aliases": [
+        "query forms"
+      ],
+      "introducedBy": "cs-databases:sql-choose",
+      "evidence": "A query form is a way to write a query, and it decides what one output row stands for."
+    },
+    {
+      "term": "redundancy",
+      "aliases": [
+        "redundant storage"
+      ],
+      "introducedBy": "cs-databases:update-anomalies",
+      "evidence": "Redundancy means that the same fact is stored in more than one place."
+    },
+    {
+      "term": "anomaly",
+      "aliases": [
+        "anomalies"
+      ],
+      "introducedBy": "cs-databases:update-anomalies",
+      "evidence": "An anomaly is an unwanted effect that becomes possible when data is stored or changed in a careless way."
+    },
+    {
+      "term": "update anomaly",
+      "aliases": [
+        "update anomalies"
+      ],
+      "introducedBy": "cs-databases:update-anomalies",
+      "evidence": "An update anomaly occurs when a repeated fact is changed in some rows but not in others."
+    },
+    {
+      "term": "insertion anomaly",
+      "aliases": [
+        "insertion anomalies"
+      ],
+      "introducedBy": "cs-databases:update-anomalies",
+      "evidence": "An insertion anomaly occurs when a fact cannot be stored because a different fact is still missing."
+    },
+    {
+      "term": "deletion anomaly",
+      "aliases": [
+        "deletion anomalies"
+      ],
+      "introducedBy": "cs-databases:update-anomalies",
+      "evidence": "A deletion anomaly occurs when removing one fact also removes another fact that should stay."
+    },
+    {
+      "term": "attribute set",
+      "aliases": [
+        "attribute sets",
+        "set of attributes"
+      ],
+      "introducedBy": "cs-databases:fd-check",
+      "evidence": "An attribute set such as $AB$ is written by placing the attribute names side by side."
+    },
+    {
+      "term": "determine",
+      "aliases": [
+        "determines",
+        "determined"
+      ],
+      "introducedBy": "cs-databases:fd-check",
+      "evidence": "Attributes determine another attribute if rows that agree on them must also agree on that attribute."
+    },
+    {
+      "term": "functional dependency",
+      "aliases": [
+        "functional dependencies",
+        "dependency",
+        "dependencies"
+      ],
+      "introducedBy": "cs-databases:fd-check",
+      "evidence": "A functional dependency $X\\to Y$ says that rows which agree on $X$ also agree on $Y$."
+    },
+    {
+      "term": "violation",
+      "aliases": [
+        "violations",
+        "violate",
+        "violates"
+      ],
+      "introducedBy": "cs-databases:fd-check",
+      "evidence": "A violation is a case in which a stated rule is broken."
+    },
+    {
+      "term": "violating pair",
+      "aliases": [
+        "violating pairs"
+      ],
+      "introducedBy": "cs-databases:fd-check",
+      "evidence": "A violating pair is two rows that agree on the left side of a dependency but differ on its right side."
+    },
+    {
+      "term": "business rule",
+      "aliases": [
+        "business rules"
+      ],
+      "introducedBy": "cs-databases:fd-from-rules",
+      "evidence": "A business rule states what an organisation allows, such as at most one locker for each member."
+    },
+    {
+      "term": "given dependency",
+      "aliases": [
+        "given dependencies"
+      ],
+      "introducedBy": "cs-databases:fd-implied",
+      "evidence": "A given dependency is a dependency that we already know to hold for the table."
+    },
+    {
+      "term": "implied dependency",
+      "aliases": [
+        "implied dependencies"
+      ],
+      "introducedBy": "cs-databases:fd-implied",
+      "evidence": "An implied dependency holds in every table that obeys the given dependencies."
+    },
+    {
+      "term": "derivation",
+      "aliases": [
+        "derivations",
+        "derive"
+      ],
+      "introducedBy": "cs-databases:fd-rules",
+      "evidence": "A derivation is a list of dependencies in which each line is given or allowed by a named rule."
+    },
+    {
+      "term": "justify",
+      "aliases": [
+        "justifies",
+        "justified"
+      ],
+      "introducedBy": "cs-databases:fd-rules",
+      "evidence": "To justify a line means to name the rule and the earlier lines that allow it."
+    },
+    {
+      "term": "augmentation rule",
+      "aliases": [
+        "augmentation"
+      ],
+      "introducedBy": "cs-databases:fd-rules",
+      "evidence": "The augmentation rule says that the same attributes may be added to both sides of a dependency."
+    },
+    {
+      "term": "transitivity rule",
+      "aliases": [
+        "transitivity"
+      ],
+      "introducedBy": "cs-databases:fd-rules",
+      "evidence": "The transitivity rule says that $X\\to Y$ and $Y\\to Z$ together give $X\\to Z$."
+    },
+    {
+      "term": "middle set",
+      "aliases": [
+        "middle sets"
+      ],
+      "introducedBy": "cs-databases:fd-rules",
+      "evidence": "The middle set is the attribute set where the first dependency ends and the second one starts in the transitivity rule."
+    },
+    {
+      "term": "reflexivity rule",
+      "aliases": [
+        "reflexivity"
+      ],
+      "introducedBy": "cs-databases:fd-rules",
+      "evidence": "The reflexivity rule says that an attribute set determines each of its own attributes."
+    },
+    {
+      "term": "forced attribute",
+      "aliases": [
+        "forced attributes"
+      ],
+      "introducedBy": "cs-databases:keys-forced",
+      "evidence": "A forced attribute is an attribute that every candidate key must contain."
+    },
+    {
+      "term": "search by size",
+      "aliases": [
+        "searches by size"
+      ],
+      "introducedBy": "cs-databases:keys-several",
+      "evidence": "A search by size tests small sets of attributes before larger ones and skips every set that contains a known key."
+    },
+    {
+      "term": "prime attribute",
+      "aliases": [
+        "prime attributes",
+        "prime"
+      ],
+      "introducedBy": "cs-databases:prime-attributes",
+      "evidence": "A prime attribute is an attribute that belongs to at least one candidate key."
+    },
+    {
+      "term": "nonprime attribute",
+      "aliases": [
+        "nonprime attributes",
+        "nonprime"
+      ],
+      "introducedBy": "cs-databases:prime-attributes",
+      "evidence": "A nonprime attribute is an attribute that belongs to no candidate key."
+    },
+    {
+      "term": "splitting rule",
+      "aliases": [],
+      "introducedBy": "cs-databases:fd-split",
+      "evidence": "The splitting rule replaces $X\\to YZ$ by the two dependencies $X\\to Y$ and $X\\to Z$."
+    },
+    {
+      "term": "extraneous attribute",
+      "aliases": [
+        "extraneous attributes",
+        "superfluous attribute"
+      ],
+      "introducedBy": "cs-databases:extraneous-left",
+      "evidence": "An extraneous attribute can be dropped from a dependency without changing which dependencies follow from the whole set."
+    },
+    {
+      "term": "redundant dependency",
+      "aliases": [
+        "redundant dependencies"
+      ],
+      "introducedBy": "cs-databases:redundant-fd",
+      "evidence": "A redundant dependency already follows from the other dependencies in its set, so you can remove it without losing anything."
+    },
+    {
+      "term": "minimal cover",
+      "aliases": [
+        "minimal covers"
+      ],
+      "introducedBy": "cs-databases:minimal-cover",
+      "evidence": "A minimal cover implies the same dependencies as the original set but has nothing left to split, shorten or remove."
+    },
+    {
+      "term": "equivalent dependency sets",
+      "aliases": [
+        "equivalent"
+      ],
+      "introducedBy": "cs-databases:cover-equivalence",
+      "evidence": "In two equivalent dependency sets, every dependency of the first follows from the second, and every dependency of the second follows from the first."
+    },
+    {
+      "term": "nested table",
+      "aliases": [
+        "nested tables"
+      ],
+      "introducedBy": "cs-databases:first-normal-form",
+      "evidence": "A nested table is a table placed inside one cell of another table."
+    },
+    {
+      "term": "normal form",
+      "aliases": [
+        "normal forms"
+      ],
+      "introducedBy": "cs-databases:first-normal-form",
+      "evidence": "A normal form is a rule for organizing a table."
+    },
+    {
+      "term": "first normal form",
+      "aliases": [],
+      "introducedBy": "cs-databases:first-normal-form",
+      "evidence": "A table is in first normal form if every cell holds a single value and no list or nested table."
+    },
+    {
+      "term": "proper part",
+      "aliases": [
+        "proper parts"
+      ],
+      "introducedBy": "cs-databases:partial-dependency",
+      "evidence": "A proper part of a key contains some but not all of its attributes."
+    },
+    {
+      "term": "partial dependency",
+      "aliases": [
+        "partial dependencies"
+      ],
+      "introducedBy": "cs-databases:partial-dependency",
+      "evidence": "In a partial dependency, a nonprime attribute depends on a proper part of a candidate key."
+    },
+    {
+      "term": "second normal form",
+      "aliases": [],
+      "introducedBy": "cs-databases:partial-dependency",
+      "evidence": "A table is in second normal form if it is in first normal form and has no partial dependency."
+    },
+    {
+      "term": "transitive dependency",
+      "aliases": [
+        "transitive dependencies"
+      ],
+      "introducedBy": "cs-databases:transitive-dependency",
+      "evidence": "In a transitive dependency, a key determines attributes that are not a superkey, and these attributes determine a further nonprime attribute."
+    },
+    {
+      "term": "nontrivial dependency",
+      "aliases": [
+        "nontrivial dependencies",
+        "nontrivial"
+      ],
+      "introducedBy": "cs-databases:transitive-dependency",
+      "evidence": "A nontrivial dependency has at least one attribute on its right side that is not on its left side."
+    },
+    {
+      "term": "third normal form",
+      "aliases": [],
+      "introducedBy": "cs-databases:transitive-dependency",
+      "evidence": "In third normal form, every nontrivial dependency whose right side is a nonprime attribute has a superkey on its left side."
+    },
+    {
+      "term": "closure test",
+      "aliases": [],
+      "introducedBy": "cs-databases:lossless-test",
+      "evidence": "The closure test checks whether the closure of the shared attributes contains all attributes of one part of a binary split."
+    },
+    {
+      "term": "superkey test",
+      "aliases": [
+        "superkey tests"
+      ],
+      "introducedBy": "cs-databases:bcnf-test",
+      "evidence": "A superkey test computes the closure of a left side and checks whether it contains every attribute of the table."
+    },
+    {
+      "term": "zip",
+      "aliases": [
+        "zip code",
+        "zip codes"
+      ],
+      "introducedBy": "cs-databases:third-form-exception",
+      "evidence": "A zip code is a postal code that stands for a delivery area."
+    },
+    {
+      "term": "highest form",
+      "aliases": [
+        "highest normal form"
+      ],
+      "introducedBy": "cs-databases:highest-form",
+      "evidence": "The highest form of a relation is the strictest normal form that it satisfies."
+    },
+    {
+      "term": "projected dependencies",
+      "aliases": [
+        "projected dependency"
+      ],
+      "introducedBy": "cs-databases:project-dependencies",
+      "evidence": "The projected dependencies of a part are all implied dependencies that use only attributes of that part."
+    },
+    {
+      "term": "closure split",
+      "aliases": [
+        "closure splits"
+      ],
+      "introducedBy": "cs-databases:bcnf-split",
+      "evidence": "A closure split moves a left side's closure into its own table and keeps the left side with the remaining attributes."
+    },
+    {
+      "term": "decomposition tree",
+      "aliases": [
+        "decomposition trees"
+      ],
+      "introducedBy": "cs-databases:bcnf-repeat",
+      "evidence": "A decomposition tree shows each split table as a node with its two parts as children."
+    },
+    {
+      "term": "inner node",
+      "aliases": [
+        "inner nodes"
+      ],
+      "introducedBy": "cs-databases:bcnf-repeat",
+      "evidence": "An inner node is a node that has children."
+    },
+    {
+      "term": "dependency-preserving",
+      "aliases": [
+        "dependency preservation",
+        "preserves the dependencies"
+      ],
+      "introducedBy": "cs-databases:dependency-preservation",
+      "evidence": "A decomposition is dependency-preserving if the projected dependencies of its parts together imply all original dependencies."
+    },
+    {
+      "term": "synthesis",
+      "aliases": [
+        "synthesized",
+        "synthesize"
+      ],
+      "introducedBy": "cs-databases:synthesis-groups",
+      "evidence": "Synthesis forms tables in third normal form from the dependencies of a minimal cover."
+    },
+    {
+      "term": "synthesized table",
+      "aliases": [
+        "synthesized tables"
+      ],
+      "introducedBy": "cs-databases:synthesis-groups",
+      "evidence": "A synthesized table contains all attributes of the cover dependencies that share one left side."
+    },
+    {
+      "term": "key table",
+      "aliases": [
+        "key tables"
+      ],
+      "introducedBy": "cs-databases:synthesis-key",
+      "evidence": "A key table holds exactly the attributes of one candidate key and is added when no other table contains one."
+    },
+    {
+      "term": "symbol table",
+      "aliases": [
+        "symbol tables"
+      ],
+      "introducedBy": "cs-databases:chase-lossless",
+      "evidence": "A symbol table has one row per part of a split and one column per attribute."
+    },
+    {
+      "term": "known symbol",
+      "aliases": [
+        "known symbols"
+      ],
+      "introducedBy": "cs-databases:chase-lossless",
+      "evidence": "A known symbol stands for the value that the joined row has in that column."
+    },
+    {
+      "term": "equate",
+      "aliases": [
+        "equates",
+        "equated",
+        "equating"
+      ],
+      "introducedBy": "cs-databases:chase-lossless",
+      "evidence": "To equate two symbols means to treat them as the same value from then on."
+    },
+    {
+      "term": "chase",
+      "aliases": [
+        "chase test"
+      ],
+      "introducedBy": "cs-databases:chase-lossless",
+      "evidence": "The chase tests whether a split is lossless by equating symbols until the dependencies demand no further change."
+    },
+    {
+      "term": "multivalued dependency",
+      "aliases": [
+        "multivalued dependencies",
+        "$\\twoheadrightarrow$"
+      ],
+      "introducedBy": "cs-databases:mvd-check",
+      "evidence": "A multivalued dependency $X\\twoheadrightarrow Y$ demands, for each X value, every pairing of its Y values with its values in the other columns."
+    },
+    {
+      "term": "nontrivial multivalued dependency",
+      "aliases": [
+        "nontrivial multivalued dependencies"
+      ],
+      "introducedBy": "cs-databases:fourth-form",
+      "evidence": "In a nontrivial multivalued dependency, the right side has an attribute outside the left side, and some other attribute is left over."
+    },
+    {
+      "term": "fourth normal form",
+      "aliases": [],
+      "introducedBy": "cs-databases:fourth-form",
+      "evidence": "A relation is in fourth normal form if every nontrivial multivalued dependency has a superkey on its left."
+    },
+    {
+      "term": "cross-table rule",
+      "aliases": [
+        "cross-table rules"
+      ],
+      "introducedBy": "cs-databases:design-audit",
+      "evidence": "A cross-table rule is a rule that can be checked only by looking at several tables together."
+    },
+    {
+      "term": "storage",
+      "aliases": [],
+      "introducedBy": "cs-databases:page-io",
+      "evidence": "Storage is any place where a computer keeps data."
+    },
+    {
+      "term": "memory",
+      "aliases": [
+        "main memory"
+      ],
+      "introducedBy": "cs-databases:page-io",
+      "evidence": "Memory is the fast storage in which a computer works on data, and it is emptied when power fails."
+    },
+    {
+      "term": "page read",
+      "aliases": [
+        "page reads",
+        "disk read",
+        "disk reads"
+      ],
+      "introducedBy": "cs-databases:page-io",
+      "evidence": "A page read copies one storage page from disk into memory."
+    },
+    {
+      "term": "page write",
+      "aliases": [
+        "page writes",
+        "disk write",
+        "disk writes"
+      ],
+      "introducedBy": "cs-databases:page-io",
+      "evidence": "A page write copies one storage page from memory to disk."
+    },
+    {
+      "term": "quotient",
+      "aliases": [
+        "quotients"
+      ],
+      "introducedBy": "cs-databases:round-up",
+      "evidence": "A quotient is the result of a division."
+    },
+    {
+      "term": "round up",
+      "aliases": [
+        "rounded up",
+        "rounding up"
+      ],
+      "introducedBy": "cs-databases:round-up",
+      "evidence": "To round up means to go to the next larger integer unless the number is already an integer."
+    },
+    {
+      "term": "ceiling symbol",
+      "aliases": [
+        "$\\lceil\\ \\rceil$"
+      ],
+      "introducedBy": "cs-databases:round-up",
+      "evidence": "The ceiling symbol $\\lceil x\\rceil$ means that the number x is rounded up."
+    },
+    {
+      "term": "byte",
+      "aliases": [
+        "bytes"
+      ],
+      "introducedBy": "cs-databases:rows-per-page",
+      "evidence": "A byte is a unit of storage made of 8 bits."
+    },
+    {
+      "term": "page size",
+      "aliases": [
+        "page sizes"
+      ],
+      "introducedBy": "cs-databases:rows-per-page",
+      "evidence": "The page size is the number of bytes that one storage page can hold."
+    },
+    {
+      "term": "row size",
+      "aliases": [
+        "row sizes"
+      ],
+      "introducedBy": "cs-databases:rows-per-page",
+      "evidence": "The row size is the number of bytes that one row occupies."
+    },
+    {
+      "term": "round down",
+      "aliases": [
+        "rounded down",
+        "rounding down"
+      ],
+      "introducedBy": "cs-databases:rows-per-page",
+      "evidence": "To round down means to go to the next smaller integer unless the number is already an integer."
+    },
+    {
+      "term": "sorted file",
+      "aliases": [
+        "sorted files"
+      ],
+      "introducedBy": "cs-databases:heap-costs",
+      "evidence": "A sorted file keeps its rows in the order of a chosen column."
+    },
+    {
+      "term": "binary search",
+      "aliases": [
+        "binary searches"
+      ],
+      "introducedBy": "cs-databases:heap-costs",
+      "evidence": "Binary search looks at the middle of sorted data and drops the half that cannot hold the wanted value."
+    },
+    {
+      "term": "unsorted file",
+      "aliases": [
+        "unsorted files",
+        "heap file"
+      ],
+      "introducedBy": "cs-databases:heap-costs",
+      "evidence": "An unsorted file keeps its rows in no particular order."
+    },
+    {
+      "term": "full scan",
+      "aliases": [
+        "full scans",
+        "scan",
+        "scans"
+      ],
+      "introducedBy": "cs-databases:heap-costs",
+      "evidence": "A full scan reads every page of a table."
+    },
+    {
+      "term": "buffer frame",
+      "aliases": [
+        "buffer frames",
+        "frames"
+      ],
+      "introducedBy": "cs-databases:buffer-lru",
+      "evidence": "A buffer frame is a place in memory that can hold one storage page."
+    },
+    {
+      "term": "buffer pool",
+      "aliases": [
+        "buffer pools",
+        "buffer"
+      ],
+      "introducedBy": "cs-databases:buffer-lru",
+      "evidence": "The buffer pool is the part of memory made up of all buffer frames."
+    },
+    {
+      "term": "page request",
+      "aliases": [
+        "page requests"
+      ],
+      "introducedBy": "cs-databases:buffer-lru",
+      "evidence": "A page request asks for a storage page, which is read from disk only if it is not in memory."
+    },
+    {
+      "term": "evict",
+      "aliases": [
+        "evicts",
+        "evicted",
+        "eviction"
+      ],
+      "introducedBy": "cs-databases:buffer-lru",
+      "evidence": "To evict a page means to remove it from memory so that its frame can hold another page."
+    },
+    {
+      "term": "last use",
+      "aliases": [
+        "last uses"
+      ],
+      "introducedBy": "cs-databases:buffer-lru",
+      "evidence": "The last use of a page is the most recent request for it."
+    },
+    {
+      "term": "least-recently-used replacement",
+      "aliases": [
+        "least recently used",
+        "LRU"
+      ],
+      "introducedBy": "cs-databases:buffer-lru",
+      "evidence": "Least-recently-used replacement evicts the page that has not been used for the longest time."
+    },
+    {
+      "term": "dirty page",
+      "aliases": [
+        "dirty pages"
+      ],
+      "introducedBy": "cs-databases:dirty-pages",
+      "evidence": "A dirty page is a page whose change in memory has not yet been written to disk."
+    },
+    {
+      "term": "clean page",
+      "aliases": [
+        "clean pages"
+      ],
+      "introducedBy": "cs-databases:dirty-pages",
+      "evidence": "A clean page is a page in memory that has the same content as its copy on disk."
+    },
+    {
+      "term": "row address",
+      "aliases": [
+        "row addresses"
+      ],
+      "introducedBy": "cs-databases:index-entry",
+      "evidence": "A row address tells on which page and at which place in that page a row is stored."
+    },
+    {
+      "term": "database index",
+      "aliases": [
+        "database indexes",
+        "index on a table",
+        "indexes"
+      ],
+      "introducedBy": "cs-databases:index-entry",
+      "evidence": "A database index is a separate structure that leads from column values to the rows that hold them."
+    },
+    {
+      "term": "search key",
+      "aliases": [
+        "search keys",
+        "search value",
+        "search values"
+      ],
+      "introducedBy": "cs-databases:index-entry",
+      "evidence": "The search key of a database index consists of the columns whose values can be looked up in it."
+    },
+    {
+      "term": "index entry",
+      "aliases": [
+        "index entries"
+      ],
+      "introducedBy": "cs-databases:index-entry",
+      "evidence": "An index entry holds a search key value together with the address of a matching row."
+    },
+    {
+      "term": "least height",
+      "aliases": [],
+      "introducedBy": "cs-databases:index-height",
+      "evidence": "The least height is the smallest number of edges from root to leaf with which a tree can hold all entries."
+    },
+    {
+      "term": "overfull",
+      "aliases": [
+        "overflow",
+        "overflows",
+        "overflowing"
+      ],
+      "introducedBy": "cs-databases:bplus-leaf-split",
+      "evidence": "A node is overfull if it has received more keys than its capacity allows."
+    },
+    {
+      "term": "leaf split",
+      "aliases": [
+        "leaf splits"
+      ],
+      "introducedBy": "cs-databases:bplus-leaf-split",
+      "evidence": "A leaf split divides an overfull leaf into two leaves and adds a separator to their parent."
+    },
+    {
+      "term": "inner node split",
+      "aliases": [
+        "inner node splits"
+      ],
+      "introducedBy": "cs-databases:bplus-inner-split",
+      "evidence": "An inner node split divides an overfull inner node in two and moves its middle separator up to the parent."
+    },
+    {
+      "term": "root split",
+      "aliases": [
+        "root splits"
+      ],
+      "introducedBy": "cs-databases:bplus-inner-split",
+      "evidence": "A root split divides an overfull root and puts a new root above the two parts."
+    },
+    {
+      "term": "minimum occupancy",
+      "aliases": [
+        "half full"
+      ],
+      "introducedBy": "cs-databases:bplus-minimum",
+      "evidence": "The minimum occupancy is the smallest number of keys or children that a node other than the root may have."
+    },
+    {
+      "term": "sparse",
+      "aliases": [],
+      "introducedBy": "cs-databases:bplus-borrow",
+      "evidence": "A node is sparse if it holds fewer keys or children than its minimum occupancy demands."
+    },
+    {
+      "term": "siblings",
+      "aliases": [
+        "sibling"
+      ],
+      "introducedBy": "cs-databases:bplus-borrow",
+      "evidence": "Siblings are nodes that have the same parent."
+    },
+    {
+      "term": "node merge",
+      "aliases": [
+        "node merges"
+      ],
+      "introducedBy": "cs-databases:bplus-merge",
+      "evidence": "A node merge combines two neighbouring siblings into one node, so their parent loses a child."
+    },
+    {
+      "term": "parent separator",
+      "aliases": [
+        "parent separators"
+      ],
+      "introducedBy": "cs-databases:bplus-inner-repair",
+      "evidence": "A parent separator is the separator in the parent that stands between two neighbouring siblings."
+    },
+    {
+      "term": "storage order",
+      "aliases": [
+        "storage orders"
+      ],
+      "introducedBy": "cs-databases:clustered-range",
+      "evidence": "The storage order is the order in which the rows of a table stand on its data pages."
+    },
+    {
+      "term": "clustered index",
+      "aliases": [
+        "clustered indexes"
+      ],
+      "introducedBy": "cs-databases:clustered-range",
+      "evidence": "A clustered index is a database index whose table rows are stored in the order of its search key."
+    },
+    {
+      "term": "page boundary",
+      "aliases": [
+        "page boundaries"
+      ],
+      "introducedBy": "cs-databases:clustered-range",
+      "evidence": "A page boundary is the place where one storage page ends and the next one begins."
+    },
+    {
+      "term": "unclustered index",
+      "aliases": [
+        "unclustered indexes"
+      ],
+      "introducedBy": "cs-databases:unclustered-range",
+      "evidence": "An unclustered index is a database index whose order does not match the storage order of the table rows."
+    },
+    {
+      "term": "row fetch",
+      "aliases": [
+        "row fetches"
+      ],
+      "introducedBy": "cs-databases:unclustered-range",
+      "evidence": "A row fetch reads the data page that holds a row found through an index."
+    },
+    {
+      "term": "break-even number",
+      "aliases": [
+        "break-even point",
+        "break-even"
+      ],
+      "introducedBy": "cs-databases:index-or-scan",
+      "evidence": "The break-even number of matches is the number at which two methods cost the same."
+    },
+    {
+      "term": "composite index",
+      "aliases": [
+        "composite indexes"
+      ],
+      "introducedBy": "cs-databases:composite-index",
+      "evidence": "A composite index is a database index whose search key consists of several columns in a fixed order."
+    },
+    {
+      "term": "equality condition",
+      "aliases": [
+        "equality conditions",
+        "equalities"
+      ],
+      "introducedBy": "cs-databases:composite-index",
+      "evidence": "An equality condition requires a column to equal one given value."
+    },
+    {
+      "term": "contiguous run",
+      "aliases": [
+        "contiguous"
+      ],
+      "introducedBy": "cs-databases:composite-index",
+      "evidence": "A contiguous run is a series of index entries that stand directly next to each other."
+    },
+    {
+      "term": "range condition",
+      "aliases": [
+        "range conditions"
+      ],
+      "introducedBy": "cs-databases:composite-index",
+      "evidence": "A range condition requires a column to lie above, below or between given values."
+    },
+    {
+      "term": "leading columns",
+      "aliases": [
+        "leading column"
+      ],
+      "introducedBy": "cs-databases:composite-index",
+      "evidence": "The leading columns of a composite index are its first one or more columns, taken in order without a gap."
+    },
+    {
+      "term": "covering index",
+      "aliases": [
+        "covering indexes"
+      ],
+      "introducedBy": "cs-databases:covering-index",
+      "evidence": "A covering index contains every column that a given query needs, so the table itself is not read."
+    },
+    {
+      "term": "hash value",
+      "aliases": [
+        "hash values"
+      ],
+      "introducedBy": "cs-databases:extendible-find",
+      "evidence": "A hash value is the number that a hash function computes from a key."
+    },
+    {
+      "term": "binary",
+      "aliases": [],
+      "introducedBy": "cs-databases:extendible-find",
+      "evidence": "Bits are the digits 0 and 1 of a number written in binary."
+    },
+    {
+      "term": "bucket",
+      "aliases": [
+        "buckets"
+      ],
+      "introducedBy": "cs-databases:extendible-find",
+      "evidence": "A bucket is a container for all keys that hashing sends to the same place."
+    },
+    {
+      "term": "hash directory",
+      "aliases": [
+        "directory",
+        "directory slot",
+        "directory slots"
+      ],
+      "introducedBy": "cs-databases:extendible-find",
+      "evidence": "A hash directory is a numbered list whose slots each refer to a bucket."
+    },
+    {
+      "term": "global depth",
+      "aliases": [],
+      "introducedBy": "cs-databases:extendible-find",
+      "evidence": "The global depth is the number of bits of a hash value that select a slot of the hash directory."
+    },
+    {
+      "term": "hash index",
+      "aliases": [
+        "hash indexes"
+      ],
+      "introducedBy": "cs-databases:extendible-find",
+      "evidence": "A hash index is a database index that uses hash values to find the bucket of a search key."
+    },
+    {
+      "term": "extendible hashing",
+      "aliases": [],
+      "introducedBy": "cs-databases:extendible-find",
+      "evidence": "Extendible hashing is a hash index method in which the directory can grow when a bucket becomes full."
+    },
+    {
+      "term": "full-key equality",
+      "aliases": [
+        "full-key equalities"
+      ],
+      "introducedBy": "cs-databases:hash-conditions",
+      "evidence": "A full-key equality gives one exact value for every column of the search key, so a hash index can use it."
+    },
+    {
+      "term": "local depth",
+      "aliases": [
+        "local depths"
+      ],
+      "introducedBy": "cs-databases:extendible-split",
+      "evidence": "The local depth of a bucket is the number of hash value bits that decide which keys belong to it."
+    },
+    {
+      "term": "bucket split",
+      "aliases": [
+        "bucket splits"
+      ],
+      "introducedBy": "cs-databases:extendible-split",
+      "evidence": "A bucket split divides the keys of a full bucket between two buckets by one more bit."
+    },
+    {
+      "term": "directory doubling",
+      "aliases": [
+        "directory doubles"
+      ],
+      "introducedBy": "cs-databases:extendible-split",
+      "evidence": "Directory doubling gives a hash directory twice as many slots because one more bit is used to select them."
+    },
+    {
+      "term": "workload",
+      "aliases": [
+        "workloads"
+      ],
+      "introducedBy": "cs-databases:index-choose",
+      "evidence": "A workload lists the queries and changes that a database must handle and how often each occurs."
+    },
+    {
+      "term": "index maintenance",
+      "aliases": [
+        "maintained"
+      ],
+      "introducedBy": "cs-databases:index-choose",
+      "evidence": "Index maintenance is the work of changing an index whenever the rows it describes change."
+    },
+    {
+      "term": "net saving",
+      "aliases": [
+        "net savings"
+      ],
+      "introducedBy": "cs-databases:index-choose",
+      "evidence": "A net saving is what is left of a saving after the costs are subtracted."
+    },
+    {
+      "term": "buffer page",
+      "aliases": [
+        "buffer pages"
+      ],
+      "introducedBy": "cs-databases:sorted-runs",
+      "evidence": "A buffer page is space in memory for one storage page that an operation may use."
+    },
+    {
+      "term": "external sorting",
+      "aliases": [
+        "external sort"
+      ],
+      "introducedBy": "cs-databases:sorted-runs",
+      "evidence": "External sorting is a way to sort data that is too large to fit in memory at once."
+    },
+    {
+      "term": "front value",
+      "aliases": [
+        "front values"
+      ],
+      "introducedBy": "cs-databases:merge-pass",
+      "evidence": "The front value of a sorted run is its first value that has not been output yet."
+    },
+    {
+      "term": "merge pass",
+      "aliases": [
+        "merge passes"
+      ],
+      "introducedBy": "cs-databases:merge-pass",
+      "evidence": "A merge pass goes through all sorted runs once and merges them in groups."
+    },
+    {
+      "term": "log file",
+      "aliases": [
+        "log files"
+      ],
+      "introducedBy": "cs-databases:sort-passes",
+      "evidence": "A log file is a file in which a program records events in the order in which they happen."
+    },
+    {
+      "term": "page transfer",
+      "aliases": [
+        "page transfers",
+        "transfers"
+      ],
+      "introducedBy": "cs-databases:sort-passes",
+      "evidence": "A page transfer is one page read or one page write."
+    },
+    {
+      "term": "sorted scan",
+      "aliases": [
+        "sorted scans"
+      ],
+      "introducedBy": "cs-databases:sort-distinct",
+      "evidence": "A sorted scan reads rows in order, so equal values stand together and can be grouped or reduced to one."
+    },
+    {
+      "term": "block nested loop",
+      "aliases": [
+        "block nested loops"
+      ],
+      "introducedBy": "cs-databases:block-nested-loop",
+      "evidence": "A block nested loop scans the inner input once for each outer block."
+    },
+    {
+      "term": "index lookup",
+      "aliases": [
+        "index lookups"
+      ],
+      "introducedBy": "cs-databases:index-nested-loop",
+      "evidence": "An index lookup uses a database index to find the rows that have one given key."
+    },
+    {
+      "term": "index nested loop",
+      "aliases": [
+        "index nested loops"
+      ],
+      "introducedBy": "cs-databases:index-nested-loop",
+      "evidence": "An index nested loop finds the partners of each outer row by an index lookup in the inner table."
+    },
+    {
+      "term": "pointer",
+      "aliases": [
+        "pointers"
+      ],
+      "introducedBy": "cs-databases:merge-join",
+      "evidence": "A pointer marks the position that has been reached in an input."
+    },
+    {
+      "term": "merge join",
+      "aliases": [
+        "merge joins"
+      ],
+      "introducedBy": "cs-databases:merge-join",
+      "evidence": "A merge join moves through two inputs sorted by the join key and combines rows with equal keys."
+    },
+    {
+      "term": "sort-merge join",
+      "aliases": [
+        "sort-merge joins"
+      ],
+      "introducedBy": "cs-databases:sort-merge-cost",
+      "evidence": "A sort-merge join sorts its inputs by the join key where necessary and then performs a merge join."
+    },
+    {
+      "term": "partition number",
+      "aliases": [
+        "partition numbers"
+      ],
+      "introducedBy": "cs-databases:partitioned-hash",
+      "evidence": "A partition number tells which hash partition a row belongs to."
+    },
+    {
+      "term": "partitioning pass",
+      "aliases": [
+        "partitioning passes"
+      ],
+      "introducedBy": "cs-databases:partitioned-hash",
+      "evidence": "A partitioning pass reads an input once and writes its rows to disk in separate hash partitions."
+    },
+    {
+      "term": "partitioned hash join",
+      "aliases": [
+        "partitioned hash joins"
+      ],
+      "introducedBy": "cs-databases:partitioned-hash",
+      "evidence": "A partitioned hash join divides both inputs into hash partitions and joins only partitions with equal numbers."
+    },
+    {
+      "term": "even partitions",
+      "aliases": [],
+      "introducedBy": "cs-databases:partitions-fit",
+      "evidence": "Even partitions all have about the same number of pages."
+    },
+    {
+      "term": "repeated partitioning",
+      "aliases": [
+        "partitioned again"
+      ],
+      "introducedBy": "cs-databases:partitions-fit",
+      "evidence": "Repeated partitioning divides a hash partition again because it is too large for memory."
+    },
+    {
+      "term": "join algorithm",
+      "aliases": [
+        "join algorithms"
+      ],
+      "introducedBy": "cs-databases:join-choose",
+      "evidence": "A join algorithm is a fixed list of steps that finds the rows of a join."
+    },
+    {
+      "term": "estimate",
+      "aliases": [
+        "estimates",
+        "estimated"
+      ],
+      "introducedBy": "cs-databases:selectivity-equality",
+      "evidence": "An estimate is a value found from simple assumptions when the exact value is not known."
+    },
+    {
+      "term": "distinct values",
+      "aliases": [
+        "distinct value"
+      ],
+      "introducedBy": "cs-databases:selectivity-equality",
+      "evidence": "The distinct values of a column are its different values, each counted once."
+    },
+    {
+      "term": "selectivity",
+      "aliases": [
+        "selectivities"
+      ],
+      "introducedBy": "cs-databases:selectivity-equality",
+      "evidence": "The selectivity of a condition is the fraction of rows that satisfy it."
+    },
+    {
+      "term": "frequency",
+      "aliases": [
+        "frequencies"
+      ],
+      "introducedBy": "cs-databases:selectivity-equality",
+      "evidence": "The frequency of a value is the number of times that it occurs."
+    },
+    {
+      "term": "skewed",
+      "aliases": [
+        "skew"
+      ],
+      "introducedBy": "cs-databases:selectivity-equality",
+      "evidence": "A column is skewed if some values occur much more often than others."
+    },
+    {
+      "term": "evenly spread",
+      "aliases": [
+        "evenly spread values"
+      ],
+      "introducedBy": "cs-databases:selectivity-range",
+      "evidence": "Values are evenly spread if equally long parts of their range contain about equally many of them."
+    },
+    {
+      "term": "interval",
+      "aliases": [
+        "intervals"
+      ],
+      "introducedBy": "cs-databases:selectivity-range",
+      "evidence": "An interval consists of all numbers between two ends."
+    },
+    {
+      "term": "independent conditions",
+      "aliases": [
+        "independent condition"
+      ],
+      "introducedBy": "cs-databases:selectivity-combined",
+      "evidence": "Independent conditions do not influence each other, so the fraction of rows that satisfies both is the product of their single fractions."
+    },
+    {
+      "term": "double counting",
+      "aliases": [
+        "double count"
+      ],
+      "introducedBy": "cs-databases:selectivity-or",
+      "evidence": "Double counting happens when rows that satisfy both conditions are added twice, so the overlap must be subtracted once."
+    },
+    {
+      "term": "containment assumption",
+      "aliases": [],
+      "introducedBy": "cs-databases:join-size",
+      "evidence": "Under the containment assumption, every value of the join column with fewer distinct values also occurs in the other join column."
+    },
+    {
+      "term": "operator tree",
+      "aliases": [
+        "operator trees"
+      ],
+      "introducedBy": "cs-databases:plan-tree",
+      "evidence": "An operator tree shows a query with tables as leaves and each operation as a node above its inputs."
+    },
+    {
+      "term": "selection pushdown",
+      "aliases": [
+        "push a selection"
+      ],
+      "introducedBy": "cs-databases:push-selection",
+      "evidence": "Selection pushdown is a query rewrite that applies a filter before a join and not after it."
+    },
+    {
+      "term": "query equivalence",
+      "aliases": [
+        "equivalent queries",
+        "equivalence"
+      ],
+      "introducedBy": "cs-databases:push-invalid",
+      "evidence": "Query equivalence means that two queries give the same result on all permitted tables."
+    },
+    {
+      "term": "join order",
+      "aliases": [
+        "join orders"
+      ],
+      "introducedBy": "cs-databases:join-order",
+      "evidence": "The join order says which tables are joined first and which are added later."
+    },
+    {
+      "term": "subplan",
+      "aliases": [
+        "subplans",
+        "smaller plan",
+        "smaller plans"
+      ],
+      "introducedBy": "cs-databases:join-order-table",
+      "evidence": "A subplan is a plan that joins only some of the tables of a query."
+    },
+    {
+      "term": "dynamic programming",
+      "aliases": [],
+      "introducedBy": "cs-databases:join-order-table",
+      "evidence": "Dynamic programming solves small parts of a problem first and reuses their stored solutions for larger parts."
+    },
+    {
+      "term": "pipelining",
+      "aliases": [
+        "pipelined"
+      ],
+      "introducedBy": "cs-databases:plan-total",
+      "evidence": "Pipelining passes the rows of a result directly to the next operation without writing them to disk."
+    },
+    {
+      "term": "materialization",
+      "aliases": [
+        "materialized"
+      ],
+      "introducedBy": "cs-databases:plan-total",
+      "evidence": "Materialization writes an intermediate result to disk so that the next operation can read it from there."
+    },
+    {
+      "term": "transaction",
+      "aliases": [
+        "transactions"
+      ],
+      "introducedBy": "cs-databases:commit-rollback",
+      "evidence": "A transaction is a group of reads and writes treated as one unit."
+    },
+    {
+      "term": "BEGIN",
+      "aliases": [],
+      "introducedBy": "cs-databases:commit-rollback",
+      "evidence": "The SQL statement BEGIN starts a transaction."
+    },
+    {
+      "term": "COMMIT statement",
+      "aliases": [
+        "committed",
+        "commits"
+      ],
+      "introducedBy": "cs-databases:commit-rollback",
+      "evidence": "The COMMIT statement ends a transaction and makes all its changes permanent together."
+    },
+    {
+      "term": "permanent",
+      "aliases": [],
+      "introducedBy": "cs-databases:commit-rollback",
+      "evidence": "A permanent change stays stored even after the computer is switched off."
+    },
+    {
+      "term": "ROLLBACK",
+      "aliases": [
+        "rolled back"
+      ],
+      "introducedBy": "cs-databases:commit-rollback",
+      "evidence": "The SQL statement ROLLBACK ends a transaction and removes all its changes."
+    },
+    {
+      "term": "crash",
+      "aliases": [
+        "crashes"
+      ],
+      "introducedBy": "cs-databases:commit-rollback",
+      "evidence": "A crash is a sudden stop of the computer or the database in which everything held only in memory is lost."
+    },
+    {
+      "term": "read operation",
+      "aliases": [
+        "$r_i(x)$"
+      ],
+      "introducedBy": "cs-databases:schedule-notation",
+      "evidence": "A read operation, written $r_i(x)$, means that transaction i reads item x."
+    },
+    {
+      "term": "write operation",
+      "aliases": [
+        "$w_i(x)$"
+      ],
+      "introducedBy": "cs-databases:schedule-notation",
+      "evidence": "A write operation, written $w_i(x)$, means that transaction i writes item x."
+    },
+    {
+      "term": "commit operation",
+      "aliases": [
+        "$c_i$"
+      ],
+      "introducedBy": "cs-databases:schedule-notation",
+      "evidence": "A commit operation, written $c_i$, means that transaction i commits."
+    },
+    {
+      "term": "schedule",
+      "aliases": [
+        "schedules"
+      ],
+      "introducedBy": "cs-databases:schedule-notation",
+      "evidence": "A schedule is the order in which the operations of several transactions run."
+    },
+    {
+      "term": "interleaving",
+      "aliases": [
+        "interleavings",
+        "interleaved"
+      ],
+      "introducedBy": "cs-databases:schedule-notation",
+      "evidence": "Interleaving runs operations of one transaction between operations of another."
+    },
+    {
+      "term": "abort",
+      "aliases": [
+        "aborts",
+        "aborted"
+      ],
+      "introducedBy": "cs-databases:schedule-notation",
+      "evidence": "An abort ends a transaction without success and removes all its changes."
+    },
+    {
+      "term": "abort operation",
+      "aliases": [
+        "$a_i$"
+      ],
+      "introducedBy": "cs-databases:schedule-notation",
+      "evidence": "An abort operation, written $a_i$, means that transaction i aborts."
+    },
+    {
+      "term": "overwrite",
+      "aliases": [
+        "overwrites",
+        "overwritten"
+      ],
+      "introducedBy": "cs-databases:lost-update",
+      "evidence": "To overwrite a stored value means to replace it with a new one."
+    },
+    {
+      "term": "lost update",
+      "aliases": [
+        "lost updates"
+      ],
+      "introducedBy": "cs-databases:lost-update",
+      "evidence": "A lost update is a change that another transaction overwrites with a value computed from an older read."
+    },
+    {
+      "term": "serial schedule",
+      "aliases": [
+        "serial schedules"
+      ],
+      "introducedBy": "cs-databases:lost-update",
+      "evidence": "A serial schedule finishes one transaction before starting the next."
+    },
+    {
+      "term": "serial order",
+      "aliases": [
+        "serial orders"
+      ],
+      "introducedBy": "cs-databases:lost-update",
+      "evidence": "A serial order lists transactions in the order in which a serial schedule runs them."
+    },
+    {
+      "term": "uncommitted data",
+      "aliases": [
+        "uncommitted"
+      ],
+      "introducedBy": "cs-databases:dirty-read",
+      "evidence": "Uncommitted data is data written by a transaction that has not committed yet."
+    },
+    {
+      "term": "dirty read",
+      "aliases": [
+        "dirty reads"
+      ],
+      "introducedBy": "cs-databases:dirty-read",
+      "evidence": "A dirty read is a read of uncommitted data from another transaction."
+    },
+    {
+      "term": "unrepeatable read",
+      "aliases": [
+        "unrepeatable reads"
+      ],
+      "introducedBy": "cs-databases:changing-reads",
+      "evidence": "An unrepeatable read occurs when a transaction reads a row twice and another transaction changed it in between."
+    },
+    {
+      "term": "phantom",
+      "aliases": [
+        "phantoms"
+      ],
+      "introducedBy": "cs-databases:changing-reads",
+      "evidence": "A phantom is a new row from another transaction that appears when a transaction checks the same condition again."
+    },
+    {
+      "term": "conflict cycle",
+      "aliases": [
+        "conflict cycles",
+        "cycle of conflicts"
+      ],
+      "introducedBy": "cs-databases:conflict-cycle",
+      "evidence": "A conflict cycle is a cycle in the conflict graph."
+    },
+    {
+      "term": "reads-from pair",
+      "aliases": [
+        "reads-from pairs",
+        "reads-from"
+      ],
+      "introducedBy": "cs-databases:reads-from",
+      "evidence": "A reads-from pair names a read and the transaction whose write supplied its value."
+    },
+    {
+      "term": "initial value",
+      "aliases": [
+        "initial values"
+      ],
+      "introducedBy": "cs-databases:reads-from",
+      "evidence": "The initial value of an item is its value before the schedule starts."
+    },
+    {
+      "term": "final write",
+      "aliases": [
+        "final writes"
+      ],
+      "introducedBy": "cs-databases:reads-from",
+      "evidence": "The final write of an item is the last write to it in a schedule."
+    },
+    {
+      "term": "unread write",
+      "aliases": [
+        "unread writes"
+      ],
+      "introducedBy": "cs-databases:view-serializable",
+      "evidence": "An unread write is a write whose value no transaction reads."
+    },
+    {
+      "term": "view equivalence",
+      "aliases": [
+        "view-equivalent"
+      ],
+      "introducedBy": "cs-databases:view-serializable",
+      "evidence": "View equivalence means that two schedules of the same operations have the same reads-from pairs and the same final writes."
+    },
+    {
+      "term": "view-serializable",
+      "aliases": [
+        "view serializability"
+      ],
+      "introducedBy": "cs-databases:view-serializable",
+      "evidence": "A schedule is view-serializable if it has view equivalence with some serial schedule."
+    },
+    {
+      "term": "recoverable",
+      "aliases": [
+        "recoverable schedule",
+        "recoverable schedules"
+      ],
+      "introducedBy": "cs-databases:recoverable",
+      "evidence": "A schedule is recoverable if each transaction commits only after all other transactions whose data it read have committed."
+    },
+    {
+      "term": "cascading abort",
+      "aliases": [
+        "cascading aborts"
+      ],
+      "introducedBy": "cs-databases:cascading-abort",
+      "evidence": "A cascading abort occurs when one abort forces other transactions to abort because they read its data."
+    },
+    {
+      "term": "committed data",
+      "aliases": [],
+      "introducedBy": "cs-databases:cascading-abort",
+      "evidence": "Committed data are values that no abort can remove any more, because their writer has committed."
+    },
+    {
+      "term": "cascadeless",
+      "aliases": [
+        "cascadeless schedule",
+        "cascadeless schedules"
+      ],
+      "introducedBy": "cs-databases:cascading-abort",
+      "evidence": "A schedule is cascadeless if each transaction reads only committed data from other transactions."
+    },
+    {
+      "term": "strict schedule",
+      "aliases": [
+        "strict schedules"
+      ],
+      "introducedBy": "cs-databases:strict-schedules",
+      "evidence": "In a strict schedule, no other transaction reads or overwrites a written item until its writer has committed or aborted."
+    },
+    {
+      "term": "lock mode",
+      "aliases": [
+        "lock modes"
+      ],
+      "introducedBy": "cs-databases:two-phase-check",
+      "evidence": "The lock mode is the kind of lock, such as shared or exclusive."
+    },
+    {
+      "term": "unlock",
+      "aliases": [
+        "unlocks"
+      ],
+      "introducedBy": "cs-databases:two-phase-check",
+      "evidence": "To unlock an item means to release the lock on it."
+    },
+    {
+      "term": "strict two-phase locking",
+      "aliases": [],
+      "introducedBy": "cs-databases:strict-two-phase",
+      "evidence": "Strict two-phase locking is two-phase locking that keeps every exclusive lock until its transaction commits or aborts."
+    },
+    {
+      "term": "lock table",
+      "aliases": [
+        "lock tables"
+      ],
+      "introducedBy": "cs-databases:lock-trace",
+      "evidence": "A lock table records for each item which transactions hold a lock and which are waiting for one."
+    },
+    {
+      "term": "blocked",
+      "aliases": [
+        "blocked transaction"
+      ],
+      "introducedBy": "cs-databases:lock-trace",
+      "evidence": "A transaction is blocked while it waits for a lock that it cannot receive yet."
+    },
+    {
+      "term": "fair queue",
+      "aliases": [
+        "fair queues"
+      ],
+      "introducedBy": "cs-databases:lock-trace",
+      "evidence": "A fair queue grants waiting lock requests in the order in which they arrived."
+    },
+    {
+      "term": "upgrade request",
+      "aliases": [
+        "upgrade requests"
+      ],
+      "introducedBy": "cs-databases:lock-upgrade",
+      "evidence": "An upgrade request asks for an exclusive lock in place of the transaction's own shared lock on the same item."
+    },
+    {
+      "term": "deadlock",
+      "aliases": [
+        "deadlocks"
+      ],
+      "introducedBy": "cs-databases:waits-for",
+      "evidence": "A deadlock is a circle of transactions in which each waits for the next, so none can continue."
+    },
+    {
+      "term": "waits-for graph",
+      "aliases": [
+        "waits-for graphs"
+      ],
+      "introducedBy": "cs-databases:waits-for",
+      "evidence": "A waits-for graph has an edge from each waiting transaction to every transaction that blocks it."
+    },
+    {
+      "term": "victim",
+      "aliases": [
+        "victims"
+      ],
+      "introducedBy": "cs-databases:waits-for",
+      "evidence": "A victim is a transaction that is aborted to end a deadlock."
+    },
+    {
+      "term": "lock conflict",
+      "aliases": [
+        "lock conflicts"
+      ],
+      "introducedBy": "cs-databases:deadlock-prevention",
+      "evidence": "A lock conflict arises when a requested lock does not fit a lock that another transaction holds."
+    },
+    {
+      "term": "requester",
+      "aliases": [
+        "requesters"
+      ],
+      "introducedBy": "cs-databases:deadlock-prevention",
+      "evidence": "The requester is the transaction that asks for a lock."
+    },
+    {
+      "term": "start time",
+      "aliases": [
+        "start times"
+      ],
+      "introducedBy": "cs-databases:deadlock-prevention",
+      "evidence": "The start time of a transaction is the moment when it began."
+    },
+    {
+      "term": "wait-die",
+      "aliases": [],
+      "introducedBy": "cs-databases:deadlock-prevention",
+      "evidence": "Under wait-die, an older requester waits for a younger holder, but a younger requester aborts."
+    },
+    {
+      "term": "wound-wait",
+      "aliases": [],
+      "introducedBy": "cs-databases:deadlock-prevention",
+      "evidence": "Under wound-wait, an older requester makes a younger holder abort, but a younger requester waits."
+    },
+    {
+      "term": "row lock",
+      "aliases": [
+        "row locks"
+      ],
+      "introducedBy": "cs-databases:intention-locks",
+      "evidence": "A row lock is a lock on a single row."
+    },
+    {
+      "term": "X lock",
+      "aliases": [
+        "X locks"
+      ],
+      "introducedBy": "cs-databases:intention-locks",
+      "evidence": "An X lock is an exclusive lock."
+    },
+    {
+      "term": "table lock",
+      "aliases": [
+        "table locks"
+      ],
+      "introducedBy": "cs-databases:intention-locks",
+      "evidence": "A table lock is a lock on a whole table, including rows that could be added."
+    },
+    {
+      "term": "S lock",
+      "aliases": [
+        "S locks"
+      ],
+      "introducedBy": "cs-databases:intention-locks",
+      "evidence": "An S lock is a shared lock."
+    },
+    {
+      "term": "intention lock",
+      "aliases": [
+        "intention locks"
+      ],
+      "introducedBy": "cs-databases:intention-locks",
+      "evidence": "An intention lock on a table announces that its transaction will lock some of the rows."
+    },
+    {
+      "term": "IS lock",
+      "aliases": [
+        "IS locks"
+      ],
+      "introducedBy": "cs-databases:intention-locks",
+      "evidence": "An IS lock is an intention lock that announces S locks on rows."
+    },
+    {
+      "term": "IX lock",
+      "aliases": [
+        "IX locks"
+      ],
+      "introducedBy": "cs-databases:intention-locks",
+      "evidence": "An IX lock is an intention lock that announces X locks on rows."
+    },
+    {
+      "term": "compatibility table",
+      "aliases": [
+        "compatibility tables"
+      ],
+      "introducedBy": "cs-databases:intention-locks",
+      "evidence": "A compatibility table shows which lock modes fit."
+    },
+    {
+      "term": "index range lock",
+      "aliases": [
+        "index range locks",
+        "index range"
+      ],
+      "introducedBy": "cs-databases:phantom-locks",
+      "evidence": "An index range lock protects a range of search key values, including values for which no row exists yet."
+    },
+    {
+      "term": "committed value",
+      "aliases": [
+        "committed values"
+      ],
+      "introducedBy": "cs-databases:isolation-levels",
+      "evidence": "A committed value is a value written by a transaction that has committed."
+    },
+    {
+      "term": "isolation level",
+      "aliases": [
+        "isolation levels"
+      ],
+      "introducedBy": "cs-databases:isolation-levels",
+      "evidence": "An isolation level says which kinds of interference between transactions a database permits."
+    },
+    {
+      "term": "SQL standard",
+      "aliases": [],
+      "introducedBy": "cs-databases:isolation-levels",
+      "evidence": "The SQL standard is the official description of how SQL should work."
+    },
+    {
+      "term": "read committed",
+      "aliases": [],
+      "introducedBy": "cs-databases:isolation-levels",
+      "evidence": "The level read committed permits unrepeatable reads and phantoms but forbids dirty reads."
+    },
+    {
+      "term": "repeatable read",
+      "aliases": [],
+      "introducedBy": "cs-databases:isolation-levels",
+      "evidence": "In the SQL standard, the level repeatable read permits phantoms but forbids dirty reads and unrepeatable reads."
+    },
+    {
+      "term": "serializable",
+      "aliases": [],
+      "introducedBy": "cs-databases:isolation-levels",
+      "evidence": "The level serializable permits only results that some serial order of the transactions could also give."
+    },
+    {
+      "term": "timestamp",
+      "aliases": [
+        "timestamps",
+        "transaction timestamp"
+      ],
+      "introducedBy": "cs-databases:timestamp-order",
+      "evidence": "A timestamp is a number given to a transaction at its start, and later transactions receive larger numbers."
+    },
+    {
+      "term": "read timestamp",
+      "aliases": [
+        "read timestamps"
+      ],
+      "introducedBy": "cs-databases:timestamp-order",
+      "evidence": "The read timestamp of an item is the largest timestamp of any transaction that has read it."
+    },
+    {
+      "term": "write timestamp",
+      "aliases": [
+        "write timestamps"
+      ],
+      "introducedBy": "cs-databases:timestamp-order",
+      "evidence": "The write timestamp of an item is the largest timestamp of any transaction that has written it."
+    },
+    {
+      "term": "timestamp ordering",
+      "aliases": [],
+      "introducedBy": "cs-databases:timestamp-order",
+      "evidence": "Timestamp ordering refuses each operation that comes too late for the serial order given by the timestamps."
+    },
+    {
+      "term": "timestamp write check",
+      "aliases": [
+        "timestamp write checks"
+      ],
+      "introducedBy": "cs-databases:timestamp-late-write",
+      "evidence": "A timestamp write check allows a write only if no younger transaction has already read or written the same item."
+    },
+    {
+      "term": "obsolete write",
+      "aliases": [
+        "obsolete writes"
+      ],
+      "introducedBy": "cs-databases:thomas-write",
+      "evidence": "An obsolete write is a late write to an item that a younger transaction has already written."
+    },
+    {
+      "term": "Thomas write rule",
+      "aliases": [],
+      "introducedBy": "cs-databases:thomas-write",
+      "evidence": "The Thomas write rule skips an obsolete write if no younger transaction has read the item."
+    },
+    {
+      "term": "snapshot",
+      "aliases": [
+        "snapshots"
+      ],
+      "introducedBy": "cs-databases:snapshot-visible",
+      "evidence": "A snapshot is a picture of the database that contains only what was committed before one chosen moment."
+    },
+    {
+      "term": "snapshot isolation",
+      "aliases": [],
+      "introducedBy": "cs-databases:first-committer",
+      "evidence": "Under snapshot isolation, transactions read from their snapshots, and two concurrent transactions cannot both commit changes to the same row."
+    },
+    {
+      "term": "first-committer-wins rule",
+      "aliases": [
+        "first committer wins"
+      ],
+      "introducedBy": "cs-databases:first-committer",
+      "evidence": "The first-committer-wins rule aborts a transaction if a concurrent one has already committed a change to the same row."
+    },
+    {
+      "term": "overlapping rows",
+      "aliases": [],
+      "introducedBy": "cs-databases:write-skew",
+      "evidence": "Two transactions read overlapping rows if at least one row is read by both."
+    },
+    {
+      "term": "write skew",
+      "aliases": [],
+      "introducedBy": "cs-databases:write-skew",
+      "evidence": "Write skew occurs when concurrent transactions read overlapping rows, change different ones and together break a rule."
+    },
+    {
+      "term": "redo",
+      "aliases": [],
+      "introducedBy": "cs-databases:steal-force",
+      "evidence": "To redo a change means to write its new value again."
+    },
+    {
+      "term": "steal policy",
+      "aliases": [
+        "steal",
+        "early page writing"
+      ],
+      "introducedBy": "cs-databases:steal-force",
+      "evidence": "A steal policy allows pages with uncommitted changes to be written to disk."
+    },
+    {
+      "term": "database log",
+      "aliases": [
+        "log",
+        "logs"
+      ],
+      "introducedBy": "cs-databases:log-records",
+      "evidence": "A database log is a list in which changes are recorded in the order in which they happen."
+    },
+    {
+      "term": "log record",
+      "aliases": [
+        "log records"
+      ],
+      "introducedBy": "cs-databases:log-records",
+      "evidence": "A log record is one entry of the database log."
+    },
+    {
+      "term": "update record",
+      "aliases": [
+        "update records"
+      ],
+      "introducedBy": "cs-databases:log-records",
+      "evidence": "An update record is a log record that names a transaction, an item, its old value and its new value."
+    },
+    {
+      "term": "commit record",
+      "aliases": [
+        "commit records"
+      ],
+      "introducedBy": "cs-databases:write-ahead",
+      "evidence": "A commit record is a log record that says that a transaction has committed."
+    },
+    {
+      "term": "write-ahead logging",
+      "aliases": [
+        "write-ahead"
+      ],
+      "introducedBy": "cs-databases:write-ahead",
+      "evidence": "Write-ahead logging writes the log record of a change to disk before the changed page itself."
+    },
+    {
+      "term": "roll back",
+      "aliases": [
+        "rolls back",
+        "rolling back"
+      ],
+      "introducedBy": "cs-databases:compensation-records",
+      "evidence": "To roll back a transaction means to undo all its changes."
+    },
+    {
+      "term": "compensation record",
+      "aliases": [
+        "compensation records"
+      ],
+      "introducedBy": "cs-databases:compensation-records",
+      "evidence": "A compensation record is a log record that says that a change was undone and which value was restored."
+    },
+    {
+      "term": "abort record",
+      "aliases": [
+        "abort records"
+      ],
+      "introducedBy": "cs-databases:compensation-records",
+      "evidence": "An abort record is a log record that says that all changes of a transaction have been undone."
+    },
+    {
+      "term": "unfinished transaction",
+      "aliases": [
+        "unfinished transactions"
+      ],
+      "introducedBy": "cs-databases:unfinished-transactions",
+      "evidence": "An unfinished transaction had neither committed nor been fully undone when the system crashed."
+    },
+    {
+      "term": "redo pass",
+      "aliases": [],
+      "introducedBy": "cs-databases:undo-redo",
+      "evidence": "The redo pass reads the log forward and repeats the recorded changes."
+    },
+    {
+      "term": "undo pass",
+      "aliases": [],
+      "introducedBy": "cs-databases:undo-redo",
+      "evidence": "The undo pass reads the log backward and undoes the changes of unfinished transactions."
+    },
+    {
+      "term": "active transaction",
+      "aliases": [
+        "active transactions"
+      ],
+      "introducedBy": "cs-databases:checkpoint",
+      "evidence": "An active transaction has started but has neither committed nor completed its rollback."
+    },
+    {
+      "term": "log number",
+      "aliases": [
+        "log numbers",
+        "log sequence number",
+        "LSN"
+      ],
+      "introducedBy": "cs-databases:checkpoint",
+      "evidence": "A log number is the number of a log record, and later records have larger numbers."
+    },
+    {
+      "term": "checkpoint",
+      "aliases": [
+        "checkpoints"
+      ],
+      "introducedBy": "cs-databases:checkpoint",
+      "evidence": "A checkpoint is a log record that lists the active transactions and the dirty pages at one moment."
+    },
+    {
+      "term": "page log number",
+      "aliases": [
+        "page log numbers",
+        "stored log number",
+        "page LSN"
+      ],
+      "introducedBy": "cs-databases:page-lsn",
+      "evidence": "The page log number is the log number of the last change contained in a page."
+    },
+    {
+      "term": "database",
+      "aliases": [
+        "databases"
+      ],
+      "introducedBy": "cs-databases:entities",
+      "evidence": "A database stores facts that a program can look up and change."
+    },
+    {
+      "term": "key",
+      "aliases": [
+        "keys"
+      ],
+      "introducedBy": "cs-databases:entities",
+      "evidence": "A key is one or more columns that identify each row of a table."
+    },
+    {
+      "term": "key value",
+      "aliases": [
+        "key values"
+      ],
+      "introducedBy": "cs-databases:entities",
+      "evidence": "A key value is what a key holds in one row."
+    },
+    {
+      "term": "missing value",
+      "aliases": [
+        "missing values"
+      ],
+      "introducedBy": "cs-databases:entities",
+      "evidence": "A missing value is a cell in which no value is stored."
+    },
+    {
+      "term": "target key",
+      "aliases": [
+        "target keys"
+      ],
+      "introducedBy": "cs-databases:entities",
+      "evidence": "The target key is the key that a foreign key points to."
+    },
+    {
+      "term": "bridge table",
+      "aliases": [
+        "bridge tables"
+      ],
+      "introducedBy": "cs-databases:entities",
+      "evidence": "A bridge table stores which rows of other tables are linked in a many-to-many relationship."
+    },
+    {
+      "term": "composite key",
+      "aliases": [
+        "composite keys"
+      ],
+      "introducedBy": "cs-databases:entities",
+      "evidence": "A composite key uses several columns together."
+    },
+    {
+      "term": "query",
+      "aliases": [
+        "queries"
+      ],
+      "introducedBy": "cs-databases:algebra",
+      "evidence": "A query is a question that is sent to a database and answered with a table."
+    },
+    {
+      "term": "condition",
+      "aliases": [
+        "conditions"
+      ],
+      "introducedBy": "cs-databases:algebra",
+      "evidence": "A condition is a test that is either true or false, here score > 1."
+    },
+    {
+      "term": "filter",
+      "aliases": [
+        "filters"
+      ],
+      "introducedBy": "cs-databases:algebra",
+      "evidence": "A filter is a condition that keeps some rows and drops the others."
+    },
+    {
+      "term": "coordinate",
+      "aliases": [
+        "coordinates"
+      ],
+      "introducedBy": "cs-databases:algebra",
+      "evidence": "A coordinate is the value at a fixed position in a tuple."
+    },
+    {
+      "term": "set semantics",
+      "aliases": [
+        "relational set semantics"
+      ],
+      "introducedBy": "cs-databases:algebra",
+      "evidence": "Set semantics means that a result never contains the same row twice."
+    },
+    {
+      "term": "SQL",
+      "aliases": [],
+      "introducedBy": "cs-databases:algebra",
+      "evidence": "SQL is a language for writing queries to a database."
+    },
+    {
+      "term": "SELECT",
+      "aliases": [],
+      "introducedBy": "cs-databases:algebra",
+      "evidence": "In SQL, SELECT names the columns to show, FROM names the table and WHERE gives the condition for the rows."
+    },
+    {
+      "term": "FROM",
+      "aliases": [],
+      "introducedBy": "cs-databases:algebra",
+      "evidence": "In SQL, SELECT names the columns to show, FROM names the table and WHERE gives the condition for the rows."
+    },
+    {
+      "term": "WHERE",
+      "aliases": [],
+      "introducedBy": "cs-databases:algebra",
+      "evidence": "In SQL, SELECT names the columns to show, FROM names the table and WHERE gives the condition for the rows."
+    },
+    {
+      "term": "SQL clause",
+      "aliases": [
+        "SQL clauses",
+        "WHERE clause"
+      ],
+      "introducedBy": "cs-databases:algebra",
+      "evidence": "An SQL clause is a part of a query that begins with a fixed word such as SELECT or WHERE."
+    },
+    {
+      "term": "DISTINCT",
+      "aliases": [],
+      "introducedBy": "cs-databases:algebra",
+      "evidence": "DISTINCT is the SQL word that removes repeated rows from a result."
+    },
+    {
+      "term": "constant",
+      "aliases": [
+        "constants"
+      ],
+      "introducedBy": "cs-databases:missing",
+      "evidence": "A constant is a fixed value that is written directly into a condition or calculation."
+    },
+    {
+      "term": "truth value",
+      "aliases": [
+        "truth values"
+      ],
+      "introducedBy": "cs-databases:missing",
+      "evidence": "A truth value is the result of a condition, such as TRUE or FALSE."
+    },
+    {
+      "term": "UNKNOWN",
+      "aliases": [],
+      "introducedBy": "cs-databases:missing",
+      "evidence": "UNKNOWN is the result of a condition that cannot be decided because a value is missing."
+    },
+    {
+      "term": "three-valued logic",
+      "aliases": [],
+      "introducedBy": "cs-databases:missing",
+      "evidence": "Three-valued logic is logic with the three truth values TRUE, FALSE and UNKNOWN."
+    },
+    {
+      "term": "NOT",
+      "aliases": [],
+      "introducedBy": "cs-databases:missing",
+      "evidence": "NOT turns TRUE into FALSE and FALSE into TRUE, but it leaves UNKNOWN as it is."
+    },
+    {
+      "term": "IS NULL",
+      "aliases": [],
+      "introducedBy": "cs-databases:missing",
+      "evidence": "IS NULL is the SQL test that is TRUE exactly when a value is missing."
+    },
+    {
+      "term": "empty string",
+      "aliases": [
+        "empty strings"
+      ],
+      "introducedBy": "cs-databases:missing",
+      "evidence": "An empty string is a text value of length 0."
+    },
+    {
+      "term": "OR",
+      "aliases": [],
+      "introducedBy": "cs-databases:missing",
+      "evidence": "The word OR joins two conditions, and the whole is TRUE if at least one of them is TRUE."
+    },
+    {
+      "term": "COUNT",
+      "aliases": [],
+      "introducedBy": "cs-databases:missing",
+      "evidence": "COUNT applied to a column counts the rows that have a value in that column."
+    },
+    {
+      "term": "COUNT(*)",
+      "aliases": [],
+      "introducedBy": "cs-databases:missing",
+      "evidence": "COUNT(*) counts all rows, including rows with missing values."
+    },
+    {
+      "term": "closure",
+      "aliases": [
+        "closures",
+        "$X^+$"
+      ],
+      "introducedBy": "cs-databases:closure",
+      "evidence": "The closure $X^+$ of an attribute set $X$ contains $X$ and every attribute that $X$ determines."
+    },
+    {
+      "term": "superkey",
+      "aliases": [
+        "superkeys"
+      ],
+      "introducedBy": "cs-databases:closure",
+      "evidence": "A superkey is an attribute set that determines every attribute of its relation."
+    },
+    {
+      "term": "candidate key",
+      "aliases": [
+        "candidate keys"
+      ],
+      "introducedBy": "cs-databases:closure",
+      "evidence": "A candidate key is a superkey that stops being a superkey when any one of its attributes is removed."
+    },
+    {
+      "term": "minimal",
+      "aliases": [],
+      "introducedBy": "cs-databases:closure",
+      "evidence": "A set is minimal for a property if no smaller part of it has that property."
+    },
+    {
+      "term": "enrollment",
+      "aliases": [
+        "enrollments"
+      ],
+      "introducedBy": "cs-databases:normal",
+      "evidence": "An enrollment records that a student takes a course."
+    },
+    {
+      "term": "decomposition",
+      "aliases": [
+        "decompositions",
+        "decompose"
+      ],
+      "introducedBy": "cs-databases:normal",
+      "evidence": "A decomposition replaces one table with projections onto smaller lists of columns."
+    },
+    {
+      "term": "binary split",
+      "aliases": [
+        "binary splits",
+        "two-way split"
+      ],
+      "introducedBy": "cs-databases:normal",
+      "evidence": "A binary split is a decomposition into exactly two tables."
+    },
+    {
+      "term": "spurious rows",
+      "aliases": [
+        "spurious row"
+      ],
+      "introducedBy": "cs-databases:normal",
+      "evidence": "Spurious rows are rows that a join of projections adds although they were not in the original table."
+    },
+    {
+      "term": "lossless",
+      "aliases": [
+        "lossless decomposition",
+        "losslessness",
+        "lossless join decomposition"
+      ],
+      "introducedBy": "cs-databases:normal",
+      "evidence": "A decomposition is lossless if joining its parts always gives back exactly the original rows."
+    },
+    {
+      "term": "determinant",
+      "aliases": [
+        "determinants"
+      ],
+      "introducedBy": "cs-databases:normal",
+      "evidence": "A determinant is the left side of a functional dependency."
+    },
+    {
+      "term": "range scan",
+      "aliases": [
+        "range scans"
+      ],
+      "introducedBy": "cs-databases:index",
+      "evidence": "A range scan reads, in order, all index entries whose keys lie between two values."
+    },
+    {
+      "term": "linked leaves",
+      "aliases": [
+        "linked leaf"
+      ],
+      "introducedBy": "cs-databases:index",
+      "evidence": "In linked leaves, each leaf except the last stores the address of the next leaf in sorted order."
+    },
+    {
+      "term": "internal node",
+      "aliases": [
+        "internal nodes"
+      ],
+      "introducedBy": "cs-databases:index",
+      "evidence": "An internal node is a node that has at least one child."
+    },
+    {
+      "term": "fanout",
+      "aliases": [],
+      "introducedBy": "cs-databases:index",
+      "evidence": "Fanout is the number of children of an internal node."
+    },
+    {
+      "term": "edge",
+      "aliases": [
+        "edges"
+      ],
+      "introducedBy": "cs-databases:index",
+      "evidence": "An edge connects a node with one of its children."
+    },
+    {
+      "term": "cache",
+      "aliases": [
+        "caches"
+      ],
+      "introducedBy": "cs-databases:index",
+      "evidence": "A cache holds recently read pages in memory."
+    },
+    {
+      "term": "empty cache",
+      "aliases": [],
+      "introducedBy": "cs-databases:index",
+      "evidence": "An empty cache holds no pages yet, so each first request reads from disk."
+    },
+    {
+      "term": "data page",
+      "aliases": [
+        "data pages"
+      ],
+      "introducedBy": "cs-databases:index",
+      "evidence": "A data page holds rows of a table and not index entries."
+    },
+    {
+      "term": "logical join",
+      "aliases": [
+        "logical joins"
+      ],
+      "introducedBy": "cs-databases:planning",
+      "evidence": "A logical join describes which pairs should appear."
+    },
+    {
+      "term": "physical plan",
+      "aliases": [
+        "physical plans"
+      ],
+      "introducedBy": "cs-databases:planning",
+      "evidence": "A physical plan lists the actual reads and comparisons needed."
+    },
+    {
+      "term": "algorithm",
+      "aliases": [
+        "algorithms"
+      ],
+      "introducedBy": "cs-databases:planning",
+      "evidence": "An algorithm is a list of clear steps that solves a problem."
+    },
+    {
+      "term": "outer input",
+      "aliases": [
+        "outer pages",
+        "outer page"
+      ],
+      "introducedBy": "cs-databases:planning",
+      "evidence": "The outer input of a join is read once and drives the loop."
+    },
+    {
+      "term": "page nested loop",
+      "aliases": [
+        "page nested loops"
+      ],
+      "introducedBy": "cs-databases:planning",
+      "evidence": "A page nested loop scans the inner input once for each outer page."
+    },
+    {
+      "term": "retained page",
+      "aliases": [
+        "retained",
+        "retained pages",
+        "retained inner pages"
+      ],
+      "introducedBy": "cs-databases:planning",
+      "evidence": "A retained page stays in memory and is not read again."
+    },
+    {
+      "term": "outer block",
+      "aliases": [
+        "outer blocks"
+      ],
+      "introducedBy": "cs-databases:planning",
+      "evidence": "An outer block is a group of outer pages held in memory together."
+    },
+    {
+      "term": "probe",
+      "aliases": [
+        "probes",
+        "probing"
+      ],
+      "introducedBy": "cs-databases:planning",
+      "evidence": "To probe a hash table means to look up a key in it."
+    },
+    {
+      "term": "hash join",
+      "aliases": [
+        "hash joins"
+      ],
+      "introducedBy": "cs-databases:planning",
+      "evidence": "A hash join builds a hash table from one input and probes it with the other."
+    },
+    {
+      "term": "one-pass hash join",
+      "aliases": [
+        "one-pass hash joins",
+        "one-pass",
+        "in-memory hash join"
+      ],
+      "introducedBy": "cs-databases:planning",
+      "evidence": "A one-pass hash join reads each input once, because its hash table fits in memory."
+    },
+    {
+      "term": "spill",
+      "aliases": [
+        "spills",
+        "spilling"
+      ],
+      "introducedBy": "cs-databases:planning",
+      "evidence": "A spill writes data to disk for a while because memory is full."
+    },
+    {
+      "term": "interference",
+      "aliases": [],
+      "introducedBy": "cs-databases:transactions",
+      "evidence": "Interference occurs when the operations of one transaction disturb the result of another."
+    },
+    {
+      "term": "conflict",
+      "aliases": [
+        "conflicts",
+        "conflicting operations"
+      ],
+      "introducedBy": "cs-databases:transactions",
+      "evidence": "Two operations from different transactions conflict when they access the same item and at least one writes."
+    },
+    {
+      "term": "conflict-equivalent",
+      "aliases": [
+        "conflict equivalence"
+      ],
+      "introducedBy": "cs-databases:transactions",
+      "evidence": "Two schedules of the same operations are conflict-equivalent if they put every pair of conflicting operations in the same order."
+    },
+    {
+      "term": "conflict serializability",
+      "aliases": [
+        "conflict-serializable"
+      ],
+      "introducedBy": "cs-databases:transactions",
+      "evidence": "Conflict serializability means that a schedule is conflict-equivalent to some serial schedule."
+    },
+    {
+      "term": "conflict graph",
+      "aliases": [
+        "conflict graphs",
+        "conflict precedence graph"
+      ],
+      "introducedBy": "cs-databases:transactions",
+      "evidence": "A conflict graph, or conflict precedence graph, has one node per transaction and, for each conflict, an edge from the earlier to the later transaction."
+    },
+    {
+      "term": "acyclic",
+      "aliases": [
+        "acyclic graph"
+      ],
+      "introducedBy": "cs-databases:transactions",
+      "evidence": "A directed graph is acyclic if it contains no cycle."
+    },
+    {
+      "term": "topological sorting",
+      "aliases": [
+        "topological order"
+      ],
+      "introducedBy": "cs-databases:transactions",
+      "evidence": "Topological sorting lists the nodes of an acyclic graph so that every edge leads from an earlier to a later node."
+    },
+    {
+      "term": "lock",
+      "aliases": [
+        "locks",
+        "locked"
+      ],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "A lock is a permission to use an item, and it limits other transactions."
+    },
+    {
+      "term": "concurrent",
+      "aliases": [
+        "concurrently"
+      ],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "Transactions are concurrent if they run during overlapping times."
+    },
+    {
+      "term": "lock holder",
+      "aliases": [
+        "lock holders",
+        "holder",
+        "holders"
+      ],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "A lock holder is a transaction that has a lock."
+    },
+    {
+      "term": "upgrade",
+      "aliases": [
+        "upgrades",
+        "lock upgrade"
+      ],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "An upgrade changes a shared lock into an exclusive one."
+    },
+    {
+      "term": "compatible",
+      "aliases": [
+        "incompatible",
+        "compatibility"
+      ],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "Two locks are compatible if different transactions may hold them on one item together."
+    },
+    {
+      "term": "acquire",
+      "aliases": [
+        "acquires",
+        "acquisition"
+      ],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "To acquire a lock means to receive it."
+    },
+    {
+      "term": "release",
+      "aliases": [
+        "releases",
+        "released"
+      ],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "To release a lock means to give it up."
+    },
+    {
+      "term": "two-phase locking",
+      "aliases": [
+        "two-phase"
+      ],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "Two-phase locking forbids a transaction to acquire a lock after its first release."
+    },
+    {
+      "term": "growing phase",
+      "aliases": [],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "The growing phase is a transaction's time before its first release."
+    },
+    {
+      "term": "shrinking phase",
+      "aliases": [],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "The shrinking phase begins with a transaction's first release."
+    },
+    {
+      "term": "recovery",
+      "aliases": [],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "Recovery brings a database back to a correct state after an abort or a crash."
+    },
+    {
+      "term": "milliseconds",
+      "aliases": [
+        "millisecond",
+        "ms"
+      ],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "Milliseconds (ms) are thousandths of a second."
+    },
+    {
+      "term": "deadlock",
+      "aliases": [
+        "deadlocks"
+      ],
+      "introducedBy": "cs-databases:locks",
+      "evidence": "In a deadlock, transactions wait for each other and none can continue."
     }
   ]
 }

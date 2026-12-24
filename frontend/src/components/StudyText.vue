@@ -3,11 +3,9 @@ import { renderToString } from 'katex'
 import 'katex/dist/katex.min.css'
 import { computed } from 'vue'
 import { autoMath } from '../lib/autoMath'
+import StudySegments, { type Segment } from './StudySegments.vue'
 
 const props = defineProps<{ text: string }>()
-
-type Segment =
-  { kind: 'text' | 'code'; value: string } | { kind: 'math'; html: string; display: boolean }
 
 function equation(tex: string, display: boolean, fallback: string): Segment {
   // Only KaTeX-generated markup reaches v-html. Keep errors and source text in Vue text nodes.
@@ -30,7 +28,7 @@ function equation(tex: string, display: boolean, fallback: string): Segment {
   return { kind: 'text', value: fallback }
 }
 
-const segments = computed(() => {
+function inline(source: string) {
   const result: Segment[] = []
   function prose(text: string) {
     if (!text) return
@@ -44,30 +42,56 @@ const segments = computed(() => {
   const marked =
     /`([^`\n]+)`|(?<![\\$])\$\$((?:\\[\s\S]|[^\\`$])+)\$\$(?!\$)|(?<![\\$])\$(?!\s)((?:\\[^\n]|[^\\`$\n])+)(?<!\s)\$(?![\d$])/g
   let from = 0
-  for (const match of props.text.matchAll(marked)) {
-    prose(props.text.slice(from, match.index))
-    const [source, code, display, inline] = match
+  for (const match of source.matchAll(marked)) {
+    prose(source.slice(from, match.index))
+    const [found, code, display, short] = match
     if (code !== undefined) result.push({ kind: 'code', value: code })
-    else result.push(equation(display ?? inline!, display !== undefined, source))
-    from = match.index + source.length
+    else result.push(equation(display ?? short!, display !== undefined, found))
+    from = match.index + found.length
   }
-  prose(props.text.slice(from))
+  prose(source.slice(from))
+  return result
+}
+
+/** Lines that start and end with | form a small table. Its first line is the header. */
+function table(source: string) {
+  const rows = source
+    .trim()
+    .split('\n')
+    .map((line) => line.trim().slice(1, -1).split('|'))
+    .filter((row) => !row.every((cell) => /^\s*:?-+:?\s*$/.test(cell)))
+  const even = rows.length > 1 && rows.every((row) => row.length === rows[0]!.length)
+  return even ? rows.map((row) => row.map((cell) => inline(cell.trim()))) : undefined
+}
+
+type Block = { rows?: Segment[][][]; segments: Segment[] }
+
+const blocks = computed(() => {
+  const result: Block[] = []
+  let from = 0
+  for (const match of props.text.matchAll(/(?:^\|.*\|[ ]*(?:\n|$)){2,}/gm)) {
+    const rows = table(match[0])
+    if (!rows) continue
+    const before = props.text.slice(from, match.index).replace(/\n+$/, '')
+    if (before) result.push({ segments: inline(before) })
+    result.push({ rows, segments: [] })
+    from = match.index + match[0].length
+  }
+  const rest = from ? props.text.slice(from).replace(/^\n+/, '') : props.text
+  if (rest || !result.length) result.push({ segments: inline(rest) })
   return result
 })
 </script>
 <template>
   <span class="study-text"
-    ><template v-for="(segment, index) in segments" :key="index"
-      ><code v-if="segment.kind === 'code'">{{ segment.value }}</code
-      ><span
-        v-else-if="segment.kind === 'math'"
-        class="study-equation"
-        :class="{ 'study-equation--display': segment.display }"
-        v-html="segment.html"
-      ></span
-      ><template v-else>{{ segment.value }}</template></template
-    ></span
-  >
+    ><template v-for="(block, at) in blocks" :key="at"
+      ><span v-if="block.rows" class="study-table" tabindex="0"
+        ><span role="table"
+          ><span v-for="(row, y) in block.rows" :key="y" role="row"
+            ><span v-for="(cell, x) in row" :key="x" :role="y ? 'cell' : 'columnheader'"
+              ><StudySegments :segments="cell" /></span></span></span></span
+      ><StudySegments v-else :segments="block.segments" /></template
+  ></span>
 </template>
 <style scoped>
 .study-text {
@@ -75,39 +99,32 @@ const segments = computed(() => {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.study-text code {
-  font-size: 0.9em;
-  border-radius: 3px;
-  padding: 1px 3px;
-  background: var(--color-surface-strong);
-  color: var(--color-accent-strong);
-}
-.study-equation {
-  display: inline-block;
+/* Spans, because a paragraph may hold this text. A wide table scrolls on its own. */
+.study-table {
+  display: block;
   max-width: 100%;
+  margin-block: 0.6em;
   overflow-x: auto;
-  vertical-align: middle;
-  letter-spacing: normal;
-  text-transform: none;
-  overflow-wrap: normal;
   white-space: normal;
+  overflow-wrap: normal;
   scrollbar-width: thin;
 }
-.study-equation:not(.study-equation--display) :deep(.katex) {
-  font-size: 1.1em;
+.study-table [role='table'] {
+  display: table;
+  border-collapse: collapse;
+  font-size: 0.92em;
 }
-.study-equation--display {
-  display: block;
-  margin-block: 0.65em;
+.study-table [role='row'] {
+  display: table-row;
 }
-.study-equation--display :deep(.katex-display) {
-  min-width: min-content;
-  margin: 0;
-  padding-block: 0.2em;
+.study-table [role='cell'],
+.study-table [role='columnheader'] {
+  display: table-cell;
+  padding: 0.35em 0.8em;
+  border: 1px solid var(--color-border);
 }
-/* Let KaTeX break at operators before resorting to local scrolling. */
-.study-equation--display :deep(.katex-display > .katex) {
-  white-space: normal;
-  text-wrap: balance;
+.study-table [role='columnheader'] {
+  font-weight: 600;
+  background: var(--color-surface-strong);
 }
 </style>
