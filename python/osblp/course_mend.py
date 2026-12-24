@@ -300,17 +300,19 @@ class Mending:
     def trim(self, draft, rows):
         """A repaired lesson may have lost a word. Its row then settles nothing.
 
-        A short form that several earlier lessons use on their own, such as factor for delay factor, names something else there."""
+        A short form that several earlier lessons use, such as factor for delay factor, names something else there. If only this
+        form links the term to its sentence, a note keeps that sentence."""
         lessons = term_records.Lessons(self.install(draft).compile())
         for node in rows:
             rows[node] = [r for r in rows[node] if lessons.first_use(node, r) is not None]
         for node, row in [(n, r) for n in rows for r in rows[n] if r.get("quote") and "from" not in r and r.get("aliases")]:
             for name in list(row["aliases"]):
-                early = [n for n in lessons.known[node] & rows.keys() if lessons.first_use(n, {"term": name}) is not None
-                         and all(name not in [r["term"], *r.get("aliases", [])] for r in rows[n])]
-                less = {**row, "aliases": [a for a in row["aliases"] if a != name]}
-                if len(early) > 2 and term_records.fault(lessons, node, less) is None:
-                    row["aliases"] = less["aliases"]
+                early = [n for n in lessons.known[node] & rows.keys() if lessons.first_use(n, {"term": name}) is not None]
+                if len(early) < 3 or lessons.first_use(node, {"term": row["term"]}) is None:
+                    continue
+                row["aliases"] = [a for a in row["aliases"] if a != name]
+                if "quote" in row and term_records.fault(lessons, node, row) is not None:
+                    row["note"] = f"The lesson explains it with the shorter word {name}: {row.pop('quote')}"
 
     def quotes(self, draft, key, own, taught, shown):
         """Sentences that the word list or a term record needs, although they are not listed as explanations."""

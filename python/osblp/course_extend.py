@@ -425,7 +425,8 @@ def main(argv=None):
         if len(set(courses)) != len(courses):
             raise ValueError("Give one draft per course")
         rows = json.loads(args.terms.read_text(encoding="utf-8")) if args.terms else {}
-        report = inspect(before, after, courses, terms=rows)
+        # The hints cost more time than all other checks together. Nobody needs them again after the review.
+        report = inspect(before, after, courses, terms=rows, hints=not getattr(args, "reviewed", False))
         lessons = term_records.Lessons(after.compile()) if args.packet or args.evidence else None
         if args.evidence:
             args.evidence.write_text(dump(term_records.look_up(lessons, rows)), encoding="utf-8")

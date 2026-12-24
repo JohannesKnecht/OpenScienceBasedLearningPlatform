@@ -8,7 +8,7 @@ A structural inventory and review suggestions. A clean row does not establish ac
 
 | Lessons in a course | Under 10 | 10–24 | 25–49 | 50–99 | 100–149 | 150–199 | 200+ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Courses | 329 | 101 | 16 | 6 | 2 | 2 | 2 |
+| Courses | 329 | 100 | 16 | 6 | 2 | 2 | 3 |
 
 A lesson counts in the last column when it has a recorded introduction, a guided example, a separate review and an explicit application target. The target still requires a reader to verify the reasoning.
 
@@ -20,7 +20,7 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | cs | 40 | 7 | 21 | 1235 | 10 | 7–231 | 904 |
 | data | 27 | 23 | 92 | 196 | 6 | 6–28 | 33 |
 | economics | 32 | 28 | 149 | 184 | 5 | 4–23 | 30 |
-| ee | 31 | 25 | 137 | 484 | 5 | 4–242 | 361 |
+| ee | 31 | 25 | 137 | 732 | 5 | 4–261 | 609 |
 | materials | 31 | 29 | 174 | 148 | 4 | 4–22 | 10 |
 | math | 33 | 21 | 84 | 433 | 6 | 6–134 | 271 |
 | me | 31 | 23 | 138 | 207 | 4 | 4–32 | 96 |
@@ -29,7 +29,7 @@ A lesson counts in the last column when it has a recorded introduction, a guided
 | psychology | 32 | 25 | 136 | 200 | 5 | 4–25 | 64 |
 | school | 13 | 0 | 0 | 179 | 14 | 12–16 | 12 |
 | shared courses | 27 | 10 | 34 | 493 | 14 | 6–59 | 258 |
-| All | 458 | 329 | 1775 | 4812 | 5 | 4–242 | 2444 |
+| All | 458 | 329 | 1775 | 5060 | 5 | 4–261 | 2692 |
 
 The final three columns count review suggestions. Inspect the specific evidence and proposed repair in the JSON report. A compact course may omit topics entirely. Compare its independent learning goals before assessing readiness.
 
@@ -253,7 +253,7 @@ The final three columns count review suggestions. Inspect the specific evidence 
 | Graduate Research Design for Electronic Systems | 4 | 0 | 0 | 0 | 12 | 1 | 0 | 1 |
 | Robust Control and Uncertain Models | 4 | 0 | 0 | 0 | 12 | 0 | 0 | 0 |
 | Sampling, Reconstruction and Data Conversion | 10 | 10 | 10 | 10 | 38 | 0 | 0 | 0 |
-| Signals and Linear Systems | 13 | 13 | 13 | 13 | 52 | 0 | 0 | 0 |
+| Signals and Linear Systems | 261 | 261 | 261 | 261 | 800 | 1 | 0 | 164 |
 | Discrete State-Space Control and Observation | 4 | 0 | 0 | 4 | 12 | 0 | 0 | 1 |
 | Master’s Thesis in Electrical Engineering | 4 | 0 | 0 | 0 | 12 | 1 | 0 | 0 |
 | Magnetic Circuits and Energy Conversion | 5 | 0 | 0 | 0 | 14 | 0 | 0 | 0 |

@@ -184,6 +184,7 @@ class RunTests(TestCase):
         self.assertEqual({"units": [{"id": "a", "cards": [["q", "y"], ["r", "z"]]}, {"id": "b", "n": 1}],
                           "decisions": [1], "revise": {"c": {"checks": {}}}}, new)
         self.assertEqual("x", old["units"][0]["cards"][0][1])
+        self.assertEqual({"units/a/task": "new"}, course_run.patch({"units/a/task": "old"}, [{"at": "units/a/task", "value": "new"}]))
         draft = self.root / "requests/d.json"
         draft.write_text(json.dumps(old))
         request = self.root / "requests/fix.md"

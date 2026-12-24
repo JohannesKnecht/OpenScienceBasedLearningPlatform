@@ -1077,6 +1077,9 @@ def patch(value, changes):
     """Apply {"at": "units/lesson-id/cards/0", "value": ...}. A list entry is named by its ID or its position from 0."""
     value = deepcopy(value)
     for change in changes:
+        if isinstance(value, dict) and change["at"] in value:  # a translation uses the whole way as its key
+            value[change["at"]] = change["value"]
+            continue
         box, *steps = [value, *change["at"].strip("/").split("/")]
         for n, step in enumerate(steps):
             if isinstance(box, list):
